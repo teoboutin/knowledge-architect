@@ -97,10 +97,6 @@ census of walked markdown finds no HTML link outside this paragraph:
 rustdoc against the crate namespace, and reading those as index rows would report every
 intra-doc link.
 
-**The generated indexes emit links**, relative to their own directory, upward segments
-included. Generated text cannot go stale, which is what the upward ban on hand-written links
-exists against.
-
 One link shape alone, the plain inline form with a spaceless target, would keep the scanner one
 pattern, but a row written in another shape was not silent: an angle-bracketed target was read
 with its brackets and an existing file reported as missing, which a test in a navigation README

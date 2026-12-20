@@ -10,9 +10,9 @@ use knowledge_architect::cli::Operation;
 use knowledge_architect::cli::{
     complete_working_tree, history, history_without_manifest, init, locate, locate_typed, mcp,
     output::write, refuse_a_foreign_build, refuse_another_version, run, this_library,
-    ChangelogArgs, CheckArgs, Command, CommitsArgs, Embedding, Gathered, HistoryArgs,
+    ChangelogArgs, CheckArgs, Command, CommitsArgs, Embedding, Gathered, GenerateArgs, HistoryArgs,
     HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryMoveCommitsArgs, HistoryRewordArgs,
-    HistorySquashScatteredArgs, HistoryVerb, IdArgs, IndexArgs, InitArgs, IssuesArgs, Library,
+    HistorySquashScatteredArgs, HistoryVerb, IdArgs, InitArgs, IssuesArgs, Library,
     NewComponentArgs, ShowArgs, TranscriptArgs, TranscriptListArgs, TranscriptSearchArgs,
     TranscriptShowArgs, TranscriptVerb, TripwiresArgs, Vcs, WorktreeArgs, WorktreeFeatureArgs,
     WorktreeListArgs, WorktreePruneArgs, WorktreeReleaseArgs, WorktreeTakeArgs, WorktreeVerb,

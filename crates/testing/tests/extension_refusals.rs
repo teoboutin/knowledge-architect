@@ -85,7 +85,7 @@ fn an_extension_that_cannot_prepare_is_refused_with_its_repair() {
             fix: false,
             staged: false,
         }),
-        cli::Command::Index(cli::IndexArgs { staged: false }),
+        cli::Command::Generate(cli::GenerateArgs { staged: false }),
     ];
     for command in commands {
         let mut extensions: Vec<Box<dyn Extension>> = vec![Box::new(NeverPrepares)];

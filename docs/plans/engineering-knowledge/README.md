@@ -30,10 +30,11 @@ investigation. The new design format requires freely named internal
 headings for reading and selection. Reviewers can use outlines from
 both revisions at a common pin, with manual investigation across
 upgrades. Navigation within plans and the handbook stays relative.
-Step 1 of the [implementation sequence](recording.md) gives the show
-command register inventories. Next, settle how to retire the committed
-indexes, change register homes and migrate existing projects together.
-Review both steps at that boundary.
+Steps 1 and 2 of the [implementation sequence](recording.md) supply
+on-demand inventories and retire committed listings. Independent review
+identified a location that can disappear with its last entry. The fix
+covers that case too. Next, design the typed representation and lookup
+of design areas, groups, subjects and internal headings in Step 3.
 
 | Stage | What we need to understand | What the next stage can use |
 | --- | --- | --- |

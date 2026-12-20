@@ -53,6 +53,12 @@ row declares and nothing else, with its homes directly under its own path, or at
 declared there, per `design@model@home-at-the-carrier-path` — a location's directory is already
 documentation, where a component's is source code.
 
+A location carrying only file or directory registers may disappear
+from Git when its last entry closes. Its declaration still places
+the next entry, even for a register at the location's own path.
+A file blocking that path remains an error. A component or location
+owing an authored document cannot disappear this way.
+
 **A location exists so that a directory outside every component can be cited.** Naming the
 directory gives every entry in it a reference, since a reference names the entry's anchor, per
 `design@model@an-entity-belongs-to-its-anchor`, and makes relocating it one manifest edit, the property
@@ -74,7 +80,7 @@ in every respect but the one its layout fixes:
 - **`plans`**, at docs/plans/ of the root, carrying `plan`, per
   `design@model@plan-register`. It is judged against the declared anchors like a location, first
   among the anchors of its depth, so a declaration that collides with it is the one refused and
-  its complaint names a declaration the project can change. It owes a `README.md` beside its generated index.
+  its complaint names a declaration the project can change. The introduction is optional.
 - **One anchor per entry of a declared Directory register**: each directory of a Directory
   register's home holding a file `README.md`, named by its basename, per
   `design@model@declarable-directory-register`. Each register it carries has its home at the
@@ -187,4 +193,4 @@ reads as the other anchor, and which one wins depends on the order the anchors w
 Plans take precedence over declared directory entries. The latter are
 considered by register name and then by path. An entry's name is also an entity
 id, since it is the id of an entry of its register, and is not `index`: beside an entry, `<id>.md`
-is the refused single-file shape of what it carries, which for `index` is its home's own listing.
+is the refused single-file shape of what it carries, which for `index` is the reserved path of its former listing.

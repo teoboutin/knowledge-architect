@@ -122,7 +122,7 @@ impl History {
         // does a tree that stops at phase 2, such as one holding a symlink; tests commit both
         // shapes on purpose, so the run's own code is not asserted.
         self.git(&["-c", "core.excludesFile=/dev/null", "add", "-A"]);
-        self.run(&["index"]);
+        self.run(&["generate"]);
         self.git(&["-c", "core.excludesFile=/dev/null", "add", "-A"]);
         let file = self.repo.path().join("message.txt");
         std::fs::write(&file, message).expect("a message file");
@@ -311,22 +311,52 @@ pub fn tree_bytes(dir: &Path) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
     out
 }
 
-/// The issue the `--fix` tests retitle, and the index that lists it.
+/// The issue of `minimal` that a test of an entry retitles.
 pub const FIX_ISSUE: &str = "docs/open-issues/the-mock-has-one-issue.md";
 
-pub const FIX_INDEX: &str = "docs/open-issues/index.md";
+/// The source of the project method a `handbook_project` declares, which its page copies.
+pub const FIX_SOURCE: &str = ".knowledge-architect/handbook-src/procedure.md";
 
-/// A copy of `minimal` whose issue is retitled, so its index is stale.
-pub fn stale_index(tag: &str) -> Sandbox {
+/// The page `generate` writes from `FIX_SOURCE`, the generated file the `--fix` tests act on.
+pub const FIX_PAGE: &str = ".knowledge-architect/handbook/methods/project/measure.md";
+
+/// The project's introduction, which the generated root entry carries.
+pub const FIX_INTRODUCTION: &str = ".knowledge-architect/handbook-src/introduction.md";
+
+/// The generated root entry, a second generated file whose source is independent of the page's.
+pub const FIX_ENTRY: &str = "AGENTS.md";
+
+/// A copy of `minimal` that declares a handbook with one project method, its generated files
+/// written by `generate` and staged, so the tree passes. Register indexes are no longer
+/// generated, so the handbook supplies several generated files whose sources can be edited
+/// apart: `FIX_SOURCE` for `FIX_PAGE` and `FIX_INTRODUCTION` for `FIX_ENTRY`.
+pub fn handbook_project(tag: &str) -> Sandbox {
     let sandbox = Sandbox::new(tag, "minimal");
-    let issue = std::fs::read_to_string(sandbox.path(FIX_ISSUE)).expect("the mock's issue");
+    let manifest =
+        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
     sandbox.write(
-        FIX_ISSUE,
-        &issue.replace(
-            "# The mock has one issue so the register is not empty",
-            "# A retitled issue",
-        ),
+        "knowledge-architect.toml",
+        &manifest.replacen("[project]\n", "[project]\nhandbook = \"v1\"\n", 1),
     );
+    sandbox.write(FIX_INTRODUCTION, "Inspect the apparatus.\n");
+    sandbox.write(FIX_SOURCE, "# Measure\n");
+    sandbox.write(
+        ".knowledge-architect/handbook-src/methodology.toml",
+        "version = 2\n[[method]]\nid = \"measure\"\ndescription = \"Take measurements\"\n\
+         source = \"procedure.md\"\n",
+    );
+    sandbox.stage();
+    let (out, err, code) = sandbox.run(&["generate"]);
+    assert_eq!(code, 0, "{out}{err}");
+    sandbox.stage();
+    sandbox
+}
+
+/// A `handbook_project` whose method source is retitled and staged, so its page is stale on its
+/// first line.
+pub fn stale_page(tag: &str) -> Sandbox {
+    let sandbox = handbook_project(tag);
+    sandbox.write(FIX_SOURCE, "# A retitled method\n");
     sandbox.stage();
     sandbox
 }
@@ -340,7 +370,7 @@ pub const UNRESOLVED_NOTE: &str = "A reference to `issue@minimal@no-such-entry`.
 pub fn tiny_project_serving_claude(history: &History) {
     tiny_project(history, false);
     // Generate the unchanged indexes before adding legacy-only section definitions.
-    let (out, err, code) = history.run(&["index"]);
+    let (out, err, code) = history.run(&["generate"]);
     assert_eq!(code, 0, "{out}{err}");
     history.remove("AGENTS.md");
     history.write(
@@ -481,7 +511,7 @@ pub const GAME_FILES: [(&str, &str); 7] = [
 /// A copy of the `core` mock holding that game design, its indexes generated, staged.
 pub fn game_sandbox(tag: &str) -> Sandbox {
     let sandbox = Sandbox::seeded(tag, "core", &GAME_FILES);
-    let (stdout, stderr, code) = sandbox.run(&["index"]);
+    let (stdout, stderr, code) = sandbox.run(&["generate"]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     sandbox.stage();
     sandbox

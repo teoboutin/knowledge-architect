@@ -67,19 +67,13 @@ fn project(tag: &str, table: &str) -> Sandbox {
     sandbox.write("CHANGELOG.md", &changelog("core-root", ROOT_BODY));
     sandbox.write("lib/CHANGELOG.md", &changelog("core-lib", LIB_BODY));
     sandbox.stage();
-    // The register index of `lib`'s issue home, written by `index` before the assembled file is
-    // asked of it, and removed again where `index` also wrote the assembled file.
-    let (out, err, code) = sandbox.run(&["index"]);
-    assert_eq!(code, 0, "{out}{err}");
-    let _ = std::fs::remove_file(sandbox.path("ALL-CHANGES.md"));
-    sandbox.stage();
     sandbox
 }
 
 /// The project with its assembled file written by `index`, staged, which `check` passes.
 fn current(tag: &str) -> Sandbox {
     let sandbox = project(tag, TABLE);
-    let (out, err, code) = sandbox.run(&["index"]);
+    let (out, err, code) = sandbox.run(&["generate"]);
     assert_eq!(code, 0, "{out}{err}");
     sandbox.stage();
     let (out, err, code) = sandbox.run(&["check"]);
@@ -109,7 +103,7 @@ fn a_project_that_declares_no_changelog_is_asked_nothing() {
         .find(|l| l.starts_with("checked:"))
         .expect("the line");
     assert!(!checked.contains("changelog"), "{checked}");
-    let (out, err, code) = sandbox.run(&["index"]);
+    let (out, err, code) = sandbox.run(&["generate"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(!sandbox.path("ALL-CHANGES.md").exists(), "{out}");
     assert_eq!(read(&sandbox, "CHANGELOG.md"), other);
@@ -138,7 +132,7 @@ fn a_missing_or_stale_assembled_file_is_a_finding_and_check_fix_writes_it() {
     let assembled = read(&sandbox, "ALL-CHANGES.md");
     assert_eq!(
         assembled,
-        "**Generated — do not edit.** `klarch index`\n\
+        "**Generated — do not edit.** `klarch generate`\n\
          \n## Next release\n\
          \n### Migration\n\n#### core-root\n\n- minor: the root moves.\n\
          \n### New features\n\n#### core-lib\n\n- patch: the library adds\n  over two lines.\n\
@@ -181,7 +175,7 @@ fn with_one_changelog_crate_nothing_is_assembled() {
     sandbox.stage();
     let (out, err, code) = sandbox.run(&["check"]);
     assert_eq!(code, 0, "{out}{err}");
-    let (out, err, code) = sandbox.run(&["index"]);
+    let (out, err, code) = sandbox.run(&["generate"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(!sandbox.path("ALL-CHANGES.md").exists(), "{out}");
 }
@@ -236,12 +230,16 @@ fn every_writer_refuses_over_a_file_without_the_generated_header() {
     let sandbox = current("changelog-hand-written");
     let hand = "# Changes written by hand\n";
     sandbox.write("ALL-CHANGES.md", hand);
-    // A stale register index the refusal must leave as it is too.
+    // The refusal also leaves a local legacy listing alone.
     let index = "lib/docs/open-issues/index.md";
-    let stale = format!("{}\nstale\n", read(&sandbox, index));
+    let stale = "stale\n".to_string();
     sandbox.write(index, &stale);
     sandbox.stage();
-    for args in [&["check", "--fix"][..], &["index"], &["index", "--staged"]] {
+    for args in [
+        &["check", "--fix"][..],
+        &["generate"],
+        &["generate", "--staged"],
+    ] {
         let (out, err, code) = sandbox.run(args);
         assert_eq!(code, 2, "{args:?}: {out}{err}");
         assert!(
@@ -259,8 +257,8 @@ fn every_writer_refuses_over_a_file_without_the_generated_header() {
         .expect("git runs");
     assert_eq!(String::from_utf8_lossy(&staged.stdout), hand);
     for (args, then) in [
-        (&["check"][..], "index`"),
-        (&["check", "--staged"], "index --staged`"),
+        (&["check"][..], "generate`"),
+        (&["check", "--staged"], "generate --staged`"),
     ] {
         let (out, err, code) = sandbox.run(args);
         assert_eq!(code, 1, "{args:?}: {out}{err}");
@@ -297,7 +295,11 @@ fn every_writer_refuses_while_a_line_would_be_omitted() {
         let before = read(&sandbox, "ALL-CHANGES.md");
         sandbox.write("lib/CHANGELOG.md", &changelog("core-lib", body));
         sandbox.stage();
-        for args in [&["check", "--fix"][..], &["index"], &["index", "--staged"]] {
+        for args in [
+            &["check", "--fix"][..],
+            &["generate"],
+            &["generate", "--staged"],
+        ] {
             let (out, err, code) = sandbox.run(args);
             assert_eq!(code, 2, "{tag} {args:?}: {out}{err}");
             assert!(
@@ -340,7 +342,11 @@ fn every_writer_refuses_while_the_preamble_holds_a_line_the_manifest_s_lacks() {
         let before = read(&sandbox, "ALL-CHANGES.md");
         sandbox.write("lib/CHANGELOG.md", &text);
         sandbox.stage();
-        for args in [&["check", "--fix"][..], &["index"], &["index", "--staged"]] {
+        for args in [
+            &["check", "--fix"][..],
+            &["generate"],
+            &["generate", "--staged"],
+        ] {
             let (out, err, code) = sandbox.run(args);
             assert_eq!(code, 2, "{tag} {args:?}: {out}{err}");
             assert!(
@@ -382,7 +388,11 @@ fn every_writer_refuses_while_a_changelog_is_kept_out() {
         &manifest.replace("skip-files = []", "skip-files = [\"lib/CHANGELOG.md\"]"),
     );
     sandbox.stage();
-    for args in [&["check", "--fix"][..], &["index"], &["index", "--staged"]] {
+    for args in [
+        &["check", "--fix"][..],
+        &["generate"],
+        &["generate", "--staged"],
+    ] {
         let (out, err, code) = sandbox.run(args);
         assert_eq!(code, 2, "{args:?}: {out}{err}");
         assert!(
@@ -498,6 +508,7 @@ fn a_cargo_toml_cargo_reader_refuses_is_a_finding_with_its_reason() {
 fn an_assembled_path_a_register_index_takes_is_refused() {
     let sandbox = current("changelog-assembled-taken");
     let index = "lib/docs/open-issues/index.md";
+    sandbox.write(index, "Older listing\n");
     let before = read(&sandbox, index);
     let manifest = read(&sandbox, "knowledge-architect.toml");
     sandbox.write(
@@ -516,7 +527,7 @@ fn an_assembled_path_a_register_index_takes_is_refused() {
         )),
         "{out}"
     );
-    let (out, err, code) = sandbox.run(&["index"]);
+    let (out, err, code) = sandbox.run(&["generate"]);
     assert_ne!(code, 0, "{out}{err}");
     assert_eq!(read(&sandbox, index), before);
 }

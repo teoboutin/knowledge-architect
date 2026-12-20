@@ -67,12 +67,12 @@ fn the_walk_obeys_the_project_that_declares_it() {
             "notes/readings/one-concern/a-reading-the-mock-records.md".to_string(),
         ],
         "the walk should hold every markdown and Rust file, minus every exclusion and \
-         every generated index"
+         every former register index"
     );
 }
 
 /// The walk holds every authored markdown document of a plan, nested ones included, and leaves
-/// out the plans index and every file of a plan's material/, markdown or Rust among them.
+/// out the former plans index and every file of a plan's material/, markdown or Rust among them.
 #[test]
 fn the_plans_index_and_material_are_outside_the_walk() {
     let names = walked(&model("dirhome"));
@@ -96,22 +96,33 @@ fn the_plans_index_and_material_are_outside_the_walk() {
     );
 }
 
-/// A generated index leaves the walk because the tool derives the set from the register
-/// instances, and no manifest row names one.
+/// A former register index, which the mock keeps for the migration, leaves the walk because the
+/// tool derives its reserved path from the register instances, and no manifest row names one;
+/// and it is no longer a path the tool generates.
 ///
 /// Both halves matter. Inside the walk, the rows of a listing would be read as this project's
-/// own claims; inside the inverse assertion of `uncovered`, they would be reported as a file no
-/// checker reads. The mock declares one `skip-files` row and it names neither index.
+/// own claims, or as an entry with no title; inside the inverse assertion of `uncovered`, they
+/// would be reported as a file no checker reads. The mock declares one `skip-files` row and it
+/// names neither index.
 #[test]
-fn a_generated_index_is_outside_the_walk_and_outside_the_inverse_assertion() {
+fn a_former_index_is_outside_the_walk_and_outside_the_inverse_assertion() {
     let manifest = mock("minimal");
+    assert!(manifest.legacy_records(), "the mock opens the window");
     let model = model("minimal");
-    let generated =
-        km::generated::generated_paths(&manifest, model.changelog_crates(), model.listing());
+    let reserved = km::generated::register_index_paths(&manifest, model.listing());
     // The issue home of the root and of the location, the readings home, and the plans home,
     // which every project carries.
-    assert_eq!(generated.len(), 4, "{generated:?}");
-    for rel in &generated {
+    assert_eq!(reserved.len(), 4, "{reserved:?}");
+    let generated =
+        km::generated::generated_paths(&manifest, model.changelog_crates(), model.listing());
+    for rel in &reserved {
+        assert!(
+            !generated.contains(rel),
+            "{} is no generation destination",
+            rel.display()
+        );
+    }
+    for rel in &reserved {
         assert!(
             !manifest.walk().skip_files.contains(rel),
             "{} is declared, not derived",
@@ -120,7 +131,7 @@ fn a_generated_index_is_outside_the_walk_and_outside_the_inverse_assertion() {
     }
     let walked = walked(&model);
     let survey = km::listing::survey(&manifest, &model).expect("a survey of the mock");
-    for rel in &generated {
+    for rel in &reserved {
         let name = km::slashed(rel);
         assert!(
             std::path::Path::new(&manifest.root().join(rel)).exists(),
@@ -281,25 +292,6 @@ fn a_fenced_illustration_is_neither_a_definition_nor_a_reference_in_a_real_file(
     );
 }
 
-/// Every committed file-register index is what the generator writes, in the mocks that are meant to be current.
-#[test]
-fn every_committed_index_is_what_the_generator_writes() {
-    for name in ["minimal", "dirhome", "core"] {
-        let manifest = mock(name);
-        let model = model(name);
-        let survey = km::listing::survey(&manifest, &model).expect("a survey of the mock");
-        for (rel, want) in km::generated::file_register_indexes(
-            &model,
-            &manifest,
-            &survey.present,
-            &survey.directories,
-        ) {
-            let have = std::fs::read_to_string(manifest.root().join(&rel)).expect("committed");
-            assert_eq!(have, want, "{name}: {}", rel.display());
-        }
-    }
-}
-
 /// An observation carries the line of the file it sits on, its kind and what it names.
 #[test]
 fn observations_come_out_of_a_real_walk_with_real_line_numbers() {
@@ -407,7 +399,6 @@ mod unsound {
             .collect();
         let want: Vec<&str> = vec![
             "agent-config/design.md",
-            "agent-config/open-issues",
             "docs/open-issues.md",
             "docs/plans/Not_An_Id",
             "docs/plans/a-spec-file.md",
@@ -490,8 +481,9 @@ mod unsound {
             parent: s("plans"),
         };
         let want: Vec<(Option<Source>, TreeFinding)> = vec![
-            // A location carries the registers it declares and nothing else, so a missing home
-            // is a finding against the location.
+            // A location carries the registers it declares and nothing else, so a missing
+            // heading home is a finding against the location. Its issue directory is absent
+            // too, which is no finding: a file register holding no entry needs no directory.
             (
                 file("agent-config/design.md"),
                 TreeFinding::NoHeadingHome {
@@ -499,13 +491,6 @@ mod unsound {
                     register: s("design"),
                     file: p("agent-config/design.md"),
                     dir: p("agent-config/design"),
-                },
-            ),
-            (
-                file("agent-config/open-issues"),
-                TreeFinding::NoFileHome {
-                    anchor: s("agent-config"),
-                    register: s("issue"),
                 },
             ),
             (

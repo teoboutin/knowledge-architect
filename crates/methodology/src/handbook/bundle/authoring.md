@@ -43,6 +43,6 @@ fragment reference on its own line. Fenced examples remain literal.
 [Measurement](handbook:methods/project/measurement.md)
 ```
 
-Run `{{command}} index` and inspect the differences. For a partial commit,
-stage the source changes and run `{{command}} index --staged`. If generation
+Run `{{command}} generate` and inspect the differences. For a partial commit,
+stage the source changes and run `{{command}} generate --staged`. If generation
 fails, fix the named source before relying on the published edition.

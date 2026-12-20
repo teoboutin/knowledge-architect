@@ -15,7 +15,7 @@ repaired where it stands, and the same pointer in a message can only be read wro
 the regime matters most on messages.
 
 **Everything a commit is judged against is read from that commit's tree.** The manifest, the
-`[walk]` rules, the documents, the generated indexes, the per-instance options and every file an
+`[walk]` rules, the documents, the generated files, the per-instance options and every file an
 extension reads all come through git objects, and the model is assembled in memory. Reading them from the
 working tree instead would judge a message written a hundred commits ago against decisions that
 did not exist then, and the finding list would be a list of things nobody could have known.

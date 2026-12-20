@@ -18,7 +18,7 @@ The assembler accepts two sets of source texts and the pinned command.
 It expands fragments, applies project additions and resolves handbook
 links before returning one complete edition. It performs no filesystem
 operations. Setup, generation and checking select inputs and handle
-publication. Run `cargo klarch index` after rebuilding with edited sources.
+publication. Run `cargo klarch generate` after rebuilding with edited sources.
 Read the resulting methods and roles, including local additions.
 
 ## Migration

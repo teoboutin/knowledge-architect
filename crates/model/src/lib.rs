@@ -184,7 +184,7 @@ pub mod resolve {
 
 /// The files the checker generates, and the paths they sit at.
 pub mod generated {
-    pub use crate::index::{file_register_indexes, generated_paths, label, rel_from};
+    pub use crate::index::{generated_paths, label, register_index_paths, rel_from};
 }
 
 /// Phases 1 to 3: whether the model can be trusted.

@@ -8,6 +8,11 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Replace matches on `NoNavigationFile` and `NavigationFile`
+  with `ReadmeIsDirectory` and `RetiredIndex` as applicable. A missing register
+  introduction or listing needs no repair. Use the actual fix outcome
+  instead of the removed `staged_changes_stop_the_fix` prediction.
+
 ## 0.11.0
 
 - Migration, patch: the repair of the finding on an id written as a plain word, where the word is

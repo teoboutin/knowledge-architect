@@ -646,11 +646,11 @@ and extension outputs still have consumers. See
   and list those still needing editorial attention. Apply the strict
   rule when the window closes. The mechanical conversion cannot supply
   the judgement needed to name a useful landmark.
-- During migration remove a register index automatically only when
-  its contents match the expected output for that register. Present
-  unexpected contents for examination. Preserve authored introductions.
-  Retain old rendering long enough to make this comparison, including
-  the old command name printed in the banner.
+- Use Git to distinguish recoverable listings from local changes.
+  The original trial compared each listing with the former renderer.
+  A stale committed listing is equally recoverable. Keeping the old
+  renderer solely to delete its output would couple migration to every
+  change in how entries and metadata are read. Retire that renderer.
 - Rename the regeneration command from index to generate. It still
   serves derived files such as the assembled changelog. Account for
   staged generation, guidance and repairs, including the project guide.
@@ -699,10 +699,9 @@ Keep two operations distinct.
 - `cargo klarch migration registers` previews a working tree conversion.
   Add `--apply` to perform the verified changes. A project can use this
   directly without opening a compatibility window. Reserve index.md at
-  the root of each file, directory or plan register. Compare against
-  the former rendering for that particular home, allowing checkout
-  line endings. Leave any unverified contents in place and identify
-  them for the contributor. An archived listing inside a plan and an
+  the root of each file, directory or plan register. Remove clean
+  committed files there. Keep staged changes, local edits, untracked
+  files and paths hidden from Git status for inspection. An archived listing inside a plan and an
   authored introduction remain the project's own files.
 
 Keep compatibility at the checker and inventory boundary. Retire the
@@ -711,3 +710,42 @@ needed. If enforcing the new layout across this branch's earlier
 commits becomes expensive, consider reordering or squashing them near
 integration. That temporary difficulty gives no reason for a permanent
 exception in the checker.
+
+#### Trial and review
+
+All 26 live listings retired. A second preview found none. The checker
+still counted 225 file entries across 55 instances. Tests exercise
+a project with no issue or plan directory, closure and reopening of
+its only plan, and a replay conflict in the assembled changelog.
+
+An independent reviewer tried a declared location with a directory
+register at its own path. Removing the last entry also removed the
+location. The old anchor check demanded a directory Git could never
+retain. Permit an absent location carrying only file or directory
+registers. Keep the check for an obstructing file or missing authored
+home. See `design@model@anchors-are-components-and-locations`.
+
+The first 31 commits on this branch each fail the new history check
+only on the 26 retired paths and the command in the assembled
+changelog banner. Revisit their order and grouping before merge.
+
+### Step 3 — Trial of design identities
+
+Before adding the new kinds, the wildcard design inventory counted 618
+subjects. A separate Markdown scan counted the same number of level-three
+subject headings. Only seven subjects contained a level-four to level-six
+heading outside fenced examples. This makes the migration window important
+even for this project.
+
+Try deriving a group identifier by lowercasing each level-two title,
+replacing runs outside ASCII letters and digits with a single hyphen
+and trimming hyphens at both ends. In this corpus the 89 results are
+unique within each component. Seven coincide with the relative area
+name without the Markdown suffix. In orchestration the group Independent
+investigations yields the existing subject identifier
+`design@orchestration@independent-investigations`.
+
+Six group titles yield single words. Nine of the 40 existing area files
+also have single-word stems. Consider how a tool distinguishes ordinary
+words from incomplete citations before including these names in the
+identifier checks in `path@check@src/check/references/ids.rs`.

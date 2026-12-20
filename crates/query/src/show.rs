@@ -187,7 +187,14 @@ pub fn show(
             let held = if register.shape == crate::model::declared::Shape::Heading && listed(&file)
             {
                 slashed(&file)
-            } else if holds_dir(&home.dir) {
+            } else if holds_dir(&home.dir)
+                || (matches!(
+                    register.shape,
+                    crate::model::declared::Shape::File
+                        | crate::model::declared::Shape::Directory
+                        | crate::model::declared::Shape::Plan
+                ) && !listed(&home.dir))
+            {
                 format!("{}/", slashed(&home.dir))
             } else {
                 "(the tree holds neither shape)".to_string()

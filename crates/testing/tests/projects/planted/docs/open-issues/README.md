@@ -1,3 +1,3 @@
 # Open issues — planted
 
-PLANTED: the `index.md` beside this file is missing, which is a finding of its own.
+One entry per planted defect of an entry's shape, beside one that is well formed.

@@ -882,7 +882,7 @@ fn index_staged_refuses_a_destination_whose_directory_is_not_staged() {
     let manifest = Manifest::load(root).expect("the copy's manifest");
     let mut extensions: Vec<Box<dyn Extension>> = vec![Box::new(ListingNowhere)];
     let outcome = cli::run(
-        cli::Command::Index(cli::IndexArgs { staged: true }),
+        cli::Command::Generate(cli::GenerateArgs { staged: true }),
         &manifest,
         &[],
         &mut extensions,
@@ -1114,7 +1114,7 @@ fn run_hands_index_the_checker_directories() {
     let index = |checker: &[&Path]| {
         let mut extensions: Vec<Box<dyn Extension>> = vec![Box::<ToolLiterals>::default()];
         let code = cli::run(
-            cli::Command::Index(cli::IndexArgs { staged: false }),
+            cli::Command::Generate(cli::GenerateArgs { staged: false }),
             &manifest,
             checker,
             &mut extensions,

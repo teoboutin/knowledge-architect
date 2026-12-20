@@ -1,11 +1,31 @@
-**Generated — do not edit.** `cargo klarch index`
+**Generated — do not edit.** `cargo klarch generate`
 
 ## Next release
 
 ### Migration
 
+#### knowledge-architect-check
+
+- major: Replace matches on `NoNavigationFile` and `NavigationFile`
+  with `ReadmeIsDirectory` and `RetiredIndex` as applicable. A missing register
+  introduction or listing needs no repair. Use the actual fix outcome
+  instead of the removed `staged_changes_stop_the_fix` prediction.
+
+#### knowledge-architect-model
+
+- major: Use register inventories for on-demand listings. The former
+  `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
+  retired. `generated_paths` excludes reserved `register_index_paths`.
+
 #### knowledge-architect
 
+- major: replace `klarch index` with `klarch generate` including
+  for `--staged`. Update scripts and Rust callers of `Command::Index`
+  to use `Command::Generate` and `GenerateArgs`. Retire register indexes
+  with `klarch migration registers --apply` before editing the entries.
+  Update links to those listings. File, directory and plan registers need
+  no introduction or placeholder directory while empty. Individual plans
+  and directory entries still require their README.
 - major: migrate plans in the first upgrade commit even with
   `legacy-records = true`. The old layout and item kinds have retired.
   1. Inventory continuing plans and references to them, including audit inputs.
@@ -16,7 +36,7 @@
      in authored Markdown outside material/. Assign unique slugs to headings
      that other plan documents need to cite.
   4. Update callers to `plan@plans@<id>` or, from plans, `item@<plan>@<slug>`.
-     Regenerate the single plans index with `klarch index`. Check extension inputs
+     Check extension inputs
      for old paths.
 - major: introduce each issue in prose immediately after its title.
   Move the old Summary text there and keep useful further sections. Keep
@@ -56,7 +76,7 @@
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
   Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated
   .knowledge-architect/handbook/ directory. Edit the sources and run
-  `index` to regenerate. The generator retires unlisted handbook files.
+  `generate` to regenerate. The generator retires unlisted handbook files.
   Replace checked citations to native agent instructions. Keep local
   information and operation state ignored. Verify startup in each harness.
 - major: retire `worklist`, its arguments and `search-whole-for`.
@@ -102,19 +122,25 @@
   it. Move any prose already at docs/assumptions.md or under docs/assumptions/ elsewhere unless it
   is meant as the home. Then add the empty home at the root, either docs/assumptions.md holding a
   level-one `# Assumptions` title and an introduction, or a docs/assumptions/ directory whose
-  README.md holds them and links each subject file. Run `index`, then `check`.
+  README.md holds them and links each subject file. Run `generate`, then `check`.
 - major: `commits` judges every commit of its range with the current checker, so a commit
   that still spells `**Constrains:**` or lacks the assumptions home is a finding. Put the version
   pin, the relabelled lists and the new home in the first commit of the branch that upgrades, and
   run `check --staged` before committing it.
+
+#### knowledge-architect-create
+
+- major: Remove expectations of empty file register and plan
+  directories from callers of project and component creation. Their
+  introductions are optional and no listings are generated.
 
 ### New features
 
 #### knowledge-architect
 
 - minor: preview retirement of generated register indexes with
-  `klarch migration registers`. Repeat with `--apply` to remove matching
-  working files. Inspect any files that differ from their former listing.
+  `klarch migration registers`. Repeat with `--apply` to remove clean
+  committed listings. Inspect any files with local changes.
   The command leaves the Git index untouched and exits with status 1 when
   files need attention.
 - minor: use `show` on a register reference to list its entries or on a wildcard register reference for counts by component.

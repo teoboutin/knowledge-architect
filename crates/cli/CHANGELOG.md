@@ -8,9 +8,17 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: replace `klarch index` with `klarch generate` including
+  for `--staged`. Update scripts and Rust callers of `Command::Index`
+  to use `Command::Generate` and `GenerateArgs`. Retire register indexes
+  with `klarch migration registers --apply` before editing the entries.
+  Update links to those listings. File, directory and plan registers need
+  no introduction or placeholder directory while empty. Individual plans
+  and directory entries still require their README.
+
 - New features, minor: preview retirement of generated register indexes with
-  `klarch migration registers`. Repeat with `--apply` to remove matching
-  working files. Inspect any files that differ from their former listing.
+  `klarch migration registers`. Repeat with `--apply` to remove clean
+  committed listings. Inspect any files with local changes.
   The command leaves the Git index untouched and exits with status 1 when
   files need attention.
 
@@ -24,7 +32,7 @@ Versions with no category and no class: 0.1.0.
      in authored Markdown outside material/. Assign unique slugs to headings
      that other plan documents need to cite.
   4. Update callers to `plan@plans@<id>` or, from plans, `item@<plan>@<slug>`.
-     Regenerate the single plans index with `klarch index`. Check extension inputs
+     Check extension inputs
      for old paths.
 
 - Migration, major: introduce each issue in prose immediately after its title.
@@ -66,7 +74,7 @@ Versions with no category and no class: 0.1.0.
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
   Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated
   .knowledge-architect/handbook/ directory. Edit the sources and run
-  `index` to regenerate. The generator retires unlisted handbook files.
+  `generate` to regenerate. The generator retires unlisted handbook files.
   Replace checked citations to native agent instructions. Keep local
   information and operation state ignored. Verify startup in each harness.
 - Migration, major: retire `worklist`, its arguments and `search-whole-for`.
@@ -134,7 +142,7 @@ Versions with no category and no class: 0.1.0.
   it. Move any prose already at docs/assumptions.md or under docs/assumptions/ elsewhere unless it
   is meant as the home. Then add the empty home at the root, either docs/assumptions.md holding a
   level-one `# Assumptions` title and an introduction, or a docs/assumptions/ directory whose
-  README.md holds them and links each subject file. Run `index`, then `check`.
+  README.md holds them and links each subject file. Run `generate`, then `check`.
 - Migration, major: `commits` judges every commit of its range with the current checker, so a commit
   that still spells `**Constrains:**` or lacks the assumptions home is a finding. Put the version
   pin, the relabelled lists and the new home in the first commit of the branch that upgrades, and

@@ -261,7 +261,6 @@ fn frontmatter_outside_the_subset_is_reported_and_a_register_declaring_none_refu
     present.push("notes".to_string());
     present.push("notes/readings".to_string());
     present.push("notes/readings/README.md".to_string());
-    present.push("notes/readings/index.md".to_string());
     present.push("notes/readings/a-reading.md".to_string());
     let model = Model::from_documents(vec![(
         PathBuf::from("notes/readings/a-reading.md"),
@@ -300,7 +299,6 @@ fn a_reading(extra: &str) -> (Manifest, Vec<String>) {
         "notes",
         "notes/readings",
         "notes/readings/README.md",
-        "notes/readings/index.md",
         "notes/readings/a-reading.md",
     ] {
         present.push(p.to_string());

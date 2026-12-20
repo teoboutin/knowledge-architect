@@ -204,14 +204,14 @@ names, puts the binary first only by chance.
 
 ### Every writer of the assembled changelog refuses, writing nothing, over a file at its path without the generated header and while the file would omit what a changelog crate holds `##assembled-file-not-overwritten`
 
-`cargo klarch index`, `cargo klarch index --staged`, `cargo klarch check --fix` and the hook of a
+`cargo klarch generate`, `cargo klarch generate --staged`, `cargo klarch check --fix` and the hook of a
 tree-changing history command, over each new commit's tree, per
 `design@check@check-publishes-the-generated-files-of-a-commit`, each refuse to write the assembled
 changelog, and write no byte of any generated file, where:
 
 - a file at its path, in the tree the writer writes, does not open with the generated header, since
   that file is what the project wrote, per
-  `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`; `index --staged`
+  `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`; `generate --staged`
   reads it from the staged blob;
 - a changelog holds a line the parse could not read, or an entry the assembled changelog has no
   place for: one with no tag in a version `[changelog] unclassed` does not list, one whose category
@@ -235,7 +235,7 @@ it, as a generated file is never written over a model that misses what the tree 
 leave out, so it stops no writer, and its own finding stands, per `design@check@changelog-opt-in`.
 
 Each refusal names its repair. The generated-files check's finding over a file at the path that
-lacks the header names the repair the writers accept, moving that file away, and never `index`,
+lacks the header names the repair the writers accept, moving that file away, and never `generate`,
 which would refuse, per `design@check@finding-names-the-repair`. The three writers refuse by one
 function of `model`, over the parsed changelogs and the texts the gathering already reads of each
 generated path, so no writer refuses what another would write over.

@@ -105,7 +105,7 @@ fn inventory(
     let mut homes = Vec::new();
     for (_, register, home) in anchors.instances() {
         if matches!(register.shape, Shape::File | Shape::Directory | Shape::Plan)
-            && listed_index(manifest.root(), &home.index, facts, staged)
+            && facts.present.contains(&home.index)
         {
             report.indexes.insert(home.index);
         }
@@ -229,8 +229,7 @@ fn inventory(
     Ok(report)
 }
 
-/// Only a match against the rendering for this home authorizes removal.
-/// A shared banner alone cannot distinguish a generated file from an edited one.
+/// Committed listings can be recovered from Git. Preserve local changes.
 #[derive(Debug, Default)]
 pub struct RegisterMigration {
     /// Whether verified files were removed.
@@ -257,21 +256,29 @@ pub fn migrate_registers(
     }
     let model =
         Model::build(manifest, checker).map_err(|e| format!("cannot read the project: {e}"))?;
-    let facts = survey(manifest, &model).map_err(|e| format!("cannot survey the project: {e}"))?;
+    let root = manifest.root();
+    // Status paths are relative to the repository even for a nested project.
+    let prefix = crate::git::worktree_prefix(root).map_err(|e| e.to_string())?;
+    let mut protected = crate::git::worktree_clean(root).map_err(|e| e.to_string())?;
+    protected.extend(crate::git::hidden_index_entries(root).map_err(|e| e.to_string())?);
+    let protected: BTreeSet<_> = protected.into_iter().collect();
     let mut report = RegisterMigration {
         applied: apply,
         ..Default::default()
     };
-    for (path, expected) in crate::model::generated::file_register_indexes(
-        &model,
-        manifest,
-        &facts.present,
-        &facts.directories,
-    ) {
-        if !listed_index(manifest.root(), &path, &facts, false) {
+    let reserved = crate::model::generated::register_index_paths(manifest, model.listing());
+    for path in reserved {
+        if !model.listing().iter().any(|p| p.starts_with(&path)) {
             continue;
         }
-        match retire_index(manifest.root(), &path, &expected, apply) {
+        let name = format!("{prefix}{}", slashed(&path));
+        if model.untracked().contains(&path) || protected.contains(name.as_bytes()) {
+            report
+                .retained
+                .insert(path, "uncommitted or hidden from Git status".into());
+            continue;
+        }
+        match retire_index(root, &path, apply) {
             Ok(()) => {
                 report.verified.insert(path);
             }
@@ -283,18 +290,7 @@ pub fn migrate_registers(
     Ok(report)
 }
 
-// Git still lists a working file removed since staging. A staged inventory
-// never consults the checkout, even for an apparently missing file.
-fn listed_index(root: &Path, path: &Path, facts: &Survey, staged: bool) -> bool {
-    (facts.present.contains(path) || facts.links.iter().any(|link| link.rel == path))
-        && (staged
-            || !root
-                .join(path)
-                .symlink_metadata()
-                .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound))
-}
-
-fn retire_index(root: &Path, path: &Path, expected: &str, apply: bool) -> Result<(), String> {
+fn retire_index(root: &Path, path: &Path, apply: bool) -> Result<(), String> {
     let mut file = root.to_path_buf();
     for part in path.components() {
         let std::path::Component::Normal(name) = part else {
@@ -308,10 +304,6 @@ fn retire_index(root: &Path, path: &Path, expected: &str, apply: bool) -> Result
     }
     if !file.is_file() {
         return Err("expected a regular file".into());
-    }
-    let contents = std::fs::read_to_string(&file).map_err(|e| e.to_string())?;
-    if !crate::currency::current(&contents, expected) {
-        return Err("contents differ from the former listing for this register".into());
     }
     if apply {
         std::fs::remove_file(file).map_err(|e| e.to_string())?;

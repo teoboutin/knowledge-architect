@@ -9,13 +9,12 @@ How create is built, and why.
 Pin the creating binary's version in the manifest. Use its declared
 command in a single AGENTS.md introduction per
 `design@methodology@root-introduction`. Every Component gets its README
-and register homes. A scoped instruction file would give a second home to
+and required heading homes. File and directory registers need no placeholders. A scoped instruction file would give a second home to
 contracts already kept with the API or design. Keep the root entry
 independent of worker selection per `design@check@shared-entry`.
 
 After writing the documents, run the same generation and checks as
-`check --fix`. Outside Git with `--vcs none`, stop before generating
-indexes because both generation and checking need the Git listing per
+`check --fix`. Outside Git with `--vcs none`, stop before regeneration because both generation and checking need the Git listing per
 `design@git@failed-git-is-an-error`.
 
 Write exact anchored rules for .knowledge-architect/local.md, state and
@@ -37,8 +36,7 @@ before the first check passes.
 
 The rival, `check --fix` creating the missing documents, is out on
 `design@check@safe-fix-definition`: a README is hand-written. The
-list of what is written is not a second list: it is `Manifest::required_documents`, the register
-homes `Anchors::of` gives, and the plans directory's README by the rule the check uses for it, so a
+list of required documents and heading homes follows the manifest, so a
 change of what a Component carries reaches `init` with no edit to it, per
 `principle@one-computation-per-answer`. What each document starts with is
 `design@model@nothing-of-a-project-is-compiled-in`'s.
@@ -103,9 +101,7 @@ and collision rules as other anchors.
 
 `init` reads no input. It refuses, exit 2, having written nothing, on anything at the manifest's
 path, a name the manifest's parse complains of, a destination that is not a regular file or lies
-under one, an ambiguous managed introduction, two destinations that overlap, an `index.md`
-already at a generated path, whose text the index writer would replace without this tool having
-generated it, a PATH that lies under a file, is a dangling symlink or lies in a `.git`
+under one, an ambiguous managed introduction, two destinations that overlap, a PATH that lies under a file, is a dangling symlink or lies in a `.git`
 directory, a PATH or a Component git ignores, whose files the check would read as missing with no
 repair but the rule, and the refusals of git, of the project's name and of `--rust`; once every
 file is written it prints the absolute root and one line per file. Keep authored documents and refuse ambiguous ownership before writing per
@@ -149,8 +145,8 @@ The rule over PATH and `--vcs <git|none>`:
 | PATH | no `--vcs` | `--vcs git` | `--vcs none` |
 | --- | --- | --- | --- |
 | inside a worktree | no `git init` | `git init` at PATH, unless PATH holds `.git` | no `git init` |
-| outside, new or empty | `git init` | `git init` | no `git init`; the agent files, no index, no check |
-| outside, holding files | refused, exit 2 | `git init` | no `git init`; the agent files, no index, no check |
+| outside, new or empty | `git init` | `git init` | no `git init`; the agent files, no generation, no check |
+| outside, holding files | refused, exit 2 | `git init` | no `git init`; the agent files, no generation, no check |
 
 `--vcs` is `cargo init`'s flag, per `design@create@init-follows-cargo-init`, restricted to `git` and
 `none` of the five values cargo 1.98.0 takes, `git`, `hg`, `pijul`, `fossil` and `none`: the

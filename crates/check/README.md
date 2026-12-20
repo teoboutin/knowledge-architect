@@ -123,7 +123,7 @@ names it from the anchor above it, as `path@<parent-anchor>@<dir>/`, per
 in angle brackets, as `path@*@<path>`, per `design@model@a-reference-is-live-in-every-prose`: a span
 with an empty id is malformed.
 `registers` judges the shape of what each anchor carries: a file
-register's README, index, groups and entry shapes, and a directory home's links. A check the tree
+register's optional introduction, reserved paths, groups and entry shapes, and a directory home's links. A check the tree
 gives no input to is printed as not run rather than counted. There is no way to select a subset:
 the checks cross the phases, and a run over a passing tree costs under a second. The argument is
 `design@check@no-check-selected`.
@@ -166,7 +166,7 @@ Workflow = ["methodology"]
   outside the walk: each version, then each category, then each crate, then its entries, per
   `design@model@assembled-changelog-layout`. Its path is no other generated path, no path of the
   installer's namespace, and not a crate's own changelog, per
-  `design@model@assembled-path-taken-by-no-other-file`. `index`, `index --staged` and `check --fix` write
+  `design@model@assembled-path-taken-by-no-other-file`. `generate`, `generate --staged` and `check --fix` write
   it, and refuse, writing nothing, over a file at its path without the generated header, and while
   the file would omit what a changelog crate holds: a line of no grammar, an entry it has no place
   for, one with no tag in a version `unclassed` does not list or one whose category is not declared
@@ -177,11 +177,11 @@ Workflow = ["methodology"]
   `design@model@assembled-changelog-from-two-crates`, and a file at the path that opens with the
   generated header is a finding, per `design@check@generated-header-at-an-unassembled-path`.
 
-`index`, `index --staged` over the staged tree, `check --fix`, `new-component` and a writing
+`generate`, `generate --staged` over the staged tree, `check --fix`, `new-component` and a writing
 command of an extension run the first three phases too, and
 write no generated file while one of them holds anything; `init`, which writes where no project
 exists yet, checks every destination before its first write instead, and writes the indexes only
-once the three phases find nothing. `index` and an extension's command refuse
+once the three phases find nothing. `generate` and an extension's command refuse
 with exit 2; `check --fix` prints the stopped report and exits 1, with nothing written: an index generated over an incomplete model lists rows nobody asked for.
 
 **`check --fix` applies the safe fixes `design@check@fix-scope` admits, then runs the check**, per
@@ -198,20 +198,20 @@ Review other findings before changing any project input.
 - **A partial commit's mismatch is refused**, per `design@check@fix-refusal-mixed-state`. Where the
   index differs from HEAD, and a generated
   file `--fix` would write differs from the one the tree git's index would commit needs, `--fix`
-  writes no generated file and names each such file, with the two repairs: `index --staged`, then
-  `check --staged`, to commit the staged changes; `index`, to fix the working tree as a whole.
+  writes no generated file and names each such file, with the two repairs: `generate --staged`, then
+  `check --staged`, to commit the staged changes; `generate`, to fix the working tree as a whole.
   Staged with a partial commit, the files `--fix` writes would make a commit whose tree fails. A
-  file already current on disk is not written, so it is not refused, and after `index` the run
+  file already current on disk is not written, so it is not refused, and after `generate` the run
   writes nothing and refuses nothing. The refusal comes before the first write, so it exits 2.
   Where no staged tree is there to commit, an unmerged index, a staged tree holding no manifest or
   one stopped in phases 1 to 3, `--fix` compares nothing and runs; any other failure to compute the staged side,
   such as an extension that cannot prepare over a snapshot, refuses the same way, naming it.
 - **`--fix` with `--staged` is refused** while parsing, exit 2: `--fix` repairs the working tree.
-  For the staged tree, run `index --staged`, then `check --staged`.
+  For the staged tree, run `generate --staged`, then `check --staged`.
 - **An upgrade that removes a shipped file leaves its deletion to stage.** The install deletes the
   file, git still lists it, and the last phase reports the deletion as not staged, after the
   generated files are written. Stage it with `git add`: no fix touches git.
-- A write that fails exits 2 when nothing was written yet, and 1 after any write, as `index` does.
+- A write that fails exits 2 when nothing was written yet, and 1 after any write, as `generate` does.
 - `--fix` belongs to `check` alone. `commits` judges history and takes no `--fix`, and the gates
   run `check` without it, so continuous integration judges the tree as committed.
 
@@ -306,8 +306,8 @@ three spaces in, followed by a space or a tab and text. A setext heading, a head
 block-quote marker on its line, and a heading with no text are reported in any markdown document,
 per `design@model@headings-open-with-hash-marks`.
 
-A **file register** takes no `level`. It keeps one file per entry under `<dir>/`, beside a
-hand-written `README.md`, a generated `index.md` and an optional `register.toml` declaring the
+A **file register** takes no `level`. It keeps one file per entry under `<dir>/`, beside an
+optional `README.md` and an optional `register.toml` declaring the
 group subdirectories. An entry opens with frontmatter carrying each declared metadata key, then a
 level-one title, then the declared sections.
 
@@ -322,8 +322,8 @@ which holds what a reader fixing the issue needs and a reader judging it against
 does not; the check reports a heading of level two or one after it, since `show
 --without-supplement` and the record search give the entry up to that heading alone.
 
-A **directory register** keeps one directory per entry under `<dir>/`, beside a hand-written
-`README.md` and a generated `index.md`. Each entry directory holds a `README.md`, the entry's
+A **directory register** keeps one directory per entry under `<dir>/`, beside an optional
+`README.md`. Each entry directory holds a `README.md`, the entry's
 document, which owes a level-one title, beside the files of what it carries, and holds no
 subdirectory and no `register.toml`. Each entry is an anchor named by its basename, cited as a
 whole `<register>@<parent>@<id>`, the parent being the anchor that carries the home, and it carries
@@ -357,8 +357,7 @@ arguments are `design@model@registers-are-declared` and
 
 ## Plan documents
 
-The anchor `plans` lives at docs/plans. Keep a README and generated index
-there, with one directory per plan. Give each plan a unique identifier
+The anchor `plans` lives at docs/plans. Create a directory for each plan. The plans introduction is optional. Give each plan a unique identifier
 and a README with a level-one title. Organize further Markdown documents
 as the work requires.
 
@@ -404,7 +403,7 @@ cargo klarch commits origin/main..HEAD   # the branch's own commits
 ```
 
 `commits` reads everything from each commit's own tree through git objects — the manifest, the
-documents, the generated indexes, every file an extension reads — so a message is judged against the tree it
+documents, the generated files, every file an extension reads — so a message is judged against the tree it
 was written against, byte for byte and cleaned of nothing, per
 `design@check@message-judged-byte-for-byte`. **A commit whose tree does not load or carries findings
 fails the run**, the range's last commit included, with its tree's findings named by the commit and
@@ -421,11 +420,11 @@ commits in origin/main..HEAD: 2 commits, 1 passed, 1 failed
 ```
 
 A generated file that two or more commits of the range fail on gets one more line in the block,
-naming the file and the repair that reaches each of them, since `index` at the tip rewrites the
+naming the file and the repair that reaches each of them, since `generate` at the tip rewrites the
 last commit's file alone:
 
 ```
-  docs/open-issues/index.md: 3 commits fail on this generated file; regenerate it at each of them and fold each regeneration into its commit
+  CHANGELOG.md: 3 commits fail on this generated file; regenerate it at each of them and fold each regeneration into its commit
 ```
 
 The checker that judges every commit is the one built from the working tree, so a branch

@@ -1,4 +1,4 @@
-//! The generated files are current: each extension's, the register indexes, and the assembled
+//! The generated files are current: each extension's and the assembled
 //! changelog.
 //!
 //! A generated file that drifts is worse than no generated file: thaum's `bumping-rules` skill
@@ -17,7 +17,7 @@ use self::finding::{GeneratedFinding, GeneratedRepair};
 
 use crate::currency::{current, lf};
 use crate::extension::Generated;
-use crate::model::generated;
+
 use crate::model::Manifest;
 use crate::model::Model;
 use crate::model::{Fix, Found};
@@ -25,13 +25,7 @@ use crate::Finding;
 
 use super::{Inputs, Judged};
 
-/// Compare each generated file with what it would be generated as now: every file an
-/// extension generates, then one index per file-register instance, then the assembled changelog
-/// where one is assembled.
-///
-/// An extension's files arrive already rendered, because only the extension can render them;
-/// the file-register indexes are rendered here, so a caller handing in no extension still has
-/// every listing compared.
+/// Compare the extension outputs and the assembled changelog.
 pub(crate) fn check(
     model: &Model,
     manifest: &Manifest,
@@ -50,22 +44,7 @@ pub(crate) fn check(
             &mut findings,
         );
     }
-    for (rel, expected) in
-        generated::file_register_indexes(model, manifest, inputs.present, inputs.directories)
-    {
-        compare(
-            &rel,
-            &expected,
-            inputs,
-            GeneratedRepair::Index,
-            true,
-            &mut findings,
-        );
-    }
-    // The assembled changelog, where one is assembled, is missing or out of date as an index is,
-    // and its repair is the one the register indexes name for the tree judged; but over a file
-    // the writers refuse to replace, one with no generated header or not text, the repair moves
-    // it away first, since `index` refuses until then, per `design@check@finding-names-the-repair`.
+    // A hand-written changelog must be moved aside before generation.
     if let Some((rel, expected)) = crate::model::changelog::assembled_file(manifest, model) {
         let hand_written = inputs.generated_unreadable.contains(&rel)
             || inputs
@@ -155,20 +134,13 @@ pub(crate) fn check(
     findings
 }
 
-/// The repair of a file-register index that is missing or out of date, which the registers'
-/// finding on a missing index names too, so the two findings on one file name one repair.
-///
-/// It names the repair and no cause, per `design@check@finding-names-the-repair`: a hand edit,
-/// an upgrade of the checker and a branch that changes the generator all leave an index out of
-/// date, and the repair is the same for each. The tree the run judges decides the command:
-/// `index` writes the working tree and leaves the index as it was, so under `check --staged` it
-/// would leave the finding standing, and `index --staged` is the repair there. A commit's file
-/// is repaired by a history edit, whose step is `index`.
+/// Choose the writer for the tree judged. Under a staged check, repairing
+/// the working copy alone would leave the finding standing.
 pub(crate) fn index_repair(context: &crate::model::RenderContext) -> String {
     let command = &context.command;
     match context.judged {
-        Judged::WorkingTree | Judged::Commit => format!("run `{command} index`"),
-        Judged::Index => format!("run `{command} index --staged`"),
+        Judged::WorkingTree | Judged::Commit => format!("run `{command} generate`"),
+        Judged::Index => format!("run `{command} generate --staged`"),
     }
 }
 
@@ -274,15 +246,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_run_with_no_extension_still_judges_the_file_register_indexes() {
+    fn register_indexes_are_no_longer_generated() {
         use crate::model::Manifest;
         use std::collections::{HashMap, HashSet};
         use std::path::PathBuf;
-
-        let text =
-            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
-             [walk]\nskip-dirs = []\nskip-files = []\n\n\
-             ";
+        let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n[walk]\nskip-dirs = []\nskip-files = []\n";
         let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
         let model = Model::from_documents(Vec::new());
         let committed = HashMap::new();
@@ -310,23 +278,13 @@ mod tests {
             .iter()
             .map(|f| f.location())
             .collect();
-        // The issue instance's index, and nothing an extension would have generated.
-        assert_eq!(found, vec!["docs/open-issues/index.md".to_string()]);
+        assert!(found.is_empty());
     }
 
-    /// The findings on an issue instance's index, over a listing of `present` with the issue
-    /// directory, no generated file read, and the files of `unreadable` found and not read.
+    /// Exercise the generated-file comparison independently of the generator.
     fn on_the_index(present: &[&str], unreadable: &[&str]) -> Vec<Finding> {
-        use crate::model::Manifest;
         use std::collections::{HashMap, HashSet};
         use std::path::PathBuf;
-
-        let text =
-            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
-             [walk]\nskip-dirs = []\nskip-files = []\n\n\
-             ";
-        let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
-        let model = Model::from_documents(Vec::new());
         let committed = HashMap::new();
         let configs = HashMap::new();
         let present: HashSet<PathBuf> = present.iter().map(PathBuf::from).collect();
@@ -350,7 +308,16 @@ mod tests {
             local_document_committed: false,
             compare_entry: true,
         };
-        check(&model, &manifest, &inputs, &[])
+        let mut findings = Vec::new();
+        compare(
+            Path::new("docs/changes.md"),
+            "expected",
+            &inputs,
+            GeneratedRepair::Index,
+            true,
+            &mut findings,
+        );
+        findings
     }
 
     /// The claim: a generated file the caller holds no text for is told apart by the listing and
@@ -365,7 +332,7 @@ mod tests {
     /// built with the fix the others carry fails.
     #[test]
     fn a_generated_file_not_read_is_named_by_what_the_listing_holds() {
-        let index = "docs/open-issues/index.md";
+        let index = "docs/changes.md";
         let repair = GeneratedRepair::Index;
         let cases = [
             (
@@ -375,7 +342,7 @@ mod tests {
                     repair: repair.clone(),
                 },
                 "the generated file is missing",
-                "run `klarch index`",
+                "run `klarch generate`",
             ),
             (
                 vec![index],
@@ -384,7 +351,7 @@ mod tests {
                     repair: repair.clone(),
                 },
                 "the generated file is missing",
-                "run `klarch index`",
+                "run `klarch generate`",
             ),
             (
                 vec![index],
@@ -393,16 +360,16 @@ mod tests {
                     repair: repair.clone(),
                 },
                 "the generated file cannot be read as UTF-8 text",
-                "run `klarch index`",
+                "run `klarch generate`",
             ),
             (
-                vec![index, "docs/open-issues/index.md/a.md"],
+                vec![index, "docs/changes.md/a.md"],
                 vec![],
                 GeneratedFinding::Directory {
                     repair: repair.clone(),
                 },
                 "a directory stands where the generated file belongs",
-                "move out what the directory holds, then remove it, then run `klarch index`",
+                "move out what the directory holds, then remove it, then run `klarch generate`",
             ),
         ];
         for (present, unreadable, kind, what, action) in cases {
@@ -436,7 +403,7 @@ mod tests {
     /// it gave it, `index` in the form the tree judged takes under the declared command, and, over
     /// an assembled changelog the writers refuse to replace, the file moved away before `index`; a
     /// directory in the file's place puts its removal first. Mutations: `GeneratedRepair::Index`
-    /// rendered as `run `klarch index`` whatever the context, and the move made to follow `index`,
+    /// rendered as `run `klarch generate`` whatever the context, and the move made to follow `index`,
     /// each fail.
     #[test]
     fn the_repair_is_the_writer_s_under_the_context() {
@@ -457,16 +424,16 @@ mod tests {
         );
         assert_eq!(
             action(GeneratedRepair::Index, &staged),
-            "run `cargo klarch index --staged`"
+            "run `cargo klarch generate --staged`"
         );
         assert_eq!(
             action(GeneratedRepair::Index, &commit),
-            "run `cargo klarch index`"
+            "run `cargo klarch generate`"
         );
         assert_eq!(
             action(GeneratedRepair::MoveAwayThenIndex, &staged),
             "move the file away, or set `[changelog] assembled` to another path, then run \
-             `cargo klarch index --staged`: a file without the generated header is not this \
+             `cargo klarch generate --staged`: a file without the generated header is not this \
              tool's to replace"
         );
         assert_eq!(
@@ -475,7 +442,7 @@ mod tests {
             }
             .texts(&commit)
             .1,
-            "move out what the directory holds, then remove it, then run `cargo klarch index`"
+            "move out what the directory holds, then remove it, then run `cargo klarch generate`"
         );
     }
 

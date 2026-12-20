@@ -38,7 +38,7 @@ pub fn render(outcome: &Outcome) -> ExitCode {
             if report.verified.is_empty() && report.retained.is_empty() {
                 outln!("No register indexes to migrate.");
             } else if !report.applied && !report.verified.is_empty() {
-                outln!("Repeat with --apply to remove verified indexes.");
+                outln!("Repeat with --apply to remove clean committed indexes.");
             }
             ExitCode::from(u8::from(!report.retained.is_empty()))
         }
@@ -315,7 +315,7 @@ fn index(outcome: &IndexOutcome) -> ExitCode {
     }
     for rel in &outcome.out_of_date {
         outln!(
-            "{:<40} the working copy is out of date for the working tree: `{} index` rewrites it",
+            "{:<40} the working copy is out of date for the working tree: `{} generate` rewrites it",
             slashed(rel),
             outcome.command
         );
@@ -615,7 +615,7 @@ mod tests {
                     },
                 ),
             ],
-            shared_generated: vec![("docs/open-issues/index.md".into(), 3)],
+            shared_generated: vec![("CHANGELOG.md".into(), 3)],
             findings: Vec::new(),
             context: Default::default(),
         };
@@ -623,7 +623,7 @@ mod tests {
             commit_lines(&outcome),
             "  aaaaaaa passed\n  bbbbbbb failed: its tree stops at phase 2 with 2 finding(s); its \
              message was judged against nothing; it cites the branch's commits by SHA 1 time(s)\n  \
-             docs/open-issues/index.md: 3 commits fail on this generated file; regenerate it at \
+             CHANGELOG.md: 3 commits fail on this generated file; regenerate it at \
              each of them and fold each regeneration into its commit\n"
         );
     }

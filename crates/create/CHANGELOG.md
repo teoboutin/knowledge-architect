@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Remove expectations of empty file register and plan
+  directories from callers of project and component creation. Their
+  introductions are optional and no listings are generated.
+
 ## 0.11.0
 
 - Migration, major: every plan document is a directory. A spec `docs/plans/specs/<id>.md`, in a group

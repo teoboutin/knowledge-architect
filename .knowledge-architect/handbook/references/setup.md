@@ -10,8 +10,14 @@ version produced it before relying on version-specific advice.
 Keep standing project instructions in the repository. Disable autonomous
 harness memory for contracts that could change unnoticed. When upgrading
 from docs/plans/milestones/ or docs/plans/specs/, follow the release's
-plan migration instructions before regenerating indexes. Move each
-continuing plan separately, even with legacy record support enabled.
+plan migration instructions. Move each continuing plan separately,
+even with legacy record support enabled.
+
+For projects with generated register listings, preview their retirement
+with `cargo klarch migration registers`. Update links and repeat with
+`--apply` to remove clean committed listings. Check any remaining local
+changes. Use `cargo klarch show register@plans@plan` to list plans and
+`cargo klarch issues` to find issues.
 
 ## Choose a starting point
 
@@ -29,7 +35,7 @@ separate empty location. To use its command in your project,
    .cargo/config.toml. Reconcile any existing maintenance commands.
 2. In knowledge-architect.toml set the project command to `cargo klarch`
    and checker-version to the release pinned by xtask.
-3. Run `cargo klarch index` and `cargo klarch check` from the workspace.
+3. Run `cargo klarch generate` and `cargo klarch check` from the workspace.
    Inspect generated changes and commit the workspace lockfile.
 
 Use `klarch init` without `--rust` for the documentation layout alone.
@@ -91,7 +97,7 @@ Distinguish mechanical conversion from judgement. For instance, inventory
 old rejected alternatives and references, then ask which tradeoffs explain
 a current choice. Use `cargo klarch migration` during the compatibility
 window. Inspect converted material and repair references before retiring
-a legacy home. Run `cargo klarch index`, inspect differences and run
+a legacy home. Run `cargo klarch generate`, inspect differences and run
 `cargo klarch check`. Verify affected behaviour from the consumer's side.
 Reread the generated introduction and changed methods you are using.
 A session already in progress may still be following the previous

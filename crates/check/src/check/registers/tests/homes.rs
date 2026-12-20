@@ -1,5 +1,5 @@
-//! The tests of the register homes: the shape each register's home takes, its README and its
-//! index, its subdocuments, its groups and its options file, and the generated files beside it.
+//! The tests of the register homes: the shape each register's home takes, its optional
+//! introduction and its retired index, its subdocuments, its groups and its options file.
 
 use super::*;
 
@@ -14,7 +14,6 @@ fn a_component_carrying_every_home_reports_nothing() {
 #[test]
 fn each_missing_home_is_reported_at_the_path_it_belongs_at() {
     let manifest = declaring("");
-    // Every home but the issue directory, so exactly one finding is owed.
     let what = |kind: &TreeFinding| kind.texts(&RenderContext::default()).0;
     let no_heading_home = |register: &str, dir: &str| TreeFinding::NoHeadingHome {
         anchor: "a-project".to_string(),
@@ -22,21 +21,15 @@ fn each_missing_home_is_reported_at_the_path_it_belongs_at() {
         file: PathBuf::from(format!("{dir}.md")),
         dir: PathBuf::from(dir),
     };
+    // An empty file register's directory may be absent until its first entry, which a fresh
+    // checkout shows once its last issue is closed: no finding is owed.
     let mut present = all_of("");
     present.retain(|p| !p.starts_with("docs/open-issues"));
     let found = tree_findings(&manifest, &present);
-    let kind = TreeFinding::NoFileHome {
-        anchor: "a-project".to_string(),
-        register: "issue".to_string(),
-    };
-    assert_eq!(found, [("docs/open-issues".to_string(), kind.clone())]);
-    // This finding's text and the next ones', which each variant renders from its bricks,
-    // are internal, and are compared whole here as a unit of the renderer.
-    assert_eq!(
-        what(&kind),
-        "the anchor `a-project` carries no issue directory"
-    );
-    // The goals home is required of the root, which carries the register `goal` alone.
+    assert!(found.is_empty(), "{found:#?}");
+    // The goals home is required of the root, which carries the register `goal` alone. This
+    // finding's text and the next one's, which each variant renders from its bricks, are
+    // internal, and are compared whole here as a unit of the renderer.
     let mut present = all_of("");
     present.retain(|p| p != "docs/goals.md");
     let found = tree_findings(&manifest, &present);
@@ -92,29 +85,188 @@ fn the_retired_file_shape_of_a_file_register_is_named_as_what_it_was() {
     );
 }
 
+/// The findings of this family alone over a listing, its documents and its options, each as its
+/// location and its kind, under `manifest`: the earlier phases are not run, so a test of the
+/// reserved paths does not depend on what phase 2 asks of the same tree.
+fn shapes_over<S: AsRef<str>>(
+    manifest: &Manifest,
+    present: &[S],
+    model: Model,
+) -> Vec<(String, RegistersFinding)> {
+    let present: HashSet<PathBuf> = present.iter().map(|p| PathBuf::from(p.as_ref())).collect();
+    let directories = crate::check::testing::implied_directories(&present);
+    let inputs = Inputs {
+        committed: &HashMap::new(),
+        configs: &HashMap::new(),
+        configs_not_text: &HashSet::new(),
+        generated_unreadable: &HashSet::new(),
+        present: &present,
+        directories: &directories,
+        outside: &[],
+        ignored: &HashSet::new(),
+        tracked_and_ignored: &[],
+        refused: &[],
+        links: &[],
+        worktrees_ignored: true,
+        local_document_ignored: None,
+        local_document_committed: false,
+        compare_entry: true,
+    };
+    registers_of(&check(&model, manifest, &inputs).0)
+}
+
+/// The claim: a file register's introduction is optional, so a home holding an entry and no
+/// README is judged by its entries alone. Mutation: `reserved` reporting a README that is not
+/// there, caught.
 #[test]
-fn a_file_register_owes_a_readme_and_an_index_and_neither_stands_in_for_the_other() {
+fn a_file_register_without_an_introduction_owes_none() {
     let manifest = declaring("");
-    for (missing, file) in [
-        ("docs/open-issues/README.md", NavigationFile::Readme),
-        ("docs/open-issues/index.md", NavigationFile::Index),
+    let mut present = all_of("");
+    present.retain(|p| p != "docs/open-issues/README.md");
+    present.push("docs/open-issues/an-issue.md".to_string());
+    let model = Model::from_documents(vec![(
+        PathBuf::from("docs/open-issues/an-issue.md"),
+        "---\nkind: defect\n---\n# An issue\n\nWhy it matters.\n".to_string(),
+    )]);
+    let found = shapes_over(&manifest, &present, model);
+    assert!(found.is_empty(), "{found:#?}");
+}
+
+/// The claims: a directory standing where a file, directory or plan register's introduction
+/// would be is one finding, whichever mode, naming its removal and no second finding reading it
+/// as a group; and the statement names the path. Mutations: `reserved`'s README test given
+/// `if false {`, and `directory_contents`'s skip `if *path == home.readme || *path ==
+/// home.index {` given `if *path == home.index {`, each caught.
+#[test]
+fn a_directory_at_the_introduction_s_path_is_refused() {
+    let legacy = declaring_full("", "legacy-records = true\n", "[]", "[]", "[]", "[]");
+    for (readme, register) in [
+        ("docs/open-issues/README.md", "issue"),
+        ("docs/plans/README.md", "plan"),
     ] {
-        let mut present = all_of("");
-        present.retain(|p| p != missing);
-        let found = kinds_over(&manifest, &present, Model::from_documents(Vec::new()), &[]);
-        let kind = RegistersFinding::NoNavigationFile {
-            register: "issue".to_string(),
-            dir: PathBuf::from("docs/open-issues"),
-            file,
-            directory_in_place: false,
+        for manifest in [&declaring(""), &legacy] {
+            let mut present = all_of("");
+            present.push(format!("{readme}/a.md"));
+            let found = shapes_over(manifest, &present, Model::from_documents(Vec::new()));
+            let kind = RegistersFinding::ReadmeIsDirectory {
+                register: register.to_string(),
+                readme: PathBuf::from(readme),
+            };
+            assert_eq!(found, [(readme.to_string(), kind.clone())], "{readme}");
+            let (what, action) = texts(&kind);
+            assert_eq!(
+                what,
+                format!("`{readme}` is a directory where the {register} register's introduction would be")
+            );
+            assert!(
+                action.starts_with("move out what the directory holds, then remove it"),
+                "{action}"
+            );
+        }
+    }
+}
+
+/// The claims: an index at the root of a file or plan register is refused outside the record
+/// migration window and tolerated inside it, and the refusal names the migration; a directory at
+/// that path is refused in both modes, with its removal as the repair. Mutations: `reserved`'s
+/// `!legacy &&` dropped, or the `directory ||` dropped, each caught.
+#[test]
+fn a_retired_index_is_refused_unless_the_migration_window_tolerates_it() {
+    let legacy = declaring_full("", "legacy-records = true\n", "[]", "[]", "[]", "[]");
+    for (index, register) in [
+        ("docs/open-issues/index.md", "issue"),
+        ("docs/plans/index.md", "plan"),
+    ] {
+        let retired = |directory| RegistersFinding::RetiredIndex {
+            register: register.to_string(),
+            index: PathBuf::from(index),
+            directory,
         };
-        assert_eq!(found, [(missing.to_string(), kind.clone())]);
-        // The text the variant renders from its bricks names the file missing, compared whole
-        // as a unit of the renderer.
-        let name = missing.rsplit('/').next().unwrap_or_default();
+        let mut file = all_of("");
+        file.push(index.to_string());
+        let found = shapes_over(&declaring(""), &file, Model::from_documents(Vec::new()));
+        assert_eq!(found, [(index.to_string(), retired(false))], "{index}");
+        let found = shapes_over(&legacy, &file, Model::from_documents(Vec::new()));
+        assert!(found.is_empty(), "{index}: {found:#?}");
+
+        let mut directory = all_of("");
+        directory.push(index.to_string());
+        directory.push(format!("{index}/a.md"));
+        for manifest in [&declaring(""), &legacy] {
+            let found = shapes_over(manifest, &directory, Model::from_documents(Vec::new()));
+            assert_eq!(found, [(index.to_string(), retired(true))], "{index}");
+        }
         assert_eq!(
-            texts(&kind).0,
-            format!("the issue directory `docs/open-issues` has no {name}")
+            texts(&retired(false)).0,
+            format!(
+                "`{index}` sits at the reserved path of the {register} register's retired index"
+            )
+        );
+        assert!(
+            texts(&retired(true))
+                .1
+                .starts_with("move out what the directory holds, then remove it"),
+            "{index}"
+        );
+    }
+}
+
+/// The claim: a former index, tolerated or refused, is never read as an entry, so it raises no
+/// finding of an entry's shape. Mutation: `is_entry`'s `&& *rel != home.index` dropped, caught by
+/// the title and introduction owed by an issue.
+#[test]
+fn a_former_index_is_never_read_as_an_entry() {
+    let legacy = declaring_full("", "legacy-records = true\n", "[]", "[]", "[]", "[]");
+    let index = "docs/open-issues/index.md";
+    let mut present = all_of("");
+    present.push(index.to_string());
+    let model = || {
+        Model::from_documents(vec![(
+            PathBuf::from(index),
+            "<!-- generated -->\n\n- [An issue](an-issue.md)\n".to_string(),
+        )])
+    };
+    assert!(shapes_over(&legacy, &present, model()).is_empty());
+    let found = shapes_over(&declaring(""), &present, model());
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert!(
+        matches!(found[0].1, RegistersFinding::RetiredIndex { .. }),
+        "{found:#?}"
+    );
+}
+
+/// The claim: the refusal of a retired index names the migration's preview and application with
+/// the project's command, and under `check --staged`, which judges what git would commit, the
+/// staging of the removal the working-tree migration leaves unstaged.
+#[test]
+fn the_retired_index_repair_names_the_migration() {
+    use crate::check::Judged;
+    let kind = RegistersFinding::RetiredIndex {
+        register: "issue".to_string(),
+        index: PathBuf::from("docs/open-issues/index.md"),
+        directory: false,
+    };
+    for (judged, staged) in [
+        (Judged::WorkingTree, false),
+        (Judged::Index, true),
+        (Judged::Commit, false),
+    ] {
+        let context = RenderContext {
+            command: "cargo klarch".to_string(),
+            judged,
+        };
+        let (_, action) = kind.texts(&context);
+        assert!(
+            action.starts_with(
+                "preview with `cargo klarch migration registers`, then run `cargo klarch \
+                 migration registers --apply`"
+            ),
+            "{judged:?}: {action}"
+        );
+        assert_eq!(
+            action.contains("then stage the removal"),
+            staged,
+            "{judged:?}: {action}"
         );
     }
 }
@@ -383,170 +535,6 @@ fn a_register_options_file_that_does_not_parse_is_reported_rather_than_ignored()
                 .starts_with("rewrite it as the one key `groups = [\"<group>\", ...]`"),
             "{text:?}: {found:#?}"
         );
-    }
-}
-
-/// The findings of the shapes and of the generated files together, as a run over the working
-/// tree raises them, over the issue instance with `drop` left out of the listing and `add`
-/// put in.
-fn shapes_and_generated(drop: &str, add: &[&str]) -> Vec<Finding> {
-    let manifest = declaring("");
-    let mut present: HashSet<PathBuf> = all_of("")
-        .iter()
-        .filter(|p| *p != drop)
-        .map(PathBuf::from)
-        .collect();
-    present.extend(add.iter().map(PathBuf::from));
-    let directories = crate::check::testing::implied_directories(&present);
-    // Every generated index read as current but the one dropped, so the generated family
-    // speaks of that one alone.
-    let model = Model::from_documents(Vec::new());
-    let generated =
-        crate::model::generated::file_register_indexes(&model, &manifest, &present, &directories);
-    let committed: HashMap<PathBuf, String> = generated
-        .into_iter()
-        .filter(|(rel, _)| rel != Path::new(drop))
-        .collect();
-    let configs = HashMap::new();
-    let inputs = Inputs {
-        committed: &committed,
-        configs: &configs,
-        configs_not_text: &std::collections::HashSet::new(),
-        generated_unreadable: &std::collections::HashSet::new(),
-        present: &present,
-        directories: &directories,
-        outside: &[],
-        ignored: &HashSet::new(),
-        tracked_and_ignored: &[],
-        refused: &[],
-        links: &[],
-        worktrees_ignored: true,
-        local_document_ignored: None,
-        local_document_committed: false,
-        compare_entry: true,
-    };
-    let mut found = check(&model, &manifest, &inputs).0;
-    found.extend(crate::check::generated::check(
-        &model,
-        &manifest,
-        &inputs,
-        &[],
-    ));
-    found
-}
-
-/// The claim: a missing index, and a directory standing at its path, each raise a finding of
-/// the shapes and one of the generated files, and the two name one repair: the regeneration,
-/// after the directory's removal where one stands there. A missing README names a hand-written
-/// file, after the same removal, and no finding reads either directory as a group. Mutations:
-/// the shapes' finding naming a repair of its own for the index, or the directory's removal
-/// dropped from it, each fail a case; and `directory_contents`'s skip
-/// `if *path == home.readme || *path == home.index {` given `if *path == home.index {`,
-/// which reads the README's directory as an undeclared group, is caught by the README's
-/// count; and `navigation`'s `true` for a directory at the file's path given `false`, caught.
-#[test]
-fn a_missing_index_raises_two_findings_that_name_one_repair() {
-    let index = "docs/open-issues/index.md";
-    let cases = [
-        (vec![], "run `klarch index`"),
-        (
-            vec![index, "docs/open-issues/index.md/a.md"],
-            "move out what the directory holds, then remove it, then run `klarch index`",
-        ),
-    ];
-    let missing = |file, directory_in_place| RegistersFinding::NoNavigationFile {
-        register: "issue".to_string(),
-        dir: PathBuf::from("docs/open-issues"),
-        file,
-        directory_in_place,
-    };
-    let repair = |f: &Finding| f.texts(&RenderContext::default()).1;
-    for (add, action) in cases {
-        let found = shapes_and_generated(index, &add);
-        let on: Vec<&Finding> = found
-            .iter()
-            .filter(|f| f.path().expect("a path") == Path::new(index))
-            .collect();
-        // The shapes' finding and the generated file's, and no third reading the directory
-        // as a group.
-        assert_eq!(on.len(), 2, "{add:?}: {found:#?}");
-        assert_eq!(
-            registers_of(&found),
-            [(
-                index.to_string(),
-                missing(NavigationFile::Index, !add.is_empty())
-            )],
-            "{add:?}"
-        );
-        assert!(on.iter().all(|f| repair(f) == action), "{add:?}: {on:#?}");
-    }
-    let readme = "docs/open-issues/README.md";
-    let found = shapes_and_generated(readme, &[]);
-    assert_eq!(found.len(), 1, "{found:#?}");
-    let kind = missing(NavigationFile::Readme, false);
-    assert_eq!(registers_of(&found), [(readme.to_string(), kind.clone())]);
-    assert!(texts(&kind).1.starts_with("write it by hand"), "{kind:?}");
-    let found = shapes_and_generated(readme, &[readme, "docs/open-issues/README.md/a.md"]);
-    // The shapes' finding alone, and no second one reading the directory as a group.
-    let kind = missing(NavigationFile::Readme, true);
-    assert_eq!(registers_of(&found), [(readme.to_string(), kind.clone())]);
-    assert!(
-        found
-            .iter()
-            .filter(|f| f.path().expect("a path") == Path::new(readme))
-            .count()
-            == 1,
-        "{found:#?}"
-    );
-    assert!(
-        texts(&kind).1.starts_with(
-            "move out what the directory holds, then remove it, then write it by hand"
-        ),
-        "{kind:?}"
-    );
-}
-
-/// The claim: the repair both families name for a missing index, and for a directory at its
-/// path, is the command that writes the tree the run judges: `index --staged` under
-/// `check --staged`, and `index` over the working tree and under `commits`, where a history
-/// edit runs it. The shapes' finding renders its repair from the run's render context, the
-/// generated family's from the same context, through the one `index_repair`.
-#[test]
-fn the_index_repair_names_the_command_that_writes_the_tree_judged() {
-    use crate::check::Judged;
-    let index = "docs/open-issues/index.md";
-    for (judged, command) in [
-        (Judged::WorkingTree, "run `klarch index`"),
-        (Judged::Index, "run `klarch index --staged`"),
-        (Judged::Commit, "run `klarch index`"),
-    ] {
-        for (add, action) in [
-            (vec![], command.to_string()),
-            (
-                vec![index, "docs/open-issues/index.md/a.md"],
-                format!("move out what the directory holds, then remove it, then {command}"),
-            ),
-        ] {
-            let found = shapes_and_generated(index, &add);
-            let context = RenderContext {
-                command: "klarch".to_string(),
-                judged,
-            };
-            let on: Vec<&Finding> = found
-                .iter()
-                .filter(|f| f.path().expect("a path") == Path::new(index))
-                .collect();
-            assert_eq!(on.len(), 2, "{judged:?} {add:?}: {found:#?}");
-            assert_eq!(
-                registers_of(&found).len(),
-                1,
-                "{judged:?} {add:?}: {found:#?}"
-            );
-            assert!(
-                on.iter().all(|f| f.texts(&context).1 == action),
-                "{judged:?} {add:?}: {on:#?}"
-            );
-        }
     }
 }
 

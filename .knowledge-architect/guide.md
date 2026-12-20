@@ -178,7 +178,7 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   of each crate under crates/ whose interface a consumer meets the change through, per
   `design@knowledge-architect@the-branch-writes-its-changelog-entries`; `cargo klarch check` judges
   each file's shape. The CHANGELOG.md at the root is assembled from them: after editing an entry,
-  run `cargo klarch index`, or `cargo klarch check --fix`, which writes it. Which change gets an
+  run `cargo klarch generate`, or `cargo klarch check --fix`, which writes it. Which change gets an
   entry, under which category, in which crate, in which shape and with which class are
   `design@knowledge-architect@changelog-entries`, `design@knowledge-architect@entry-owning-component`
   and `design@knowledge-architect@versioning-policy`: read the three whole before writing an entry.
@@ -243,8 +243,8 @@ plan run, then the same command with `--apply` where the plan run exits 0, per
 generated file in conflict that the commit's own regeneration writes. Where it refuses, exit 1,
 moving nothing, as it does on any other conflict, the rebase is a hand rebase, `git rebase origin/main`.
 
-A hand rebase that stops on a conflict in a generated file, an `index.md` or the CHANGELOG.md at the
-root, is resolved by regenerating it: `cargo klarch index`, then `git add` on the file. Its content is computed, so no hand merge is
+A hand rebase that stops on a conflict in a generated file, a handbook page or the CHANGELOG.md at the
+root, is resolved by regenerating it: `cargo klarch generate`, then `git add` on the file. Its content is computed, so no hand merge is
 needed and none is lost. A conflict in a crate's CHANGELOG.md, which is hand-written, is merged by
 hand first: every writer of the generated files refuses, writing none, while a crate's changelog
 holds a line it cannot read, a conflict marker among them, per
