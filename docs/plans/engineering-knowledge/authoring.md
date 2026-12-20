@@ -258,3 +258,24 @@ on what is required from readers deliberately choosing different means.
 Several open issues still invoke the old lapse rule across methodology,
 agents and orchestration. Reassess those suggested remedies when tackling
 their subjects. The reported observations remain useful.
+
+## When should different readings lead to a repair?
+
+The combined pressure towards orders belongs in
+`design@knowledge@value-of-guidance`. The reason to distinguish a
+disagreement over obligations from a choice of techniques belongs in
+`design@methodology@independent-judgement`. The pass 5 breakdown and
+C20 example are in `path@methodology@docs/grounding/workflow-experience.md`.
+
+For discussion, hold the situation fixed. Would each reader accept
+the other's action as permitted? Then vary the situation or propose
+a third course. Readers who chose the same action can disagree about
+whether it was compulsory. Even readers who agree on the standard
+can disagree about whether the result meets it.
+
+Try distinguishing a missing decision, a decision that failed to
+reach the reader, and a genuine choice applying a shared standard.
+Consider whether a reviewer should point to the consequence of a
+different interpretation before recommending clarification. Discuss
+the treatment of incompatible requirements separately from optional
+techniques. Hold changes to the handbook for this discussion.
