@@ -1813,7 +1813,9 @@ navigation, comparisons and ways to find examples. A dependence can
 also exist without any citation. See `design@knowledge@direct-reliance`
 and `principle@purpose-of-structure-and-citations`.
 
-#### Try the route in the checkout at d87315e4f
+#### Try the route in the earlier checkout
+
+Use the commit “Distinguish shared evidence from dependence on another solution”.
 
 | Starting question | Try | What remains to judge |
 | --- | --- | --- |
@@ -1879,7 +1881,9 @@ the incoming references of `design@methodology@code-change-reads-its-record`.
 
 Review recovered the issue-to-design direction, the cost of dangling
 pointers that carry no useful connection and the importance of naming
-the built-in scan boundary. At a80c29244 a literal search could find
+the built-in scan boundary. At the commit
+“Trace citations in both directions through code, tests and instructions”,
+a literal search could find
 the checkout design in Cargo configuration where show could not.
 Mention other files and uncited callers when teaching reverse lookup.
 An issue can make a discrepancy visible from the promise it strains.

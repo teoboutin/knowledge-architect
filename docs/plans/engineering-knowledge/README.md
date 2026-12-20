@@ -20,8 +20,11 @@ investigation and design. Recording now teaches how to explain a
 design through worked examples. It also shows how to try subject
 boundaries against readers’ questions and distinguish common ground
 from reliance on another solution. The first citation pass now follows
-connections through code, tests and instructions. Next, check what
-help readers need to write and maintain these references. See [the recording discussion](recording.md)
+connections through code, tests and instructions. Bring the design of first contact
+forward alongside the technical reference. See [the entry point and
+local guide discussion](first-contact.md) for the owner's annotations,
+the earlier primer and what remains open. Recheck the combined result
+after changes to the other methods. See [the recording discussion](recording.md)
 for the assessment of the existing principles and the model changes.
 The provisional introduction and catalogue in AGENTS.md now explain
 when to consult each method. Use the published methods as they stand

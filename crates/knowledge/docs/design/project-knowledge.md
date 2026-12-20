@@ -444,7 +444,9 @@ claim an author can make. Preserving these routes matters even when
 their purposes overlap and the writer never names a category.
 
 A contributor following the documented syntax can still miss a use
-outside the scan. At a80c29244 our CI YAML and Cargo configuration both contained
+outside the scan. At the commit
+“Trace citations in both directions through code, tests and instructions”,
+our CI YAML and Cargo configuration both contained
 design citations. Neither file type participates in the built-in
 Markdown and Rust scan. See
 `issue@model@references-are-read-in-markdown-and-rust-only`.
