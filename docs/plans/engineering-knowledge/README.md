@@ -29,9 +29,9 @@ recover from instructions and what to leave beside the wording. See
 investigation. The new design format requires freely named internal
 headings for reading and selection. Reviewers can use outlines from
 both revisions at a common pin, with manual investigation across
-upgrades. Next, settle how to preserve useful relationships when
-changing syntax. We agreed on
-the stage order below. Later implementation choices remain open.
+upgrades. Navigation within plans and the handbook stays relative.
+Next, settle the [implementation order and migration](recording.md)
+for Stage I. We agreed on the stage order below. Later implementation choices remain open.
 
 | Stage | What we need to understand | What the next stage can use |
 | --- | --- | --- |

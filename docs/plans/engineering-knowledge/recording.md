@@ -556,8 +556,25 @@ file. Preserve authored introductions through migration. Check both
 register discovery and the later navigation checks in
 `path@check@src/check/registers.rs` when removing the old requirements.
 
-Within plans consider how authors should reach supplementary material
-under `design@model@plan-document-path-citation-refused`.
+### Navigation within a delivered collection
+
+Keep simple relative Markdown links between documents of one plan,
+including its supplementary material. The plan moves and retires as
+one undertaking. Readers of the history commands plan, for example,
+can reach archived rationale without giving every archived document
+a record identity. Keep the plan boundary and use typed references
+to other plans and their identified items, per
+`design@model@plan-document-path-citation-refused`.
+
+Keep relative navigation in the handbook too. A reader following
+a method to a reference or a role can open the indicated file directly.
+The former skill and instruction identifiers required a reader to know
+how to translate them into a location. The handbook generator controls
+the delivered layout, including the placement of project additions.
+Judge a link from the file in which a contributor receives it. An
+additional component qualifier would tell that reader little. Keep
+the distinction from an authored record that can be moved independently
+of the implementation it describes.
 
 ### Recover uses hidden in old rules
 
@@ -577,10 +594,9 @@ reviewers should look for when examining a missing connection.
 
 The incoming reference table in `path@model@src/records.rs` currently
 reads reference spans. Markdown links are separate observations.
-Allowing a file citation to become a checked link could silently remove
-it from reverse lookup. Preserve both the resolved destination and the
-form of the reference. Test that a reader starting at either end can
-still recover the relationship, including after a move.
+This is another reason to keep knowledge citations typed. Test that
+a reader starting at either end can recover the relationship, including
+after a move. Keep navigation out of claims about design dependencies.
 
 For methodology sources, follow the example in
 `design@methodology@instruction-rationale`. Recover historical comments
@@ -595,3 +611,33 @@ Owners can reorganise subjects later without coupling that judgement to
 the upgrade. Keep existing directory layouts and add missing group identities.
 Check the move against actual lookups and links. Moving text unchanged
 can still change the meaning of a relative path.
+
+
+### Proposed implementation order
+
+Use the current repository as a migration trial. Keep changes on this
+branch and review at the boundaries where a reader could lose knowledge.
+The steps below are an order for discussing and testing the work.
+
+| Step | What to build together | What to compare |
+| --- | --- | --- |
+| 1. Register listings | Derive typed inventory rows from entries, including groups and metadata. Offer them on demand while committed indexes still exist. | Compare entries, titles, grouping and metadata with the old listings, including empty and custom registers. |
+| 2. Register homes | Retire register index production and checks together. Allow absent empty homes and optional introductions. Update creation, lookup, staged checks and replay. | Close the last issue and reopen one in a fresh checkout. Check remaining generated files and preserve authored introductions. |
+| 3. Design structure | Build the typed area, group, subject and heading representation over the current corpus. Add identities, tag diagnostics and lookup. | Compare subject identities, bodies, incoming citations and order before enforcing the new layout. |
+| 4. Design migration | Preview and apply directory conversion, typed area maps and group identifiers. Run it here, then exercise the new scaffold and checker together. | Check old and new lookups in both directions. Surface missing landmarks for editorial work without inventing arguments. |
+| 5. Exploration | Share model construction across working and committed sources. Select subjects by tag and show their outlines. | Compare a clean checkout with its commit, then exercise divergent trees and a missing comparison. Use the result for reviewer delivery in Stage II. |
+
+The old listing loop in `path@model@src/index.rs` skips absent
+directories. Derive the new inventory from declared instances first.
+The same module excludes generated files from the walk. Retiring
+generation without accounting for old files can expose a former index
+to entry discovery. Test the transition on a tree that still contains
+the old indexes, including a locally edited one. A generated changelog
+and extension outputs still have consumers. See
+`path@check@src/check/generated.rs` and
+`path@check@src/commands/history/tree.rs`.
+
+The existing migration command inventories uses of the earlier
+compatibility window. Keep that read-only use available. Resolve how
+to introduce the new format, handle earlier indexes and phase the
+heading requirement before implementing the transition.
