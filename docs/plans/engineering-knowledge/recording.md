@@ -406,6 +406,39 @@ when to split an account. The value of incidental discoveries during
 a bounded investigation belongs with
 `design@methodology@recognise-valuable-knowledge`.
 
+### Reconsider which guidance earns a local declaration
+
+The second group raised a question about the first trial. We develop
+the methods and also use them. A passage addressed to someone applying
+a method here could be a missing part of the product. Moving every old
+principle into a subject would preserve that confusion. Reconsider the
+need for each declaration before switching readers.
+
+For example, how can we help an agent avoid acting on false grounds
+without making every agent re-establish what the project already knows?
+See `issue@methodology@verification-and-use-of-documented-tools` for
+the observed work and uncertainty about its cause. Preserve two
+distinctions when designing the response.
+
+| Occasion | What warrants attention |
+| --- | --- |
+| Ordinary use within a documented capability | Follow the documentation unless something gives reason for doubt. |
+| Applying an earlier result to another case | Identify which inputs, versions or conditions could change the answer. |
+| A consequential factual premise | Check what the available evidence actually establishes. |
+| A suspected defect in the capability | Test its behaviour or examine its implementation independently. |
+
+| Purpose of a check | How to choose the work |
+| --- | --- |
+| Establish a fact | Seek evidence that distinguishes the possible answers. |
+| Check continued applicability | Examine what could have changed since the earlier investigation. |
+| Obtain independent scrutiny | Form an independent judgement from the evidence before comparing conclusions. |
+
+The discussion settled these distinctions. The delivery question stays
+open. Separate the reason for designing a method, the advice someone
+using it needs and any guidance specific to future choices in this
+project. Revisit citations in release design where an appeal to general
+verification guidance may hide what the local check actually establishes.
+
 ### Reading from a principle or assumption in both directions
 
 Give the reader the declaration's title, citation and complete authored
