@@ -268,10 +268,47 @@ the constraint affects the choice. A subject lookup includes its area
 and group introductions. A design partition also includes the register
 opening, even when the assignment begins halfway through a group.
 
-Keep pieces together when they explain one another. Separate them when
-readers ask distinct questions, changes are independent or a precise
-address would help. Read each proposed entry alone. How much must the
-reader reconstruct or skim past? Give understanding priority.
+### Where should one subject end?
+
+Examine each consequential choice on its own merits. Then consider
+how someone else will use what you learnt. Several choices you debated
+separately may answer one question for that reader.
+
+| Concept | How to recognise it | How it helps organise the record |
+| --- | --- | --- |
+| Complete explanation | Readers can understand and question the answer, including what might change it. | Keep decisive qualifications with the answer. |
+| Independently useful explanation | Someone might reasonably come looking for this answer on its own. | Give that question a subject readers can find and cite. |
+| Shared context | Several explanations start from the same understanding. | An area or group introduction can supply it to each reader. |
+| Landmark | Readers of one explanation may want to find a particular part quickly. | Give that part a descriptive internal heading. |
+
+Try writing a sentence that sends a contributor to the proposed
+subject. Read what they would receive, including the surrounding
+introductions. What can they now decide? What could they get wrong
+if they never open the neighbouring subjects?
+
+> Before changing how we enumerate Git references, read what keeps
+> a commit reachable after we delete its backup.
+
+A detached worktree's HEAD can keep a commit reachable even when
+no branch does. But what if Git can prune the worktree record? And
+could two backups justify deleting each other in the same cleanup?
+Examine each case carefully. Give them landmarks within the explanation
+of what survives cleanup so the reader can judge the whole rule.
+
+Try the reverse too. If you keep everything together, how much will
+a reader have to skim to find the reasoning they need?
+
+> Before changing the search display, read which introductions a
+> reader needs when opening a result.
+
+An author of the search display and someone checking whether group
+names are unique both care about navigation. Each can use a different
+answer independently. Give them more precise destinations than a
+single subject called “Navigation”.
+
+Existing citations can show you what brought readers to the same
+subject. For new knowledge, imagine situations where someone would
+use it. Several arrangements may serve those readers well.
 
 ### Find a home for a shared concern
 

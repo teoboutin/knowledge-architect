@@ -180,6 +180,13 @@ side. Keep the explanation together until readers can use its parts
 independently. A larger account can still be easy to navigate if the
 reader can see its outline.
 
+A discussion follows the order in which participants discover and
+resolve questions. The owner recalls that trying to preserve those
+divisions in the record led to further splits during review. A later
+reader may need several of the answers at once, or approach one part
+of a broad discussion independently. Give that reader an address for
+the explanation they can use and landmarks for navigating its parts.
+
 #### What a title can hide
 
 A search for work on changelog refusals once passed over a title about
