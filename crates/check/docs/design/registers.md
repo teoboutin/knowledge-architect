@@ -47,12 +47,37 @@ at the root — would put one component's groups in another's directory. Today t
 is `groups`. A key other than `groups` is a finding, a file with no `groups` is a finding, and a
 `register.toml` beside a heading register is one too.
 
+### Preserve the scope of a design during conversion `##design-layout-migration`
+
+#### What a mechanical move can preserve
+
+A split by topic requires understanding the argument of each subject.
+Move a single design file intact into a general area before attempting
+that work. Preserve its headings and the displayed titles of existing
+groups so that saved selections keep finding the same material.
+Reserve all area names and existing group identifiers in the component
+before deriving names from the remaining titles. On collision try
+numeric suffixes starting at 2. A later editor can give the division a
+more informative name when revisiting its purpose.
+
+#### Which operations belong together
+
+Removing generated listings and moving authored material have different
+consequences. Give each its own preview and application. The design
+conversion can run before the new checks pass. Preserve the wording
+and order of simple map rows. Point out incoming links to moved files.
+A relative link inside a moving source would acquire a different base.
+Leave that case for inspection. Keep local edits out of the conversion
+and leave staging to the contributor.
+
 ### A heading register's home is `<dir>.md` or a `<dir>/` directory, never both `##heading-register-two-shapes`
 
 The single file serves an anchor whose register fits one document. The directory serves one whose
 register has outgrown it. In the directory shape, `README.md` is the head: an introduction, and a
 bullet list of markdown links, one per subdocument, each target written relative to the README.
 The entries and their slug anchors live in the subdocuments.
+The design map also accepts typed area citations during conversion.
+See `design@check@design-layout-migration`.
 
 **Both shapes serve every heading register**, so `design`, `goal`, `principle`, `assumption`, `tripwire` and `rejected` accept
 the same two, and so does any heading register a project declares.

@@ -886,3 +886,20 @@ including many groups with no introductory text. Those sizes cannot
 predict the cost after migration or justify a cutoff. Revisit delivery
 with examples from the rewritten register if readers have difficulty
 finding the requested explanation among its premises.
+
+### Step 4 — Converting the layout
+
+Use `cargo klarch migration design` to preview authored changes
+independently of retiring indexes. Repeat with `--apply` after inspecting
+the proposed names and links. Stage the resulting directory moves
+together. See `design@check@design-layout-migration` for the tradeoffs.
+
+Treat the single file as one area named general. Reserve area names
+and existing group names before giving missing identifiers to groups
+in reading order. Give a conflicting name the first available numeric
+suffix starting at 2. This keeps the displayed title available to
+existing heading selections. The first preview found seven such
+collisions and an incoming link from the journal README.
+
+Compare subject bodies and inbound citations before and after the
+mechanical conversion. Keep the subsequent editorial work separate.

@@ -10,6 +10,8 @@
   with `ReadmeIsDirectory` and `RetiredIndex` as applicable. A missing register
   introduction or listing needs no repair. Use the actual fix outcome
   instead of the removed `staged_changes_stop_the_fix` prediction.
+- major: Handle `Outcome::Design` in exhaustive matches.
+  Use `migrate_design` to preview or convert design layouts.
 
 #### knowledge-architect-model
 
@@ -35,6 +37,10 @@
 - major: Repair invalid or ambiguous design subject identifiers
   before dispatch. Preview the selected subjects and their shared introductions
   with `klarch partition design --bodies`.
+- major: Handle `MigrationAction::Design`. Preview with
+  `klarch migration design` on committed records, then repeat with
+  `--apply`. Review incoming links and stage the moved files together.
+  Check the resulting tree before committing.
 - major: migrate plans in the first upgrade commit even with
   `legacy-records = true`. The old layout and item kinds have retired.
   1. Inventory continuing plans and references to them, including audit inputs.

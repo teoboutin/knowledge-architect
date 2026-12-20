@@ -1121,3 +1121,73 @@ fn the_last_directory_entry_can_take_the_location_itself_with_it() {
     assert_eq!(code, 1, "{out}{err}");
     assert!(out.contains("game-design"), "{out}");
 }
+
+#[test]
+fn design_migration_preserves_subjects_and_reserves_all_existing_names() {
+    use support::fixtures::{commit_all, index_lines, working_files};
+    let project = Sandbox::new("design-convert", "core");
+    let source = "docs/design.md";
+    let body = "### A decision `##one-decision`\n\nReason.\n\n#### Risk `tag:warning`\nWatch this.";
+    project.write(
+        source,
+        &format!(
+            "# Context\n\n## General\n\n{body}\n\n## General `group:general-2`\n\n## General\n"
+        ),
+    );
+    project.write("README.md", "[See the design](docs/design.md)\n");
+    commit_all(&project, "Old single file");
+    let before = working_files(&project);
+    let staged = index_lines(&project);
+    let (preview, err, code) = project.run(&["migration", "design"]);
+    assert_eq!(code, 0, "{preview}{err}");
+    assert!(preview.contains("group:general-3") && preview.contains("group:general-4"));
+    assert!(preview.contains("README.md:1"));
+    assert_eq!(before, working_files(&project));
+    let apply = || project.run(&["migration", "design", "--apply"]);
+    project.write(source, "Local work\n");
+    assert_eq!(apply().2, 1);
+    assert!(!project.path("docs/design").exists());
+    project.write(
+        source,
+        &format!(
+            "# Context\n\n## General\n\n{body}\n\n## General `group:general-2`\n\n## General\n"
+        ),
+    );
+    let (out, err, code) = apply();
+    assert_eq!(code, 0, "{out}{err}");
+    assert_eq!(staged, index_lines(&project));
+    assert!(!project.path(source).exists());
+    let text = std::fs::read_to_string(project.path("docs/design/general.md")).unwrap();
+    assert!(text.contains(body) && text.contains("General `group:general-2`"));
+    let map = std::fs::read_to_string(project.path("docs/design/README.md")).unwrap();
+    assert!(map.contains("`design-area@core-mock@general`"));
+    let (out, err, code) = apply();
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("No design layout changes"));
+}
+
+#[test]
+fn design_conversion_preserves_map_prose_and_handles_nested_areas() {
+    let project = Sandbox::new("design-map", "dirhome");
+    let map = "docs/design/README.md";
+    project.write(
+        map,
+        "# Guide\n\n- [Second](nested/other.md) — start here\n- [First](one-subject.md)\n",
+    );
+    project.write(
+        "docs/design/nested/other.md",
+        "# Other\n\n## One subject\n\n### Topic `##new-topic`\n",
+    );
+    support::fixtures::commit_all(&project, "Existing map");
+    let (out, err, code) = project.run(&["migration", "design", "--apply"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert_eq!(std::fs::read_to_string(project.path(map)).unwrap(),
+        "# Guide\n\n- `design-area@dirhome@nested/other` — Second — start here\n- `design-area@dirhome@one-subject` — First\n");
+    let (out, err, code) = project.run(&["show", "register@dirhome@design"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(
+        out.find("design-area@dirhome@nested/other").unwrap()
+            < out.find("design-area@dirhome@one-subject").unwrap()
+    );
+    assert!(out.contains("design-group@dirhome@one-subject-2"), "{out}");
+}

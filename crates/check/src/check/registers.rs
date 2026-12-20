@@ -157,7 +157,18 @@ fn heading_home(
         inputs.present.contains(&home.readme) && !inputs.directories.contains(&home.readme);
     if dir_home && headed {
         {
-            let linked = links(model, &home.readme, &home.dir);
+            let mut linked = links(model, &home.readme, &home.dir);
+            if register.name == "design" {
+                if let Some(doc) = model.documents().iter().find(|doc| doc.rel == home.readme) {
+                    let prefix = format!("design-area@{}@", anchor.name);
+                    for (_, id) in doc.observations_of(|obs| match obs {
+                        Observation::Span(span) => span.strip_prefix(&prefix),
+                        _ => None,
+                    }) {
+                        linked.insert(home.dir.join(format!("{id}.md")));
+                    }
+                }
+            }
             // Enumerated from the model rather than from the listing: a subdocument is what
             // the walk covers, so a gitignored scratch file owes no naming, a directory is
             // never one, and a document owned by an anchor nested under this directory is
