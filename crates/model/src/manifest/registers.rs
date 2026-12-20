@@ -285,6 +285,10 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
             Some(ManifestFinding::HarnessKindRegister { name })
         } else if register.name == crate::entity::PATH_KIND
             || register.name == crate::entity::PLANNED_KIND
+            || matches!(
+                register.name.as_str(),
+                crate::entity::AREA | crate::entity::GROUP
+            )
             || register.name == crate::entity::REGISTER_KIND
         {
             Some(ManifestFinding::ReservedKindRegister { name })

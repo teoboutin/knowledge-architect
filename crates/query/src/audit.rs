@@ -2,7 +2,7 @@
 use crate::model::{
     declared::{ASSUMPTION_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTER, TRIPWIRE_REGISTER},
     document::Observation,
-    table::{candidate, records, spelled, Anchors, Candidate, Entities, Kind},
+    table::{candidate, records, spelled, Anchors, Candidate, DesignRegister, Entities, Kind},
 };
 use crate::{Manifest, Model};
 use std::collections::BTreeMap;
@@ -46,7 +46,13 @@ pub fn audit_inventory(
                 continue;
             };
             let mut order = BTreeMap::new();
-            if let Some(index) = model.documents().iter().find(|d| d.rel == home.readme) {
+            if name == "design" {
+                let design = DesignRegister::read(&model, &anchors, anchor)
+                    .ok_or("missing design register")?;
+                for (rank, area) in design.areas.into_iter().enumerate() {
+                    order.insert(area.site.file, rank);
+                }
+            } else if let Some(index) = model.documents().iter().find(|d| d.rel == home.readme) {
                 for (i, (_, target)) in index
                     .observations_of(|obs| match obs {
                         Observation::Link(s) => Some(s),

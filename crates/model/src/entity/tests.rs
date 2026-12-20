@@ -1744,3 +1744,58 @@ fn old_plan_kinds_cannot_leave_live_pointers_unchecked() {
         Candidate::NotOne
     ));
 }
+
+#[test]
+fn design_collection_names_are_local_and_subjects_have_their_own_namespace() {
+    let a = anchors();
+    let e = table(vec![
+        (
+            "docs/design/one/two.md",
+            "# Area\n## Group `group:small-group`\n### Subject `##small-group`",
+        ),
+        (
+            "parts/a-part/docs/design/small-group.md",
+            "# Another area\n## First `group:one`",
+        ),
+    ]);
+    assert!(located(&e).is_empty());
+    for (form, expected) in [
+        ("design-area@a-project@one/two", Resolution::Resolved),
+        ("design-group@a-project@small-group", Resolution::Resolved),
+        ("design@a-project@small-group", Resolution::Resolved),
+        ("design-area@a-project@small-group", Resolution::Undefined),
+        ("design-area@a-part@small-group", Resolution::Resolved),
+        ("design-group@a-part@one", Resolution::Resolved),
+        ("design@a-part@one", Resolution::Undefined),
+    ] {
+        let Candidate::Reference { kind, anchor, id } = candidate(form, &a) else {
+            panic!("{form}")
+        };
+        assert_eq!(e.resolve(&a, &kind, anchor, id), expected, "{form}");
+    }
+}
+
+#[test]
+fn design_problems_are_visible_even_when_a_group_precedes_the_conflicting_area() {
+    let e = table(vec![
+        ("docs/design/a.md", "# A\n## First `group:b`\n### Subject `##some-name`\n#### Risk `tag:other` `tag:warning` `tag:warning`"),
+        ("docs/design/b.md", "# B\n## Second `group:bad/name`"),
+        ("docs/design/wrong_name.md", "# Another"),
+    ]);
+    let errors = located(&e);
+    assert_eq!(errors.len(), 5, "{errors:?}");
+    assert!(errors.iter().any(|(_,f)| matches!(f,EntityFinding::SharedDesignName {id,area} if id=="b" && area.file.ends_with("b.md"))));
+    assert!(errors
+        .iter()
+        .any(|(_, f)| matches!(f,EntityFinding::RepeatedTag {tag} if tag=="warning")));
+    assert!(errors
+        .iter()
+        .any(|(_, f)| matches!(f,EntityFinding::UnknownTag {tag} if tag=="other")));
+    assert_eq!(
+        errors
+            .iter()
+            .filter(|(_, f)| matches!(f, EntityFinding::InvalidDesignName { .. }))
+            .count(),
+        2
+    );
+}

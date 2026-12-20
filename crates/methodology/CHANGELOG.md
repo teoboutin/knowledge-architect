@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, minor: Give shared premises a home in the design introduction
+  closest to the subjects that depend on them.
 - Workflow, major: read the project introduction and handbook directly.
   Consult investigation, design and recording before any change, including
   small fixes. Use references for detail.

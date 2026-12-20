@@ -16,6 +16,12 @@
 - major: Use register inventories for on-demand listings. The former
   `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
   retired. `generated_paths` excludes reserved `register_index_paths`.
+- major: Reserve `design-area` and `design-group` for citations
+  to design collections. Rename anchors or registers using these names.
+  Handle the new `EntityFinding` variants `InvalidDesignName`,
+  `SharedDesignName`, `UnknownTag` and `RepeatedTag` in exhaustive matches.
+- major: Include the map opening in the new `introduction`
+  field when constructing a `DesignRegister`.
 
 #### knowledge-architect
 
@@ -26,6 +32,9 @@
   Update links to those listings. File, directory and plan registers need
   no introduction or placeholder directory while empty. Individual plans
   and directory entries still require their README.
+- major: Repair invalid or ambiguous design subject identifiers
+  before dispatch. Preview the selected subjects and their shared introductions
+  with `klarch partition design --bodies`.
 - major: migrate plans in the first upgrade commit even with
   `legacy-records = true`. The old layout and item kinds have retired.
   1. Inventory continuing plans and references to them, including audit inputs.
@@ -128,6 +137,12 @@
   pin, the relabelled lists and the new home in the first commit of the branch that upgrades, and
   run `check --staged` before committing it.
 
+#### knowledge-architect-query
+
+- major: Design partitions follow the area map and include
+  enclosing introductions. Repair missing or ambiguous subject identifiers
+  in the selection before partitioning.
+
 #### knowledge-architect-create
 
 - major: Remove expectations of empty file register and plan
@@ -143,6 +158,9 @@
 
 #### knowledge-architect
 
+- minor: Use `klarch show register@<component>@design` for the
+  outline. Open an area with `design-area@<component>@<relative-name>` or a
+  group with `design-group@<component>@<slug>`.
 - minor: preview retirement of generated register indexes with
   `klarch migration registers`. Repeat with `--apply` to remove clean
   committed listings. Inspect any files with local changes.
@@ -179,10 +197,17 @@
   principle or an assumption in its `**Relies on:**` list, and a citation from an assumption
   supports a `rejected` entry.
 
+#### knowledge-architect-query
+
+- minor: Show design areas, groups and subjects in authored
+  order when opening a specific design register. Include areas without subjects.
+
 ### Workflow
 
 #### knowledge-architect-methodology
 
+- minor: Give shared premises a home in the design introduction
+  closest to the subjects that depend on them.
 - major: read the project introduction and handbook directly.
   Consult investigation, design and recording before any change, including
   small fixes. Use references for detail.
