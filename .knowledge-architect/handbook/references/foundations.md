@@ -67,8 +67,9 @@ what downstream readers might conclude. For an individual change, focus
 on the affected meaning and its interactions. For a redirection, look
 across the whole set for lost purposes.
 
-When two readings seem possible, show a concrete case where they lead
-to different decisions. Try recovering already expressed intent, separating
+When two readings seem possible, show how they affect what the project
+promises or how a contributor would judge a concrete case. Two designs
+can both fulfil the same commitment. Try recovering expressed intent, separating
 a mechanism or recognizing deliberate discretion. When a real conflict
 remains, explain the consequences and ask the owner which commitment to
 retain or reopen. Do the same when a binding goal seems harmful or

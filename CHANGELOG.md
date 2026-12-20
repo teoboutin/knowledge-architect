@@ -240,6 +240,9 @@
 
 #### knowledge-architect-methodology
 
+- minor: Make clear what readers can decide when circumstances
+  change. When reviewing instructions, distinguish ambiguous duties,
+  permitted choices, differences of judgement and unresolved decisions.
 - minor: When deciding what to teach agents, distinguish the
   need, the contribution of the passage and its delivery. Investigate
   possible causes of a difficulty before adding another requirement.
