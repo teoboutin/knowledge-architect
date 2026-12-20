@@ -191,6 +191,20 @@ dependency. Preserve the distinction between trusting a representation
 and judging the content even if the code moves. See
 `design@knowledge-architect@model-crate`.
 
+### Recover shared reasons across the implementation
+
+Read existing subjects from the perspectives of semantics, organisation,
+exploration and integrity in `design-area@knowledge-architect@knowledge-architecture`.
+Keep these as questions to ask of the material. One explanation can
+cover all four. Keep an algorithm's selection meaning and the reasons
+for mechanical enforcement with the shared problem. Keep representations,
+diagnostics and optimisations local when they preserve that meaning.
+
+The first application, `design@knowledge-architect@explicit-knowledge`,
+distinguishes finding every subject from finding every declared warning.
+The latter operation still needs implementation in Step 5. Check what
+the existing reader can silently omit before building on it.
+
 ## Growth, discovery and composition
 
 The central purpose is to let future contributors build on understanding
@@ -959,3 +973,14 @@ Revisit the breadth of the compatibility window while old subjects
 gain headings. It also tolerates discontinued records. Inspect mechanical
 group names before relying on them in new citations, especially those
 derived from numbered headings.
+
+#### An area mentioned before navigation
+
+In a strict two-area fixture, put a bullet asking readers to consult
+Network between two premises in the register opening. List Storage
+then Network after a level-two heading. The register lookup omitted
+the bullet and the following premise and returned Network first.
+Removing Network's navigation row still passed the checker. Reproduce
+these together when deciding how an author distinguishes a map entry
+from an incidental citation. The partition with bodies also dropped the premise and returned
+Network first. The trial used the same typed references on both lines.

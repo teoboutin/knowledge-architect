@@ -11,6 +11,24 @@ premises whether arriving through a command, an investigator's brief
 or a future graphical view. Keep the reason for delivering those
 premises here so a new reader implementation can recover it.
 
+Consider four perspectives on a design. A single problem can involve
+all four. Keep the explanation together when separating them would
+hide why a distinction matters.
+
+| Perspective | Question | Example |
+| --- | --- | --- |
+| Semantics | What does the author assert? | A warning identifies an observation that could overturn a premise. |
+| Organisation | Where can a reader find it in context? | The warning belongs inside the subject it qualifies. |
+| Exploration | What should a reader recover from an operation? | A warning search should identify the matched heading and lead to the whole explanation. |
+| Integrity | What must be checked mechanically, why, and what judgement remains? | An unknown tag can silently defeat selection. Checking the spelling cannot establish whether the risk is credible. |
+
+Keep the design of an exploration algorithm here when the choice affects
+what readers can infer from the answer. For example, following only
+declared dependencies answers a different question from following every
+citation. An optimisation that preserves the answer can be explained
+with the implementation. Likewise, keep the reason a property needs
+mechanical enforcement here even if several tools could enforce it.
+
 | Question a maintainer brings | Where to follow it |
 | --- | --- |
 | What does a record mean? What should an exploration reveal? Which distinctions must a tool be able to check? | This area |
@@ -127,3 +145,53 @@ discussing a landmark by name should be able to tell which collection
 it denotes. Short names can orient a reader even when they would say
 too little about an individual problem. A typed reference distinguishes
 a request for a collection from a request for one explanation.
+
+### What can a reader infer from the absence of a match? `##explicit-knowledge`
+
+A reader looking for a warning might find a heading about a migration
+that lost citations. The same words could introduce a historical account,
+a condition worth monitoring today, or both. Searching the words can
+find candidates. To select a meaning reliably, give authors a way to
+declare it.
+
+#### When readers need every item
+
+A contributor assigning design subjects to investigators expects the
+selection to include even a subject whose author forgot to identify it.
+Recognise the subject by its heading level independently of its slug.
+Otherwise the same omission could hide it from the inventory and the
+check intended to catch it. Keep the observed subject visible for repair.
+Require an unambiguous identity before using it to assign work. See
+`design@model@an-entry-is-a-heading-at-the-register-level` and
+`design@query@register-partitions`.
+
+#### When authors choose what to signal
+
+An author can mark an internal heading as a warning or an alternative.
+A warning calls attention to a sign that could undermine the design even
+when ordinary checks succeed. An alternative helps someone reopening a
+choice find a competing approach and the grounds for deciding between
+them. A reader can use either distinction without requiring every subject
+to contain both kinds of reasoning.
+
+Use a controlled vocabulary so authors and tools can agree on the
+question a tag answers. An unrecognised spelling would otherwise look
+like an absence. Each heading carries its own declarations. A parent can
+give a match context without classifying every child the same way.
+
+Select by the marked heading, read and cite by subject. Show which
+headings matched and return the explanation once even when several
+match. This keeps the premises and qualifications available and lets
+authors reorganise the explanation without breaking citations. An empty
+selection can establish at most that no matching declaration was found
+in the material examined. A design may still carry an unrecognised risk.
+
+#### Why check the declaration?
+
+Asking every successive reader to notice a malformed declaration
+defeats the purpose of relying on selection. A reviewer given only
+matching subjects may never see the author’s attempt. Check the form
+where the record is written. Leave the significance of the observation,
+the soundness of the argument and the possibility of missing knowledge
+to readers able to investigate them. See `design@check@meaning-of-a-pass`
+for the scope of a check.
