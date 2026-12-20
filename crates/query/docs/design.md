@@ -31,7 +31,9 @@ every gate, so a reader of this head is what catches it. A command that needs a 
 `klarch anchors` prints every anchor, the constructed ones included, built by `Anchors::of` over the
 manifest and the tree's listing as every check builds them: its name, its kind and its path, and,
 under every anchor but a plan's, each register it carries with the home the tree holds,
-the file, the directory, both, or `missing`. An entry's kind is the Directory register it is an
+the file, the directory, both, or `missing`. For file, directory and plan
+registers show the declared destination even before the first entry.
+Otherwise a contributor looking for where to put it could never discover it. An entry's kind is the Directory register it is an
 entry of, and each directory immediately under the plans home is a
 `plan` anchor. Named items belong to the plan across its authored documents.
 They have no separate register home to locate. A home is judged held by the rule phase 2 of a run judges it by, over the
@@ -94,6 +96,26 @@ A default cut can hide a reproduction from someone reading the
 whole entry to act on it. A notice depends on that reader noticing the
 gap and requesting the rest. Reserve the cut for callers who need only
 to decide whether the issue bears on their work.
+
+### Find entries before their references work `##inventory-before-validation`
+
+#### Why the source matters
+
+When a contributor opens a register, the first useful answer may be
+which files need repair. Looking up one record per identity would
+collapse conflicting definitions and omit a heading without a slug.
+Show each observed entry at its source. For a plan or directory
+entry the expected README is the place to supply a missing title.
+Keep missing metadata distinguishable from a value supplied by an
+author. See `design@model@index-rows-from-walked-entries`.
+
+#### How much to open
+
+Opening a specific register is a request to see what it holds.
+Opening all components at once could deliver the entire project's
+title list to someone choosing a component. Show the home and count
+of each instead. In either case keep the incoming references so a
+maintainer can still find the callers of the register itself.
 
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
 

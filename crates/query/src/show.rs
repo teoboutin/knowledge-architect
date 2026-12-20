@@ -4,7 +4,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use crate::model::slashed;
-use crate::model::table::{Anchors, Candidate, Entities};
+use crate::model::table::{spelled, Anchors, Candidate, Entities, RegisterInventory, EVERY_ANCHOR};
 use crate::output::outln;
 use crate::Manifest;
 
@@ -187,12 +187,28 @@ pub fn show(
             let held = if register.shape == crate::model::declared::Shape::Heading && listed(&file)
             {
                 slashed(&file)
-            } else if holds_dir(&home.dir) {
+            } else if holds_dir(&home.dir)
+                || (matches!(
+                    register.shape,
+                    crate::model::declared::Shape::File
+                        | crate::model::declared::Shape::Directory
+                        | crate::model::declared::Shape::Plan
+                ) && !listed(&home.dir))
+            {
                 format!("{}/", slashed(&home.dir))
             } else {
                 "(the tree holds neither shape)".to_string()
             };
-            outln!("{}: {held}", a.name);
+            let inventory = RegisterInventory::read(&model, &anchors, a, register);
+            let count = inventory.entries.len();
+            let noun = if count == 1 { "entry" } else { "entries" };
+            outln!("{}: {held}  ({count} {noun})", a.name);
+            for file in &inventory.unreadable {
+                outln!("  Incomplete listing. Cannot read {}", slashed(file));
+            }
+            if anchor != EVERY_ANCHOR {
+                print_entries(&inventory, id, &a.name);
+            }
         }
         found = true;
     } else if let Some(record) =
@@ -220,6 +236,32 @@ pub fn show(
         inbound_text(&cited_at(&index, &anchors, &kind, anchor, id))
     );
     Ok(ExitCode::SUCCESS)
+}
+
+/// Keep the source visible even when two rows have the same spelling.
+/// The reference alone cannot identify both occurrences.
+fn print_entries(inventory: &RegisterInventory, kind: &str, anchor: &str) {
+    for entry in &inventory.entries {
+        let reference = entry.id.as_deref().map_or_else(
+            || "[missing slug]".to_string(),
+            |id| spelled(kind, anchor, id),
+        );
+        let title = entry.title.as_deref().unwrap_or("[missing title]");
+        outln!("- {title} — {reference} — {}", entry.site);
+        let mut fields = Vec::new();
+        if let Some(group) = &entry.group {
+            fields.push(format!("group {group:?}"));
+        }
+        for key in &inventory.columns {
+            fields.push(match entry.metadata.get(key) {
+                Some(value) => format!("{key}={value:?}"),
+                None => format!("{key}=[missing]"),
+            });
+        }
+        if !fields.is_empty() {
+            outln!("  {}", fields.join("  "));
+        }
+    }
 }
 
 /// A register entry's reference and site, a blank line, then `body`: the one layout `show` prints

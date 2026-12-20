@@ -101,7 +101,7 @@
 //! [`cli::Embedding::dispatch`] returns `Err` when the command could not run, and the binary exits 2 with it.
 //! Otherwise it returns the command's code: exit 0 when the command ran and found nothing, exit 1
 //! when it ran and found something to report, and exit 2 where a command that writes printed the
-//! reason itself, as `index` and `check --fix` do of a write that failed with nothing yet written.
+//! reason itself, as `generate` and `check --fix` do of a write that failed with nothing yet written.
 //!
 //! [`cli::refuse_a_foreign_build`] refuses a binary built from another checkout of the project,
 //! because that binary would judge this tree with the other checkout's code. A binary tests the
@@ -133,7 +133,7 @@
 //! 2. Once the first three phases have found nothing, `prepare` reads what its checks need for
 //!    one tree, an [`extension::Tree`]: the working tree, or a snapshot read from git objects,
 //!    which is one commit's tree under `commits` and the tree git's index would commit under
-//!    `check --staged`, `index --staged` and the comparison of `check --fix`.
+//!    `check --staged`, `generate --staged` and the comparison of `check --fix`.
 //!    It returns an [`extension::Prepared`].
 //! 3. `Prepared::check` runs its checks in the last phase. It reads the model and the
 //!    [`extension::Inputs`] `check` gathered, and returns an [`extension::ExtensionReport`].

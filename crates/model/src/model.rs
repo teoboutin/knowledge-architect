@@ -245,7 +245,7 @@ impl Model {
         // document is a run that checked nothing and said it was clean.
         let (entries, untracked) = crate::git::entries(root)?;
         let untracked: HashSet<PathBuf> = untracked.into_iter().collect();
-        let listing: Vec<PathBuf> = entries.iter().map(|e| e.rel.clone()).collect();
+        let mut listing: Vec<PathBuf> = entries.iter().map(|e| e.rel.clone()).collect();
         // A symlink or a gitlink is not a document: the walk reads through neither, and
         // `tree` names each as what it is.
         let files: Vec<PathBuf> = entries
@@ -264,6 +264,18 @@ impl Model {
                 std::fs::read_to_string(root.join(rel))
             });
         let mut generated = crate::index::generated_paths(manifest, &changelog_crates, &listing);
+        let retired = crate::index::register_index_paths(manifest, &listing);
+        // Git continues to list an unstaged deletion. A retired listing is
+        // never a source document, and migration removes it without staging.
+        // Keep missing authored files visible to the unreadable-file check.
+        listing.retain(|rel| {
+            !retired.contains(rel)
+                || !root
+                    .join(rel)
+                    .symlink_metadata()
+                    .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+        });
+        generated.extend(retired);
         generated.extend(files.iter().filter(|f| manifest.owned(f)).cloned());
         // A plan's material leaves the walk by construction and is read for nothing; the
         // listing still holds it, so a link into it resolves.

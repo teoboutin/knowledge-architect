@@ -180,42 +180,109 @@ fn a_committed_symlink_is_one_phase_two_finding_in_commits() {
     );
 }
 
+/// `tiny_project`, grown into a project of two changelog crates, the root's package and the
+/// Component `lib`, whose changelogs the manifest has assembled at `ALL-CHANGES.md`; `commit`
+/// writes the assembled file.
+fn tiny_project_of_two_changelog_crates(history: &History) {
+    tiny_project(history, false);
+    let manifest = history.dir.join("knowledge-architect.toml");
+    let text = std::fs::read_to_string(&manifest).expect("the manifest");
+    std::fs::write(
+        &manifest,
+        format!(
+            "{}\n[changelog]\nassembled = \"ALL-CHANGES.md\"\n\
+             categories = [\"Migration\", \"New features\"]\n",
+            text.replace("components = []", "components = [\"lib\"]")
+        ),
+    )
+    .expect("the manifest is rewritten");
+    let changelog = |package: &str, entries: &str| {
+        format!(
+            "# Changelog of {package}\n\nThis file holds the entries of this crate only. The \
+             changelog of the whole project is ALL-CHANGES.md in its repository.\n\nCategories, \
+             in order: Migration, New features.\n\n## Next release\n\n{entries}"
+        )
+    };
+    for (rel, text) in [
+        ("lib/README.md", "# lib\n\nThe library crate.\n".to_string()),
+        (
+            "lib/docs/design.md",
+            "# lib — design\n\nNo decision recorded yet.\n".to_string(),
+        ),
+        (
+            "lib/docs/rejected.md",
+            "# lib — rejected designs\n\nNo design rejected yet.\n".to_string(),
+        ),
+        (
+            "lib/docs/tripwires.md",
+            "# Tripwires — lib\n\nNo tripwire yet.\n".to_string(),
+        ),
+        (
+            "Cargo.toml",
+            "[package]\nname = \"tiny-root\"\nversion.workspace = true\n\n[workspace]\n\
+             members = [\"lib\"]\n\n[workspace.package]\nversion = \"0.1.0\"\n"
+                .to_string(),
+        ),
+        (
+            "lib/Cargo.toml",
+            "[package]\nname = \"tiny-lib\"\nversion.workspace = true\n\
+             include = [\"/src/**\", \"/CHANGELOG.md\"]\n"
+                .to_string(),
+        ),
+        (
+            "CHANGELOG.md",
+            changelog("tiny-root", "- Migration, minor: the root moves.\n"),
+        ),
+        (
+            "lib/CHANGELOG.md",
+            changelog("tiny-lib", "- New features, patch: the library adds.\n"),
+        ),
+    ] {
+        history.write(rel, &text);
+    }
+}
+
 /// The claim: where two or more commits of the range fail on one generated file, `commits` names
 /// that file with the number of those commits, so the repair that reaches every one of them,
 /// regenerating it at each and folding each regeneration into its commit, is named once, since
-/// `index` at the tip repairs the last alone; a file one commit fails on is not named, and neither
-/// is a hand-written file several commits fail on, which `index` does not repair.
+/// `generate` at the tip repairs the last alone; a file one commit fails on is not named, and
+/// neither is a hand-written file several commits fail on, which `generate` does not repair. The
+/// generated file is the assembled changelog of a project of two changelog crates.
 #[test]
 fn commits_names_the_repair_of_a_generated_file_several_commits_fail_on() {
     let history = History::new("commits-generated");
-    tiny_project(&history, false);
+    tiny_project_of_two_changelog_crates(&history);
     let base = history.commit("The project is created\n");
-    // Committed by hand, so no index is regenerated: every commit holds the stale listing.
+    // Committed by hand, so nothing is regenerated: every commit holds the stale assembled file.
     let raw = |subject: &str| {
         history.git(&["-c", "core.excludesFile=/dev/null", "add", "-A"]);
         history.git(&["commit", "-q", "-m", subject]);
     };
-    let index = "docs/open-issues/index.md";
-    let listing = std::fs::read_to_string(history.dir.join(index)).expect("the index");
+    let assembled = "ALL-CHANGES.md";
+    let generated =
+        std::fs::read_to_string(history.dir.join(assembled)).expect("the assembled file");
     history.write(
-        index,
-        &format!("{listing}| todo | A row no entry backs |\n"),
+        assembled,
+        &format!("{generated}- patch: an entry no crate's changelog holds.\n"),
     );
-    raw("The index gains a row");
+    raw("The assembled changelog gains an entry");
     history.write("notes.txt", "one\n");
     raw("A note");
     history.write("notes.txt", "two\n");
     raw("The note again");
     let outcome = judged(&history, &base);
     assert!(outcome.failed(), "{:#?}", outcome.findings);
-    assert_eq!(outcome.shared_generated, vec![(PathBuf::from(index), 3)]);
+    assert_eq!(
+        outcome.shared_generated,
+        vec![(PathBuf::from(assembled), 3)]
+    );
     let outcome = runner::commits(&history.dir, "HEAD~1..HEAD").expect("the run completes");
     assert!(outcome.failed(), "{:#?}", outcome.findings);
     assert_eq!(outcome.shared_generated, vec![], "one failing commit");
 
-    // Two commits failing on a hand-written file are not named: `index` is no repair there.
-    history.write(index, &listing);
-    let fixed = history.commit("The index is regenerated\n");
+    // Two commits failing on a hand-written file are not named: `generate` is no repair there.
+    history.write(assembled, &generated);
+    let fixed = history.commit("The assembled changelog is regenerated\n");
     let readme = std::fs::read_to_string(history.dir.join("README.md")).expect("the README");
     history.write(
         "README.md",
@@ -1048,7 +1115,7 @@ fn commits_reports_a_tree_whose_row_keeps_the_root_claude_md_out() {
 fn commits_compares_no_historical_pin() {
     let history = History::new("pin-history");
     tiny_project(&history, false);
-    // The base is pinned to this binary, so `commit` regenerates its indexes; the next commit
+    // The base is pinned to this binary, so `commit` regenerates its generated files; the next commit
     // changes the pin alone, which `commit` cannot regenerate over, and needs not.
     let base = history.commit("The project is created\n");
     let manifest = history.dir.join("knowledge-architect.toml");

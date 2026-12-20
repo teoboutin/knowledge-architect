@@ -6,7 +6,11 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::model::{slashed, RenderContext, MANIFEST_NAME};
+use crate::model::{slashed, Judged, RenderContext, MANIFEST_NAME};
+
+/// The removal of a directory standing at a file's path: git lists no empty directory, so it
+/// holds a file the same run may judge, which is moved out before the directory goes.
+const MOVE_OUT: &str = "move out what the directory holds, then remove it";
 
 /// A finding of the family `registers`, one variant per kind: a home's shape, its options, what
 /// it holds, and the shape of each entry it holds.
@@ -46,16 +50,21 @@ pub enum RegistersFinding {
         /// What the home's groups hold.
         members: Members,
     },
-    /// A home's hand-written README or generated index is not there as a file.
-    NoNavigationFile {
+    /// A directory at the path of a file, directory or plan register's optional introduction.
+    ReadmeIsDirectory {
         /// The register.
         register: String,
-        /// The home's directory.
-        dir: PathBuf,
-        /// Which of the two files.
-        file: NavigationFile,
-        /// A directory stands at the file's path.
-        directory_in_place: bool,
+        /// The README's path.
+        readme: PathBuf,
+    },
+    /// Something at the reserved path of a file, directory or plan register's retired index.
+    RetiredIndex {
+        /// The register.
+        register: String,
+        /// The index's path.
+        index: PathBuf,
+        /// A directory stands there, which no migration removes.
+        directory: bool,
     },
     /// A register.toml whose bytes are not UTF-8.
     ConfigNotText {
@@ -74,7 +83,7 @@ pub enum RegistersFinding {
         /// The inner directory.
         path: PathBuf,
     },
-    /// A file in a home that is no entry, its README, its index nor its register.toml.
+    /// A file in a home that is no entry, its README nor its register.toml.
     NotAnEntry {
         /// The file.
         path: PathBuf,
@@ -171,15 +180,6 @@ pub enum Members {
     Entries,
 }
 
-/// One of a home's two navigation files.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum NavigationFile {
-    /// The hand-written README.md.
-    Readme,
-    /// The generated index.md.
-    Index,
-}
-
 /// The level of an owed heading.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum OwedLevel {
@@ -192,10 +192,6 @@ pub enum OwedLevel {
 /// The one shape of a frontmatter block that is read.
 const SUBSET: &str = "a block opened and closed by a line holding only `---`, at the very top of \
                       the file, of `key: value` lines with scalar values, each key once";
-
-/// The repair of a missing README: it is the register's hand-written head.
-const README_REPAIR: &str = "write it by hand: the README is the register's hand-written head, \
-                             which the generated index does not replace";
 
 impl RegistersFinding {
     /// What is wrong, and what to do about it, as the run that judged `context`'s tree prints
@@ -248,30 +244,41 @@ impl RegistersFinding {
                     s(dir)
                 ),
             ),
-            RegistersFinding::NoNavigationFile {
+            RegistersFinding::ReadmeIsDirectory { register, readme } => (
+                format!(
+                    "`{}` is a directory where the {register} register's introduction would be",
+                    s(readme)
+                ),
+                // Git lists no empty directory, so the directory holds a file the same run may
+                // judge; its removal alone would delete what it holds.
+                format!(
+                    "{MOVE_OUT}; an introduction is optional, and where the register needs one it \
+                     is a file at that path"
+                ),
+            ),
+            RegistersFinding::RetiredIndex {
                 register,
-                dir,
-                file,
-                directory_in_place,
-            } => {
-                // The index's repair is the one the family `generated` names for the same file,
-                // so the two findings on one file never disagree.
-                let (name, repair) = match file {
-                    NavigationFile::Readme => ("README.md", README_REPAIR.to_string()),
-                    NavigationFile::Index => (
-                        "index.md",
-                        crate::check::generated::index_repair(context),
-                    ),
-                };
-                (
-                    format!("the {register} directory `{}` has no {name}", s(dir)),
-                    if *directory_in_place {
-                        crate::check::generated::directory_action(&repair)
-                    } else {
-                        repair
-                    },
-                )
-            }
+                index,
+                directory,
+            } => (
+                format!(
+                    "`{}` sits at the reserved path of the {register} register's retired index",
+                    s(index)
+                ),
+                if *directory {
+                    format!("{MOVE_OUT}; no register keeps anything at that path")
+                } else {
+                    let command = &context.command;
+                    let stage = match context.judged {
+                        Judged::Index => ", then stage the removal",
+                        Judged::WorkingTree | Judged::Commit => "",
+                    };
+                    format!(
+                        "preview with `{command} migration registers`, then run `{command} \
+                         migration registers --apply`{stage}. Only clean committed listings are removed."
+                    )
+                },
+            ),
             RegistersFinding::ConfigNotText { register } => (
                 format!(
                     "the {register} register's options are not UTF-8 text, so the groups they \
@@ -298,7 +305,7 @@ impl RegistersFinding {
                 // An entry written with another extension is read as no entry, so its repair is
                 // a rename, where any other file's is a move.
                 "if it is an entry, rename it to end in `.md`; otherwise move it out, since an \
-                 instance holds one markdown file per entry, its README, its index and its \
+                 instance holds one markdown file per entry, an optional README and its \
                  register.toml"
                     .to_string(),
             ),

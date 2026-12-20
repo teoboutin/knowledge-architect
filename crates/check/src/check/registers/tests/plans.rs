@@ -139,16 +139,17 @@ fn a_plan_register_is_refused_in_a_declaration() {
     );
 }
 
-/// The claim: over a missing plans directory or a missing plans README, both phase 2's, the
-/// shapes add nothing.
+/// The claim: a plans home with no plan may be absent, and its introduction is optional, so
+/// neither a missing plans directory nor a missing plans README is a finding of any phase.
 #[test]
-fn a_missing_part_of_the_plans_home_adds_nothing_after_its_phase() {
+fn an_empty_plans_home_and_its_introduction_may_be_absent() {
     let manifest = declaring("");
+    // The plans home holds a plan in each case, so the home is a directory wherever it is listed.
     for gone in ["docs/plans", "docs/plans/README.md"] {
-        let mut present = all_of("");
+        let (mut present, model) = plans_holding(&[("docs/plans/a-plan/README.md", "# A plan\n")]);
         present.retain(|p| p != gone && !p.starts_with(&format!("{gone}/")));
-        let found = tree_findings(&manifest, &present);
-        assert_eq!(found.len(), 1, "{gone}: {found:#?}");
+        let found = kinds_over(&manifest, &present, model, &[]);
+        assert!(found.is_empty(), "{gone}: {found:#?}");
     }
 }
 
@@ -176,25 +177,25 @@ fn phases_pass(manifest: &Manifest, present: &[String]) -> bool {
     crate::check::foundation(&Model::from_documents(Vec::new()), manifest, &inputs).is_ok()
 }
 
-/// The claim: the plans home's index is owed as every File home's is, and reported in phase 4.
+/// The claim: the plans home owes no index, and an `index.md` inside a plan, an archived listing
+/// in its material say, is the plan's own file rather than the home's reserved path.
 #[test]
-fn a_plans_home_without_its_index_is_a_phase_four_finding() {
+fn a_plans_home_owes_no_index_and_a_plan_s_own_index_is_its_authors() {
     let manifest = declaring("");
-    let gone = "docs/plans/index.md";
-    let mut present = all_of("");
-    present.retain(|p| p != gone);
-    assert!(phases_pass(&manifest, &present), "{gone}");
-    let found = kinds_over(&manifest, &present, Model::from_documents(Vec::new()), &[]);
-    assert_eq!(
-        found,
-        [(
-            gone.to_string(),
-            RegistersFinding::NoNavigationFile {
-                register: "plan".to_string(),
-                dir: PathBuf::from("docs/plans"),
-                file: NavigationFile::Index,
-                directory_in_place: false,
-            }
-        )]
-    );
+    let (mut present, model) = plans_holding(&[("docs/plans/a-plan/README.md", "# A plan\n")]);
+    assert!(!present.iter().any(|p| p == "docs/plans/index.md"));
+    for p in [
+        "docs/plans/a-plan/index.md",
+        "docs/plans/a-plan/material/old/index.md",
+    ] {
+        for path in Path::new(p)
+            .ancestors()
+            .take_while(|d| *d != Path::new("docs/plans"))
+        {
+            present.push(path.display().to_string());
+        }
+    }
+    assert!(phases_pass(&manifest, &present));
+    let found = kinds_over(&manifest, &present, model, &[]);
+    assert!(found.is_empty(), "{found:#?}");
 }

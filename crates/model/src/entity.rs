@@ -223,7 +223,7 @@ pub struct Home {
     pub dir: PathBuf,
     /// The head of the directory shape. It defines nothing.
     pub readme: PathBuf,
-    /// A file register's generated listing.
+    /// The reserved path of a former register listing.
     pub index: PathBuf,
     /// A file register's per-instance options.
     pub config: PathBuf,
@@ -698,24 +698,10 @@ impl Anchors {
     /// `path@*@<path>` accepts whether or not any component carries it yet, and whether it is a
     /// directory.
     ///
-    /// The compiled-in document set, and a file register's README and generated index, which are
-    /// files inside a home rather than the home. A register's home itself is no `path` target at
-    /// all: [`Anchors::generic_home_target`] answers for it first, and the reference names it by
-    /// the `register` kind, per `design@model@generic-anchor-names-every-component-copy`.
+    /// Optional introductions and legacy listings need an actual file
+    /// in a component, just like other optional paths.
     pub(crate) fn required_kind(&self, path: &str) -> Option<bool> {
-        if COMPONENT_DOCUMENTS.contains(&path) {
-            return Some(false);
-        }
-        for register in self.registers.component_scoped() {
-            let dir = &register.dir;
-            if register.shape != Shape::Heading
-                && (path == format!("docs/{dir}/README.md")
-                    || path == format!("docs/{dir}/index.md"))
-            {
-                return Some(false);
-            }
-        }
-        None
+        COMPONENT_DOCUMENTS.contains(&path).then_some(false)
     }
 
     /// The anchor and the register whose home a project-relative target is, or `None`: a heading
@@ -886,7 +872,7 @@ pub(crate) fn directory_entries<'a>(
 /// name another entry already holds is [`placed_entries`]' question.
 pub(crate) fn entry_refusal(name: &str, manifest: &Manifest) -> Option<EntryRefusal> {
     // The grammar comes first, and it refuses every one-word name, `index` among them, which
-    // would read as the home's own generated listing beside the entry's `<id>.md`.
+    // would read as the home's retired listing beside the entry's `<id>.md`.
     if !is_entry_id(name) {
         return Some(EntryRefusal::NotAnId);
     }

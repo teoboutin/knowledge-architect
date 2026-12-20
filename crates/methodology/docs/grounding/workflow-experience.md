@@ -1,7 +1,7 @@
 # Historical measurements of the workflow in use
 
 This note keeps counts that would be costly to reconstruct.
-Each item names the file and subject of the methodology docs at the commit
+Unless another source is stated, each item names the file and subject of the methodology docs at the commit
 “Migrate open issues and separate leads from commitments”, which cite
 the original commands and commit messages. Items are counts from files, history or tool output
 unless marked judged, meaning an agent's or session's reading, or reported, meaning the owner's
@@ -57,6 +57,40 @@ account. No item estimates a success rate or shows that a later design caused a 
   goal-seeds and may-bear-on-a-doubt-naming-nothing).
 - One search's whole output held 8,193,395 bytes against 22,581 for its generated lines
   (rejected.md, search-output-committed-whole).
+
+### What selection could reach
+
+The first transcript of the scoped-record-search plan at df9ea6de2
+(lines 359–371, 785–817 and 1033–1041) compared ways of selecting
+material from this project. A seed was a starting entry the session
+identified. The first column describes additions to the seeds.
+The size study above measured words. The comparison of reach asked
+whether the selection included material behind 34 independently
+classified changes of direction, excluding the retrospective intake.
+
+| Selection | Share of words | Changes reached out of 34 |
+| --- | ---: | ---: |
+| Entries citing the seeds | 9.3% | 16–17 |
+| Direct citations in both directions | 12.3% | 19 |
+| Both directions plus entries citing the citers | 19.7% | 23–24 |
+| Both directions plus other entries in a seed's file | 20.9% | 21–22 |
+| Both directions expanded to level-two sections | 36.1% | 25–26 |
+| Whole components holding a seed | 56.6% | 29–30 |
+
+The transcript separately classified 16 misses under either of two
+readings. Five concerned a general rule, five a missed starting entry,
+three an uncited dependence and three a shared mechanism or missing
+premise. Keep that tally separate from the 15 misses in the single
+19-of-34 comparison. The script account at 6c4ac13c5 also depends on
+local session material and human or agent judgements. These figures
+are reported historical comparisons, not a rerun against today's model.
+
+In one trial a reader scanned 1,736 title lines and opened five entries.
+The discussion credits that pass with identifying 27 of 38 entries
+outside the initial seeds that the full search flagged for action
+(same transcript, lines 1469 and 1794–1804). A flag measures someone's
+judgement of relevance. Reading an argument can inform a choice without
+producing a flag, and even a full search can dismiss a relevant entry.
 
 ## Reading load
 
@@ -119,6 +153,24 @@ account. No item estimates a success rate or shows that a later design caused a 
   anyway (rejected.md, owner-rules-each-tripwire). Judged, a census of 61 criteria from plan documents
   deleted before 741f655e found about 49 completeness checks and 3 measuring the built result in use
   (rejected.md, criteria-as-they-stand and criteria-removed).
+
+### When a warning changed the judgement
+
+The census of standing warnings above and the usefulness of warnings
+that actually fired answer different questions. The tripwire-standard
+specification just before 79c923922 (arguments 20 and 21) reports a
+retrospective judgement on 49 occasions across this project and thaum.
+The investigator judged that eight needed the warning, or twelve if
+four occasions in thaum where it elevated a known problem count too.
+
+Of the six counted in thaum under the narrower reading, the account
+attributes five to a reviewer reading the standing list. Examples
+include a tool quietly losing coverage and code crossing a boundary.
+The observed behaviour could look successful or a local slip could
+look resolved while the premise behind a choice was failing. These
+are judgements about what someone would have missed in the absence
+of the warning. They concern the practice before that specification,
+not the effectiveness of the later admission criteria.
 
 ## Consistency and attribution
 

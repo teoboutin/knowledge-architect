@@ -43,6 +43,6 @@ fragment reference on its own line. Fenced examples remain literal.
 [Measurement](handbook:methods/project/measurement.md)
 ```
 
-Run `cargo klarch index` and inspect the differences. For a partial commit,
-stage the source changes and run `cargo klarch index --staged`. If generation
+Run `cargo klarch generate` and inspect the differences. For a partial commit,
+stage the source changes and run `cargo klarch generate --staged`. If generation
 fails, fix the named source before relying on the published edition.

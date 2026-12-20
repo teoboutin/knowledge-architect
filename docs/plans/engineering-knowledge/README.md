@@ -26,9 +26,15 @@ grouping provisional while migrating the reasoning behind each method.
 See `design@methodology@instruction-rationale` for what an editor can
 recover from instructions and what to leave beside the wording. See
 [what the old conventions enabled](model-recovery.md) for the historical
-investigation. Next, settle the heading requirement, how the outline
-serves readers and how to preserve useful relationships when changing
-syntax. We agreed on the stage order below. Later implementation choices remain open.
+investigation. The new design format requires freely named internal
+headings for reading and selection. Reviewers can use outlines from
+both revisions at a common pin, with manual investigation across
+upgrades. Navigation within plans and the handbook stays relative.
+Steps 1 and 2 of the [implementation sequence](recording.md) supply
+on-demand inventories and retire committed listings. Independent review
+identified a location that can disappear with its last entry. The fix
+covers that case too. Next, design the typed representation and lookup
+of design areas, groups, subjects and internal headings in Step 3.
 
 | Stage | What we need to understand | What the next stage can use |
 | --- | --- | --- |
@@ -118,6 +124,31 @@ unresolved leads before retiring this document.
   Generate component and register locations from declared inputs, with a
   way for authors to explain component purposes. Examine large projects
   and independent workers separately when deciding how much to deliver.
+
+### Making managed investigations discoverable
+
+Revisit the entry point in AGENTS.md and the investigation method
+during stages III and IV. In this discussion the main agent reused a
+direct Claude helper on selected snapshots. The helper suppressed
+session persistence, omitted shell and writing tools and requested
+short replies. It obtained useful leads but left no native conversations
+to inspect or resume when the owner questioned coverage. Those limits
+came from the caller. The managed Claude adapter already offered these
+capabilities.
+
+The introduction mentions paid launches and points to general help.
+The investigation method explains previewing a distribution. A reader
+deciding how to investigate history also needs to recognise when a
+managed operation helps, what the worker can examine, how to get a
+written report out of a disposable checkout and how to inspect or
+continue the same conversation. Try a worked example with Git history,
+a detailed file in the scratch supplements directory and a short reply.
+Distinguish report depth from reply length. Check discovery from the
+point of view of a new contributor who has never heard of the operation
+command. The lapse illustrates a risk. It does not establish that
+changing the instructions alone would have prevented it.
+
+### Diagnosing a gap
 
 When diagnosing a gap, ask whether the reader lacked basic knowledge,
 missed the occasion to act, misunderstood the text, lacked a technique or

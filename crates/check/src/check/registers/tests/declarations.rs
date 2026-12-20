@@ -17,16 +17,24 @@ fn a_location_carries_the_registers_it_declares_and_no_others() {
     present.push(".claude".to_string());
     present.push(".claude/open-issues".to_string());
     present.push(".claude/open-issues/README.md".to_string());
-    present.push(".claude/open-issues/index.md".to_string());
     // A location owes no README of its own, no CLAUDE.md and no design home.
     assert!(
         findings(&manifest, &present).is_empty(),
         "{:#?}",
         findings(&manifest, &present)
     );
-    // Its path is an anchor's directory, and a missing one is ONE finding rather than a
-    // declared-path finding beside it.
-    let found = tree_findings(&manifest, &all_of(""));
+    // The last issue can take the whole location with it. A heading
+    // register still needs its authored home and hence its carrier.
+    assert!(tree_findings(&manifest, &all_of("")).is_empty());
+    let with_design = declaring_full(
+        "",
+        "[locations.agent-config]\npath = \".claude\"\nregisters = [\"issue\", \"design\"]\n",
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+    );
+    let found = tree_findings(&with_design, &all_of(""));
     assert_eq!(
         found,
         [(
@@ -106,7 +114,6 @@ fn a_declared_path_the_manifest_refused_is_reported_here_and_acted_on_by_nothing
     present.push("docs/papers".to_string());
     present.push("docs/papers/open-issues".to_string());
     present.push("docs/papers/open-issues/README.md".to_string());
-    present.push("docs/papers/open-issues/index.md".to_string());
     let found = findings(&manifest, &present);
     // Every complaint, not the first: two refused rows are two findings.
     assert_eq!(found.len(), 2, "{found:#?}");
@@ -333,7 +340,6 @@ fn an_anchor_inside_another_anchor_s_register_home_is_reported() {
     present.push("docs/open-issues/nested".to_string());
     present.push("docs/open-issues/nested/open-issues".to_string());
     present.push("docs/open-issues/nested/open-issues/README.md".to_string());
-    present.push("docs/open-issues/nested/open-issues/index.md".to_string());
     present.push("docs/open-issues/nested/scratch.txt".to_string());
     // The refused location is no anchor. The complaint comes first, nothing is asserted
     // against `nested` as an anchor, and what its directory then is — a stray
@@ -408,7 +414,6 @@ fn a_component_inside_a_location_s_home_is_one_finding_and_not_two() {
     present.push("notes".to_string());
     present.push("notes/open-issues".to_string());
     present.push("notes/open-issues/README.md".to_string());
-    present.push("notes/open-issues/index.md".to_string());
     present.push("notes/open-issues/part".to_string());
     present.extend(all_of("notes/open-issues/part"));
     let all = found_over(&manifest, &present, Model::from_documents(Vec::new()), &[]);
@@ -519,7 +524,6 @@ fn two_anchors_at_one_path_are_reported_once() {
         present.push("notes".to_string());
         present.push("notes/open-issues".to_string());
         present.push("notes/open-issues/README.md".to_string());
-        present.push("notes/open-issues/index.md".to_string());
         present.push("notes/tripwires.md".to_string());
         present.push("parts".to_string());
         present.push("parts/tripwires.md".to_string());
@@ -558,7 +562,6 @@ fn an_anchor_inside_another_s_directory_and_beside_its_homes_is_silent() {
     present.push("docs/papers".to_string());
     present.push("docs/papers/open-issues".to_string());
     present.push("docs/papers/open-issues/README.md".to_string());
-    present.push("docs/papers/open-issues/index.md".to_string());
     present.push("docs/papers/inner".to_string());
     present.push("docs/papers/inner/tripwires.md".to_string());
     let found = findings(&manifest, &present);

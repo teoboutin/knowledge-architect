@@ -2,8 +2,7 @@
 //! project, rendered from the parsed changelogs, with the rule of what the assembled file omits.
 //! Nothing here writes, as nothing in `crate::index` does.
 //!
-//! A module of its own, not `crate::index`, whose reference is the register indexes' heads. The
-//! rule of what the assembled file omits is here, beside the layout that applies it, since every
+//! The rule of what the assembled file omits is here, beside the layout that applies it, since every
 //! change to one is read with the other; the writers' refusal, which reads that rule beside the
 //! heads on what a writer may lose, is `super::refusal`'s.
 
@@ -14,8 +13,7 @@ use crate::finding::slashed;
 use crate::manifest::Manifest;
 use crate::model::Model;
 
-/// The opening of every file this tool generates, as an `index.md` opens: the assembled file is
-/// told apart from a hand-written one at its path by it.
+/// The prefix that distinguishes the assembled changelog from a hand-written file.
 pub const GENERATED_HEADER: &str = "**Generated — do not edit.**";
 
 /// The preamble a crate's changelog opens with, as the manifest determines it: the package's
@@ -86,7 +84,7 @@ pub fn assembled_text(
         .map(|(component, package, log)| (*component, *package, table, *log))
         .collect();
     format!(
-        "{GENERATED_HEADER} `{command} index`\n{}",
+        "{GENERATED_HEADER} `{command} generate`\n{}",
         assembled_body_by_table(table.categories(), &tabled)
     )
 }
@@ -596,7 +594,7 @@ mod tests {
         let t = table("");
         let (a, b) = (parse(A), parse(B));
         let text = assembled_text(&t, &[("a", "pa", &a), ("b", "pb", &b)], "klarch");
-        let want = "**Generated — do not edit.** `klarch index`\n\
+        let want = "**Generated — do not edit.** `klarch generate`\n\
             \n## Next release\n\
             \n### Migration\n\n#### pa\n\n- major: a break\n\n#### pb\n\n- minor: b moves\n\
             \n### New features\n\n#### pa\n\n- minor: a feature\n  over two lines\n\

@@ -283,7 +283,7 @@ mod tests {
     /// Mutation checked: in `hand_written`, `.trim_start_matches('\u{feff}')` removed; caught.
     #[test]
     fn a_byte_order_mark_before_the_generated_header_is_not_hand_written() {
-        let generated = format!("{GENERATED_HEADER} `klarch index`\n");
+        let generated = format!("{GENERATED_HEADER} `klarch generate`\n");
         assert!(!hand_written(&generated));
         assert!(!hand_written(&format!("\u{feff}{generated}")));
         assert!(hand_written(&format!(" {generated}")));

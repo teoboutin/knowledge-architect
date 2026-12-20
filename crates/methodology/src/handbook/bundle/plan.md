@@ -16,8 +16,8 @@ may deserve preservation while its implications are still open.
 
 Start a directory under `docs/plans/<id>/` with a README.md and a level-one
 title. Explain the outcome, why it matters, what is ready and where to
-begin. Use relative links for more detailed documents. Run `{{command}} index`
-to refresh discovery. Cite the plan as `plan@plans@<id>`. Where a reader
+begin. Use relative links for more detailed documents. List plans with
+`{{command}} show register@plans@plan`. Cite the plan as `plan@plans@<id>`. Where a reader
 needs to address a particular heading, append two hash signs and a unique slug in
 backticks to its title and use `item@<id>@<slug>`. Slugs are unique
 across the plan.

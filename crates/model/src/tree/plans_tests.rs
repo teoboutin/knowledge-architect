@@ -669,24 +669,17 @@ fn a_file_matched_at_both_levels_is_one_phase_two_finding() {
     );
 }
 
-/// The claim: a missing plans directory or plans README is one phase-2 finding each, at the
-/// path it belongs at, and a missing plans directory is one finding rather than one per part.
 #[test]
-fn each_missing_part_of_the_plans_layout_is_one_phase_two_finding() {
+fn empty_registers_need_no_placeholder_but_a_file_blocks_the_first_entry() {
     let manifest = declaring("");
-    for (gone, kind) in [
-        (
-            "docs/plans",
-            TreeFinding::NoPlansDirectory {
-                path: PathBuf::from("docs/plans"),
-            },
-        ),
-        ("docs/plans/README.md", TreeFinding::NoPlansReadme),
-    ] {
+    for root in ["docs/plans", "docs/open-issues"] {
         let mut present = all_of("");
-        present.retain(|p| p != gone && !p.starts_with(&format!("{gone}/")));
+        present.retain(|p| p != root && !p.starts_with(&format!("{root}/")));
+        assert!(tree_findings(&manifest, &present).is_empty());
+        present.push(root.to_string());
         let found = tree_findings(&manifest, &present);
-        assert_eq!(found, [(gone.to_string(), kind)], "{gone}");
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].0, root);
     }
 }
 
@@ -776,18 +769,23 @@ fn an_unread_file_is_told_the_repair_of_its_cause() {
     );
 }
 
-/// The claim: a symlink at a generated path, a register's index, is told to remove the link
+/// The claim: a symlink at a generated path, an extension output, is told to remove the link
 /// and write the generated file in its place, naming the command of each tree, while a symlink
 /// at any other path keeps the repair of a document read through a link. Mutation checked, and
 /// caught: the guard of the generated arm in `check` made `if false && generated.contains(..)`.
 #[test]
 fn a_symlink_at_a_generated_path_is_told_to_make_way_for_the_generated_file() {
-    let manifest = declaring("");
+    let mut manifest = declaring("");
+    manifest.record_extensions(
+        Vec::new(),
+        Vec::new(),
+        vec![PathBuf::from("docs/extension.md")],
+    );
     let present: HashSet<PathBuf> = all_of("").iter().map(PathBuf::from).collect();
     let directories = crate::phases::testing::implied_directories(&present);
     let links = [
         crate::git::Entry {
-            rel: PathBuf::from("docs/open-issues/index.md"),
+            rel: PathBuf::from("docs/extension.md"),
             kind: EntryKind::Symlink,
         },
         crate::git::Entry {
@@ -813,9 +811,9 @@ fn a_symlink_at_a_generated_path_is_told_to_make_way_for_the_generated_file() {
         found,
         [
             (
-                "docs/open-issues/index.md".to_string(),
+                "docs/extension.md".to_string(),
                 TreeFinding::GeneratedSymlink {
-                    path: PathBuf::from("docs/open-issues/index.md"),
+                    path: PathBuf::from("docs/extension.md"),
                 },
             ),
             (
@@ -854,15 +852,6 @@ fn a_readme_that_is_a_directory_is_moved_aside_before_it_is_created() {
     };
     let goals = || PathBuf::from("docs/goals");
     for (present, at, finding) in [
-        (
-            {
-                let mut p = all_of("");
-                p.retain(|p| p != "docs/plans/README.md");
-                p
-            },
-            "docs/plans/README.md",
-            TreeFinding::NoPlansReadme,
-        ),
         (
             {
                 let mut p = all_of("");

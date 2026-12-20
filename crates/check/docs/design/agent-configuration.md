@@ -144,7 +144,7 @@ the review of the local instruction file: the question is asked of the `.gitigno
 
 `[project] command` names the command a project runs the checker by; when it is absent the command
 is `klarch`, the binary's name. The checker prints it in its messages, in the header of every
-generated index, and in the managed root introduction. No fixed name serves every project: a project with an extension runs its own binary,
+generated file, and in the managed root introduction. No fixed name serves every project: a project with an extension runs its own binary,
 as thaum runs its rules extension through a cargo alias, and `klarch` refuses a manifest
 holding a table only an extension claims. An extension project therefore declares a command that
 runs its own binary, preferably a cargo alias such as `cargo klarch`, and does not install its

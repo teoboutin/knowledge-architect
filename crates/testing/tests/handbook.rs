@@ -39,14 +39,14 @@ fn ok(repo: &Sandbox, args: &[&str]) {
 #[test]
 fn staged_rename_preserves_unstaged_edits() {
     let repo = fixture();
-    ok(&repo, &["index"]);
+    ok(&repo, &["generate"]);
     ok(&repo, &["check"]);
     repo.stage();
     declare(&repo, "observe");
     repo.stage();
     declare(&repo, "measure");
     repo.write(OLD, "unstaged notes");
-    ok(&repo, &["index", "--staged"]);
+    ok(&repo, &["generate", "--staged"]);
     ok(&repo, &["check", "--staged"]);
     assert_eq!(
         fs::read_to_string(repo.path(OLD)).unwrap(),
@@ -70,13 +70,13 @@ fn staged_rename_preserves_unstaged_edits() {
 #[test]
 fn invalid_source_blocks_publication_and_retirement() {
     let repo = fixture();
-    ok(&repo, &["index"]);
+    ok(&repo, &["generate"]);
     let entry = fs::read(repo.path("AGENTS.md")).unwrap();
     let extra = ".knowledge-architect/handbook/old.md";
     repo.write(extra, "no notice");
     declare(&repo, "observe");
     repo.write(INTRO, "{{fragment:missing}}");
-    for args in [&["index"][..], &["check", "--fix"]] {
+    for args in [&["generate"][..], &["check", "--fix"]] {
         let (out, err, code) = repo.run(args);
         assert!(
             code != 0 && format!("{out}{err}").contains("missing fragment"),
@@ -96,7 +96,7 @@ fn invalid_source_blocks_publication_and_retirement() {
 #[test]
 fn historical_editions_are_not_rewritten() {
     let repo = fixture();
-    ok(&repo, &["index"]);
+    ok(&repo, &["generate"]);
     repo.write(OLD, "Earlier edition");
     repo.stage();
     repo.git(&["commit", "-qm", "Record an earlier edition"]);
@@ -117,7 +117,7 @@ fn historical_editions_are_not_rewritten() {
 #[test]
 fn deleting_entry_and_source_does_not_cancel_ownership() {
     let repo = fixture();
-    ok(&repo, &["index"]);
+    ok(&repo, &["generate"]);
     fs::remove_file(repo.path("AGENTS.md")).unwrap();
     fs::remove_file(repo.path(INTRO)).unwrap();
     repo.stage();
@@ -139,11 +139,11 @@ fn navigation_uses_the_published_position_and_staged_destinations() {
         ".knowledge-architect/handbook-src/procedure.md",
         "[guide](../../../../guide.md)\n\n[review](handbook:methods/review.md)\n",
     );
-    ok(&repo, &["index"]);
+    ok(&repo, &["generate"]);
     ok(&repo, &["check"]);
     repo.stage();
     repo.git(&["rm", "--cached", "-q", "--", "guide.md"]);
-    for cmd in ["index", "check"] {
+    for cmd in ["generate", "check"] {
         let (out, err, code) = repo.run(&[cmd, "--staged"]);
         assert_ne!(code, 0);
         assert!(

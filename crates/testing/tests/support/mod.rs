@@ -447,7 +447,7 @@ pub fn worklist_project(tag: &str) -> (Sandbox, PathBuf) {
         ],
     );
     // The generated indexes of the issue homes and of the topics, written as the tree holds them.
-    let (stdout, stderr, code) = sandbox.run(&["index"]);
+    let (stdout, stderr, code) = sandbox.run(&["generate"]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     sandbox.stage();
     let out = sandbox.outside("out");

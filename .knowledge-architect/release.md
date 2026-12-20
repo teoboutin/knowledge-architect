@@ -31,7 +31,7 @@ guidance for any code repair.
    `design@knowledge-architect@the-branch-writes-its-changelog-entries`. For each
    published crate move all entries under `## Next release` into `## <version>`.
    Keep the empty Next release section above it. Never add an empty version section.
-   Run `cargo klarch index` to regenerate the root CHANGELOG.md. The highest bump
+   Run `cargo klarch generate` to regenerate the root CHANGELOG.md. The highest bump
    class across all crates determines the version, a patch at least. Check it with
    `cargo klarch check`.
 3. Follow the project commit checks including `cargo klarch check --staged`. Commit

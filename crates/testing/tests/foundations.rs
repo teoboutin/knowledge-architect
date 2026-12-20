@@ -461,7 +461,7 @@ fn a_rejected_entry_an_assumption_alone_cites_is_no_orphan() {
             ("docs/open-issues/an-issue-citing.md", CITING_ISSUE),
         ],
     );
-    let (out, err, code) = moved.run(&["index"]);
+    let (out, err, code) = moved.run(&["generate"]);
     assert_eq!(code, 0, "{out}{err}");
     moved.stage();
     let (out, err, code) = moved.run(&["check"]);
@@ -691,7 +691,8 @@ fn record_compatibility_belongs_to_the_selected_tree() {
     let historical = "# Notes\n\n`skill@former-skill@part-one` and `instructions@old-section`.\n";
     project.write("notes.md", historical);
     project.stage();
-    check(&["index"], 0);
+    check(&["migration", "registers", "--apply"], 0);
+    check(&["generate"], 0);
     commit_all(
         &project,
         "Replace `design@core-mock@old-decision` and `tripwire@core-mock@former-risk`",
@@ -824,7 +825,7 @@ fn a_plan_owns_its_documents_and_links_to_unchecked_material() {
     let dangling = "`design@core-mock@missing-decision`";
     project.write(survey, &format!("# Old `##delivery-order`\n\n{dangling}\n"));
     project.stage();
-    run(&["index"], 0);
+    run(&["generate"], 0);
     project.stage();
     run(&["check"], 0);
     project.write(steps, &format!("{body}\n{dangling}\n"));
@@ -979,4 +980,144 @@ fn migration_distinguishes_citations_and_navigation() {
         "{out}"
     );
     assert!(out.contains("README.md:3  docs/rejected.md"), "{out}");
+}
+
+/// Only clean committed listings of declared homes can leave. Staged content has its
+/// own lifetime, even when a working copy has already been migrated.
+#[test]
+fn register_migration_leaves_unverified_and_archived_files_alone() {
+    use support::fixtures::{index_lines, working_files};
+    let project = Sandbox::new("retire-listings", "core");
+    let issues = "docs/open-issues/index.md";
+    let plans = "docs/plans/index.md";
+    let archive = "docs/plans/example/material/index.md";
+    let old = "**Generated — do not edit.** `klarch index`\n\n0 entries\n";
+    project.write(issues, "A stale committed listing.\n");
+    support::fixtures::commit_all(&project, "Keep a former listing");
+    project.write(plans, &format!("{old}Owner notes\n"));
+    project.stage();
+    project.write(archive, old);
+    project.write(plans, "Further edits\n");
+    let staged = index_lines(&project);
+    let mut files = working_files(&project);
+    let (out, err, code) = project.run(&["migration", "registers"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains(&format!("would remove  {issues}")), "{out}");
+    assert!(out.contains(&format!("inspect  {plans}")), "{out}");
+    assert!(!out.contains(archive), "{out}");
+    assert_eq!(working_files(&project), files);
+    let (_, _, code) = project.run(&["migration", "--staged", "registers", "--apply"]);
+    assert_eq!(code, 2);
+    assert_eq!(working_files(&project), files);
+    let (out, err, code) = project.run(&["migration", "registers", "--apply"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains(&format!("removed  {issues}")), "{out}");
+    assert!(!project.path(issues).exists());
+    assert_eq!(index_lines(&project), staged);
+    assert!(migration(&project, &["--staged"]).contains(issues));
+    let working = migration(&project, &[]);
+    assert!(!working.contains(issues), "{working}");
+    let (out, err, code) = project.run(&["migration", "registers", "--apply"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(!out.contains(issues), "{out}");
+    files.remove(std::path::Path::new(issues));
+    assert_eq!(working_files(&project), files);
+}
+
+#[test]
+fn empty_registers_survive_the_last_entry_and_accept_the_next_one() {
+    use support::fixtures::commit_all;
+    let project = Sandbox::new("empty-homes", "core");
+    let run = |args: &[&str]| {
+        let (out, err, code) = project.run(args);
+        assert_eq!(code, 0, "{args:?} {out}{err}");
+        out
+    };
+    for root in ["docs/open-issues", "docs/plans"] {
+        std::fs::remove_dir_all(project.path(root)).unwrap();
+    }
+    let entry = "docs/plans/example-plan/README.md";
+    project.write(entry, "# Example\n");
+    commit_all(&project, "Start a plan");
+    run(&["check"]);
+    std::fs::remove_dir_all(project.path("docs/plans")).unwrap();
+    commit_all(&project, "Finish the only plan");
+    run(&["check"]);
+    run(&["check", "--staged"]);
+    run(&["commits", "HEAD"]);
+    run(&["generate"]);
+    let anchors = run(&["anchors"]);
+    for (reference, root) in [
+        ("register@plans@plan", "docs/plans"),
+        ("register@core-mock@issue", "docs/open-issues"),
+    ] {
+        assert!(!project.path(root).exists());
+        assert!(anchors.contains(root), "{anchors}");
+        let listing = run(&["show", reference]);
+        assert!(
+            listing.contains(root) && listing.contains("0 entries"),
+            "{listing}"
+        );
+    }
+    project.write(entry, "# Reopened\n");
+    run(&["check"]);
+    assert!(run(&["show", "register@plans@plan"]).contains("Reopened"));
+}
+
+/// Changing entry titles before migration can leave a stale listing. Git
+/// preserves that version, whereas an unstaged edit may exist nowhere else.
+#[test]
+fn register_retirement_uses_git_ownership_instead_of_the_former_format() {
+    let project = Sandbox::new("register-status", "core");
+    let issues = "docs/open-issues/index.md";
+    let plans = "docs/plans/index.md";
+    std::fs::remove_file(project.path(issues)).unwrap();
+    project.write(plans, "Committed listing\n");
+    support::fixtures::commit_all(&project, "Before migration");
+    project.write(issues, "Untracked listing\n");
+    project.write(plans, "Working change\n");
+    let apply = || {
+        let (out, err, code) = project.run(&["migration", "registers", "--apply"]);
+        assert_eq!(code, 1, "{out}{err}");
+        for path in [issues, plans] {
+            assert!(out.contains(&format!("inspect  {path}")), "{out}");
+            assert!(project.path(path).is_file());
+        }
+    };
+    apply();
+    project.stage();
+    apply();
+    support::fixtures::commit_all(&project, "Save local changes");
+    let (out, err, code) = project.run(&["migration", "registers", "--apply"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(!project.path(issues).exists() && !project.path(plans).exists());
+    let (out, err, code) = project.run(&["generate"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(!project.path(issues).exists() && !project.path(plans).exists());
+}
+
+#[test]
+fn the_last_directory_entry_can_take_the_location_itself_with_it() {
+    let project = support::fixtures::game_sandbox("empty-location");
+    std::fs::remove_dir_all(project.path("game-design")).unwrap();
+    project.stage();
+    for args in [
+        &["check"][..],
+        &["check", "--staged"],
+        &["anchors"],
+        &["show", "register@gdd@subject"],
+    ] {
+        let (out, err, code) = project.run(args);
+        assert_eq!(code, 0, "{args:?} {out}{err}");
+        if args[0] == "show" {
+            assert!(
+                out.contains("game-design/") && out.contains("0 entries"),
+                "{out}"
+            );
+        }
+    }
+    project.write("game-design", "Blocks the directory\n");
+    let (out, err, code) = project.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains("game-design"), "{out}");
 }

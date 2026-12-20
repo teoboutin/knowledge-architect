@@ -514,7 +514,7 @@ mod tests {
         };
         assert_eq!(
             files(&format!(
-                "{GENERATED_HEADER} `klarch index`\n\n## Next release\n"
+                "{GENERATED_HEADER} `klarch generate`\n\n## Next release\n"
             )),
             [in_file(ChangelogFinding::StaleAssembled, "CHANGELOG.md")]
         );
@@ -526,7 +526,7 @@ mod tests {
                 ("a/Cargo.toml", PUBLISHED_A),
                 (
                     "a/CHANGELOG.md",
-                    &format!("{GENERATED_HEADER} `klarch index`\n\n## Next release\n"),
+                    &format!("{GENERATED_HEADER} `klarch generate`\n\n## Next release\n"),
                 ),
             ],
         );

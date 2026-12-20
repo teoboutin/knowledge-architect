@@ -361,10 +361,10 @@ where `check` refuses the tree, as every writer does over an incomplete model, p
 read, per `design@model@assembled-file-not-overwritten`, `FixError::Refused` refuses the plan,
 exit 1, naming the commit of the range and the commit written for the hook that the reason names; a failure of git, `FixError::Failed`, is exit 2. Measured by
 `cargo test -p knowledge-architect-testing --test history_replay`: a reorder whose commits each
-write the root's issue index conflicts in it at both commits, and leaves a branch that `commits`
+change separate crate changelogs conflicts in the assembled file at both commits, and leaves a branch that `commits`
 passes at every commit.
 
-The rivals: leaving the regeneration out loses to the gate a rewritten branch would fail, above. Running a `klarch index` found on `PATH` loses since the history commands are
+The rivals: leaving the regeneration out loses to the gate a rewritten branch would fail, above. Running a `klarch generate` found on `PATH` loses since the history commands are
 commands of `klarch`, so the call is in-process, with no path to search and no version to match. A
 separate command that applies the checker's fixes across the branch, and `--exec <command>` run
 after each replayed commit, each run after the commit is written, so neither resolves a conflict met

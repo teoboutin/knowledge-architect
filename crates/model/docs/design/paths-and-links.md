@@ -90,10 +90,8 @@ what removing the backticks costs, and that move is refused as a repair by
 
 **The generic anchor `*`**, `path@*@<path>`, marks each component's own copy of a path, as in
 `path@*@README.md`. It is accepted when the path is a required document name
-— a compiled document, or a file register's README or generated index — and otherwise when at
-least one component carries the path with the claimed kind. The file-register set is derived from
-the component-scoped registers rather than written out, so a project that declares one gets its
-names in the set. A register's home is no `path` target, per
+or when at least one component carries the path with the claimed kind.
+Optional introductions and retired listings need an actual file. A register's home is no `path` target, per
 `design@model@path-to-a-home-is-reported`: `register@*@<register>` names every component's own home
 of a component-scoped register, in whichever shape each holds, per
 `design@model@register-home-reference`. A generic reference nothing resolves rots exactly like a
@@ -124,8 +122,9 @@ stays silent under `design@check@backticked-bare-id`.
 - **The id** is a register's name, built in or declared. An item register is no id of the form:
   its home is a plan's own documents, cited by the plan document's kind.
 - **Each refusal names the form that resolves**, per `design@check@finding-names-the-repair`.
-- **`show`** prints the home the tree holds, the file or the directory, with the register's shape,
-  then every site that cites it, a citation of a component's home through `*` included.
+- **`show`** prints the home the tree holds, its shape and the inventory
+  described in `design@query@inventory-before-validation`, then every
+  site that cites it, including citations through `*`.
 
 **The kind exists because a home has two shapes**, per `design@check@heading-register-two-shapes`.
 A `path` names one of them, so a home that outgrows one file dangles every `path` to it, each then
@@ -153,7 +152,7 @@ tool does not see the file a reference names, which
 
 A home target is a heading register's file, its directory, or that directory's `README.md`, which
 is the home's head per `design@check@heading-register-two-shapes`; a file register's directory; a
-Directory register's directory. A file register's `README.md` and generated `index.md`, a
+Directory register's directory. A file register's `README.md` and retired `index.md`, a
 subdocument and an entry are files inside a home, and stay `path` targets. **An entry's directory
 and its `README.md` are no home target**: they are the entry, and a `path` to either is a finding
 whose repair names the entry's reference, `<register>@<parent>@<id>`, per
@@ -226,7 +225,7 @@ Within a plan use relative Markdown links. A nested document can reach
 a sibling or material by climbing as far as the plan's directory. Refuse
 a climb past it even if later segments would re-enter it. Readers then
 know that moving the whole plan preserves its local links. The top-level
-README and generated index remain addressable as `path@plans@<file>`.
+optional README remains addressable as `path@plans@<file>`.
 
 **Relies on:**
 

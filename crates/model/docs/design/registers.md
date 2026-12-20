@@ -261,8 +261,8 @@ every offset the analysis returns is an offset into the file as written.
 
 ### A project declares a Directory register, each entry an anchor carrying the register its `carries` names `##declarable-directory-register`
 
-`shape = "directory"` with `carries = [<register>]`: its home holds a hand-written `README.md`,
-a generated `index.md`, and one directory per entry, each holding a file `README.md`, which is the
+`shape = "directory"` with `carries = [<register>]`: its home holds an optional introduction
+and one directory per entry, each holding a file `README.md`, which is the
 entry's document and owes a level-one title. Nothing else sits in the home, and no entry holds a
 `register.toml` or a subdirectory; each of these is a phase-2 finding, because the entries are
 anchors read off the tree. An entry is defined at its `README.md`, and only while the walk reads
@@ -297,8 +297,8 @@ The home of what an entry carries is the entry's own directory, beside its `READ
 both the entry's document and the head of that home: it links every file of a carried heading
 register and defines no slug, per `design@check@heading-register-two-shapes`. The single-file shape
 would be `<id>.md` beside the entry directory, so a heading register at an entry would have two
-homes, which that head refuses: `<id>.md` beside an entry is a phase-2 finding. A file register an
-entry carries keeps its generated `index.md` in the entry. The rule is a declared Directory
+homes, which that head refuses: `<id>.md` beside an entry is a phase-2 finding. An empty carried file
+register still shares the defining README of its entry. The rule is a declared Directory
 register's alone: a plan document is no entry of that shape, per
 `design@model@plan-model-first-class`.
 

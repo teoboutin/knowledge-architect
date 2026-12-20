@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 pub enum Shape {
     /// Entries are headings at the register's level carrying a slug.
     Heading,
-    /// One file per entry alongside a README and generated index.
+    /// One file per entry with an optional introduction.
     File,
     /// One directory per entry, itself an anchor carrying further registers.
     Directory,

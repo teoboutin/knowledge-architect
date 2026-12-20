@@ -98,7 +98,7 @@ isolation on the host. Launching workers can spend provider quota.
 - The [design record](docs/design/README.md) explains shared choices.
   Each [component](.knowledge-architect/guide.md) keeps its own design and
   issues. See [the checker](crates/check/README.md) for the document model.
-- [Open issues](docs/open-issues/index.md), [plans](docs/plans/index.md)
+- [Open issues](docs/open-issues/), [plans](docs/plans/)
   and the [roadmap](docs/roadmap.md) describe prospective work.
   Interactive exploration and publication of user documentation are
   ambitions. Today you can read the Markdown and query it with klarch.

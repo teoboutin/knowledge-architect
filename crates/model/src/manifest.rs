@@ -191,8 +191,8 @@ pub(crate) struct Project {
     pub name: String,
     /// One row per component below the root, in declaration order.
     pub components: Vec<ComponentRow>,
-    /// The command this project runs the checker by, printed in messages, in generated index
-    /// headers and in the managed introduction. [`DEFAULT_COMMAND`] when absent.
+    /// The command this project runs the checker by, printed in messages, in the assembled changelog
+    /// header and in the managed introduction. [`DEFAULT_COMMAND`] when absent.
     #[serde(default)]
     pub command: Option<String>,
     /// The version of the checker the project pins, as written; [`resolve_checker`] reads it

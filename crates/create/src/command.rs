@@ -16,7 +16,7 @@ use std::process::ExitCode;
 
 use crate::check::commands::{CheckMode, Library};
 use crate::check::extension::Extension;
-use crate::model::declared::{Shape, ASSUMPTION_REGISTER, ISSUE_REGISTER, PLAN_REGISTER};
+use crate::model::declared::{Shape, ASSUMPTION_REGISTER};
 use crate::model::table::{Anchor, Anchors};
 use crate::model::Manifest;
 use crate::model::{slashed, Judged, RenderContext, MANIFEST_NAME};
@@ -119,8 +119,7 @@ pub(crate) fn first_complaint(manifest: &Manifest) -> Option<String> {
 /// - `GIT_INDEX_FILE` is set;
 /// - the git rule refuses: outside every worktree, a directory that already holds files, unless
 ///   `vcs` decides;
-/// - a destination cannot be written, two destinations overlap, or a file stands at the path of an
-///   index the run would generate;
+/// - a destination cannot be written, or two destinations overlap;
 /// - git cannot answer whether the path lies in a worktree, or what it ignores.
 pub fn init(
     args: InitOptions,
@@ -283,7 +282,6 @@ pub fn init(
     destinations.push(PathBuf::from(".gitignore"));
     destinations.extend(edition.iter().map(|edit| edit.path.clone()));
     refuse_overlaps(&destinations)?;
-    refuse_present_indexes(&parsed, &root, |_| true)?;
     let enclosing = root
         .ancestors()
         .skip(1)
@@ -340,7 +338,7 @@ pub fn init(
     }
 }
 
-/// The last part of a run that wrote: the indexes, through the code
+/// The last part of a run that wrote: the generated files, through the code
 /// `check --fix` runs, then the check, whose verdict is the run's.
 ///
 /// Outside every worktree the walk cannot run, per `design@git@failed-git-is-an-error`, so
@@ -365,7 +363,7 @@ fn finish(
     if !inside {
         outln!(
             "not inside a git repository: run `git init`, then `{} check --fix`, to write the \
-             indexes and run the check",
+             generated files and run the check",
             manifest.command()
         );
         return Ok(ExitCode::SUCCESS);
@@ -398,15 +396,18 @@ struct Document {
 /// anything is written.
 ///
 /// The list is not written down here, per `design@create@init-command`: it is the required
-/// documents and the register homes the check asks for, from [`Manifest::required_documents`]
-/// and [`Anchors::of`]. So a register declared, or a document a Component comes to owe, reaches
-/// this with no edit. No plan is written: the listing is empty, so no plan anchor exists, and a
-/// plan is the owner's to start.
+/// documents and the heading register homes the check asks for, from
+/// [`Manifest::required_documents`] and [`Anchors::of`]. So a register declared, or a document a
+/// Component comes to owe, reaches this with no edit.
 ///
-/// **One destination is owed once.** A register kept at its carrier's own path has its home's
-/// `README.md` at the carrier's, as the plans home has: the first text owed there is written,
-/// and a second would make the run refuse two writes of one file, which no declaration the
-/// check accepts should cost.
+/// **A register of files, directories or plans owes nothing until its first entry.** Its
+/// directory may be absent and its introduction is optional, so no placeholder is written and
+/// none of its directories is created. No plan is written either: the listing is empty, so no
+/// plan anchor exists, and a plan is the owner's to start.
+///
+/// **One destination is owed once.** A heading register kept at its carrier's own path has its
+/// home at the carrier's: the first text owed there is written, and a second would make the run
+/// refuse two writes of one file, which no declaration the check accepts should cost.
 ///
 /// `Err` refuses the run: a destination that is a symlink, a directory where a file is due, or
 /// under a file.
@@ -441,9 +442,9 @@ fn owed_documents(
                 out.push((home.readme, text, Some(home.file)));
             }
             Shape::Heading => out.push((home.file, text, Some(home.readme))),
-            Shape::File | Shape::Directory | Shape::Plan => out.push((home.readme, text, None)),
-            // An item lives inside a plan's documents and has no home of its own.
-            Shape::Section => {}
+            // An empty register of files, directories or plans needs no directory and no
+            // introduction; an item lives inside a plan's documents and has no home of its own.
+            Shape::File | Shape::Directory | Shape::Plan | Shape::Section => {}
         }
     }
     let mut seen = std::collections::HashSet::new();
@@ -461,7 +462,7 @@ fn owed_documents(
 
 /// `Err` where writing `path` could follow a symlink, would meet anything but a regular file,
 /// such as a directory or a FIFO a write would block on, or would need a directory where a file
-/// stands, so the run refuses before its first write, as `index` refuses a symlinked destination,
+/// stands, so the run refuses before its first write, as `generate` refuses a symlinked destination,
 /// per `design@check@index-takes-no-dry-run`.
 fn refuse_unwritable(root: &Path, path: &Path) -> Result<(), String> {
     let mut at = root.to_path_buf();
@@ -491,33 +492,6 @@ fn refuse_overlaps(destinations: &[PathBuf]) -> Result<(), String> {
                     slashed(b)
                 ));
             }
-        }
-    }
-    Ok(())
-}
-
-/// `Err` where a file stands at a generated index's path of an anchor `wanted` admits before the
-/// run: the index writer replaces it, and the text there is not one this tool generated, so
-/// `design@check@index-takes-no-dry-run`'s "a generated file destroys nothing" does not cover it.
-fn refuse_present_indexes(
-    manifest: &Manifest,
-    root: &Path,
-    wanted: impl Fn(&Anchor) -> bool,
-) -> Result<(), String> {
-    let anchors = Anchors::of(manifest, &[] as &[PathBuf]);
-    for (_, register, home) in anchors
-        .instances()
-        .into_iter()
-        .filter(|(a, _, _)| wanted(a))
-    {
-        if matches!(register.shape, Shape::File | Shape::Directory | Shape::Plan)
-            && crate::setup::metadata(&root.join(&home.index))?.is_some()
-        {
-            return Err(format!(
-                "{} exists, and the index generated there would replace it: move it aside. \
-                 Nothing was written.",
-                slashed(&home.index)
-            ));
         }
     }
     Ok(())
@@ -569,7 +543,7 @@ fn write_documents(
     Ok(())
 }
 
-/// The starting text of a register's home under `anchor`, per
+/// The starting text of a heading register's home under `anchor`, per
 /// `design@model@nothing-of-a-project-is-compiled-in`: a title and a line on what it holds, with no heading at a register's level, no reference and no link, so it passes every
 /// check in any project. No goal is written: the goals are the owner's to state.
 fn home_text(register: &str, anchor: &str) -> String {
@@ -597,18 +571,6 @@ fn home_text(register: &str, anchor: &str) -> String {
         "design" => (
             "Design",
             format!("How {anchor} is built, and why. No entry yet."),
-        ),
-        ISSUE_REGISTER => (
-            "Open issues",
-            format!("One file per outstanding item of {anchor}. No entry yet."),
-        ),
-        // The plans home says what it holds, and nothing a first plan makes false.
-        PLAN_REGISTER => (
-            "Plans",
-            "One directory per plan of work designed and not yet built, holding its README.md and \
-             any other documents it needs. Files under a plan's material/ directory are kept as \
-             supporting evidence. The generated index.md lists the plans."
-                .to_string(),
         ),
         other => (
             other,
@@ -843,7 +805,7 @@ fn ignore_file_text(
 /// - the manifest cannot be read, holds no `[project] components` array, or with `dir` added does
 ///   not parse or is refused;
 /// - the destination of a document the new Component owes is a symlink, a directory where a file
-///   is due, or under a file, or a file stands at the path of an index the run would generate.
+///   is due, or under a file.
 ///
 /// A failure to write the manifest, the run's first write, is an `Err` too.
 pub fn new_component(
@@ -878,7 +840,6 @@ pub fn new_component(
     }
     let wanted = |a: &Anchor| a.is_component && a.path == Path::new(&rel);
     let documents = owed_documents(&parsed, root, wanted)?;
-    refuse_present_indexes(&parsed, root, wanted)?;
 
     crate::setup::update(root, MANIFEST_NAME, Some(text), edited)?;
     // Printed once the documents are written, as `init` prints its own.
@@ -893,21 +854,8 @@ pub fn new_component(
         let _ = writeln!(std::io::stderr(), "error: {e}");
         return Ok(ExitCode::FAILURE);
     }
-    // **A run over staged changes stops before the indexes, and says why.** The new Component is
-    // no part of the staged tree, so the index of each of its registers differs between the two
-    // trees, and the refusal of `--fix` that ends the run keeps such a file from a partial commit,
-    // per `design@check@fix-refusal-mixed-state`. Its own message speaks of a partial commit the
-    // user did not make; this line says what happened and which command finishes the run. It is
-    // printed where the refusal compares the two trees, as `staged_changes_stop_the_fix` answers it: where no
-    // staged tree is there to commit, the fix runs and writes the indexes.
-    if crate::check::commands::staged_changes_stop_the_fix(root, checker, extensions) {
-        outln!(
-            "note: git's index holds staged changes, which the new Component is no part of, so the \
-             run stops before the indexes of its registers, as `check --fix` does over a partial \
-             commit: `{} index` writes them",
-            parsed.command()
-        );
-    }
+    // Only the actual fix knows which outputs it would write. Its refusal
+    // names both ways to finish a partial commit.
     finish(parsed, checker, extensions)
 }
 
@@ -1217,26 +1165,33 @@ mod tests {
         assert_eq!(root.path().read_dir().unwrap().count(), 0);
     }
 
-    /// The claim: a new project owes the plans home's README once, holding the plans home's
-    /// text, whatever else stands at the plans directory, and owes no plan, nor any home of the
-    /// retired plan registers.
+    /// The claim: a new project owes nothing in the home of a register of files, directories or
+    /// plans, whose directory may stay absent until its first entry, and still owes each heading
+    /// register's home. Mutation checked: the File, Directory and Plan shapes owing their README
+    /// again; caught.
     #[test]
-    fn a_new_project_owes_the_plans_readme_once() {
+    fn a_new_project_owes_no_placeholder_for_an_empty_register_of_entries() {
         let root = tempfile::TempDir::with_prefix("klarch-plans-home-").unwrap();
         let m = Manifest::parse(root.path(), &manifest_text("example", None, &[])).unwrap();
         let owed = owed_documents(&m, root.path(), |_| true).unwrap();
-        let plans: Vec<&Document> = owed
-            .iter()
-            .filter(|d| d.rel.starts_with("docs/plans"))
-            .collect();
-        assert_eq!(
-            plans.len(),
-            1,
-            "{:?}",
-            owed.iter().map(|d| &d.rel).collect::<Vec<_>>()
+        let rels: Vec<&PathBuf> = owed.iter().map(|d| &d.rel).collect();
+        let anchors = Anchors::of(&m, &[] as &[PathBuf]);
+        let mut entries = 0;
+        for (_, register, home) in anchors.instances() {
+            if matches!(register.shape, Shape::File | Shape::Directory | Shape::Plan) {
+                entries += 1;
+                assert!(
+                    !rels.iter().any(|rel| rel.starts_with(&home.dir)),
+                    "{} owes {rels:?}",
+                    register.name
+                );
+            }
+        }
+        assert!(entries >= 2, "the issue and plan registers at least");
+        assert!(
+            rels.contains(&&PathBuf::from("docs/design.md")),
+            "a heading home is still owed: {rels:?}"
         );
-        assert_eq!(plans[0].rel, PathBuf::from("docs/plans/README.md"));
-        assert!(plans[0].text.starts_with("# Plans\n"), "{}", plans[0].text);
         let mut destinations: Vec<PathBuf> = owed.iter().map(|d| d.rel.clone()).collect();
         destinations.push(PathBuf::from(MANIFEST_NAME));
         assert_eq!(refuse_overlaps(&destinations), Ok(()));

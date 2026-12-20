@@ -57,14 +57,11 @@ covered by the ignore rules, which the walk of `design@model@git-supplies-the-wa
 names them. A path reference whose target the ignore rules cover is exempt from assertion the same
 way, per `design@model@ignored-targets-are-not-asserted`.
 
-**A generated index is outside the walk by construction, so its rows are read by nothing.** The
-tool derives the set from the register instances rather than from a declared row, which is why no
-`[walk] skip-files` row names a file-register index and a new instance cannot arrive with its
-index inside the walk; an extension's generated files, such as thaum's rule index, are in the same
-set, so no row names them either, and so is the assembled changelog, where two changelog crates or
-more are read, per `design@model@assembled-changelog-from-two-crates`. Outside the walk also means
-outside the files the survey hands over as unwalked: a listing is a function of the tree rather
-than a claim anybody wrote, so no check reads its rows as one.
+Keep retired register listings outside the walk and the inverse assertion
+per `design@model@a-file-register-index-is-rows`. Also exclude generated
+files such as an extension's rule index and the assembled changelog.
+A generated row can repeat identifiers that only the underlying entries
+define. Reading those rows as authored claims could create duplicates.
 
 A generated path cannot be asserted to exist: a fresh clone may have none of them. A manifest
 naming one as a row holds a row no check can ask about: nobody is told the row is dead, and a file

@@ -465,18 +465,27 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     assert_eq!(listing(scratch.dir()), before);
 }
 
-/// The generated index and the authored introduction survive adding the first plan.
+/// The claim: `init` writes nothing in the homes of the registers of files, directories and
+/// plans, whose directories stay absent until their first entry, and the check passes over them;
+/// the first plan creates the plans directory beside an authored introduction, which survives
+/// `generate`, and no listing is generated. Mutation checked: in `owed_documents` of
+/// `path@create@src/command.rs`, the File, Directory and Plan shapes owing their README again;
+/// caught.
 #[test]
-fn init_supplies_one_plans_home_and_accepts_a_short_plan() {
+fn init_supplies_no_empty_register_home_and_accepts_a_short_plan() {
     let scratch = Scratch::new("plans-layout");
     let (out, err, code) = klarch(scratch.dir(), &["init", "probe"]);
     assert_eq!(code, 0, "{out}{err}");
+    assert!(out.contains("PASSED: no findings"), "{out}");
     let root = scratch.path("probe");
-    let text = std::fs::read_to_string(root.join("docs/plans/README.md")).unwrap();
-    assert!(text.contains("One directory per plan"), "{text}");
+    for dir in ["docs/plans", "docs/open-issues"] {
+        assert!(!root.join(dir).exists(), "{dir}: {out}");
+    }
+    let introduction = "# Plans\n\nOur own words on what a plan is here.\n";
     let readme = "# A first spec\n";
     let spec = root.join("docs/plans/a-first-spec");
     std::fs::create_dir_all(&spec).expect("the spec's directory");
+    std::fs::write(root.join("docs/plans/README.md"), introduction).expect("the introduction");
     std::fs::write(spec.join("README.md"), readme).expect("the spec");
     std::fs::write(
         spec.join("deliberation.md"),
@@ -484,14 +493,14 @@ fn init_supplies_one_plans_home_and_accepts_a_short_plan() {
          ## Arguments\n\nNone.\n",
     )
     .expect("the deliberation");
-    let (out, err, code) = klarch(&root, &["index"]);
+    let (out, err, code) = klarch(&root, &["generate"]);
     assert_eq!(code, 0, "{out}{err}");
     let (out, err, code) = klarch(&root, &["check"]);
     assert_eq!(code, 0, "{out}{err}");
-    let index = std::fs::read_to_string(root.join("docs/plans/index.md")).expect("written");
-    assert!(
-        index.contains("[A first spec](a-first-spec/README.md)"),
-        "{index}"
+    assert!(!root.join("docs/plans/index.md").exists());
+    assert_eq!(
+        std::fs::read_to_string(root.join("docs/plans/README.md")).unwrap(),
+        introduction
     );
 }
 
@@ -558,9 +567,10 @@ fn an_unwritable_destination_refuses_before_any_write() {
 }
 
 /// The claim: under `--vcs none` outside every worktree, the documents and the root introduction are
-/// written, no index and no check run, and the run exits 0 saying what comes next.
+/// written, no generated file is written and no check runs, and the run exits 0 saying what comes
+/// next.
 #[test]
-fn outside_a_worktree_the_run_stops_before_the_indexes() {
+fn outside_a_worktree_the_run_stops_before_the_check() {
     let scratch = Scratch::new("no-vcs");
     let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--vcs", "none"]);
     assert_eq!(code, 0, "{out}{err}");
@@ -573,7 +583,9 @@ fn outside_a_worktree_the_run_stops_before_the_indexes() {
         .is_file());
     assert!(!scratch.path("p/CLAUDE.md").exists());
     assert!(!scratch.path("p/.claude").exists());
-    assert!(!scratch.path("p/docs/open-issues/index.md").exists());
+    assert!(out.contains("check --fix"), "{out}");
+    assert!(!out.contains("checked:"), "{out}");
+    assert!(!scratch.path("p/docs/open-issues").exists());
 }
 
 /// Without Git there is no recovery through history. Even a name that
@@ -655,8 +667,8 @@ fn new_component_over_a_clean_index_says_nothing_of_staged_changes() {
 }
 
 /// The claim: `init` over a repository whose index holds staged changes, and no manifest,
-/// writes the indexes and passes the check: a commit of that index is no project, so `--fix`
-/// has no staged tree to compare with.
+/// passes the check: a commit of that index is no project, so `--fix` has no staged tree to
+/// compare with.
 #[test]
 fn init_over_staged_changes_passes() {
     let scratch = Scratch::new("staged");
@@ -667,7 +679,11 @@ fn init_over_staged_changes_passes() {
     git(&dir, &["add", "notes.txt"]);
     let (out, err, code) = klarch(&dir, &["init"]);
     assert_eq!(code, 0, "{out}{err}");
-    assert!(dir.join("docs/open-issues/index.md").is_file());
+    assert!(out.contains("PASSED: no findings"), "{out}");
+    assert!(
+        !format!("{out}{err}").contains("staged changes"),
+        "{out}{err}"
+    );
 }
 
 /// The comment lines of a manifest, in order.
@@ -677,10 +693,13 @@ fn comment_lines(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// The claim: over a project whose git index holds staged changes, `new-component` writes the
-/// Component and says why it stops before the indexes of its registers, which the refusal of
-/// `check --fix` keeps from a partial commit, per `design@check@fix-refusal-mixed-state`, and names
-/// the command that finishes the run; after it the check passes.
+/// The claims: over a project whose git index holds staged changes, `new-component` writes the
+/// Component, which owes no generated file, so where no generated file differs between the two
+/// trees the fix runs and no note speaks of staged changes. Where one does differ, here the entry
+/// file generated from a handbook introduction staged in one version and edited further, the run
+/// says why it stops, which the refusal of `check --fix` keeps from a partial commit, per
+/// `design@check@fix-refusal-mixed-state`, and names the command that finishes it; after it the
+/// check passes.
 #[test]
 fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
     let scratch = Scratch::new("staged-component");
@@ -704,18 +723,41 @@ fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
     let readme = std::fs::read_to_string(p.join("README.md")).unwrap();
     std::fs::write(p.join("README.md"), format!("{readme}\nMore.\n")).unwrap();
     git(&p, &["add", "README.md"]);
+    let (out, err, code) = klarch(&p, &["new-component", "b"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(p.join("b/README.md").exists(), "the Component is written");
+    assert!(
+        !format!("{out}{err}").contains("staged changes"),
+        "{out}{err}"
+    );
+
+    let introduction = p.join(".knowledge-architect/handbook-src/introduction.md");
+    let text = std::fs::read_to_string(&introduction).unwrap();
+    std::fs::write(&introduction, format!("{text}\nStaged words.\n")).unwrap();
+    git(
+        &p,
+        &["add", ".knowledge-architect/handbook-src/introduction.md"],
+    );
+    std::fs::write(
+        &introduction,
+        format!("{text}\nStaged words.\n\nWorking words.\n"),
+    )
+    .unwrap();
     let (out, err, code) = klarch(&p, &["new-component", "c"]);
     assert_eq!(code, 1, "{out}{err}");
     assert!(p.join("c/README.md").exists(), "the Component is written");
     let said = format!("{out}{err}");
     assert!(said.contains("staged changes"), "{said}");
-    assert!(said.contains("klarch index` writes them"), "{said}");
-    assert_eq!(klarch(&p, &["index"]).2, 0);
+    assert!(
+        said.contains("klarch generate --staged") && said.contains("as a whole: klarch generate"),
+        "{said}"
+    );
+    assert_eq!(klarch(&p, &["generate"]).2, 0);
     let (out, err, code) = klarch(&p, &["check"]);
     assert_eq!(code, 0, "{out}{err}");
 
     // Where no staged tree is there to commit, here one that stops at phase 2 for a required
-    // document it lacks, the fix writes the indexes, and no note says otherwise.
+    // document it lacks, the fix runs, and no note says otherwise.
     git(&p, &["add", "-A"]);
     git(
         &p,
@@ -737,7 +779,7 @@ fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
         !format!("{out}{err}").contains("staged changes"),
         "{out}{err}"
     );
-    assert!(p.join("d/docs/open-issues/index.md").exists(), "{out}{err}");
+    assert!(p.join("d/docs/design.md").exists(), "{out}{err}");
     assert_eq!(
         code, 0,
         "the working tree still holds the README: {out}{err}"
@@ -859,7 +901,8 @@ fn a_component_added_either_way_passes_the_check() {
 
 /// The claims: over a tree phases 1 to 3 find incomplete, `new-component` refuses, exit 2,
 /// writing nothing; a DIR named like the project refuses with the manifest's complaint, writing
-/// nothing; so does an `index.md` already in the new Component.
+/// nothing. An `index.md` already in the new Component refuses nothing, since no listing is
+/// generated there: it is kept byte for byte, and the check names the migration that retires it.
 #[test]
 fn new_component_refuses_before_any_write() {
     let scratch = Scratch::new("nc-refuse");
@@ -880,12 +923,16 @@ fn new_component_refuses_before_any_write() {
     assert_eq!(std::fs::read_to_string(&manifest).unwrap(), before);
     assert!(!scratch.path("p/svc").exists());
 
-    // An index this tool did not write, in the new Component, refuses it.
     scratch.write("p/docs/design.md", "# Design\n\nNo entry yet.\n");
     scratch.write("p/own/docs/open-issues/index.md", "# Our own table\n");
     let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "own"]);
-    assert_eq!(code, 2, "{out}{err}");
-    assert_eq!(std::fs::read_to_string(&manifest).unwrap(), before);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains("migration registers"), "{out}{err}");
+    assert_ne!(std::fs::read_to_string(&manifest).unwrap(), before);
+    assert_eq!(
+        std::fs::read_to_string(scratch.path("p/own/docs/open-issues/index.md")).unwrap(),
+        "# Our own table\n"
+    );
 }
 
 /// `init --rust` then `check` passes, the manifest declares the command and
@@ -1293,7 +1340,7 @@ fn a_failure_after_the_first_write_exits_one() {
         // refusals before the first write cannot see, the one a test can build. A process that writes
         // into a read-only directory anyway, as one running as root does, cannot build them, so they
         // are skipped there. The skip line shows only under `--nocapture`, since the harness captures
-        // a passing test's output: under root, a pass says nothing of cases b, c and d.
+        // a passing test's output: under root, a pass says nothing of cases b and d.
         std::fs::create_dir_all(scratch.path("probe")).unwrap();
         std::fs::set_permissions(
             scratch.path("probe"),
@@ -1336,16 +1383,6 @@ fn a_failure_after_the_first_write_exits_one() {
         assert_eq!(code, 1, "{out}{err}");
         assert!(scratch.path("b/knowledge-architect.toml").is_file());
 
-        // A read-only directory for the generated index fails only after
-        // the manifest and documents are written.
-        let issues = scratch.path("c/docs/open-issues");
-        scratch.write("c/docs/open-issues/README.md", "# Open issues\n");
-        std::fs::set_permissions(&issues, std::fs::Permissions::from_mode(0o555)).unwrap();
-        let (out, err, code) = klarch(scratch.dir(), &["init", "c"]);
-        std::fs::set_permissions(&issues, std::fs::Permissions::from_mode(0o755)).unwrap();
-        assert_eq!(code, 1, "{out}{err}");
-        assert!(scratch.path("c/knowledge-architect.toml").is_file());
-
         // `new-component` writes the manifest, then fails on a read-only Component directory.
         assert_eq!(klarch(scratch.dir(), &["init", "d"]).2, 0);
         std::fs::create_dir_all(scratch.path("d/svc")).unwrap();
@@ -1365,12 +1402,12 @@ fn a_failure_after_the_first_write_exits_one() {
 }
 
 /// The claims of the destination check, each a refusal before the first write, exit 2: a
-/// dangling symlink at the manifest's path; an `index.md` this tool did not write at a generated
-/// path; a FIFO at a destination; a file where a directory is due; a `--component` that overlaps
-/// a file the run writes; a Component in a `.git` directory; a
-/// git that cannot run; the index of a directory register; a symlink where `--rust` writes; a
-/// PATH that is a file, lies under one, is a dangling symlink or lies in `.git`; a PATH or a
-/// Component git ignores. And: a home kept in its other shape is named as it stands.
+/// dangling symlink at the manifest's path; a FIFO at a destination; a file where a directory is
+/// due; a `--component` that overlaps a file the run writes; a Component in a `.git` directory; a
+/// git that cannot run; a symlink where `--rust` writes; a PATH that is a file, lies under one, is
+/// a dangling symlink or lies in `.git`; a PATH or a Component git ignores. And: a home kept in its
+/// other shape is named as it stands; an `index.md` where a register listing used to be generated
+/// refuses nothing, and is kept byte for byte.
 /// Mutation caught by planning the introduction from empty text.
 #[test]
 fn init_refuses_every_destination_it_cannot_write_safely() {
@@ -1390,9 +1427,6 @@ fn init_refuses_every_destination_it_cannot_write_safely() {
     );
     refused(&["init", "a1"], "a1");
     assert!(!scratch.path("outside.toml").exists());
-
-    scratch.write("a6/docs/open-issues/index.md", "# Our own table\n");
-    refused(&["init", "a6"], "a6");
 
     // Windows has no named pipe in a directory, per `design@knowledge-architect@platform-skips`.
     #[cfg(unix)]
@@ -1435,8 +1469,19 @@ fn init_refuses_every_destination_it_cannot_write_safely() {
     assert_eq!(code, 2, "{out}{err}");
     assert!(!scratch.path("ng").exists());
 
-    scratch.write("a7/docs/plans/index.md", "# Our milestones\n");
-    refused(&["init", "a7"], "a7");
+    for (dir, index) in [
+        ("a6", "a6/docs/open-issues/index.md"),
+        ("a7", "a7/docs/plans/index.md"),
+    ] {
+        scratch.write(index, "# Our own table\n");
+        let (out, err, code) = klarch(scratch.dir(), &["init", dir]);
+        assert_eq!(code, 1, "{dir}: {out}{err}");
+        assert!(out.contains("migration registers"), "{dir}: {out}{err}");
+        assert_eq!(
+            std::fs::read_to_string(scratch.path(index)).unwrap(),
+            "# Our own table\n"
+        );
+    }
 
     std::fs::create_dir_all(scratch.path("a9")).unwrap();
     link_dir(scratch.path("elsewhere"), scratch.path("a9/.cargo"));

@@ -804,7 +804,7 @@ fn lines(doc: &Document, from: u32, to: u32) -> String {
 }
 
 /// The text of the first heading of `level` in the document.
-fn heading_text(doc: &Document, level: u8) -> Option<String> {
+pub(crate) fn heading_text(doc: &Document, level: u8) -> Option<String> {
     doc.observations.iter().find_map(|l| match &l.what {
         Observation::Heading { level: n, text } if *n == level => Some(text.clone()),
         _ => None,
@@ -823,7 +823,7 @@ fn heading_at(doc: &Document, line: u32) -> Option<String> {
 ///
 /// The statement comes first and the slug last, per `design@model@statement-precedes-the-slug`, so
 /// the title is everything before the last backticked span opening with `##`.
-fn strip_slug(text: &str) -> String {
+pub(crate) fn strip_slug(text: &str) -> String {
     let trimmed = text.trim_end();
     let Some(inner) = trimmed.strip_suffix('`') else {
         return trimmed.to_string();
@@ -838,7 +838,7 @@ fn strip_slug(text: &str) -> String {
 }
 
 /// One frontmatter value of a document, where the block parsed and carries the key.
-fn value_of(doc: &Document, key: &str) -> Option<String> {
+pub(crate) fn value_of(doc: &Document, key: &str) -> Option<String> {
     doc.parsed
         .frontmatter
         .as_ref()?

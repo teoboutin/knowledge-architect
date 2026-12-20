@@ -61,13 +61,11 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
             if register.shape == Shape::Heading && listed(&home.file) {
                 held.push(slashed(&home.file));
             }
-            // A home is held where `check` finds it, `heading_home` of phase 2 and its kin: a
-            // register's directory, of any shape, is its home with or without its README, whose
-            // absence `check` reports apart.
+            // The declaration locates a file or directory register even before
+            // its first entry. A file blocking that destination is still an error.
             let dir_held = match register.shape {
-                Shape::Heading | Shape::File | Shape::Directory | Shape::Plan => {
-                    holds_dir(&home.dir)
-                }
+                Shape::Heading => holds_dir(&home.dir),
+                Shape::File | Shape::Directory | Shape::Plan => !listed(&home.dir),
                 Shape::Section => continue,
             };
             if dir_held {

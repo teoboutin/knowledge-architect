@@ -155,8 +155,7 @@ essential qualifications in the introduction or main account.
 When revisiting an issue, check what still matters. Another solution may
 meet the need or the concern may have lost its purpose. Explain what
 resolved it, preserve remaining leads and repair references before removal.
-A planned repair alone leaves a defect open. Refresh listings with
-`cargo klarch index`.
+A planned repair alone leaves a defect open.
 
 ## Keep the circumstances of a decision
 

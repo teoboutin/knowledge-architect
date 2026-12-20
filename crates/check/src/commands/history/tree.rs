@@ -1,6 +1,6 @@
 //! The snapshot of a tree read from git objects, assembled into a model and judged as far as its
 //! caller asks, and the commands over it that judge no message: `check --staged` and
-//! `index --staged`, which assemble the tree git's index would commit, per
+//! `generate --staged`, which assemble the tree git's index would commit, per
 //! `design@check@staged-tree-source`, and the comparison of `check --fix`; with the one list of
 //! the generated files every writer and the `generated` check take, per
 //! `design@check@one-list-of-generated-files`.
@@ -401,6 +401,10 @@ pub(super) fn commit_tree(
     // A plan's material leaves the walk by construction too, as `Model::build` leaves it, and
     // defines nothing; its blobs stay for the survey, so a link into it resolves.
     let mut excluded = generated.clone();
+    excluded.extend(crate::model::generated::register_index_paths(
+        &manifest,
+        &read.listing,
+    ));
     excluded.extend(installed.iter().cloned());
     excluded.extend(
         files
@@ -414,7 +418,7 @@ pub(super) fn commit_tree(
     let walked =
         crate::model::listing::live_files(Path::new(""), manifest.walk(), &files, &excluded);
     let mut blobs = read.blobs;
-    // The generated indexes and the per-instance options sit outside the walk and are read by
+    // The generated files and the per-instance options sit outside the walk and are read by
     // the caller, exactly as `check` reads them off the filesystem.
     let mut extra: Vec<PathBuf> = generated.iter().cloned().collect();
     for (_, _, home) in anchors.instances() {
@@ -681,10 +685,10 @@ pub(in crate::commands) fn migration_tree(
     Ok((tree.manifest, tree.model, tree.survey))
 }
 
-/// `index --staged`: write each generated file the tree git's index would commit needs into the
+/// `generate --staged`: write each generated file the tree git's index would commit needs into the
 /// index, and touch no working-tree file.
 ///
-/// **A writer refuses over an incomplete model**, as `index` does over the working tree: the
+/// **A writer refuses over an incomplete model**, as `generate` does over the working tree: the
 /// staged tree is gated on phases 1 to 3, and a stop writes nothing. Every destination is checked
 /// against the staged listing before any is written: a generated path the index holds as a
 /// symlink or a gitlink, or whose directory the staged tree does not hold, is refused. Every entry
@@ -800,9 +804,9 @@ pub(in crate::commands) fn index_staged(
     // **A working copy out of date for the working tree is named.** No working-tree file is
     // written, per `design@check@index-staged-write`, so after an entry removed with `git rm` the
     // working copy still lists it, and a session that edits the register next works from it. The
-    // copy is compared with what `index` would write for the working tree, not with what was
+    // copy is compared with what `generate` would write for the working tree, not with what was
     // staged: in the partial commit this command serves, the working copy rightly differs from the
-    // staged file. Where the working tree's model is incomplete, `index` itself would refuse, so
+    // staged file. Where the working tree's model is incomplete, `generate` itself would refuse, so
     // nothing is named. A copy that cannot be read is out of date.
     outcome.out_of_date = crate::commands::working_generated(manifest, checker, extensions)
         .unwrap_or_default()
@@ -889,9 +893,8 @@ pub enum NotGenerated {
 
 /// The generated files the tree of `commit`, a full commit id of the repository `root` lies in,
 /// needs, each its path from `root`, the project's directory in that commit's tree, and its
-/// bytes: each file an extension of the binary generates, prepared with `Purpose::Index`, one
-/// index per file-register instance, and the assembled changelog where one is assembled, the one
-/// list of `index`, `index --staged` and `check --fix`, per
+/// bytes: each file an extension of the binary generates, prepared with `Purpose::Index`, the handbook, and the assembled changelog where one is assembled, the one
+/// list of `generate`, `generate --staged` and `check --fix`, per
 /// `design@check@one-list-of-generated-files`.
 ///
 /// The tree is read from git objects, as `commits` reads a commit's, with no checkout. A tree
@@ -949,7 +952,7 @@ pub fn generated_files_of_commit(
             NotGenerated::Refused(refusal)
         }
     })?;
-    // **A writer refuses over an incomplete model**, as `index` does over the working tree.
+    // **A writer refuses over an incomplete model**, as `generate` does over the working tree.
     if let Some(report) = assembly
         .report
         .as_ref()
@@ -981,7 +984,7 @@ pub fn generated_files_of_commit(
 }
 
 /// Every generated file whose committed bytes a check compares against: each file an
-/// extension generates, one index per file-register instance, and the assembled changelog where
+/// extension generates, the handbook, and the assembled changelog where
 /// one is assembled.
 fn extra_generated(generated: &HashSet<PathBuf>) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = generated.iter().cloned().collect();
@@ -994,14 +997,14 @@ fn extra_generated(generated: &HashSet<PathBuf>) -> Vec<PathBuf> {
 // The commands
 
 /// Every generated file, destination and bytes, over a model the writer gate has passed: each
-/// extension's, then one index per file-register instance, then the assembled changelog where one
+/// extension's, the handbook and the assembled changelog where one
 /// is assembled.
 ///
 /// It refuses where an extension cannot prepare over the tree, and where the assembled changelog
 /// may not be written over the tree `inputs` holds, by the one function of `model` the three
 /// writers share, so no writer writes a byte of any generated file.
 ///
-/// One function for `index`, `index --staged` and `check --fix`, so the three generate the same
+/// One function for `generate`, `generate --staged` and `check --fix`, so the three generate the same
 /// files from one tree, per `design@check@one-list-of-generated-files`. `tree` is the tree each
 /// extension is prepared over: the checkout, or the staged snapshot. Every generated file comes in
 /// one call, so a flag choosing between them buys nothing and cannot be given an invalid
@@ -1029,12 +1032,6 @@ pub(in crate::commands) fn generated_list(
                 .map(|g| (g.rel, g.text)),
         );
     }
-    generated.extend(crate::model::generated::file_register_indexes(
-        model,
-        manifest,
-        inputs.present,
-        inputs.directories,
-    ));
     if let Some(refused) = crate::model::changelog::refusal(
         manifest,
         model,
@@ -1357,13 +1354,13 @@ mod tests {
     }
 
     /// The claim: an extension that cannot prepare over a snapshot is refused with its reason and
-    /// the extension's repair, at each site that prepares one: `check --staged`, `index --staged`,
+    /// the extension's repair, at each site that prepares one: `check --staged`, `generate --staged`,
     /// the staged side `check --fix` compares, and a commit of `commits`. Mutations checked, each
     /// failing its cases: `Unloadable::ExtensionUnprepared { reason }` made
     /// `Unloadable::git(GitRead::Blobs, reason)` at the site in this file that prepares an
     /// extension for `check --staged` and `commits`, and
     /// `repair: EXTENSION_REPAIR,` made `repair: "",` at the site in `generated_list` that
-    /// `index --staged` and the staged side of `check --fix` share.
+    /// `generate --staged` and the staged side of `check --fix` share.
     #[test]
     fn an_extension_that_cannot_prepare_over_a_snapshot_names_its_repair() {
         let (scratch, head, mut manifest) = committed_project("unpreparable");
@@ -1507,7 +1504,7 @@ mod tests {
         }
     }
 
-    /// The claim: `index --staged` refuses a generated file whose directory the staged tree does
+    /// The claim: `generate --staged` refuses a generated file whose directory the staged tree does
     /// not hold, naming both repairs: staging a file under that directory, or configuring the
     /// extension to write elsewhere. The refusal itself is tested by
     /// `index_staged_refuses_a_destination_whose_directory_is_not_staged` in
