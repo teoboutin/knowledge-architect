@@ -2,12 +2,12 @@
 
 ## Methods
 
-- [design](methods/design.md) — Explore alternatives with the owner and design the implementation
-- [implement](methods/implement.md) — Change code, verify behaviour and present the changes
-- [investigate](methods/investigate.md) — Explain behaviour, diagnose a problem or find what a decision depends on
-- [plan](methods/plan.md) — Organize work, preserve the discussion and choose checkpoints
-- [record](methods/record.md) — Decide which knowledge to keep and maintain decisions and issues
-- [review](methods/review.md) — Arrange independent scrutiny, check the owner account and judge findings
+- [design](methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
+- [implement](methods/implement.md) — Use when making and verifying changes to code or documentation.
+- [investigate](methods/investigate.md) — Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change.
+- [plan](methods/plan.md) — Use when work needs a lasting explanation of how to proceed, coordination or checkpoints.
+- [record](methods/record.md) — Use before any change, alongside design and when an investigation uncovers a surprise, discrepancy or costly finding.
+- [review](methods/review.md) — Use when arranging independent scrutiny of a contribution or resolving findings.
 
 ## References
 

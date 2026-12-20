@@ -147,7 +147,8 @@
 #### knowledge-architect-methodology
 
 - major: read the project introduction and handbook directly.
-  Consult the methods relevant to the work and use references for detail.
+  Consult investigation, design and recording before any change, including
+  small fixes. Use references for detail.
   Discuss consequential choices with the owner, investigate before acting,
   preserve the knowledge needed for later work, verify the result and get
   independent scrutiny. Choose techniques according to the consequences.
