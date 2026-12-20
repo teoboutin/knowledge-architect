@@ -1544,3 +1544,69 @@ what they learned.
 Keep the current delivery until those responsibilities have a home.
 The chapter is still a method read before changes. Revisit the links
 and catalogue together when the maintenance reference replaces it.
+
+## Exposition trials for discussion
+
+Q869 through Q871 agreed to examine three real cases before settling
+how to teach exposition. These are working examples. The maintained
+accounts in the components remain in place.
+
+### When a failed checkout leaves work behind
+
+A request for a slot can fail because the checkout hook failed.
+A second attempt may then report that the directory already exists.
+A maintainer who only sees the second message might repair the retry
+and still let an incomplete checkout reach a worker.
+
+The distinction that changes the response is what the failed operation
+left behind. Git can register the worktree before running the hook.
+Once that happens the pool must account for the checkout and preserve
+the first diagnostic. A newly created checkout has never been released
+by a lease holder. The permission to reclaim a released slot cannot
+settle whether it is safe to remove a checkout the hook may have changed.
+
+Compare 1a88eac7c (removal after creation) with 1e0271968 (protect
+unexpected changes), `design@worktree-pool@take-resets-slot` and
+the rollback in `path@worktree-pool@src/unrecorded.rs`. The current
+procedure checks for hidden entries and unexpected HEAD before asking
+Git for ordinary removal. The explanation above leaves the exact checks
+to the implementation account. What should the next designer recognise
+if the slot mechanism itself changes?
+
+### When the report no longer has a relation field
+
+The issue opened at 2295bd4d1 reports that 13 of 45 searchers across
+three searches supplied at least one inadmissible relation. A report
+could require another exchange or interpretation of the searcher's
+intention. The permitted vocabulary differed by entry kind. The report
+form gave no local cue. This is a plausible contributor to the errors.
+The count alone cannot identify what each searcher misunderstood.
+
+The subject named skeleton-names-the-admitted-verdicts in Query at
+the parent of 5f883f650 explains the response. Print the choices on
+each line. That commit retired the worksheet. The investigator role
+now asks for an explanation with evidence and scope. No relation field
+remains to constrain. Keep the case available when considering structured
+answers. Recovering a risk of losing context across many repeated
+judgements need not restore the worksheet or its repairs.
+
+### Which tree is about to be committed?
+
+A working tree can pass while a partial commit would fail. In a hook,
+even the ordinary index can describe the wrong tree. The measurements
+reported at 9be9bdb00 for Git 2.53.0 identify a temporary index for
+some commit forms. The hook needs that index. Meanwhile a repository
+selected by the caller's environment can lead the check outside the
+project. This explains why the invocation layer treats the two kinds
+of variables differently. A worktree operation unrelated to that commit
+has a different reason to refuse an alternate index.
+
+Compare `design@check@staged-tree-source`,
+`design@git@repository-variables-dropped` and
+`design@git@index-file-variable-kept`. The commit message reports an
+owner ruling to support the hook and gives the session's interpretation
+of it. That is a lead for
+`issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook`.
+It leaves open why hook support itself matters beyond checking staged
+content. Explain the common question without manufacturing that reason
+or merging every local consequence into a single entry.
