@@ -1797,3 +1797,51 @@ The partition inventory called the enclosing group a subject. Use
 and the two ways of entering partway through a design before asking
 an adopter to try them. Revisit terminology at session entry when
 restoring the introduction to the handbook.
+
+### What can someone discover from either end of a citation?
+
+Q887 and Q888. Include implementation, tests and instructions in the
+investigation. Keep additional relationship kinds for later. These
+are trial cases and proposals for discussion.
+
+At v0.12.0 the agent-skills account “a-reference-claims-a-revisit”
+treated every citation as a claim of dependency. The useful promise
+was that an editor could find affected sites without keeping a manual
+inventory at the target. It also dismissed a link as decoration if a
+change at the target would leave the source unaffected. That loses
+navigation, comparisons and ways to find examples. A dependence can
+also exist without any citation. See `design@knowledge@direct-reliance`
+and `principle@purpose-of-structure-and-citations`.
+
+#### Try the route in the checkout at d87315e4f
+
+| Starting question | Try | What remains to judge |
+| --- | --- | --- |
+| Why does a register home require a different reference? | At `path@model@src/resolver.rs` follow `design@model@path-to-a-home-is-reported`. Its incoming references include a test in `path@check@src/check/references/tests/registers.rs`. | Does the distinction still matter? Which cases would that test protect? |
+| Which old limitation could explain this caller's behaviour? | Follow `issue@git@rev-parse-answers-none-for-every-git-failure` from `path@git@src/snapshot.rs`. Inspect its incoming references with show. | They include the definition and the snapshot caller. The issue body and a search for calls also reach the first-parent lookup in `path@check@src/commands/history.rs`. No incoming citation from that caller appears. |
+| Why teach combining methods here? | Follow the source comment above the section in `path@methodology@src/handbook/bundle/author.md` to `design@knowledge@methods-together`. Check the reverse lookup and compare the generated method. | The maintainer can recover the design in either direction. The person applying the method receives the explanation and examples without the maintenance comment. |
+| Did the scanner see a comment that looks like a citation? | Compare `design@testing@binary-tests-in-testing` with the opening of worktree.rs under the testing component's tests. | The exclusion for fixture material also covers that comment. See the scan boundary in [the earlier investigation](model-recovery.md). |
+
+The first case also distinguishes two directions often confused in
+practice. Asking about the file itself finds issues naming the resolver.
+Asking about the subject it cites reaches the test across components.
+Neither result includes all the knowledge the other provides.
+
+#### What should happen when the reason changes?
+
+At 63b674506 the scanner gained limited support for parentheses.
+The repair suggestion still used angle brackets. The comment that
+had pointed to the closed issue now explained the remaining cases
+and pointed to the scanner. Closing an issue can call for a new
+explanation even when the code stays exactly as it was.
+
+Try removing a proposed citation. Would a contributor lose a useful
+route from this site, or would someone starting at the target be less
+likely to discover a consequential application? Try the local text
+without following the pointer too. A caller still needs the contract,
+and a reader of a generated method still needs the guidance. Where a
+future editor could mistake a condition for an incidental detail,
+explain what it protects near the site. Keep a route to the wider
+reasoning where it would help someone challenge or replace the solution.
+For a new command or method there may be no local site yet. Retain the
+wider search starting at design maps and comparable cases.
