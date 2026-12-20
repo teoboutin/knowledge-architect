@@ -1,6 +1,6 @@
 # Model design: Registers and their homes
 
-## Registers and their homes
+## Registers and their homes `group:registers-and-their-homes`
 
 ### A tree opts into old record forms independently of its instruction layout `##record-migration-window`
 

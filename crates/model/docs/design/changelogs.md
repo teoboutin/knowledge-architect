@@ -1,6 +1,6 @@
 # Model design: The changelogs
 
-## A crate's changelog and the assembled file
+## A crate's changelog and the assembled file `group:a-crate-s-changelog-and-the-assembled-file`
 
 ### The changelog crates are the Components `[changelog]` lists, or else every Component whose `Cargo.toml` Cargo would publish `##changelog-crates-are-listed-or-published`
 

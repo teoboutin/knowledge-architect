@@ -1,6 +1,6 @@
 # Check design: Registers and their homes
 
-## Registers and their homes
+## Registers and their homes `group:registers-and-their-homes`
 
 ### Existing alternatives remain readable during migration `##rejected-register`
 

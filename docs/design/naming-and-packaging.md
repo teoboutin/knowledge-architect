@@ -1,6 +1,6 @@
 # knowledge-architect design: Naming, facades and what a package ships
 
-## 2. Naming, facades and what a package ships
+## 2. Naming, facades and what a package ships `group:2-naming-facades-and-what-a-package-ships`
 
 ### No Component's directory is named after the project, and a published crate's directory may differ from its package's name `##no-component-directory-named-after-the-project`
 

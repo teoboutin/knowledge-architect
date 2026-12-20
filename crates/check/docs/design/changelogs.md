@@ -1,6 +1,6 @@
 # Checker design: The changelog checks
 
-## The changelog checks
+## The changelog checks `group:the-changelog-checks`
 
 ### The changelog checks run only where the manifest declares `[changelog]` `##changelog-opt-in`
 

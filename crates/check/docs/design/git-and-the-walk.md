@@ -1,6 +1,6 @@
 # Check design: Git and the walk
 
-## Git and the walk
+## Git and the walk `group:git-and-the-walk-2`
 
 ### `check --staged` judges the tree git's index would commit, and plain `check` the working tree `##staged-tree-source`
 

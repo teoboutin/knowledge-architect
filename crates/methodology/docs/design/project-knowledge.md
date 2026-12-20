@@ -6,7 +6,7 @@ a solution needs to recognize the difficulty, find the relevant reasoning
 and judge which parts still apply. The way the record is organized can
 help or hinder each of those steps.
 
-## Setting and reviewing goals
+## Setting and reviewing goals `group:setting-and-reviewing-goals`
 
 ### Keep goals open to better ways of reaching them `##goal-one-meaning-any-breadth`
 
@@ -35,7 +35,7 @@ but also encouraged rewriting goals as progressively more precise
 specifications. Reopen a material ambiguity or missing purpose. Let
 the owner judge the whole set without requiring a quota of clean rounds.
 
-## Discovering valuable knowledge
+## Discovering valuable knowledge `group:discovering-valuable-knowledge`
 
 ### Recognize what another contributor could miss or have to rediscover `##recognise-valuable-knowledge`
 
@@ -103,7 +103,7 @@ Keep intended future behaviour in the plan until the tree supports the
 claim. When an existing account conflicts with the implementation,
 investigate which side needs correction.
 
-## Organizing explanations for readers
+## Organizing explanations for readers `group:organizing-explanations-for-readers`
 
 ### Organize by the question the reader brings `##partition-by-argument`
 

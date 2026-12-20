@@ -1,6 +1,6 @@
 # Check design: What is prose
 
-## What is prose
+## What is prose `group:what-is-prose`
 
 ### The checker's own source reads its string literals as data `##checker-source-literals-are-data`
 

@@ -7,7 +7,7 @@ Authors need to see the combined instructions a reader will receive. The first g
 reach readers. The second examines what deserves a place in that material
 and what observations can tell us about its effects.
 
-## Delivering instructions
+## Delivering instructions `group:delivering-instructions`
 
 ### Publish the introduction and handbook together `##root-introduction`
 
@@ -99,7 +99,7 @@ preserve their results and disclose any remaining gap. Use another approach
 when it can meet the responsibility safely. A project's explicit requirement
 for a specific method still applies.
 
-## Writing and testing methods
+## Writing and testing methods `group:writing-and-testing-methods`
 
 ### Preserve the reason for an instruction when its effect is hard to see `##instruction-rationale`
 

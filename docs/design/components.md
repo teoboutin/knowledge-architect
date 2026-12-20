@@ -1,6 +1,6 @@
 # knowledge-architect design: The Components and how they depend on each other
 
-## 1. The Components and how they depend on each other
+## 1. The Components and how they depend on each other `group:1-the-components-and-how-they-depend-on-each-other`
 
 ### The library code of the checker's tools asks git only through the `git` crate `##checker-asks-git-through-the-crate`
 

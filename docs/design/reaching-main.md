@@ -1,6 +1,6 @@
 # knowledge-architect design: How work reaches main
 
-## 4. How work reaches main
+## 4. How work reaches main `group:4-how-work-reaches-main`
 
 ### A GitHub ruleset with no bypass guards main `##main-is-guarded-by-a-ruleset`
 

@@ -1,6 +1,6 @@
 # knowledge-architect design: This repository's agent configuration
 
-## 6. This repository's agent configuration
+## 6. This repository's agent configuration `group:6-this-repository-s-agent-configuration`
 
 ### Every finding on the workflow that this repository's own use of it produces stays in this repository, never on GitHub `##workflow-findings-stay-here`
 

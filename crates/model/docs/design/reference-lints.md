@@ -1,6 +1,6 @@
 # Model design: Reference spans
 
-## Reference spans
+## Reference spans `group:reference-spans`
 
 ### A backticked span with an at sign is tested against the project vocabulary and reserved forms `##at-span-candidate-rule`
 

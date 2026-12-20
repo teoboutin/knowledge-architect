@@ -1,6 +1,6 @@
 # Check design: Plan documents
 
-## Plan documents
+## Plan documents `group:plan-documents-2`
 
 ### Check what the plan listing and references need `##plan-document-sections-by-kind`
 

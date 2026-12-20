@@ -1,6 +1,6 @@
 # knowledge-architect design: What the tools and the workflow hold to together
 
-## 7. What the tools and the workflow hold to together
+## 7. What the tools and the workflow hold to together `group:7-what-the-tools-and-the-workflow-hold-to-together`
 
 ### A printed project-relative path is spelled where it is printed, not where it is joined `##a-printed-path-is-spelled-where-it-is-printed`
 
@@ -256,7 +256,7 @@ If evidence is insufficient, keep them and ask for investigation. The main
 session may delegate that investigation. Only the owner can authorize
 irreversible loss.
 
-## Project scope and adoption
+## Project scope and adoption `group:project-scope-and-adoption`
 
 ### Distinguish the development workflow from independently useful tools `##development-scope`
 

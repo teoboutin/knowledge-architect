@@ -1,6 +1,6 @@
 # Model design: The walk
 
-## The walk
+## The walk `group:the-walk`
 
 ### The walk is git's listing, from which no ignore rule can take a tracked file `##git-supplies-the-walk`
 
