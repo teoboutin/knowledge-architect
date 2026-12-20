@@ -40,6 +40,34 @@ the reasoning independently. Deeper experience can live in a design
 subject where useful. An assumption can rule out a difficulty or state
 a premise of the solution. Explain what degrades when it fails.
 
+## Discover useful knowledge before classifying it
+
+Begin with the problem and what we learned. What might a competent
+contributor reasonably fail to anticipate? What consequence would that
+have for their next change? This is a strong signal. Even a familiar
+problem may have a hard-won resolution whose parts are difficult to
+understand together. Decide what understanding should survive before
+choosing its kind, home and form.
+
+Resolving a problem and discovering knowledge about it are separate.
+Investigate the symptom, how it arose, why that mechanism could cause
+harm, where else the same reasoning might fail and whether a different
+approach removes the difficulty. Follow productive questions as far as
+they matter. Judge separately how far to investigate, what to repair now
+and what to preserve. A narrow repair can leave a wider discovery.
+
+The person who established a fact may now find it obvious. Independent
+review should be particularly thorough about what another contributor
+could miss. Include omissions that leave no edited design entry to inspect.
+
+### Open design question
+
+Could design own the identification of engineering knowledge, with
+shared guidance on maintaining records available to any activity?
+Compare a design discussion, an investigation ending in an explanation,
+a repair during review and a change to the record alone. Check which
+readers need which guidance before changing the provisional triggers.
+
 ## Investigate before retiring
 
 Find the difficulty the earlier choice addressed. Does it still arise?
