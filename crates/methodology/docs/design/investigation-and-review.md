@@ -95,6 +95,35 @@ state any limits on what can be checked. Routine gates belong with
 the implementer. Reviewers choose focused experiments. An expensive
 workspace run or paid delegation needs justification and authority.
 
+### What should an independent reviewer know at the start? `##independent-judgement`
+
+If a reviewer is left to invent the criteria for success, a disagreement
+can reflect two different assignments. Giving them the author's reasons
+for believing the result meets those criteria can instead conceal a gap.
+The reviewer may supply a missing inference from that explanation before
+they have tried to use the result.
+
+| Material | How it affects the initial judgement |
+| --- | --- |
+| The intended use, applicable requirements and standards of judgement | Share them so both parties can identify the same failure. |
+| The result as delivered, including explanations its readers receive | Examine it intact. Removing a useful explanation creates an artificial failure. |
+| The author's separate defence of the solution | Let the reviewer judge the result first. Compare reasons afterwards and follow disagreements into the evidence. |
+
+#### What can a reviewer miss while checking correct statements?
+
+A reviewer questioned whether giving authors and reviewers the same
+basis for judgement would compromise independence. The review did not
+catch that the direction to supply the criteria was buried in a paragraph
+about handling a conflict. The owner found that problem when trying to
+understand what the method asked a reader to do.
+
+Try following the passage from the recipient's starting point. Identify
+where they would first need an instruction and what knowledge would let
+them act. See `design@methodology@authoring-occasion` for reaching the
+same criteria from authoring and review. A reviewer can locate a missing
+premise this way without making a claim about how often agents will
+overlook it.
+
 ### Check the account the owner received `##check-the-account-the-owner-received`
 
 Start from what the owner saw. Compare it with the work, including

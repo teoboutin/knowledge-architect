@@ -117,3 +117,46 @@ judging what that experience establishes, account for local additions,
 our familiarity with the implementation and help from the owner.
 Removing duplicate instructions eliminates one source of confusion.
 It cannot make us representative of every adopting project.
+
+### What relationships will a reader infer from the presentation? `##presentation-and-meaning`
+
+A reader can reasonably treat the opening of a paragraph as the condition
+for everything that follows. In our authoring method a paragraph opened
+with directions for resolving a conflict with the owner. It then told
+authors what to supply to a reviewer. Someone with no conflict to resolve
+could easily skip the review directions. The owner found it difficult to
+identify what the paragraph asked them to do. We do not know how often
+agents would misread it.
+
+#### When do instructions belong together?
+
+Ask when a reader would use each direction. If one applies on its own,
+give that reader a way to find it without first recognising the other
+occasion. Separate bullets can suffice. A change of actor or activity can
+justify moving the passage to another method.
+
+Try the opposite question too. Which pieces must someone combine to make
+one decision? A distant exception can arrive too late. In the case of
+discarding a worker checkout the opportunity to recover its contents
+can be gone before the reader reaches the qualification.
+
+Short sentences can still imply a connection that was never intended.
+Conversely, splitting a causal argument into a list can leave the reader
+to infer why one event follows another. Use the relationship a reader
+needs to recover to choose the form. This applies to reports and owner
+discussions as well as standing instructions.
+
+#### What can we afford to shorten?
+
+Extra procedure and explanation have different costs. Removing an
+unnecessary step can also remove the exceptions and coordination that
+made it workable. Cutting the example that explains the remaining
+choice can force every reader to work it out again. Test shortening
+against what the reader will still recognise, distinguish and be able
+to do. A useful comparison can justify a longer passage even when a
+short summary contains every conclusion.
+
+A delivery limit matters when it prevents readers from receiving
+something they need. Check the actual route and the material available
+through it. A presumed capacity of one harness makes a poor target for
+writing guidance that must work in many settings.

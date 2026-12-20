@@ -64,11 +64,9 @@ revocation. Would the client comparison notice? Use
 `{{command}} mutate run --help` for one replacement or a patch. Paths and
 commands for this entry point start at the Git worktree root.
 
-```sh
-{{command}} mutate run --file src/view.rs \
-  --replace 'revoke(entity);' --with '/* omitted */' \
-  --build 'cargo test --no-run' -- cargo test loses_visibility
-```
+    {{command}} mutate run --file src/view.rs \
+      --replace 'revoke(entity);' --with '/* omitted */' \
+      --build 'cargo test --no-run' -- cargo test loses_visibility
 
 Adapt this example to the real code. Inspect the baseline and confirm
 the selected test actually ran against the modified code. Read the failure.

@@ -240,6 +240,10 @@
 
 #### knowledge-architect-methodology
 
+- minor: Use the working prose reference to structure technical
+  explanations. When authoring instructions, show readers how to reach
+  the intended result. Use the same criteria for independent review and
+  try following the instructions from the recipient's position.
 - minor: Consult the authoring method when deciding what to
   tell agents or reviewing instructions. Distinguish essential
   responsibilities from suggested techniques and available capabilities.
