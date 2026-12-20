@@ -1,0 +1,131 @@
+use super::*;
+use crate::{
+    table::{records, Entities, Kind},
+    Manifest,
+};
+use std::path::Path;
+
+fn project(files: &[(&str, &str)]) -> (Model, Anchors) {
+    let manifest = Manifest::parse(
+        Path::new("/nowhere"),
+        r#"
+[project]
+checker-version = "fixture"
+name = "sample"
+components = []
+[walk]
+skip-dirs = []
+skip-files = []
+"#,
+    )
+    .unwrap();
+    let docs = files
+        .iter()
+        .map(|(path, text)| (Path::new("docs").join(path), text.to_string()))
+        .collect();
+    (Model::from_documents(docs), Anchors::declared(&manifest))
+}
+
+fn read(model: &Model, anchors: &Anchors) -> DesignRegister {
+    DesignRegister::read(model, anchors, anchors.by_name("sample").unwrap()).unwrap()
+}
+
+#[test]
+fn the_map_orders_even_empty_areas_and_never_hides_an_unlisted_file() {
+    let map = "# Map\n## Start here\n- `design-area@sample@z/path`\n- `design-area@sample@a`\n- `design-area@sample@z/path`";
+    let (model, anchors) = project(&[
+        ("design/b.md", "# B"),
+        ("design/a.md", "# A"),
+        ("design/z/path.md", "# Z\n\nRead this first."),
+        ("design/README.md", map),
+    ]);
+    let reg = read(&model, &anchors);
+    assert_eq!(reg.map.unwrap().1, map);
+    assert_eq!(
+        reg.areas
+            .iter()
+            .map(|a| a.id.as_deref().unwrap())
+            .collect::<Vec<_>>(),
+        ["z/path", "a", "b"]
+    );
+    assert_eq!(reg.areas[0].introduction, "Read this first.");
+    assert!(reg.areas.iter().all(|a| a.groups.is_empty()));
+}
+
+#[test]
+fn observed_subjects_survive_missing_and_ambiguous_names() {
+    let (model, anchors) = project(&[
+        (
+            "design/README.md",
+            "# Order\n- [Last](z.md)\n- [First](a.md)",
+        ),
+        (
+            "design/a.md",
+            "# A\n## Old group\n### Another `##same-name`",
+        ),
+        (
+            "design/z.md",
+            "# Z\nIntro\n### Missing\n## New group `group:new`\nGroup intro\n### One `##same-name`",
+        ),
+    ]);
+    let reg = read(&model, &anchors);
+    let z = &reg.areas[0];
+    assert_eq!(z.introduction, "Intro");
+    assert_eq!(z.ungrouped[0].body, "### Missing");
+    let g = &z.groups[0];
+    assert_eq!(g.title, "New group");
+    assert_eq!(g.id.as_deref(), Some("new"));
+    assert_eq!(g.introduction, "Group intro");
+    assert_eq!(reg.areas[1].groups[0].id, None);
+    assert_eq!(
+        reg.subjects().map(|s| s.id.as_deref()).collect::<Vec<_>>(),
+        [None, Some("same-name"), Some("same-name")]
+    );
+    let entities = Entities::build(&model, &anchors);
+    assert_eq!(
+        records(&model, &anchors, &entities, &Kind::new("design")).len(),
+        1
+    );
+}
+
+#[test]
+fn landmarks_are_local_and_preserve_the_whole_section() {
+    let (model, anchors) = project(&[(
+        "design.md",
+        "# A
+### One `##first-subject`
+#### Risk `tag:alternative` `tag:warning`
+##### Why
+```
+#### Example
+```
+#### Check `tag:unknown` `tag:warning` `tag:warning`
+Details
+### Two `##second-subject`",
+    )]);
+    let reg = read(&model, &anchors);
+    assert_eq!(reg.areas[0].id, None);
+    let subject = reg.subjects().next().unwrap();
+    let h = &subject.headings;
+    assert_eq!(h.len(), 3);
+    assert_eq!(h[0].title, "Risk");
+    assert_eq!(h[0].tags, [DesignTag::Alternative, DesignTag::Warning]);
+    assert_eq!((h[0].site.line, h[0].last), (3, 7));
+    assert!(h[1].tags.is_empty());
+    assert_eq!((h[1].level, h[1].last), (5, 7));
+    assert_eq!(h[2].last, 9);
+    assert_eq!(
+        h[2].tags,
+        [
+            DesignTag::Unknown("unknown".to_owned()),
+            DesignTag::Warning,
+            DesignTag::Warning
+        ]
+    );
+    let entities = Entities::build(&model, &anchors);
+    let old = records(&model, &anchors, &entities, &Kind::new("design"));
+    assert_eq!(
+        subject.body,
+        old.iter().find(|r| r.site == subject.site).unwrap().body
+    );
+}

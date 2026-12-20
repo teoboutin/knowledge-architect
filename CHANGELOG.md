@@ -136,6 +136,11 @@
 
 ### New features
 
+#### knowledge-architect-model
+
+- minor: Read the design outline with `table::DesignRegister`,
+  including introductions, incomplete subjects and tagged subsections.
+
 #### knowledge-architect
 
 - minor: preview retirement of generated register indexes with

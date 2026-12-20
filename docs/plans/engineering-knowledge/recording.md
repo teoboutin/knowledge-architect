@@ -800,3 +800,42 @@ Preserve these useful distinctions when trying the new representation.
 Compare a listing of everything observed with a lookup by identity on
 the same incomplete register. Check reading order against the authored
 map, including an area that has only an introduction.
+
+#### Reading a register in transition
+
+Build one typed design register following the outline above. Observation
+preserves the locations and text even while someone edits the register.
+For example, two subjects with the same slug are both visible. Resolution
+can report an ambiguity by pointing to both without building another
+copy of the hierarchy. Keep the generic register reader for other kinds.
+
+An area takes its identity solely from its relative path without the
+Markdown extension. A nested path such as `storage/transactions` names
+one area. Each segment and each group identifier uses lowercase ASCII
+letters and digits separated into words by hyphens. One word suffices.
+
+Give groups a free title followed by a distinct marker, for example
+
+```markdown
+## Establishing project knowledge `group:investigation`
+```
+
+This keeps the group title useful for readers and existing selections,
+while keeping subject definitions distinguishable at a glance and by
+the existing scanner. Preserve subject spelling. Compare both readings
+on the current tree before requiring any of the new markers.
+
+#### Trial against the existing register
+
+The first parallel reading matched all 618 subjects on component, slug,
+site, title and complete body. Those keys reached 3,455 incoming sites
+through the existing citation index in the trial. The index itself was
+unchanged. The four maps gave the expected order for all 40 listed
+documents. Within each document the subjects followed source order.
+Only seven subjects already had internal headings. Adding meaningful
+landmarks to the rest requires editorial judgement.
+
+The model tests also cover an introduction without subjects, an unlisted
+area, two definitions sharing a slug, a missing slug and nested tags.
+The first-definition listing alone would have hidden two of the three
+subjects in the incomplete example.

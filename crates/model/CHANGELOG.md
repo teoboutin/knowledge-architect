@@ -11,6 +11,8 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: Use register inventories for on-demand listings. The former
   `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
   retired. `generated_paths` excludes reserved `register_index_paths`.
+- New features, minor: Read the design outline with `table::DesignRegister`,
+  including introductions, incomplete subjects and tagged subsections.
 
 ## 0.11.0
 
