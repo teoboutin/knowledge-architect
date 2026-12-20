@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, minor: Recording now shows how to choose subject boundaries
+  by trying a citation from the perspective of a future reader.
+
 - Workflow, minor: Recording now illustrates how to explain a design
   through a concrete failure, a question shared by several choices
   or a new use. When retiring a solution, consider which discoveries
