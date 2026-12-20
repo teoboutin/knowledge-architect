@@ -84,7 +84,75 @@ The historical review sampled the transition and relied in part on
 earlier summaries. It identifies design risks without establishing
 how often agents make any of these mistakes today.
 
-## Next question — when should the instructions change?
+## How can a reader act on an individual instruction?
+
+Take this question before deciding whether to add instructions. The
+owner identified the same problem in the executable guidance and in
+our first authoring method. We had already recognised the risk in
+discussion. The design review asked for counterexamples about authority
+and discovery. We failed to try carrying out the responsibilities in
+the published paragraph from the reader's position.
+
+### A paragraph can imply a false relationship
+
+The first edition of the authoring method put these sentences together.
+
+> Surface conflicts with existing responsibilities. Make clear any
+> departure the owner has decided and the cases it covers. Give reviewers
+> the same criteria as authors and the text the reader will receive.
+> Leave them free to reach their own conclusions.
+
+The first pair concerns a disagreement over what to require. The second
+concerns preparing an independent review even when no disagreement arose.
+A reader looking for help assigning a review could skip the paragraph
+after its opening. A reader who continues might take the first condition
+to govern the handoff too. The text also leaves the author to work out
+what to send and how to preserve the reviewer's independence.
+
+The v0.12.0 agent-configuration skill treated splitting instructions
+used together or putting them in the wrong order as a defect. The primer
+asked for short, direct sentences. Neither instruction by itself catches
+unrelated actions joined in one paragraph of short sentences.
+
+Recover the question from our earlier discussion of expression.
+What relationship does the reader need to see? Try these examples
+without treating the table as exhaustive.
+
+| Information | Possible presentation |
+| --- | --- |
+| Independent responsibilities | Separate bullets or sections with recognisable occasions |
+| A sequence whose order matters | Numbered steps |
+| Several subjects compared on common dimensions | A table |
+| Relationships or flows | A diagram |
+| Alternatives and consequences | A comparison with the reasons for the tradeoff |
+| A causal argument | Connected prose |
+| A difficult distinction | An example and a nearby counterexample |
+
+### From a desired result to a way to achieve it
+
+The earlier discussion of code architecture distinguished an outcome,
+a criterion, a warning, a method and an example. A request to separate
+logic and effects can tell a reviewer what to criticise without helping
+an implementer construct the separation. Representing a requested effect
+as data and feeding its result back into the logic supplies a method.
+Recover the four kinds of actionable guidance in
+`principle@actionable-guidance` as we design the shared text.
+
+For subsequent correctness reviews, try using the actual delivered
+passage. Start from the recipient's task, find the applicable directions
+and work out the next move and how to interpret the result. Identify
+where the reader had to invent a missing step or infer a condition
+from proximity. Compare what is read together with the existing method
+for the activity. A correct statement can still fail that reading.
+
+## Parked during this discussion — when should the instructions change?
+
+Resume from the earlier distinction between knowledge, activation,
+capability and conformance gaps. The discussion before the historical
+investigation of the primer added the first two to the last two.
+The reason to examine a gap before choosing an intervention is already
+established. Reconcile those distinctions with the proposals about
+what a passage contributes before asking the owner to decide again.
 
 Compare the agent-configuration skill and the account of how installed
 text changes in the agent-skills design at v0.12.0, configuration
