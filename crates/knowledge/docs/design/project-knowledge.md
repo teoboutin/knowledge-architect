@@ -156,6 +156,14 @@ the replacement to the point of use. Decide whether another mechanism
 already handles it, whether the remaining risk is worth accepting or
 whether something still needs to change.
 
+Ask separately what solving the problem taught us. A requirement
+can disappear with the activity that needed it while an observation
+about how people carried it out remains useful. Keep the observation
+with its conditions where it informs a live question. If only the
+sequence of events matters, historical material may suffice. See
+`design@knowledge@experience-into-guidance` for the particular risk
+when replacing instructions.
+
 #### Where the replacement has to work
 
 Consider teaching the syntax of checked references during setup.

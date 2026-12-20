@@ -240,6 +240,10 @@
 
 #### knowledge-architect-methodology
 
+- minor: Recording now illustrates how to explain a design
+  through a concrete failure, a question shared by several choices
+  or a new use. When retiring a solution, consider which discoveries
+  remain valuable even if the original problem disappears.
 - minor: Investigation and design now teach how to recognise
   discoveries, separate observations from established explanations and
   decide what another contributor should inherit before choosing a home.

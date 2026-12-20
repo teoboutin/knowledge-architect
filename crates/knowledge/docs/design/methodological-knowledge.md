@@ -29,6 +29,31 @@ These are possible uses of experience. A useful explanation may never
 warrant a general recommendation. Seeing the same choice repeatedly
 can suggest a question without establishing why anyone should repeat it.
 
+#### What is left when we retire the activity?
+
+A prescribed form creates opportunities for mistakes that disappear
+when we remove the form. It can also reveal which help a reader needs
+when making repeated judgements. Losing the observation along with
+the instructions makes the next author start from intuition again.
+
+For example, searchers filled a relation field even when the grade
+they had chosen admitted no relation. Others supplied free text where
+a prescribed value was needed. See the report form incidents in
+`path@methodology@docs/grounding/workflow-experience.md`. A free-form
+investigation has no relation field to repair. Someone proposing
+structured answers can still ask whether readers will recognise
+the available choices at each use. Showing the choices locally may
+help. Combining the two fields into a single choice can eliminate
+invalid combinations altogether. Letting authors check their own
+answers can save a round trip while still leaving them to do costly
+mechanical repairs.
+
+Ask what a repair would decide. Dropping an inapplicable field can
+be mechanical. Choosing which obligation a finding should trigger
+can change the investigator's judgement. Give that question back
+to the person responsible for the judgement. The incidents leave
+open which help would work best in a new setting.
+
 #### When a useful technique turns into a burden
 
 An author can mistake success in one situation for a reason to require
