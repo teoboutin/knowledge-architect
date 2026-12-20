@@ -45,6 +45,11 @@ investigation. Identify the important scope, such as each changed design
 subject. Supply routes to evidence as needed. Protect independent starting
 points by withholding the author's argument from cold readers.
 
+When assigning review of agent instructions, direct the reviewer to
+the [authoring method](../methods/author.md) in the reviewed
+checkout and the combined text its intended reader will receive.
+A worker may never see the introduction you read.
+
 With managed workers on Linux preview the assignments first. For example,
 replace the comparison with the branch's actual base and choose a configured
 worker. Read `cargo klarch operation start --help` for preparation and limits.

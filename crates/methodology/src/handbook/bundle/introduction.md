@@ -15,12 +15,29 @@ without a request to change it. Investigate before judging the scope.
 Decide what needs discussion with the owner while they
 can still shape and understand the result. Sometimes nothing needs discussion.
 
-Read each applicable method when its occasion arises. Choose techniques
-to suit the work. Reuse guidance still in context across activities.
-Return to it when circumstances change or after an interruption leaves
-it unclear. Obtain independent review of every contribution before
-integration. Report consequential choices, limitations and unresolved
-concerns to the owner.
+Read each applicable method when its occasion arises. Reuse guidance
+still in context across activities. Return to it when circumstances
+change or after an interruption leaves it unclear.
+
+%% See `design@methodology@configured-workflow`. An agent can choose how to fulfil a responsibility.
+| What the handbook gives you | How to use it |
+| --- | --- |
+| Essential responsibility | Fulfil it whenever its conditions apply. Look for an essential responsibilities section and explicit requirements in the instructions you receive. |
+| Guidance | Choose techniques that suit the work. A reviewer might try to reproduce a suspected defect. |
+| Capability | Choose a tool when it helps. If you use it, follow its operating conditions. |
+
+Obtain independent review of every contribution before integration.
+Report consequential choices, limitations and unresolved concerns to
+the owner.
+
+Essential responsibilities take precedence over guidance and local
+principles. Personal instructions and outside skills can fill gaps.
+If a standing instruction or request conflicts with a responsibility,
+surface the conflict and explain what would be lost. Workers raise
+it with the main session. Follow the responsibility unless the owner
+has deliberately decided to depart from it in this case. Make that
+departure explicit. Resolve any uncertainty about the owner's intent
+with them before acting on the disputed point.
 
 Use `{{command}}` for project tools. Check the setup reference if the
 build is unavailable. Paid worker launches and irreversible actions need

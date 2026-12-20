@@ -4,6 +4,11 @@ version = 2
 findings = "findings.md"
 
 [[method]]
+id = "author"
+description = "Use when proposing, writing or reviewing agent instructions, including additions, worker briefs and changes arising from audits or retrospectives."
+source = "author.md"
+
+[[method]]
 id = "investigate"
 description = "Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change."
 source = "investigate.md"
@@ -65,7 +70,7 @@ source = "setup.md"
 
 [[reference]]
 id = "handbook"
-description = "Change local instructions and publish a new edition"
+description = "Use when editing handbook sources, configuring additions or publishing an edition."
 source = "authoring.md"
 
 [[role]]

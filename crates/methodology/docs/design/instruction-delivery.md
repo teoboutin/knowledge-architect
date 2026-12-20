@@ -78,6 +78,40 @@ conflicted with the project's pool rules. The owner gave project rules
 precedence where they spoke. Report an actual conflict with a binding
 harness constraint to the main session for resolution.
 
+#### What happens when a local instruction differs?
+
+Appending an addition preserves every word of the original method.
+It can still reverse what a reader does. The design recorded this
+risk when guidance was delivered on demand. In the move to handbook
+editions the reference still asked authors to identify the advice a
+local passage replaced, but the distinction between replacing advice
+and removing a duty disappeared from the account. A check comparing
+generated text with its source would pass in either case.
+
+An extension can recommend a different technique. Someone adapting
+review to a scientific project might ask a specialist to examine a
+calculation directly. Waiving independent scrutiny for calculations
+already covered by tests would change the responsibility itself. An
+owner can deliberately depart from the workflow. Surface the conflict
+while it can be resolved and make the departure visible. A durable
+instruction can otherwise silently change the workflow for every
+subsequent session. A standing departure needs to identify the owner's
+ruling and its scope where later readers encounter the conflict. Keep
+one-time exceptions local to the occasion.
+
+Explain responsibilities, guidance and capabilities in the introduction
+so readers can interpret the catalogue before choosing a method. Group
+essential responsibilities in the method where they apply. An addition
+can group its own requirements separately because it follows the shared
+text. An explicit requirement retains its force outside such a heading.
+For instance, keep independent review as a direct instruction at entry.
+Using it only as an example of a responsibility risks making it look
+optional. An imperative in an example or a suggested technique should
+leave the choice of technique open. Selecting a tool still commits the caller to that tool's
+operating conditions.
+
+#### Which requirements can arise together?
+
 Distinguish four sources of requirements.
 
 | Source | What to follow |
@@ -100,6 +134,41 @@ when it can meet the responsibility safely. A project's explicit requirement
 for a specific method still applies.
 
 ## Writing and testing methods `group:writing-and-testing-methods`
+
+### When does an author need help deciding what to teach? `##authoring-occasion`
+
+A project extending the handbook can publish a perfectly valid addition
+that tells agents to do something unnecessary. By the time the author
+looks up how to declare a fragment, the design discussion may already
+have made that choice. Make authoring a method discoverable from the
+task and from design. Keep the mechanics of editing and regenerating
+files available separately. A reviewer judging a brief needs the same
+distinctions even if the brief never enters a handbook file.
+
+A managed reviewer can start with a role and an assignment alone.
+An earlier comparison of the authoring and audit instructions found
+that a rule based on predicted behaviour could be admitted by an author
+while an auditor encountering the same need first would open an issue.
+The old skill gave both a common standard. Its value survives a change
+in what evidence we accept. An audit or retrospective proposing a
+change needs the same authoring method as the person editing the file.
+
+Share the criteria and the delivered text. Giving a cold reader the
+author's argument as well could hide what they would miss unaided.
+Keep that shared starting point by directing the person assigning
+review to pass on the authoring method. Otherwise a reviewer can
+accept a mechanically valid addition that the author would have
+grounds to question.
+
+#### What can look like a harmless transfer?
+
+A release procedure may require checking a version. The author still
+has to decide who needs instructions about that check. A tool might
+already reject the wrong version. A reviewer might need to know why
+the version matters without having to repeat a check. Apply the same
+standard to shared instructions and project additions. Compare what
+the intended reader receives using the distinctions in
+`design@knowledge@learning-from-our-own-use`.
 
 ### Preserve the reason for an instruction when its effect is hard to see `##instruction-rationale`
 
