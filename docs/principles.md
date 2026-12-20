@@ -108,6 +108,11 @@ now available. Silence about a proposed interpretation supplies no approval.
 
 ### Preserve what helps a future contributor decide `##preserve-knowledge-for-future-decisions`
 
+Let contributors build on understanding already established. Checking
+whether an explanation still applies can take far less work than deriving
+it again. Even a reader who succeeds in reconstructing it may have spent
+time that every subsequent reader will have to spend too.
+
 Start with the judgement a future contributor will face. What would
 help them recognize a constraint, distinguish alternatives or avoid
 repeating an investigation? Consider what they might misunderstand or
@@ -208,16 +213,26 @@ relationships when repairing broken references. Remove empty ones.
 
 ### Give each maintained claim a clear home `##one-home-for-a-claim`
 
-Identify where a change to the claim must be made. Prefer directing readers
-there or deriving the other presentations from it. A reference beside a
-handwritten restatement cannot keep the two in agreement.
+Identify where a claim is maintained. Prefer a link or a presentation
+derived from that source when it gives readers what they need. The risk
+of a handwritten copy is that a later editor misses it and someone acts
+on a false premise even though the reference still resolves.
 
-Explain the local consequence even when readers need the source too.
-For example, the slot design can establish when a checkout becomes
-disposable. Review guidance should explain why a reviewer who wants to share
-a reproducer should copy it out before release. Repeat enough of the premise
-to make that connection clear. Check which advice would need to change
-if the premise changed.
+Ask what would need reconsideration here if the source changed. If the
+local explanation or action depends on the claim, cite its home and
+repeat enough of the premise to make the reasoning intelligible. Include
+qualifications that could change the reader's conclusion. Leave incidental
+detail at the source, especially when it could change independently.
+
+For example, review guidance can tell a reviewer to copy a reproducer
+out before releasing a checkout because the next user can discard it.
+A change to the disposal policy would warrant revisiting that advice.
+The exact directory layout of the pool could change without affecting
+the advice. Repeating it here would create another place to forget.
+
+When changing a claim, inspect incoming references even if the identifier
+survives. Check both the repeated premise and the conclusion drawn from
+it. Follow likely uses outside the checked references as well.
 
 **Applies to:**
 
@@ -337,7 +352,13 @@ investigator's assumptions should be challenged.
 | Economy of delivery | Who needs it, and at what point can they use it? | Give a designer the relevant constraint and offer the full investigation on demand. |
 | Economy of expression | After shortening, can readers still tell which action follows under each condition? | Keep a list when a single sentence would blur independent conditions. |
 
-Consider all three in that order. Test discovery as well as retrieval.
+Consider all three in that order. When valuable knowledge grows, examine
+what a reader has to find, load and piece together for one real question.
+Improve organisation and selection where unrelated material obscures the
+answer. Remove obsolete or misleading accounts and weigh the effort of
+keeping volatile information true.
+
+Test discovery as well as retrieval.
 A reference available on request helps only if the reader has reason to
 look for it. A longer explanation delivered selectively can cost less and
 teach more than compressed instructions delivered on every occasion.

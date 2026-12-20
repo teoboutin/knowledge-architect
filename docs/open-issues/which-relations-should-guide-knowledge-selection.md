@@ -21,6 +21,17 @@ such as which decision constrains an operation, which evidence supports a claim 
 change invalidates a prior judgement. Give each proposed relation a concrete consumer,
 direction, authoring cost, failure case and check. Leave ordinary citations available.
 
+Also try assembling a broader explanation from individually useful
+subjects. For example, how do isolation, disposal and incremental builds
+work together in a reviewer checkout? Compare the reading order and
+context that explanation needs with the material needed to judge a change
+to the disposal policy. A dependency can matter to only one of those tasks.
+
+For a necessary restatement, consider whether an exact quotation checked
+against another maintained entry would help detect drift. Compare with
+`issue@check@citation-regime-over-any-pinned-text`. A quotation can still
+match when an exception elsewhere changes whether it applies.
+
 ## Why it matters
 
 The agent judges what knowledge is worth recording. Better distinctions there could reduce

@@ -177,9 +177,14 @@ that it still applies. A reviewer can contribute such an explanation even
 when the implementation is sound. Keep the main session responsible for
 integrating it without requiring a justification for every successful check.
 
-The owner would accept a larger body of knowledge if readers can find
-and combine independently useful explanations. Examine this before
-revising the foundational records. How much must a reader load to answer
+When valuable knowledge grows, improve organisation, discovery and
+delivery. Use a component or level-two heading to group related design
+subjects into a broader design area for now. Each subject should answer
+its own question intelligibly, including the local consequences of shared
+premises. Leave the exact mechanics of assembling a wider explanation
+to `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+
+How much must a reader load to answer
 one question? Which wider accounts can we assemble and what connects the
 parts? A small total word count answers neither question.
 
@@ -194,3 +199,12 @@ Restricting this example to the explicit Relies on lists reaches only two.
 These are reachability counts. They establish neither relevance nor what
 a future selection method could achieve. A declaration of dependency
 answers a different question from which explanations belong together.
+
+A handwritten restatement can support local completeness when a change to
+the premise would already require reconsidering the local account. Cite
+the maintained claim so an editor can find that use. The chief danger is
+a missed update that leaves plausible but false advice. Investigate checked
+verbatim quotations later alongside
+`issue@check@citation-regime-over-any-pinned-text`. Matching words alone
+cannot establish that surrounding qualifications or local inferences
+still hold.
