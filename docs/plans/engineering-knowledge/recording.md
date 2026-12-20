@@ -749,3 +749,54 @@ Six group titles yield single words. Nine of the 40 existing area files
 also have single-word stems. Consider how a tool distinguishes ordinary
 words from incomplete citations before including these names in the
 identifier checks in `path@check@src/check/references/ids.rs`.
+
+#### Identity and discovery
+
+Use separate citation kinds. An area uses `design-area@<component>@<relative-name>`
+and a group uses `design-group@<component>@<slug>`. Keep subject citations
+unchanged. A group belongs to the component for lookup. Moving it to
+another area in that component should preserve incoming citations.
+
+A short name can be enough to orient someone in a collection. A subject
+identifier should convey the particular problem. Check explicit references
+to all three kinds. Keep areas and groups out of the bare identifier
+lint. Words like Dependencies and Execution occur in ordinary prose
+without referring to a particular part of the design.
+
+#### Shared names for navigation
+
+All seven collisions in the trial are between an area and a group
+inside it. Five groups are the area's only subdivision. Two are the
+first of three groups in methodology. In the latter pair the name
+suggests wider coverage than the group provides. For example, the
+first group in investigation-and-review covers finding and keeping
+knowledge from investigations. Independent scrutiny comes later.
+
+Give areas and groups one namespace within each component. Both
+orient a reader in a collection. A contributor referring to a landmark
+by name in discussion should not have to specify its level to tell
+two destinations apart. Subjects identify individual explanations and
+keep a separate namespace. The reference kind still tells a tool which
+level the author meant.
+
+Preserve subdivisions and displayed titles during mechanical migration.
+Reserve area names before assigning missing group identifiers. Give a
+group a distinct identifier even when its title repeats the area's.
+Changing titles can break saved heading selections. Revisit the titles
+and dissolve redundant subdivisions when revising the content, when
+someone can judge what a reader gains from the grouping.
+
+#### Existing readers to reconcile
+
+The inventory in `path@model@src/inventory.rs` keeps incomplete and
+duplicate entries visible. It sorts by path and line. The record view
+in `path@model@src/records.rs` takes the first definition per identity.
+It can supply a subject's complete body but cannot enumerate documents
+without subjects. The partition command in `path@query@src/partition.rs`
+finds the containing group again from heading text. Adding an identifier
+to that text without separating the title would break saved selections.
+
+Preserve these useful distinctions when trying the new representation.
+Compare a listing of everything observed with a lookup by identity on
+the same incomplete register. Check reading order against the authored
+map, including an area that has only an introduction.
