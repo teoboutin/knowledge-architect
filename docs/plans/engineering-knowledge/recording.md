@@ -1,0 +1,113 @@
+# What should survive a change of solution?
+
+The owner remembers two recurring outcomes when asking agents to record
+important information. Some sessions omitted consequential knowledge.
+Others kept choices as minor as the name of a helper. Asking for every
+decision, then excluding cases, left a rich history but made it difficult
+to tell what a future reader would actually need. It could also invite
+a plausible justification for a choice nobody had examined.
+
+## Agreed direction
+
+Keep the design register. Call the unit of explanation a **design subject**.
+An engineering problem may be a need, opportunity, difficulty or tension.
+A subject can explain several interdependent problems and choices. Give
+the reader a way to recognise the problem from the title and opening,
+including when they have never heard of the solution.
+
+| Aspect | Question that helps recover the reasoning |
+| --- | --- |
+| Problem | What would become difficult, unsafe or impossible if we removed the solution? |
+| Context | Whose work is affected, under what conditions? |
+| Resolution | How do the parts of the present design address it? |
+| Reasoning | What matters when comparing solutions here? What made an attractive alternative unsuitable? |
+| Limits | What remains uncertain, which compromises did we accept, and what could change the answer? |
+
+Use these questions to investigate and explain. They impose no fields,
+order or quota. Sometimes several options were adequate and an owner
+preferred one. Say so. A convincing explanation invented afterwards can
+misdirect a later designer. Distinguish a present justification from an
+unknown original motivation.
+
+For example, independent reviewers need isolation without paying for
+cold builds on every review. Persistent slots address that difficulty.
+If a future build cache serves disposable checkouts equally well, the
+difficulty still matters even if retaining a slot ceases to be useful.
+See `design@worktree-pool@slot-persistence`.
+
+A principle needs enough explanation to recognise the problem and apply
+the reasoning independently. Deeper experience can live in a design
+subject where useful. An assumption can rule out a difficulty or state
+a premise of the solution. Explain what degrades when it fails.
+
+## Investigate before retiring
+
+Find the difficulty the earlier choice addressed. Does it still arise?
+Some difficulties came from procedures since removed. Others remain but
+are minor, or another mechanism now handles them. Where a problem still
+matters, compare the old response, alternatives and the consequences of
+accepting the difficulty. Reconsider the premises and costs, including
+what the old response itself made harder. Follow the reader or operation
+through the replacement to check what actually survives.
+
+For the primer example, compare the checker-model-in-primer subject in
+crates/agent-skills/docs/design/project-configuration.md at v0.12.0 with
+the session and setup inventories under crates/methodology/tests/baseline
+in the parent of 25ec38900. The inventory test in tests/port.rs checked
+that each decision identifier appeared. The reason for delivery before
+first use was lost. Repeating that inventory alone would miss this failure.
+
+An issue identifies something unresolved. A design subject can explain a
+difficulty long after the issue closes. Investigate how the symptom arose,
+including mismatched abstractions, conflicting priorities or an impractical
+requirement. Separate how far to investigate, what to fix now and what
+knowledge or outstanding work to preserve. A specific repair can be
+appropriate while a broader explanation remains tentative.
+
+## Evidence and questions for the first application
+
+- A historical exercise with four readers and 178 entries gave widely
+  different interpretations of a test about future work. See the writing
+  decisions in `path@methodology@docs/grounding/workflow-experience.md`.
+  Can we help readers notice valuable knowledge without a new eligibility test?
+- Two thaum retrospectives reported repeated passes to uncover choices
+  bundled together (one-decision-per-head in design-skill-and-heads.md
+  at v0.12.0). Four audits found that independent reversal could split a
+  rule from its own exception (head-split-by-independent-reversal in
+  crates/agent-skills/docs/rejected.md). Could someone seeking either
+  concern discover it and still recover the complete tradeoff?
+- A comparison of old and new issues must distinguish planning a task
+  from actually fixing a defect. Examine real closures. Where should a
+  reader learn why a fix worked, and when is its commit enough?
+- Test the method on its own rationale in the methodology component.
+  Compare a problem that recurs under different solutions, one caused
+  by a retired process and an ordinary local choice. Check what a reader
+  could rediscover without us. The earlier observations identify risks,
+  not a measured improvement from the proposed method.
+
+Keep the general questions in `principle@preserve-knowledge-for-future-decisions`
+and `design@methodology@partition-by-argument` in view. Revisit the
+recording method, principles, maintained rationale and issue guidance
+together. Apply to touched subjects as we go.
+
+## Compare two real closures
+
+Both concern a failed attempt to add a worker checkout.
+
+- In the parent of 1a88eac7c the defect report describes a failing
+  post-checkout hook. Git could fail after registering a worktree. A
+  retry could obscure the diagnostic, and a later take could treat a
+  partial checkout as usable. That fix removed the worktree in the
+  observed case. Today `design@worktree-pool@take-resets-slot` explains
+  when to preserve and report it instead. A failed operation may have
+  made changes, and a hook may have left work outside our disposal
+  authority. Preserve the distinction even as cleanup changes.
+- The task closed by 7361a1fa7 concerned a refusal before Git wrote into
+  the reserved directory. Cleanup existed but a reviewer could remove
+  it without failing the suite. A test and its commit can explain why
+  we exercise the refusal. Does a separate subject add anything a reader
+  changing slot reservation would otherwise miss?
+
+These are candidate examples for discussion. The difference to examine
+is what a later contributor needs to recognise about the next change.
+Either issue could have exposed a wider design problem.

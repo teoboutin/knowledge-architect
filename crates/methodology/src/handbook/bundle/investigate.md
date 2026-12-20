@@ -14,6 +14,9 @@ reproduction or a clear explanation is the whole task.
 | Exploration | What alternatives might remove the limitation? |
 
 These purposes often overlap. Let the evidence change the question.
+If a result surprises you, contradicts the record or took real effort
+to establish, consult [recording](handbook:methods/record.md) while
+the evidence is available, even if the request was just for an explanation.
 
 ## Find the knowledge behind the answer
 

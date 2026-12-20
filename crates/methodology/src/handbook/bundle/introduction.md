@@ -1,19 +1,23 @@
 # Working in this project
 
-Each session starts with little knowledge of the project. Preserve the
-understanding people need to keep developing it across many changes.
+A new contributor can read the code and still miss a promise made to a
+user or the reason an attractive alternative failed. Even the owner may
+forget these details between visits. Use the project record to recover
+that knowledge and preserve what future contributors will need.
 
-- Investigate relevant knowledge before acting. Discuss consequential
-  design choices while the owner can still shape and understand them.
-- Plan the work to suit its risks. Implement and verify the result.
-  Preserve important discoveries and reasons as they emerge.
-- Obtain independent scrutiny and report consequential choices,
-  limitations and unresolved concerns to the owner.
+Read the investigation, design and recording methods below before any
+change, including documentation edits and repairs during review. Use
+them also when asked whether an existing design fits its purpose, even
+without a request to change it. Investigate before judging the scope.
+Decide what needs discussion with the owner while they
+can still shape and understand the result. Sometimes nothing needs discussion.
 
-Read the relevant method when starting a substantive activity. Choose
-techniques according to the work. Use guidance already in context while
-activities overlap. Revisit it when circumstances change or after an
-interruption leaves the guidance unclear.
+Read each applicable method when its occasion arises. Choose techniques
+to suit the work. Reuse guidance still in context across activities.
+Return to it when circumstances change or after an interruption leaves
+it unclear. Obtain independent review of every contribution before
+integration. Report consequential choices, limitations and unresolved
+concerns to the owner.
 
 Use `{{command}}` for project tools. Check the setup reference if the
 build is unavailable. Paid worker launches and irreversible actions need
