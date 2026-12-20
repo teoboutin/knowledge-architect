@@ -8,6 +8,12 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, minor: Investigation and design now teach how to recognise
+  discoveries, separate observations from established explanations and
+  decide what another contributor should inherit before choosing a home.
+  In recording, “Choose a home for the knowledge” replaces “Classify,
+  weigh, then place”.
+
 - Workflow, minor: Use the authoring method to explain how project
   methods work together, which choices depend on earlier results and
   when a discovery calls for reconsideration.

@@ -1,16 +1,23 @@
 # Preserve knowledge as it emerges
 
-A future contributor may know the technology well and still misunderstand
-this project's users, environments or priorities. Notice what surprised
-you, what the owner took for granted, what took effort to establish and
-what makes an attractive alternative unsuitable here. Keep a working note
-when you cannot yet tell what deserves a lasting home.
+%% See `design@methodology@recognise-valuable-knowledge`.
+Imagine the next person changing this part of the project. What
+could they break or have to rediscover if they had only the result?
+Would they even suspect that they needed to check? Use
+[investigation](handbook:methods/investigate.md) to distinguish what
+you noticed from what you established. Use [design](handbook:methods/design.md)
+to explore what would still matter if the solution changed.
 
-| Where | Purpose | How to rely on it |
-| --- | --- | --- |
-| Maintained knowledge | Guide future changes | Check its kind and present applicability. |
-| Historical evidence | Recover earlier circumstances | Establish what happened then. |
-| Local journal | Investigate current work | Verify the observation and its context before reuse. |
+| Purpose | Where to put it |
+| --- | --- |
+| Develop an explanation or coordinate a trial | A [working document](handbook:methods/plan.md) can hold guesses, open questions and corrections. Mark what is settled before someone acts on it. |
+| Guide future work | Maintain the explanation with the project. State the grounds and qualifications a reader needs today. |
+| Recover how the choice arose | Preserve useful historical material with enough context to interpret it. |
+
+One finding can serve several purposes. A reproducible observation can
+go straight into the maintained record even if there is no plan.
+A session's local journal can help recover the details while you work.
+Check the original observation and its context before relying on a note.
 
 For a tentative lead try
 `{{command}} journal note 'Check the timeout premise' --source 'experiment at revision …'`.
@@ -19,31 +26,31 @@ A note needs no disposition. Keep standing instructions and contracts in
 the maintained project. Autonomous harness memory can keep directing
 work toward an API long after it disappeared.
 
-## Classify, weigh, then place
+## Choose a home for the knowledge
 
-First ask what kind of claim you have. A goal binds because the owner
-requires it. A principle offers transferable reasoning. An assumption
+When moving an explanation into the record, keep its attribution
+and uncertainty intact. If the owner reported a failure and you
+suspect a cause, distinguish their account from your explanation.
+If the original reason for a choice is unknown, say so. Explain
+separately any grounds for keeping it today.
+
+Ask what kind of claim the reader will encounter.
+A goal binds because the owner requires it. A principle offers transferable reasoning. An assumption
 states a condition we rely on. Grounding tells us what was observed,
 reported or inferred. A design explains a subject and the choices behind
 it. See [foundations](handbook:references/foundations.md) for how to
 challenge each and when to seek an owner ruling.
 
-Then weigh the value of preserving it.
+You know where to look because you just did the work. Even a reader
+who can reliably reconstruct the explanation may benefit from being
+spared the effort. Ask what the existing material already explains
+and what would lead a newcomer to it.
 
-- **Consequence of omission.** What could a later reader break,
-  misunderstand or spend time rediscovering?
-- **Difficulty of recovery.** Would they suspect it mattered, know
-  where to look and be able to establish it reliably?
-- **Cost of preservation.** Could this account drift, hide a more
-  important point or make an incidental choice look binding?
-
-A reader might infer several plausible reasons for the same code. Preserve
-the actual reasoning behind a choice worth keeping. A preference, a tie
-between adequate solutions or unresolved doubt can be part of that account.
-Check a rationale formed during implementation against alternatives and
-evidence. If the original reason is unknown, say so. Distinguish your
-present justification from what anyone decided earlier. Attribute claims
-accurately and preserve uncertainty as knowledge changes hands.
+A test may explain the behaviour it protects while leaving the reason obscure.
+A short explanation beside it may be enough. If several callers
+depend on the reason, give them a common account they can find and
+challenge. Consider where an explanation might drift, hide something
+important or make an incidental choice look binding.
 
 | What you encounter | Possible response |
 | --- | --- |

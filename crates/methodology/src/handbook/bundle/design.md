@@ -3,9 +3,11 @@
 Help the owner shape the result and understand how it will work. Someone
 returning to the project should be able to explain why the design fits,
 where it could fail and how we expect to know. [Investigate](handbook:methods/investigate.md)
-what the decision depends on. Read [recording](handbook:methods/record.md)
-alongside this method so you can recognise valuable knowledge during the
-discussion. Keep exploring as new questions arise. Use [planning](handbook:methods/plan.md)
+what the decision depends on. Keep exploring as new questions arise.
+Read [recording](handbook:methods/record.md) alongside this method
+to find where to keep what you learn and how to revise existing accounts.
+
+Use [planning](handbook:methods/plan.md)
 when the work needs coordination or a lasting account of how to proceed.
 When designing agent instructions, use [authoring](handbook:methods/author.md)
 while the choice of whether to add instructions is still open.
@@ -72,6 +74,80 @@ Try the reason for a choice on another decision. Look for a case where
 it would mislead. If the reasoning transfers, propose a principle now,
 with a method for applying it and limits. [Preserve](handbook:methods/record.md)
 a useful local reason with the decision it explains.
+
+%% See `design@knowledge@preserving-understanding` and `design@methodology@recognise-valuable-knowledge`.
+## What should another contributor inherit?
+
+While the problem is still being understood, look back at the
+[discoveries made during investigation](handbook:methods/investigate.md).
+When the owner corrects your reading, try explaining how you reached it. What
+would lead another competent contributor to make the same mistake?
+Sometimes the missing piece is something the owner knows about users
+or operating conditions that the project gives you no way to infer.
+
+For a discovery that may matter again, imagine someone revisiting
+the problem after everyone involved has forgotten this discussion.
+Pick a plausible task. What might that person miss, misunderstand
+or needlessly investigate again?
+
+| Contribution | What the next contributor gains |
+| --- | --- |
+| Recognition | They know a problem exists and when to suspect it. |
+| Understanding | They can explain how it arises and what else it affects. |
+| Judgement | They know which considerations influence a choice here and why. |
+| Reuse | They can build on an investigation without having to repeat it. |
+| Challenge | They can see what would invalidate a conclusion and reconsider it on its actual grounds. |
+| Orientation | They know where to find the relevant explanation, implementation or evidence. |
+
+Use these ideas to find gaps. A single explanation can help in several
+ways. There is no need to label the record, work through every row or
+write an answer for each choice.
+
+### Try changing the solution
+
+Suppose a failed import can leave a partial dataset. The team decides
+to keep the partial results. Ask what someone proposing automatic cleanup
+would need to know. Was the deciding concern the cost of reproducing a
+failure, a duty to retain original samples, or simply a preference
+between adequate solutions?
+
+A new diagnostic log might settle the first concern and leave the
+second untouched. Ask which reason actually mattered while the people
+who weighed it are present. The answer can change today's design too.
+If original samples must survive, find out whether the partial dataset
+contains the only copy.
+
+%% See `design@methodology@grounds-for-a-choice`.
+### Keep the grounds of a choice clear
+
+Preserve what you established, including limits on the evidence.
+When a consequential choice falls to the implementer, examine a
+plausible alternative and check the premise that favours one over
+the other. If both would serve, a preference or a tie can be part
+of the explanation. If nobody weighed the alternatives, say so.
+
+Check an attribution against the question and reply together. Keep
+the owner's qualifications. Accepting your proposed default for a
+trial leaves open whether the owner shares your reasoning or wants
+the same default after the trial.
+
+During discussion, a [working document](handbook:methods/plan.md)
+can hold a tentative explanation so others can challenge it. Correct
+it as understanding develops.
+
+Give a principle or assumption that already applies a
+[maintained home](handbook:methods/record.md) while the reasons are fresh.
+Keep intended behaviour in the plan while it awaits implementation.
+For example, the project may already require preservation of original
+samples while the proposed importer exists only on paper. Prepare its
+design account alongside the implementation and check what actually
+holds before integration.
+
+When the solution changes, recover the difficulty each part addressed.
+Which difficulties still arise? Which disappeared with the old approach?
+Trace a case through the replacement before retiring the explanation.
+Even when the answer is to leave things alone, preserve discoveries
+that would save the next person from repeating the investigation.
 
 ## Recognise an emerging area of knowledge
 
