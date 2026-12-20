@@ -119,6 +119,31 @@ unresolved leads before retiring this document.
   way for authors to explain component purposes. Examine large projects
   and independent workers separately when deciding how much to deliver.
 
+### Making managed investigations discoverable
+
+Revisit the entry point in AGENTS.md and the investigation method
+during stages III and IV. In this discussion the main agent reused a
+direct Claude helper on selected snapshots. The helper suppressed
+session persistence, omitted shell and writing tools and requested
+short replies. It obtained useful leads but left no native conversations
+to inspect or resume when the owner questioned coverage. Those limits
+came from the caller. The managed Claude adapter already offered these
+capabilities.
+
+The introduction mentions paid launches and points to general help.
+The investigation method explains previewing a distribution. A reader
+deciding how to investigate history also needs to recognise when a
+managed operation helps, what the worker can examine, how to get a
+written report out of a disposable checkout and how to inspect or
+continue the same conversation. Try a worked example with Git history,
+a detailed file in the scratch supplements directory and a short reply.
+Distinguish report depth from reply length. Check discovery from the
+point of view of a new contributor who has never heard of the operation
+command. The lapse illustrates a risk. It does not establish that
+changing the instructions alone would have prevented it.
+
+### Diagnosing a gap
+
 When diagnosing a gap, ask whether the reader lacked basic knowledge,
 missed the occasion to act, misunderstood the text, lacked a technique or
 omitted an understood action. These can coexist. Consider changing the

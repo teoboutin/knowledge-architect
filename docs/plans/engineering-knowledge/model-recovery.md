@@ -51,6 +51,35 @@ Decide what a newly authored subject owes its readers and how an outline
 exposes it. Keep this separate from moving existing files. A mechanical
 move cannot recover the reasoning needed to supply meaningful headings.
 
+### An actual miss behind the heading question
+
+The deleted issue “The seed review leaves outside the selection entries
+that bear on the work” at 323e7e171 reports a reader who saw both the
+decision title and its rejected alternative. The work concerned why the
+changelog writer would refuse an entry. The title attributed the words
+of a cause to the resolver. A reviewer later recognised that the reason
+extended beyond references. The title was accurate for the example it
+named. A reader looking for the other application had little reason to
+follow it.
+
+Compare the parent of 7ef893a6d with that repair. The check and the
+writer had duplicated diagnostic text, and the writer separately
+determined the cause. The repair gave both callers the same cause
+and text. A second review at cef9a6376 separated two questions.
+
+| Question a future reader could ask | Where the answer survived |
+| --- | --- |
+| Who owns a diagnostic used by a checker and a writer that runs without the checker? | `design@model@cause-words-in-the-resolver` explains why both need the model to supply it. |
+| Why does the placement rule itself return the reason for omission? | The comment on `place` in `path@model@src/changelogs/render.rs` explains how the writer could otherwise drop an entry it had accepted. |
+
+An outline could expose the general problem and an application such as
+“Why a changelog writer needs the same explanation as the checker”.
+A heading called “Rationale” would tell readers where to find the
+argument once inside the entry. It would give the person selecting
+entries little help recognising its reach. A new application can
+also arise before anyone thinks to name it. An investigator still
+needs to reason from the underlying problem.
+
 ## Keep related material available without dictating the search
 
 The old query graph grouped selected entries by level-two heading and
