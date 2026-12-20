@@ -30,8 +30,9 @@ investigation. The new design format requires freely named internal
 headings for reading and selection. Reviewers can use outlines from
 both revisions at a common pin, with manual investigation across
 upgrades. Navigation within plans and the handbook stays relative.
-Next, settle the [implementation order and migration](recording.md)
-for Stage I. We agreed on the stage order below. Later implementation choices remain open.
+The [implementation sequence](recording.md) starts with on-demand
+register listings. Settle the inventory model and how a contributor
+requests a listing next. Later implementation choices remain open.
 
 | Stage | What we need to understand | What the next stage can use |
 | --- | --- | --- |

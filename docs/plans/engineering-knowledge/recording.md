@@ -613,11 +613,13 @@ Check the move against actual lookups and links. Moving text unchanged
 can still change the meaning of a relative path.
 
 
-### Proposed implementation order
+### Implementation order
 
 Use the current repository as a migration trial. Keep changes on this
 branch and review at the boundaries where a reader could lose knowledge.
-The steps below are an order for discussing and testing the work.
+Discuss the implementation of each step before writing its code.
+Review steps 1 and 2 together, then 3 and 4 together. Review step 5
+with its first substantial use in Stage II.
 
 | Step | What to build together | What to compare |
 | --- | --- | --- |
@@ -637,7 +639,47 @@ and extension outputs still have consumers. See
 `path@check@src/check/generated.rs` and
 `path@check@src/commands/history/tree.rs`.
 
-The existing migration command inventories uses of the earlier
-compatibility window. Keep that read-only use available. Resolve how
-to introduce the new format, handle earlier indexes and phase the
-heading requirement before implementing the transition.
+### Transition rules
+
+- Preserve the read-only migration inventory. Extend the existing
+  legacy-records window to admit subjects without internal headings
+  and list those still needing editorial attention. Apply the strict
+  rule when the window closes. The mechanical conversion cannot supply
+  the judgement needed to name a useful landmark.
+- During migration remove a register index automatically only when
+  its contents match the expected output for that register. Present
+  unexpected contents for examination. Preserve authored introductions.
+  Retain old rendering long enough to make this comparison, including
+  the old command name printed in the banner.
+- Rename the regeneration command from index to generate. It still
+  serves derived files such as the assembled changelog. Account for
+  staged generation, guidance and repairs, including the project guide.
+  Git's own index keeps its name.
+
+### Step 1 design for discussion
+
+Try the show command with `register@plans@plan` and
+`register@cargo-reader@issue`. Both already resolve to a home and
+list incoming references. Neither shows what the register contains.
+Compare the plan partition and the issues command. The first divides
+an inventory for investigation. The second filters by kind, group and
+text and adds dates across components. Neither is a general listing of
+all metadata in an arbitrary declared file register.
+
+Keep the inventory faithful to what a contributor can find on disk.
+See `design@model@index-rows-from-walked-entries`. An entry in an
+undeclared group still belongs in a listing. Two conflicting entries
+can need two source paths even if their identities coincide. A missing
+title should leave the entry identifiable. Avoid using the single
+metadata value of the current record view as a substitute for all
+declared columns. Compare `path@model@src/records.rs` with
+`path@model@src/index.rs`.
+
+Consider deriving a typed inventory per declared instance from the
+model, with its home, columns and rows. Keep the source, local id,
+group, title and metadata together. Both the old renderer and a new
+query can consume it. Keep independent expected results for malformed
+and grouped examples so the two consumers cannot agree through the same
+mistake. Compare the old bytes for this project before replacing the
+existing renderer. Decide how to expose the inventory to a reader
+without flooding a lookup of all components.
