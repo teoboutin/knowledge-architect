@@ -316,7 +316,21 @@ Give principles and assumptions their own identities within design
 subjects. Collecting all declarations of one kind for a reader does
 not require a register abstraction or a second home for the knowledge.
 The register references above identify the old homes during planning.
-Review uses of those references when retiring the authored registers.
+Retire both whole-register citation forms. Revisit their uses when
+moving the declarations. Preserve the individual citation kinds and
+reserve their names against custom registers.
+
+| Request | What to read |
+| --- | --- |
+| `klarch show principles` | All principles in the current design |
+| `klarch show assumptions` | All operating assumptions in the current design |
+| `klarch show principle@migration-by-hand` | The principle applied to migration work here |
+| `klarch show assumption@<slug>` | One operating assumption |
+
+The plural selectors belong to the command. No new checked reference
+is needed for them. Warnings can help someone discover a subject to
+read. Preserve that possibility in the heading model and defer how
+to present them. An alternative usually needs its surrounding argument.
 
 Use a common Markdown rendering for the full CLI reading and the
 generated document, allowing differences such as the generated notice.
