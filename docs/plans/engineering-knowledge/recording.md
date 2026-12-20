@@ -267,7 +267,7 @@ have the document structure and source locations.
 | --- | --- | --- |
 | Register | How to navigate this component's design | README introduction and areas |
 | Area | How related problems fit together | One document, its title, introduction and groups |
-| Group | A closer relationship within the area | Optional level-two heading and introductory text, ordered subjects including those before any group heading |
+| Group | A closer relationship within the area | Each explicit level-two group has a slug, title, introductory text if present and ordered subjects. Subjects can also precede the first group |
 | Subject | One independently useful explanation | Existing identity, title and full body including author-chosen subsections |
 | Internal heading | A landmark in the author's explanation | Heading text, level and source extent within its subject |
 
@@ -281,8 +281,19 @@ already appear in simple inline links in their README lists.
 Keep subject lookup self-contained. In a collection, deliver the relevant
 introductions once for each reader, even if a worker starts partway
 through a group. Let a reader request one whole area. Leave the purpose of
-individual subsections to the author. Revisit whether a group carrying
-useful knowledge in its own right should have a citation identity.
+individual subsections to the author.
+
+Give every explicit level-two group in a design area a citation identity.
+Creating the identity only at first use asks a contributor to edit
+another document, possibly outside the scope of the task. Taking a
+shortcut can then look preferable. A reviewer would have to notice the
+lost relationship. Keep grouping itself optional. Internal headings
+within a subject remain landmarks chosen by the author.
+
+Make migration cover existing directories too. Across the 24 components
+we counted 89 level-two headings in 60 design documents excluding
+navigation pages. Of these documents, 45 have a single group. Preserve
+existing heading selection by keeping the slug separate from the title.
 
 ### How precise should a pointer be?
 
@@ -290,14 +301,31 @@ Distinguish following a file in an editor from finding every use of a
 particular argument. The former benefits from ordinary Markdown. For
 the latter a link to the containing file can still resolve after the
 argument disappeared. Apply `principle@conventions-for-modelled-knowledge`
-to navigation and citations.
+to navigation and citations. Require simple inline area links in README
+reading order. Diagnose likely alternatives that would lose information
+and give the accepted spelling. Recognising every Markdown variation
+would impose a cost unrelated to what the project needs to express.
 
 Reconsider `design@check@links-are-navigation-rows` and
 `design@model@every-path-names-its-anchor`. Keep the old distinction
 between a bare path with an ambiguous starting directory and a link
-whose document supplies that directory. Consider relative file links
-throughout Markdown, the scope of fragment restrictions and how to
-retain incoming references after resolving different spellings.
+whose document supplies that directory.
+
+Account for what a reader learns before following a reference. A named
+anchor identifies whose implementation or record the writer is using.
+The same relative path in two documents can resolve correctly in both
+and still hide that difference from someone reading an extract.
+Investigate limiting ordinary relative links to the same owner.
+The root README links to component documentation and the harnesses
+README links to nested adapter components. Preserve a usable route
+through such navigation pages.
+
+Keep the distinction between navigating to a document and citing the
+knowledge used. Examine which cases can be distinguished by the target
+alone. In other cases make the intended scope explicit so a reviewer
+can assess it. Reconsider how to refer to whole areas across components
+and whether group references include future members.
+
 For methodology sources, follow the example in
 `design@methodology@instruction-rationale`. Recover historical comments
 as well as register entries when examining what a passage was solving.
@@ -305,9 +333,9 @@ as well as register entries when examining what a passage was solving.
 ### Moving a project
 
 Provide a dedicated migration operation with preview and application.
-It must work before the upgraded project can pass the checker. Preserve each existing
-single file as the first area and generate a README linking to it.
+It must work before the upgraded project can pass the checker. Preserve
+each existing single file as the first area and generate a README linking to it.
 Owners can reorganise subjects later without coupling that judgement to
-the upgrade. Keep existing directory layouts. Check the move against
-actual lookups and links. Moving text unchanged can still change the
-meaning of a relative path.
+the upgrade. Keep existing directory layouts and add missing group identities.
+Check the move against actual lookups and links. Moving text unchanged
+can still change the meaning of a relative path.
