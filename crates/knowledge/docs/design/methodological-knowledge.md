@@ -44,3 +44,57 @@ extension. An example tied to how our checker works might need replacing,
 while the test of whether a reader can act on the instruction transfers.
 Sharing a principle within its originating project requires a different
 judgement from recommending it to every adopter.
+
+### Can our own use reveal what the handbook fails to teach? `##learning-from-our-own-use`
+
+We develop knowledge-architect using the methodology we ship. A
+contributor here can receive the same advice twice, once in the
+handbook and once as a local design principle. That costs attention
+even when the two agree. Where the handbook leaves something out,
+the local passage can supply exactly what was missing. A good result
+here can then hide a difficulty every adopter would face.
+
+For example, our investigation method tells readers to test a
+consequential premise. Our local guidance also distinguishes establishing
+a fact, checking whether an earlier result still applies and obtaining
+independent scrutiny. Those distinctions can change how much work a
+reader repeats. A contributor who learnt them locally cannot tell us
+whether the investigation method alone made that choice clear.
+
+| What we are deciding | Where the answer belongs |
+| --- | --- |
+| What problem do adopters face, why does it arise and how should the product address it? | A design subject explaining the response and its limits |
+| What should a contributor recognise and do when that problem arises? | The shared instructions readers encounter on that occasion |
+| What further judgement must someone exercise when developing knowledge-architect? | A local principle if that judgement recurs across choices here |
+
+#### Look for the additional local choice `principle:additional-local-choice`
+
+Imagine a contributor who follows our shipped methodology perfectly.
+What further guidance would change how they design knowledge-architect?
+Preserve that reasoning locally. If the difficulty would face an adopter
+using the method, examine whether the shared instructions should address
+it. A local reminder can conceal a gap in the product we are trying to
+evaluate.
+
+Apply the shared instructions here with their full force. When moving
+guidance, check who will encounter it, when, what they will understand
+they must do and where judgement remains. A recommendation hidden in
+an optional reference can lose the effect of a principle everyone read.
+Keep the reason for requiring something clear without turning every
+useful technique into a requirement.
+
+#### When both uses survive
+
+A reviewer needs to distinguish an actual defect from a challenge to
+the criterion used to judge it. Teach that distinction to reviewers.
+A contributor designing our review tools faces a further choice. Can
+the tool present a reviewer's challenge without treating it as a failed
+check? That question can recur in report formats, aggregation and
+automated decisions about readiness. Preserve the reasoning behind
+those product choices where their designers can find it.
+
+Our own work can expose shortcomings in the shared method. When
+judging what that experience establishes, account for local additions,
+our familiarity with the implementation and help from the owner.
+Removing duplicate instructions eliminates one source of confusion.
+It cannot make us representative of every adopting project.

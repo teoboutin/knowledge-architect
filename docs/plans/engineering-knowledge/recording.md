@@ -433,11 +433,72 @@ distinctions when designing the response.
 | Check continued applicability | Examine what could have changed since the earlier investigation. |
 | Obtain independent scrutiny | Form an independent judgement from the evidence before comparing conclusions. |
 
-The discussion settled these distinctions. The delivery question stays
-open. Separate the reason for designing a method, the advice someone
+The discussion settled these distinctions. Use the shared methods for guidance on verification. Separate the reason for designing a method, the advice someone
 using it needs and any guidance specific to future choices in this
 project. Revisit citations in release design where an appeal to general
 verification guidance may hide what the local check actually establishes.
+
+### Reassess the original 28 principles by purpose
+
+Use `design@knowledge@learning-from-our-own-use` before moving a
+declaration. The first relocation trial preserved the reasoning, but
+assumed both principles would still need separate local delivery.
+Reopen their markers. The operating assumption remains relevant to
+designing the product. Keep the old sources active through the switch.
+
+These are editorial proposals. Compare the shared passages an adopter
+receives, excluding our project additions. A similar phrase in the
+handbook does not establish that the same audience learns what to do
+at the right moment. Preserve the problem and grounds in design even
+where the independent declaration goes away.
+
+#### Teach through the shared methodology
+
+| Existing principle | What to keep or repair before retiring the local instruction |
+| --- | --- |
+| `principle@judge-design-and-timing-separately` | Design already separates merit from timing. Keep prior commitments distinct from the mere fact of earlier approval. |
+| `principle@judge-failures-in-context` | Implementation and correctness review discuss intended use. Give designers and reviewers the distinction between an unusual valid input, an unsupported condition and a guarantee that holds independently of expected use. |
+| `principle@scope-of-a-decision` | Design separates purpose, preference and premise. Make sure a proposed interpretation followed by silence cannot become an owner ruling. |
+| `principle@preserve-knowledge-for-future-decisions` | Recording covers omission and actual grounds. Teach the repeated cost of successful recovery and how an author can reveal different consequences of two plausible reasons. |
+| `principle@recover-the-problem` | Design asks for the purpose and recording mentions history. Follow an actual use through the replacement before concluding that the original concern is covered. |
+| `principle@preserve-uncertainty` | Recording covers original grounds. Carry source, version and limits through investigation reports and summaries too. |
+| `principle@one-home-for-a-claim` | Recording covers changed meanings. Teach when repeating a premise with a reference is useful and who would have reason to revisit it. |
+| `principle@verify-claims-before-reliance` | Investigation needs both distinctions above, including ordinary reliance on documented capabilities. Reconsider release citations on their own grounds. |
+| `principle@distinguish-review-findings` | Review explains validity and the role briefs distinguish findings. Preserve independent exploration beyond supplied context and distinguish a challenge to the governing criterion from a violation of it. |
+| `principle@test-observable-behaviour` | The oracles reference covers an actual consumer path. Bring the choice of test boundary into implementation, including when a public interface cannot reveal an internal distinction. |
+
+#### Keep guidance for designing this product
+
+| Existing principle | Additional choice a contributor faces here |
+| --- | --- |
+| `principle@start-from-adopter-needs` | Which difficulty belongs to developing the tool itself and which warrants a cost for every adopter? |
+| `principle@migration-by-hand` | When does migration machinery for our partly structured records justify its maintenance and the risk of losing meaning? |
+| `principle@consider-portability` | Which capabilities can rely on a narrower environment without excluding users of the others? |
+| `principle@structure-for-judgement` | Which distinctions should our model or checker carry so that reviewers can spend their attention elsewhere? |
+| `principle@conventions-for-modelled-knowledge` | How much freedom of spelling should the model accept while reliably recognising knowledge? |
+| `principle@tools-and-judgement` | Which parts of the work should our tools perform and which questions should reach an agent? |
+| `principle@responsibilities-and-techniques` | Which outcomes and actions should the product require across different projects? |
+| `principle@actionable-guidance` | How can we tell whether an unfamiliar reader could apply the method we ship? |
+| `principle@lifetime-cost-of-work` | Where does our design repeatedly spend owners' time and paid inference across tasks? |
+| `principle@economy-of-delivery` | What should the product preserve, select and express more economically, in what order? |
+| `principle@trace-knowledge-loss` | Where between recording, discovery, delivery and use should we intervene when a contributor misses something? |
+| `principle@evidence-for-methods` | Which claims about our product can a controlled probe establish and which need experience in real work? |
+| `principle@protect-project-work` | What can our tools replace or discard given the ownership and recoverability of a particular resource? |
+| `principle@declared-project-inputs` | Which assumptions about our checkout would make an answer wrong for another project? |
+| `principle@one-computation-per-answer` | Which queries, generated documents, checks and interfaces must agree about the same knowledge? |
+
+#### Separate the two audiences within a passage
+
+| Existing principle | Product choice to preserve locally | Guidance to deliver to adopters |
+| --- | --- | --- |
+| `principle@purpose-of-structure-and-citations` | Which uses justify a field or link and what can a check establish about it? | Recording should teach authors how to judge the benefit of a particular citation from both ends. |
+| `principle@incomplete-verification` | How can callers distinguish a partial answer from a complete one and still use independent findings? | Teach the execution, coverage and validity distinction wherever a reader acts on results. Review already uses it. |
+| `principle@permissions-and-authority` | Which resources must we supervise while leaving isolation policy to adopters? | Entry and design instructions already separate permission to execute from authority to decide. |
+
+Keep examples and tables where they help readers make these choices.
+The groupings do not prescribe a count of replacement declarations.
+Check for shared problems before retaining two local principles about
+closely related choices.
 
 ### Reading from a principle or assumption in both directions
 
