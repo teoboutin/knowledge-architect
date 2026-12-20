@@ -1513,3 +1513,34 @@ Remember work with no plan. The present recording chapter places
 comparison with the built result amid advice on maintaining links.
 Find an occasion to prompt that comparison during the work that
 actually concludes the change.
+
+## From noticing a discovery to maintaining the account
+
+Q864 through Q868. We tried separate teaching with a shared case
+of a failed import. Investigation asks how to tell whether this run
+left partial results. Design asks what a contributor changing cleanup
+needs to understand. The explanation is different at each point.
+For now, readers use the two chapters together without a shared
+fragment. Keep the example coherent when revisiting either chapter.
+
+The six contributions help a writer find what a future reader could
+gain. We have no useful mechanical selection by those contributions.
+See `design@knowledge@preserving-understanding` for the different uses of
+working documents, maintained accounts and historical material. Read
+the investigation and recording tables together. One helps a reader
+choose where to search, the other helps a writer choose where to leave
+what they learned.
+
+### Still to decide for record maintenance
+
+- How should a writer organise a subject around the problem, including
+  where in the subject a reader can find the rationale and qualifications?
+- How much help should someone writing an issue, a source comment or a
+  plan need from the same reference? Which examples of syntax will let
+  them write a correct record without inspecting the implementation?
+- Who takes responsibility for reconciling proposals with results and
+  preserving a useful history when a piece of work ends without a plan?
+
+Keep the current delivery until those responsibilities have a home.
+The chapter is still a method read before changes. Revisit the links
+and catalogue together when the maintenance reference replaces it.
