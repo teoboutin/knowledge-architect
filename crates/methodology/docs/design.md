@@ -261,6 +261,12 @@ choices and different ways to approach a single problem.
 
 ## Project knowledge
 
+When deciding what binds a project, start with the subjects on goals.
+When a discovery seems worth keeping, the next subjects explain how to
+recognize its value, preserve the grounds of a choice and decide what
+belongs together. The final subjects cover alternatives, warnings,
+exact spellings and evidence a reader needs when triaging an issue.
+
 ### Keep goals open to better ways of reaching them `##goal-one-meaning-any-breadth`
 
 A goal tells the project what to preserve even if a better implementation
@@ -290,12 +296,16 @@ the owner judge the whole set without requiring a quota of clean rounds.
 
 ### Recognize what another contributor could miss or have to rediscover `##recognise-valuable-knowledge`
 
+#### Why discoveries seem obvious afterwards
+
 A contributor who has just solved a problem can read the solution with
 the benefit of everything learned along the way. A newcomer sees only
 the result. The owner observed sessions overlooking consequential
 discoveries while preserving choices as minor as the name of a helper.
 Asking for an inventory of decisions makes those small choices easy to
 find and can miss discoveries that led to no change at all.
+
+#### What a future task can reveal
 
 Start with a future task. What would someone need to notice, understand
 or establish to carry it out? Look back at surprises, assumptions the
@@ -314,12 +324,16 @@ protects. Both cases warrant attention even though only one may need
 additional prose. See `design@worktree-pool@take-resets-slot` for the
 distinction between a failed creation and a released slot.
 
+#### What independent review adds
+
 A reviewer who reconstructs the explanation has evidence about the work
 it took. Ask which clues made the problem visible and which steps a later
 reader could avoid. Even a correct implementation can benefit from an
 explanation established during review.
 
 ### Preserve the reasoning that actually informed a choice `##grounds-for-a-choice`
+
+#### How a plausible reason can mislead
 
 The owner reports a particular risk when implementation settles a choice
 left open in discussion. Asked afterwards for an argument, a contributor
@@ -332,6 +346,8 @@ why invalid inputs need attention beyond the parser. It leaves open
 whether the domain should make invalid combinations unrepresentable or
 reject them at run time. Evidence for the first conclusion cannot settle
 the second. See `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
+
+#### Distinguishing original grounds from a new justification
 
 Capture what mattered while the choice is open. Distinguish an owner
 preference, an examined tradeoff, a tie and a question nobody considered.
