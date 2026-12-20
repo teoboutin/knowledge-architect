@@ -22,6 +22,48 @@ complete reading remains useful for changing a classification across
 the entire record. Split very large subjects along reader questions
 and check interactions across the split.
 
+### Find the knowledge behind a proposed repair `##code-change-reads-its-record`
+
+#### Where diagnosis stops helping
+
+Reproducing a failure can establish which line causes it while leaving
+open which behaviour the project should preserve. The owner recalled
+bug investigations in thaum and rootpoint where sessions looked for
+issues with little guidance on finding the design. The gap mattered
+particularly when they proposed a fix. The account survives in the
+v0.12.0 agent-skills design on reading the record before a code change.
+It gives a reason to teach the transition from diagnosis to design.
+It gives no frequency estimate.
+
+#### Start from whichever end the contributor knows
+
+| Starting point | Route | What it can reveal |
+| --- | --- | --- |
+| A line about to change | Follow typed citations in nearby Rust comments, tests or handbook source comments. | A reason to keep an apparently redundant guard, comparison or phrase. |
+| A file | Ask `klarch show` for its anchored path and inspect incoming references. | An outstanding problem or explanation that names this implementation even when the file says nothing about it. |
+| A design subject or issue | Inspect incoming references to the entry before changing its meaning or closing it. | Implementations, instructions or workarounds that could now need attention. |
+
+For example, the resolver cites `design@model@path-to-a-home-is-reported`
+at the check it explains. Following incoming references to that subject
+also reaches a test in another component. Looking up
+`path@model@src/resolver.rs` reaches issues about the implementation.
+The two searches answer different questions.
+
+#### Leave a route that will still work after an edit
+
+Put a checked citation close to code whose purpose or limits an editor
+could miss. A workaround can cite the issue that would make it obsolete.
+That lets the next person start at either end without anyone maintaining
+a second list of affected sites. For wording see
+`design@methodology@instruction-rationale`.
+
+An incoming reference gives a reason to inspect a site. It may supply
+background or an example. Changing a premise can invalidate its uses
+while every reference still resolves. Removing an identity makes
+checked references dangle, but a check cannot reveal a connection
+that nobody wrote down. Search the surrounding design, alternatives
+and behaviour too when the consequences could extend beyond these sites.
+
 ### Keep the useful result of a search `##search-record-kept-per-occasion`
 
 One earlier search produced over eight megabytes of output. Requiring

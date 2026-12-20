@@ -315,16 +315,44 @@ Account for what a reader learns before following a reference. A named
 anchor identifies whose implementation or record the writer is using.
 The same relative path in two documents can resolve correctly in both
 and still hide that difference from someone reading an extract.
-Investigate limiting ordinary relative links to the same owner.
-The root README links to component documentation and the harnesses
-README links to nested adapter components. Preserve a usable route
-through such navigation pages.
+In knowledge records allow simple relative links to ordinary files
+under the same owner. Name the anchor across ownership boundaries.
+Navigation pages can link across components, as the root README and
+the harnesses README do. Rust comments can use anchored paths and
+should often point directly to the design subjects governing the code.
+Explore a visible owner qualifier in the link label if a clickable
+cross-component reference is needed. A qualifier appended to the
+destination changes the filename a Markdown reader tries to open.
 
-Keep the distinction between navigating to a document and citing the
-knowledge used. Examine which cases can be distinguished by the target
-alone. In other cases make the intended scope explicit so a reviewer
-can assess it. Reconsider how to refer to whole areas across components
-and whether group references include future members.
+Give design areas a typed reference using the component and the relative
+area name. In knowledge records require typed citations to identified
+knowledge, including whole design areas. Preserve ordinary navigation
+from the README. A group serves a meaningful subdivision. Avoid a
+group that simply repeats the area title when writing new material.
+Preserve existing subdivisions during mechanical conversion.
+
+### Recover uses hidden in old rules
+
+Look for what someone could do because authors followed a convention,
+including what an implementation, diagnostic, method or reviewer
+assumed somebody else had done. Test the route end to end. Separate
+the useful result from the old cost and from guarantees the convention
+never actually gave.
+
+The v0.12.0 primer on reading code's record, the agent-skills design
+on project configuration and its account of how documents point at
+each other describe complementary uses. See
+`design@methodology@code-change-reads-its-record`. The current
+investigation method mentions lookup but leaves the file-based routes
+implicit. Restore them when revising investigation and consider what
+reviewers should look for when examining a missing connection.
+
+The incoming reference table in `path@model@src/records.rs` currently
+reads reference spans. Markdown links are separate observations.
+Allowing a file citation to become a checked link could silently remove
+it from reverse lookup. Preserve both the resolved destination and the
+form of the reference. Test that a reader starting at either end can
+still recover the relationship, including after a move.
 
 For methodology sources, follow the example in
 `design@methodology@instruction-rationale`. Recover historical comments
