@@ -12,6 +12,10 @@ obscuring material before detailed examination. Use [investigation](handbook:met
 and [review](handbook:methods/review.md) on the existing state. If coverage
 matters, name the corpus and check what readers actually examined.
 
+When auditing agent instructions, use [authoring](handbook:methods/author.md)
+to weigh existing obligations as you would a proposal to introduce them.
+Check what readers would lose if the instructions disappeared.
+
 Trace recurring problems to what produces them. After removing a misleading
 citation, would following the current writing guidance put it back? Check
 whether a repair to a shared premise invalidates conclusions elsewhere.

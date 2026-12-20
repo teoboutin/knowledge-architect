@@ -160,3 +160,83 @@ A delivery limit matters when it prevents readers from receiving
 something they need. Check the actual route and the material available
 through it. A presumed capacity of one harness makes a poor target for
 writing guidance that must work in many settings.
+
+### What makes guidance worth providing? `##value-of-guidance`
+
+Information about an upstream issue can become obsolete without a
+single change here. Why should every session read about it? Asking
+what an agent would do differently can expose a genuine problem with
+putting that information in the project introduction.
+
+#### Which choice are we making?
+
+| Question | Unit of judgement | What the upstream example leaves open |
+| --- | --- | --- |
+| Need | A situation someone faces or an opportunity to improve their work | A maintainer may need to know why a workaround exists. |
+| Contribution | What a passage adds in its reading context | A report that someone filed an issue may add little. Knowing which behaviour makes the workaround necessary can prevent an unsafe removal. |
+| Delivery | The route by which a particular reader encounters it | A design account accessible from the workaround could serve that maintainer without occupying every session. |
+
+A project map can save each contributor the same investigation even
+if everyone would eventually find the correct file. A worked example
+can give someone the confidence to recognise an exception. Readers who
+can choose a technique have particular reason to understand why it
+works. They may need to decide when to decline it.
+
+#### How can a rule meant to limit procedure encourage more of it?
+
+Read the need test used by the agent-configuration skill with
+`git show v0.12.0:crates/agent-skills/fragments/admission-need-test.md`.
+It asked what act would change without each sentence or clause.
+A duty supplies a ready answer. An optional technique may leave a
+competent reader free to do exactly what they would have done anyway.
+Turning the technique into a duty makes its inclusion easier to defend
+while increasing the burden on every future reader.
+
+The owner also identified a pressure on the form of the test itself.
+How would an author justify offering these questions as optional help
+if they had to name an action that would change? A compulsory test with
+a specified outcome would readily satisfy its own criterion. That is
+one reason to teach a way to think through a choice and leave room for
+different conclusions.
+
+There are limits to this explanation. A different choice in one
+situation could justify an optional technique. The standard expressly
+admitted examples of application, definitions in use and reasons
+explaining a mechanism. But it discounted introductory sentences
+where the following material already carried every action. The commit
+message at 97b133860 reports deleting such a sentence because it
+changed no act. This establishes that the criterion affected editing.
+It tells us neither whether that deletion harmed a reader nor how often
+the standard led authors to impose duties. See
+`design@knowledge@presentation-and-meaning` for the risk to meaning.
+
+There was another pressure towards orders. The v0.12.0 primer's
+“Room to judge” explicitly placed judgement where the instructions
+were silent. A suggestion an author wrote down could therefore look
+binding. Silence also deprives readers of help with exercising their
+discretion. Stating which choices remain open lets an author offer
+substantial help without settling those choices for the reader.
+
+#### How much justification does a change deserve?
+
+The owner reported seeing a mutation applied to Cargo.toml and
+questioned its purpose. The general concern is that requiring a mutation
+for each edit can encourage people to invent claims to test. Each step
+can have a clear purpose even when the procedure wastes effort. This
+mechanism does not establish why a contributor chose that mutation.
+
+Two costs can vary independently. The question in
+`principle@economy-of-delivery` about which knowledge to keep concerns
+what a future reader could lose. The question in
+`principle@lifetime-cost-of-work` concerns what the reader will spend
+following the advice. A short requirement can be expensive to follow.
+A detailed example can save work even when it takes longer to read.
+
+The stronger the restrictions on judgement and the greater the recurring
+burden, the stronger the case for imposing them needs to be. This is the
+reasoning behind `principle@responsibilities-and-techniques` that a
+handbook author in any project needs. An example offered on demand can
+expand the reader's choices at little recurring cost. A universal
+obligation deserves scrutiny even when the technique worked well once.
+See `design@knowledge@experience-into-guidance` for the risk of
+generalising from one use.

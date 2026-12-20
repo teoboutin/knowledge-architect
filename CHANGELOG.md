@@ -240,6 +240,9 @@
 
 #### knowledge-architect-methodology
 
+- minor: When deciding what to teach agents, distinguish the
+  need, the contribution of the passage and its delivery. Investigate
+  possible causes of a difficulty before adding another requirement.
 - minor: Use the working prose reference to structure technical
   explanations. When authoring instructions, show readers how to reach
   the intended result. Use the same criteria for independent review and
