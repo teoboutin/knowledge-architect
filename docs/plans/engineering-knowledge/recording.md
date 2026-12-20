@@ -60,13 +60,42 @@ The person who established a fact may now find it obvious. Independent
 review should be particularly thorough about what another contributor
 could miss. Include omissions that leave no edited design entry to inspect.
 
-### Open design question
+### Who recognises knowledge and who maintains the record?
 
-Could design own the identification of engineering knowledge, with
-shared guidance on maintaining records available to any activity?
-Compare a design discussion, an investigation ending in an explanation,
-a repair during review and a change to the record alone. Check which
-readers need which guidance before changing the provisional triggers.
+Fold the judgement about what to preserve into design. Investigation
+can establish and preserve a finding directly, even when the owner
+only wanted an explanation. Consult design when a discovery exposes a
+new engineering problem or changes our understanding of the resolution.
+A repair during review can be such an occasion.
+
+Replace the separate recording activity with a shared reference on
+maintaining records. A reference can be essential to an activity.
+Before switching the catalogue, make sure readers can recognise when
+to consult it, including on an edit to the record alone. These changes
+are agreed but still to be implemented.
+
+### What should a future contributor have to reconstruct?
+
+A successful reconstruction shows what one reviewer could establish
+with the leads, time and attention available on this occasion. Even
+reliably repeatable work can be worth saving every later contributor.
+For example, we recovered the reason to explain citations before their
+first use by comparing obsolete instructions and migration inventories.
+A maintainer changing the introduction should be able to start with
+that reasoning and examine whether it still holds.
+
+Where practical, approach the resulting project before reading the
+author's account. Notice which connections you had to make, where you
+had to search and which clues made you suspect a constraint. Then look
+for important discoveries in the work evidence that you never thought
+to seek. A reader who already knows the answer can still identify which
+steps another contributor would have to repeat.
+
+Ground a request for documentation in a plausible future task. Explain
+what someone could miss, misinterpret, struggle to piece together or
+needlessly investigate again. Ask what would let them build on the
+established result while checking that it still applies. A successful
+cold reading alone cannot settle whether the record is adequate.
 
 ## Investigate before retiring
 

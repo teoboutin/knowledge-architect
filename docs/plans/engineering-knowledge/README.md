@@ -17,8 +17,9 @@ Use this undertaking to try that approach on the methodology itself.
 Stage I is open. Start with [the recording discussion](recording.md).
 The provisional introduction and catalogue in AGENTS.md now explain
 when to consult each method. Use the published methods as they stand
-while we revise them. Next, decide where discovery of valuable
-knowledge belongs and how to teach it during design and review. We agreed on
+while we revise them. We agreed to integrate preservation into
+design and investigation. Next, work through what a later contributor
+should be able to reuse and how to teach that judgement. We agreed on
 the stage order below. Later implementation choices remain open.
 
 | Stage | What we need to understand | What the next stage can use |
