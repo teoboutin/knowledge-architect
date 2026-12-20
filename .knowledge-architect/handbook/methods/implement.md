@@ -12,8 +12,13 @@ Distinguish owner intent, the chosen design and its reasons, suggested
 implementation and examples. Verify a snippet before relying on it.
 Adapt a mistaken example while preserving intent. If a premise fails or
 materially different solutions emerge, return to [design](../methods/design.md)
-for the affected choice. Keep independent work moving. [Preserve](../methods/record.md)
-important reasoning as you go, including what remains uncertain.
+for the affected choice. Keep independent work moving.
+
+When implementation leaves you a consequential choice, check the
+reason for your preference against evidence and a plausible alternative.
+[Preserve](../methods/record.md) what actually informed the choice
+and what remains uncertain. A rationale supplied afterwards can make
+an unexamined choice look settled.
 
 Follow agreed structural preparation. If the change reveals new coupling,
 decide whether to separate responsibilities, consolidate scattered logic

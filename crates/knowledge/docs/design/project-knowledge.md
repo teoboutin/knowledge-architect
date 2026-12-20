@@ -90,6 +90,30 @@ For an implementation fact, ask what would lead a reader to check it
 and where they could do so. Sometimes the most useful knowledge to
 preserve is why the fact matters and how to verify it.
 
+#### What may a reader rely on?
+
+One observation can serve three purposes. Consider measurements made
+while choosing an import strategy.
+
+| Use | What a reader comes to recover | What could go wrong |
+| --- | --- | --- |
+| Working document | Which strategies are under consideration, what the trials suggest and which choices are settled | An early guess about the bottleneck passes for a conclusion. |
+| Maintained project record | Under which conditions a limit holds and how it affects the present design | Someone has to reconstruct the limit from trial notes or treats a planned improvement as available. |
+| Historical material | Which result prompted the team to change direction and what was known at the time | A later correction erases the clue to how a misunderstanding arose. |
+
+The same distinction helps a writer choose a destination and an
+investigator choose a starting point. Writing down an incomplete
+explanation can itself help someone notice a mistake and challenge
+it. Requiring every working note to meet the standard for maintained
+knowledge would discourage exposing just those gaps.
+
+These uses can overlap. An issue can maintain an unresolved observation
+with a tentative explanation. A historical copy of a plan can preserve
+an error that the live plan should correct. Neither the file's location
+nor its age establishes the truth of a claim. A finding can enter the
+maintained record directly. Requiring a plan and an archive for every
+finding would make preservation depend on the scale of the undertaking.
+
 #### What should remain available with a revision?
 
 Keep the explanation recoverable with the version it describes. A
@@ -267,6 +291,15 @@ when ordinary checks succeed. An alternative helps someone reopening a
 choice find a competing approach and the grounds for deciding between
 them. A reader can use either distinction without requiring every subject
 to contain both kinds of reasoning.
+
+Before introducing a classification, identify what a reader could ask
+a tool to recover or check with it. For instance, a maintainer questioning
+a premise can look for warnings. A designer exploring which reasoning
+applies across the project can retrieve principles. Recognition and
+judgement both help explain the value of recording a hazard, but which passages serve those
+purposes depends on the reader and task. We have no corresponding use
+for classifying passages by those benefits. Asking writers to do so
+would add work and suggest a precision the labels cannot support.
 
 Use a controlled vocabulary so authors and tools can agree on the
 question a tag answers. An unrecognised spelling would otherwise look

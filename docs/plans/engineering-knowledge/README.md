@@ -14,14 +14,14 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-Stage I is open. Start with [authoring methods](authoring.md). We
-brought this work forward because local guidance can mask omissions
-in the methods we ship. See [the recording discussion](recording.md)
+Stage I is open. We have applied the first pass of
+[authoring methods](authoring.md) to discovery and preservation in
+investigation and design. Next, work through what remains of the
+recording chapter before changing its delivery. See [the recording discussion](recording.md)
 for the assessment of the existing principles and the model changes.
 The provisional introduction and catalogue in AGENTS.md now explain
 when to consult each method. Use the published methods as they stand
-while we revise them. We agreed to integrate preservation into
-design and investigation. Read the first two worked subjects in
+while we revise them. Read the first two worked subjects in
 `design@methodology@recognise-valuable-knowledge` and
 `design@methodology@grounds-for-a-choice` against the revised preservation goal.
 The methodology register now uses one file per design area. Keep its

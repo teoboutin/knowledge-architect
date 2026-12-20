@@ -48,6 +48,33 @@ discoveries while preserving choices as minor as the name of a helper.
 Asking for an inventory of decisions makes those small choices easy to
 find and can miss discoveries that led to no change at all.
 
+#### When can a contributor recognise a discovery?
+
+A correction during discussion makes the gap visible. What did the
+owner know that made the earlier reading untenable? A contributor
+can also learn something casually, without any disagreement. Which
+machines operators share might seem obvious to the owner while
+remaining invisible to everyone reading the repository.
+
+A surprise in an investigation offers a similar opening. Capture the difference between
+what we noticed and what we could establish while it is still possible
+to test competing explanations. A reader who learns only that an import
+failed and files were found afterwards might infer that the importer
+left them there. An earlier run could explain them too.
+
+What another contributor should inherit is a further judgement. The
+questions can arise together and more than once. In particular a designer
+can discover a missing premise by trying to explain the choice to the
+next contributor. Waiting for a separate recording activity would lose
+the opportunity to ask about it while alternatives are still open.
+
+Investigation teaches how to notice these occasions and assess what
+the evidence supports. Design draws on the same example to ask what
+could change a future choice. A contributor using both chapters can
+follow one discovery without reading the same table twice. Investigation
+alone must still help someone preserve useful findings when there is
+no change to design.
+
 #### What a future task can reveal
 
 Start with a future task. What would someone need to notice, understand
@@ -66,6 +93,23 @@ when Git created nothing may itself explain the separate behaviour it
 protects. Both cases warrant attention even though only one may need
 additional prose. See `design@worktree-pool@take-resets-slot` for the
 distinction between a failed creation and a released slot.
+
+#### Why give examples of value without an admission test?
+
+A future task gives the writer a way to look for missing understanding.
+It discriminates poorly as an admission rule. In a historical exercise,
+almost any decision could govern future work under a broad reading.
+The narrow reading left almost nothing to admit because designs awaiting
+implementation already belonged in plans. See the writing decisions
+in `path@methodology@docs/grounding/workflow-experience.md`.
+
+Recognition and orientation can matter even before a reader knows
+which choice to question. Understanding and judgement can help them
+interpret an unfamiliar tradeoff. Reuse saves repeated investigation.
+Challenge lets them revisit the grounds when circumstances change.
+One well placed explanation may do all six. Use the distinctions to
+improve what a reader can recover. Requiring one example per benefit
+would invite writers to invent applications or duplicate the account.
 
 #### A discovery beyond the immediate question
 
@@ -99,6 +143,20 @@ why invalid inputs need attention beyond the parser. It leaves open
 whether the domain should make invalid combinations unrepresentable or
 reject them at run time. Evidence for the first conclusion cannot settle
 the second. See `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
+
+#### What an approval establishes
+
+An owner may agree to try an approach while remaining unconvinced by
+the proposed explanation. Recording that explanation as the owner's
+preference can discourage reconsideration. Compare an attribution
+with the question as well as the reply. A short answer can depend
+entirely on the conditions in the question.
+
+In this project a paraphrase turned an objection to reporting small
+additions into an account of what the owner had observed across
+sessions. The correction at d203dbcbc restores the request to look
+for omissions. The distinction matters to someone deciding whether
+the practical effect of reporting those additions is already known.
 
 #### Distinguishing original grounds from a new justification
 
