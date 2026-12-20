@@ -312,6 +312,19 @@ a project's old authored register during migration. Keep unmarked
 authored material available for the adopter to relocate before replacing
 it. This includes any useful knowledge in the introductions.
 
+Give principles and assumptions their own identities within design
+subjects. Collecting all declarations of one kind for a reader does
+not require a register abstraction or a second home for the knowledge.
+The register references above identify the old homes during planning.
+Review uses of those references when retiring the authored registers.
+
+Use a common Markdown rendering for the full CLI reading and the
+generated document, allowing differences such as the generated notice.
+Keep discovery distinct from reading. A compact inventory helps readers
+choose what to read. A request to show a collection should deliver the
+full passages. Limit this change to the readings needed here. Keep the
+broader CLI proposal in `issue@cli@discover-and-read-project-knowledge`.
+
 Build both readings from the same declarations and relationships.
 Keep generated copies out of the sources of entries, citations and
 reliance. Otherwise a single declaration would appear twice and a
