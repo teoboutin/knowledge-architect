@@ -285,7 +285,38 @@ argument. Can someone recognise the occasion, apply the guidance in an
 ordinary case and tell when to investigate? Can an assumption tell
 someone what depends on it and how to recognise an exception? Preserve
 the distinction between the two kinds even when both occur in one
-subject. Reading the collection without a working build remains open.
+subject.
+
+### One collection for two occasions
+
+An agent investigating a change needs the declarations as they stand
+in the working tree. Direct it to `klarch show`. An edit to a subject
+can change the guidance or its declared uses before anyone regenerates
+files. Reading a committed copy at that point can mislead both the
+author and the reviewer.
+
+An owner reading across the project can use a Markdown preview in an
+IDE or browse on GitHub. The individual passages remain available in
+their subjects even without a build. What earns the generated documents
+their place is the ability to read the whole collection alongside its
+declared applications, which are scattered across the tree. Reconsider
+the extra generated changes and potential conflicts if that reading
+proves of little use.
+
+Keep the current files of `register@principle` and `register@assumption` as generated views.
+Group by originating component and area, keeping authored order within
+each area. Include the incoming reliance information described below.
+Put a short visible notice at the top directing edits to the source
+subjects. The notice also distinguishes a previous generation from
+a project's old authored register during migration. Keep unmarked
+authored material available for the adopter to relocate before replacing
+it. This includes any useful knowledge in the introductions.
+
+Build both readings from the same declarations and relationships.
+Keep generated copies out of the sources of entries, citations and
+reliance. Otherwise a single declaration would appear twice and a
+generated list of applications could itself manufacture incoming
+references. Check currency separately.
 
 ### Identify the declaration independently of its source
 
