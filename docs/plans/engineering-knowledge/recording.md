@@ -290,17 +290,53 @@ subject. Reading the collection without a working build remains open.
 ### Identify the declaration independently of its source
 
 Use a trailing code span such as `principle:migration-by-hand` or
-`assumption:no-prior-context` on an internal heading. Preserve
-`principle@migration-by-hand` and `assumption@no-prior-context` as
-project-wide citation identities. Moving the source subject should
-preserve incoming dependencies. Keep a route from the declaration
-to the enclosing explanation. A reader who needs the basis for one
-premise may never have encountered the subject before.
+`assumption:no-prior-context` on a level-four heading immediately
+subordinate to a design subject. The passage runs up to the next
+heading of levels one through four or the end of the document. Include
+level-five and level-six subsections. A principle and an assumption
+can be siblings. Neither can contain another declaration of these kinds.
 
-Settle the heading levels, extent of the selected passage, context
-required for independent reading and treatment of scope and reliance
-before changing the reader. These are proposed record forms, unavailable
-until the corresponding implementation lands.
+Preserve `principle@migration-by-hand` and `assumption@no-prior-context`
+as project-wide citation identities. Moving the source subject should
+preserve incoming dependencies. These are design directions for the
+new reader. The current reader still expects separate registers.
+
+Explain applicability in the passage itself. Retire the mandatory
+component list. A principle about consumer upgrades can apply to the
+first command in a new component before anyone updates a list. A reader
+working in an existing component can also encounter many questions to
+which that principle has no relevance. The source tells the reader where
+the reasoning was established. The circumstances tell them when to use it.
+
+### Reading from a principle or assumption in both directions
+
+Give the reader the declaration's title, citation and complete authored
+body. Name the component, area and enclosing subject with its title and
+citation. Follow that route for the deeper justification. Also list the
+titles and citations of design subjects declaring direct reliance.
+These give concrete applications to investigate. Make clear once in
+the collection that reliance is optional and ordinary citations serve
+many purposes. A missing declaration says nothing about applicability.
+
+In a text inventory at the commit “Give project and methodological
+knowledge a common component”, read level-three design subjects from
+the declared components. Count backticked targets in the final reliance
+lists. The 625 subjects yielded 440 design targets and 12 principle
+targets across five principles, with no assumption targets. Printing
+each of the latter twelve applications as a bullet with source title,
+em dash and backticked citation took 1,814 UTF-8 bytes. The sample
+predates the migration of the record. It cannot predict later volume.
+For instance, the assumption about linear history has several incoming
+citations but no declared reliance in that inventory.
+
+### Open design of relationship declarations
+
+A final list after a principle can look like part of both the principle
+and the surrounding subject. Give each declaration one source. Try a
+reliance of the subject itself, one of a principle in it and one on
+that principle from elsewhere. Compare what a reader would conclude
+from the isolated passage and the reverse lookup. Keep other meanings
+of relationships for later.
 
 ### What the knowledge concerns and how a contributor uses it
 
