@@ -250,10 +250,64 @@ saved selection even when every entry identifier survives. For example,
 the former Project knowledge group now spans three groups in one file.
 Try `cargo klarch partition design --anchor methodology --heading "Discovering valuable knowledge" --bodies`.
 
-Introductions can explain relationships. A reader requesting an area
-should receive that explanation. Keep each subject intelligible on its
-own and defer separate citation identities for areas. The present
-partition selects by register, anchor and level-two heading. It sorts
-by path and line, omits introductory prose and supplies the same bodies
-to workers. Decide how to distinguish an area from a group and deliver
-context across partitions before generalising the trial.
+The owner found this much easier to navigate. Keep the six areas
+provisional. Recovering a problem behind an old instruction may change
+which subjects belong together.
+
+### Give exploration tools the structure readers see
+
+Today partition selects by register, anchor and level-two heading. It
+derives that last heading separately for each entry, sorts by path and
+line, omits introductory prose and supplies the same bodies to workers.
+A tool cannot reliably explain how subjects fit together from this
+flat result. Preserve the distinctions in the Rust model while we still
+have the document structure and source locations.
+
+| Part | Meaning for a reader | What to represent |
+| --- | --- | --- |
+| Register | How to navigate this component's design | README introduction and areas |
+| Area | How related problems fit together | One document, its title, introduction and groups |
+| Group | A closer relationship within the area | Optional level-two heading and introductory text, ordered subjects including those before any group heading |
+| Subject | One independently useful explanation | Existing identity, title and full body including author-chosen subsections |
+| Internal heading | A landmark in the author's explanation | Heading text, level and source extent within its subject |
+
+Use the entity table for subject identity. Retain source locations
+throughout. Read areas in README navigation order and the contents of
+an area in document order. Select an area by its path relative to the
+register, independent of the displayed title. Retain selection by group
+heading. All 40 areas in the four existing project design directories
+already appear in simple inline links in their README lists.
+
+Keep subject lookup self-contained. In a collection, deliver the relevant
+introductions once for each reader, even if a worker starts partway
+through a group. Let a reader request one whole area. Leave the purpose of
+individual subsections to the author. Revisit whether a group carrying
+useful knowledge in its own right should have a citation identity.
+
+### How precise should a pointer be?
+
+Distinguish following a file in an editor from finding every use of a
+particular argument. The former benefits from ordinary Markdown. For
+the latter a link to the containing file can still resolve after the
+argument disappeared. Apply `principle@conventions-for-modelled-knowledge`
+to navigation and citations.
+
+Reconsider `design@check@links-are-navigation-rows` and
+`design@model@every-path-names-its-anchor`. Keep the old distinction
+between a bare path with an ambiguous starting directory and a link
+whose document supplies that directory. Consider relative file links
+throughout Markdown, the scope of fragment restrictions and how to
+retain incoming references after resolving different spellings.
+For methodology sources, follow the example in
+`design@methodology@instruction-rationale`. Recover historical comments
+as well as register entries when examining what a passage was solving.
+
+### Moving a project
+
+Provide a dedicated migration operation with preview and application.
+It must work before the upgraded project can pass the checker. Preserve each existing
+single file as the first area and generate a README linking to it.
+Owners can reorganise subjects later without coupling that judgement to
+the upgrade. Keep existing directory layouts. Check the move against
+actual lookups and links. Moving text unchanged can still change the
+meaning of a relative path.
