@@ -124,6 +124,31 @@ same criteria from authoring and review. A reviewer can locate a missing
 premise this way without making a claim about how often agents will
 overlook it.
 
+#### What if two readers would act differently?
+
+A contributor can fulfil a responsibility using a technique the
+reviewer would never choose. If both agree on what the work owes its
+readers, the reviewer can challenge the result by showing what the
+chosen technique missed. A preference for another technique alone
+cannot establish a defect.
+
+A different problem arises when one reader believes the technique
+itself is required and another believes it optional. They might even
+choose the same technique today. When a later contributor chooses
+another one, a reviewer could reject sound work or accept a real
+omission. Settling the question privately for one session leaves the
+next pair of readers with the same problem.
+
+The absence of a prohibition elsewhere is weak evidence that the author
+intended discretion. In the first workflow audit, four of six findings
+that such a criterion would have set aside had an intended reading
+recorded only in a temporary plan. See the pass 5 account in
+`path@methodology@docs/grounding/workflow-experience.md`. This is a
+reason to look for lost intent before dismissing a disagreement. The
+counts cannot tell us whether prescribing a single action would have
+improved the work. See `design@knowledge@value-of-guidance` for the
+combined pressures on authors.
+
 ### Check the account the owner received `##check-the-account-the-owner-received`
 
 Start from what the owner saw. Compare it with the work, including
