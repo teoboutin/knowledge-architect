@@ -161,6 +161,28 @@ one can invite filler, especially when initialising a new project with
 little settled scope. Mechanical checks can expose an omission. Comparing
 neighbouring entries is how a reader can judge whether they help.
 
+### What does nesting tell a newcomer?
+
+The owner suggested showing a graph in anchors when components nest.
+Try a tree of declared components. In this checkout a reader looking
+at Claude can see where to look for material common to both harnesses.
+
+```text
+harnesses  crates/harnesses         Shared expectations for harness integration
+├─ claude  crates/harnesses/claude  Claude-specific behaviour
+└─ codex   crates/harnesses/codex   Codex-specific behaviour
+```
+
+Connect each component to the nearest enclosing component, skipping
+ordinary directories. Keep sibling order from the manifest and full
+paths so a line remains usable alone. Keep a flat display where every
+component sits directly under the root. The same relationships should
+be visible in the generated introduction. Compare a compact tree with
+an explicit parent column there. Explain that nesting gives a place
+to look for shared knowledge. It says nothing about Rust dependencies.
+The proposed future knowledge grouping illustrates the limit. Today
+model and query are siblings of knowledge.
+
 ## Which local instructions still earn their place?
 
 These are the owner's observations and leads. Distinguish the need
