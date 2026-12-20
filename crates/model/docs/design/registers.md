@@ -123,32 +123,18 @@ project holds: classifying the existing record is later work of that milestone.
 
 ### A final `**Relies on:**` list declares direct premises `##relies-on-list`
 
-A design head, a principle or an assumption may end with a list naming entries of any
-of those three kinds. Ask what would need arguing again if the named premise changed
-or failed. A declaration records that direct dependency. An absent list says nothing
-about whether the entry has dependencies.
+A design subject, principle or assumption can name direct premises
+of any of those three kinds. See `design@knowledge@direct-reliance`
+for what readers can infer from a declaration in either direction.
 
-The item is itself a citation. Repeating it in prose adds a site but no new edge.
-Requiring a second mention encouraged repetition without establishing that the author
-had explained the dependency. Explain the connection when a later reader could miss
-why the premise matters or what its failure would change. The model reads the list
-per `design@model@foundations-read-typed` and the checker judges its shape and
-references per `design@check@labelled-lists-checked`.
+#### Preserve the distinction between absent and unreadable
 
-About half of the citations between heads express reliance, in a stratified sample of 80 citations
-here and 50 in thaum at their heads of 2026-12-04, 46% and 50%, by the scripts the message of the
-commit "[agent-skills, query, model, check, testing, knowledge-architect, plans] The harvest of the scoped record search: the selection, the seed review, the principles and the `**Relies on:**` list recorded" holds; the rest are pointers, member lists
-and contrasts, so a reader cannot tell a premise from a pointer by the citation alone. A labelled
-list distinguishes the declared premises. A principle can depend on a design choice,
-so its own list may name that decision. An assumption is admitted on both sides because a
-failed premise is answered by revisiting what relies on it, which the list marks, and a premise can
-itself rest on a built fact or another premise.
-
-The dedicated label lets a reader distinguish a declared premise from an example
-or a comparison without reconstructing the argument. During recording, check
-these dependencies first when deciding which arguments a reversal reopens. A decision can also rely
-on an unstated premise. Inspect the reasoning before concluding that
-nothing else is affected.
+Read the optional list at the end of the entry. A misplaced label,
+unresolved target or repeated item would leave a reader uncertain
+whether the remaining items represent the intended set. Preserve the
+problems with their locations under `design@model@foundations-read-typed`.
+The checker reports them under `design@check@labelled-lists-checked`.
+An entry without a declaration remains readable.
 
 ### The model reads goals, principles and assumptions as typed entries, each scope and reliance a valid reading or every problem with its site `##foundations-read-typed`
 

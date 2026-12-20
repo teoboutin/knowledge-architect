@@ -313,7 +313,10 @@ the reasoning was established. The circumstances tell them when to use it.
 Give the reader the declaration's title, citation and complete authored
 body. Name the component, area and enclosing subject with its title and
 citation. Follow that route for the deeper justification. Also list the
-titles and citations of design subjects declaring direct reliance.
+titles and citations of entries declaring direct reliance. When the source
+is an embedded principle or assumption, show that exact declaration
+and a route to its enclosing subject. Attributing the dependency to the
+entire subject would change its meaning.
 These give concrete applications to investigate. Make clear once in
 the collection that reliance is optional and ordinary citations serve
 many purposes. A missing declaration says nothing about applicability.
@@ -329,14 +332,48 @@ predates the migration of the record. It cannot predict later volume.
 For instance, the assumption about linear history has several incoming
 citations but no declared reliance in that inventory.
 
-### Open design of relationship declarations
+### Give each direct reliance one source
 
-A final list after a principle can look like part of both the principle
-and the surrounding subject. Give each declaration one source. Try a
-reliance of the subject itself, one of a principle in it and one on
-that principle from elsewhere. Compare what a reader would conclude
-from the isolated passage and the reverse lookup. Keep other meanings
-of relationships for later.
+Keep the meaning in `design@knowledge@direct-reliance`. Replace the
+mandatory final position of the optional list. It can leave the same
+line looking like part of both the last embedded declaration and its
+surrounding subject. Use one bullet per relationship, with a marker
+followed by an ordinary typed reference. Allow an explanation when
+the reason for the relationship would be hard to recognise.
+
+```markdown
+### Handling upgrades `##upgrade-policy`
+
+- `relies-on` `principle@<migration-support>`
+
+#### Offer mechanical help where it preserves meaning `principle:<migration-support>`
+
+Compare the cost of manual repair with the risk of losing a distinction.
+
+##### When a hand repair is feasible
+
+- `relies-on` `assumption@<adopter-repairs>`
+  A contributor must be able to recover the intended destination.
+
+#### Testing the result
+
+- `relies-on` `design@<reader>@<map-order>`
+```
+
+The first and last declarations belong to the subject. The middle one
+belongs to the principle, even inside a deeper subsection. At each
+site take the nearest enclosing entry with its own identity. Ordinary
+headings divide the argument without becoming sources. Allow a subject
+and a declaration inside it to refer to each other. Containment alone
+establishes no reliance. An entry referring to itself is a separate case.
+
+A text inventory of the same revision as the delivery trial found 452
+reliance items in 292 subjects. Following the declared edges found 17
+subjects on cycles. Compare the decisions to centralise Git access and
+to provide a separate Git crate. Examine each direction before treating
+a cycle as circular reasoning. Decide how to handle cycles, repeated
+declarations, explanation boundaries and ineffective markers before
+implementing. Leave further kinds of relationships for later.
 
 ### What the knowledge concerns and how a contributor uses it
 

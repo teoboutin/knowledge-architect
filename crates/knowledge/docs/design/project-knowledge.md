@@ -213,3 +213,48 @@ Ordinary prose can still discuss the syntax. Leave the significance of the obser
 the soundness of the argument and the possibility of missing knowledge
 to readers able to investigate them. See `design@check@meaning-of-a-pass`
 for the scope of a check.
+
+## Interpreting connections `group:connections`
+
+### Which arguments depend on a premise? `##direct-reliance`
+
+A contributor who changes a premise needs to know which arguments to
+examine again. Following every incoming citation brings in examples,
+comparisons and navigation too. Ignoring citations because many are
+incidental risks overlooking the argument that needs attention.
+
+A stratified sample reported in the scoped record search discussion
+at 6c4ac13c5 classified 46% of 80 citations between design entries here
+and 50% of 50 in Thaum as expressing reliance. The investigators judged
+only 35% and 34% respectively to be firm cases. These judgements about
+older records illustrate the ambiguity a reader faces when inferring
+a relationship from prose.
+
+#### What the author can tell the reader
+
+Declare direct reliance when an argument uses a premise whose loss
+would require reconsidering that argument. The same conclusion may
+still follow from the remaining grounds. A reference to a related
+implementation or a comparison with an alternative conveys less than
+this declaration. A short explanation can identify which part of
+a broader account matters.
+
+A design can rely on an operating assumption. An assumption can itself
+depend on an implemented design. For example, expecting two callers
+to agree may depend on their sharing a computation. A principle can
+also lose its justification when a premise changes. Each step is a
+separate claim. If a reader follows two steps, they have found a reason
+to investigate whether the effect propagates.
+
+#### What to look for in each direction
+
+From the dependent entry, follow the declaration to question its
+premise. From the premise, inspect declared uses to see how contributors
+have applied it and which conclusions may need revision. A new use can
+fall within the same reasoning even if no previous application resembles
+it. A missing declaration cannot establish independence.
+
+A declaration is already a citation. Requiring a second mention in prose
+can repeat the pointer without explaining the reasoning. Check whether
+the reader can recognise the connection and explain it where needed.
+The model's reading of the current form is in `design@model@relies-on-list`.
