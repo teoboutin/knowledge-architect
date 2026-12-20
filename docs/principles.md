@@ -258,6 +258,12 @@ authors express the same navigation, we can require the simpler one.
 Supporting both costs every tool that has to interpret their meaning
 consistently.
 
+Make the declared meaning unambiguous. If a target has a recognised
+identity, a convention can make that identity visible to the reader
+and recoverable by a tool. A tool can then establish which subject an
+author cited. Judging whether that subject supports the argument still
+requires reading it.
+
 Make the convention discoverable. Where a plausible alternative would
 silently lose a relationship, show the author how to express it in the
 accepted form. Reconsider the restriction when it prevents useful
