@@ -171,6 +171,8 @@
 - major: Design partitions follow the area map and include
   enclosing introductions. Repair missing or ambiguous subject identifiers
   in the selection and extra area titles before partitioning.
+  In partition inventories the enclosing heading now appears after
+  “under” instead of “subject”.
 
 #### knowledge-architect-create
 
@@ -241,7 +243,9 @@
 #### knowledge-architect-methodology
 
 - minor: Recording now shows how to choose subject boundaries
-  by trying a citation from the perspective of a future reader.
+  by trying a citation from the perspective of a future reader. It
+  explains how to distinguish shared evidence from reliance on another
+  design and choose what readers need in an introduction.
 - minor: Recording now illustrates how to explain a design
   through a concrete failure, a question shared by several choices
   or a new use. When retiring a solution, consider which discoveries

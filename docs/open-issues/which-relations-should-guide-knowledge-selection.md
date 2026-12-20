@@ -65,6 +65,17 @@ and what invalidates it. Explore whether generated registers and manifest rules 
 verbatim quotations at particular destinations could cover cases like Thaum before
 expanding the public Rust extension surface.
 
+## Try a shared premise
+
+Start with the hypothetical independent tools in
+`design@knowledge@shared-premises`.
+Compare the candidates for review after replacing one mechanism with
+those after correcting the evidence about reflog expiry. Can a reader
+recover both uses of the evidence without treating either application
+as the authority for the other? Then add a promise by cleanup to honour
+the recovery policy, as in our own history design. What should the
+same queries now reveal?
+
 ## Starting example
 
 On the earlier plan at 0b9eb782, an independent Claude investigation suggested fourteen

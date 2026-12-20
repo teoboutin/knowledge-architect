@@ -270,8 +270,9 @@ find the boundaries of `design@knowledge@design-subjects`.
 
 At f0b9e729c a review separated three arguments about what keeps a
 commit reachable after cleanup because each defeated a different
-alternative. The commit reports that the original caller still needed
-the entire definition. Today the accounts of symbolic chains and
+alternative. The commit says the sole caller kept
+its citation to the entry stating the whole set of holders. This
+suggests that the caller still needed the complete definition. Today the accounts of symbolic chains and
 worktree HEADs refer readers to each other. See
 `design@history@a-holder-reaches-the-commits-through-no-backup-ref`
 and `design@history@a-worktree-head-holds-a-backup-ref-s-commits`.
@@ -289,17 +290,55 @@ reason for a shared namespace independently of how search presents
 surrounding context. These examples illustrate choices an author can
 make even before a first citation exists.
 
-#### When several answers share a premise
+#### Why allow different accounts of the same premise?
 
-A contributor reading a file from the beginning can pick up a premise
-that someone assigned its third subject would miss. Repeating the premise
-in each subject creates several places for it to drift. Give it one home
-in the closest shared group or area introduction. A reader following
-a citation may never open the register map. Use its opening to orient
-readers to the scope and interpretation of the record. When a technical
-premise applies across areas, give it an addressable subject and point
-to it where needed. Keep the consequence for each choice with its explanation. A reader arriving directly at a
-subject should be able to recognize what the choice depends on.
+Two readers might each need a fact in a different explanation.
+Moving it to an introduction can obscure its local significance and
+deliver it to everyone else as well. The recording method asks authors
+to imagine replacing a solution and correcting a premise separately.
+This exposes the difference in `design@knowledge@shared-premises`.
+A disposable checkout illustrates the other direction. Repeating
+why a reproducer might disappear exposes a real dependency on policy.
+Copying the directory layout adds a new way to become wrong.
+
+A review can discover a missing argument without needing another
+subject. Likewise a change can expose an awkward boundary. A rule
+whose exceptions keep getting missed during revisions may belong
+with them. Reversing an exception separately is possible even when
+the rule would mislead a reader without it. Use the edit as a clue
+to what a reader needs together.
+
+#### When readers need the same standard
+
+An inventory at eee5176f reported nine inconsistencies across about
+ten texts. An author could supply a measurement and still fail review
+because only the reviewer expected the reproducing command. See
+“Partial explanations and shared wording” in
+`path@methodology@docs/grounding/workflow-experience.md`. This was a
+judgement about earlier instructions. It illustrates how a disagreement
+can arise even when each participant reads just one version.
+
+The former issue on reversal repairs, removed at 1c50685b4, reports
+ten lines about missed repairs caught before merge in an intake of
+79 retrospective files. These counts describe older instructions.
+They give reason to look beyond explicit citations when correcting a
+premise. They cannot estimate how often today's explanations drift.
+We accept the risk for local explanations where a pointer alone would
+leave readers unable to judge the consequence. For readers applying
+the same requirement, divergence can give two answers to the very
+question they need settled alike.
+
+Maintaining one standard reduces divergence. Delivering it several
+times has a separate cost in attention, sometimes justified when
+activities start independently. A summary can help someone decide
+what to consult. A paraphrase everyone must verify by immediately
+reading the original can cost both readings without helping either.
+Teach authors to check what actually reaches each reader. A shared
+standard can still need different examples for writing and reviewing.
+At 345057b43 the owner wanted an instruction available at each act
+it governs. That remains useful when the reader would otherwise
+miss it. It also explains why counting repetitions alone cannot
+settle a delivery question.
 
 ### Explain a consequential alternative with the choice `##rejected-citation-direction`
 
@@ -309,8 +348,10 @@ without first discovering a second register. In the 2026-12-10 inventory
 of 29 design searches, grading neighbouring alternatives accounted for
 about 5% of the words graded and 3 action verdicts among 985 alternatives.
 This measures one selection method. It says little about the value of
-explaining an alternative to someone reconsidering the choice. For a shared argument, choose the
-subject where it can be maintained and link from other uses.
+explaining an alternative to someone reconsidering the choice. When several choices use the same comparison, link to the argument
+from the other uses. It can stay with the choice that explains it
+unless the comparison answers a question readers pursue independently.
+Two choices using the same observation can still argue different cases.
 
 ### Preserve signs of silent failure `##tripwire-admission-test`
 

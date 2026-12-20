@@ -182,7 +182,8 @@ reader can see its outline.
 
 A discussion follows the order in which participants discover and
 resolve questions. The owner recalls that trying to preserve those
-divisions in the record led to further splits during review. A later
+divisions in the record sometimes led to further splits during review.
+Other difficulties contributed too. A later
 reader may need several of the answers at once, or approach one part
 of a broad discussion independently. Give that reader an address for
 the explanation they can use and landmarks for navigating its parts.
@@ -214,12 +215,21 @@ it into every subject makes it easy to leave one copy wrong.
 | Register | A map introducing the collection and directing readers to its areas |
 | Area | A document bringing together subjects people approach through a common concern |
 | Optional group | A named subdivision within the area |
-| Subject | An explanation with the local consequences of any shared premises |
+| Subject | An explanation including the premises and consequences readers need locally |
 | Internal heading | A landmark within that explanation |
 
-Keep common premises in the closest enclosing introduction that reaches
-the intended readers. A premise needed across areas merits its own subject
-when a reader must be able to follow it directly.
+Put a qualification needed throughout a group in its introduction so
+each reader receives it. When only particular arguments need the fact,
+keep its relevant conditions with them. We accept some risk of missed
+updates to keep those explanations usable separately.
+
+Introductions orient readers entering the collection and supply
+conventions needed across it. Each addition reaches even those who
+came for an unrelated subject. Two uses of a fact in a large area
+give little reason by themselves to put it in every reader's path.
+An introduction can state a conclusion needed throughout and lead to
+a subject where readers can challenge its grounds. See
+`design@knowledge@shared-premises` for what connects the local uses.
 
 #### What a reader needs when entering partway through
 
@@ -278,6 +288,54 @@ discussing a landmark by name should be able to tell which collection
 it denotes. Short names can orient a reader even when they would say
 too little about an individual problem. A typed reference distinguishes
 a request for a collection from a request for one explanation.
+
+### What connects explanations that use the same premise? `##shared-premises`
+
+A contributor replacing one solution may remove the only account of
+a fact still needed elsewhere. This can happen when we ask the first
+subject to mention the fact to maintain it for everyone. It also makes
+a search for consequences of changing that solution lead to apparently
+dependent choices that never relied on it.
+
+#### What would make the reasoning fail?
+
+Suppose two tools with independent policies both account for the
+expiry of reflog entries. Replacing the recovery mechanism can leave
+the cleanup argument intact. Discovering that we misunderstood expiry
+can undermine both. Distinguish a dependency on a project's chosen
+solution from separate uses of the same evidence. If cleanup also
+promises to honour a recovery policy, that promise supplies a real
+dependency even if the two explanations use entirely different words.
+
+Our own case illustrates that second arrangement.
+`design@history@no-reflog-entry-holds-a-backup-ref-s-commits`
+explicitly relies on `design@history@old-head-kept`. Recovery solely
+through a reflog counts as loss under the project's policy. The owner
+also reported difficulty recovering commits that way. Expiry alone
+would give an incomplete account of our reasons.
+
+Preserve a shared investigation when its evidence, scope or cost of
+rediscovery warrants it. Give readers a route to those grounds from
+the applications. A second mention alone establishes neither the need
+for a separate account nor a direction of reliance between applications.
+
+#### How can repeated explanations remain reliable?
+
+The owner wanted room to present a fact differently when that makes
+each application clearer. A pointer alone can leave a reader to
+reconstruct the argument. Local accounts can save that work. They also leave more
+places where a correction could be missed. The risk is greatest when
+an editor would otherwise have no reason to revisit the second use.
+Even for a fact that is easy to look up, a shared account may earn its
+place by helping editors find consequential uses.
+
+A reference helps locate a use when a premise changes. It can still
+resolve after an exception has invalidated the inference beside it.
+Even if we added a check for verbatim quotations, it could match
+unchanged words while missing a new qualification elsewhere. On revision
+follow the uses and examine their conclusions. Look for implications in other words and for
+uncited uses as well. See `design@knowledge@direct-reliance`
+for what an incoming reference can establish.
 
 ### What can a reader infer from the absence of a match? `##explicit-knowledge`
 

@@ -363,6 +363,8 @@ check directly.
 
 Compare what readers receive together before and after the change.
 Restating a standard in several methods can let their criteria diverge.
+See `design@methodology@partition-by-argument` for the different
+measurement criteria once given to an author and a reviewer.
 A shared source or a clear route to the standard can preserve agreement.
 Removing a duplicate from a worker brief can also remove the only copy
 that reaches the worker. Follow the actual route and try the example

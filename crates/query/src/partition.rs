@@ -308,7 +308,7 @@ fn render(items: &[Item], number: usize, count: usize) -> Partition {
         let subject = item
             .subject
             .as_ref()
-            .map_or(String::new(), |s| format!(" — subject: {s}"));
+            .map_or(String::new(), |s| format!(" — under: {s}"));
         rows.push_str(&format!(
             "- {} — `{}`{subject} — {}\n",
             item.title, item.reference, item.site
@@ -614,7 +614,7 @@ mod tests {
         );
         assert!(
             p.inventory.contains(
-                "- Head a — `design@a-project@head-a` — subject: Chain — docs/design.md:5\n"
+                "- Head a — `design@a-project@head-a` — under: Chain — docs/design.md:5\n"
             ),
             "{}",
             p.inventory

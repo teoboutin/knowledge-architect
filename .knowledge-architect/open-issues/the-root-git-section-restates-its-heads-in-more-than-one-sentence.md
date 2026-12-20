@@ -31,7 +31,7 @@ that applies it, such as a command and its options.
 
 A reader needs enough context to choose the right command. A maintainer
 changing the conditions for that command needs to find the advice that
-depends on them. See `principle@one-home-for-a-claim`.
+depends on them. See `principle@reliable-explanations`.
 
 ## Possible resolution
 
