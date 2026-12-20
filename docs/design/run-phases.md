@@ -1,6 +1,6 @@
 # knowledge-architect design: The phases of a run
 
-## 8. The phases of a run
+## 8. The phases of a run `group:8-the-phases-of-a-run`
 
 ### A finding is classified by the phase that produces it, the report stops at the first non-empty phase, and every check runs at the last `##phases-gate-the-report`
 

@@ -5,7 +5,7 @@ next contributor. Changes to component boundaries, public interfaces or
 test infrastructure can determine how the work should be divided before
 implementation begins.
 
-## Planning and implementation
+## Planning and implementation `group:planning-and-implementation-2`
 
 ### Maintain a working design until its knowledge has transferred `##plan-lifetime`
 
@@ -58,7 +58,7 @@ explain the equivalence to check.
 Check reachability and caller paths because a widened interface can
 leave a build green.
 
-## Components and consumer interfaces
+## Components and consumer interfaces `group:components-and-consumer-interfaces`
 
 ### Give a component an independent purpose `##component-cut-grounds`
 
@@ -84,7 +84,7 @@ use, including re-export paths. Revisit the boundary at adoption or
 a pin change when the intended use is unclear. See
 `path@methodology@docs/grounding/rust-compatibility-policy.md`.
 
-## Verification and builds
+## Verification and builds `group:verification-and-builds`
 
 ### Documentation lints follow definitions `##documentation-lints-asked-where-the-review-relies`
 

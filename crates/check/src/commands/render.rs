@@ -23,6 +23,37 @@ pub fn render(outcome: &Outcome) -> ExitCode {
         Outcome::Index(outcome) => index(outcome),
         Outcome::Model(outcome) => model(outcome),
         Outcome::Migration(report) => migration(report),
+        Outcome::Design(report) => {
+            for (file, changes) in &report.changes {
+                let action = if report.applied {
+                    "updated"
+                } else {
+                    "would update"
+                };
+                outln!("{action}  {}", slashed(file));
+                for change in changes {
+                    outln!("  {change}");
+                }
+            }
+            for (file, line, target) in &report.links {
+                outln!(
+                    "review incoming link  {}:{line}  new destination {}",
+                    slashed(file),
+                    slashed(target)
+                );
+            }
+            for (file, reason) in &report.problems {
+                outln!("inspect  {}  {reason}", slashed(file));
+            }
+            if report.problems.is_empty() {
+                if report.changes.is_empty() {
+                    outln!("No design layout changes needed.");
+                } else if !report.applied {
+                    outln!("Repeat with --apply to convert the design documents.");
+                }
+            }
+            ExitCode::from(u8::from(!report.problems.is_empty()))
+        }
         Outcome::Registers(report) => {
             let action = if report.applied {
                 "removed"

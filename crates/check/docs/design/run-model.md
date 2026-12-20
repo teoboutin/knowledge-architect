@@ -1,6 +1,6 @@
 # Check design: The model, the phases and the findings
 
-## The model, the phases and the findings
+## The model, the phases and the findings `group:the-model-the-phases-and-the-findings`
 
 ### The model is built once, and every check is a pure function over it `##model-then-checks`
 

@@ -1,6 +1,9 @@
 //! Inventory the compatibility window in the selected tree. A site is a lead for a reader.
 //! Only a check with the flag removed establishes that the project can leave the window.
 
+mod design;
+pub use design::{migrate_design, DesignMigration};
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 

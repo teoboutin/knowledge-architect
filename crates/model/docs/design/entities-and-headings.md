@@ -1,6 +1,6 @@
 # Model design: Entities, ids and headings
 
-## Entities, ids and headings
+## Entities, ids and headings `group:entities-ids-and-headings`
 
 ### Every citeable thing is an entity with a kind, an id, a definition site and, where its kind takes one, an anchor, held in one table built from the model, and every check that resolves a name reads that table `##one-entity-table`
 

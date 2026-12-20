@@ -1,6 +1,6 @@
 # Model design: Paths and homes
 
-## Paths and homes
+## Paths and homes `group:paths-and-homes`
 
 ### `elsewhere` and `*` are reserved anchor words, each naming something only under the kinds it serves: the escape under `path`, and every component's own copy under `path` and `register` `##reserved-anchors`
 

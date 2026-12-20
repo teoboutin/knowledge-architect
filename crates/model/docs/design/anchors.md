@@ -1,6 +1,6 @@
 # Model design: Anchors and Components
 
-## Anchors and Components
+## Anchors and Components `group:anchors-and-components`
 
 ### Every Component carries a common minimum `##components-carry-the-same-documents`
 

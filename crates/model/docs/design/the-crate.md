@@ -1,6 +1,6 @@
 # Model design: the crate and its interface
 
-## The crate and its interface
+## The crate and its interface `group:the-crate-and-its-interface`
 
 ### The public API is one file of role modules, each naming its items `##model-facade`
 

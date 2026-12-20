@@ -5,7 +5,7 @@ part of it. Size budgets reduce the chance of truncation. Range and
 identity information let a reader detect gaps and resume the same answer
 when a budget alone proves insufficient.
 
-## Dynamic answers
+## Dynamic answers `group:dynamic-answers`
 
 ### Identify every range of a frozen answer `##bounded-answer`
 

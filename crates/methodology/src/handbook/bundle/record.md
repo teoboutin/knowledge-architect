@@ -66,14 +66,18 @@ answer. Explain how the parts fit, which properties matter to preserve,
 and why. Describing today's mechanism creates no promise to keep it.
 
 %% See `design@methodology@partition-by-argument` and `design@query@register-partitions`.
-When several subjects depend on the same premise, put it in the
-narrowest introduction they share. Use the opening of the design README
-before navigation for the whole register, the opening of an area file
-for that area, or the prose beneath a group heading for that group.
-For example, explain once which operations a disposable checkout permits.
-Explain within each subject how that constraint affects the choice.
-Design partitions give each reader the enclosing introductions, even
-when their assignment begins halfway through the group.
+Use the design README opening before navigation to explain the scope
+of the register and how to interpret it. A reader following a subject
+citation gets a pointer to that map. Keep premises needed to understand
+the choice closer to the subject.
+
+When several subjects share a premise, use the narrowest introduction
+they share. For example, explain once beneath a group heading which
+operations a disposable checkout permits. Use the area file opening
+if the premise applies across groups. Explain within each subject how
+the constraint affects the choice. A subject lookup includes its area
+and group introductions. A design partition also includes the register
+opening, even when the assignment begins halfway through a group.
 
 Keep pieces together when they explain one another. Separate them when
 readers ask distinct questions, changes are independent or a precise

@@ -672,6 +672,54 @@ fn show_prints_the_entry_and_what_points_at_it() {
     }
 }
 
+/// The scope of the request determines which opening text accompanies
+/// the answer, independently of the size of any particular register.
+#[test]
+fn show_design_context_tracks_the_requested_scope() {
+    let sandbox = Sandbox::new("design-context", "dirhome");
+    let long = "A premise shared across the area. ".repeat(100);
+    sandbox.write("docs/design/README.md",
+        "# Reader guide\nRegister premise.\n## Navigation\n- `design-area@dirhome@one-subject` — navigation detail\n");
+    sandbox.write("docs/design/one-subject.md", &format!(
+        "# Area title\n{long}End of area premise.\n### Early `##early-one`\nEarly body.\n## Other `group:other`\nUnrelated premise.\n### Nearby `##nearby-one`\nNearby body.\n## Team `group:team`\nGroup premise.\n### Selected `##selected-one`\nSelected body.\n"));
+    let show = |reference: &str| {
+        let (answer, err, code) = sandbox.run(&["show", reference]);
+        assert_eq!(code, 0, "{err} {answer}");
+        assert!(answer.contains("docs/design/README.md"));
+        assert!(!answer.contains("navigation detail"));
+        answer
+    };
+    let outline = show("register@dirhome@design");
+    assert!(
+        outline.contains("Register premise.") && outline.contains("design@dirhome@selected-one")
+    );
+    assert!(!outline.contains("Selected body.") && !outline.contains("Group premise."));
+    let selected = show("design@dirhome@selected-one");
+    let group = show("design-group@dirhome@team");
+    for answer in [&selected, &group] {
+        assert!(!answer.contains("Register premise.") && !answer.contains("Nearby body."));
+        assert!(!answer.contains("Unrelated premise."));
+        let mut rest = answer.as_str();
+        for part in [
+            "# Area title",
+            "End of area premise.",
+            "## Team",
+            "Group premise.",
+            "### Selected",
+            "Selected body.",
+        ] {
+            assert_eq!(answer.matches(part).count(), 1, "{answer}");
+            rest = rest.split_once(part).unwrap().1;
+        }
+    }
+    let early = show("design@dirhome@early-one");
+    assert!(early.contains("End of area premise.") && early.contains("Early body."));
+    assert!(!early.contains("Group premise.") && !early.contains("## Team"));
+    let area = show("design-area@dirhome@one-subject");
+    assert_eq!(area.matches("# Area title").count(), 1);
+    assert!(!area.contains("Register premise.") && area.contains("Nearby body."));
+}
+
 /// The claim, per `design@query@show-prints-whole-unless-asked-without-supplement`: `show` prints an
 /// issue entry whole, its supplement included, and `show --without-supplement` prints it up to its
 /// `## Supplement`, then one line giving the words below the heading, each reference they hold,

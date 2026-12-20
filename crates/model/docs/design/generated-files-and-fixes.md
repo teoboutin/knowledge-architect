@@ -1,6 +1,6 @@
 # Model design: Generated files
 
-## Generated files
+## Generated files `group:generated-files`
 
 ### Register inventories on demand `##a-file-register-index-is-rows`
 

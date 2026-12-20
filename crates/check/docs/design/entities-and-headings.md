@@ -1,6 +1,6 @@
 # Check design: Entities, ids and headings
 
-## Entities, ids and headings
+## Entities, ids and headings `group:entities-ids-and-headings`
 
 ### The goals home cites only a goal or a register's home of the root, and every other reference there is refused `##goals-home-cites-only-goals-and-root-homes`
 

@@ -1,6 +1,6 @@
 # Check design: Commit messages
 
-## Commit messages
+## Commit messages `group:commit-messages-2`
 
 ### A commit message is a document under the regime, judged against the tree its commit carries `##a-commit-message-is-a-document`
 

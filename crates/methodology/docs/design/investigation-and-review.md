@@ -6,7 +6,7 @@ a constraint outside the original search. The account of review here
 also covers checking what the owner was told and learning from findings
 across contributions.
 
-## Investigation and review
+## Investigation and review `group:investigation-and-review-2`
 
 ### Revisit the question as the work changes `##record-searched-before-the-work`
 
@@ -73,7 +73,7 @@ Preserve useful leads and evidence selectively. A transcript or journal
 can help reconstruct what happened. Seeing what was returned cannot
 establish what the reader understood.
 
-## Independent scrutiny
+## Independent scrutiny `group:independent-scrutiny`
 
 ### Select independent perspectives for the risk `##review-axes`
 
@@ -119,7 +119,7 @@ original reviewer to reassess when their understanding of the concern
 helps. Seek a fresh reading if the interpretation itself is in doubt.
 A spelling correction rarely justifies repeating every earlier review.
 
-## Audits and retrospective learning
+## Audits and retrospective learning `group:audits-and-retrospective-learning`
 
 ### Check whether an audit is creating its own findings `##convergence-count-scope`
 

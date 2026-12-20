@@ -358,6 +358,12 @@ pub struct CheckArgs {
 /// Working tree conversions, read-only by default.
 #[derive(Subcommand, Debug)]
 pub enum MigrationAction {
+    /// Preview design directories, area maps and group identifiers.
+    Design {
+        /// Convert clean committed sources without staging the result.
+        #[arg(long)]
+        apply: bool,
+    },
     /// Preview removal of verified generated register indexes.
     Registers {
         /// Remove clean committed listings. Leave local changes for inspection.
@@ -501,6 +507,13 @@ pub fn run(
         Command::Migration { staged, action } => match action {
             None => commands::migration(manifest, staged, checker, extensions)
                 .map(|report| commands::render(&commands::Outcome::Migration(report))),
+            Some(MigrationAction::Design { apply }) => {
+                if staged {
+                    return Err("migration design operates only on the working tree".into());
+                }
+                commands::migrate_design(manifest, checker, apply)
+                    .map(|report| commands::render(&commands::Outcome::Design(report)))
+            }
             Some(_) if staged => {
                 Err("migration registers operates only on the working tree".into())
             }
