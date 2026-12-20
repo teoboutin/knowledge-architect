@@ -27,7 +27,134 @@ to a project's own additions and worker briefs as well as shared methods.
   identify the affected responsibility, the ruling and its scope where
   future readers will encounter the conflict.
 
-## When will the reader recognise the need?
+%% See `design@knowledge@value-of-guidance` and `design@methodology@instruction-admission`.
+## What would help the reader?
+
+Start with a situation the reader faces. What could they recognise,
+understand, decide or accomplish with help? What would they otherwise
+have to establish again? You can offer a useful technique before anyone
+has failed for lack of it.
+
+These questions help with proposals, repairs and decisions about what
+to keep. Use them where the choice is difficult. They require no
+written assessment of each passage.
+
+| Question | What to examine | Example |
+| --- | --- | --- |
+| Need | The situation and what would improve for the reader | A new contributor has to locate the standards governing a change. |
+| Contribution | What the passage adds to everything the reader already receives | A map relates each kind of standard to the place to find it. A directory listing alone leaves the contributor to infer that relationship. |
+| Delivery | Who needs it and when they can use it | Give newcomers the map at entry. Offer the detailed procedure for changing a standard when that task arises. |
+
+Something worth preserving can belong elsewhere. “The upstream issue
+is still open” can go stale in the project introduction. If the issue
+explains a workaround, describe the affected behaviour in the relevant
+design subject. Explain how to tell when it is safe to remove the
+workaround. Point to the subject from the code.
+
+### What would the reader lose without this passage?
+
+Try reading what the intended reader receives with the passage removed.
+Compare each affected route. A second copy in your project introduction
+can hide a loss for workers who receive only a brief or for projects
+without that addition. A different action is one possible consequence.
+Here are other contributions to look for.
+
+| Contribution | What the passage can give the reader |
+| --- | --- |
+| Knowledge | Where the project stores its operating assumptions |
+| Recognition | Signs that a small repair reopens a design question |
+| Understanding | Why an independent reviewer should first form their own judgement |
+| Judgement | Which consequences make a mutation test worth running |
+| Capability | How to construct a test oracle independent of the implementation |
+| Orientation | Which method can help and where to find it |
+| Interpretation | An example distinguishing two similar kinds of knowledge |
+| Coordination | What another participant needs before starting work |
+
+Read a list without its introductory sentence. Can you still tell
+who should take the actions and when?
+
+Consider the effort involved too. Two people can arrive at the same
+answer even though one spent an hour rediscovering what the other
+could read in a paragraph.
+
+### What explains a difficulty?
+
+Suppose a change left a design subject untouched. First ask whether
+the change actually affected what a future reader should learn there.
+The contributor may have been right to leave it alone.
+
+If something important is missing, trace what the contributor received
+and what they did. For a worker, compare the published role with the
+actual brief. For a session, look in the transcript for the instructions
+available before the choice. If a direction never arrived, investigate
+delivery before adding another reminder to the same place.
+
+Even when the text arrived, several explanations can fit the observation.
+
+| Possible gap | What to investigate | A response to explore |
+| --- | --- | --- |
+| Knowledge | Did they know the subject existed? | Point to it where the relevant code is maintained. |
+| Activation | Did they recognise that this change called for revisiting it? | Describe a recognisable trigger, such as changing the conditions under which a workaround is safe. |
+| Interpretation | Did they read “record the decision” as “report the change in the commit message”? | Contrast what a future maintainer needs with what a reader of the commit needs. |
+| Capability | Could they find the other subjects that depend on the changed assumption? | Show how to follow references or make those dependencies visible in a tool. |
+| Conformance | Did they understand the responsibility, have the means and still omit it? | Examine competing demands and the distance between reading and acting before adding a reminder. |
+
+A missing edit alone cannot tell you which happened. If the explanation
+is uncertain, say what you suspect and what would distinguish it from
+the alternatives. Compare changing the text with simplifying the work,
+improving a tool or leaving the matter to judgement.
+
+%% See `design@methodology@evidence-scope`.
+A reminder can help when someone knows the rule but has no cue to act.
+For example, a tool could display a warning just before a destructive
+operation. If the reader already saw a warning and misunderstood what
+was at risk, investigate the wording or the operation itself.
+
+### What supports the proposal?
+
+| Proposal | A way to support it |
+| --- | --- |
+| Repair ambiguous wording | Show two plausible readings and where they lead to different decisions. |
+| Address a difficulty seen in practice | Describe the observation separately from your explanation of its cause. Explain how the change addresses that cause. |
+| Teach a technique | Show how it works, where it helps and where its limitations matter. |
+| Prevent a possible failure | Trace how it could happen under intended conditions, what it would cost and why the precaution is proportionate. |
+| Require an action | Explain what would be at risk if a competent reader could choose another approach. Consider what following the requirement could itself break. |
+
+A reasoned prediction can justify offering help. To claim it improved
+the quality of engineering work, examine real use. One worker following
+a direction establishes what happened on that occasion. It tells you
+little about reliability or the quality of the resulting decision.
+
+Try a case where the proposed instruction and an existing one both
+apply. Can the reader satisfy both? If you keep adding exceptions for
+individual cases, look for a common decision you could teach instead.
+
+Use these arguments when discussing the choice. [Record](handbook:methods/record.md)
+reasoning that future contributors will need. Include in the instructions
+the reasons their readers need to exercise judgement.
+
+### What does it cost to follow the guidance?
+
+Consider a guide to mutation testing. A worked example can help a
+developer check whether a test catches the fault they fear. Requiring a
+mutation for every edit can make someone invent a fault just to exercise
+a trivial registration change. Each step in the procedure can have a
+clear purpose while the procedure as a whole wastes effort.
+
+Weigh existing and proposed instructions alike. The more work they
+impose, the more often they reach readers and the more alternatives
+they rule out, the stronger the case for them needs to be.
+
+- **Work.** Could readers achieve the purpose with fewer obligations?
+- **Delivery.** Could a short pointer reach the right readers in time
+  while leaving the worked example available in full?
+- **Expression.** Can you shorten the explanation while preserving what
+  readers need to recognise, understand and decide?
+
+If a better approach would change a commitment, bring the tradeoff to
+the owner. Keep the commitment in force until the owner changes it.
+
+## How will readers know when to use the guidance?
 
 Start where the reader first has to make a choice. What can they
 observe then? Describe that situation in the pointer they will see

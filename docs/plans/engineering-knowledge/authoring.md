@@ -15,13 +15,15 @@ Discuss the response while the owner can shape it. Maintain the design
 subject, the source of the guidance and the delivered experience together.
 Look for the same problem elsewhere before adding another rule.
 
-Try this approach on later methods if it helps. At useful intervals ask
-two independent readers different questions.
+Try this approach on later methods if it helps. For each completed step of
+this recovery, try three independent readers with different starting points. Assess whether the third finds
+losses we would otherwise miss before generalising this practice.
 
 | Perspective | What to investigate |
 | --- | --- |
 | Correctness of the recovered design | Try to disprove an argument we now rely on. Follow a case from the proposed method through its delivered surroundings. Can an author and a reviewer recognise the same responsibilities, decide what applies and act on it? |
 | Historical omissions | Start from earlier materials and their history. Which problems and safeguards would we overlook by starting with the new design? Has a requirement lost its force, audience or occasion without a reason? Which past problems have disappeared? |
+| Durable knowledge | Start with the design subjects. Can a successor understand and challenge the reasoning? Compare with the discussion for missing insights, unsupported certainty and differences in authority. |
 
 Give each reader enough scope to follow unexpected evidence. Preserve
 the distinction between a historical observation, a prediction and a
@@ -183,32 +185,76 @@ can direct readers there in time. Investigate whether that suffices
 when we revisit project additions. Also consider which writing standards
 a contributor needs before they think of consulting a prose reference.
 
-## Parked during this discussion — when should the instructions change?
+## How do we decide what guidance to offer?
 
-Resume from the earlier distinction between knowledge, activation,
-capability and conformance gaps. The discussion before the historical
-investigation of the primer added the first two to the last two.
-The reason to examine a gap before choosing an intervention is already
-established. Reconcile those distinctions with the proposals about
-what a passage contributes before asking the owner to decide again.
+The owner accepted the distinctions and examples in the discussion of
+Q848 through Q852. Stop treating inclusion as a binary test. The durable
+argument is in `design@knowledge@value-of-guidance`. The handbook's
+response is in `design@methodology@instruction-admission`.
 
-Compare the agent-configuration skill and the account of how installed
-text changes in the agent-skills design at v0.12.0, configuration
-guidance at 0f0fe26db, `design@methodology@instruction-admission`
-and the current handbook reference. The reference explains how to
-publish an addition. A reader could formerly find help deciding whether
-to make it.
+### A pressure towards compulsory instructions
 
-The old need test asked what an agent would do differently without a
-statement. Its recorded occasion was a root instruction about an issue
-in another project that could go stale without a change here. A later
-rule applied the question at clause level. Test whether that unit
-obscures the value of an explanation, a term or an example that helps
-readers recognise a situation. Compare an author adding a useful way to
-investigate with one adding another reminder after a missed instruction.
+The original question exposed a stale upstream status report in a
+project's entry instructions. It did not establish that the underlying
+knowledge lacked value. Separate the need from what the material
+contributes and from the choice of where it reaches a reader.
 
-The old account of changes judged in isolation describes a design
-section kept for the sake of one paragraph that belonged to a later
-activity. Moving that paragraph changed the need for the whole section.
-Explore the instructions received together and their order. A review
-of changed sentences alone can miss this interaction.
+The owner pointed out that turning optional advice into an order would
+make it easy to show that an agent's action changes. Even the test
+itself could satisfy its own criterion by mandating deletions. The
+older guidance made room for some reasons, definitions and examples.
+It also favoured capabilities and warned against unnecessary structure.
+Preserve the incentive as an explanation worth considering. The earlier
+standards pulled in several directions.
+
+The commit messages at 97b133860 and 86a94ebe3 report lead deletions.
+The first explicitly says no act changed. The second also reports
+adding information to the summary. Removal alone does not establish
+a loss. In a new setting try reading the remaining material on its own.
+
+### How to use the comparisons
+
+Keep the examples of contributions, five possible gaps and different
+grounds for a proposal available directly to authors. Use opportunities
+as well as failures. A contributor can teach a method of constructing an
+oracle without first showing that existing tests failed in real work.
+An assertion of improved engineering quality needs evidence of its own.
+
+Consider the cost of the work imposed even when the passage is short.
+This question complements the economy of knowledge, delivery and
+expression in `principle@economy-of-delivery`. What to preserve in a
+project and what to require a reader to do are different choices.
+
+### Follow the change through its surroundings
+
+An earlier design section remained because one paragraph belonged to
+a later activity. Moving that paragraph changed the need for the whole
+section. When recovering a method, look at what holds a group together
+and whether the change removes the reason for other parts of the group.
+See the agent-configuration skill and the account of installed text
+changes at v0.12.0, then configuration guidance at 0f0fe26db.
+
+### What the third review added
+
+The independent record reader noticed that the example of deletion
+had no durable route to its evidence and that the owner's point about
+the form of the test itself was easy to miss. It also exposed a
+confusion between economising what we preserve and what work we impose.
+Keep the three perspectives for the next recovery step.
+
+The correctness reader distinguished observations available to a
+reviewer from an author's explanation of their cause. The history
+reader found the earlier primer's “Room to judge” at 9433d9cef, before
+the need test. Compare the owner's original question and the decision
+to strip nonessential material at ad641a4be with the removal of leads
+at 1fb77ccdc. The owner now explicitly values explanations that help
+readers exercise judgement even when their eventual action is unchanged.
+
+Revisit the earlier handling of two readings. The v0.12.0 design on
+how installed text changes and the rejection of leaving two readings
+to judgement are worth reading together. Distinguish readers disagreeing
+on what is required from readers deliberately choosing different means.
+
+Several open issues still invoke the old lapse rule across methodology,
+agents and orchestration. Reassess those suggested remedies when tackling
+their subjects. The reported observations remain useful.

@@ -257,33 +257,104 @@ Someone writing a method needs the relationship between grouping and
 applicability directly, as explained in
 `design@knowledge@presentation-and-meaning`.
 
-### Test an instruction by the act it changes `##instruction-admission`
+### How should authors decide what to teach? `##instruction-admission`
 
-Apply the same questions to changes in shared and local instructions,
-including those that implement a recorded decision.
-The record can settle why a check is needed. It cannot settle whether
-every reader needs another instruction. A release step requiring a
-version check received opposing readings on this distinction. Treating
-a recorded step as exempt would admit the same behavioural rule on
-one surface and challenge it on another.
+An author can respond to every omission with another reminder. An
+auditor trying to control growth can remove explanations because they
+contribute no additional step. Both can leave a reader less able to
+make the next decision. Give authors and reviewers the same questions
+about need, contribution and delivery from
+`design@knowledge@value-of-guidance`. Use them to examine a choice
+in context. Asking for an answer per clause would split contributions
+that depend on each other and demand paperwork even for a routine edit.
+Admission here means deciding what to offer, where and with what force.
 
-Name the act or essential fact lost without the text. Show how the
-failure arises, including what can go wrong by following the instruction
-itself. Compare with leaving it to judgement, changing the existing
-wording or automating a check. Count the cost each time the instruction
-is delivered. Keep a qualification only when a plausible reading or
-known mechanism would otherwise lead to a materially different act
-that ordinary judgement cannot reliably correct. For example, a module
-move can make a symbol reachable by more callers while preserving a
-passing build. Preserve reach as part of the move's contract. This
-same test applies to a destructive cleanup or a lost record. A separate
-exception for code changes would miss both. Listing every imaginable
-mishap defeats `principle@economy-of-delivery`.
+#### What can explain a missing action?
 
-When reviewing an instruction, trace what the reader receives at the
-point of action. Restating part of a standard across several methods
-made them diverge. Prefer a shared source or a clear route back to the
-argument. Verify an example against the procedure a reader would use.
+A design subject left unchanged may still be accurate. Establish the
+consequence first. Where something important was lost, follow what the
+reader received before changing the instructions.
+
+| Possible gap | Why the distinction changes the response |
+| --- | --- |
+| Knowledge | Someone unaware of a constraint needs the fact or a way to find it. |
+| Activation | Someone familiar with the constraint may miss the occasion to apply it. Help them recognise the situation in time. |
+| Interpretation | Someone who read the passage and acted can still have understood a different obligation. Show how the readings diverge. |
+| Capability | Someone who understands the obligation may need a technique or a tool to fulfil it. |
+| Conformance | Someone who understood and could act may still omit the action. Look for competing demands or an opportunity to simplify the work. |
+
+Trace delivery first. A rule absent from a worker's brief cannot be
+clarified for that worker by rewriting the dispatcher's method alone.
+When the words do arrive, the arrangement itself can suggest a different
+reading, as in `design@knowledge@presentation-and-meaning`.
+
+One omission can fit several explanations. The authoring method uses
+one running example so a reader can compare them without changing the
+observed result. An additional reminder can worsen the competition for
+attention. A tool that exposes dependencies can remove the need to
+reconstruct them, even when the instructions were clear.
+
+A reminder can help when the occasion is hard to notice and the reader
+will encounter the reminder at that moment. Verify the premise. In one
+intake nine of ten reports from this repository for work begun after
+a restatement still reported a lapse in checking commit messages. See
+`issue@methodology@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`.
+Those reports give reason to question the sufficiency of restatement.
+They cannot establish which readers saw it or how often sessions in
+general miss the check.
+
+#### What justifies intervening before an incident?
+
+A module move can make a symbol reachable by more callers while leaving
+the build green. That mechanism can justify teaching someone to check
+reachability without claiming that anyone has broken it. A technique
+for constructing an independent test oracle can be useful even to a
+team whose current tests are effective. Waiting for a failure would
+withhold an engineering opportunity. Claims about actual improvements
+remain subject to `design@methodology@evidence-scope`. The distinction
+in `principle@evidence-for-methods` needs to reach extension authors
+who never see our local principles.
+
+Weigh the stated operating conditions, likelihood where known and
+consequences against the cost of the intervention. Include what could
+go wrong if readers follow the proposed rule. An imaginable mishap
+alone gives little reason to restrict the choices of every reader.
+
+The v0.12.0 agent-skills design on how installed text changes reports
+that 34 edits to one revision of designing-together produced ten
+interaction defects, nearly all between rules scripting one exchange.
+One skill gives a reason to examine interactions, not an estimate of
+their frequency elsewhere. When several rules prescribe responses to
+similar situations, try an occasion where two apply together. Could
+the reader satisfy both? Could one shared explanation of the choice
+replace several prescriptions?
+
+For a proposed caveat, try the ordinary reading without it. Would a
+competent reader see the danger in time? A build can hide a change
+in visibility. A successful cleanup can conceal an unintended deletion.
+The reason to explain a hidden consequence applies in either domain.
+A general warning about every possible mistake can obscure just the
+case the reader would miss.
+
+#### Who applies the reasoning?
+
+Use the authoring method for shared and local guidance, including
+changes arising from audits, review or retrospective reports. A release
+step requiring a version check received opposing readings on whether a
+recorded decision settled the need for an instruction. Exempting a
+recorded step lets an author bypass the question that an auditor
+would ask of the same words. Respect the decision. Separately establish
+who needs help carrying it out and whether a tool could provide the
+check directly.
+
+Compare what readers receive together before and after the change.
+Restating a standard in several methods can let their criteria diverge.
+A shared source or a clear route to the standard can preserve agreement.
+Removing a duplicate from a worker brief can also remove the only copy
+that reaches the worker. Follow the actual route and try the example
+against the procedure available there. See
+`design@methodology@independent-judgement` for how a reviewer can
+challenge the author's case.
 
 ### Match evidence to the claim `##evidence-scope`
 

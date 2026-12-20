@@ -63,8 +63,26 @@ could supply a missing argument that a future implementer will never see.
 - The text those readers receive, including local additions. If the
   intended reader is a worker, include the brief it actually receives.
 
+For a repair, share the observation and where to examine the evidence.
+For example, show the instruction and what the worker actually received.
+Let the reviewer investigate why the action was missed before comparing
+their explanation with the author's.
+
 If the reviewer receives only a role and an assignment, point them
 to this section for ways to examine the passage.
+
+**Judging the proposal.** Use the authoring method to distinguish need,
+contribution and delivery. Try the advice in the situation it addresses.
+Vary a condition that could affect its usefulness. Would following it
+still help? Does the text give the reader the right choice in each case?
+
+Also look for a burden the reader could do without. What would
+be gained or lost by offering a required step as a technique, moving
+it to a narrower occasion or letting a tool do the work?
+
+When a passage disappears, try using the remaining material without
+supplying what you remember from the original. Look for a condition,
+reason or example that made the advice usable.
 
 **Examining a passage.** Start with a task the intended reader faces.
 Follow their route to the instructions. Try to carry out the next
