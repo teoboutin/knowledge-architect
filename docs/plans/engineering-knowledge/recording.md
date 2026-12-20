@@ -455,9 +455,11 @@ links must preserve both order and coverage.
 
 Keep resolution checks for simple local Markdown links in public
 documentation. A visitor following the project README may have no
-project tools installed. Bound support to ordinary local navigation
-and explain the accepted forms. Revisit the range of shapes in
-`design@check@links-are-navigation-rows` against actual usage.
+project tools installed. Check relative destinations of ordinary inline
+links and images. Allow climbing to parent directories within the
+repository. Leave external URLs, HTML, reference-style definitions
+and validation of fragments outside this check. Explain that scope
+when revising `design@check@links-are-navigation-rows`.
 Within the record keep `design@model@every-path-names-its-anchor`.
 
 Account for what a reader learns before following a reference. A named
@@ -527,16 +529,35 @@ both disappear. The owner previously observed that a missing destination
 discourages recording the first item. Preserve a discoverable destination
 even where the directory has yet to be created.
 
-Consider deriving the destination from the declared model, showing it
-with zero entries in exploration and including the convention in the
-project map. A reference can already resolve through the anchor table
-independently of the directory, per
+Derive an issue, plan or custom file or directory register from its
+declaration and carrier. Its directory can be absent until the first
+entry. Creating that directory alongside the first file moves nothing.
+Splitting a single design document later would require reorganising
+existing material, which is why the design register starts as a
+directory. Keep the existing requirements on authored heading homes.
+
+Show the expected destination and zero entries in exploration and
+include the convention in the project map. A reference can already
+resolve through the anchor table independently of the directory, per
 `design@model@register-home-reference`. Distinguish an empty register
-from a failed walk or a path occupied by a file. Decide which other
-registers can follow this rule. Keep the distinction between the plans
-register's introduction and the README that constitutes an individual
-plan. Within plans consider how authors should reach supplementary
-material under `design@model@plan-document-path-citation-refused`.
+from a failed walk or a path occupied by a file. Closing the last
+entry must leave the register discoverable in a fresh checkout.
+
+| Role of the README | What happens when it is absent |
+| --- | --- |
+| Introduction to a file, directory or plan register | The register works with or without an authored introduction. No placeholder is needed. |
+| Introduction to one plan | A plan directory with material but no entry document still needs repair. |
+| Entry in a custom directory register | The entry still requires its defining document, including when it also introduces an empty file register. |
+| Reading map for a design register | The map carries authored reading order and remains required. |
+
+Check the shared-path case in `design@model@entry-anchor-carries`.
+An optional introduction does not cancel another role of the same
+file. Preserve authored introductions through migration. Check both
+register discovery and the later navigation checks in
+`path@check@src/check/registers.rs` when removing the old requirements.
+
+Within plans consider how authors should reach supplementary material
+under `design@model@plan-document-path-citation-refused`.
 
 ### Recover uses hidden in old rules
 
