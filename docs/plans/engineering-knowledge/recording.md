@@ -389,12 +389,16 @@ a verdict on each line would turn it back into the old sweep. See
 
 Offer the outline separately where hearing even the title could
 give a cold reader the answer they are meant to discover. For a change
-with a comparison revision, include warnings from both revisions. A
+with a readable comparison at the same pin, include warnings from both revisions. A
 refactor can delete the only warning that would help someone recognise
 a regression. Make warnings found only at the base visible and identify
 the revision of each match. A heading can disappear because someone
 renamed it, integrated it elsewhere or solved the underlying problem.
-Let the reviewer judge what happened.
+Group matches by subject identity and compare exact heading titles.
+Show unchanged titles once and distinguish base-only and new titles.
+A rename appears as one of each. Avoid inferring correspondence.
+An unchanged title says nothing about changes to the body. Let the
+reviewer judge what happened.
 
 ### Explore the record at a commit
 
@@ -413,32 +417,30 @@ See `path@git@src/history.rs` and `path@model@src/manifest.rs`.
 Use each revision's ownership when finding directly touched components.
 A warning about a method used during review may live elsewhere.
 
-Failure to read the comparison model must leave review available.
-Preserve the usable outline, name the affected revision and explain
-the gap. Direct the reviewer to inspect the earlier files and history
-by hand. Give a starting point such as the paths removed by the diff.
-An assignment without a comparison naturally has only one outline.
+Before building a comparison outline, compare the checker versions pinned
+in the two manifests. If they differ, warn the reviewer and skip building
+the base model. The owner expects this mainly during infrequent consumer
+upgrades. Maintaining historical readers for those occasions would have
+little payoff. Keep review available with the subject outline and direct
+the reader to inspect the earlier files and history manually. Give the
+base revision and a starting point such as paths removed by the diff.
 
-| What the reader knows | What to convey |
-| --- | --- |
-| The comparison model could not be built | The reason and the route to the earlier files |
-| The earlier format stored warnings elsewhere | Which material the tag search omits, where known |
-| Both outlines are available | Matching headings with their subjects and revisions, including base-only matches |
+Use the same fallback if the pins cannot be compared or the base model
+cannot be read. An equal pin permits an attempt. In this repository both
+manifests can say “self” across a format change. There is no need for a
+special version inference here. An assignment without a comparison
+naturally has only one outline.
 
-For example, inspect the model component's tripwires document at
-v0.12.0. The entry named candidate-rule-silence warns about a misspelt
-reference kind passing unnoticed. The warning survived in prose in
-`design@model@at-span-candidate-rule` under “The silence is bounded and
-named”. Neither version had a tagged heading. Even a successful parse
-and an empty tag search together cannot show that no warning existed.
+For instance, the warning about a misspelt reference kind at v0.12.0
+was in the model component's tripwires document. It survived in prose
+in `design@model@at-span-candidate-rule`. Neither form had a tagged
+heading. This illustrates what someone inspecting an upgrade manually
+can find. Avoid promising that a tag search covers earlier conventions.
 
-When designing the implementation, examine the snapshot reader in
-`path@check@src/commands/history/tree.rs`. It reads Git objects and
-configures the revision's own declaration, including extensions, before
-assembling the model. A declaration with complaints can stop the read
-before any document is examined. Preserve that distinction when sharing
-the reader with exploration. See `design@model@record-migration-window`
-for the role of the inspected tree's compatibility settings.
+Examine the snapshot reader in `path@check@src/commands/history/tree.rs`
+when implementing single-revision exploration. It reads Git objects and
+configures the tree's own declaration. The pin comparison above concerns
+automatic review outlines only. Leave existing history checks alone.
 
 ### How precise should a pointer be?
 
