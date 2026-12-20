@@ -128,6 +128,8 @@ fn defined_pairs(id: &str, tables: &[IdTable], rel: &Path) -> Vec<(String, Strin
                 .get(id)
                 .into_iter()
                 .flatten()
+                // Short area and group names often occur as ordinary words.
+                .filter(|(kind, _)| !kind.is_design_collection())
                 .filter(move |(kind, anchor)| {
                     kind.is_harness()
                         || t.entities

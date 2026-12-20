@@ -16,6 +16,10 @@
 - major: Use register inventories for on-demand listings. The former
   `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
   retired. `generated_paths` excludes reserved `register_index_paths`.
+- major: Reserve `design-area` and `design-group` for citations
+  to design collections. Rename any custom registers using these names.
+  Handle the new `EntityFinding` variants `InvalidDesignName`,
+  `SharedDesignName`, `UnknownTag` and `RepeatedTag` in exhaustive matches.
 
 #### knowledge-architect
 

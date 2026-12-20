@@ -186,7 +186,7 @@ fn sections(doc: &Document, end: u32) -> Vec<Section<'_>> {
     headings
 }
 
-fn marker<'a>(text: &'a str, prefix: &str) -> Option<(&'a str, &'a str)> {
+pub(crate) fn marker<'a>(text: &'a str, prefix: &str) -> Option<(&'a str, &'a str)> {
     let (title, span) = text.trim_end().strip_suffix('`')?.rsplit_once('`')?;
     if !title.is_empty() && !title.ends_with(char::is_whitespace) {
         return None;

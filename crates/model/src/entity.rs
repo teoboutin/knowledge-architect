@@ -40,6 +40,7 @@ use crate::manifest::{
 use crate::model::Model;
 use crate::scan::{Observation, SlugSite};
 
+mod design;
 mod finding;
 mod sections;
 pub use finding::{
@@ -83,7 +84,15 @@ const PRIMER_PATH: &str = ".claude/knowledge-architect/PRIMER.md";
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Kind(Arc<str>);
 
+pub(crate) const AREA: &str = "design-area";
+pub(crate) const GROUP: &str = "design-group";
+
 impl Kind {
+    /// Whether this names an area or group inside the design register.
+    pub fn is_design_collection(&self) -> bool {
+        matches!(self.name(), AREA | GROUP)
+    }
+
     /// The kind spelled `name`, whether or not any register has that name.
     pub fn new(name: &str) -> Kind {
         Kind(Arc::from(name))
@@ -387,7 +396,12 @@ impl Anchor {
         if kind.takes_a_path() {
             return !self.is_plan();
         }
-        self.registers.iter().any(|r| r == kind.name())
+        let name = if kind.is_design_collection() {
+            "design"
+        } else {
+            kind.name()
+        };
+        self.registers.iter().any(|r| r == name)
     }
 
     /// The home of one register here, given that register's declaration.
@@ -561,6 +575,9 @@ impl Anchors {
     /// span whose head is no kind and no anchor: the project has no agent configuration for it to
     /// point into.
     pub fn kind(&self, word: &str) -> Option<Kind> {
+        if matches!(word, AREA | GROUP) {
+            return Some(Kind::new(word));
+        }
         if word == PATH_KIND {
             return Some(Kind::path());
         }
@@ -585,6 +602,7 @@ impl Anchors {
             .filter(|r| !Registers::is_legacy(&r.name))
             .map(|r| r.name.as_str())
             .collect();
+        names.extend([AREA, GROUP]);
         names.push(PATH_KIND);
         names.push(PLANNED_KIND);
         names.push(REGISTER_KIND);
@@ -1235,6 +1253,7 @@ impl Entities {
     pub fn build(model: &Model, anchors: &Anchors) -> Self {
         let mut out = Self::default();
         out.heading_definitions(model, anchors);
+        out.design_collections(model, anchors);
         out.file_definitions(model, anchors);
         if anchors.serves_harness() {
             out.harness_definitions(model);

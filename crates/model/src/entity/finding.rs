@@ -15,6 +15,30 @@ use crate::slashed;
 /// A finding of the entity table: a definition misplaced, malformed or made twice.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum EntityFinding {
+    /// The spelling would make the collection impossible to cite consistently.
+    InvalidDesignName {
+        /// Observed identifier.
+        id: String,
+        /// Whether the name was derived from a path.
+        area: bool,
+    },
+    /// A group has taken the name of an area in the same component.
+    SharedDesignName {
+        /// Name common to both.
+        id: String,
+        /// Location of the conflicting area.
+        area: Site,
+    },
+    /// A design subsection declares a tag outside the controlled vocabulary.
+    UnknownTag {
+        /// Value after the prefix.
+        tag: String,
+    },
+    /// A subsection carries the same tag more than once.
+    RepeatedTag {
+        /// Repeated value after the prefix.
+        tag: String,
+    },
     /// A slug in a document of an anchor that is no plan, written where it defines nothing.
     MisplacedSlug {
         /// The slug's id.
@@ -414,6 +438,31 @@ impl EntityFinding {
                 "name the directory in two or more lower-case words joined by hyphens; an id no \
                  reference can spell is a plan document nothing points at"
                     .to_string(),
+            ),
+            EntityFinding::InvalidDesignName { id, area } => (
+                format!(
+                    "invalid design {} name `{id}`",
+                    if *area { "area" } else { "group" }
+                ),
+                if *area {
+                    "use lowercase ASCII letters and digits in hyphen-separated words in each directory and file stem".into()
+                } else {
+                    "end the group heading with a marker such as `group:storage` using lowercase ASCII letters and digits in hyphen-separated words".into()
+                },
+            ),
+            EntityFinding::SharedDesignName { id, area } => (
+                format!("group `{id}` shares its name with the design area at {area}"),
+                "give the group a distinct name within this component and update citations to it"
+                    .into(),
+            ),
+            EntityFinding::UnknownTag { tag } => (
+                format!("unknown design heading tag `tag:{tag}`"),
+                "use `tag:warning` or `tag:alternative`, or keep the information in the title"
+                    .into(),
+            ),
+            EntityFinding::RepeatedTag { tag } => (
+                format!("repeated design heading tag `tag:{tag}`"),
+                "keep one occurrence on this heading".into(),
             ),
             EntityFinding::Duplicate { named, others } => {
                 let others: Vec<String> = others.iter().map(Site::to_string).collect();
