@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, minor: Use the authoring method to explain how project
+  methods work together, which choices depend on earlier results and
+  when a discovery calls for reconsideration.
+
 - Workflow, minor: Make clear what readers can decide when circumstances
   change. When reviewing instructions, distinguish ambiguous duties,
   permitted choices, differences of judgement and unresolved decisions.
