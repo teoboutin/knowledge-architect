@@ -387,23 +387,58 @@ failure mode without paying for a full read of every subject. Requiring
 a verdict on each line would turn it back into the old sweep. See
 [how warnings reached readers](model-recovery.md).
 
-Resolve the following in the review design.
+Offer the outline separately where hearing even the title could
+give a cold reader the answer they are meant to discover. For a change
+with a comparison revision, include warnings from both revisions. A
+refactor can delete the only warning that would help someone recognise
+a regression. Make warnings found only at the base visible and identify
+the revision of each match. A heading can disappear because someone
+renamed it, integrated it elsewhere or solved the underlying problem.
+Let the reviewer judge what happened.
 
-- The assigned commit supplies the handbook role. The optional register
-  partition comes from the caller's working tree, which can differ from
-  both commits. See `path@cli@src/cli/operation.rs`. Do not silently use
-  that partition as the reviewed revision's outline.
-- Git can give changed paths, including both sides of a rename, and the
-  manifest can identify the deepest component containing each path.
-  See `path@git@src/history.rs` and `path@model@src/manifest.rs`.
-  This identifies directly touched components. A warning about a
-  method used during review may live elsewhere.
-- If the change deletes the only warning that could expose a loss,
-  listing the new tree alone hides it. Compare what a reviewer can
-  recover from the base. Keep the case of an assignment without a
-  comparison revision usable.
-- A cold reader testing discovery can receive the answer prematurely
-  from a heading alone. Decide when to offer the outline separately.
+### Explore the record at a commit
+
+Support exploration of the working tree and of a chosen commit.
+A contributor investigating an older choice should be able to follow
+its references in the project as it stood. Resolve a requested revision
+once and use its own manifest, ownership and documents throughout.
+The assigned commit already supplies the handbook role. The optional
+register partition comes from the caller's working tree, which can
+differ from both commits. See `path@cli@src/cli/operation.rs`. Keep that
+distinction visible.
+
+Git can give changed paths, including both sides of a rename, and the
+manifest can identify the deepest component containing each path.
+See `path@git@src/history.rs` and `path@model@src/manifest.rs`.
+Use each revision's ownership when finding directly touched components.
+A warning about a method used during review may live elsewhere.
+
+Failure to read the comparison model must leave review available.
+Preserve the usable outline, name the affected revision and explain
+the gap. Direct the reviewer to inspect the earlier files and history
+by hand. Give a starting point such as the paths removed by the diff.
+An assignment without a comparison naturally has only one outline.
+
+| What the reader knows | What to convey |
+| --- | --- |
+| The comparison model could not be built | The reason and the route to the earlier files |
+| The earlier format stored warnings elsewhere | Which material the tag search omits, where known |
+| Both outlines are available | Matching headings with their subjects and revisions, including base-only matches |
+
+For example, inspect the model component's tripwires document at
+v0.12.0. The entry named candidate-rule-silence warns about a misspelt
+reference kind passing unnoticed. The warning survived in prose in
+`design@model@at-span-candidate-rule` under “The silence is bounded and
+named”. Neither version had a tagged heading. Even a successful parse
+and an empty tag search together cannot show that no warning existed.
+
+When designing the implementation, examine the snapshot reader in
+`path@check@src/commands/history/tree.rs`. It reads Git objects and
+configures the revision's own declaration, including extensions, before
+assembling the model. A declaration with complaints can stop the read
+before any document is examined. Preserve that distinction when sharing
+the reader with exploration. See `design@model@record-migration-window`
+for the role of the inspected tree's compatibility settings.
 
 ### How precise should a pointer be?
 
