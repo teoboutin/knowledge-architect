@@ -160,7 +160,8 @@
 
 - minor: Use `klarch show register@<component>@design` for the
   outline. Open an area with `design-area@<component>@<relative-name>` or a
-  group with `design-group@<component>@<slug>`.
+  group with `design-group@<component>@<slug>`. Design lookups include
+  enclosing area and group introductions and the map location.
 - minor: preview retirement of generated register indexes with
   `klarch migration registers`. Repeat with `--apply` to remove clean
   committed listings. Inspect any files with local changes.
@@ -200,14 +201,16 @@
 #### knowledge-architect-query
 
 - minor: Show design areas, groups and subjects in authored
-  order when opening a specific design register. Include areas without subjects.
+  order after the register opening. Include areas without subjects.
+  Give readers following a design citation its local introductions and
+  the map location.
 
 ### Workflow
 
 #### knowledge-architect-methodology
 
-- minor: Give shared premises a home in the design introduction
-  closest to the subjects that depend on them.
+- minor: Put shared technical premises in the closest group
+  or area introduction. Use the register opening to orient readers.
 - major: read the project introduction and handbook directly.
   Consult investigation, design and recording before any change, including
   small fixes. Use references for detail.

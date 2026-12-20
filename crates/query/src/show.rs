@@ -232,6 +232,17 @@ pub fn show(
         } else {
             record.body.trim_end().to_string()
         };
+        let body = if kind.name() == "design" || kind.is_design_collection() {
+            let mut parts = anchors
+                .by_name(anchor)
+                .and_then(|a| DesignRegister::read(&model, &anchors, a))
+                .map(|design| crate::design::enclosing(&design, &record.site, kind.name()))
+                .unwrap_or_default();
+            parts.push(body);
+            parts.join("\n\n")
+        } else {
+            body
+        };
         outln!("{}", entry_text(reference, &record.site, &body));
         found = true;
     }
@@ -252,9 +263,11 @@ pub fn show(
 /// A document with only an introduction still has a place in the reading order.
 fn design_outline(register: &DesignRegister) -> String {
     let mut rows = Vec::new();
-    if let Some((path, _)) = &register.map {
-        rows.push(format!("Reading map — {}", slashed(path)));
+    if !register.introduction.is_empty() {
+        rows.push(register.introduction.clone());
+        rows.push(String::new());
     }
+    rows.extend(crate::design::map_pointer(register));
     let row = |indent: &str,
                kind: &str,
                id: Option<&str>,

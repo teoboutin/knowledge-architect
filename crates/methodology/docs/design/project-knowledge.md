@@ -120,9 +120,11 @@ the heading.
 A contributor reading a file from the beginning can pick up a premise
 that someone assigned its third subject would miss. Repeating the premise
 in each subject creates several places for it to drift. Give it one home
-in the closest shared introduction and deliver that context with the
-selection as in `design@query@register-partitions`. Keep the consequence
-for each choice with its explanation. A reader arriving directly at a
+in the closest shared group or area introduction. A reader following
+a citation may never open the register map. Use its opening to orient
+readers to the scope and interpretation of the record. When a technical
+premise applies across areas, give it an addressable subject and point
+to it where needed. Keep the consequence for each choice with its explanation. A reader arriving directly at a
 subject should be able to recognize what the choice depends on.
 
 ### Explain a consequential alternative with the choice `##rejected-citation-direction`

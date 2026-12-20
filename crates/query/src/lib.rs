@@ -57,6 +57,7 @@ use model::{Manifest, Model};
 mod anchors;
 mod audit;
 mod changelog;
+mod design;
 mod id;
 mod output;
 pub use output::collect_output;

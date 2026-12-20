@@ -119,8 +119,26 @@ maintainer can still find the callers of the register itself.
 A list of entries can hide an entire file of introductory knowledge.
 For a design register, show the authored order, including areas without
 subjects. Keep unlisted files visible after the mapped ones so editing
-the map cannot hide a new area. Give the location of the map itself
-for readers who need the author’s directions.
+the map cannot hide a new area.
+
+#### What a reader already knows
+
+A contributor following a citation knows what prompted the lookup.
+The shared premise above the target may still change how they interpret
+it. A worker starting an assignment may also need to know how the project
+expects the whole record to be read. Use the reader’s entry point to
+choose what accompanies the answer.
+
+| Entry point | Context delivered |
+| --- | --- |
+| Discover one design register | Map opening, map location and organized inventory |
+| Follow a design citation | Map location and enclosing area and group titles and introductions, once each |
+| Receive a partition | All enclosing introductions once per reader, including the register opening as in `design@query@register-partitions` |
+
+Opening an area or group already gives its own introduction in the body.
+Keep navigation details available through the map. Repeating them on
+each lookup would make the reader scan directions to unrelated subjects
+each time they follow a citation.
 
 ### A tripwire guards no `rejected` entry `##tripwire-guards-no-rejected-entry`
 

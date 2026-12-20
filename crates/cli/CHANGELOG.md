@@ -21,7 +21,8 @@ Versions with no category and no class: 0.1.0.
   with `klarch partition design --bodies`.
 - New features, minor: Use `klarch show register@<component>@design` for the
   outline. Open an area with `design-area@<component>@<relative-name>` or a
-  group with `design-group@<component>@<slug>`.
+  group with `design-group@<component>@<slug>`. Design lookups include
+  enclosing area and group introductions and the map location.
 - New features, minor: preview retirement of generated register indexes with
   `klarch migration registers`. Repeat with `--apply` to remove clean
   committed listings. Inspect any files with local changes.
