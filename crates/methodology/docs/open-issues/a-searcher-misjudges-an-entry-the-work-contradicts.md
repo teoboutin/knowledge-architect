@@ -29,8 +29,10 @@ The instances, from this repository's retrospective workflow files:
   compared whole for a claim of absence, and four issue entries the review found stale or missing
   are repaired", on main, names `former principle plain-text-is-no-repair` as the reason of those
   tests, and the test `an_unanchored_path_shape_s_repair_offers_no_unchecked_form` in
-  `path@check@src/check/references.rs` cites it beside a whole comparison today; that this is the
-  head the searcher graded is an assumption, since an `unrelated` verdict writes no generated line;
+  `path@check@src/check/references/tests/paths.rs` now cites
+  `design@knowledge-architect@plain-text-is-no-repair` beside a whole comparison.
+  Which entry the searcher graded remains uncertain because an `unrelated`
+  verdict left no generated line.
 - the branch that built the record search's saved workflow, 2026-11-16, its standing answer on
   missed entries: the former rejected “work-divided-by-judgement”, a head then,
   decision “design-audit-checks-fit” and `former goal serves-one-kind-of-project`, graded
@@ -115,29 +117,21 @@ The suspected mechanism, in one sentence, an assumption: a searcher grades an en
 words of the draft, so an entry whose subject the draft does not name reads as `unrelated` or
 `respect` even where the draft's rule contradicts it.
 
-The retrospective's question on a missed entry tells a searcher's judgement from an entry or a
-part of the work that came after the search, per decision “retrospective-asks-about-missed-entries”,
-and only the last cause has an entry, `issue@orchestration@a-record-search-misses-what-is-added-after-it`.
+Separate a mistaken judgement from later additions to the work, covered
+by `issue@orchestration@a-record-search-misses-what-is-added-after-it`.
 
-A refuting stage run by the workflow on every search is a rejected design,
-rejection “verdicts-verified-in-the-workflow”; a shape that brings it back needs a new
-argument.
+The v0.12.0 agent-skills rejection “verdicts-verified-in-the-workflow”
+reports one trial in which cross-checkers disputed 16 of 430 verdicts.
+The three changes of design were apparent in the original searchers'
+reasons. That is a reason to preserve the explanation when passing on a
+result. It leaves open how often another reader would notice the problem.
 
-Re-entry point: a design discussion that changes how a searcher grades, or the bound of
-the former query decision `worklist-bound-is-40000-words`. An intake of a retrospective file that reports such
-a miss adds its instance here and is no re-entry point, since an intake's own work does not include
-this discussion.
+## What remains open
 
-## Why it matters
-
-`former goal records-reach-their-reader` asks that a recorded item reach the work it bears on, and
-the former query decision `worklist-bound-is-40000-words` states that no measurement of recall stands behind the
-bound, which real sessions measure. A miss by judgement that reaches no entry is read again only in
-the archived retrospective files, so the measurement the bound's head asks for is never assembled.
-
-## Possible resolution
-
-A discussion under skill “knowledge-architect-design” weighs the instances against the searcher's
-grading instructions, in agent “knowledge-architect-record-searcher”, and against the bound, and
-changes one of them, or rules that no change is worth its cost, the instances stated with the
-ruling.
+The old grading instructions and search budget have been retired.
+A reader can still receive a relevant entry and dismiss it because the
+draft never names the premise it challenges. When revisiting selection
+or review, distinguish material never offered from material available
+but misjudged. Compare the cases above with current work before
+assuming the same causes or restoring a second pass over every result.
+See `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
