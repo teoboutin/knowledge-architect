@@ -753,3 +753,26 @@ checkout behind. Refresh local main here before creating a worktree
 and after a merge. Keep the treatment of empty commits and references
 to branch commits in the Git guide, where authors need them before
 they prepare for review.
+
+## Finding a reference as the collection grows
+
+Q1035. The owner wants subdirectories for references, including worked
+technical solutions, general design techniques and project setup.
+Consider whether a reader would look by subject or by form. A worked
+example about testing belongs near the technique someone is trying to
+apply. Try grouping by subject, leaving the form to the title and
+description. Keep individual occasions for consultation visible in
+AGENTS.md while the collection is small.
+
+Today a catalog can name a nested source. The generated reference id
+is a single name. Try path segments in reference ids while preserving
+the project/ namespace for local publications. An addition names its
+target by the published path, so moving a page can require adopter
+changes. Check the upgrade mapping as well as links in the bundle and
+local additions. Leave existing paths available where moving a page
+would serve little purpose.
+
+Reconsider audit and retrospective as methods when designing those
+activities. A retrospective can start from a real experience and seek
+a better way to work, even without producing a report. Revisit the
+scope of audits with the owner before changing their guidance.

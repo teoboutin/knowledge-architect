@@ -608,16 +608,38 @@ Revisit the remaining local declaration when shared guidance is ready.
 
 #### Where to examine consequences
 
-Proposal for discussion. Separate discovering uses, judging their
-continued validity, maintaining the account and challenging the result
-independently. Try those questions during an ordinary change before
-introducing a new activity. For a retrospective investigation, entry
+Q1032–1034. Teach investigation of consequences as a general engineering
+technique. Follow the implications of changing an interface or a component
+boundary as well as a recorded claim. Design weighs the consequences,
+implementation can reveal more, and recording keeps the resulting account
+sound. Independent reviewers reconstruct the effects themselves. The
+author’s inventory can supplement their search. These are responsibilities
+across activities. For a retrospective investigation, entry
 may be through an apparently sound passage that contradicts a much
 older decision. A reader needs a way to follow the same question
 independently of a current proposal.
 
 Q1031. Recommending a gate is an ordinary design choice. Keep the
 specific decisions in `design@gates@recommended-gate-list`.
+
+#### How much of recording needs to travel with every design?
+
+Q1035 opens the composition question. Trial proposal. Try the split
+from the perspective of a contributor who reads investigation, design
+and recording together before any change, then discovers the need for
+a more specialised account.
+
+| Situation | What the method itself should enable | What a reader could seek out |
+| --- | --- | --- |
+| Discovering knowledge during a discussion | Recognise a useful problem, premise, observation or uncertainty. Choose a home and know which details to capture while available. | How to organise a survey or measurement for reuse and cite its supporting material. |
+| Writing an ordinary design subject | Recognise a complete explanation. Use the questions about the engineering problem and one complete example such as aligning measurements on a load event. | Compare several ways of explaining a failure, a tradeoff or a set of related choices. |
+| Growing the record | Recognise an independently useful explanation, shared premise or emerging area. Choose who owns it and connect it to its uses. | Work through a split, shared context, reading maps and the effects of moving an explanation. |
+| Revising an account | Check what its readers can still conclude and what to repair. | Follow an older claim through reorganisations and changed identities when today's links are insufficient. |
+
+Test the ordinary route without consulting a reference. A contributor
+should know how to record a straightforward change and recognise when
+the examples no longer suffice. Keep the distinctions that let someone
+notice that they face one of the more difficult cases.
 
 #### A citation can keep its destination and lose its authority
 
