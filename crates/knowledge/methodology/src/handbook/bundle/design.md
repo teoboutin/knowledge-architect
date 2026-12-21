@@ -601,6 +601,11 @@ lost from the plan or a claim about the result that the work cannot
 support. During a long discussion, give readers manageable portions
 and let them follow later corrections.
 
+When the owner signals that a substantial discussion is ending,
+[save the exchange](handbook:methods/record.md#save-the-discussion-while-you-have-it).
+An iterative session can leave as much worth preserving as one
+that hands a plan to another contributor.
+
 ## Choose how to carry the design into the work
 
 What will you learn by trying the proposal? How long will implementation

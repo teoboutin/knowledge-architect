@@ -28,6 +28,28 @@ when the transcript is unavailable. Checking a numbering scheme
 could establish neither the scope of consent nor the meaning of the
 answer. There is no prescribed syntax or separate audit of the numbers.
 
+#### When can we preserve the conversation?
+
+A new session may have the plan and its own journal but no access to
+the exchange that shaped the plan. A final reply can omit an assurance
+the owner received in a progress update. Keep intermediate messages in
+the conversation selection. A transcript records what the harness
+attributed to participants. It cannot certify what appeared on screen.
+Tool activity can help verify a claim separately.
+
+Use the end of substantial design work as the occasion to save the
+exchange. An autonomous handoff makes that moment apparent. During
+iteration the owner can signal that the session will end and leave
+time to save it. An abrupt interruption can still leave gaps. There
+is little reason to have contributors maintain a second transcript
+throughout the discussion.
+
+The history directory gives future investigators a place to search
+across changes in plan layout, even for work without a plan. When the
+exchange will be consulted alongside an active plan, keeping it with
+that plan can spare readers a search through history. Preserve one
+accessible copy and point subsequent reviewers to it.
+
 #### Why can different parts of a plan need different treatment?
 
 A document that helps participants compare proposals can still leave
@@ -159,6 +181,14 @@ shared by everyone involved. Challenge that premise against the
 project too. This distinction concerns the questions to answer.
 A cold reader can also examine the technical case.
 
+Technical feasibility leaves another question open. A sound change
+can still violate a commitment that the participants overlooked.
+Include that comparison in the plan reading. When the owner expects
+autonomous work, a question returned while they can still settle it
+can prevent an immediate stall at handoff. This favours early scrutiny
+of consequential choices without making the owner wait for every
+review to finish.
+
 The remaining history commands illustrate the risk of leaving
 commitments in supplementary material. The old porting instructions
 combined an owner agreement to learn from a particular implementation
@@ -179,6 +209,13 @@ disproves an assumption. Repeating an audit at each division risks
 spending effort on settled questions while a new doubt waits.
 Use the next action to identify what must hold and challenge doubtful
 premises where an error would change the work.
+
+A trial can disprove a standing claim before it leads to an
+implementation. If an archive omits missed readings, a claim that
+every export includes every scheduled row already fails. A claim
+limited to the live export can still hold. Leaving both corrections
+and proposals in the plan until delivery risks other contributors
+continuing to rely on a false premise even if the feature is abandoned.
 
 Planning covers picking up surveys and other work as well as code.
 Implementation points out where the actual interface can overturn

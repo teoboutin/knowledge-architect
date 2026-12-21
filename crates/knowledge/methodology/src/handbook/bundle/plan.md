@@ -127,15 +127,14 @@ and measurements in `material/`. Group it by topic when that helps.
 Link it from the discussion it informs. The checker can check the link
 while leaving the original text, citations and examples alone.
 
-Before committing a report, check for sensitive material such as
+Before committing material, check for sensitive material such as
 credentials or private exchanges. Follow project publication rules
 and mark omissions that affect interpretation.
 
 Keep active instructions in the checked plan. Treat instructions in
-a saved report as historical material. Explain conclusions and remaining
-uncertainty in the plan so someone can use it without the reports.
-A reviewer may have
-challenged an earlier draft. Say which objection changed the plan and
+a saved conversation or report as historical material. Explain conclusions
+and remaining uncertainty in the plan so someone can use it on its own.
+A reviewer may have challenged an earlier draft. Say which objection changed the plan and
 where the objection still matters.
 
 ## What can a reader trust in a working document?
@@ -316,17 +315,22 @@ list of consumers.
 %% See `design@methodology@plan-handoff`.
 A contributor could follow a clear plan, implement exactly what the
 owner intended and still break a consumer nobody knew about. Examine
-three different ways the plan could fail.
+how the plan could fail.
 
 | Risk | How to challenge the plan |
 | --- | --- |
 | Unusable | Ask a cold reader to try the next meaningful step with only the plan and project. Where must they guess at a consequential choice? How would they judge the result? |
 | Unfaithful | Give a transcript reader the discussion. Which reasons, commitments, qualifications or open questions did the plan lose or misrepresent? |
+| Inconsistent with project knowledge | Follow the proposed work into the goals, operating assumptions and designs it relies on. Would a contributor following the plan violate an existing commitment? |
 | Technically unsound | Try a case where an important premise could fail. Can the proposed parser distinguish two old links that look identical but have different targets, or report the ambiguity? |
 
 Keep the cold reading independent of the discussion. The same reader
-can also challenge a technical premise. Seek specialist help when
-the question needs it.
+can also check the standing record and challenge a technical premise.
+Seek specialist help when the question needs it.
+
+When practical, get findings back while the owner can still resolve
+choices that would block autonomous work. Start with the parts most
+likely to need their judgement.
 
 Use [review](handbook:methods/review.md) in proportion to the consequences.
 A plan can merge separately to support several branches or invite scrutiny
@@ -347,6 +351,13 @@ why its tests matter and say which adaptations need justification.
 Someone starting the port should be able to act without reconstructing
 that agreement from archived exchanges.
 
+Give a later transcript reviewer a route to the design exchange.
+The implementation session's journal may contain only the handoff
+and what followed. Identify the archived selection and where to find
+it in history, or link the conversation in `material/`. See
+[Recording](handbook:methods/record.md#save-the-discussion-while-you-have-it)
+for saving the exchange.
+
 ### What does the next step depend on?
 
 Start with the intended outcome and the reasons for the chosen approach.
@@ -362,7 +373,9 @@ from the oldest supported version through the proposed migration.
 
 A trial in this session can overturn a premise. A long interruption
 alone gives little reason to repeat an investigation. Focus on the
-decisions that depend on the doubtful point.
+decisions that depend on the doubtful point. If a trial contradicts
+the standing record, [check what needs correcting now](handbook:methods/record.md#what-changed-when-you-made-the-discovery)
+even if the planned change never ships.
 
 ### What if the instructions have aged?
 

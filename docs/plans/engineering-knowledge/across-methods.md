@@ -165,6 +165,22 @@ the owner while they are available when practical. If another session
 will continue the work, give it a route to the design exchange. Its own
 journal need not contain that discussion.
 
+Q1233–1236. Recording addresses a discovery that invalidates current
+knowledge. Planning adds the standing record comparison and recommends
+getting consequential questions back while the owner can answer them.
+Design and Recording identify when to preserve the discussion, including
+the owner's signal before an iterative session ends. Review and Planning
+point later readers to the exchange that actually informed the work.
+
+A conversation-only journal export of part of this discussion in a
+disposable project retained two intermediate agent updates around the
+owner's reply in order. Intervening tool bodies were absent. We checked
+the exported file in the history directory and again as a linked plan
+supplement. Both passed. This observation covers the local Codex trace.
+A synthetic Claude transcript also preserved intermediate text in the
+same message as a tool call and omitted the call and its result.
+The conversation view cannot prove display or recover missing messages.
+
 ### Authority · Who can now act?
 
 The [historical investigation](material/across/permission.md) found

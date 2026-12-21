@@ -114,6 +114,17 @@ important or make an incidental choice look binding.
 These are examples. A routine search command might add little. Unusual
 flags needed to reproduce a measurement can be essential.
 
+### What changed when you made the discovery?
+
+Compare the finding with the scope of the existing claim. If it
+disproves that claim today, correct the record promptly and check
+who relies on it. If the discrepancy is clear but the remedy is
+uncertain, open an issue. The finding matters even if you abandon
+the proposed work.
+
+If the claim still holds and only the planned change would invalidate
+it, update the account alongside that change.
+
 %% See `design@knowledge@design-subjects` and `design@methodology@explaining-design`.
 %% See `design@methodology@reuse-investigations`.
 ### Would readers use this knowledge as a collection of its own?
@@ -569,20 +580,40 @@ problem prompted the change? What did the owner actually agree to?
 Include enough of the question to interpret a short answer. For other
 work, choose evidence when reconstructing the sequence would be valuable.
 
-A [plan](handbook:methods/plan.md) can already hold the original
-investigation or review in `material/`. Leave it there with the
-question it addressed. Preserve the findings people will routinely
-depend on in the maintained record, including the reasons and limits
-they need. Someone using that record should not have to find an old
-report to learn whether the conclusion holds for their case.
+%% See `design@methodology@plan-lifetime`.
+### Save the discussion while you have it
 
-For exchanges you still need to archive, follow the procedure below.
-Use `{{command}} journal export --help` to select observations and native
-transcript ranges. Inspect the redacted result under the project's
-publication policy. Check attribution and flag gaps or later corrections.
-Commit the selection under .knowledge-architect/history/ and remove it
-in a later commit. Keep both commits through integration. If the project
-squashes changes, agree on a lasting location first.
+When the owner signals that a substantial discussion is ending,
+save the exchange while you still have access. For autonomous work,
+do this as you finish planning. When iterating together, do it before
+the session ends or you retire the working document.
 
-A historical exchange can explain how an idea arose. Preserve the reasons
-that still justify a choice in the maintained record itself.
+Use `{{command}} journal export --help` to select the discussion.
+With `--transcript --conversation`, the export focuses on the owner's
+and agent's messages. Leave tool calls and results out of this copy.
+Keep intermediate progress messages as well as questions, replies
+and corrections. An update can shape what the owner understands
+even when the final answer never mentions it.
+
+Inspect the redacted Markdown under the project's publication policy.
+Check attribution and flag consequential gaps. The transcript alone
+cannot prove what appeared on the owner's screen.
+
+### Where will a later reader find it?
+
+The export writes a README.md under .knowledge-architect/history/.
+For an archive, commit the selection there and remove it in a later
+commit. Keep both commits through integration. If the project squashes
+changes, agree on a lasting location first.
+
+If readers need the exchange while using a [plan](handbook:methods/plan.md),
+you can instead move that file into the plan's `material/` directory
+under a descriptive name. Link it from the relevant discussion.
+Keep original investigation and review reports there too. One copy
+of each is enough.
+
+A historical exchange can explain how an idea arose. Keep findings
+people routinely depend on in the maintained record, including the
+reasons and limits they need to judge whether a conclusion applies.
+Readers should be able to make that judgement without finding the
+original report.

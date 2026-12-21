@@ -225,7 +225,11 @@ Start with whether what the owner heard matches what happened.
 Then look for missing valuable knowledge.
 
 Give the reader the relevant conversation, including progress, corrections
-and qualifications. Use `{{command}} journal transcript --help` for native
+and qualifications. If another session designed the change, point to
+the archived exchange, the plan's `material/` or the original session.
+Check which discussion the reader can actually access.
+
+Use `{{command}} journal transcript --help` for native
 exchanges and `{{command}} journal list --help` to locate worker evidence.
 Separate tool activity, worker reports and injected context from the
 conversation. Identify gaps and uncertain attribution.
