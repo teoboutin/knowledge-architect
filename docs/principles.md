@@ -211,6 +211,15 @@ another mechanism handles them, or the remaining risk is worth accepting.
 Where the problem still matters, follow a concrete case through the
 replacement. Check that the intended result survives at the point of use.
 
+When replacing part of our methodology, distinguish the procedure
+from the responsibilities, reasoning and knowledge of available tools
+that it delivered. Follow each surviving need to the reader who has
+to act on it. Check when they learn it and whether they can tell what
+still binds. Decide explicitly which responsibilities to retire.
+A worktree command can be easy to rediscover once someone knows to
+look, yet removing the procedure can leave a session unaware that it
+shares its checkout with other contributors.
+
 For example, teaching readers how to interpret checked references during
 setup can look like a complete transfer of that material. A newcomer
 joining an established project may never run setup. Try following a

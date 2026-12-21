@@ -13,6 +13,13 @@ and required heading homes. File and directory registers need no placeholders. A
 contracts already kept with the API or design. Keep the root entry
 independent of worker selection per `design@check@shared-entry`.
 
+Point the adopter to the editable introduction and the project's
+regeneration command. A new project can have empty goals, and an
+existing project may already have prose to review. A nonempty file
+would tell us little about whether it describes the intended use.
+Ask at adoption and again when revisiting goals, when the answer
+is most likely to change.
+
 After writing the documents, run the same generation and checks as
 `check --fix`. Outside Git with `--vcs none`, stop before regeneration because both generation and checking need the Git listing per
 `design@git@failed-git-is-an-error`.

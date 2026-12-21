@@ -484,6 +484,25 @@ understand and do from the resulting text.
 
 ### What survives an edit?
 
+%% See `design@knowledge@experience-into-guidance`.
+Before replacing a procedure, recover what it helped someone do.
+A step can carry several things at once.
+
+| What might disappear? | How to check the replacement |
+| --- | --- |
+| A responsibility | Can the reader tell what they still owe, even if they choose a different technique? |
+| A way of reasoning | Try an unfamiliar case. What would help the reader recognise the risk and choose a response? |
+| Knowledge of a capability | Start with the problem alone. Would the reader discover the tool in time to use it? |
+
+For example, retiring a sequence of Git commands can also remove the
+only warning that two sessions editing the same checkout can commit
+each other's work. Try starting a second session. Does the new method
+still explain how both can work concurrently?
+
+Some problems disappear with the procedure. Decide which needs remain
+and where readers will meet them. Explain a deliberate change in what
+readers owe in the design account.
+
 Read a shortened passage without the original. Can a reader still
 recognise the occasion, apply the exceptions and understand why the
 order matters? Restore the lead that identifies who needs a list or

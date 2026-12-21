@@ -4,6 +4,12 @@ We develop methods and Rust tools for maintaining substantial software
 projects with agents. We use them here too. Treat defects in the checker,
 handbook or workflow as project findings.
 
+Keep the principal checkout available for concurrent sessions.
+Before the first edit, use this task's existing feature worktree or
+create one with `cargo klarch worktree feature <branch>`. Change to
+the directory printed on the first line and work there. This keeps
+each session's branch, index and uncommitted changes separate.
+
 Read [the repository guide](.knowledge-architect/guide.md) for Git,
 verification and where project knowledge lives. Use `cargo klarch` from
 the active feature checkout. For Rust changes also read
@@ -98,10 +104,6 @@ change, including documentation edits and repairs during review. Use
 them also when asked whether an existing design fits its purpose, even
 without a request to change it.
 
-Investigate before judging the scope. Decide what needs discussion
-with the owner while they can still shape and understand the result.
-Sometimes nothing needs discussion.
-
 Read each applicable method when its occasion arises. Reuse guidance
 still in context across activities. Return to it when circumstances
 change or after an interruption leaves it unclear.
@@ -114,6 +116,14 @@ change or after an interruption leaves it unclear.
 
 ## Essential responsibilities across activities
 
+- Investigate before judging the scope of a change or deciding how to act.
+- Involve the owner in consequential design choices while they can
+  still shape and understand the result. Sometimes investigation shows
+  that nothing needs discussion.
+- Preserve what future contributors will need to understand, use or
+  reconsider the work.
+- Verify the result against its intended use. Choose checks that can
+  expose the failures that matter here.
 - Obtain independent review of every contribution before integration.
 - Report consequential choices, limitations and unresolved concerns
   to the owner.

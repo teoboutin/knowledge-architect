@@ -125,6 +125,17 @@ optional. An imperative in an example or a suggested technique should
 leave the choice of technique open. Selecting a tool still commits the caller to that tool's
 operating conditions.
 
+#### What must be visible before choosing a technique?
+
+A list of required readings tells contributors where to look. Someone
+can read every chapter and still miss an obligation if the chapters
+leave its force unclear. Name the shared responsibilities together
+at entry, including reporting consequential choices and remaining
+uncertainty to the owner. A reader looking only at a list of review
+and reporting duties could take verification and preservation to be
+optional. Leave the choice of technique with the contributor where
+the project has no further requirement.
+
 #### Which requirements can arise together?
 
 Distinguish four sources of requirements.

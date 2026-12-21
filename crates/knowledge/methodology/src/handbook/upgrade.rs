@@ -41,7 +41,8 @@ pub fn upgrade(command: &str, existing: &str, legacy: Option<&str>) -> Result<So
     {
         return Err("inspect AGENTS.md before adoption. Move existing handbook syntax into a separate file and restore it in handbook-src/introduction.md after setup".into());
     }
-    let mut intro = format!("%% Introduce this project here. This source may be empty.\n{prose}");
+    let mut intro =
+        format!("%% Introduce the project, who uses it and what it helps them do.\n{prose}");
     let mut catalog = String::from("version = 2\n");
     let mut sources = Sources::new();
     if let Some(text) = legacy {
