@@ -346,6 +346,10 @@
 
 #### knowledge-architect-methodology
 
+- patch: Built-in reviewers now share ways to challenge
+  convincing evidence, investigate apparent defects and report what
+  the work withstood. Cold and transcript readers start from different
+  evidence before comparing interpretations.
 - patch: Normally keep substantive investigations, critiques
   and review reports in the plan's material directory. Keep later
   corrections distinct and preserve useful findings in maintained homes.

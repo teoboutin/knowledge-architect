@@ -452,6 +452,32 @@ state any limits on what can be checked. Routine gates belong with
 the implementer. Reviewers choose focused experiments. An expensive
 workspace run or paid delegation needs justification and authority.
 
+#### How can a reviewer get beyond initial agreement?
+
+An author and a reviewer can share a blind spot even if they work
+separately. Repeating the author's checks gives them a particularly
+good chance of doing so. Ask how the most convincing evidence of
+success could coexist with a consequential failure. This gives
+reviewers a way to start even when the change looks right.
+
+For example, the links from a plan can all resolve to the right
+reports while a contributor cannot tell which findings apply to the
+current proposal. Reconstructing every verdict could fix the ambiguity
+at the cost of making people reluctant to save any reports.
+
+Teach three directions in the shared reviewer brief. Inward scrutiny
+tests what was promised. Outward scrutiny looks for missed consequences.
+Challenging the grounds asks whether the expectation itself serves
+the intended use. Keep the third distinct so a reviewer can question
+a costly rule while still assessing conformance to it.
+
+A plausible failure can disappear on following it to the caller.
+Have reviewers investigate their own findings before presenting them
+as defects. Preserve important doubts they could not resolve. Ask
+what meaningful challenges the work withstood so the caller can
+distinguish initial agreement from examined confidence. An inventory
+of every attempted check would give little insight into their value.
+
 ### What should an independent reviewer know at the start? `##independent-judgement`
 
 If a reviewer is left to invent the criteria for success, a disagreement
@@ -465,6 +491,41 @@ they have tried to use the result.
 | The intended use, applicable requirements and standards of judgement | Share them so both parties can identify the same failure. |
 | The result as delivered, including explanations its readers receive | Examine it intact. Removing a useful explanation creates an artificial failure. |
 | The author's separate defence of the solution | Let the reviewer judge the result first. Compare reasons afterwards and follow disagreements into the evidence. |
+
+#### Why keep access to evidence that could influence a reader?
+
+For a cold reader, the discussion can reveal the premise that the
+document failed to communicate. For a transcript reader, that same
+discussion is the primary evidence. Give each role its starting
+question before the shared invitation to pursue leads. Teach readers
+to form an expectation independently before comparing interpretations.
+
+Keeping access lets readers resolve apparent discrepancies. Disabling
+a journal helper would still leave explanations in plans, commits or
+other reports. A caller could wrongly assume that a restriction had
+guaranteed a fresh reading. If exposure matters, have the reviewer
+explain the limit. A fresh reader can still be commissioned for the
+question that depends on first impressions.
+
+Let a reader use the project as the intended audience would. Finding
+a standard through a named reference can be ordinary work. Having to
+recover a decision from unrelated records can reveal a problem even
+when a skilled reviewer succeeds.
+
+#### What if the contribution changes its own standard?
+
+A proposed method can relax verification and appear to justify skipping
+the very check that would reveal its weakness. Conversely, insisting
+on every old condition could prevent an authorised change of purpose.
+Compare editions, recover the need the old rule addressed and establish
+the authority for changing it. Give reviewers this direction themselves.
+Advice to the dispatcher alone may never reach the reader.
+
+Keep the common guidance in the published roles. A contributor can
+inspect a complete role without reconstructing the dispatcher's reading.
+This repeats text in the handbook and can direct several readers towards
+the same example. Tailor the technique if readers start missing the
+questions their specialist openings were meant to uncover.
 
 #### What can a reviewer miss while checking correct statements?
 

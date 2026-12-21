@@ -1,3 +1,4 @@
+9dc623a9bff8bdb57fd302e5f0cdb470e86ad58a [methodology, plans] Keep substantive reports with the plan and recover the evidence behind the handbook
 e8bc47a42b87a1fa078f2cbad845f131fdc22842 [methodology, plans] Match verification of a documented tool to the claim at stake
 2fd0d5b86d315938df1046348959ed5771962b30 [methodology, plans] Teach investigators to challenge the selection behind a design or plan
 984ac37dbf675991efd2b2c81ec0a9a075c16f9f [claude, cli, methodology, orchestration, testing, plans] Show worker resources and offer journal access to investigators
