@@ -165,7 +165,12 @@ Split the check at incompatible changes to the checker.
 
 Local gates and CI check the contribution tree. Neither certifies every
 intermediate revision. A missed push check can therefore leave a bad
-message undetected. Rebuilding the checker at each revision would give
+message undetected. It can also leave a citation of a branch commit
+in the final tree. Only `commits` checks those identities against Git
+history, and a rebase merge changes them. See
+`design@check@branch-shas-are-refused`.
+
+Rebuilding the checker at each revision would give
 independent verification at a cost that grows with branch length and
 checker changes. We accept the gap here.
 

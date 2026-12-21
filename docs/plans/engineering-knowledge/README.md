@@ -24,6 +24,18 @@ branch after integration. The remaining subject reviews, Setup, Audit
 and smaller methods below still belong to this undertaking. Revisit
 requirements tied to integration below at the corresponding stage.
 
+The integration review traced a new contributor’s route from the
+introduction through a bounded history issue. Recheck rewritten messages
+before pushing. The other reviews traced creation and lookup and examined
+CI and preservation of evidence. Follow up on declaration context,
+marker order and migration diagnostics in the model issues.
+
+The original working branch exceeds GitHub’s rebase limit. Preserve its
+96 study revisions listed in the [revision list](material/revisions.txt)
+as individual endpoints when grouping work for contribution. Keep the
+original branch for comparison. Compare each endpoint by tree and title,
+including the study revision named below.
+
 ### Recover the shared design · Q1294–1331
 
 The [structural migration](recording.md) is complete. Principles and
@@ -290,7 +302,7 @@ response would reintroduce a problem. Retire obsolete machinery when the
 underlying concern is gone or better addressed elsewhere.
 
 During review compare what a contributor actually receives with what the
-design says they need. Before integration revisit the remaining areas,
+design says they need. Before retiring this plan revisit the remaining areas,
 including subjects outside the four main stages such as dynamic answers,
 implementation guidance and retrospectives. Check that the account as a
 whole supports the next redesign, including where the method stays as it
@@ -311,7 +323,9 @@ existing text.
 
 ## How we will work together
 
-Keep one branch through the four stages. Maintain this document during the
+Keep related iterations together on a branch until an integration
+checkpoint. Resume the next stage from the integrated tree.
+Maintain this document during the
 discussion. Apply settled prose while the reasons are fresh and read the
 result in its delivered surroundings. Reopen choices when the text exposes
 a difficulty. Decide implementation details of code changes before building.
@@ -330,7 +344,7 @@ adds little to that judgement.
 Use a cold reader to test what someone can do from the delivered material
 alone. Separately compare consequential conclusions with the relevant
 owner exchanges while the scope is manageable. Keep later choices open.
-Before integration examine the combined experience, including whether a
+At each integration checkpoint examine the combined experience, including whether a
 newcomer can find and use the methods. Transfer durable knowledge and
 unresolved leads before retiring this document.
 
