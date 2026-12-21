@@ -172,7 +172,7 @@ appropriate while a broader explanation remains tentative.
   could rediscover without us. The earlier observations identify risks,
   not a measured improvement from the proposed method.
 
-Keep the general questions in the former principle *preserve-knowledge-for-future-decisions*
+Keep the general questions in `design@knowledge@preserving-understanding`
 and `design@methodology@partition-by-argument` in view. Revisit the
 recording method, principles, maintained rationale and issue guidance
 together. Apply to touched subjects as we go.
@@ -246,3 +246,21 @@ The later reports challenge successive drafts from different perspectives.
 | How should we explain it? | [Exposition](material/recording/exposition-history.md) | [Reading the method](material/recording/exposition-reader.md) | [Reasons](material/recording/exposition-record.md) |
 | What belongs together? | [Boundaries](material/recording/exposition-boundary-history.md) | [Shared premises](material/recording/exposition-boundary-cold.md) | [Reasons](material/recording/exposition-boundary-record.md) |
 | What should a citation convey? | [Routes](material/recording/exposition-routes-history.md) | [Following citations](material/recording/exposition-routes-cold.md) | [Reasons](material/recording/exposition-routes-record.md) |
+
+### Reviewing the switch
+
+The [independent comparison](material/recording/switch/knowledge.md)
+found the subject identities, reading order, inherited introductions and
+reliance endpoints intact. The original probes compare
+[subjects](material/recording/switch/cmp.py),
+[context](material/recording/switch/context.py) and
+[remaining differences](material/recording/switch/residual.py).
+They refer to the two revisions reviewed before any history rewrite.
+
+The reviewer also followed the CLI README in a new project and lost
+a handwritten assumption on regeneration. The notice on the file
+could not compensate for instructions sending an author there.
+We corrected the destination in the README and the heading level in
+the recording method. Old directory entries now lead to declarations
+in design. Inspect introductions separately when migrating. Ordinary
+prose can carry important context without a recognisable marker.

@@ -238,8 +238,8 @@ nor a reading order.
 | Common question | Several choices make sense together. | Which tree should a pre-commit check examine? |
 | Principle or observation | The reasoning transfers to several situations. | A successful build tells us little about which inputs it used unless we can identify them. |
 
-Each subject needs at least one internal heading at level four to
-six. Choose the wording and order to suit the explanation.
+Give every design subject at least one internal heading. Start sections
+at level three. Choose the wording and order to suit the explanation.
 
 Read the title and internal headings alone. Can a reader anticipate
 the answer well enough to choose what to read? If a title suggests

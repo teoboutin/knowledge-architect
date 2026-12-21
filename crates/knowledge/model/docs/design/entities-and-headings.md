@@ -89,10 +89,10 @@ names and their directories can use one segment.
 
 ### When a single word can name a collection
 
-Area and group names can use a single segment. Check their explicit
-references without treating every use of a word like “execution” as
-a potential bare identifier. Area and group names share one namespace
-per component under `design@knowledge@design-navigation`.
+Each segment of an area path can use a single word. Check explicit
+citations without treating every use of a word like “execution” as
+a potential bare identifier. The complete path distinguishes areas
+with the same final name under `design@knowledge@design-navigation`.
 
 ### Why distinguish an entry from an ordinary word?
 

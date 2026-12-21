@@ -146,11 +146,22 @@ impl<'a> Foundations<'a> {
             DeclarationKind::Principle => "Design principles",
             DeclarationKind::Assumption => "Operating assumptions",
         };
-        let introduction=match kind {
-            DeclarationKind::Principle=>"Use these principles to judge recurring choices. Explain what outweighs a principle when departing from it. Reconsider its scope if exceptions recur or its reasoning breaks down.",
-            DeclarationKind::Assumption=>"Check which conditions your work depends on. Distinguish conditions needed for correctness from common situations that influenced a choice. Revisit dependent designs when a condition changes.",
+        let introduction = match kind {
+            DeclarationKind::Principle => {
+                "Use these principles to judge recurring choices. \
+                Explain what outweighs a principle when departing from it. \
+                Reconsider its scope if exceptions recur or its reasoning breaks down."
+            }
+            DeclarationKind::Assumption => {
+                "Check which conditions your work depends on. \
+                Distinguish conditions needed for correctness from common situations \
+                that influenced a choice. Revisit dependent designs when a condition changes."
+            }
         };
-        let mut out=format!("# {title}\n\n{introduction}\n\nDeclared applications show direct reliance. Authors may leave reliance implicit.\n");
+        let mut out = format!(
+            "# {title}\n\n{introduction}\n\nDeclared applications show direct reliance. \
+             Authors may leave reliance implicit.\n"
+        );
         let mut previous = None;
         for p in &self.declarations {
             let d = p.declaration;

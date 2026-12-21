@@ -34,7 +34,8 @@
 - major: Read design through `Entities::subjects`. Use
   `SubjectInspection::dependencies` for direct reliance, and
   `Foundations::read` for project-wide declarations and applications.
-  Reserve area citation kinds for navigation.
+  Rename anchors and custom registers using reserved
+  citation kinds such as `design-area` or the retired `design-group`.
 - major: Use register inventories for on-demand listings. The former
   `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
   retired. `generated_paths` excludes reserved `register_index_paths`.
@@ -95,7 +96,8 @@
 - major: Repair invalid or ambiguous design subject identifiers
   before dispatch. Preview the selected subjects and their shared introductions
   with `klarch partition design --bodies`.
-- major: Move design into docs/design/ with a README.md map
+- major: Move design in the same commit as the version pin.
+  Use docs/design/ with a README.md map
   at every level. Give subjects level-two headings ending in `subject:<id>`.
   See the worked migration in the checker README. Only missing internal
   design headings can wait under `legacy-records = true`. Locate these
@@ -104,8 +106,9 @@
   subjects that explain them. Use level-three headings ending in
   `principle:<id>` or `assumption:<id>`. Reserve both kind names.
   Describe applicability in prose. Replace final reliance lists with
-  direct reliance bullets at their point of use. Preserve authored
-  originals and move them aside before generating docs/principles.md
+  direct reliance bullets at their point of use. In that same upgrade commit, inspect both single files and
+  any docs/principles/ or docs/assumptions/ directories, including their
+  introductions. Move originals aside before generating docs/principles.md
   and docs/assumptions.md. Check both readings and incoming citations.
 - major: migrate plans in the first upgrade commit even with
   `legacy-records = true`. The old layout and item kinds have retired.

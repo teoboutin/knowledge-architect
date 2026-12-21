@@ -381,11 +381,10 @@ from silently consuming that path as a description.
   In a nested project also protect these paths at the repository root.
   Keep .knowledge-architect/methodology.toml visible to Git.
 - **The documents start without entries.** Supply the project's goals with
-  the owner. The generated reading copies start empty.
-  Record premises shared by several decisions there. For any heading
-  register, an existing home directory takes priority over creating a
-  new single file. Where neither a README.md nor the single file exists,
-  the directory gains its README.md. Inspect any existing material before
+  the owner. Declare shared premises and principles in the design
+  subjects that explain them. Edit those subjects to update the generated
+  reading copies. For the goals register, an existing directory receives
+  a README.md if needed. Inspect any existing material before
   adopting it. Check that the enabled harnesses discover the root instructions.
   If Claude loads a separate CLAUDE.md, import AGENTS.md from it. Check for
   AGENTS.override.md in Codex and verify that the introduction fits the

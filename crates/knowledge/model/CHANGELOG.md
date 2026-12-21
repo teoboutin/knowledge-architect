@@ -26,7 +26,8 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: Read design through `Entities::subjects`. Use
   `SubjectInspection::dependencies` for direct reliance, and
   `Foundations::read` for project-wide declarations and applications.
-  Reserve area citation kinds for navigation.
+  Rename anchors and custom registers using reserved
+  citation kinds such as `design-area` or the retired `design-group`.
 
 - Migration, major: Use register inventories for on-demand listings. The former
   `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have

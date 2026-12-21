@@ -271,7 +271,7 @@ fn every_ordered_pair_of_kinds_may_rely() {
          ### Assumption source `assumption:assumption-source`\n\n{reliances}"
     );
     let grounding = format!(
-        "# Runs\n\n## Grounding base `subject:grounding-base`\n\n### Seen\n\nIt.\n\n\
+        "# Runs\n\n## Grounding base `subject:grounding-base`\n\n### During calibration `tag:applicability`\n\nIt.\n\n\
          ## Grounding source `subject:grounding-source`\n\n### Seen\n\n{reliances}"
     );
     let project = sandbox(
@@ -287,6 +287,21 @@ fn every_ordered_pair_of_kinds_may_rely() {
     );
     run(&project, &["generate"], 0);
     run(&project, &["check"], 0);
+    for source in ["principle@principle-source", "assumption@assumption-source"] {
+        let reading = run(&project, &["show", source], 0);
+        let (_, details) = reading
+            .split_once("Direct grounding premises")
+            .expect("direct context");
+        assert!(
+            details.contains("Applicability — During calibration"),
+            "{details}"
+        );
+        assert!(
+            details.contains(&format!("Used by `{source}`\n")),
+            "{details}"
+        );
+        assert!(!details.contains("Used by `design@"), "{details}");
+    }
     for target in targets {
         let out = run(&project, &["show", target], 0);
         let bullet = format!("- `relies-on` `{target}`");

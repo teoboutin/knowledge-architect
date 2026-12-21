@@ -32,7 +32,11 @@ a separate question in
 
 Use the same destinations and bytes in `cargo klarch generate`,
 `generate --staged`, `check --fix`, the history hook and verification.
-This includes the handbook, assembled changelog and extension files.
+This includes the handbook, assembled changelog, principle and assumption
+reading copies and extension files. Apply the same ownership check to
+the reading copies in every writer. A history rewrite can encounter a
+handwritten register at a path the current revision generates. See
+`design@model@foundations-read-typed`.
 Keep retired listings out of all writers, including history replay.
 For extension outputs, the extension
 names their paths before the walk and renders their bytes when prepared, and the writer and the
