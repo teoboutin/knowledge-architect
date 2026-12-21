@@ -23,32 +23,14 @@ Versions with no category and no class: 0.1.0.
   `Component` or `LocationDecl`. The implicit root has an empty
   description. Use `Components::outline` for containment order.
 
-- Migration, major: Include `last` on `DesignSubject` and `list_items` on
-  `Parsed`. Read explicit dependencies and their explanations with
-  `table::direct_reliances` before resolving their targets. For recursive
-  registers use `SubjectInspection::dependencies` and check the register
-  result for structural problems.
-
-- Migration, major: Include `declaration` when constructing a
-  `table::DesignHeading`. Use `DesignSubject::declaration_at` to identify
-  the principle or assumption enclosing a line of the subject.
-
-- Migration, major: Handle `EntityFinding::MisplacedDesignMarker` and
-  `EntityFinding::UnexpectedAreaTitle`. Include `navigation` and
-  `misplaced` when constructing a `DesignRegister` and `unexpected_titles`
-  when constructing a `DesignArea`.
+- Migration, major: Read design through `Entities::subjects`. Use
+  `SubjectInspection::dependencies` for direct reliance, and
+  `Foundations::read` for project-wide declarations and applications.
+  Reserve area citation kinds for navigation.
 
 - Migration, major: Use register inventories for on-demand listings. The former
   `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
   retired. `generated_paths` excludes reserved `register_index_paths`.
-
-- Migration, major: Reserve `design-area` and `design-group` for citations
-  to design collections. Rename anchors or registers using these names.
-  Handle the new `EntityFinding` variants `InvalidDesignName`,
-  `SharedDesignName`, `UnknownTag` and `RepeatedTag` in exhaustive matches.
-
-- Migration, major: Include the map opening in the new `introduction`
-  field when constructing a `DesignRegister`.
 
 ## 0.11.0
 

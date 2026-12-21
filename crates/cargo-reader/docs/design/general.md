@@ -1,11 +1,9 @@
-# Design — cargo-reader
+# Reading Cargo
 
-How the `cargo-reader` crate reads Cargo's formats, and why. Each level-three heading is one
+How the `cargo-reader` crate reads Cargo's formats, and why. Each level-two heading is one
 decision with its standing argument.
 
-## Reading Cargo `group:reading-cargo`
-
-### A failure of Cargo, or a text or an output the reader cannot read, is an error carrying the reason, never an empty answer `##failed-cargo-is-an-error`
+## A failure of Cargo, or a text or an output the reader cannot read, is an error carrying the reason, never an empty answer `subject:failed-cargo-is-an-error`
 
 `read_manifest` returns an error for a text that is no TOML, a `[package]` with no `name` that is a
 string, and a field it refuses, per `design@cargo-reader@a-field-is-refused-by-its-type`;
@@ -16,11 +14,9 @@ named in prose, since no checked form names a Rust item, per
 `design@check@failed-git-or-cargo-is-an-error`, whose argument defeats the rival of these functions,
 an empty answer on a failure.
 
-**Relies on:**
+- `relies-on` `design@check@failed-git-or-cargo-is-an-error`
 
-- `design@check@failed-git-or-cargo-is-an-error`
-
-### A field of a manifest is refused by the type of its value alone, never by a combination of fields or of values `##a-field-is-refused-by-its-type`
+## A field of a manifest is refused by the type of its value alone, never by a combination of fields or of values `subject:a-field-is-refused-by-its-type`
 
 `read_manifest` refuses a field it reads whose value has a type Cargo refuses for it, each type as
 `grounding@cargo-reader@package-fields` records it, and reads a table whose `workspace`
@@ -38,11 +34,9 @@ whatever Cargo its caller runs, the premise that
 whatever its value, so a manifest Cargo accepts is never refused for a field no caller asked about.
 These items are named in prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`.
 
-**Relies on:**
+- `relies-on` `design@cargo-reader@a-manifest-is-read-as-written`
 
-- `design@cargo-reader@a-manifest-is-read-as-written`
-
-### A manifest is read as it is written, with no default of Cargo's applied `##a-manifest-is-read-as-written`
+## A manifest is read as it is written, with no default of Cargo's applied `subject:a-manifest-is-read-as-written`
 
 Each field of `Package` but its `name`, which Cargo requires as a string, is `Absent`, `Set` to
 the value the manifest writes, or `Workspace` for a table whose `workspace` is `true`; no default of
@@ -58,7 +52,7 @@ same manifest was refused. What Cargo makes
 of the facts, such as whether it would publish a package, is the caller's, read from the same
 grounding file.
 
-### A `[project]` table is read as the package where the manifest holds no `[package]`, as Cargo reads it `##project-table-read-as-the-package`
+## A `[project]` table is read as the package where the manifest holds no `[package]`, as Cargo reads it `subject:project-table-read-as-the-package`
 
 `read_manifest` reads a `[project]` table, the older name of `[package]`, as the package of a
 manifest that holds no `[package]`, and reads `[package]` where both are written, as Cargo 1.98
@@ -73,12 +67,10 @@ project it does not own. Cargo's refusal of `[project]` under
 the 2024 edition depends on a second field, `edition`, so the read takes no account of it, per
 `design@cargo-reader@a-field-is-refused-by-its-type`.
 
-**Relies on:**
+- `relies-on` `design@cargo-reader@failed-cargo-is-an-error`
+- `relies-on` `design@cargo-reader@a-field-is-refused-by-its-type`
 
-- `design@cargo-reader@failed-cargo-is-an-error`
-- `design@cargo-reader@a-field-is-refused-by-its-type`
-
-### The caller finds the workspace's manifest, so the read of a manifest touches no file `##the-caller-finds-the-workspace-manifest`
+## The caller finds the workspace's manifest, so the read of a manifest touches no file `subject:the-caller-finds-the-workspace-manifest`
 
 `read_manifest` takes a manifest's text, and `Package::inherit` the `[workspace.package]` of the
 workspace's manifest, which the caller finds, as Cargo finds it by `package.workspace` or by a

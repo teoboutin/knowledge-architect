@@ -37,22 +37,27 @@ skip-files = []
     ] {
         write(file, "# Empty\n")
     }
-    write("docs/design/README.md", "[z](z.md#topic)\n[a](a.md)\n");
-    write("docs/design/a.md", "### Alpha `##alpha-head`\n");
+    write(
+        "docs/design/README.md",
+        "# Map\n\n- `design-area@zeta@z`\n- `design-area@zeta@a`\n",
+    );
+    write(
+        "docs/design/a.md",
+        "# A\n\n## Alpha `subject:alpha-head`\n\n### Root `principle:root-rule`\n\n### Premise `assumption:a-premise`\n",
+    );
     write(
         "docs/design/z.md",
-        "### Two `##zulu-two`\n\n### One `##zulu-one`\n",
-    );
-    write(
-        "docs/principles.md",
-        "### Root `##root-rule`\n\n**Applies to:**\n\n- `*`\n",
-    );
-    write(
-        "docs/assumptions.md",
-        "### Premise `##a-premise`\n\n**Applies to:**\n\n- `*`\n",
+        "# Z\n\n## Two `subject:zulu-two`\n\n## One `subject:zulu-one`\n",
     );
     write("docs/rejected.md", "### Other `##other-way`\n");
-    write("alpha/docs/design.md", "### Child `##child-head`\n");
+    write(
+        "alpha/docs/design/README.md",
+        "# Map\n\n- `design-area@alpha@child`\n",
+    );
+    write(
+        "alpha/docs/design/child.md",
+        "# Child\n\n## Child `subject:child-head`\n",
+    );
     write("alpha/docs/tripwires.md", "## Watch `##child-watch`\n");
     write("docs/tripwires.md","## Z `##z-watch`\n`design@zeta@missing-head`\n## A `##a-watch`\n`design@zeta@zulu-one` and `principle@root-rule` and `assumption@a-premise` and `rejected@zeta@other-way`\n");
     for args in [&["init", "-q"][..], &["add", "-A"]] {
@@ -62,10 +67,8 @@ skip-files = []
     (dir, manifest)
 }
 
-/// Manifest component order, README link order and heading order all matter, and the
-/// assumptions follow the principles in the design-record inventory. Mutation checked in
-/// `audit_inventory`: `ASSUMPTION_REGISTER,` removed from the list of registers; caught.
-/// Mutation probe removes the directory link rank.
+/// Manifest component order, area map order and heading order all matter.
+/// Embedded declarations are read with their host subject.
 #[test]
 fn design_order() {
     let (dir, m) = fixture();
@@ -76,19 +79,18 @@ fn design_order() {
             "design@zeta@zulu-two",
             "design@zeta@zulu-one",
             "design@zeta@alpha-head",
-            "principle@root-rule",
-            "assumption@a-premise",
             "rejected@zeta@other-way",
             "design@alpha@child-head"
         ]
     );
-    assert_eq!(rows[1].1, "docs/design/z.md:3");
+    assert_eq!(rows[1].1, "docs/design/z.md:5");
     std::fs::write(
         dir.path().join("docs/design/README.md"),
-        "- `design-area@zeta@z`\n- `design-area@zeta@a`\n",
+        "# Map\n\n- `design-area@zeta@a`\n- `design-area@zeta@z`\n",
     )
     .unwrap();
-    assert_eq!(rows, audit_inventory(&m, &[], "design-record").unwrap());
+    let rows = audit_inventory(&m, &[], "design-record").unwrap();
+    assert_eq!(rows[0].0, "design@zeta@alpha-head");
 }
 
 /// Every watch remains visible, including those with no surviving guard, and a watch names a
@@ -102,16 +104,20 @@ fn guarded_entries() {
     assert_eq!(rows[0].0, "tripwire@alpha@child-watch");
     assert!(rows[0].1.contains("no guard identified"));
     assert_eq!(rows[1].0, "tripwire@zeta@a-watch");
-    assert_eq!(rows[1].1,"docs/tripwires.md:3 — guarding design@zeta@zulu-one at docs/design/z.md:3, principle@root-rule at docs/principles.md:1, assumption@a-premise at docs/assumptions.md:1");
+    assert_eq!(rows[1].1,"docs/tripwires.md:3 — guarding design@zeta@zulu-one at docs/design/z.md:5, principle@root-rule at docs/design/a.md:5, assumption@a-premise at docs/design/a.md:7");
     assert!(rows[2].1.contains("unresolved"));
 }
 
-/// A missing slug cannot quietly narrow the corpus. Mutation probe
+/// A missing subject identifier cannot quietly narrow the corpus. Mutation probe
 /// removes the complete-model gate.
 #[test]
 fn malformed_heading() {
     let (dir, m) = fixture();
-    std::fs::write(dir.path().join("docs/design/a.md"), "### Missing slug\n").unwrap();
+    std::fs::write(
+        dir.path().join("docs/design/a.md"),
+        "# A\n\n## Missing identifier\n",
+    )
+    .unwrap();
     assert!(audit_inventory(&m, &[], "design-record")
         .unwrap_err()
         .contains("incomplete"));

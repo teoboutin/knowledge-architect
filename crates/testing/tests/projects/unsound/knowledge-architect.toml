@@ -1,17 +1,17 @@
 # WHAT THIS MOCK EXERCISES, for `klarch`: the phase gate. It carries one planted defect
 # per assertion of the first phases that read the tree — a declared path that is not there, a
-# missing heading home, the retired file shape of a file register, a location whose home is
-# absent, a file the walk cannot read as text, a heading markdown reads and the checker does not,
+# missing heading home, the retired file shape of an issue home and of a design home, a file the walk cannot read as text, a heading markdown reads and the checker does not,
 # a goals home in the Component `the-widget`, which holds a goal, though the root alone carries
 # the register, and the plans layout's: a file outside both homes, misnamed milestones and specs,
 # a spec file and a slice file where a plan document is a directory, and a search/ holding other
 # than `.txt` files
 # — and, behind them, the definition-site defects
-# of the entity table: a slug defined twice, one at a level its register does not declare, one
-# at the head of a plain line, one in a table cell, one outside every register home, one in the
-# middle of a line, a heading at its register's level with no slug, an entry id no reference
-# can spell, the slug of that goal, written in a file that is no register home, and a live item
-# reusing the id of an item a harvested slice defines. A run over
+# of the entity table. In the goals home: a slug defined twice, one at a level its register does
+# not declare, one at the head of a plain line, one in a table cell and a heading at its
+# register's level with no slug. Elsewhere: a slug outside every register home, one in the
+# middle of a line, an entry id no reference can spell, the slug of that goal, written in a file
+# that is no register home, and a live item reusing the id of an item a harvested slice defines.
+# In the design home, the defects of a map, of a subject and its headings, and of a premise. A run over
 # it stops at phase 2 and prints those findings; the tests in
 # `path@testing@tests/model_over_mocks.rs` reach the phase-3 defects by calling the entity table
 # directly. The phase-4 defects, one per check, are `planted`'s, which is
@@ -25,12 +25,20 @@ checker-version = "fixture"
 name = "unsound"
 components = [{ path = "parts/the-widget", description = "Exercise the-widget records" }]
 
-# PLANTED: a location missing both its issue and design homes. A location carries the registers it
-# declares, so the missing home is a finding against the location rather than a silent gap.
+# PLANTED: a location missing the home of every register it declares. A missing heading home stops
+# phase 2, a missing design map is a finding of phase 3, and a missing issue home is none.
 [locations.agent-config]
 description = "Exercise agent-config records"
 path = "agent-config"
-registers = ["issue", "design"]
+registers = ["issue", "design", "note"]
+
+# A declared heading register, whose home a location that names it owes. The built-in heading
+# registers a location can carry are retiring, and one with no home is dropped.
+[registers.note]
+scope = "opt-in"
+shape = "heading"
+dir = "decisions"
+level = 2
 
 [walk]
 skip-dirs = []

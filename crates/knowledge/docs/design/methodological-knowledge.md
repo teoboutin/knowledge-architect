@@ -9,7 +9,7 @@ that preserves what the project learns. When someone overlooks
 a method, use `design@knowledge@where-knowledge-was-lost` to distinguish
 a missing explanation from a failure to discover or apply it.
 
-### How project experience can teach a way of working `##experience-into-guidance`
+## How project experience can teach a way of working `subject:experience-into-guidance`
 
 A principle can serve two purposes. It records something a particular
 project has learnt, and it helps a contributor decide how to act in a
@@ -18,7 +18,7 @@ occasion and understand enough of the reason to judge an exception.
 Someone questioning it may need the original problem, evidence and
 alternatives.
 
-#### How far does the lesson travel?
+### How far does the lesson travel?
 
 | What we have | What to establish before taking it further |
 | --- | --- |
@@ -31,7 +31,7 @@ These are possible uses of experience. A useful explanation may never
 warrant a general recommendation. Seeing the same choice repeatedly
 can suggest a question without establishing why anyone should repeat it.
 
-#### What is left when we retire the activity?
+### What is left when we retire the activity?
 
 A prescribed form creates opportunities for mistakes that disappear
 when we remove the form. It can also reveal which help a reader needs
@@ -56,7 +56,7 @@ can change the investigator's judgement. Give that question back
 to the person responsible for the judgement. The incidents leave
 open which help would work best in a new setting.
 
-#### When a useful technique turns into a burden
+### When a useful technique turns into a burden
 
 An author can mistake success in one situation for a reason to require
 the technique everywhere. Subsequent exceptions can make it hard to
@@ -73,7 +73,7 @@ a way to generate alternatives and see what would favour one.
 Demanding a single prescribed action would rule out useful guidance
 for that second reader.
 
-### Can our own use reveal what the handbook fails to teach? `##learning-from-our-own-use`
+## Can our own use reveal what the handbook fails to teach? `subject:learning-from-our-own-use`
 
 We develop knowledge-architect using the methodology we ship. A
 contributor here can receive the same advice twice, once in the
@@ -95,7 +95,7 @@ whether the investigation method alone made that choice clear.
 | What should a contributor recognise and do when that problem arises? | The shared instructions readers encounter on that occasion |
 | What further judgement must someone exercise when developing knowledge-architect? | A local principle if that judgement recurs across choices here |
 
-#### Distinguish local guidance from what our shared methods should teach `principle:additional-local-choice`
+### Distinguish local guidance from what our shared methods should teach `principle:additional-local-choice`
 
 Imagine a contributor who follows our shipped methodology perfectly.
 What further guidance would change how they design knowledge-architect?
@@ -115,7 +115,7 @@ an optional reference can lose the effect of a principle everyone read.
 Keep the reason for requiring something clear without turning every
 useful technique into a requirement.
 
-#### What can be lost when guidance moves?
+### What can be lost when guidance moves?
 
 Compare what a reader would do before and after the move. Even a
 verbatim copy can change the effect of an instruction.
@@ -134,7 +134,7 @@ method can leave the person doing the work unaware of it. If the
 responsibility itself deserves reconsideration, decide that explicitly
 and explain why. Moving the words alone should not settle the question.
 
-#### A clear instruction can quietly change who decides
+### A clear instruction can quietly change who decides
 
 An instruction allowed contributors to fix unrelated mistakes when
 the diff established the correction and no behaviour, decision or
@@ -151,7 +151,7 @@ Losing an exception can also take discretion away. Give authors and
 independent reviewers both questions. Whether the old limit still
 serves the project is a separate design choice.
 
-#### When both uses survive
+### When both uses survive
 
 A reviewer needs to distinguish an actual defect from a challenge to
 the criterion used to judge it. Teach that distinction to reviewers.
@@ -167,7 +167,7 @@ our familiarity with the implementation and help from the owner.
 Removing duplicate instructions eliminates one source of confusion.
 It cannot make us representative of every adopting project.
 
-### What relationships will a reader infer from the presentation? `##presentation-and-meaning`
+## What relationships will a reader infer from the presentation? `subject:presentation-and-meaning`
 
 A reader can reasonably treat the opening of a paragraph as the condition
 for everything that follows. In our authoring method a paragraph opened
@@ -177,7 +177,7 @@ could easily skip the review directions. The owner found it difficult to
 identify what the paragraph asked them to do. We do not know how often
 agents would misread it.
 
-#### When do instructions belong together?
+### When do instructions belong together?
 
 Ask when a reader would use each direction. If one applies on its own,
 give that reader a way to find it without first recognising the other
@@ -195,7 +195,7 @@ to infer why one event follows another. Use the relationship a reader
 needs to recover to choose the form. This applies to reports and owner
 discussions as well as standing instructions.
 
-#### What claims does a form invite?
+### What claims does a form invite?
 
 The owner recalls contributors giving goals a retirement condition
 because a table asked when each kind of knowledge leaves the record.
@@ -209,7 +209,7 @@ For finding knowledge, asking when to reconsider it gives readers a
 reason to return even to a goal the project already meets. Keep the
 specific conditions for closing issues with issue guidance.
 
-#### What can we afford to shorten?
+### What can we afford to shorten?
 
 Extra procedure and explanation have different costs. Removing an
 unnecessary step can also remove the exceptions and coordination that
@@ -224,14 +224,14 @@ something they need. Check the actual route and the material available
 through it. A presumed capacity of one harness makes a poor target for
 writing guidance that must work in many settings.
 
-### What makes guidance worth providing? `##value-of-guidance`
+## What makes guidance worth providing? `subject:value-of-guidance`
 
 Information about an upstream issue can become obsolete without a
 single change here. Why should every session read about it? Asking
 what an agent would do differently can expose a genuine problem with
 putting that information in the project introduction.
 
-#### Which choice are we making?
+### Which choice are we making?
 
 | Question | Unit of judgement | What the upstream example leaves open |
 | --- | --- | --- |
@@ -245,7 +245,7 @@ can give someone the confidence to recognise an exception. Readers who
 can choose a technique have particular reason to understand why it
 works. They may need to decide when to decline it.
 
-#### How can a rule meant to limit procedure encourage more of it?
+### How can a rule meant to limit procedure encourage more of it?
 
 Read the need test used by the agent-configuration skill with
 `git show v0.12.0:crates/agent-skills/fragments/admission-need-test.md`.
@@ -273,7 +273,7 @@ It tells us neither whether that deletion harmed a reader nor how often
 the standard led authors to impose duties. See
 `design@knowledge@presentation-and-meaning` for the risk to meaning.
 
-#### How can offering advice come to narrow the reader's choices?
+### How can offering advice come to narrow the reader's choices?
 
 Three pressures can reinforce one another. Each addresses a real
 problem in isolation.
@@ -292,7 +292,7 @@ optional. The distinction between responsibilities, guidance and
 capabilities in `design@methodology@configured-workflow` lets authors
 help with a choice while keeping it open.
 
-#### How much justification does a change deserve?
+### How much justification does a change deserve?
 
 The owner reported seeing a mutation applied to Cargo.toml and
 questioned its purpose. The general concern is that requiring a mutation
@@ -305,7 +305,7 @@ burden, the stronger the case for imposing them needs to be.
 See `design@knowledge@experience-into-guidance` for the risk of
 generalising from one use.
 
-#### Which cost would the proposed edit reduce?
+### Which cost would the proposed edit reduce?
 
 An author looking for a shorter handbook can accidentally make the
 work more expensive. A single sentence can require every contributor
@@ -323,7 +323,7 @@ Someone reading the result may never realise a condition is missing.
 Test the new version on its own and compare what the reader believes
 they owe. See `design@knowledge@presentation-and-meaning`.
 
-### How can a method be precise while leaving room for judgement? `##precision-and-discretion`
+## How can a method be precise while leaving room for judgement? `subject:precision-and-discretion`
 
 A method can keep implementation aligned with the agreed design yet
 give little help when a discovery undermines that design. The owner
@@ -334,7 +334,7 @@ concerns can arise in the same piece of work. Imagine an optimisation
 that preserves an existing defect precisely because the plan called
 for equivalence.
 
-#### Two independent choices for the author
+### Two independent choices for the author
 
 Precision concerns how clearly readers can tell what the instruction
 means. Discretion concerns the range of choices entrusted to them.
@@ -364,7 +364,7 @@ algorithm may make a particular action important in its own right.
 See `design@knowledge@value-of-guidance` for why the ease of specifying
 an action is weak grounds for requiring it.
 
-#### What survives a surprise?
+### What survives a surprise?
 
 Readers need to distinguish three things that can coexist even in a
 thorough design.
@@ -380,7 +380,7 @@ Correctness still matters. Another oracle may be available. The project
 may also owe users a way to reproduce the earlier result. Authority to
 choose a test settles nothing about that commitment.
 
-#### The main agent can exercise independent engineering judgement `assumption:independent-engineering-judgement`
+### The main agent can exercise independent engineering judgement `assumption:independent-engineering-judgement`
 
 We rely on the main agent to sustain complex work, follow instructions,
 investigate unfamiliar subjects and weigh competing designs. In particular,
@@ -397,7 +397,7 @@ provide. If agents otherwise suited to the work repeatedly miss clear
 instructions or accept unsupported findings, revisit what the methods
 leave to them and how we divide work between agents and tools.
 
-#### How would we know whether the balance improved?
+### How would we know whether the balance improved?
 
 When a worker lacks the context or ability to make a particular
 choice, the main session can settle it before dispatch. A list of compulsory
@@ -417,7 +417,7 @@ or treating illustrative plan details as requirements. Whether giving
 the premise and purpose of a step helps preserve both gains remains
 an open empirical question.
 
-### How do methods reach someone already doing other work? `##methods-together`
+## How do methods reach someone already doing other work? `subject:methods-together`
 
 Someone who set out to revise instructions may need to edit a Rust
 registration table. Someone resolving a review finding may discover
@@ -425,7 +425,7 @@ that a design premise was wrong. Neither started by looking for help
 with the activity they now face. Even a complete catalogue at startup
 leaves them to recall the connection, possibly hours later.
 
-#### What connects the activities?
+### What connects the activities?
 
 Consider who has to decide, what they can recognise then and what
 guidance they have in hand. Two relationships help locate the occasion.
@@ -453,7 +453,7 @@ reopening a decision without transferring authority to change it.
 Even a repair may need discussion under
 `design@methodology@recognise-design-work`.
 
-#### Which readers need the same words?
+### Which readers need the same words?
 
 A reader should be able to follow a chapter from its purpose through
 its applications. A reference can supply a whole standard or a deeper
@@ -486,7 +486,7 @@ open how often an explicit pointer would work. Sharing a source keeps its
 copies together but cannot reach a missing reader or correct a
 contradictory paraphrase elsewhere.
 
-### What would an experienced contributor already know on arrival? `##contributor-familiarity`
+## What would an experienced contributor already know on arrival? `subject:contributor-familiarity`
 
 A returning engineer might have to look up the exact invocation for
 a tool. They usually remember which problem it solves and where to
@@ -495,7 +495,7 @@ reason to suspect the capability exists. When it does work out where
 to start, the next session has to do the same work again. See
 `assumption@no-prior-context`.
 
-#### What experience can the introduction supply?
+### What experience can the introduction supply?
 
 | Familiarity | What the reader can recognise |
 | --- | --- |
@@ -511,7 +511,7 @@ map, for instance, combines project purposes with shared knowledge of
 the layout. See `design@knowledge@project-map`. Teach adopters how
 to identify the experience only they can supply.
 
-#### What can a successful check establish?
+### What can a successful check establish?
 
 A reader who takes a resolved citation as proof can pass a false premise
 on to the next contributor. Even the description of klarch once offered
@@ -522,7 +522,7 @@ subject while the conditions for applying its conclusion no longer
 hold. Checking those conditions requires reading the grounds and
 comparing them with the current situation.
 
-#### Why explain how successive contributions interact?
+### Why explain how successive contributions interact?
 
 The reason for consulting the record can be hardest to see when a
 change looks obvious. A reader needs to see how a sensible local
@@ -531,7 +531,7 @@ for an earlier choice could prevent that. Listing memory limitations
 and then directing someone to read documentation leaves that inference
 to each newcomer. See `design@knowledge@presentation-and-meaning`.
 
-#### Which lesson might a repeated example teach?
+### Which lesson might a repeated example teach?
 
 Following a missing measurement through the introduction, investigation
 and implementation lets readers connect a domain distinction to the

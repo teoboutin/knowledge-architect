@@ -1,8 +1,6 @@
-# Design
+# Storage within a clone
 
-## Storage within a clone `group:storage-within-a-clone`
-
-### Find the same project from any linked checkout `##shared-location`
+## Find the same project from any linked checkout `subject:shared-location`
 
 Use Git's principal checkout and the project's relative prefix. A feature
 checkout can disappear before a worker finishes. The repository alone cannot
@@ -17,7 +15,7 @@ and SQLite files including sidecars for hard links. These checks catch
 misplacement on a trusted local filesystem. They assume nobody swaps paths
 during use. Inspection stops at a missing directory without creating it.
 
-### Publish bytes before references `##immutable-publication`
+## Publish bytes before references `subject:immutable-publication`
 
 A reader can recover after a failed transaction if the failure leaves
 unreferenced data. It cannot reconstruct bytes that a committed reference

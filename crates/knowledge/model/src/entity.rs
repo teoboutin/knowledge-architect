@@ -36,7 +36,7 @@ use crate::manifest::{
 use crate::model::Model;
 use crate::scan::{Observation, SlugSite};
 
-mod design;
+use crate::design::DeclarationKind;
 mod finding;
 mod sections;
 pub use finding::{
@@ -84,9 +84,9 @@ pub(crate) const AREA: &str = "design-area";
 pub(crate) const GROUP: &str = "design-group";
 
 impl Kind {
-    /// Whether this names an area or group inside the design register.
+    /// Whether this names an area inside the design register.
     pub fn is_design_collection(&self) -> bool {
-        matches!(self.name(), AREA | GROUP)
+        self.name() == AREA
     }
 
     /// The kind spelled `name`, whether or not any register has that name.
@@ -179,7 +179,8 @@ pub fn is_reserved_anchor(word: &str) -> bool {
 /// `design@model@kind-names-refused-as-anchors`.
 pub(crate) fn is_kind_name(word: &str, registers: &Registers) -> bool {
     word == PATH_KIND
-        || matches!(word, AREA | GROUP)
+        || word == GROUP
+        || DeclarationKind::named(word).is_some()
         || word == PLANNED_KIND
         || word == REGISTER_KIND
         || HARNESS_KINDS.contains(&word)
@@ -338,6 +339,9 @@ impl Anchor {
     pub(crate) fn carries(&self, kind: &Kind) -> bool {
         if kind.takes_a_path() {
             return !self.is_plan();
+        }
+        if DeclarationKind::named(kind.name()).is_some() {
+            return self.is_root();
         }
         let name = if kind.is_design_collection() {
             "design"
@@ -517,7 +521,7 @@ impl Anchors {
     /// span whose head is no kind and no anchor: the project has no agent configuration for it to
     /// point into.
     pub fn kind(&self, word: &str) -> Option<Kind> {
-        if matches!(word, AREA | GROUP) || self.registers.area_register(word).is_some() {
+        if DeclarationKind::named(word).is_some() || self.registers.area_register(word).is_some() {
             return Some(Kind::new(word));
         }
         if word == PATH_KIND {
@@ -552,7 +556,7 @@ impl Anchors {
             .map(|r| format!("{}-area", r.name))
             .collect();
         names.extend(areas.iter().map(String::as_str));
-        names.extend([AREA, GROUP]);
+        names.extend(DeclarationKind::ALL.map(DeclarationKind::name));
         names.push(PATH_KIND);
         names.push(PLANNED_KIND);
         names.push(REGISTER_KIND);
@@ -886,7 +890,11 @@ pub enum Candidate<'a> {
 /// is read from the name, by `Registers::is_root_register_name`, so it needs no manifest.
 pub fn spelled(kind: &str, anchor: &str, id: &str) -> String {
     let root_register = crate::manifest::Registers::is_root_register_name;
-    if anchor.is_empty() || root_register(kind) || (kind == REGISTER_KIND && root_register(id)) {
+    if anchor.is_empty()
+        || DeclarationKind::named(kind).is_some()
+        || root_register(kind)
+        || (kind == REGISTER_KIND && root_register(id))
+    {
         format!("{kind}@{id}")
     } else {
         format!("{kind}@{anchor}@{id}")
@@ -950,6 +958,12 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
                 repair: "cite the continuing plan as `plan@plans@<id>` or, from a plan, its named heading as `item@<plan>@<slug>`. Remove references that no longer serve the reader",
             };
         }
+        if head == GROUP {
+            return Candidate::Malformed {
+                why: "design groups are now nested areas",
+                repair: "cite the full area path as `design-area@<anchor>@<path>` or the specific design subject",
+            };
+        }
         if Registers::is_legacy(head) {
             return Candidate::Malformed {
                 why: "this register has retired",
@@ -964,13 +978,28 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
     if kind.is_harness() {
         return harness_candidate(kind, rest);
     }
-    if anchors.registers.is_root_register(kind.name()) {
+    if DeclarationKind::named(kind.name()).is_some()
+        || anchors.registers.is_root_register(kind.name())
+    {
         return root_register_candidate(kind, rest, anchors);
     }
     if kind.is_register() {
         // A line suffix or a fragment after the register's name is the resolver's to judge, which
         // tells the writer to drop it: tested as written, the span would read as two segments.
         let named = crate::resolver::without_suffix(rest).0;
+        if let Some(declaration) = DeclarationKind::named(named) {
+            return Candidate::Malformed {
+                why: "principles and assumptions now belong to design subjects",
+                repair: match declaration {
+                    DeclarationKind::Principle => {
+                        "cite `principle@<id>` or read all with show principles"
+                    }
+                    DeclarationKind::Assumption => {
+                        "cite `assumption@<id>` or read all with show assumptions"
+                    }
+                },
+            };
+        }
         match rest.split_once('@') {
             None if anchors.registers.is_root_register(named) => {
                 return Candidate::Reference {
@@ -1159,7 +1188,6 @@ impl Entities {
     pub fn build(model: &Model, anchors: &Anchors) -> Self {
         let mut out = Self::default();
         out.heading_definitions(model, anchors);
-        out.design_collections(model, anchors);
         out.subject_definitions(model, anchors);
         out.file_definitions(model, anchors);
         if anchors.serves_harness() {
@@ -1293,6 +1321,16 @@ impl Entities {
                     Some(Err(dir)) => {
                         let f = misplaced(Misplacement::DirectoryReadme(dir.clone()));
                         self.push_misplaced(f, id, false)
+                    }
+                    None if doc.is_markdown()
+                        && anchors
+                            .home(owner, &Kind::new("design"))
+                            .is_some_and(|home| doc.rel.starts_with(home.dir)) =>
+                    {
+                        self.findings.push(ModelFinding::from(Found::at(
+                            EntityFinding::SubjectStructure {reason: format!("replace the old design slug with `subject:{id}` on a level-two subject heading in an area file")},
+                            &doc.rel,l.line,
+                        )));
                     }
                     None => {
                         let f = misplaced(Misplacement::NoHome {

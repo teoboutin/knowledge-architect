@@ -1,8 +1,6 @@
 # Model design: Plan documents
 
-## Plan documents `group:plan-documents-2`
-
-### One plan per undertaking `##plan-register`
+## One plan per undertaking `subject:plan-register`
 
 Plans hold work still to do and the reasoning behind it. The same discussion
 can grow from a short proposal into a refactor spanning several components.
@@ -17,7 +15,7 @@ that another contributor could carry out the plan. Let the authors choose
 the outline. Review whether a new reader can proceed and whether the plan
 faithfully reflects the discussion.
 
-### The plans directory is docs/plans/ of the root, fixed by the tool `##plans-dir-fixed`
+## The plans directory is docs/plans/ of the root, fixed by the tool `subject:plans-dir-fixed`
 
 The shared planning method can give a new contributor the exact path
 to use before they have learnt how to query the project. Allowing a
@@ -29,7 +27,7 @@ A common convention lets the same instructions work across projects.
 Project-specific content still comes from the adopter's tree. See
 `design@model@nothing-of-a-project-is-compiled-in`.
 
-### A project has one plans directory, in its root component `##plans-at-root`
+## A project has one plans directory, in its root component `subject:plans-at-root`
 
 Most work spans components, so a plan sits at the root whatever its subject: the milestone that
 built the plans layout touched three, and the milestone that released version 0.1 touched every
@@ -38,35 +36,35 @@ once that splitting the directory would make sense, and that plans tend to break
 is designed before the other is implemented, which one directory keeps in one view. The reference
 grammar names the anchor, so a later split adds anchors and rewrites no citation.
 
-### Plans share a single listing `##plans-split-dirs`
+## Plans share a single listing `subject:plans-split-dirs`
 
 The plans directory holds an optional introduction and one directory
 per plan. The inventory lists the identifier and title of each plan. A reader
 looking for continuing work should see the whole set regardless of how its
 authors expect to divide implementation.
 
-### The README introduces the work `##plan-document-directory`
+## The README introduces the work `subject:plan-document-directory`
 
 Keep a titled README at the root of each plan. Add Markdown documents at
 any depth when the subject warrants them. Keep progress where someone
 joining the work can find it. The older layout made a reader reconstruct
 what remained by comparing a milestone, its live slices and past harvests.
 
-### Plan layout belongs to the model `##plan-model-first-class`
+## Plan layout belongs to the model `subject:plan-model-first-class`
 
 Discover plan directories from the tree and use ordinary heading
 parsing for their items. A plan can hold arbitrary authored documents
 and supporting material. The checker, index
 and query tools must agree which documents participate.
 
-### A plan reference names the undertaking `##plan-document-kinds`
+## A plan reference names the undertaking `subject:plan-document-kinds`
 
 Use `plan@plans@<id>` for the whole plan. Reading the plan by this name
 starts at its README. Older spellings could mean a standalone document,
 a step or an entire milestone. Reconsider the intended target when
 migrating them. The migration flag never enables a second plan layout.
 
-### Named headings are optional `##plan-items-by-section`
+## Named headings are optional `subject:plan-items-by-section`
 
 A heading of any level can end in a backticked double-hash slug. This
 defines `item@<plan>@<slug>`. Require uniqueness across all authored
@@ -75,7 +73,7 @@ The item's purpose follows from its content. A prescribed heading level
 and section vocabulary used to force authors to fit that purpose into a
 fixed list of categories that no reader used to drive the work.
 
-### Plans can point to each other's items `##plan-item-scope`
+## Plans can point to each other's items `subject:plan-item-scope`
 
 Use an item reference in a plan when a reader needs a specific part of
 another plan. In the joint foundations and operations refactor, even two
@@ -86,31 +84,31 @@ before retiring an item. Documents outside plans, including commit
 messages, still cite the plan as a whole. Preserve lasting knowledge in
 a maintained register before the plan leaves.
 
-### The item register is built in `##item-registers-built-in`
+## The item register is built in `subject:item-registers-built-in`
 
 Every plan has the same ability to name a heading, with no project
 declaration. A declaration would let the same syntax change meaning
 between plans or projects, complicating shared authoring guidance.
 
-### A plan's directory supplies its anchor `##spec-directory-is-an-anchor`
+## A plan's directory supplies its anchor `subject:spec-directory-is-an-anchor`
 
 Use the directory name as the anchor. It must identify one plan and
 must not collide with another anchor or register name. Reject collisions
 before interpreting any reference against an ambiguous model.
 
-### Large plans use the same structure `##milestone-entries-are-directories`
+## Large plans use the same structure `subject:milestone-entries-are-directories`
 
 When the execution sequence needs separate documents, keep them beside
 the same plan README. The unit of work can change without invalidating
 the plan's name or requiring another index.
 
-### Nested documents share the enclosing anchor `##slice-directory-is-no-anchor`
+## Nested documents share the enclosing anchor `subject:slice-directory-is-no-anchor`
 
 A subdirectory groups related documents. It introduces no namespace.
 A heading in a nested README has exactly the same identity as it would
 have directly in the plan's README.
 
-### Separate source material from authored guidance `##a-harvested-slice-is-frozen`
+## Separate source material from authored guidance `subject:a-harvested-slice-is-frozen`
 
 The material/ subtree at the root of a plan can hold surveys, transcripts,
 measurements and earlier plans. Keep the files present for link checks.
@@ -123,7 +121,7 @@ valid solely because an obsolete document defined its target. A survey
 may even quote another project's conventions. Preserving it should never
 require rewriting what was observed.
 
-### Link to evidence from a current account `##a-harvested-slice-is-cited-from-inside-its-milestone`
+## Link to evidence from a current account `subject:a-harvested-slice-is-cited-from-inside-its-milestone`
 
 A relative link from an authored document can lead into material. Keep
 the conclusion and qualifications needed for current work in an authored

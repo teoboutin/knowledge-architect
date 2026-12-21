@@ -49,13 +49,12 @@ fn the_walk_obeys_the_project_that_declares_it() {
             "AGENTS.md".to_string(),
             "README.md".to_string(),
             "code/lib.rs".to_string(),
-            "docs/assumptions.md".to_string(),
-            "docs/design.md".to_string(),
+            "docs/design/README.md".to_string(),
+            "docs/design/recorded.md".to_string(),
             "docs/goals.md".to_string(),
             "docs/open-issues/README.md".to_string(),
             "docs/open-issues/the-mock-has-one-issue.md".to_string(),
             "docs/plans/README.md".to_string(),
-            "docs/principles.md".to_string(),
             "docs/rejected.md".to_string(),
             "docs/tripwires.md".to_string(),
             "notes/a.md".to_string(),
@@ -66,8 +65,8 @@ fn the_walk_obeys_the_project_that_declares_it() {
             "notes/readings/README.md".to_string(),
             "notes/readings/one-concern/a-reading-the-mock-records.md".to_string(),
         ],
-        "the walk should hold every markdown and Rust file, minus every exclusion and \
-         every former register index"
+        "the walk should hold every markdown and Rust file, minus every exclusion, every \
+         generated reading copy and every former register index"
     );
 }
 
@@ -246,10 +245,21 @@ fn a_location_outside_every_component_is_read_by_the_listings() {
 
 #[test]
 fn a_fenced_illustration_is_neither_a_definition_nor_a_reference_in_a_real_file() {
-    // The fenced block in that document holds a heading-shaped definition and a placeholder
-    // reference, which is what a document explaining the convention holds. Neither is an
+    // The fenced block in that document holds a heading-shaped definition of each form and a
+    // placeholder reference, which is what a document explaining the convention holds. None is an
     // observation; the real definitions and pointers elsewhere in the project are.
+    use km::table::{Anchors, Entities, Kind};
+
+    let manifest = mock("minimal");
     let model = model("minimal");
+    let anchors = Anchors::of(&manifest, model.listing());
+    let entities = Entities::build(&model, &anchors);
+    let subjects: Vec<&str> = entities
+        .of_kind(&Kind::new("design"))
+        .iter()
+        .map(|(_, id, _)| *id)
+        .collect();
+    assert_eq!(subjects, ["mock-anchor"]);
     let observed = |f: fn(&Observation) -> Option<String>| -> Vec<String> {
         let mut out: Vec<String> = model
             .documents()
@@ -268,7 +278,6 @@ fn a_fenced_illustration_is_neither_a_definition_nor_a_reference_in_a_real_file(
         defs,
         vec![
             "a-note-the-location-keeps".to_string(),
-            "mock-anchor".to_string(),
             "mock-goal".to_string(),
             "mock-tripwire".to_string()
         ]
@@ -280,6 +289,7 @@ fn a_fenced_illustration_is_neither_a_definition_nor_a_reference_in_a_real_file(
     assert_eq!(
         spans,
         vec![
+            "design-area@minimal@recorded".to_string(),
             "design@minimal@mock-anchor".to_string(),
             "design@minimal@mock-anchor".to_string(),
             "design@minimal@mock-anchor".to_string(),
@@ -316,16 +326,98 @@ fn observations_come_out_of_a_real_walk_with_real_line_numbers() {
         );
     };
     assert!(
-        at("docs/design.md", 5).iter().any(|o| matches!(
+        at("docs/goals.md", 3).iter().any(|o| matches!(
             o,
-            Observation::SlugDef { id, site: km::document::SlugSite::Heading(3), .. } if id == "mock-anchor"
+            Observation::SlugDef { id, site: km::document::SlugSite::Heading(3), .. } if id == "mock-goal"
         )),
         "{:?}",
-        at("docs/design.md", 5)
+        at("docs/goals.md", 3)
     );
-    span("docs/design.md", 7, "path@notes@b.md");
+    assert!(
+        at("docs/design/recorded.md", 3).iter().any(|o| matches!(
+            o,
+            Observation::Heading { level: 2, text } if text.ends_with("`subject:mock-anchor`")
+        )),
+        "{:?}",
+        at("docs/design/recorded.md", 3)
+    );
+    span("docs/design/recorded.md", 7, "path@notes@b.md");
     span("notes/a.md", 5, "goal@mock-goal");
     span("code/lib.rs", 1, "design@minimal@mock-anchor");
+}
+
+/// The claim: a premise belongs to the nearest enclosing declaration, the subject above its
+/// embedded principle and the principle inside it, and carries the explanation written with it. A
+/// subject and a declaration it holds may rely on each other.
+#[test]
+fn a_premise_belongs_to_the_declaration_that_holds_it() {
+    use km::table::{Anchors, Entities};
+
+    let manifest = mock("dirhome");
+    let model = model("dirhome");
+    let anchors = Anchors::of(&manifest, model.listing());
+    let entities = Entities::build(&model, &anchors);
+    let inspection = entities
+        .subjects("dirhome", "design")
+        .expect("the design home");
+    assert!(inspection.register.is_ok(), "{:#?}", inspection.register);
+    assert!(inspection.missing_design_headings.is_empty());
+    let premises: Vec<(&str, &str, u32, Option<&str>)> = inspection
+        .dependencies
+        .items
+        .iter()
+        .map(|p| {
+            (
+                p.source.2.as_str(),
+                p.target.2.as_str(),
+                p.site.line,
+                p.explanation.as_deref(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        premises,
+        [
+            ("dir-anchor", "readers-start-anywhere", 5, None),
+            (
+                "explain-beside-the-decision",
+                "dir-anchor",
+                15,
+                Some("The decision shows a reader reaching an explanation without the map.")
+            ),
+            (
+                "explain-beside-the-decision",
+                "readers-start-anywhere",
+                17,
+                None
+            ),
+        ]
+    );
+}
+
+/// The claim: an area divided further is read through the map of each level, and each area is
+/// named by its whole path.
+#[test]
+fn a_nested_area_is_named_by_its_whole_path() {
+    use km::table::{Anchors, Entities, Kind};
+
+    let manifest = mock("planted");
+    let model = model("planted");
+    let anchors = Anchors::of(&manifest, model.listing());
+    let entities = Entities::build(&model, &anchors);
+    let here = |kind: &str| -> Vec<String> {
+        entities
+            .of_kind(&Kind::new(kind))
+            .iter()
+            .filter(|(anchor, _, _)| *anchor == "widget")
+            .map(|(_, id, _)| id.to_string())
+            .collect()
+    };
+    assert_eq!(
+        here("design-area"),
+        ["own-decisions", "own-decisions/names"]
+    );
+    assert_eq!(here("design"), ["widget-decision"]);
 }
 
 mod unsound {
@@ -337,6 +429,10 @@ mod unsound {
         EntityFinding, EntryRefusal, Misplacement, ModelFinding, Position, Region, Source,
         TreeFinding,
     };
+
+    /// The goals home's document of defects, and the design home's.
+    const GOALS: &str = "docs/goals/planted.md";
+    const SUBJECTS: &str = "docs/design/planted.md";
 
     /// A one-line region of a file of the tree the run judged.
     fn line(path: &str, line: u32) -> Option<Source> {
@@ -398,7 +494,7 @@ mod unsound {
             .map(|(source, _)| source.as_ref().and_then(Source::path).expect("a file"))
             .collect();
         let want: Vec<&str> = vec![
-            "agent-config/design.md",
+            "agent-config/decisions.md",
             "docs/open-issues.md",
             "docs/plans/Not_An_Id",
             "docs/plans/a-spec-file.md",
@@ -412,6 +508,7 @@ mod unsound {
             "knowledge-architect.toml",
             "notes/latin1.md",
             "notes/structure.md",
+            "parts/the-widget/docs/design.md",
             "parts/the-widget/docs/goals.md",
         ];
         let want: Vec<&Path> = want.into_iter().map(Path::new).collect();
@@ -483,14 +580,15 @@ mod unsound {
         let want: Vec<(Option<Source>, TreeFinding)> = vec![
             // A location carries the registers it declares and nothing else, so a missing
             // heading home is a finding against the location. Its issue directory is absent
-            // too, which is no finding: a file register holding no entry needs no directory.
+            // too, which is no finding: a file register holding no entry needs no directory. Its
+            // missing design map is phase 3's, read with the subjects.
             (
-                file("agent-config/design.md"),
+                file("agent-config/decisions.md"),
                 TreeFinding::NoHeadingHome {
                     anchor: s("agent-config"),
-                    register: s("design"),
-                    file: p("agent-config/design.md"),
-                    dir: p("agent-config/design"),
+                    register: s("note"),
+                    file: p("agent-config/decisions.md"),
+                    dir: p("agent-config/decisions"),
                 },
             ),
             (
@@ -570,6 +668,15 @@ mod unsound {
             // A setext heading, which markdown reads and the scanner does not, per
             // `design@model@headings-open-with-hash-marks`.
             (line("notes/structure.md", 7), TreeFinding::UnreadHeading),
+            // A design home in the single file earlier formats allowed.
+            (
+                file("parts/the-widget/docs/design.md"),
+                TreeFinding::RetiredFileHome {
+                    file: p("parts/the-widget/docs/design.md"),
+                    register: s("design"),
+                    dir: p("parts/the-widget/docs/design"),
+                },
+            ),
             // A goals home in a Component, which the root alone carries, holding a goal, per
             // `design@model@goal-register-carried-by-the-root-alone`: its repair moves the goal.
             (
@@ -590,44 +697,36 @@ mod unsound {
         // A rename that left one behind. The reader who opens either copy is told about the
         // other.
         let all = phase_three();
-        let dup: Vec<&(Option<Source>, EntityFinding)> = all
-            .iter()
-            .filter(|(_, k)| duplicate_of(k, "design@unsound@twice-defined"))
-            .collect();
-        assert_eq!(dup.len(), 2, "{all:#?}");
-        assert!(
-            dup.iter()
-                .any(|(at, k)| *at == line("docs/design/planted.md", 3)
-                    && others(k) == [site("docs/design/planted.md", 7)]),
-            "{dup:#?}"
-        );
-        assert!(
-            dup.iter()
-                .any(|(at, k)| *at == line("docs/design/planted.md", 7)
-                    && others(k) == [site("docs/design/planted.md", 3)]),
-            "{dup:#?}"
-        );
+        for (entity, path, first, second) in [
+            ("goal@twice-aimed", GOALS, 3, 7),
+            ("design@unsound@twice-defined", SUBJECTS, 3, 9),
+            ("principle@twice-ruled", SUBJECTS, 5, 11),
+        ] {
+            let dup: Vec<&(Option<Source>, EntityFinding)> = all
+                .iter()
+                .filter(|(_, k)| duplicate_of(k, entity))
+                .collect();
+            assert_eq!(dup.len(), 2, "{entity}: {all:#?}");
+            for (here, other) in [(first, second), (second, first)] {
+                assert!(
+                    dup.iter()
+                        .any(|(at, k)| *at == line(path, here) && others(k) == [site(path, other)]),
+                    "{entity}: {dup:#?}"
+                );
+            }
+        }
     }
 
     #[test]
     fn a_misplaced_definition_is_reported_where_it_stands_and_defines_nothing() {
         // Four shapes over a real walk: a level-four heading, a line head and a table cell
-        // inside the design home, and a level-three heading in a file that is no register
+        // inside the goals home, and a level-three heading in a file that is no register
         // home.
         let all = phase_three();
         let at = |slug: &str, how: Misplacement| one_found(&all, |k| misplaced(k, slug, &how)).0;
-        assert_eq!(
-            at("too-deep", Misplacement::Level(4)),
-            line("docs/design/planted.md", 9)
-        );
-        assert_eq!(
-            at("line-head", Misplacement::LineHead),
-            line("docs/design/planted.md", 11)
-        );
-        assert_eq!(
-            at("in-a-cell", Misplacement::Cell),
-            line("docs/design/planted.md", 17)
-        );
+        assert_eq!(at("too-deep", Misplacement::Level(4)), line(GOALS, 9));
+        assert_eq!(at("line-head", Misplacement::LineHead), line(GOALS, 11));
+        assert_eq!(at("in-a-cell", Misplacement::Cell), line(GOALS, 17));
         let stray = Misplacement::NoHome {
             file: PathBuf::from("notes/structure.md"),
             owner: "unsound".to_string(),
@@ -681,7 +780,7 @@ mod unsound {
         );
         assert_eq!(
             lonely.as_ref().and_then(Source::path),
-            Some(Path::new("docs/design/planted.md")),
+            Some(Path::new(GOALS)),
             "{lonely:#?}"
         );
         assert!(
@@ -695,13 +794,102 @@ mod unsound {
             owner: "the-widget".to_string(),
         };
         one_found(&all, |k| misplaced(k, "widget-goal", &widget));
-        assert_eq!(all.len(), 13, "{all:#?}");
+        // A former design slug defines nothing, in a home of subjects or in the retired file.
+        for (slug, path, at) in [
+            ("old-marker", SUBJECTS, 29),
+            ("widget-decision", "parts/the-widget/docs/design.md", 3),
+        ] {
+            let (found, _) = one_found(
+                &all,
+                |k| matches!(k, EntityFinding::MisplacedSlug { id, .. } if id == slug),
+            );
+            assert_eq!(found, line(path, at));
+        }
+        // Beside the defects of the subject registers, which the next test lists whole.
+        let slugs = all
+            .iter()
+            .filter(|(_, k)| !matches!(k, EntityFinding::SubjectStructure { .. }))
+            .count();
+        assert_eq!(slugs, 19, "{all:#?}");
+    }
+
+    /// Every defect of a design home has its planted case, each a finding at the line to repair,
+    /// and nothing else is reported: the maps', the subjects' and their headings', and the
+    /// premises'. Each reason is told by a fragment.
+    #[test]
+    fn every_defect_of_a_design_home_is_reported_where_it_stands() {
+        let map = "docs/design/README.md";
+        let premises = "docs/design/premises.md";
+        let mut want = vec![
+            // The location's and the Component's design homes, neither of which has a map.
+            ("agent-config/design/README.md", 1, "introduce this area"),
+            (
+                "parts/the-widget/docs/design/README.md",
+                1,
+                "introduce this area",
+            ),
+            // The map: an area it leaves out, one it lists twice and one that is not there.
+            (map, 1, "`design-area@unsound@unlisted`"),
+            (map, 9, "list planted only once"),
+            (map, 10, "no-such-area is not an immediate child"),
+            // Two subjects and two rules under one name, reported at the second.
+            (SUBJECTS, 9, "design twice-defined already defined at"),
+            (SUBJECTS, 11, "principle twice-ruled already defined at"),
+            (SUBJECTS, 13, "invalid principle identifier alone"),
+            // Under a sound subject, a subject marker below its level, an unknown tag and a tag
+            // written twice.
+            (
+                SUBJECTS,
+                17,
+                "misplaced or unsupported marker subject:too-deep",
+            ),
+            (SUBJECTS, 19, "unknown design tag nonesuch"),
+            (SUBJECTS, 21, "repeated design tag"),
+            // A subject's heading with no marker, one of one segment, a former group and a former
+            // slug.
+            (SUBJECTS, 23, "end this heading with a subject identifier"),
+            (SUBJECTS, 25, "end this heading with a subject identifier"),
+            (SUBJECTS, 27, "end this heading with a subject identifier"),
+            (SUBJECTS, 29, "end this heading with a subject identifier"),
+            // A premise outside every subject, one of another kind, the subject itself, one named
+            // twice, one that is no reference and one whose marker has no backticks. The premises
+            // at lines 9, 18 and 19 are sound: an embedded rule may rely on its own subject, and
+            // on what that subject relies on.
+            (premises, 3, "only inside a design or grounding subject"),
+            (premises, 10, "rely on a design or grounding subject"),
+            (premises, 11, "reliance on itself"),
+            (premises, 12, "combine the reasons"),
+            (premises, 13, "one complete citation in backticks"),
+            (premises, 14, "one complete citation in backticks"),
+        ];
+        want.sort_by_key(|(path, at, _)| (*path, *at));
+        let all = phase_three();
+        let mut have: Vec<(&Path, u32, &str)> = all
+            .iter()
+            .filter_map(|(at, k)| match k {
+                EntityFinding::SubjectStructure { reason } => {
+                    let at = at.as_ref().expect("a source");
+                    Some((
+                        at.path().expect("a file"),
+                        at.line().expect("a line"),
+                        reason.as_str(),
+                    ))
+                }
+                _ => None,
+            })
+            .collect();
+        have.sort();
+        assert_eq!(have.len(), want.len(), "{have:#?}");
+        for ((path, at, reason), (want_path, want_at, fragment)) in have.iter().zip(&want) {
+            assert_eq!((*path, *at), (Path::new(want_path), *want_at), "{have:#?}");
+            assert!(reason.contains(fragment), "{want_path}:{at}: {reason}");
+        }
     }
 
     #[test]
     fn a_heading_at_the_register_level_with_no_slug_is_reported_and_defines_nothing() {
         // A tripwire or a decision written without its slug reads as an entry, and nothing
-        // lists it. The design register's level is three; the level-one title and the
+        // lists it. The goal register's level is three; the level-one title and the
         // level-four heading beside it owe nothing.
         let all = phase_three();
         let (at, lost) = one_found(&all, |k| {
@@ -710,11 +898,11 @@ mod unsound {
                 EntityFinding::UnsluggedEntry { .. } | EntityFinding::UnsluggedSection { .. }
             )
         });
-        assert_eq!(at, line("docs/design/planted.md", 13));
+        assert_eq!(at, line(GOALS, 13));
         assert!(
             matches!(
                 &lost,
-                EntityFinding::UnsluggedEntry { level: 3, register, .. } if register == "design"
+                EntityFinding::UnsluggedEntry { level: 3, register, .. } if register == "goal"
             ),
             "{lost:#?}"
         );

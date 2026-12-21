@@ -1,8 +1,6 @@
 # Check design: Registers and their homes
 
-## Registers and their homes `group:registers-and-their-homes`
-
-### Existing alternatives remain readable during migration `##rejected-register`
+## Existing alternatives remain readable during migration `subject:rejected-register`
 
 During the window described in `design@model@record-migration-window`, a component can still
 carry the register `rejected`. Its home is a file
@@ -18,14 +16,14 @@ choice in a grep result. They also made it harder to find the tradeoff
 when reading the choice. Keep the distinction explicit in the subject
 itself as entries migrate.
 
-### Leave historical watch horizons unchecked `##tripwire-horizon-unchecked`
+## Leave historical watch horizons unchecked `subject:tripwire-horizon-unchecked`
 
 The checker does not inspect the Watches until line of a legacy tripwire.
 Its presence would tell us little about whether the event occurred. The
 owner saw no need for a line check. References remain checkable during
 migration. Preserve useful warning signs with the choice they qualify.
 
-### Report alternatives orphaned during migration `##orphan-rejected-entry`
+## Report alternatives orphaned during migration `subject:orphan-rejected-entry`
 
 For each legacy rejected entry the last phase looks for a citation
 inside a design entry, principle or assumption, across all anchors.
@@ -39,7 +37,7 @@ decision changes, integrate any reasoning worth keeping at the subject
 and retire the separate entry. Creating a decision solely to satisfy
 this check would defeat the purpose of migration.
 
-### A register instance's own options sit beside it, in `register.toml` `##instance-options-beside-the-instance`
+## A register instance's own options sit beside it, in `register.toml` `subject:instance-options-beside-the-instance`
 
 Per-instance options go in `docs/<dir>/register.toml`. They cannot sit in
 the manifest without a table keyed by anchor, and the shape that avoids the table — a single list
@@ -47,9 +45,9 @@ at the root — would put one component's groups in another's directory. Today t
 is `groups`. A key other than `groups` is a finding, a file with no `groups` is a finding, and a
 `register.toml` beside a heading register is one too.
 
-### Preserve the scope of a design during conversion `##design-layout-migration`
+## Preserve the scope of a design during conversion `subject:design-layout-migration`
 
-#### What a mechanical move can preserve
+### What a mechanical move can preserve
 
 A split by topic requires understanding the argument of each subject.
 Move a single design file intact into a general area before attempting
@@ -60,7 +58,7 @@ before deriving names from the remaining titles. On collision try
 numeric suffixes starting at 2. A later editor can give the division a
 more informative name when revisiting its purpose.
 
-#### Which operations belong together
+### Which operations belong together
 
 Removing generated listings and moving authored material have different
 consequences. Give each its own preview and application. The design
@@ -72,7 +70,7 @@ citation. Name the line and leave that choice to the contributor under
 `principle@migration-by-hand`. Keep local edits out of the conversion
 and leave staging to the contributor.
 
-### A heading register's home is `<dir>.md` or a `<dir>/` directory, never both `##heading-register-two-shapes`
+## A heading register's home is `<dir>.md` or a `<dir>/` directory, never both `subject:heading-register-two-shapes`
 
 The single file serves an anchor whose register fits one document. The directory serves one whose
 register has outgrown it. In the directory shape, `README.md` introduces the
@@ -82,7 +80,7 @@ The entries and their slug anchors live in the subdocuments.
 The design register has a stricter rule once a project leaves the
 compatibility window. Other heading registers keep both shapes.
 
-#### What the design checks establish
+### What the design checks establish
 
 Follow `design@knowledge@design-navigation` for the reasons
 to require a directory, area citations and group identities. In strict
@@ -95,7 +93,7 @@ distinction is a reading question under
 `design@knowledge@design-subjects`. See
 `design@check@design-layout-migration` for the transition.
 
-#### Which checks establish coverage?
+### Which checks establish coverage?
 
 For registers using Markdown map links, five assertions carry the shape. Phase 2 asserts exactly one
 home per anchor and register and that a directory home carries its `README.md`;
@@ -125,7 +123,7 @@ row of the index.
 **The README defines no slugs.** It is the head and the index. A decision recorded there competes
 with the subdocuments as a home, which is what the split exists to end.
 
-### A file register is a directory of one file per entry, with an optional introduction `##a-file-register-is-a-directory-of-entries`
+## A file register is a directory of one file per entry, with an optional introduction `subject:a-file-register-is-a-directory-of-entries`
 
 Its home is `<dir>/`. Every `.md` file under it is an entry named by its basename, except
 `README.md` and `index.md` at the instance's own top level; a subdirectory is a declared group
@@ -153,7 +151,7 @@ more than once. One file per entry makes that failure unreachable across entries
 its own history, and turns closing an entry into a dangling-reference work list: the file is
 deleted, and every reference to it becomes a finding.
 
-#### Empty registers and optional introductions
+### Empty registers and optional introductions
 
 A declaration and its carrier locate the register before its first
 entry. Closing the last issue can remove the directory from a fresh
@@ -171,7 +169,7 @@ separate responsibility and remains required. During migration tolerate
 an old listing only with legacy records enabled. Its reserved path and
 retirement are described in `design@model@a-file-register-index-is-rows`.
 
-### The groups of a file register and of specs/ are subdirectories, declared beside the instance `##groups-are-subdirectories`
+## The groups of a file register and of specs/ are subdirectories, declared beside the instance `subject:groups-are-subdirectories`
 
 A subdirectory is visible to `ls` and to a listing without parsing anything, and the group is not
 part of an entry's id, so regrouping is a `git mv` that breaks no reference. The declared list is what keeps the naming from
@@ -184,61 +182,31 @@ the two apart. Dropping the groups would take from an adopting project a capabil
 documents' move into directories does not ask to take, which
 `design@knowledge-architect@capability-cost-before-migration` counts before any migration.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@capability-cost-before-migration`
 
-- `design@knowledge-architect@capability-cost-before-migration`
-
-### The issue register's kind list is closed `##issue-kind-list-closed`
+## The issue register's kind list is closed `subject:issue-kind-list-closed`
 
 An unknown kind is a finding naming the list, and adding one is a reviewed manifest diff. A closed
 vocabulary lets people use a kind filter to find intended work without losing entries
 to spelling variants. Keep old names distinct during migration. A todo might express
 either a possibility or a commitment, so the checker cannot choose its replacement.
 
-### A labelled list a session acts on is judged by the checker on the model's one parse, and a list or a label no check reads is a finding `##labelled-lists-checked`
+## What if a reader sees a declaration the tools silently ignore? `subject:labelled-lists-checked`
 
-The lists the rule admits today are the `**Applies to:**` list of a principle or an assumption and
-the `**Relies on:**` list of a design head, a principle or an assumption. The parse is the model's,
-`table::labelled_lists` in `path@model@src/records.rs`, and so is the reading of each list's
-valid combinations, per `design@model@foundations-read-typed`. The checks are
-`path@check@src/check/lists.rs`, apart from `references` and `registers`, each a subject of its own.
-The grammar all of them read is the doc comment of `labelled_lists`, which states it whole: where a
-label stands, what a bullet is, which lines continue an item and which end the list. The checker
-renders the model's problems and owns their wording.
+A contributor could leave a dependency in an old final list, see the
+reference resolve and assume that a reverse lookup will include the
+application. Ordinary citation and declared reliance answer different
+questions. Report the retired reliance and scope labels so the author
+can decide which relationships still hold and explain scope in prose.
 
-- **Every principle and every assumption carries one `**Applies to:**` list**, per
-  `design@model@design-principles` and `design@model@assumption-register`: an entry without one, a
-  second list, a list with no item, an item that is not one Component's name or `*` in backticks,
-  and `*` beside another item are each a finding. A list on an entry of any other register is a
-  finding too, since the record search reads the list of these two kinds alone, so a list elsewhere
-  names Components no reader acts on.
-- **The retired label `**Constrains:**` is a finding wherever it stands**, a near spelling of it
-  included, its repair the replacement by `**Applies to:**` in a principle or an assumption and the
-  deletion elsewhere. A working tree that still spells it would otherwise seem to declare a scope
-  that no reader reads, and an accepted old spelling would let a migration pass while the selection
-  ignored the list. The rival, reading both labels as one, puts two spellings on one meaning, against
-  `design@model@anchored-root-register-reference-is-malformed`'s reason for references. One finding
-  stands for the line, even where the model's reading of the entry reports it too.
-- **A `**Relies on:**` list**, per `design@model@relies-on-list`, is a finding on an entry that is
-  not a design head, a principle or an assumption, where an item is not one reference to one of
-  those kinds, where an item names the entry itself or is
-  named twice, where the list holds no item, and where it is not the entry's last block. An item that
-  does not resolve is the reference check's finding on its span. A principle can itself
-  depend on a design decision. Reversing that decision may warrant revisiting
-  the principle even if none of its words changed.
-- **A label no check of an entry reads is a finding, for both labels**: a list outside every entry,
-  and a line a reader takes for a label that the parse reads as none, such as `**Relies on**:` or a
-  label in a block quote, each of which would hold a list a reader sees and no check judges.
+### Check the same observations readers receive
 
-It serves `design@check@meaning-of-a-pass`: a list a session reads to act, the reversal check
-on a `**Relies on:**` list or the record search on an `**Applies to:**` list, says what the checker
-has judged it to say. One parse for every reader gives each the same items, where a second parse,
-in the selection or a reviewer's reading, would let two readers see two lists. The nearest rival, the
-lists judged by the reviews alone, leaves a list naming no Component, or an item naming its own
-entry, to pass every run while the search or the reversal check acts on it.
+Use the model's reading of direct reliance. Report a malformed item,
+a repeated target or a claim that names its own source. The reference
+check separately establishes whether the named target exists. A pass
+cannot establish that the dependency is real or that every premise
+has been recorded.
 
-**Relies on:**
-
-- `design@model@design-principles`
-- `design@model@assumption-register`
-- `design@model@relies-on-list`
+- `relies-on` `design@model@design-principles`
+- `relies-on` `design@model@assumption-register`
+- `relies-on` `design@model@relies-on-list`

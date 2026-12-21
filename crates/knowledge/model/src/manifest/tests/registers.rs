@@ -98,16 +98,7 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
     let m = declaring("");
     assert_eq!(
         names(&m),
-        vec![
-            "design",
-            "grounding",
-            "goal",
-            "principle",
-            "assumption",
-            "issue",
-            "plan",
-            "item"
-        ]
+        vec!["goal", "design", "grounding", "issue", "plan", "item"]
     );
     // The retiring tripwire and rejected registers exist under `legacy-records` alone, in
     // their places among the heading registers.
@@ -115,11 +106,9 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
     assert_eq!(
         names(&legacy),
         vec![
+            "goal",
             "design",
             "grounding",
-            "goal",
-            "principle",
-            "assumption",
             "tripwire",
             "rejected",
             "issue",
@@ -140,6 +129,18 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
     let placed = anchors.by_name("a-plan").expect("the plan's anchor");
     assert_eq!(placed.registers, [ITEM_REGISTER]);
     assert!(m.plans());
+    // Principles and assumptions are declared inside design subjects, whose areas nest.
+    for kind in ["principle", "assumption"] {
+        assert!(legacy.registers().by_name(kind).is_none(), "{kind}");
+    }
+    for name in ["design", "grounding"] {
+        let register = m.registers().by_name(name).unwrap();
+        assert_eq!(
+            (register.shape, register.scope, register.level),
+            (Shape::Subject, Scope::Component, None),
+            "{name}"
+        );
+    }
     let issue = m.registers().by_name("issue").expect("the issue register");
     assert_eq!(issue.shape, Shape::File);
     assert_eq!(issue.dir, "open-issues");
@@ -219,32 +220,25 @@ fn the_root_alone_carries_goal_and_its_directory_is_taken_in_every_component() {
     }
 }
 
-/// The claim: a project that declared a register of its own named `principle` meets the
-/// refusal of a declaration that sets the storage of a built-in register, which names each key it
-/// sets and tells it to declare a register stored otherwise under a name of its own, and the
-/// compiled register stands. Mutation checked: in `Registers::built_in` of
-/// `path@model@src/manifest/registers.rs`, the principle's entry removed, which accepts the
-/// declaration as a register of the project's; caught.
+/// The claim: `principle` and `assumption` name declarations inside design subjects, and
+/// `design-area` and `design-group` name parts of the design register, one of them retired. A
+/// project's register of any of these names would never be reached by a reference, so it is
+/// refused and declares nothing.
 #[test]
-fn a_declared_register_named_principle_is_refused_as_a_built_in() {
-    let m = with_registers(
-        "[registers.principle]\nscope = \"component\"\nshape = \"heading\"\ndir = \"rules\"\n\
-         level = 2\n",
-    );
-    // The repair, which tells the project to declare a register stored otherwise under a name
-    // of its own, is the kind's.
-    assert_eq!(
-        kinds(&m),
-        [ManifestFinding::BuiltInSets {
-            register: "principle".to_string(),
-            keys: vec!["scope", "shape", "dir", "level"]
-        }]
-    );
-    let principle = m.registers().by_name("principle").expect("the register");
-    assert_eq!(
-        (principle.scope, principle.dir.as_str(), principle.level),
-        (Scope::Root, "principles", Some(3))
-    );
+fn a_declared_register_named_like_part_of_a_design_is_refused_as_a_reserved_kind() {
+    for name in ["principle", "assumption", "design-area", "design-group"] {
+        let m = with_registers(&format!(
+            "[registers.{name}]\nscope = \"component\"\nshape = \"heading\"\ndir = \"rules\"\n\
+             level = 2\n"
+        ));
+        assert_eq!(
+            kinds(&m),
+            [ManifestFinding::ReservedKindRegister {
+                name: name.to_string()
+            }]
+        );
+        assert!(m.registers().by_name(name).is_none(), "{name}");
+    }
 }
 
 #[test]
@@ -347,10 +341,11 @@ fn the_built_in_heading_registers_carry_their_entry_level_and_issue_none() {
     // The retiring tripwire and rejected registers exist under `legacy-records` alone.
     let m = declaring_legacy();
     let level = |name: &str| m.registers().by_name(name).expect("a register").level;
-    assert_eq!(level("design"), Some(3));
     assert_eq!(level("goal"), Some(3));
     assert_eq!(level("tripwire"), Some(2));
     assert_eq!(level("rejected"), Some(3));
+    // An area's structure fixes where a subject starts, and an issue is a file.
+    assert_eq!(level("design"), None);
     assert_eq!(level("issue"), None);
 }
 
@@ -402,7 +397,7 @@ fn a_heading_register_declares_its_level_and_a_file_register_does_not() {
         m.registers().by_name("reading").expect("reading").level,
         None
     );
-    // On a built-in register, whose level is compiled in.
+    // On a built-in register, whose structure is compiled in.
     let m = with_registers("[registers.design]\nlevel = 2\n");
     assert_eq!(
         kinds(&m),
@@ -411,10 +406,7 @@ fn a_heading_register_declares_its_level_and_a_file_register_does_not() {
             keys: vec!["level"]
         }]
     );
-    assert_eq!(
-        m.registers().by_name("design").expect("design").level,
-        Some(3)
-    );
+    assert_eq!(m.registers().by_name("design").expect("design").level, None);
 }
 
 #[test]

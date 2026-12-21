@@ -1,9 +1,6 @@
 //! Inventory the compatibility window in the selected tree. A site is a lead for a reader.
 //! Only a check with the flag removed establishes that the project can leave the window.
 
-mod design;
-pub use design::{migrate_design, DesignMigration};
-
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -25,8 +22,8 @@ pub struct Migration {
     pub staged: bool,
     /// Explicit location declarations, surviving homes, definitions and citations.
     pub registers: BTreeMap<String, BTreeSet<(PathBuf, u32, String)>>,
-    /// Design layout changes and editorial work still needed.
-    pub design: BTreeSet<(PathBuf, u32, String)>,
+    /// Design subjects without an internal heading, which only the window tolerates.
+    pub design: BTreeSet<(PathBuf, u32)>,
     /// Retired register listings in the selected tree.
     pub indexes: BTreeSet<PathBuf>,
     /// Entries using the earlier Summary and Details layout.
@@ -109,12 +106,9 @@ fn inventory(
     }
     let mut homes = Vec::new();
     for (anchor, register, home) in anchors.instances() {
-        if register.name == "design" {
-            for (site, problem) in
-                crate::check::registers::design_gaps(model, &anchors, anchor, &home)
-            {
-                let (description, _) = problem.texts(&crate::model::RenderContext::default());
-                report.design.insert((site.file, site.line, description));
+        if let Some(subjects) = entities.subjects(&anchor.name, &register.name) {
+            for site in &subjects.missing_design_headings {
+                report.design.insert((site.file.clone(), site.line));
             }
         }
         if matches!(register.shape, Shape::File | Shape::Plan)
@@ -322,4 +316,63 @@ fn retire_index(root: &Path, path: &Path, apply: bool) -> Result<(), String> {
         std::fs::remove_file(file).map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::listing::{from_listing, Outside};
+
+    /// The claim: the inventory lists each design subject without an internal heading at its
+    /// heading, and it is no gap, since the window tolerates that omission alone. The same
+    /// omission in a grounding subject, and any other mistake in a design area, are gaps.
+    /// Mutation checked: `missing_design_headings` left unread, which lists no subject.
+    #[test]
+    fn the_inventory_lists_design_subjects_without_an_internal_heading() {
+        let manifest = Manifest::parse(
+            Path::new("/nowhere"),
+            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\
+             legacy-records = true\n\n[walk]\nskip-dirs = []\nskip-files = []\n",
+        )
+        .expect("a declaration");
+        let inventory = |area: &str| {
+            let docs = [
+                (
+                    "docs/design/README.md",
+                    "# Design\n\n- `design-area@a-project@topics`\n",
+                ),
+                ("docs/design/topics.md", area),
+                (
+                    "docs/grounding/README.md",
+                    "# Grounding\n\n- `grounding-area@a-project@runs`\n",
+                ),
+                (
+                    "docs/grounding/runs.md",
+                    "# Runs\n\n## A finding `subject:a-finding`\n\nSeen.\n",
+                ),
+            ]
+            .map(|(path, text)| (PathBuf::from(path), text.to_string()));
+            let paths = docs.clone().map(|(path, _)| path);
+            let model = Model::from_documents(docs.to_vec());
+            let facts = from_listing(&manifest, &model, &paths, &[], |_| Outside::Missing);
+            super::inventory(&manifest, &model, &facts, false).expect("an inventory")
+        };
+        let gap = |report: &Migration, file: &str| report.gaps.iter().any(|g| g.contains(file));
+
+        let report = inventory(
+            "# Topics\n\n## Bare `subject:bare-topic`\n\nWhy.\n\n\
+             ## Outlined `subject:outlined-topic`\n\n### Why\n\nWhy.\n",
+        );
+        let bare = (PathBuf::from("docs/design/topics.md"), 3);
+        assert_eq!(report.design, BTreeSet::from([bare]));
+        assert!(!gap(&report, "docs/design/"), "{:?}", report.gaps);
+        assert!(
+            gap(&report, "docs/grounding/runs.md:3"),
+            "{:?}",
+            report.gaps
+        );
+
+        let report = inventory("# Topics\n\n### Old `##old-topic`\n\nWhy.\n");
+        assert!(gap(&report, "docs/design/topics.md:3"), "{:?}", report.gaps);
+    }
 }

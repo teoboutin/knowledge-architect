@@ -269,20 +269,20 @@ component anchor.
 ```
 
 Save the area in the component's docs/design/comparing.md. The
-filename supplies the area name. The level-three heading gives the
+filename supplies the area name. The level-two heading gives the
 subject its own stable identifier.
 
 ```markdown
 # Comparing runs
 
-### Compare runs from the moment a load is applied `##compare-loading-runs`
+## Compare runs from the moment a load is applied `subject:compare-loading-runs`
 
 An experimenter wants to compare how quickly two samples respond
 to a load. Recording can begin several seconds before loading, and
 that delay varies between runs. Aligning the first readings would
 make identical responses appear to start at different times.
 
-#### Align the display on the load and keep the original timestamps
+### Align the display on the load and keep the original timestamps
 
 The comparison view takes the recorded load event in each run as
 time zero. We calculate offsets for display so an investigator can
@@ -325,15 +325,21 @@ and distinguish a deliberate change of judgement from a change of wording.
 ## Organise subjects for readers
 
 A **register** collects records of one kind. A component's design
-register is a directory. Its README is the **design map**. Each
-**area** is a document in that directory.
+register starts at docs/design/README.md, the **design map**. Each
+**area** can be a file of subjects or a directory of smaller areas.
+Grounding and custom subject registers use this organisation too.
 
-| Within an area file | What belongs there |
+| Within a design area file | What belongs there |
 | --- | --- |
-| Level one | Area title and any introduction before the first group or subject |
-| Level two, optional | Group title and any introduction for the subjects in that group |
-| Level three | A design subject with a stable identifier |
-| Level four | A landmark within that explanation |
+| Level one | Area title and any shared introduction |
+| Level two | Each subject title ends in `subject:<id>`. Its identity stays the same when moved within the component. |
+| Level three | Start sections within the explanation. To declare a project-wide principle or assumption, end the section title with `principle:<id>` or `assumption:<id>`. |
+| Deeper headings | Organise a section. A declaration includes its subsections. |
+
+Give each design subject internal headings that let a reader see
+the shape of the argument. Use descriptive titles. A heading can
+also end in `tag:warning` or `tag:alternative` to identify a passage
+a reader might seek out.
 
 A subject can cover several choices with different grounds. Explain
 how the parts fit, which properties matter to preserve and why.
@@ -343,10 +349,14 @@ Describing today's mechanism creates no promise to keep it.
 Use the design README opening before navigation to explain the scope
 of the register and how to interpret it. End the opening with a level-two
 heading or start the navigation list directly. Begin exactly one bullet
-per area with its citation in reading order. To mention an area elsewhere
-in a bullet, put the words introducing it first.
+per immediate child with its full area citation in reading order.
+When comparing.md grows, you can replace it with comparing/README.md
+and child files such as timing.md. Keep the parent map entry unchanged.
+In the new README, list the child as `design-area@<component>@comparing/timing`.
+Subject citations such as `design@<component>@compare-loading-runs`
+continue to work wherever the subject moves in this register.
 
-When adding an area or group, introduce the terms and conditions
+When adding an area, introduce the terms and conditions
 its readers need together. Try opening a subject with `{{command}} show`.
 Can someone entering there understand it without reading its neighbours?
 
@@ -360,7 +370,7 @@ separately may answer one question for that reader.
 | --- | --- | --- |
 | Complete explanation | Readers can understand and question the answer, including what might change it. | Keep decisive qualifications with the answer. |
 | Independently useful explanation | Someone might reasonably come looking for this answer on its own. | Give that question a subject readers can find and cite. |
-| Shared context | A convention or distinction helps readers interpret the collection throughout. | An area or group introduction can supply it to each reader. |
+| Shared context | A convention or distinction helps readers interpret the collection throughout. | An area introduction can supply it to each reader. |
 | Landmark | Readers of one explanation may want to find a particular part quickly. | Give that part a descriptive internal heading. |
 
 Try writing a sentence that sends a contributor to the proposed
@@ -384,8 +394,8 @@ Imagine someone revisiting the problem without knowing which code
 implements the solution. What would they look for? Compare the nearby
 subjects. If those readers need a distinct starting point for several
 related questions, introduce a design area in its own document
-and describe its purpose in the design map. A group can give readers
-a landmark within an existing area.
+and describe its purpose in the design map. Split an area into subareas when
+readers need several distinct routes into it.
 
 Choose the register by asking who remains responsible for the problem
 if the implementation moves. A concern specific to one component can
@@ -482,16 +492,19 @@ reverse lookup finding a particular use, look up the target with
 
 ### What does the connection mean?
 
-Where a design, principle or assumption depends directly on another
-such entry, ask whether losing that premise would require reconsideration.
-An optional final declaration can express this connection by itself.
+When a design subject, grounding subject, principle or assumption
+depends on another, would losing that premise require reconsideration?
+You can mark direct reliance where the dependence matters.
 
 ```markdown
-**Relies on:**
-
-- `assumption@<id>`
-- `design@<component>@<id>`
+- `relies-on` `assumption@<id>`
+  A second writer could invalidate the comparison.
+- `relies-on` `grounding@<component>@<id>`
 ```
+
+Inside a principle or assumption the bullet speaks for that declaration.
+Elsewhere it speaks for the enclosing subject. Add an explanation on
+following lines indented by two spaces when readers would need one.
 
 Explain an unclear connection in prose. If A relies on B and B on C,
 declare A's reliance on C when it also matters independently. Silence

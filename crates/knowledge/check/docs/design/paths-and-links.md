@@ -1,8 +1,6 @@
 # Check design: Paths, homes and links
 
-## Paths, homes and links `group:paths-homes-and-links`
-
-### A backticked path-shaped span with no `@` is a finding only when its first segment names something this tree's listing holds `##unanchored-path-first-segment-here`
+## A backticked path-shaped span with no `@` is a finding only when its first segment names something this tree's listing holds `subject:unanchored-path-first-segment-here`
 
 A backticked span with no `@` that is path-shaped, per `design@model@path-shaped-span`, is a
 finding naming the grammar of `design@model@every-path-names-its-anchor` when its first segment
@@ -53,11 +51,9 @@ Outside a file a glob of `[walk.citation-free]` matches, the repair of a span th
 suffix or a fragment names the file and drops the suffix:
 a reference is to a file, and a line number goes stale at the next edit.
 
-**Relies on:**
+- `relies-on` `design@model@every-path-names-its-anchor`
 
-- `design@model@every-path-names-its-anchor`
-
-### A path reference names the deepest anchor that holds its target, inside meaning a proper descendant `##deepest-anchor-wins`
+## A path reference names the deepest anchor that holds its target, inside meaning a proper descendant `subject:deepest-anchor-wins`
 
 **The deepest anchor wins, and inside means a proper descendant.** A reference whose target
 sits inside another anchor is refused with the right anchor named. What this buys is the
@@ -73,7 +69,7 @@ spelling: the rule on a `path` to a spec or a milestone is judged before this on
 the ancestor's spelling of a spec's or a milestone's own directory, per
 `design@model@plan-document-path-citation-refused`.
 
-### A relative markdown link is a navigation row, and README.md and index.md files are the navigation homes `##links-are-navigation-rows`
+## A relative markdown link is a navigation row, and README.md and index.md files are the navigation homes `subject:links-are-navigation-rows`
 
 A README is directions about what a directory holds and an index is a listing, so a relative
 link — the row a reader follows where a renderer shows the page — is legal there and reported

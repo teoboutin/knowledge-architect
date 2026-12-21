@@ -8,7 +8,7 @@ a published library of its own, which a project's maintenance crate calls, is
 **What belongs here:** how the gates run. Which gates a project runs is that project's own; this
 repository's are `design@xtask@gates-list-primary-home`.
 
-### A project holds the gate list the library runs, and removes from it no gate an ask needs `##a-project-holds-its-gate-list`
+## A project holds the gate list the library runs, and removes from it no gate an ask needs `subject:a-project-holds-its-gate-list`
 
 The library runs the gates it is given and decides none of them, so a project writes no gate logic
 beyond its list and the call that runs it: the rest is the library's, per
@@ -30,12 +30,10 @@ the library its pin gives does not ship, as thaum, which pins no version of the 
 own runner with its own merge flag: such a behaviour goes when the project moves its pin to a version that
 ships the behaviour, per issues guidance.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@gates-crate`
+- `relies-on` `design@knowledge-architect@ask-by-reliance`
 
-- `design@knowledge-architect@gates-crate`
-- `design@knowledge-architect@ask-by-reliance`
-
-### The library offers a recommended gate list to a Rust project that uses the checker `##recommended-gate-list`
+## The library offers a recommended gate list to a Rust project that uses the checker `subject:recommended-gate-list`
 
 `rust_project` builds the recommended list of a Rust project that uses the checker. It takes how
 the project runs its checker, a package and the arguments before the checker's command, and the
@@ -66,7 +64,7 @@ running it routinely and the prerequisites it adds. For example, `design@gates@c
 opt-in gate. Offering only individual gates would leave every project
 to assemble a starting list and work out which ones to run together.
 
-### The library offers clippy for another system as a gate a project adds to its list, outside the recommended list `##cross-clippy-gate`
+## The library offers clippy for another system as a gate a project adds to its list, outside the recommended list `subject:cross-clippy-gate`
 
 `cross_clippy` takes a target and returns one gate, `clippy-<target>`, which runs clippy for that
 target over the whole workspace with its warnings denied, or nothing on a machine whose own system,
@@ -92,11 +90,9 @@ with no edit, but it would fail in every project until the target's standard lib
 and in every project whose crates refuse the stub, as `openssl` and `aws-lc-rs` did when it was
 measured.
 
-**Relies on:**
+- `relies-on` `design@gates@a-project-holds-its-gate-list`
 
-- `design@gates@a-project-holds-its-gate-list`
-
-### The cross clippy gate names a stub as the target's compiler, so a machine needs no cross compiler `##cross-clippy-stub`
+## The cross clippy gate names a stub as the target's compiler, so a machine needs no cross compiler `subject:cross-clippy-stub`
 
 The gate of `design@gates@cross-clippy-gate` sets `CC`, `CXX` and `AR` for its target to the program
 `true`, and `RUSTC_WRAPPER` to the empty string. A build script that compiles C then succeeds with
@@ -125,11 +121,9 @@ generated lib file" of the `cc` crate, so code particular to it is not judged. T
 again is in the message of the commit "[review] Repairs of the second review of the record of the gates on
 Windows and macOS".
 
-**Relies on:**
+- `relies-on` `design@gates@cross-clippy-gate`
 
-- `design@gates@cross-clippy-gate`
-
-### The `doc` gate denies every rustdoc warning through the source of rustdoc flags cargo reads first, set in its own environment `##doc-gate-denial`
+## The `doc` gate denies every rustdoc warning through the source of rustdoc flags cargo reads first, set in its own environment `subject:doc-gate-denial`
 
 The `doc` gate of the recommended list, `design@gates@recommended-gate-list`, runs
 `cargo doc --workspace --no-deps` with `CARGO_ENCODED_RUSTDOCFLAGS` in its `envs`, set to `-D` and
@@ -207,11 +201,9 @@ The costs accepted:
   fails both `clippy` and `doc`. `-A missing_docs` in the gate would avoid the second report, and
   is gate logic only for that.
 
-**Relies on:**
+- `relies-on` `design@gates@a-project-holds-its-gate-list`
 
-- `design@gates@a-project-holds-its-gate-list`
-
-### The `doc` gate leaves out `--document-private-items` and `--lib`, so it documents a library's public items, the text docs.rs renders, and a binary's private items `##doc-gate-item-scope`
+## The `doc` gate leaves out `--document-private-items` and `--lib`, so it documents a library's public items, the text docs.rs renders, and a binary's private items `subject:doc-gate-item-scope`
 
 The doc gate runs without `--document-private-items`, so a broken link in the documentation of a
 library's private item passes it. Cargo enables the flag by default for a binary target it
@@ -232,11 +224,9 @@ per `design@gates@a-project-holds-its-gate-list`. What the wider scope adds in a
 running `cargo doc --workspace --no-deps --document-private-items --message-format=short` and the
 same command without the flag, and comparing their warnings.
 
-**Relies on:**
+- `relies-on` `design@gates@a-project-holds-its-gate-list`
 
-- `design@gates@a-project-holds-its-gate-list`
-
-### The library owns the gates' flags `##the-library-owns-the-flags`
+## The library owns the gates' flags `subject:the-library-owns-the-flags`
 
 The flags of a gates run are the library's `GatesArgs`, which derives clap's `Args`, so a project's
 binary flattens them into its own command and every project's gates take the same flags: the flags
@@ -244,11 +234,9 @@ are gate logic, of which a project writes none, per `design@gates@a-project-hold
 but a copy of a flag its pinned version does not ship, which that head's exception admits.
 clap's major version is therefore part of the library's interface, as it is of `cli`'s.
 
-**Relies on:**
+- `relies-on` `design@gates@a-project-holds-its-gate-list`
 
-- `design@gates@a-project-holds-its-gate-list`
-
-### `--ci` sets one variable in every command gate's environment, which every later requirement CI holds and a local run does not reads `##ci-flag-for-ci-only-requirements`
+## `--ci` sets one variable in every command gate's environment, which every later requirement CI holds and a local run does not reads `subject:ci-flag-for-ci-only-requirements`
 
 Under `--ci`, every command gate's child runs with `KNOWLEDGE_ARCHITECT_CI=1`, the library's
 `CI_VAR`, beside the environment it inherits; the clean gate starts no child through the spawn
@@ -269,17 +257,15 @@ no flag of its own, which no goal ranks. The flag is the library's, per
 `design@gates@the-library-owns-the-flags`: a requirement a project's tests read is met by the same
 flag in every project.
 
-**Relies on:**
+- `relies-on` `design@gates@the-library-owns-the-flags`
 
-- `design@gates@the-library-owns-the-flags`
-
-### The distillers are a closed set the library holds `##distillers-are-a-closed-set`
+## The distillers are a closed set the library holds `subject:distillers-are-a-closed-set`
 
 The distillers are a closed set, `Distiller`: a project chooses one for each gate and cannot add
 its own, so every distiller is tested here. A project that needs another distiller is a reason to
 add one to the library.
 
-### Every command a gate runs starts through the library's one spawn helper, which a project's commands may use `##one-spawn-helper`
+## Every command a gate runs starts through the library's one spawn helper, which a project's commands may use `subject:one-spawn-helper`
 
 `path@gates@src/process.rs` spawns a child, captures its two streams into one buffer, optionally
 mirrors them live, and holds the best-effort output helpers every print goes through. The gates use
@@ -298,13 +284,11 @@ The clean tree is the one check that starts no child through the helper: it asks
 git library, per `design@knowledge-architect@gates-asks-git-through-the-git-library`, which argues
 why extending the helper does not serve it. git reads no `RUSTC_BOOTSTRAP`.
 
-**Relies on:**
+- `relies-on` `design@gates@gates-scrub-rustc-bootstrap`
+- `relies-on` `design@gates@streams-through-two-pipes`
+- `relies-on` `design@knowledge-architect@gates-asks-git-through-the-git-library`
 
-- `design@gates@gates-scrub-rustc-bootstrap`
-- `design@gates@streams-through-two-pipes`
-- `design@knowledge-architect@gates-asks-git-through-the-git-library`
-
-### A child's stdout and stderr are read concurrently through two pipes `##streams-through-two-pipes`
+## A child's stdout and stderr are read concurrently through two pipes `subject:streams-through-two-pipes`
 
 The spawn helper, `design@gates@one-spawn-helper`, reads a child's stdout and stderr concurrently
 through two pipes into one buffer. Reading both pipes concurrently is what prevents the deadlock
@@ -327,7 +311,7 @@ pipes do not have:
 No gate child did any of the three, so the losses are latent. They are what a reintroduction has to
 answer.
 
-### Every gate runs; nothing fails fast by default `##gates-run-all`
+## Every gate runs; nothing fails fast by default `subject:gates-run-all`
 
 CI stops at the first failing step because its deliverable is a red X. The gates' deliverable
 is a complete work list, and a fail-fast default costs one full re-run per fixed gate. So the
@@ -337,7 +321,7 @@ gate cargo runs every test binary in either mode, per `design@gates@test-gate-ru
 The accepted cost: on a broken build, `cargo test` repeats the compile errors clippy already
 reported.
 
-### The test gate runs every test binary and doc-test past a failing one, under `--fail-fast` too `##test-gate-runs-every-binary`
+## The test gate runs every test binary and doc-test past a failing one, under `--fail-fast` too `subject:test-gate-runs-every-binary`
 
 The `test` gate of the recommended list runs `cargo test --workspace --no-fail-fast`, whatever
 flags the run was given. Without `--no-fail-fast`, cargo stops at the first test binary holding a
@@ -358,12 +342,10 @@ time of the binaries after a failing one, on a red run alone, and leaves each fu
 run of its own. `--fail-fast` stops between gates, and `test` is the last gate of the recommended
 list, so the flag saves no later gate there either way.
 
-**Relies on:**
+- `relies-on` `design@gates@gates-run-all`
+- `relies-on` `design@gates@verdict-from-each-gate-s-own-result`
 
-- `design@gates@gates-run-all`
-- `design@gates@verdict-from-each-gate-s-own-result`
-
-### The verdict comes from each gate's own result, a command's exit code or git's answer on the clean tree, never from output handling `##verdict-from-each-gate-s-own-result`
+## The verdict comes from each gate's own result, a command's exit code or git's answer on the clean tree, never from output handling `subject:verdict-from-each-gate-s-own-result`
 
 The run exits 0 exactly when every gate ran and passed. A command gate passes when its child exits
 with success, and the clean tree when git answers that no path fails it, per
@@ -374,7 +356,7 @@ handling can degrade what is printed, never flip a verdict. Printing itself is i
 contract: every stdout and stderr write is best-effort, so a write error truncates the report
 and never the run, the logs or the exit code.
 
-### A run that could not start exits 2, and a gate that failed exits 1 `##a-refusal-exits-two`
+## A run that could not start exits 2, and a gate that failed exits 1 `subject:a-refusal-exits-two`
 
 The run exits 1 when a gate ran and failed or could not be started, and 2 when the run could not
 start: a refusal before any gate ran, such as a pipe on stdout or a log directory it cannot create,
@@ -384,11 +366,9 @@ failed", as the checker's commands let it, per `design@cli@exit-code-ladder`, an
 mutation exits for a run that never started, per `design@mutate@report-not-gate`. The nearest rival, one failure code for both, would
 keep 1 for a refusal and 2 for a mistyped flag of the same run, a split no argument supports.
 
-**Relies on:**
+- `relies-on` `design@cli@exit-code-ladder`
 
-- `design@cli@exit-code-ladder`
-
-### Outside GitHub Actions, a gates run refuses a pipe on stdout `##gates-refuse-a-pipe`
+## Outside GitHub Actions, a gates run refuses a pipe on stdout `subject:gates-refuse-a-pipe`
 
 **Outside GitHub Actions, a gates run refuses a pipe on stdout before running anything.** The
 exit code is the run's product, and a pipe hands it to the reader at the far end: `| tail`
@@ -402,7 +382,7 @@ pipe and takes the step's verdict from the shell's exit code, so no reader stand
 run and its verdict, which is the refusal's reason. `GITHUB_ACTIONS` set to `true` is how the
 tool knows; the output then stays live in the job log.
 
-### The checks only a merge needs run behind one flag, `--merge-ready`, which names the moment and not a check `##merge-checks-behind-one-flag`
+## The checks only a merge needs run behind one flag, `--merge-ready`, which names the moment and not a check `subject:merge-checks-behind-one-flag`
 
 `--merge-ready` adds every gate marked `merge_ready_only`, and passes `--locked` to every gate that
 resolves dependencies, as `--locked` does. The recommended list marks two gates, first because
@@ -438,7 +418,7 @@ The nearest rival, one flag per check, as a flag for the rebase check beside one
 tree, changes that invocation whenever a check is added, and no run needs one of the checks
 without the others.
 
-### The clean gate fails on any path `git status` lists and on any index entry a mark hides from it, over the whole worktree `##the-clean-gate`
+## The clean gate fails on any path `git status` lists and on any index entry a mark hides from it, over the whole worktree `subject:the-clean-gate`
 
 `clean` fails when the working tree holds what HEAD does not, over the whole worktree the project
 lies in, read from its top whatever directory of it the project's root is:
@@ -491,12 +471,10 @@ The nearest rival, `git status` alone, passes an edit behind a mark, which the m
 shows. The project root's subtree alone, in
 place of the whole worktree, passes a hidden edit outside a root below the worktree's top.
 
-**Relies on:**
+- `relies-on` `design@git@per-user-ignore-file-pinned`
+- `relies-on` `design@worktree-pool@clean-under-the-pin`
 
-- `design@git@per-user-ignore-file-pinned`
-- `design@worktree-pool@clean-under-the-pin`
-
-### What a gate checks is a closed set: a command, or the clean tree, which the library asks of git itself `##gate-checks-are-a-closed-set`
+## What a gate checks is a closed set: a command, or the clean tree, which the library asks of git itself `subject:gate-checks-are-a-closed-set`
 
 A gate's `check` is a `Check`: `Command`, a program the gate runs, which passes when it exits with
 success; or `CleanTree`, which the library answers itself, per `design@gates@the-clean-gate`. The
@@ -518,14 +496,12 @@ The library running the clean tree outside the project's list falsifies that the
 holds the gates its run owes, and its one gain, that no project can remove the gate, is given
 exactly where it is needed by the stated reliance.
 
-**Relies on:**
+- `relies-on` `design@gates@a-project-holds-its-gate-list`
+- `relies-on` `design@gates@distillers-are-a-closed-set`
+- `relies-on` `design@knowledge-architect@ask-by-reliance`
+- `relies-on` `design@knowledge-architect@platforms-served`
 
-- `design@gates@a-project-holds-its-gate-list`
-- `design@gates@distillers-are-a-closed-set`
-- `design@knowledge-architect@ask-by-reliance`
-- `design@knowledge-architect@platforms-served`
-
-### Under GitHub Actions, the run marks each gate with workflow commands, so the job's log and summary name it `##annotations-under-actions`
+## Under GitHub Actions, the run marks each gate with workflow commands, so the job's log and summary name it `subject:annotations-under-actions`
 
 A CI job that runs every gate in one step has a step list that does not name the failing gate. Under
 Actions the library prints GitHub workflow commands around each gate: `::group::<gate>` before it
@@ -533,7 +509,7 @@ and `::endgroup::` after its verdict line, so the job log folds per gate, and fo
 one `::error title=<gate>::` line, which the job summary lists by the gate's name. Outside
 Actions none of it is printed.
 
-### A failed gate's stdout is a distilled extract of a log that keeps its full output `##distill-over-full-logs`
+## A failed gate's stdout is a distilled extract of a log that keeps its full output `subject:distill-over-full-logs`
 
 Every gate's full output, a command gate's two streams or the clean gate's own lines, is always
 written to `target/gates/<gate>.log`,
@@ -548,7 +524,7 @@ buries what failed: a test run's log holds one line per passing test, which
 log's length, `wc -l target/gates/test.log`. The rival reopens if those lines become a small part
 of the log.
 
-### No command gate inherits `RUSTC_BOOTSTRAP` from its caller `##gates-scrub-rustc-bootstrap`
+## No command gate inherits `RUSTC_BOOTSTRAP` from its caller `subject:gates-scrub-rustc-bootstrap`
 
 The spawn helper removes `RUSTC_BOOTSTRAP` from the environment of every child it starts, every
 command gate included, and a child that needs a value sets it explicitly. `RUSTC_BOOTSTRAP=1` makes a

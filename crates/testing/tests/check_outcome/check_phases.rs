@@ -144,32 +144,54 @@ fn the_binary_refuses_a_table_no_extension_of_it_claims() {
 }
 
 /// The claim: a definition-site defect alone stops the run at phase 3, and the references
-/// that would dangle because of it are not judged.
+/// that would dangle because of it are not judged. Tried on a slug at a level its register does
+/// not declare, and on a design area its map does not list.
 #[test]
 fn a_definition_site_defect_stops_the_run_at_phase_three() {
-    let sandbox = Sandbox::seeded(
-        "phase-three",
-        "dirhome",
-        &[(
-            "docs/design/misplaced.md",
-            "# Misplaced\n\n#### Too deep `##too-deep`\n\nIt points at `design@dirhome@too-deep`.\n",
-        )],
+    let only_finding = |tag: &str, file: &str, text: &str| {
+        let sandbox = Sandbox::seeded(tag, "dirhome", &[(file, text)]);
+        let judgement = judge(&sandbox.dir, Working);
+        let mut findings = judgement.report.findings;
+        assert_eq!(judgement.report.phase, Phase::Definitions, "{findings:#?}");
+        // One finding, the definition's: no finding of phase 4 on the reference to it.
+        assert_eq!(findings.len(), 1, "{findings:#?}");
+        findings.remove(0)
+    };
+
+    let slug = only_finding(
+        "phase-three-level",
+        "docs/goals/misplaced.md",
+        "# Misplaced\n\n#### Too deep `##too-deep`\n\nIt points at `goal@too-deep`.\n",
     );
-    let judgement = judge(&sandbox.dir, Working);
-    let findings = &judgement.report.findings;
-    assert_eq!(judgement.report.phase, Phase::Definitions, "{findings:#?}");
-    // One finding, the slug's: no finding of phase 4 on the reference to it.
-    assert_eq!(findings.len(), 1, "{findings:#?}");
     assert!(
         matches!(
-            &findings[0],
+            &slug,
             Finding::Model(ModelFinding::Entities(Found {
                 kind: EntityFinding::MisplacedSlug { id, at: Misplacement::Level(4), .. },
                 source,
                 ..
-            })) if id == "too-deep" && *source == at("docs/design/misplaced.md", 3)
+            })) if id == "too-deep" && *source == at("docs/goals/misplaced.md", 3)
         ),
-        "{findings:#?}"
+        "{slug:#?}"
+    );
+
+    let area = only_finding(
+        "phase-three-unmapped",
+        "docs/design/unmapped.md",
+        "# Unmapped\n\n## Not reachable `subject:not-reachable`\n\n### Why\n\n\
+         It points at `design@dirhome@no-such-entry`.\n",
+    );
+    assert!(
+        matches!(
+            &area,
+            Finding::Model(ModelFinding::Entities(Found {
+                kind: EntityFinding::SubjectStructure { reason },
+                source,
+                ..
+            })) if reason.contains("`design-area@dirhome@unmapped`")
+                && *source == at("docs/design/README.md", 1)
+        ),
+        "{area:#?}"
     );
 }
 
@@ -1162,7 +1184,7 @@ fn a_goal_is_cited_with_no_anchor_and_each_anchored_form_is_refused() {
         &[
             ("docs/goals.md", goals),
             (
-                "part/docs/design.md",
+                "part/docs/design/README.md",
                 "# part — design\n\nIt serves `goal@core-goal`, in `register@goal`.\n",
             ),
         ],
@@ -1175,7 +1197,7 @@ fn a_goal_is_cited_with_no_anchor_and_each_anchored_form_is_refused() {
         &[
             ("docs/goals.md", goals),
             (
-                "part/docs/design.md",
+                "part/docs/design/README.md",
                 "# part — design\n\nIt serves `goal@core-mock@core-goal`, in \
                  `register@core-mock@goal`, or `register@*@goal`.\n",
             ),

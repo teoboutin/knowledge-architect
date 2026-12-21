@@ -21,8 +21,8 @@ fn a_rejected_reference_resolves_and_a_cited_entry_is_no_orphan() {
         vec![
             not_kept(),
             (
-                "docs/design.md",
-                "### The decision `##a-decision`\n\nIt did not keep `rejected@a-project@not-kept`, \
+                "docs/design/decisions.md",
+                "# D\n\n## The decision `subject:a-decision`\n\nIt did not keep `rejected@a-project@not-kept`, \
                      nor `rejected@a-project@nowhere`.\n",
             ),
         ],
@@ -33,7 +33,10 @@ fn a_rejected_reference_resolves_and_a_cited_entry_is_no_orphan() {
         found[0].contains("`rejected@a-project@nowhere` is referenced"),
         "{found:#?}"
     );
-    assert_eq!(counts.entities, 2);
+    assert_eq!(
+        counts.entities, 3,
+        "the area, its subject and the rejected entry"
+    );
 }
 
 /// The claim: the plain-word finding's repair for a word meant as an ordinary term asks the
@@ -52,9 +55,9 @@ fn the_plain_word_repair_is_one_rename_whatever_the_kind_of_the_entry() {
         &manifest(),
         vec![
             (
-                "docs/design.md",
-                "# Design\n\n### The decision `##a-decision`\n\nIt holds.\n\n\
-                     ### Another decision `##a-mixed-slug`\n\nIt holds.\n",
+                "docs/design/decisions.md",
+                "# Design\n\n## The decision `subject:a-decision`\n\nIt holds.\n\n\
+                     ## Another decision `subject:a-mixed-slug`\n\nIt holds.\n",
             ),
             ("docs/open-issues/an-issue.md", "# An issue\n\nIt holds.\n"),
             ("docs/open-issues/a-mixed-slug.md", "# Mixed\n\nIt holds.\n"),
@@ -107,13 +110,13 @@ fn the_plain_word_repair_is_one_rename_whatever_the_kind_of_the_entry() {
 }
 
 /// The claim, per `design@check@orphan-rejected-entry`:
-/// an entry no design entry cites is reported at its definition site, whatever else cites
-/// it: a goal, an issue, another `rejected` entry, or the design home's own introduction,
-/// which is no entry. Mutation checked: `cited_within` reading every span of the design
+/// an entry no design subject cites is reported at its definition site, whatever else cites
+/// it: a goal, an issue, another `rejected` entry, or a design area's introduction,
+/// which is no subject. Mutation checked: `cited_within` reading every span of the design
 /// home's document rather than the entry's section, which lets the introduction's citation
 /// pass the entry.
 #[test]
-fn an_entry_no_design_entry_cites_is_reported_whatever_else_cites_it() {
+fn an_entry_no_design_subject_cites_is_reported_whatever_else_cites_it() {
     let (found, _) = found_legacy(
         vec![
             (
@@ -122,9 +125,9 @@ fn an_entry_no_design_entry_cites_is_reported_whatever_else_cites_it() {
                      ### Other `##other-kept`\n\n`live`. The reason.\n",
             ),
             (
-                "docs/design.md",
-                "# Design\n\nThis home did not keep `rejected@a-project@not-kept`.\n\n\
-                     ### The decision `##a-decision`\n\nIt cites nothing rejected.\n",
+                "docs/design/decisions.md",
+                "# Design\n\nThis area did not keep `rejected@a-project@not-kept`.\n\n\
+                     ## The decision `subject:a-decision`\n\nIt cites nothing rejected.\n",
             ),
             (
                 "docs/goals.md",
@@ -155,21 +158,20 @@ fn an_entry_no_design_entry_cites_is_reported_whatever_else_cites_it() {
     let (what, action) = orphans(&found)[0].texts(&crate::model::RenderContext::default());
     assert_eq!(
         what,
-        "the `rejected` entry `not-kept` of `a-project` is cited by no design entry, no \
-             principle and no assumption"
+        "the `rejected` entry `not-kept` of `a-project` is cited by no design subject"
     );
     assert_eq!(
         action,
         "check remaining callers, integrate useful reasoning with the relevant \
                  subject and retire the separate entry, or restore a missing citation \
-                 from a design entry, principle or assumption during migration",
+                 from a design subject during migration",
         "the three routes of the repair, the third moving no reason anywhere"
     );
 }
 
 /// The claim, per `design@check@orphan-rejected-entry`: a citation counts only inside the design
 /// entry's own section, its heading line included, and only of the `rejected` kind. Mutations
-/// checked: the section's upper bound dropped, which counts the text under a later level-two
+/// checked: the section's upper bound dropped, which counts the text under a later level-one
 /// heading; the kind test dropped, which counts a goal reference sharing the id; the heading
 /// line excluded from the range.
 #[test]
@@ -179,7 +181,7 @@ fn a_citation_counts_inside_its_entry_s_section_and_of_its_own_kind_only() {
             vec![
                 not_kept(),
                 ("docs/goals.md", "### A goal `##not-kept`\n"),
-                ("docs/design.md", design),
+                ("docs/design/decisions.md", design),
             ],
             &[],
         );
@@ -188,18 +190,18 @@ fn a_citation_counts_inside_its_entry_s_section_and_of_its_own_kind_only() {
     // A citation in a design home's text after the entry's section: no citation.
     assert_eq!(
         orphans(
-            "### D `##a-design`\n\nBody.\n\n## Next subject\n\nCites `rejected@a-project@not-kept`.\n"
+            "# D\n\n## D `subject:a-design`\n\nBody.\n\n# Next\n\nCites `rejected@a-project@not-kept`.\n"
         ),
         1
     );
     // A reference of another kind with the same id: no citation.
     assert_eq!(
-        orphans("### D `##a-design`\n\nServes `goal@not-kept`.\n"),
+        orphans("# D\n\n## D `subject:a-design`\n\nServes `goal@not-kept`.\n"),
         1
     );
     // A citation in the entry's own heading line: a citation.
     assert_eq!(
-        orphans("### Not `rejected@a-project@not-kept` `##a-design`\n\nBody.\n"),
+        orphans("# D\n\n## Not `rejected@a-project@not-kept` `subject:a-design`\n\nBody.\n"),
         0
     );
 }
@@ -213,10 +215,10 @@ fn a_citation_from_a_subdocument_or_another_anchor_counts() {
     let (found, _) = found_legacy(
         vec![
             not_kept(),
-            ("docs/design/README.md", "# Design\n\n- [One](one.md)\n"),
+            ("docs/design/README.md", "# Design\n\n- `design-area@a-project@one`\n"),
             (
                 "docs/design/one.md",
-                "### The decision `##a-decision`\n\nIt did not keep `rejected@a-project@not-kept`.\n",
+                "# One\n\n## The decision `subject:a-decision`\n\nIt did not keep `rejected@a-project@not-kept`.\n",
             ),
             (
                 "parts/a-part/docs/rejected.md",
@@ -248,8 +250,8 @@ fn a_citation_from_a_subdocument_or_another_anchor_counts() {
                 "### Elsewhere `##kept-elsewhere`\n\n`live`. The reason.\n",
             ),
             (
-                "docs/design.md",
-                "### The decision `##a-decision`\n\nThe part did not keep `rejected@a-part@kept-elsewhere`.\n",
+                "docs/design/decisions.md",
+                "# D\n\n## The decision `subject:a-decision`\n\nThe part did not keep `rejected@a-part@kept-elsewhere`.\n",
             ),
         ],
         &[],
@@ -257,36 +259,22 @@ fn a_citation_from_a_subdocument_or_another_anchor_counts() {
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
 }
 
-/// The claim: a `rejected` entry cited solely by an assumption is no orphan, and the same citation
-/// moved into an issue leaves it one, so the assumption's section is what counts. Mutation
-/// checked: in `orphans`, `[PRINCIPLE_REGISTER, ASSUMPTION_REGISTER]` made `[PRINCIPLE_REGISTER]`,
-/// which reports the entry the assumption cites.
+/// The claim: a `rejected` entry cited solely by a principle or an assumption is no orphan, since
+/// the design subject declaring it holds the citation. The same citation moved into an issue
+/// leaves the entry one, so the subject is what counts.
 #[test]
-fn a_rejected_entry_an_assumption_cites_is_no_orphan() {
-    let citing = |path: &'static str, text: &'static str| {
+fn a_rejected_entry_an_embedded_declaration_cites_is_no_orphan() {
+    let citing = |path: &str, text: &str| {
         let (found, _) = found_legacy(vec![not_kept(), (path, text)], &[]);
-        orphans(&found)
+        orphans(&found).len()
     };
-    let supported = citing(
-        "docs/assumptions.md",
-        "# Assumptions\n\n### A premise `##a-premise`\n\nIt did not keep \
-         `rejected@a-project@not-kept`.\n\n**Applies to:**\n\n- `*`\n",
-    );
-    assert_eq!(supported, [], "{supported:#?}");
-    let moved = citing(
-        "docs/open-issues/an-issue.md",
-        "# An issue\n\nIt did not keep `rejected@a-project@not-kept`.\n",
-    );
-    assert_eq!(
-        moved,
-        [found_at(
-            ReferencesFinding::OrphanRejected {
-                id: "not-kept".to_string(),
-                anchor: "a-project".to_string(),
-            },
-            "docs/rejected.md",
-            3,
-        )],
-        "{moved:#?}"
-    );
+    for kind in ["principle", "assumption"] {
+        let text = format!(
+            "# D\n\n## The decision `subject:a-decision`\n\n### A premise `{kind}:a-premise`\n\n\
+             It did not keep `rejected@a-project@not-kept`.\n"
+        );
+        assert_eq!(citing("docs/design/decisions.md", &text), 0, "{kind}");
+    }
+    let issue = "# An issue\n\nIt did not keep `rejected@a-project@not-kept`.\n";
+    assert_eq!(citing("docs/open-issues/an-issue.md", issue), 1);
 }

@@ -108,6 +108,22 @@ fn texts(kind: &RegistersFinding) -> (String, String) {
     kind.texts(&RenderContext::default())
 }
 
+/// The model with an empty design map at each listed path that has none, since every component
+/// owes one and a test of another home leaves it out.
+fn with_design_maps<S: AsRef<str>>(model: &Model, present: &[S]) -> Model {
+    let mut docs: Vec<(PathBuf, String)> = model
+        .documents()
+        .iter()
+        .map(|d| (d.rel.clone(), d.text.to_string()))
+        .collect();
+    for path in present.iter().map(|p| Path::new(p.as_ref())) {
+        if path.ends_with("docs/design/README.md") && docs.iter().all(|(rel, _)| rel != path) {
+            docs.push((path.to_path_buf(), "# Design\n".to_string()));
+        }
+    }
+    Model::from_documents(docs)
+}
+
 /// The findings themselves, for a test of a family whose findings are variants.
 fn found_over<S: AsRef<str>>(
     manifest: &Manifest,
@@ -115,6 +131,7 @@ fn found_over<S: AsRef<str>>(
     model: Model,
     configs: &[(&str, &str)],
 ) -> Vec<Finding> {
+    let model = with_design_maps(&model, present);
     let committed = HashMap::new();
     let present: HashSet<PathBuf> = present.iter().map(|p| PathBuf::from(p.as_ref())).collect();
     let directories = crate::check::testing::implied_directories(&present);
@@ -150,7 +167,7 @@ fn found_over<S: AsRef<str>>(
     found
 }
 
-/// Every path a component owes, under `dir`, with the file-shaped heading homes, the root's
+/// Every path a component owes, under `dir`, with its design map and the file-shaped heading homes, the root's
 /// goals home among them, which a Component other than the root does not owe.
 fn all_of(dir: &str) -> Vec<String> {
     let at = |name: &str| {
@@ -167,10 +184,9 @@ fn all_of(dir: &str) -> Vec<String> {
         .collect();
     out.push(at("docs"));
     for name in [
-        "design.md",
+        "design",
+        "design/README.md",
         "goals.md",
-        "principles.md",
-        "assumptions.md",
         "tripwires.md",
         "rejected.md",
     ] {

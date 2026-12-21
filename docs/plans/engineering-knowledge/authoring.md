@@ -138,7 +138,7 @@ logic and effects can tell a reviewer what to criticise without helping
 an implementer construct the separation. Representing a requested effect
 as data and feeding its result back into the logic supplies a method.
 The authoring method now illustrates the four kinds of actionable
-guidance from `principle@actionable-guidance`. Keep that comparison,
+guidance from the former principle *actionable-guidance*. Keep that comparison,
 the five ways of helping with the same problem and the presentation
 table in the method itself. Readers need them while writing. The prose
 reference also serves contributors doing other work.
@@ -224,7 +224,7 @@ An assertion of improved engineering quality needs evidence of its own.
 
 Consider the cost of the work imposed even when the passage is short.
 This question complements the economy of knowledge, delivery and
-expression in `principle@economy-of-delivery`. What to preserve in a
+expression in the former principle *economy-of-delivery*. What to preserve in a
 project and what to require a reader to do are different choices.
 
 ### Follow the change through its surroundings

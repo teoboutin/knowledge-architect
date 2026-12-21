@@ -1,8 +1,8 @@
 //! The entry inventory for one pass, independent of changed paths.
 use crate::model::{
-    declared::{ASSUMPTION_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTER, TRIPWIRE_REGISTER},
+    declared::{REJECTED_REGISTER, TRIPWIRE_REGISTER},
     document::Observation,
-    table::{candidate, records, spelled, Anchors, Candidate, DesignRegister, Entities, Kind},
+    table::{candidate, records, spelled, Anchors, Candidate, Entities, Kind},
 };
 use crate::{Manifest, Model};
 use std::collections::BTreeMap;
@@ -35,62 +35,62 @@ pub fn audit_inventory(
         let anchor = anchors
             .by_name(&component.name)
             .ok_or("missing audit component")?;
-        for name in [
-            "design",
-            PRINCIPLE_REGISTER,
-            ASSUMPTION_REGISTER,
-            REJECTED_REGISTER,
-        ] {
-            let kind = Kind::new(name);
-            let Some(home) = anchors.home(anchor, &kind) else {
-                continue;
-            };
-            let mut order = BTreeMap::new();
-            if name == "design" {
-                let design = DesignRegister::read(&model, &anchors, anchor)
-                    .ok_or("missing design register")?;
-                for (rank, area) in design.areas.into_iter().enumerate() {
-                    order.insert(area.site.file, rank);
-                }
-            } else if let Some(index) = model.documents().iter().find(|d| d.rel == home.readme) {
-                for (i, (_, target)) in index
-                    .observations_of(|obs| match obs {
-                        Observation::Link(s) => Some(s),
-                        _ => None,
-                    })
-                    .enumerate()
+        // Embedded principles and assumptions travel with the subject whose
+        // argument they belong to.
+        result.extend(
+            crate::subjects::rows(&entities, &component.name, "design")?
+                .iter()
+                .filter(|row| row.body.is_some())
+                .map(|row| {
+                    (
+                        spelled("design", &component.name, row.id),
+                        row.site.to_string(),
+                    )
+                }),
+        );
+        let kind = Kind::new(REJECTED_REGISTER);
+        let Some(home) = anchors.home(anchor, &kind) else {
+            continue;
+        };
+        let mut order = BTreeMap::new();
+        if let Some(index) = model.documents().iter().find(|d| d.rel == home.readme) {
+            for (i, (_, target)) in index
+                .observations_of(|obs| match obs {
+                    Observation::Link(s) => Some(s),
+                    _ => None,
+                })
+                .enumerate()
+            {
+                let file = target.split('#').next().unwrap_or_default();
+                if !file.is_empty()
+                    && !crate::model::resolve::has_scheme(file)
+                    && !file.starts_with('/')
                 {
-                    let file = target.split('#').next().unwrap_or_default();
-                    if !file.is_empty()
-                        && !crate::model::resolve::has_scheme(file)
-                        && !file.starts_with('/')
-                    {
-                        order.entry(home.dir.join(file)).or_insert(i);
-                    }
+                    order.entry(home.dir.join(file)).or_insert(i);
                 }
             }
-            let mut entries = Vec::new();
-            for (owner, id, sites) in entities.of_kind(&kind) {
-                if owner != component.name {
-                    continue;
-                }
-                let [site] = sites else {
-                    return Err(format!("ambiguous audit site for {id}"));
-                };
-                // A missing README link is itself a possible defect. Never let
-                // this hide an entry from the pass.
-                let rank = order.get(&site.file).copied().unwrap_or(usize::MAX);
-                entries.push((
-                    rank,
-                    &site.file,
-                    site.line,
-                    spelled(name, owner, id),
-                    site.to_string(),
-                ));
-            }
-            entries.sort();
-            result.extend(entries.into_iter().map(|(_, _, _, id, at)| (id, at)));
         }
+        let mut entries = Vec::new();
+        for (owner, id, sites) in entities.of_kind(&kind) {
+            if owner != component.name {
+                continue;
+            }
+            let [site] = sites else {
+                return Err(format!("ambiguous audit site for {id}"));
+            };
+            // A missing README link is itself a possible defect. Never let
+            // this hide an entry from the pass.
+            let rank = order.get(&site.file).copied().unwrap_or(usize::MAX);
+            entries.push((
+                rank,
+                &site.file,
+                site.line,
+                spelled(REJECTED_REGISTER, owner, id),
+                site.to_string(),
+            ));
+        }
+        entries.sort();
+        result.extend(entries.into_iter().map(|(_, _, _, id, at)| (id, at)));
     }
     Ok(result)
 }

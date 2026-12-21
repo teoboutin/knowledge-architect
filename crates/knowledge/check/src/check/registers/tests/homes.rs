@@ -276,17 +276,17 @@ fn a_heading_register_carries_exactly_one_home_shape() {
     let manifest = declaring("");
     // Both shapes at once: the entries have two candidate places to land.
     let mut present = all_of("");
-    present.push("docs/design".to_string());
-    present.push("docs/design/README.md".to_string());
+    present.push("docs/goals".to_string());
+    present.push("docs/goals/README.md".to_string());
     let found = tree_findings(&manifest, &present);
     assert_eq!(
         found,
         [(
-            "docs/design".to_string(),
+            "docs/goals".to_string(),
             TreeFinding::TwoHeadingHomes {
                 anchor: "a-project".to_string(),
-                file: PathBuf::from("docs/design.md"),
-                dir: PathBuf::from("docs/design"),
+                file: PathBuf::from("docs/goals.md"),
+                dir: PathBuf::from("docs/goals"),
             }
         )]
     );
@@ -304,26 +304,26 @@ fn a_register_options_file_beside_a_heading_register_is_reported() {
     // nowhere. Silent, it reads as configuration that did.
     let manifest = declaring("");
     let mut present = all_of("");
-    present.retain(|p| p != "docs/design.md");
-    present.push("docs/design".to_string());
-    present.push("docs/design/README.md".to_string());
-    present.push("docs/design/register.toml".to_string());
+    present.retain(|p| p != "docs/goals.md");
+    present.push("docs/goals".to_string());
+    present.push("docs/goals/README.md".to_string());
+    present.push("docs/goals/register.toml".to_string());
     let found = kinds_over(
         &manifest,
         &present,
         Model::from_documents(vec![(
-            PathBuf::from("docs/design/README.md"),
-            "# Design\n".to_string(),
+            PathBuf::from("docs/goals/README.md"),
+            "# Goals\n".to_string(),
         )]),
-        &[("docs/design/register.toml", "groups = []\n")],
+        &[("docs/goals/register.toml", "groups = []\n")],
     );
     assert_eq!(
         found,
         [(
-            "docs/design/register.toml".to_string(),
+            "docs/goals/register.toml".to_string(),
             RegistersFinding::ConfigBesideHeadingRegister {
-                config: PathBuf::from("docs/design/register.toml"),
-                register: "design".to_string(),
+                config: PathBuf::from("docs/goals/register.toml"),
+                register: "goal".to_string(),
             }
         )]
     );
@@ -334,7 +334,6 @@ fn a_register_options_file_beside_a_heading_register_is_reported() {
 /// `is not linked from its {register} README` given `is not linked from its README`, caught.
 #[test]
 fn a_directory_home_readme_must_link_every_subdocument_of_any_heading_register() {
-    // Generalised from design: the assertion is the register's, not one register's.
     let manifest = declaring("");
     let mut present = all_of("");
     present.retain(|p| p != "docs/goals.md");
@@ -738,19 +737,19 @@ fn a_directory_wearing_a_home_s_or_a_head_s_name_is_neither() {
     // in the no-home and no-head arms by fact.
     let manifest = declaring("");
     let mut present = all_of("");
-    present.retain(|p| p != "docs/design.md");
-    present.push("docs/design.md".to_string());
-    present.push("docs/design.md/inside.md".to_string());
+    present.retain(|p| p != "docs/goals.md");
+    present.push("docs/goals.md".to_string());
+    present.push("docs/goals.md/inside.md".to_string());
     let found = tree_findings(&manifest, &present);
     assert_eq!(
         found,
         [(
-            "docs/design.md".to_string(),
+            "docs/goals.md".to_string(),
             TreeFinding::NoHeadingHome {
                 anchor: "a-project".to_string(),
-                register: "design".to_string(),
-                file: PathBuf::from("docs/design.md"),
-                dir: PathBuf::from("docs/design"),
+                register: "goal".to_string(),
+                file: PathBuf::from("docs/goals.md"),
+                dir: PathBuf::from("docs/goals"),
             }
         )]
     );
@@ -776,7 +775,7 @@ fn a_directory_wearing_a_home_s_or_a_head_s_name_is_neither() {
 
 #[test]
 fn a_skip_files_row_over_a_file_shaped_home_takes_the_register_out_of_the_walk() {
-    let manifest = declaring_full("", "", "[]", "[\"docs/design.md\"]", "[]", "[]");
+    let manifest = declaring_full("", "", "[]", "[\"docs/goals.md\"]", "[]", "[]");
     let found = tree_findings(&manifest, &all_of(""));
     assert_eq!(
         found,
@@ -784,8 +783,8 @@ fn a_skip_files_row_over_a_file_shaped_home_takes_the_register_out_of_the_walk()
             MANIFEST_NAME.to_string(),
             TreeFinding::HomeOutsideWalk {
                 list: WalkList::SkipFiles,
-                path: PathBuf::from("docs/design.md"),
-                register: "design".to_string(),
+                path: PathBuf::from("docs/goals.md"),
+                register: "goal".to_string(),
                 anchor: "a-project".to_string(),
             }
         )]

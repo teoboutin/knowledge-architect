@@ -57,6 +57,7 @@ pub fn generated_paths<'a>(
         })
         .cloned()
         .collect();
+    out.extend(crate::design::DeclarationKind::ALL.map(|kind| kind.path().to_owned()));
     out.extend(manifest.extension_generated().iter().cloned());
     out.extend(crates.assembled(manifest).map(Path::to_path_buf));
     out

@@ -24,8 +24,8 @@ a reader have to skim to find the reasoning they need?
 > Before changing the search display, read which introductions a
 > reader needs when opening a result.
 
-An author of the search display and someone checking whether group
-names are unique both care about navigation. Each can use a different
+An author of the search display and someone checking whether area
+paths are unique both care about navigation. Each can use a different
 answer independently. Give them more precise destinations than a
 single subject called “Navigation”.
 
@@ -89,14 +89,14 @@ For instruction delivery, see [authoring](../../methods/author.md).
 
 ## What will the reader already know?
 
-Use an area or group introduction to help someone interpret the
+Use an area introduction to help someone interpret the
 collection. What question brings these subjects together? Which terms
 or conditions would a newcomer need throughout? For example, introduce
 the difference between preserving a file tree and preserving the history
 that produced it before discussing operations that promise one or both.
 
 Try entering halfway through the collection. Give `cargo klarch show`
-a subject citation. It includes the area and group introductions and
+a subject citation. It includes the enclosing area introductions and
 a pointer to the design map. To divide a register among readers,
 `cargo klarch partition design --bodies` includes the register opening
 too. Keep essential qualifications within reach on either route.

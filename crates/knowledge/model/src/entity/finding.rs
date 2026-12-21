@@ -20,37 +20,6 @@ pub enum EntityFinding {
         /// What to repair at the reported site.
         reason: String,
     },
-    /// The spelling would make the collection impossible to cite consistently.
-    InvalidDesignName {
-        /// Observed identifier.
-        id: String,
-        /// Whether the name was derived from a path.
-        area: bool,
-    },
-    /// A group has taken the name of an area in the same component.
-    SharedDesignName {
-        /// Name common to both.
-        id: String,
-        /// Location of the conflicting area.
-        area: Site,
-    },
-    /// A title encountered after the area hierarchy has already begun.
-    UnexpectedAreaTitle,
-    /// A reserved marker on a heading where it would have no effect.
-    MisplacedDesignMarker {
-        /// Full spelling inside the code span.
-        marker: String,
-    },
-    /// A design subsection declares a tag outside the controlled vocabulary.
-    UnknownTag {
-        /// Value after the prefix.
-        tag: String,
-    },
-    /// A subsection carries the same tag more than once.
-    RepeatedTag {
-        /// Repeated value after the prefix.
-        tag: String,
-    },
     /// A slug in a document of an anchor that is no plan, written where it defines nothing.
     MisplacedSlug {
         /// The slug's id.
@@ -443,50 +412,9 @@ impl EntityFinding {
                  reference can spell is a plan document nothing points at"
                     .to_string(),
             ),
-            EntityFinding::InvalidDesignName { id, area } => (
-                format!(
-                    "invalid design {} name `{id}`",
-                    if *area { "area" } else { "group" }
-                ),
-                if *area {
-                    "use lowercase ASCII letters and digits in hyphen-separated words in each directory and file stem".into()
-                } else {
-                    "end the group heading with a marker such as `group:storage` using lowercase ASCII letters and digits in hyphen-separated words".into()
-                },
-            ),
-            EntityFinding::SharedDesignName { id, area } => (
-                format!("group `{id}` shares its name with the design area at {area}"),
-                "give the group a distinct name within this component and update citations to it"
-                    .into(),
-            ),
-            EntityFinding::UnexpectedAreaTitle => (
-                "a level-one heading interrupts the design area".into(),
-                "keep one opening title. Start another area in its own file or use the appropriate group, subject or internal heading level".into(),
-            ),
-            EntityFinding::MisplacedDesignMarker { marker } => (
-                format!("misplaced design heading marker `{marker}`"),
-                if marker.starts_with("group:") {
-                    "place one group marker at the end of a level-two heading in a design area"
-                        .into()
-                } else if marker.starts_with("tag:") {
-                    "place tags at the end of a level-four to level-six heading inside a design subject, before any declaration marker".into()
-                } else {
-                    "place one principle or assumption marker last on a level-four heading inside a design subject".into()
-                },
-            ),
-            EntityFinding::SubjectStructure { reason } => (
-                "invalid subject register".into(),
-                reason.clone(),
-            ),
-            EntityFinding::UnknownTag { tag } => (
-                format!("unknown design heading tag `tag:{tag}`"),
-                "use `tag:warning` or `tag:alternative`, or keep the information in the title"
-                    .into(),
-            ),
-            EntityFinding::RepeatedTag { tag } => (
-                format!("repeated design heading tag `tag:{tag}`"),
-                "keep one occurrence on this heading".into(),
-            ),
+            EntityFinding::SubjectStructure { reason } => {
+                ("invalid subject register".into(), reason.clone())
+            }
             EntityFinding::Duplicate { named, others } => {
                 let others: Vec<String> = others.iter().map(Site::to_string).collect();
                 (

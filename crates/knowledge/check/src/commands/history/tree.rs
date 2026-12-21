@@ -1046,6 +1046,17 @@ pub(in crate::commands) fn generated_list(
         return Err(refused);
     }
     generated.extend(crate::model::changelog::assembled_file(manifest, model));
+    let collections =
+        check::generated::collections(model, manifest, inputs).map_err(|why| Refused {
+            why,
+            repair: "repair the design sources or reading copy destinations before generating"
+                .into(),
+        })?;
+    generated.extend(
+        collections
+            .into_iter()
+            .map(|(path, text)| (path.to_path_buf(), text)),
+    );
     let edition =
         check::handbook::edition(manifest, model, inputs, generated.iter().map(|(p, _)| p))
             .map_err(|why| Refused {
@@ -1252,16 +1263,8 @@ mod tests {
                 "# tiny\n\nA project of the tests of `commits`.\n",
             ),
             ("CLAUDE.md", "# tiny\n\nNothing holds of any code.\n"),
-            ("docs/design.md", "# tiny: design\n\nNo decision.\n"),
+            ("docs/design/README.md", "# tiny: design\n\nNo decision.\n"),
             ("docs/goals.md", "# Goals: tiny\n\nNo goal.\n"),
-            (
-                "docs/principles.md",
-                "# Principles: tiny\n\nNo principle.\n",
-            ),
-            (
-                "docs/assumptions.md",
-                "# Assumptions: tiny\n\nNo assumption.\n",
-            ),
             ("docs/tripwires.md", "# Tripwires: tiny\n\nNone.\n"),
             ("docs/rejected.md", "# tiny: rejected designs\n\nNone.\n"),
             ("docs/open-issues/README.md", "# Open issues\n\nNone.\n"),

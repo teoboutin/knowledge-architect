@@ -1,8 +1,6 @@
 # Model design: Reference spans
 
-## Reference spans `group:reference-spans`
-
-### A backticked span with an at sign is tested against the project vocabulary and reserved forms `##at-span-candidate-rule`
+## A backticked span with an at sign is tested against the project vocabulary and reserved forms `subject:at-span-candidate-rule`
 
 The scanner records every backticked span that holds an `@` and no whitespace, backtick or
 angle bracket, as written; it has no manifest, so it cannot tell a kind from an email address.
@@ -48,7 +46,7 @@ register's heading and is reported as a misplaced definition anywhere else, per
 `design@model@a-slug-elsewhere-defines-nothing`. A slug with one hash sign, `#<id>` or
 `<word>#<id>`, is read by none of them, per `design@check@hash-slug-span-read-by-no-lint`.
 
-### A backticked span with no `@` is path-shaped when it holds two segments or more of path characters and no space, no angle bracket and no colon outside a line suffix, and keeps a line suffix, or a fragment opening with a letter, only after a file with an extension `##path-shaped-span`
+## A backticked span with no `@` is path-shaped when it holds two segments or more of path characters and no space, no angle bracket and no colon outside a line suffix, and keeps a line suffix, or a fragment opening with a letter, only after a file with an extension `subject:path-shaped-span`
 
 A backticked span with no `@` is path-shaped when it holds two segments or more of path
 characters. One segment is a name rather than a path. A defined id used alone
@@ -81,7 +79,7 @@ outside a path-shaped span is taken again by a command": over the walked files t
 observation, in a Rust file its comment lines alone, fences and frontmatter excluded, it lists the candidates of each shape, and a reader
 tells each a pointer from another notation, as the first census did.
 
-### A backticked span that opens on one line and closes on the next is a finding where its halves join into a pointer `##a-span-is-one-line`
+## A backticked span that opens on one line and closes on the next is a finding where its halves join into a pointer `subject:a-span-is-one-line`
 
 A backticked span that opens on one line and closes on the next is a finding when its two halves,
 joined, would be a reference candidate or a path, and the half before the break holds an `@` or a
@@ -93,7 +91,7 @@ backtick outside a span, and a blank line ends an open span. **This reading only
 Every other pattern reads each line as written, so a line whose backticks are misread can gain a
 wrong finding and cannot lose a reference or a path it held.
 
-### A reference is live wherever it is prose, fenced blocks included, for every kind `##a-reference-is-live-in-every-prose`
+## A reference is live wherever it is prose, fenced blocks included, for every kind `subject:a-reference-is-live-in-every-prose`
 
 In every file the walk reads: a sketch names what it names on purpose, and an illustration writes a placeholder in angle
 brackets, which the tokenizer does not record. A file the manifest declares citation-free reads its
@@ -104,7 +102,7 @@ and a span the level admits is resolved as anywhere else. The frozen files of a 
 and are parsed for their definitions alone, per `design@model@a-harvested-slice-is-frozen`. A string literal bound to a name in Rust yields no
 reference, per `design@model@grammars-not-prefixes`.
 
-### A historical harness kind is cited with no anchor `##harness-kinds-cited-without-anchor`
+## A historical harness kind is cited with no anchor `subject:harness-kinds-cited-without-anchor`
 
 A historical harness kind takes no anchor, covering a skill, an agent, the primer and the root CLAUDE.md. A skill or an agent is cited by its name, two segments, and one of
 its sections by its name and the section's slug, three: `skill@<name>`, `skill@<name>@<slug>`,
@@ -140,19 +138,18 @@ The rival, a kind of its own for a section, as `section@<skill>@<slug>`, would k
 kind, and loses because its reference would no longer say whether the section belongs to a skill or
 to an agent, which the owner reported as important.
 
-**Relies on:**
+- `relies-on` `design@model@kind-names-refused-as-anchors`
 
-- `design@model@kind-names-refused-as-anchors`
-
-### A register that the project's root alone carries is cited with no anchor `##root-register-reference-has-no-anchor`
+## A register that the project's root alone carries is cited with no anchor `subject:root-register-reference-has-no-anchor`
 
 A register the project's root alone carries, by a rule compiled into the tool that no declaration
-changes, is cited `<kind>@<id>` for an entry and `register@<register>` for its home: today the
-registers `goal`, as `goal@<id>` and `register@goal`, per
-`design@model@goal-register-carried-by-the-root-alone`, `principle`, as `principle@<id>` and
-`register@principle`, per `design@model@design-principles`, and `assumption`, as
-`assumption@<id>` and `register@assumption`, per `design@model@assumption-register`. The reference is read at the root's
-anchor. The candidate rule reads the arity from the kind and the register, never from the segment
+changes, is cited `<kind>@<id>` for an entry and `register@<register>` for its home: this applies to
+`goal@<id>` and `register@goal`, per
+`design@model@goal-register-carried-by-the-root-alone`. The same project-wide
+identity lets `principle@<id>` and `assumption@<id>` survive a change of host.
+The model indexes them at the root while retaining the actual definition site
+under `design@model@design-principles` and `design@model@assumption-register`.
+The candidate rule reads the arity from the kind and the register, never from the segment
 count alone, so a declared register, a component-scoped one and every other kind keep
 `<kind>@<anchor>@<id>`. What becomes of the same reference written with an anchor is
 `design@model@anchored-root-register-reference-is-malformed`.
@@ -184,7 +181,7 @@ It serves `design@model@what-the-model-represents`: a reference is written the s
 every project, with one reading, and a goal named by its id alone is written so in every project
 that uses the workflow.
 
-### Each anchored form of a reference to a register the root alone carries is malformed, never a second spelling `##anchored-root-register-reference-is-malformed`
+## Each anchored form of a reference to a register the root alone carries is malformed, never a second spelling `subject:anchored-root-register-reference-is-malformed`
 
 A reference to a register the root alone carries, per
 `design@model@root-register-reference-has-no-anchor`, written with an anchor,
@@ -198,11 +195,9 @@ its one repair the form with no anchor.
 It serves `design@model@what-the-model-represents`: each entry has one reference, with one
 reading.
 
-**Relies on:**
+- `relies-on` `design@model@root-register-reference-has-no-anchor`
 
-- `design@model@root-register-reference-has-no-anchor`
-
-### Every level-two heading of a section home of the harness is a section, and owes a slug `##section-homes-carry-slugs`
+## Every level-two heading of a section home of the harness is a section, and owes a slug `subject:section-homes-carry-slugs`
 
 Only a historical installed Claude tree has section homes. Read the
 root CLAUDE.md, primer, skills and agents at level two per

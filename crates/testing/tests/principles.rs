@@ -1,163 +1,235 @@
-//! The register `principle`, run through `klarch` as a caller runs it: carried by the project's
-//! root alone, cited with no anchor, each entry carrying an `**Applies to:**` list, and counted as a
-//! design entry is by the orphan check of the `rejected` entries.
+//! Principles and assumptions declared inside design subjects, run through `klarch` as a caller
+//! runs it: read as a live collection or one at a time, published as a reading copy, and cited
+//! with no anchor whichever component declares them.
 //!
-//! Each test runs in a copy of the mock `core`, with a Component `part` beside the root where the
-//! claim needs one.
+//! Each test runs in a copy of the mock `core` with a Component `part` beside the root, whose one
+//! design area holds the declarations.
 
 mod support;
 
 use support::{core_with_a_part, source, Sandbox};
 
-/// A principles home of the root holding one principle, `a-rule`, that constrains `part`.
-const ROOT_PRINCIPLES: &str = "# Principles — core-mock\n\n\
-     ### Every part follows one rule `##a-rule`\n\n\
-     Its argument.\n\n\
-     **Applies to:**\n\n\
-     - `part`\n";
-
-/// The root's empty assumptions home, which every root carries beside its principles home.
-const ROOT_ASSUMPTIONS: (&str, &str) = (
-    "docs/assumptions.md",
-    "# Assumptions — core-mock\n\nNo assumption.\n",
+/// The map of `part`, naming the area each test writes.
+const PART_MAP: (&str, &str) = (
+    "part/docs/design/README.md",
+    "# part — design\n\n- `design-area@part@rules`\n",
 );
 
-/// The claim: the built-in register `principle` is carried by the root alone and cited with no
-/// anchor. A principle and its home are cited `principle@<id>` and `register@principle`, and pass;
-/// a principles home in another Component is refused in phase 2, with the repair that moves each
-/// principle through the decision-recording skill; an anchored `principle` span is malformed, its
-/// repair the form with no anchor. Mutation checked: in `Registers::built_in` of
-/// `path@model@src/manifest/registers.rs`, the principle's `scope: Scope::Root,` made
-/// `scope: Scope::Component,`, a register declared with a Component scope; caught.
-#[test]
-fn the_principle_register_is_the_root_s_alone_and_cited_with_no_anchor() {
-    let cited = core_with_a_part(
-        "principle-forms-ok",
-        &[
-            ("docs/principles.md", ROOT_PRINCIPLES),
-            ROOT_ASSUMPTIONS,
-            (
-                "part/docs/design.md",
-                "# part — design\n\nIt follows `principle@a-rule`, in `register@principle`.\n",
-            ),
-        ],
-    );
-    let (out, err, code) = cited.run(&["check"]);
-    assert_eq!(code, 0, "{out}{err}");
+/// The area of `part`: a subject that applies a principle of its own and declares an assumption.
+const PART_RULES: &str = "# Rules\n\n\
+     ## Keep gaps in a series `subject:keep-gaps`\n\n\
+     - `relies-on` `principle@ask-first`\n  The instrument leaves a field empty.\n\n\
+     ### Ask what an absence means `principle:ask-first`\n\n\
+     An absence can be a reading.\n\n\
+     #### Limits\n\nA mandatory field has no such meaning.\n\n\
+     ### Instruments keep their clock `assumption:steady-clock`\n\n\
+     Without it the order of readings is unknown.\n\n\
+     ### Afterwards\n\nOutside both declarations.\n";
 
-    let foreign = core_with_a_part(
-        "principle-home-in-a-part",
-        &[
-            ("docs/principles.md", ROOT_PRINCIPLES),
-            ROOT_ASSUMPTIONS,
-            (
-                "part/docs/principles.md",
-                "# Principles — part\n\n### A rule of the part `##part-rule`\n\nIt.\n",
-            ),
-        ],
-    );
-    let (out, err, code) = foreign.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains(
-            "`part/docs/principles.md` is a home of the principle register in the component `part`"
-        ),
-        "{out}"
-    );
-    assert!(
-        out.contains("a principle through the project's decision-recording"),
-        "{out}"
-    );
-
-    let anchored = core_with_a_part(
-        "principle-forms-anchored",
-        &[
-            ("docs/principles.md", ROOT_PRINCIPLES),
-            ROOT_ASSUMPTIONS,
-            (
-                "part/docs/design.md",
-                "# part — design\n\nIt follows `principle@core-mock@a-rule`.\n",
-            ),
-        ],
-    );
-    let (out, err, code) = anchored.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains("`principle@core-mock@a-rule` is malformed")
-            && out.contains("write `<kind>@<id>` with no anchor"),
-        "{out}"
-    );
+/// The project of `PART_RULES`, its reading copies not generated yet.
+fn declaring(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
+    let mut files = vec![PART_MAP, ("part/docs/design/rules.md", PART_RULES)];
+    files.extend_from_slice(extra);
+    core_with_a_part(tag, &files)
 }
 
-/// The claim: a location that declares the register `principle` is refused, as one declaring
-/// `goal` is, and the run stops at phase 1. Mutation checked: the principle's
-/// `scope: Scope::Root,` in `Registers::built_in` of `path@model@src/manifest/registers.rs` made
-/// `scope: Scope::Component,`; caught.
+/// The stdout of a run that exits with `expected`.
+fn run(project: &Sandbox, args: &[&str], expected: i32) -> String {
+    let (out, err, code) = project.run(args);
+    assert_eq!(code, expected, "{args:?}\n{out}{err}");
+    out
+}
+
+/// The claim: `show principles` and `show assumptions` read the declarations live, each with its
+/// source, its whole passage and its declared applications, before any copy is generated. A copy
+/// that lacks them is out of date, and the generated one holds the same reading below its notice.
 #[test]
-fn a_location_that_declares_the_principle_register_is_refused() {
+fn a_collection_is_read_live_and_published_with_its_sources() {
+    let project = declaring("collections", &[]);
+    let principles = run(&project, &["show", "principles"], 0);
+    let in_order = [
+        "## `design-area@part@rules`",
+        "### Ask what an absence means `principle@ask-first`",
+        "From Keep gaps in a series `design@part@keep-gaps`",
+        "An absence can be a reading.",
+        "#### Limits",
+        "A mandatory field has no such meaning.",
+        "**Declared applications**",
+        "- Keep gaps in a series `design@part@keep-gaps`\n  The instrument leaves a field empty.",
+    ];
+    let mut rest = principles.as_str();
+    for fragment in in_order {
+        let at = rest
+            .find(fragment)
+            .unwrap_or_else(|| panic!("{fragment} is missing or out of order\n{principles}"));
+        rest = &rest[at + fragment.len()..];
+    }
+    assert!(!principles.contains("steady-clock"), "{principles}");
+    assert!(!principles.contains("Outside both"), "{principles}");
+
+    let assumptions = run(&project, &["show", "assumptions"], 0);
+    assert!(
+        assumptions.contains("`assumption@steady-clock`")
+            && assumptions.contains("Without it the order of readings is unknown.")
+            && !assumptions.contains("ask-first")
+            && !assumptions.contains("Outside both")
+            && !assumptions.contains("**Declared applications**"),
+        "{assumptions}"
+    );
+
+    let stale = run(&project, &["check"], 1);
+    for copy in ["docs/principles.md:", "docs/assumptions.md:"] {
+        assert!(stale.contains(copy), "{copy}\n{stale}");
+    }
+    assert!(stale.contains("FAILED: 2 findings above"), "{stale}");
+
+    run(&project, &["generate"], 0);
+    project.stage();
+    for (copy, reading) in [
+        ("docs/principles.md", &principles),
+        ("docs/assumptions.md", &assumptions),
+    ] {
+        let text = std::fs::read_to_string(project.path(copy)).expect("the reading copy");
+        let (notice, body) = text.split_once("\n\n").expect("a notice, then the reading");
+        assert!(notice.contains("Generated by"), "{notice}");
+        assert_eq!(body.trim_end(), reading.trim_end(), "{copy}");
+    }
+    run(&project, &["check"], 0);
+    run(&project, &["check", "--staged"], 0);
+}
+
+/// The claim: `show` prints one declaration by its identity alone, with what cites it and without
+/// the other kind; an identity nothing declares resolves to nothing; and a project that declares
+/// none has a collection saying so.
+#[test]
+fn one_declaration_is_read_by_its_identity() {
+    let project = declaring("one-declaration", &[]);
+    let one = run(&project, &["show", "principle@ask-first"], 0);
+    assert!(
+        one.contains("An absence can be a reading.")
+            && one.contains("part/docs/design/rules.md:5")
+            && !one.contains("steady-clock"),
+        "{one}"
+    );
+    for unknown in ["principle@steady-clock", "assumption@ask-first"] {
+        let out = run(&project, &["show", unknown], 1);
+        assert!(out.contains("resolves to nothing"), "{out}");
+    }
+
+    let none = support::project("core");
+    for kind in ["principles", "assumptions"] {
+        let out = run(&none, &["show", kind], 0);
+        assert!(out.contains(&format!("No {kind} declared.")), "{out}");
+    }
+}
+
+/// The claim: a declaration of a Component is cited across the project with no anchor. An anchored
+/// citation and a citation of the retired registers are malformed, the second naming the live
+/// collection, and an identity nothing declares is a finding.
+#[test]
+fn a_declaration_is_project_wide_and_cited_with_no_anchor() {
+    let cited = declaring(
+        "declaration-forms",
+        &[(
+            "notes.md",
+            "It follows `principle@ask-first` while `assumption@steady-clock` holds.\n",
+        )],
+    );
+    run(&cited, &["generate"], 0);
+    run(&cited, &["check"], 0);
+
+    cited.write(
+        "notes.md",
+        "`principle@part@ask-first`\n\n`assumption@part@steady-clock`\n\n\
+         `register@principle`\n\n`register@assumption`\n\n`assumption@no-such-premise`\n",
+    );
+    let out = run(&cited, &["check"], 1);
+    for (line, span, fragment) in [
+        (1, "principle@part@ask-first", "is malformed"),
+        (3, "assumption@part@steady-clock", "is malformed"),
+        (5, "register@principle", "is malformed"),
+        (7, "register@assumption", "is malformed"),
+        (9, "assumption@no-such-premise", "no assumption"),
+    ] {
+        let expected = format!("notes.md:{line}  `{span}`");
+        assert!(
+            out.lines()
+                .any(|l| l.starts_with(&expected) && l.contains(fragment)),
+            "{expected} {fragment}\n{out}"
+        );
+    }
+    for route in ["show principles", "show assumptions"] {
+        assert!(out.contains(route), "{route}\n{out}");
+    }
+    assert!(out.contains("FAILED: 5 findings above"), "{out}");
+}
+
+/// The claim: neither kind is a register, so a location that asks to carry one is refused, and the
+/// run stops at phase 1.
+#[test]
+fn a_location_carries_neither_kind() {
     let manifest = std::fs::read_to_string(source("core").join("knowledge-architect.toml"))
         .expect("the core manifest");
-    let manifest =
-        format!("{manifest}\n[locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"principle\"]\n");
-    let sandbox = Sandbox::seeded(
-        "principle-location",
-        "core",
-        &[
-            ("knowledge-architect.toml", &manifest),
-            ("notes/principles.md", "# Principles — notes\n\nNo entry.\n"),
-        ],
-    );
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains(
-            "[locations.notes] carries `principle`, which the project's root alone carries"
-        ),
-        "{out}"
-    );
+    for kind in ["principle", "assumption"] {
+        let manifest = format!(
+            "{manifest}\n[locations.notes]\ndescription = \"Test notes records\"\n\
+             path = \"notes\"\nregisters = [\"{kind}\"]\n"
+        );
+        let sandbox = Sandbox::seeded(
+            "declaration-location",
+            "core",
+            &[("knowledge-architect.toml", &manifest)],
+        );
+        let out = run(&sandbox, &["check"], 1);
+        assert!(
+            out.contains(&format!(
+                "[locations.notes] names the embedded declaration `{kind}`"
+            )) && out.contains("phase 1"),
+            "{out}"
+        );
+    }
 }
 
-/// The claim: a principle with no `**Applies to:**` list, with a list holding no item, or with an
-/// item naming no Component is a finding, each at its line; `*` and a Component's name, each in
-/// backticks, are admitted. Mutation caught in `run` of
-/// `path@check@src/check/mod.rs`, `findings.extend(lists::check(model, manifest, inputs));`
-/// removed. The earlier wildcard mutation targeted the former checker parser.
-/// The typed scope reading now handles wildcards in `path@model@src/foundations.rs`.
+/// The claim: a declaration explains where it applies in prose. The label lists of the former
+/// registers are findings at their lines, each with a repair, even where their items name a
+/// Component, since nothing reads them any more.
 #[test]
-fn a_principle_owes_an_applies_to_list_of_components_or_the_star() {
-    let principles = "# Principles — core-mock\n\n\
-         ### A rule with no list `##rule-with-no-list`\n\n\
-         Its argument.\n\n\
-         ### A rule with an empty list `##rule-with-an-empty-list`\n\n\
-         **Applies to:**\n\n\
-         Prose where a bullet is owed.\n\n\
-         ### A rule naming no Component `##rule-naming-no-component`\n\n\
-         **Applies to:**\n\n\
-         - `nowhere`\n\
-         - part, not in backticks\n\n\
-         ### A rule for every Component `##rule-for-every-component`\n\n\
-         **Applies to:**\n\n\
-         - `*`\n\n\
-         ### A rule for two Components `##rule-for-two-components`\n\n\
-         **Applies to:**\n\n\
-         - `core-mock`\n\
-         - `part`\n";
-    let sandbox = core_with_a_part(
-        "principle-lists",
-        &[("docs/principles.md", principles), ROOT_ASSUMPTIONS],
+fn applicability_is_prose_and_a_retired_list_is_a_finding() {
+    let area = |body: &str| {
+        format!(
+            "# Rules\n\n## A topic `subject:part-topic`\n\n\
+             ### A rule `principle:a-rule`\n\n{body}\n\n\
+             ### A premise `assumption:a-premise`\n\n{body}\n"
+        )
+    };
+    let project = core_with_a_part(
+        "retired-lists",
+        &[
+            PART_MAP,
+            (
+                "part/docs/design/rules.md",
+                &area("It applies to `part` and to any reader of its files."),
+            ),
+        ],
     );
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    for expected in [
-        "docs/principles.md:3  the principle `rule-with-no-list` carries no `**Applies to:**` list",
-        "docs/principles.md:9  the `**Applies to:**` list of the principle \
-         `rule-with-an-empty-list` holds no item",
-        "docs/principles.md:17  the `**Applies to:**` list of the principle \
-         `rule-naming-no-component` holds an item that names no Component: `nowhere`",
-        "docs/principles.md:18  the `**Applies to:**` list of the principle \
-         `rule-naming-no-component` holds an item that names no Component: part, not in backticks",
-    ] {
-        assert!(out.contains(expected), "{expected}\n{out}");
+    run(&project, &["generate"], 0);
+    run(&project, &["check"], 0);
+
+    let text = area("**Applies to:**\n\n- `part`\n\n**Constrains:**\n\n- `*`");
+    project.write("part/docs/design/rules.md", &text);
+    run(&project, &["generate"], 0);
+    let out = run(&project, &["check"], 1);
+    let mut findings = 0;
+    for (index, label) in text
+        .lines()
+        .enumerate()
+        .filter(|(_, line)| line.starts_with("**"))
+    {
+        let expected = format!("part/docs/design/rules.md:{}  `{label}`", index + 1);
+        assert!(out.contains(&expected), "{expected}\n{out}");
+        findings += 1;
     }
+    assert_eq!(findings, 4, "{text}");
+    assert_eq!(out.matches("in its own text").count(), 4, "{out}");
     assert!(out.contains("FAILED: 4 findings above"), "{out}");
 }

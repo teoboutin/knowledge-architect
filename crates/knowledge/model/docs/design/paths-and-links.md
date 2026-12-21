@@ -1,8 +1,6 @@
 # Model design: Paths and homes
 
-## Paths and homes `group:paths-and-homes`
-
-### `elsewhere` and `*` are reserved anchor words, each naming something only under the kinds it serves: the escape under `path`, and every component's own copy under `path` and `register` `##reserved-anchors`
+## `elsewhere` and `*` are reserved anchor words, each naming something only under the kinds it serves: the escape under `path`, and every component's own copy under `path` and `register` `subject:reserved-anchors`
 
 The word elsewhere in anchor position is the escape for a path this tree does not hold, but a path
 of this project that its ignore rules cover, per `design@model@escape-anchor-elsewhere`, and serves `path` alone. The word `*` names every
@@ -23,12 +21,10 @@ that were never path syntax — and the scanner registered none of them, so a ty
 invisible by construction. One mute marker for three meanings is the confusion the two anchor words
 dissolve.
 
-**Relies on:**
+- `relies-on` `design@model@escape-anchor-elsewhere`
+- `relies-on` `design@model@generic-anchor-names-every-component-copy`
 
-- `design@model@escape-anchor-elsewhere`
-- `design@model@generic-anchor-names-every-component-copy`
-
-### A path this tree does not hold, but a path of this project that its ignore rules cover, is written at the escape anchor, `path@elsewhere@<path>`, a registered pointer exempt from the existence, kind and shape assertions and refused where its target resolves here `##escape-anchor-elsewhere`
+## A path this tree does not hold, but a path of this project that its ignore rules cover, is written at the escape anchor, `path@elsewhere@<path>`, a registered pointer exempt from the existence, kind and shape assertions and refused where its target resolves here `subject:escape-anchor-elsewhere`
 
 **The escape anchor** — the word elsewhere in anchor position, `path@elsewhere@<path>` — marks a
 path deliberately not resolvable here: a surveyed engine's layout, a deleted file a tracker
@@ -66,11 +62,9 @@ escape which passed the review of the branch that wrote it reopens this head on 
 escape on an ignored target, in a shape that does not refuse `path@elsewhere@<project>/<path>`. A
 slip a branch's own review catches does not reopen it.
 
-**Relies on:**
+- `relies-on` `design@model@ignored-targets-are-not-asserted`
 
-- `design@model@ignored-targets-are-not-asserted`
-
-### A file of another project is written at the escape anchor with that project's name as its first segment, `path@elsewhere@<project>/<path>` `##foreign-file-names-its-project`
+## A file of another project is written at the escape anchor with that project's name as its first segment, `path@elsewhere@<project>/<path>` `subject:foreign-file-names-its-project`
 
 **A file of another project is written with that project's name as its first segment**, as
 `path@elsewhere@<project>/<path>`, and the refusal's repair names that form. A foreign file often
@@ -81,12 +75,10 @@ every file in this tree, so writing it before a local path is a deliberate misst
 what removing the backticks costs, and that move is refused as a repair by
 `design@knowledge-architect@plain-text-is-no-repair`.
 
-**Relies on:**
+- `relies-on` `design@model@escape-anchor-elsewhere`
+- `relies-on` `design@knowledge-architect@plain-text-is-no-repair`
 
-- `design@model@escape-anchor-elsewhere`
-- `design@knowledge-architect@plain-text-is-no-repair`
-
-### The generic anchor `*` names every component's own copy, of a path under `path` and of a register's home under `register` `##generic-anchor-names-every-component-copy`
+## The generic anchor `*` names every component's own copy, of a path under `path` and of a register's home under `register` `subject:generic-anchor-names-every-component-copy`
 
 **The generic anchor `*`**, `path@*@<path>`, marks each component's own copy of a path, as in
 `path@*@README.md`. It is accepted when the path is a required document name
@@ -104,7 +96,7 @@ is a second spelling of what `*` means, and a typo of it is another placeholder,
 of `*` is an unknown anchor. `*` is kept, and the owner reported still finding it a little
 confusing, a doubt that stands against `goal@accessible-adoption`.
 
-### A register's home is cited by its own kind, `register@<anchor>@<register>`, but for a register the root alone carries, and the reference names the home in whichever shape it has `##register-home-reference`
+## A register's home is cited by its own kind, `register@<anchor>@<register>`, but for a register the root alone carries, and the reference names the home in whichever shape it has `subject:register-home-reference`
 
 `register@<anchor>@<register>` names the home that the anchor keeps the register in. The check
 resolves it against the anchors, which the table's module holds, and asks nothing of the tree,
@@ -143,12 +135,10 @@ register, per `design@model@registers-are-declared`. The cost the form keeps: a 
 tool does not see the file a reference names, which
 `issue@knowledge-architect@the-documents-do-not-render-as-a-site` would turn into a link.
 
-**Relies on:**
+- `relies-on` `design@check@heading-register-two-shapes`
+- `relies-on` `design@model@trailing-slash-claims-directory`
 
-- `design@check@heading-register-two-shapes`
-- `design@model@trailing-slash-claims-directory`
-
-### A `path` reference whose target is a register's home is a finding, whose repair names the `register` form `##path-to-a-home-is-reported`
+## A `path` reference whose target is a register's home is a finding, whose repair names the `register` form `subject:path-to-a-home-is-reported`
 
 Use the register citation for the directory of a register, the single
 file of a heading register and the root README.md of a heading or
@@ -175,11 +165,9 @@ changes shape then dangles every one of them, which `design@model@register-home-
 prevent. The finding repairs nothing by itself:
 no fix of `check --fix` respells it.
 
-**Relies on:**
+- `relies-on` `design@model@register-home-reference`
 
-- `design@model@register-home-reference`
-
-### Every path reference names its kind and its anchor, `` `path@<anchor>@<path>` `` `##every-path-names-its-anchor`
+## Every path reference names its kind and its anchor, `` `path@<anchor>@<path>` `` `subject:every-path-names-its-anchor`
 
 A checked path reference is one backticked span in the one grammar of
 `design@model@an-entity-belongs-to-its-anchor`, with `path` as its kind and the path under the named
@@ -211,11 +199,9 @@ names the project's file — twelve candidate sites in one component alone, nine
 counted by hand when the defect was recorded. A targeted check patrols the collision; retiring the
 form makes it unrepresentable, and an anchored reference is what a fixed-string grep can find.
 
-**Relies on:**
+- `relies-on` `design@model@an-entity-belongs-to-its-anchor`
 
-- `design@model@an-entity-belongs-to-its-anchor`
-
-### A `path` citation of a plan document, or of anything inside its directory, is refused, and its finding names the plan's kind `##plan-document-path-citation-refused`
+## A `path` citation of a plan document, or of anything inside its directory, is refused, and its finding names the plan's kind `subject:plan-document-path-citation-refused`
 
 Use `plan@plans@<id>` for a plan. The same repair applies to any path inside
 it, even if the target has disappeared. One form lets a reader find the
@@ -227,11 +213,9 @@ a climb past it even if later segments would re-enter it. Readers then
 know that moving the whole plan preserves its local links. The top-level
 optional README remains addressable as `path@plans@<file>`.
 
-**Relies on:**
+- `relies-on` `design@model@plan-document-kinds`
 
-- `design@model@plan-document-kinds`
-
-### The word `plans` names the anchor the tool constructs at the plans directory, and no project may declare it `##plans-is-a-reserved-anchor`
+## The word `plans` names the anchor the tool constructs at the plans directory, and no project may declare it `subject:plans-is-a-reserved-anchor`
 
 The anchor is constructed per `design@model@plan-register`. The word is reserved like the two words
 of `path`, so a citation of a plan reads `plan@plans@<id>` in every project, with no project name
@@ -239,11 +223,9 @@ in it: there is one plans directory, so the root anchor in every such citation w
 information. The manifest's resolution refuses a declared anchor named `plans`, and it is no
 anchor: every pointer at it would read as the reserved meaning.
 
-**Relies on:**
+- `relies-on` `design@model@plan-register`
 
-- `design@model@plan-register`
-
-### A path a plan's work will create is cited `planned@<anchor>@<path>`, from the plans directory only, and reported once it exists `##planned-path-form`
+## A path a plan's work will create is cited `planned@<anchor>@<path>`, from the plans directory only, and reported once it exists `subject:planned-path-form`
 
 A plan document names files and directories its work will create. The kind `planned` names one:
 its anchor and its path follow every rule of a `path` reference, the named anchor, the deepest
@@ -266,12 +248,10 @@ The escape anchor as the planned form lost on the anchor: it names none, so the 
 exists and the conversion cannot be done by the kind word alone. `planned` is a reserved kind, and
 the manifest refuses a register of that name, as it refuses `path`.
 
-**Relies on:**
+- `relies-on` `design@model@plan-register`
+- `relies-on` `design@knowledge-architect@plain-text-is-no-repair`
 
-- `design@model@plan-register`
-- `design@knowledge-architect@plain-text-is-no-repair`
-
-### A trailing slash claims a directory, and its absence claims a file `##trailing-slash-claims-directory`
+## A trailing slash claims a directory, and its absence claims a file `subject:trailing-slash-claims-directory`
 
 The kind claim sits in the span itself — greppable, visible to the reader, checkable — rather
 than inferred from what happens to exist. The claim is asserted as a fact in both directions, every
@@ -279,7 +259,7 @@ required document is asserted to be a file rather than a directory wearing its n
 home is no `path` target, so its two shapes take no claim: the `register` kind names either, per
 `design@model@path-to-a-home-is-reported`.
 
-### A target the ignore rules cover is not asserted `##ignored-targets-are-not-asserted`
+## A target the ignore rules cover is not asserted `subject:ignored-targets-are-not-asserted`
 
 Resolution asks `git check-ignore` whether the ignore rules cover the target before asking
 whether it is present. Covered means accepted with no existence or kind assertion: a generated
@@ -292,6 +272,4 @@ The exemption is exactly as wide as git's own answer, deliberately, nested ignor
 its trailing slash and a file claim without, because a `dir/` pattern matches a path git can tell
 is a directory, and a target that does not exist yet is a directory only if the spelling says so.
 
-**Relies on:**
-
-- `design@model@every-declared-path-is-checkable`
+- `relies-on` `design@model@every-declared-path-is-checkable`

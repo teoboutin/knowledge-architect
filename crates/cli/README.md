@@ -381,7 +381,7 @@ from silently consuming that path as a description.
   In a nested project also protect these paths at the repository root.
   Keep .knowledge-architect/methodology.toml visible to Git.
 - **The documents start without entries.** Supply the project's goals with
-  the owner. The root assumptions home, docs/assumptions.md, starts empty.
+  the owner. The generated reading copies start empty.
   Record premises shared by several decisions there. For any heading
   register, an existing home directory takes priority over creating a
   new single file. Where neither a README.md nor the single file exists,

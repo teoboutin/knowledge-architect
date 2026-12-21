@@ -1,19 +1,33 @@
-# Definitions wrong on purpose
+# Subjects wrong on purpose
 
-### A decision recorded here `##twice-defined`
+## A decision recorded here `subject:twice-defined`
+
+### A rule `principle:twice-ruled`
 
 And again, which is a rename that left one behind:
 
-### The same anchor, a second time `##twice-defined`
+## The same anchor, a second time `subject:twice-defined`
 
-#### A slug at a level the register does not declare `##too-deep`
+### The same rule, a second time `principle:twice-ruled`
 
-`##line-head` — **The form that predates the heading rule.**
+### A rule whose id has one segment `principle:alone`
 
-### A decision whose slug was lost, at the level the register declares
+## A decision whose headings are wrong `subject:wrong-headings`
 
-| statement | slug |
-| --- | --- |
-| A decision written as a table row | `##in-a-cell` |
+### A subject below its level `subject:too-deep`
 
-### A decision whose slug has one segment `##lonely`
+### A tag nobody defined `tag:nonesuch`
+
+### A tag written twice `tag:warning` `tag:warning`
+
+## A decision whose identifier was lost
+
+## A decision whose identifier has one segment `subject:alone`
+
+## A group of the former layout `group:old-group`
+
+## A decision under its former marker `##old-marker`
+
+### Why
+
+The marker defines nothing here.

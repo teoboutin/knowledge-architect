@@ -1,8 +1,6 @@
 # Check design: Entities, ids and headings
 
-## Entities, ids and headings `group:entities-ids-and-headings`
-
-### The goals home cites only a goal or a register's home of the root, and every other reference there is refused `##goals-home-cites-only-goals-and-root-homes`
+## The goals home cites only a goal or a register's home of the root, and every other reference there is refused `subject:goals-home-cites-only-goals-and-root-homes`
 
 In the goals home, which the root alone carries, per `design@model@goal-register-carried-by-the-root-alone`, its
 goals and its head alike, a reference is refused unless it is a `goal` reference or a `register`
@@ -46,11 +44,9 @@ stability of goals, which that rival's reason does not reach, since its reason n
 acyclicity alone. It is the one exception to `design@check@no-citation-direction-rule`. A
 relocation still edits no document: the goals home cites the root, which no manifest edit moves.
 
-**Relies on:**
+- `relies-on` `design@check@the-regime-has-no-opt-out`
 
-- `design@check@the-regime-has-no-opt-out`
-
-### No rule on the direction of a citation is checked outside a goals home `##no-citation-direction-rule`
+## No rule on the direction of a citation is checked outside a goals home `subject:no-citation-direction-rule`
 
 A reader can follow a reference to its target or ask what cites an entry.
 For example, a decision can cite an observed failure and an issue can

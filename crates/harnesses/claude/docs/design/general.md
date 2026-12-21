@@ -1,8 +1,6 @@
-# Design
+# Local workers
 
-## Local workers `group:local-workers`
-
-### Use a separate print invocation `##independent-print`
+## Use a separate print invocation `subject:independent-print`
 
 Start a new conversation with a fresh UUID. For an explicit follow-up,
 pass the confirmed worker UUID to `--resume` in a new print invocation.
@@ -44,12 +42,10 @@ Put shared responsibilities before revision and scope. Report cache reads
 and writes only when observed. Keep the provider session available for
 recovery. Reusing the main conversation would compromise independence.
 
-**Relies on:**
+- `relies-on` `design@harnesses@adapter-boundary`
+- `relies-on` `design@agents@worker-request`
 
-- `design@harnesses@adapter-boundary`
-- `design@agents@worker-request`
-
-### Preserve uncertain execution `##process-evidence`
+## Preserve uncertain execution `subject:process-evidence`
 
 Emit the process id and requested session id together at launch. Include
 them even in the first sink error so a caller can locate surviving evidence.
@@ -64,7 +60,5 @@ after failure instead of copying raw diagnostics into the project record.
 Pass the configured command and requested session id to the shared
 supervisor of `design@agents@cli-supervision`. Keep the Claude session check in the adapter's decoder.
 
-**Relies on:**
-
-- `design@agents@worker-response`
-- `design@agents@cli-supervision`
+- `relies-on` `design@agents@worker-response`
+- `relies-on` `design@agents@cli-supervision`

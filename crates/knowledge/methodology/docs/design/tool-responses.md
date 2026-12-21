@@ -5,9 +5,7 @@ part of it. Size budgets reduce the chance of truncation. Range and
 identity information let a reader detect gaps and resume the same answer
 when a budget alone proves insufficient.
 
-## Dynamic answers `group:dynamic-answers`
-
-### Identify every range of a frozen answer `##bounded-answer`
+## Identify every range of a frozen answer `subject:bounded-answer`
 
 A transport can remove the middle of a response. Give each unit its
 ordinal, total count, byte interval and original length. Mark both ends
@@ -27,7 +25,7 @@ character because larger offsets can grow the envelope. MCP holds the latest doc
 After replacement use the underlying query or operation identifier to
 recover the result. Repeating a launch could incur another charge.
 
-### Bound both text and token estimates `##delivery-budget`
+## Bound both text and token estimates `subject:delivery-budget`
 
 A harness may limit bytes independently of model context. Count the
 entire rendered page against both limits. Default to 14,800 UTF-8 bytes

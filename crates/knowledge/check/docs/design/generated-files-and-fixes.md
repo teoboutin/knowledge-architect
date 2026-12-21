@@ -1,8 +1,6 @@
 # Check design: Generated files and fixes
 
-## Generated files and fixes `group:generated-files-and-fixes-2`
-
-### A generated file differing only by line endings is current `##generated-text-compared-without-line-endings`
+## A generated file differing only by line endings is current `subject:generated-text-compared-without-line-endings`
 
 Use `current` in `path@check@src/currency.rs` for the generated check,
 the fixing comparison and the working copy warning of staged indexing.
@@ -26,13 +24,11 @@ of checkout settings. A stale working copy after a staged write raises
 a separate question in
 `issue@check@index-staged-leaves-the-working-tree-s-generated-file-stale`.
 
-**Relies on:**
+- `relies-on` `principle@one-computation-per-answer`
+- `relies-on` `design@check@index-takes-no-dry-run`
+- `relies-on` `design@check@index-staged-write`
 
-- `principle@one-computation-per-answer`
-- `design@check@index-takes-no-dry-run`
-- `design@check@index-staged-write`
-
-### Every writer of the generated files and the `generated` check take them from one list `##one-list-of-generated-files`
+## Every writer of the generated files and the `generated` check take them from one list `subject:one-list-of-generated-files`
 
 Use the same destinations and bytes in `cargo klarch generate`,
 `generate --staged`, `check --fix`, the history hook and verification.
@@ -46,7 +42,7 @@ two changelog crates or more are read, per `design@model@assembled-changelog-fro
 are rendered from the parsed changelogs, and its path is named before the walk, from the
 changelog crates the model reads before the walk.
 
-### `check` publishes the generated files of a commit's tree, and `cli` adapts them to the hook of the history commands `##check-publishes-the-generated-files-of-a-commit`
+## `check` publishes the generated files of a commit's tree, and `cli` adapts them to the hook of the history commands `subject:check-publishes-the-generated-files-of-a-commit`
 
 `generated_files_of_commit` answers the generated files the tree of a commit needs, each by its
 path from the project's directory and its bytes, over the one list, per
@@ -66,16 +62,14 @@ hook, `TreeFixer`, over this function, per `design@history@generated-files-regen
 and maps a path between the repository's top level and a project below it. Why the adapter is in
 `cli` and not in `check` is `design@knowledge-architect@history-crate`.
 
-**Relies on:**
+- `relies-on` `design@check@one-list-of-generated-files`
+- `relies-on` `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
+- `relies-on` `design@model@assembled-file-not-overwritten`
+- `relies-on` `design@history@generated-files-regenerated-through-a-hook`
 
-- `design@check@one-list-of-generated-files`
-- `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
-- `design@model@assembled-file-not-overwritten`
-- `design@history@generated-files-regenerated-through-a-hook`
+## What can regeneration replace? `subject:index-takes-no-dry-run`
 
-### What can regeneration replace? `##index-takes-no-dry-run`
-
-#### What the generator can reproduce
+### What the generator can reproduce
 
 The walked tree determines the expected edition under
 `design@check@generated-files-are-pure`. The generated check already
@@ -89,7 +83,7 @@ exist only in the output. A difference alone cannot tell us whether
 the source advanced or the contributor edited the page. A successful
 automatic fix can therefore discard work.
 
-#### Where the contributor can still act
+### Where the contributor can still act
 
 Name the generated pages in the handbook catalogue. Someone who wants
 to change a chapter may have no reason to look for source-editing
@@ -102,7 +96,7 @@ file has no contents to preserve. Keep the ordinary generation path
 available while the practical need for a refusal remains open in
 `issue@check@handbook-edit-before-regeneration`.
 
-#### What prevents writes outside the intended destinations
+### What prevents writes outside the intended destinations
 
 The writer refuses symlinks. Otherwise `fs::write` follows
 a symlink and writes through it, so a generated path that is one would replace content this
@@ -116,12 +110,10 @@ comes before the first write, exit 2. A write that fails for another reason exit
 was written before it, and 1 once something was, naming what it wrote.
 
 
-**Relies on:**
+- `relies-on` `design@check@generated-files-are-pure`
+- `relies-on` `design@model@assembled-file-not-overwritten`
 
-- `design@check@generated-files-are-pure`
-- `design@model@assembled-file-not-overwritten`
-
-### Where does a contributor check whether a generated file is current? `##a-generated-file-s-currency-is-the-check-s-question`
+## Where does a contributor check whether a generated file is current? `subject:a-generated-file-s-currency-is-the-check-s-question`
 
 The generated check already reports the first differing line as part
 of normal verification. A separate preview in the generation command
@@ -129,7 +121,7 @@ would need to help with a further task, such as inspecting proposed
 edits before writing. Offering the same comparison there would be
 possible without duplicating its logic.
 
-### `generate --staged` writes the staged tree's generated files into git's index, and no working-tree file `##index-staged-write`
+## `generate --staged` writes the staged tree's generated files into git's index, and no working-tree file `subject:index-staged-write`
 
 `cargo klarch generate --staged` generates each file from the tree git's index would commit, per
 `design@check@staged-tree-source`, and sets the staged entry of each whose staged bytes differ, or
@@ -158,7 +150,7 @@ whose expected bytes the staged tree determines. A direct edit staged only in th
 the staged rows into the working-tree file, lost: after it, plain `check` fails, since that file no
 longer matches the working tree, and `check --staged` fails until the file is staged.
 
-### `check --fix` applies the safe fixes `design@check@fix-scope` admits, then runs the full check `##check-fix-flag`
+## `check --fix` applies the safe fixes `design@check@fix-scope` admits, then runs the full check `subject:check-fix-flag`
 
 `cargo klarch check --fix` applies the safe fixes `design@check@fix-scope` admits, lists each file
 it wrote, then runs the check, whose report and exit code are the run's. It makes an edit
@@ -172,7 +164,7 @@ judges history and takes no `--fix`, and the gates run `check` without it, so co
 judges the tree as committed. It refuses a partial commit's mismatch, per
 `design@check@fix-refusal-mixed-state`, and `--staged`, per `design@check@fix-with-staged`.
 
-### `check --fix` refuses where a generated file it would write differs from the staged tree's, not wherever the tree holds staged and unstaged changes `##fix-refusal-mixed-state`
+## `check --fix` refuses where a generated file it would write differs from the staged tree's, not wherever the tree holds staged and unstaged changes `subject:fix-refusal-mixed-state`
 
 **Where the project's part of the index differs from HEAD, and a generated file `--fix` would
 write differs from the one the tree git's index would commit needs, `--fix` writes no generated
@@ -198,22 +190,18 @@ the unstaged changes touch no input of a generated file and the fix is correct f
 which blocks the edit-then-`--fix` loop for nothing. A printed note in place of the refusal loses: a
 line in a long report is missed where an exit code is not.
 
-**Relies on:**
+- `relies-on` `design@model@a-failed-parse-is-loud`
 
-- `design@model@a-failed-parse-is-loud`
-
-### `check`'s mode holds one of `--fix` and `--staged`, so the command has no value that asks both `##fix-with-staged`
+## `check`'s mode holds one of `--fix` and `--staged`, so the command has no value that asks both `subject:fix-with-staged`
 
 `CheckMode` holds one of the two, so the rule is the domain's type, and `cli`'s `conflicts_with` spells it while parsing,
 per `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`. `--fix` repairs the working tree. Combining them would tie every fix to a write
 into git's index, and more kinds of quick fix may come that such a tie might not suit; the owner
 reported judging that argument not definitive.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`
 
-- `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`
-
-### `--fix` applies only the kinds of repair added to it on purpose, each passing the safe-fix test `##fix-scope`
+## `--fix` applies only the kinds of repair added to it on purpose, each passing the safe-fix test `subject:fix-scope`
 
 `--fix` applies a repair only when it passes `design@check@safe-fix-definition`. Passing the test
 makes a repair admissible, not owed: each kind of repair `--fix` applies is a member added on
@@ -237,11 +225,9 @@ with multiple hard links. Truncating one name changes all the others.
 Require exclusive use through the write. Inspection cannot protect against
 a simultaneous replacement after the check.
 
-**Relies on:**
+- `relies-on` `design@check@safe-fix-definition`
 
-- `design@check@safe-fix-definition`
-
-### A fix run writes only the fixes its full check's findings carry, after every refusal, then runs the full check again `##fixes-after-a-full-check`
+## A fix run writes only the fixes its full check's findings carry, after every refusal, then runs the full check again `subject:fixes-after-a-full-check`
 
 The order of a `--fix` run: `--fix` with `--staged` is refused while parsing; a manifest holding a
 refused declaration writes nothing; the full check runs, and a finding of phases 1 to 3 stops the
@@ -267,17 +253,13 @@ check establishes whether the repair worked. See
 `design@check@a-generated-file-s-currency-is-the-check-s-question`
 for where contributors can verify generated files independently.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 
-- `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
-
-### A command of this Component whose write fails exits 2 only while it has written nothing, and 1 once it has written `##fix-exit-code-after-a-write`
+## A command of this Component whose write fails exits 2 only while it has written nothing, and 1 once it has written `subject:fix-exit-code-after-a-write`
 
 A failed write exits 2 with nothing written, and 1 after any write,
 since code 2 of `design@cli@exit-code-ladder`, the command could not run, promises an untouched
 tree. In this Component, `check --fix` and `generate` list completed writes before the failure so a
 session sees what to commit.
 
-**Relies on:**
-
-- `design@cli@exit-code-ladder`
+- `relies-on` `design@cli@exit-code-ladder`

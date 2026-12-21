@@ -238,8 +238,6 @@ pub enum Outcome {
     Migration(super::Migration),
     /// Preview or result of retiring generated register listings.
     Registers(super::RegisterMigration),
-    /// Preview or result of converting design documents.
-    Design(super::DesignMigration),
 }
 
 impl From<CheckOutcome> for Outcome {

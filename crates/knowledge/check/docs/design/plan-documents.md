@@ -1,8 +1,6 @@
 # Check design: Plan documents
 
-## Plan documents `group:plan-documents-2`
-
-### Check what the plan listing and references need `##plan-document-sections-by-kind`
+## Check what the plan listing and references need `subject:plan-document-sections-by-kind`
 
 Check the directory and README before using them to place an anchor.
 Require its level-one title for the index. Validate the slugs an author

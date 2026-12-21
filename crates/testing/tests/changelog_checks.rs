@@ -51,7 +51,7 @@ fn project(tag: &str, table: &str) -> Sandbox {
     );
     for (rel, text) in [
         ("lib/README.md", "# lib\n\nThe library crate.\n"),
-        ("lib/docs/design.md", "# lib — design\n\nNo decision recorded yet.\n"),
+        ("lib/docs/design/README.md", "# lib — design\n\nNo decision recorded yet.\n"),
         ("lib/docs/rejected.md", "# lib — rejected designs\n\nNo design rejected yet.\n"),
         ("lib/docs/tripwires.md", "# Tripwires — lib\n\nNo tripwire yet.\n"),
         ("lib/docs/open-issues/README.md", "# Open issues — lib\n\nNothing outstanding.\n"),

@@ -37,7 +37,7 @@ pub enum ReferencesFinding {
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
-    /// A `rejected` entry no design entry, no principle and no assumption cites, at its definition
+    /// A `rejected` entry no design subject cites, at its definition
     /// site.
     OrphanRejected {
         /// The entry's id.
@@ -277,13 +277,10 @@ impl ReferencesFinding {
                 }
             }
             OrphanRejected { id, anchor } => (
-                format!(
-                    "the `rejected` entry `{id}` of `{anchor}` is cited by no design entry, no \
-                     principle and no assumption"
-                ),
+                format!("the `rejected` entry `{id}` of `{anchor}` is cited by no design subject"),
                 "check remaining callers, integrate useful reasoning with the relevant \
                  subject and retire the separate entry, or restore a missing citation \
-                 from a design entry, principle or assumption during migration"
+                 from a design subject during migration"
                     .to_string(),
             ),
             Malformed {

@@ -24,7 +24,41 @@ use crate::Finding;
 
 use super::{Inputs, Judged};
 
-/// Compare the handbook, extension outputs and assembled changelog.
+/// Use the same ownership check for generation, historical rewrites and fixes.
+pub(crate) fn collections(
+    model: &Model,
+    manifest: &Manifest,
+    inputs: &Inputs,
+) -> Result<Vec<(&'static Path, String)>, String> {
+    use crate::model::table::{Anchors, Entities, Foundations, FOUNDATIONS_NOTICE};
+    let anchors = Anchors::of(manifest, model.listing());
+    let entities = Entities::build(model, &anchors);
+    let readings = Foundations::read(&anchors, &entities)?;
+    let mut files = Vec::new();
+    for (path, text) in readings.generated() {
+        if manifest
+            .extension_generated()
+            .iter()
+            .any(|other| other == path)
+            || model.changelog_crates().assembled(manifest) == Some(path)
+        {
+            return Err(format!("another generator claims {}", path.display()));
+        }
+        if inputs.directories.contains(path)
+            || inputs.generated_unreadable.contains(path)
+            || inputs
+                .committed
+                .get(path)
+                .is_some_and(|s| s.lines().next() != Some(FOUNDATIONS_NOTICE))
+        {
+            return Err(format!("{} is not a generated reading copy. Preserve any authored guidance in its design subjects and move the original aside before generation",path.display()));
+        }
+        files.push((path, text));
+    }
+    Ok(files)
+}
+
+/// Compare the reading copies, handbook, extension outputs and assembled changelog.
 pub(crate) fn check(
     model: &Model,
     manifest: &Manifest,
@@ -58,6 +92,27 @@ pub(crate) fn check(
             true,
             &mut findings,
         );
+    }
+    match collections(model, manifest, inputs) {
+        Ok(files) => {
+            for (path, text) in files {
+                compare(
+                    path,
+                    &text,
+                    inputs,
+                    GeneratedRepair::Index,
+                    true,
+                    &mut findings,
+                );
+            }
+        }
+        Err(problem) => findings.push(
+            Found::in_file(
+                GeneratedFinding::Foundations(problem),
+                Path::new(crate::model::MANIFEST_NAME),
+            )
+            .into(),
+        ),
     }
     // A hand-written changelog must be moved aside before generation.
     if let Some((rel, expected)) = crate::model::changelog::assembled_file(manifest, model) {
@@ -268,7 +323,8 @@ mod tests {
         use std::path::PathBuf;
         let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n[walk]\nskip-dirs = []\nskip-files = []\n";
         let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
-        let model = Model::from_documents(Vec::new());
+        let model =
+            Model::from_documents(vec![("docs/design/README.md".into(), "# Design".into())]);
         let committed = HashMap::new();
         let configs = HashMap::new();
         let present: HashSet<PathBuf> = HashSet::new();
@@ -294,7 +350,7 @@ mod tests {
             .iter()
             .map(|f| f.location())
             .collect();
-        assert!(found.is_empty());
+        assert_eq!(found, ["docs/principles.md", "docs/assumptions.md"]);
     }
 
     /// Exercise the generated-file comparison independently of the generator.

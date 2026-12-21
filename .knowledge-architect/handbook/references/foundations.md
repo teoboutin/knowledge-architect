@@ -53,6 +53,13 @@ allows, how to recover from exceptions and what would undermine future
 reliance. A condition required for correctness deserves a stronger warning
 than an ordinary case. Keep a premise used by one choice with that choice.
 
+Declare a principle or assumption within the design subject that
+explains why the project needs it. In the declaration itself include
+enough context to judge when to apply it, even when reading the whole
+collection separately. Check that reading with `cargo klarch show principles`
+or `cargo klarch show assumptions`. Edit the source subject and regenerate
+the reading copies with `cargo klarch generate`.
+
 ## Examine the proposed commitments
 
 Give the owner a coherent reading of the whole goal home. Use a short

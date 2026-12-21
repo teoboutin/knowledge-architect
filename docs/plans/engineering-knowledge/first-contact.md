@@ -491,7 +491,7 @@ leaves the status of precedents and unresolved discrepancies for
 investigation and design. Q920 keeps the opening editable and prompts
 for purpose and users during adoption and reconsideration of goals.
 
-For future simplification, apply `principle@recover-the-problem` to
+For future simplification, apply the former principle *recover-the-problem* to
 the responsibilities, reasoning and capabilities a procedure carried.
 Teach the same examination to contributors editing their own methods.
 

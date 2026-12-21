@@ -398,10 +398,10 @@ fn show_prints_an_item_of_any_file_of_a_plan_s_directory_with_its_citers() {
     }
 }
 
-/// A heading register's home in its directory shape is printed as the directory, and a
-/// conformant project exits 0. `dirhome` keeps its design and goals homes as directories.
+/// A home that is a directory is printed as the directory, for a subject register and for a
+/// heading register in its directory shape, and a conformant project exits 0.
 #[test]
-fn anchors_prints_a_heading_register_s_directory_home() {
+fn anchors_prints_a_register_s_directory_home() {
     let (out, stderr, code) = run("dirhome", &["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
     for (register, home) in [("design", "docs/design/"), ("goal", "docs/goals/")] {
@@ -413,20 +413,24 @@ fn anchors_prints_a_heading_register_s_directory_home() {
     }
 }
 
-/// A heading register's directory with no README is still its home, as `check` judges it: the
-/// absent README is a finding of its own, not a missing home.
+/// A directory with no README is still its register's home, as `check` judges it: the absent
+/// README is a finding of its own, not a missing home. Tried on a subject register, whose README
+/// is its map, and on a heading register.
 #[test]
 fn anchors_prints_a_directory_home_without_its_readme() {
-    let sandbox = Sandbox::new("anchors-no-readme", "dirhome");
-    std::fs::remove_file(sandbox.path("docs/design/README.md")).expect("the README is there");
-    sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["anchors"]);
-    assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l.split_whitespace().eq(["design", "docs/design/"])),
-        "{out}"
-    );
+    for (register, home) in [("design", "docs/design/"), ("goal", "docs/goals/")] {
+        let sandbox = Sandbox::new("anchors-no-readme", "dirhome");
+        std::fs::remove_file(sandbox.path(&format!("{home}README.md")))
+            .expect("the README is there");
+        sandbox.stage();
+        let (out, stderr, code) = sandbox.run(&["anchors"]);
+        assert_eq!(code, 0, "{out}{stderr}");
+        assert!(
+            out.lines()
+                .any(|l| l.split_whitespace().eq([register, home])),
+            "{out}"
+        );
+    }
 }
 
 /// Remove the retired generated listing `index.md` from `dir` of the sandbox, where a mock still
@@ -524,14 +528,14 @@ fn anchors_does_not_take_a_sibling_with_the_home_s_prefix_for_the_home() {
 #[test]
 fn anchors_prints_both_shapes_of_a_heading_home() {
     let sandbox = Sandbox::new("anchors-both", "dirhome");
-    sandbox.write("docs/design.md", "# Design\n");
+    sandbox.write("docs/goals.md", "# Goals\n");
     sandbox.stage();
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
     assert!(
         out.lines().any(|l| l
             .split_whitespace()
-            .eq(["design", "docs/design.md", "docs/design/"])),
+            .eq(["goal", "docs/goals.md", "docs/goals/"])),
         "{out}"
     );
 }
@@ -554,10 +558,10 @@ fn anchors_marks_a_missing_home_and_exits_one() {
         ["issue", "agent-config/open-issues/"],
         "{out}"
     );
-    // A heading register's missing home: the location lacks its design home.
+    // A heading register's missing home: the location lacks the home of its declared `note`.
     assert!(
         out.lines()
-            .any(|l| l.split_whitespace().eq(["design", "missing"])),
+            .any(|l| l.split_whitespace().eq(["note", "missing"])),
         "{out}"
     );
 }
@@ -674,50 +678,107 @@ fn show_prints_the_entry_and_what_points_at_it() {
 
 /// The scope of the request determines which opening text accompanies
 /// the answer, independently of the size of any particular register.
+/// A subject or an area comes with the introductions above it, never
+/// with the navigation of a map or the body of a neighbour.
 #[test]
 fn show_design_context_tracks_the_requested_scope() {
     let sandbox = Sandbox::new("design-context", "dirhome");
     let long = "A premise shared across the area. ".repeat(100);
-    sandbox.write("docs/design/README.md",
-        "# Reader guide\nRegister premise.\n## Navigation\n- `design-area@dirhome@one-subject` — navigation detail\n");
-    sandbox.write("docs/design/one-subject.md", &format!(
-        "# Area title\n{long}End of area premise.\n### Early `##early-one`\nEarly body.\n## Other `group:other`\nUnrelated premise.\n### Nearby `##nearby-one`\nNearby body.\n## Team `group:team`\nGroup premise.\n### Selected `##selected-one`\nSelected body.\n"));
+    let subject = |title: &str, id: &str| {
+        format!("\n## {title} `subject:{id}`\n\n### Why\n\n{title} body.\n")
+    };
+    sandbox.write(
+        "docs/design/README.md",
+        "# Reader guide\n\nRegister premise.\n\n\
+         - `design-area@dirhome@one-subject` — navigation detail\n\
+         - `design-area@dirhome@team` — navigation detail\n",
+    );
+    sandbox.write(
+        "docs/design/one-subject.md",
+        &format!(
+            "# Other area\n\nUnrelated premise.\n{}",
+            subject("Early", "early-one")
+        ),
+    );
+    sandbox.write(
+        "docs/design/team/README.md",
+        "# Team\n\nTeam premise.\n\n- `design-area@dirhome@team/area` — navigation detail\n",
+    );
+    sandbox.write(
+        "docs/design/team/area.md",
+        &format!(
+            "# Area title\n\n{long}End of area premise.\n{}{}",
+            subject("Nearby", "nearby-one"),
+            subject("Selected", "selected-one")
+        ),
+    );
+    sandbox.stage();
     let show = |reference: &str| {
         let (answer, err, code) = sandbox.run(&["show", reference]);
         assert_eq!(code, 0, "{err} {answer}");
-        assert!(answer.contains("docs/design/README.md"));
-        assert!(!answer.contains("navigation detail"));
+        assert!(answer.contains("docs/design/README.md"), "{answer}");
+        assert!(!answer.contains("navigation detail"), "{answer}");
         answer
     };
+    // Each part once, in this order.
+    let in_order = |answer: &str, parts: &[&str]| {
+        let mut rest = answer;
+        for part in parts {
+            assert_eq!(answer.matches(part).count(), 1, "{part}: {answer}");
+            rest = rest
+                .split_once(part)
+                .unwrap_or_else(|| panic!("{part} out of order: {answer}"))
+                .1;
+        }
+    };
+
     let outline = show("register@dirhome@design");
-    assert!(
-        outline.contains("Register premise.") && outline.contains("design@dirhome@selected-one")
+    in_order(
+        &outline,
+        &[
+            "Register premise.",
+            "`design@dirhome@early-one`",
+            "`design-area@dirhome@team/area`",
+            "`design@dirhome@selected-one`",
+        ],
     );
-    assert!(!outline.contains("Selected body.") && !outline.contains("Group premise."));
+    assert!(!outline.contains("Selected body.") && !outline.contains("Team premise."));
+
     let selected = show("design@dirhome@selected-one");
-    let group = show("design-group@dirhome@team");
-    for answer in [&selected, &group] {
-        assert!(!answer.contains("Register premise.") && !answer.contains("Nearby body."));
-        assert!(!answer.contains("Unrelated premise."));
-        let mut rest = answer.as_str();
-        for part in [
+    in_order(
+        &selected,
+        &[
+            "# Reader guide",
+            "Register premise.",
+            "# Team",
+            "Team premise.",
             "# Area title",
             "End of area premise.",
-            "## Team",
-            "Group premise.",
-            "### Selected",
             "Selected body.",
-        ] {
-            assert_eq!(answer.matches(part).count(), 1, "{answer}");
-            rest = rest.split_once(part).unwrap().1;
-        }
-    }
+        ],
+    );
+    assert!(!selected.contains("Nearby body.") && !selected.contains("Unrelated premise."));
+
     let early = show("design@dirhome@early-one");
-    assert!(early.contains("End of area premise.") && early.contains("Early body."));
-    assert!(!early.contains("Group premise.") && !early.contains("## Team"));
-    let area = show("design-area@dirhome@one-subject");
-    assert_eq!(area.matches("# Area title").count(), 1);
-    assert!(!area.contains("Register premise.") && area.contains("Nearby body."));
+    in_order(
+        &early,
+        &["Register premise.", "Unrelated premise.", "Early body."],
+    );
+    assert!(!early.contains("Team premise.") && !early.contains("End of area premise."));
+
+    let area = show("design-area@dirhome@team/area");
+    in_order(
+        &area,
+        &[
+            "Register premise.",
+            "Team premise.",
+            "# Area title",
+            "End of area premise.",
+            "Nearby body.",
+            "Selected body.",
+        ],
+    );
+    assert!(!area.contains("Unrelated premise."));
 }
 
 /// The claim, per `design@query@show-prints-whole-unless-asked-without-supplement`: `show` prints an
@@ -1222,7 +1283,7 @@ fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
     let history = History::new("commit-message-beyond-link");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
-    history.commit("A subject line\n\nIt is not `path@tiny@link/design.md`.\n");
+    history.commit("A subject line\n\nIt is not `path@tiny@link/goals.md`.\n");
     link_dir("docs", history.dir.join("link"));
     let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
     assert_eq!(code, 1, "{stdout}{stderr}");
@@ -1355,7 +1416,7 @@ fn a_last_commit_whose_tree_stops_before_the_last_phase_fails_and_its_message_is
     // reference would dangle; the message is right, and the tree is what is wrong.
     history.write_bytes(
         "docs/new.md",
-        b"# New\n\n### A new decision `##new-one`\n\ncaf\xe9\n",
+        b"# New\n\n## A new decision `subject:new-one`\n\ncaf\xe9\n",
     );
     history.commit("Adds `design@tiny@new-one`\n");
     let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
@@ -2325,7 +2386,7 @@ fn each_home_of_a_subject_register_lists_its_own_subjects() {
 /// AC4 of the spec of the graded entries' assembly: `id` answers a free id with exit 0, lists
 /// every entity defining an id with exit 1, reports an argument outside the grammar with exit 1,
 /// and refuses an incomplete model with exit 2. Mutation checked: the call of
-/// `complete_working_tree` in `id` deleted, which answers `free` over a tree missing a home.
+/// `complete_working_tree` in `id` deleted, which answers `free` over a tree missing a map.
 #[test]
 fn id_answers_free_defined_and_malformed_ids_and_refuses_an_incomplete_model() {
     let (sandbox, _) = worklist_project("id-lookup");
@@ -2362,13 +2423,16 @@ fn id_answers_free_defined_and_malformed_ids_and_refuses_an_incomplete_model() {
     let (stdout, _, code) = sandbox.run(&["id", "two"]);
     assert_eq!(code, 1, "{stdout}");
 
-    // A phase-2 finding: a home every Component carries, deleted and staged.
-    std::fs::remove_file(sandbox.path("widget/docs/design/README.md")).expect("a home removed");
+    // A phase-3 finding: the map of a design home that still holds an area, deleted and staged.
+    std::fs::remove_file(sandbox.path("widget/docs/design/README.md")).expect("a map removed");
     sandbox.stage();
     let (stdout, stderr, code) = sandbox.run(&["id", "no-such-thing"]);
     assert_eq!(code, 2, "{stdout}{stderr}");
     assert!(!stdout.contains("free"), "{stdout}");
-    assert!(stderr.contains("the model is incomplete"), "{stderr}");
+    assert!(
+        stderr.contains("the model is incomplete: phase 3"),
+        "{stderr}"
+    );
     assert!(stderr.contains("No id is answered over it"), "{stderr}");
     assert!(!stderr.contains("Nothing was written"), "{stderr}");
 }
@@ -2495,14 +2559,14 @@ fn show_and_id_answer_a_goal_in_the_form_with_no_anchor() {
                 "# Goals — core-mock\n\n### A goal of the root `##core-goal`\n\nIt.\n",
             ),
             (
-                "part/docs/design.md",
+                "part/docs/design/README.md",
                 "# part — design\n\nIt serves `goal@core-goal`, in `register@goal`.\n",
             ),
         ],
     );
     let (out, err, code) = sandbox.run(&["show", "goal@core-goal"]);
     assert_eq!(code, 0, "{out}{err}");
-    assert!(out.contains("part/docs/design.md:3"), "{out}");
+    assert!(out.contains("part/docs/design/README.md:3"), "{out}");
     let (out, err, code) = sandbox.run(&["show", "register@goal"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("docs/goals.md"), "{out}");
@@ -2806,8 +2870,8 @@ values = ["high", "low"]
                 "---\npriority: low\n---\nUnfinished\n",
             ),
             (
-                "docs/design.md",
-                "# Design\n\n### A new idea\n\n### Second idea `##second-idea`\n",
+                "docs/goals.md",
+                "# Goals\n\n### A new idea\n\n### Second idea `##second-idea`\n",
             ),
         ],
     );
@@ -2830,14 +2894,14 @@ values = ["high", "low"]
     ] {
         assert!(rows.contains(expected), "{expected} in {rows}");
     }
-    let (headings, err, code) = sandbox.run(&["show", "register@core-mock@design"]);
+    let (headings, err, code) = sandbox.run(&["show", "register@goal"]);
     assert_eq!(code, 0, "{headings}{err}");
     assert!(
         headings.contains("A new idea — [missing slug]"),
         "{headings}"
     );
     assert!(
-        headings.contains("Second idea — design@core-mock@second-idea"),
+        headings.contains("Second idea — goal@second-idea"),
         "{headings}"
     );
 }

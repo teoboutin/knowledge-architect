@@ -1,8 +1,6 @@
 # Check design: Extensions and the library API
 
-## Extensions and the library API `group:extensions-and-the-library-api`
-
-### A domain's checks plug in as an extension compiled into the binary, and `klarch` registers none `##extensions-compiled-into-the-binary`
+## A domain's checks plug in as an extension compiled into the binary, and `klarch` registers none `subject:extensions-compiled-into-the-binary`
 
 The checker, `check` over `model`, checks what every project carries: the walk, the parse, the
 entity table, references, registers, generated files and commit messages. A subject that belongs to one project, such as
@@ -15,7 +13,7 @@ compile time. `klarch` registers none, and a project that needs an extension bui
 binary that registers it. There is no loading at run time, because Rust has no stable ABI a
 plugin could be built against.
 
-### `check` calls an extension at fixed points of the run, each call in the phase its output belongs to `##an-extension-plugs-in-through-phased-hooks`
+## `check` calls an extension at fixed points of the run, each call in the phase its output belongs to `subject:an-extension-plugs-in-through-phased-hooks`
 
 `check` calls an extension, per `design@check@extensions-compiled-into-the-binary`, at fixed points
 of the run, and each call sits in the phase its output belongs to, per
@@ -42,11 +40,9 @@ The hooks over an extension that drives the run itself:
 what each hook returns is needed at a point of the run that only the checker's sequence reaches,
 and every command of `cli::run` then serves the extension with no code of its own.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@phases-gate-the-report`
 
-- `design@knowledge-architect@phases-gate-the-report`
-
-### An extension is handed one variant, `Tree::Snapshot`, for every tree read from git objects, a commit's and the one git's index would commit alike `##an-extension-reads-a-snapshot`
+## An extension is handed one variant, `Tree::Snapshot`, for every tree read from git objects, a commit's and the one git's index would commit alike `subject:an-extension-reads-a-snapshot`
 
 `extension::Tree` has two variants: `Checkout`, the working tree, which an extension may read on
 disk; and `Snapshot(&Snapshot)`, a tree read from git objects only, which is one commit's under
@@ -68,14 +64,14 @@ commit. thaum's rules extension lists its `changes` and `corpus` checks as not r
 extension that lists nothing skips them silently. An extension that wants more under `--staged`
 reads `Snapshot::revision()`.
 
-### An extension reads a snapshot through `check`'s batch reader, never by its own reads of git `##an-extension-reads-a-snapshot-through-the-batch-reader`
+## An extension reads a snapshot through `check`'s batch reader, never by its own reads of git `subject:an-extension-reads-a-snapshot-through-the-batch-reader`
 
 Over a snapshot, `Tree::Snapshot` of `design@check@an-extension-reads-a-snapshot`, an extension
 reads git objects only, through the same batch reader `check` assembles that tree with, which also
 names each blob so that an extension can cache what it parsed from one blob across commits. The rival this rule defeats is
 not yet argued: `issue@check@the-batch-reader-rule-for-an-extension-names-no-rival`.
 
-### An extension scans `check`'s parse on its own, and `check`'s model carries nothing for it `##an-extension-builds-its-own-model`
+## An extension scans `check`'s parse on its own, and `check`'s model carries nothing for it `subject:an-extension-builds-its-own-model`
 
 `check`'s model holds what the walk read and the parse produced, and the observations `check`'s
 checks read. It has no field that exists for an extension. An extension reads the parse through `check`'s
@@ -104,11 +100,9 @@ of the run comparable with the walk and the parse reopens caching the scan insid
 **An extension cannot add a kind to the entity table.** A reference kind is `check`'s, so an extension's
 subject cannot be cited as `<kind>@<anchor>@<id>`. Nothing needs that today.
 
-**Relies on:**
+- `relies-on` `design@check@model-then-checks`
 
-- `design@check@model-then-checks`
-
-### `check`'s role modules publish what an intended consumer meets through `cli` and `testing`, and what a dependent of this project needs, and nothing for `check`'s own tests `##the-facade-publishes-what-a-consumer-needs`
+## `check`'s role modules publish what an intended consumer meets through `cli` and `testing`, and what a dependent of this project needs, and nothing for `check`'s own tests `subject:the-facade-publishes-what-a-consumer-needs`
 
 `check` is internal, per `design@knowledge-architect@this-repository-s-consumer-interface`, and its
 library is met two ways. Three kinds of intended consumer meet it through `cli`'s and `testing`'s
@@ -156,12 +150,10 @@ Such an item is not kept public under `#[doc(hidden)]`, which publishes a second
 nothing states, nor behind a `testing` feature, which would exist for `check`'s own tests alone,
 where a unit-test module inside the crate reaches the item with no feature.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@this-repository-s-consumer-interface`
+- `relies-on` `design@check@declared-command`
 
-- `design@knowledge-architect@this-repository-s-consumer-interface`
-- `design@check@declared-command`
-
-### What a run fetches before any check is gathered once, and no caller outside the crate assembles `Inputs` `##inputs-are-gathered`
+## What a run fetches before any check is gathered once, and no caller outside the crate assembles `Inputs` `subject:inputs-are-gathered`
 
 Two gatherings, one in each of `model` and `check`: `Gathered` of `model` reads what phases 1 to 3 and the resolver read,
 per `design@model@tree-inputs-gathered-here`. `Gathered`, in `check`'s command module, holds it, adds
@@ -178,11 +170,9 @@ The rival, a struct literal of `Inputs` in each caller, accepting a break per ne
 the checker surface of v0.1, which added two inputs and broke all five literals in thaum's rules
 extension; each later input would do the same.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@ne-minimal`
 
-- `design@knowledge-architect@ne-minimal`
-
-### A hook added to `Extension` or `Prepared` has a default body only when doing nothing is a correct answer `##trait-defaults`
+## A hook added to `Extension` or `Prepared` has a default body only when doing nothing is a correct answer `subject:trait-defaults`
 
 The two traits have no default method. A hook added later gets a default body only when an
 extension that does not know the hook is still right to do nothing, such as a new dump. A hook
@@ -194,6 +184,4 @@ compiles unchanged, its checks silently do not run in the new mode, and the run 
 extension runs over one is its own, per `design@check@an-extension-reads-a-snapshot`, which records
 where that falls short of this argument.
 
-**Relies on:**
-
-- `design@knowledge-architect@ne-minimal`
+- `relies-on` `design@knowledge-architect@ne-minimal`

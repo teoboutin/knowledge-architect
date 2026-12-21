@@ -1,8 +1,6 @@
-# Design
+# Independent execution
 
-## Independent execution `group:independent-execution`
-
-### Bind an invocation to one request `##worker-request`
+## Bind an invocation to one request `subject:worker-request`
 
 Give a backend the explicit assignment and an opaque attempt identity.
 Keep the parent conversation, peer assignments, project database and
@@ -42,7 +40,7 @@ work and leaves external effects to reconcile. The scripted implementation
 takes the same path through the caller as a live adapter. Its sequence
 represents observations directly, without a clock or process simulation.
 
-### Distinguish response from verification `##worker-response`
+## Distinguish response from verification `subject:worker-response`
 
 An answer, a successful process and a valid result are three different
 claims. Retain the original text even if a later record contradicts
@@ -65,7 +63,7 @@ and explicit provenance. Recompute the working directory, arguments and
 environment on every attempt because the previous checkout may already
 belong to someone else.
 
-### Supervise a single local worker process `##cli-supervision`
+## Supervise a single local worker process `subject:cli-supervision`
 
 Keep the provider command, session identity and wire decoder in each
 adapter. Share the assignment wording and response contract. Put the
@@ -100,11 +98,9 @@ earlier workers returned while commands they had started kept running, and a ses
 checkouts still in use. Retain the lease on a surviving group member, a timeout, a cancellation or
 missing terminal evidence.
 
-**Relies on:**
+- `relies-on` `design@agents@worker-response`
 
-- `design@agents@worker-response`
-
-### Distinguish readiness from launch `##client-readiness`
+## Distinguish readiness from launch `subject:client-readiness`
 
 An adapter identifies the provider and requested model without starting
 a process. Check availability separately so a failure can block allocation
@@ -114,11 +110,9 @@ Accept exactly a launch and successful exit. Keep account information
 out of the journal. This result can expire even before launch, so the
 normal delivery rules still apply.
 
-**Relies on:**
+- `relies-on` `design@agents@cli-supervision`
 
-- `design@agents@cli-supervision`
-
-### State the working conditions in every brief `##worker-conditions`
+## State the working conditions in every brief `subject:worker-conditions`
 
 Deliver the conditions every worker shares in `WorkerRequest::prompt`,
 before revision and scope, in shell-neutral words. They govern the
@@ -137,12 +131,10 @@ environment of `design@agents@worker-request` and the response boundary of `desi
 The consumer provides isolation. These conditions rely on the worker's
 conduct. Role guidance supplies independence rules and evidence.
 
-**Relies on:**
+- `relies-on` `design@agents@worker-request`
+- `relies-on` `design@agents@worker-response`
 
-- `design@agents@worker-request`
-- `design@agents@worker-response`
-
-### Separate expected files from voluntary evidence `##worker-files`
+## Separate expected files from voluntary evidence `subject:worker-files`
 
 Name each expected output relative to the attempt's scratch space. Offer
 the local check command with the assignment. Apply the operation's same

@@ -1,8 +1,6 @@
 # Model design: What is prose
 
-## What is prose `group:what-is-prose`
-
-### The grammar for a file's kind decides which of its bytes are prose `##grammars-not-prefixes`
+## The grammar for a file's kind decides which of its bytes are prose `subject:grammars-not-prefixes`
 
 A markdown document is prose entire. A Rust file is prose only where its grammar says so — its
 comments, and the string literals that are not bound to a name. Nothing is decided by a line's
@@ -36,7 +34,7 @@ would need no dependency, and loses because a mis-scope would be silent, which i
 this tool exists to prevent: the line-prefix scanner it would resemble was the single cause of the
 four defects above.
 
-### Rust source is parsed by one parser that keeps every comment and is released on its own cadence, `tree-sitter-rust` `##rust-parser-keeps-every-comment`
+## Rust source is parsed by one parser that keeps every comment and is released on its own cadence, `tree-sitter-rust` `subject:rust-parser-keeps-every-comment`
 
 `model` reads Rust source with `tree-sitter-rust`, through the `tree-sitter` crate, both declared in
 `path@model@Cargo.toml`. Its syntax tree keeps every comment, doc comments and ordinary `//` and
@@ -57,11 +55,9 @@ that yields no prose region while it holds a comment, or no item scope while it 
 function, fails `every_tracked_rust_file_yields_prose`. An upgrade of `pulldown-cmark` that renames
 an event fails to compile, since the extractor matches its events as Rust enum variants.
 
-**Relies on:**
+- `relies-on` `design@model@grammars-not-prefixes`
 
-- `design@model@grammars-not-prefixes`
-
-### A Rust name is collected where it is declared, never where it is used `##names-collected-where-declared`
+## A Rust name is collected where it is declared, never where it is used `subject:names-collected-where-declared`
 
 **A name is the one thing prose cannot reach**, and the identifier form of a rule marker exists
 for names. Names are collected where they are DECLARED. Collecting every occurrence would make a call

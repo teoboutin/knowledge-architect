@@ -1,8 +1,6 @@
-# Design
+# Independent investigations
 
-## Independent investigations `group:independent-investigations`
-
-### Keep each report with its assignment `##independent-investigations`
+## Keep each report with its assignment `subject:independent-investigations`
 
 A search or review selects an ordered group of assignments. Publish the
 selection and concurrency limit together. Each assignment has its own
@@ -51,7 +49,7 @@ local check. Preserve invalid drafts for correction and only combine
 complete reports in selection order. The check can establish that every
 heading has text. It cannot establish that the classification was sound.
 
-### Give reviewers the brief at the revision under review `##review-scope`
+## Give reviewers the brief at the revision under review `subject:review-scope`
 
 A worker dispatched from a feature checkout needs the role its author
 intended at the selected commit. The invoking checkout can be dirty and
@@ -68,18 +66,16 @@ examine a repair against the reason for the finding. Choose an independent
 reading when the original interpretation itself is in doubt. A fresh
 replacement needs a self-contained request and selected earlier material.
 
-**Relies on:**
+- `relies-on` `assumption@cooperative-participants`
 
-- `assumption@cooperative-participants`
-
-### Examine existing work without requiring a change `##audit-scope`
+## Examine existing work without requiring a change `subject:audit-scope`
 
 An audit can question an existing subject without a meaningful comparison
 commit. Use the same assignment mechanism. Separate the question, the
 starting material and the expected extent of investigation. In particular,
 an inventory can support an exhaustive pass or focus an exploration.
 
-### Recover from durable requests `##coordinator-recovery`
+## Recover from durable requests `subject:coordinator-recovery`
 
 Elect a temporary coordinator with an operation lock released on exit.
 Each independent runner still claims before launch. A replacement can

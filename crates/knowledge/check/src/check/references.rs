@@ -23,9 +23,9 @@
 //! is asked in [`judge_part`] before a span is resolved and after each observation is judged, and
 //! its rule is `super::citation_free`'s, as the goals home's rule is asked here and held apart.
 //!
-//! **A `rejected` entry that no design entry, no principle and no assumption cites is reported**, per
+//! **A `rejected` entry that no design subject cites is reported**, per
 //! `design@check@orphan-rejected-entry`: the one finding of this family raised over the entities
-//! rather than over a span, and over a tree only, since a commit message holds no design entry.
+//! rather than over a span, and over a tree only, since a commit message holds no design subject.
 //!
 //! **The definition-site findings are not this family's.** Misplaced, malformed and duplicate
 //! definitions are found while the table is built, and `model`'s `foundation` reports them: where a
@@ -42,9 +42,7 @@ use ids::id_lint;
 pub(crate) use ids::{judge_ids, IdTable};
 use paths::{followed, link, names_this_tree};
 
-use crate::model::declared::{
-    ASSUMPTION_REGISTER, GOAL_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTER,
-};
+use crate::model::declared::{GOAL_REGISTER, REJECTED_REGISTER};
 use std::path::Path;
 
 use crate::model::document::Observation;
@@ -124,28 +122,17 @@ pub(crate) fn check_under(
     (out, counts)
 }
 
-/// Every `rejected` entry that no design entry, no principle and no assumption cites, one finding at its
-/// definition site.
+/// Every `rejected` entry that no design subject cites, one finding at its definition site.
 ///
 /// Raised here, over a tree, and not in [`judge_part`], which `commits` also runs over each
-/// commit message: a message holds no design entry, so the question is only the tree's. A
-/// citation counts only inside a design entry's, a principle's or an assumption's section, per
-/// `table::cited_within`, so a reference from a goal, an issue, a tripwire or another `rejected`
-/// entry leaves the entry reported, per `design@check@orphan-rejected-entry`. A principle or an
-/// assumption counts as a design entry does, since it stands on its argument like a head and its
-/// rejected rivals are cited from it; several may support the same entry.
+/// commit message: a message holds no design subject, so the question is only the tree's. A
+/// citation counts only inside a subject, per `table::cited_within`, so a reference from a goal,
+/// an issue, a tripwire or another `rejected` entry leaves the entry reported, per
+/// `design@check@orphan-rejected-entry`. A principle or an assumption is part of the subject
+/// that declares it, so a citation there counts too.
 fn orphans(model: &Model, entities: &Entities, anchors: &Anchors) -> Vec<Finding> {
     let rejected = Kind::new(REJECTED_REGISTER);
-    let mut cited = table::cited_within(model, anchors, entities, &Kind::new("design"), &rejected);
-    for supporter in [PRINCIPLE_REGISTER, ASSUMPTION_REGISTER] {
-        cited.extend(table::cited_within(
-            model,
-            anchors,
-            entities,
-            &Kind::new(supporter),
-            &rejected,
-        ));
-    }
+    let cited = table::cited_within(model, anchors, entities, &Kind::new("design"), &rejected);
     let mut out = Vec::new();
     for (anchor, id, sites) in entities.of_kind(&rejected) {
         if cited.contains(&(anchor.to_string(), id.to_string())) {

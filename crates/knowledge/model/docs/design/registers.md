@@ -1,15 +1,13 @@
 # Model design: Registers and their homes
 
-## Registers and their homes `group:registers-and-their-homes`
-
-### What can a reader trust about an area hierarchy? `##establish-subject-structure`
+## What can a reader trust about an area hierarchy? `subject:establish-subject-structure`
 
 Suppose a contributor adds a document and forgets to mention it
 in the parent map. Traversing the map alone would hide the document.
 Reading the files alphabetically could present a specialised case
 before the explanation it uses.
 
-#### Discover files first and take reading order from maps
+### Discover files first and take reading order from maps
 
 The subject reader in `path@model@src/subjects/read.rs` collects files
 by register-relative path. It checks each map against the immediate
@@ -31,7 +29,7 @@ explanation. Report a trailing declaration on a hash-prefixed line
 that opens no section. Leave examples in code blocks and ordinary
 mentions of the marker in prose available to authors.
 
-#### What this establishes
+### What this establishes
 
 A malformed register can still supply locations and reasons for repair.
 Withhold the hierarchy if its structure fails validation. Another
@@ -40,7 +38,7 @@ resolution across registers. Readers may need the explanation itself
 to repair the reference. Keep that question separate from establishing
 local structure and from judging the argument on its merits.
 
-#### Which explanation makes a claim about a premise?
+### Which explanation makes a claim about a premise?
 
 A contributor can cite a trial in an assumption inside a design subject.
 If we assign every claim to the subject, someone reading just the
@@ -61,7 +59,7 @@ that condition a separate identity. Keep the claim visible when the
 target is missing. Resolving it requires other registers and can
 fail even though the source is readable.
 
-#### What happens halfway through splitting an area?
+### What happens halfway through splitting an area?
 
 If a contributor copies a leaf into a child document before removing
 the original, choosing either layout can conceal duplicate subjects.
@@ -74,7 +72,7 @@ inside a component belongs to the project. Index it under the root
 so the same name used in another component can be recognised as a
 collision when the project combines the registers.
 
-#### What establishes that a register exists?
+### What establishes that a register exists?
 
 The files of a subject register can all be supporting material.
 The scanned documents alone would then make a populated register
@@ -84,7 +82,7 @@ the files for path lookup even when excluding their contents from
 the scan. Limit that exclusion to material belonging to the anchor
 so a nested component can still be checked in its own right.
 
-#### What can wait for an editorial visit?
+### What can wait for an editorial visit?
 
 A missing internal heading makes the outline less useful. It leaves
 the identity, text and boundaries of a design subject intact. Many
@@ -100,7 +98,7 @@ editorial work to identify its subjects in the first place, and a
 project choosing the custom subject shape starts with that convention.
 Both require internal headings immediately.
 
-### A tree opts into old record forms independently of its instruction layout `##record-migration-window`
+## A tree opts into old record forms independently of its instruction layout `subject:record-migration-window`
 
 A project may replace its harness setup before revisiting hundreds of old arguments.
 The manifest of the tree under inspection selects temporary compatibility through
@@ -124,7 +122,7 @@ have upgraded. See `issue@model@retiring-legacy-records`.
   instructions that are no longer installed. Historical installed suites still have
   their own definitions.
 
-### Which registers exist beyond the built-in ones is the manifest's `##registers-are-declared`
+## Which registers exist beyond the built-in ones is the manifest's `subject:registers-are-declared`
 
 For the distinction between a register, a location and an area see
 `design@knowledge@custom-registers`.
@@ -153,7 +151,7 @@ and the compiled value stands.
 **Declarations go in the manifest because its header promises that what is checked is said in one
 place.** Its bulk is comments, which is what a declaration owes a reader.
 
-### The register `goal` is carried by the project's root alone, by a scope compiled in that no declaration gives or changes `##goal-register-carried-by-the-root-alone`
+## The register `goal` is carried by the project's root alone, by a scope compiled in that no declaration gives or changes `subject:goal-register-carried-by-the-root-alone`
 
 A goal is what the project is for, so it names no part of the project, and which
 Components exist is a design choice that a goal would otherwise follow, per
@@ -164,116 +162,89 @@ a design head, where it holds one. Since the tool fixes the
 register's one carrier, a goal is cited with no anchor, per
 `design@model@root-register-reference-has-no-anchor`.
 
-### Design principles are a register the project's root alone carries, cited with no anchor, each principle naming the Components it applies to `##design-principles`
+## Where can a reader find a principle shared across components? `subject:design-principles`
 
-The register `principle` is compiled in, carried by the root alone, its home `register@principle`, a
-heading register whose entries are level-three headings, in one file or in a directory behind a
-`README.md` that links every subdocument, per `design@check@heading-register-two-shapes`. A
-principle is cited `principle@<id>`, with no anchor, as a goal is, per
-`design@model@root-register-reference-has-no-anchor`, a `principle` span with an anchor being
-malformed; a principles home in another Component is refused in phase 2, its repair naming the
-recording guidance. Each principle carries one `**Applies to:**` bullet list: one or more
-Component names in backticks, or `*` in backticks alone for every Component, which the model reads,
-per `design@model@foundations-read-typed`, and the checker judges, per
-`design@check@labelled-lists-checked`. The design and recording methods explain
-how to recognize and apply a principle.
+One investigation of reference checking found a rule against exemptions
+spread across thirteen explanations in three components. None gave
+the rule in full. Readers changing one component could easily miss
+what another depended on.
 
-A principle states the reasoning that guides future decisions on its subject, and such reasoning
-spans Components: one rule, that every reference in every prose is judged with no opt-out, was stated
-piecewise by 13 heads across `check`, `model` and `agent-skills`, counted over the search whose generated lines the commit "[plans] The milestone on split guidelines, splits planned before the work, and plan documents as directories" records, and no
-head stated it as one. A home in each Component, or a mark on heads left in
-their Component's design home, keeps such a rule piecewise, so no reader sees it whole, and either would change the document
-grammar of a register every Component carries. The root is where design crossing Components lives,
-per session guidance, so a root-only register refines that rather than adding a place; and
-since the tool fixes its one carrier, the reference names no anchor. The list of Components a
-principle applies to replaces the placement by Component that a design home gives a head, since a
-principle bound to the Components of its home would miss the Components it binds elsewhere.
+### Keep the reason local and the identity project-wide
 
-**Relies on:**
+Declare the principle once within the design subject explaining the
+problem. Give that section a stable `principle@<id>` identity even if
+the subject moves. Requiring a separate register gave readers one place
+to look, but separated the guidance from the circumstances that led to it.
 
-- `design@model@root-register-reference-has-no-anchor`
+Collect these sections across the project with their hosts and declared
+applications. Describe when to use a principle in the passage itself.
+A list of components cannot tell a reader which choices within a component
+it affects, or anticipate a new component facing the same problem.
 
-### Assumptions are a register the project's root alone carries, cited with no anchor, each assumption naming the Components it applies to `##assumption-register`
+- `relies-on` `design@model@root-register-reference-has-no-anchor`
 
-The register `assumption` is compiled in, carried by the root alone, its home
-`register@assumption`, a heading register whose entries are level-three headings, in one file or
-in a directory behind a `README.md`, as `register@principle` is, per
-`design@model@design-principles`. An assumption is cited `assumption@<id>` with no anchor, per
-`design@model@root-register-reference-has-no-anchor`. It carries one `**Applies to:**` list under
-the same reading and checks as a principle's, and may stand on either side of a `**Relies on:**`
-list, per `design@model@relies-on-list`. An assumptions home in another Component is refused in
-phase 2, its repair naming the project's decision-recording. A project's declaration of a register
-named `assumption` is a declaration on a built-in, so it sets nothing.
+## Which premises should other components see? `subject:assumption-register`
 
-An assumption records a condition or an ordinary expectation that decisions rely on, and a reader
-meeting contrary evidence checks where it applies and revisits what relies on it. A principle's
-reader instead weighs a departure, and a goal's asks the owner. One register for both premises and guidance would hide that
-difference from the reader who acts on contrary evidence, which is the nearest rival. A premise
-that a single design accounts for stays in that design. The register exists for a premise several
-decisions share, often across Components, which is why its home is the root's and its scope is a
-declared list, on the argument `design@model@design-principles` gives for principles.
+A premise used in one decision can stay in its argument. When several
+designs depend on the same condition, contrary evidence may require a
+contributor to revisit all of them. Give that condition a project-wide
+identity with `assumption@<id>` within the subject that explains it.
 
-`init` writes the home empty. Its emptiness records no conclusion about which assumptions a
-project holds: classifying the existing record is later work of that milestone.
+### Why distinguish assumptions from principles?
 
-**Relies on:**
+A contributor can weigh a reason to depart from a principle. Evidence
+against an assumption instead calls into question whether dependent
+work still holds. Preserve that distinction in the type and let readers
+collect the two kinds separately. An empty reading means no declarations
+were found. A project can still depend on unstated conditions.
 
-- `design@model@design-principles`
-- `design@model@root-register-reference-has-no-anchor`
+- `relies-on` `design@model@design-principles`
+- `relies-on` `design@model@root-register-reference-has-no-anchor`
 
-### A final `**Relies on:**` list declares direct premises `##relies-on-list`
+## Which claim depends on a premise? `subject:relies-on-list`
 
-A design subject, principle or assumption can name direct premises
-of any of those three kinds. See `design@knowledge@direct-reliance`
-for what readers can infer from a declaration in either direction.
+A design subject can depend on a premise that its embedded principle
+does not require. A list at the end of the document can even fall
+inside the last declaration, leaving the intended source unclear.
 
-#### Preserve the distinction between absent and unreadable
+### Identify both ends at the point of use
 
-Read the optional list at the end of the entry. A misplaced label,
-unresolved target or repeated item would leave a reader uncertain
-whether the remaining items represent the intended set. Preserve the
-problems with their locations under `design@model@foundations-read-typed`.
-The checker reports them under `design@check@labelled-lists-checked`.
-An entry without a declaration remains readable.
+Read a `relies-on` bullet inside a declaration as belonging to it.
+Elsewhere in a design or grounding subject it belongs to that subject.
+Each of those four kinds can supply a premise. Keep the optional
+explanation with the item so a reader arriving from the premise can
+see why it mattered. See `design@knowledge@direct-reliance` for what
+readers can infer from the connection.
 
-### The model reads goals, principles and assumptions as typed entries, each scope and reliance a valid reading or every problem with its site `##foundations-read-typed`
+## How can readers agree on the scope of a declaration? `subject:foundations-read-typed`
 
-`FoundationKind` in `path@model@src/foundations.rs` names the three root registers and derives from
-each its register name, directory, heading level and whether its entries declare applicability. One
-inventory of the active kinds drives both registration and the spelling of a reference before a
-manifest is read, so the two cannot disagree. `FoundationKind::entries` keeps the generic record of
-each entry, its identity, text and site, and adds a scope reading. A goal applies everywhere. A
-principle's or an assumption's reading, `table::Applicability::read`, is either every Component,
-from `*` alone, or a nonempty set of known Component names, a name repeated counting once. Otherwise
-it is every problem found in the entry's section, each with its line: a missing list, an empty or
-second one, `*` beside another item or repeated, an item naming no Component, a near spelling of the
-label, and the retired label `**Constrains:**` or a near spelling of it. A retired label beside a
-valid `**Applies to:**` list still makes the reading fail, since a second possible declaration makes
-the intent uncertain. No failure yields an empty set.
+An earlier record search extracted names from a list independently.
+A misspelled component could silently remove a principle from an
+otherwise successful worklist. Readers that repeat the parsing can
+disagree even when the checker succeeds.
 
-`table::reliance` in `path@model@src/reliance.rs` reads a `**Relies on:**` list on a design head, a
-principle or an assumption into three states: no recognizable label, a valid nonempty list of
-distinct resolved targets in source order, or every problem with its site. A target keeps its kind,
-anchor and id, so two entries sharing a slug in different registers or Components stay apart. A
-malformed list stays diagnosable even where an item cannot resolve, and a list on another kind is a
-problem at its label. The scope and reliance readings fail independently on one entry.
+### Give each reader the same observations
 
-The scope rules in `design@model@design-principles` and the target rules in
-`design@model@relies-on-list` require entry context. Syntax stays in the labelled-list parser, `table::labelled_lists`, and knowledge of valid
-combinations in these two modules. Wording, exit policy and what a selection does with an uncertain
-reading are the callers'. The rival, each caller reading the parsed items itself, is what the record
-search did before: it took the backticked items of a principle's list, so a misspelled Component
-name silently left the principle out of an otherwise successful worklist. One reading gives the checker and the search the same answer.
-On this checkout the typed readings reproduced every scope, Component set, reliance list and target
-spelling of the former readings, with no model problem, per the census in the message of the commit
-"[model] Read foundational scopes and reliance as typed declarations".
+Read the ordered hierarchy once into typed subjects and sections.
+Retain each declaration's identity, source site and extent. Distinguish
+reliance targets by kind, anchor and identifier. Preserve malformed items
+with their locations for `design@check@labelled-lists-checked`. An absent
+declaration has different consequences from a damaged one.
 
-**Relies on:**
+### Serving human and agent readers
 
-- `design@model@design-principles`
-- `design@model@relies-on-list`
+Collect direct applications across components before rendering. A later
+component can supply the only recorded use of an earlier assumption.
+Render the live query and the committed reading copy from the same
+collection. Exclude the copies from the source walk so they cannot
+create new definitions or double the apparent uses. The ownership notice
+distinguishes a reading copy from an earlier authored register at the
+same path. Refuse to overwrite an unmarked original.
 
-### An `opt-in` register declared with `dir = "."` keeps its home at its carrier's own directory, and that carrier carries no other register `##home-at-the-carrier-path`
+- `relies-on` `design@model@design-principles`
+- `relies-on` `design@model@relies-on-list`
+
+## An `opt-in` register declared with `dir = "."` keeps its home at its carrier's own directory, and that carrier carries no other register `subject:home-at-the-carrier-path`
 
 A location at `<path>` carrying such a register is that register's home, so a subject
 register can put its area map directly there. A heading register can
@@ -292,11 +263,9 @@ A home under a Component's `docs/` is placed by attaching the register to the Co
 `design@model@a-component-carries-what-a-project-attaches`, with no location to name. This key is
 kept beside that attachment rather than replaced by it, for the homes the attachment cannot place.
 
-**Relies on:**
+- `relies-on` `design@model@anchor-collisions-refused`
 
-- `design@model@anchor-collisions-refused`
-
-### A declaration that is wrong is a phase-1 finding, and absent from the configuration `##a-wrong-declaration-is-a-finding`
+## A declaration that is wrong is a phase-1 finding, and absent from the configuration `subject:a-wrong-declaration-is-a-finding`
 
 A declaration that is wrong is a finding rather than a load failure, and it is absent from the
 configuration. A manifest that will not load reports nothing at all, and nothing at all is what a
@@ -310,11 +279,9 @@ the tree. An extension's tables follow the same rule, per
 `design@model@an-extension-claims-its-manifest-tables`: its complaints are phase-1 findings, and a
 run that holds one stops before the extension reads anything.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@phases-gate-the-report`
 
-- `design@knowledge-architect@phases-gate-the-report`
-
-### An entry's frontmatter is a small subset, refused loudly outside it `##frontmatter-subset`
+## An entry's frontmatter is a small subset, refused loudly outside it `subject:frontmatter-subset`
 
 **The frontmatter subset is small and refused loudly outside itself**, per
 `design@model@a-failed-parse-is-loud`: a block opened and closed by a line holding only `---`, at the
@@ -327,11 +294,9 @@ declares none — an undeclared block is metadata nothing checks.
 a document opening on a thematic break: a paragraph between two thematic breaks has blank lines
 around it, and a block has none.
 
-**Relies on:**
+- `relies-on` `design@model@a-failed-parse-is-loud`
 
-- `design@model@a-failed-parse-is-loud`
-
-### An entry's frontmatter block is read as prose, outside the document's structure `##frontmatter-is-prose`
+## An entry's frontmatter block is read as prose, outside the document's structure `subject:frontmatter-is-prose`
 
 **The block is prose, entire, and its lines are marked as a fence.** That marking keeps a value
 out of the document's structure — a heading, a slug definition, a navigation link — and buys
@@ -344,6 +309,4 @@ underline for the `key: value` lines above it, so left in place a block would op
 with a level-two heading nobody wrote. Each byte becomes a space rather than being removed, so
 every offset the analysis returns is an offset into the file as written.
 
-**Relies on:**
-
-- `design@model@grammars-not-prefixes`
+- `relies-on` `design@model@grammars-not-prefixes`

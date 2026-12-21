@@ -1,5 +1,5 @@
 # the-widget — design
 
-### A decision this component records, under its own name `##widget-decision`
+### A decision left in the former single-file home `##widget-decision`
 
-It rests on `design@planted@twice-defined`, which the component at the root defines.
+It rests on `design@unsound@twice-defined`, which the component at the root defines.
