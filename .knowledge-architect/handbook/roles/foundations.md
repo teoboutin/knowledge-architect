@@ -47,8 +47,8 @@ changes. A checkout may contain someone else's unfinished work.
 
 Follow the reading order for your role. Ask what you can establish
 for yourself before hearing another person's interpretation. For
-example, derive cases from a requirement before looking at which
-cases the author tested.
+example, when independently deriving test cases, start with the
+requirement before looking at which cases the author tested.
 
 Keep explanations that belong to the result itself. Once you have
 formed your view, follow discrepancies into the available evidence.
@@ -91,6 +91,10 @@ established findings even if some questions remain open. Honour
 explicit coverage requirements in the assignment.
 
 ## What to return
+
+A constructive finding helps the caller decide what to do. You can
+establish that two commitments conflict without knowing which one
+the owner should revise. You need no proposed remedy to report it.
 
 - For each finding, locate the relevant material and give a concrete
   case. Explain the evidence, consequence and remaining uncertainty.

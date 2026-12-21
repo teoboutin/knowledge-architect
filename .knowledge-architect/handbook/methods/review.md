@@ -13,12 +13,17 @@ the original investigation could have missed. For example, check whether
 tests exercise the promised behaviour, then seek consequential mistakes
 those tests could miss. One person can do both.
 
+Consider separate readers when their starting information must
+differ, the scope would overwhelm one reader, another route could
+challenge a shared assumption or specialist expertise matters.
+
 | Responsibility | Central question |
 | --- | --- |
 | [Fitness for purpose](../roles/fitness.md) | Does this serve the actual need under intended conditions? |
 | [Correctness](../roles/correctness.md) | Does it work and what supports that confidence? |
 | [Design quality](../roles/architecture.md) | Can people understand, maintain and evolve this design? |
 | [Knowledge integrity](../roles/knowledge.md) | Can future contributors find and trust what they need? |
+| [Instructions](../roles/instructions.md) | Can the intended reader make good decisions with the instructions they receive? |
 | [Faithfulness](../roles/transcript.md) | Did the session respect decisions, fulfil the undertaking and accurately explain what happened? |
 
 Choose assignments to suit the risks. These examples illustrate ways to
@@ -58,6 +63,31 @@ Keep explanations that belong to the result itself. A plan reviewer
 needs the reasoning in the plan. A separate explanation from the author
 could supply a missing argument that a future implementer will never see.
 
+### When would independent derivation help?
+
+Seeing an answer can influence how someone reads the question.
+Consider asking a reader to derive an answer independently when
+the difference could matter, seeing the proposed answer first could
+hide it, and a bounded comparison is possible.
+
+Choose the smallest intermediate result worth comparing.
+
+| Question | What the reader could establish first |
+| --- | --- |
+| What might a replacement lose? | Recover the problems the old mechanism addressed before examining the replacement. |
+| Can we trust the calculation? | Derive likely failures and ways to recognise them before examining the tests. |
+| Did the investigation miss a dependency? | Identify likely consumers from the premise that changed before consulting the author's selection. |
+| Will an investigation report serve the caller? | Work out what the caller needs to decide before reading the proposed reporting instructions. |
+
+Give the reader the problem, constraints and primary sources. Check
+that the assignment and summary leave the answer open. Tell the reader
+when to consult the proposed solution. For instance, ask them to jot
+down a few decisive cases first, then compare them with the change.
+
+Use differences as leads. Two designs may both work, and a specification
+may leave the choice open. A comparison earns its cost when it can
+reveal a consequential gap without repeating the whole undertaking.
+
 ### Dispatching managed workers
 
 With managed workers on Linux preview the assignments first. For example,
@@ -86,91 +116,20 @@ are outside that review.
 - The intended readers, the situations they face and the result the
   instructions should help them achieve.
 - The text those readers receive, including local additions. If the
-  intended reader is a worker, include the brief it actually receives.
+  intended reader is a worker, supply its prompt from the run when
+  available. For a proposed change, identify the role, an example
+  assignment and any known runtime directions. Distinguish that
+  reconstruction from an observed delivery.
 
 For a repair, share the observation and where to examine the evidence.
 For example, show the instruction and what the worker actually received.
 Let the reviewer investigate why the action was missed before comparing
 their explanation with the author's.
 
-If the reviewer receives only a role and an assignment, point them
-to “Reviewing instructions for agents” in this method, including the
-cases below on interpretation and conflicting requirements.
-
-**Judging the proposal.** Use the authoring method to distinguish need,
-contribution and delivery. Try the advice in the situation it addresses.
-Vary a condition that could affect its usefulness. Would following it
-still help? Does the text give the reader the right choice in each case?
-
-Also look for a burden the reader could do without. What would
-be gained or lost by offering a required step as a technique, moving
-it to a narrower occasion or letting a tool do the work?
-
-When a passage disappears, try using the remaining material without
-supplying what you remember from the original. Look for a condition,
-reason or example that made the advice usable.
-
-**Examining a passage.** Start with a task the intended reader faces.
-Follow their route to the instructions. Try to carry out the next
-action using only the knowledge they can reasonably have at that point.
-
-- Where did you have to invent a step, guess which condition applied
-  or rely on something you learnt from the author?
-- What observation would tell you whether the action achieved its purpose?
-- Could a reader follow the directions faithfully and still miss the
-  responsibility? Try a nearby case where a different response is needed.
-
-For a finding, show the passage and the decision it could lead a reader
-to make.
-
-### When two readings seem possible
-
-Hold the circumstances fixed. What would each reader believe they
-owe the project? Would each accept the other's choice as permitted?
-Even if both would do the same thing today, try an alternative one
-of them might think forbidden.
-
-Try an occasion just outside a list. Suppose a direction says
-“Consult the specification before any design work (discussions,
-audits and plans).” Would readers consult it when choosing a new
-design during a repair? One might take the list as examples, another
-as the full scope. Look for such a case even if nobody has yet
-reported a disagreement.
-
-A shared action can also hide a disagreement. Two contributors might
-both ask a specialist to review a calculation. Would they agree on
-whether a different qualified reader could have done the review?
-
-| What you might find | Example | Where to take the investigation |
-| --- | --- | --- |
-| Ambiguous responsibility | One reader thinks a specialist is required. Another thinks the specialist is recommended. | Establish what the project requires and show where the text leaves it unclear. |
-| Legitimate discretion | Both agree either reviewer could serve. They prefer different people. | Check whether both choices could provide the scrutiny needed. A different preference alone gives no reason to change the instruction. |
-| Difference of judgement | Both require relevant expertise but disagree whether this reviewer can assess the numerical risks. | Examine the risks, the evidence of expertise and what the review covered. Identify any consequential gap. |
-| Missing design decision | The project has yet to decide which changes require a specialist. | Check the commitments and identify the unresolved choice. A worker reports it to the main session. |
-
-When reporting ambiguity, show the competing readings and how the
-difference affects the responsibility or the quality of the decision.
-The distinctions above can overlap. A text can leave readers guessing
-because a decision never reached them or because nobody made it.
-Check the plan and the design record. If the intended scope appears
-only in a temporary plan, show where the reader will need it after
-that plan is gone.
-
-If readers agree on the facts but weigh the remaining risk differently,
-ask who has discretion over that risk. A legitimate disagreement can
-remain even after a thorough investigation.
-
-A choice can be clear yet poorly supported. If readers know
-they may choose but lack the knowledge to choose well, identify what
-would help them judge.
-
-### When requirements appear incompatible
-
-Find a situation where both actually apply. Check for an explicit
-priority or a way to satisfy both.
-If neither resolves the conflict, show what following each would
-sacrifice. Consider whether an unnecessary restriction can be removed
-before proposing another exception.
+Consider the [instructions reviewer](../roles/instructions.md) when
+a change could affect how someone discovers, understands or applies
+instructions. The role also gives a direct reader techniques for
+examining ambiguous responsibilities and conflicting requirements.
 
 ## Protect what the owner understands
 

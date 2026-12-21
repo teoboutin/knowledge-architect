@@ -478,6 +478,60 @@ what meaningful challenges the work withstood so the caller can
 distinguish initial agreement from examined confidence. An inventory
 of every attempted check would give little insight into their value.
 
+#### What warrants a specialised reviewer?
+
+Different questions can lead capable readers to repeat the same
+investigation. Teach each role how to expose a consequential shortcoming
+that its reader might otherwise overlook. Give authors and reviewers the
+same standards. Keep common review responsibilities in the shared brief.
+
+Offer examples as choices. Requiring an attempt from every row can
+make reviewers seek attacks that fill the report even after they have
+ceased to shed light on a consequential risk.
+
+| Perspective | What can look convincing | What a specialist can try |
+| --- | --- | --- |
+| Correctness | Tests cover the documented path. | Find another writer, earlier refusal or adjacent fault. Check wider coverage before attributing a gap to the suite. |
+| Knowledge | Every edited statement is accurate. | Make the next decision from an untouched consumer of a changed premise. Recover the need behind a surprising removal. |
+| Instructions | The source states the right responsibility. | Reconstruct the actual delivery. Try the next choice with only the information available at that point. |
+
+A second path can defeat both a code claim and its tests. Keep these
+techniques together in correctness review. A knowledge reviewer can
+also discover a false code claim while pursuing a different question.
+Neither needs to drop a consequential lead because the other could
+pursue it.
+
+Choosing a technique and assigning another person are separate
+decisions. Split the work when one reader needs information the other
+must initially lack, the scope would overwhelm one reader, a second
+route can challenge a shared assumption or specialist expertise matters.
+
+Aim for constructive findings. Identifying a conflict the owner needs
+to resolve can change a decision even when the reviewer cannot propose
+a remedy. Requiring a solution could suppress the finding or invite
+premature design. Conversely, observing an unused suggestion gives the
+caller little to act on without showing its consequence. Participation
+or verification can itself be promised. Its absence can matter even
+when the product works.
+
+#### When is an independent derivation worth its cost?
+
+An explanation can make the chosen result seem inevitable. A reviewer
+who has seen the implementation may interpret an ambiguous rule through
+it. A reviewer who starts with the rule can establish what it requires
+and what it leaves open. A different answer can reveal either a defect
+or legitimate discretion.
+
+Use that ordering beyond specifications when seeing an answer could
+hide a consequential difference. Bound the effort by identifying the
+smallest useful comparison. Recovering what an old mechanism protected
+may expose a loss without independently designing its replacement.
+The dispatcher can preserve this opportunity by describing the problem
+without giving away the solution. Readers can also choose this technique
+within their assignment while the opportunity remains.
+A reader who already knows the answer
+can still test it, but cannot demonstrate unaided discovery.
+
 ### What should an independent reviewer know at the start? `##independent-judgement`
 
 If a reviewer is left to invent the criteria for success, a disagreement
@@ -551,6 +605,38 @@ them act. See `design@methodology@authoring-occasion` for reaching the
 same criteria from authoring and review. A reviewer can locate a missing
 premise this way without making a claim about how often agents will
 overlook it.
+
+#### Why ship a role for reviewing instructions?
+
+A transcript can establish what an owner was told. It cannot show by
+itself what a fresh contributor could do with the resulting instructions.
+Even a faithful implementation of the agreed text can leave its reader
+unable to act. For instance, a relative link can work in a published
+role while the same text delivered in a prompt lacks the file location.
+
+A local role would serve this project's frequent work on instructions.
+Other projects may extend the handbook only occasionally. Those readers
+have even less opportunity to learn from repeated experience and can
+use a published role without having to author their own. Give the
+techniques to the reader trying the delivered instructions. Leaving
+them only with the dispatcher makes their use depend on how much the
+dispatcher repeats to each reviewer. Keep assignment preparation in
+the review method and point direct readers to the role.
+
+Inspect the result of following the advice faithfully. A test of
+whether each sentence changes an action can remove the explanation
+of why a reviewer is there. This happened when applying the need test.
+Commit 6f6916936 explains why a new agent-text reviewer omitted that
+opening. Commit 1fb77ccdc removed it from seven existing reviewer
+sources. The edits establish the loss of context. How often it affected
+reviewers remains unknown. See `design@knowledge@value-of-guidance`
+for the pressure this test puts on authors.
+
+A request to justify every choice can
+reward supplying an unexamined reason. A reader can establish a
+contradiction from the delivered text, or demonstrate a plausible
+harmful reading. Claims that agents actually misread it, how often
+or why require observations and consideration of other causes.
 
 #### What if two readers would act differently?
 

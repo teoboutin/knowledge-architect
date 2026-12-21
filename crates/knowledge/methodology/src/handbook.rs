@@ -384,6 +384,7 @@ pub fn bundled() -> Sources {
         "authoring.md",
         "cold.md",
         "correctness.md",
+        "instructions.md",
         "design.md",
         "findings.md",
         "fitness.md",

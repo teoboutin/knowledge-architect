@@ -393,42 +393,96 @@ range and governing standard, remains. An implementer who removed only
 the obsolete command could leave its caller waiting for an input that
 no longer exists. Check and repair that local route separately.
 
-### A gap worth a distinct role?
+### Q1088–1091 · What specialised readers bring
 
-The former agent-text reviewer has no direct counterpart. The review
-method now contains substantial techniques for reviewing instructions.
-The authoring chapter points readers to it. A worker given a general
-brief alone has no reason to discover that section.
+Keep common responsibilities in the shared brief and the standards
+of judgement in the methods and project record. Teach the specialised
+reader where mistakes hide and how to expose them. The examples above
+are choices. Turning them into a compulsory battery would encourage
+attacks chosen to fill a report.
 
-I favour a dedicated instructions brief if its first reading genuinely
-differs. Compare two options.
+Correctness combines adversarial investigation and checking technical
+claims. Separate assignments remain useful for distinct questions.
+Trace a claim beyond the mechanism it names. For example, a broken
+discovery link used to be reported on AGENTS.md. Once the same table
+went to workers, the checker could encounter it in a role first and
+omit the hint about where to repair the manifest. The original path
+still worked. Look for analogous paths even when no test names them.
 
-- Assign a knowledge or general reader the exact method sections and
-  actual delivered files. Cheap for occasional work. The caller must
-  remember the assignment every time and preserve the order of reading.
-- Publish a role with the following technique and the shared responsibilities.
-  A consumer writing local instructions can discover it too. Maintain
-  author criteria in one place. Move the investigative teaching to the
-  role and point to it from the review method. Verify that direct readers
-  still have a route before removing current teaching.
+If the requirement itself looks counterproductive or infeasible, explain
+why for the owner. Establish separately how the result measures up to
+the requirement in force. A real counterexample may expose a problem
+with what the project promises.
 
-> Use .knowledge-architect/handbook/methods/author.md in the reviewed
-> checkout to judge need, contribution, delivery and authority. If
-> that standard changed, compare editions.
->
-> Start where the intended reader receives the instructions. Try to do
-> the work without reading the author's source comments. Identify the
-> first point where you need to choose. Could someone following the
-> text in good faith choose differently in a way that matters? Check
-> whether they had the information and authority to decide. Now compare
-> the intended method and the previous delivery. Look for an essential
-> responsibility turned into advice, an example turned into a ban, or
-> a new demand that suppresses a useful alternative. Try to reproduce
-> the difficulty in the assembled text before proposing a wording fix.
->
-> Try removing an addition. What would the reader have to rediscover
-> or decide with less help? When a passage moves, find other instructions
-> that assumed the reader had already seen it.
+Knowledge review covers each affected design subject. Choose where to
+dig deeply. Look beyond the edited set for consumers of a changed premise
+and for knowledge with no surviving explanation. Consider the cost and
+uncertainty of reconstructing it even when a competent reader could
+reach the same answer.
+
+### Q1092–1095 · Independent derivation
+
+Transcript review starts with what the owner had reason to believe.
+Instructions review starts with what the intended reader receives.
+Independent derivation is a technique available across roles. It gives
+the reviewer a chance to discover an answer the author's framing might
+otherwise hide.
+
+In thaum the specification-first brief asks readers to work out what
+the rules require before reading code, allowing for project departures
+and questions the rules leave open. The separate rules reviewer examines
+citations. A review of a combat repair illustrated the distinction.
+The rules did not prescribe how to display a blocker blocking nothing.
+An independent reading could establish the limits of the standard.
+
+Consider independent derivation when a consequential answer could be
+wrong, seeing it first could influence the investigation, and a bounded
+comparison is possible. Start with the smallest useful intermediate
+result. Give the reader the question, applicable constraints and primary
+sources. Let them form a view before exposing the proposed answer.
+Take care with summaries that already supply it.
+
+| Question | What to derive independently |
+| --- | --- |
+| What might a replacement lose? | Recover problems the earlier mechanism solved before looking at the replacement. |
+| Can the tests support this claim? | Identify plausible failures and ways to recognise them before reading the tests. |
+| Does the investigation cover the affected project? | Identify likely consumers from the changed premise before reading the author's selection. |
+
+Investigate differences. Two sound approaches can yield different
+answers. When designing a reviewer, identify the constructive findings
+it can produce and how a reader could establish their consequences.
+A missed suggestion matters through what was overlooked. Owner
+participation can itself be a promised outcome, and a missed verification
+can invalidate an assurance even if the result happens to work.
+
+A constructive finding gives the recipient a better basis for deciding
+what to do. Show the problem, what supports the finding, why it matters
+and any uncertainty that affects the decision. A reviewer can establish
+that two commitments conflict without knowing which the owner should
+revise. Requiring a solution could suppress that finding or encourage
+a premature design. Assess any proposed remedy on its own merits.
+
+Carry this distinction into the project design record and the authoring
+method when teaching projects how to extend review. Explain selection
+and briefing in the review method, with examples in the relevant roles.
+
+### Q1096–1099 · Instructions review
+
+Ship this role to consumers who extend the handbook. Start with a task
+and what the intended reader receives. Compare it with the authoring
+standard and investigate what the reader could discover, understand
+and do. The role carries the eight concerns and the worked examples
+on conflicting requirements and competing readings. The review method
+explains when to use it and what to provide. Both it and authoring
+lead direct readers to the role.
+
+Try faithful application in a case where following the instruction
+could undermine the purpose. Preserve the difference between a defect
+demonstrable from the text, a credible risk and observed behaviour.
+For example, the old need test gave authors a reason to omit an
+explanation of the reviewer's purpose. That establishes a mechanism
+for losing context. It cannot tell us how often reviewers then
+misunderstood their assignment.
 
 Leave recurring project-wide audits to the audit reference. The design
 record, tripwire and workflow auditors examined accumulated material
@@ -559,3 +613,19 @@ receives imported prose and what the generator supplies automatically.
 Leave the reviewer's question about announcing new commands for the
 release-method discussion. Keep the overall workflow summary separate
 from the procedures someone upgrading will need for individual subjects.
+
+The [instructions trial](material/review/instructions-trial.md) exposed
+a difference between what a reviewer receives and what the intended
+reader receives. Open AGENTS.md to assess contributor discovery. A role
+and operation preview alone cannot establish what appeared in a worker
+prompt. Qualify reconstructed deliveries. We also clarified that the
+shared example of deriving tests illustrates a technique.
+
+The [knowledge review](material/review/specialist-record.md) corrected
+the earlier role study's attribution. The omission in a new role at
+6f6916936 preceded actual removals in seven shipped sources at 1fb77ccdc.
+Keep both reports as received. We preserved this distinction and the
+reasons for offering techniques selectively, shipping a role beyond
+this project and separating readers when useful. A reviewer can choose
+independent derivation within the assignment while the opportunity
+remains. The dispatcher can protect it before sending the brief.

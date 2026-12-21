@@ -1,11 +1,47 @@
 # Knowledge review
 
-Examine each affected design subject and follow important consequences
-beyond edited files. Try to make a future decision from the record.
-Which inference would be wrong, missing or hard to justify? Check the
-grounds for significant claims and whether uncertainty became apparent
-fact. Look for misplaced commitments, missing reasons and callers still
-drawing conclusions that a change invalidated.
+Examine each affected design subject. Use the
+[recording method](../methods/record.md) to judge the result.
+Try making a plausible future change from what the project now tells
+you. Where would you draw a wrong conclusion or have to reconstruct
+something expensive that the project already established?
+
+## Follow the consequences beyond the edits
+
+Start with a change in what a contributor can rely on. Find who used
+the old understanding, including in material the author left untouched.
+Follow citations in both revisions. Search by behaviour and earlier
+names to find dependencies nobody linked.
+
+For example, if missing readings become valid inputs, an untouched
+calibration method may still divide by the number of input rows.
+Trace its justification. Does the new interpretation change which
+rows should count? A valid link cannot answer that question.
+
+Choose where deeper investigation could affect the judgement.
+
+| Concern | A way to investigate |
+| --- | --- |
+| Accuracy | Follow a consequential claim to the observation, authority or behaviour that supports it. Check the account in a commit message if future readers will rely on it. |
+| Sufficiency | Try a likely maintenance decision. Which reasons or operating conditions would you have to establish again? |
+| Consequences | Take a changed premise to an untouched consumer. Does its conclusion still hold? |
+| Preservation | Recover the problem behind a surprising removal. Does the replacement still address it? |
+| Discoverability | Start with the reader's question. Could you find the explanation without already knowing its name? |
+| Uncertainty | Separate observations, inferences and decisions. Did an attractive explanation acquire authority nobody established? |
+
+## What might have no surviving explanation?
+
+Look for knowledge the work established even where no entry changed.
+When an issue closes or a plan retires, try the next task without it.
+What will disappear with the temporary material?
+
+For a surprising removal, [recover the reasoning](../references/knowledge/recovery.md)
+from the introduction and subsequent corrections. The problem might
+have disappeared with the old design. It might still matter but have
+another solution, or the project might have good reason to accept the
+cost. Show what remains at risk before recommending preservation.
+Consider what a future reader could save by having the explanation,
+even if you managed to reconstruct it yourself.
 
 ## Your responsibility as a reviewer
 
@@ -40,8 +76,8 @@ changes. A checkout may contain someone else's unfinished work.
 
 Follow the reading order for your role. Ask what you can establish
 for yourself before hearing another person's interpretation. For
-example, derive cases from a requirement before looking at which
-cases the author tested.
+example, when independently deriving test cases, start with the
+requirement before looking at which cases the author tested.
 
 Keep explanations that belong to the result itself. Once you have
 formed your view, follow discrepancies into the available evidence.
@@ -84,6 +120,10 @@ established findings even if some questions remain open. Honour
 explicit coverage requirements in the assignment.
 
 ## What to return
+
+A constructive finding helps the caller decide what to do. You can
+establish that two commitments conflict without knowing which one
+the owner should revise. You need no proposed remedy to report it.
 
 - For each finding, locate the relevant material and give a concrete
   case. Explain the evidence, consequence and remaining uncertainty.

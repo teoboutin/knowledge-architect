@@ -120,6 +120,11 @@ description = "Look for consequential failures and verification gaps"
 source = "correctness.md"
 
 [[role]]
+id = "instructions"
+description = "Try agent instructions as delivered and examine the decisions they enable"
+source = "instructions.md"
+
+[[role]]
 id = "architecture"
 description = "Assess responsibilities, interfaces and change costs"
 source = "architecture-role.md"

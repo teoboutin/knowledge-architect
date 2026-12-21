@@ -5,7 +5,7 @@ the instructions and when judging proposed changes to them. It applies
 to a project's own additions and worker briefs as well as shared methods.
 
 - To edit sources or publish an addition, see [maintaining the handbook](../references/handbook.md).
-- To prepare or carry out a review of instructions, use [review](../methods/review.md). Use the criteria here to judge the text.
+- Use [review](../methods/review.md) to prepare an assignment. Use the [instructions role](../roles/instructions.md) to examine the delivered text against the criteria here.
 
 ## Essential responsibilities
 
@@ -293,6 +293,24 @@ Check that they can reach it from where they work. A reviewer asked
 to read a method as evidence of the project standard still needs the
 role to explain how to assess the work.
 
+## What could a new reviewer establish?
+
+Start with a shortcoming a contributor would benefit from learning
+about. What could this reader examine independently? Give them a way
+to expose the problem and explain its consequences. Could an existing
+reader use that technique? A distinct role can help when it needs
+a different starting point or particular expertise.
+
+For example, a reviewer who reports that the author skipped an optional
+comparison leaves the caller guessing whether it mattered. Ask how
+the reviewer could discover an error the comparison would expose.
+When participation itself was promised, missing the chance to influence
+a decision can be the harm even if the outcome works.
+
+A constructive finding improves the caller's basis for deciding.
+Requiring a remedy can discourage reporting an unresolved conflict or
+invite a premature design. Leave room to establish the problem alone.
+
 ## What must the reader do?
 
 Imagine someone choosing a different way to achieve the purpose. What
@@ -377,7 +395,7 @@ the commitments first. If a necessary decision is missing, use
 [design](../methods/design.md) to establish who should make it.
 
 For help assessing a passage that readers interpret differently,
-see [review](../methods/review.md).
+see the [instructions role](../roles/instructions.md).
 
 ## How can the reader reach the result?
 
