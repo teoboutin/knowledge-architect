@@ -71,8 +71,9 @@ const UTF8_NAMES: [&str; 2] = ["utf-8", "utf8"];
 /// the range; its new message holding no NUL byte. The plan adds what a reword of the history
 /// crate refuses beyond them: HEAD on no branch, such as on a tag or a remote-tracking ref, which a
 /// rewrite would move as it moves a branch; and a new message that is empty, which is no byte but
-/// ASCII whitespace, that is its commit's current message, or for a commit carrying an `encoding`
-/// header but UTF-8's, which the replay keeps and under which the new bytes would be read.
+/// ASCII whitespace, that is its commit's current message, that is for a commit carrying an
+/// `encoding` header but UTF-8's, which the replay keeps and under which the new bytes would be
+/// read, or that is not valid UTF-8 for any other commit, whose message is read as UTF-8.
 fn plan(
     commits: &[(ObjectId, CommitObject)],
     parent: &ObjectId,
@@ -118,6 +119,15 @@ fn plan(
                 "commit {commit} carries the encoding header `{}`, which the replay keeps, so the \
                  new message would be read under it: a reword writes no such commit",
                 String::from_utf8_lossy(&encoding)
+            ));
+        } else if let Err(error) = std::str::from_utf8(message) {
+            // Refused, not warned about: git's own warning comes with a conversion of the bytes,
+            // which a reword never makes, so a warning here would leave a message no reader
+            // decodes. See `design@history@reword-refuses-a-message-that-is-not-utf-8`.
+            refusals.push(format!(
+                "commit {commit}: its new message is not valid UTF-8 at byte {}, and the commit \
+                 would be read as UTF-8: write the message file in UTF-8",
+                error.valid_up_to()
             ));
         }
         messages.insert(commits[at].0.clone(), message.clone());
@@ -442,7 +452,8 @@ mod tests {
     /// and counts from the first named commit; it refuses a detached HEAD and a HEAD on a tag,
     /// naming the tag; a range with no commit, where the named commit is outside it too; a commit
     /// whose parent is not the one before it and a merge, in `git`'s checks; a new message that
-    /// holds a NUL byte, that is empty, that is the current one, and one for a commit carrying an
+    /// holds a NUL byte, that is empty, that is the current one, that is not valid UTF-8, naming
+    /// the byte, with no `encoding` header or with UTF-8's, and one for a commit carrying an
     /// `encoding` header but UTF-8's, a header spelled `UTF-8` passing. Mutations checked, in
     /// `plan`: the arm `(None, None) => refusals.push(` made `(None, None) => {}` with its message
     /// removed; the `refusals.extend(` of `git::reword_refusals` removed; `} else if
@@ -505,6 +516,8 @@ mod tests {
             (&b"x\0y\n"[..], "NUL byte"),
             (b" \n\t", "its new message is empty"),
             (b"b\n", "its new message is its current message"),
+            (b"caf\xe9\n", "is not valid UTF-8 at byte 3"),
+            (b"ok\n\ncaf\xe9\n", "is not valid UTF-8 at byte 7"),
         ] {
             refused(
                 plan(
@@ -530,6 +543,16 @@ mod tests {
         assert_eq!(
             plan(&utf8, &base, branch, None, &to_a).refusals,
             Vec::<String>::new()
+        );
+        refused(
+            plan(
+                &utf8,
+                &base,
+                branch,
+                None,
+                &[(a.clone(), b"caf\xe9\n".to_vec())],
+            ),
+            "is not valid UTF-8 at byte 3",
         );
     }
 

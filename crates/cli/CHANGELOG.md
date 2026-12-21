@@ -171,6 +171,10 @@ Versions with no category and no class: 0.1.0.
   `[project]`, keeping its value. `[history]` holds no key. The library reads it as
   `Manifest::base` in place of `Manifest::history_base`.
 
+- Migration, major: `history reword` refuses, exit 1, a new message that is not valid UTF-8, which
+  it wrote as given: a script that hands it message files in another encoding converts them to
+  UTF-8 first.
+
 - Migration, minor: under `[commits] refuse-branch-shas = true`, `commits` refuses a citation by
   SHA of any commit of the branch of the newest commit it judges, `merge-base(<base>, <tip>)..<tip>`,
   whatever range it judges, where it refused only the commits of that range, and the option with

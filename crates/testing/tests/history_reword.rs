@@ -633,6 +633,35 @@ fn an_equal_message_an_empty_one_and_a_foreign_encoding_are_refused() {
     }
 }
 
+/// The claim, `design@history@reword-refuses-a-message-that-is-not-utf-8`: a new message whose
+/// bytes are not valid UTF-8 is refused, exit 1 in the plan run, naming the commit and the byte,
+/// and `--apply` then writes nothing; the same text in UTF-8 is written byte for byte, and so is a
+/// noncharacter, which git's own check refuses and UTF-8 admits. Mutation checked, in `plan` of
+/// `path@history@src/reword.rs`: `} else if let Err(error) = std::str::from_utf8(message) {` made
+/// `} else if let (false, Err(error)) = (true, std::str::from_utf8(message)) {`; caught.
+#[test]
+fn a_message_that_is_not_utf_8_is_refused() {
+    let (repo, [.., three]) = three_commits("reword-not-utf8");
+    refused_message(&repo, &three, b"caf\xe9\n", "not valid UTF-8 at byte 3");
+    let mut commit = three;
+    for message in ["caf\u{e9}\n", "x\u{fffe}\n"] {
+        let file = repo.message_file("utf8.msg", message.as_bytes());
+        let (out, err, code) = repo.run(&[
+            "history",
+            "reword",
+            &commit,
+            "--message-file",
+            &file,
+            "--base",
+            "base",
+            "--apply",
+        ]);
+        assert_eq!(code, 0, "{message:?}: {out}{err}");
+        commit = repo.id("HEAD");
+        assert_eq!(repo.message(&commit), message.as_bytes());
+    }
+}
+
 /// The claim (finding F5 of the decision-record re-review of the repairs after the harvest of
 /// slice 1, finding 2 of pass A of the adversarial check before it): a commit after the one
 /// reworded whose new object git's own object check refuses, its author line naming no email, is

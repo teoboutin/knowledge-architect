@@ -771,7 +771,8 @@ where HEAD's tree holds a file at the path and `dead` otherwise, and under each 
 writes nothing.
 
 `reword` replaces the message of each commit named, read byte for byte from its file, every tree kept: by
-`--message-for <commit> <file>`, repeated, or by one `<commit>` with `--message-file <file>`. It admits uncommitted
+`--message-for <commit> <file>`, repeated, or by one `<commit>` with `--message-file <file>`. The file is in UTF-8: a
+message that is not valid UTF-8 is refused, exit 1, as is a commit whose `encoding` header names another encoding. It admits uncommitted
 changes in the index and the working tree, and touches neither. Without `--apply` it prints its plan, the base, and where
 the base is a remote-tracking ref when that ref last moved, each commit of the range, each signature a rewrite drops and
 each note left on an old commit, then whether `--apply` would succeed, and writes nothing. With `--apply` it writes the
