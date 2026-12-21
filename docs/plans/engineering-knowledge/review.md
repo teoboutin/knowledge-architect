@@ -189,6 +189,36 @@ These observations do not establish that the revised roles improved
 review quality. The disagreement about the headline does give us a
 case for testing the next draft with a partial transcript.
 
+### Q1080–1087 · Which context travels with a role?
+
+Reading all of AGENTS.md and embedding it expose the reader to the
+same main-session directions. Placing the role first may help readers
+interpret them. It does not remove them. Q1083–1085 settle this by assembling the shared parts
+into each published role, including searchers and project roles.
+A reader can inspect the standing brief without running an operation.
+
+Use project.md for the project purpose and shared standards. Reserve
+introduction.md for main-session directions such as preparing a
+worktree. Imported instructions start there until the project has
+decided which readers need them. Include the same knowledge guide,
+map and catalogues in both editions. Resolve links from the page
+where they appear. Keep the assignment in charge of the scope even
+when a harness also loads the root instructions.
+
+Q1081–1082 agreed. Have reviewers consult the methods governing what
+they judge. When a contribution changes its own standard, examine
+the change of standard against the purpose and authority behind it,
+then examine the contribution against the resulting standard.
+
+Q1086–1087. Ask the reader assessing a consequence to identify
+references that might change the judgement. Examine the consequences
+of overlooking an approach. Check consultation itself when it was
+required or promised. For
+example, could an oracle independent of the implementation expose
+a defect? A transcript can establish that someone promised a particular
+check. Silence in the transcript cannot establish what alternative
+comparison would improve the test.
+
 ### Standing passage to try in each role
 
 > This project develops Rust tools and a handbook for maintaining
@@ -516,3 +546,16 @@ see which objections changed the proposal.
 A separate [study of reviewer briefs](material/review/roles-history.md) traced the instructions
 that reached the readers themselves. Compare its findings with the
 directions given to the dispatcher.
+
+The [review of the context split](material/review/context.md) caught
+a difference between reading the published file and receiving its text
+in a prompt. The latter loses the location needed to follow links.
+Each role now names its file, including the deeper project role path.
+The same review found directions for workers still confined to the
+main introduction. Both audiences now receive the precedence, conflict
+and complete reading instructions. Setup and authoring explain who
+receives imported prose and what the generator supplies automatically.
+
+Leave the reviewer's question about announcing new commands for the
+release-method discussion. Keep the overall workflow summary separate
+from the procedures someone upgrading will need for individual subjects.

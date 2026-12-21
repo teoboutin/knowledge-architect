@@ -4,9 +4,16 @@ We develop methods and Rust tools for maintaining substantial software
 projects with agents. We use them here too. Treat defects in the checker,
 handbook or workflow as project findings.
 
+Use `cargo klarch` in the assigned checkout. For project standards see
+.knowledge-architect/guide.md on Git, verification and the record,
+.knowledge-architect/development.md for Rust and
+.knowledge-architect/release.md for releases. Paths start at the
+repository root.
+
+## Starting work in this repository
+
 Read [the repository guide](.knowledge-architect/guide.md) for Git,
-verification and where project knowledge lives. Use `cargo klarch` from
-the active feature checkout. For Rust changes also read
+verification and where project knowledge lives. For Rust changes also read
 [development](.knowledge-architect/development.md).
 
 GitHub integrates this project's changes. Before creating a new feature
@@ -98,61 +105,13 @@ In the importer example, a survey might establish what the instrument writes.
 The design can explain why a scientist needs to distinguish gaps from
 corruption. A nearby comment can lead the next editor to that explanation.
 
-## Before changing the project
-
-Read the investigation, design and recording methods below before any
-change, including documentation edits and repairs during review. Use
-them also when asked whether an existing design fits its purpose, even
-without a request to change it.
-
-An **activity** is a kind of work that a handbook method addresses.
-Several activities can be in progress together. For example, while
-designing a change you may continue investigating and start recording
-what you have learned.
+## Using the handbook
 
 | What the handbook gives you | How to use it |
 | --- | --- |
 | Essential responsibility | Fulfil it whenever its conditions apply. Look for an essential responsibilities section and explicit requirements in the instructions you receive. |
 | Guidance | Choose techniques that suit the work. A reviewer might try to reproduce a suspected defect. |
 | Capability | Choose a tool when it helps. If you use it, follow its operating conditions. |
-
-## Before editing
-
-Keep the principal checkout available for other sessions. Each task
-needs its own working files, index and branch.
-
-Use the feature worktree assigned to this task. If you need a new one,
-run `cargo klarch worktree feature <branch> --at main` from the principal
-checkout. This requires an initial commit. For a new repository, follow
-[setup](.knowledge-architect/handbook/references/setup.md) first.
-
-Work in the directory printed on the first line. Make edits and commits,
-run checks and dispatch workers from that directory.
-
-**If this project integrates changes locally**, concurrent development
-is safe only when everyone shares one principal checkout and its linked
-worktrees. Independent clones have independent branches, even on the
-same machine. Agree on a shared integration point with the owner before
-starting concurrent development across clones.
-
-## Essential responsibilities across activities
-
-- Work with the full text of the applicable methods in context,
-  including project additions. At the start of an activity, read any
-  applicable method you do not already have in full.
-- Investigate before judging the scope of a change or deciding how to act.
-  As the work evolves, investigate consequential new choices before
-  relying on them. Knowledge already in context can be sufficient.
-- Involve the owner in consequential design choices while they can
-  still shape and understand the result. Sometimes investigation shows
-  that nothing needs discussion.
-- Preserve what future contributors will need to understand, use or
-  reconsider the work.
-- Verify the result against its intended use. Choose checks that can
-  expose the failures that matter here.
-- Obtain independent review of every contribution before integration.
-- Report consequential choices, limitations and unresolved concerns
-  to the owner.
 
 Essential responsibilities take precedence over guidance and local
 principles. Personal instructions and outside skills can fill gaps.
@@ -163,10 +122,10 @@ has deliberately decided to depart from it in this case. Make that
 departure explicit. Resolve any uncertainty about the owner's intent
 with them before acting on the disputed point.
 
-### When to read a method again
+### Reading a method
 
-Reuse complete, current methods already in context as you switch
-activities. If you have only part of a method or its instructions
+Read the full methods applicable to your work, including project
+additions. Reuse complete, current methods already in context. If you have only part of a method or its instructions
 have changed, read it again before continuing that work.
 
 Prefer a direct file reader when available. Check the returned range
@@ -190,6 +149,53 @@ build is unavailable.
 
 Paid worker launches and irreversible actions need appropriate authority.
 Permission to run tools alone grants no authority over project direction.
+
+## Before changing the project
+
+Read the investigation, design and recording methods below before any
+change, including documentation edits and repairs during review. Use
+them also when asked whether an existing design fits its purpose, even
+without a request to change it.
+
+An **activity** is a kind of work that a handbook method addresses.
+Several activities can be in progress together. For example, while
+designing a change you may continue investigating and start recording
+what you have learned.
+
+## Before editing
+
+Keep the principal checkout available for other sessions. Each task
+needs its own working files, index and branch.
+
+Use the feature worktree assigned to this task. If you need a new one,
+run `cargo klarch worktree feature <branch> --at main` from the principal
+checkout. This requires an initial commit. For a new repository, follow
+[setup](.knowledge-architect/handbook/references/setup.md) first.
+
+Work in the directory printed on the first line. Make edits and commits,
+run checks and dispatch workers from that directory.
+
+**If this project integrates changes locally**, concurrent development
+is safe only when everyone shares one principal checkout and its linked
+worktrees. Independent clones have independent branches, even on the
+same machine. Agree on a shared integration point with the owner before
+starting concurrent development across clones.
+
+## Essential responsibilities across activities
+
+- Investigate before judging the scope of a change or deciding how to act.
+  As the work evolves, investigate consequential new choices before
+  relying on them. Knowledge already in context can be sufficient.
+- Involve the owner in consequential design choices while they can
+  still shape and understand the result. Sometimes investigation shows
+  that nothing needs discussion.
+- Preserve what future contributors will need to understand, use or
+  reconsider the work.
+- Verify the result against its intended use. Choose checks that can
+  expose the failures that matter here.
+- Obtain independent review of every contribution before integration.
+- Report consequential choices, limitations and unresolved concerns
+  to the owner.
 
 ## Project map
 

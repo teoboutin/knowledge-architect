@@ -338,6 +338,7 @@ pub fn handbook_project(tag: &str) -> Sandbox {
         "knowledge-architect.toml",
         &manifest.replacen("[project]\n", "[project]\nhandbook = \"v1\"\n", 1),
     );
+    sandbox.write(".knowledge-architect/handbook-src/project.md", "");
     sandbox.write(FIX_INTRODUCTION, "Inspect the apparatus.\n");
     sandbox.write(FIX_SOURCE, "# Measure\n");
     sandbox.write(

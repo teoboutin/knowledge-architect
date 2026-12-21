@@ -8,10 +8,6 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
-- New features, minor: Give searches the review journal helper with
-  `operation start --journal` or `journal: true` on MCP operation_start.
-  Previews describe worker resources and bind the journal choice.
-
 - Migration, major: Replace custom `shape = "directory"` declarations
   and their `carries` lists by hand. For a collection of explanations,
   declare one `shape = "subject"` register and turn the entry directories
@@ -24,9 +20,6 @@ Versions with no category and no class: 0.1.0.
   In the version bump message, describe retired entries in prose and
   cite the new entries. The checker cannot resolve citations against
   a parent tree that uses the retired shape.
-
-- New features, minor: Add a discovery table to a custom register declaration
-  to include its question and lookup in the generated AGENTS.md.
 
 - Migration, major: Grounding is now built in. Rename conflicting custom
   registers or citation kinds (`grounding` and `grounding-area`). For
@@ -75,6 +68,7 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: Repair invalid or ambiguous design subject identifiers
   before dispatch. Preview the selected subjects and their shared introductions
   with `klarch partition design --bodies`.
+
 - Migration, major: Handle `MigrationAction::Design`. Preview with
   `klarch migration design` on committed records, then repeat with
   `--apply`. Review incoming links and stage the moved files together.
@@ -89,16 +83,6 @@ Versions with no category and no class: 0.1.0.
   Set `[project] legacy-records = true` to write the headings over time.
   Use `klarch migration` to find outstanding work. Remove the flag and
   run `klarch check` to verify completion.
-- New features, minor: Declare a custom `subject` register for nested areas with checked citations, shared introductions and supporting files.
-- New features, minor: Use `klarch show register@<component>@design` for the
-  outline. Open an area with `design-area@<component>@<relative-name>` or a
-  group with `design-group@<component>@<slug>`. Design lookups include
-  enclosing area and group introductions and the map location.
-- New features, minor: preview retirement of generated register indexes with
-  `klarch migration registers`. Repeat with `--apply` to remove clean
-  committed listings. Inspect any files with local changes.
-  The command leaves the Git index untouched and exits with status 1 when
-  files need attention.
 
 - Migration, major: migrate plans in the first upgrade commit even with
   `legacy-records = true`. The old layout and item kinds have retired.
@@ -120,6 +104,7 @@ Versions with no category and no class: 0.1.0.
   Reconsider old `todo`, `deferred` and `design` entries individually. Reserve
   `task` for intended work and retain timing constraints in prose. Explicit
   kind lists continue to replace the defaults.
+
 - Migration, major: in the first upgrade commit, set `legacy-records = true`
   under `[project]` if old records remain. Earlier binaries reject this key.
   Move useful rejected alternatives and tripwire conditions into the
@@ -131,6 +116,7 @@ Versions with no category and no class: 0.1.0.
   list. Remove the flag and run `check` to verify the transition.
   In the first commit also change principle scope labels to `**Applies to:**`
   and create the root assumptions home as described below.
+
 - Migration, major: move each goal heading from level two to level three
   in every project, including test fixtures. Keep the slug. Move any
   headings within each goal one level deeper. Level two is available for
@@ -142,50 +128,50 @@ Versions with no category and no class: 0.1.0.
   detached commits, staged files, ignored files and mutation recovery data.
   This applies immediately to existing free slots. The next take keeps only
   the assigned build cache. Pruning can discard that too.
+
 - Migration, major: managed Claude and Codex workers can run commands and
   edit their assigned checkouts. Provide the isolation you need before
   dispatch. End ongoing commands before releasing a retained slot.
-  Inspect unfinished work from the previous launch contract before
-  starting a fresh search or review. If you used a development snapshot
-  with Work, use that binary to inspect its data.
+  Before dispatching a paid operation on Linux, check that the systemd user
+  manager is running.
+
 - Migration, major: preview `setup --handbook --migrate` in place of
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
   Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated
   .knowledge-architect/handbook/ directory. Edit the sources and run
   `generate` to regenerate. The generator retires unlisted handbook files.
+  Review preserved project prose in handbook-src/introduction.md and
+  move context that workers also need to handbook-src/project.md.
   Replace checked citations to native agent instructions. Keep local
   information and operation state ignored. Verify startup in each harness.
+
 - Migration, major: retire `worklist`, its arguments and `search-whole-for`.
   Remove that key from register declarations. Document any conditions for
   investigating a whole register in the project's investigation method.
   Use `partition REGISTER` to inspect a selection without dispatching workers.
-- New features, minor: use `show` on a register reference to list its entries or on a wildcard register reference for counts by component.
+
 - New features, minor: use `klarch mutate run` and `klarch mutate restore`
   without a documentation manifest. Paths and commands start at the Git worktree root.
-- New features, minor: on Linux, preview and launch independent investigations
-  with `operation` or the matching MCP tools. Paid dispatch needs a running
-  systemd user manager. Inspect, continue or cancel by operation ID.
+
 - New features, minor: use `cli::Embedding::dispatch` in a project binary
   to share project discovery, startup checks and command handling with
   klarch. Supply the executable's argument prefix, such as `&["klarch"]`
   for the generated maintenance binary.
-- New features, minor: a direct premise may be cited solely in the final
-  `**Relies on:**` list. Keep any explanation a reader needs in the argument.
-- New features, minor: inspect local evidence with `journal list`,
-  `journal show`, `journal search` and `journal transcript`. Leave a
-  tentative lead with `journal note`. Prepare a selected historical
-  excerpt with `journal export` and review it before committing.
+
 - New features, minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
+
 - Migration, major: add /.knowledge-architect/worktrees/ to the root `.gitignore` of
   every project, including test fixtures and projects with no agent harness. Keep the
   directory ignored after all rules apply. For a nested project add the line at the
   repository root too. New slots, scratch directories and feature worktrees live under
   that directory in the principal checkout. Use the paths printed by `klarch worktree`
   in scripts that assumed a path under Git's common directory.
+
 - Migration, major: the base of the history commands moves from `[history] base` to
   `[project] base`, and a manifest that declares `base` in `[history]` is refused: move the key to
   `[project]`, keeping its value. `[history]` holds no key. The library reads it as
   `Manifest::base` in place of `Manifest::history_base`.
+
 - Migration, minor: under `[commits] refuse-branch-shas = true`, `commits` refuses a citation by
   SHA of any commit of the branch of the newest commit it judges, `merge-base(<base>, <tip>)..<tip>`,
   whatever range it judges, where it refused only the commits of that range, and the option with
@@ -193,26 +179,33 @@ Versions with no category and no class: 0.1.0.
   `base = "origin/main"` in `[project]`, the remote-tracking ref of the branch it merges into,
   named alike in every clone. A base that is empty, opens with `-` or holds whitespace is a
   finding of the manifest too.
+
 - Migration, minor: under `[commits] refuse-branch-shas = true`, a base that names no commit, or
   that shares no history with the tip, refuses the run, exit 2, where it judged a shortened range
   and could pass: a CI job that runs `commits` with the option on fetches the whole history of the
   base and the branch, as `fetch-depth: 0` of `actions/checkout` does.
+
 - New features, minor: `commits` with no range judges HEAD alone, the commit just made, and
   `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.
+
 - New features, minor: `show --without-supplement <ref>` prints an issue entry up to its
   `## Supplement`, then one line giving the words it omits, every reference they hold and the
   command that prints the entry whole.
+
 - Migration, minor: an issue entry whose level-two `## Supplement` is followed by a heading of
   level two or one is a finding of `check`. Rename any unrelated heading of that name
   written before this version, such as to `## Supplement notes`, so the entry reads as it did.
+
 - Migration, major: `cli::ShowArgs` gains the field `without_supplement`: a binary that builds it
   by a literal adds `without_supplement: false`.
+
 - Migration, major: `check` reads the scope of a principle from an `**Applies to:**` list and
   reports the retired `**Constrains:**` label, or a near spelling of it, wherever it stands. Replace
   each `**Constrains:**` label with `**Applies to:**` alone on its line and keep its items. A list
   that repeats `*` or puts `*` beside a Component name is a finding. Such a list selected every
   Component before this version. Check the other names, resolve any problem they show,
   then replace the whole list with the single item `*` to keep that scope.
+
 - Migration, major: `assumption` is a built-in register of the root. An assumption is cited
   `assumption@<id>`, and the assumptions home by a `register` reference that names the register
   `assumption` and no anchor. Before upgrading, rename a register the manifest declares as
@@ -221,18 +214,11 @@ Versions with no category and no class: 0.1.0.
   is meant as the home. Then add the empty home at the root, either docs/assumptions.md holding a
   level-one `# Assumptions` title and an introduction, or a docs/assumptions/ directory whose
   README.md holds them and links each subject file. Run `generate`, then `check`.
+
 - Migration, major: `commits` judges every commit of its range with the current checker, so a commit
   that still spells `**Constrains:**` or lacks the assumptions home is a finding. Put the version
   pin, the relabelled lists and the new home in the first commit of the branch that upgrades, and
   run `check --staged` before committing it.
-- New features, minor: record assumptions as level-three entries of the root assumptions home, each
-  with one `**Applies to:**` list naming Components or `*` alone. `init` writes the empty home
-  docs/assumptions.md and describes principles as defeasible guidance. For every heading register,
-  an existing directory now receives a missing README.md when there is no single file, avoiding
-  creation of a second home.
-- New features, minor: a design head, a principle or an assumption may list a design head, a
-  principle or an assumption in its `**Relies on:**` list, and a citation from an assumption
-  supports a `rejected` entry.
 
 ## 0.12.0
 

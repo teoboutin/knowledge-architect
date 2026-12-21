@@ -20,11 +20,14 @@ changes. Use `{{command}} show register@plans@plan` to list plans and
 `{{command}} issues` to find issues.
 
 When adopting the workflow, introduce the project in
-.knowledge-architect/handbook-src/introduction.md. Who uses it, what
+.knowledge-architect/handbook-src/project.md. Who uses it, what
 do they want to accomplish and under what conditions? Use
 [the handbook author’s guide](handbook:references/handbook.md) to
 choose further local knowledge. Run `{{command}} generate` and check
-the opening of AGENTS.md as a newcomer would read it.
+the opening of AGENTS.md and a worker role as a newcomer would.
+During adoption, setup preserves existing project prose in
+handbook-src/introduction.md. Move the parts workers need into
+project.md beside it.
 
 ## Describe the project layout
 

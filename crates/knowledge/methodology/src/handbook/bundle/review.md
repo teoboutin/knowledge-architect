@@ -37,6 +37,14 @@ combine or separate responsibilities.
   conversation independent attention. For accumulated problems beyond
   the change, see [audit](handbook:references/audit.md).
 
+%% See `design@methodology@independent-judgement`.
+Reviewers look for relevant methods and references in their own
+subjects. For a broader question, such as which established techniques
+could change the design, consider an independent investigation.
+A transcript reader can check a commitment to consult a source.
+Ask someone who understands the subject to assess what the source
+changes about the work.
+
 ## Give readers a clear starting point
 
 Identify the subject commit and, for changes, the comparison point.

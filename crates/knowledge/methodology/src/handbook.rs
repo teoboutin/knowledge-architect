@@ -16,6 +16,7 @@ pub type Edition = BTreeMap<PathBuf, String>;
 const ROOT: &str = ".knowledge-architect/handbook";
 const LOCAL: &str = ".knowledge-architect/handbook-src";
 const CONFIG: &str = "methodology.toml";
+const PROJECT: &str = "project.md";
 const INTRO: &str = "introduction.md";
 
 #[derive(Deserialize)]
@@ -86,8 +87,13 @@ impl<'a> Inputs<'a> {
     }
 }
 
+struct Opening {
+    common: String,
+    main: String,
+}
+
 impl Assembly {
-    fn add(&mut self, files: &Sources, project: bool) -> Result<String, String> {
+    fn add(&mut self, files: &Sources, project: bool) -> Result<Opening, String> {
         let raw = files
             .get(CONFIG)
             .ok_or_else(|| format!("missing {CONFIG}"))?;
@@ -135,7 +141,10 @@ impl Assembly {
             name(id)?;
             self.replacements.insert(id.clone(), read(path, false)?);
         }
-        let intro = read(INTRO, project)?;
+        let opening = Opening {
+            main: read(INTRO, project)?,
+            common: read(PROJECT, project)?,
+        };
         let namespace = if project { "project/" } else { "" };
         for (kind, docs) in [
             ("methods", catalog.method),
@@ -193,7 +202,7 @@ impl Assembly {
         if let Some(extra) = files.keys().find(|f| !inputs.used.contains(*f)) {
             return Err(format!("{CONFIG}: undeclared source {extra}"));
         }
-        Ok(intro)
+        Ok(opening)
     }
 
     fn catalog(&self, base: &str, roles: bool) -> String {
@@ -255,16 +264,23 @@ pub fn assemble(
         page.body
             .push_str(&format!("\n\n## Project addition · {id}\n\n{body}"));
     }
-    let shared = shared.replace("{{discovery-rows}}\n", discovery_rows);
-    let mut root = if introduction.trim().is_empty() {
-        shared
-    } else {
-        format!("{introduction}\n\n{shared}")
-    };
-    root.push_str("\n\n## Project map\n\nEach component has its own design, grounding and issues. Use the name before the path in citations.\nWhen a choice may be shared, look for its rationale in the enclosing component.\n\n```text\n");
-    root.push_str(map);
-    root.push_str("```\n");
-    root.push_str(&assembly.catalog(&format!("{ROOT}/"), false));
+    // See `design@methodology@root-introduction`. Assemble from the same
+    // sources before resolving links relative to each published destination.
+    let guide = shared
+        .common
+        .replace("{{discovery-rows}}\n", discovery_rows);
+    let navigation_guide = format!(
+        "## Project map\n\nEach component has its own design, grounding and issues. Use the name before the path in citations.\nWhen a choice may be shared, look for its rationale in the enclosing component.\n\n```text\n{map}```\n{}",
+        assembly.catalog("handbook:", false)
+    );
+    let mut root = paragraphs(&[
+        &introduction.common,
+        &introduction.main,
+        &guide,
+        &shared.main,
+        &navigation_guide,
+    ]);
+    let worker_context = paragraphs(&[&introduction.common, &guide, &navigation_guide]);
     root.push_str(&format!("\n## Local tools\n\nRead the [handbook index]({ROOT}/README.md) for worker roles. Run `{command} --help` for operations. Check `.knowledge-architect/local.md` in the principal checkout for machine-specific instructions if present. In a linked worktree, find the principal checkout in the first entry of `git worktree list`.\n"));
     let mut edition = Edition::new();
     edition.insert("AGENTS.md".into(), root);
@@ -273,10 +289,18 @@ pub fn assemble(
         format!("# Handbook\n{}", assembly.catalog("", true)),
     );
     for (key, page) in assembly.pages {
-        edition.insert(
-            format!("{ROOT}/{key}.md").into(),
-            format!("{}\n", page.body),
-        );
+        let mut body = page.body;
+        if key.starts_with("roles/") {
+            body.push_str(&format!(
+                "\n\n## Using the project context below\n\n\
+                 Your role and assignment determine which work is yours. Use the map\n\
+                 and catalogues to find evidence and applicable standards.\n\n\
+                 Resolve links from this file in the assigned checkout\n\n\
+                 `{ROOT}/{key}.md`\n\n"
+            ));
+            body.push_str(worker_context.trim_end());
+        }
+        edition.insert(format!("{ROOT}/{key}.md").into(), format!("{body}\n"));
     }
     let destinations = edition.keys().cloned().collect::<BTreeSet<_>>();
     for (path, text) in &mut edition {
@@ -295,6 +319,15 @@ pub fn assemble(
             .map_err(|why| format!("{}: {why}", path.display()))?;
     }
     Ok(edition)
+}
+
+fn paragraphs(parts: &[&str]) -> String {
+    parts
+        .iter()
+        .copied()
+        .filter(|s| !s.trim().is_empty())
+        .collect::<Vec<_>>()
+        .join("\n\n")
 }
 
 // Source links use a stable scheme because the same fragment may appear
@@ -359,6 +392,7 @@ pub fn bundled() -> Sources {
         "general.md",
         "implement.md",
         "introduction.md",
+        "project.md",
         "investigate.md",
         "grounding.md",
         "design-examples.md",

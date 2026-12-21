@@ -512,6 +512,16 @@ a standard through a named reference can be ordinary work. Having to
 recover a decision from unrelated records can reveal a problem even
 when a skilled reviewer succeeds.
 
+#### Who can tell that a useful reference was overlooked?
+
+A transcript can establish that a contributor promised to consult
+a source. It cannot by itself show whether a different test oracle
+would expose a common error. Ask each reviewer to consider references
+in the area they judge. They can challenge the calculation even if
+the author read the reference. Conversely, an author can independently
+reach an equally sound approach. Ask what the technique would change
+and judge compliance separately where consultation was required.
+
 #### What if the contribution changes its own standard?
 
 A proposed method can relax verification and appear to justify skipping
