@@ -1,0 +1,319 @@
+# Planning for the next person who must act
+
+Working proposals. Discuss the two examples first. Then decide how the
+working document changes hands, and finally what should survive it.
+A project can already do much of this under *Plan around the work*.
+The opportunity is to teach how to choose and change an approach.
+
+I would add three things to today's chapter. Show how to choose between
+a trial and a handoff, teach the person resuming a plan how to challenge
+its premises, and correct the final account before retirement. The
+examples below also test existing advice on review and coordination.
+
+## 1. What could someone lose without a plan?
+
+Q281–285 and Q414–431 identified communication, coordination,
+continuity and evaluation. A directory can be unnecessary for a repair
+one person will finish now. A single consequential choice can justify
+one if the next person needs to know why it is still unsettled.
+
+| What could go wrong? | What a useful plan supplies | When to test this |
+| --- | --- | --- |
+| The owner cannot see what an answer would change. | Current proposal, rival and deciding consideration. | During discussion, before seeking agreement. |
+| Two contributors each assume the other will change a reader. | Dependency, common interface and who can proceed. | Before dividing work. |
+| A later agent treats an illustration as a promise. | Intent, constraints, examples clearly distinguished and discretion left. | Before handoff or a long interruption. |
+| A staged migration looks complete because the new format parses. | What each intermediate result establishes and what remains untested. | When choosing checkpoints and reporting progress. |
+
+Use the same explanation while understanding the problem and arranging
+work. Turning exploratory notes into an execution plan is editing for
+the next reader. Do not copy every question into a second formal spec.
+A reader should be able to tell what is true of the project, what is
+decided for later, and what is merely being tried.
+
+### Example A. Learn by changing the thing
+
+A game designer wants movement that feels responsive without erasing
+a deliberate sense of weight. An implementation schedule specifying the
+final acceleration curve now would turn an untested guess into a
+constraint. Decide what would let the owner judge the result. Try a short
+route with a stop, reversal and landing, retain the previous behaviour
+for comparison, and vary one mechanism while observing the others.
+Ask the owner to play. A change that feels better can break deterministic
+replay. Check that expectation independently before extending the trial.
+
+One useful note after a hypothetical trial might read as follows.
+
+> Earlier braking made the reversal easier to control. The owner still
+> wants weight on landing. We have tried this only with a keyboard.
+> Keep the replay invariant. Before choosing the curve, compare controller
+> input and check whether replay divergence comes from sampling.
+
+The current proposal changed. The scope of the observation matters more
+than a list of completed experiments. If the owner decides to keep the
+braking behaviour, revise the explanation where it will be used. Leave
+out abandoned numerical guesses unless the reason to avoid them matters.
+
+Our own method recovery follows a similar pattern. Work through one
+problem, try actual prose in context when authorised, examine what
+another reader receives, record what matters and revisit the next
+problem. A foundations discussion may discover that a goal is an
+assumption. An audit can expose a false premise requiring a design
+decision. Plan the next discriminating observation and the opportunity
+for scrutiny. Committing to the entire sequence in advance can obscure
+the better question that emerges.
+
+How cheaply can we try the real thing, and could seeing it change
+what we want? If so, build in opportunities to stop and reconsider.
+During a long trial, keep durable discoveries current, invite independent
+scrutiny of coherent changes and occasionally compare the discussion
+against both the live document and the work. Otherwise a succession
+of promising results can quietly displace the owner's original concern.
+
+### Example B. Finish design before unattended work
+
+A project will change its record representation and the owner will be
+absent during implementation. Two writers producing incompatible output
+would be expensive. Establish how to identify each form, what readers
+must support at each point, whether old records will be migrated by
+hand, which losses require stopping and how a contributor can establish
+that references still mean the same thing.
+
+Give a cold implementer a real old record and ask them to trace the
+first change. If they cannot tell whether a previously ambiguous link
+should be rejected or interpreted, settle that before departure. A
+sample routine in the plan does not settle it. If the routine cannot
+compile, a contributor can change it. If it silently chooses a target
+where the decision was to diagnose ambiguity, it must change.
+
+| Moment | What someone can now rely on | What is still open |
+| --- | --- | --- |
+| Investigate the existing readers and examples | We know where the old form is consumed within the examined scope. | Whether outside users rely on it. |
+| Build a reader and compare both representations on existing material | We can identify changed targets in that sample. | Acceptance policy and any remaining ambiguous cases. |
+| Switch the writer after the chosen readers are ready | New output can be exercised end to end. | Whether the migration preserved the reasons and qualifications in the prose. |
+| Reconcile and review | We have examined residual differences against the commitments. | Anything explicitly left to consumers or later work. |
+
+If consumer compatibility is unpromised, an agreed single transition and
+a clear diagnostic may eliminate dual readers entirely. A new discovery
+about a published contract is a reason to return to the owner. Keep
+unaffected work moving. Give implementers guidance on how to act without
+the owner, including how to recognise the limit of their discretion.
+
+Suppose the owner leaves and the trial finds 40 ambiguous records.
+If the agreement was to diagnose ambiguity, exercise the diagnostic
+on them. If the plan assumed every record had exactly one target,
+stop conversion of those records. Keep examples and show how the
+possible interpretations affect readers. Continue independent work
+such as testing unambiguous cases. A cheap fallback that silently
+chooses the first target would decide the missing policy by accident.
+
+### Where to put the choice
+
+In *Decide how to carry it out*, ask which later choices depend on seeing
+a result and which must be made before anyone starts. Use the examples
+as ends of a range. A team can settle storage and let interaction design
+evolve. If a trial settles the previously uncertain question, revise the
+plan for execution. If implementation invalidates the premise, stop
+depending on that part, recover the decision and return to design.
+
+A full plan before implementation is valuable where interfaces, delegation
+or costly dependencies require it. As a standing demand it buys false
+precision. A permanently provisional plan can strand the next contributor.
+Change the standard of completeness with the use being made of the text.
+A cold review for a trial asks whether we can learn the intended thing.
+A handoff review asks whether a new person can finish responsibly.
+
+## 2. How can an evolving plan stay useful?
+
+Keep the entry page short enough to regain orientation. Link explanatory
+subjects and evidence. Put the current understanding at the place a
+reader will consult. Revise earlier claims when superseded. Preserve
+why an approach failed if someone is likely to repeat it. At a break in
+the work, try explaining what a contributor can start, what is blocked,
+what was learned and which assumption could invalidate the next effort.
+Update the parts that would give a wrong answer. No log per edit.
+
+A raw survey can live under the plan's material directory before a
+careful grounding account exists. Explain the question, provenance and
+limits in the checked prose. A transcript can preserve how a direction
+emerged. Keep tool details separately when they establish an important
+claim. Q860 favours keeping the discussion itself for substantial design.
+Tool calls can be omitted from that archive. A claim that verification
+ran needs other evidence. Follow the project's publication policy
+before committing material. A plan must remain usable without reading
+a transcript. Expensive established discoveries can warrant a durable
+home before implementation. Future behaviour stays a proposal until true.
+
+### Separate the reasons for a boundary
+
+| Why pause here? | Example | What need not happen at this point |
+| --- | --- | --- |
+| A wrong premise could waste most later work. | Establish whether native continuation preserves a usable conversation. | Design every downstream task. |
+| Someone can judge a coherent result now. | Review the reader's interpretation before generating thousands of new links. | Merge a half-supported format. |
+| A second contributor can start. | Provide a settled input and output with examples of failures. | Require each to read the entire design register again. |
+| A coherent change can serve users. | Deliver an independently useful query before another consumer exists. | Hold it back until the whole programme finishes. |
+| The next change makes the old one hard to assess. | Separate a behaviour-preserving refactor from the semantic change. | Insist on only file moves or a branch per step. |
+
+A large refactor can keep one branch and still have early cold readings,
+focused code reviews and periodic checks of the discussion against the
+plan and work. Keep the identity of the examined revision or material
+available. Tell a later reviewer which conclusions a change puts in
+doubt. Give particular attention to joins across individually reviewed
+pieces. A green check on each piece does not establish that the pieces
+work together. The final candidate still needs verification and
+independent coverage under Contribute.
+
+A long branch postpones integration feedback and can make other work
+harder. Use it when repeated integration would require substantial
+temporary arrangements. Explain which intermediate discrepancies are
+expected and how the combined result will be judged. Conversely, merging
+a reviewed plan alone can establish a shared basis for several branches.
+The plan author should explain which strategy fits. A general execution
+method cannot infer it from the plan's size or directory shape.
+
+## 3. What must be true before retirement?
+
+A live document can contain wrong proposals. A retired one can become
+someone's best historical evidence. Before it goes, correct a misleading
+account of what participants settled. If implementation departed from
+that agreement, identify which later decision superseded it or leave
+the discrepancy visible for resolution. Avoid rewriting the conversation
+to make the final implementation look inevitable.
+
+For example, “the owner agreed to automatic conversion” is wrong if the
+owner only authorised investigating conversion. Correct that even if no
+converter shipped. The record of why manual migration was ultimately
+chosen belongs with the maintained solution. Someone asking how the
+misunderstanding arose may still need the earlier conversation.
+
+Transfer useful knowledge as it arises. A plan replacing an idea can
+make an issue redundant. A plan promising a fix leaves the defect real.
+When the direction stalls, preserve unresolved problems, leads and
+re-entry conditions where others will find them. A roadmap can explain
+why a release depends on them. Q426's example of a large external
+specification justifies ordering work well before designing each item.
+Keep roadmap advice distinct from a release commitment. A separate
+roadmapping method can wait.
+
+Before deletion, try a future lookup and a remaining review. Can the
+reader get the settled direction, actual behaviour and unresolved work?
+Could a rewrite invalidate the only evidence pointer? Retain the plan
+while it is still needed. Preserve the useful discussion even when it
+never led to implementation. See recording for the distinction between
+temporary supporting material and a selection retained in Git history.
+
+## Discussion anchors
+
+Compare the earlier planning-execution chapter under
+3cf8078f3^ in docs/plans/project-foundations, the owner's qualifications
+at Q29–34, Q281–285, Q345–346, Q414–431 and especially Q859–863.
+Q649–652 chose iteration for this branch. See the opening of this plan,
+the combination and chaining section of authoring.md and the open
+maintenance questions in recording.md. The present plan method already
+permits many shapes. The proposals add ways to choose, re-evaluate and
+hand them over. They do not require new plan syntax.
+
+## 4. What the old execution method protected
+
+Q346 puts execution decisions in the plan. I would widen the catalogue
+trigger for planning to include continuing planned work and put the
+following guidance there. In implementation, point to it when starting
+a planned change or when the base moves. The first draft proposed
+putting the passage in implementation. An independent reader pointed
+out that someone resuming a survey needs it too. Keeping it in planning
+also avoids growing a second general execution procedure.
+
+### Three different### Three different failures at handoff
+
+| Question | Historical evidence | Proposed response |
+| --- | --- | --- |
+| Can another person act without guessing? | The cold-implementer brief at v0.12.0 and planning/SKILL.md under crates/agent-skills/content separate this from other readings. | Ask someone to try the next meaningful step with only material the implementer will have. |
+| Does this reflect the discussion? | The same planning skill also sent a transcript reader. Compare db9c150ae and c72d42961 for repairs. | Let that reader see the conversation. Preserve the opposite starting condition for the cold reading. |
+| Could the plan be both actionable and faithful but wrong? | dc08f98f9 records a difference between line-ending handling in a check and an installer that mattered to the proposed repair. | Have a reader challenge pivotal claims about the existing system. One cold reader can try this after the first reading. A risky technical premise can warrant separate expertise. |
+
+At 0f0fe26db, crates/methodology/src/guidance/execution.txt required an
+audit per slice, with an exception tied to the session and movements
+of main for a standalone spec. The question this addressed survives the
+retirement of Work. Compare 7c1002ab0 on actual Git revision handling
+and blob paths with 13bbd7041 on a formerly complete table made incomplete
+by additions. One problem can exist on the day of writing. The other
+can arise between writing and use. Neither elapsed time nor a commit
+count decides which facts need attention.
+
+### A passage to try at the point of use
+
+> Start with the outcome, commitments and reasons in the current plan.
+> Find project-specific instructions the plan still depends on, including
+> decisions now buried in material it links. Compare the governing goals
+> and designs in the affected component and its parents. What changed
+> since the choice was made? Which decisions still bind?
+>
+> Which parts depend on facts about the project? Trace one consequential
+> step through the actual interfaces and try a case on which a mistaken
+> premise would change the result. Check changes since the relevant
+> investigation, including after a rebase. Look for work already done,
+> new consumers and assumptions that have expired.
+>
+> If a name moved, follow it. If two readers now disagree about the data
+> format, revisit the affected design before building on either reading.
+> Expand the investigation when the change crosses the boundary you
+> relied on. Tell anyone working from the old premise what changed.
+
+Try this on docs/plans/history-commands at the study revision. The checked
+README points to the remaining path rewrites. The preserved chapter
+invokes rules 3, 5 and 6. The older README under material/previous
+contains those rules alongside instructions for a retired workflow.
+A reader can follow every link and still have trouble separating the
+applicable porting constraints from obsolete mechanics. Before resuming
+that plan, lift current commitments and the reference revision into the
+active explanation. Check each against the present project. Leave the
+historical source available. No general decoder for obsolete plans is
+needed. The roadmap already suggests this work as a methods trial.
+
+The independent reader found a specific trap. Rule 1 selects triocfd
+at 40a08434ea9a5ebc1af93627f734e6ff3dce1d34. Rules 2–6 include reading
+the original tests, accounting for adaptations, avoiding a copy of the
+Python implementation and checking tool claims locally. Recover the
+owner's scope before translating old procedural requirements. A retired
+goal cited in the rationale does not by itself cancel an owner ruling.
+Compare `design@history@a-rewrite-refuses-a-commit-it-empties` with the
+older open question about an emptied commit. The tree has answers the
+old plan lacks.
+
+At handoff say which consequential parts were last checked against
+which revision if otherwise unclear. A file's last modification might
+only be a layout migration. Requiring dates on every section would
+create another set of claims to maintain. Try a short statement at
+the handoff first.
+
+### When a plan depends on another
+
+Before retiring a producer plan, follow references from other plans.
+Ask what each assumed would be built and compare with what shipped.
+For example, a consumer might expect a query to enumerate every use
+while the delivered query covers only scanned files. Updating the link
+to point at the new command would preserve the false premise. Repair
+the consumer's reasoning or surface the open question. The older
+plan-execution/SKILL.md at v0.12.0 lines 326–338 tied this concern to
+retirement machinery. The useful question fits directly beside today's
+instruction to repair incoming references.
+
+### Give temporary discrepancies an end
+
+Read `issue@knowledge-architect@when-should-a-refactor-share-one-branch`,
+especially the consumer exercises and final coverage. On a long branch
+a new reader may accept both forms while the writer still emits the old
+one. Explain what remains intentionally inconsistent, what would make
+it a defect and when to look again. Try a real consumer as soon as the
+boundary exists. Before the range grows large, identify how to divide
+later review and who will examine interactions. The earlier trials give
+reasons to try this. They did not measure comparative savings.
+
+### Discussion groups
+
+- P1. Try both examples. Should we teach a change of planning approach
+  at the moment an uncertainty becomes a commitment or vice versa?
+- P2. Try the handoff passage on the remaining history commands. What
+  should the implementer verify, and what should the author make explicit?
+- P3. On a long branch, which discrepancies and review boundaries need
+  to remain visible? Beyond correcting the account
+  of what was settled, what evidence would justify extra work at retirement?

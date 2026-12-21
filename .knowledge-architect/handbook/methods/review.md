@@ -204,6 +204,12 @@ risks and incomplete checks to the owner. Reviewers advise. The main
 session can resolve a concern without their agreement within its usual
 authority. Follow project integration requirements.
 
+Before adopting a repair, ask what new choice it introduces.
+Moving a command to the right tool might require exporting a library
+function. What has the project decided about widening that interface?
+The original investigation may have had good reason to set that
+question aside.
+
 Verify straightforward repairs directly. For a substantive change, ask
 the original reviewer to clarify, investigate further or reassess at the
 new revision using `operation continue`. Seek another reading when the
