@@ -51,6 +51,12 @@ Several considerations can apply to the same decision.
 | Visibility | Explain consequential uses of discretion, the reasons, effects and remaining doubts. | The owner hears about an edit and misses the guarantee it weakens. |
 | Discretion | Resolve ordinary engineering details and keep independent work moving. | Routine choices turn into a queue of approvals. |
 
+%% See `design@methodology@fork-choice-in-weak-form`.
+If the owner leaves a proposal unanswered, keep it distinct from
+what they agreed to. For a reserved choice, pause dependent work.
+Within your discretion you can adopt the proposal on its merits.
+When explaining the decision, say who made it and why.
+
 Check authority for irreversible actions separately. Permission to
 choose a solution need not include permission to publish it or
 discard someone’s work. If an existing commitment answers the question,
@@ -430,6 +436,12 @@ can be a model of its delivery status and an input to deciding
 whether to retry. Try representing uncertainty explicitly. Use types
 to exclude inconsistent states where practical and check remaining
 invariants at runtime.
+
+Try a second caller. Would it ask the same question about the same
+inputs and scope? If so, share the logic that determines the answer.
+If the callers make different decisions, identify the facts both
+need. For instance, a status display and a retry policy can use the
+same evidence of delivery. Only the policy decides whether to retry.
 
 Which facts can we learn only by interacting with the outside world?
 A function that reads the observations may suffice. When the next

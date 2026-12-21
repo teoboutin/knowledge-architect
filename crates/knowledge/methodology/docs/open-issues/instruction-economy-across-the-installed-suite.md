@@ -6,8 +6,10 @@ kind: opportunity
 Measure the cost of the generated introduction, methods, references,
 worker briefs and project additions in real tasks. Check what is read
 again across turns and handoffs. Shortening a sentence can obscure a
-condition. Look first for unnecessary delivery and duplication under
-`principle@economy-of-delivery`. Compare role-specific startup with
+condition. Check whether the same knowledge could reach fewer readers
+without becoming harder to discover. Measure the work readers would
+then have to do to find it. See `design@knowledge@value-of-guidance`.
+Compare role-specific startup with
 `issue@methodology@startup-instructions-by-role`.
 
 A prior session observed a literal import in Codex and a primer larger

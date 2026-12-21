@@ -142,6 +142,47 @@ been corrected.
 For ways to notice what has become obvious to the person who did the
 work, see `design@methodology@recognise-valuable-knowledge`.
 
+### Why did a contributor miss something the project knew? `##where-knowledge-was-lost`
+
+Suppose an implementation overlooks an operating limit. Adding the
+limit to a second document could help a reader who never encountered
+the first one. It also creates another place to keep current. If the
+reader saw the limit and misunderstood its scope, the same words in
+a second place could reinforce the mistake.
+
+#### Trace where relevant knowledge was lost `principle:trace-knowledge-loss`
+
+When a contributor overlooks a constraint, follow it from its source
+to the decision. Try this for both project knowledge and the methods
+we teach. Establish where the evidence runs out before choosing a repair.
+
+| Possible gap | What to investigate |
+| --- | --- |
+| Recording | Where could someone have learnt the constraint at the time? Did anyone write it down? |
+| Representation | Could the model recognise the passage as the kind of knowledge the reader sought? |
+| Discovery | Would the search or handbook pointer lead someone who knew only the problem to that passage? |
+| Delivery | What reached this contributor before the choice? Compare the actual brief or exchange with the available material. |
+| Interpretation | What did the reader understand the passage to mean in this situation? |
+| Application | If the reader understood it, what competing demands or practical obstacles affected their choice? Was departing from it justified? |
+
+When designing a selection tool, identify what it cannot see. Give
+readers a route beyond its results. An author and an independent
+reviewer starting from the same selection can share the same omission.
+
+#### How can we distinguish possible causes?
+
+Find a point where two explanations predict different observations.
+If a worker missed a warning, inspect the source at the revision it
+used. Can a query recover the warning? Did the actual assignment
+include the result or a way to discover it? A successful lookup now
+can demonstrate a route without establishing who took it then.
+
+Several gaps can coexist. Repairing a missing declaration can make
+the warning discoverable while leaving the reader without a reason
+to look. Try the route again from the problem alone. When the evidence
+cannot distinguish competing explanations, preserve that uncertainty.
+See `design@methodology@evidence-scope` for what a trial can establish.
+
 ### Keep an engineering problem recognisable when its solution changes `##design-subjects`
 
 A decision can cease to apply while the problem that motivated it

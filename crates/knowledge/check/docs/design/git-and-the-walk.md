@@ -62,12 +62,11 @@ asks, as for `commits`, and the version pin, compared before any command per
 
 - `design@check@shared-entry`
 
-### `check` judges no given commit's tree; `commits` does `##check-judges-no-given-commit`
+### Which command checks a particular commit? `##check-judges-no-given-commit`
 
-`commits <rev>~1..<rev>`, or `commits <rev>` for a root commit, judges a given commit's tree with
-the tip checker, and a second judge with `check`'s rules would give one tree two verdicts, per
-`principle@one-computation-per-answer`.
-
-**Relies on:**
-
-- `principle@one-computation-per-answer`
+Use `commits <rev>~1..<rev>`, or `commits <rev>` for a root commit,
+to judge that commit with the tip checker. This already gives callers
+a way to select one commit. A second entry point could share that
+computation. A checker built from the historical revision might apply
+different rules even to the same tree. Identify which version supplied
+the rules before comparing verdicts.

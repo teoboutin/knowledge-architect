@@ -19,16 +19,15 @@ faithfully reflects the discussion.
 
 ### The plans directory is docs/plans/ of the root, fixed by the tool `##plans-dir-fixed`
 
-A component gets its register homes at paths the tool fixes, and a built-in register refuses a
-`dir` key, so a declared plans directory would be the only declared path in that family. The tool
-fixing it costs a project whose plans sit elsewhere one move, and guidance written against the fixed
-path works across projects per
-`principle@start-from-adopter-needs`. A fixed path is the tool's convention, not a project compiled in, per
+The shared planning method can give a new contributor the exact path
+to use before they have learnt how to query the project. Allowing a
+different location would require either a lookup or substituting that
+location wherever the handbook names it. A project with existing plans
+elsewhere pays the cost of moving them at adoption.
+
+A common convention lets the same instructions work across projects.
+Project-specific content still comes from the adopter's tree. See
 `design@model@nothing-of-a-project-is-compiled-in`.
-
-**Relies on:**
-
-- `principle@start-from-adopter-needs`
 
 ### A project has one plans directory, in its root component `##plans-at-root`
 

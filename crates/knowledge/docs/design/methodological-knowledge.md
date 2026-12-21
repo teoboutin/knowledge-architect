@@ -5,7 +5,9 @@ use it, can find it and can tell how it applies. This area explains
 those needs across activities and delivery mechanisms. Follow
 `design-area@methodology@instruction-delivery` for the handbook's
 response and `design-area@knowledge@project-knowledge` for the record
-that preserves what the project learns.
+that preserves what the project learns. When someone overlooks
+a method, use `design@knowledge@where-knowledge-was-lost` to distinguish
+a missing explanation from a failure to discover or apply it.
 
 ### How project experience can teach a way of working `##experience-into-guidance`
 
@@ -61,14 +63,15 @@ the technique everywhere. Subsequent exceptions can make it hard to
 recognise where the original technique helped. Try another way to
 achieve the purpose and a case outside the original circumstances.
 Preserve what makes the method useful and explain how to choose it.
-See `principle@responsibilities-and-techniques`.
 
-For example, our own `principle@actionable-guidance` helps us judge
-instructions. It could also help another project write a handbook
-extension. An example tied to how our checker works might need replacing,
-while the test of whether a reader can act on the instruction transfers.
-Sharing a principle within its originating project requires a different
-judgement from recommending it to every adopter.
+A project extending the handbook faces this choice too. Teach its
+authors to try the instruction from the intended reader's position.
+Can someone recognise the occasion, find a way to act and interpret
+the result? For a command, that can mean showing how to invoke it
+and what its answer establishes. For a design choice, readers need
+a way to generate alternatives and see what would favour one.
+Demanding a single prescribed action would rule out useful guidance
+for that second reader.
 
 ### Can our own use reveal what the handbook fails to teach? `##learning-from-our-own-use`
 
@@ -297,21 +300,28 @@ for each edit can encourage people to invent claims to test. Each step
 can have a clear purpose even when the procedure wastes effort. This
 mechanism does not establish why a contributor chose that mutation.
 
-Two costs can vary independently. The question in
-`principle@economy-of-delivery` about which knowledge to keep concerns
-what a future reader could lose. The question in
-`principle@lifetime-cost-of-work` concerns what the reader will spend
-following the advice. A short requirement can be expensive to follow.
-A detailed example can save work even when it takes longer to read.
-
 The stronger the restrictions on judgement and the greater the recurring
-burden, the stronger the case for imposing them needs to be. This is the
-reasoning behind `principle@responsibilities-and-techniques` that a
-handbook author in any project needs. An example offered on demand can
-expand the reader's choices at little recurring cost. A universal
-obligation deserves scrutiny even when the technique worked well once.
+burden, the stronger the case for imposing them needs to be.
 See `design@knowledge@experience-into-guidance` for the risk of
 generalising from one use.
+
+#### Which cost would the proposed edit reduce?
+
+An author looking for a shorter handbook can accidentally make the
+work more expensive. A single sentence can require every contributor
+to repeat an investigation. Removing a few words can make a precaution
+for a rare case look mandatory on every occasion.
+
+Separate four questions in Author. Which knowledge is worth keeping?
+What does following the advice cost? Who needs to receive it and when?
+How economically can we express it? Preserving a worked example and
+delivering it selectively can help with all four. That depends on a
+reader recognising the need for it before making the choice.
+
+Try shortening last because the editor knows the omitted context.
+Someone reading the result may never realise a condition is missing.
+Test the new version on its own and compare what the reader believes
+they owe. See `design@knowledge@presentation-and-meaning`.
 
 ### How can a method be precise while leaving room for judgement? `##precision-and-discretion`
 
@@ -370,9 +380,25 @@ Correctness still matters. Another oracle may be available. The project
 may also owe users a way to reproduce the earlier result. Authority to
 choose a test settles nothing about that commitment.
 
+#### The main agent can exercise independent engineering judgement `assumption:independent-engineering-judgement`
+
+We rely on the main agent to sustain complex work, follow instructions,
+investigate unfamiliar subjects and weigh competing designs. In particular,
+it can recognize when an instruction leaves a choice open, seek the facts
+that distinguish the alternatives and explain what remains uncertain.
+
+It can delegate narrower tasks to less capable agents and judge whether
+their findings warrant reliance. For example, it can check a reviewer's
+claim against the code and decide whether the proposed repair fits the
+project's actual operating conditions.
+
+These capabilities let us leave room for judgement in the methods we
+provide. If agents otherwise suited to the work repeatedly miss clear
+instructions or accept unsupported findings, revisit what the methods
+leave to them and how we divide work between agents and tools.
+
 #### How would we know whether the balance improved?
 
-This approach relies on `assumption@independent-engineering-judgement`.
 When a worker lacks the context or ability to make a particular
 choice, the main session can settle it before dispatch. A list of compulsory
 steps can save effort under stable conditions. It can also hide the

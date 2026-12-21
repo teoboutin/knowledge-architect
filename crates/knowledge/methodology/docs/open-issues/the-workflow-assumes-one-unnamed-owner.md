@@ -1,54 +1,36 @@
 ---
 kind: question
 ---
-# The workflow assumes one owner, unnamed, which a project with several contributors does not have
+# When should the record identify the people behind a decision?
 
-The examples below concern the old installation. References in excerpts are paraphrased.
-For exact wording see this filename in the former agent-skills issue register before migration.
+A project can assign authority to a person or a group. Different
+questions can have different owners. If a record says only “the owner
+decided”, a later contributor may be unable to tell who settled the
+question, in what capacity or whom to consult about reopening it.
 
-The installed text gives the questions the record does not settle to "the owner", a single person
-it never names. A project with several contributors has several people who rule, and a record that says "the owner ruled"
-does not say who. The owner's stated goal: refer to contributors by name in a project's documents.
-Raised from finding W4 of 2026-10-07-knowledge-architect-workflow.
+## What prompted the question
 
-## Context
+In finding W4 of 2026-10-07-knowledge-architect-workflow, two
+reviewers used a gendered pronoun for the owner. The session carried
+one instance into a commit message before it was caught. The installed
+instructions used “the owner” and singular “they”. The incident
+prompted a wider question about identifying people in project records.
+The owner wanted to discuss referring to contributors by name and had
+a proposal to bring to that discussion.
 
-The instance: two reviewers referred to the owner with a gendered pronoun ("Ask him", "his words"),
-and the session copied one into a commit message before it was caught. The installed text itself
-writes "the owner" and the singular "they", as "Their explicit word" in
-file “content/skills/design/SKILL.md”, and never a gendered pronoun. No installed text
-says how to refer to the owner.
+## Which questions remain separate?
 
-The pronoun is part of a larger problem: the workflow expects one unnamed owner, which cannot work
-in a project with several contributors. The owner asked for an issue on
-that larger problem, not handled at once, and has a solution in mind, to be detailed in the design
-discussion that handles this issue. The owner gave its goal as referring to contributors by name in
-a project's documents.
+- Who can settle the question now? See `assumption@identifiable-authority`.
+- Who actually made a particular decision, and how should a later
+  reader recover that information?
+- How should contributors refer to people in prose?
 
-Where the assumption is stated: the expectation set of the design skill, in
-file “content/skills/retrospective/SKILL.md”, "The owner is the person who can
-decide what is the owner's"; and `assumption@identifiable-authority`. What is the owner's
-is the set of questions primer “question-authority” gives the owner, so a decision on who rules
-inherits that set as the questions a person rules on.
-The primer's primer “coined-terms” restates the term "the owner" in one sentence, with its pointer
-to skill “knowledge-architect-planning / planning-terms”, so a decision on who rules changes that
-sentence too.
-
-The suspected mechanism, in one sentence: the workflow models authority as one anonymous role, so
-nothing in its text or its record can say which person ruled.
-
-## Why it matters
-
-`assumption@identifiable-authority` promises that the owner decides the forks and sees each
-decision reported.
-With several contributors, a ruling recorded as the owner's cannot be traced to the person who gave
-it, and `goal@accessible-adoption` does not hold for such a project.
+A named speaker may be reporting a group decision. The person with
+authority today may have had no part in the original discussion.
+Knowing one identity would leave the other question open.
 
 ## Re-entry
 
-A design discussion raised on the owner's word, in which the owner details the solution they have
-in mind.
-
-## Possible resolution
-
-A decision on how the workflow names the people who rule, recorded and built in the installed text.
+Return to this question when the owner brings the proposal to design.
+Examine cases involving several contributors before choosing what
+to record or how to represent it.

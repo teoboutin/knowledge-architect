@@ -142,12 +142,12 @@ the refusal in its own suite. Its facade is shaped as `design@knowledge-architec
 - **A value only `check` produces is read, not built.** `Report` and `Snapshot` have public read-only
   methods and no public constructor; `Outside`'s is `model`'s, whose variants a reader matches. A value a consumer starts from, such
   as a `Manifest`, a `Model` or a `Finding`, keeps its public constructors.
-- **Nothing becomes public for `check`'s own tests.** An item becomes public because a dependent of this project
-  needs it, or an intended consumer through `cli`'s or `testing`'s re-export, which an integrated test can show, per
-  `principle@test-observable-behaviour`: where what the test needs has an effect a dependent could see, the
-  facade is what is fixed, and where it has none, the claim is a unit test's. For the same reason an item that `cli`
-  or `testing` re-exports stays public while an intended consumer may need it, which no search of the
-  workspace shows, so a documentation lint that warns on it is never answered by narrowing it.
+- **Keep test access local to Check.** Test an internal distinction
+  inside the crate. If callers need to observe it, check what the
+  facade exposes and exercise the operation through that facade.
+  A documentation warning on a re-export deserves particular care.
+  An extension outside the workspace can depend on the item even
+  when a local search finds no callers.
 - `Manifest::command` is public although thaum's extension does not call it: an extension's
   finding that names a repair command owes the project's declared command, per
   `design@check@declared-command`.
@@ -158,7 +158,6 @@ where a unit-test module inside the crate reaches the item with no feature.
 
 **Relies on:**
 
-- `principle@test-observable-behaviour`
 - `design@knowledge-architect@this-repository-s-consumer-interface`
 - `design@check@declared-command`
 

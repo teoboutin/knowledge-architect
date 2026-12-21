@@ -91,9 +91,10 @@ commit of the range, each stash taken on such a commit, and no remote-tracking r
 `path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/common/guards.py`. Its reason is not a
 loss: the other ref keeps the old commits, unmoved, so neither shape loses content, per
 `design@knowledge-architect@no-operation-loses-content`. It is that the old commits come back, with
-their old messages, when a branch stacked on the range is rebased onto the rewritten branch, the way
-a branch reaches a linear main under `assumption@linear-development-history` where it is not squashed; a
-squash merge brings back no old message. `git rebase` drops each old commit that changes a file,
+their old messages, when a branch stacked on the range is rebased onto the rewritten branch.
+This matters here because we preserve individual commits through
+`design@knowledge-architect@rebase-merge-alone`. A squash merge brings back no old message.
+`git rebase` drops each old commit that changes a file,
 since `reword` keeps every tree, and keeps each old commit that changes none, with its old message.
 The rival's check counts only a ref whose tip is a commit of the range: a branch already stacked on
 the range with a commit of its own, `s` below, is not counted, and brings the old commit back under

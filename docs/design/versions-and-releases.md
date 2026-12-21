@@ -346,28 +346,71 @@ plan document or other pending work gates the move. Whether the tool and its wor
 converged is a weighing, and the weighing is the owner's, per
 `goal@owner-direction-and-authority`.
 
-### A change's cost is first what a consumer could no longer do, and a migration is the lowest cost `##capability-cost-before-migration`
+### When should an upgrade preserve an earlier way of working? `##capability-cost-before-migration`
 
-During 0.x, identify a present cost. The possibility that a later change
-could be breaking gives no reason by itself to keep a worse design today.
-Documentation effort can affect scheduling. Keep the opportunity visible
-when deferring a better solution.
+A consumer may have to update every reference in a project yet
+keep using the same capability. A change to a default can leave
+every file intact while removing a use the project depends on.
+Identify what a consumer could no longer do and why it matters.
+Account separately for the files and references an adopter must
+change when moving the pin.
 
-Apply the following order during 0.x. The owner reserved the priority for
-stable releases until the project approaches stability. See
-`issue@knowledge-architect@migration-cost-at-stability`.
+A possible break in a later version gives little reason to keep a
+worse design today. Documentation effort can affect scheduling. Keep
+the opportunity visible when deferring a better solution. The owner
+reserved the priority for stable releases until the project approaches
+stability. See `issue@knowledge-architect@migration-cost-at-stability`.
 
-- **What a consumer could no longer do** once the change lands, and why a consumer would want to
-  do it: a use the change removes, named with the use it served. This is the cost to measure and
-  to weigh.
-- **The migration** the change asks of a consumer that moves its pin: the files it rewrites and
-  the references it renames, which the changelog's Migration entries name. A migration is measured
-  and named, and it is the lowest kind of cost: a mechanical rename argues against nothing that a
-  lost use does not.
+#### Justify compatibility and migration machinery by the problem it solves `principle:migration-by-hand`
 
-The ranking is the owner's: the owner set the test, what a future consumer would no longer be able
-to do and why they would want to, weighed a migration as one of the lowest arguments to take into
-account, and ruled that it ranks as the lowest cost.
+The owner has repeatedly observed agents treating backward compatibility
+as a requirement even when the project made no such commitment. When a
+break is accepted, the same concern can reappear as an expectation that
+we supply an automatic migration for every case.
+
+An adopter pays for a repair when upgrading. We maintain each additional
+reader, fallback and conversion path across subsequent changes. Their
+interactions can make failures harder to anticipate and diagnose. When
+ordinary reads must distinguish successive formats, even projects that
+have upgraded can pay in performance and reliability.
+
+##### What do adopters depend on?
+
+Compare the proposal with the last release and any earlier versions
+we still support. Check actual deployments and commitments, including
+any made before release. A format introduced and replaced on a branch
+may never have reached an adopter. Writing upgrade instructions from
+the last development change alone could also miss the format adopters
+still use.
+
+##### Is compatibility worth maintaining?
+
+Identify what someone would lose and estimate the work of adapting
+a real project. Compare that with the recurring cost of supporting
+both behaviours. During experimental 0.x releases the owner accepts
+breaking changes and gives preserving useful capabilities priority
+over avoiding migration. Revisit that ranking as stability approaches.
+
+##### Would an accepted break justify a converter?
+
+Expect an adopting project's agents to handle ordinary repairs. Describe
+the changes in the release notes. Where an old form could silently hide
+knowledge, misdirect a reference or make exploration unreliable, give
+the contributor a finding that locates the problem and explains the
+repair. Leave lesser editorial improvements for the next visit.
+
+Our records combine checked structure with prose. A converter can produce
+a valid record while losing the very distinction the author meant to
+preserve. For example, replacing a link to a particular heading with a
+citation to the whole area can pass every reference check. Reporting a
+successful migration can then discourage anyone from looking for the loss.
+
+Reserve automation for a substantial gain. Name what the transformation
+can preserve and how to verify it. A repetitive file move can justify
+comparing subject bodies and incoming references before and after the
+move. When preserving the intended destination requires interpreting
+the surrounding argument, point the adopting contributor to the original
+passage and leave that choice to them. State what remains to be examined.
 
 ### A version of the project's code is published from main, after its merge, on the owner's word `##publish-after-merge`
 

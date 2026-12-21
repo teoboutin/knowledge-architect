@@ -331,6 +331,22 @@ correctly check a rule for any configured value and accept a mistake
 in the value itself. See [test oracles](../references/oracles.md)
 for how to check each independently.
 
+### Where could a test observe the mistake?
+
+Exercise the interface an intended consumer can actually use. Follow
+the operation far enough to observe the consequence they care about.
+A test that calls a helper directly can miss a caller passing it the
+wrong input.
+
+If two internal cases produce the same public result, ask why the
+distinction matters. Test it directly inside the component when it
+protects an invariant the public result cannot reveal.
+
+Before widening an interface for a test, identify who else needs
+that information and why. Would those callers benefit from the same
+distinction, or would they have to learn an implementation detail
+you want to keep free to change?
+
 ### Could the test pass with the mistake present?
 
 Suppose a file format specifies that the high byte of a two-byte
@@ -403,6 +419,17 @@ a recovery path or dismissing the problem, separate three questions.
 | Can this happen? | Trace where the file comes from. Could an interrupted save leave a partial file during ordinary use? |
 | What must still hold? | Check the project's promises and applicable standards. Who could lose what? Follow the failure through cleanup and the next attempt. |
 | Is the capability worth providing on these terms? | Find out who needs automatic recovery. Could someone choose a known good copy instead? What would they lose? |
+
+### Which guarantees apply here?
+
+Separate how often a case arises from what the project owes the caller.
+Several guarantees can apply to the same input.
+
+| Situation | How to judge it |
+| --- | --- |
+| Unusual but supported input | Trace it through the operation. Does the promised behaviour hold even at the edge of the supported range? |
+| Unsupported condition | Check the consequences of failure. Could ordinary use reach this condition? If so, reconsider the boundary. |
+| Guarantee independent of intended use | Try to violate it through an unexpected sequence of calls. For instance, safe callers of a Rust API must be unable to trigger undefined behaviour through that API. |
 
 A project may decline to read a malformed file and still owe the user
 preservation of the last valid configuration. Try the failing import

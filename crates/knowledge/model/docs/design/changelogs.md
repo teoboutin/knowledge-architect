@@ -96,7 +96,7 @@ The assembled changelog, the one changelog of the whole project, is generated at
 is spelled as git lists it and read as a `[walk]` row is, per `design@model@declared-path-spelled-as-git-lists-it`,
 and it is committed for the readers of the repository.
 
-Let each project supply the location under `principle@declared-project-inputs`. The
+Use the project's declared path. The
 nearest rival, the assembled changelog placed by Component, does not cover the project whose root
 is no published crate, as this repository's is; a path covers it.
 

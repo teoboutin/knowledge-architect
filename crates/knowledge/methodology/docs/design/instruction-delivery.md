@@ -643,9 +643,9 @@ reachability without claiming that anyone has broken it. A technique
 for constructing an independent test oracle can be useful even to a
 team whose current tests are effective. Waiting for a failure would
 withhold an engineering opportunity. Claims about actual improvements
-remain subject to `design@methodology@evidence-scope`. The distinction
-in `principle@evidence-for-methods` needs to reach extension authors
-who never see our local principles.
+remain subject to `design@methodology@evidence-scope`. Teach extension authors to
+distinguish receiving an instruction, acting on it and improving the
+result. Each requires different evidence.
 
 Weigh the stated operating conditions, likelihood where known and
 consequences against the cost of the intervention. Include what could
@@ -692,12 +692,22 @@ challenge the author's case.
 
 ### Match evidence to the claim `##evidence-scope`
 
-A harness probe can establish a mechanical fact about a particular
-version, such as a tool being listed. A direct observation of a basic
-action can establish that under the supplied instructions a worker did
-or omitted that action on this occasion. Keep the setup, event and
-limitations. A successful read says nothing about the quality of the
-judgement that follows. Neither observation estimates a success rate.
+A project can change what its agents receive and observe a change in
+what they do. To decide whether to recommend that change elsewhere,
+separate three claims.
+
+| Claim | Useful evidence | Limit |
+| --- | --- | --- |
+| Harness behaviour | Probe a mechanism under controlled conditions. | Other configurations or versions can differ. |
+| Instruction following | Observe whether the agent takes the specified action. | One response establishes neither reliability nor quality. |
+| Engineering quality | Examine the consequences in real project work. | Other differences between projects can explain the result. |
+
+Keep the setup, event and limitations. A harness can list a tool the
+worker never uses. A worker can read an entire method and still reach
+a poor decision. Conversely a reviewer may find no defect because the
+change was sound. Counting findings alone would reward false alarms.
+
+#### What can a trial establish?
 
 Judge work quality from real use. A synthetic assignment graded by its
 finished result depends both on how well the assignment represents
