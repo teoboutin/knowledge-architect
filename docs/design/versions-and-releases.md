@@ -73,9 +73,10 @@ The bullets below refine the table.
 - **A looser check is a patch.** A check that reports less fails no tree that passed, so it gives
   rise to no failure in a project that moves to the version. The one consumer it can fail is a
   test that pins findings of `check`'s own checks, which the section "Testing an extension" of
-  `testing`'s crate documentation advises against. Every project pins the checker exactly at setup, so that consumer meets the change only at an explicit pin move,
-  and the Migration entry of `design@knowledge-architect@changelog-entries` names the change for
-  it.
+  `testing`'s crate documentation advises against. For projects using an exact
+  manifest pin, the command refuses a mismatched checker. Adopters can
+  consult the Migration entry under `design@knowledge-architect@changelog-entries`
+  before changing that pin.
 - **The library API is a surface of its own**: the library at `knowledge_architect::…`, an
   extension's, with every item re-exported there, and the libraries of `gates`, `mutate` and
   `testing`. A breaking change there makes an extension, its tests or a project's maintenance binary
@@ -98,11 +99,14 @@ manifest, or break its extension's build. The Migration entries of every version
 patch's included, say what else it must change, per `design@knowledge-architect@adopter-upgrades`.
 
 - `relies-on` `design@knowledge-architect@this-repository-s-consumer-interface`
+- `relies-on` `design@check@installed-binary-version-check`
+  This limits when an adopter encounters changed findings.
 
 ## A guidance change alone is a patch `subject:skill-change-is-a-patch`
 
 The owner ranked a wording change as a patch even when consumers had to refresh installed
-copies. The exact pin still gives consumers control of when they meet it. A new check or
+copies. Projects choose when to adopt the changed wording by moving
+their pin under `design@knowledge-architect@version-lockstep`. A new check or
 change to a command takes its own class under `design@knowledge-architect@versioning-policy`.
 
 ## Under 0.x, a minor or a major change bumps the second number of the version, and a patch the third `subject:zero-x-minor-takes-the-second-number`
@@ -116,8 +120,9 @@ version number, 0.MINOR; the class still keeps a library break out of a patch.
 
 The nearest rival gives a minor change the third number, which the Cargo book admits: releases
 under "0.y.z" "can treat changes in "y" as a major release, and "z" as a minor release", as the
-grounding file quotes it. Every project pins the checker exactly at setup, so under either numbering a version of the checker reaches a
-project only when the project chooses to move its pin. Each numbering gives two classes one
+grounding file quotes it. The Rust scaffold pins the dependency exactly. A plain
+`cargo update` cannot move that dependency under either numbering.
+The numbering matters to what the adopter can infer before moving it. Each numbering gives two classes one
 number: this one a minor and a major change, as above, and the rival a patch and a minor change.
 The second number over the third: the session ranked a minor change told apart from a patch above
 a minor change told apart from a major one, which no goal ranks. The owner reported having taken
@@ -125,6 +130,8 @@ the second number as the usual practice, a report that the book's reading puts i
 Whether to take the book's reading is `issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number`.
 
 - `relies-on` `design@knowledge-architect@versioning-policy`
+- `relies-on` `design@create@rust-scaffold`
+  The dependency requirement determines what Cargo can update automatically.
 
 ## The changelog records what a consumer must plan for: one entry per change of the consumer interface that passes a test `subject:changelog-entries`
 

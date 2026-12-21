@@ -50,7 +50,7 @@ fn worktree_help_lists_the_five_verbs() {
     }
 }
 
-/// The claim of `principle@a-refusal-by-arguments-writes-nothing` on each verb: an argument the verb
+/// The claim of `design@cli@a-refusal-by-arguments-writes-nothing` on each verb: an argument the verb
 /// does not declare, beside every argument it requires, is exit 2, and nothing is written, the
 /// ignored pool and its metadata included. The same `take`
 /// without that argument does write the pool, so the absence is the refusal's.

@@ -120,6 +120,20 @@ source. A requirement to edit every citing passage would obscure this
 distinction. See `design@knowledge@citation-purpose` for other reasons
 to keep a link.
 
+### When authors can identify the dependence
+
+While forming an argument an author knows which part of a source
+made a difference. Asked later to classify citations, even the author
+might infer a different premise from the same conclusion. Introduce
+`design@knowledge@direct-reliance` at the point of reasoning. Use the
+declared applications in `design@query@reverse-lookup` to help the
+next contributor start investigating.
+
+Retiring a component can remove both the destination and the route
+back to its uses. Fixing every dangling citation by deletion can
+leave an unsupported promise indistinguishable from one whose
+justification moved. Ask what survives before losing that route.
+
 ## Preserve the reasoning that actually informed a choice `subject:grounds-for-a-choice`
 
 ### How a plausible reason can mislead

@@ -62,6 +62,8 @@ mod output;
 pub use output::collect_output;
 mod partition;
 pub use partition::{partitions, Partition};
+mod reverse;
+pub use reverse::{ReverseIndex, ReverseLookup};
 mod rows;
 mod show;
 mod subjects;

@@ -276,9 +276,8 @@ fn a_goal_cites_no_declaration() {
 }
 
 /// The claim: subjects of design and grounding, principles and assumptions each stand on either
-/// side of a reliance. Every pair passes, and each is read at its target: a principle or an
-/// assumption names the innermost passage that relies on it, never the subject around it, and a
-/// subject shows the line of each bullet.
+/// side of a reliance. At each target the lookup names the innermost passage
+/// making the claim and gives the line of each bullet exactly once.
 #[test]
 fn every_ordered_pair_of_kinds_may_rely() {
     let targets = [
@@ -339,27 +338,84 @@ fn every_ordered_pair_of_kinds_may_rely() {
             for (index, _) in text.lines().enumerate().filter(|(_, l)| *l == bullet) {
                 let site = format!("{file}:{}", index + 1);
                 assert!(
-                    out.lines().any(|l| l.trim().starts_with(&site)),
+                    out.lines().filter(|l| l.trim() == site).count() == 1,
                     "{target} at {site}\n{out}"
                 );
                 sites += 1;
             }
         }
         assert_eq!(sites, 4, "{target}");
-        if target.starts_with("principle") || target.starts_with("assumption") {
-            let (_, uses) = out
-                .split_once("**Declared applications**")
-                .unwrap_or_else(|| panic!("no application of {target}\n{out}"));
-            for source in [
-                "- Design source `design@core-mock@design-source`\n",
-                "- Grounding source `grounding@core-mock@grounding-source`\n",
-                "- Principle source `principle@principle-source` in Design source",
-                "- Assumption source `assumption@assumption-source` in Design source",
-            ] {
-                assert_eq!(uses.matches(source).count(), 1, "{source}\n{out}");
-            }
+        let (_, uses) = out
+            .split_once("**Declared applications**")
+            .unwrap_or_else(|| panic!("no application of {target}\n{out}"));
+        for source in [
+            "- Design source `design@core-mock@design-source`\n",
+            "- Grounding source `grounding@core-mock@grounding-source`\n",
+            "- Principle source `principle@principle-source` in Design source",
+            "- Assumption source `assumption@assumption-source` in Design source",
+        ] {
+            assert_eq!(uses.matches(source).count(), 1, "{source}\n{out}");
         }
+        assert!(!out.contains("referenced by nothing"), "{out}");
     }
+}
+
+/// A related example beside a dependency remains a separate way back
+/// to the argument. An invalid neighbouring map must not hide either site.
+#[test]
+fn reverse_lookup_distinguishes_uses_in_the_same_subject() {
+    let area = "# Premises\n\n\
+        ## Lifetime `subject:backup-lifetime`\n\n### Duration\n\nOne week.\n\n\
+        ## Restore `subject:restore-snapshot`\n\n### Recovery window\n\n\
+        Compare `design@core-mock@backup-lifetime`.\n\n\
+        - `relies-on` `design@core-mock@backup-lifetime`\n\
+        \x20\x20We promise a month.\n\x20\x20A week falls short.\n\
+        See `principle@restore-promptly`.\n\
+        ### Restore promptly `principle:restore-promptly`\n\
+        Start immediately.\n";
+    let project = sandbox("reverse-lookup", area, &[]);
+    let example = format!("{PREMISES}:{}", line_in(area, "Compare"));
+    let claim = format!("{PREMISES}:{}", line_in(area, "relies-on"));
+    let lookup = ["show", "design@core-mock@backup-lifetime"];
+    let result = run(&project, &lookup, 0);
+    let (uses, others) = result
+        .split_once("Other references")
+        .unwrap_or_else(|| panic!("{result}"));
+    assert!(
+        uses.contains("Restore `design@core-mock@restore-snapshot`"),
+        "{result}"
+    );
+    assert!(
+        uses.contains(&format!(
+            "{claim}\n  We promise a month.\n  A week falls short."
+        )),
+        "{result}"
+    );
+    assert_eq!(others.trim(), example);
+    assert!(!uses.contains(&example), "{result}");
+
+    project.write(
+        "part/docs/design/README.md",
+        "# Part\n- `design-area@part@missing`\n",
+    );
+    project.stage();
+    let result = run(&project, &lookup, 0);
+    assert!(
+        result.contains("Cannot distinguish declared applications"),
+        "{result}"
+    );
+    assert!(
+        result.contains(&claim) && result.contains(&example),
+        "{result}"
+    );
+
+    // A broken collection still prevents reading a declaration by name.
+    // Keep the failure explicit and the incoming sites available.
+    let (_, error, code) = project.run(&["show", "principle@restore-promptly"]);
+    assert_eq!(code, 2, "{error}");
+    assert!(error.contains("Repair design under part"), "{error}");
+    let citation = format!("{PREMISES}:{}", line_in(area, "See"));
+    assert!(error.contains(&citation), "{error}");
 }
 
 /// The claim: a reliance names one permitted premise, once per passage, inside a passage that can

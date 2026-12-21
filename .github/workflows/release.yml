@@ -10,7 +10,7 @@
 # `design@knowledge-architect@owner-word-mechanism`,
 # `design@knowledge-architect@publish-credential` and
 # `design@knowledge-architect@partial-publish-rerun`; the procedure around it is
-# `path@knowledge-architect@.knowledge-architect/release.md`.
+# `path@agent-config@release.md`.
 #
 name: release
 

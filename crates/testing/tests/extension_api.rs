@@ -484,7 +484,7 @@ fn configured_copy(
 }
 
 /// The claim: an extension's fix that writes a generated file with bytes its generator did not
-/// compute is refused before any write, whoever raised it, per `principle@safe-fix-definition`.
+/// compute is refused before any write, whoever raised it, per `design@check@safe-fix-definition`.
 /// Mutation checked: in `admitted`, `if listed == text {` made `if true {`; caught.
 #[test]
 fn check_fix_refuses_a_write_of_bytes_no_generator_computed() {

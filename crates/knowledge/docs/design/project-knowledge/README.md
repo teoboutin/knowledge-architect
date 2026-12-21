@@ -46,4 +46,4 @@ Follow the local consequences into the affected tools and methods.
 - `design-area@knowledge@project-knowledge/finding-an-explanation` — How newcomers discover relevant knowledge and recover its context
 - `design-area@knowledge@project-knowledge/reading-explanations` — Reading and maintaining explanations
 - `design-area@knowledge@project-knowledge/foundations` — Which choices require the owner and how contributors discover guidance and assumptions across components
-- `design-area@knowledge@project-knowledge/connections` — Interpreting connections
+- `design-area@knowledge@project-knowledge/connections` — Where a citation leads, which explanations share evidence and which arguments depend on a premise

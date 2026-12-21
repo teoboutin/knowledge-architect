@@ -36,14 +36,40 @@ impl DeclarationKind {
 #[derive(Default)]
 pub struct Foundations<'a> {
     declarations: Vec<Passage<'a>>,
-    sources: BTreeMap<EntryKey, String>,
+    sources: BTreeMap<EntryKey, Source<'a>>,
     incoming: BTreeMap<&'a EntryKey, Vec<&'a DirectReliance>>,
+}
+
+/// A reliance and the exact passage making it. The claim supplies both
+/// identities, the declaration site and the author's optional explanation.
+#[derive(Debug)]
+pub struct Application<'a> {
+    /// The observed dependency, without inferring any further steps.
+    pub claim: &'a DirectReliance,
+    /// Title of the dependent subject, principle or assumption.
+    pub title: &'a str,
+    /// Only embedded declarations have an enclosing subject.
+    pub host: Option<Host<'a>>,
+}
+
+/// The subject containing a principle or assumption.
+#[derive(Clone, Debug)]
+pub struct Host<'a> {
+    /// Identity of the enclosing design subject.
+    pub key: EntryKey,
+    /// Its authored title.
+    pub title: &'a str,
+}
+
+struct Source<'a> {
+    title: &'a str,
+    host: Option<Host<'a>>,
 }
 
 struct Passage<'a> {
     area: String,
     title: &'a str,
-    host: String,
+    host: Host<'a>,
     declaration: &'a DesignDeclaration,
     key: EntryKey,
 }
@@ -83,12 +109,19 @@ impl<'a> Foundations<'a> {
                     )
                 })?;
                 let key = |id: &str| (Kind::new(name), component.clone(), id.into());
-                let label =
-                    |title: &str, id: &str| format!("{title} `{}`", spelled(name, component, id));
                 match register {
                     Explanations::Design(reg) => visit(reg.areas(), &mut |area, subject| {
-                        let source = label(&subject.title, &subject.id);
-                        result.sources.insert(key(&subject.id), source.clone());
+                        let host = Host {
+                            key: key(&subject.id),
+                            title: &subject.title,
+                        };
+                        result.sources.insert(
+                            host.key.clone(),
+                            Source {
+                                title: host.title,
+                                host: None,
+                            },
+                        );
                         for heading in &subject.headings {
                             let Some(d) = &heading.declaration else {
                                 continue;
@@ -101,21 +134,28 @@ impl<'a> Foundations<'a> {
                             );
                             result.sources.insert(
                                 key.clone(),
-                                format!("{} `{kind}@{}` in {source}", heading.title, d.id),
+                                Source {
+                                    title: &heading.title,
+                                    host: Some(host.clone()),
+                                },
                             );
                             result.declarations.push(Passage {
                                 area: spelled("design-area", component, area),
                                 title: &heading.title,
-                                host: source.clone(),
+                                host: host.clone(),
                                 declaration: d,
                                 key,
                             });
                         }
                     }),
                     Explanations::Grounding(reg) => visit(reg.areas(), &mut |_, subject| {
-                        result
-                            .sources
-                            .insert(key(&subject.id), label(&subject.title, &subject.id));
+                        result.sources.insert(
+                            key(&subject.id),
+                            Source {
+                                title: &subject.title,
+                                host: None,
+                            },
+                        );
                     }),
                     Explanations::Custom(_) => continue,
                 }
@@ -139,9 +179,42 @@ impl<'a> Foundations<'a> {
         Ok(result)
     }
 
+    /// Select only the claims on this premise, in reading order. An empty
+    /// result says nothing about dependencies that have never been declared.
+    pub fn applications(&self, target: &EntryKey) -> Vec<Application<'a>> {
+        self.incoming
+            .get(target)
+            .into_iter()
+            .flatten()
+            .map(|claim| {
+                let source = &self.sources[&claim.source];
+                Application {
+                    claim,
+                    title: source.title,
+                    host: source.host.clone(),
+                }
+            })
+            .collect()
+    }
+
+    /// Render a single declaration without its incoming uses. The live
+    /// query groups those with the other references after the passage.
+    pub fn passage(&self, kind: DeclarationKind, id: &str) -> Option<String> {
+        self.reading(kind, Some(id), false)
+    }
+
     /// Read all declarations of a kind, or one by its project-wide identity.
     /// An unknown individual identity has no reading.
     pub fn render(&self, kind: DeclarationKind, id: Option<&str>) -> Option<String> {
+        self.reading(kind, id, true)
+    }
+
+    fn reading(
+        &self,
+        kind: DeclarationKind,
+        id: Option<&str>,
+        include_uses: bool,
+    ) -> Option<String> {
         let title = match kind {
             DeclarationKind::Principle => "Design principles",
             DeclarationKind::Assumption => "Operating assumptions",
@@ -178,20 +251,12 @@ impl<'a> Foundations<'a> {
                 p.title,
                 kind.name(),
                 d.id,
-                p.host
+                label(&p.host.key, p.host.title)
             )
             .unwrap();
             writeln!(out, "{}", d.body.trim_matches('\n')).unwrap();
-            if let Some(uses) = self.incoming.get(&p.key) {
-                writeln!(out, "\n**Declared applications**\n").unwrap();
-                for usage in uses {
-                    writeln!(out, "- {}", self.sources[&usage.source]).unwrap();
-                    if let Some(reason) = &usage.explanation {
-                        for line in reason.lines() {
-                            writeln!(out, "  {line}").unwrap();
-                        }
-                    }
-                }
+            if include_uses {
+                append_applications(&mut out, &self.applications(&p.key), false);
             }
         }
         if previous.is_none() {
@@ -215,6 +280,34 @@ impl<'a> Foundations<'a> {
                 format!("{NOTICE}\n\n{}", self.render(kind, None).unwrap()),
             )
         })
+    }
+}
+
+fn label((kind, anchor, id): &EntryKey, title: &str) -> String {
+    format!("{title} `{}`", spelled(kind.name(), anchor, id))
+}
+
+/// Render applications in Markdown. Live lookups include source locations.
+/// Line shifts alone should never change a published copy.
+pub fn append_applications(out: &mut String, uses: &[Application<'_>], locations: bool) {
+    if uses.is_empty() {
+        return;
+    }
+    writeln!(out, "\n**Declared applications**\n").unwrap();
+    for usage in uses {
+        write!(out, "- {}", label(&usage.claim.source, usage.title)).unwrap();
+        if let Some(host) = &usage.host {
+            write!(out, " in {}", label(&host.key, host.title)).unwrap();
+        }
+        out.push('\n');
+        if locations {
+            writeln!(out, "  {}", usage.claim.site).unwrap();
+        }
+        if let Some(reason) = &usage.claim.explanation {
+            for line in reason.lines() {
+                writeln!(out, "  {line}").unwrap();
+            }
+        }
     }
 }
 

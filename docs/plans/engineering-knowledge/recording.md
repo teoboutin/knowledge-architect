@@ -510,6 +510,91 @@ The manifest checks vocabulary. That cannot establish which reading
 a design actually uses. Preserve this distinction when discussing
 warning tags and declared reliance.
 
+### Connections
+
+Read the [history investigation](material/recording/recovery/connections-history.md)
+and [conversation investigation](material/recording/recovery/connections-transcript.md)
+against the record before this pass. Q666 and Q880–886 explain why
+a useful local explanation may repeat a premise. The danger is that
+nobody thinks to correct it when the premise changes. Try finding
+what would lead the editor back to the application. Keep separate
+accounts when they explain genuinely independent consequences.
+
+We brought the shared premise, ordinary citation and direct reliance
+subjects together. Their questions are distinct. A comment can make
+an implementation discoverable from the promise it honours. A pair
+of implementations can use the same evidence without relying on one
+another. A design explicitly depending on a premise gives us a reason
+to reconsider its argument even when the solution still works.
+
+#### Correct one premise, follow it in both directions
+
+In a temporary project, two design subjects relied on a finding about
+the lifetime of unpinned snapshots. Both explained their use in an
+indented continuation. A third pointed to the finding as an example.
+A fourth relied on a policy in the first. Change only the reported
+lifetime from one week to three. Both versions passed the checker.
+
+| Application | What changes for a reader? |
+| --- | --- |
+| Pin a snapshot to guarantee a month of recovery | Three weeks still falls short. The argument holds. |
+| Export results to get through a two-week trial | The shortfall no longer justifies exporting. Other reasons might remain. |
+| Illustrate an account-specific limit | The example still works. A copy of the old number would need correction. |
+| Honour the recovery promise during cleanup | The promise still stands. Cleanup has no direct need for the measurement. |
+
+The two direct users received the applicability heading for the trial
+account. Cleanup received no inferred qualification. Starting instead
+at the finding gave three undifferentiated file locations. Compare
+the declared applications in the lookup of a principle or assumption.
+
+Try the same distinction in this project. The route from
+`grounding@methodology@handbook-file-reads` to
+`design@methodology@guidance-selection` now explains which observation
+supports investigating a split around 30 KB. Follow the subject's
+incoming references into the authoring method and the shared project
+introduction. Only the former gives that number. The separate pointer
+in `design@methodology@recognise-design-work` gives a reader access to
+the cost measurement. The owner accepted some reading cost because
+a reader cannot reliably predict the extent of the work in advance.
+
+#### Recovery and questions for discussion, Q1318–1321
+
+The history investigator found stale markers in comments in excluded
+test files. Ten still pointed to four former principles now explained
+as design subjects. A separate path in the release workflow showed
+the distinction between finding a file and using the checked anchor.
+Repaired these comments without changing execution. A literal search
+of tracked TOML and YAML lines starting with a comment found 95
+occurrences of 46 distinct goal, principle, assumption, issue, design
+or grounding citations. Each lookup succeeded. That test omitted
+path citations and says nothing about whether the text still applies.
+
+The release numbering argument had lost the link to the exact
+dependency requirement. The generated xtask manifest uses an exact
+Cargo requirement. The manifest version check separately limits
+which binary can run. Recover each route where its protection matters.
+
+Consider distinguishing declared reliance in reverse lookup before
+designing a broader selection algorithm. Should a reader receive the
+source identity and optional explanation alongside the site? How
+should guidance distinguish changing evidence from changing the
+conclusion another argument uses? Try the case of retiring the
+destination while the premise survives. Keep additional relationship
+kinds and wider scan coverage separate.
+
+#### Settled in Q1318–1321
+
+Identify premises while forming the argument. Follow the conclusion
+each subsequent argument uses, including separate routes to the same
+source. Preserve a surviving premise when retiring its destination.
+Recording now teaches these together with reading incoming uses.
+
+The pure query in `design@query@reverse-lookup` returns a typed
+answer for the terminal renderer. A future graphical reader could
+let contributors follow the same identities interactively.
+Keeping presentation separate also makes it cheap to test the
+answer independently of terminal wording.
+
 ### Later divisions to try
 
 For methodological knowledge, try following a lesson from experience
