@@ -73,10 +73,25 @@ imports `reader::Document` and calls `Document::open`.
 
 Document the supported import and behaviour at the consumer entry point.
 Make maintainers of the defining type aware of that promise. Compile a
-client depending on the supported crate alone and open a file from an
-earlier release. Moving the definition can preserve this contract. A new
-type with the same spelling can still break identity for a caller passing
-it to another library. Examine where values cross that boundary.
+client depending on the supported crate alone. Moving the definition
+can preserve this contract. A new type with the same spelling can still
+break identity for a caller passing it to another library. Examine
+where values cross that boundary.
+
+### Must the reader still open files in the previous format?
+
+Find out who has files, what they would lose, whether they can recreate
+them and what the project has promised. Try the same question on two
+changes to a measurement importer.
+
+| What you establish | What follows |
+| --- | --- |
+| Scientists keep original observations in an archive. The project promises to read those files for ten years. | Preserve access throughout that period. Exercise the reader on representative files from supported releases. |
+| Two edits between releases changed an experiment's temporary format. Only the developers used it. They can regenerate every file from the originals and nobody relies on the intermediate format. | Regenerate the temporary files. Maintaining a reader for the intermediate format would add a second path to test without serving an identified need. |
+
+Release history is a lead. People can depend on an unpublished build,
+and publishing a format alone tells you little about the promised
+support period.
 
 ## Example · when knowledge suggests a different component boundary
 

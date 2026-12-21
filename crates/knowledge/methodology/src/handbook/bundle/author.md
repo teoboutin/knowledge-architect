@@ -419,6 +419,21 @@ A warning first encountered after release comes too late.
 
 {{fragment:presentation}}
 
+### What answer does the form invite?
+
+Try a table, template or questionnaire on the case where one question
+fits least well. Could a careful contributor invent a rule just to fill
+a gap?
+
+For example, “When does it leave the record?” makes sense for a plan
+or an issue. Applied to a goal, it invites the answer “when achieved”.
+Achieving a goal can be the beginning of a long obligation to maintain
+the result.
+
+If readers need to know when to reconsider each kind of knowledge,
+ask that question instead. If only some items have a retirement rule,
+explain it with those items or leave room for an inapplicable answer.
+
 ### How far does a condition reach?
 
 {{fragment:condition}}
