@@ -799,6 +799,7 @@ alone creates no gap in earlier work that remains acceptable as it is.
 
 Provide selection by design heading tag, including warnings and alternatives.
 The tag and the selection are agreed changes awaiting implementation.
+
 #### Finding and reviewing gaps · Q1342–1345
 
 Proposed selections for `cargo klarch show` once implemented
@@ -818,8 +819,7 @@ the argument needed to judge it spans several sections.
 Teach investigators to look across gaps when considering a roadmap,
 planning work, auditing the record or preparing a release. For ordinary
 changes, start with the relevant subjects. Reading every gap at session
-start would routinely deliver unrelated work. Consider separately how
-a reader might discover that a premise of the subject has a limitation.
+start would routinely deliver unrelated work.
 
 When reviewing an addition, establish whether the project knowingly
 accepted the difference and whether a caller can tell what works today.
@@ -827,6 +827,35 @@ After partial adoption, check that the explanation still describes what
 remains. On removal, distinguish fulfilment from a change of direction
 or accidental loss. Leave mechanical comparison across revisions with
 `issue@query@warning-outline-for-review`.
+
+#### When a premise runs ahead of implementation · Q1346–1348
+
+A reader applying `principle@validate-before-exploration` to a new
+query needs the agreed standard. A reader building on an existing
+lookup also needs to know whether it meets that standard today.
+Either argument could declare the same reliance. A contributor might
+never think to open the premise to check for a difference.
+
+When delivering complete readings through `show` or investigation
+partitions, give the citation and marked gap headings of each direct
+premise. Follow explicit reliance only. Use the whole target subject
+when it is the premise. For a principle or assumption, use only its
+own heading and subsections. A sibling section could describe a
+different part of the solution.
+
+These headings invite investigation. Only the reader can judge whether
+the particular argument depends on the missing behaviour. Keep the
+compact inventory limited to subjects carrying the mark themselves.
+Ordinary mentions and indirect dependencies would bring in limitations
+with progressively less evidence that they concern the reader.
+
+#### Implementation observation
+
+The model already knows the extent of each declaration. The reading
+copies and individual declaration lookup reconstruct its title and
+copy its body. A tag on the declaration heading disappears in that
+reconstruction, whereas tags in the body survive. Resolve this before
+depending on a gap being visible when reading a declaration alone.
 
 #### Trying the inventory
 
