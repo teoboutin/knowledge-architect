@@ -192,7 +192,7 @@ pub fn init(
         .collect::<Result<Vec<_>, String>>()?;
     let mut command = args.command.clone();
     if args.rust {
-        // `--rust` writes a workspace of its own. Under a directory holding a Cargo.toml, cargo
+        // the Rust scaffold writes a workspace of its own. Under a directory holding a Cargo.toml, cargo
         // would read that manifest as an enclosing workspace, and a `members` glob covering PATH
         // breaks it with two workspace roots; adding the maintenance crate to an existing
         // workspace or package is a design of its own, per `design@create@rust-scaffold`.
@@ -202,19 +202,20 @@ pub fn init(
             .find(|path| path.exists())
         {
             return Err(format!(
-                "{} exists: `--rust` writes a Cargo workspace of its own, and adding the \
+                "{} exists: the Rust scaffold writes a Cargo workspace of its own, and adding the \
                  maintenance crate to an existing workspace or package is left to the project. \
+                 Use `init --docs-only` and follow the handbook setup reference. \
                  Nothing was written.",
                 cargo.display()
             ));
         }
-        // `--rust` writes the rule `/target` into `.gitignore` where nothing ignores `target`
+        // the Rust scaffold writes the rule `/target` into `.gitignore` where nothing ignores `target`
         // yet, after the refusal of an ignored Component below has asked git, and that refusal
         // is skipped where `init` creates the repository: neither sees the rule, so a Component
         // at or under `target` would be outside the walk, and the check would report it missing.
         if let Some((ignored, _)) = components.iter().find(|(rel, _)| under_target(rel)) {
             return Err(format!(
-                "the Component `{ignored}` lies at or under `target`, which `--rust` makes `.gitignore` \
+                "the Component `{ignored}` lies at or under `target`, which the Rust scaffold makes `.gitignore` \
                  ignore, so the check would read none of its files: choose another directory. \
                  Nothing was written."
             ));
@@ -309,7 +310,7 @@ pub fn init(
             .map_err(|e| format!("cannot create {}: {e}", root.display()))?;
         if run_git {
             crate::git::init_repository(&root).map_err(|e| e.to_string())?;
-            log.push("created  a git repository".to_string());
+            log.push("created  a git repository on main (no commits yet)".to_string());
         }
         create_new(&root.join(MANIFEST_NAME), &manifest)?
             .then_some(())
@@ -591,14 +592,14 @@ fn home_text(register: &str, anchor: &str) -> String {
     format!("# {title}\n\n{holds}\n")
 }
 
-/// The directory of the maintenance crate `--rust` writes, which is also a Component.
+/// The directory of the maintenance crate the Rust scaffold writes, which is also a Component.
 const XTASK_DIR: &str = "xtask";
 
-/// The description `init --rust` gives the Component of its maintenance crate.
+/// The description the Rust scaffold gives the Component of its maintenance crate.
 const XTASK_DESCRIPTION: &str =
     "Maintenance crate that runs the project's tools, `cargo klarch` among them";
 
-/// The files `--rust` writes, each a scaffold template with its placeholders filled: the
+/// The files the Rust scaffold writes, each a scaffold template with its placeholders filled: the
 /// version this binary is, and the project's checkout variable. An existing one refuses the run,
 /// per `design@create@rust-scaffold`, and so does an unwritable one.
 fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
@@ -632,8 +633,9 @@ fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
         // older configuration may not define: the setup is the project's own, as a Cargo.toml is.
         if std::fs::symlink_metadata(&path).is_ok() {
             return Err(format!(
-                "{} exists: `--rust` writes the maintenance crate's files and its cargo \
+                "{} exists: the Rust scaffold writes the maintenance crate's files and its cargo \
                  configuration whole, and merging into existing ones is left to the project. \
+                 Use `init --docs-only` and follow the handbook setup reference. \
                  Nothing was written.",
                 path.display()
             ));
@@ -683,7 +685,7 @@ enum Coverage {
     },
 }
 
-/// `/target`, where cargo builds, under `--rust`.
+/// `/target`, where cargo builds, under the Rust scaffold.
 const TARGET_RULE: IgnoreRule = IgnoreRule {
     line: "/target",
     coverage: Coverage::Path {
@@ -1007,7 +1009,7 @@ fn append(components: &mut toml_edit::Array, entry: toml_edit::Value) {
 }
 
 /// Whether `rel`, a project-relative path with `/` separators, lies at or under `target`, which
-/// the rule `/target` that `init --rust` writes ignores.
+/// the rule `/target` that the Rust scaffold writes ignores.
 fn under_target(rel: &str) -> bool {
     rel.split('/').next() == Some("target")
 }

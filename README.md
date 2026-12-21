@@ -67,7 +67,7 @@ Breaking changes are common during 0.x. Read the
 [changelog](CHANGELOG.md) for the version you use.
 
 - **New project.** With a matching klarch binary, try
-  `klarch init --rust example` outside an existing workspace. Inspect the
+  `klarch init example` outside an existing workspace. Inspect the
   generated project introduction, handbook, register homes and maintenance
   crate. Commit the workspace lockfile alongside the project.
 - **Existing project.** Follow the [setup guide](.knowledge-architect/handbook/references/setup.md).

@@ -563,9 +563,15 @@ request and can produce different commit identities on main. Keep the
 host-specific verification and cleanup together. Do not copy this
 repository's standing permission into a default.
 
-The Rust scaffold names origin/main as the base for its gates. A new
-local repository may have neither a remote nor its first commit. Resolve
-how setup establishes the base before assuming the default works there.
+Q937–940 assume one shared Git repository. Parallel work uses its linked
+worktrees. Serialise integration by convention. Sharing a machine alone
+does not give independent clones a common main. Concurrent integration
+from separate machines calls for a different procedure.
+
+New repositories start on main. Inspect the scaffold and make the first
+commit before creating worktrees. Default Rust gates use local main.
+Keep this project's hosted checks against origin/main. Teach integration
+in Contribute and design branch and history preparation later.
 
 **Teaching replacement.** The handbook maintenance reference should
 identify each replaceable procedure, its trigger, inputs, obligations,
@@ -592,7 +598,7 @@ work concurrently. Use local main as the base for the default gates.
 If the project publishes main, push after the local fast-forward.
 A project integrating on a host can use a different base.
 
-#### Try the transitions in a scratch repository
+#### Observations in a scratch repository before changing init
 
 - Set Git's initial branch name to trunk and initialise a Rust project.
   The new repository starts on trunk. Before the first commit the
@@ -623,7 +629,36 @@ work before replaying it. Reconsider checks and review against the combined
 result before retrying. Keep the original contribution available until
 the outcome is known. A force push would discard the concurrent change.
 
-Discuss how to handle the interval between a local fast-forward and
-a confirmed push. Another session could start work on the local commit
-or integrate its own contribution. Avoid assuming every unpublished
-commit belongs to the session recovering from the failure.
+Under the shared local procedure, unexpected divergence warrants
+investigation. Keep publication and cleanup in the same integration
+turn. Avoid assuming every unpublished commit belongs to the session
+recovering from the failure.
+
+#### Where the warning belongs
+
+State the condition before concurrent work begins. The local procedure
+is safe only with one principal checkout and its linked worktrees.
+A second principal checkout on the same machine has the same problem as
+one on a different machine. Each can accept a conflicting contribution
+before either tries to publish. A remote used for publication alone
+does not coordinate integration. Keep this warning with the local
+procedure when introducing replacements.
+
+#### Draft for Contribute
+
+After independent review, confirm the owner has authorised integration.
+Take turns integrating into the principal checkout. Check that the
+reviewed revision includes current main and that the verification
+still applies. If main has advanced past your base, bring the branch
+up to date and reassess the combined result.
+
+From the clean principal checkout on main, fast-forward to the verified
+revision with git merge --ff-only. If the project publishes main, push
+to its agreed destination within the authority the owner gave you.
+If publication fails, establish what reached the remote before retrying.
+Unexpected independent changes call the shared checkout assumption into
+question. Coordinate recovery before rewriting a shared branch.
+
+Confirm integration and any expected publication before removing the
+task's clean worktree and retiring its local and published feature
+branches. Preserve unrelated work and branches still in use.

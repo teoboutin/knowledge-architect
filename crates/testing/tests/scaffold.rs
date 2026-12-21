@@ -1,4 +1,4 @@
-//! The scaffold templates that are not Rust, checked by what `klarch init --rust` writes
+//! The scaffold templates that are not Rust, checked by what `klarch init` writes
 //! from them, per `design@create@rust-scaffold`: the workspace, the maintenance crate's
 //! manifest and the cargo configuration must build and run the checker, and the CI workflow's
 //! gates command must parse as the gates library declares its flags.
@@ -36,7 +36,7 @@ fn cargo_into(dir: &Path, target: &Path, args: &[&str]) -> std::process::Output 
         .expect("cargo runs")
 }
 
-/// A project written by `init --rust` builds against this workspace's crates, and its
+/// A project written by `init` builds against this workspace's crates, and its
 /// `cargo klarch check` passes: a change to the gates library or `check` that the shipped
 /// snippets do not follow fails it, per `design@create@rust-scaffold`. Once the
 /// project's pin names another version, its `cargo klarch history` exits 2, while in a repository
@@ -67,8 +67,8 @@ fn a_project_written_by_init_rust_builds_and_checks() {
         #[command(flatten)]
         args: InitArgs,
     }
-    let init = Init::try_parse_from(["init", root.to_str().expect("UTF-8"), "--rust"])
-        .expect("the arguments parse");
+    let init =
+        Init::try_parse_from(["init", root.to_str().expect("UTF-8")]).expect("the arguments parse");
     let code = cli::init(init.args, &[], &[], &[], &mut []).expect("init runs");
     assert_eq!(code, ExitCode::SUCCESS);
 
@@ -268,6 +268,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
+      - name: Set the local integration base for the detached checkout
+        run: git branch main origin/main
       - name: gates
         run: cargo --locked x gates --locked --fail-fast --merge-ready --full --ci
       - name: gate logs

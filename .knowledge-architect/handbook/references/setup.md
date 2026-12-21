@@ -59,10 +59,24 @@ Install its binary with `cargo install knowledge-architect --version '=X.Y.Z' --
 after replacing X.Y.Z. Check `klarch --version` and `klarch init --help`.
 Use a version that includes the capabilities this project needs.
 
-For a new Rust workspace, `klarch init --rust PATH` supplies an unpublished
-maintenance crate, pinned dependencies and Cargo aliases. Commit the
-workspace lockfile. For an existing workspace try the scaffold in a
-separate empty location. To use its command in your project,
+### Start a new Rust workspace
+
+Run `klarch init PATH` outside existing Cargo workspaces. This supplies
+an unpublished maintenance crate, pinned dependencies and Cargo aliases.
+When it creates a repository, it starts on main and leaves the first
+commit to you.
+
+Run `cargo klarch check` in the new workspace. Inspect the files and
+include Cargo.lock in the initial commit. Feature worktrees need a
+commit to start from. The generated gates use local main as the base
+for checking contributions, even if you later add a remote.
+
+### Adopt in an existing workspace
+
+Run `klarch init --docs-only PATH` to add the handbook and records.
+This leaves the Rust workspace and its tooling to you. To try the
+default tools, create a separate example outside your workspace with
+`klarch init`. To bring them into the project,
 
 1. Integrate xtask as a workspace member and merge its aliases from
    .cargo/config.toml. Reconcile any existing maintenance commands.
@@ -71,7 +85,21 @@ separate empty location. To use its command in your project,
 3. Run `cargo klarch generate` and `cargo klarch check` from the workspace.
    Inspect generated changes and commit the workspace lockfile.
 
-Use `klarch init` without `--rust` for the documentation layout alone.
+Check which branch actually receives contributions. Adapt the gates
+base if it differs from main. A CI checkout must have the selected
+base available when running the gates.
+
+### Decide where contributions meet
+
+Use local main for integration only when all concurrent work shares
+one principal checkout and its linked worktrees. Independent clones
+can each accept a change without seeing what the other has accepted,
+even on one machine. For concurrent development from several clones,
+agree on a common integration point and adapt the checks and project
+instructions before starting.
+
+### Choose the project command and authority
+
 Choose the actual command with `--command`. Inspect existing paths and
 preserve local work before adopting. Establish who can decide on
 publication, paid work, pushes and merges. Put standing reservations in

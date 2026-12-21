@@ -27,7 +27,7 @@ After writing the documents, run the same generation and checks as
 Write exact anchored rules for .knowledge-architect/local.md, state and
 worktrees in the project root even if inherited rules already cover them.
 This keeps the project portable. Where Git is available, check coverage
-as well. Under `--rust` cover `/target` too. A nested project writes
+as well. With the Rust scaffold cover `/target` too. A nested project writes
 inside its own root. Shared storage also needs protection at the root of
 the principal checkout before use.
 
@@ -88,7 +88,7 @@ word neither of them types for it.
 
 `--command <CMD>` writes `[project] command` into the manifest `init` creates, per
 `design@check@declared-command`. It serves a project whose command is neither `klarch`, the default
-where none is declared, nor the `cargo klarch` that `--rust` declares, such as a script the project
+where none is declared, nor the `cargo klarch` that the Rust scaffold declares, such as a script the project
 keeps in its own tree. The rival, no flag, leaves such a project to edit
 the manifest by hand after its creation, and a command left undeclared is the default, which no
 check reports, so the messages and the root introduction name a command that project does not run.
@@ -110,7 +110,7 @@ and collision rules as other anchors.
 path, a name the manifest's parse complains of, a destination that is not a regular file or lies
 under one, an ambiguous managed introduction, two destinations that overlap, a PATH that lies under a file, is a dangling symlink or lies in a `.git`
 directory, a PATH or a Component git ignores, whose files the check would read as missing with no
-repair but the rule, and the refusals of git, of the project's name and of `--rust`; once every
+repair but the rule, and the refusals of git, of the project's name and of the Rust scaffold; once every
 file is written it prints the absolute root and one line per file. Keep authored documents and refuse ambiguous ownership before writing per
 `design@methodology@root-introduction`.
 The two additions to existing text preserve project bytes, as required by
@@ -154,6 +154,12 @@ project with the hand procedure. A manifest at PATH still refuses the run: that 
 `new-component` is what extends it.
 
 ### Outside every git worktree, `init` creates a repository in a new or empty directory, and refuses one holding files unless `--vcs` decides `##init-runs-git-init`
+
+When creating a repository, set the initial branch to main. Relying on
+the user's Git configuration can leave the generated gates without their
+base even after the initial commit. Leave that commit to the contributor
+who can inspect what belongs in it. Preserve an existing repository's
+choice of branch.
 
 The rule over PATH and `--vcs <git|none>`:
 
@@ -234,9 +240,29 @@ hand-written and carries the reasons beside its rows, and the
 is a map of values, as its source under the cargo registry shows. Printing the line for the user to
 add was the rival: the command could then not finish in one run.
 
-### `init --rust` writes a pinned maintenance crate, workspace and aliases `##rust-scaffold`
+### `init` writes a pinned maintenance crate, workspace and aliases `##rust-scaffold`
 
-`--rust` refuses a `Cargo.toml` at or above PATH, above PATH a departure argued here under
+#### What should a new project get without choosing options?
+
+A new Rust project should be able to use the common development workflow
+without first designing how to install the tools. Give it a pinned
+command and verification suite by default, following `goal@rust-projects`
+and `goal@common-development-workflow`. An existing workspace may already
+supply both. Let the contributor request `--docs-only` explicitly so a
+failed attempt to install tools cannot look like successful setup.
+
+#### Which branch should the gates check against?
+
+Contributors can share local main through feature worktrees before
+there is a remote or CI. Even after publication, another session may
+have advanced main locally. Checking against origin/main could accept a
+branch missing that contribution. Use local main for the commit range
+and the ancestry check. A project integrating on a host should establish
+the host's actual base in CI or configure its gates accordingly.
+
+#### When can the workspace be installed intact?
+
+The Rust scaffold refuses a `Cargo.toml` at or above PATH, above PATH a departure argued here under
 `design@create@init-follows-cargo-init`, since adding the maintenance crate to an
 existing workspace or package is a design of its own, as `cargo init` refuses an existing package,
 exit 101 in cargo 1.98.0, and cargo reads a `Cargo.toml` above PATH as
@@ -266,7 +292,7 @@ the corresponding versions are still unpublished.
 - `design@create@init-follows-cargo-init`
 - `design@create@init-command`
 
-### `init --rust` writes no CI workflow `##init-writes-no-ci-workflow`
+### `init` writes no CI workflow `##init-writes-no-ci-workflow`
 
 A workflow assumes a host. Keep a tested example at
 `path@create@src/scaffold/ci.yml` for projects using that host. Projects

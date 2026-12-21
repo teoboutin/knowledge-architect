@@ -305,11 +305,11 @@ fn a_scratch_project_requires_its_own_repository() {
     let result: serde_json::Value = serde_json::from_str(&out).unwrap();
     let scratch = Path::new(result["slots"][0]["scratch"].as_str().unwrap());
     let child = scratch.join("child");
-    let (out, err, code) = run_in(scratch, &["init", "child"]);
+    let (out, err, code) = run_in(scratch, &["init", "--docs-only", "child"]);
     assert_ne!(code, 0, "{out}{err}");
     assert!(err.contains("git ignores"), "{out}{err}");
     assert!(!child.join("knowledge-architect.toml").exists());
-    let (out, err, code) = run_in(scratch, &["init", "child", "--vcs", "git"]);
+    let (out, err, code) = run_in(scratch, &["init", "--docs-only", "child", "--vcs", "git"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(child.join(".git").is_dir());
     let (out, err, code) = run_in(&child, &["check"]);

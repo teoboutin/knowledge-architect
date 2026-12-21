@@ -46,6 +46,11 @@
 
 #### knowledge-architect
 
+- major: Remove `--rust` from `klarch init` commands. Rust is
+  now the default. Add `--docs-only` to keep creating just the handbook
+  and records, including inside existing Cargo projects. New repositories
+  start on `main` without a commit. Newly generated gates use local
+  `main` as their base. Existing maintenance crates stay unchanged.
 - major: Give each component a one-line purpose. In
   `[project] components` replace each path string with an inline table
   such as `{ path = "io", description = "Read and write measurements" }`.
@@ -268,6 +273,10 @@
 
 #### knowledge-architect-methodology
 
+- minor: The introduction and setup reference explain when
+  local integration is safe. Concurrent contributors need one principal
+  checkout with linked worktrees or a shared integration point agreed
+  across clones.
 - minor: Keep the full applicable methods in context, including
   project additions. Restore missing methods after context compaction.
   Authoring now covers the combined cost of methods used together.

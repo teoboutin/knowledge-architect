@@ -115,6 +115,17 @@ what you have learned.
 | Guidance | Choose techniques that suit the work. A reviewer might try to reproduce a suspected defect. |
 | Capability | Choose a tool when it helps. If you use it, follow its operating conditions. |
 
+## Before starting concurrent work
+
+If this project integrates changes by advancing local main, use one
+shared principal checkout. Give each concurrent session a separate
+feature worktree linked to it. Take turns integrating changes on main.
+
+**Local integration is safe only while everyone shares that checkout.**
+A second clone has its own main, even on the same machine. If development
+will proceed concurrently from different principal checkouts, agree on
+a shared integration procedure with the owner before starting.
+
 ## Essential responsibilities across activities
 
 - Work with the full text of the applicable methods in context,
