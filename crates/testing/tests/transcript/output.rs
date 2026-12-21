@@ -328,7 +328,7 @@ fn transcript_search_prints_the_line_a_match_starts_on() {
 }
 
 /// The claim: `transcript`, whose crate holds a copy of the writer, ends the same way, per
-/// `principle@exit-code-ladder`. Mutation checked: exit 0 in that copy.
+/// `design@cli@exit-code-ladder`. Mutation checked: exit 0 in that copy.
 #[test]
 fn a_closed_stdout_ends_transcript_with_exit_2() {
     let (project, config) = transcript_case("kinds", "closed-stdout");

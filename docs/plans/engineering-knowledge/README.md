@@ -26,10 +26,11 @@ and reviewers return to the declarations during the Methodology pass.
 Preserving understanding and Kinds of account now cover what survives a
 change and how readers can use it. See [the reliance trial](recording.md#which-question-does-each-explanation-answer).
 As we migrate each area, examine the evidence and its limits as well
-as uses that could benefit from declaring reliance. Next examine Finding
-an explanation, including how a contributor discovers a custom register
-before any application cites it. Continue through the remaining project
-knowledge, then methodological knowledge. Follow
+as uses that could benefit from declaring reliance. Finding an explanation
+now covers discovery before any application cites a register. Follow
+[Connections](recording.md#connections) through the consequences of
+correcting a shared premise. Then examine what tools can establish
+before moving on to methodological knowledge. Follow
 the consequences into Methodology, Model, Check and Query. Reconsider
 the divisions as we recover the problems behind each choice.
 

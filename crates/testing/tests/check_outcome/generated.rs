@@ -324,7 +324,7 @@ fn index_over_an_incomplete_model_refuses_and_writes_nothing() {
 /// file stale, and the run fails.
 ///
 /// The claim: the stale file's finding names the repair and no cause, per
-/// `principle@finding-names-the-repair`. The claim is the repair a run's context renders, so the
+/// `design@check@finding-names-the-repair`. The claim is the repair a run's context renders, so the
 /// finding's action is rendered against the outcome's `context` and compared whole: a cause
 /// appended to it fails the test.
 #[test]
@@ -594,7 +594,7 @@ fn index_staged_stages_the_generated_files_and_touches_no_working_file() {
     assert!(!outcome.wrote(), "a second run stages nothing: {outcome:?}");
 }
 
-/// The claim, per `principle@finding-names-the-repair`: the finding on a missing generated file
+/// The claim, per `design@check@finding-names-the-repair`: the finding on a missing generated file
 /// names the one command that writes it into the tree the run judges: `generate --staged` under
 /// `check --staged`, which then passes, and `generate` under `check` and under `commits`, whose
 /// repair is a history edit running it. The claim is the repair a run's context renders, so the

@@ -95,17 +95,21 @@ same chapters during iterative design.
 ### Can a reader use the chapter in full?
 
 A contributor can consult several chapters as the need arises. The
-risk within one chapter is different. A reader can miss a truncation notice and lose the
-qualification that makes an instruction safe to apply. Even the last
-line can survive a cut in the middle. The examples in
-`grounding@methodology@handbook-file-reads` depend on the tool,
-edition and text. A single size rule would both reject readable
-chapters and give false confidence about others. Use 30 KB of published
-text as an occasion to look for a useful split. At that size even a
-single chapter approaches the observed Claude Bash preview threshold,
-although it can still fit comfortably in a direct read. Teach readers
+risk within one chapter is different. A reader can miss a truncation
+notice and lose the qualification that makes an instruction safe to
+apply. Even the last line can survive a cut in the middle. Teach readers
 to check the ranges they received and recover missing text. This also
 covers additions an author of a shared method could never anticipate.
+
+Use 30 KB of published text as an occasion to look for a useful split.
+A fixed limit would reject readable chapters and give false confidence
+about others.
+
+- `relies-on` `grounding@methodology@handbook-file-reads`
+  The observed Claude Bash preview threshold motivates the size at
+  which to investigate. The same text can fit in a direct read.
+  A different threshold could change that advice while leaving the
+  need to check for missing text intact.
 
 Keep the occasion visible before the reader needs to choose a method.
 Teach enough in the method to handle an ordinary case, including a
