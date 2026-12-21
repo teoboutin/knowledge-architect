@@ -4,16 +4,16 @@ We develop methods and Rust tools for maintaining substantial software
 projects with agents. We use them here too. Treat defects in the checker,
 handbook or workflow as project findings.
 
-Keep the principal checkout available for concurrent sessions.
-Before the first edit, use this task's existing feature worktree or
-create one with `cargo klarch worktree feature <branch>`. Change to
-the directory printed on the first line and work there. This keeps
-each session's branch, index and uncommitted changes separate.
-
 Read [the repository guide](.knowledge-architect/guide.md) for Git,
 verification and where project knowledge lives. Use `cargo klarch` from
 the active feature checkout. For Rust changes also read
 [development](.knowledge-architect/development.md).
+
+GitHub integrates this project's changes. Before creating a new feature
+worktree, refresh the clean principal checkout on main with
+`git fetch origin main` followed by `git merge --ff-only origin/main`.
+If local main differs from origin/main afterwards, investigate before
+starting. A completed merge elsewhere can change both code and records.
 
 Before working on a release, a new published crate or a placeholder
 removal, read [release instructions](.knowledge-architect/release.md).
@@ -115,16 +115,24 @@ what you have learned.
 | Guidance | Choose techniques that suit the work. A reviewer might try to reproduce a suspected defect. |
 | Capability | Choose a tool when it helps. If you use it, follow its operating conditions. |
 
-## Before starting concurrent work
+## Before editing
 
-If this project integrates changes by advancing local main, use one
-shared principal checkout. Give each concurrent session a separate
-feature worktree linked to it. Take turns integrating changes on main.
+Keep the principal checkout available for other sessions. Each task
+needs its own working files, index and branch.
 
-**Local integration is safe only while everyone shares that checkout.**
-A second clone has its own main, even on the same machine. If development
-will proceed concurrently from different principal checkouts, agree on
-a shared integration procedure with the owner before starting.
+Use the feature worktree assigned to this task. If you need a new one,
+run `cargo klarch worktree feature <branch> --at main` from the principal
+checkout. This requires an initial commit. For a new repository, follow
+[setup](.knowledge-architect/handbook/references/setup.md) first.
+
+Work in the directory printed on the first line. Make edits and commits,
+run checks and dispatch workers from that directory.
+
+**If this project integrates changes locally**, concurrent development
+is safe only when everyone shares one principal checkout and its linked
+worktrees. Independent clones have independent branches, even on the
+same machine. Agree on a shared integration point with the owner before
+starting concurrent development across clones.
 
 ## Essential responsibilities across activities
 
@@ -214,6 +222,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 ## Methods
 
 - [author](.knowledge-architect/handbook/methods/author.md) — Use when proposing, writing or reviewing agent instructions, including additions, worker briefs and changes arising from audits or retrospectives.
+- [contribute](.knowledge-architect/handbook/methods/contribute.md) — Use when preparing a contribution for independent review or integration.
 - [design](.knowledge-architect/handbook/methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
 - [implement](.knowledge-architect/handbook/methods/implement.md) — Use when making and verifying changes to code or documentation.
 - [investigate](.knowledge-architect/handbook/methods/investigate.md) — Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change.

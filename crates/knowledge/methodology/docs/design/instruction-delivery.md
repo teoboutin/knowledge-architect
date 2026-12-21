@@ -98,6 +98,54 @@ and size because a short source can reproduce a large fragment many
 times. Preserve fenced examples literally. An example demonstrating a
 maintenance comment or substitution must survive its own assembly.
 
+### Replace a procedure without giving contributors two incompatible instructions `##procedure-replacement`
+
+#### Why an addition can arrive too late
+
+A project integrating through a host may require a pull request before
+main moves. A reader following local integration could already have
+advanced main before reaching an appended exception. At the same time
+the project may want exactly the usual way of starting work. Preserve
+the common workflow across projects (`goal@common-development-workflow`)
+by replacing one whole procedure at a time.
+
+| Choice | What can vary | What remains shared |
+| --- | --- | --- |
+| Concurrent work | How to obtain a task's checkout | Other sessions can start here and work independently. |
+| Integration | Which base and checks establish readiness, where and how changes land and how to clean up | Verify before final review, cover the actual result, respect delegated authority and establish the outcome before retirement. |
+
+#### Where a contributor needs the distinction
+
+Give isolation instructions before the first edit. Two branches alone
+still leave concurrent sessions sharing working files and an index.
+Linked worktrees let a session keep its build and changes separate.
+Assume setup has established the first commit and target ignore rule.
+
+A new project can start with one contributor and no remote or CI.
+Use local main for integration in that setting. Warn at entry about
+the limit of this default. Separate clones on one machine can accept
+divergent changes just as easily as clones on different machines.
+Linked worktrees share main but another session can advance it during
+review. Check the base before final review to avoid reviewing work
+about to change. Check again at integration and fast-forward only.
+A rebase can invalidate a review even when the conflict looks mechanical.
+A failed push may leave integration complete locally and publication
+uncertain. Preserve the contribution until the outcome is known.
+
+#### Keep local changes deliberate
+
+The bundle declares replaceable names separately from private helpers.
+A project opts in by name. Resolve its procedure with project helpers
+and then assemble at the shared destination so links and commands refer
+to the delivered page. Reject unknown replacements. A spelling mistake
+could otherwise silently restore the procedure the project must avoid.
+
+Keep occasions and shared responsibilities outside the replaceable text.
+Per-step switches could mix assumptions about who advances main and which
+revision was verified. Replacing the whole procedure costs the project
+upstream improvements to that text. Use an addition for an extra check
+when the original instructions still apply.
+
 ### Preserve the configured workflow across environments `##configured-workflow`
 
 Apply the project's pinned methodology together with its additions.

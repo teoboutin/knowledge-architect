@@ -269,6 +269,15 @@
   Give readers following a design citation its local introductions and
   the map location.
 
+#### knowledge-architect-methodology
+
+- minor: Use the Contribute method before final review
+  and integration. The defaults use feature worktrees and local main.
+  Replace either procedure in the project handbook catalog with
+  `[replace]` and the key `concurrent-work` or `integration`. See the
+  handbook maintenance reference for an example. Projects merging on a
+  host should replace local integration before adopting this edition.
+
 ### Workflow
 
 #### knowledge-architect-methodology

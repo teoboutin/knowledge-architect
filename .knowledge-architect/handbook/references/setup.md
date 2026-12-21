@@ -98,6 +98,18 @@ even on one machine. For concurrent development from several clones,
 agree on a common integration point and adapt the checks and project
 instructions before starting.
 
+### Check the contribution procedures
+
+Read the generated AGENTS.md and [Contribute](../methods/contribute.md).
+Try the worktree command after the first commit. It requires Git to
+ignore the root target/ directory in both checkouts. For a Cargo build
+directory, include /target/ in the committed .gitignore.
+
+A documentation-only installation provides neither the maintenance
+crate nor its gates. Check the actual verification command in a feature
+worktree. If the project uses different procedures, [replace the relevant
+instructions](../references/handbook.md) before relying on them.
+
 ### Choose the project command and authority
 
 Choose the actual command with `--command`. Inspect existing paths and
@@ -142,6 +154,11 @@ add a native entry pointing to it, such as an `@AGENTS.md` import in
 CLAUDE.md for Claude Code. Avoid loading the introduction twice.
 
 ## Upgrade deliberately
+
+Compare the generated checkout and integration procedures with the
+project's actual workflow. If a host receives changes, replace local
+integration before anyone follows the new edition. Check what starting
+revision a fresh task will see after a merge on the host.
 
 Read intervening migration notes. Check which consumers, generated files
 and old data are affected. Align the executable, project pin, maintenance

@@ -20,7 +20,7 @@ instructions between sections:
   `design@knowledge-architect@ci-trigger-shape` and `design@knowledge-architect@no-operation-loses-content`;
 - point 2, the bullet "While uncommitted changes exist in the tree", which restates
   `design@knowledge-architect@history-edited-only-with-a-clean-tree`;
-- point 5, the bullet on what a rebase merge gives main, which restates
+- point 1, the bullet on what a rebase merge gives main, which restates
   `design@knowledge-architect@no-branch-sha-is-cited` and
   `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`.
 
