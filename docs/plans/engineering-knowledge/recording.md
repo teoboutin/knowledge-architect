@@ -176,7 +176,7 @@ and the reasons for preserving understanding in
 `design@knowledge@preserving-understanding`. The two areas now have
 separate entries in the project knowledge overview. The existing subjects
 on engineering explanations, grounding and custom registers moved with
-the comparison. Their arguments still need examination.
+the comparison. Q1304–1309 below revisit their arguments.
 
 Compare the [history investigation](material/recording/recovery/accounts-history.md)
 with the [transcript investigation](material/recording/recovery/accounts-transcript.md).
@@ -231,6 +231,162 @@ advice. See `issue@model@the-refusal-of-a-plan-file-by-its-path-names-no-relativ
 Retiring an example, settling an issue and preserving an explanation are
 independent choices. Apply the same reasoning when work stops without
 landing, while its evidence is still easy to find.
+
+### Which question does each explanation answer?
+
+Q1304–1309. Compare the three existing subjects in
+`design-area@knowledge@project-knowledge/kinds-of-account` with Q102,
+Q879–882, Q980–998 and the two collections in
+[the foundations trial](recording-foundations.md).
+
+#### One practical departure from a numerical method
+
+Suppose a solver substitutes another approximation near a boundary.
+Who needs to learn that fact, and what would they do differently?
+
+| Reader | What needs explaining | What could change independently? |
+| --- | --- | --- |
+| Scientist interpreting a result | What method this release actually uses, where it departs from the idealisation and how that affects interpretation | A correction to the user account can be needed even when the code stays the same. |
+| Engineer replacing the solver | Which difficulty motivated the substitution and why the tradeoff was acceptable | A new implementation could remove the difficulty. |
+| Investigator extending the validation | What the comparison measured, on which cases and with what limits | New evidence can narrow confidence in the approximation without changing the algorithm. |
+
+The distinction is between uses of a fact. Assigning the whole topic
+of approximations to engineering design could hide one from a scientist.
+A game team can maintain the intended experience ahead of delivery.
+A numerical reference used to interpret results must distinguish a
+proposed method from what a particular version computes. A custom
+register can support either purpose. Ask which claim its readers expect
+and make the connection to the implementation explicit where it matters.
+Compare `goal@publish-documentation`.
+
+#### What a reader receives when an argument uses evidence
+
+At “Explain what survives an undertaking and what each account establishes”,
+a text search for grounding citations in tracked design Markdown under
+docs/design found 60 matching lines and none with a reliance marker.
+This counts lines, including illustrations. It cannot establish how
+many declarations are missing. The survey conversion preceded the
+delivery of grounding qualifications in queries.
+
+Try `cargo klarch show grounding@transcript@codex-history-discovery`.
+The four incoming passages include two very different uses of the same
+finding. The choice of a local history source in
+`design@transcript@codex-history-source` merits reconsideration if the
+protocol now preserves those relationships. The argument for giving
+evidence a discoverable home in `design@knowledge@grounding-subjects`
+would still hold if we chose a different example.
+
+In a temporary edit, declare direct reliance on that finding in the
+Transcript subject and show the subject again. The lookup adds the
+finding title, source and qualification “One installation with Codex
+CLI 0.177.4”. The checker passed. We reverted the trial before discussing
+whether to keep the declaration and where to teach its effect. The detailed grounding reference
+already explains it to writers of evidence. A designer using an existing
+finding may have no reason to consult that reference.
+
+#### What the history and conversation add
+
+Read the [Git investigation](material/recording/recovery/boundaries-history.md)
+and [conversation investigation](material/recording/recovery/boundaries-transcript.md)
+as leads. Both refer to the record before the following corrections.
+
+- **Design.** Try recovering the original motivation separately from
+  explaining today's justification. Either can be unknown. Separating
+  problem and solution into registers would often require the reader to
+  reconstruct the argument from both. Compare the seven disputes in
+  `grounding@methodology@workflow-probes` with the file walk split in
+  4bf81694d. Callers used different parts of the old account. That is
+  evidence for splitting even though the number of decisions alone
+  tells us little. The measurements in the fewer-review-rounds plan
+  at 28ca67dcc cannot establish what caused all the review effort.
+- **Grounding.** Q956–959 include internal observations, testimony and
+  clearly attributed interpretations. Ask what is supported, what
+  remains a hypothesis and what the project chooses to rely on.
+  Different parts of a survey can be checked on different dates. A
+  common verification date could mislead. Compare
+  `design@methodology@reuse-investigations`.
+- **Where evidence survives.** The retirement of agent-skills left
+  three passages pointing vaguely to a past investigation. The old
+  worktree report at v0.12.0 distinguishes a documentation reading
+  about naming from an observation about transcript fields. Restored
+  routes via `design@transcript@branch-sessions-by-git-branch-or-worktree`
+  and `design@worktree-pool@feature-worktrees-under-the-common-directory`.
+  Q1306 settled the recovery in Harnesses. No present-day
+  behaviour was measured. The Git and History survey openings described
+  the placement of their own measurements. Clarified those pointers
+  without assuming they imposed a general rule.
+- **Custom collections.** The finding recorded at b9f9d8e46 separated
+  a rule about tracking a value from a project's inference about who
+  can see it. Such readings can matter before the first code citation.
+  The old search selected a whole register by component. Compare the
+  optional discovery row and project investigation guidance today.
+  Discovering a register and knowing when to consult it are different
+  needs. Preserve the reason for the distinction without assuming
+  current discovery works as well as the old selection.
+- **Scope.** A parent component can maintain shared engineering design.
+  An independently useful reference work may be maintained by one
+  component. Subject registers give it navigation without requiring
+  a new anchor per topic. Use the existing file shape for entries with
+  regular fields. Defer extending semantic declarations to custom
+  subjects until there is an operation that needs their meaning.
+
+#### What should independent scrutiny catch?
+
+Q1304–1309 settled the three register boundaries. The owner raised
+two possible explanations for missing reliance. Earlier evidence may
+itself need repair, and neither the recording method nor the reviewer
+may have drawn enough attention to the consequences of using the model.
+The absence of declarations alone cannot distinguish these explanations.
+Check the finding, its qualifications and the argument itself during
+migration before deciding how they should be connected.
+
+At v0.12.0 the decision record reviewer explicitly examined placement,
+absence and splitting. The issue about citing items “where they bear”
+also describes things that reviewer could miss. Keep the specific duty
+to examine the structure against the recording method. Apply it in both
+directions. What information will a reader fail to discover? What will
+a declaration cause the reader to believe without grounds? See
+`design@methodology@review-axes`.
+
+The earlier trial is now a standing use. Opening
+`design@transcript@codex-history-source` delivers the single-installation
+qualification. A partition of Transcript design with bodies also
+distinguishes that premise from the historical Claude transcripts used
+by `design@transcript@branch-sessions-by-git-branch-or-worktree`.
+Opening `design@knowledge@grounding-subjects` brings neither condition
+as a premise. The example there illustrates the benefit of independent
+access to evidence. Keep that distinction when evaluating other uses.
+
+We recovered the documentation reading, main-session directory trials
+and branch observations in `grounding-area@harnesses@claude-worktrees`.
+This recovery preserves the scope of the older investigation. It does
+not measure today's harness. Follow the remaining leads on discovering
+custom collections when examining how newcomers find an explanation.
+
+#### Intermediate review of the first three areas
+
+Three Claude readers examined knowledge, delivered instructions and
+agreement with the owner through the initial register changes. The
+knowledge reviewer distinguished the placement tests used during
+pruning from the later admission rule. The transcript reviewer
+recovered the correction to the quick-fix census. See
+`grounding@methodology@record-pruning` and
+`design@knowledge@preserving-understanding`.
+
+Both the knowledge and instructions reviews questioned the evidence
+for permission prompts. Following a new declaration exposed a gap
+even though the citation resolved. Entering by a dedicated tool,
+changing directory in a shell and accessing files outside the checkout
+are different operations. We recovered the old entry and subagent
+observations, kept permission concerns qualified and brought the
+directory advice to the point of use. This experience cannot establish
+that the revised brief caused the findings.
+
+Keep the structural judgement available to a general reviewer examining
+record changes too. Ask whether the evidence itself supports reuse,
+including what a reader would learn from the titles alone. No count
+of tags measures this. When examining Finding an explanation, try
+reaching an uncited custom reading from an implementation task.
 
 ### Later divisions to try
 

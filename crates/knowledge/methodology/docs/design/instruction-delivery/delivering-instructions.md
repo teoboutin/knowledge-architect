@@ -246,6 +246,13 @@ still leave concurrent sessions sharing working files and an index.
 Linked worktrees let a session keep its build and changes separate.
 Assume setup has established the first commit and target ignore rule.
 
+A command can still run in the original checkout when dispatched
+alongside a directory change. The trials in
+`grounding@harnesses@claude-worktree-entry` found this even when
+subsequent calls inherited the change. Teach explicit placement at
+the point where the session obtains its directory. It also works
+when a tool starts each call in a fresh shell.
+
 A new project can start with one contributor and no remote or CI.
 Use local main for integration in that setting. Warn at entry about
 the limit of this default. Separate clones on one machine can accept

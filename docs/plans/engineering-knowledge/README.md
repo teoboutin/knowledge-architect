@@ -14,7 +14,7 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-### Recover the shared design · Q1294–1299
+### Recover the shared design · Q1294–1309
 
 The [structural migration](recording.md) is complete. Principles and
 operating assumptions live in design subjects. The two generated
@@ -23,7 +23,13 @@ collections give readers a way to consult them together.
 Start with the [initial areas and first historical case](recording.md#which-questions-bring-readers-to-knowledge).
 Foundations now covers authority and discovery. Check how contributors
 and reviewers return to the declarations during the Methodology pass.
-Continue with the remaining project knowledge, then methodological knowledge. Follow
+Preserving understanding and Kinds of account now cover what survives a
+change and how readers can use it. See [the reliance trial](recording.md#which-question-does-each-explanation-answer).
+As we migrate each area, examine the evidence and its limits as well
+as uses that could benefit from declaring reliance. Next examine Finding
+an explanation, including how a contributor discovers a custom register
+before any application cites it. Continue through the remaining project
+knowledge, then methodological knowledge. Follow
 the consequences into Methodology, Model, Check and Query. Reconsider
 the divisions as we recover the problems behind each choice.
 

@@ -218,8 +218,11 @@ run `cargo klarch worktree feature <branch> --at main` from the principal
 checkout. This requires an initial commit. For a new repository, follow
 [setup](.knowledge-architect/handbook/references/setup.md) first.
 
-Work in the directory printed on the first line. Make edits and commits,
-run checks and dispatch workers from that directory.
+Make edits and commits, run checks and dispatch workers in the directory
+printed on the first line. A separate call sent alongside a directory
+change can still run in the original checkout. For example, set the
+working directory on the call itself or change into it within the
+same command.
 
 **If this project integrates changes locally**, concurrent development
 is safe only when everyone shares one principal checkout and its linked

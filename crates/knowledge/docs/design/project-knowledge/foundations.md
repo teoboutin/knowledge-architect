@@ -8,11 +8,12 @@ or ask the owner to reconsider?
 
 ### What treating a choice as a goal can hide
 
-The owner has seen agents work around a troublesome requirement without
-ever asking whether the project still needs it. A contributor asked to
-satisfy a goal has good reason to discard proposals that conflict with
-it. The owner may never hear about the alternative that would have
-made them question the goal.
+The owner recalls agents asking whether to reopen a goal when an
+explicit request conflicted with it. A contributor instructed to
+satisfy the goal has good reason to discard conflicting alternatives
+before raising them. Without a request that exposes the conflict, the
+owner may never hear about the idea that would have made them question
+the goal.
 
 Consider our focus on Rust. Supporting Rust projects matters to the
 owner. Refusing to support every other language is a different commitment.

@@ -62,11 +62,18 @@ There is a cost to keeping explanations too. Incidental choices compete
 with consequential ones in searches. An explanation that nobody thinks
 to revisit can keep directing work long after its premise has changed.
 
-We tried admitting only knowledge a developer needed and could not
-cheaply derive. In our pruning passes readers interpreted the tests
-differently. Much of the material moved elsewhere. Review recovered
-reasons lost in those moves. A shorter register can leave a reader
-with more to reconstruct and more places to search.
+Our pruning passes tested where reasons belonged. Much of the material
+moved elsewhere. Review recovered reasons lost in those moves. A shorter
+register can leave a reader with more to reconstruct and more places to
+search. See `grounding@methodology@record-pruning` for what the passes
+actually examined.
+
+We later tried limiting the record to knowledge developers needed and
+could not cheaply derive. Comparing the cost of one useful reading with
+reconstruction misses the cost of all the unnecessary readings. The
+owner questioned whether a session could estimate how often those
+would occur. Even an accurate estimate would leave the risk of missing
+the concern altogether.
 
 Ask what judgement the explanation would help someone make and how
 they would find it when facing that choice. If several useful answers
@@ -88,6 +95,14 @@ meant a layout common to all adopting projects. Finding one candidate
 could not establish which meaning the author intended. That observation
 still matters to someone proposing a similar inference, even though we
 never built the proposed repair.
+
+The investigation initially identified seven apparent wrong matches.
+After the owner questioned the classification, four remained, all here
+in passages about other projects' layouts. The investigators found none
+in Thaum's 42 single-candidate file findings. This establishes a possible
+ambiguity. It gives little reason to expect it frequently in an adopting
+project. The owner cautioned against letting our unusual need to describe
+the checker itself determine its design for everyone.
 
 Decide separately what reasoning still informs work, which measurements
 remain applicable and what someone investigating the original exchange
