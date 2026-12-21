@@ -648,8 +648,16 @@ improving during work from examining a pattern across experiences.
 Remember useful practices as well as difficulties. Avoid requiring a
 separate report for every task.
 
-Other follow-up questions concern the general lesson behind local
-test scratch conventions and when an unanswered suggestion keeps a
-local merge waiting. Revisit chapter boundaries in Author and Design
+### Test resources · Q1291
+
+Teach the reasoning in Implementation. See `design@methodology@test-resources`.
+Keep `principle@test-scratch-lifetime` for the workspace's concrete
+conventions and the limits of its lint. Reassess the need for a
+separate principle after trying the shared guidance.
+
+### Still open
+
+Clarify when an unanswered suggestion keeps integration here waiting.
+Revisit chapter boundaries in Author and Design
 if direct reads prove unreliable. A shell preview already truncates
 both. Keep the guidance to check that the full chapter arrived.
