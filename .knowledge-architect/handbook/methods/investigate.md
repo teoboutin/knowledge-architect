@@ -62,6 +62,22 @@ headings that reveal concerns hidden by a subject's title. Grounding
 and custom subject inventories show only titles within each area.
 Open plausible subjects before ruling them out.
 
+A design can record agreed behaviour that nobody has built yet. For an
+ordinary change, the relevant subjects tell you about the gaps that
+matter, including those of premises they declare. Look across the project
+when the question itself is what remains to be done.
+
+| When you are | What the list can show |
+| --- | --- |
+| Planning work or ordering a roadmap | Agreed changes that could come first or that the work would build on |
+| Auditing the record | Marks nobody narrowed after the work landed |
+| Preparing a release | Limitations users may need to hear about |
+
+Try `cargo klarch show 'register@*@design' --tag implementation-gap`.
+Add `--bodies` to read the subjects, or name one component or area.
+A listed gap has no priority or owner by itself. Check for an issue or
+a plan. An unmarked limitation will be missing from the list.
+
 For conventions shared across a collection, check its introductions.
 An area with no subjects contributes nothing to an entry count or
 a division of subjects among investigators.

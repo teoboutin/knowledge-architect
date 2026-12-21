@@ -278,11 +278,14 @@ it as understanding develops.
 
 Give a principle or assumption that already applies a
 [maintained home](../methods/record.md) while the reasons are fresh.
-Keep intended behaviour in the plan while it awaits implementation.
-For example, the project may already require preservation of original
-samples while the proposed importer exists only on paper. Prepare its
-design account alongside the implementation and check what actually
-holds before integration.
+Keep a proposal in the plan while it is open. Once you agree, you can
+record the design before anyone implements it. For example, the project
+may settle how an importer preserves original samples while the importer
+exists only on paper. Say what callers can use today and
+[mark the difference](../methods/record.md#when-the-design-runs-ahead-of-the-software).
+Then someone designing a related command can follow the decision without
+mistaking it for existing behaviour. Agree separately whether anyone
+will build it.
 
 When the solution changes, recover the difficulty each part addressed.
 Which difficulties still arise? Which disappeared with the old approach?

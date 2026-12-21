@@ -272,7 +272,7 @@ What might they mistakenly believe?
 
 | Situation | What to try |
 | --- | --- |
-| Unimplemented intention | If nobody needs a proposed command yet, keep the idea in a plan or [issue](../methods/record.md) if worth pursuing. What would registering a command that always refuses accomplish today? |
+| Unimplemented intention | If nobody needs a proposed command yet, keep the idea in a plan or [issue](../methods/record.md) if worth pursuing. Record an agreed design with its [implementation gap](../methods/record.md#when-the-design-runs-ahead-of-the-software) marked. What would registering a command that always refuses accomplish today? |
 | Established structure | If stage order already matters, make it observable and check the order. |
 | Transitional mechanism | Try the adapter with the consumer that still needs it. Check what would allow removal. |
 | Protective behaviour | If a scan skips unreadable files, let callers distinguish a partial inventory from a complete one. Refuse an operation that needs a complete inventory when you cannot supply it. |

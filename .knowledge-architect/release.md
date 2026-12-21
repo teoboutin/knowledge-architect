@@ -55,6 +55,10 @@ use Implementation and the repository guide.
    `design@<anchor>@<id>` or `goal@<id>`, or paths and register homes every
    conforming project has, such as `register@goal`. Distinguish source comments,
    tests and migration input from delivered instructions.
+   Read the known gaps with
+   `cargo klarch show 'register@*@design' --tag implementation-gap`. Check that
+   the shared text and the changelogs promise nothing these passages say is
+   missing. A gap alone does not hold a release.
 5. Check every handoff. Compare methods and commands with `AGENTS.md` and `cargo klarch --help`,
    `cargo klarch --help` and each command's help. Check MCP tool names against the
    server's tools list. Check crate names against the workspace inventory. Every required
