@@ -136,6 +136,15 @@ can hide an earlier failure. Where the shell supports it, configure
 the harness to enable `set -o pipefail` in each shell. Try the same
 example in a fresh invocation and check for a nonzero status.
 
+For example, for a harness starting Bash, try passing the environment
+variable `SHELLOPTS=pipefail` to the new shell. In a Claude Code project
+using .claude/settings.json, the corresponding setting is
+`{"env": {"SHELLOPTS": "pipefail"}}`. Merge it with existing settings.
+Test managed workers separately. They may start without project settings.
+
+A filter such as `head` can exit early, causing the producer to receive
+a broken pipe. With pipefail this can look like a failed check.
+
 A tool may still refuse a pipe, and a filter can hide diagnostics.
 To inspect a long report, redirect output to a regular file, check
 the command's status, then read the file.

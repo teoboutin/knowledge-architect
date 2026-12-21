@@ -46,7 +46,10 @@ of knowledge and its children to try [recovering reasoning from
 history](investigation.md).
 
 The activity documents link their first independent challenges.
-Start with Implementation. The investigation and review questions below
+The first pass through Implementation now includes the relocation of
+local Rust guidance following Q1200. For the register work, include
+`principle@test-scratch-lifetime` in the migration inventory.
+The investigation and review questions below
 are earlier examples to revisit if a change affects those chapters.
 
 | Start here | Try this question first | Later discussion |
