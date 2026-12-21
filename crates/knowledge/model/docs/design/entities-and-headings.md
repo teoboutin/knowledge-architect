@@ -276,7 +276,7 @@ pointer written in an older form with an `@`, as `<anchor>@<path>`, stops being 
 nothing saying so; the older form with no `@`, a slug with a hash sign, is read by no check, per
 `design@check@hash-slug-span-read-by-no-lint`. A silent false negative passes a tree that does not
 conform, against `design@check@meaning-of-a-pass`: a tree that passes the checker conforms to
-the reference grammar in the texts the checker reads, save what a declaration switches off. The
-frozen files of a harvested slice are none of those texts: they leave the walk, and are parsed for
-their definitions alone, per `design@model@a-harvested-slice-is-frozen`. The
+the reference grammar in the texts the checker reads, save what a declaration switches off. A plan's supporting
+material supplies neither definitions nor references to this check.
+See `design@model@a-harvested-slice-is-frozen`. The
 candidate rule that bounds this is `design@model@at-span-candidate-rule`.

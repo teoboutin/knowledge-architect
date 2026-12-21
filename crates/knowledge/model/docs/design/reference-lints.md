@@ -98,8 +98,8 @@ brackets, which the tokenizer does not record. A file the manifest declares cita
 spans at its level, per `design@check@citation-free-paths`: at the level `all` no span is resolved,
 since every span that parses as a reference is a finding there; at the level `entries` a span is
 refused where it names an entry or an anchor of the project, and takes the level's finding alone,
-and a span the level admits is resolved as anywhere else. The frozen files of a harvested slice leave the walk,
-and are parsed for their definitions alone, per `design@model@a-harvested-slice-is-frozen`. A string literal bound to a name in Rust yields no
+and a span the level admits is resolved as anywhere else. Plan material lies outside
+the walk. See `design@model@a-harvested-slice-is-frozen`. A string literal bound to a name in Rust yields no
 reference, per `design@model@grammars-not-prefixes`.
 
 ## A historical harness kind is cited with no anchor `subject:harness-kinds-cited-without-anchor`
