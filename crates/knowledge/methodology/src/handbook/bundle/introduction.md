@@ -40,9 +40,9 @@ starting concurrent development across clones.
 
 Commit frequently on your working branch. A checkpoint lets you
 return to a trial or share an exact revision for review. Before
-integration, [prepare the history](handbook:methods/contribute.md)
-so others can follow the changes. Preserve historical work documents
-through any rewrite.
+integration, consider whether others could follow the changes more
+easily with a [different grouping](handbook:methods/contribute.md).
+Preserve historical work documents through any rewrite.
 
 %% See `design@methodology@review-axes`.
 ## When to seek another perspective

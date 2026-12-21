@@ -140,11 +140,22 @@ a trivial repair. The owner reports that routinely loading substantial
 instructions worked well in earlier Claude sessions. That experience
 supports trying this scope here, with no assurance about other readers.
 
+General engineering competence can produce a plausible reason for an
+existing mechanism. Several reasons may fit it equally well and imply
+different choices when the mechanism changes. The owner reports losing
+important reasoning across two refactors here. For example, a shorter
+method can keep every action yet lose the example that taught someone
+when to question the action. By the time the replacement works, the
+occasion to notice that loss may have passed. This is why Recording
+belongs alongside investigation and design from the outset.
+
 Evaluate the cumulative cost separately from whether a reader receives
 one chapter intact. A session can have ample space and still lose the
 middle of a tool result. After compaction a summary can retain the
 decision while losing the example that shows when to reopen it.
-Restore missing methods and reuse complete current readings.
+Restore missing methods and reuse complete current readings. See
+`grounding@methodology@handbook-file-reads` for the measured cost
+and the limits of transcript evidence.
 
 ### How does someone recognise which chapter to open? `##method-occasions`
 
