@@ -2612,6 +2612,8 @@ fn show_child_entry() {
     let command = knowledge_architect::cli::Command::Show(knowledge_architect::cli::ShowArgs {
         reference: reference.to_string(),
         without_supplement: false,
+        tag: None,
+        bodies: false,
     });
     let code =
         knowledge_architect::cli::run(command, &manifest, &dirs, &mut []).expect("show runs");

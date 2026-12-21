@@ -18,8 +18,9 @@ use std::process::ExitCode;
 use clap::{Args, Subcommand};
 
 use knowledge_architect_model::changelog::Version;
+use knowledge_architect_model::table::DesignTag;
 use knowledge_architect_query::{
-    self as query, ChangelogRequest, IssuesFilter, TripwiresFilter, VersionRange,
+    self as query, ChangelogRequest, IssuesFilter, ShowView, TripwiresFilter, VersionRange,
 };
 
 use crate::check::commands::{self, CheckMode, IndexMode};
@@ -408,6 +409,32 @@ pub struct ShowArgs {
     /// `path`, `register`, `planned` or harness reference print as without the option.
     #[arg(long)]
     pub without_supplement: bool,
+    /// List the headings carrying this tag, with their subjects. Give a design register, such as
+    /// `register@*@design` for every component, or a design area, which includes the areas nested
+    /// in it. Exits 1 when no heading matches.
+    #[arg(long, value_name = "TAG", value_parser = design_tag(), conflicts_with = "without_supplement")]
+    pub tag: Option<DesignTag>,
+    /// Follow the outline with each matching subject whole, once, and the introductions it needs.
+    #[arg(long, requires = "tag")]
+    pub bodies: bool,
+}
+
+/// Offer the tags the model knows, so `--help` and the refusal list them.
+fn design_tag() -> impl clap::builder::TypedValueParser<Value = DesignTag> {
+    use clap::builder::TypedValueParser;
+    clap::builder::PossibleValuesParser::new(DesignTag::ALL.map(DesignTag::name))
+        .try_map(|name| DesignTag::named(&name).ok_or("unknown design tag"))
+}
+
+/// What `show` delivers, or a refusal of options that exclude each other.
+fn show_view(args: &ShowArgs) -> Result<ShowView, String> {
+    match (args.tag, args.bodies, args.without_supplement) {
+        (Some(_), _, true) => Err("`--tag` and `--without-supplement` exclude each other".into()),
+        (None, true, _) => Err("`--bodies` needs `--tag`".into()),
+        (Some(tag), bodies, false) => Ok(ShowView::Tagged { tag, bodies }),
+        (None, false, true) => Ok(ShowView::WithoutSupplement),
+        (None, false, false) => Ok(ShowView::Whole),
+    }
 }
 
 /// The arguments of `issues`.
@@ -449,7 +476,8 @@ pub struct TripwiresArgs {
 ///
 /// Returns a could-not-run message, which the caller prints before it exits 2. Refused before any
 /// extension runs: a value holding a combination the command refuses, such as `check` with both
-/// `fix` and `staged`, `changelog` with a `to` not above its `from`, or
+/// `fix` and `staged`, `changelog` with a `to` not above its `from`,
+/// `show` with `tag` and `without_supplement` or with `bodies` alone,
 /// `transcript show` with both `from` and `from_line`, or with both `to` and `to_line`,
 /// `worktree take` with an agent outside the pool's words, or `worktree release` with both a take
 /// id and `force` or with neither. Then `Command::Init`, which goes to [`init`], and every could-not-run of the
@@ -469,6 +497,7 @@ pub fn run(
         }
         Command::Check(args) => drop(check_mode(args)?),
         Command::Changelog(args) => drop(changelog_request(args)?),
+        Command::Show(args) => drop(show_view(args)?),
         Command::Worktree(args) => drop(args.verb.typed()?),
         Command::History(args) => drop(args.verb.typed()?),
         Command::Transcript(TranscriptArgs {
@@ -512,9 +541,12 @@ pub fn run(
                     .map(|report| commands::render(&commands::Outcome::Registers(report)))
             }
         },
-        Command::Show(args) => capture::query(manifest.root(), || {
-            query::show(manifest, &args.reference, args.without_supplement, checker)
-        }),
+        Command::Show(args) => {
+            let view = show_view(&args)?;
+            capture::query(manifest.root(), || {
+                query::show(manifest, &args.reference, view, checker)
+            })
+        }
         Command::Id(args) => {
             capture::query(manifest.root(), || query::id(manifest, &args.ids, checker))
         }
@@ -941,6 +973,57 @@ mod tests {
             fix: true,
             staged: true,
         }));
+    }
+
+    /// The claim: `run` refuses a `ShowArgs` whose options exclude each other, as parsing does.
+    #[test]
+    fn show_refuses_the_same_combinations_parsed_or_built() {
+        use clap::Parser;
+        #[derive(Parser)]
+        struct Line {
+            #[command(flatten)]
+            args: ShowArgs,
+        }
+        for (options, tag, bodies, without_supplement, expected) in [
+            (&["--bodies"][..], None, true, false, Err("needs `--tag`")),
+            (
+                &["--tag", "warning", "--without-supplement"],
+                Some(DesignTag::Warning),
+                false,
+                true,
+                Err("exclude each other"),
+            ),
+            (
+                &["--tag", "implementation-gap", "--bodies"],
+                Some(DesignTag::ImplementationGap),
+                true,
+                false,
+                Ok(ShowView::Tagged {
+                    tag: DesignTag::ImplementationGap,
+                    bodies: true,
+                }),
+            ),
+        ] {
+            let args = || ShowArgs {
+                reference: "register@*@design".into(),
+                without_supplement,
+                tag,
+                bodies,
+            };
+            let line = ["show", "register@*@design"].iter().chain(options);
+            let parsed = Line::try_parse_from(line);
+            match expected {
+                Ok(view) => {
+                    assert_eq!(show_view(&args()), Ok(view));
+                    assert_eq!(show_view(&parsed.unwrap().args), Ok(view));
+                }
+                Err(reason) => {
+                    refused_by_run_saying(Command::Show(args()), reason);
+                    assert!(parsed.is_err(), "{options:?}");
+                }
+            }
+        }
+        assert!(Line::try_parse_from(["show", "x", "--tag", "alternative"]).is_err());
     }
 
     /// The claim: `run` refuses a `TranscriptShowArgs` holding both starts, which clap refuses while

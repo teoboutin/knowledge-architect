@@ -1,22 +1,45 @@
-//! Show an entry and inbound references, optionally abbreviating an issue supplement.
+//! Show an entry and inbound references, optionally abbreviating an issue supplement,
+//! or the design headings carrying a tag.
 
 use std::path::Path;
 use std::process::ExitCode;
 
 use crate::model::slashed;
 use crate::model::table::{
-    spelled, Anchors, Candidate, DeclarationKind, Entities, Foundations, RegisterInventory,
-    EVERY_ANCHOR,
+    spelled, Anchors, Candidate, DeclarationKind, DesignTag, Entities, Foundations, Kind,
+    RegisterInventory, EVERY_ANCHOR,
 };
 use crate::output::outln;
+use crate::partition::{collection, Item};
+use crate::tagged::{self, Scope};
 use crate::Manifest;
 
-/// One recorded entry, whole, and every reference to it; with `without_supplement`, an issue
+/// What to deliver for a reference.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShowView {
+    /// The entry whole, or the inventory of a register.
+    Whole,
+    /// An issue up to its supplement, and any other entry whole.
+    WithoutSupplement,
+    /// The headings carrying a tag within a design register or area.
+    Tagged {
+        /// The tag to look for.
+        tag: DesignTag,
+        /// Follow the outline with each matching subject whole.
+        bodies: bool,
+    },
+}
+
+/// One recorded entry, whole, and every reference to it; with [`ShowView::WithoutSupplement`], an issue
 /// entry up to its `## Supplement`, followed by one line in its place: the words it omits, every
 /// reference they hold, and the command that prints the entry whole.
 ///
-/// `without_supplement` changes only a register entry that carries a supplement: an entry reached
+/// That view changes only a register entry that carries a supplement: an entry reached
 /// by its path, or of another kind, prints whole.
+///
+/// [`ShowView::Tagged`] answers a different question, over `register@<component>@design`,
+/// `register@*@design` or `design-area@<component>@<path>`: which headings carry the tag. Finding
+/// none exits 1, as a listing with no row does. It lists no incoming references.
 ///
 /// **The two failure codes are different questions**, per `design@cli@exit-code-ladder`: an argument
 /// that is not reference-shaped could not be run and exits 2, and a reference the grammar accepts
@@ -29,7 +52,8 @@ use crate::Manifest;
 ///
 /// - the project cannot be read: its root cannot be resolved, or git cannot list it;
 /// - `reference` is not reference-shaped: malformed, an anchor where the kind goes, or no
-///   reference at all, the message saying why.
+///   reference at all, the message saying why;
+/// - a tag is asked of anything but a design register or area, or a register it covers needs repair.
 ///
 /// # Panics
 ///
@@ -39,7 +63,7 @@ use crate::Manifest;
 pub fn show(
     manifest: &Manifest,
     reference: &str,
-    without_supplement: bool,
+    view: ShowView,
     checker: &[&Path],
 ) -> Result<ExitCode, String> {
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
@@ -49,6 +73,9 @@ pub fn show(
         .into_iter()
         .find(|k| k.selector() == reference)
     {
+        if matches!(view, ShowView::Tagged { .. }) {
+            return Err(unsupported_selection(reference));
+        }
         let entities = Entities::build(&model, &anchors);
         let readings = Foundations::read(&anchors, &entities)?;
         outln!(
@@ -87,8 +114,18 @@ pub fn show(
         }
     };
 
-    let key = (kind.clone(), anchor.to_owned(), id.to_owned());
     let entities = Entities::build(&model, &anchors);
+    if let ShowView::Tagged { tag, bodies } = view {
+        return show_tagged(
+            &anchors,
+            &entities,
+            (&kind, anchor, id),
+            reference,
+            tag,
+            bodies,
+        );
+    }
+    let key = (kind.clone(), anchor.to_owned(), id.to_owned());
     let index = crate::ReverseIndex::build(&model, &anchors, &entities);
     let mut found = false;
     if let Some(declaration) = DeclarationKind::named(kind.name()) {
@@ -102,9 +139,8 @@ pub fn show(
         if let Some(mut reading) = readings.passage(declaration, id) {
             if let Some(site) = entities.sites(&kind, anchor, id).first() {
                 let owner = anchors.owning(&site.file);
-                let uses =
-                    crate::subjects::declaration_grounding(&entities, &owner.name, kind.name(), id);
-                crate::subjects::append_grounding(&mut reading, uses.iter());
+                let uses = crate::premises::of_declaration(&entities, &owner.name, kind.name(), id);
+                crate::premises::append(&mut reading, uses.iter());
             }
             outln!("{}", reading.trim_end());
             found = true;
@@ -288,7 +324,7 @@ pub fn show(
             .into_iter()
             .find(|r| r.anchor == anchor && r.id == id)
         {
-            let body = if without_supplement {
+            let body = if view == ShowView::WithoutSupplement {
                 body_without_supplement(reference, &record, manifest.command())
             } else {
                 record.body.trim_end().to_string()
@@ -297,8 +333,14 @@ pub fn show(
                 let mut parts: Vec<_> = row.context.iter().map(|s| s.as_ref()).collect();
                 parts.push(&body);
                 let mut text = parts.join("\n\n");
-                let uses = crate::subjects::grounding(&entities, anchor, register, row);
-                crate::subjects::append_grounding(&mut text, uses.iter());
+                // A leaf area delivers its subjects whole, so their premises
+                // travel with it as they do with each subject alone.
+                let uses: Vec<_> = rows
+                    .iter()
+                    .filter(|r| r.site == row.site || (row.body.is_none() && r.area == row.id))
+                    .flat_map(|r| crate::premises::of_subject(&entities, anchor, register, r))
+                    .collect();
+                crate::premises::append(&mut text, uses.iter());
                 text
             } else {
                 body
@@ -314,6 +356,69 @@ pub fn show(
 
     let incoming = index.lookup(&key);
     outln!("\n{}", crate::reverse::render(&incoming));
+    Ok(ExitCode::SUCCESS)
+}
+
+fn unsupported_selection(reference: &str) -> String {
+    format!(
+        "{reference} is neither a design register nor a design area, where a tag can select \
+         headings. Use register@<component>@design, register@*@design or \
+         design-area@<component>@<path>"
+    )
+}
+
+/// The headings carrying `tag` in the design register or area the reference names.
+fn show_tagged(
+    anchors: &Anchors,
+    entities: &Entities,
+    (kind, anchor, id): (&Kind, &str, &str),
+    reference: &str,
+    tag: DesignTag,
+    bodies: bool,
+) -> Result<ExitCode, String> {
+    let scope = if kind.is_register() && id == "design" {
+        if let Err(cause) = crate::model::resolve::register(anchor, id, anchors) {
+            let (what, action) = cause.texts(reference);
+            outln!("{reference} resolves to nothing: {what}");
+            outln!("  → {action}");
+            return Ok(ExitCode::FAILURE);
+        }
+        Scope::Registers(
+            anchors
+                .all()
+                .iter()
+                .filter(|a| (anchor == EVERY_ANCHOR && a.is_component) || a.name == anchor)
+                .map(|a| a.name.as_str())
+                .collect(),
+        )
+    } else if anchors
+        .registers()
+        .area_register(kind.name())
+        .is_some_and(|r| r.name == "design")
+    {
+        Scope::Area {
+            component: anchor,
+            path: id,
+        }
+    } else {
+        return Err(unsupported_selection(reference));
+    };
+    let Some(selection) = tagged::select(entities, &scope, tag)? else {
+        outln!("{reference} resolves to nothing");
+        return Ok(ExitCode::FAILURE);
+    };
+    outln!("{}", tagged::render(&selection, reference, tag).trim_end());
+    if selection.subjects.is_empty() {
+        return Ok(ExitCode::FAILURE);
+    }
+    if bodies {
+        let items: Vec<_> = selection
+            .subjects
+            .into_iter()
+            .filter_map(|s| Item::subject(entities, s.component, "design", s.row))
+            .collect();
+        outln!("\n{}", collection(&items).trim_end());
+    }
     Ok(ExitCode::SUCCESS)
 }
 
@@ -337,16 +442,7 @@ fn outline(rows: &[crate::subjects::Row<'_>], register: &str, anchor: &str) -> V
             row.site
         ));
         for heading in &row.landmarks {
-            // Subjects are level two, so their immediate headings sit one step in.
-            let indent = "  ".repeat(depth + usize::from(heading.level.saturating_sub(2)));
-            let mark = heading
-                .mark
-                .as_ref()
-                .map_or(String::new(), |m| format!(" `{m}`"));
-            lines.push(format!(
-                "{indent}- {}{mark} — {}",
-                heading.title, heading.site
-            ));
+            lines.push(crate::subjects::heading_line(heading, depth));
         }
     }
     lines

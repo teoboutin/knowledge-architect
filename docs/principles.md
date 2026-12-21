@@ -370,6 +370,10 @@ Even after a pass, an empty result cannot establish that nothing depends
 on a subject. Before removing it, examine what the lookup covers. Search
 relevant excluded sources directly and consider uses nobody declared.
 
+**Declared applications**
+
+- Find the passages authors marked `design@query@selection-by-tag`
+
 ### Define simple conventions for the knowledge tools must recognise `principle@conventions-for-modelled-knowledge`
 
 From What can a reader infer from the absence of a match? `design@knowledge@explicit-knowledge`

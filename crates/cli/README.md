@@ -48,6 +48,8 @@ cargo klarch check --staged            every check, over the tree git's index wo
 cargo klarch show <kind>@<anchor>@<id> one recorded entry, and every reference to it
                   [--without-supplement]
                                        an issue entry up to its `## Supplement`
+cargo klarch show <register or area> --tag <tag> [--bodies]
+                                       the design headings marked as warnings or implementation gaps
 cargo klarch id <id>…                  whether each id is free, or every entity defined under it
 cargo klarch issues [anchor] [--kind k] [--group g] [text …]
                                        every issue entry, one row each
@@ -149,6 +151,23 @@ Other references can still lead to dependencies.
 **`show --without-supplement <ref>`** prints an issue entry up to its `## Supplement`, then one line
 in its place: the words it omits, every reference they hold, and the command that prints the entry
 whole. An entry with no supplement, and an entry reached by its path, print whole.
+
+A lookup of a design or grounding subject, a leaf area, a principle or an assumption ends with
+the limits of its direct premises. These are the applicability headings of a finding and
+the implementation gaps of a design. Open the premise to judge whether they affect the argument.
+
+**`show <scope> --tag <tag>`** lists the design headings carrying `warning` or
+`implementation-gap`, each under its subject's citation and with the headings around it.
+
+| To look in | Try |
+| --- | --- |
+| Every component | `klarch show 'register@*@design' --tag implementation-gap` |
+| One component | `klarch show register@<component>@design --tag warning` |
+| One area, with each match whole | `klarch show design-area@<component>@<path> --tag warning --bodies` |
+
+An area includes the areas nested in it. `--bodies` adds each matching subject whole, once, with
+its introductions. No match exits 1, and cannot establish that nothing is missing. Another kind
+of reference or a selected register that needs repair is refused with exit 2.
 
 **The two failures are different questions**: an argument that is not reference-shaped is exit 2
 with the grammar named, and a reference the grammar accepts that names nothing is exit 1.

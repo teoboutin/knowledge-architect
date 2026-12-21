@@ -62,18 +62,20 @@ mod output;
 pub use output::collect_output;
 mod partition;
 pub use partition::{partitions, Partition};
+mod premises;
 mod reverse;
 pub use reverse::{ReverseIndex, ReverseLookup};
 mod rows;
 mod show;
 mod subjects;
+mod tagged;
 
 pub use anchors::anchors;
 pub use audit::audit_inventory;
 pub use changelog::{changelog, ChangelogRequest, VersionRange};
 pub use id::id;
 pub use rows::{issues, tripwires, IssuesFilter, TripwiresFilter};
-pub use show::show;
+pub use show::{show, ShowView};
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at
 /// build time.
 ///

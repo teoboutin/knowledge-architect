@@ -164,8 +164,8 @@ give a match context without classifying every child the same way.
 | Mark a passage about | What a reader might need | Where the signal reaches readers today |
 | --- | --- | --- |
 | Applicability in grounding | Which difference could invalidate my use of the finding? | The heading travels with a direct grounding premise in a lookup or investigation partition. |
-| A warning in design | What might reveal a failing premise even while ordinary checks pass? | The design register outline shows the marked heading. |
-| An implementation gap in design | Which agreed behaviour can I not use yet? | The design register outline shows the marked heading. |
+| A warning in design | What might reveal a failing premise even while ordinary checks pass? | The design register outline shows the marked heading. A selection by tag lists it across components. |
+| An implementation gap in design | Which agreed behaviour can I not use yet? | As for a warning. The heading also travels with a direct premise in a lookup or investigation partition. |
 
 Before introducing a classification, identify what a reader could ask
 a tool to recover or check with it. For instance, a maintainer questioning
@@ -180,11 +180,11 @@ these grounds and for what one heading can declare.
 
 ### What a selection by tag should mean
 
-The design outline exposes the tags. A dedicated selection by tag
-remains future work. Select by heading, read and cite by subject.
+Select by heading, read and cite by subject.
 Show which headings matched and return the explanation once even
 when several match. This keeps premises and qualifications available
 and lets authors reorganise the explanation without breaking citations.
+See `design@query@selection-by-tag` for the command.
 
 An empty selection could establish at most that no matching declaration
 was found in the material examined. A design may still carry an
