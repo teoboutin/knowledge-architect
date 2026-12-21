@@ -268,6 +268,9 @@
 
 #### knowledge-architect-methodology
 
+- minor: Keep the full applicable methods in context, including
+  project additions. Restore missing methods after context compaction.
+  Authoring now covers the combined cost of methods used together.
 - minor: The introduction states the shared responsibilities
   together. Revisit the project introduction when reconsidering goals.
   Authoring now shows how to check what a procedure carried before

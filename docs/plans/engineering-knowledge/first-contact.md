@@ -488,19 +488,35 @@ In a scratch Git repository with an existing workspace manifest,
 the Rust option refused without writing. Plain init installed the
 documentation layout and passed its checks. That success says nothing
 about whether the project has the shared gates command yet.
-Consider a default Rust scaffold with an explicit records and handbook
-mode. Explain the next steps for existing projects at refusal.
+Q925 settles the interface for the shared workflow work. Make the Rust
+scaffold the default. Replace the Rust flag with an explicit `--docs-only`
+for installing the record and handbook without creating a workspace.
+Explain the next steps for existing projects at refusal. Silently
+switching modes could leave an adopter assuming the gates are available.
 
 ### When does a method need another reading?
 
-The owner proposes carrying out each activity with its full governing
-methods in context. Try switching from investigation to design while
-continuing to investigate, returning from review to repair a defect,
-and resuming after compaction with only a summary of earlier work.
-Compare a requirement to reread on every switch with restoring only
-the applicable methods that are missing, incomplete or have changed.
-A summary can preserve what a contributor decided while omitting the
-condition under which the method calls for another action. Consider
-project additions at the end of the chapter and the cost of repeatedly
-reading unchanged chapters. Keep references available for the questions
-that need them.
+Q926–928 require the full applicable methods in context, including
+project additions. Reuse complete current chapters across switches.
+Recover missing methods after compaction. A resumed conversation may
+still have everything it needs. A reader need not detect an interruption
+or infer anything from timestamps. See `design@methodology@guidance-selection`.
+
+### How might a project replace a standard procedure?
+
+Q929 accepts an overridable default. The owner proposes replacing a
+fragment at assembly so only the selected instructions reach contributors.
+Try the two cases of entering an isolated checkout and integrating a
+reviewed change. This project's GitHub commands belong in local sources.
+The shared default should be usable without a forge.
+
+The current assembler expands project and bundled fragments separately.
+An addition arrives after the shared page. Appending a replacement can
+leave a reader with two incompatible sequences and invite action on the
+first. Keep private fragments isolated. Explore naming just the public
+procedures a project may replace. Keep the occasion, the responsibilities
+and what later work relies on outside the replaceable text. Decide
+where authority to integrate comes from separately.
+
+Keep CI setup advice independent of the procedure a contributor follows.
+See `issue@methodology@explain-ci-setup-and-tradeoffs`.
