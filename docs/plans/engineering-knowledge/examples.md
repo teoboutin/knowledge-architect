@@ -224,3 +224,18 @@ docs-only project. The description reached AGENTS.md and every bundled
 role. The calibration addition appeared in the method alone. The units
 fragment appeared there only after the method included it. Both section
 links in Authoring matched the generated headings.
+
+## Review assignments and the cost of illustrations · Q1217–1219
+
+- Show ways to share questions. Keep the transcript responsibility
+  beside the assignments so the size of the result cannot obscure it.
+- Include comparing a substantial plan with the standing record. An
+  existing reader can take this on.
+- Put specification-first review beside independent derivation. Its
+  value depends on what the reader sees first.
+
+The owner raised a longer-term concern about maintaining invented
+examples. We recorded the signal for reconsidering their use in
+`design@methodology@teaching-a-method`. This examination deliberately
+sought problems with examples. The number found here alone cannot
+establish how often ordinary reviews will encounter them.

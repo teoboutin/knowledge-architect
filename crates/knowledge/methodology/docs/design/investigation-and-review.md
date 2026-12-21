@@ -443,6 +443,14 @@ settled. Supplying the answers to the cold reader defeats the first
 question. Treat independence as a condition of the assignment since
 the same checkout can make history accessible.
 
+A plan can be actionable and faithful to a discussion in which
+everyone overlooked the same operating assumption. Ask a reader to
+compare the proposal with the standing record as well. This can fit
+an existing assignment while preserving the cold reader’s independence
+from the discussion. Conversely, an issue alone can embody a design
+choice. Examples grouped by the size of the result can hide the need
+to examine the exchange that produced it.
+
 Let reviewers explore files, history and evidence directly. When each
 lookup went through main, one reviewer exhausted its attempts asking
 for evidence. Another received only the combined patch and could not

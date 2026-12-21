@@ -554,6 +554,27 @@ install readers separately may need a transition period. Presenting the
 second situation as the next step of the first gives the local project
 a compatibility problem it may never face.
 
+#### When repairs to examples keep recurring `tag:warning`
+
+A case can teach its author something worth keeping even when publishing
+the case adds little for the reader. Each published example also commits
+us to keeping its facts correct and making clear where its conclusion
+applies. An invented setting leaves room for indefinitely many extra
+conditions that would change the answer.
+
+Watch for successive reviews spending more effort qualifying examples
+while the teaching stays the same. Reconsider how often we use examples
+across the handbook if that pattern recurs. Try giving the deciding
+condition directly. Keep the worked case with the design or investigation
+when it explains how we learnt the lesson.
+
+Ask whether the objection changes what a reader could reasonably do
+in the situation described. A short list of review assignments can
+look complete and silently excuse transcript review for a small change.
+Restore the governing condition there. If the objection needs a new
+premise outside the stated scope, extending the story to cover it can
+obscure the very distinction the reader needs.
+
 #### How can an author practise leaving a choice open?
 
 Give the author a draft to edit. An instruction to match an earlier

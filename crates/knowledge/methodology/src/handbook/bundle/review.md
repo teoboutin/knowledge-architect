@@ -69,22 +69,23 @@ challenge a shared assumption or specialist expertise matters.
 | [Instructions](handbook:roles/instructions.md) | Can the intended reader make good decisions with the instructions they receive? |
 | [Faithfulness](handbook:roles/transcript.md) | Did the session respect decisions, fulfil the undertaking and accurately explain what happened? |
 
-Choose assignments to suit the risks. These examples illustrate ways to
-combine or separate responsibilities.
+%% See `design@methodology@review-axes`.
+### How could you divide the questions?
 
-- For an issue alone, ask one [general reader](handbook:roles/general.md)
-  whether its substance holds up and someone else can pursue it.
+These examples show how responsibilities can be shared. Start with
+the questions your work raises. If you held a design discussion with
+the owner, arrange independent transcript review as it concludes,
+even if the only result is an issue or a small fix.
+
+- One [general reader](handbook:roles/general.md) can check both
+  whether an issue holds up and whether someone else could pursue it.
 - For a small fix one reader can check consequences and verification.
 - For a substantial plan, let a [cold reader](handbook:roles/cold.md)
   try to act on it without the discussion while a transcript reader
-  checks what the plan preserved.
-- When the project claims to implement a specification or technical
-  description, give a [specification-first reader](handbook:roles/specification.md)
-  the source, version and scope of the claim. Where possible, leave
-  the project's detailed interpretation for comparison after the
-  reader derives expectations. For the mathematical soundness of a
-  method itself, seek a separate scientific assessment from a qualified
-  reader in the project.
+  checks what the plan preserved. Ask one of the readers to compare
+  the proposed work with the goals, operating assumptions and designs
+  it depends on. A plan can faithfully convey a choice that conflicts
+  with an existing commitment.
 - For a large refactor, split difficult technical questions, examine
   interactions across boundaries and give the knowledge and the owner
   conversation independent attention. For accumulated problems beyond
@@ -138,6 +139,19 @@ down a few decisive cases first, then compare them with the change.
 Use differences as leads. Two designs may both work, and a specification
 may leave the choice open. A comparison earns its cost when it can
 reveal a consequential gap without repeating the whole undertaking.
+
+### Review a claim of conformance
+
+When a project claims to implement a specification or technical
+description, give a [specification-first reader](handbook:roles/specification.md)
+the source, version and scope of the claim. Ask them to derive
+expectations from the source before comparing them with the project's
+interpretation and implementation. Where possible, withhold that
+interpretation until they have formed their own.
+
+A faithful implementation can reproduce an error in the source.
+For the mathematical soundness of a method itself, seek a separate
+scientific assessment from a qualified reader in the project.
 
 ### Dispatching managed workers
 
