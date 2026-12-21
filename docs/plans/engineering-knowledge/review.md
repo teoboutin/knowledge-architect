@@ -387,3 +387,15 @@ Read alongside the Stage II table in this plan's README, authoring.md on
 shared criteria and independence, Q524–558, Q859–863 and the archived
 project-foundations/review-audit and agent-operations/workflow-integration
 chapters under docs/plans at 3cf8078f3^.
+
+## Reports from this work
+
+The [historical investigation](material/review/history.md) compared review responsibilities, scrutiny and repairs
+across earlier methods and the study revision identified in the plan
+README. A fresh reader then [challenged the working proposal](material/review/critique.md).
+The critique addresses an earlier draft. Use the discussion above to
+see which objections changed the proposal.
+
+A separate [study of reviewer briefs](material/review/roles-history.md) traced the instructions
+that reached the readers themselves. Compare its findings with the
+directions given to the dispatcher.

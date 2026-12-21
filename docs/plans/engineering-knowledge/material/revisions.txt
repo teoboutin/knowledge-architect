@@ -1,0 +1,53 @@
+e8bc47a42b87a1fa078f2cbad845f131fdc22842 [methodology, plans] Match verification of a documented tool to the claim at stake
+2fd0d5b86d315938df1046348959ed5771962b30 [methodology, plans] Teach investigators to challenge the selection behind a design or plan
+984ac37dbf675991efd2b2c81ec0a9a075c16f9f [claude, cli, methodology, orchestration, testing, plans] Show worker resources and offer journal access to investigators
+39f40ee8d8b1a629bd616895cdb8aead8cbcc3b1 [knowledge, xtask, gates, plans] Follow the old promise to its other destinations and correct the survey examples
+c5b1022147c0d07b1470831171b645c0aedb0570 [knowledge-architect, plans] Repair claims of a product commitment after the change of goals
+9045314345bbd4115403bff0cc4bf50d9b60b8d2 [plans] Distinguish recurring project work from capabilities worth sharing
+1088ec4f90270366242c8a5803de4a20ee178c38 [knowledge, cli, plans] Guide repairs at the register and version boundaries
+375d4e45968e91203f986814aa84c07358f718a2 [knowledge, cli, create, testing] Retire declared directory registers and keep plan anchors
+c747a204f3983604e61801d81bc5b8f342255e32 [knowledge, plans] Separate local guidance from shared methods and trace earlier reasons across layout changes
+73997a8ffd2a0e1aa6eb7183551506915560e4bd [knowledge, create, cli] Give grounding findings a checked home and migrate the project surveys
+f3ea9e51a03a8cdee7a19cf1e35c4e04be314991 [knowledge, cli, create] Check and consult custom registers of nested subjects
+eb9edd904e024322360ceb05233f61955ef76287 [model] Keep headings between thematic breaks visible to record readers
+027c842dbff4f9b2b3db5532f9238fc0b87b8234 [model, query] Use Markdown sections to bound records and recognise headings
+98fc15d7cd33cbd5a626a9d8bfd2b7b6d1961556 [plans] Set the migration scope and establish the comparison baseline
+2b648f5919690328dde440a8e2882e7399d90faf [plans] Preserve the owner’s five method investigations and discussion priorities
+01f78b862ec8883c8b077353346069c84c57597c [methodology, agent-config, plans, xtask] Let projects replace checkout and integration procedures independently
+da8bec1420e182be09eac1d6c5a336c1fb7fca68 [plans] Rebase local contributions when another session integrates first
+d339882c32bff11487c8baf9438b7811bc7c31c9 [create, cli, git, testing, methodology, plans] Start Rust projects with a shared local main
+5ece2728ffb12682e5206c0b704c9bc954bc99af [methodology, create] Make shared responsibilities visible and prompt projects to explain their purpose
+b9a96c3f8656f850d55d48c3f441d56104e87f8d [methodology] Restore issue discovery and align first-contact guidance with the project map
+fd1a226dfef3f718493f086632532468b5fc8c2f [methodology] Help newcomers locate knowledge and question what an example implies
+2af100fa340e7e329d645824f1a4c9c4ee5ae4b1 [plans] Examine what a repeated example and table headings imply
+7277929f0d8163b3dbd19a09112ba09d8927bfc0 [knowledge, methodology, cli, testing] Teach the first lookup and the limits of a successful check
+624cae340922430d97e9fcd6a8876eed827a0fee [knowledge] Nest model, check, query and methodology under their shared design
+ad4bc1b6a7b891e26037f665b0a67de3a3a378b6 [knowledge, model, check, query, methodology, create, cli, testing] Show component purposes and containment on arrival
+25a993f02adf3f4a4f1d5581465dc958d59ff674 [plans] Explain how component containment leads to shared knowledge
+1a546d5265c7ff52b9128256b95ef101d110f291 [knowledge, methodology, plans] Teach how citations connect explanations to their applications
+a80c2924433b0bf5804207cb630d0924a24576c3 [plans] Trace citations in both directions through code, tests and instructions
+d87315e4f70757341cae34b8c426bbe831a3f99d [knowledge, methodology, query, plans] Distinguish shared evidence from dependence on another solution
+8093cad7b33a094ad690bee8a550c08d9bdf8d3c [knowledge, methodology, plans] Separate scrutiny of choices from the explanations readers need
+ea4d251d5e8d620a86e31537b92e9d4932917710 [plans] Try subject boundaries against the questions readers bring
+fafa7404785416d0a798a91338a92ea98cdc880d [knowledge, methodology, check, plans] Teach how to explain a design through the problem a reader faces
+cc62c95df82eba8cbc3b7e977b6e2003ee15f08f [plans] Try three ways of explaining a design to its next maintainer
+5385caa0f377f036f24f3b8e44a167f067a94787 [knowledge, methodology, plans] Teach discovery and preservation while choices are open
+f96622beeab04225b99cbe0a1b4e440e1bad8899 [knowledge, methodology, plans] Teach how methods combine and which choices depend on earlier results
+9e8384120fec5e9dc7a604f7b2236e546d312441 [plans] Separate review coordination from the guidance each reviewer receives
+745094b77edfa40623d7f978988bf09cf7649ebf [knowledge, methodology, plans] Explain how guidance can come to read as orders
+f12f5e998fb8cf4912cddf7d2179cc5416ca4300 [knowledge, methodology, plans] Judge guidance by what readers gain and what following it costs
+5903869bc5f44aeb5d6dd0ab998fe004413163fd [knowledge, methodology, plans] Teach authors how to make individual instructions usable
+0ee70abf6cdada3a36ac2e3fdaace4487d9f4edf [plans] Examine the instructions a reader can act on before revisiting the need test
+ed4d02f302da9779209188ccc4457aabbfe99e35 [methodology, plans] Teach authors to distinguish responsibilities from ways of fulfilling them
+662d12c0be81478be3d33e7b4fedd966aa04004e [knowledge, plans] Account for extension authors when deciding which guidance to keep locally
+4165883616e1840eab153c707af98479b9fc37be [workspace] Move the design registers to named areas and groups
+c54411bfc1a49a37338feaeb88b376bdad653b0f [model, query, methodology, cli, plans] Deliver shared design premises to each investigator
+20738773841bb4ffe96a47ec2f3d49981d704781 [plans] Distinguish navigation names from design subject identities
+7280f623d054da174bd4af421e2a645c4a9e53b2 [model, check, query, create, cli, testing, methodology, history, plans] Retire generated register listings and allow empty homes
+9fc1055f8dc3b93a893e6503f315ecf6ab3ce6ff [plans, knowledge-architect, query, methodology, model] Recover what readers could find through older record conventions
+cdd06bb356c7b226d57e3aacfe23c3a0ea7e6017 [methodology, knowledge-architect, plans] Recover how a repair leads back to its design
+f08f7f97d31412228ae543f9d49df9db574501a3 [knowledge-architect, plans] Account for repeated judgement when choosing record conventions
+c4a8bd70a1c247ff630d4e6c2bfbb768dc48d3fa [knowledge-architect, methodology, plans] Connect handbook wording to its governing design
+5b3a0ef6dafb97a4d159d8971d10ed092482ba18 [methodology, plans] Organize the methodology register into six design areas
+1b7317dd03fe67c5803821330137654b11d861c0 [methodology, plans] Give readers landmarks within design subjects and across an area
+e4fadd2139e8ccf6be425d2979bfa54386dd008a [plans, methodology, knowledge-architect] Start engineering knowledge work with explicit method triggers

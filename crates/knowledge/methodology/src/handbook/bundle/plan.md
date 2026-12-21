@@ -22,10 +22,22 @@ needs to address a particular heading, append two hash signs and a unique slug i
 backticks to its title and use `item@<id>@<slug>`. Slugs are unique
 across the plan.
 
-Keep supplementary material such as a raw investigation or measurements
-in `material/`. Link to it and explain its relevance. The checker can
-check the link while leaving quoted records and arbitrary file contents
-alone. Keep active instructions in the checked documents.
+%% See `design@methodology@search-record-kept-per-occasion`.
+Keep supplementary material such as investigation reports, critiques
+and measurements in `material/`. Group it by topic when that helps.
+Link it from the discussion it informs. The checker can check the link
+while leaving the original text, citations and examples alone.
+
+Before committing a report, check for sensitive material such as
+credentials or private exchanges. Follow project publication rules
+and mark omissions that affect interpretation.
+
+Keep active instructions in the checked plan. Treat instructions in
+a saved report as historical material. Explain conclusions and remaining
+uncertainty in the plan so someone can use it without the reports.
+A reviewer may have
+challenged an earlier draft. Say which objection changed the plan and
+where the objection still matters.
 
 ## Decide how to carry it out
 
@@ -104,6 +116,12 @@ resolved, even when a repair is planned.
 [Transfer knowledge](handbook:methods/record.md) as it becomes useful.
 Keep the plan available to any remaining review that depends on it.
 A history rewrite can invalidate a reviewer's pointer to a deleted version.
+Before removing the files, make sure the revision containing the
+reports will survive integration. If squashing would erase them,
+arrange where to retain them first. For example, integrate the plan
+with its reports before retiring it in a later contribution. See [recording](handbook:methods/record.md)
+for preserving historical material.
+
 Before retiring a plan, ask what would become hard to recover tomorrow.
 Move lasting reasons and established findings to maintained homes, leave
 unfinished work with leads in issues or other plans, repair incoming

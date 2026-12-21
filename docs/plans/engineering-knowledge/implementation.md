@@ -272,3 +272,11 @@ Read against the archived implementation-practice chapter at 3cf8078f3^,
 Q26–32 and Q432–470, the repair case in authoring.md, and the proposed
 disposition of existing principles in recording.md. The worked examples
 are teaching proposals. Only the Cargo comparison above is a new test.
+
+## Reports from this work
+
+The [historical investigation](material/implementation/history.md) compared preparation, testing and response to change
+across earlier methods and the study revision identified in the plan
+README. A fresh reader then [challenged the working proposal](material/implementation/critique.md).
+The critique addresses an earlier draft. Use the discussion above to
+see which objections changed the proposal.
