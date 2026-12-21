@@ -82,6 +82,12 @@ proceed without another ruling on each phrase. Recheck substantive changes
 and interactions. Bring material disagreement or a stalled decision back
 to the owner.
 
+Whenever you revisit goals, reread the opening of AGENTS.md. Would
+a newcomer form the right idea of the project's purpose, users and
+conditions of use? If that understanding has changed, revise the
+[project introduction](handbook:references/handbook.md) and check the
+regenerated page. Keep the full commitments in the goal home.
+
 Follow incoming references and search for the underlying concept beyond
 explicit citations. Reconcile displaced knowledge, affected decisions and
 instructions. A newly approved goal can precede its implementation. Make

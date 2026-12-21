@@ -268,6 +268,10 @@
 
 #### knowledge-architect-methodology
 
+- minor: The introduction states the shared responsibilities
+  together. Revisit the project introduction when reconsidering goals.
+  Authoring now shows how to check what a procedure carried before
+  replacing it.
 - minor: Project prose now opens AGENTS.md. Check headings and
   references to earlier text after regeneration. The introduction shows how to look up
   records and when to revisit them. Investigation also covers sources
