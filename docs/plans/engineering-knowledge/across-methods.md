@@ -88,6 +88,19 @@ with git am in empty repositories. We normalised trailing whitespace
 and compared the resulting Git trees with the originals. See the
 [trial outputs](material/across/experiments.md) for all eighteen runs.
 
+### Q1205–1207 · Which examples should reach the reader?
+
+Authoring asks writers to try both variations while drafting. A reader
+may need only the distinction they revealed. We removed the presumption
+that an ordinary case needs an example. Check other chapters as we
+revisit them for familiar techniques illustrated without benefit and
+for recurring examples whose context changes silently.
+
+Implementation now gives the questions directly and identifies a cue
+for examining test sensitivity. Test Oracles carries the sensor trial
+in place of a separate handbook example. The intended result is a
+choice of evidence, with no obligation to demonstrate a failing run.
+
 ### Repair · Does the example or the product need to change?
 
 The [broken example investigation](material/across/example.md) found
