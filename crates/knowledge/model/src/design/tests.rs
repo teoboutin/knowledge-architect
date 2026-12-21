@@ -49,7 +49,7 @@ fn with_subjects(area: &str, check: impl FnOnce(&Model, &Anchors, &[DesignSubjec
 fn landmarks_keep_their_tags_and_extents_and_the_whole_section() {
     let area = "# A
 ## One `subject:first-subject`
-### Risk `tag:alternative` `tag:warning`
+### Unmet part `tag:implementation-gap`
 #### Why
 ```
 ### Example
@@ -62,12 +62,15 @@ Details
         let subject = &subjects[0];
         let h = &subject.headings;
         assert_eq!(h.len(), 3);
-        assert_eq!(h[0].title, "Risk");
-        assert_eq!(h[0].tags, [DesignTag::Alternative, DesignTag::Warning]);
+        assert_eq!(h[0].title, "Unmet part");
+        assert_eq!(
+            h[0].meaning,
+            HeadingMeaning::Tagged(DesignTag::ImplementationGap)
+        );
         assert_eq!((h[0].site.line, h[0].last), (3, 7));
-        assert!(h[1].tags.is_empty());
+        assert_eq!(h[1].meaning, HeadingMeaning::Ordinary);
         assert_eq!((h[1].level, h[1].last), (4, 7));
-        assert_eq!(h[2].tags, [DesignTag::Warning]);
+        assert_eq!(h[2].meaning, HeadingMeaning::Tagged(DesignTag::Warning));
         assert_eq!(h[2].last, 9);
         // The record view of the same subject reads the same section.
         let entities = Entities::build(model, anchors);
@@ -82,9 +85,9 @@ Details
 fn a_declaration_owns_its_subsections_but_stops_at_a_sibling() {
     let area = "# Access
 ## Git operations `subject:shared-access`
-### Choose a wrapper `tag:warning` `principle:shared-wrapper`
+### Choose a wrapper `principle:shared-wrapper`
 Keep environment rules together.
-#### Which index?
+#### Which index? `tag:implementation-gap`
 Use the index of the commit.
 ### Other approaches
 Call Git directly.
@@ -96,13 +99,17 @@ Git runs on this machine.
         let subject = &subjects[0];
         let heading = &subject.headings[0];
         assert_eq!(heading.title, "Choose a wrapper");
-        assert_eq!(heading.tags, [DesignTag::Warning]);
+        assert!(heading.contains(5) && !heading.contains(7));
+        let gaps: Vec<_> = subject.tagged(DesignTag::ImplementationGap).collect();
+        assert_eq!(gaps.len(), 1);
+        assert_eq!(gaps[0].title, "Which index?");
+        assert_eq!(subject.tagged(DesignTag::Warning).count(), 0);
         let principle = subject.declaration_at(3).unwrap();
         assert_eq!(principle.kind, DeclarationKind::Principle);
         assert_eq!(principle.id, "shared-wrapper");
         assert_eq!(
             principle.body,
-            "Keep environment rules together.\n#### Which index?\nUse the index of the commit."
+            "Keep environment rules together.\n#### Which index? `tag:implementation-gap`\nUse the index of the commit."
         );
         assert_eq!(subject.declaration_at(6), Some(principle));
         assert_eq!(subject.declaration_at(7), None);

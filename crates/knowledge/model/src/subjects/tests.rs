@@ -1,5 +1,5 @@
 use super::*;
-use crate::design::DesignTag;
+use crate::design::{DesignTag, HeadingMeaning};
 use crate::Model;
 use std::path::Path;
 
@@ -148,10 +148,13 @@ fn design_declarations_are_specialised_and_include_nested_subsections() {
         panic!()
     };
     assert_eq!(
-        items[0].headings[0].declaration.as_ref().unwrap().body,
+        items[0].headings[0].declaration().unwrap().body,
         "#### Constraints\nImportant"
     );
-    assert_eq!(items[0].headings[2].tags, [DesignTag::Warning]);
+    assert_eq!(
+        items[0].headings[2].meaning,
+        HeadingMeaning::Tagged(DesignTag::Warning)
+    );
     assert!(read(
         "methods",
         &[
@@ -361,5 +364,97 @@ fn grounding_structure_can_be_judged_before_the_premise_is_available() {
         let invalid = check(invalid);
         assert!(invalid.register.is_err());
         assert_eq!(invalid.dependencies.problems.len(), 1);
+    }
+}
+
+#[test]
+fn a_heading_takes_one_marker_and_a_refused_one_keeps_its_definitions() {
+    let check = |heading: &str| {
+        inspect(
+            "design",
+            &[
+                ("README.md", "# Map\n- `design-area@solver@a`"),
+                (
+                    "a.md",
+                    &format!(
+                        "# A\n## Clock `subject:clock-choice`\n{heading}\n- `relies-on` `goal@x`"
+                    ),
+                ),
+            ],
+            false,
+        )
+    };
+    let defined = |inspection: &SubjectInspection, kind: &str| {
+        inspection
+            .definitions
+            .keys()
+            .any(|(k, _, id)| k.name() == kind && id == "one-clock")
+    };
+    let both = "principle:one-clock and tag:warning on one heading";
+    let swapped = "tag:warning and principle:one-clock on one heading";
+    for (heading, reasons, principle) in [
+        (
+            "### C `principle:one-clock` `tag:warning`",
+            &[both][..],
+            true,
+        ),
+        (
+            "### C `tag:warning` `principle:one-clock`",
+            &[swapped],
+            true,
+        ),
+        (
+            "### C `principle:one-clock` `assumption:one-clock`",
+            &["principle:one-clock and assumption:one-clock on one heading"],
+            true,
+        ),
+        (
+            "### C `tag:warning` `tag:implementation-gap`",
+            &["tag:warning and tag:implementation-gap on one heading"],
+            false,
+        ),
+        (
+            "### C `tag:implementation-gap` `tag:implementation-gap`",
+            &["repeated marker tag:implementation-gap"],
+            false,
+        ),
+        // Repeating a declaration is one mistake, with no competing definition.
+        (
+            "### C `principle:one-clock` `principle:one-clock`",
+            &["repeated marker principle:one-clock"],
+            true,
+        ),
+        (
+            "### C `tag:alternative`",
+            &["unknown design tag alternative. Use tag:warning or tag:implementation-gap"],
+            false,
+        ),
+        (
+            "#### C `principle:one-clock`",
+            &["misplaced marker principle:one-clock. Declare it on a level-three heading"],
+            false,
+        ),
+        // A code span after the marker leaves the marker inside the title.
+        (
+            "### C `tag:warning` `code`",
+            &["misplaced or unsupported marker tag:warning"],
+            false,
+        ),
+    ] {
+        let inspection = check(heading);
+        let found: Vec<_> = inspection
+            .register
+            .as_ref()
+            .unwrap_err()
+            .iter()
+            .filter(|p| p.site.line == 3)
+            .map(|p| p.reason.as_str())
+            .collect();
+        assert_eq!(found.len(), reasons.len(), "{heading}: {found:?}");
+        for (found, reason) in found.iter().zip(reasons) {
+            assert!(found.contains(reason), "{heading}: {found}");
+        }
+        assert_eq!(defined(&inspection, "principle"), principle, "{heading}");
+        assert!(!principle || inspection.definitions.values().all(|s| s.len() == 1));
     }
 }

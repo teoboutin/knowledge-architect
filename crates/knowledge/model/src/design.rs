@@ -12,8 +12,15 @@ impl DesignSubject {
     pub fn declaration_at(&self, line: u32) -> Option<&DesignDeclaration> {
         self.headings
             .iter()
-            .find(|h| h.declaration.is_some() && (h.site.line..=h.last).contains(&line))
-            .and_then(|h| h.declaration.as_ref())
+            .find(|h| h.declaration().is_some() && h.contains(line))
+            .and_then(DesignHeading::declaration)
+    }
+
+    /// Headings carrying this tag, in source order.
+    pub fn tagged(&self, tag: DesignTag) -> impl Iterator<Item = &DesignHeading> {
+        self.headings
+            .iter()
+            .filter(move |h| h.meaning == HeadingMeaning::Tagged(tag))
     }
 }
 
@@ -54,13 +61,6 @@ impl DeclarationKind {
             Self::Assumption => "assumption",
         }
     }
-
-    fn split(text: &str) -> Option<(&str, Self, &str)> {
-        let (title, span) = marker(text, "")?;
-        let (name, id) = span.split_once(':')?;
-        let kind = Self::named(name)?;
-        Some((title, kind, id))
-    }
 }
 
 /// One internal heading and its extent, including nested sections.
@@ -74,21 +74,58 @@ pub struct DesignHeading {
     pub level: u8,
     /// Display title without trailing tags.
     pub title: String,
-    /// Explicit tags in source order, preserving repetitions for diagnostics.
-    pub tags: Vec<DesignTag>,
-    /// An independent identity when this heading declares guidance or a premise.
-    pub declaration: Option<DesignDeclaration>,
+    /// What the author says this section is. An ordinary heading says nothing.
+    pub meaning: HeadingMeaning,
 }
 
-/// An annotation attached to an internal heading.
+/// The single meaning of a heading. A section can qualify the one around it
+/// through a heading of its own. See `design@knowledge@heading-meanings`.
 #[derive(Debug, PartialEq, Eq)]
+pub enum HeadingMeaning {
+    /// A landmark with no declared meaning.
+    Ordinary,
+    /// A principle or an assumption, with its own identity.
+    Declaration(DesignDeclaration),
+    /// A passage a reader can select without knowing its subject.
+    Tagged(DesignTag),
+}
+
+/// A tag readers can select by.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DesignTag {
-    /// A risk worth bringing to a reader's attention.
+    /// An observation that could overturn a premise while the work looks sound.
     Warning,
-    /// Another approach considered.
-    Alternative,
-    /// Unrecognised value following the tag prefix.
-    Unknown(String),
+    /// An agreed design the implementation does not yet meet.
+    ImplementationGap,
+}
+
+impl DesignTag {
+    /// Every tag, in the order they are taught.
+    pub const ALL: [Self; 2] = [Self::Warning, Self::ImplementationGap];
+
+    /// Identify a tag by the spelling after `tag:`.
+    pub fn named(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|tag| tag.name() == name)
+    }
+
+    /// The spelling after `tag:`.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Warning => "warning",
+            Self::ImplementationGap => "implementation-gap",
+        }
+    }
+}
+
+impl std::fmt::Display for HeadingMeaning {
+    /// The marker as authored, or nothing for an ordinary heading.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Ordinary => Ok(()),
+            Self::Declaration(d) => write!(f, "{}:{}", d.kind.name(), d.id),
+            Self::Tagged(tag) => write!(f, "tag:{}", tag.name()),
+        }
+    }
 }
 
 pub(crate) struct Section<'a> {
@@ -124,36 +161,61 @@ pub(crate) fn marker<'a>(text: &'a str, prefix: &str) -> Option<(&'a str, &'a st
 }
 
 impl DesignHeading {
-    pub(crate) fn read(site: Site, h: &Section<'_>, lines: &[&str], declaration_level: u8) -> Self {
-        let mut title = h.text;
-        let mut declaration = None;
-        if h.level == declaration_level {
-            if let Some((before, kind, id)) = DeclarationKind::split(title) {
-                title = before;
-                declaration = Some(DesignDeclaration {
-                    kind,
-                    id: id.to_owned(),
-                    body: lines[h.line as usize..h.last as usize].join("\n"),
-                });
-            }
+    /// The identity this heading introduces, if any.
+    pub fn declaration(&self) -> Option<&DesignDeclaration> {
+        match &self.meaning {
+            HeadingMeaning::Declaration(d) => Some(d),
+            HeadingMeaning::Ordinary | HeadingMeaning::Tagged(_) => None,
         }
-        let mut tags = vec![];
-        while let Some((before, tag)) = marker(title, "tag:") {
-            tags.push(match tag {
-                "warning" => DesignTag::Warning,
-                "alternative" => DesignTag::Alternative,
-                other => DesignTag::Unknown(other.to_owned()),
+    }
+
+    /// Whether this line belongs to the section, subsections included.
+    pub fn contains(&self, line: u32) -> bool {
+        (self.site.line..=self.last).contains(&line)
+    }
+}
+
+/// The markers ending a heading as the author wrote them. They become a
+/// [`HeadingMeaning`] only when there is at most one and it is sound.
+/// Diagnostics need the others, including competing ones.
+pub(crate) struct TrailingMarkers<'a> {
+    pub(crate) title: &'a str,
+    /// In source order, including repetitions.
+    pub(crate) markers: Vec<TrailingMarker<'a>>,
+}
+
+/// One recognised marker with whatever value follows its prefix.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TrailingMarker<'a> {
+    Declaration(DeclarationKind, &'a str),
+    Tag(&'a str),
+}
+
+impl<'a> TrailingMarkers<'a> {
+    pub(crate) fn read(text: &'a str) -> Self {
+        let mut title = text;
+        let mut markers = vec![];
+        while let Some((before, span)) = marker(title, "") {
+            let Some((prefix, value)) = span.split_once(':') else {
+                break;
+            };
+            markers.push(match DeclarationKind::named(prefix) {
+                Some(kind) => TrailingMarker::Declaration(kind, value),
+                None if prefix == "tag" => TrailingMarker::Tag(value),
+                None => break,
             });
             title = before;
         }
-        tags.reverse();
-        Self {
-            site,
-            last: h.last,
-            level: h.level,
-            title: title.to_owned(),
-            tags,
-            declaration,
+        markers.reverse();
+        Self { title, markers }
+    }
+}
+
+impl std::fmt::Display for TrailingMarker<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Declaration(kind, id) => write!(f, "{}:{id}", kind.name()),
+            Self::Tag(value) => write!(f, "tag:{value}"),
         }
     }
 }

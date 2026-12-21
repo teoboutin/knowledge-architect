@@ -150,7 +150,7 @@ pub mod listing {
 /// The entity table, the anchors, and the records over them.
 pub mod table {
     pub use crate::design::{
-        DeclarationKind, DesignDeclaration, DesignHeading, DesignSubject, DesignTag,
+        DeclarationKind, DesignDeclaration, DesignHeading, DesignSubject, DesignTag, HeadingMeaning,
     };
     pub use crate::entity::{
         candidate, is_anchor_name, is_entity_id, is_entry_id, is_reserved_anchor, spelled, Anchor,

@@ -335,6 +335,10 @@ can help a newcomer recognise a kind of knowledge worth preserving
 and see where to put it. Leave authors room to organise an explanation
 around the problem their readers need to understand.
 
+**Declared applications**
+
+- What can one heading declare? `design@knowledge@heading-meanings`
+
 ### Establish structural and relational validity before exploration `principle@validate-before-exploration`
 
 From When can exploration trust the record? `design@knowledge@validity-for-exploration`
@@ -395,6 +399,10 @@ Where a plausible spelling would silently lose the relationship,
 check whether we can recognise the attempt reliably and suggest
 the accepted form. Try the same spelling in ordinary prose and in
 examples of another project's notation before deciding to report it.
+
+**Declared applications**
+
+- What can one heading declare? `design@knowledge@heading-meanings`
 
 ## `design-area@knowledge@methodological-knowledge`
 

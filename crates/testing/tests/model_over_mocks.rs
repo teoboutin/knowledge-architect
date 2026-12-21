@@ -844,7 +844,7 @@ mod unsound {
                 "misplaced or unsupported marker subject:too-deep",
             ),
             (SUBJECTS, 19, "unknown design tag nonesuch"),
-            (SUBJECTS, 21, "repeated design tag"),
+            (SUBJECTS, 21, "repeated marker tag:warning"),
             // A subject's heading with no marker, one of one segment, a former group and a former
             // slug.
             (SUBJECTS, 23, "end this heading with a subject identifier"),

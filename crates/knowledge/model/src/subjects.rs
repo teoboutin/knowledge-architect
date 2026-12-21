@@ -51,6 +51,23 @@ impl<S> SubjectRegister<S> {
     pub fn areas(&self) -> &[Area<S>] {
         &self.areas
     }
+
+    /// Every explanation in reading order with the full path of its leaf area.
+    pub fn subjects(&self) -> Vec<(&str, &S)> {
+        fn visit<'a, S>(areas: &'a [Area<S>], out: &mut Vec<(&'a str, &'a S)>) {
+            for area in areas {
+                match area.contents() {
+                    AreaContents::Subareas(children) => visit(children, out),
+                    AreaContents::Subjects(items) => {
+                        out.extend(items.iter().map(|item| (area.path(), item)));
+                    }
+                }
+            }
+        }
+        let mut out = Vec::new();
+        visit(&self.areas, &mut out);
+        out
+    }
 }
 
 impl<S> Area<S> {
