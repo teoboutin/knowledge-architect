@@ -174,22 +174,35 @@ as a line that opens with `#` marks and holds text, with no list or block-quote 
 them. Where a line of `-` or `=` under a paragraph is meant as no heading, as a thematic break or
 as text, the repair is a blank line above that line, after which markdown reads no heading there.
 
-The opposite direction does not hold yet: a heading-shaped line inside an HTML block or a metadata
-block that markdown does not render as a heading is still read as one, per
-`issue@model@a-heading-line-markdown-renders-as-no-heading-defines-an-entry`.
+#### Which passage owns a declaration?
 
-- **It serves `design@model@an-entry-is-a-heading-at-the-register-level`**, which rests on the
-  checker reading headings as markdown does: an entry is a heading. A heading markdown shows and
-  the checker does not read is a section no check sees. A slug on it defines nothing, and in a plan
-  document the items under it are read under the section before it, which changes their kind.
-- **Phase 2, because the model is incomplete**, per `design@knowledge-architect@phases-gate-the-report`. A
-  finding of the entity table computed while such a heading stands is unreliable in both
-  directions.
-- **Reported, not read.** The scanner reads one line at a time. A setext heading's level is known
-  only at its underline, which follows its last text line, and a heading inside a container starts
-  after the container's markers. One shape per heading keeps the scanner line by line, and keeps
-  every heading findable by a search for lines opening with `#`.
-- **A Rust comment holds no section**, so a comment line underlined with dashes is not reported.
+A line in a raw HTML block or metadata can have exactly the spelling
+of a subject heading. Opening a section there would create an entry
+a reader cannot find in the rendered document. It could also move
+the following declarations into that entry.
+
+Use the Markdown parser to decide where sections start and end.
+Check the spelling on the original line at each section start.
+The rendered title alone loses the distinction between text and
+an identifier in backticks. A slug on a heading-shaped line outside
+a section opening cannot define a heading entry.
+
+A file entry can start in frontmatter. Its body includes the sections
+that follow the preamble. A heading entry takes its extent from its
+section, including nested headings. Use that same boundary for checks
+and consultation so a reader can see the premises the checker examined.
+
+#### What happens to unsupported headings?
+
+Report unsupported forms in phase 2 under
+`design@knowledge-architect@phases-gate-the-report`. An unsupported
+section can hide an entry or change the enclosing section of a plan
+item. Both can invalidate findings about identities. Requiring a
+single line starting with hash marks also lets contributors locate
+definitions with a line search.
+
+Rust comments can contain Markdown, but their enclosing scopes are
+Rust items. A comment underlined with dashes needs no heading repair.
 
 **Relies on:**
 

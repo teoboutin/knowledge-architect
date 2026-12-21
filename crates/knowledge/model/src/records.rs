@@ -784,25 +784,14 @@ pub(crate) fn edges_with_missing(
 /// An entry is its heading and the body under it, so the section rather than the line is what
 /// a reader is shown.
 pub(crate) fn section(doc: &Document, line: u32) -> (u32, u32) {
-    let mut headings: Vec<(u32, u8)> = doc
-        .observations
-        .iter()
-        .filter_map(|l| match &l.what {
-            Observation::Heading { level, .. } => Some((l.line, *level)),
-            _ => None,
-        })
-        .collect();
-    headings.sort();
-    let last = doc.text.lines().count() as u32;
-    let Some(&(from, level)) = headings.iter().rev().find(|(at, _)| *at <= line) else {
-        return (1, last);
-    };
-    let to = headings
-        .iter()
-        .find(|(at, l)| *at > from && *l <= level)
-        .map(|(at, _)| at.saturating_sub(1))
-        .unwrap_or(last);
-    (from, to)
+    // A file entry can start in frontmatter. Its preamble does not
+    // bound the record, which includes the sections following it.
+    match doc.parsed.scope_at(line) {
+        Some(scope) if matches!(scope.kind, crate::source::ScopeKind::Section(_)) => {
+            (scope.first, scope.last)
+        }
+        _ => (1, doc.text.lines().count() as u32),
+    }
 }
 
 /// The text of lines `from..=to`, one-based.

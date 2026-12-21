@@ -877,3 +877,31 @@ fn a_comment_s_plain_words_are_read_and_a_bound_literal_is_not() {
         .collect();
     assert_eq!(rs, vec!["need-test".to_string()]);
 }
+
+#[test]
+fn heading_spelling_without_a_markdown_section_cannot_define_an_entry() {
+    for block in [
+        "<div>\n## Hidden `##hidden-entry`\n</div>",
+        "+++\n## Hidden `##hidden-entry`\n+++",
+        "---\nkind: todo\n\n## Hidden `##hidden-entry`\n---",
+    ] {
+        let text = format!("{block}\n\n## Visible `##visible-entry`\n");
+        let observations = scan_md(&text);
+        let headings: Vec<_> = observations
+            .iter()
+            .filter_map(|o| match o {
+                Observation::Heading { text, .. } => Some(text.as_str()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(headings, ["Visible `##visible-entry`"], "{block}");
+        assert_eq!(
+            defs(&text),
+            [
+                ("hidden-entry".into(), SlugSite::Inline),
+                ("visible-entry".into(), SlugSite::Heading(2)),
+            ],
+            "{block}"
+        );
+    }
+}

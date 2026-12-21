@@ -3,7 +3,7 @@ kind: opportunity
 ---
 # The scanner's reading of a span or a heading that differs from what the text means, fixed on one branch
 
-A cluster of the issue record: four entries on how the scan of a document reads a backticked span or
+A cluster of the issue record: three entries on how the scan of a document reads a backticked span or
 a heading line, which one branch closes together. Each member's own entry holds its observation, its
 reason and its closing work; this entry holds only that they go together.
 
@@ -14,7 +14,6 @@ The members:
 - `issue@model@a-span-with-an-empty-head-is-malformed-against-its-head`
 - `issue@model@a-span-whose-head-shortens-a-kind-passes-the-check-silent`
 - `issue@model@a-slug-in-a-quotation-is-reported-as-a-misplaced-definition`
-- `issue@model@a-heading-line-markdown-renders-as-no-heading-defines-an-entry`
 
 They go on one branch because each changes how a span or a heading is read, in the scan, the
 candidate rule of `path@model@src/entity.rs`, or the repairs of `path@model@src/resolver.rs` and

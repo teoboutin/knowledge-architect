@@ -88,7 +88,7 @@ pub fn show(
                 let body = if kind.is_named() && anchor.is_empty() {
                     doc.text.trim_end().to_string()
                 } else {
-                    section_text(&doc.text, site.line)
+                    section_text(doc, site.line)
                 };
                 outln!("{reference}  {site}");
                 outln!();
@@ -435,38 +435,19 @@ pub(crate) fn cited_at(
     sites
 }
 
-/// The section of `text` whose level-two heading is at `line`, up to the next heading of level
-/// two or one outside a fenced block.
-fn section_text(text: &str, line: u32) -> String {
-    let mut out = Vec::new();
-    // The fence that is open, as its character and run length: a fence closes only on a run of
-    // its own character at least as long followed by nothing, so a shorter run is its content.
-    let mut fence: Option<(char, usize)> = None;
-    for (n, l) in text
+/// Preserve the original Markdown within the section found by the parser.
+fn section_text(doc: &crate::model::Document, line: u32) -> String {
+    let Some(scope) = doc.parsed.scope_at(line) else {
+        return String::new();
+    };
+    doc.text
         .lines()
-        .enumerate()
         .skip(line.saturating_sub(1) as usize)
-    {
-        let trimmed = l.trim_start();
-        for c in ['`', '~'] {
-            let run = trimmed.chars().take_while(|&x| x == c).count();
-            match fence {
-                None if run >= 3 => fence = Some((c, run)),
-                Some((open, len))
-                    if open == c && run >= len && trimmed[run..].trim().is_empty() =>
-                {
-                    fence = None
-                }
-                _ => {}
-            }
-        }
-        let heading = fence.is_none() && (l.starts_with("## ") || l.starts_with("# "));
-        if heading && n + 1 != line as usize {
-            break;
-        }
-        out.push(l);
-    }
-    out.join("\n").trim_end().to_string()
+        .take((scope.last - line + 1) as usize)
+        .collect::<Vec<_>>()
+        .join("\n")
+        .trim_end()
+        .to_string()
 }
 
 #[cfg(test)]
@@ -515,8 +496,9 @@ skip-files = []
     /// any run stops at the fenced heading; a level-one heading ignored runs past it.
     #[test]
     fn a_section_runs_to_the_next_heading_outside_a_fence() {
-        let text = "# T\n\n## A `##a-section`\n\n````\n```sh\n## In the fence\n````\n\nend of A\n\n# Next\n\nafter\n";
-        let section = super::section_text(text, 3);
+        let text = "# T\n\n## A `##a-section`\n\n````\n```sh\n## In the fence\n````\n\nend of A\n\n  # Next\n\nafter\n";
+        let model = crate::Model::from_documents(vec![("test.md".into(), text.into())]);
+        let section = super::section_text(&model.documents()[0], 3);
         assert!(section.contains("end of A"), "{section}");
         assert!(!section.contains("after"), "{section}");
     }
