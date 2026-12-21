@@ -265,6 +265,9 @@
 
 #### knowledge-architect
 
+- minor: Give searches the review journal helper with
+  `operation start --journal` or `journal: true` on MCP operation_start.
+  Previews describe worker resources and bind the journal choice.
 - minor: Add a discovery table to a custom register declaration
   to include its question and lookup in the generated AGENTS.md.
 - minor: Declare a custom `subject` register for nested areas with checked citations, shared introductions and supporting files.
@@ -318,8 +321,15 @@
   Give readers following a design citation its local introductions and
   the map location.
 
+#### knowledge-architect-claude
+
+- minor: Claude workers can use WebSearch and WebFetch
+  for external evidence within the assignment.
+
 #### knowledge-architect-methodology
 
+- minor: Reference ids can group handbook pages in
+  subdirectories, including project references.
 - minor: Use the Contribute method before final review
   and integration. The defaults use feature worktrees and local main.
   Replace either procedure in the project handbook catalog with
@@ -331,6 +341,25 @@
 
 #### knowledge-architect-methodology
 
+- patch: Investigation shows how to preview a search and
+  choose between a selected document and journal access.
+- patch: Assigned investigators use the shared investigation
+  method. Worker instructions distinguish assigned methods from
+  evidence. The caller considers access needs and handles follow-up.
+- patch: Investigation shows how to challenge a plausible
+  answer and distinguish sufficient evidence from a blocked search.
+- patch: Investigation explains when to delegate a search
+  and how to tailor reports for reuse or a design decision.
+- patch: Investigation and the investigator role now point
+  to a reference on recovering reasoning from project history.
+- patch: Recording points to worked references on grounding,
+  design examples and organising subjects. The introduction explains
+  how to recognise an incomplete read.
+- patch: Authoring distinguishes what readers need to recognise,
+  what a method should teach directly and when to offer a reference.
+- patch: Recording opens with the responsibilities of authors,
+  including checking the consequences of an edit even when references
+  still resolve.
 - patch: Recording and handbook maintenance now show when to
   introduce a custom subject register and how to help readers find it.
 - minor: The project introduction points to component grounding

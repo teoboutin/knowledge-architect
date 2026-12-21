@@ -250,22 +250,28 @@ Try this with your own chapters. Follow the same example far enough
 to see where the reader's question changes. Give each chapter the
 part of the explanation that helps answer its reader's question.
 
-### What needs to stay in context together?
+### What should a reader get from one chapter?
 
-Try reading the complete methods that a contributor will use together,
-including project additions. Which parts help with the choices at hand?
-Which parts explain a specialised technique that only some readers need?
+Try a case with the published instructions, including project additions.
 
-For example, someone designing a change needs to think about how to
-establish correctness. Keep that question and a way to recognise a weak
-check in the method. A reader who needs an independent comparison for a
-numerical result can then consult [test oracles](../references/oracles.md)
-for techniques.
+| Question | Where to help |
+| --- | --- |
+| Would someone recognise the need to think about this? | Describe the occasion in AGENTS.md or the method that raises the question. |
+| Can they handle an ordinary case correctly? | Keep the reasoning, qualifications and a usable example in the method. |
+| Can they handle a difficult or specialised case? | Where they can recognise the difficulty, point to a reference that teaches the technique. |
 
-Give readers a reason to open the reference where they encounter the
-question. If they would need the reference to recognise the question
-in the first place, bring that explanation into the method. Preserve
-examples and qualifications that make the method usable on its own.
+For example, show how a test can repeat the error in the calculation
+it checks. Someone looking for an independent comparison for a numerical
+result now has a reason to consult [test oracles](../references/oracles.md).
+
+Around 30 KB of published text, look for a useful split. A project
+addition can push a chapter past a tool's limit. The limit varies
+with the tool and the text, so treat size as a prompt to investigate.
+
+Try opening the assembled chapter through the tools readers use.
+Check for missing ranges, including in the middle. If a normal read
+loses part of it, look for a distinct question readers can pursue
+separately. Keep the example that makes the ordinary case intelligible.
 
 ### How will the explanation reach each reader?
 

@@ -124,6 +124,49 @@ fn examples_survive_expansion() {
 }
 
 #[test]
+fn nested_references_keep_links_relative_to_each_published_page() {
+    let mut shared = bundle();
+    shared.get_mut(CONFIG).unwrap().push_str(
+        r#"[[reference]]
+id = "testing/oracles"
+description = "Choose an oracle"
+source = "oracle.md"
+"#,
+    );
+    shared.insert(
+        "oracle.md".into(),
+        "See [plan](handbook:methods/plan.md).".into(),
+    );
+    let mut local = project();
+    let config = local[CONFIG].replacen("id = \"units\"", "id = \"physics/si/units\"", 1);
+    local.insert(CONFIG.into(), config);
+    local.insert(
+        "reason.md".into(),
+        "See [units](handbook:references/project/physics/si/units.md).".into(),
+    );
+    local.insert(
+        "units.md".into(),
+        "See [oracle](handbook:references/testing/oracles.md).".into(),
+    );
+    let edition = assemble(&shared, &local, "cargo k", "", "").unwrap();
+    let page = |path: &str| edition[&PathBuf::from(format!("{ROOT}/{path}.md"))].as_str();
+    assert!(page("references/project/physics/si/units")
+        .contains("(../../../../references/testing/oracles.md)"));
+    assert!(page("references/testing/oracles").contains("(../../methods/plan.md)"));
+    assert!(page("roles/reader").contains("(../references/project/physics/si/units.md)"));
+    assert!(edition[&PathBuf::from("AGENTS.md")].contains("[project/physics/si/units]"));
+
+    for id in ["a//b", "/a", "a/", "a/../b", "project/local"] {
+        let mut bad = shared.clone();
+        bad.insert(CONFIG.into(), shared[CONFIG].replace("testing/oracles", id));
+        assert!(
+            assemble(&bad, &project(), "cargo k", "", "").is_err(),
+            "{id}"
+        );
+    }
+}
+
+#[test]
 fn invalid_inputs_never_yield_a_partial_edition() {
     for (path, bad, reason) in [
         ("units.md", "%% no content", "empty"),

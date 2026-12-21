@@ -8,6 +8,35 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: Investigation shows how to preview a search and
+  choose between a selected document and journal access.
+
+- Workflow, patch: Assigned investigators use the shared investigation
+  method. Worker instructions distinguish assigned methods from
+  evidence. The caller considers access needs and handles follow-up.
+
+- Workflow, patch: Investigation shows how to challenge a plausible
+  answer and distinguish sufficient evidence from a blocked search.
+
+- Workflow, patch: Investigation explains when to delegate a search
+  and how to tailor reports for reuse or a design decision.
+
+- Workflow, patch: Investigation and the investigator role now point
+  to a reference on recovering reasoning from project history.
+
+- Workflow, patch: Recording points to worked references on grounding,
+  design examples and organising subjects. The introduction explains
+  how to recognise an incomplete read.
+
+- New features, minor: Reference ids can group handbook pages in
+  subdirectories, including project references.
+- Workflow, patch: Authoring distinguishes what readers need to recognise,
+  what a method should teach directly and when to offer a reference.
+
+- Workflow, patch: Recording opens with the responsibilities of authors,
+  including checking the consequences of an edit even when references
+  still resolve.
+
 - Workflow, patch: Recording and handbook maintenance now show when to
   introduce a custom subject register and how to help readers find it.
 

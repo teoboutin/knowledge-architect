@@ -795,6 +795,151 @@ blocks a simplification. Give the investigation method cues for when
 to dig deeper. Consider a separate reference for how to do it, using
 the trials to judge what would transfer to adopters such as thaum.
 
+#### Trial beyond migration · Why did large modules generate issues?
+
+After Q1043 the handbook read measurements raised a question about
+what earlier module splits protected. The present explanation in
+`design@methodology@module-split-guidelines` already gives a reason
+to examine the boundary before implementation. If the task is simply
+to decide whether to prepare a split, start there.
+
+To decide whether to restore automatic follow-up for large files,
+look for what happened when the old workflow tried it. Searching
+commit messages for “one read” found f4adf87d3. The message names
+two refused reads and an issue about another file. Open that issue
+in the tree where the message names it.
+
+    git log -i --grep='one read' --oneline
+    git show f4adf87d3:crates/agent-skills/docs/open-issues/a-split-issue-met-by-bounded-work-is-weighed-by-no-work.md
+
+The issue reports two occasions when work on affected code brought
+a split back to attention. The procedure for small changes exempted
+the contributor from weighing the split. Going through design therefore
+satisfied the written premise while defeating its purpose. The account
+explicitly leaves frequency unknown. Searching for the filename across
+directories shows that the issue later lived under methodology and
+was deleted at 5f883f650. Deletion alone tells us little about which
+remedy anyone endorsed.
+
+Both proposed remedies presuppose the old distinction between paths
+through design. A question worth trying today is whether the occasion
+that brings a concern back to attention gives someone a real opportunity
+to decide it. This is our inference. The old account establishes no
+need for either remedy in the current workflow. In particular the
+30 KB prompt for authors invites a placement decision while editing
+the chapter. It creates no issue to dispose of later.
+
+#### Proposed place in investigation
+
+Raise recovery when a missing reason could change what someone keeps,
+challenges or removes, or when the question itself concerns how a
+practice evolved. Give the method one immediate technique. Look on
+both sides of the apparent decision, including nearby repairs. Offer
+a reference for following a question through earlier vocabulary,
+layouts and conflicting accounts. Try teaching it through two cases,
+a later correction to a premise and an observed difficulty whose
+proposed remedies have lost their setting. Keep attribution separate
+from a reconstruction and from our reasons for acting today.
+
+#### Q1044–1047 · What a caller needs from historical investigation
+
+The owner agreed to the four questions, the forward search for
+corrections and separate attribution of a lesson we derive today.
+Historical reconstruction should be exceptional. For a substantial
+one, recommend delegation when the caller can judge the findings
+without repeating the search. Explain depth and reporting to the
+investigator. The reference gives an example brief. The role points
+to it and leaves further dispatch to the caller.
+
+A Claude investigator recovered two editions of “Dispatching work”
+in .claude/knowledge-architect/PRIMER.md. Compare v0.11.0 lines
+270–289 with v0.12.0 lines 288–302 and the change at bec9f2b36.
+Both name investigation, despite different defaults for delegation
+in general. A search for the word “subagent” beside “investigation”
+missed the advice. It speaks of a “piece” of work and an “agent”.
+The investigator’s locations let the caller check the distinction
+directly. Revisit how to teach it for other investigations with the
+standing role and caller instructions.
+
+#### Q1048–1050 · What investigators and callers need from each other
+
+Recommend delegation for substantial investigations when a brief can
+carry the relevant context and the caller can reason from a report.
+Teach usability and verifiability in the role. The owner emphasised
+the distinction between preserving external grounding and judging a
+design against a project. Use one instrument example for both. The
+caller should judge what the evidence establishes and follow up on
+consequential gaps. Retire the earlier universal verification step.
+
+The current launcher treats all material read as evidence. The
+standing role needs to identify the governing methods deliberately
+if we expect a worker to use them. Compare the technique shared with
+the main session, the authority of the assignment and the caller's
+power to commission more work. A starting point and a limit on the
+search can look alike to someone receiving a list without context.
+See the preview trial below. No incident caused by this wording has
+been established.
+
+#### Q1052–1054 · Who is investigating?
+
+The owner distinguishes the shared methods of investigating from the
+tools each participant can use and their responsibility for the result.
+Teach how to challenge an answer and judge when to stop in investigation.
+Keep assignment, authority and starting material distinct. How to
+deliver the common method to a worker (Q1051) is still open.
+
+| Question | Main session | Assigned investigator |
+| --- | --- | --- |
+| What needs explaining? | Establish the user's need and choose what to commission. | Interpret the question, challenge its premises and flag consequential gaps. |
+| How can we tell? | Follow the evidence and try cases that could change the answer. | Same reasoning within the assignment. Follow relevant leads beyond suggested starting points. |
+| What if the search needs more? | Weigh cost, discuss expansion and arrange further work. | Identify the gap, what could settle it and why that matters to the caller. |
+| What becomes of the result? | Reconcile findings, advise the owner, decide how to proceed and preserve useful knowledge. | Report findings and implications with the grounds the caller needs. Flag discoveries worth preserving. |
+
+Before Q1055–1061, crates/agents/src/lib.rs WorkerRequest::prompt treated material
+read as evidence. The Claude adapter omitted native web tools and only
+reviews received the journal helper. Shell access alone establishes
+neither network access nor permission. Consider
+what the caller must supply for a survey, a draft outside the assigned
+revision or an earlier exchange. Keep variable capabilities out of
+the general method where possible.
+
+#### Q1055–1058 · Shared method, different authority
+
+Investigators read the whole method. A separate fragment would leave
+the audience problem in the full chapter and introduce two reading
+orders to maintain. Name the main session's section explicitly because
+a project can append additions. The role and assignment designate
+governing methods. Earlier instructions and material encountered in
+the search cannot expand authority. Try another authorised route
+before treating missing access as a blocker. Pursue independent parts.
+
+For external evidence see `grounding@harnesses@worker-web-access`.
+Q1059–1061. Offer both web tools to Claude workers by default under
+the same assignment limits as other lookups. Leave the Codex default
+unchanged. A request to examine local material alone gives no reason
+to send a search outside the project.
+
+For optional access to earlier work, the review launcher already adds
+a scratch helper for list, show, search and transcript, with dispatch
+boundaries and an explicit later view. A search can request the
+same helper with --journal or the journal boolean in MCP.
+Review caught an important limit. Searching the launching session
+cannot establish that an earlier discussion never happened.
+Make the selection visible in CLI and MCP previews and
+part of the expected assignment. The observations themselves can
+advance between preview and launch. The helper is an evidence route,
+not an isolation boundary. Consider the effect on independence before
+choosing the default.
+
+In a temporary docs-only project, a live Claude investigator retrieved
+a random sessionless note through the helper. The native transcript
+showed the explicit manual selection, WebSearch and WebFetch. Search
+missed the English reference page. The task also supplied its URL,
+so the worker could fetch it directly. This checks delivery and use of
+the tools on this host. It tells us little about an unaided search.
+The first attempt stopped before worker launch because the fixture
+did not ignore target/. A docs-only project can need this setup too.
+
 ### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to

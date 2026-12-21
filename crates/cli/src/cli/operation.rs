@@ -168,6 +168,11 @@ pub struct Start {
     #[arg(long)]
     #[serde(default)]
     material: Vec<String>,
+    /// Give searches the journal helper throughout the operation. Defaults to the launching session.
+    /// Reviews always receive it. The default evidence cutoff is taken at launch.
+    #[arg(long)]
+    #[serde(default)]
+    journal: bool,
     /// Before task N run Bash in its checkout, e.g. --prepare '1=cargo test --no-run'.
     /// These commands run serially and share each worker's timeout.
     #[arg(long, value_name = "N=COMMAND")]
@@ -180,6 +185,29 @@ pub struct Start {
     #[arg(long)]
     #[serde(default)]
     launch: bool,
+}
+
+// Keep the description with the assignment through follow-ups. The concrete
+// scratch paths and selected inputs are supplied anew for each exchange.
+// See `design@cli@launching-routes-say-so`.
+fn report_and_resources(purpose: Purpose, harness: &str, with_journal: bool) -> String {
+    let report = match purpose {
+        Purpose::Search => "Report relevant evidence, source locations and gaps in coverage.",
+        Purpose::Review => "Report findings with concrete consequences and locations. Identify unresolved questions and coverage limits.",
+    };
+    let web = match harness {
+        "claude" => "Claude is offered WebSearch and WebFetch.",
+        "codex" => "Codex uses its default web search settings.",
+        _ => "Check which research tools the worker provides.",
+    };
+    let journal = if !with_journal {
+        "No journal helper supplied."
+    } else if session().is_empty() {
+        "Journal helper enabled. No launching session identified. The default operation view is empty at initial dispatch. Specify an evidence source."
+    } else {
+        "Journal helper enabled. Defaults to the launching session through initial dispatch. Transcript availability is checked at launch."
+    };
+    format!("{report}\n\nResources\nShell commands and file reads and edits in a disposable checkout.\nScratch holds any selected inputs under inputs/ and optional reports under supplements/.\n{web} Access depends on the provider and host. Keep external queries within the assignment. Leave private project and conversation details out of queries and URLs.\n{journal}")
 }
 
 fn session() -> String {
@@ -259,6 +287,7 @@ impl Operation {
                     base,
                     parallel,
                     material,
+                    journal,
                     register,
                     anchor,
                     heading,
@@ -292,10 +321,8 @@ impl Operation {
                     None => committed_role(manifest, &subject, &role)?,
                 };
                 let base = base.map(|s| resolve(manifest, &s)).transpose()?;
-                let contract=match purpose{
-                    Purpose::Search=>"Report relevant evidence, source locations and gaps in coverage.",
-                    Purpose::Review=>"Report findings with concrete consequences and locations. Identify unresolved questions and coverage limits."
-                };
+                let with_journal = journal || purpose == Purpose::Review;
+                let contract = report_and_resources(purpose, &target.harness, with_journal);
                 let mut files = std::collections::BTreeMap::new();
                 for source in material {
                     let path = root.join(&source);
@@ -346,7 +373,7 @@ impl Operation {
                             role: role.clone(),
                             instructions: instructions.clone(),
                             scope,
-                            contract: contract.into(),
+                            contract: contract.clone(),
                         },
                         target: target.clone(),
                         subject: subject.clone(),
@@ -432,7 +459,8 @@ impl Operation {
                     ));
                 }
                 let fingerprint = Artifact::of(
-                    &serde_json::to_vec(&(purpose, parallel, &jobs)).map_err(|e| e.to_string())?,
+                    &serde_json::to_vec(&(purpose, parallel, with_journal, &jobs))
+                        .map_err(|e| e.to_string())?,
                 );
                 if expect
                     .as_deref()
@@ -453,7 +481,7 @@ impl Operation {
                 for bytes in files.values() {
                     db.put(bytes)?;
                 }
-                if purpose == Purpose::Review {
+                if with_journal {
                     let through = knowledge_architect_journal::Journal::existing(root)
                         .and_then(|journal| journal.map_or(Ok(0), |j| j.position()));
                     let position = super::journal::native::boundary(&session());
@@ -462,7 +490,7 @@ impl Operation {
                         job.brief.journal_through =
                             Some(through.as_ref().copied().unwrap_or_default());
                         if through.is_err() {
-                            job.brief.scope.push_str("\nJournal unavailable at dispatch. The default view excludes all observations because the cutoff is unknown. Use --latest for unscoped evidence.");
+                            job.brief.contract.push_str("\nJournal unavailable at dispatch. The default view excludes all observations because the cutoff is unknown. Use --latest for evidence without a time cutoff.");
                         }
                     }
                 }

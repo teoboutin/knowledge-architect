@@ -21,8 +21,14 @@ same settings cover instruction files and skills in added directories.
 
 Start in scratch under `design@agents@worker-request` and add the
 checkout, and a target outside it, with `--add-dir`. Offer and allow
-`Read,Glob,Grep,Bash,Edit,Write` under `--permission-mode dontAsk`, which
-denies any other request instead of asking. File edits stay within the
+`Read,Glob,Grep,Bash,Edit,Write,WebSearch,WebFetch` under
+`--permission-mode dontAsk`. Requests requiring further permission
+are denied instead of prompting. A worker following a dependency
+may discover it needs a manual even if the original task was local.
+Searching for the page and reading it require different tools. See
+`grounding@harnesses@worker-web-access` for a trial of both and
+the limits of a preview. The assignment still bounds what the worker
+may send outside the project. File edits stay within the
 working directories. Shell commands receive the assigned Cargo target.
 The shell is not confined, so the consumer provides host
 isolation. A restriction that blocks ordinary investigation is reported

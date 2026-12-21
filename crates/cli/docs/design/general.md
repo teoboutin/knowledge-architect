@@ -190,6 +190,29 @@ and offer a fingerprint over the resolved jobs, including their input
 digests. A caller can require that fingerprint at launch when the
 selection must stay fixed, or submit the current selection directly.
 
+#### Which evidence can the investigator use?
+
+An investigator reconstructing a decision may need the owner's actual
+words. Another investigator forming an independent judgement of the
+same proposal could be led by seeing the discussion. Offer searches
+the review journal helper on request. Reviews retain it by default.
+The choice supplies a route to evidence, without guaranteeing that
+a transcript exists or isolating a worker from other sources.
+
+Tell the caller and the worker about the same resources. For example, if
+the launcher cannot identify a session, the default view starts empty.
+Say so in preview so the caller can select material explicitly.
+An identified session alone cannot establish that the transcript
+exists or that another session never discussed the question.
+Describe provider settings without promising a successful web lookup.
+List selected inputs separately because they can change at follow-up.
+
+Bind the helper choice into the preview fingerprint. Take the journal
+and native transcript cutoffs at launch because activity can continue
+after the preview. Keep those initial boundaries across follow-ups.
+The worker can explicitly request newer evidence where appropriate.
+See `design@orchestration@coordinator-recovery` for delivery.
+
 ### Name a worker's cost and access on every route that can launch one `##launching-routes-say-so`
 
 The help of `operation start`,
