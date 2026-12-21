@@ -16,9 +16,8 @@ use std::process::ExitCode;
 /// `design@xtask@gates-list-primary-home`.
 const WINDOWS: &str = "x86_64-pc-windows-gnu";
 
-/// This repository's gates: the recommended list of a Rust project that uses the checker, with
-/// the checker being this repository's own package, built from the checkout, and clippy for Windows
-/// after clippy, except on Windows, where clippy runs for the machine's own target. CI runs it on a
+/// We omit the range check from the recommended Rust list and build our checker locally.
+/// Outside Windows we also run clippy for Windows after native clippy. CI runs the list on a
 /// pull request through `cargo --locked x gates --locked --fail-fast --merge-ready --full --ci`
 /// on Linux, and on Windows and macOS and at a release tag through the same command without
 /// `--merge-ready`: `--locked` is a
@@ -32,6 +31,8 @@ fn gates() -> Vec<Gate> {
         },
         "origin/main",
     );
+    // This project changes the checker itself. See `design@xtask@checking-contribution-history`.
+    gates.retain(|gate| gate.name != "commits");
     let after_clippy = gates
         .iter()
         .position(|gate| gate.name == "clippy")
@@ -68,23 +69,26 @@ mod tests {
     use super::*;
     use knowledge_architect_gates::Check;
 
-    /// The claim: this repository runs the recommended list, with its own package as the checker and
-    /// origin/main as the base, and, after `clippy`, the cross gate, but on Windows. Mutation check:
-    /// another package or base fails the commits gate's assertion; the insertion of the cross gate
-    /// removed fails the names, and so does `cross_clippy` asked for the machine `windows` elsewhere.
     #[test]
-    fn this_repository_runs_the_recommended_list_over_its_own_checker_and_the_cross_gate() {
+    fn checks_the_contribution_tree_against_our_base_without_rechecking_history() {
         let gates = gates();
         let names: Vec<&str> = gates.iter().map(|gate| gate.name.as_str()).collect();
-        let mut expected = vec!["rebased", "clean", "fmt", "check", "commits", "clippy"];
+        let mut expected = vec!["rebased", "clean", "fmt", "check", "clippy"];
         // The machine, never the library's answer, which is what the test judges.
         if !cfg!(windows) {
             expected.push("clippy-x86_64-pc-windows-gnu");
         }
         expected.extend(["doc", "test"]);
         assert_eq!(names, expected);
-        let Check::Command { args, .. } = &gates[4].check else {
-            panic!("the commits gate runs a command");
+        let Check::Command { args, .. } = &gates[0].check else {
+            panic!("the rebased gate runs a command");
+        };
+        assert_eq!(
+            *args,
+            ["merge-base", "--is-ancestor", "origin/main", "HEAD"]
+        );
+        let Check::Command { args, .. } = &gates[3].check else {
+            panic!("the check gate runs a command");
         };
         assert_eq!(
             *args,
@@ -95,8 +99,7 @@ mod tests {
                 "-p",
                 "knowledge-architect",
                 "--",
-                "commits",
-                "origin/main..HEAD"
+                "check"
             ]
         );
     }

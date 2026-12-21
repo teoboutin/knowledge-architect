@@ -14,7 +14,7 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-### Proposed integration while this plan remains active
+### Integration checkpoint while this plan remains active
 
 The owner wants to try bounded engineering work in a separate session
 while migration continues. Integration at this point would deliver the
@@ -414,21 +414,10 @@ tool or representation before adding a behavioural instruction.
 
 ## Which checker should judge a historical commit?
 
-The owner wants the commits gate to be optional and disabled here.
-Discuss the implementation and any replacement near integration.
-Current checks and push instructions remain in force in the meantime.
-
-The gate applies the tip checker to the range from origin/main to HEAD.
-After the base catches up, that range is empty. A consumer keeping the
-same checker between upgrades can ordinarily expect the same rules
-throughout that interval. Here the branch itself can change those rules.
-A new checker can reject a record that was valid when written. Requiring
-retroactive agreement has distorted development choices in the owner’s
-experience. One risk is rearranging otherwise useful intermediate commits.
-See `issue@check@moved-checker-sources-in-history` for one reproduction.
-
-Consider checking each revision with its own checker. That tests each record
-against the rules in effect when contributors wrote it. Weigh the cost of
-building several checkers in CI and what to do with intermediate states
-of a coordinated refactor. Decide separately how to verify the final
-tree and any checks on commit messages that would disappear with the gate.
+Q1332–1334 settle the local exception in
+`design@xtask@checking-contribution-history`. Keep the consumer default.
+Check each commit as written and the final contribution through the gates.
+We are leaving per-revision builds out of CI. During preparation for this
+checkpoint the tip checker rejected 220 of the first 246 trees. The last
+26, starting at the nested-area transition, passed. That run does not
+establish which checks earlier trees passed when written.

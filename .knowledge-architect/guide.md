@@ -108,14 +108,13 @@ any other file no ignore rule covers, per `design@gates@the-clean-gate`.
 `cargo klarch` runs the checker built from this checkout, in release mode. A single gate is still
 run by hand when that is cheaper, by its command in the table "The gates, in cost order" of
 `path@xtask@README.md`, read there before relying on one; `cargo klarch` stands for the
-`cargo run` of its `check` and `commits` rows, the `doc` row gives the documentation build with the
+`cargo run` of its `check` row, the `doc` row gives the documentation build with the
 variable that denies its warnings, and the `clippy-x86_64-pc-windows-gnu` row clippy for Windows with
 its variables. The others:
 
 ```sh
 cargo fmt --all --check
 cargo klarch check
-cargo klarch commits origin/main..HEAD
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace --no-fail-fast
 ```
@@ -131,9 +130,10 @@ would run the same suite recursively.
 Check changes to CI or delivered instructions directly. Passing the Rust
 suite alone cannot establish what a workflow runs or a reader receives.
 
-When a checker change could reject earlier commits, prepare the tree first.
-Combine mutually dependent changes in a passing commit and check the whole
-branch with the checker at its tip.
+Run `cargo klarch commits` after each commit, while it is still HEAD.
+This checks that commit's tree and message before pushing. The gates
+omit the range check because the checker itself evolves on a branch.
+See `design@xtask@checking-contribution-history`.
 
 ## Working on the workflow
 
