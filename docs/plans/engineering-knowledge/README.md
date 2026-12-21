@@ -14,6 +14,39 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
+### Current assignment and recovery after compaction
+
+The owner is away. Prepare an extensive investigation and design
+proposals for discussion on return. Continue independently through
+investigation, independent challenge and revision. Keep the results
+on the current feature branch. Leave the handbook and shipped
+behaviour alone during this round. The owner wants to examine findings,
+alternatives and their rationale in small groups before choosing changes.
+
+Maintain one working document here for each activity. Cover investigation
+with the searcher briefs, design, implementation, planning, and review
+with all reviewer briefs. Use agents to investigate history and agents
+to examine the proposals. Prefer Claude. Iterate on their findings.
+Recover leads from both the discussion transcript and working documents,
+including earlier plans in Git. Trace the problems old skills solved,
+what changed in executable guidance and what survives in the handbook.
+Judge whether each problem remains and how to address it under our
+current conception of methodology. Losing an instruction alone gives
+little reason to restore it.
+
+The owner favours a freely maintained live design document with notes,
+numbered questions and small batches over threads, a ledger and many
+simultaneous questions. Explore when naming a concept helps reasoning,
+including where this transfers from methodology to technical design
+and where it would get in the way. Recover earlier planning ideas too.
+
+Use this investigation to try ways of investigating. Keep observations,
+including limits, with the investigation proposals. Preserve reasoning
+and concrete examples for later discussion. Branch preparation and
+history editing in Contribute remain a later subject.
+
+### Earlier work
+
 Stage I is open. We have applied the first pass of
 [authoring methods](authoring.md) to discovery and preservation in
 investigation and design. Recording now teaches how to explain a
