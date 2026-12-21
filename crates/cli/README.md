@@ -357,8 +357,9 @@ directory. This prevents an old invocation ending in a project path
 from silently consuming that path as a description.
 
 - **Project prose is preserved** under `design@create@init-keeps-existing-files`.
-  The generator moves existing AGENTS.md prose to the project introduction
-  source. Inspect it alongside the generated root page.
+  Existing AGENTS.md prose moves to .knowledge-architect/handbook-src/introduction.md
+  for the main session. Move context and standards that workers also need
+  to project.md beside it. Inspect the root page and a generated role.
   Ambiguous markers require reconciliation before a retry. Harness files
   and existing record homes stay intact. A knowledge-architect manifest above PATH does not refuse
   it: a project nested in another is legal, and the run notes that the outer project walks it

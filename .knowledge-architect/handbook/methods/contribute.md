@@ -7,10 +7,12 @@ which parts are ready and what remains open.
 
 ## Essential responsibilities
 
-- Verify the contribution before requesting final independent review.
+- Verify the contribution before integration. Run the applicable checks
+  before requesting any further review of the integration candidate.
 - Confirm that verification and review cover the result being integrated.
   If a repair or a change to the base affects an earlier conclusion,
   repeat the relevant checks and seek reassessment where needed.
+  Earlier independent scrutiny counts wherever its conclusions still hold.
 - Establish what the owner has authorised you to integrate and publish.
   A standing delegation may already answer either question.
 - Confirm the outcome before retiring working material. Preserve unrelated
@@ -19,14 +21,14 @@ which parts are ready and what remains open.
 ## Prepare against origin/main
 
 Follow the Git section of .knowledge-architect/guide.md. Fetch origin/main
-and bring the branch up to date as described in point 3 before final review.
+and bring the branch up to date as described in point 3 before judging readiness.
 Run `cargo --locked x gates --merge-ready` in the feature worktree.
-Resolve failures before requesting final review. Recheck the candidate
+Resolve failures before asking for any further review. Recheck the candidate
 after repairs.
 
 ## Review and open a pull request
 
-- Obtain independent scrutiny of the branch before merging. Ask independent readers
+- Ensure independent scrutiny covers the branch before merging. For gaps, ask readers
   directly or use the managed review operation. Choose coverage according to the
   consequences. A single reader checking an issue against its source can be enough.
 - Verify findings against their sources. Check repairs and any new risks they introduce.

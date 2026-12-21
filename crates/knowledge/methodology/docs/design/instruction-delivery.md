@@ -41,6 +41,27 @@ the whole document if the markers disappeared. After adoption the entire
 generated directory belongs to the publisher so it can retire obsolete
 paths.
 
+#### Which parts should reach an assigned reader?
+
+A reviewer needs the intended use and standards of the project. An
+investigator needs to recognise the right register or component before
+choosing where to look. Neither should have to rediscover the project
+layout or infer that instructions to start a new contribution belong
+to someone else. Directing every worker to the whole root page and
+copying that page into every role both expose them to the same problem.
+
+Share project.md between the root and all published roles. Keep
+main-session directions in introduction.md. Assemble the shared
+knowledge guide, tool entry point, project map and method and reference
+catalogues from the same sources. Resolve handbook links at each
+destination. Leave each role's purpose and reading order first.
+
+Repeating context in generated files increases diffs when the map
+changes. It lets owners inspect what workers receive, including local
+additions, without recreating a launch. A separate maintained
+introduction for workers could drift. Reconsider how much to include
+if catalogue growth starts hiding the assignment or truncating briefs.
+
 ### Let the reader select a method `##guidance-selection`
 
 A discussion can alternate between investigation, design and recording.

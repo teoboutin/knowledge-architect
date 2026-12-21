@@ -280,3 +280,26 @@ across earlier methods and the study revision identified in the plan
 README. A fresh reader then [challenged the working proposal](material/implementation/critique.md).
 The critique addresses an earlier draft. Use the discussion above to
 see which objections changed the proposal.
+
+## Lead for compatibility and release work
+
+Compare with the last released version before deciding what a consumer
+must migrate or writing a changelog entry. A difference from the previous
+commit can affect our working tree while never reaching a consumer.
+Identify any actual deployment or commitment outside releases separately.
+
+For example, the split of handbook context between project.md and
+introduction.md happened before this handbook shipped. The released
+upgrade starts from installed skills. Describing a migration from an
+intermediate generated handbook would invent work for consumers.
+
+When returning to local release methods, recover the previous tag to
+candidate comparison in .claude/skills/klarch-release/SKILL.md at
+v0.12.0 and the changelog reviewer it names. Revisit the accumulated
+Next release entries against the shipped baseline then.
+
+For this release, describe the redesign as a whole in one major
+workflow entry. A project deciding how to upgrade needs a different
+division of the material. Keep migration instructions separate by
+subject so someone converting plans can follow that procedure without
+also sorting through changes to the handbook or custom registers.

@@ -1,14 +1,14 @@
 ## Prepare against origin/main
 
 Follow the Git section of .knowledge-architect/guide.md. Fetch origin/main
-and bring the branch up to date as described in point 3 before final review.
+and bring the branch up to date as described in point 3 before judging readiness.
 Run `cargo --locked x gates --merge-ready` in the feature worktree.
-Resolve failures before requesting final review. Recheck the candidate
+Resolve failures before asking for any further review. Recheck the candidate
 after repairs.
 
 ## Review and open a pull request
 
-- Obtain independent scrutiny of the branch before merging. Ask independent readers
+- Ensure independent scrutiny covers the branch before merging. For gaps, ask readers
   directly or use the managed review operation. Choose coverage according to the
   consequences. A single reader checking an issue against its source can be enough.
 - Verify findings against their sources. Check repairs and any new risks they introduce.

@@ -88,6 +88,13 @@ can tolerate stale results”. How did we identify those callers?
 An [independent challenge](handbook:methods/investigate.md) can uncover
 a use the original search missed while it can still change the design.
 
+%% See `design@methodology@review-axes`.
+Before committing to a direction that would be costly to change,
+consider an [independent review](handbook:methods/review.md) of the
+choice itself. For instance, can a reader walk a real use through the
+proposed representation and expose something it cannot express?
+A sketch can be enough to ask that question, even without a plan.
+
 Try the reason for a choice on another decision. Look for a case where
 it would mislead. If the reasoning transfers, propose a principle now,
 with a method for applying it and limits. [Preserve](handbook:methods/record.md)

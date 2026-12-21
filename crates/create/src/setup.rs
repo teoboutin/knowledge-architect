@@ -352,7 +352,7 @@ pub fn setup(
 ) -> Result<ExitCode, String> {
     let plan = plan(manifest, migrate, handbook)?;
     if handbook && !manifest.handbook() {
-        outln!("Move AGENTS.md project prose to .knowledge-architect/handbook-src/introduction.md. Generation owns AGENTS.md and everything in .knowledge-architect/handbook. Review converted additions before committing.");
+        outln!("Review the main session prose in .knowledge-architect/handbook-src/introduction.md. Move shared context to project.md beside it. Generation owns AGENTS.md and everything in .knowledge-architect/handbook. Review converted additions before committing.");
     } else if manifest.handbook() {
         outln!(
             "Use `{} generate` to refresh the handbook.",

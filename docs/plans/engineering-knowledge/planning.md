@@ -285,6 +285,30 @@ only be a layout migration. Requiring dates on every section would
 create another set of claims to maintain. Try a short statement at
 the handoff first.
 
+### Q1104 · Does an intermediate result have to stand alone?
+
+Return to this during design and planning work. The owner observed
+that tying review to integration encouraged creating more mergeable
+slices to get earlier feedback. This could dictate an order with little
+engineering justification. Ask which problem a proposed boundary solves
+and what temporary work it would create. Compare the table above.
+
+The development skill at v0.12.0, under “Incompleteness is recorded,
+never encoded”, argued that adding a refusal merely to signal unfinished
+work could create the appearance of a permanent guarantee. Commit
+7ec5d40b9 explicitly retained that teaching from thaum. The current
+implementation chapter drops the general prohibition. Preserve the
+risk when discussing how a later contributor recognises temporary work.
+
+A useful contrast is thaum's stubs-over-deferral principle in
+docs/principles.md at that project's revision 53656088. A named empty
+stage makes required execution order observable to tests before its
+behaviour exists. Exposing it as a player-visible event would suggest
+something happened when nothing did. Ask what is already meaningful
+to which reader, which state could reach a user, and how someone
+finishing the work will know what can safely disappear. Leave the
+choice of guidance open until we examine planning and implementation.
+
 ### When a plan depends on another
 
 Before retiring a producer plan, follow references from other plans.

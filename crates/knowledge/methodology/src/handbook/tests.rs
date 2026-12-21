@@ -18,7 +18,8 @@ source = "reader.md"
 "#
             .into(),
         ),
-        (INTRO.into(), "Start here.\n".into()),
+        (PROJECT.into(), "Start here.".into()),
+        (INTRO.into(), "Main only.\n".into()),
         ("plan.md".into(), "# Plan\n\n{{fragment:why}}".into()),
         ("reader.md".into(), "Inspect the sources.".into()),
         (
@@ -54,6 +55,7 @@ source = "more.md"
 "#
             .into(),
         ),
+        (PROJECT.into(), "".into()),
         (INTRO.into(), "%% Empty is fine".into()),
         ("units.md".into(), "# Measurements".into()),
         ("measure.md".into(), "Use the apparatus.".into()),
@@ -237,4 +239,62 @@ fn only_explicit_procedures_cross_fragment_scopes() {
     assert!(render(&local)
         .unwrap_err()
         .contains("why is not a replaceable"));
+}
+
+#[test]
+fn assigned_readers_share_context_without_main_session_directions() {
+    let mut shared = bundle();
+    shared.insert(PROJECT.into(), "Guide\n{{discovery-rows}}\nEnd.".into());
+    let mut local = project();
+    local.insert(
+        PROJECT.into(),
+        "%% private comment\nObserve {{command}} [units](handbook:references/project/units.md)"
+            .into(),
+    );
+    local.insert(INTRO.into(), "Prepare a worktree.".into());
+    local.get_mut(CONFIG).unwrap().push_str(
+        r#"
+[[role]]
+id = "observer"
+description = "Inspect the measurements"
+source = "observer.md"
+"#,
+    );
+    local.insert("observer.md".into(), "Observe the run.".into());
+    let edition = assemble(
+        &shared,
+        &local,
+        "cargo k",
+        "sample  .\n",
+        "Local discovery\n",
+    )
+    .unwrap();
+    for (path, prefix, main) in [
+        ("AGENTS.md".to_string(), format!("{ROOT}/"), true),
+        (format!("{ROOT}/roles/reader.md"), "../".into(), false),
+        (
+            format!("{ROOT}/roles/project/observer.md"),
+            "../../".into(),
+            false,
+        ),
+    ] {
+        let page = &edition[&PathBuf::from(&path)];
+        for expected in [
+            "Observe cargo k",
+            "Local discovery",
+            "sample  .",
+            "Plan a measurement",
+            &format!("[units]({prefix}references/project/units.md)"),
+            &format!("({prefix}methods/project/plan.md)"),
+        ] {
+            assert!(page.contains(expected), "{path} missing {expected}");
+        }
+        if !main {
+            assert!(page.contains(&path), "missing location in {path}");
+        }
+        assert!(!page.contains("private comment"));
+        for direction in ["Main only.", "Prepare a worktree."] {
+            assert_eq!(page.contains(direction), main, "{path}");
+        }
+    }
 }

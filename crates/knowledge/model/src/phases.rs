@@ -291,6 +291,7 @@ pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, Strin
                 && if manifest.handbook() {
                     !covered(".knowledge-architect/handbook-src/methodology.toml")?
                         && !covered(".knowledge-architect/handbook-src/introduction.md")?
+                        && !covered(".knowledge-architect/handbook-src/project.md")?
                         && !covered(".knowledge-architect/handbook/README.md")?
                         && !covered("AGENTS.md")?
                 } else {

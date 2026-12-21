@@ -168,14 +168,15 @@
 - major: managed Claude and Codex workers can run commands and
   edit their assigned checkouts. Provide the isolation you need before
   dispatch. End ongoing commands before releasing a retained slot.
-  Inspect unfinished work from the previous launch contract before
-  starting a fresh search or review. If you used a development snapshot
-  with Work, use that binary to inspect its data.
+  Before dispatching a paid operation on Linux, check that the systemd user
+  manager is running.
 - major: preview `setup --handbook --migrate` in place of
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
   Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated
   .knowledge-architect/handbook/ directory. Edit the sources and run
   `generate` to regenerate. The generator retires unlisted handbook files.
+  Review preserved project prose in handbook-src/introduction.md and
+  move context that workers also need to handbook-src/project.md.
   Replace checked citations to native agent instructions. Keep local
   information and operation state ignored. Verify startup in each harness.
 - major: retire `worklist`, its arguments and `search-whole-for`.
@@ -246,220 +247,29 @@
   directories from callers of project and component creation. Their
   introductions are optional and no listings are generated.
 
-#### knowledge-architect-methodology
-
-- major: Use the searcher role to challenge an investigation's
-  selection. Update assignments and any additions targeting seed-reviewer.
-  Qualify instructions specific to that task before changing a legacy
-  role to `searcher` or a handbook target to `roles/searcher`.
-  Regenerate the handbook.
-- major: Pass the project map and custom discovery rows as the
-  fourth and fifth arguments of `handbook::assemble`. The project supplies component and location
-  purposes. The generated introduction shows where to look for shared
-  knowledge.
-
 ### New features
-
-#### knowledge-architect-model
-
-- minor: Use `Manifest::discovery_rows` for the custom register routes in the handbook.
-- minor: Use `table::Explanations::read` to validate and
-  explore a supplied set of documents organised into recursive areas.
-- minor: Read the design outline with `table::DesignRegister`,
-  including introductions, incomplete subjects and tagged subsections.
 
 #### knowledge-architect
 
-- minor: Give searches the review journal helper with
-  `operation start --journal` or `journal: true` on MCP operation_start.
-  Previews describe worker resources and bind the journal choice.
-- minor: Add a discovery table to a custom register declaration
-  to include its question and lookup in the generated AGENTS.md.
-- minor: Declare a custom `subject` register for nested areas with checked citations, shared introductions and supporting files.
-- minor: Use `klarch show register@<component>@design` for the
-  outline. Open an area with `design-area@<component>@<relative-name>` or a
-  group with `design-group@<component>@<slug>`. Design lookups include
-  enclosing area and group introductions and the map location.
-- minor: preview retirement of generated register indexes with
-  `klarch migration registers`. Repeat with `--apply` to remove clean
-  committed listings. Inspect any files with local changes.
-  The command leaves the Git index untouched and exits with status 1 when
-  files need attention.
-- minor: use `show` on a register reference to list its entries or on a wildcard register reference for counts by component.
 - minor: use `klarch mutate run` and `klarch mutate restore`
   without a documentation manifest. Paths and commands start at the Git worktree root.
-- minor: on Linux, preview and launch independent investigations
-  with `operation` or the matching MCP tools. Paid dispatch needs a running
-  systemd user manager. Inspect, continue or cancel by operation ID.
 - minor: use `cli::Embedding::dispatch` in a project binary
   to share project discovery, startup checks and command handling with
   klarch. Supply the executable's argument prefix, such as `&["klarch"]`
   for the generated maintenance binary.
-- minor: a direct premise may be cited solely in the final
-  `**Relies on:**` list. Keep any explanation a reader needs in the argument.
-- minor: inspect local evidence with `journal list`,
-  `journal show`, `journal search` and `journal transcript`. Leave a
-  tentative lead with `journal note`. Prepare a selected historical
-  excerpt with `journal export` and review it before committing.
 - minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
 - minor: `commits` with no range judges HEAD alone, the commit just made, and
   `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.
 - minor: `show --without-supplement <ref>` prints an issue entry up to its
   `## Supplement`, then one line giving the words it omits, every reference they hold and the
   command that prints the entry whole.
-- minor: record assumptions as level-three entries of the root assumptions home, each
-  with one `**Applies to:**` list naming Components or `*` alone. `init` writes the empty home
-  docs/assumptions.md and describes principles as defeasible guidance. For every heading register,
-  an existing directory now receives a missing README.md when there is no single file, avoiding
-  creation of a second home.
-- minor: a design head, a principle or an assumption may list a design head, a
-  principle or an assumption in its `**Relies on:**` list, and a citation from an assumption
-  supports a `rejected` entry.
-
-#### knowledge-architect-query
-
-- minor: Individual grounding lookups and partitions with
-  bodies include direct grounding premises and the titles of their
-  applicability sections. Missing evidence is identified at the use.
-- minor: Show design areas, groups and subjects in authored
-  order after the register opening. Include areas without subjects.
-  Give readers following a design citation its local introductions and
-  the map location.
-
-#### knowledge-architect-claude
-
-- minor: Claude workers can use WebSearch and WebFetch
-  for external evidence within the assignment.
-
-#### knowledge-architect-methodology
-
-- minor: Reference ids can group handbook pages in
-  subdirectories, including project references.
-- minor: Use the Contribute method before final review
-  and integration. The defaults use feature worktrees and local main.
-  Replace either procedure in the project handbook catalog with
-  `[replace]` and the key `concurrent-work` or `integration`. See the
-  handbook maintenance reference for an example. Projects merging on a
-  host should replace local integration before adopting this edition.
 
 ### Workflow
 
 #### knowledge-architect-methodology
 
-- patch: Built-in reviewers now share ways to challenge
-  convincing evidence, investigate apparent defects and report what
-  the work withstood. Cold and transcript readers start from different
-  evidence before comparing interpretations.
-- patch: Normally keep substantive investigations, critiques
-  and review reports in the plan's material directory. Keep later
-  corrections distinct and preserve useful findings in maintained homes.
-- patch: Investigation distinguishes using documented tools
-  from verifying results, coverage and correctness. Follow consequential
-  properties through to the point of use.
-- patch: Investigation shows how to preview a search and
-  choose between a selected document and journal access.
-- patch: Assigned investigators use the shared investigation
-  method. Worker instructions distinguish assigned methods from
-  evidence. The caller considers access needs and handles follow-up.
-- patch: Investigation shows how to challenge a plausible
-  answer and distinguish sufficient evidence from a blocked search.
-- patch: Investigation explains when to delegate a search
-  and how to tailor reports for reuse or a design decision.
-- patch: Investigation and the investigator role now point
-  to a reference on recovering reasoning from project history.
-- patch: Recording points to worked references on grounding,
-  design examples and organising subjects. The introduction explains
-  how to recognise an incomplete read.
-- patch: Authoring distinguishes what readers need to recognise,
-  what a method should teach directly and when to offer a reference.
-- patch: Recording opens with the responsibilities of authors,
-  including checking the consequences of an edit even when references
-  still resolve.
-- patch: Recording and handbook maintenance now show when to
-  introduce a custom subject register and how to help readers find it.
-- minor: The project introduction points to component grounding
-  registers. Recording shows how to organise findings and mark limits
-  on applying them elsewhere. It illustrates how a comparison can
-  declare its reliance on a measurement.
-- minor: Investigation and recording explain how to judge
-  whether a finding still applies and what to preserve for later use.
-- minor: Investigation now covers external surveys and
-  recovering what users relied on in a system being replaced.
-- minor: Investigate consequential choices as they arise,
-  including during repairs. The investigation method shows how to
-  reconsider earlier findings when a solution changes.
-- minor: The introduction and setup reference explain when
-  local integration is safe. Concurrent contributors need one principal
-  checkout with linked worktrees or a shared integration point agreed
-  across clones.
-- minor: Keep the full applicable methods in context, including
-  project additions. Restore missing methods after context compaction.
-  Authoring now covers the combined cost of methods used together.
-- minor: The introduction states the shared responsibilities
-  together. Revisit the project introduction when reconsidering goals.
-  Authoring now shows how to check what a procedure carried before
-  replacing it.
-- minor: Project prose now opens AGENTS.md. Check headings and
-  references to earlier text after regeneration. The introduction shows how to look up
-  records and when to revisit them. Investigation also covers sources
-  outside registers. The handbook reference helps projects
-  decide which local knowledge to supply on arrival.
-- minor: Recording, investigation, implementation and authoring
-  now show how to connect explanations to code, tests and instructions,
-  and how to find consequential uses when a premise changes.
-- minor: Recording now shows how to choose subject boundaries
-  by trying a citation from the perspective of a future reader. It
-  explains how to distinguish shared evidence from reliance on another
-  design and choose what readers need in an introduction.
-- minor: Recording now illustrates how to explain a design
-  through a concrete failure, a question shared by several choices
-  or a new use. When retiring a solution, consider which discoveries
-  remain valuable even if the original problem disappears.
-- minor: Investigation and design now teach how to recognise
-  discoveries, separate observations from established explanations and
-  decide what another contributor should inherit before choosing a home.
-  In recording, “Choose a home for the knowledge” replaces “Classify,
-  weigh, then place”.
-- minor: Use the authoring method to explain how project
-  methods work together, which choices depend on earlier results and
-  when a discovery calls for reconsideration.
-- minor: Make clear what readers can decide when circumstances
-  change. When reviewing instructions, distinguish ambiguous duties,
-  permitted choices, differences of judgement and unresolved decisions.
-- minor: When deciding what to teach agents, distinguish the
-  need, the contribution of the passage and its delivery. Investigate
-  possible causes of a difficulty before adding another requirement.
-- minor: Use the working prose reference to structure technical
-  explanations. When authoring instructions, show readers how to reach
-  the intended result. Use the same criteria for independent review and
-  try following the instructions from the recipient's position.
-- minor: Consult the authoring method when deciding what to
-  tell agents or reviewing instructions. Distinguish essential
-  responsibilities from suggested techniques and available capabilities.
-  Revisit additions that replace shared advice and raise conflicts
-  with essential responsibilities explicitly.
-- minor: Try a shared change and a local one when assessing
-  component splits, nesting and Rust crate boundaries. Look for shared
-  reasoning in the design maps of enclosing components.
-- minor: Recognise related design questions across component
-  boundaries and choose a home for the shared explanation. Begin each
-  area listing with its typed citation in the design map.
-- minor: Put shared technical premises in the closest group
-  or area introduction. Use the register opening to orient readers.
-- major: read the project introduction and handbook directly.
-  Consult investigation, design and recording before any change, including
-  small fixes. Use references for detail.
-  Discuss consequential choices with the owner, investigate before acting,
-  preserve the knowledge needed for later work, verify the result and get
-  independent scrutiny. Choose techniques according to the consequences.
-- major: distinguish owner goals, design principles, shared
-  assumptions, decisions and grounding. Preserve reasons, unverified
-  premises and the limits of an observation. Revisit affected choices when
-  evidence changes. Record valuable knowledge throughout the work.
-- major: choose review questions and assignments directly. Use
-  a committed role or explicit instructions. Reviewers can investigate,
-  ask questions and reassess repairs. Inspect reports and gaps separately
-  from process status. No progress ledger or mandatory verdict file is needed.
+- major: Complete refactor of the documentation structure,
+  instruction delivery and development methodology.
 
 ## 0.12.0
 

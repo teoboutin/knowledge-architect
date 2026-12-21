@@ -130,6 +130,7 @@ pub(crate) fn check(
                 "AGENTS.md",
                 ".knowledge-architect/handbook/README.md",
                 ".knowledge-architect/handbook-src/introduction.md",
+                ".knowledge-architect/handbook-src/project.md",
                 ".knowledge-architect/handbook-src/methodology.toml",
             ] {
                 let path = Path::new(rel);

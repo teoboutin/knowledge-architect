@@ -13,13 +13,6 @@ Versions with no category and no class: 0.1.0.
   in the selection and extra area titles before partitioning.
   In partition inventories the enclosing heading now appears after
   “under” instead of “subject”.
-- New features, minor: Individual grounding lookups and partitions with
-  bodies include direct grounding premises and the titles of their
-  applicability sections. Missing evidence is identified at the use.
-- New features, minor: Show design areas, groups and subjects in authored
-  order after the register opening. Include areas without subjects.
-  Give readers following a design citation its local introductions and
-  the map location.
 
 ## 0.11.0
 

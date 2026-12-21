@@ -42,7 +42,7 @@ pub fn upgrade(command: &str, existing: &str, legacy: Option<&str>) -> Result<So
         return Err("inspect AGENTS.md before adoption. Move existing handbook syntax into a separate file and restore it in handbook-src/introduction.md after setup".into());
     }
     let mut intro =
-        format!("%% Introduce the project, who uses it and what it helps them do.\n{prose}");
+        format!("%% Directions for the main session, such as preparing the checkout.\n{prose}");
     let mut catalog = String::from("version = 2\n");
     let mut sources = Sources::new();
     if let Some(text) = legacy {
@@ -120,6 +120,10 @@ pub fn upgrade(command: &str, existing: &str, legacy: Option<&str>) -> Result<So
         }
     }
     sources.insert(super::CONFIG.into(), catalog);
+    sources.insert(
+        super::PROJECT.into(),
+        "%% Introduce the project, its users and standards to contributors and workers.\n".into(),
+    );
     sources.insert(super::INTRO.into(), intro);
     Ok(sources)
 }

@@ -17,7 +17,11 @@ Treating all documents as evidence only would prevent the worker
 from following that method. Treating every instruction it encounters
 as binding would let a historical plan redirect the investigation.
 Give the role and assignment the power to designate methods. The
-project introduction supplies context and navigation. A list of
+published role carries context and navigation from the same sources
+as the project introduction. Refer a worker to the full root page
+for background when it lacks this context, for example when given
+an explicit brief instead. Requiring both would reintroduce the
+main session's operational instructions. A list of
 starting points helps a worker begin. Respect explicit limits while
 letting the worker follow a relevant connection elsewhere.
 

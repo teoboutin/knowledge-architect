@@ -452,6 +452,32 @@ state any limits on what can be checked. Routine gates belong with
 the implementer. Reviewers choose focused experiments. An expensive
 workspace run or paid delegation needs justification and authority.
 
+#### When can scrutiny still change the direction?
+
+The owner observed that prescribing review at integration encouraged
+treating it as the only occasion for scrutiny. Wanting earlier feedback
+then encouraged separately mergeable slices, sometimes with little
+justification for their order. This experience suggests a risk when
+teaching other projects how to plan. It does not establish how often
+it occurs elsewhere.
+
+If review waits until integration, a poor premise may already have
+shaped the whole implementation. Point to review during design so
+a contributor without a plan can recognise the opportunity.
+A reviewer can already challenge the model of the
+data while the first caller is taking shape.
+
+Teach dispatchers to identify a consequential choice, the evidence
+a reader would need to challenge it and when the answer could still
+change the work. Leave timing to the circumstances. An early reading
+can examine a premise without assessing the resulting implementation.
+The root introduction offers early scrutiny outside the essential
+responsibilities. Making it a duty at each consequential choice could
+turn an iterative discussion into a succession of mandatory dispatches.
+Before integration, require independent coverage of the actual result
+and interactions that no intermediate reader could see. Earlier work
+can supply that coverage without an extra round at integration.
+
 #### How can a reviewer get beyond initial agreement?
 
 An author and a reviewer can share a blind spot even if they work
@@ -477,6 +503,85 @@ as defects. Preserve important doubts they could not resolve. Ask
 what meaningful challenges the work withstood so the caller can
 distinguish initial agreement from examined confidence. An inventory
 of every attempted check would give little insight into their value.
+
+#### What warrants a specialised reviewer?
+
+Different questions can lead capable readers to repeat the same
+investigation. Teach each role how to expose a consequential shortcoming
+that its reader might otherwise overlook. Give authors and reviewers the
+same standards. Keep common review responsibilities in the shared brief.
+
+Offer examples as choices. Requiring an attempt from every row can
+make reviewers seek attacks that fill the report even after they have
+ceased to shed light on a consequential risk.
+
+| Perspective | What can look convincing | What a specialist can try |
+| --- | --- | --- |
+| Correctness | Tests cover the documented path. | Find another writer, earlier refusal or adjacent fault. Check wider coverage before attributing a gap to the suite. |
+| Knowledge | Every edited statement is accurate. | Make the next decision from an untouched consumer of a changed premise. Recover the need behind a surprising removal. |
+| Instructions | The source states the right responsibility. | Reconstruct the actual delivery. Try the next choice with only the information available at that point. |
+| Fitness | The proposal handles every use the author named. | Walk a real use and seek an omitted commitment independently of the author's selection. |
+| Architecture | A split makes each unit easier to describe. | Trace a shared invariant across the proposed boundary and ask what a maintainer must now understand together. |
+| Specification | Implementation and project interpretation agree. | Derive the permitted outcomes directly from the applicable source first. |
+
+A second path can defeat both a code claim and its tests. Keep these
+techniques together in correctness review. A knowledge reviewer can
+also discover a false code claim while pursuing a different question.
+Neither needs to drop a consequential lead because the other could
+pursue it.
+
+Fitness needs both the intended use and the existing record. A proposal
+can overlook a constraint missing from its own brief. Treating every
+departure as a defect would give precedent authority even when its
+premises no longer hold. Recover the problem behind the old choice
+and compare how each solution serves it. Leave changes to goals to
+the owner.
+
+Architectural advice is easy to justify with hypothetical requirements.
+Ground a change experiment in actual variation, project direction or
+history. Look for both needless coupling and the cost of scattering one
+responsibility. A better direction may warrant an opportunity issue even
+when undertaking it now would disrupt unrelated work.
+
+Choosing a technique and assigning another person are separate
+decisions. Split the work when one reader needs information the other
+must initially lack, the scope would overwhelm one reader, a second
+route can challenge a shared assumption or specialist expertise matters.
+
+Aim for constructive findings. Identifying a conflict the owner needs
+to resolve can change a decision even when the reviewer cannot propose
+a remedy. Requiring a solution could suppress the finding or invite
+premature design. Conversely, observing an unused suggestion gives the
+caller little to act on without showing its consequence. Participation
+or verification can itself be promised. Its absence can matter even
+when the product works.
+
+#### When is an independent derivation worth its cost?
+
+An explanation can make the chosen result seem inevitable. A reviewer
+who has seen the implementation may interpret an ambiguous rule through
+it. A reviewer who starts with the rule can establish what it requires
+and what it leaves open. A different answer can reveal either a defect
+or legitimate discretion.
+
+Use that ordering beyond specifications when seeing an answer could
+hide a consequential difference. Bound the effort by identifying the
+smallest useful comparison. Recovering what an old mechanism protected
+may expose a loss without independently designing its replacement.
+The dispatcher can preserve this opportunity by describing the problem
+without giving away the solution. Readers can also choose this technique
+within their assignment while the opportunity remains.
+A reader who already knows the answer
+can still test it, but cannot demonstrate unaided discovery.
+
+A project can claim conformance to a standard or fidelity to a
+scientific algorithm. Establish the claimed relationship first so
+the reader knows which part of the source applies. Derive expectations
+before reading the project's detailed interpretation, then account for
+authorised departures. This comparison can expose a mistranslation.
+It cannot establish the mathematical soundness of the source itself.
+That question calls for relevant expertise and a separate assessment
+which a project can teach in its own reviewer role.
 
 ### What should an independent reviewer know at the start? `##independent-judgement`
 
@@ -512,6 +617,16 @@ a standard through a named reference can be ordinary work. Having to
 recover a decision from unrelated records can reveal a problem even
 when a skilled reviewer succeeds.
 
+#### Who can tell that a useful reference was overlooked?
+
+A transcript can establish that a contributor promised to consult
+a source. It cannot by itself show whether a different test oracle
+would expose a common error. Ask each reviewer to consider references
+in the area they judge. They can challenge the calculation even if
+the author read the reference. Conversely, an author can independently
+reach an equally sound approach. Ask what the technique would change
+and judge compliance separately where consultation was required.
+
 #### What if the contribution changes its own standard?
 
 A proposed method can relax verification and appear to justify skipping
@@ -541,6 +656,38 @@ them act. See `design@methodology@authoring-occasion` for reaching the
 same criteria from authoring and review. A reviewer can locate a missing
 premise this way without making a claim about how often agents will
 overlook it.
+
+#### Why ship a role for reviewing instructions?
+
+A transcript can establish what an owner was told. It cannot show by
+itself what a fresh contributor could do with the resulting instructions.
+Even a faithful implementation of the agreed text can leave its reader
+unable to act. For instance, a relative link can work in a published
+role while the same text delivered in a prompt lacks the file location.
+
+A local role would serve this project's frequent work on instructions.
+Other projects may extend the handbook only occasionally. Those readers
+have even less opportunity to learn from repeated experience and can
+use a published role without having to author their own. Give the
+techniques to the reader trying the delivered instructions. Leaving
+them only with the dispatcher makes their use depend on how much the
+dispatcher repeats to each reviewer. Keep assignment preparation in
+the review method and point direct readers to the role.
+
+Inspect the result of following the advice faithfully. A test of
+whether each sentence changes an action can remove the explanation
+of why a reviewer is there. This happened when applying the need test.
+Commit 6f6916936 explains why a new agent-text reviewer omitted that
+opening. Commit 1fb77ccdc removed it from seven existing reviewer
+sources. The edits establish the loss of context. How often it affected
+reviewers remains unknown. See `design@knowledge@value-of-guidance`
+for the pressure this test puts on authors.
+
+A request to justify every choice can
+reward supplying an unexamined reason. A reader can establish a
+contradiction from the delivered text, or demonstrate a plausible
+harmful reading. Claims that agents actually misread it, how often
+or why require observations and consideration of other causes.
 
 #### What if two readers would act differently?
 
@@ -615,15 +762,53 @@ integration. One reader asked to reconstruct a long refactor at the
 end can miss an entire subject. Requiring a report on every clause
 merely makes main perform the comparison again.
 
-### Reassess the repair `##review-repair-appended-or-folded`
+### What scrutiny does the work still need? `##review-repair-appended-or-folded`
 
-Check the original failure and new risks, including changes to the record.
+#### A repair can invalidate confidence or leave it intact
+
 In the first goals slice, retrospective observation W2 of 2026-11-11
 attributed all eight record defects found on another pass to repairs
-exempt from scrutiny. Ask the
-original reviewer to reassess when their understanding of the concern
-helps. Seek a fresh reading if the interpretation itself is in doubt.
-A spelling correction rarely justifies repeating every earlier review.
+exempt from scrutiny. In the sample recorded in the fewer-review-rounds
+milestone (README at b10326fb5^), 99 of 129 follow-up findings on
+decision records concerned text written in the preceding repair.
+The same study found seven disputes over how to apply the rule about
+one decision per entry. Those counts describe work under that standard.
+They cannot tell us how often repairs in general introduce defects,
+or whether another pass under the same standard would improve the work.
+
+A blanket exemption misses risks introduced by a repair. Automatically
+repeating review can perpetuate a dispute over an ill-suited standard.
+Both approaches let the occasion decide the depth of scrutiny.
+Teach the same judgement throughout the work. Look at what matters,
+what readers examined, what changed and which questions remain open.
+Follow the effect of changes on earlier conclusions. A new paragraph
+can reverse a premise used throughout a project. A spelling correction
+can leave every earlier judgement intact.
+
+#### How to recognise enough examination
+
+Asking an author to anticipate what another reader would discover
+can make confidence in a flawed design a reason to skip scrutiny.
+Instead, examine how readers challenged the result, including where
+they looked beyond the author's account. Check what became of the
+findings, including any pattern that suggests a wider problem, and
+whether independent examination still covers the consequential parts
+of the result together.
+
+A list of completed assignments cannot establish that the readers
+examined the right things. Requiring authors to reconstruct every
+conclusion in a coverage report would add a second account to keep
+current. Use the discussion, actual work and reports already available.
+Saving a substantive report for later use serves a separate purpose.
+A pointer to existing evidence can help a later session judge what
+remains covered without duplicating that evidence.
+
+Choose the next action by the question. The original reviewer may
+understand a subtle failure best. A fresh reader can challenge a
+premise that reviewer shares with the author. A contributor can verify
+a straightforward correction directly. When a question turns on
+performance or how agents behave in practice, measurement or observation
+can supply evidence that further readings alone cannot.
 
 ## Audits and retrospective learning `group:audits-and-retrospective-learning`
 
