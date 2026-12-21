@@ -9,7 +9,7 @@ How create is built, and why.
 Pin the creating binary's version in the manifest. Use its declared
 command in a single AGENTS.md introduction per
 `design@methodology@root-introduction`. Every Component gets its README
-and required heading homes, plus a grounding map. File and directory registers need no placeholders. A scoped instruction file would give a second home to
+and required heading homes, plus a grounding map. File and custom subject registers need no placeholders. A scoped instruction file would give a second home to
 contracts already kept with the API or design. Keep the root entry
 independent of worker selection per `design@check@shared-entry`.
 

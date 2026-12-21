@@ -117,9 +117,10 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
                 && anchor.constructed.is_none()
                 && !anchor.registers.is_empty()
                 && anchor.registers.iter().all(|name| {
-                    anchors.registers().by_name(name).is_some_and(|r| {
-                        matches!(r.shape, Shape::Subject | Shape::File | Shape::Directory)
-                    })
+                    anchors
+                        .registers()
+                        .by_name(name)
+                        .is_some_and(|r| matches!(r.shape, Shape::Subject | Shape::File))
                 })
             {
                 continue;
@@ -188,7 +189,6 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
                 Shape::Subject | Shape::File => {
                     file_home(&mut out, anchor, register, &home, inputs)
                 }
-                Shape::Directory => directory_home(&mut out, anchor, register, &home, inputs),
                 // An item register's home is the plan's own documents, which exist when the
                 // plan anchor does; the plan register's home is the plans directory, whose absence
                 // and README are judged above.
@@ -196,34 +196,13 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
             }
         }
     }
-    // What each home of entry directories holds: the plans directory, and every declared
-    // Directory home, by one rule.
     let entries = entity::placed_entries(manifest, &inputs.present.iter().collect::<Vec<_>>());
     for (_, register, home) in anchors.instances() {
-        if matches!(register.shape, Shape::Directory | Shape::Plan) {
-            directory_layout(&mut out, manifest, register, &home, &entries, inputs);
+        if matches!(register.shape, Shape::Plan) {
+            plans_layout(&mut out, manifest, register, &home, &entries, inputs);
         }
     }
     out
-}
-
-/// An empty Directory register may have no directory. What it holds is `directory_layout`'s question.
-fn directory_home(
-    out: &mut Vec<ModelFinding>,
-    anchor: &Anchor,
-    register: &Register,
-    home: &Home,
-    inputs: &TreeInputs,
-) {
-    if inputs.present.contains(&home.dir) && !inputs.directories.contains(&home.dir) {
-        out.push(ModelFinding::from(Found::in_file(
-            TreeFinding::NoEntryDirectoryHome {
-                anchor: anchor.name.clone(),
-                register: register.name.clone(),
-            },
-            &home.dir,
-        )));
-    }
 }
 
 /// What one plan's directory holds: authored markdown at any depth, its `README.md` among it,
@@ -259,17 +238,8 @@ fn plan_directory(
     }
 }
 
-/// What one home of entry directories holds: a declared Directory home, per
-/// `design@model@declarable-directory-register`, or the plans directory. Its README.md, its
-/// index.md and one directory per entry, each holding a README.md; an entry's name is no other
-/// anchor's, per `design@model@a-placed-name-reads-as-nothing-else`, and an entry it refuses is
-/// no anchor. A declared register's entry holds no register.toml and no subdirectory; a plan's
-/// directory holds what `plan_directory` admits.
-///
-/// Phase 2, because the entries are anchors read off the tree: a later phase over a tree that
-/// breaks one would judge documents no anchor owns. The `plan` register keeps the wording of
-/// the plans layout, whose words its findings and planning guidance share.
-fn directory_layout(
+/// Check the plans home before inspecting individual plan documents.
+fn plans_layout(
     out: &mut Vec<ModelFinding>,
     manifest: &Manifest,
     register: &Register,
@@ -280,7 +250,7 @@ fn directory_layout(
     if !inputs.directories.contains(&home.dir) {
         return;
     }
-    let plan = register.shape == Shape::Plan;
+
     let listing = home
         .dir
         .file_name()
@@ -293,14 +263,10 @@ fn directory_layout(
         .filter(|p| p.parent() == Some(home.dir.as_path()))
         .collect();
     children.sort();
-    let placed = |name: &str| {
-        entries
-            .iter()
-            .find(|e| e.register == register.name && e.path == home.dir.join(name))
-    };
+    let placed = |name: &str| entries.iter().find(|e| e.path == home.dir.join(name));
     for path in children {
         // The plans home already diagnoses a directory standing in for its README.
-        if plan && path == &home.readme {
+        if path == &home.readme {
             continue;
         }
         let name = path
@@ -325,56 +291,18 @@ fn directory_layout(
                                 register: register.name.clone(),
                                 name: name.clone(),
                                 why: why.clone(),
-                                parent: entry.parent.clone(),
+                                parent: entity::PLANS_ANCHOR.into(),
                             },
                             path,
                         )));
-                    } else if plan {
-                        plan_directory(out, manifest, path, inputs);
                     } else {
-                        // What an entry carries sits beside its README, so a subdirectory is no
-                        // group there: the File shape would ask for a register.toml, which is
-                        // refused below, and the entry is an anchor read off the tree.
-                        let mut inner: Vec<&PathBuf> = inputs
-                            .present
-                            .iter()
-                            .filter(|p| p.parent() == Some(path.as_path()))
-                            .filter(|p| inputs.directories.contains(*p))
-                            .collect();
-                        inner.sort();
-                        for inner in inner {
-                            out.push(ModelFinding::from(Found::in_file(
-                                TreeFinding::EntrySubdirectory {
-                                    path: inner.to_path_buf(),
-                                    register: register.name.clone(),
-                                },
-                                inner,
-                            )));
-                        }
+                        plan_directory(out, manifest, path, inputs);
                     }
                 }
             }
-            let config = path.join("register.toml");
-            // A plan's directory is `plan_directory`'s, which names every file it refuses.
-            if !plan && inputs.present.contains(&config) {
-                out.push(ModelFinding::from(Found::in_file(
-                    TreeFinding::EntryConfig {
-                        register: register.name.clone(),
-                    },
-                    &config,
-                )));
-            }
             continue;
         }
-        // The `<id>.md` beside an entry anchor is the single-file shape of what it carries, which
-        // its home's own check names; beside a directory that is no anchor, nothing else names it.
-        // A plan carries what it holds inside its own directory, so nothing beside it is its.
-        let beside = !plan
-            && path.extension().is_some_and(|e| e == "md")
-            && path.file_stem().is_some_and(|stem| {
-                placed(&stem.to_string_lossy()).is_some_and(|e| e.refusal.is_none())
-            });
-        if name == "README.md" || name == "index.md" || beside {
+        if name == "index.md" {
             continue;
         }
         out.push(ModelFinding::from(Found::in_file(
@@ -690,7 +618,7 @@ fn declarations(
     // **The assembled changelog takes no other generated file's path**: two texts generated at one
     // path are both written, each over the other, and the comparison of one fails whichever wins,
     // so no run of `index` clears it, per `design@model@assembled-path-taken-by-no-other-file`. A
-    // register index's path is known from the listing, which places the entry anchors, so this is
+    // register index's path is known from the listing, which places the plan anchors, so this is
     // judged here rather than where the table is parsed.
     if let Some(assembled) = model.changelog_crates().assembled(manifest) {
         let index = crate::index::register_index_paths(manifest, inputs.present);

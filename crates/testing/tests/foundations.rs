@@ -1102,7 +1102,7 @@ fn register_retirement_uses_git_ownership_instead_of_the_former_format() {
 }
 
 #[test]
-fn the_last_directory_entry_can_take_the_location_itself_with_it() {
+fn the_last_subject_can_take_the_location_itself_with_it() {
     let project = support::fixtures::game_sandbox("empty-location");
     std::fs::remove_dir_all(project.path("game-design")).unwrap();
     project.stage();
@@ -1110,7 +1110,7 @@ fn the_last_directory_entry_can_take_the_location_itself_with_it() {
         &["check"][..],
         &["check", "--staged"],
         &["anchors"],
-        &["show", "register@gdd@subject"],
+        &["show", "register@gdd@game-design"],
     ] {
         let (out, err, code) = project.run(args);
         assert_eq!(code, 0, "{args:?} {out}{err}");

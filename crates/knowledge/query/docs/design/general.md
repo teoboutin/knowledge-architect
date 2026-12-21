@@ -35,10 +35,9 @@ answers questions about the particular tree being investigated.
 `klarch anchors` prints every anchor, the constructed ones included, built by `Anchors::of` over the
 manifest and the tree's listing as every check builds them: its name, its kind and its path, and,
 under every anchor but a plan's, each register it carries with the home the tree holds,
-the file, the directory, both, or `missing`. For file, directory and plan
+the file, the directory, both, or `missing`. For file, subject and plan
 registers show the declared destination even before the first entry.
-Otherwise a contributor looking for where to put it could never discover it. An entry's kind is the Directory register it is an
-entry of, and each directory immediately under the plans home is a
+Otherwise a contributor looking for where to put it could never discover it. Each directory immediately under the plans home is a
 `plan` anchor. Named items belong to the plan across its authored documents.
 They have no separate register home to locate. A home is judged held by the rule phase 2 of a run judges it by, over the
 same listing, so the two agree on what a project carries. It exits 1 when a home is missing, a negative answer

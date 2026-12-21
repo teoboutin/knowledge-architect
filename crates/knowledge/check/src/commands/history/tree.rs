@@ -361,7 +361,7 @@ pub(super) fn commit_tree(
             snapshot: None,
         });
     }
-    // The commit's own listing places its entry anchors, so the register options read below
+    // The commit's own listing places its plan anchors, so the register options read below
     // and the ignore questions asked of this tree follow the homes of the tree it commits rather
     // than the working tree's.
     let anchors = Anchors::of(&manifest, &read.listing);

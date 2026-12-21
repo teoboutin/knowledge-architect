@@ -48,15 +48,11 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
         (a, "", description)
     });
     for (anchor, prefix, description) in declared.chain(other) {
-        // An entry is named by the Directory register a project declares it an entry of, and a
-        // plan's directory as a plan; a document nested in a plan is no anchor.
-        let kind = match (&anchor.constructed, &anchor.entry_of) {
-            (Some(Constructed::Plans), _) => "plans",
-            (Some(Constructed::Entry), Some(of)) => of.register.as_str(),
-            (Some(Constructed::Entry), None) => "entry",
-            (Some(Constructed::Plan), _) => "plan",
-            (None, _) if anchor.is_component => "component",
-            (None, _) => "location",
+        let kind = match anchor.constructed {
+            Some(Constructed::Plans) => "plans",
+            Some(Constructed::Plan) => "plan",
+            None if anchor.is_component => "component",
+            None => "location",
         };
         let path = if anchor.path.as_os_str().is_empty() {
             ".".to_string()
@@ -83,11 +79,11 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
             if register.shape == Shape::Heading && listed(&home.file) {
                 held.push(slashed(&home.file));
             }
-            // The declaration locates a file or directory register even before
+            // The declaration locates a file, subject or plan register even before
             // its first entry. A file blocking that destination is still an error.
             let dir_held = match register.shape {
                 Shape::Heading => holds_dir(&home.dir),
-                Shape::Subject | Shape::File | Shape::Directory | Shape::Plan => !listed(&home.dir),
+                Shape::Subject | Shape::File | Shape::Plan => !listed(&home.dir),
                 Shape::Section => continue,
             };
             if dir_held {

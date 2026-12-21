@@ -135,7 +135,10 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
     );
     let plan = m.registers().by_name("plan").unwrap();
     assert_eq!((plan.shape, plan.scope), (Shape::Plan, Scope::OptIn));
-    assert_eq!(plan.carries, ["item"]);
+    // Each plan the tree places is an anchor carrying the item register, and no other.
+    let anchors = crate::entity::Anchors::of(&m, &[PathBuf::from("docs/plans/a-plan/README.md")]);
+    let placed = anchors.by_name("a-plan").expect("the plan's anchor");
+    assert_eq!(placed.registers, [ITEM_REGISTER]);
     assert!(m.plans());
     let issue = m.registers().by_name("issue").expect("the issue register");
     assert_eq!(issue.shape, Shape::File);
@@ -423,104 +426,50 @@ fn a_declared_register_defaults_its_directory_to_its_own_name() {
     );
 }
 
-/// The claim: a declared Directory register names what its entries carry, an `opt-in`
-/// register of the heading or file shape, and every other name is a complaint that leaves the
-/// list, per `design@model@declarable-directory-register`; the built-in `milestone` carries the
-/// slice specs and the four item registers.
+/// The claim: `shape = "directory"` is no shape a register may declare, whether or not `carries`
+/// stands beside it, and its repair names the subject shape, which groups entries in directories.
 #[test]
-fn a_directory_register_carries_only_what_a_location_could_carry() {
-    let carried = "[registers.note]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n\n\
-                   [registers.card]\nscope = \"opt-in\"\nshape = \"file\"\n\n\
-                   [registers.shared]\nscope = \"component\"\nshape = \"file\"\n\n\
-                   [registers.other]\nscope = \"opt-in\"\nshape = \"directory\"\n\
-                   carries = [\"note\"]\n\n";
-    let m = with_registers(&format!(
-        "{carried}[registers.subject]\nscope = \"opt-in\"\nshape = \"directory\"\n\
-         carries = [\"note\", \"card\"]\n"
-    ));
-    // A second register would share the entry's directory with the first, so it leaves.
-    let subject_name = || "subject".to_string();
-    assert_eq!(
-        kinds(&m),
-        [ManifestFinding::CarriesTwo {
-            register: subject_name(),
-            first: "note".to_string(),
-            extra: "card".to_string()
-        }]
-    );
-    let subject = m.registers().by_name("subject").expect("subject");
-    assert_eq!(subject.shape, Shape::Directory);
-    assert_eq!(subject.carries, ["note"]);
+fn a_directory_shape_is_refused_and_told_of_the_subject_shape() {
+    for carries in ["", "carries = [\"note\"]\n"] {
+        let m = with_registers(&format!(
+            "[registers.topic]\nscope = \"opt-in\"\nshape = \"directory\"\n{carries}"
+        ));
+        let refused = ManifestFinding::BadShape {
+            register: "topic".to_string(),
+            shape: Some("directory".to_string()),
+        };
+        let found: Vec<&ModelFinding> = m
+            .complaints()
+            .iter()
+            .filter(|f| kind(f) == refused)
+            .collect();
+        assert_eq!(found.len(), 1, "{carries:?}: {:?}", kinds(&m));
+        let (_, action) = texts(found[0]);
+        assert!(action.contains("`subject`"), "{action}");
+        assert!(!action.contains("`directory`"), "{action}");
+    }
+}
 
-    let m = with_registers(&format!(
-        "{carried}[registers.subject]\nscope = \"opt-in\"\nshape = \"directory\"\n\
-         carries = [\"note\", \"nothing\", \"design\", \"shared\", \"plan\", \"other\"]\n"
-    ));
-    let refused = |carried: &str, why| ManifestFinding::CarriedRefused {
-        register: subject_name(),
-        carried: carried.to_string(),
-        why,
-    };
-    assert_eq!(
-        kinds(&m),
-        [
-            refused("nothing", CarriedRefusal::NoRegister),
-            refused("design", CarriedRefusal::BuiltIn),
-            refused("shared", CarriedRefusal::ComponentScoped),
-            refused("plan", CarriedRefusal::BuiltIn),
-            refused("other", CarriedRefusal::Directory),
-        ]
-    );
-    assert_eq!(
-        m.registers().by_name("subject").expect("subject").carries,
-        ["note"]
-    );
-
-    for (body, complaint) in [
-        (
-            "shape = \"directory\"\n",
-            ManifestFinding::NoCarries {
-                register: subject_name(),
-            },
-        ),
-        (
-            "shape = \"directory\"\ncarries = []\n",
-            ManifestFinding::NoCarries {
-                register: subject_name(),
-            },
-        ),
-        (
-            "shape = \"heading\"\nlevel = 3\ncarries = [\"note\"]\n",
-            ManifestFinding::CarriesOnLeaf {
-                register: subject_name(),
-                shape: Shape::Heading,
-            },
-        ),
-        (
-            "shape = \"directory\"\ncarries = [\"note\"]\nlevel = 3\n",
-            ManifestFinding::LevelOnDirectory {
-                register: subject_name(),
-            },
-        ),
-        (
-            "shape = \"directory\"\ncarries = [\"note\"]\nsections = [\"A\"]\n",
-            ManifestFinding::SectionsOnDirectory {
-                register: subject_name(),
-            },
-        ),
-        (
-            "shape = \"directory\"\ncarries = [\"note\"]\n\n\
-             [registers.subject.metadata.status]\nvalues = [\"open\"]\n",
-            ManifestFinding::SectionsOnDirectory {
-                register: subject_name(),
-            },
-        ),
+/// The claim: no declared register carries another, so `carries` is refused on each shape a
+/// declaration may give, and on a built-in register and a plan register as any key that sets
+/// their storage is.
+#[test]
+fn carries_is_refused_on_every_register() {
+    for (body, shape) in [
+        ("shape = \"heading\"\nlevel = 3\n", Shape::Heading),
+        ("shape = \"file\"\n", Shape::File),
+        ("shape = \"subject\"\n", Shape::Subject),
     ] {
         let m = with_registers(&format!(
-            "{carried}[registers.subject]\nscope = \"opt-in\"\n{body}"
+            "[registers.topic]\nscope = \"opt-in\"\n{body}carries = [\"issue\"]\n"
         ));
-        let w = kinds(&m);
-        assert!(w.contains(&complaint), "{complaint:?}: {w:?}");
+        assert_eq!(
+            kinds(&m),
+            [ManifestFinding::CarriesOnLeaf {
+                register: "topic".to_string(),
+                shape,
+            }]
+        );
     }
     let m = with_registers("[registers.plan]\ncarries = [\"design\"]\n");
     assert!(
@@ -539,16 +488,11 @@ fn a_directory_register_carries_only_what_a_location_could_carry() {
         "{:?}",
         kinds(&m)
     );
-    assert_eq!(
-        m.registers().by_name(PLAN_REGISTER).unwrap().carries,
-        [ITEM_REGISTER]
-    );
 }
 
 /// The claim: a register declared at its carrier's own path, `dir = "."`, is opt-in, and a
 /// location carrying one carries nothing else, so no other home sits inside it, per
-/// `design@model@home-at-the-carrier-path`: AC2 of the discussion that made the shape
-/// declarable.
+/// `design@model@home-at-the-carrier-path`.
 #[test]
 fn a_register_at_its_carrier_s_path_is_opt_in_and_alone_at_its_location() {
     let body = "[locations.gdd]\npath = \"game-design\"\nregisters = [\"subject\", \"issue\"]\n\n\
@@ -654,7 +598,7 @@ fn each_register_complaint_names_its_own_repair() {
                 register: note(),
                 shape: Some("list".to_string()),
             },
-            "set shape to `subject`, `heading`, `file` or `directory`",
+            "set shape to `subject`, `heading` or `file`",
         ),
         (
             format!("{scope}shape = \"heading\"\nlevel = 3\nsections = [\"A\"]\n"),
@@ -662,22 +606,12 @@ fn each_register_complaint_names_its_own_repair() {
             "remove sections and metadata, or set shape to `file`, whose entries take them",
         ),
         (
-            format!("{scope}shape = \"directory\"\ncarries = [\"issue\"]\nsections = [\"A\"]\n"),
-            ManifestFinding::SectionsOnDirectory { register: note() },
-            "remove sections and metadata, or set shape to `file`, whose entries take them",
-        ),
-        (
-            format!("{scope}shape = \"directory\"\n"),
-            ManifestFinding::NoCarries { register: note() },
-            "set carries to the registers each entry carries",
-        ),
-        (
             format!("{scope}shape = \"file\"\ncarries = [\"issue\"]\n"),
             ManifestFinding::CarriesOnLeaf {
                 register: note(),
                 shape: Shape::File,
             },
-            "remove carries, or set shape to `directory`",
+            "remove carries and attach registers to components or locations",
         ),
         (
             "[registers.note]\nscope = \"component\"\nshape = \"file\"\n\
@@ -699,11 +633,6 @@ fn each_register_complaint_names_its_own_repair() {
             format!("{scope}shape = \"heading\"\n"),
             ManifestFinding::NoLevel { register: note() },
             "set level to the heading level of the entries, from 2 to 6",
-        ),
-        (
-            format!("{scope}shape = \"directory\"\ncarries = [\"issue\"]\nlevel = 3\n"),
-            ManifestFinding::LevelOnDirectory { register: note() },
-            "remove level, or set shape to `heading`",
         ),
         (
             format!("{scope}shape = \"file\"\nlevel = 3\n"),

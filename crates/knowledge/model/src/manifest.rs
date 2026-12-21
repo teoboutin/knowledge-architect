@@ -31,8 +31,8 @@ mod registers;
 mod toml_key;
 
 pub use finding::{
-    Anchor, CarriedRefusal, CategoryRefusal, ChangelogList, ComponentRefusal, Declaration,
-    GlobRefusal, ManifestFinding, PathRefusal, PreambleKey,
+    Anchor, CategoryRefusal, ChangelogList, ComponentRefusal, Declaration, GlobRefusal,
+    ManifestFinding, PathRefusal, PreambleKey,
 };
 
 pub(crate) use registers::RegisterDecl;

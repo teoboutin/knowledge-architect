@@ -55,10 +55,9 @@ what remained by comparing a milestone, its live slices and past harvests.
 
 ### Plan layout belongs to the model `##plan-model-first-class`
 
-Reuse directory entry discovery for the plans and ordinary heading parsing
-for their items. A plan still needs a distinct shape. A directory register
-expects a declared set of carried registers, whereas a plan can hold
-arbitrary authored documents and supporting material. The checker, index
+Discover plan directories from the tree and use ordinary heading
+parsing for their items. A plan can hold arbitrary authored documents
+and supporting material. The checker, index
 and query tools must agree which documents participate.
 
 ### A plan reference names the undertaking `##plan-document-kinds`

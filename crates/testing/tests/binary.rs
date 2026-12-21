@@ -2232,150 +2232,94 @@ fn index_staged_refuses_a_destination_staged_as_another_kind_of_entry() {
     assert!(stderr.contains(&format!("blocks {FIX_PAGE}")), "{stderr}");
 }
 
-/// The claim: a declared Directory register places one anchor per entry directory, named by its
-/// basename and carrying what the register's `carries` names at its own directory, which `anchors`
-/// lists, and through which `show` finds the citations of an entry of another subject and of the
-/// subject as a whole, and `show` lists the home's inventory, one row per subject. That the check
-/// finds nothing and no listing is generated is the test of the same name in
-/// `path@testing@tests/check_outcome/generated.rs`.
+/// The claim: an `opt-in` subject register at a location's own path keeps its areas and subjects
+/// under that one anchor, which `anchors` lists with no anchor per area; `show` finds the citations
+/// of a subject from another area and of an area as a whole, and lists the home's outline, one row
+/// per area and per subject. That the check finds nothing and no listing is generated is the test
+/// of the same name in `path@testing@tests/check_outcome/generated.rs`.
 #[test]
-fn a_declared_directory_register_places_one_anchor_per_entry_carrying_its_registers() {
-    let sandbox = game_sandbox("directory-register");
-    let (listing, stderr, code) = sandbox.run(&["show", "register@gdd@subject"]);
+fn a_subject_register_at_a_location_s_path_keeps_its_areas_under_one_anchor() {
+    let sandbox = game_sandbox("subject-register");
+    let (listing, stderr, code) = sandbox.run(&["show", "register@gdd@game-design"]);
     assert_eq!(code, 0, "{stderr}");
-    assert!(listing.contains("(2 entries)"), "{listing}");
-    assert!(
-        listing.contains("Combat — subject@gdd@close-combat"),
-        "{listing}"
-    );
+    assert!(listing.contains("(3 entries)"), "{listing}");
+    for row in [
+        "Combat — `game-design-area@gdd@close-combat`",
+        "A sword swing takes 400 ms — `game-design@gdd@sword-swing`",
+    ] {
+        assert!(listing.contains(row), "no row `{row}`:\n{listing}");
+    }
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
     for line in [
         "gdd  location  game-design  — Test gdd records",
-        "  subject  game-design/",
-        "close-combat  subject  game-design/close-combat",
-        "  game-design  game-design/close-combat/",
-        "war-economy  subject  game-design/war-economy",
+        "  game-design  game-design/",
     ] {
         assert!(out.lines().any(|l| l == line), "no line `{line}`:\n{out}");
     }
+    assert!(
+        !out.contains("close-combat"),
+        "an area is no anchor:\n{out}"
+    );
 
-    let (out, stderr, code) =
-        sandbox.run(&["show", "game-design@war-economy@stamina-is-a-currency"]);
+    let (out, stderr, code) = sandbox.run(&["show", "game-design@gdd@stamina-is-a-currency"]);
     assert_eq!(code, 0, "{out}{stderr}");
-    assert!(out.contains("game-design/close-combat/melee.md:5"), "{out}");
-    let (out, stderr, code) = sandbox.run(&["show", "subject@gdd@close-combat"]);
+    assert!(out.contains("game-design/close-combat/melee.md:7"), "{out}");
+    let (out, stderr, code) = sandbox.run(&["show", "game-design-area@gdd@close-combat"]);
     assert_eq!(code, 0, "{out}{stderr}");
     assert!(
-        out.contains("game-design/close-combat/ranged.md:5"),
+        out.contains("game-design/close-combat/ranged.md:7"),
         "{out}"
     );
 }
 
 /// The claim: an `opt-in` register the project attaches to a Component is carried by that
 /// Component at its `docs/<dir>/`, so the same game design sits under the root's docs/ with no
-/// location, its subjects listed by `anchors` as entries of the root, and `show` finds a subject's
-/// citations, per `design@model@a-component-carries-what-a-project-attaches`. That the check finds
-/// nothing, and reports a Component that lacks the home, is the test of the same name in
+/// location, its home listed by `anchors` under the root, and `show` finds an area's citations,
+/// per `design@model@a-component-carries-what-a-project-attaches`. That the check finds nothing,
+/// and reports a file standing at the home, is the test of the same name in
 /// `path@testing@tests/check_outcome/generated.rs`.
 #[test]
 fn a_component_carries_the_register_a_project_attaches_to_it() {
-    let manifest = GAME_MANIFEST
-        .replace(
-            "[locations.gdd]\ndescription = \"Test gdd records\"\npath = \"game-design\"\nregisters = [\"subject\"]\n\n",
-            "",
-        )
-        .replace(
-            "dir = \".\"\ncarries = [\"game-design\"]\n",
-            "dir = \"game-design\"\ncarries = [\"game-design\"]\ncomponents = [\"core-mock\"]\n",
-        );
-    assert!(
-        manifest.contains("components = [\"core-mock\"]"),
-        "{manifest}"
-    );
-    let files: Vec<(String, String)> = GAME_FILES[1..]
-        .iter()
-        .map(|(rel, text)| {
-            (
-                format!("docs/{rel}"),
-                text.replace("subject@gdd@", "subject@core-mock@")
-                    .replace("register@gdd@", "register@core-mock@"),
-            )
-        })
-        .chain(std::iter::once((
-            "knowledge-architect.toml".to_string(),
-            manifest,
-        )))
-        .collect();
-    let seeded: Vec<(&str, &str)> = files
-        .iter()
-        .map(|(rel, text)| (rel.as_str(), text.as_str()))
-        .collect();
-    let sandbox = Sandbox::seeded("component-attached", "core", &seeded);
+    let sandbox = attached_game_sandbox("component-attached");
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
-    for line in [
-        "  subject  docs/game-design/",
-        "close-combat  subject  docs/game-design/close-combat",
-    ] {
-        assert!(out.lines().any(|l| l == line), "no line `{line}`:\n{out}");
-    }
-    let (out, stderr, code) = sandbox.run(&["show", "subject@core-mock@close-combat"]);
+    let line = "  game-design  docs/game-design/";
+    assert!(out.lines().any(|l| l == line), "no line `{line}`:\n{out}");
+    let (out, stderr, code) = sandbox.run(&["show", "game-design-area@core-mock@close-combat"]);
     assert_eq!(code, 0, "{out}{stderr}");
     assert!(
-        out.contains("docs/game-design/close-combat/ranged.md:5"),
+        out.contains("docs/game-design/close-combat/ranged.md:7"),
         "{out}"
     );
 }
 
-/// The claim: each home of a Directory register kept by two homes lists, through `show`, its own
-/// entries alone; and an entry of a component-scoped Directory register is placed under every
-/// component's `docs/<dir>/`, as `anchors` lists it. That the check finds nothing in either tree is
-/// the test of the same name in `path@testing@tests/check_outcome/generated.rs`.
+/// The claim: each home of a subject register kept by two homes lists, through `show`, its own
+/// subjects alone; and a component-scoped subject register has its home at the root's
+/// `docs/<dir>/`, as `anchors` lists it. That the check finds nothing in either tree is the test of
+/// the same name in `path@testing@tests/check_outcome/generated.rs`.
 #[test]
-fn each_home_of_a_directory_register_lists_its_own_entries() {
-    let sandbox = game_sandbox("directory-two-homes");
-    sandbox.write("knowledge-architect.toml", &two_homes_manifest());
-    sandbox.write("aa-lore/README.md", "# Lore\n");
-    sandbox.write("aa-lore/high-magic/README.md", "# Magic\n");
-    sandbox.stage();
-    let (here, stderr, code) = sandbox.run(&["show", "register@gdd@subject"]);
+fn each_home_of_a_subject_register_lists_its_own_subjects() {
+    let sandbox = two_homes_sandbox("subject-two-homes");
+    let (here, stderr, code) = sandbox.run(&["show", "register@gdd@game-design"]);
     assert_eq!(code, 0, "{here}{stderr}");
     assert!(
-        here.contains("(2 entries)") && !here.contains("high-magic"),
+        here.contains("(3 entries)") && !here.contains("high-magic"),
         "{here}"
     );
-    let (there, stderr, code) = sandbox.run(&["show", "register@zz@subject"]);
+    let (there, stderr, code) = sandbox.run(&["show", "register@zz@game-design"]);
     assert_eq!(code, 0, "{there}{stderr}");
     assert!(
-        there.contains("(1 entry)") && there.contains("Magic — subject@zz@high-magic"),
+        there.contains("(1 entry)")
+            && there.contains("Magic — `game-design-area@zz@high-magic`")
+            && there.contains("A fireball costs mana — `game-design@zz@fireball-cost`"),
         "{there}"
     );
-    std::fs::remove_dir_all(sandbox.path("aa-lore")).expect("the second home");
 
-    let manifest = GAME_MANIFEST.replace(
-        "[walk]",
-        "[registers.area]\nscope = \"component\"\nshape = \"directory\"\ndir = \"areas\"\n\
-         carries = [\"game-design\"]\n\n[walk]",
-    );
-    sandbox.write("knowledge-architect.toml", &manifest);
-    sandbox.write("docs/areas/README.md", "# Areas\n");
-    sandbox.write(
-        "docs/areas/far-north/README.md",
-        "# North\n\n- [Paths](paths.md)\n",
-    );
-    sandbox.write(
-        "docs/areas/far-north/paths.md",
-        "# Paths\n\n### A path `##a-path`\n",
-    );
-    sandbox.stage();
+    let sandbox = component_subject_sandbox("subject-component-scope");
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
-    assert!(
-        out.lines()
-            .any(|l| l == "far-north  area  docs/areas/far-north"),
-        "{out}"
-    );
+    assert!(out.lines().any(|l| l == "  region  docs/regions/"), "{out}");
 }
 
 /// AC4 of the spec of the graded entries' assembly: `id` answers a free id with exit 0, lists

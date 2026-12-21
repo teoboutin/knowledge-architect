@@ -388,17 +388,15 @@ fn a_plan_with_nested_documents_and_material_is_no_finding() {
     assert!(found.is_empty(), "{found:#?}");
 }
 
-/// The claim: a plan named after a kind is no anchor, reported by its name as any entry is,
-/// per `design@model@a-placed-name-reads-as-nothing-else`; and a declared Directory entry
-/// sharing a plan's name is the one refused, since the plans come first.
+/// The claim: a plan named after a kind is no anchor, reported by its name, per
+/// `design@model@a-placed-name-reads-as-nothing-else`; and a plan sharing its name with a file
+/// entry is an anchor, since that entry places none.
 #[test]
 fn a_plan_name_reads_as_nothing_else() {
     let manifest = declaring_full(
         "",
         "[registers.field-note]\nscope = \"opt-in\"\nshape = \"file\"\n\n\
-         [registers.note]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n\n\
-         [registers.subject]\nscope = \"opt-in\"\nshape = \"directory\"\ncarries = [\"note\"]\n\n\
-         [locations.notes]\npath = \"notes\"\nregisters = [\"subject\"]\n\n",
+         [locations.notes]\npath = \"notes\"\nregisters = [\"field-note\"]\n\n",
         "[]",
         "[]",
         "[]",
@@ -417,11 +415,8 @@ fn a_plan_name_reads_as_nothing_else() {
         "docs/plans/p-one",
         "docs/plans/p-one/README.md",
         "notes",
-        "notes/subject",
-        "notes/subject/README.md",
-        "notes/subject/index.md",
-        "notes/subject/p-one",
-        "notes/subject/p-one/README.md",
+        "notes/field-note",
+        "notes/field-note/p-one.md",
     ] {
         present.push(path.to_string());
     }
@@ -434,16 +429,13 @@ fn a_plan_name_reads_as_nothing_else() {
             parent: "plans".to_string(),
         }]
     );
-    assert_eq!(
-        findings_at(&manifest, &present, "notes/subject/p-one"),
-        [TreeFinding::EntryNotAnchor {
-            register: "subject".to_string(),
-            name: "p-one".to_string(),
-            why: EntryRefusal::PlanName,
-            parent: "notes".to_string(),
-        }]
-    );
-    assert!(findings_at(&manifest, &present, "docs/plans/p-one").is_empty());
+    for at in ["docs/plans/p-one", "notes/field-note/p-one.md"] {
+        assert!(findings_at(&manifest, &present, at).is_empty(), "{at}");
+    }
+    let present: Vec<PathBuf> = present.iter().map(PathBuf::from).collect();
+    let anchors = Anchors::of(&manifest, &present);
+    assert!(anchors.by_name("field-note").is_none());
+    assert!(anchors.by_name("p-one").is_some_and(Anchor::is_plan));
 }
 
 /// The claim: a walk row that takes a plan out of the walk is one finding, against the item

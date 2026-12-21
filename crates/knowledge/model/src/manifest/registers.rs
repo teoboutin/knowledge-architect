@@ -21,8 +21,6 @@ pub enum Shape {
     Subject,
     /// One file per entry with an optional introduction.
     File,
-    /// One directory per entry, itself an anchor carrying further registers.
-    Directory,
     /// A named heading within any authored document belonging to one plan.
     Section,
     /// A directory holding a titled README and optional additional documents.
@@ -61,8 +59,6 @@ pub struct Register {
     pub metadata: Vec<(String, Vec<String>)>,
     /// Issue kinds available to listing filters, including both formats during migration.
     pub kinds: Vec<String>,
-    /// Directory shape: the registers each entry carries, at the entry's own directory.
-    pub carries: Vec<String>,
     /// An `opt-in` register: the Components, by name, that carry it under their `docs/`, per
     /// `design@model@a-component-carries-what-a-project-attaches`.
     pub components: Vec<String>,
@@ -192,7 +188,6 @@ impl Registers {
             sections: Vec::new(),
             metadata: Vec::new(),
             kinds: Vec::new(),
-            carries: Vec::new(),
             components: Vec::new(),
             built_in: true,
         };
@@ -220,15 +215,11 @@ impl Registers {
                 sections: Vec::new(),
                 metadata: vec![("kind".to_string(), ISSUE_KINDS.map(String::from).to_vec())],
                 kinds,
-                carries: Vec::new(),
                 components: Vec::new(),
                 built_in: true,
             },
         ]);
-        out.push(Register {
-            carries: vec![ITEM_REGISTER.into()],
-            ..plan(PLAN_REGISTER, Shape::Plan)
-        });
+        out.push(plan(PLAN_REGISTER, Shape::Plan));
         out.push(plan(ITEM_REGISTER, Shape::Section));
         out
     }
@@ -249,7 +240,6 @@ fn plan(name: &str, shape: Shape) -> Register {
         sections: Vec::new(),
         metadata: Vec::new(),
         kinds: Vec::new(),
-        carries: Vec::new(),
         components: Vec::new(),
         built_in: true,
     }
@@ -391,60 +381,6 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
         }
         true
     });
-    resolve_carries(registers, complaints);
-}
-
-/// What a Directory register's entries carry is one register a location could carry: an `opt-in`
-/// register of the heading or file shape, per `design@model@declarable-directory-register`.
-///
-/// A component-scoped register is carried by every component already, a plan register by the
-/// plan anchors alone, and a Directory register carried by an entry would nest anchors inside
-/// anchors, which nothing has asked for. A refused name leaves the list and is reported, so the
-/// entries carry what remains. Run after the refusals above, so a name that was refused as a
-/// register is reported as no register here.
-pub(super) fn resolve_carries(registers: &mut Registers, complaints: &mut Vec<ModelFinding>) {
-    let known: Vec<(String, Scope, Shape, bool)> = registers
-        .entries
-        .iter()
-        .map(|r| (r.name.clone(), r.scope, r.shape, r.built_in))
-        .collect();
-    for register in registers.entries.iter_mut().filter(|r| !r.built_in) {
-        let name = register.name.clone();
-        register.carries.retain(|carried| {
-            let why = match known.iter().find(|(n, ..)| n == carried) {
-                None => CarriedRefusal::NoRegister,
-                Some((_, _, _, true)) => CarriedRefusal::BuiltIn,
-                Some((_, Scope::Component, ..)) => CarriedRefusal::ComponentScoped,
-                Some((_, _, Shape::Directory, _)) => CarriedRefusal::Directory,
-                Some(_) => return true,
-            };
-            complaints.push(
-                ManifestFinding::CarriedRefused {
-                    register: name.clone(),
-                    carried: carried.clone(),
-                    why,
-                }
-                .on_manifest(),
-            );
-            false
-        });
-        // Each register an entry carries keeps its home at the entry's own directory, so a
-        // second one would make that directory answer for two registers, the case
-        // `design@model@anchor-collisions-refused` refuses for every other anchor. The first one
-        // named stays.
-        if register.carries.len() > 1 {
-            for extra in register.carries.split_off(1) {
-                complaints.push(
-                    ManifestFinding::CarriesTwo {
-                        register: name.clone(),
-                        first: register.carries[0].clone(),
-                        extra,
-                    }
-                    .on_manifest(),
-                );
-            }
-        }
-    }
 }
 
 /// Fold the declarations into the compiled-in registers, and say what each one got wrong.
@@ -543,12 +479,14 @@ pub(super) fn build_registers(
             Some("heading") => Shape::Heading,
             Some("subject") => Shape::Subject,
             Some("file") => Shape::File,
-            Some("directory") => Shape::Directory,
             other => {
                 complaints.push(ManifestFinding::BadShape {
                     register: register(),
                     shape: other.map(str::to_string),
                 });
+                if other == Some("directory") {
+                    continue;
+                }
                 Shape::File
             }
         };
@@ -565,31 +503,12 @@ pub(super) fn build_registers(
                 register: register(),
             });
         }
-        if shape == Shape::Directory && (!decl.sections.is_empty() || !decl.metadata.is_empty()) {
-            complaints.push(ManifestFinding::SectionsOnDirectory {
+        if decl.carries.is_some() {
+            complaints.push(ManifestFinding::CarriesOnLeaf {
                 register: register(),
+                shape,
             });
         }
-        // What each entry of a Directory register carries is what makes the entry an anchor
-        // worth naming; which names are acceptable is `resolve_carries`' question, once every
-        // declared register is known.
-        let carries = match (shape, &decl.carries) {
-            (Shape::Directory, Some(carried)) if !carried.is_empty() => carried.clone(),
-            (Shape::Directory, _) => {
-                complaints.push(ManifestFinding::NoCarries {
-                    register: register(),
-                });
-                Vec::new()
-            }
-            (_, Some(_)) => {
-                complaints.push(ManifestFinding::CarriesOnLeaf {
-                    register: register(),
-                    shape,
-                });
-                Vec::new()
-            }
-            (_, None) => Vec::new(),
-        };
         // A component-scoped register is carried by every Component already, so naming some of
         // them would change nothing; which names are Components is `resolve_components`' question.
         let components = match (scope, &decl.components) {
@@ -618,12 +537,6 @@ pub(super) fn build_registers(
                 });
                 None
             }
-            (Shape::Directory, Some(_)) => {
-                complaints.push(ManifestFinding::LevelOnDirectory {
-                    register: register(),
-                });
-                None
-            }
             // Subject fields were checked together above.
             (Shape::File | Shape::Section | Shape::Plan, Some(_)) => {
                 complaints.push(ManifestFinding::LevelOnFile {
@@ -631,8 +544,7 @@ pub(super) fn build_registers(
                 });
                 None
             }
-            (Shape::Subject, _)
-            | (Shape::File | Shape::Directory | Shape::Section | Shape::Plan, None) => None,
+            (Shape::Subject, _) | (Shape::File | Shape::Section | Shape::Plan, None) => None,
         };
         out.push(Register {
             name: name.clone(),
@@ -647,7 +559,6 @@ pub(super) fn build_registers(
                 .map(|(k, v)| (k.clone(), v.values.clone()))
                 .collect(),
             kinds: Vec::new(),
-            carries,
             components,
             built_in: false,
         });
