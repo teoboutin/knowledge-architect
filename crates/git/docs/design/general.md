@@ -83,10 +83,11 @@ Honouring the variables where the search from the project's directory finds no r
 two grounds. It lets a stray `GIT_DIR` in a shell outside every repository point the walk at
 another repository. And the one project it keeps checkable is a project whose repository git finds
 only through these variables, with no `.git` at or above its directory.
-`assumption@git-development` asks that a target project be a git
-repository, which this head reads as a `.git` at or above the project's directory, where git's own
-search finds it. Such a project is outside a worktree to the checker here, an error per
-`design@git@failed-git-is-an-error`, and so is a pre-commit hook's run in it.
+For this walk we require Git to discover the repository from the
+project directory itself. This keeps repository discovery independent of
+the caller's repository selection. Index overrides have separate rules.
+A repository reachable only through environment overrides therefore
+gets the error described in `design@git@failed-git-is-an-error`.
 
 **Relies on:**
 

@@ -154,7 +154,7 @@ either retrospective report. Use the same rule for audit findings.
 
 ## Git
 
-Linear history, no merge commits, and no direct push to main, per `assumption@linear-development-history`,
+Linear history, no merge commits, and no direct push to main, per
 `design@knowledge-architect@main-is-guarded-by-a-ruleset` and
 `design@knowledge-architect@rebase-merge-alone`. Where a point or one of its bullets names a home,
 it restates that home. Follow review guidance before merge.

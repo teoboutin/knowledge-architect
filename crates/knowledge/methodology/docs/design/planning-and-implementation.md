@@ -475,6 +475,16 @@ an attempt, result from interpreting its events and supply a later
 decision. A distinct type earns its cost when it protects a distinction
 or invariant that a shared representation would lose.
 
+#### What do two callers need in common?
+
+Two callers can present the same answer differently. They can also
+make different decisions from the same observation. A status display
+can report that delivery remains uncertain while a retry policy uses
+that uncertainty to withhold another attempt. Giving each caller
+its own way of inferring delivery risks contradictory answers. Sharing
+the retry policy with the display would make presentation depend on
+a choice it never needs to make.
+
 #### How much machinery does an effect need?
 
 A direct read and write can leave the decision independently testable.
@@ -632,6 +642,14 @@ the capability justifies the cost of those guarantees. Recovery can
 itself destroy information. The choice depends on the affected users,
 applicable obligations and what losses the project accepts.
 
+A rare input can be explicitly supported. A common mistake can lie
+outside supported use and still expose a mistaken assumption about
+what users do. Some guarantees apply to both. For instance, excluding
+an input from a Rust library's promised results cannot make it sound
+for safe callers to trigger undefined behaviour with that input.
+Give implementers and correctness reviewers the same distinctions so
+they can challenge each other's interpretation of the boundary.
+
 #### Give independent readers different ways to challenge the choice
 
 A correctness reviewer can find a counterexample that separates two
@@ -658,6 +676,19 @@ the evidence that settles a particular edit from the protection a
 future maintainer needs. Inspecting the assembled page can settle
 today's addition. Exercising the assembly mechanism with a recognisable
 addition can protect later changes without fixing the wording in place.
+
+#### Which boundary can reveal the mistake?
+
+A helper can pass its tests while the application never calls it.
+A test of the application can pass because a different layer removes
+the input that would expose a library defect. Start with the intended
+consumer and identify the earliest point where the mistake matters
+and the result that consumer can observe.
+
+An internal invariant may deserve a direct test even when the interface
+conceals the distinction. Asking who else needs the information helps
+authors decide whether to test inside the component or expose a useful
+operation. Projects differ in what support they owe public callers.
 
 #### When a passing suite deserves another look
 

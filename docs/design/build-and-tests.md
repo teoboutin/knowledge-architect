@@ -22,6 +22,16 @@ another system a crate that does not compile for that system: where it takes the
 offers, its workspace links the checker, the gates library and the hand mutation, through its
 maintenance crate. The release's run of the gates on the three systems refuses such a version.
 
+#### Keep the cost of supporting another environment in view `principle:consider-portability`
+
+When choosing a dependency or interface, ask which intended users it
+would exclude and what would need to change to serve them later. Prefer
+a portable alternative when it meets the same needs at comparable cost.
+Otherwise isolate the dependency where its guarantees matter. Linux
+worker supervision, for example, need not limit where a project can run
+its verification gates. Set actual support and release commitments in
+design so this preference creates no implicit promise to every platform.
+
 ### A test is left out on a system only where it covers development workflow on Windows, or a behaviour the system lacks by nature `##platform-skips`
 
 Every other test of the workspace runs on the three systems of
@@ -198,13 +208,28 @@ a cause's included: a fragment test holds a fragment and leaves the other words 
 
 ### A test holds its scratch directory in a guard to attempt cleanup even on assertion failure `##scratch-removed-by-a-guard`
 
+#### Give each test ownership of its scratch directories `principle:test-scratch-lifetime`
+
+Leftover test directories once exhausted the temporary filesystem's
+inodes and blocked unrelated builds. Cleanup at the end of a test
+misses the runs that unwind through a failed assertion.
+
+Keep a `tempfile::TempDir` in the test or fixture until the last use,
+including for scratch space under `CARGO_TARGET_TMPDIR`. A static guard
+never drops. Arrange for handles into the directory to close before
+the guard drops.
+
+Use a `klarch-` prefix so we can recognise leftovers if the process
+is killed or removal fails. A familiar prefix alone does not establish
+that an abandoned directory is safe to remove.
+
 #### What the lint can establish
 
 The lint in `path@knowledge-architect@clippy.toml` refuses calls to
 `std::env::temp_dir`. It cannot see whether a fixture holds the guard
 long enough, what name the directory has or how tests create scratch
-space under another path. Apply `principle@test-scratch-lifetime`
-in those cases too.
+space under another path. Inspect the fixture's lifetime and the
+order in which handles close even when the lint passes.
 
 The directory a guard is made in, where it is not the temporary directory, is no scratch directory: a
 test makes it when it is absent and leaves it, inside a build directory that git ignores. Four test

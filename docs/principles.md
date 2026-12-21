@@ -42,8 +42,9 @@ Check the converse too. Could an adopter achieve the result without our
 access to internal tools, source code and knowledge of the implementation?
 
 For example, we might change the format of local execution state while
-another worktree is still using the previous format. Most adopters can
-schedule an upgrade between undertakings. Coordinating our own work on
+another worktree is still using the previous format. Where adopters can
+schedule upgrades between undertakings, the two versions need never
+operate on the same unfinished work. Coordinating our own work on
 incompatible changes can spare every adopter the cost of machinery for
 migrating unfinished operations.
 
@@ -64,21 +65,30 @@ interactions can make failures harder to anticipate and diagnose. When
 ordinary reads must distinguish successive formats, even projects that
 have upgraded can pay in performance and reliability.
 
-#### What would an adopter actually lose?
+#### What do adopters depend on?
 
-Identify the commitment or use at risk and estimate the work of adapting
-a real project. During experimental 0.x releases the record changes
-frequently and the owner accepts breaking changes. Apply
-`design@knowledge-architect@capability-cost-before-migration` for that
-period. Revisit the tradeoff as the project approaches stability.
+Compare the proposal with the last release and any earlier versions
+we still support. Check actual deployments and commitments, including
+any made before release. A format introduced and replaced on a branch
+may never have reached an adopter. Writing upgrade instructions from
+the last development change alone could also miss the format adopters
+still use.
+
+#### Is compatibility worth maintaining?
+
+Identify what someone would lose and estimate the work of adapting
+a real project. Compare that with the recurring cost of supporting
+both behaviours. During experimental 0.x releases the owner accepts
+breaking changes and gives preserving useful capabilities priority
+over avoiding migration. Revisit that ranking as stability approaches.
+
+#### Would an accepted break justify a converter?
 
 Expect an adopting project's agents to handle ordinary repairs. Describe
 the changes in the release notes. Where an old form could silently hide
 knowledge, misdirect a reference or make exploration unreliable, give
 the contributor a finding that locates the problem and explains the
 repair. Leave lesser editorial improvements for the next visit.
-
-#### What can a successful conversion establish?
 
 Our records combine checked structure with prose. A converter can produce
 a valid record while losing the very distinction the author meant to
@@ -486,16 +496,21 @@ on a fact the reader lacks, supply the fact or a way to obtain it.
 
 - `*`
 
-### Economize the work over its lifetime `##lifetime-cost-of-work`
+### Account for the recurring cost of our tools and workflow `##lifetime-cost-of-work`
 
-Trace where time and inference are spent. Look for repeated investigations,
-paid launches to perform mechanical steps and administrative work transferred
-to owners. Try removing a step, reusing an existing result whose premises
-still hold or continuing the original investigation.
+Follow a task across sessions, workers and owners. Look for paid
+launches, investigations each session repeats and work
+someone has to do to prepare or interpret a result. When a change
+saves one participant effort, check where that work went.
 
-Check the consequences for independent scrutiny, quality and future recovery.
-A second investigation can be worthwhile precisely because the first
-investigator's assumptions should be challenged.
+Try a maintained operation for predictable steps. For a follow-up
+question, compare continuing an investigation, reusing an earlier
+result after checking its applicability and commissioning a fresh
+reading. Which choice preserves the evidence the next person needs?
+
+Keep independent scrutiny where a second reader could challenge
+the first reader's assumptions. Check whether a saving today would
+make a failure harder to diagnose or a decision harder to revisit.
 
 **Applies to:**
 
@@ -526,15 +541,22 @@ teach more than compressed instructions delivered on every occasion.
 
 ### Trace where relevant knowledge was lost `##trace-knowledge-loss`
 
-When a change overlooks a constraint, check how far the knowledge travelled.
-Was it recorded? Could the search select it? Did it reach the right person
-or agent in time? Was it understood and applied? Investigate the uncertain
-step before choosing a remedy. A better search cannot recover a constraint
-that nobody recorded or explain why a reader set it aside.
+When a contributor overlooks a constraint, follow it from its source
+to the decision. Try this for both project knowledge and the methods
+we teach. Establish where the evidence runs out before choosing a repair.
 
-When designing a selection tool, identify what it cannot see. Give readers
-a way to explore beyond its results. Otherwise the same omission can escape
-both the author and a reviewer who starts with the same material.
+| Possible gap | What to investigate |
+| --- | --- |
+| Recording | Where could someone have learnt the constraint at the time? Did anyone write it down? |
+| Representation | Could the model recognise the passage as the kind of knowledge the reader sought? |
+| Discovery | Would the search or handbook pointer lead someone who knew only the problem to that passage? |
+| Delivery | What reached this contributor before the choice? Compare the actual brief or exchange with the available material. |
+| Interpretation | What did the reader understand the passage to mean in this situation? |
+| Application | If the reader understood it, what competing demands or practical obstacles affected their choice? Was departing from it justified? |
+
+When designing a selection tool, identify what it cannot see. Give
+readers a route beyond its results. An author and an independent
+reviewer starting from the same selection can share the same omission.
 
 **Applies to:**
 
@@ -585,8 +607,8 @@ never drops. Arrange for handles into the directory to close before
 the guard drops.
 
 Use a `klarch-` prefix so we can recognise leftovers if the process
-is killed or removal fails. See
-`design@knowledge-architect@scratch-removed-by-a-guard`.
+is killed or removal fails. A familiar prefix alone does not establish
+that an abandoned directory is safe to remove.
 
 **Applies to:**
 
@@ -667,15 +689,23 @@ a routine gate is useful when there is a specific reason to doubt its result.
 
 ### Protect project work when a tool changes state `##protect-project-work`
 
-Identify who owns the affected material and how it can be recovered.
-Validate the intended destinations and inputs before writing. Recheck
-mutable facts at the point where a stale observation could cause loss.
+Identify who owns the affected material, what the requested operation
+allows the tool to replace and what recovery would cost. A committed
+copy can make a mistake cheap to repair. Check whether it contains
+the work at risk. An uncommitted edit may exist only at the destination.
 
-If the tool cannot establish what is safe, preserve what it found and
-return the uncertainty for investigation. Keep irreversible decisions
-with the owner. A verified slot can contain disposable scratch work after
-release. That permission to discard scratch work says nothing about a
-similar-looking directory whose ownership is unknown.
+For generated material, distinguish the sources contributors maintain
+from the outputs regeneration replaces. Make the boundary clear while
+someone can still move a direct edit into the sources.
+
+Validate the destination and inputs before writing. Recheck mutable
+facts where a stale observation could cause loss. If ownership or the
+scope of replacement is unclear, preserve the material and surface
+the uncertainty. Respect decisions reserved to the owner.
+
+A verified slot can be reset after release. Its holder agreed to give
+up the checkout contents. That agreement says nothing about a similar
+directory of unknown origin or a report kept separately for the caller.
 
 **Applies to:**
 
@@ -697,14 +727,15 @@ another worker even on a machine where both are fully trusted.
 
 ### Derive project-specific answers from declared inputs `##declared-project-inputs`
 
-Look for facts that vary between adopting projects. Establish where each
-comes from. A convention that happens to hold in our checkout can hide
-a dependency on its layout. Vary that convention and check whether the
-answer follows the adopter's declarations.
+Identify which facts vary between adopting projects. Trace each
+to a declaration, an observation of the project or a documented
+default. Try an adopter whose layout or command differs from ours.
+Does the answer follow that project's inputs?
 
-For generated material, identify the inputs needed to reproduce it. Keep
-handwritten content distinguishable so that regeneration can safely replace
-what the generator owns.
+For generated material, identify the inputs needed to reproduce it.
+A contributor using a different checkout should be able to tell why
+their result differs. Check for incidental dependencies on the working
+directory, local configuration or files outside the selected revision.
 
 **Applies to:**
 
@@ -712,15 +743,19 @@ what the generator owns.
 
 ### Give each answer one authoritative computation `##one-computation-per-answer`
 
-When two interfaces appear to answer the same question, compare the inputs,
-scope and meaning of the result. Where they agree, share the logic that
-determines the answer. Independent implementations can drift as each gains
-support for new cases.
+When two operations appear to answer the same question, compare
+their inputs, scope and the meaning of the answer. Where these agree,
+share the logic that determines it. Independent implementations can
+drift each time one gains support for another case.
 
-For example, the CLI and an MCP tool can parse different requests and
-present the results differently while consulting the same computation
-to identify the decisions a change affects. If one interface limits the
-search to a component, make that difference in scope explicit.
+Where the questions differ, identify the facts both callers need.
+A checker and an exploration tool should agree on which declarations
+they found in the same tree. A missing identity can warrant a finding
+while the exploration tool still shows the passage for repair.
+
+Try changing one input that both use. Would each caller see the
+change? Follow the result through selection and presentation. A
+correctly resolved citation can still disappear from a reverse lookup.
 
 **Applies to:**
 

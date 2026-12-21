@@ -31,7 +31,9 @@ that applies it, such as a command and its options.
 
 A reader needs enough context to choose the right command. A maintainer
 changing the conditions for that command needs to find the advice that
-depends on them. See `principle@reliable-explanations`.
+depends on them. Try changing the push policy separately from changing
+the command used to follow it. See `design@knowledge@shared-premises`
+for how these changes can affect different explanations.
 
 ## Possible resolution
 

@@ -123,10 +123,17 @@ was at risk, investigate the wording or the operation itself.
 | Prevent a possible failure | Trace how it could happen under intended conditions, what it would cost and why the precaution is proportionate. |
 | Require an action | Explain what would be at risk if a competent reader could choose another approach. Consider what following the requirement could itself break. |
 
-A reasoned prediction can justify offering help. To claim it improved
-the quality of engineering work, examine real use. One worker following
-a direction establishes what happened on that occasion. It tells you
-little about reliability or the quality of the resulting decision.
+A reasoned prediction can justify offering help. When reporting
+what a change achieved, match the claim to what you observed.
+
+- **Delivery.** Inspect the instructions a worker received. A passage
+  in the published handbook can still be missing from the assignment.
+- **Instruction following.** Look for the action in the worker's
+  exchange. One instance tells you little about reliability.
+- **Engineering quality.** Examine the consequences in real work.
+  A reviewer can follow every step and miss a consequential defect.
+  Compare what reviewers detected or missed on similar changes.
+  What else could explain a difference?
 
 Try a case where the proposed instruction and an existing one both
 apply. Can the reader satisfy both? If you keep adding exceptions for
@@ -148,11 +155,21 @@ Weigh existing and proposed instructions alike. The more work they
 impose, the more often they reach readers and the more alternatives
 they rule out, the stronger the case for them needs to be.
 
-- **Work.** Could readers achieve the purpose with fewer obligations?
-- **Delivery.** Could a short pointer reach the right readers in time
-  while leaving the worked example available in full?
-- **Expression.** Can you shorten the explanation while preserving what
-  readers need to recognise, understand and decide?
+%% See `design@knowledge@value-of-guidance`.
+Consider four forms of economy. A short instruction can impose hours
+of work. A detailed explanation can save every new reader a search.
+
+| Form of economy | What to ask | What to try |
+| --- | --- | --- |
+| Knowledge | What would a future reader lose if we omitted this? | Keep a limit readers might never think to check. Remove obsolete advice once you know what still depends on it. |
+| Work | What will following the instruction cost each time? | Try another way to achieve the purpose. Could readers choose the technique when it helps? |
+| Delivery | Who needs this knowledge, and when? | Offer the worked example on demand. Check that someone facing the problem would recognise when to look for it. |
+| Expression | Can we say it more clearly with fewer words? | Read the shorter version alone. Can you still tell which action follows under each condition? |
+
+Try shortening last. A reader who misses a qualification may have
+no reason to look for the longer explanation. Keep separate steps
+or a table when combining them would hide a choice or suggest that
+one condition governs several unrelated actions.
 
 If a better approach would change a commitment, bring the tradeoff to
 the owner. Keep the commitment in force until the owner changes it.

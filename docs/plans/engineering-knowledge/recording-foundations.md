@@ -317,7 +317,6 @@ Implement teach and which additional local principle remains.
 | `principle@lifetime-cost-of-work` | Where does our design repeatedly spend owners' time and paid inference across tasks? |
 | `principle@economy-of-delivery` | What should the product preserve, select and express more economically, in what order? |
 | `principle@trace-knowledge-loss` | Where between recording, discovery, delivery and use should we intervene when a contributor misses something? |
-| `principle@evidence-for-methods` | Which claims about our product can a controlled probe establish and which need experience in real work? |
 | `principle@protect-project-work` | What can our tools replace or discard given the ownership and recoverability of a particular resource? |
 | `principle@declared-project-inputs` | Which assumptions about our checkout would make an answer wrong for another project? |
 | `principle@one-computation-per-answer` | Which queries, generated documents, checks and interfaces must agree about the same knowledge? |
@@ -399,3 +398,188 @@ The root principle guides how to design and communicate such promises.
 A change of verdict when a Git setting changes raises a question about
 which inputs should govern the verdict. The difference alone does
 not establish that a run was incomplete.
+
+### Authoring methodology and operating costs · Q1255–1258
+
+At the register switch retire `principle@responsibilities-and-techniques`,
+`principle@actionable-guidance` and `principle@economy-of-delivery`.
+Author now teaches these choices to extension authors too. Preserve
+their reasons in `design@knowledge@experience-into-guidance` and
+`design@knowledge@value-of-guidance`. Separating the cost of following
+a direction from the value of keeping the knowledge gives four questions
+in Author. A shorter instruction can make the task much more expensive.
+
+Keep `principle@lifetime-cost-of-work` in
+`design@knowledge-architect@recurring-work`. Decisions about reusing
+worker context or paying for an independent reading arise even when
+the instructions remain unchanged.
+
+We removed a declared reliance on actionable guidance in
+`design@cli@the-commands-are-a-library-module`. A fresh documentation
+project received `klarch show register@goal`. Setting the project command
+to `cargo my-project` and regenerating gave
+`cargo my-project show register@goal`. This checks how shared instructions
+use the prefix. It does not test the behaviour of an extension binary.
+
+### Learning from experience · Q1259–1261
+
+Keep `principle@trace-knowledge-loss` in
+`design@knowledge@where-knowledge-was-lost`. Locate the shared
+explanation beside the question of what survives a change of contributor
+and point to it from methodological knowledge too. A reviewer given
+the same incomplete selection as an author may reproduce the omission.
+
+Retire `principle@evidence-for-methods` at the switch. Keep the table in
+`design@methodology@evidence-scope`. Author teaches extension authors
+to compare what arrived, what the agent did and the quality of the work.
+
+When designing Retrospective, take a recurring observation from
+real work. Compare possible explanations, identify which evidence
+could distinguish them and ask what would count as improvement after
+an intervention. Look for changes in the work and who reported it
+before inferring a trend from report counts.
+
+### Exercising design judgement · Q1262–1265
+
+Retire the three declarations about design merit and timing, the scope
+of a decision and judging failures in context at the switch. Keep the
+owner's observation about resistance to reversing a recorded choice
+in `design@methodology@fork-choice-in-weak-form`. Design now separates
+adopting an unanswered proposal under delegation from attributing it
+to the owner.
+
+Implement and the correctness role distinguish rare supported inputs,
+unsupported conditions and guarantees that hold across both. See
+`design@methodology@adverse-conditions`. Preserve the product choice
+in `design@knowledge-architect@no-root-operating-condition`. A single
+assumption about concurrent edits could exclude situations a tool
+specifically exists to handle. The three former uses of the general
+principle in the root design now stand on the actual tool conditions.
+
+### Designing for adopters · Q1266–1269
+
+Keep all three principles with the product choices they guide.
+
+| Question | Destination |
+| --- | --- |
+| Who else would encounter a difficulty we see in developing klarch? | `design@knowledge-architect@shared-product-scope` |
+| Which uses depend on a released behaviour, should we keep it and would a break justify a converter? | `design@knowledge-architect@capability-cost-before-migration` |
+| Which capabilities need support in a given environment? | `design@knowledge-architect@platforms-served` |
+
+The compatibility comparison includes actual deployments and commitments
+before release. The ranking of migration cost during 0.x still leaves
+the decision at stability open. Implement already teaches the release
+comparison to adopters.
+
+Two Model passages attributed their choice of path convention to
+`principle@start-from-adopter-needs`. The same concern for adopters
+can lead to opposite choices. A fixed plans path gives every contributor
+a known starting point. A register citation lets readers follow one
+instruction across different physical layouts. Preserve those reasons
+at the uses.
+
+### Consistency across tools · Q1270–1273
+
+Keep the two declarations in `design@knowledge-architect@agreement-across-tools`.
+Distinguish choosing the right project inputs from interpreting them
+consistently. Keep ownership of generated destinations with
+`principle@protect-project-work`. Design now tries a second caller
+when separating responsibilities.
+
+We followed the existing uses in Create, Model, Check and Query.
+The set of required homes, the inventory of declarations and the
+comparison for generated file currency are shared facts. A second
+interface to a comparison need not introduce a second computation.
+Choosing which command should expose it needs a separate reason.
+
+Trials in a fresh project distinguished a lost reverse lookup from
+two commands agreeing about an absent home with different exit codes.
+See `issue@query@show-answers-otherwise-than-the-check-on-some-references`
+for the observations and the separate issue with dates. These are
+investigation results. No query behaviour changed.
+
+### Ownership and protection · Q1274–1277
+
+- Keep `principle@protect-project-work` with
+  `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
+  Check what the operation may replace and what could actually be
+  recovered. Release relinquishes the checkout contents. Scratch for
+  the attempt can still hold the only copy of a report.
+- Retire `principle@permissions-and-authority` at the switch. The shared
+  introduction and Design already distinguish execution permission
+  from authority. The new draft in
+  `design@knowledge-architect@resource-handoff` concerns the lifetime
+  of resources our tools control, including after an interruption.
+  Adopters choose isolation policy.
+- Keep `principle@test-scratch-lifetime` in
+  `design@knowledge-architect@scratch-removed-by-a-guard`. The lint
+  on the system temporary directory cannot establish how long a
+  fixture keeps its guard or whether handles close before cleanup.
+
+### The last three principle dispositions · Q1278–1281
+
+Retire all three at the reader switch.
+
+| What readers need | Where it reaches them |
+| --- | --- |
+| Keeping independent explanations accurate | Record and its organisation reference ask what changes with a premise and what changes with one solution. See `design@knowledge@shared-premises`. |
+| Distinguishing a defect, a disputed criterion and an opportunity | Review and the shared findings guidance reach the coordinator and the independent reviewer respectively. See `design@methodology@review-axes`. |
+| Choosing where a test could detect a mistake | Implement asks which consumer could see it and whether an internal invariant needs a direct test. See `design@methodology@testing-sensitivity`. |
+
+For Model and Check the decision about visibility stands on
+`design@knowledge-architect@this-repository-s-consumer-interface`.
+An extension can call a method through a re-export even if we can
+find no calls in this checkout. Other projects may choose different
+boundaries for test access.
+
+### Principle inventory before switching readers
+
+Of the 30 active identities, 13 have a draft under the same name.
+Retire 17, including the combined permission and authority declaration.
+Two new drafts address the additional local choice when using our
+own methods and the lifetime of managed resources. Expect 15 distinct
+principles from these drafts. These counts describe the trial only.
+
+The inventory caught a missing draft in
+`design@knowledge-architect@attention-after-automation` and an incoming
+use in the local guide's issue register. Include hidden directories
+when looking for uses. Recheck the plans themselves at the switch.
+Historical descriptions of retiring identities still have to be
+understandable when those identities no longer resolve.
+
+## Relocating the operating assumptions
+
+### Judgement, access and participation · Q1282–1285
+
+Keep the five identities below. Read each passage with its surrounding
+problem as well as by itself.
+
+| Assumption | Subject | What would warrant another look? |
+| --- | --- | --- |
+| `assumption@independent-engineering-judgement` | `design@knowledge@precision-and-discretion` | Agents repeatedly accept unsupported claims even when the evidence and criteria reach them. |
+| `assumption@no-prior-context` | `design@knowledge@preserving-understanding` | A standing commitment can only be understood through a private exchange. |
+| `assumption@routine-agent-access` | `design@knowledge-architect@development-scope` | Ordinary delegated investigations regularly stop for intervention. Check what access they actually need. |
+| `assumption@identifiable-authority` | `design@methodology@fork-choice-in-weak-form` | Willing participants cannot tell who can settle a reserved choice. |
+| `assumption@cooperative-participants` | `design@methodology@fork-choice-in-weak-form` | Work repeatedly stalls despite willing participants. Examine what the method asks them to decide. |
+
+Keep `issue@methodology@the-workflow-assumes-one-unnamed-owner` open
+for the owner's proposal. Who may decide now, who made an earlier
+decision and how to refer to a contributor in prose are distinct
+questions. The operating assumption alone settles none of them for
+a particular project.
+
+### Coordination and development history (Q1286–1289)
+
+| Assumption | Subject | What would warrant another look? |
+| --- | --- | --- |
+| `assumption@main-session-coordination` | `design@knowledge-architect@work-coordination` | Several sessions routinely direct one change together, or successors struggle to recover the discussion. |
+| `assumption@git-development` | `design@knowledge-architect@development-scope` | An adopter needs revision identity, comparisons, recovery or isolated work without Git. |
+| `assumption@linear-development-history` | `design@knowledge-architect@development-scope` | Ordinary integration uses merges. Check separately what each operation needs from a specific range. |
+
+One conversation can coordinate a long undertaking through many
+compactions. A single branch can also outlive several conversations.
+Keep both cases in view when selecting evidence for review.
+
+All eight assumptions and fifteen principles now have proposed homes.
+Review the explanations, their authority and what reaches an adopter
+before switching readers. The existing registers still govern meanwhile.

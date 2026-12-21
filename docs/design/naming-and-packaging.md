@@ -75,6 +75,20 @@ extension, like a project's own tool under `goal@project-specific-capabilities`,
 `knowledge_architect::…`, the package a project's build names, per
 `design@knowledge-architect@the-binary-crate-keeps-the-package-name`.
 
+#### When a test needs access across a crate boundary
+
+For Model and Check, expose an item when a dependent needs it.
+Their own tests alone do not justify making an item public. Exercise
+an adopter's use through the facade the adopter actually receives.
+For an internal distinction, a unit test in the defining crate can
+inspect it without expanding the interface.
+
+A public method added for a test can become callable through a type
+another crate already re-exports. An extension may then use it without
+leaving any call site in this workspace. Check the reachable paths
+before adding or narrowing an item. Conversely, an item used only
+between internal crates need not become a supported extension API.
+
 **Relies on:**
 
 - `design@knowledge-architect@the-binary-crate-keeps-the-package-name`

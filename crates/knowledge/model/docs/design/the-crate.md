@@ -16,12 +16,15 @@ facade does not list it.
 
 ### An item of `model` is public because a dependent needs it across a crate boundary, never for this crate's own tests `##public-for-a-dependent-across-a-crate-boundary`
 
-Nothing is public for this crate's own tests: an item becomes public because a dependent of this project needs it across a crate boundary, such as `check` or `query`, or an intended consumer through the re-export of `cli` or `testing`, per `design@knowledge-architect@this-repository-s-consumer-interface`, which an integrated test can show, and a claim no dependent could observe is a unit test's, per
-`principle@test-observable-behaviour`.
+Check and Query need access to the model across crate boundaries.
+An adopter can also receive a type through a re-export in the CLI
+or testing library. Exercise those uses through the relevant interface.
+Keep a test that needs only the internal representation inside Model.
+Exposing a helper just to reach it from an integration test would
+give dependents an additional way to couple to that representation.
 
 **Relies on:**
 
-- `principle@test-observable-behaviour`
 - `design@knowledge-architect@this-repository-s-consumer-interface`
 
 ### The resolver says what a reference names or why it names nothing, with no finding attached `##resolver-outcome`

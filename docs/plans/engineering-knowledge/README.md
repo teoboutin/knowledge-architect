@@ -27,6 +27,8 @@ Once the knowledge component and its children have enough of their
 record migrated to guide further work, return to Setup and Audit,
 then the smaller methods. Discuss the owner's ideas for Audit before
 designing it. Other components need not finish migration first.
+For Retrospective, revisit [evaluating methods in real work](recording-foundations.md)
+at Q1261.
 
 ### Investigation and the organisation of explanations
 

@@ -53,7 +53,7 @@ unseen, which no goal ranks.
 - `design@knowledge-architect@ask-checked-where-cheaper`
 - `design@knowledge-architect@changelog-the-pin-reads`
 
-### No head of the root states an operating condition shared by every tool `##no-root-operating-condition`
+### Why do operating conditions differ between tools? `##no-root-operating-condition`
 
 State a tool's conditions where the tool relies on them. If review finds an
 exclusion that ordinary use actually encounters, revisit both the implementation
@@ -62,19 +62,19 @@ Referring every hypothetical exclusion for approval would spend the owner's
 time on cases the record and evidence already settle, repeat that investigation, and still miss
 exclusions nobody thought to question.
 
-The nearest rival, a root head with the condition "while a
-command runs, no other process writes the refs, the index or the files it reads or writes", does not
-hold for every tool as written: the worktree pool exists for concurrent agents of one clone, per
-`design@worktree-pool@slot-lease`; `mutate` keeps an edit made to a file while a run is under way,
-per `design@mutate@restore-by-comparison`, and a later run safe against a command a killed run left,
-per `design@mutate@hard-kill-leaves-the-command`; and several agents may share one tree on disjoint
-files, which `issue@methodology@how-parallel-work-is-partitioned-among-agents` records as safe. A
-shared condition with one exception per tool is the per-Component statement written in one place,
-and it states bounds for Components that no design or triage needed.
+Consider a blanket assumption that no other process changes refs,
+the index or the files a command uses. The worktree pool deliberately
+supports several agents sharing a clone. Its lease protects one slot.
+See `design@worktree-pool@slot-lease`. A mutation run has to account
+for edits made to the file while the run is in progress. Even a
+command left running after an interruption can change a file claimed
+by a later run. See `design@mutate@hard-kill-leaves-the-command`
+and `design@mutate@restore-by-comparison`.
 
-**Relies on:**
-
-- `principle@judge-failures-in-context`
+A blanket assumption could dismiss precisely the interference a tool
+exists to handle. Listing every exception at the root would still
+require reasoning about each operation, far from the design that
+explains which interference matters.
 
 ### State the operating conditions of each tool where it relies on them `##shipped-tool-operating-condition-is-an-ask`
 
@@ -87,7 +87,56 @@ cannot establish that a particular range is safe.
 **Relies on:**
 
 - `design@knowledge-architect@ask-by-reliance`
-- `principle@judge-failures-in-context`
+
+### How can tools agree across different projects? `##agreement-across-tools`
+
+Our checkout exercises one combination of conventions. A command
+that assumes every project uses our Cargo alias could agree with
+the handbook here even if it never consulted the manifest. Two tools
+that both read the manifest can still interpret the same declaration
+differently. Varying the project exposes the first problem. Following
+a fact through several operations can expose the second.
+
+#### Derive project-specific answers from declared inputs `principle:declared-project-inputs`
+
+Identify which facts vary between adopting projects. Trace each
+to a declaration, an observation of the project or a documented
+default. Try an adopter whose layout or command differs from ours.
+Does the answer follow that project's inputs?
+
+For generated material, identify the inputs needed to reproduce it.
+A contributor using a different checkout should be able to tell why
+their result differs. Check for incidental dependencies on the working
+directory, local configuration or files outside the selected revision.
+
+#### Give each answer one authoritative computation `principle:one-computation-per-answer`
+
+When two operations appear to answer the same question, compare
+their inputs, scope and the meaning of the answer. Where these agree,
+share the logic that determines it. Independent implementations can
+drift each time one gains support for another case.
+
+Where the questions differ, identify the facts both callers need.
+A checker and an exploration tool should agree on which declarations
+they found in the same tree. A missing identity can warrant a finding
+while the exploration tool still shows the passage for repair.
+
+Try changing one input that both use. Would each caller see the
+change? Follow the result through selection and presentation. A
+correctly resolved citation can still disappear from a reverse lookup.
+
+#### Where can the answers legitimately differ?
+
+A contributor checking whether generated instructions are current
+and one deciding whether to repair them need the same comparison.
+Writing the exact bytes into Git's index poses a different question.
+See `design@check@generated-text-compared-without-line-endings`.
+
+Several interfaces can offer the same comparison. Whether another
+interface would help depends on where contributors need it and what
+they can already do there. The cost of maintaining two interpretations
+arises even behind a single interface if different paths compute
+the answer independently.
 
 ### The base of a project's branches is one manifest key, `[project] base`, which every tool that needs it reads `##the-branch-base-is-one-project-key`
 
@@ -184,87 +233,118 @@ enters the library once a second tool needs it, loses to this: under a count of 
 operation changes its home when a tool is added, with no change to the operation, so the design and
 the code move after the fact.
 
-### A tool of knowledge-architect that writes into a project loses nothing the project wrote `##a-tool-s-writes-lose-nothing-the-project-wrote`
+### What may a tool replace in a project? `##a-tool-s-writes-lose-nothing-the-project-wrote`
 
-A command of knowledge-architect that writes into a project neither overwrites nor removes content
-the project wrote. The rule holds within the operating conditions the writing Component states,
-per `principle@judge-failures-in-context`. Where a write would do either, the command refuses before its first write, or
-keeps what stands and reports it. Treat each byte as the project's except for three kinds.
+A contributor trying a tool for the first time may have no recovery
+point. For instance, `init --vcs none` can run outside a repository.
+A mutation can start with uncommitted edits. A list of overwritten
+files after the operation could identify the loss without providing
+any way to recover the work.
 
-1. Generated files identified under `design@check@safe-fix-definition`.
-2. Output the current run itself wrote.
-3. Disposable state left in a directory the tool keeps for reuse. Outside
-   the working copy there this includes what the tool previously left.
-   Within the copy, the holder relinquishes edits and commits on release
-   where the tool explicitly defines that contract. Before resetting it,
-   verify that this is the tool's disposable directory and nobody holds it.
+#### Protect project work when a tool changes state `principle:protect-project-work`
 
-What the rule admits today:
+Identify who owns the affected material, what the requested operation
+allows the tool to replace and what recovery would cost. A committed
+copy can make a mistake cheap to repair. Check whether it contains
+the work at risk. An uncommitted edit may exist only at the destination.
 
-- `init` and `new-component` keep each hand-written document that exists, and each refusal comes
-  before the first write, per `design@create@init-keeps-existing-files` and
-  `design@create@init-asks-no-confirmation`;
-- `new-component` keeps every byte of the manifest it does not change, per
-  `design@create@component-manifest-edit`;
-- `check --fix` and `index` write generated content under
-  `design@check@safe-fix-definition` and `design@check@index-takes-no-dry-run`.
-  Adoption preserves project prose and retains verified legacy bytes under
-  `design@create@setup-ownership`;
-- the hand mutation writes a file's earlier content back only over the mutant the run wrote, per
-  `design@mutate@restore-by-comparison`;
-- a detached slot in `worktree-pool` is such a directory wherever it is registered, per
-  `design@worktree-pool@pool-location`, and its release relinquishes the whole copy, per
-  `design@worktree-pool@release-relinquishes-the-slot`. `take` discards in a released slot only
-  bytes of the third kind, keeping the assigned target directory as a cache. It leaves scratch
-  intact. Both `take` and `prune` skip slots whose ownership, identity or lease they cannot
-  verify. Neither reclaims feature worktrees or deletes branch refs. Only the owner can
-  authorize `prune`. Besides removing eligible free slots it deletes scratch for takes at or
-  before the age cutoff that hold no leases. Scratch can hold the only copy of a report, per
-  `design@worktree-pool@take-resets-slot`,
-  `design@worktree-pool@take-deletes-unignored-untracked-files`,
-  `design@worktree-pool@clean-keeps-ignored-paths`, `design@worktree-pool@take-deletes-no-scratch`
-  and `design@worktree-pool@slot-pruning`;
-- `worktree feature` writes only what the run itself creates, refuses before it creates the worktree
-  where it would write over a branch or a path that exists, and removes on a failure only what it made,
-  per `design@worktree-pool@feature-worktree-verb` and
+For generated material, distinguish the sources contributors maintain
+from the outputs regeneration replaces. Make the boundary clear while
+someone can still move a direct edit into the sources.
+
+Validate the destination and inputs before writing. Recheck mutable
+facts where a stale observation could cause loss. If ownership or the
+scope of replacement is unclear, preserve the material and surface
+the uncertainty. Respect decisions reserved to the owner.
+
+A verified slot can be reset after release. Its holder agreed to give
+up the checkout contents. That agreement says nothing about a similar
+directory of unknown origin or a report kept separately for the caller.
+
+#### Where the project entrusts content to a command
+
+Within its declared operating conditions, a command preserves the
+project's own content outside the intended edit. If it would overwrite
+or remove that content, it refuses before its first write or keeps what
+stands and reports it. See
+`design@knowledge-architect@shipped-tool-operating-condition-is-an-ask`.
+
+Three cases call for different evidence.
+
+| What might be replaced | What establishes the boundary |
+| --- | --- |
+| Generated output | The project gave the generator these destinations. Direct edits may still exist only in the output. See `design@check@index-takes-no-dry-run` for warning contributors before repair. |
+| A run's own output | The current contents still belong to that run. Someone else may have edited them since the write. |
+| A reusable checkout | The tool identified its own slot and verified release under the pool's disposal policy. A path or prefix alone cannot establish that. |
+
+#### How the boundary differs by operation
+
+- **Adoption.** Keep existing handwritten documents. Preserve project
+  prose and verified legacy bytes during setup. See
+  `design@create@init-keeps-existing-files` and `design@create@setup-ownership`.
+  Adding a component preserves the rest of the manifest under
+  `design@create@component-manifest-edit`.
+- **Generation.** `generate` and `check --fix` can replace generated
+  content. The latter also has to distinguish a mechanical repair from
+  a choice the contributor must make. See `design@check@safe-fix-definition`.
+- **Mutation.** Restore the original file only over the mutant the
+  run wrote. See `design@mutate@restore-by-comparison`.
+- **Slot reuse.** Verify the slot and its lease before resetting a
+  released checkout. Keep its assigned build cache and leave the
+  attempt's separate scratch space intact. See
+  `design@worktree-pool@release-relinquishes-the-slot` and
+  `design@worktree-pool@take-deletes-no-scratch`.
+- **Pruning.** Only the owner can authorise pruning. Besides eligible
+  free slots, pruning can remove scratch for old takes without leases.
+  Scratch can hold the only copy of a report. See
+  `design@worktree-pool@slot-pruning`.
+- **Feature worktrees.** A failed creation can remove what that run
+  made. Reusable slot disposal rules give no permission to reclaim a
+  feature worktree or its branch. See
+  `design@worktree-pool@feature-worktree-verb` and
   `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`.
 
-`goal@extensive-agent-assistance` has agents carry a project's work with less
-supervision, so a command an agent runs writes with no person reading first what it would replace.
-`init` can encounter an existing project's work even on first adoption.
-Losing it would make trying the tool costly.
+### When can a resource pass to the next user? `##resource-handoff`
 
-The nearest rival overwrites or removes, lists what it did, and leaves the recovery to git. No
-commit holds a project's uncommitted content: `init --vcs none` runs where no repository exists,
-and the hand mutation runs over uncommitted work, so a line printed after the write recovers
-nothing.
+A caller can receive a useful result before the process that produced
+it has finished. Conversely, an interrupted request can leave a
+checkout in use even when the caller never received an answer.
+Trusting the worker to cooperate cannot settle either question.
 
-The third kind holds because such a directory holds no work of the project: what the tool put
-there is a copy of the project that a commit or the working copy holds, and what an earlier run
-left in that copy is that run's own output, since the project's work is done in its working copy
-or on a branch. A release makes the boundary explicit: what its holder did not keep elsewhere
-before releasing is relinquished. The pool uses this boundary for its slots. In exchange,
-the rule gains an exception, and a file
-written into such a directory by mistake, or an edit kept there past the release, is lost at the
-tool's next run. A tool that keeps such a directory states, in a head of its own, what keeps the
-project's work out of it, its rival and its cost, as
-`design@worktree-pool@release-relinquishes-the-slot` and
-`design@worktree-pool@take-deletes-unignored-untracked-files` do for a slot.
+#### Account for the resources our tools control `principle:managed-resource-lifetime`
 
-A harness path or prefix cannot show who wrote the bytes it contains.
-If evidence is insufficient, keep them and ask for investigation. The main
-session may delegate that investigation. Only the owner can authorize
-irreversible loss.
+Follow each resource from acquisition to release. Who can still use
+it after success, interruption or a failed handoff? Identify what
+establishes that the next user can safely take over. When that evidence
+is missing, keep the resource out of reuse and explain what needs
+investigation.
+
+Leave permissions and isolation policy to adopters. Even trusted
+workers can interfere with one another. A worker can return its report
+while a child process is still writing into the checkout. Before
+reassigning it, establish that the managed work has stopped.
+
+#### Which decision belongs to whom?
+
+| Question | Who can settle it? |
+| --- | --- |
+| Execution permission | The operator and harness determine what a process can do in the chosen environment. |
+| Decision authority | The project and owner determine who may decide to take the action. |
+| Resource responsibility | The tool managing a process or checkout must account for its use through handoff and recovery. |
+
+For a managed attempt, even recovery after the runner disappears must
+account for a worker that could still start. See
+`design@execution@worker-scope` for the ordering that closes that race
+and `design@execution@attempt-lease` for the evidence of checkout
+ownership. A separate report in the attempt's scratch space can remain
+useful after that lease ends.
 
 ## Project scope and adoption `group:project-scope-and-adoption`
 
 ### Distinguish the development workflow from independently useful tools `##development-scope`
 
 Design the workflow for agents and owners maintaining primarily Rust and
-Cargo projects, including mixed-language builds. Git supplies revision
-identity, recovery and independent checkouts. Linear integration simplifies
-ordinary review. These conditions follow `assumption@git-development` and
-`assumption@linear-development-history`. A compatible extension can serve
+Cargo projects, including mixed-language builds. A compatible extension can serve
 other projects. The absence of a current user alone cannot establish that
 a supported use can safely disappear.
 
@@ -277,6 +357,100 @@ veto a useful convention.
 The gates and mutation libraries have independent consumers. The CLI
 also offers history operations without a knowledge-architect manifest.
 Check each operation's requirements before relying on it.
+
+#### Projects using the development workflow keep their work in Git `assumption:git-development`
+
+Our development workflow relies on Git to identify revisions, compare
+changes, provide independent checkouts and recover earlier material.
+A project without Git would need other means of supplying those capabilities.
+
+If we take on such a project, revisit the parts of planning, review,
+worker isolation and historical investigation that use those facilities.
+An independently useful tool can have narrower requirements.
+
+#### The ordinary development history is linear `assumption:linear-development-history`
+
+We expect changes to reach the main branch in a linear sequence. This lets
+us design the ordinary integration and review procedures around that sequence.
+
+Some operations have stricter requirements on the particular range they
+handle. For example, rewriting a sequence of commits can require each commit
+to have exactly one parent even where an inspection tool can read a merge.
+Each operation needs to establish the conditions it relies on before it
+changes history.
+
+If merge-based development becomes a use we want to support, reexamine
+how we identify the changes under review, check their history and prepare
+them for integration. A merge elsewhere in the repository need not affect
+those operations.
+
+#### Which guarantee does a caller have?
+
+A project can produce linear history by squashing. Here we also want
+reviewers to be able to follow the individual contributions after
+integration. Our ruleset requires a pull request and we use rebase
+merge for the reasons in `design@knowledge-architect@rebase-merge-alone`.
+Even that policy gives a rewrite tool no guarantee about the ancestry
+of an arbitrary range a caller selects.
+
+#### Routine agent operations can proceed independently `assumption:routine-agent-access`
+
+We expect adopters to provide working conditions in which agents can
+investigate, edit and verify software without waiting for a person to
+authorize every routine operation. Owners choose the permissions and
+isolation appropriate to their environment.
+
+Delegated investigations and unattended mechanical steps rely on this
+condition. If routine operations regularly stop for intervention, examine
+the environment and the access the operation actually requires. Consider
+whether the operation asks for more access than its purpose warrants.
+
+#### What remains our responsibility?
+
+A project can permit routine operations and still expect us to prevent
+two workers from using a checkout at once. Conversely, making a worker
+reliable cannot grant it access to a private dependency. Diagnose the
+missing permission separately from a failure to release resources.
+See `design@knowledge-architect@resource-handoff`.
+
+### Who brings the work together across a handoff? `##work-coordination`
+
+A reviewer needs to find the discussion that settled a choice. A
+successor needs to know which questions remain open. Asking an agent
+to maintain a second account of every step adds work and leaves both
+readers having to establish whether that account is still accurate.
+
+#### One main session usually coordinates a piece of work `assumption:main-session-coordination`
+
+In the owner's experience, most ordinary investigations, design discussions
+and changes fit within one main conversation. It can span interruptions and
+context compactions. Several sessions may work in parallel on separate
+questions, and each can delegate to independent workers.
+
+That gives a piece of work a natural point of coordination. The main agent
+can bring questions to the owner, combine findings and decide what to
+preserve. The journal can start with this session and its workers. Most
+reviews can begin there too. We can avoid asking every agent to maintain a
+separate account of progress or reconcile its observations with every other
+session in the checkout.
+
+A long branch can span many such conversations. A discussion can move to
+another session. Preserve what a successor needs and check which earlier
+exchanges are actually available when reviewing the work. Neither duration
+nor session identity establishes that the evidence is complete.
+
+Revisit coordination, handoff and journal discovery if several main sessions
+regularly have to direct the same change together, or if recovering earlier
+work becomes a routine obstacle.
+
+#### What survives a change of coordinator?
+
+Keep settled reasons in the project record and outstanding questions
+in the working document where a successor can pick them up. Follow the
+discussion across sessions when a review depends on what the owner
+heard. The journal preserves observations independently of progress
+through the work. See `design@journal@passive-observations` for what
+it collects and `design@journal@review-scope` for what reaches a reviewer.
 
 ### The owner sets supported scope and decides which capabilities to share `##shared-product-scope`
 
@@ -292,6 +466,53 @@ See `design@knowledge-architect@supported-clients` for current support.
 Changes to the intended audience and conditions of support need the owner's
 direction. A new means of meeting an existing requirement can be decided on
 technical grounds.
+
+#### Design for adopting projects and account separately for developing klarch itself `principle:start-from-adopter-needs`
+
+When our own development exposes a problem, ask which adopting projects
+would encounter it, under what conditions and how often. Compare the cost
+of changing the shared product with adapting our own development practices.
+Check the converse too. Could an adopter achieve the result without our
+access to internal tools, source code and knowledge of the implementation?
+
+For example, we might change the format of local execution state while
+another worktree is still using the previous format. Where adopters can
+schedule upgrades between undertakings, the two versions need never
+operate on the same unfinished work. Coordinating our own work on
+incompatible changes can spare every adopter the cost of machinery for
+migrating unfinished operations.
+
+### Who pays for work our product repeats? `##recurring-work`
+
+A single command can launch several paid workers. Giving each one
+a narrow assignment can still make every worker reconstruct the
+same project context. Conversely, asking an owner to prepare that
+context by hand can make the operation look cheap while adding work
+to every use. The interface alone reveals little about the cost.
+
+#### Account for the recurring cost of our tools and workflow `principle:lifetime-cost-of-work`
+
+Follow a task across sessions, workers and owners. Look for paid
+launches, investigations each session repeats and work
+someone has to do to prepare or interpret a result. When a change
+saves one participant effort, check where that work went.
+
+Try a maintained operation for predictable steps. For a follow-up
+question, compare continuing an investigation, reusing an earlier
+result after checking its applicability and commissioning a fresh
+reading. Which choice preserves the evidence the next person needs?
+
+Keep independent scrutiny where a second reader could challenge
+the first reader's assumptions. Check whether a saving today would
+make a failure harder to diagnose or a decision harder to revisit.
+
+#### When does repetition buy something?
+
+A reviewer clarifying a finding can use the investigation already
+undertaken. A reader assessing whether a plan stands on its own
+needs to encounter it without the discussion that produced it.
+Providing that reader the author's conclusions could save time
+by concealing exactly the gap the review should reveal.
 
 ### What can a caller conclude from a result? `##limits-of-an-answer`
 
@@ -373,6 +594,33 @@ how to find every recognised spelling. Keep that benefit. Identify
 the scope of the answer where the agent receives it and help the
 agent investigate uses outside that scope. Asking the agent to
 confirm that it considered every use would add little evidence.
+
+#### Preserve opportunities for judgement in tools and methods `principle:preserve-opportunities-for-judgement`
+
+For a new operation, imagine an agent seeing a successful result.
+What question might it reasonably think is settled? Compare that
+with what the operation establishes. If the difference matters,
+show what remains to be judged while the agent can still act on it.
+
+When automating an operation or shortening a method, walk through
+what an agent would previously have seen. Which observations could
+have prompted a question that still matters? Where will the agent
+encounter them now?
+
+If a step can disappear, keep the benefit of the simplification.
+Where a judgement remains, make the occasion to exercise it clear
+and give the agent access to the relevant evidence at that point.
+
+When a precaution applies rarely, ask which tool first knows enough
+to recognise the situation. Can it explain the risk and how to proceed
+before the user incurs it? Keep enough guidance earlier for choices
+people must make before invoking the tool or when working without it.
+A confirmation flag earns its cost only if the pause helps someone
+make a consequential choice.
+
+For example, a tool could update every citation after a rename. Show
+how to find the passages that relied on the original claim while
+the author can still compare them with it.
 
 #### What should survive simplification?
 

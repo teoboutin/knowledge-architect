@@ -44,11 +44,11 @@ same listing, so the two agree on what a project carries. It exits 1 when a home
 about the project, per `design@cli@exit-code-ladder`. What it prints is internal, per
 `design@knowledge-architect@printed-output-internal-unless-named`, including the listed anchors and homes.
 
-This view serves a distinct query. In contrast, `model` prints observations, and `show` one
-register's homes. The rival, a project’s root AGENTS.md listing its anchors by hand, goes stale
-when the manifest changes, and no check reports the stale list; the command is computed from what
-it describes. It runs no phase, as `show`, `issues` and `tripwires` run none, per
-`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`.
+A contributor can discover the project layout in the generated
+introduction. Use `anchors` to investigate which homes the selected
+tree actually holds. An outdated introduction can still describe
+a component that has moved. The check and the query need to identify
+the same homes even when inspection can continue after finding a gap.
 
 **Relies on:**
 
@@ -76,7 +76,8 @@ register, has another rule. The nearest rival, a test of one named anchor's desi
 entries, answers for a design entry's slug alone, while the listing answers the same question for
 an id of every kind.
 
-`id` answers over the same tree and entity table as `check`, per
+An inventory and a lint can use the same definitions while applying
+different filters. `id` answers over the same tree and entity table as `check`, per
 `design@knowledge-architect@phases-gate-the-report`. An id belongs to its anchor.
 The executable's shared instructions never reserve an id in a project.
 

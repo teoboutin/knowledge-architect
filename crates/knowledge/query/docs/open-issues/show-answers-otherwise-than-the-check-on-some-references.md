@@ -1,23 +1,48 @@
 ---
 kind: defect
 ---
-# `show` answers otherwise than the check on some references, and `issues` calls a new file's date unknown
+# Generic path references disappear from lookup and new issue dates depend on unrelated history
 
-`show` and `issues` disagree with the model or with their own comments over inputs the check accepts. Each predates the move to `query`, whose review found them.
+A reader following a citation accepted by the checker can miss the
+document that used it. Separately, a contributor cannot reliably
+distinguish a new issue from unavailable history in the issue list.
 
-## Context
+## Generic paths
 
-- `show 'path@*@README.md'` prints `no anchor is named *`, exit 1, while the check accepts that reference and the primer uses the form; `show path@<anchor>@README.md` then ends `referenced by nothing`, since `cited_at` adds the `*` citations for a register alone.
-- `section_text` takes a heading only from `## ` and `# ` at the line's start, and opens a fence on any line starting with three backticks. So `show instructions@<id>` runs past a heading indented by one space, or written `##` and a tab, both of which the model defines, and past the end of the file after a paragraph that opens with an inline span of three backticks.
-- `issues` prints `-` for a new file in a repository with history, where `last_changed` covers the issue directories and they hold no commit, against its comment that `-` means no history to ask.
-- `show path@<anchor>@.` answers, where the check refuses that form, unlike the `planned` and `register` branches.
-- `show register@<anchor>@<register>` exits 0 and prints `(the tree holds neither shape)` for a home the tree holds in neither shape, where `anchors` prints `missing` and exits 1.
-- A mutation that removes `kind.is_named() && anchor.is_empty()` in `show`, which stops `show skill@x` at its first heading, survives every test, and so does one that swaps the `-` and `uncommitted` of `issues`, and one that removes the filter of `issues`' `last_changed` directories to the issue register, whose only effect is that same `-` read as `uncommitted`.
+In a fresh documentation project named trial, put the generic path
+reference to README.md in that file and stage it. The checker accepted
+one reference. Asking `show` for the generic reference reported that
+no anchor was named `*`. Asking for the concrete root path printed
+the file and “referenced by nothing”. See
+`design@model@generic-anchor-names-every-component-copy` for the
+intended meaning. The path branch in `path@query@src/show.rs` looks
+up a single named anchor.
 
-## Why it matters
+Consider separately what to display for several possible targets
+and which incoming uses to report for each concrete target. A reader
+checking the impact of moving one file needs the latter even when
+the generic reference would still resolve elsewhere.
 
-`principle@one-computation-per-answer` and `goal@discover-and-use-project-knowledge` rely on `show` naming every citation of an entry, and `path@query@src/show.rs` says a reference the check refuses resolves to nothing there either.
+## Issue dates
 
-## Possible resolution
+Commit the initial project without issues. Stage the first issue and
+run `klarch issues`. Its last change appeared as `-`. Commit that issue
+and stage another. The second new issue appeared as `uncommitted`.
 
-Each case gives the check's answer, with a test per case in `path@testing@tests/binary.rs`.
+The distinction in `path@query@src/rows.rs` depends on whether the
+whole map of dates is empty. The query in `path@git@src/history.rs`
+is restricted to issue directories. No history there, no repository
+history and failure to launch Git can all produce an empty map. Decide
+which distinctions the column should promise before changing the lookup.
+
+## Other cases from the original report
+
+- Both commands rejected an explicit current-directory segment in
+  the trial. The earlier disagreement did not reproduce.
+- After staging removal of the design directory, `anchors` reported
+  a missing home and exited 1. Showing the declared design register
+  described the absent home and exited 0. Both identified the absence.
+  Decide whether displaying a declaration should succeed in this case
+  before treating different exit codes as a defect.
+- The old section and skill examples concern retired instruction
+  references. They supply no current reproduction.
