@@ -248,3 +248,17 @@ distinguishes what the two sources can establish. Keep the comparison
 of diagnosis, design suitability and external survey. Start with the
 received copy alone so the reader knows why obtaining the original
 could change the diagnosis.
+
+## Recording · Q1223–1225
+
+Keep the observation from `grounding@methodology@record-search-coverage`.
+The original issue identifies the entries in the measured case as
+possibly relevant. The form reserved the relation field for confirmed
+relevance. Several aspects of the report changed together, so we cannot
+isolate the effect of presenting a blank field. The observation can still inform a new form.
+
+The issue example now asks whether the two runs examined the same
+files. That leaves the cause open without assuming familiarity with
+how this checker enumerates files. The citation guidance asks directly
+for the reasoning and conditions behind an owner's tradeoff. A project
+can apply it without a goal about owner participation.

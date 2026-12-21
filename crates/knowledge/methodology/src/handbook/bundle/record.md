@@ -274,10 +274,17 @@ Imagine removing the solution. What would return? What would an
 alternative still have to accomplish? Which difficulties would leave
 with the old approach?
 
-Ask separately what you learned while solving them. A report form
-that allowed invalid combinations may be gone. Preserve useful
-observations as grounding. Identify the version and conditions so
-readers can tell which mistakes the old form allowed.
+Ask separately what you learned while solving them. Preserve useful
+observations as grounding, including the version and conditions under
+which they held.
+
+%% See the report form incidents in `grounding@methodology@record-search-coverage`.
+A search report offered a field for describing how each entry related
+to the task. The instructions reserved it for confirmed relationships.
+Agents repeatedly filled it in for entries they marked as only
+possibly relevant. Someone designing another form might ask when to
+offer a field. Whether the blank field itself prompted the errors
+remains uncertain.
 
 If the reasoning would guide other choices, try applying it in a
 second situation before proposing a principle. Keep the lesson where
@@ -409,10 +416,13 @@ can illustrate its reasoning with a particular implementation. Avoid
 maintaining a second inventory of callers in the design. It can look
 complete long after a new caller arrives elsewhere.
 
-Cite the particular explanation, constraint or evidence. If an owner
-chose an unusual tradeoff, a general goal about owner participation
-rarely explains it. Keep the local reasoning a reader needs even
-when they can follow the link.
+Cite the particular explanation, constraint or evidence. Keep the
+local reasoning a reader needs even when they can follow the link.
+
+%% See `design@methodology@grounds-for-a-choice`.
+When an owner settles a tradeoff, preserve the reasoning and the
+conditions they accepted. A citation establishing who had authority
+to decide leaves those questions unanswered.
 
 ### How do I write and check a citation?
 
@@ -503,7 +513,7 @@ kind: observation
 # Different file counts for the same commit
 
 Two machines reported success with different counts. We have yet to
-establish whether Git supplied the same files to both walks.
+establish whether the two runs examined the same files.
 ```
 
 | Kind | Why open it? |
