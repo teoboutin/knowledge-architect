@@ -181,6 +181,13 @@ worktrees. Independent clones have independent branches, even on the
 same machine. Agree on a shared integration point with the owner before
 starting concurrent development across clones.
 
+## When to seek another perspective
+
+Consider [independent review](.knowledge-architect/handbook/methods/review.md) while a
+consequential choice can still change. This can help during investigation,
+design, planning, implementation or recording. Choose the timing to suit
+the work. One reading can cover several choices.
+
 ## Essential responsibilities across activities
 
 - Investigate before judging the scope of a change or deciding how to act.
@@ -193,7 +200,9 @@ starting concurrent development across clones.
   reconsider the work.
 - Verify the result against its intended use. Choose checks that can
   expose the failures that matter here.
-- Obtain independent review of every contribution before integration.
+- Before integrating each contribution, ensure independent review covers
+  the result, including important interactions between parts examined
+  separately.
 - Report consequential choices, limitations and unresolved concerns
   to the owner.
 
@@ -242,7 +251,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 - [investigate](.knowledge-architect/handbook/methods/investigate.md) — Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change.
 - [plan](.knowledge-architect/handbook/methods/plan.md) — Use when work needs a lasting explanation of how to proceed, coordination or checkpoints.
 - [record](.knowledge-architect/handbook/methods/record.md) — Use before any change, alongside design and when an investigation uncovers a surprise, discrepancy or costly finding.
-- [review](.knowledge-architect/handbook/methods/review.md) — Use when arranging or carrying out an independent review, writing a review report or resolving findings.
+- [review](.knowledge-architect/handbook/methods/review.md) — Use when deciding what needs independent scrutiny, arranging or conducting review, reporting findings or acting on them.
 
 ## References
 

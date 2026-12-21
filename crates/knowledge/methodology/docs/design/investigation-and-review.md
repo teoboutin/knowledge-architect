@@ -471,8 +471,12 @@ Teach dispatchers to identify a consequential choice, the evidence
 a reader would need to challenge it and when the answer could still
 change the work. Leave timing to the circumstances. An early reading
 can examine a premise without assessing the resulting implementation.
-Before integration, check coverage of the actual result and interactions
-that no intermediate reader could see.
+The root introduction offers early scrutiny outside the essential
+responsibilities. Making it a duty at each consequential choice could
+turn an iterative discussion into a succession of mandatory dispatches.
+Before integration, require independent coverage of the actual result
+and interactions that no intermediate reader could see. Earlier work
+can supply that coverage without an extra round at integration.
 
 #### How can a reviewer get beyond initial agreement?
 
@@ -758,15 +762,53 @@ integration. One reader asked to reconstruct a long refactor at the
 end can miss an entire subject. Requiring a report on every clause
 merely makes main perform the comparison again.
 
-### Reassess the repair `##review-repair-appended-or-folded`
+### What scrutiny does the work still need? `##review-repair-appended-or-folded`
 
-Check the original failure and new risks, including changes to the record.
+#### A repair can invalidate confidence or leave it intact
+
 In the first goals slice, retrospective observation W2 of 2026-11-11
 attributed all eight record defects found on another pass to repairs
-exempt from scrutiny. Ask the
-original reviewer to reassess when their understanding of the concern
-helps. Seek a fresh reading if the interpretation itself is in doubt.
-A spelling correction rarely justifies repeating every earlier review.
+exempt from scrutiny. In the sample recorded in the fewer-review-rounds
+milestone (README at b10326fb5^), 99 of 129 follow-up findings on
+decision records concerned text written in the preceding repair.
+The same study found seven disputes over how to apply the rule about
+one decision per entry. Those counts describe work under that standard.
+They cannot tell us how often repairs in general introduce defects,
+or whether another pass under the same standard would improve the work.
+
+A blanket exemption misses risks introduced by a repair. Automatically
+repeating review can perpetuate a dispute over an ill-suited standard.
+Both approaches let the occasion decide the depth of scrutiny.
+Teach the same judgement throughout the work. Look at what matters,
+what readers examined, what changed and which questions remain open.
+Follow the effect of changes on earlier conclusions. A new paragraph
+can reverse a premise used throughout a project. A spelling correction
+can leave every earlier judgement intact.
+
+#### How to recognise enough examination
+
+Asking an author to anticipate what another reader would discover
+can make confidence in a flawed design a reason to skip scrutiny.
+Instead, examine how readers challenged the result, including where
+they looked beyond the author's account. Check what became of the
+findings, including any pattern that suggests a wider problem, and
+whether independent examination still covers the consequential parts
+of the result together.
+
+A list of completed assignments cannot establish that the readers
+examined the right things. Requiring authors to reconstruct every
+conclusion in a coverage report would add a second account to keep
+current. Use the discussion, actual work and reports already available.
+Saving a substantive report for later use serves a separate purpose.
+A pointer to existing evidence can help a later session judge what
+remains covered without duplicating that evidence.
+
+Choose the next action by the question. The original reviewer may
+understand a subtle failure best. A fresh reader can challenge a
+premise that reviewer shares with the author. A contributor can verify
+a straightforward correction directly. When a question turns on
+performance or how agents behave in practice, measurement or observation
+can supply evidence that further readings alone cannot.
 
 ## Audits and retrospective learning `group:audits-and-retrospective-learning`
 

@@ -41,7 +41,7 @@ source = "record.md"
 
 [[method]]
 id = "review"
-description = "Use when arranging or carrying out an independent review, writing a review report or resolving findings."
+description = "Use when deciding what needs independent scrutiny, arranging or conducting review, reporting findings or acting on them."
 source = "review.md"
 
 [[reference]]

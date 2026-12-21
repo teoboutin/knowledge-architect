@@ -551,6 +551,25 @@ older conclusions and important actions after the cutoff. Ordinary
 reporting that introduces no new commitment need not start a recursive
 review of the review.
 
+### Q1105–1111 · Use the same judgement throughout
+
+Review and reassessment raise the same question about what the work
+still needs. Seek independent examination while it can shape any
+activity. Before integration check that it covers the actual result.
+The opportunity for early feedback need not determine branch boundaries.
+
+We considered asking what another reader could discover that would
+change the decision to proceed. This depends on the author anticipating
+their own blind spots. Instead, assess the examination already received,
+the significance of what changed, how findings were handled and what
+remains uncertain. The questions in Review help make that judgement.
+They create no obligation to record it.
+
+Choose how to pursue the remaining question. For example, observe
+whether agents discover an instruction in practice rather than
+dispatching another reader to guess. The cases below illustrate
+choices, including when a repair raises a fresh design question.
+
 ### What changes the answer to a finding?
 
 Separate observation, explanation, consequence and response. Check a
@@ -564,7 +583,7 @@ reviewer has no authority to impose a fix or change owner intent.
 
 | What happened? | What to try next |
 | --- | --- |
-| Did a substantive repair answer the original finding? | Ask the original reader to reassess at the new revision, usually with `operation continue`. They know why they raised it. |
+| Did a substantive repair answer the original finding? | Consider asking the original reader to reassess at the new revision when their understanding of the concern helps. |
 | Did the repair add a refusal, a writer or a new interpretation? | Investigate the new choice. Seek independent examination of the new behaviour. A fresh reader can challenge an assumption shared by the author and first reviewer. |
 | Readers disagree on a rule. | Compare both readings on a concrete case and settle the standard before rewriting the result again. |
 | Each repair attracts new findings in the repair itself. | Reconsider the mechanism or reduce the repair. Ask what changed outside the previous coverage. |
@@ -656,3 +675,12 @@ The dispatcher can supply the scope of a specification without disclosing
 the interpretation. Where they cannot be separated, explain the limits
 of the reading. Retain the general route for specifications alongside
 examples such as published algorithms and local protocols.
+
+The [trial on iterative work and a small repair](material/review/scrutiny.md)
+highlighted how placement affects authority. An early reading is useful
+guidance. Independent coverage before integration remains essential.
+We separated these in AGENTS.md and clarified how earlier examination
+counts in Contribute. Direct verification can establish that a correction
+implements an examined choice. A new consequential behaviour still needs
+independent attention. Review now also addresses disputed interpretations
+and the value of a pointer to an existing report at handoff.

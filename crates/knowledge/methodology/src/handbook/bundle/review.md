@@ -3,10 +3,24 @@
 Ask what a reader with a different starting point could catch. Give
 reviewers the freedom to inspect files, history, tests and relevant
 evidence, try examples and challenge the author's interpretation.
-A reviewer can investigate
-a suspected weakness in a test without repeating the routine gate run.
+A reviewer can investigate a suspected weakness in a test without
+repeating the routine gate run.
 
-## When could an independent reading change the work?
+%% See `design@methodology@review-axes` and `design@methodology@review-repair-appended-or-folded`.
+## What needs independent scrutiny?
+
+Use the same judgement as work begins, evolves and approaches
+integration. Draw on the work, discussions and reports you already
+have. These questions require no written answers or coverage ledger.
+
+| Question | Where to look |
+| --- | --- |
+| What matters enough to challenge? | Find a choice others will rely on, a failure costly to discover late or a connection between parts developed separately. |
+| What has an independent reader already examined? | Look at the material they actually saw and the challenges they tried. Which conclusions did that support? |
+| What has changed since? | Follow a changed premise, a repair or a new caller to the conclusions it could invalidate. |
+| What consequential uncertainty remains? | Identify the question that still needs attention and what kind of examination could settle it. |
+
+### When could an independent reading change the work?
 
 Ask which choice would be expensive to reconsider later. Seek scrutiny
 when a reader has enough to challenge it and the answer can still
@@ -76,8 +90,10 @@ changes about the work.
 
 ## Give readers a clear starting point
 
-Identify the subject commit and, for changes, the comparison point.
-Summarize what changed and why it matters. Identify the important scope,
+Identify the material to examine and what to compare it with. For
+committed work, name the revisions. For a live proposal, give the
+reader the relevant draft or sketch and the choice still open.
+Explain why it matters. Identify the important scope,
 such as each changed design subject, and give routes to evidence.
 
 Give reviewers the same criteria the author used to judge the result.
@@ -176,7 +192,7 @@ a local omission as confirmed. Prefer a closing examination after consequential
 findings and repairs. Reuse earlier readings where their conclusions still
 hold. Additional reporting alone need not trigger another review.
 
-## Judge findings and readiness
+## Judge findings
 
 Distinguish execution, coverage and validity. A failed worker may supply
 a decisive counterexample. A successful worker may examine the wrong
@@ -196,6 +212,11 @@ that reopened a choice can help a later reader understand why the plan
 changed. Explain the outcome of consequential findings in the plan.
 If someone reassessed a repair, link that report alongside the original.
 
+When handing work over, a pointer to an existing report or exchange
+can help the next contributor see which conclusions still apply.
+If the earlier examination is unclear, check what you can establish
+before relying on it. Focus any further reading on the remaining gaps.
+
 A pre-existing defect elsewhere may deserve an issue. The same defect
 on the new capability's critical path may defeat its purpose. Explain
 consequential findings and repairs, material disagreements, residual
@@ -210,8 +231,52 @@ function. What has the project decided about widening that interface?
 The original investigation may have had good reason to set that
 question aside.
 
-Verify straightforward repairs directly. For a substantive change, ask
-the original reviewer to clarify, investigate further or reassess at the
-new revision using `operation continue`. Seek another reading when the
-first interpretation is itself in doubt. Preserve important discoveries
-through [recording](handbook:methods/record.md).
+Preserve important discoveries through [recording](handbook:methods/record.md).
+
+## What would resolve the remaining uncertainty?
+
+Choose according to what you need to establish. Several approaches
+can help at different points in the same investigation.
+
+| Remaining question | A useful approach |
+| --- | --- |
+| Could we have overlooked a consequence of this design? | Seek an independent reading. A fresh reader can challenge an assumption the author and an earlier reviewer share. |
+| Why did the reviewer consider this a defect? | Ask the original reader to clarify. Their understanding can also help them reassess a subtle repair. For a managed reader, `{{command}} operation continue --help` explains how to resume on a new revision. Continuing launches paid work. |
+| Did a correction implement an already examined solution? | Verify that directly. Seek independent examination of any consequential new behaviour the repair introduces. |
+| Do readers disagree on the standard? | Try both readings on a concrete case. Establish what governs before changing the work again. Seek a fresh perspective if the interpretation remains in doubt. |
+| What does an external tool do under these conditions? | [Investigate](handbook:methods/investigate.md) or try an experiment. |
+| Will the implementation handle the anticipated workload? | Measure it under representative conditions. |
+| Which competing outcome matters more to the project? | Take a consequential choice of priorities to the owner. |
+| Will agents reliably discover these instructions? | Observe real use. One successful reading tells you what was possible on that occasion. |
+
+For example, correcting a broken link can be as simple as opening it
+from the published page. Changing the generator to rewrite every link
+raises a wider question. Can readers still reach the right destination
+from pages at different depths? Someone who understands the original
+failure can check the repair while a fresh reader looks for other
+paths the change affects.
+
+## Has the work received enough scrutiny?
+
+Aim for independent examination proportionate to the importance of
+each consequential aspect of the result. Check that the findings
+have been considered and addressed, and that the examination still
+applies to the work as it stands. A reasoned rejection, an accepted
+limitation or later work can be appropriate within your authority.
+
+Use the following questions to recognise gaps. You need no prediction
+of what another reader would find.
+
+| Look back at the examination | What might warrant more attention? |
+| --- | --- |
+| Which important aspects received independent examination? | Only the author examined a consequential choice, or nobody examined how two parts interact. |
+| How well did the reader challenge the result? | They accepted the author's account without inspecting the material it describes. |
+| Which conclusions still hold? | Later work changed a premise, behaviour or interaction on which the earlier judgement depended. |
+| How were concerns addressed? | A dismissal rests on an uncertain claim, or a repair introduces a consequential choice. |
+| What did the findings reveal together? | Several apparently independent failures suggest a common mistaken assumption. |
+
+If repeated repairs produce variants of the same concern, revisit
+the underlying design, the standard being applied or the scope of
+the repair. When the scrutiny still covers the result, rely on it.
+Follow [Contribute](handbook:methods/contribute.md) and any project
+requirements for integration.

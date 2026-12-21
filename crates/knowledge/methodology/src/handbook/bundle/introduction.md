@@ -26,6 +26,14 @@ worktrees. Independent clones have independent branches, even on the
 same machine. Agree on a shared integration point with the owner before
 starting concurrent development across clones.
 
+%% See `design@methodology@review-axes`.
+## When to seek another perspective
+
+Consider [independent review](handbook:methods/review.md) while a
+consequential choice can still change. This can help during investigation,
+design, planning, implementation or recording. Choose the timing to suit
+the work. One reading can cover several choices.
+
 ## Essential responsibilities across activities
 
 %% See `design@methodology@record-searched-before-the-work`.
@@ -39,6 +47,8 @@ starting concurrent development across clones.
   reconsider the work.
 - Verify the result against its intended use. Choose checks that can
   expose the failures that matter here.
-- Obtain independent review of every contribution before integration.
+- Before integrating each contribution, ensure independent review covers
+  the result, including important interactions between parts examined
+  separately.
 - Report consequential choices, limitations and unresolved concerns
   to the owner.
