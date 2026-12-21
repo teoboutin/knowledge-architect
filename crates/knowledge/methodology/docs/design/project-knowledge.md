@@ -128,6 +128,35 @@ it took. Ask which clues made the problem visible and which steps a later
 reader could avoid. Even a correct implementation can benefit from an
 explanation established during review.
 
+### What else needs attention when a passage changes? `##maintaining-affected-knowledge`
+
+#### A reference can survive the loss of its premise
+
+Changing a commitment into advice can leave the original identifier
+and every incoming reference intact. Even a reader who checks that
+the two passages concern the same task may miss the lost commitment.
+In this project a principle about dividing work between tools and
+agents was used to justify an obligation to ship a command. The
+obligation came from an earlier goal. See the change “Adopt the revised
+foundations and reconnect dependent decisions” and its parent.
+
+A tool can help a contributor find the passages to read. A rewrite
+can also eliminate the occasion to see those passages at all. Make
+checking the consequences a responsibility from the start of the
+recording method, before an author may have discarded the original
+passage or its identity. Teach the technique beside citation maintenance.
+
+#### Follow the inference
+
+Compare the conclusions warranted by the two accounts. If the change
+affects what a caller can assume, follow that assumption into the code,
+tests and other arguments, even outside the component. A correction
+of spelling may leave the meaning clear without further investigation.
+A change of authority may require finding uses that never cited the
+source. A requirement to edit every citing passage would obscure this
+distinction. See `design@knowledge@citation-purpose` for other reasons
+to keep a link.
+
 ### Preserve the reasoning that actually informed a choice `##grounds-for-a-choice`
 
 #### How a plausible reason can mislead

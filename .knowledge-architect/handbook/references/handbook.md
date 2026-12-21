@@ -107,6 +107,14 @@ A reference or role uses the same fields as a method. Use the path below
 the handbook directory without the file extension as the target of an
 addition. Project documents have a project/ segment under their kind.
 
+Group related references by subject as the collection grows. For
+example, give a project reference the id `testing/calibration` to
+publish it as `references/project/testing/calibration.md`. An addition
+to it targets `references/project/testing/calibration`. Each segment
+follows the same naming rules as a method id. Methods and roles take
+a single name. Moving a source alone leaves its published id intact.
+When changing an id, revisit links and additions that name it.
+
 An addition follows the existing text. It cannot remove a shared passage.
 Identify any technique the project replaces and when to follow the local
 approach. If the addition conflicts with an essential responsibility,

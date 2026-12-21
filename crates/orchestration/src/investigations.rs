@@ -24,10 +24,10 @@ pub enum Purpose {
 /// comparison and instructions, even in the same native conversation.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Brief {
-    /// Last journal entry visible by default to this review, fixed at dispatch.
+    /// Last journal entry visible by default to this worker, fixed at dispatch.
     #[serde(default)]
     pub journal_through: Option<i64>,
-    /// Native source position for the same review, if available.
+    /// Native source position for the same worker, if available.
     #[serde(default)]
     pub native_through: Option<String>,
     /// Responsibility of this worker.
@@ -403,7 +403,7 @@ fn resubmit(
         .ok_or("expected a collected current exchange")?;
     let action = if replacement {
         let mut job = assignment.clone();
-        job.brief.scope=format!("Reconstructed context from conversation {} exchange {}. You have only the selected evidence and this request.\n{}",previous.conversation.0,previous.position,job.brief.scope);
+        job.brief.scope=format!("Reconstructed context from conversation {} exchange {}. You have a fresh conversation. Only selected material carries over from the previous exchange.\n{}",previous.conversation.0,previous.position,job.brief.scope);
         let id = db.conversation_id()?;
         member.exchange = ExchangeId {
             conversation: id.clone(),

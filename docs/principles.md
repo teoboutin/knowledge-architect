@@ -385,6 +385,26 @@ little evidence either way.
 
 - `*`
 
+### Preserve opportunities for judgement when simplifying work `##preserve-opportunities-for-judgement`
+
+When automating an operation or shortening a method, walk through
+what an agent would previously have seen. Which observations could
+have prompted a question that still matters? Where will the agent
+encounter them now?
+
+If a step can disappear, keep the benefit of the simplification.
+Where a judgement remains, make the occasion to exercise it clear
+and give the agent access to the relevant evidence at that point.
+
+For example, a tool could update every citation after a rename. Show
+how to find the passages that relied on the original claim while
+the author can still compare them with it. See
+`design@knowledge-architect@attention-after-automation`.
+
+**Applies to:**
+
+- `*`
+
 ### Distinguish a responsibility from a useful technique `##responsibilities-and-techniques`
 
 A method that worked once can become hard to recognize after successive

@@ -1,6 +1,30 @@
 # Preserve knowledge as it emerges
 
+## Essential responsibilities
+
 %% See `design@methodology@recognise-valuable-knowledge`.
+- **Preserve what future contributors will need.** As you work, look
+  for problems, constraints and reasoning someone could miss or have
+  to establish again. Keep the explanation where a reader facing that
+  question can find it.
+%% See `design@methodology@grounds-for-a-choice`.
+- **Represent what you know faithfully.** Distinguish observations
+  from inferences and state the limits of each claim. Preserve the
+  reasons that actually informed a choice. If you cannot establish
+  them, say what remains uncertain.
+- **Keep the current account accurate.** Separate intended changes from
+  what the project does today. When the record and the implementation
+  disagree, investigate which needs correction. Make unresolved
+  discrepancies visible.
+%% See `design@methodology@maintaining-affected-knowledge`.
+- **Check what depends on an edit.** Before changing or removing an
+  account, identify what readers and implementations rely on it for.
+  Revisit affected conclusions and repair misleading uses, even when
+  every citation still resolves. A tool that updates links can leave
+  the arguments around them unchanged.
+
+## What will another contributor need?
+
 Imagine the next person changing this part of the project. What
 could they break or have to rediscover if they had only the result?
 Would they even suspect that they needed to check? Use
@@ -116,107 +140,14 @@ they would have to guess.
 Choose headings that help readers find their way through the account.
 Several questions may take only one sentence to answer.
 
-**Reading a specification.** Identify the edition, passage and relevant
-exceptions. Distinguish the stated requirement from your interpretation
-of how it applies to a particular input. If you read a summary, give
-the source you actually consulted.
+Keep the circumstances that could change the conclusion with the
+finding. For example, an instrument might report gaps differently in
+a live export and an archive. Someone combining both needs to know
+which one you tested.
 
-**Reporting an observation.** Suppose an operator says imports sometimes
-stall after a restart. Preserve which runs they remember and how they
-recognised the stall. If you suspect a stale lock, say what suggests it
-and what evidence would distinguish it from a slow recovery. A reader
-can use the report while the cause remains open.
-
-**Extending a measurement.** Keep the workload, method and result
-together. If the next version uses a different reader, the original
-timing still describes the earlier run. Explain which comparison would
-make a claim about the new reader meaningful. If you discover that
-the timer omitted part of the original operation, correct the account
-and revisit conclusions that depended on the measurement.
-
-### Give a finding an address
-
-%% See `design@knowledge@grounding-subjects`.
-Choose the component whose contributors will need the evidence.
-Look in its docs/grounding/README.md or run
-`{{command}} show register@<component>@grounding` with its anchor.
-If the directory is absent, create it with a README.md.
-
-Suppose the component studies measurements. To add an area in
-instruments.md, put a bullet like this in the README after its
-level-one title and any shared introduction. Substitute the anchor.
-
-```markdown
-- `grounding-area@<component>@instruments` covers sampling and calibration.
-```
-
-Give instruments.md its own title, then introduce the findings.
-For example, here is a hypothetical trial.
-
-```markdown
-# Instruments
-
-We captured the live CSV export from a Model L logger running
-firmware 2.4 at one sample per second during a bench test.
-
-## How the logger represents a missed sample `subject:missing-samples`
-
-### Disconnecting the probe
-
-We disconnected the probe for one sampling interval. The logger
-wrote the time with an empty value field. On reconnection the next
-row held a number.
-
-### Only the live export was tested `tag:applicability`
-
-We have yet to check what the archive export does with the gap.
-```
-
-Give each subject a unique identifier within the component's grounding
-register, using at least two hyphenated words. Include at least one
-internal heading. The optional applicability tag draws attention to a
-condition someone reusing the finding should examine.
-
-To subdivide an area, replace its file with a directory of the same
-name and a README.md listing its children in reading order. Start
-each bullet with the complete area citation, for example
-`grounding-area@<component>@instruments/loggers`. Put shared context
-before any navigation bullet or second heading so readers inherit it.
-Keep supporting files under material/ alongside the map. A path
-citation can lead readers to a raw capture without treating it as
-part of the checked prose.
-
-Try `{{command}} show grounding@<component>@missing-samples`.
-Would someone opening that subject alone know the limits of the
-observation? Add any missing qualifications there.
-
-%% See `design@knowledge@direct-reliance`.
-If a finding depends on another finding, say which one. Suppose you
-compare two stations by counting missing samples. The comparison
-depends on how the logger represents a gap. In the comparison subject
-you can write a bullet at the left margin, substituting the component
-anchor in the citation.
-
-```markdown
-- `relies-on` `grounding@<component>@missing-samples`
-  We counted empty fields as missed samples in both live exports.
-```
-
-Keep the marker and citation alone on the first line. An optional
-explanation continues on lines indented by two spaces until a blank
-or unindented line. If you have several reasons for relying on the
-same finding, explain them together.
-
-Open the comparison with `{{command}} show`. It should bring the
-live-export qualification to your attention. Readers see the titles
-of applicability sections of direct grounding premises. Open the
-evidence itself to judge the limits. An ordinary citation can point
-to a useful comparison without declaring such a dependency.
-
-When splitting a survey, follow a citation to each new account.
-If it says “the same version”, can you see which one? Check the
-passages that used to cite the survey too. A paragraph might draw
-on several findings even if it named the file only once.
+When writing a grounding subject, see [preserving evidence](handbook:references/knowledge/grounding.md)
+for examples, how to make the finding discoverable and how to draw
+attention to conditions that limit its reuse.
 
 ## Explain an engineering problem and its resolution
 
@@ -275,77 +206,10 @@ follow registration” gives more of a lead than “Cause”. A simple
 “Limits” can work well when the title already tells the reader whose
 limits to expect.
 
-### A failure that survives a change of solution
-
-Consider a pool of Git worktrees. Each worker borrows a checkout
-called a slot and releases it after use. The headings in this excerpt
-follow the questions a maintainer might ask after seeing a retry fail.
-
-> **What can we discard after a checkout fails?**
->
-> Retrying a failed checkout can report that the directory already
-> exists. That message hides the first error. Handing the directory
-> to another worker risks giving them an incomplete checkout.
->
-> **Failure can follow registration**
->
-> Git can register a worktree before its checkout hook fails. After
-> a failed add, check what the operation left behind before retrying.
-> Preserve the first diagnostic even if cleanup also fails.
->
-> **A new checkout has never been relinquished**
->
-> A worker releasing a slot gives us permission to discard its edits.
-> No such release covers changes a failing hook made during creation.
-> Some index flags can hide edits from Git's usual checks. We look
-> for those flags and check that HEAD still points directly to the
-> requested commit before asking Git for ordinary removal. We accept
-> that a failed checkout may occupy space and need investigation.
-> If removal is unsafe or fails, we report where the checkout remains.
-
-Try replacing the cleanup policy. Even a team that keeps every failed
-checkout for inspection must still distinguish it from a usable one.
-That is a reason to keep the explanation of partial failure when
-rewriting the account of cleanup.
-
-### Several choices that answer one question
-
-Put apparently inconsistent choices beside each other. Look for an
-example that would break a simpler rule. This excerpt draws on
-knowledge-architect's own Git commands. It brings two explanations
-together for teaching. Repository selection also matters to people
-who have no interest in commit hooks, so it can deserve its own
-address in the record.
-
-> **Which tree should a pre-commit check examine?**
->
-> A developer can fix a defect in the working tree and commit only
-> part of the fix. The check needs to judge what will be committed.
->
-> **Even the usual index can describe the wrong tree**
->
-> In a trial with Git 2.53.0, a file named `tracked` had an unstaged edit.
-> During `git commit -a`, the pre-commit hook read the file with
-> `git show :tracked`. It saw the edit through the index named by
-> `GIT_INDEX_FILE`. Running the same command with that variable
-> removed showed the previous content. The commit included the edit.
->
-> **Which settings should follow the caller?**
->
-> Our checker discovers the repository from the project directory.
-> It clears inherited settings such as `GIT_DIR` that could redirect
-> the check to another repository. Clearing the hook's index variable
-> too would defeat the check in the trial above. We keep it.
-> A separate operation that resets a worktree refuses an explicit
-> index because that operation needs the worktree's own index.
-
-The trial explains why the index matters once we support hooks. A
-reader weighing whether to keep hook support needs a further argument.
-Here a commit message reports that the owner required the checker
-to work from a pre-commit hook. Preserve the scope of that ruling.
-If the reason matters to a change, ask why checking the resulting
-commit later would be inadequate. A missing explanation alone gives
-no authority to drop the capability.
+If a new solution could hide an old failure or several choices
+seem inconsistent, see [two worked design explanations](handbook:references/knowledge/design-examples.md).
+They show how to recover the problem behind a precaution and how
+one example can explain why similar operations need different rules.
 
 ### An opportunity to do something new
 
@@ -422,24 +286,9 @@ heading or start the navigation list directly. Begin exactly one bullet
 per area with its citation in reading order. To mention an area elsewhere
 in a bullet, put the words introducing it first.
 
-### What will the reader already know?
-
-Use an area or group introduction to help someone interpret the
-collection. What question brings these subjects together? Which terms
-or conditions would a newcomer need throughout? For example, introduce
-the difference between preserving a file tree and preserving the history
-that produced it before discussing operations that promise one or both.
-
-Try entering halfway through the collection. Give `{{command}} show`
-a subject citation. It includes the area and group introductions and
-a pointer to the design map. To divide a register among readers,
-`{{command}} partition design --bodies` includes the register opening
-too. Keep essential qualifications within reach on either route.
-
-If the reasoning behind an introductory statement answers a question
-readers would pursue independently, consider giving it its own subject.
-The introduction can still explain the conclusion readers need and
-point to the argument.
+When adding an area or group, introduce the terms and conditions
+its readers need together. Try opening a subject with `{{command}} show`.
+Can someone entering there understand it without reading its neighbours?
 
 ### Where should one subject end?
 
@@ -459,84 +308,14 @@ subject. Read what they would receive, including the surrounding
 introductions. What can they now decide? What could they get wrong
 if they never open the neighbouring subjects?
 
-> Before changing how we enumerate Git references, read what keeps
-> a commit reachable after we delete its backup.
+If several explanations share a premise, try changing one solution.
+Then try correcting the premise itself. Which other explanations
+need reconsideration in each case? Cite a shared policy where it
+governs a choice and explain its local effect.
 
-A detached worktree's HEAD can keep a commit reachable even when
-no branch does. But what if Git can prune the worktree record? And
-could two backups justify deleting each other in the same cleanup?
-Examine each case carefully. Give them landmarks within the explanation
-of what survives cleanup so the reader can judge the whole rule.
-
-Try the reverse too. If you keep everything together, how much will
-a reader have to skim to find the reasoning they need?
-
-> Before changing the search display, read which introductions a
-> reader needs when opening a result.
-
-An author of the search display and someone checking whether group
-names are unique both care about navigation. Each can use a different
-answer independently. Give them more precise destinations than a
-single subject called “Navigation”.
-
-Existing citations can show you what brought readers to the same
-subject. For new knowledge, imagine situations where someone would
-use it. Consider what a future editor might miss. If changing a rule
-always requires finding its exceptions elsewhere, try keeping them
-together. If the parts change separately, try naming the question
-each change answers. Several arrangements may serve those readers well.
-
-### When explanations share a premise
-
-%% See `design@knowledge@shared-premises` and `design@methodology@partition-by-argument`.
-Explain the premise in the terms that make each argument clear.
-Keep the qualifications that could change the conclusion. To decide
-what to connect, ask what establishes the premise.
-
-Imagine a tool that saves backups when rewriting Git history. Relying
-on reflog entries alone could leave users without a way to recover old
-commits once those entries expire. A separate cleanup tool discounts
-reflog entries when deciding which backups are safe to delete. Try
-two changes.
-
-| Imagine this change | Example |
-| --- | --- |
-| Replace one solution. Which other explanations need revisiting? | If the rewrite tool switches to another recovery mechanism, the cleanup tool still needs to judge whether it can discard existing backups. |
-| Correct the shared premise. Who might now be drawing the wrong conclusion? | If we misunderstood when entries expire, check both the recovery and cleanup arguments under the conditions each assumes. |
-
-Both explanations can mention expiry. Neither needs to cite the other
-just because it mentions the same fact. If cleanup also promises to
-honour the rewrite tool's recovery policy, point to that policy and
-explain which guarantee constrains deletion.
-
-Consider what the next contributor will need to know about expiry
-itself. If establishing the behaviour took a difficult investigation,
-preserve the evidence with its limits and point to it from the uses.
-Even one use can justify saving that work.
-
-An easy lookup can still have serious consequences. Imagine correcting
-the fact. How would you find the other uses? If overlooking one could
-lose data, consider preserving a short account of the conditions and
-linking to it from each use. When correcting it, also search for the
-operations affected. A writer might have mentioned recovery without
-ever using the word “expiry”.
-
-### When several readers need the same rule
-
-Cite the policy that governs the choice and explain its local effect.
-Suppose the project lets each new occupant discard the contents of
-a review checkout. That explains why the reviewer must save a
-reproducer elsewhere before releasing the checkout. A change to the
-disposal policy could affect that advice. Including the exact directory
-layout could leave stale instructions after an unrelated move.
-
-When several readers must apply the same evolving standard, prefer
-one maintained text. Link to it or derive the presentations from it
-when that gives each reader what they need.
-For instance, an author and a reviewer need the same criteria for
-reporting a measurement. A shared passage can deliver those criteria
-to both while each receives different advice on applying them.
-For instruction delivery, see [authoring](handbook:methods/author.md).
+For examples of deciding where to split, what to put in an introduction
+and how to keep shared reasoning accurate, see
+[organising subjects](handbook:references/knowledge/organisation.md).
 
 ### Which area and component should hold this explanation?
 
@@ -655,7 +434,16 @@ Explain an unclear connection in prose. If A relies on B and B on C,
 declare A's reliance on C when it also matters independently. Silence
 leaves the question open.
 
-### When the meaning changes
+%% See `design@methodology@maintaining-affected-knowledge`.
+### What depends on the passage you are editing?
+
+Compare what a reader could conclude before and after the edit. A
+spelling correction may leave every conclusion intact. Replacing
+“the exporter always includes a timestamp” with “the exporter can
+include a timestamp” changes what an importer may assume. Look for
+the code that reads the field and the explanation of why it is safe
+to require it. A citation to the exporter can still lead to the
+right place while the importer now relies on a promise nobody makes.
 
 Use `{{command}} show` with the old citation while it still resolves.
 Inspect incoming references and ask which passages draw a conclusion

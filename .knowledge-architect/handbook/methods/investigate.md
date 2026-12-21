@@ -1,5 +1,21 @@
 # Investigate
 
+Use the same investigation techniques in the main session and on an
+assignment. “For the main session” covers commissioning and using
+results. An assigned investigator reports to the caller, who decides how to use the result.
+
+## Essential responsibilities
+
+- **Establish what the evidence supports.** Check consequential premises.
+  Distinguish what you observed, what someone reported and what you infer.
+- **Test the answer against its use.** Pursue plausible ways it could
+  mislead the person relying on it. Identify important limits and gaps.
+- **Notice discoveries worth preserving.** Keep enough of their grounds
+  for someone to understand and challenge them. On assignment, include
+  these discoveries in your report.
+
+## What are you trying to establish?
+
 Start with the uncertainty that matters. Ask what different answers would
 change for the reader, the proposed decision or the repair. Sometimes a
 reproduction or a clear explanation is the whole task.
@@ -14,9 +30,8 @@ reproduction or a clear explanation is the whole task.
 | Exploration | What alternatives might remove the limitation? |
 
 These purposes often overlap. Let the evidence change the question.
-If a result surprises you, contradicts the record or took real effort
-to establish, consult [recording](../methods/record.md) while
-the evidence is available, even if the request was just for an explanation.
+A surprise, a contradiction or an expensive finding can be worth
+preserving even when the request was just for an explanation.
 
 ## Find the knowledge behind the answer
 
@@ -69,12 +84,11 @@ For the measurement importer, a fixture containing an empty field may
 show what the program accepts. A scientist's guide to the output may
 explain why counting that field as corrupt would invalidate a report.
 
-To recover how an earlier choice arose, try
-`git log --diff-filter=A -- .knowledge-architect/history/` and read a
-selection with `git show COMMIT:PATH`. Compare it with the project at that
-revision before applying it today. For the current session try
-`cargo klarch journal search 'term'` and inspect the original with
-`cargo klarch journal show ID`. Missing results can reflect gaps in capture.
+In the main session try `cargo klarch journal search 'term'` and
+inspect the original with `cargo klarch journal show ID`. Missing
+results can reflect gaps in capture. On assignment, use the evidence
+routes provided by the caller. A worker's own session may have a
+different journal.
 
 When starting in one component, check the design maps of enclosing
 components up to the project root. A shared assumption or obligation
@@ -83,6 +97,30 @@ Follow the relevant behaviour across component boundaries. Search for
 names from both sides of an interface, earlier names in history, and terms
 a user would use to describe the effect. Read the relevant design subjects
 for the reasons behind choices and alternatives set aside.
+
+### When is a search through history worth the effort?
+
+Usually the current explanation and a check of what holds today
+suffice. Look deeper when the question is how a practice evolved
+or a missing reason could change what someone keeps, challenges
+or removes.
+
+| What prompts the search? | What could change the answer? |
+| --- | --- |
+| A costly restriction | A failure or commitment that still matters |
+| Unconvincing reasoning | A missing premise or a later correction |
+| A seemingly complete replacement | A less visible problem the old solution addressed |
+| A recurring difficulty | What happened when people tried an earlier remedy |
+| Reorganising or retiring knowledge | What readers could discover from the old presentation |
+
+Look on both sides of the change. What led to it? What did the next
+repair reveal? For a substantial search the main session can usually
+delegate to an [investigator](../roles/searcher.md). Ask for the
+evidence behind consequential conclusions, contrary indications and
+limits.
+See [recovering knowledge](../references/knowledge/recovery.md)
+for an example assignment and ways to follow changing terminology,
+deleted records and conflicting accounts.
 
 ### Has someone already investigated this symptom?
 
@@ -136,9 +174,28 @@ an intent, a test shows a particular expectation and a run establishes what
 happened under particular conditions. If they disagree, identify what
 would distinguish an implementation defect from a stale explanation.
 Try an input on which competing explanations predict different results.
-Ask the owner about intended applications or operating conditions that
-local evidence cannot establish. For an external dependency, check the
+When only the owner can establish intended uses or operating conditions,
+identify the question for them. An assigned investigator passes it to
+the caller. For an external dependency, check the
 relevant version and preserve the source or a reproducible observation.
+
+### What could make a convincing answer misleading?
+
+Try giving the answer now. Imagine someone acts on it and gets a
+surprise. What might you have missed? Look for an observation that
+would distinguish your explanation from another plausible one, or a
+case where the answer would change.
+
+| Question | What a first answer could miss | How to investigate |
+| --- | --- | --- |
+| Why did the import fail? | An empty field could mean a missed reading or an incomplete transfer. | Compare the instrument's original row with the bytes the importer received. |
+| Would the proposed importer fit this project? | Accepting gaps could break a calculation that assumes one sample per second. | Follow a gap into a caller. Try a calculation spanning it and compare the result with what users expect. |
+| How does the instrument represent missing samples? | A live export and an archive might use different conventions. | Check which modes the manual covers and examine a sample from each mode the answer needs to cover. |
+
+If the original row already contains a gap, you may have settled
+where to investigate the failure next. You still have little basis
+for a claim about every export mode. Match the reach of your conclusion
+to the cases you could examine.
 
 ### Can you use an earlier investigation?
 
@@ -216,8 +273,8 @@ project too, especially when a refactor moves a responsibility.
 Checking an outside source can be part of ordinary investigation.
 If a survey would substantially extend the undertaking or consume
 significant resources, explain what you hope to learn, where you
-would look and the likely cost. Discuss that expansion with the owner.
-Workers bring proposals for further dispatch to the main session.
+would look and the likely cost. The main session discusses expansion
+with the owner. An investigator brings the proposal to the caller.
 
 Bound the search by its purpose. If it also establishes a costly fact
 useful elsewhere, consider preserving it with its source and limits.
@@ -296,8 +353,7 @@ A quick look at the next processing step might reveal a more serious
 risk. Could it silently accept incomplete samples? If pursuing that
 question would expand the undertaking, explain the risk to the person
 who asked and discuss the scope before proceeding. Keep the observation
-and the suspected consequence distinct when
-[recording it](../methods/record.md).
+and the suspected consequence distinct when describing the risk.
 
 ## Choose a search approach
 
@@ -312,25 +368,104 @@ requested scope, assigned material and reported coverage. Receiving
 a report alone establishes little about what a reader understood. An
 inventory can help readers navigate without prescribing a verdict per item.
 
-When independent perspectives would help, give each [investigator](../roles/searcher.md)
-a question, the decision it informs and useful starting points. For example,
-ask one to trace callers and another to find upgrade hazards. A partition
-gives a reader somewhere to start. Say explicitly when every entry needs
-attention. Allow the reader to follow leads outside it in either case.
-
-On Linux, preview a distribution with `cargo klarch operation start --help`
-and a start command without `--launch`. Check the subject revision, tasks,
-worker count and size of any partitions before spending quota. A concurrency
-limit bounds simultaneous work, not the total number of calls. Check the
-origin of any material supplied alongside the checkout.
-
 ## Decide when you know enough
 
-Extend the search when the answer could change, an error could silently
-affect other uses, or a small further check would settle a costly question.
-Otherwise explain the conclusion, the evidence that supports it and what
-remains uncertain. Combine worker reports in the
-main session. Challenge their interpretations and follow up on gaps.
+Consider the strongest remaining doubt. What would change if it proved
+well founded? Look further when an error could silently affect other
+uses or a small check could settle a costly question.
+
+- **The evidence suffices for this use.** Explain the conclusion,
+  what supports it and the limits that matter. You can stop when
+  further checks are unlikely to affect the decision.
+- **An important question remains beyond reach.** Give the partial
+  answer. Say what prevented you from going further, what could
+  settle the question and which decisions still depend on it.
+  An assigned investigator brings that gap to the caller.
+
+## For the main session
+
+If a result surprises you, contradicts the record or took real effort
+to establish, consult [recording](../methods/record.md) while
+the evidence is available, even if the request was just for an explanation.
+
+### When should the main session delegate?
+
+Prefer delegating a substantial search when you can give someone
+the context they need and use their findings without following every
+step. A survey, tracing an unfamiliar subsystem, exploring an alternative
+design or recovering earlier reasoning can involve many reads that
+would displace the discussion you need to keep in mind.
+
+Try describing what you will do with the answer. If you need to reason
+about the same details throughout the next step, investigating directly
+may save a second reading. You could still delegate a narrower question
+or seek an independent perspective on a doubtful premise.
+
+### What would make the answer useful?
+
+Give the [investigator](../roles/searcher.md) the question, what
+depends on it and relevant circumstances. Make the proposal available
+if it differs from the assigned revision. Distinguish promising leads
+from limits on what they may examine. A partition gives a reader
+somewhere to start. Say explicitly when every entry needs attention.
+
+Check what the investigator can actually use. A survey may require
+web access. A question about the owner's intent may require an
+exchange missing from the checkout. Supply the relevant material,
+choose a worker with suitable access or handle that part yourself.
+For an independent reading, consider what seeing another investigator's
+conclusion would give away.
+
+Explain what you will use later. For example, two investigators might
+examine the same instrument export.
+
+- To preserve evidence about the format, ask for a finding someone
+  can reuse. Which version, settings, samples and observations support
+  it? Where can another reader check them?
+- To judge a proposed importer, ask which existing assumptions the
+  export would break. What input exposes the problem? What choices
+  remain open?
+
+Give the investigator a place to leave detailed material when useful.
+For parallel searches, try complementary questions. One investigator
+could trace current callers while another looks for upgrade hazards.
+Decide whether sharing early findings would
+help discovery or undermine an independent reading.
+
+### Which resources should a managed search receive?
+
+On Linux, consult `cargo klarch operation start --help`. For example,
+to preview a search through this session, choose an available
+worker and adapt this assignment.
+
+    cargo klarch operation start --purpose search --worker claude --role searcher \
+      --summary 'Check our export discussion' --journal \
+      --task 'Which examples did the owner give for archived readings? Check later corrections.'
+
+Choose `--journal` at launch if the investigator needs earlier reports
+or exchanges. Follow-ups and replacements keep the same choice. The
+helper defaults to the launching session through initial dispatch.
+Check that the exchange you need is available. Without an identified
+session the default view starts empty.
+
+For earlier work, start with history and saved exchanges. If one file
+matters, check its origin and supply it with `--material PATH`. For an
+independent reading, consider withholding previous conclusions.
+
+Check the preview for resources, subject revision, selected filenames,
+tasks, worker count and size of any partitions.
+A concurrency limit bounds simultaneous work. Each launch spends quota.
+Add `--launch` to dispatch and use the preview's `--expect` value to
+refuse a changed assignment. The journal itself can advance until launch.
+
+### What can you rely on?
+
+When using a report, compare its actual scope with the conclusion
+you need. Ask what could make a consequential finding misleading.
+If the report only covers live exports, check the archive format
+before relying on the finding for both. If a disagreement turns on
+one test input, examine that case. Use the report directly where
+its evidence and limits already settle the question.
 
 [Record](../methods/record.md) useful discoveries while the reasons
 are available, including costly findings beyond the original question.

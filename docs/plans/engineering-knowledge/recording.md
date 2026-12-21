@@ -588,7 +588,8 @@ the change. It can also cause a contributor to treat a successful rename
 as completion of the whole task. These are possibilities to design for.
 We have no observation of agents using this proposed command.
 
-For our own agent-facing tools, consider a local principle. Ask what
+Q1029–1030. Keep `principle@preserve-opportunities-for-judgement`
+for both agent-facing tools and changes to methods. Ask what
 question an agent might reasonably think a successful result settled.
 Compare that with what the operation establishes. If the difference
 matters, decide where to make the remaining judgement apparent and
@@ -597,13 +598,66 @@ could group affected passages by the claims that cite the entry.
 The method can teach how to check those claims. A routine confirmation
 would provide little evidence that any claim was examined.
 
-Make the responsibility explicit in the recording method. On an edit,
+The recording method now opens with the responsibility. On an edit,
 preserve the soundness of the knowledge that uses what changed. A
 pure spelling correction may leave no inference in doubt. A change
 from a commitment to advice may undermine claims even with no change
 of identifier. Read the affected arguments across component boundaries.
 The current section on changes of meaning already teaches how to do it.
 Revisit the remaining local declaration when shared guidance is ready.
+
+#### Where to examine consequences
+
+Q1032–1034. Teach investigation of consequences as a general engineering
+technique. Follow the implications of changing an interface or a component
+boundary as well as a recorded claim. Design weighs the consequences,
+implementation can reveal more, and recording keeps the resulting account
+sound. Independent reviewers reconstruct the effects themselves. The
+author’s inventory can supplement their search. These are responsibilities
+across activities. For a retrospective investigation, entry
+may be through an apparently sound passage that contradicts a much
+older decision. A reader needs a way to follow the same question
+independently of a current proposal.
+
+Q1031. Recommending a gate is an ordinary design choice. Keep the
+specific decisions in `design@gates@recommended-gate-list`.
+
+#### How much of recording needs to travel with every design?
+
+Q1035–1040. Agreed direction. Try the split
+from the perspective of a contributor who reads investigation, design
+and recording together before any change, then discovers the need for
+a more specialised account.
+
+| Situation | What the method itself should enable | What a reader could seek out |
+| --- | --- | --- |
+| Discovering knowledge during a discussion | Recognise a useful problem, premise, observation or uncertainty. Choose a home and know which details to capture while available. | How to organise a survey or measurement for reuse and cite its supporting material. |
+| Writing an ordinary design subject | Recognise a complete explanation. Use the questions about the engineering problem and one complete example such as aligning measurements on a load event. | Compare several ways of explaining a failure, a tradeoff or a set of related choices. |
+| Growing the record | Recognise an independently useful explanation, shared premise or emerging area. Choose who owns it and connect it to its uses. | Work through a split, shared context, reading maps and the effects of moving an explanation. |
+| Revising an account | Check what its readers can still conclude and what to repair. | Follow an older claim through reorganisations and changed identities when today's links are insufficient. |
+
+Test the ordinary route without consulting a reference. A contributor
+should know how to record a straightforward change and recognise when
+the examples no longer suffice. Keep the distinctions that let someone
+notice that they face one of the more difficult cases.
+
+Judge each chapter by focus, usability and whether a normal read
+delivers it in full. Readers can open more files as different questions
+arise. Preserve the conceptual tables and the complete load example.
+The current recording method reached Claude Read, Codex and Pi in
+full but Claude Bash returned a preview. See
+`grounding@methodology@handbook-file-reads`. Leave margin for project
+additions where practical. The earlier size estimate is no target.
+
+Q1041–1043. Use 30 KB as a prompt to examine the published chapter.
+The introduction advises direct reads and recovery of missing ranges.
+The first split keeps the tables and the load comparison example in
+recording. Follow knowledge/grounding to give findings an address,
+knowledge/design-examples to compare the two Git explanations and
+knowledge/organisation for competing ways of dividing an account,
+shared premises and introductions. Keep the concrete steps for an
+ordinary citation and incidental issue in the method. Check whether
+readers recognise these occasions as we use the new arrangement.
 
 #### A citation can keep its destination and lose its authority
 

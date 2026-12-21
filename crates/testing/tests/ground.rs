@@ -265,6 +265,61 @@ fn operation_pages_cannot_repeat_a_launch() {
     assert!(!repo.dir.join(".knowledge-architect/state").exists());
 }
 
+#[cfg(target_os = "linux")]
+#[test]
+fn journal_selection_matches_across_transports_and_binds_the_preview() {
+    use serde_json::json;
+    let (repo, bin) = fixture("journal-preview", &["claude"]);
+    install(&bin, "claude");
+    let mut command = std::process::Command::new(support::klarch());
+    let mut client = support::mcp::Client::spawn(command.env("PATH", &bin), &repo.dir);
+    let mut args = json!({"purpose":"search","worker":"claude","role":"reader","summary":"inspect","instructions":"look","task":["trace changes"]});
+    let plain = content(&client.call("operation_start", args.clone()));
+    assert!(
+        plain.contains("No journal helper") && plain.contains("WebSearch"),
+        "{plain}"
+    );
+    args["journal"] = json!(true);
+    let preview = content(&client.call("operation_start", args));
+    assert!(preview.contains("Journal helper enabled"), "{preview}");
+    let digest = preview
+        .split_once("--expect ")
+        .unwrap()
+        .1
+        .split('.')
+        .next()
+        .unwrap();
+    let cli = [
+        "operation",
+        "start",
+        "--purpose",
+        "search",
+        "--worker",
+        "claude",
+        "--role",
+        "reader",
+        "--summary",
+        "inspect",
+        "--instructions",
+        "look",
+        "--task",
+        "trace changes",
+        "--expect",
+        digest,
+    ];
+    let (out, err, code) = run_with_env(
+        &repo.dir,
+        &[&cli[..], &["--journal"]].concat(),
+        &[("PATH", &bin)],
+    );
+    assert_eq!(code, 0, "{out}{err}");
+    assert_eq!(out.trim(), preview.trim());
+    let (out, err, code) = run_with_env(&repo.dir, &cli, &[("PATH", &bin)]);
+    assert_ne!(code, 0);
+    assert!(format!("{out}{err}").contains("assignment changed"));
+    assert!(!bin.join("launches").exists());
+}
+
 /// Material reaches the first scratch as frozen bytes, and a follow-up
 /// carries only the selected supplement into a fresh scratch. The fake
 /// worker checks its own scratch and records any failure for the test.
@@ -280,6 +335,12 @@ fn operation_material_carries_one_selected_supplement() {
         eprintln!("Skipping worker dispatch trial without a user manager");
         return;
     }
+    check_material_and_journal("review", &[]);
+    check_material_and_journal("search", &["--journal"]);
+}
+
+#[cfg(target_os = "linux")]
+fn check_material_and_journal(purpose: &str, extra: &[&str]) {
     let (repo, bin) = fixture("operation-material", &["codex"]);
     for program in ["systemd-run", "systemctl"] {
         std::os::unix::fs::symlink(format!("/usr/bin/{program}"), bin.join(program)).unwrap();
@@ -312,7 +373,13 @@ case "$*" in
         printf 'unselected' >supplements/other.txt
         fi ;;
 esac
-while IFS= read -r line; do :; done"#;
+prompt=$(/usr/bin/cat)
+case "$prompt" in
+    *"Journal helper enabled"*'./journal list'*) ;;
+    *) fail "journal missing from assignment" ;;
+esac
+test -n "$KLARCH_JOURNAL_THROUGH" || fail "missing cutoff"
+printf '%s\n' "$KLARCH_JOURNAL_THROUGH" >>"$bin/cutoffs""#;
     install_with_prompt(&bin, "codex", checks);
     let run = |args: &[&str]| {
         let (output, err, code) = run_with_env(
@@ -325,23 +392,27 @@ while IFS= read -r line; do :; done"#;
     };
     let failed = || fs::read_to_string(bin.join("failed")).unwrap_or_default();
     let started = run(&[
-        "start",
-        "--worker",
-        "codex",
-        "--purpose",
-        "review",
-        "--role",
-        "independent",
-        "--task",
-        "reproduce the case",
-        "--instructions",
-        "keep a reproduction",
-        "--summary",
-        "reproduce",
-        "--material",
-        "discussion.txt",
-        "--launch",
-    ]);
+        &[
+            "start",
+            "--worker",
+            "codex",
+            "--purpose",
+            purpose,
+            "--role",
+            "independent",
+            "--task",
+            "reproduce the case",
+            "--instructions",
+            "keep a reproduction",
+            "--summary",
+            "reproduce",
+            "--material",
+            "discussion.txt",
+            "--launch",
+        ][..],
+        extra,
+    ]
+    .concat());
     let id = started.split_whitespace().nth(1).unwrap();
     let first = run(&["wait", id, "--seconds", "10"]);
     assert_eq!(failed(), "", "{first}");
@@ -393,6 +464,9 @@ while IFS= read -r line; do :; done"#;
 
     let launches = fs::read_to_string(bin.join("launches")).unwrap();
     assert_eq!(launches.lines().count(), 3, "{launches}");
+    let cutoffs = fs::read_to_string(bin.join("cutoffs")).unwrap();
+    assert_eq!(cutoffs.lines().count(), 3);
+    assert!(cutoffs.lines().all(|v| Some(v) == cutoffs.lines().next()));
 }
 
 #[cfg(target_os = "linux")]
@@ -421,6 +495,8 @@ fn worker_check_and_collection_use_the_frozen_selection() {
         output
     };
     let checks = r#"prompt=$(/usr/bin/cat)
+test ! -e ./journal
+case "$prompt" in *"No journal helper"*) ;; *) exit 37 ;; esac
 check=$(printf '%s\n' "$prompt" | /usr/bin/grep '^./klarch-check ')
 /usr/bin/grep -q 'top-goal' inputs/register/inventory.md
 /usr/bin/grep -q 'one two three' inputs/register/collection.md

@@ -6,6 +6,21 @@ old axes caught. Then discuss repairs and stopping. Keep the delivery
 questions about evidence separate from the question of what a reviewer
 ought to do.
 
+### Trial for independent review of changed knowledge
+
+Start at the change in what a reader is entitled to conclude. Try
+to find a use outside the author's selection where reasoning that
+used to work now fails. Give a reviewer the original and final
+accounts and a way to search both revisions. A separate assignment
+may help when the consequences extend across many components.
+
+In the repair of claims about a tool obligation, a reviewer found a
+third replacement citation by recovering uses of the old goal. The
+reviewer also followed the revised placement rule for xtask into
+the component description, where the repair itself had created a
+disagreement. See the second trial in recording.md. Compare this
+technique with reviewing each edited passage for accuracy in isolation.
+
 ## 1. What should the reader actually receive?
 
 The intervention before Q623 began with unusually short roles. A
