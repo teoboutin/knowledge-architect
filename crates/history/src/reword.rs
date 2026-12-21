@@ -17,6 +17,7 @@
 //! branch by compare-and-swap.
 
 use crate::backup;
+use crate::encoding::{self, Encoding};
 use crate::output::outln;
 use crate::range::{self, Range};
 use crate::rewrite;
@@ -52,9 +53,6 @@ struct Plan {
     /// does.
     first: usize,
 }
-
-/// The names under which an `encoding` header says UTF-8, compared with ASCII case ignored.
-const UTF8_NAMES: [&str; 2] = ["utf-8", "utf8"];
 
 /// The plan over `commits`, the range's commits oldest first with their raw objects, `parent` the
 /// range's merge base, `branch` the branch HEAD is on or `None` where HEAD is on no branch,
@@ -110,24 +108,11 @@ fn plan(
             refusals.push(format!(
                 "commit {commit}: its new message is its current message, so naming it changes nothing"
             ));
-        } else if let Some(encoding) = object.header("encoding").filter(|e| {
-            !UTF8_NAMES
-                .iter()
-                .any(|n| e.eq_ignore_ascii_case(n.as_bytes()))
-        }) {
-            refusals.push(format!(
-                "commit {commit} carries the encoding header `{}`, which the replay keeps, so the \
-                 new message would be read under it: a reword writes no such commit",
-                String::from_utf8_lossy(&encoding)
-            ));
-        } else if let Err(error) = std::str::from_utf8(message) {
-            // Refused, not warned about: git's own warning comes with a conversion of the bytes,
-            // which a reword never makes, so a warning here would leave a message no reader
-            // decodes. See `design@history@reword-refuses-a-message-that-is-not-utf-8`.
-            refusals.push(format!(
-                "commit {commit}: its new message is not valid UTF-8 at byte {}, and the commit \
-                 would be read as UTF-8: write the message file in UTF-8",
-                error.valid_up_to()
+        } else {
+            refusals.extend(encoding::file_refusal(
+                commit,
+                &Encoding::of(object),
+                message,
             ));
         }
         messages.insert(commits[at].0.clone(), message.clone());
@@ -459,7 +444,8 @@ mod tests {
     /// removed; the `refusals.extend(` of `git::reword_refusals` removed; `} else if
     /// message.iter().all(u8::is_ascii_whitespace) {` made `} else if false {`; `} else if
     /// message == object.message() {` made `} else if false {`; `first = first.min(at);` made
-    /// `first = 0;`; `!UTF8_NAMES` made `UTF8_NAMES`; and in `worded`, the guard `if
+    /// `first = 0;`; in `Encoding::of` of `path@history@src/encoding.rs`, `if !UTF8_NAMES` made
+    /// `if UTF8_NAMES`; and in `worded`, the guard `if
     /// parents.len() == 1` removed, which words a wrong parent as a merge; each caught.
     #[test]
     fn the_plan_refuses_each_case_from_the_objects_alone() {

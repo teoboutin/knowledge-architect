@@ -644,6 +644,65 @@ fn a_gather_takes_the_anchor_named_and_the_message_asked() {
     assert_eq!(messages(repo, &base), ["gathered\n\nfrom a file", "two"]);
 }
 
+/// The claim, `design@history@a-fold-writes-no-message-its-header-misreads`: through `run`, with
+/// `--apply`, a gather that would join UTF-8 text under an anchor's ISO-8859-1 header, a message
+/// file for that anchor, a message file that is not UTF-8, and a `squash!` of UTF-8 text into that
+/// target are each refused, exit 1, no ref moved; two commits that both declare ISO-8859-1 are
+/// gathered, their bytes and the header kept. Mutation checked, in `Encoding::of` of
+/// `path@history@src/encoding.rs`: `match object.header("encoding") {` made
+/// `match None::<Vec<u8>> {`; caught.
+#[test]
+fn no_fold_writes_text_its_header_misreads() {
+    let scratch = repository("encodings");
+    let repo = scratch.path();
+    let base = commit(repo, &[("a.md", "a\n")], "base");
+    // A commit of ISO-8859-1 text under its header, adding `path`.
+    let latin = |path: &str, message: &[u8]| {
+        std::fs::write(repo.join(path), "x\n").expect("a file");
+        git_in(repo, &["add", "-A"]);
+        let file = repo.join(".git").join("latin-message");
+        std::fs::write(&file, message).expect("a message");
+        let file = file.to_str().expect("a UTF-8 path");
+        let encoding = "i18n.commitEncoding=ISO-8859-1";
+        git_in(repo, &["-c", encoding, "commit", "-q", "-F", file]);
+        head(repo)
+    };
+    let one = latin("b.md", b"caf\xe9\n");
+    let two = latin("c.md", b"th\xe9\n");
+    let three = commit(repo, &[("d.md", "d\n")], "na\u{ef}ve");
+    let file = |name: &str, bytes: &[u8]| {
+        let file = repo.join(".git").join(name);
+        std::fs::write(&file, bytes).expect("a message file");
+        GatherMessage::File(file)
+    };
+    let before = refs(repo);
+    for (named, message) in [
+        ([&one, &three], GatherMessage::Joined),
+        ([&one, &three], file("plain", b"plain\n")),
+        ([&three, &one], file("invalid", b"caf\xe9\n")),
+    ] {
+        let anchor = Anchor::Commit(named[0].as_str().to_string());
+        let code = run(repo, &gather(&base, &named, anchor, message), None, None).expect("ran");
+        assert_eq!(code, ExitCode::from(1));
+        assert_eq!(refs(repo), before);
+    }
+
+    let command = gather(&base, &[&one, &two], Anchor::Oldest, GatherMessage::Joined);
+    let code = run(repo, &command, None, None).expect("ran");
+    assert_eq!(code, ExitCode::SUCCESS);
+    let gathered = ObjectId::from_hex(&git_in(repo, &["rev-parse", "HEAD~1"])).expect("an id");
+    let object = git::read_commit_object(repo, &gathered).expect("read");
+    assert_eq!(object.message(), b"caf\xe9\n\nth\xe9\n");
+    assert_eq!(object.header("encoding"), Some(b"ISO-8859-1".to_vec()));
+
+    latin("e.md", b"T\n");
+    commit(repo, &[("f.md", "f\n")], "squash! T\n\nth\u{e9}");
+    let before = refs(repo);
+    let code = run(repo, &fixups(&base, true), None, None).expect("ran");
+    assert_eq!(code, ExitCode::from(1));
+    assert_eq!(refs(repo), before);
+}
+
 /// The claims: `move-commits --onto` the range's own merge base moves nothing and is refused, and
 /// an `amend!` commit that leaves its target an empty message is refused. Mutations checked: in
 /// `onto_rewrite` of `path@history@src/move_commits.rs`, `if new_base == range.merge_base {` made

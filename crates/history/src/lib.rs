@@ -95,6 +95,7 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 mod backup;
 mod backups;
+mod encoding;
 mod large_paths;
 mod move_commits;
 mod output;

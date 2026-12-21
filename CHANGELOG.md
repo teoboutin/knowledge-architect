@@ -179,6 +179,11 @@
 - major: `history reword` refuses, exit 1, a new message that is not valid UTF-8, which
   it wrote as given: a script that hands it message files in another encoding converts them to
   UTF-8 first.
+- major: `history squash-scattered` refuses, exit 1, a message its commit's `encoding`
+  header would misread, which it wrote as given: a `--message-file` that is not valid UTF-8 or
+  that goes to an anchor of another encoding, and text that is not plain ASCII taken from a commit that
+  declares another encoding than the target. A script converts its message files to UTF-8, and
+  gathers commits of two encodings at an `--anchor` that declares UTF-8, with a `--message-file`.
 - minor: under `[commits] refuse-branch-shas = true`, `commits` refuses a citation by
   SHA of any commit of the branch of the newest commit it judges, `merge-base(<base>, <tip>)..<tip>`,
   whatever range it judges, where it refused only the commits of that range, and the option with
