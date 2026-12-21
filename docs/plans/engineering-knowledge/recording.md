@@ -782,13 +782,26 @@ could mistake one for the other. Keep proposals distinguishable from
 settled direction. An inventory would help discover agreed changes that
 existing implementations have yet to adopt. Its shape and use remain open.
 
-#### Candidate inventory for discussion
+#### Marking a known difference · Q1338–1341
 
-Try selecting marked passages within design subjects. A candidate
-`tag:implementation-gap` would identify an agreed expectation that
-the current implementation does not yet meet in the respects described.
-It would convey no deadline, priority, defect judgement or promise of
-delivery. A missing mark would establish nothing about completeness.
+When an agreed design change knowingly leaves implementation behind,
+mark the difference on an internal heading with `tag:implementation-gap`.
+This is an essential recording responsibility even if the entire solution
+remains unbuilt. State what a caller can rely on today and what the project
+has decided to change. The tag conveys no deadline, priority or undertaking
+to deliver. Absence of the tag cannot establish completeness.
+
+Ask what the implementation was expected to do when the difference arose.
+If it was already supposed to meet that expectation and someone later
+discovers it does not, investigate a possible defect. Agreeing on a fix
+does not turn that defect into a deliberate gap. A rule for future work
+alone creates no gap in earlier work that remains acceptable as it is.
+
+Provide selection by design heading tag, including warnings and alternatives.
+The tag and the selection are agreed changes awaiting implementation.
+The command form, presentation and occasions for consultation remain open.
+
+#### Trying the inventory
 
 Try this reading against two live cases. The exploration principle
 already governs new readers while some existing readers still answer
