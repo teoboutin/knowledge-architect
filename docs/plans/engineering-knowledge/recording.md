@@ -727,6 +727,43 @@ cited a subject reported as having no references. The extracted text
 now also explains the limits of coverage. This is a trial with the
 current model. No new status syntax is settled.
 
+#### Trial after integration · questions for discussion
+
+On the migration branch I temporarily added a design subject requiring
+a new query to reject invalid records. It declared reliance on
+`principle@validate-before-exploration`. I changed the heading inside
+the principle to “Some lookups still accept incomplete inputs”, regenerated
+the collections and checked the trial tree. The check passed. I then
+compared these readings and removed the trial edits.
+
+| Reading | What reached this reader |
+| --- | --- |
+| Principle alone, generated collection or whole subject | The current limit and what to do about it |
+| Design register outline | The heading, so its wording determines whether the limitation is apparent |
+| Investigation partition without bodies | Subject titles and identifiers, neither the heading nor the qualification |
+| Partition with bodies for the knowledge component | The qualification in the principle’s host subject |
+| The new subject alone | A citation to the principle, with no text from it |
+
+The new subject could legitimately require validation of a new query
+even if other queries still accept broken records. A subject claiming
+that a shared reader *already guarantees* validation would need evidence
+of behaviour. The same reliance link could accompany either sentence.
+Automatically treating every user of the principle as unfinished
+would misdescribe the first case.
+
+Try distinguishing what a new contribution should respect, what a caller
+can use and whether anyone has committed to delivering the rest. The
+path quick fixes were put on hold after another change had been ordered
+behind them. The eventual deletion described eight defaults as unruled.
+This is evidence that readiness and scheduling can be confused. It does
+not establish that eight agreed decisions were reversed.
+
+Candidate test for a new marker: which selection must find these passages
+without anyone first knowing what to open? An inventory of promises
+awaiting implementation would need a way to identify them. A reader
+opening one principle can already receive a precise local qualification.
+Neither use establishes that every subject needs one state.
+
 ### Later divisions to try
 
 For methodological knowledge, try following a lesson from experience
