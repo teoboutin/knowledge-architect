@@ -905,3 +905,17 @@ fn heading_spelling_without_a_markdown_section_cannot_define_an_entry() {
         );
     }
 }
+
+#[test]
+fn delimiters_inside_a_document_cannot_swallow_a_section() {
+    for delimiter in ["---", "+++"] {
+        let text = format!(
+            "# First\n\n{delimiter}\n## Supplement\n\n### Next `##next-entry`\n\n{delimiter}\n"
+        );
+        let doc = crate::source::md::parse(&text);
+        assert!(scan(&doc).iter().any(|o| matches!(&o.what,
+            Observation::Heading { level: 2, text } if text == "Supplement")));
+        assert_eq!(defs(&text), [("next-entry".into(), SlugSite::Heading(3))]);
+        assert_eq!(doc.scope_at(6).unwrap().first, 6);
+    }
+}
