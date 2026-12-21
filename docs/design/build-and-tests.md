@@ -123,14 +123,10 @@ The lint table of the root `path@knowledge-architect@Cargo.toml`, `[workspace.li
 `[workspace.lints.clippy]`, holds the lint on `unsafe` code, per
 `design@methodology@no-security-axis`, the documentation lints, and the lint that refuses
 `eprintln!`, per `design@knowledge-architect@stderr-written-with-its-error-ignored`. Every crate
-takes the table whole, with `[lints] workspace = true`, so `xtask`, which is never published, warns on the
-documentation lints too, and its public items are documented as a published crate's are: the session
-ranked documenting `xtask`'s public items below a second copy of every other lint of the table, which
-no goal ranks. One table is what every crate shares, so a lint the table gains reaches every
-crate. A table of `xtask`'s own, without `workspace = true`, which cargo accepts, would keep it out
-of the documentation lints, at the cost of a second copy of every other lint of the table,
-including our prohibition on unsafe code, and of
-a lint the workspace's table gains later not reaching it unless that copy is edited too.
+takes the table whole with `[lints] workspace = true`. A separate
+table for the unpublished maintenance tool could omit the documentation
+lints. It would have to repeat our other choices, including the prohibition
+on unsafe code, and could miss later additions to the shared table.
 
 The nearest rival, a table of the documentation lints in the manifest of each crate that warns on
 them, whatever set of crates that is, would repeat every lint of the table in each such manifest,
@@ -144,11 +140,18 @@ to load the member's manifest, with "cannot override `workspace.lints` in `lints
 
 #### Internal callers need contracts too
 
-We enable documentation lints for every crate, including the unpublished
-maintenance tool. A developer in another crate needs to know about
+We enable documentation lints for every crate. For libraries, a
+developer in another crate needs to know about
 errors and panics even if the operation has no external callers.
 A definition in an internal crate can also reach consumers through
 a re-export. See `design@methodology@documentation-lints-asked-where-the-review-relies`.
+
+#### Why include the maintenance tool?
+
+The maintenance tool has binary targets only. It inherits the checks
+to keep a single lint table. This gives no assurance that every public
+function has documentation. For example, a function marked `pub`
+inside a private module may still be inaccessible outside the crate.
 
 Limiting the checks to the consumer interface and its re-exported
 definitions would leave gaps for internal callers. It would also

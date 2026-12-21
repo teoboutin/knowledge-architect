@@ -101,6 +101,12 @@ writer. If B existed only in disposable experiments and nobody relies
 on it, leave it out of the upgrade instructions. For a first release,
 check what early users already have.
 
+Use the actual commitment to choose a response. Preserve access for
+the promised period. If a break is permitted, a diagnostic that
+identifies the old format and instructions for migrating the files
+may suffice. Try the migration on a copy. Bring potential data loss
+or an unclear promise to the owner before committing to that route.
+
 ### Who can change together?
 
 Normally update an internal helper and its callers together. If two

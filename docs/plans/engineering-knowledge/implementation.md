@@ -331,6 +331,18 @@ for other users, and prefer changing internal callers together.
 Try writing a caller from the documented contract. We kept workspace
 lint selection local and corrected its rationale.
 
+The [Instructions reviewer](material/review/consumer-interfaces.md)
+tried “Identify the consumer upgrade path and document what callers
+can rely on” against our model crate. When reviewing the changelogs,
+check migration claims involving DesignRegister, DesignHeading and
+DesignSubject against v0.12.0. Distinguish changes affecting previously
+released interfaces from changes only to these newer types.
+
+We corrected the remaining lint rationale for the binary maintenance
+tool and the gates example. Recording reaches a changelog-only editor.
+Implementation now explains when a permitted break can call for
+diagnostics and migration instructions.
+
 ### At an interface change
 
 Separate visibility, intended users, compatibility promises and who

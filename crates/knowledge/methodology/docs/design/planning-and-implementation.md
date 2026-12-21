@@ -455,6 +455,15 @@ use, including re-export paths. Revisit the boundary at adoption or
 a pin change when the intended use is unclear. See
 `grounding@methodology@compatibility-exceptions`.
 
+#### Why separate four questions?
+
+Visibility tells us who can reach an operation. Intended audience
+explains whose needs shaped it. Compatibility depends on promises
+that may cover more than the known callers. Migration responsibility
+depends on who can change each side and when. A permitted break can
+still require a diagnostic and migration instructions for people who
+cannot update their files themselves.
+
 #### Which transition does the consumer face?
 
 An adjacent commit can show an interface that no consumer ever saw.
