@@ -67,13 +67,61 @@ the reader now has to follow more jumps to understand one invariant.
 | Which project-wide constraints matter? | Goals, principles and assumptions |
 | How did it evolve? | History |
 
-Check the [interface and migration](handbook:references/architecture.md)
-from the consumer's side, including old files, commands and callers outside
-the tree. Change both sides together where practical. For temporary
-adapters identify what will allow removal.
+%% See `design@methodology@consumer-interface-argued-from-goals`.
+## Who relies on this interface?
+
+Suppose a helper becomes public so a second crate can call it.
+Before preserving the old signature or removing it, separate four
+questions. Try them on commands and file formats too.
+
+| Concept | Question | Where to look |
+| --- | --- | --- |
+| Visibility | Who can reach it? | Follow imports, re-exports and examples through the paths available to consumers. |
+| Intended audience | Who is it for? | Compare the project goals, published documentation and actual callers. |
+| Compatibility | What must keep working, and for how long? | Check the project's versioning policy, promises about behaviour and support for stored data. |
+| Migration responsibility | Who can update each side, and when? | Identify who controls callers, deployments and existing files. Can they change together? |
+
+A search of the workspace can miss external callers. A project may
+promise compatibility for every public item. Check that policy even
+if the only callers you find are internal. See the
+[architecture reference](handbook:references/architecture.md) for a Rust re-export
+and two different decisions about supporting old files.
+
+### Which version will people upgrade from?
+
+Compare the proposed result with the last released version when
+assessing migration and writing the changelog. Check earlier supported
+versions too. Look for actual deployments of unreleased builds and
+commitments made before release.
+
+Suppose a format changed twice between releases, from A to B to C.
+A comparison with the previous commit might suggest writing a B reader
+and miss the people still using A. Try a file produced by the released
+writer. If B existed only in disposable experiments and nobody relies
+on it, leave it out of the upgrade instructions. For a first release,
+check what early users already have.
+
+### Who can change together?
+
+Normally update an internal helper and its callers together. If two
+subsystems must migrate independently, a temporary adapter can let
+one switch first. Explain who still needs it and what will let you
+remove it. Check the last caller and any stored data before retiring it.
+
+### Could someone use the operation from its documentation?
+
+Try writing a caller without looking at the implementation. What
+inputs can it supply? Which state changes can it rely on? Where
+could the operation fail or panic? After failure, what remains usable?
+
+For instance, an import can return an error after writing some rows.
+Could a caller safely retry the same file? Explain the behaviour the
+caller needs to handle, then check it against an actual failure.
+Use these questions to find gaps. A short contract can answer several
+at once.
 
 %% See `design@methodology@code-change-reads-its-record`.
-### Leave a route from the code to its reasons
+## Leave a route from the code to its reasons
 
 Look for places where someone could simplify away behaviour the
 project needs. Explain the local danger beside the code. If a design

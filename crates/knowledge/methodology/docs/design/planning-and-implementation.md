@@ -455,6 +455,27 @@ use, including re-export paths. Revisit the boundary at adoption or
 a pin change when the intended use is unclear. See
 `grounding@methodology@compatibility-exceptions`.
 
+#### Which transition does the consumer face?
+
+An adjacent commit can show an interface that no consumer ever saw.
+Starting there can create needless adapters and miss the actual
+upgrade. For example, a consumer moving from installed skills to a
+handbook needs no migration between unpublished handbook layouts.
+Use the last release for the ordinary comparison, then check for
+longer support commitments and real deployments outside releases.
+An internal adapter can still earn its cost if consumers must switch
+at different times. Identify the dependency that will end its use.
+
+#### What documentation does a caller need?
+
+An internal caller needs to know whether a failed operation left
+partial effects just as an external caller does. A contributor trying
+to write retry logic can expose the missing promise even when every
+documentation lint passes. Teach that exercise in Implementation.
+Adopters choose their own lint policies. A project choosing them
+should consider where the definitions live, as explained in
+`design@methodology@documentation-lints-asked-where-the-review-relies`.
+
 ## Verification and builds `group:verification-and-builds`
 
 ### Documentation lints follow definitions `##documentation-lints-asked-where-the-review-relies`

@@ -2,8 +2,8 @@
 
 Q1163–1166 settled how to recognise new choices during repairs.
 Q1179–1182 cover test selection and sensitivity. Q1183–1186 cover adverse
-conditions. Next examine interfaces and code
-organisation. Keep review responsibilities in view when judging what
+conditions. Q1187–1190 cover interfaces and caller documentation.
+Next examine code organisation. Keep review responsibilities in view when judging what
 should be taught to the implementer.
 
 ## 1. When a repair becomes new work
@@ -321,6 +321,16 @@ than moving lines. Schedule an improvement already judged
 worthwhile. Revisit its merit if the grounds change. For a possibility
 still in doubt, keep the conditions that would make it worthwhile. No automatic split by size.
 
+### Q1187–1190 · What does the consumer rely on?
+
+Implementation introduces the four questions in
+`design@methodology@consumer-interface-argued-from-goals`. The
+architecture reference carries the Rust re-export example. Use the
+last release as the starting point for upgrades and changelogs, account
+for other users, and prefer changing internal callers together.
+Try writing a caller from the documented contract. We kept workspace
+lint selection local and corrected its rationale.
+
 ### At an interface change
 
 Separate visibility, intended users, compatibility promises and who
@@ -347,14 +357,13 @@ the reason near the code where needed. See
 temporary restrictions, including those with no issue. Distinguish the caller's current
 contract from the hoped-for extension.
 
-### What needs separate reconciliation
+### Study findings before Q1190
 
 At the study revision docs/design/build-and-tests.md under documentation
 lints says setup requires these lints on certain consumer crates. The
 shipped setup reference does not make that demand. We can retain a
 local lint policy and teach useful caller documentation irrespective of
-whether we recommend the lint to adopters. Repair the claim when
-reconciling the design account. Avoid reinstating an instruction solely
+whether we recommend the lint to adopters. Q1190 corrected that claim. Avoid reinstating an instruction solely
 to make an old rationale true.
 
 Q461–465 separated preserving progress, presenting changes for review and
