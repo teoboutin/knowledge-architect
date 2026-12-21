@@ -98,6 +98,36 @@ choice on a result whose meaning is easy to mistake.
 
 See [recording](../methods/record.md) for choosing what to cite.
 
+## What else could a repair change?
+
+A review finding, a failed check or a conflict while integrating
+changes can introduce a new design choice. Even a small correction
+can do this. Start by separating three questions.
+
+| Question | Example |
+| --- | --- |
+| Observation · What happened? | The checker accepts an installed file, but the installer rewrites it. Can you reproduce both results on the same bytes? |
+| Explanation · Why did it happen? | Perhaps the checker ignores differences in line endings. Start with identical files. Does the installer always write? Then vary just the line endings and compare both commands again. |
+| Proposed repair · What would the change do? | Someone suggests normalising every file before comparison. Which differences should each command preserve or report? |
+
+Follow the change to the people and programs that rely on the result.
+Try a real local edit alongside the line ending difference. Can a
+contributor still tell whether the installer will overwrite their work?
+
+| What you discover | How to proceed |
+| --- | --- |
+| The message names the wrong file. The installer chose the right one. | Correct the message. Check the reported path against the file actually written. |
+| The checker deliberately tolerates checkout conversions. An explicit installation promises exact bytes. | Preserve the difference. Explain the two promises where readers could confuse them. |
+| The documented policy requires both commands to treat line endings alike. | Repair the comparison and exercise both callers with equivalent files and with a real edit. |
+| Two plausible policies differ on which local edits the installer may replace. | Return to [design](../methods/design.md) to settle what the project promises to preserve. |
+| Each new use requires another exception to the overwrite rule. | Reconsider the feature with the owner. Could a simpler installation procedure avoid those exceptions? |
+| You find a separate defect in another installer. | [Record](../methods/record.md) how to reproduce it. Establish whether the current repair depends on solving it. |
+
+Check the reported failure again and try other inputs that pass
+through the changed code. Ask which conclusions from earlier
+[review](../methods/review.md) still hold. A new search for
+files can affect commands that never showed the original symptom.
+
 ## What does unfinished code do today?
 
 When considering a placeholder or temporary restriction, follow it
