@@ -123,10 +123,17 @@ was at risk, investigate the wording or the operation itself.
 | Prevent a possible failure | Trace how it could happen under intended conditions, what it would cost and why the precaution is proportionate. |
 | Require an action | Explain what would be at risk if a competent reader could choose another approach. Consider what following the requirement could itself break. |
 
-A reasoned prediction can justify offering help. To claim it improved
-the quality of engineering work, examine real use. One worker following
-a direction establishes what happened on that occasion. It tells you
-little about reliability or the quality of the resulting decision.
+A reasoned prediction can justify offering help. When reporting
+what a change achieved, match the claim to what you observed.
+
+- **Delivery.** Inspect the instructions a worker received. A passage
+  in the published handbook can still be missing from the assignment.
+- **Instruction following.** Look for the action in the worker's
+  exchange. One instance tells you little about reliability.
+- **Engineering quality.** Examine the consequences in real work.
+  A reviewer can follow every step and miss a consequential defect.
+  Compare what reviewers detected or missed on similar changes.
+  What else could explain a difference?
 
 Try a case where the proposed instruction and an existing one both
 apply. Can the reader satisfy both? If you keep adding exceptions for

@@ -5,7 +5,9 @@ use it, can find it and can tell how it applies. This area explains
 those needs across activities and delivery mechanisms. Follow
 `design-area@methodology@instruction-delivery` for the handbook's
 response and `design-area@knowledge@project-knowledge` for the record
-that preserves what the project learns.
+that preserves what the project learns. When someone overlooks
+a method, use `design@knowledge@where-knowledge-was-lost` to distinguish
+a missing explanation from a failure to discover or apply it.
 
 ### How project experience can teach a way of working `##experience-into-guidance`
 

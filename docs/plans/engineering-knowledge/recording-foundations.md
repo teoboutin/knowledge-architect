@@ -317,7 +317,6 @@ Implement teach and which additional local principle remains.
 | `principle@lifetime-cost-of-work` | Where does our design repeatedly spend owners' time and paid inference across tasks? |
 | `principle@economy-of-delivery` | What should the product preserve, select and express more economically, in what order? |
 | `principle@trace-knowledge-loss` | Where between recording, discovery, delivery and use should we intervene when a contributor misses something? |
-| `principle@evidence-for-methods` | Which claims about our product can a controlled probe establish and which need experience in real work? |
 | `principle@protect-project-work` | What can our tools replace or discard given the ownership and recoverability of a particular resource? |
 | `principle@declared-project-inputs` | Which assumptions about our checkout would make an answer wrong for another project? |
 | `principle@one-computation-per-answer` | Which queries, generated documents, checks and interfaces must agree about the same knowledge? |
@@ -421,3 +420,21 @@ project received `klarch show register@goal`. Setting the project command
 to `cargo my-project` and regenerating gave
 `cargo my-project show register@goal`. This checks how shared instructions
 use the prefix. It does not test the behaviour of an extension binary.
+
+### Learning from experience · Q1259–1261
+
+Keep `principle@trace-knowledge-loss` in
+`design@knowledge@where-knowledge-was-lost`. Locate the shared
+explanation beside the question of what survives a change of contributor
+and point to it from methodological knowledge too. A reviewer given
+the same incomplete selection as an author may reproduce the omission.
+
+Retire `principle@evidence-for-methods` at the switch. Keep the table in
+`design@methodology@evidence-scope`. Author teaches extension authors
+to compare what arrived, what the agent did and the quality of the work.
+
+When designing Retrospective, take a recurring observation from
+real work. Compare possible explanations, identify which evidence
+could distinguish them and ask what would count as improvement after
+an intervention. Look for changes in the work and who reported it
+before inferring a trend from report counts.

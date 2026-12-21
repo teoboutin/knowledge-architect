@@ -531,15 +531,22 @@ teach more than compressed instructions delivered on every occasion.
 
 ### Trace where relevant knowledge was lost `##trace-knowledge-loss`
 
-When a change overlooks a constraint, check how far the knowledge travelled.
-Was it recorded? Could the search select it? Did it reach the right person
-or agent in time? Was it understood and applied? Investigate the uncertain
-step before choosing a remedy. A better search cannot recover a constraint
-that nobody recorded or explain why a reader set it aside.
+When a contributor overlooks a constraint, follow it from its source
+to the decision. Try this for both project knowledge and the methods
+we teach. Establish where the evidence runs out before choosing a repair.
 
-When designing a selection tool, identify what it cannot see. Give readers
-a way to explore beyond its results. Otherwise the same omission can escape
-both the author and a reviewer who starts with the same material.
+| Possible gap | What to investigate |
+| --- | --- |
+| Recording | Where could someone have learnt the constraint at the time? Did anyone write it down? |
+| Representation | Could the model recognise the passage as the kind of knowledge the reader sought? |
+| Discovery | Would the search or handbook pointer lead someone who knew only the problem to that passage? |
+| Delivery | What reached this contributor before the choice? Compare the actual brief or exchange with the available material. |
+| Interpretation | What did the reader understand the passage to mean in this situation? |
+| Application | If the reader understood it, what competing demands or practical obstacles affected their choice? Was departing from it justified? |
+
+When designing a selection tool, identify what it cannot see. Give
+readers a route beyond its results. An author and an independent
+reviewer starting from the same selection can share the same omission.
 
 **Applies to:**
 
