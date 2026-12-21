@@ -581,7 +581,10 @@ fn a_message_naming_a_path_of_a_component_its_commit_removes_is_a_finding() {
     let text = std::fs::read_to_string(&manifest).expect("the manifest");
     std::fs::write(
         &manifest,
-        text.replace("components = []", "components = [\"part\"]"),
+        text.replace(
+            "components = []",
+            "components = [{ path = \"part\", description = \"Test part records\" }]",
+        ),
     )
     .expect("the manifest is rewritten");
     let part = [
@@ -868,7 +871,10 @@ fn a_reference_no_tree_defines_is_reported_though_the_two_refuse_it_differently(
         std::fs::read_to_string(history.dir.join("knowledge-architect.toml")).expect("a manifest");
     history.write(
         "knowledge-architect.toml",
-        &manifest.replace("components = []", "components = [\"other\"]"),
+        &manifest.replace(
+            "components = []",
+            "components = [{ path = \"other\", description = \"Test other records\" }]",
+        ),
     );
     let sha = history.commit(
         "A second component arrives\n\nIt names `design@other@no-such-slug`, which nothing defines.\n",

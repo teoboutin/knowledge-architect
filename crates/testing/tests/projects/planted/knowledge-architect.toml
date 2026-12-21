@@ -12,11 +12,12 @@ checker-version = "fixture"
 name = "planted"
 # Two components below the root, carrying every document and every register home; the second
 # for the changelog checks.
-components = ["parts/widget", "parts/gizmo"]
+components = [{ path = "parts/widget", description = "Exercise widget records" }, { path = "parts/gizmo", description = "Exercise gizmo records" }]
 
 # A location carrying its issue directory; the one whose directory is not there is planted
 # in the `unsound` project.
 [locations.agent-config]
+description = "Exercise agent-config records"
 path = "agent-config"
 registers = ["issue"]
 

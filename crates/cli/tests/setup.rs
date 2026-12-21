@@ -554,3 +554,23 @@ text = """{text}"""
         assert!(!base.join("handbook-src").exists());
     }
 }
+
+#[test]
+fn adoption_needs_the_purposes_before_writing_the_map() {
+    let dir = project();
+    let root = dir.path();
+    let manifest = root.join("knowledge-architect.toml");
+    let text = fs::read_to_string(&manifest)
+        .unwrap()
+        .replace("components = []", "components = ['svc']");
+    fs::write(&manifest, &text).unwrap();
+    for apply in [false, true] {
+        let report = setup(root, apply, 2);
+        assert!(
+            report.contains("description") && report.contains("svc"),
+            "{report}"
+        );
+        assert_eq!(fs::read_to_string(&manifest).unwrap(), text);
+        assert!(!root.join("AGENTS.md").exists());
+    }
+}

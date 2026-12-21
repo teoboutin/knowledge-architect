@@ -23,11 +23,12 @@ legacy-records = true
 # binary runs in a copy that carries the version.
 checker-version = "fixture"
 name = "unsound"
-components = ["parts/the-widget"]
+components = [{ path = "parts/the-widget", description = "Exercise the-widget records" }]
 
 # PLANTED: a location missing both its issue and design homes. A location carries the registers it
 # declares, so the missing home is a finding against the location rather than a silent gap.
 [locations.agent-config]
+description = "Exercise agent-config records"
 path = "agent-config"
 registers = ["issue", "design"]
 

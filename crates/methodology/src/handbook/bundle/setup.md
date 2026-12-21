@@ -19,6 +19,33 @@ with `{{command}} migration registers`. Update links and repeat with
 changes. Use `{{command}} show register@plans@plan` to list plans and
 `{{command}} issues` to find issues.
 
+## Describe the project layout
+
+%% See `design@knowledge@project-map`.
+Give each component and location a one-line purpose that helps a
+contributor distinguish it from neighbouring parts of the project.
+The project introduction explains the root.
+
+In knowledge-architect.toml, replace bare directory strings in
+`[project] components` with entries like the one below. Leave lists
+of component names attached to individual registers unchanged.
+
+```toml
+components = [
+    { path = "io", description = "Read and write measurements" },
+]
+
+[locations.notes]
+path = "notes"
+description = "Track questions about measurement procedures"
+registers = ["issue"]
+```
+
+For a new component use `{{command}} new-component io --description "Read and write measurements"`.
+After editing the manifest by hand, run `{{command}} generate` and
+inspect the map in AGENTS.md. Check whether a newcomer could tell
+where to look for shared constraints and local solutions.
+
 ## Choose a starting point
 
 For a standalone installation choose the release you intend to use.

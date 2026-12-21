@@ -139,6 +139,9 @@ pub(crate) const DEFERRED_SUBSECTIONS: [&str; 3] = ["What", "Why it matters", "T
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
 pub struct LocationDecl {
+    /// What a contributor will find here. Empty in older declarations.
+    #[serde(default)]
+    pub description: String,
     /// Project-relative.
     pub path: PathBuf,
     /// The registers it carries, by name.
@@ -150,17 +153,39 @@ pub struct LocationDecl {
 /// a complaint about the row shows, per `design@knowledge-architect@printed-paths-with-slashes`. The two travel
 /// together, so no list of written rows has to stay aligned with the list of directories.
 #[derive(Debug, Clone, Deserialize)]
-#[serde(from = "String")]
+#[serde(from = "ComponentInput")]
 pub(crate) struct ComponentRow {
+    pub description: String,
     /// The directory.
     pub path: PathBuf,
     /// The row as written.
     pub written: String,
 }
 
-impl From<String> for ComponentRow {
-    fn from(written: String) -> Self {
+// Retain earlier paths for history and for reporting all migration work together.
+#[derive(Deserialize)]
+#[serde(
+    untagged,
+    deny_unknown_fields,
+    expecting = "a component table with path and description, e.g. { path = 'io', description = 'Read measurements' }"
+)]
+enum ComponentInput {
+    Path(String),
+    Described {
+        path: String,
+        #[serde(default)]
+        description: String,
+    },
+}
+
+impl From<ComponentInput> for ComponentRow {
+    fn from(input: ComponentInput) -> Self {
+        let (written, description) = match input {
+            ComponentInput::Path(path) => (path, String::new()),
+            ComponentInput::Described { path, description } => (path, description),
+        };
         ComponentRow {
+            description,
             path: PathBuf::from(&written),
             written,
         }
@@ -269,6 +294,8 @@ pub(crate) struct HistoryDecl {}
 /// `opt-in` register attached to it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Component {
+    /// Which concerns belong here. Empty for the implicit root and old declarations.
+    pub description: String,
     /// The one word a reference names it by: the basename of its path, or the project's
     /// name for the component at the root.
     pub name: String,
@@ -843,10 +870,34 @@ impl Manifest {
         &self.declared.locations
     }
 
+    /// Entries needing a one-line purpose, with whether each is a component.
+    /// Older declarations remain readable for history and diagnosis.
+    pub fn missing_descriptions(&self) -> impl Iterator<Item = (bool, &str)> {
+        let components = self.declared.project.components.iter().map(|row| {
+            (
+                true,
+                row.path
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or(&row.written),
+                &row.description,
+            )
+        });
+        let locations = self
+            .locations()
+            .iter()
+            .map(|(name, l)| (false, name.as_str(), &l.description));
+        components
+            .chain(locations)
+            .filter(|(_, _, text)| text.trim().is_empty() || text.chars().any(char::is_control))
+            .map(|(component, name, _)| (component, name))
+    }
+
     /// Every component, the one at the root first, then the declared ones in declaration order,
     /// each named as a reference names it.
     pub fn components(&self) -> Components {
         let mut all = vec![Component {
+            description: String::new(),
             name: self.declared.project.name.clone(),
             path: PathBuf::new(),
         }];
@@ -861,6 +912,7 @@ impl Manifest {
                     .map(|n| n.to_string_lossy().into_owned())
                     .unwrap_or_default(),
                 path: path.clone(),
+                description: row.description.clone(),
             }
         }));
         Components(all)

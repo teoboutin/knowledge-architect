@@ -8,6 +8,11 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Pass the project map as the fourth argument of
+  `handbook::assemble`. The project supplies component and location
+  purposes. The generated introduction shows where to look for shared
+  knowledge.
+
 - Workflow, minor: Recording, investigation, implementation and authoring
   now show how to connect explanations to code, tests and instructions,
   and how to find consequential uses when a premise changes.

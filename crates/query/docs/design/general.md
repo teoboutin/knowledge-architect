@@ -28,6 +28,10 @@ every gate, so a reader of this head is what catches it. A command that needs a 
 
 ### `anchors` lists every anchor of a project, computed as a run computes them, with the home of each register it carries but a plan's `##anchors-listing-command`
 
+Use the same containment order and descriptions as the project map
+in AGENTS.md, per `design@knowledge@project-map`. The command also
+answers questions about the particular tree being investigated.
+
 `klarch anchors` prints every anchor, the constructed ones included, built by `Anchors::of` over the
 manifest and the tree's listing as every check builds them: its name, its kind and its path, and,
 under every anchor but a plan's, each register it carries with the home the tree holds,

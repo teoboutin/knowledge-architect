@@ -62,9 +62,10 @@ cargo klarch changelog <package> --from <version> [--to <version>] [--package <n
 cargo klarch commits [<range>] [--base <rev>]
                                        judge every commit in the range, or HEAD alone, message and tree, against its own tree
 cargo klarch setup [--handbook] [--migrate] [--apply]  preview adoption or apply it explicitly
-klarch init [PATH] [--name n] [--component DIR]… [--rust] [--vcs git|none] [--command c]
+klarch init [PATH] [--name n] [--component DIR DESCRIPTION]… [--rust] [--vcs git|none] [--command c]
                                        create a project, overwriting no hand-written file
-cargo klarch new-component <DIR>       add a Component: its manifest line, its documents and homes
+cargo klarch new-component DIR --description TEXT
+                                       add a Component: its manifest line, its documents and homes
 cargo klarch partition REGISTER [--anchor NAME] [--heading TEXT] [--partitions N] [--bodies]
                                        inspect register inventories without dispatch
 cargo klarch transcript list [--branch b] [--containing t] [--since d] [--all-projects]
@@ -287,9 +288,13 @@ names the project after its basename unless `--name` is given, and asks nothing:
 
 ```sh
 klarch init my-project              # the manifest, root introduction and record homes
-klarch init . --component crates/check --component tools/xtask
+klarch init . --component crates/check "Check records" --component tools/xtask "Run maintenance commands"
 klarch init my-project --rust       # also the maintenance crate, its workspace and aliases
 ```
+
+Supply PATH explicitly with `--component`, even for the current
+directory. This prevents an old invocation ending in a project path
+from silently consuming that path as a description.
 
 - **Project prose is preserved** under `design@create@init-keeps-existing-files`.
   The generator moves existing AGENTS.md prose to the project introduction
@@ -333,16 +338,17 @@ klarch init my-project --rust       # also the maintenance crate, its workspace 
   that rule would keep out of the walk, is refused as an ignored Component is, per
   `design@create@init-asks-no-confirmation`.
 
-**`new-component <DIR>` adds a Component to an existing project**: it appends DIR to
+**`new-component DIR --description TEXT` adds a component**. It appends the directory and its purpose to
 `[project] components`, keeping every other byte of the manifest, comments included, per
 `design@create@component-manifest-edit`, then writes
 the Component's documents and register homes, and ends as `init` does. A manifest written with
 `\r\n` line breaks keeps them. It runs behind the gate of
 the first three phases, so over a tree they find incomplete it refuses, writing nothing. A
 register declared `opt-in` is not guessed: name the Component in its `components`, and the check
-reports the home. Where git's index holds staged changes over a staged tree the refusal of
-`check --fix` compares, the run stops before the indexes of the new Component's registers, as that
-refusal does over a partial commit, exit 1, and says so: `generate` writes them.
+reports the home. The new component changes the project map in AGENTS.md. With staged changes,
+the working tree and index can need different editions. If generation stops
+after creating the component, use `generate` for the working tree or
+`generate --staged` for the staged tree, then check the corresponding tree.
 
 ## `model`
 

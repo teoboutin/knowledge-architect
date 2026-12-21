@@ -3,35 +3,11 @@
 The Rust workspace checks project records and publishes the project handbook and provides tools through the CLI and MCP.
 The goals are the project's, stated in the root's goals home, `register@goal`: a Component states none.
 
-The repository is a virtual workspace with Components:
-
-| Component | directory | what it is |
-| --- | --- | --- |
-| `knowledge-architect` | the root | the project itself |
-| `cli` | crates/cli | package `knowledge-architect`: the binary `klarch`, the parsing of its commands, and the library a binary that registers an extension is written against |
-| `check` | crates/check | package `knowledge-architect-check`: the checker library, and the logic of the commands that run it behind a typed API |
-| `git` | crates/git | package `knowledge-architect-git`: the library that wraps git for the tools of knowledge-architect, the checker among them |
-| `cargo-reader` | crates/cargo-reader | package `knowledge-architect-cargo-reader`: the library that reads what the tools of knowledge-architect need of Cargo: the facts of a `Cargo.toml`, and the run and the output of `cargo metadata` |
-| `knowledge` | crates/knowledge | shared architecture of project and methodological knowledge, without a Rust crate |
-| `model` | crates/model | package `knowledge-architect-model`: the library of what knowledge-architect reads of a project: the manifest, the walk, the parse, the entity table, phases 1 to 3 and the resolver |
-| `query` | crates/query | package `knowledge-architect-query`: the library of the commands that read a project's record, or the changelogs of its dependencies, and run no check, behind a typed API |
-| `transcript` | crates/transcript | package `knowledge-architect-transcript`: the library that reads an agent harness's session transcripts, behind a typed API |
-| `worktree-pool` | crates/worktree-pool | package `knowledge-architect-worktree-pool`: the library that manages the clone's shared worktrees, with permanent detached slots leased to agents and feature worktrees for sessions |
-| `local-state` | crates/local-state | shared clone storage and immutable files |
-| `execution` | crates/execution | worker supervision and recovery |
-| `journal` | crates/journal | searchable observations from a session and its workers |
-| `agents` | crates/agents | package `knowledge-architect-agents` defines independent worker requests and outcomes |
-| `methodology` | crates/methodology | package `knowledge-architect-methodology` assembles the handbook |
-| `orchestration` | crates/orchestration | package `knowledge-architect-orchestration` coordinates project activities and evidence |
-| `harnesses` | crates/harnesses | shared decisions about adapting harnesses |
-| `claude` | crates/harnesses/claude | package `knowledge-architect-claude` runs local Claude Code workers |
-| `codex` | crates/harnesses/codex | package `knowledge-architect-codex` runs local Codex workers |
-| `history` | crates/history | package `knowledge-architect-history`: the library of the commands that rewrite a branch's history and answer queries over it, behind a typed API |
-| `create` | crates/create | package `knowledge-architect-create`: the library that creates a project and adds a Component to one, behind a typed API |
-| `testing` | crates/testing | package `knowledge-architect-testing`: what an extension's tests need to run the checks over a mock project, and this repository's mock projects with the tests over them |
-| `gates` | crates/gates | package `knowledge-architect-gates`: the library that runs a project's merge gates |
-| `mutate` | crates/mutate | package `knowledge-architect-mutate`: the library of the hand mutation, `cargo x mutate` |
-| `xtask` | tools/xtask | the maintenance tool, `cargo x gates`, `cargo x mutate` and `cargo x transcript-kinds`; never published |
+See the project map in AGENTS.md for the workspace layout. The published
+crate for a component usually has the prefix `knowledge-architect-`.
+The cli component publishes `knowledge-architect` itself. The knowledge
+and harnesses components carry shared design without a crate. The
+maintenance tool xtask stays local.
 
 ## Language, tone and style
 

@@ -193,7 +193,7 @@ overwrite, not by refusing the place.
 
 ### `new-component` adds a Component behind the writer gate, writing what the check requires of it `##component-command`
 
-`klarch new-component <DIR>` runs inside a located project and behind the writer gate, so over a
+`klarch new-component DIR --description TEXT` runs inside a located project and behind the writer gate, so over a
 model phases 1 to 3 find incomplete it refuses, exit 2, writing nothing, per
 `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`. DIR is relative to the working directory, inside the root,
 and is written relative to the root with `/` separators. A DIR in a `.git` directory, which no walk
@@ -215,7 +215,7 @@ beyond its files, its purpose and the record a split moves into it, belongs to t
 
 ### The manifest is edited with a format-preserving editor, and parsed before it is written `##component-manifest-edit`
 
-`new-component` appends DIR to `[project] components` with `toml_edit`, which keeps every byte it
+`new-component` appends the directory and description to `[project] components` with `toml_edit`, which keeps every byte it
 does not change, comments included, then parses the edited text with `Manifest::parse` and refuses
 with its first complaint, such as a DIR named like the project, which names two anchors, before
 writing anything. A manifest written with `\r\n` line breaks keeps them. The manifest is

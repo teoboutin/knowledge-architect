@@ -905,7 +905,7 @@ fn index_staged_refuses_a_destination_whose_directory_is_not_staged() {
 /// `init`'s arguments for a project at `path`, with no flag.
 fn init_args(path: &Path) -> cli::InitArgs {
     cli::InitArgs {
-        path: path.to_path_buf(),
+        path: Some(path.to_path_buf()),
         name: None,
         components: Vec::new(),
         rust: false,
@@ -934,7 +934,10 @@ fn init_and_new_component_configure_the_manifest_they_wrote() {
     let mut extensions: Vec<Box<dyn Extension>> = vec![Box::new(Listing)];
     let dir = root.join("svc");
     let code = cli::run(
-        cli::Command::NewComponent(cli::NewComponentArgs { dir }),
+        cli::Command::NewComponent(cli::NewComponentArgs {
+            dir,
+            description: "Test extension component".into(),
+        }),
         &manifest,
         &[],
         &mut extensions,
@@ -994,6 +997,7 @@ fn new_component_accepts_a_relative_root() {
     let manifest = Manifest::load(&relative).expect("the manifest, from a relative root");
     let code = cli::run(
         cli::Command::NewComponent(cli::NewComponentArgs {
+            description: "Test extension component".into(),
             dir: relative.join("svc"),
         }),
         &manifest,
@@ -1176,6 +1180,7 @@ fn run_hands_new_component_the_checker_directories() {
         let manifest = Manifest::load(&root).expect("the project's manifest");
         cli::run(
             cli::Command::NewComponent(cli::NewComponentArgs {
+                description: "Test extension component".into(),
                 dir: root.join(dir),
             }),
             &manifest,

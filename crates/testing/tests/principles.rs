@@ -98,7 +98,7 @@ fn a_location_that_declares_the_principle_register_is_refused() {
     let manifest = std::fs::read_to_string(source("core").join("knowledge-architect.toml"))
         .expect("the core manifest");
     let manifest =
-        format!("{manifest}\n[locations.notes]\npath = \"notes\"\nregisters = [\"principle\"]\n");
+        format!("{manifest}\n[locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"principle\"]\n");
     let sandbox = Sandbox::seeded(
         "principle-location",
         "core",

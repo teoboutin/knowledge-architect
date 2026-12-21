@@ -33,6 +33,18 @@ explains a delay. A maintained account can give the limits under which
 the result holds. An earlier exchange can explain why the team first
 suspected that cause.
 
+Use the project map in AGENTS.md to choose a starting component.
+Run `cargo klarch anchors` to locate its registers and see which
+other locations carry records. If a choice could reflect a shared
+requirement, look in the enclosing component for the problem that
+led to it. Compare a sibling when that would distinguish a common
+constraint from a local workaround.
+
+For example, two file readers might both skip unknown fields. Before
+changing one, look for a common promise about reading future versions.
+If the defect is in how one reader decodes a number, investigating
+that format alone may suffice.
+
 For a project decision, read the goals, principles and operating assumptions
 together. Look for intended uses, priorities and conditions that change how
 you would judge an alternative. Check local guidance for knowledge specific

@@ -192,7 +192,10 @@ fn tiny_project_of_two_changelog_crates(history: &History) {
         format!(
             "{}\n[changelog]\nassembled = \"ALL-CHANGES.md\"\n\
              categories = [\"Migration\", \"New features\"]\n",
-            text.replace("components = []", "components = [\"lib\"]")
+            text.replace(
+                "components = []",
+                "components = [{ path = \"lib\", description = \"Test lib records\" }]"
+            )
         ),
     )
     .expect("the manifest is rewritten");

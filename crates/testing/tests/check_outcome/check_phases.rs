@@ -1125,7 +1125,7 @@ fn a_goal_is_cited_with_no_anchor_whatever_theme_file_holds_it() {
 fn a_location_that_declares_the_goal_register_is_refused() {
     let text = std::fs::read_to_string(source("core").join("knowledge-architect.toml"))
         .expect("the core manifest");
-    let text = format!("{text}\n[locations.notes]\npath = \"notes\"\nregisters = [\"goal\"]\n");
+    let text = format!("{text}\n[locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"goal\"]\n");
     let sandbox = Sandbox::seeded(
         "goal-location",
         "core",
