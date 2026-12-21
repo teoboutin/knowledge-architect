@@ -1,0 +1,166 @@
+# What happens when several methods apply?
+
+Q1201–1202. A contributor may decide a check is adequate, only to
+encounter a reviewer who interprets the suggested technique as required.
+Follow the same work through both readings. Distinguish an obligation
+in the text from a plausible interpretation and from behaviour actually
+observed. Try the methods without this repository's additions too.
+
+The study starts at the commit “Distinguish testing a configuration
+file from testing effective settings”. Four independent Claude Opus
+investigators used the published searcher role. Each received the same
+revision and a different problem. These are readings of possible work.
+They cannot tell us how frequently someone will make a mistake.
+
+## What does the local Review addition contribute?
+
+The standards addition predates the shared project context. At the
+commit “Adopt the committed handbook in this checkout”, a reviewer
+could not rely on receiving the project introduction. Now the shared
+project source gives readers of AGENTS.md and all eleven published
+roles the guide and release pointers. See [the division of context](review.md)
+at Q1080–1087. The main session also gets explicit reading conditions
+in its own introduction.
+
+A reviewer starting with a role can judge an implementation without
+ever opening the dispatcher's Review chapter. The addition cannot
+reliably communicate a special assignment to that reader.
+
+There is one useful reminder for a dispatcher on a release branch.
+The change relative to main can omit most of the work that users will
+receive. The release procedure already requires the comparison from
+the previous release tag to the candidate, including a reading of
+the net effect. See `design@knowledge-architect@changelog-reviewed-at-the-release`.
+
+Proposal for discussion. Retire the duplicate addition. At the point
+of arranging the release review, have the dispatcher give the reader
+the changelog standard, exact comparison and scope in the assignment.
+The release procedure still asks for fields of the retired review
+system, as the earlier review study noticed. Keep the substantive
+redesign of release and changelog work for later.
+
+## A question for the authoring method
+
+To judge a reminder, try removing it, then start with the question
+that would lead someone to need it. Who can recognise the occasion?
+Who actually receives the reminder? With release review the dispatcher
+knows this is a release. A reader assigned one crate might have no
+way to tell. A reminder addressed to the dispatcher could be useful
+even if it adds nothing to the reader's standards. Judge its placement
+by whether it prompts the handoff in time.
+
+## What the four readings established
+
+### Verification · What must agree?
+
+The [catalogue investigation](material/across/verification.md) found
+no requirement for a mutation. An older convention survives in test
+comments. Copying that convention could bring the obligation back in
+practice. We have no measurement of that effect. In particular, the
+investigator's deliberate use of many mutations to compare tests was
+an experiment on the technique, not a sample of routine development.
+
+A catalogue label and a detection limit can each occupy one line.
+A reader checking the catalogue page can catch a missing label and
+miss a tenfold error in the limit. Following the value to the report
+shows where to look for the effect.
+
+| What might be wrong? | What could distinguish the mistake? |
+| --- | --- |
+| The limit for this sensor | Compare with its specification. Try a reading between the old and new limits. |
+| The comparison at equality | Give the classifier a known limit and try that value. |
+| The catalogue omits a valid entry | Supply a collection and check what the reader receives. |
+
+We replayed both versions of the fixture. Restoring the previous limit
+left the rule tests green and failed the version that also checked
+the specific value. A test derived from the configured limit can be
+excellent for one question and useless for another. When a deliberate
+behaviour change leaves existing tests green, ask what they could
+distinguish. A permanent test of each value may still be unnecessary.
+
+The [rule](material/across/rule-test.patch) and
+[value](material/across/value-test.patch) histories apply independently
+with git am in empty repositories. We normalised trailing whitespace
+and compared the resulting Git trees with the originals. See the
+[trial outputs](material/across/experiments.md) for all eighteen runs.
+
+### Repair · Does the example or the product need to change?
+
+The [broken example investigation](material/across/example.md) found
+that the route from a review finding to reconsidering an interface
+works. The earlier choice is easier to miss. If the example calls
+a nonexistent command, first recover what the reader needs. Try an
+existing route, check for a broken promise and separate any proposal
+for a new capability. An example alone grants no authority to create it.
+
+The authoring chapter already discusses realistic examples. Recording
+already asks the contributor to try the example. Consider teaching
+the decision after a failed trial in Authoring. A new review obligation
+would duplicate the main session's responsibility for the remedy.
+
+The same investigator found that a direct edit to a generated chapter
+can disappear. We reproduced the overwrite in a disposable project.
+See `issue@check@handbook-edit-before-regeneration`. A contributor
+who knows they edited a chapter may have no idea it has a separate
+source. A catalogue trigger mentioning only source edits misses them.
+
+### Handoff · What has already changed?
+
+The [importer investigation](material/across/handoff.md) examined a
+fictional owner discussion and a real trial. The [fixture](material/across/importer-case.patch)
+includes all four sample files and an intentionally incomplete plan.
+We rebuilt the importer and report libraries and ran the
+[driver](material/across/prototype.md). Five readings in ten scheduled
+intervals gave 50% completeness in the live export and 100% in the
+archive. The latter omitted rows for missed readings. Following the
+citation to the importer alone misses the report's denominator.
+
+The archive observation can invalidate a general claim now even if
+the team never implements archive support. Check the original scope.
+An assumption limited to live exports can remain valid. If the entry
+claimed every export, correct that scope as soon as the counterexample
+is established. Keep intended changes to the importer in the plan.
+If others still rely on the old account, consider how to reach them
+before the feature lands.
+
+Try comparing the plan with affected knowledge before handoff. A plan
+can be usable and faithful to the discussion yet silently depart from
+an assumption. The Knowledge role already teaches following implicit
+dependencies. Planning could give a reason to use that perspective
+alongside cold and transcript readings. Bring back questions requiring
+the owner while they are available when practical. If another session
+will continue the work, give it a route to the design exchange. Its own
+journal need not contain that discussion.
+
+### Authority · Who can now act?
+
+The [historical investigation](material/across/permission.md) found
+a qualification lost when permission to repair unrelated mistakes
+was shortened. We checked the ruling in the extraction plan and the
+repair recorded in “Eight reviewers read PR 4”. A clear new sentence
+can still grant more discretion than anyone intended. Compare a case
+that the earlier condition excluded and the new wording admits. Try
+the reverse for a permission that could have disappeared.
+
+Two choices remain separate. Authoring and instructions review could
+use that comparison generally. Whether the old limit on unrequested
+repairs fits today's workflow needs discussion with the owner. It
+prevented a correct-looking diff from authorising a behaviour change.
+It could also discourage a clearly justified correction or misclassify
+a fix merely because it changes a test result. Nothing here reinstates
+the old rule or establishes permission to expand an assignment.
+
+## Questions to take back into authoring
+
+| Trial for an author | What it can reveal |
+| --- | --- |
+| Keep the edit the same size and vary what depends on it. | An example teaches the visible shape of a change as the reason to choose a technique. |
+| Let the example fail. | An illustration silently becomes a product requirement. |
+| Follow one discovery from a trial into the standing record and a handoff. | Two methods each leave responsibility for the transition to the other. |
+| Try a case just outside an earlier permission. | A concise rewrite changes who may act. |
+
+These are proposed techniques. Use the existing distinctions about
+responsibility and discretion to decide which changes deserve inclusion.
+Implementation and Planning lack the separate responsibilities heading
+used by the other six methods. Identify the actual obligations before
+adding headings. An example should not become compulsory to fill one.
