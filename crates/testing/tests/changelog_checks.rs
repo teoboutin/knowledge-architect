@@ -43,7 +43,10 @@ fn project(tag: &str, table: &str) -> Sandbox {
         "knowledge-architect.toml",
         &format!(
             "{}{table}",
-            manifest.replace("components = []", "components = [\"lib\"]")
+            manifest.replace(
+                "components = []",
+                "components = [{ path = \"lib\", description = \"Test lib records\" }]"
+            )
         ),
     );
     for (rel, text) in [

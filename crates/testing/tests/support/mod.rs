@@ -311,7 +311,10 @@ pub fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
     let mut files: Vec<(&str, String)> = vec![
         (
             "knowledge-architect.toml",
-            manifest.replace("components = []", "components = [\"part\"]"),
+            manifest.replace(
+                "components = []",
+                "components = [{ path = \"part\", description = \"Test part records\" }]",
+            ),
         ),
         ("part/README.md", "# part\n\nA Component.\n".to_string()),
         (
@@ -348,8 +351,8 @@ pub fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
 /// declared heading register `rule`.
 pub const WORKLIST_MANIFEST: &str =
     "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
-    components = [\"widget\"]\n\n\
-    [locations.notes]\npath = \"notes\"\nregisters = [\"reading\", \"topic\"]\n\n\
+    components = [{ path = \"widget\", description = \"Test widget records\" }]\n\n\
+    [locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"reading\", \"topic\"]\n\n\
     [registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"readings\"\n\
     sections = [\"Reading\"]\n\n\
     [registers.topic]\nscope = \"opt-in\"\nshape = \"directory\"\ndir = \"topics\"\n\

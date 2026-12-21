@@ -29,8 +29,9 @@ pub struct InitOptions {
     pub path: PathBuf,
     /// The project's name. `None` is the basename of `path`.
     pub name: Option<String>,
-    /// The Components to add, as `new-component` adds one, each relative to `path`.
-    pub components: Vec<PathBuf>,
+    /// The Components to add, as `new-component` adds one: each directory, relative to `path`,
+    /// paired with its description, one non-blank line.
+    pub components: Vec<(PathBuf, String)>,
     /// Also write the maintenance crate of a Rust project, and make `.gitignore` ignore `/target`.
     /// A Component at or under `target`, which that rule would keep out of the walk, is then
     /// refused.
@@ -110,7 +111,7 @@ pub(crate) fn first_complaint(manifest: &Manifest) -> Option<String> {
 /// - the name fails [`check_name`], or the manifest `init` would write does not parse or is
 ///   refused, as for a name that is a kind;
 /// - a Component's directory is the root, lies outside it, in a `.git` directory, in the
-///   worktree pool or private project storage;
+///   worktree pool or private project storage, or its description is blank or spans lines;
 /// - where no repository is created, git ignores the path or a Component's directory;
 /// - under `rust`, a `Cargo.toml` stands at or above the path, a Component lies at or under
 ///   `target`, or a file `rust` writes already exists or cannot be written;
@@ -183,8 +184,12 @@ pub fn init(
     let mut components = args
         .components
         .iter()
-        .map(|dir| component_path(&root, &lexical(&root.join(dir))))
-        .collect::<Result<Vec<_>, _>>()?;
+        .map(|(dir, description)| {
+            let rel = component_path(&root, &lexical(&root.join(dir)))?;
+            check_description(&rel, description)?;
+            Ok((rel, description.clone()))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
     let mut command = args.command.clone();
     if args.rust {
         // `--rust` writes a workspace of its own. Under a directory holding a Cargo.toml, cargo
@@ -207,14 +212,14 @@ pub fn init(
         // yet, after the refusal of an ignored Component below has asked git, and that refusal
         // is skipped where `init` creates the repository: neither sees the rule, so a Component
         // at or under `target` would be outside the walk, and the check would report it missing.
-        if let Some(ignored) = components.iter().find(|rel| under_target(rel)) {
+        if let Some((ignored, _)) = components.iter().find(|(rel, _)| under_target(rel)) {
             return Err(format!(
                 "the Component `{ignored}` lies at or under `target`, which `--rust` makes `.gitignore` \
                  ignore, so the check would read none of its files: choose another directory. \
                  Nothing was written."
             ));
         }
-        components.push(XTASK_DIR.to_string());
+        components.push((XTASK_DIR.to_string(), XTASK_DESCRIPTION.to_string()));
         command.get_or_insert_with(|| "cargo klarch".to_string());
     }
     let manifest = manifest_text(&name, command.as_deref(), &components);
@@ -246,7 +251,8 @@ pub fn init(
     let repository = if run_git {
         None
     } else {
-        refuse_ignored(&root, &components)?
+        let dirs: Vec<String> = components.iter().map(|(rel, _)| rel.clone()).collect();
+        refuse_ignored(&root, &dirs)?
     };
     let mut documents = owed_documents(&parsed, &root, |_| true)?;
     if args.rust {
@@ -256,7 +262,7 @@ pub fn init(
     let edition = crate::setup::initial(&parsed, repository, |path| {
         path == Path::new(MANIFEST_NAME) || documents.iter().any(|doc| doc.rel.starts_with(path))
     })?;
-    for component in &components {
+    for (component, _) in &components {
         if [
             crate::model::handbook::SOURCE,
             crate::model::handbook::OUTPUT,
@@ -580,6 +586,10 @@ fn home_text(register: &str, anchor: &str) -> String {
 /// The directory of the maintenance crate `--rust` writes, which is also a Component.
 const XTASK_DIR: &str = "xtask";
 
+/// The description `init --rust` gives the Component of its maintenance crate.
+const XTASK_DESCRIPTION: &str =
+    "Maintenance crate that runs the project's tools, `cargo klarch` among them";
+
 /// The files `--rust` writes, each a scaffold template with its placeholders filled: the
 /// version this binary is, and the project's checkout variable. An existing one refuses the run,
 /// per `design@create@rust-scaffold`, and so does an unwritable one.
@@ -799,7 +809,8 @@ fn ignore_file_text(
 /// - the project cannot be read, or the model is incomplete, as `check` would report it;
 /// - the working directory cannot be read;
 /// - `dir` is the root, lies outside it, in a `.git` directory, or in private project storage;
-/// - the manifest cannot be read, holds no `[project] components` array, or with `dir` added does
+/// - `description` is blank or spans lines;
+/// - the manifest cannot be read, needs an inline array under [project] for new-component. Write components = [{{ path = \"...\", description = \"...\" }}] instead of separate tables, or with `dir` added does
 ///   not parse or is refused;
 /// - the destination of a document the new Component owes is a symlink, a directory where a file
 ///   is due, or under a file.
@@ -808,6 +819,7 @@ fn ignore_file_text(
 pub fn new_component(
     manifest: &Manifest,
     dir: &Path,
+    description: &str,
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<ExitCode, String> {
@@ -822,11 +834,12 @@ pub fn new_component(
     // DIR is relative to the working directory, so it is compared with the root resolved against
     // it: a manifest loaded from a relative root would otherwise put every DIR outside it.
     let rel = component_path(&lexical(&cwd.join(root)), &lexical(&cwd.join(dir)))?;
+    check_description(&rel, description)?;
 
     let path = root.join(MANIFEST_NAME);
     refuse_unwritable(root, &path)?;
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let edited = with_component(&text, &rel)?;
+    let edited = with_component(&text, &rel, description)?;
     let parsed = manifest
         .reparse(&edited)
         .map_err(|e| format!("{MANIFEST_NAME} with `{rel}` added does not parse: {e}"))?;
@@ -856,13 +869,14 @@ pub fn new_component(
     finish(parsed, checker, extensions)
 }
 
-/// `text`, a manifest, with `rel` appended to `[project] components` and nothing else changed.
+/// `text`, a manifest, with `{ path = rel, description = description }` appended to
+/// `[project] components` and nothing else changed.
 ///
 /// `toml_edit` writes the whole document back with `\n` line breaks and no byte-order mark, so
 /// only the array's own text is taken from it, spliced over the array's span in `text`: every
 /// byte outside the array is kept, line endings and a mark included. Inside the array, `\r\n` is
 /// written where the array's text held one.
-fn with_component(text: &str, rel: &str) -> Result<String, String> {
+fn with_component(text: &str, rel: &str, description: &str) -> Result<String, String> {
     let does_not_parse = |e: toml_edit::TomlError| format!("{MANIFEST_NAME} does not parse: {e}");
     let no_array = || format!("{MANIFEST_NAME} holds no `[project] components` array");
     let span = toml_edit::Document::parse(text)
@@ -878,7 +892,7 @@ fn with_component(text: &str, rel: &str) -> Result<String, String> {
         .and_then(|p| p.get_mut("components"))
         .and_then(|c| c.as_array_mut())
         .ok_or_else(no_array)?;
-    append(components, rel);
+    append(components, component_entry(rel, description));
     let mut array = toml_edit::Value::Array(components.clone());
     array.decor_mut().clear();
     let mut array = array.to_string();
@@ -892,8 +906,33 @@ fn with_component(text: &str, rel: &str) -> Result<String, String> {
     ))
 }
 
-/// Push `rel` onto `components`, keeping the array's layout.
-fn append(components: &mut toml_edit::Array, rel: &str) {
+/// The inline table `{ path = rel, description = description }` a manifest lists a Component by.
+fn component_entry(rel: &str, description: &str) -> toml_edit::Value {
+    let mut entry = toml_edit::InlineTable::new();
+    entry.insert("path", rel.into());
+    entry.insert("description", description.into());
+    entry.fmt();
+    toml_edit::Value::InlineTable(entry)
+}
+
+/// `Err` where `description`, the description of the Component `rel`, is blank or spans lines:
+/// a manifest lists each Component with one line saying what it is.
+fn check_description(rel: &str, description: &str) -> Result<(), String> {
+    if description.trim().is_empty() {
+        return Err(format!(
+            "the Component `{rel}` needs a description: one line saying what it is"
+        ));
+    }
+    if description.chars().any(char::is_control) {
+        return Err(format!(
+            "the description of the Component `{rel}` contains control characters: give one line of plain text"
+        ));
+    }
+    Ok(())
+}
+
+/// Push `entry` onto `components`, keeping the array's layout.
+fn append(components: &mut toml_edit::Array, entry: toml_edit::Value) {
     // In an array written one element per line, the new element takes a line of its own at the
     // last element's indentation. What follows the last element, up to the last line break before
     // `]`, is its reason comment, or comment lines before `]`: it moves ahead of the new element,
@@ -906,7 +945,7 @@ fn append(components: &mut toml_edit::Array, rel: &str) {
     // `push` keeps the layout as it is, a trailing comma and the space before `]` included. An
     // empty array takes `push` alone.
     let Some(last_value) = components.iter().last() else {
-        components.push(rel);
+        components.push(entry);
         return;
     };
     let indent = last_value
@@ -927,7 +966,7 @@ fn append(components: &mut toml_edit::Array, rel: &str) {
         Some(indent) => indent,
         None if breaks_after => String::new(),
         None => {
-            components.push(rel);
+            components.push(entry);
             return;
         }
     };
@@ -947,7 +986,7 @@ fn append(components: &mut toml_edit::Array, rel: &str) {
         Some(at) => (&tail[..=at], &tail[at + 1..]),
         None => ("\n", tail.as_str()),
     };
-    let mut value = toml_edit::Value::from(rel);
+    let mut value = entry;
     value.decor_mut().set_prefix(format!("{comments}{indent}"));
     components.push_formatted(value);
     components.set_trailing(if tail.contains('\n') {
@@ -1095,16 +1134,25 @@ fn refuse_ignored<'a>(root: &'a Path, components: &[String]) -> Result<Option<&'
 }
 
 /// The manifest `init` writes: the minimal one, named, pinned, and listing the
-/// Components it creates, each a project-relative path with `/` separators.
-fn manifest_text(name: &str, command: Option<&str>, components: &[String]) -> String {
+/// Components it creates, each a project-relative path with `/` separators and its description,
+/// one inline table a line.
+fn manifest_text(name: &str, command: Option<&str>, components: &[(String, String)]) -> String {
     let command = command
         .map(|c| format!("command = {}\n", toml_string(c)))
         .unwrap_or_default();
-    let components = components
+    let mut components: String = components
         .iter()
-        .map(|c| toml_string(c))
-        .collect::<Vec<_>>()
-        .join(", ");
+        .map(|(path, description)| {
+            format!(
+                "\n    {{ path = {}, description = {} }},",
+                toml_string(path),
+                toml_string(description)
+            )
+        })
+        .collect();
+    if !components.is_empty() {
+        components.push('\n');
+    }
     format!(
         "[project]\n\
          name = {}\n\
@@ -1157,7 +1205,7 @@ mod tests {
             &manifest_text("example", None, &[]).replace("handbook = \"v1\"\n", ""),
         )
         .unwrap();
-        let error = new_component(&m, Path::new("service"), &[], &mut []).unwrap_err();
+        let error = new_component(&m, Path::new("service"), "A service", &[], &mut []).unwrap_err();
         assert!(error.contains("historical manifest"), "{error}");
         assert_eq!(root.path().read_dir().unwrap().count(), 0);
     }
@@ -1296,7 +1344,7 @@ mod tests {
     /// The manifest `with_component` writes from one whose `[project] components` is `array`.
     fn appended(array: &str, rel: &str) -> String {
         let text = format!("[project]\r\nname = \"p\"\r\ncomponents = {array}\r\n");
-        let written = with_component(&text, rel).expect("the array is edited");
+        let written = with_component(&text, rel, "d").expect("the array is edited");
         let (head, rest) = written.split_at("[project]\r\nname = \"p\"\r\ncomponents = ".len());
         assert_eq!(
             head,
@@ -1313,10 +1361,16 @@ mod tests {
     /// `replace('\n', "\r\n")` under `contains("\r\n")` removed; caught.
     #[test]
     fn a_crlf_array_gains_a_crlf_line() {
+        let (a, b) = (e("a"), e("b"));
         assert_eq!(
-            appended("[\r\n    \"a\",\r\n]", "b"),
-            "[\r\n    \"a\",\r\n    \"b\",\r\n]"
+            appended(&format!("[\r\n    {a},\r\n]"), "b"),
+            format!("[\r\n    {a},\r\n    {b},\r\n]")
         );
+    }
+
+    /// The inline table `with_component` writes for `rel`, under the description `appended` gives.
+    fn e(rel: &str) -> String {
+        format!("{{ path = \"{rel}\", description = \"d\" }}")
     }
 
     /// The claim: in an array written one element per line whose last element shares its line
@@ -1325,9 +1379,10 @@ mod tests {
     /// `None => ("", tail.as_str()),`; caught.
     #[test]
     fn an_element_on_the_closing_bracket_s_line_is_followed_on_a_line_of_its_own() {
+        let (a, b, c) = (e("a"), e("b"), e("c"));
         assert_eq!(
-            appended("[\n    \"a\",\n    \"b\"]", "c"),
-            "[\n    \"a\",\n    \"b\",\n    \"c\"]"
+            appended(&format!("[\n    {a},\n    {b}]"), "c"),
+            format!("[\n    {a},\n    {b},\n    {c}]")
         );
     }
 
@@ -1339,19 +1394,35 @@ mod tests {
     /// `.is_some_and(|t| !t.is_empty());`; caught, by the row `["a", ]`.
     #[test]
     fn a_reason_after_the_last_element_of_a_one_line_array_stays_its_element_s() {
+        let (a, b, c) = (e("a"), e("b"), e("c"));
         assert_eq!(
-            appended("[\"a\", \"b\", # why b\n]", "c"),
-            "[\"a\", \"b\", # why b\n\"c\",\n]"
+            appended(&format!("[{a}, {b}, # why b\n]"), "c"),
+            format!("[{a}, {b}, # why b\n{c},\n]")
         );
         assert_eq!(
-            appended("[\"a\", \"b\" # why b\n]", "c"),
-            "[\"a\", \"b\", # why b\n\"c\"\n]"
+            appended(&format!("[{a}, {b} # why b\n]"), "c"),
+            format!("[{a}, {b}, # why b\n{c}\n]")
         );
         // With no line break after the last element, the array stays on one line, a trailing
         // part that holds no line break included.
-        assert_eq!(appended("[\"a\", \"b\"]", "c"), "[\"a\", \"b\", \"c\"]");
-        assert_eq!(appended("[\"a\", ]", "c"), "[\"a\", \"c\", ]");
-        assert_eq!(appended("[]", "c"), "[\"c\"]");
+        assert_eq!(
+            appended(&format!("[{a}, {b}]"), "c"),
+            format!("[{a}, {b}, {c}]")
+        );
+        assert_eq!(appended(&format!("[{a}, ]"), "c"), format!("[{a}, {c}, ]"));
+        assert_eq!(appended("[]", "c"), format!("[{c}]"));
+    }
+
+    /// Reject blank and multiline descriptions before writing the manifest.
+    #[test]
+    fn a_description_is_one_non_blank_line() {
+        assert_eq!(check_description("a", "The service"), Ok(()));
+        for blank in ["", "  ", "\t"] {
+            assert!(check_description("a", blank).is_err(), "{blank:?}");
+        }
+        for multiline in ["one\ntwo", "one\r\ntwo", "one\n"] {
+            assert!(check_description("a", multiline).is_err(), "{multiline:?}");
+        }
     }
 
     /// The claim: `.` and `..` fold away without the filesystem.

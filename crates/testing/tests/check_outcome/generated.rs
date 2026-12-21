@@ -56,7 +56,10 @@ fn changelog_project(tag: &str) -> Sandbox {
         &format!(
             "{}\n[changelog]\nassembled = \"{ASSEMBLED}\"\n\
              categories = [\"Migration\", \"New features\"]\n",
-            manifest.replace("components = []", "components = [\"lib\"]")
+            manifest.replace(
+                "components = []",
+                "components = [{ path = \"lib\", description = \"Test lib records\" }]"
+            )
         ),
     );
     for (rel, text) in [
@@ -1075,7 +1078,7 @@ fn an_entry_named_like_another_anchor_is_refused_in_a_fixed_order() {
     // A second Directory register, declared after `subject` and named before it.
     let manifest = GAME_MANIFEST.replace(
         "[walk]",
-        "[locations.world]\npath = \"world\"\nregisters = [\"area\"]\n\n\
+        "[locations.world]\ndescription = \"Test world records\"\npath = \"world\"\nregisters = [\"area\"]\n\n\
          [registers.area]\nscope = \"opt-in\"\nshape = \"directory\"\ncarries = [\"game-design\"]\n\n\
          [walk]",
     );
@@ -1211,7 +1214,7 @@ fn an_entry_s_directory_is_cited_by_the_entry_and_by_nothing_else() {
 fn a_component_carries_the_register_a_project_attaches_to_it() {
     let manifest = GAME_MANIFEST
         .replace(
-            "[locations.gdd]\npath = \"game-design\"\nregisters = [\"subject\"]\n\n",
+            "[locations.gdd]\ndescription = \"Test gdd records\"\npath = \"game-design\"\nregisters = [\"subject\"]\n\n",
             "",
         )
         .replace(
@@ -1273,8 +1276,8 @@ fn a_register_at_its_carrier_s_path_claims_no_file_beside_it() {
     let manifest =
         "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
         components = []\n\n\
-        [locations.rules]\npath = \"rules\"\nregisters = [\"rule\"]\n\n\
-        [locations.notes]\npath = \"notes\"\nregisters = [\"note\"]\n\n\
+        [locations.rules]\ndescription = \"Test rules records\"\npath = \"rules\"\nregisters = [\"rule\"]\n\n\
+        [locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"note\"]\n\n\
         [registers.rule]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\ndir = \".\"\n\n\
         [registers.note]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \".\"\n\n\
         [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
@@ -1374,7 +1377,7 @@ fn an_entry_s_name_gives_way_to_a_plan_and_to_an_earlier_path() {
     let sandbox = game_sandbox("entry-name-order");
     let manifest = two_homes_manifest().replace(
         "[walk]",
-        "[locations.world]\npath = \"world\"\nregisters = [\"area\"]\n\n\
+        "[locations.world]\ndescription = \"Test world records\"\npath = \"world\"\nregisters = [\"area\"]\n\n\
          [registers.area]\nscope = \"opt-in\"\nshape = \"directory\"\ndir = \".\"\n\
          carries = [\"game-design\"]\n\n[walk]",
     );

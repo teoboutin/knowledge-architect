@@ -258,6 +258,7 @@ an `interpretation` register:
 ```toml
 [locations.rules]              # a directory carrying a subset of the registers
 path = "docs/rules"
+description = "Interpret rules and track outstanding questions"
 registers = ["issue", "interpretation"]
 
 [registers.interpretation]
@@ -282,6 +283,7 @@ game-design/, each entry cited `game-design@<subject>@<id>`:
 ```toml
 [locations.gdd]
 path = "game-design"
+description = "Group game design by subject"
 registers = ["subject"]
 
 [registers.subject]

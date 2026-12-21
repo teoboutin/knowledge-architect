@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Include a description when constructing a
+  `Component` or `LocationDecl`. The implicit root has an empty
+  description. Use `Components::outline` for containment order.
+
 - Migration, major: Include `last` on `DesignSubject` and `list_items` on
   `Parsed`. Read explicit dependencies and their explanations with
   `table::direct_reliances` before resolving their targets.

@@ -64,7 +64,12 @@ pub(crate) fn edition(
             }
         }
     }
-    let edition = assemble(&bundled(), &files.sources, manifest.command())?;
+    let edition = assemble(
+        &bundled(),
+        &files.sources,
+        manifest.command(),
+        &manifest.project_map(),
+    )?;
     crate::model::handbook::navigation(&edition, |p| inputs.present.contains(p))?;
     for path in edition.keys() {
         if inputs.directories.contains(path)

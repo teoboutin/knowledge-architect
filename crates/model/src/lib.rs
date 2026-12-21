@@ -76,6 +76,7 @@ mod manifest;
 mod model;
 mod phases;
 mod plan;
+mod project_map;
 mod records;
 mod reliance;
 mod resolver;
@@ -102,6 +103,7 @@ pub use manifest::{
     FindError, GlobRefusal, Manifest, ManifestFinding, PathRefusal, PreambleKey, MANIFEST_NAME,
 };
 pub use model::{Document, Model};
+pub use project_map::ComponentLine;
 pub use tree::{TreeFinding, WalkList};
 pub use walk::{NameRefusal, WalkRow};
 

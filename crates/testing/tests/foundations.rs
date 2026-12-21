@@ -199,7 +199,7 @@ fn the_assumption_name_is_reserved_against_declarations() {
         .expect("the core manifest");
 
     let location =
-        format!("{manifest}\n[locations.notes]\npath = \"notes\"\nregisters = [\"assumption\"]\n");
+        format!("{manifest}\n[locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"assumption\"]\n");
     let carried = sandbox(
         "assumption-location",
         &[
@@ -235,7 +235,7 @@ fn the_assumption_name_is_reserved_against_declarations() {
     );
 
     let control = format!(
-        "{manifest}\n[locations.notes]\npath = \"notes\"\nregisters = [\"note\"]\n\n\
+        "{manifest}\n[locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"note\"]\n\n\
          [registers.note]\nscope = \"opt-in\"\nshape = \"heading\"\ndir = \"notes\"\nlevel = 3\n"
     );
     let declared = sandbox(
@@ -752,7 +752,7 @@ fn partial_migration_keeps_location_definitions_and_diagnostics() {
     let project = Sandbox::new("legacy-location", "core");
     let manifest = "knowledge-architect.toml";
     let text = std::fs::read_to_string(project.path(manifest)).unwrap();
-    let declared = format!("{text}\n[locations.rules]\npath = 'rules'\nregisters = ['tripwire']\n");
+    let declared = format!("{text}\n[locations.rules]\ndescription = \"Test rules records\"\npath = 'rules'\nregisters = ['tripwire']\n");
     project.write(manifest, &declared);
     std::fs::remove_file(project.path("docs/tripwires.md")).unwrap();
     let home = "rules/tripwires.md";
@@ -892,7 +892,7 @@ fn migration_reports_an_empty_location_opt_in() {
     let text = std::fs::read_to_string(project.path(manifest)).unwrap();
     project.write(
         manifest,
-        &format!("{text}\n[locations.rules]\npath = 'rules'\nregisters = ['tripwire']\n"),
+        &format!("{text}\n[locations.rules]\ndescription = \"Test rules records\"\npath = 'rules'\nregisters = ['tripwire']\n"),
     );
     std::fs::remove_file(project.path("docs/tripwires.md")).unwrap();
     project.write("rules/tripwires.md", "# Tripwires\n");

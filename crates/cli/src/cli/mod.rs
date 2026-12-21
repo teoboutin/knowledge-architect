@@ -302,21 +302,26 @@ pub struct NewComponentArgs {
     /// The Component's directory, relative to the working directory and inside the project.
     #[arg(value_name = "DIR")]
     pub dir: std::path::PathBuf,
+    /// What the Component is, in one line, which the manifest records beside its path.
+    #[arg(long, value_name = "TEXT")]
+    pub description: String,
 }
 
 /// The arguments of `init`.
 #[derive(Args)]
 pub struct InitArgs {
     /// The project's directory, created when it does not exist.
-    #[arg(value_name = "PATH", default_value = ".")]
-    pub path: std::path::PathBuf,
+    /// Defaults to the current directory unless components are supplied.
+    #[arg(value_name = "PATH")]
+    pub path: Option<std::path::PathBuf>,
     /// The project's name. The default is the basename of PATH. A name a reference cannot spell, a word
     /// the tool reserves and the name of a kind are refused.
     #[arg(long, value_name = "NAME", value_parser = project_name)]
     pub name: Option<String>,
-    /// A Component to add, as `new-component` adds one; repeatable. DIR is relative to PATH.
-    #[arg(long = "component", value_name = "DIR")]
-    pub components: Vec<std::path::PathBuf>,
+    /// A Component to add, as `new-component` adds one; repeatable. DIR is relative to PATH, and
+    /// DESCRIPTION says in one line what the Component is.
+    #[arg(long = "component", requires="path", num_args = 2, value_names = ["DIR", "DESCRIPTION"])]
+    pub components: Vec<String>,
     /// Also write the maintenance crate of a Rust project, `xtask`, with its virtual workspace,
     /// its cargo aliases and `/target` in `.gitignore`, as the setup guidance describes. Refused
     /// where a `Cargo.toml` lies at or above PATH, a file it writes already exists, or a Component
@@ -578,9 +583,13 @@ pub fn run(
             migrate,
             handbook,
         } => knowledge_architect_create::setup(manifest, apply, migrate, handbook),
-        Command::NewComponent(args) => {
-            knowledge_architect_create::new_component(manifest, &args.dir, checker, extensions)
-        }
+        Command::NewComponent(args) => knowledge_architect_create::new_component(
+            manifest,
+            &args.dir,
+            &args.description,
+            checker,
+            extensions,
+        ),
         Command::Partition {
             register,
             anchor,
@@ -693,10 +702,23 @@ pub fn init(
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<ExitCode, String> {
+    // Library callers can construct InitArgs without passing through clap.
+    let (components, unpaired) = args.components.as_chunks::<2>();
+    if !unpaired.is_empty() {
+        return Err("each --component needs a directory and a description".into());
+    }
     let options = knowledge_architect_create::InitOptions {
-        path: args.path,
+        path: match args.path {
+            Some(path) => path,
+            None if components.is_empty() => ".".into(),
+            None => return Err("give an explicit project path with --component".into()),
+        },
         name: args.name,
-        components: args.components,
+        // Each `--component` takes exactly two values, so the list pairs up in order.
+        components: components
+            .iter()
+            .map(|[path, description]| (std::path::PathBuf::from(path), description.clone()))
+            .collect(),
         rust: args.rust,
         command: args.command,
         vcs: args.vcs.map(|vcs| match vcs {
@@ -850,7 +872,7 @@ mod tests {
     #[test]
     fn run_refuses_init() {
         let args = InitArgs {
-            path: std::path::PathBuf::from("."),
+            path: Some(std::path::PathBuf::from(".")),
             name: None,
             command: None,
             vcs: None,

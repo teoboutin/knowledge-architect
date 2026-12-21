@@ -40,7 +40,10 @@ fn two_crates(table: bool) -> Vec<(&'static str, String)> {
             .expect("the manifest");
     let manifest = format!(
         "{}{}",
-        manifest.replace("components = []", "components = [\"lib\"]"),
+        manifest.replace(
+            "components = []",
+            "components = [{ path = \"lib\", description = \"Test lib records\" }]"
+        ),
         if table { TABLE } else { "" }
     );
     let mut files: Vec<(&'static str, String)> = LIB

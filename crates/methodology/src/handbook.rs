@@ -188,7 +188,12 @@ impl Assembly {
 ///
 /// # Errors
 /// A source is missing, malformed, ambiguous or does not expand.
-pub fn assemble(bundle: &Sources, project: &Sources, command: &str) -> Result<Edition, String> {
+pub fn assemble(
+    bundle: &Sources,
+    project: &Sources,
+    command: &str,
+    map: &str,
+) -> Result<Edition, String> {
     let mut assembly = Assembly::default();
     let shared = assembly
         .add(bundle, false)
@@ -208,7 +213,9 @@ pub fn assemble(bundle: &Sources, project: &Sources, command: &str) -> Result<Ed
         root.push_str("\n\n");
         root.push_str(&introduction);
     }
-    root.push('\n');
+    root.push_str("\n\n## Project map\n\nEach component has its own design and issues. Use the name before the path in citations.\nWhen a choice may be shared, look for its rationale in the enclosing component.\n\n```text\n");
+    root.push_str(map);
+    root.push_str("```\n");
     root.push_str(&assembly.catalog(&format!("{ROOT}/"), false));
     root.push_str(&format!("\n## Local tools\n\nRead the [handbook index]({ROOT}/README.md) for worker roles. Run `{command} --help` for operations. Check `.knowledge-architect/local.md` in the principal checkout for machine-specific instructions if present. In a linked worktree, find the principal checkout in the first entry of `git worktree list`.\n"));
     let mut edition = Edition::new();

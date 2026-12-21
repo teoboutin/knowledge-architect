@@ -10,6 +10,13 @@ use crate::model::RenderContext;
 /// what it would be generated as now. Its source is the file.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum GeneratedFinding {
+    /// The declaration cannot supply a usable map entry.
+    Description {
+        /// Whether the declaration describes a component or a location.
+        component: bool,
+        /// Anchor name.
+        name: String,
+    },
     /// An obsolete file in the owned handbook.
     Retired,
     /// The project sources did not produce a complete edition.
@@ -70,6 +77,17 @@ impl GeneratedFinding {
     /// them.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         match self {
+            GeneratedFinding::Description { component, name } => (
+                format!(
+                    "{} `{name}` needs a nonempty, single-line description",
+                    if *component { "component" } else { "location" }
+                ),
+                if *component {
+                    "write the component as `{ path = \"...\", description = \"...\" }` in [project].components and explain what belongs there".into()
+                } else {
+                    "add `description` beside `path` in this location’s table explaining what belongs there".into()
+                },
+            ),
             GeneratedFinding::Retired => (
                 "this file no longer belongs to the handbook edition".into(),
                 super::index_repair(context),

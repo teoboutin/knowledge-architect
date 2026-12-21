@@ -467,7 +467,7 @@ pub const WORKING_ENTRY: &str = "---\nkind: todo\n---\n# An entry left for a lat
 pub const GAME_MANIFEST: &str =
     "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
     components = []\n\n\
-    [locations.gdd]\npath = \"game-design\"\nregisters = [\"subject\"]\n\n\
+    [locations.gdd]\ndescription = \"Test gdd records\"\npath = \"game-design\"\nregisters = [\"subject\"]\n\n\
     [registers.subject]\nscope = \"opt-in\"\nshape = \"directory\"\ndir = \".\"\n\
     carries = [\"game-design\"]\n\n\
     [registers.game-design]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n\n\
@@ -522,6 +522,6 @@ pub fn game_sandbox(tag: &str) -> Sandbox {
 pub fn two_homes_manifest() -> String {
     GAME_MANIFEST.replace(
         "[registers.subject]",
-        "[locations.zz]\npath = \"aa-lore\"\nregisters = [\"subject\"]\n\n[registers.subject]",
+        "[locations.zz]\ndescription = \"Test zz records\"\npath = \"aa-lore\"\nregisters = [\"subject\"]\n\n[registers.subject]",
     )
 }
