@@ -50,12 +50,25 @@ any depth when the subject warrants them. Keep progress where someone
 joining the work can find it. The older layout made a reader reconstruct
 what remained by comparing a milestone, its live slices and past harvests.
 
-## Plan layout belongs to the model `subject:plan-model-first-class`
+## Which files establish a plan's identity? `subject:plan-model-first-class`
 
-Discover plan directories from the tree and use ordinary heading
-parsing for their items. A plan can hold arbitrary authored documents
-and supporting material. The checker, index
-and query tools must agree which documents participate.
+A directory can contain evidence before anyone adds the plan's README.
+Treating every such directory as a valid plan would hide a missing
+introduction. Ignoring it entirely could expose an archived survey to
+citation checks and make its quoted definitions appear live.
+
+### Share the rule for discovering plans across readers
+
+Use immediate directories with a README.md file as candidates. In
+`path@model@src/entity.rs`, the same discovery supplies candidates to the
+layout check and the names from which the model constructs plan anchors.
+Keep invalid names for diagnostics. The layout check also looks for
+directories the discovery could not admit. The register check follows
+the resulting plan anchors to check the README titles.
+
+Recognise supporting material by position even when the introduction
+is missing. See `design@model@a-harvested-slice-is-frozen` for why its
+contents cannot define items in the plan.
 
 ## A plan reference names the undertaking `subject:plan-document-kinds`
 

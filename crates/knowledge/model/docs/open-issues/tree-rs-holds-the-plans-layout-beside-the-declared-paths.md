@@ -3,21 +3,17 @@ kind: question
 ---
 # `tree.rs` holds the plans layout beside the check of the declared paths, two parts that change apart
 
-`path@model@src/tree.rs`, phase 2, holds two parts that change apart: the plans layout's code and
-`declarations`, the check of the paths the manifest declares. That is the second signal for a split
-of development guidance. The signal against a split that its record names
-bears on `declarations` alone, so it does not outweigh the signal. The works listed below as
-instances weighed a split of the file and took none, each for the reason it states. It is
-weighed again at the design or the planning of the next work that changes the file's code, per
-issues guidance.
+The checks of plan layout and of declared paths in `path@model@src/tree.rs`
+can change independently. Would separating them make the next change
+easier to understand and verify?
 
 ## Context
 
-- **Two parts that change apart.** The plans layout's code, `plan_home`, `plans_layout`,
-  `children`, `headed`, `unheaded_plan`, `specs_layout` and `plan_directory`, changes with the
-  layout of the plans directory. `declarations`, with `citation_free`, changes with what the
-  manifest declares and the walk lists. `issue@model@the-plans-layout-is-read-in-three-units`
-  records the first part as one of three readings of the layout; it records no split of this file.
+- **Two parts that change apart.** The functions `plans_layout` and
+  `plan_directory` judge the plan tree. The functions `declarations`
+  and `citation_free` check paths and patterns from the manifest.
+  Sharing plan discovery under `design@model@plan-model-first-class`
+  leaves the question of module boundaries open.
 - **The signal against.** `declarations` is one process over the declared paths, and the findings
   slice 1 of the milestone on per-crate changelogs added to it, a glob of `[walk.citation-free]` that
   matches no file and a path matched at both levels, are changes that process applies. It argues
@@ -45,13 +41,12 @@ either shows in one file's diff beside the other, which is the failure the secon
 development guidance names. `design@methodology@component-cut-grounds`
 asks for units with one purpose.
 
-## Possible resolution
+## Lead
 
-The plans layout's code moved into a module of its own, planned and committed before the next work
-that changes the file's code, keeping each item’s reach as development guidance requires for a split; or that work's
-argued decision that no split pays. A closure of
-`issue@model@the-plans-layout-is-read-in-three-units` that gathers the layout's reading into one
-unit outside this file closes this entry with it.
+Before the next change to these checks, trace which facts and helpers
+each needs. Would a separate module for the plan layout clarify what
+each part can assume, or make the shared inputs harder to follow?
+See `design@methodology@module-split-guidelines`.
 
 ## Suspected mechanism
 

@@ -12,12 +12,10 @@ matches, at either level, the finding's repair is a rewrite in words, per
 media type `application/json`, a unit `km/h`, a git ref `origin/main`, the fixture path of a test,
 a path on another machine. The first segment is read from the root, from every anchor that is a
 directory, and from the document's own directory, a `..` climbing from each; a leading slash is
-read from the root alone. **A plan document's directory, a spec's or a milestone's, and every
-directory under it, is no place a first segment is read from**, whether the document is inside
-the plan or outside it: a plan anchor carries no `path` kind, so the finding would name a repair the
-resolver refuses; the names of the plan's layout, its deliberation file, its search directory or
-its harvested directory, recur in every text that describes the layout; and a plan's `README.md`
-reaches the files beside it by a relative link, which the link check judges.
+read from the root alone. Exclude a plan's directory and its descendants as bases for
+this search. A plan anchor cannot supply the path citation the repair
+would suggest. Within a plan, authors can use relative links to reach
+nearby documents and supporting material.
 Only the first segment is asked, so a pointer whose first segment is here and whose rest is not is
 still a finding, and the anchored form it is rewritten in reports it dangling. A commit message is
 judged against two trees, per `design@check@message-references-resolve-in-either-tree`.
@@ -57,30 +55,42 @@ a reference is to a file, and a line number goes stale at the next edit.
 
 **The deepest anchor wins, and inside means a proper descendant.** A reference whose target
 sits inside another anchor is refused with the right anchor named. What this buys is the
-same property `design@model@an-entity-belongs-to-its-anchor` buys for every entity: relocating an
-anchor edits its one line of the project's `knowledge-architect.toml` and no document, and one
-fixed-string grep per anchor is an
-anchor's complete inbound-reference list. An anchor's own directory is the one target with no
+same property as `design@model@an-entity-belongs-to-its-anchor`. A contributor
+moving a component can update its declared path while keeping citations
+to files inside it. Searching for the anchor name can find these uses
+even if the file names also occur in another component. An anchor's own directory is the one target with no
 spelling under its own name, so it is named from an ancestor — a reference that names a
-location, which a move is expected to break. A file under a plan's directory, a slice's
-included, has that plan as its deepest anchor, since a slice's directory is no anchor, per
-`design@model@anchors-are-components-and-locations`. A plan document is the exception to the
-spelling: the rule on a `path` to a spec or a milestone is judged before this one, and overrides
-the ancestor's spelling of a spec's or a milestone's own directory, per
+location, which a move is expected to break. A path reaching a plan or its contents gets a more
+specific diagnostic first. A plan has its own form of citation and
+cannot serve as a path anchor. See `design@model@plan-document-path-citation-refused`.
+
+## Where can readers follow a relative Markdown link? `subject:links-are-navigation-rows`
+
+A reader browsing a directory can follow links from its README.md or
+index.md. Authored plan documents also support navigation. Elsewhere in
+checked Markdown prose, a relative file link draws a finding. Check
+navigation links against the linking file's directory.
+For a heading register with a directory home, also check the reverse
+question. Does the README link to every subdocument?
+
+### Navigation within a plan
+
+An author can divide a plan among several documents. A design sketch
+may need to link directly to the measurements that inspired it.
+Allow relative links from any authored document in the plan, including
+a climb to the plan's own directory to reach another document or
+supporting material. Check the target against the listing even though
+the contents of supporting material stay outside the walk.
+
+A link to a file checks the path, leaving any fragment unverified.
+A fragment alone stays on the page. A citation of the undertaking
+from elsewhere uses the plan's identity. See
 `design@model@plan-document-path-citation-refused`.
 
-## A relative markdown link is a navigation row, and README.md and index.md files are the navigation homes `subject:links-are-navigation-rows`
+### Which forms should a navigation check recognise?
 
-A README is directions about what a directory holds and an index is a listing, so a relative
-link — the row a reader follows where a renderer shows the page — is legal there and reported
-everywhere else; in prose, a pointer is a backticked anchored path. A navigation link resolves
-against the linking file's own directory, under the same kind claim and the same refusals as
-an anchored path, in the references family; `check::registers` keeps the inverse assertion,
-that a directory home's README links every subdocument, for every heading register.
-
-**Every markdown link shape a row is written in is read, and resolved like the plain one.**
-The inline form `[text](target)`, with an angle-bracketed target that may hold a space, and
-with a title in double quotes, single quotes or parentheses after the target. And the definition `[label]: target`
+The scanner recognises the inline form `[text](target)`, with an angle-bracketed target that may hold a space, and
+with a title in double quotes, single quotes or parentheses after the target. It also reads the definition `[label]: target`
 at the head of a line, which is the target a reference-style link `[text][label]` resolves
 through; a label opening with `^` is a footnote, whose definition holds text. An image,
 `![alt](target)`, is a link to its target.

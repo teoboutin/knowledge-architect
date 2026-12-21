@@ -17,7 +17,7 @@ alternatives that explain it.
 - `design-area@model@run-model` — Reading a file: what a parse failure is
 - `design-area@model@prose` — What is prose: which bytes of each kind of file are prose
 - `design-area@model@registers` — Registers and their homes: how a register is declared and how an entry is read
-- `design-area@model@plan-documents` — Plan documents: the plans directory, its specs and milestones, and their items
+- `design-area@model@plan-documents` — How plans, their documents, named items and supporting material fit together
 - `design-area@model@agent-configuration` — The agent configuration as entities: reserved kinds and definitions in historical trees
 - `design-area@model@reference-lints` — Reference spans: which spans are references
 - `design-area@model@generated-files-and-fixes` — Generated files: register inventories and retirement of generated listings
