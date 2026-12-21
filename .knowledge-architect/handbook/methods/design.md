@@ -141,15 +141,26 @@ applies. When your recommendation changes, identify what changed your
 mind. A newly stated preference can settle a trade-off while leaving
 the technical comparison intact.
 
-### Find another way to frame the problem
+### Which distinctions matter?
 
-When a word needs repeated qualifications, compare two cases where the
-same argument leads to different answers. Name the distinction and test
-whether it helps decide another case. For example, a **slot** is a reusable
-checkout. A **lease** gives a worker temporary use of it. Ending a lease
-can discard edits while retaining the slot's build cache. Give a concept
-a name when it improves reasoning. Use simple headings or question numbers
-when people just need to find their place in a discussion.
+Start with the words owners and users already use. Compare the project
+record with earlier tools and interfaces. A broad term that serves a
+goal can hide a distinction users need in a command. When one term
+covers cases that need different treatment, name what varies and try
+using the distinction to reason about another case.
+
+Before inventing a term, look for one used in software engineering or
+the application domain. For a public interface or document, ask what
+its intended readers will expect the name to mean. If audiences differ,
+try qualifying or defining a familiar term before replacing it. A phrase
+can fit better than a single word. Discuss what users would have to
+relearn if an established term changes.
+
+A shared vocabulary can be enough. Consider distinct types when confusing
+the concepts could admit an invalid state or operation. Use headings or
+question numbers when people just need to find their place in a discussion.
+
+### Find another way to frame the problem
 
 Compare like things in a table. Explain how unlike things relate in
 prose or a diagram. When the choices seem artificially narrow, reverse
@@ -289,16 +300,85 @@ committing to a new component or crate.
 
 ## Design behaviour and implementation together
 
-Trace a request from its origin. At each step ask what is known, who
-decides, what happens outside the program and what the caller learns.
-Vary the example. If a coordinator stops after dispatch, how can its
-replacement avoid paying twice? Revisit the interface if the architecture
-suggests a better way to meet the need.
+A proposal can settle what a command does while leaving open whether
+the program can deliver it. Try working from both ends while the
+interface and the implementation can still change.
 
-Explain the main component responsibilities, interfaces between them,
-data representations and testing approach. For an important algorithm,
-walk through the steps or pseudocode, practical approximations and
-exceptional cases. Discuss how to tell whether the code implements it.
+### What have we agreed to?
+
+| What we are discussing | What to establish |
+| --- | --- |
+| Intended behaviour | What users can expect and under which conditions. |
+| Public interfaces | Which operations, representations and guarantees consumers can rely on. |
+| Implementation architecture | How responsibilities, knowledge, state and effects are organised. |
+| Implementation details | Choices an implementer can make without changing the agreed design. |
+| Illustrations | Examples that help participants understand a proposal, with room to adapt them. |
+
+Imagine two competent implementers working independently from the
+proposal. Where could their results differ in ways that matter?
+
+Suppose the only example is `report --attempt 42`. One implementer
+makes the number a permanent identifier. The other numbers attempts
+by their position in the current list. After someone removes an older
+attempt, the same command could retrieve a different report.
+
+Would someone save the command to run again later? Investigate
+what existing callers rely on. For a new command, discuss what
+future callers should be able to rely on from the first release.
+
+Say what the example commits us to. Perhaps we agree to a stable
+identifier and the exact spelling `--attempt`. The number 42 is
+incidental. How we store the identifier could remain open.
+
+Before handing work over, settle consequential differences with the
+owner or agree who will decide them. Make the remaining discretion
+clear even when the choice concerns a feature nobody uses yet.
+
+### Follow an operation through the design
+
+Pick a request someone will actually make. Follow it from the caller
+through each participant to the result the caller uses. What does
+each participant know, who decides and what changes outside the
+program?
+
+Suppose a coordinator starts a paid worker, saves its report and
+returns it to the caller. Now interrupt the operation. The caller
+never receives the answer. Where could the interruption have happened?
+
+- If the report survives, how can the caller identify and retrieve it?
+- If the worker started but no report is visible, who can establish
+  whether it is still running? What evidence survives a restart?
+- If we cannot tell what happened, could a retry pay for the work
+  twice? What can we safely offer the caller?
+
+Check which observations the real backend can supply after an
+interruption. A simulated worker might tell you more than a real one.
+
+The missing answer alone cannot settle whether to launch again.
+The interface might need separate operations for retrieving a result
+and authorising another attempt. Try the revised interface on both
+the ordinary request and the interruption.
+
+### What would help the owner judge the design?
+
+Use the example to decide where to go deeper together.
+
+| Subject | Understanding worth developing together |
+| --- | --- |
+| Components | Their purposes, responsibilities and relationships. |
+| Interfaces | The important operations and guarantees, including between internal components. |
+| Models | What the representations mean, what they guarantee and where invalidity remains possible. |
+| Algorithms | How consequential computations work, including practical departures from the theoretical method. |
+| Verification | What gives us confidence that the implementation actually delivers the intended behaviour. |
+| Limitations | Where the design can fail, what remains uncertain and what conditions it depends on. |
+
+For a scientific calculation, walk through the algorithm in pseudocode.
+If the implementation rounds a small negative variance up to zero,
+show when that happens. Could it conceal loss of precision? What
+independent calculation would reveal the difference? Decide with
+the owner what a scientist should learn from the reported value.
+
+### Try separating responsibilities
 
 | Perspective | Question |
 | --- | --- |
@@ -371,9 +451,6 @@ take compared with the time the owner can spend together with you?
 A short trial can settle a premise for a much longer autonomous effort.
 Choose how to proceed for the work ahead.
 
-Imagine two competent implementers working independently. Where could
-their results differ in ways that matter? Settle those choices before
-delegation. Leave ordinary implementation freedom elsewhere.
 Stop when the next undertaking can proceed responsibly and
 its dependencies are clear. A discussion can also end in a correction,
 a deferred idea or a decision to leave things alone. If a premise changes,
