@@ -918,7 +918,7 @@ fn harness_written(kind: &Kind, owner: &str, id: &str, entities: &Entities) -> O
 /// # Errors
 ///
 /// Returns the [`Cause`] when the reference names no home the manifest declares: no such register,
-/// an item register, a register only entries carry, the escape anchor, `*` for a register not
+/// an item register, the escape anchor, `*` for a register not
 /// every Component carries, an unknown anchor, a plan, or an anchor that does
 /// not carry the register. Where the name carries a line suffix or a fragment, the cause is
 /// [`Cause::Located`] or [`Cause::Suffixed`], as the name without it gives.

@@ -17,6 +17,9 @@ Versions with no category and no class: 0.1.0.
   declare locations and attach the relevant opt-in register to each.
   Check references after moving the files and review their meaning.
   Built-in plans keep their own anchors.
+  In the version bump message, describe retired entries in prose and
+  cite the new entries. The checker cannot resolve citations against
+  a parent tree that uses the retired shape.
 
 - New features, minor: Add a discovery table to a custom register declaration
   to include its question and lookup in the generated AGENTS.md.

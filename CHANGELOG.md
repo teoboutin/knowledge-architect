@@ -66,6 +66,9 @@
   declare locations and attach the relevant opt-in register to each.
   Check references after moving the files and review their meaning.
   Built-in plans keep their own anchors.
+  In the version bump message, describe retired entries in prose and
+  cite the new entries. The checker cannot resolve citations against
+  a parent tree that uses the retired shape.
 - major: Grounding is now built in. Rename conflicting custom
   registers or citation kinds (`grounding` and `grounding-area`). For
   existing docs/grounding/ directories, add a README.md with a title

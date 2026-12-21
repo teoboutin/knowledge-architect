@@ -2092,6 +2092,11 @@ question = "How accurate is this reading?"
     project.write(manifest, &text);
     run(&["generate"], 0);
     assert!(!intro().contains("register@solver@calibration"));
+    project.write(
+        manifest,
+        &text.replace("Calibration", "[Calibration](missing.md)"),
+    );
+    assert!(run(&["check"], 1).contains("discovery table in knowledge-architect.toml"));
     project.write(manifest, &text.replace("Calibration", "Broken | row"));
     assert!(run(&["check"], 1).contains("discovery.name"));
 }
