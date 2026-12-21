@@ -797,7 +797,7 @@ discovers it does not, investigate a possible defect. Agreeing on a fix
 does not turn that defect into a deliberate gap. A rule for future work
 alone creates no gap in earlier work that remains acceptable as it is.
 
-Provide selection by design heading tag, including warnings and alternatives.
+Provide selection by design heading tag. Reconsider alternatives below.
 The tag and the selection are agreed changes awaiting implementation.
 
 #### Finding and reviewing gaps · Q1342–1345
@@ -849,13 +849,41 @@ compact inventory limited to subjects carrying the mark themselves.
 Ordinary mentions and indirect dependencies would bring in limitations
 with progressively less evidence that they concern the reader.
 
-#### Implementation observation
+#### One meaning per heading · Q1353–1355
 
-The model already knows the extent of each declaration. The reading
-copies and individual declaration lookup reconstruct its title and
-copy its body. A tag on the declaration heading disappears in that
-reconstruction, whereas tags in the body survive. Resolve this before
-depending on a gap being visible when reading a declaration alone.
+Give each internal design heading at most one classification, including
+principle and assumption declarations. Keep ordinary headings available.
+A rule for future work, a warning sign and a limit on current behaviour
+answer different questions. Separate descriptive headings let a reader
+distinguish them even in an outline.
+
+Keep declarations at level three. Within the existing heading depth,
+allow differently classified sections to nest. A gap within a principle
+can then explain exactly where implementation falls short. The current
+reading copies and individual lookup reconstruct a declaration title
+without tags but preserve the headings in its body. Separate headings
+also keep the qualification visible through these routes.
+
+Represent the alternatives directly in the validated Rust model.
+Preserve enough of malformed input to diagnose competing declarations,
+repeated tags and unknown spellings. A reader should never have to
+guess which classification won.
+
+Share the selection of direct premise qualifications between lookups
+and investigation partitions. Keep warnings available for explicit
+selection. A warning about a future edit may be irrelevant to the use
+of a premise today.
+
+#### Does an alternative need independent selection?
+
+The earlier proposal in [recording navigation](recording-navigation.md)
+imagined someone reopening a choice. Such a reader already has a reason
+to open the subject. What would bring someone to the alternative first?
+No live design heading in this project uses the tag. The historical
+search figures in `design@methodology@rejected-citation-direction`
+concern routinely grading nearby alternatives. They cannot establish
+the value of a deliberate lookup. Keep useful comparisons with the
+argument whatever we decide about selection.
 
 #### Trying the inventory
 
