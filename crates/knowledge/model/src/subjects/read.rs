@@ -436,6 +436,7 @@ impl<H> Reader<'_, H> {
             subjects.push(Subject {
                 id: id.into(),
                 site: site(h.line),
+                last: h.last,
                 title: title.into(),
                 body: lines[h.line as usize - 1..h.last as usize].join("\n"),
                 headings: landmarks,

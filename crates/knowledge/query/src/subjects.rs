@@ -2,7 +2,8 @@
 //! and assignments. A new assignment must be readable on its own.
 
 use crate::model::table::{
-    Area, AreaContents, Entities, Explanations, Opening, Site, Subject, SubjectRegister,
+    spelled, Area, AreaContents, Entities, Explanations, GroundingAnnotation, GroundingSubject,
+    Opening, Site, Subject, SubjectRegister,
 };
 use std::rc::Rc;
 
@@ -13,6 +14,7 @@ pub(crate) struct Row<'a> {
     pub context: Vec<Rc<str>>,
     /// Areas introduce their children. Only subjects supply an assignment body.
     pub body: Option<&'a str>,
+    last: Option<u32>,
     pub area: &'a str,
 }
 
@@ -67,6 +69,7 @@ fn visit<'a, H>(
             site: &area.opening().site,
             context: inherited.clone(),
             body: None,
+            last: None,
             area: area.path(),
         });
         inherited.push(context(area.opening()));
@@ -78,9 +81,104 @@ fn visit<'a, H>(
                 site: &subject.site,
                 context: inherited.clone(),
                 body: Some(&subject.body),
+                last: Some(subject.last),
                 area: area.path(),
             })),
         }
         inherited.pop();
+    }
+}
+
+/// Keep source identity even for a declaration nested inside another
+/// subject. Only explicit, direct premises travel with the explanation.
+/// See `design@knowledge@direct-reliance`.
+#[derive(Clone, Debug)]
+pub(crate) struct GroundingUse {
+    source: String,
+    target: String,
+    title: Option<String>,
+    conditions: Vec<String>,
+}
+
+fn find<'a>(areas: &'a [Area<GroundingSubject>], id: &str) -> Option<&'a GroundingSubject> {
+    areas.iter().find_map(|area| match area.contents() {
+        AreaContents::Subareas(children) => find(children, id),
+        AreaContents::Subjects(subjects) => subjects.iter().find(|s| s.id == id),
+    })
+}
+
+pub(crate) fn grounding(
+    entities: &Entities,
+    anchor: &str,
+    register: &str,
+    row: &Row<'_>,
+) -> Vec<GroundingUse> {
+    let Some(inspection) = entities.subjects(anchor, register) else {
+        return vec![];
+    };
+    let Some(last) = row.last else { return vec![] };
+    inspection
+        .dependencies
+        .items
+        .iter()
+        .filter(|claim| {
+            claim.target.0.name() == "grounding"
+                && claim.site.file == row.site.file
+                && (row.site.line..=last).contains(&claim.site.line)
+        })
+        .map(|claim| {
+            let (kind, owner, id) = &claim.source;
+            let source = spelled(kind.name(), owner, id);
+            let (_, component, finding) = &claim.target;
+            let target = spelled("grounding", component, finding);
+            let subject = entities
+                .subjects(component, "grounding")
+                .and_then(|i| i.register.as_ref().ok())
+                .and_then(|r| match r {
+                    Explanations::Grounding(g) => find(g.areas(), finding),
+                    _ => None,
+                });
+            GroundingUse {
+                source,
+                target,
+                title: subject.map(|s| s.title.clone()),
+                conditions: subject
+                    .into_iter()
+                    .flat_map(|s| &s.headings)
+                    .filter(|h| h.annotation == GroundingAnnotation::Applicability)
+                    .map(|h| h.title.clone())
+                    .collect(),
+            }
+        })
+        .collect()
+}
+
+pub(crate) fn append_grounding<'a>(
+    text: &mut String,
+    uses: impl Iterator<Item = &'a GroundingUse>,
+) {
+    let mut groups = std::collections::BTreeMap::new();
+    for usage in uses {
+        let (_, sources) = groups
+            .entry(&usage.target)
+            .or_insert_with(|| (usage, Vec::new()));
+        sources.push(format!("`{}`", usage.source));
+    }
+    if groups.is_empty() {
+        return;
+    }
+    text.push_str("\n\nDirect grounding premises\n");
+    for (target, (usage, sources)) in groups {
+        let title = usage
+            .title
+            .as_deref()
+            .unwrap_or("Unavailable. Check the citation and the target register.");
+        text.push_str(&format!(
+            "\n- {title} — `{target}`\n  Used by {}\n",
+            sources.join(", ")
+        ));
+        for condition in &usage.conditions {
+            text.push_str(&format!("  - Applicability — {condition}\n"));
+        }
     }
 }

@@ -79,6 +79,7 @@ struct Item {
     body: String,
     /// Shared introductions from register through group, in nesting order.
     context: Vec<Rc<str>>,
+    grounding: Vec<crate::subjects::GroundingUse>,
 }
 
 /// Select observed subjects before relying on identity. An absent slug
@@ -166,6 +167,7 @@ fn design_items(
                         site: subject.site,
                         body: subject.body,
                         context: group_context.clone(),
+                        grounding: vec![],
                     });
                 }
             }
@@ -223,6 +225,7 @@ fn select(
                     subject: Some(row.area.into()),
                     site: row.site.clone(),
                     body: body.into(),
+                    grounding: crate::subjects::grounding(&entities, &a.name, register, &row),
                     context: row.context,
                 });
             }
@@ -259,6 +262,7 @@ fn select(
                     site: r.site,
                     body: r.body,
                     context: vec![],
+                    grounding: vec![],
                 }
             })
             .filter(|i| subject.is_none_or(|s| i.subject.as_deref() == Some(s)))
@@ -366,6 +370,7 @@ fn render(items: &[Item], number: usize, count: usize) -> Partition {
             collection.push('\n');
         }
     }
+    crate::subjects::append_grounding(&mut collection, items.iter().flat_map(|i| &i.grounding));
     let noun = if items.len() == 1 { "entry" } else { "entries" };
     let inventory = format!(
         "Partition {number} of {count}: {} {noun}, {bytes} bytes in entries, {} bytes in collection\n\n{rows}",
@@ -474,6 +479,34 @@ mod tests {
         assert!(read(None)
             .unwrap_err()
             .contains("other/docs/surveys/README.md"));
+    }
+
+    #[test]
+    fn each_reader_gets_direct_conditions_once_and_can_see_a_missing_premise() {
+        let docs = [
+            ("docs/grounding/README.md", "# Map\n- `grounding-area@a-project@time`"),
+            ("docs/grounding/time.md", "# Timing\n## Drift `subject:clock-drift`\n### Method\n- `relies-on` `grounding@other@clock-model`\n## Lag `subject:clock-lag`\n### Comparison\n- `relies-on` `grounding@other@clock-model`\n- `relies-on` `grounding@other@lost-finding`"),
+            ("other/docs/grounding/README.md", "# Map\n- `grounding-area@other@trial`"),
+            ("other/docs/grounding/trial.md", "# Trial\n## Sampling `subject:clock-model`\n### Only in winter `tag:applicability`\n- `relies-on` `grounding@other@transitive-target`"),
+        ];
+        let items = select_over(&docs, "grounding", Some("a-project"), None).unwrap();
+        for slice in [&items[..], &items[..1], &items[1..]] {
+            let text = render(slice, 1, 1).collection;
+            let details = text.split_once("Direct grounding premises").unwrap().1;
+            assert_eq!(details.matches("Only in winter").count(), 1);
+            assert!(details.contains("Sampling"));
+            assert!(!details.contains("transitive-target"));
+            for item in &items {
+                assert_eq!(
+                    details.contains(&item.reference),
+                    slice.iter().any(|s| s.reference == item.reference)
+                );
+            }
+            assert_eq!(
+                details.contains("Unavailable"),
+                details.contains("clock-lag")
+            );
+        }
     }
 
     const MANIFEST: &str = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\

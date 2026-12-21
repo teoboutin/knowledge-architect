@@ -653,9 +653,10 @@ The recursive inspection now records direct claims and diagnoses
 structural mistakes. A test assigns a reliance under an assumption's
 own subsection to the assumption, then the same premise under its
 sibling to the design subject. A grounding subject can name a premise
-in a different register before its target resolves. The current design
-home still uses its final lists. Connecting the new edges to lookup,
-partitions and the migration of design remains ahead.
+in a different register before its target resolves. Individual lookup and partitions with bodies now include the direct
+grounding premises of grounding subjects. Design still uses final
+lists. Switch its sources and the remaining cross-register queries
+when migrating the design homes.
 
 #### Comparing definition sites before switching readers
 

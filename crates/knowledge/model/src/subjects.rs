@@ -101,6 +101,8 @@ pub struct Subject<H> {
     pub id: String,
     /// Heading location.
     pub site: Site,
+    /// Inclusive section boundary in the original document.
+    pub last: u32,
     /// Display title without the subject marker.
     pub title: String,
     /// Complete authored section, including the heading.
