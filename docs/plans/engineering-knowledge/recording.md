@@ -588,7 +588,8 @@ the change. It can also cause a contributor to treat a successful rename
 as completion of the whole task. These are possibilities to design for.
 We have no observation of agents using this proposed command.
 
-For our own agent-facing tools, consider a local principle. Ask what
+Q1029–1030. Keep `principle@preserve-opportunities-for-judgement`
+for both agent-facing tools and changes to methods. Ask what
 question an agent might reasonably think a successful result settled.
 Compare that with what the operation establishes. If the difference
 matters, decide where to make the remaining judgement apparent and
@@ -597,13 +598,26 @@ could group affected passages by the claims that cite the entry.
 The method can teach how to check those claims. A routine confirmation
 would provide little evidence that any claim was examined.
 
-Make the responsibility explicit in the recording method. On an edit,
+The recording method now opens with the responsibility. On an edit,
 preserve the soundness of the knowledge that uses what changed. A
 pure spelling correction may leave no inference in doubt. A change
 from a commitment to advice may undermine claims even with no change
 of identifier. Read the affected arguments across component boundaries.
 The current section on changes of meaning already teaches how to do it.
 Revisit the remaining local declaration when shared guidance is ready.
+
+#### Where to examine consequences
+
+Proposal for discussion. Separate discovering uses, judging their
+continued validity, maintaining the account and challenging the result
+independently. Try those questions during an ordinary change before
+introducing a new activity. For a retrospective investigation, entry
+may be through an apparently sound passage that contradicts a much
+older decision. A reader needs a way to follow the same question
+independently of a current proposal.
+
+Q1031. Recommending a gate is an ordinary design choice. Keep the
+specific decisions in `design@gates@recommended-gate-list`.
 
 #### A citation can keep its destination and lose its authority
 

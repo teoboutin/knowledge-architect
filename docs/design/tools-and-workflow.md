@@ -293,6 +293,41 @@ Changes to the intended audience and conditions of support need the owner's
 direction. A new means of meeting an existing requirement can be decided on
 technical grounds.
 
+### What can an agent overlook when a task becomes easier? `##attention-after-automation`
+
+#### A tool can do exactly what it promises
+
+A contributor repairing references by hand has repeated occasions
+to notice what their authors inferred. Automating the edits could
+free attention for examining those inferences. It could also leave
+the contributor with no occasion to see them. An agent entering a
+project for the first time may know the operation only through our
+instructions and the answer the command returns.
+
+Consider replacing an owner commitment with advice. A tool could
+correctly redirect every citation while a passage elsewhere still
+claims the project owes a particular feature. We encountered the
+mistaken inference in `design@methodology@maintaining-affected-knowledge`.
+The example illustrates what an automatic rename could hide. It
+also occurred without such a tool.
+
+#### What should survive simplification?
+
+Compare three questions when designing the operation and its guidance.
+
+| Question | What the answer helps us design |
+| --- | --- |
+| Did the operation cover its stated scope? | Make skipped files and incomplete results visible. |
+| What conclusion does the result support? | Describe what changed precisely enough that a caller can judge what remains uncertain. |
+| What might the caller no longer think to examine? | Provide an occasion and a route to examine it. A preview could group incoming references by the explanations that contain them. |
+
+The same risk arises when shortening a method. Removing a requirement
+to list every affected entry can save considerable work. If the list
+was the only prompt to look beyond edited files, teach the contributor
+how to recognise a change with wider consequences. Asking for an
+acknowledgement would tell a reviewer little about which consequences
+the author missed.
+
 ### Reserve publication and irreversible actions separately from ordinary integration `##owner-reservations`
 
 For this repository the owner permits feature pushes and integration after
