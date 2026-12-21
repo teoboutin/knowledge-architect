@@ -11,8 +11,10 @@
 //! refuses to run outside one instead of guessing a root from its own location.
 //!
 //! **Built-in and project registers.** Every component carries `design`, `grounding`
-//! and `issue`, and `goal`, `principle` and `assumption` are
-//! the root's alone, so a project neither adds nor removes them; `plan` and `item` describe plans and named headings, carried by the plan anchors,
+//! and `issue`. Only the root carries the `goal` register. Components can declare
+//! principles and operating assumptions in their design subjects. These declarations
+//! have project-wide identities, as explained in `design@model@foundations-read-typed`.
+//! The `plan` and `item` registers describe plans and named headings carried by plan anchors,
 //! which the tool constructs at [`PLANS_DIR`]. `[registers.<name>]` declares further ones, and
 //! `[locations.<name>]` names a directory that carries a subset of them. The argument is
 //! `design@model@registers-are-declared`, and for `goal`

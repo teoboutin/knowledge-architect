@@ -14,14 +14,16 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-### Recover the shared design · Q1294–1295
+### Recover the shared design · Q1294–1299
 
 The [structural migration](recording.md) is complete. Principles and
 operating assumptions live in design subjects. The two generated
 collections give readers a way to consult them together.
 
-Start with the [proposed areas and first historical case](recording.md#which-questions-bring-readers-to-knowledge).
-Work through project knowledge, then methodological knowledge. Follow
+Start with the [initial areas and first historical case](recording.md#which-questions-bring-readers-to-knowledge).
+Foundations now covers authority and discovery. Check how contributors
+and reviewers return to the declarations during the Methodology pass.
+Continue with the remaining project knowledge, then methodological knowledge. Follow
 the consequences into Methodology, Model, Check and Query. Reconsider
 the divisions as we recover the problems behind each choice.
 
