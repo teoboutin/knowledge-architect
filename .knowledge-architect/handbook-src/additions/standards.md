@@ -1,1 +1,0 @@
-For direct readers and managed review alike, include .knowledge-architect/guide.md in project standards. On a release branch also follow .knowledge-architect/release.md for the additional changelog axis, its standards and the comparison from the previous release tag.

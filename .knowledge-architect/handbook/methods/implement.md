@@ -304,15 +304,19 @@ supports. Who would notice it, and how? Consider whether the design
 can rule it out by construction. Look at what existing checks would
 already catch.
 
-| Question | Example |
-| --- | --- |
-| What would settle today's question? | To check that you added a catalogue entry, inspect the declaration and open the page where the reader should see it. |
-| What should we protect through future changes? | An edit to the assembler could drop every project addition. Try generating a page with a distinctive addition and checking that it reaches the intended reader. |
+- **What would settle today's question?** Follow the change to the
+  result someone uses. If you change a configured value, check it
+  against its source and trace the decisions that use it.
+- **What deserves lasting protection?** Imagine the next contributor
+  changing the implementation without remembering today's discussion.
+  Which mistakes should a test expose? Which details should remain
+  free to change?
 
-Imagine the next contributor changing the implementation without
-remembering today's discussion. What should they be free to change?
-A test that repeats the spelling of a declaration can resist a harmless
-rename while missing a defect in the assembler.
+If you deliberately change observable behaviour and every existing
+test still passes, ask what those tests would notice. A test can
+correctly check a rule for any configured value and accept a mistake
+in the value itself. See [test oracles](../references/oracles.md)
+for how to check each independently.
 
 ### Could the test pass with the mistake present?
 
@@ -333,10 +337,11 @@ did it accept the result? Adding the reported input alone can leave
 the original blind spot intact.
 
 When adding a test, check that it reaches the relevant path and
-would fail for the intended reason. Try a known bad result if you
-can supply one directly. When you doubt whether the test would
-notice a mistake inside the implementation, try introducing that
-mistake temporarily. This is **targeted mutation**.
+would fail for the intended reason. Following the input through to
+the assertion can be enough. You can also try a known bad result.
+If you still doubt whether the test would notice a mistake inside
+the implementation, try introducing that mistake temporarily.
+This is **targeted mutation**.
 
 Before mutating a build input, ask whether the experiment can
 change the tool running it or leave the original setting in effect.

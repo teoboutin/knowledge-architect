@@ -309,7 +309,3 @@ the underlying design, the standard being applied or the scope of
 the repair. When the scrutiny still covers the result, rely on it.
 Follow [Contribute](../methods/contribute.md) and any project
 requirements for integration.
-
-## Project addition · standards
-
-For direct readers and managed review alike, include .knowledge-architect/guide.md in project standards. On a release branch also follow .knowledge-architect/release.md for the additional changelog axis, its standards and the comparison from the previous release tag.

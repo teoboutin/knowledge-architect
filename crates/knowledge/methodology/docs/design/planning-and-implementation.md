@@ -622,6 +622,22 @@ future maintainer needs. Inspecting the assembled page can settle
 today's addition. Exercising the assembly mechanism with a recognisable
 addition can protect later changes without fixing the wording in place.
 
+#### When a passing suite deserves another look
+
+A contributor confident in a passing suite may never act on advice
+to try a mutation when in doubt. A deliberate behaviour change that
+leaves the suite green gives the contributor something to investigate.
+The difference can be intentional and free to vary.
+
+In a trial, tests of a threshold comparison passed after restoring
+the wrong sensor limit. The test with expectations drawn from the
+sensor specification failed. Tests of the rule can legitimately
+follow the configured value through recalibration. That dependence
+also makes them poor evidence for the value itself. Teach the
+distinction in Implementation and work through it in Test Oracles.
+Requiring a mutation for either question would overlook cases where
+the assertion and its inputs already settle it.
+
 #### Sensitivity depends on the experiment
 
 A test can miss a defect because its driver never exercises it, the
