@@ -649,8 +649,11 @@ procedure when introducing replacements.
 After independent review, confirm the owner has authorised integration.
 Take turns integrating into the principal checkout. Check that the
 reviewed revision includes current main and that the verification
-still applies. If main has advanced past your base, bring the branch
-up to date and reassess the combined result.
+still applies. If another session integrated first and your branch
+lacks its changes, rebase your feature branch onto local main in your
+own worktree. Reassess the combined result and repeat affected checks
+and review before trying again. Other sessions can integrate while you
+prepare. Check main again when ready.
 
 From the clean principal checkout on main, fast-forward to the verified
 revision with git merge --ff-only. If the project publishes main, push
