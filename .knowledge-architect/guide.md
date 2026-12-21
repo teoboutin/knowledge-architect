@@ -108,14 +108,13 @@ any other file no ignore rule covers, per `design@gates@the-clean-gate`.
 `cargo klarch` runs the checker built from this checkout, in release mode. A single gate is still
 run by hand when that is cheaper, by its command in the table "The gates, in cost order" of
 `path@xtask@README.md`, read there before relying on one; `cargo klarch` stands for the
-`cargo run` of its `check` and `commits` rows, the `doc` row gives the documentation build with the
+`cargo run` of its `check` row, the `doc` row gives the documentation build with the
 variable that denies its warnings, and the `clippy-x86_64-pc-windows-gnu` row clippy for Windows with
 its variables. The others:
 
 ```sh
 cargo fmt --all --check
 cargo klarch check
-cargo klarch commits origin/main..HEAD
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace --no-fail-fast
 ```
@@ -131,9 +130,10 @@ would run the same suite recursively.
 Check changes to CI or delivered instructions directly. Passing the Rust
 suite alone cannot establish what a workflow runs or a reader receives.
 
-When a checker change could reject earlier commits, prepare the tree first.
-Combine mutually dependent changes in a passing commit and check the whole
-branch with the checker at its tip.
+Run `cargo klarch commits` after each commit, while it is still HEAD.
+This checks that commit's tree and message before pushing. The gates
+omit the range check because the checker itself evolves on a branch.
+See `design@xtask@checking-contribution-history`.
 
 ## Working on the workflow
 
@@ -184,6 +184,14 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   own, or behind `&&` on the bare check. A push after `;`, or after a check whose output went
   through a pipe in a shell without `pipefail`, runs whatever the check found. Its home is
   `design@knowledge-architect@push-after-the-commits-check`.
+- **Recheck rewritten commits before pushing.** After a rebase use
+  `cargo klarch commits origin/main..HEAD`. After a smaller rewrite use
+  `cargo klarch commits <last-unchanged-commit>..HEAD`. Checking only HEAD
+  misses earlier messages whose references broke on the new base.
+  If checker changes make the range incompatible, check each affected
+  span in a checkout at its last revision with that revision’s checker.
+  Resolve actual findings before pushing. Keep the current tree clean
+  and follow point 2 when revising history.
 - **The branch writes its changelog entries**, in the `Next release` section of the CHANGELOG.md
   of each crate under crates/ whose interface a consumer meets the change through, per
   `design@knowledge-architect@the-branch-writes-its-changelog-entries`; `cargo klarch check` judges

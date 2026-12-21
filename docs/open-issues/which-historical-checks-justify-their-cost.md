@@ -37,6 +37,6 @@ historical contracts and checking every tree in full. Account for what a message
 needs to read from each tree and its parent. Decide the default, whether a project can choose
 another policy and what the command, gates and CI should promise. Record the reasons.
 
-For the workflow refactor, first try to keep the range passing with reasonable consolidation.
-If that requires disproportionate work that will be discarded, revisit the integration rule
-for that branch separately. This question leaves the present gate in force.
+This repository omits the range gate under
+`design@xtask@checking-contribution-history`. That local decision leaves
+the consumer default open for investigation.

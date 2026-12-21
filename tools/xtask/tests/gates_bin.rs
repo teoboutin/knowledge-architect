@@ -255,11 +255,6 @@ fn locked_reaches_every_gate_that_resolves_dependencies() {
         log("check")
     );
     assert!(
-        log("commits").contains("--locked -- commits"),
-        "{}",
-        log("commits")
-    );
-    assert!(
         log("clippy").contains("--locked -- -D warnings"),
         "{}",
         log("clippy")
@@ -313,12 +308,12 @@ fn ci_reaches_every_gate() {
     };
     let (status, stdout, _) = gates_output_with(project, "", &["--ci"], &[]);
     assert!(status.success(), "{stdout}");
-    for gate in ["fmt", "check", "commits", "clippy", "doc", "test"] {
+    for gate in ["fmt", "check", "clippy", "doc", "test"] {
         assert!(log(gate).contains("ci=[1]"), "{}", log(gate));
     }
     let (status, stdout, _) = gates_output_with(project, "", &[], &[]);
     assert!(status.success(), "{stdout}");
-    for gate in ["fmt", "check", "commits", "clippy", "doc", "test"] {
+    for gate in ["fmt", "check", "clippy", "doc", "test"] {
         assert!(log(gate).contains("ci=[]"), "{}", log(gate));
     }
 }
