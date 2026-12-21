@@ -764,6 +764,47 @@ awaiting implementation would need a way to identify them. A reader
 opening one principle can already receive a precise local qualification.
 Neither use establishes that every subject needs one state.
 
+#### Agreed direction · Q1335–1337
+
+A project may merge an established design before implementing it.
+The agreement can already govern other work without anyone undertaking
+to complete the implementation. No accompanying issue or plan is required
+solely because the design runs ahead of the software.
+
+| Independent question | What readers need |
+| --- | --- |
+| Design commitment | Which choices should new work respect, and why? |
+| Implementation state | Which parts can a caller use today, and under which conditions? |
+| Work commitment | Has anyone undertaken to deliver the rest? Is any other work waiting for it? |
+
+Preserve present behaviour alongside the agreed change wherever someone
+could mistake one for the other. Keep proposals distinguishable from
+settled direction. An inventory would help discover agreed changes that
+existing implementations have yet to adopt. Its shape and use remain open.
+
+#### Candidate inventory for discussion
+
+Try selecting marked passages within design subjects. A candidate
+`tag:implementation-gap` would identify an agreed expectation that
+the current implementation does not yet meet in the respects described.
+It would convey no deadline, priority, defect judgement or promise of
+delivery. A missing mark would establish nothing about completeness.
+
+Try this reading against two live cases. The exploration principle
+already governs new readers while some existing readers still answer
+from incomplete inputs. Custom subjects already exist, but cannot yet
+carry warnings or be named as reliance targets. The latter direction
+is recorded in an issue. The choice of project-specific metadata remains
+open. Do not let a single label turn all of these into settled changes.
+
+Start with an outline grouped by component and subject. Show the complete
+subject citation and the matching headings in context. Try composing each
+heading so it names the missing behaviour even when read in the outline.
+Open the subject to evaluate the consequences. When only part lands,
+narrow the explanation to what remains. When the direction changes,
+revisit the argument and any dependent work before retiring the mark.
+Removing a mark alone cannot tell a reviewer what happened.
+
 ### Later divisions to try
 
 For methodological knowledge, try following a lesson from experience
