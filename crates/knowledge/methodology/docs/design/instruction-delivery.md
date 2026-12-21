@@ -41,6 +41,20 @@ the whole document if the markers disappeared. After adoption the entire
 generated directory belongs to the publisher so it can retire obsolete
 paths.
 
+#### Which revision should a review example name?
+
+A new repository can have a local main and no remote. A preview
+against origin/main then fails before the contributor sees the
+assignment. Generate the comparison argument from the manifest base
+alongside the project command. Where the declaration is absent, use
+main in the example because setup creates that branch. Keep the
+choice of an earlier checkpoint visible for intermediate reviews.
+
+A comparison revision can name a remote-tracking ref. Procedures for
+starting work and advancing a local branch have their own reasons
+to name a local ref. Stripping a prefix would also misinterpret a
+local branch whose name contains a slash.
+
 #### Which parts should reach an assigned reader?
 
 A reviewer needs the intended use and standards of the project. An
@@ -184,6 +198,11 @@ cannot distinguish editing a comment from altering a test. Local file
 standards still apply. Keep a route from Contribute to the repair
 guidance because an integration conflict can turn into a code change
 after the contributor has finished implementation.
+
+The catalogue in a worker role can tell someone that a method exists.
+It gives no assurance that they will open the chapter containing a
+project addition. Trace the reader’s route to the actual instruction
+before relying on that addition or copying its contents into the role.
 
 The catalogue alone can miss someone who has already begun work.
 See `design@knowledge@methods-together`. At the close of design,
@@ -493,6 +512,15 @@ Someone writing a method needs the relationship between grouping and
 applicability directly, as explained in
 `design@knowledge@presentation-and-meaning`.
 
+#### Can the reader diagnose the failure in the example?
+
+Try the failure the instruction is meant to explain. In handbook
+generation, a missing edit can survive a check of the source declaration.
+A declared fragment can have no page that includes it. Editing a
+published page directly can lose the edit during the very operation
+intended to verify it. Put that warning before generation and follow
+the text through inclusion to the page the reader receives.
+
 #### What might a reader generalise from an example?
 
 An author who illustrates light verification with a catalogue entry
@@ -509,10 +537,43 @@ every trial increases reading cost and can suggest a closed list of
 solutions. A familiar operation may need only its deciding condition.
 
 A worked case earns space when a difficult distinction or construction
-would otherwise remain obscure. Reusing the setting can save explanation
-when each step builds on the last. Scattering the same setting through
-a chapter can also invite readers to import a premise that no longer
-holds. Keep connected steps together or give the local premise again.
+would otherwise remain obscure. A reader who recognises the setting
+may also carry forward a premise the author has silently changed.
+Examine the relationship between passages before deciding which to keep.
+
+| What returns? | What a reader can reasonably infer | How to examine it |
+| --- | --- | --- |
+| One continuing case | Earlier facts and choices still hold. | Follow them through the later passage. Explain what changed if the conclusion now differs. |
+| A familiar setting | A familiar detail might still determine the answer. | Supply the deciding premise locally. Someone examining an imported copy may still need to find out what the original export contained. |
+| The same lesson | There is a further difficulty to work through. | Try removing the illustration. What would the reader have to work out that the first encounter left unexplained? |
+
+The difference matters when a repeated solution starts to look like
+a general obligation. A project migrating its own documents can decide
+to repair them by hand. A team shipping a file writer to people who
+install readers separately may need a transition period. Presenting the
+second situation as the next step of the first gives the local project
+a compatibility problem it may never face.
+
+#### When repairs to examples keep recurring `tag:warning`
+
+A case can teach its author something worth keeping even when publishing
+the case adds little for the reader. Each published example also commits
+us to keeping its facts correct and making clear where its conclusion
+applies. An invented setting leaves room for indefinitely many extra
+conditions that would change the answer.
+
+Watch for successive reviews spending more effort qualifying examples
+while the teaching stays the same. Reconsider how often we use examples
+across the handbook if that pattern recurs. Try giving the deciding
+condition directly. Keep the worked case with the design or investigation
+when it explains how we learnt the lesson.
+
+Ask whether the objection changes what a reader could reasonably do
+in the situation described. A short list of review assignments can
+look complete and silently excuse transcript review for a small change.
+Restore the governing condition there. If the objection needs a new
+premise outside the stated scope, extending the story to cover it can
+obscure the very distinction the reader needs.
 
 #### How can an author practise leaving a choice open?
 

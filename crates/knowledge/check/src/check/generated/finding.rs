@@ -49,8 +49,9 @@ pub enum GeneratedRepair {
     /// A file an extension generates: the action the extension gave in
     /// [`Generated::action`](crate::extension::Generated), as it gave it.
     Extension(&'static str),
-    /// A file-register index, or an assembled changelog that the writers replace: `index`, in the
-    /// form the tree judged takes.
+    /// The generated root introduction or a page of the handbook.
+    Handbook,
+    /// An assembled changelog the writer can replace.
     Index,
     /// An assembled changelog that the writers refuse to replace, one with no generated header or
     /// not text: the file moved away, then `index`.
@@ -62,13 +63,31 @@ impl GeneratedRepair {
     fn text(&self, context: &RenderContext) -> String {
         match self {
             GeneratedRepair::Extension(action) => (*action).to_string(),
-            GeneratedRepair::Index => super::index_repair(context),
+            GeneratedRepair::Index | GeneratedRepair::Handbook => super::index_repair(context),
             GeneratedRepair::MoveAwayThenIndex => format!(
                 "move the file away, or set `[changelog] assembled` to another path, then {}: \
                  a file without the generated header is not this tool's to replace",
                 super::index_repair(context)
             ),
         }
+    }
+
+    // See `design@check@index-takes-no-dry-run`. Only an existing output
+    // can contain a direct edit. Keep missing-file instructions short.
+    fn replacing(&self, context: &RenderContext) -> String {
+        let action = self.text(context);
+        if !matches!(self, Self::Handbook) {
+            return action;
+        }
+        let stage = if matches!(context.judged, super::Judged::Index) {
+            " and stage the source changes"
+        } else {
+            ""
+        };
+        format!(
+            "regeneration discards direct edits. Transfer any you want to keep to `{}/`{stage}, then {action}",
+            crate::model::handbook::SOURCE
+        )
     }
 }
 
@@ -90,7 +109,7 @@ impl GeneratedFinding {
             ),
             GeneratedFinding::Retired => (
                 "this file no longer belongs to the handbook edition".into(),
-                super::index_repair(context),
+                GeneratedRepair::Handbook.replacing(context),
             ),
             GeneratedFinding::Handbook(reason) => {
                 ("cannot assemble the handbook".into(), reason.clone())
@@ -101,7 +120,7 @@ impl GeneratedFinding {
             ),
             GeneratedFinding::Unreadable { repair } => (
                 "the generated file cannot be read as UTF-8 text".to_string(),
-                repair.text(context),
+                repair.replacing(context),
             ),
             GeneratedFinding::Directory { repair } => (
                 "a directory stands where the generated file belongs".to_string(),
@@ -109,7 +128,7 @@ impl GeneratedFinding {
             ),
             GeneratedFinding::OutOfDate { repair } => (
                 "the generated file is out of date".to_string(),
-                repair.text(context),
+                repair.replacing(context),
             ),
         }
     }

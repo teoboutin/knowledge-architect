@@ -88,6 +88,48 @@ approval. Pause dependent work and reopen the affected choice. Obtain
 a new ruling where the owner's intent or a reservation is at stake.
 Timing alone changes neither discretion nor authority.
 
+### What can a contributor repair along the way? `##incidental-repairs`
+
+#### Small discoveries can disappear between tasks
+
+The owner saw agents mention a small defect in passing, judge it too
+minor for an issue and leave it unfixed. A future contributor had to
+find it again. A false statement left in documentation can do more
+harm still. Another session may accept it as a premise for a decision.
+
+Make straightforward corrections when the evidence is readily
+available. When the discrepancy merits attention but the right answer
+is unclear, preserve the observation without demanding a diagnosis.
+An inventory of everything encountered would spend attention even on
+discoveries nobody needs to recover.
+
+#### What can a reviewer establish from the diff?
+
+The v0.12.0 primer, “Something met outside the task”, used a diff
+that explained its own correctness as a test for incidental repairs.
+It also excluded any change in behaviour, decisions or test outcomes.
+A nearby authoritative source can make a correction just as easy to
+check as a self-contained diff. A test can start passing precisely
+because the correction restored the established behaviour. Conversely,
+one word can change what a project promises while every test stays
+green. Keep the question about evidence separate from the question
+of authority.
+
+#### What belongs in this contribution?
+
+An error that undermines the requested result needs attention even
+when it lies in another component. Explicit limits on the assignment
+still hold. A separate repair can be well understood yet delay the
+work or make its review harder. Weigh those consequences and preserve
+a worthwhile discovery for later when handling it now would cost too
+much. Use `design@methodology@fork-choice-in-weak-form` to decide
+when a choice needs the owner.
+
+Put this distinction alongside changing activities in the main
+session's introduction. A direction to read a method before editing
+code can otherwise sound like permission to undertake the edit.
+A worker's assignment still determines what the worker may change.
+
 ### Let the investigation determine how many alternatives to consider `##structure-the-flow`
 
 #### Give proposals the same opportunity to improve

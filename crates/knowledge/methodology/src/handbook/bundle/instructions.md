@@ -48,6 +48,18 @@ When a passage disappears, try using the remaining material without
 supplying what you remember from the original. Look for a condition,
 reason or example that made the advice usable.
 
+%% See `design@knowledge@learning-from-our-own-use`.
+### Who can act without asking?
+
+Compare the earlier and proposed instructions for the same reader.
+Try an action just outside the original permission. Did a condition
+disappear that would now let the reader proceed? Try one just inside.
+Would the reader now have to stop or seek approval?
+
+If the answer changes, identify the action and the affected reader.
+Check what authorised the change. A deliberate revision of the
+permission can be the purpose of the edit.
+
 ### Try the next decision
 
 Start with a task the intended reader faces.

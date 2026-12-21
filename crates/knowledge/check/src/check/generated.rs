@@ -1,5 +1,4 @@
-//! The generated files are current: each extension's and the assembled
-//! changelog.
+//! Check the handbook, extension outputs and assembled changelog for drift.
 //!
 //! A generated file that drifts is worse than no generated file: thaum's `bumping-rules` skill
 //! calls the rule index, which thaum's rules extension generates, *the work list* for a
@@ -25,7 +24,7 @@ use crate::Finding;
 
 use super::{Inputs, Judged};
 
-/// Compare the extension outputs and the assembled changelog.
+/// Compare the handbook, extension outputs and assembled changelog.
 pub(crate) fn check(
     model: &Model,
     manifest: &Manifest,
@@ -101,7 +100,7 @@ pub(crate) fn check(
                             &path,
                             &text,
                             inputs,
-                            GeneratedRepair::Index,
+                            GeneratedRepair::Handbook,
                             true,
                             &mut findings,
                         );

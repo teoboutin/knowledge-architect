@@ -345,7 +345,7 @@ fn check_fix_rewrites_a_stale_generated_file_and_the_run_passes() {
         found,
         vec![Finding::from(Found {
             kind: GeneratedFinding::OutOfDate {
-                repair: GeneratedRepair::Index
+                repair: GeneratedRepair::Handbook
             },
             source: Some(Source::file(PathBuf::from(FIX_PAGE), Some(Region::line(1)))),
             fix: Some(Fix::Write {
@@ -354,7 +354,11 @@ fn check_fix_rewrites_a_stale_generated_file_and_the_run_passes() {
             }),
         })]
     );
-    assert_eq!(found[0].texts(&context).1, "run `klarch generate`");
+    let advice = found[0].texts(&context).1;
+    let (_, command) = advice
+        .split_once(".knowledge-architect/handbook-src/")
+        .expect("show where to preserve direct edits before regeneration");
+    assert!(command.ends_with("run `klarch generate`"), "{advice}");
 }
 
 /// The claim: the stale file's action names the command the project declares, not the
@@ -387,13 +391,16 @@ fn the_stale_file_action_names_the_declared_command() {
         without_fix(stale),
         Finding::from(Found::at(
             GeneratedFinding::OutOfDate {
-                repair: GeneratedRepair::Index
+                repair: GeneratedRepair::Handbook
             },
             FIX_PAGE,
             1
         ))
     );
-    assert_eq!(stale.texts(&context).1, "run `probe klarch generate`");
+    assert!(stale
+        .texts(&context)
+        .1
+        .ends_with("run `probe klarch generate`"));
 }
 
 /// The claim: a finding of phases 1 to 3 stops a `--fix` run before any generated file is

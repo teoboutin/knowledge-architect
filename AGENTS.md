@@ -161,12 +161,31 @@ designing a change you may continue investigating and start recording
 what you have learned.
 
 When the work changes, check which methods and project standards
-now apply. For example, while correcting a page of documentation,
-you might find a defect in the project's generator. Before editing
-that code, read [Implementation](.knowledge-architect/handbook/methods/implement.md)
-and the project's development standards.
-Look for specialised project methods in the list below. Reuse
-complete, current instructions already in context.
+now apply. If a documentation repair leads you to change code,
+read [Implementation](.knowledge-architect/handbook/methods/implement.md) and the project's
+development standards before editing it. Look for specialised project
+methods below. Reuse complete, current instructions already in context.
+
+### When you notice another problem
+
+Respect explicit limits on the assignment. Would leaving the problem
+alone undermine the requested result or a premise it depends on?
+If so, address it as part of the work. Raise any conflict with the
+assignment before proceeding with the affected part.
+
+You may make an incidental repair when the intended result is clear,
+you can verify the correction and its consequences with proportionate
+effort, and no consequential choice needs the owner's participation.
+Consider the extra risk, delay and review effort before including it.
+
+Correct a false statement you encounter when the evidence readily
+establishes what it should say. Could a reviewer see why from the
+diff or a nearby source? If the code and a documented promise disagree,
+establish which needs correction before changing either.
+
+If a worthwhile discovery remains unresolved, [record it](.knowledge-architect/handbook/methods/record.md#track-unfinished-work)
+where someone can pursue it. An observation issue can preserve what
+you found while the cause and remedy are still open.
 
 ## Before editing
 
@@ -272,7 +291,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 - [architecture](.knowledge-architect/handbook/references/architecture.md) — Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose.
 - [audit](.knowledge-architect/handbook/references/audit.md) — Use when accumulated changes may have hidden a constraint, left misleading explanations or caused a recurring problem.
 - [foundations](.knowledge-architect/handbook/references/foundations.md) — Use when starting a project, changing direction or questioning a goal, principle or operating assumption.
-- [handbook](.knowledge-architect/handbook/references/handbook.md) — Use when deciding what a newcomer needs in AGENTS.md, editing handbook sources, configuring additions or publishing an edition.
+- [handbook](.knowledge-architect/handbook/references/handbook.md) — Use before editing AGENTS.md or any handbook page. Both are generated. Find the editable sources, decide what newcomers need, configure additions or publish an edition.
 - [knowledge/design-examples](.knowledge-architect/handbook/references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - [knowledge/grounding](.knowledge-architect/handbook/references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.
 - [knowledge/organisation](.knowledge-architect/handbook/references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.

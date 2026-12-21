@@ -235,6 +235,8 @@ impl Assembly {
 
 /// Generate the whole edition, including the root entry point. The caller
 /// must supply the complete source inventory and reject unreadable files.
+/// The optional comparison revision fills the shell argument in handbook
+/// examples. Without a declaration use the branch created by setup.
 ///
 /// # Errors
 /// A source is missing, malformed, ambiguous or does not expand.
@@ -242,9 +244,11 @@ pub fn assemble(
     bundle: &Sources,
     project: &Sources,
     command: &str,
+    comparison: Option<&str>,
     map: &str,
     discovery_rows: &str,
 ) -> Result<Edition, String> {
+    let comparison = comparison_argument(comparison.unwrap_or("main"));
     let mut assembly = Assembly::default();
     let introduction = assembly
         .add(project, true)
@@ -315,7 +319,7 @@ pub fn assemble(
                     - 1,
             )
         };
-        *text = navigation(text, &base, &destinations, command)
+        *text = navigation(text, &base, &destinations, command, &comparison)
             .map_err(|why| format!("{}: {why}", path.display()))?;
     }
     Ok(edition)
@@ -330,6 +334,19 @@ fn paragraphs(parts: &[&str]) -> String {
         .join("\n\n")
 }
 
+// A Git ref can contain shell punctuation, including dollar signs and
+// single quotes. Keep the revision a single literal argument in previews.
+fn comparison_argument(revision: &str) -> String {
+    if revision
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b"_-./:@%+,=".contains(&b))
+    {
+        revision.to_owned()
+    } else {
+        format!("'{}'", revision.replace('\'', "'\\''"))
+    }
+}
+
 // Source links use a stable scheme because the same fragment may appear
 // at multiple depths. Resolve only in prose, after all destinations exist.
 fn navigation(
@@ -337,6 +354,7 @@ fn navigation(
     base: &str,
     destinations: &BTreeSet<PathBuf>,
     command: &str,
+    comparison: &str,
 ) -> Result<String, String> {
     let mut output = String::new();
     let mut fence = crate::project::Fence::default();
@@ -344,7 +362,9 @@ fn navigation(
         if fence.fenced(line) {
             output.push_str(line);
         } else {
-            let replaced = line.replace("{{command}}", command);
+            let replaced = line
+                .replace("{{command}}", command)
+                .replace("{{base}}", comparison);
             let mut rest = replaced.as_str();
             while let Some((before, after)) = rest.split_once("](handbook:") {
                 let (target, tail) = after

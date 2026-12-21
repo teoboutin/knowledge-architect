@@ -1,0 +1,121 @@
+##### load example pasted in design README
+
+phase 3: 1 finding(s); phase 4 was not judged, because their findings would be computed over a model these leave incomplete
+walk: 11 file(s)
+importer/docs/design/README.md:5  `##compare-loading-runs` is written in the README of the `importer/docs/design` directory home and defines nothing
+    → a slug is defined at the end of a heading at its register's level, inside that register's home; this anchor's heading registers are design at level 3, in `design`; move it there, or delete it
+FAILED: 1 finding above
+
+##### area + design-area bullet
+
+checked: agents, generated, registers, lists, references
+walk: 12 file(s)
+
+registers: 2 component(s), 0 location(s), 10 instance(s), 0 file entry(ies)
+references: 2 entities defined, 1 reference(s), 0 link(s)
+PASSED: no findings
+--- show design@importer@compare-loading-runs
+design@importer@compare-loading-runs  importer/docs/design/comparing.md:3
+
+Reading map — importer/docs/design/README.md
+
+# Comparing runs
+
+### Compare runs from the moment a load is applied `##compare-loading-runs`
+
+An experimenter wants to compare how quickly two samples respond
+to a load. Recording can begin several seconds before loading, and
+that delay varies between runs. Aligning the first readings would
+make identical responses appear to start at different times.
+
+#### Align the display on the load and keep the original timestamps
+
+The comparison view takes the recorded load event in each run as
+time zero. We calculate offsets for display so an investigator can
+still match the original timestamps to an instrument log. A run
+without a load marker remains available on its own clock. We leave
+it out of the comparison and say which marker is missing.
+
+referenced by nothing
+
+##### area + guessed design@ bullet
+
+checked: agents, generated, registers, lists, references
+walk: 12 file(s)
+
+registers: 2 component(s), 0 location(s), 10 instance(s), 0 file entry(ies)
+references: 2 entities defined, 1 reference(s), 0 link(s)
+
+importer/docs/design/README.md:1  the design map is missing `design-area@importer@comparing`
+    → add a bullet starting with `design-area@importer@comparing` in reading order with a description, or convert an existing link with `klarch migration design --apply`
+importer/docs/design/README.md:5  `design@importer@comparing` is referenced and `importer` defines no design `comparing`
+    → define it in the design home of `importer`, or repair the reference
+FAILED: 2 findings above
+
+##### internal heading removed
+
+checked: agents, generated, registers, lists, references
+walk: 12 file(s)
+
+registers: 2 component(s), 0 location(s), 10 instance(s), 0 file entry(ies)
+references: 2 entities defined, 1 reference(s), 0 link(s)
+
+importer/docs/design/comparing.md:3  a design subject has no internal heading
+    → use a level-four to level-six heading to help readers locate a meaningful part of the explanation
+FAILED: 1 finding above
+
+##### issue example
+
+checked: agents, generated, registers, lists, references
+walk: 12 file(s)
+
+registers: 2 component(s), 0 location(s), 10 instance(s), 1 file entry(ies)
+references: 1 entities defined, 0 reference(s), 0 link(s)
+PASSED: no findings
+kind         anchor    id                  title                                      last change
+observation  importer  file-counts-differ  Different file counts for the same commit  -
+
+##### grounding examples
+
+checked: agents, generated, registers, lists, references
+walk: 12 file(s)
+
+registers: 2 component(s), 0 location(s), 10 instance(s), 0 file entry(ies)
+references: 3 entities defined, 2 reference(s), 0 link(s)
+PASSED: no findings
+--- show grounding@importer@station-comparison
+grounding@importer@station-comparison  importer/docs/grounding/instruments.md:18
+
+# Grounding  (importer/docs/grounding/README.md:1)
+
+Investigations, evidence and limits of findings relevant to importer.
+
+# Instruments  (importer/docs/grounding/instruments.md:1)
+
+We captured the live CSV export from a Model L logger running
+firmware 2.4 at one sample per second during a bench test.
+
+## Compare two stations by missed samples `subject:station-comparison`
+
+### Counting gaps
+
+- `relies-on` `grounding@importer@missing-samples`
+  We counted empty fields as missed samples in both live exports.
+
+Direct grounding premises
+
+- How the logger represents a missed sample — `grounding@importer@missing-samples`
+  Used by `grounding@importer@station-comparison`
+  - Applicability — Only the live export was tested
+
+
+referenced by nothing
+
+##### placeholders left unsubstituted
+
+checked: agents, generated, registers, lists, references
+walk: 12 file(s)
+
+registers: 2 component(s), 0 location(s), 10 instance(s), 0 file entry(ies)
+references: 2 entities defined, 1 reference(s), 0 link(s)
+PASSED: no findings
