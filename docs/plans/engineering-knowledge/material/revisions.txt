@@ -52,3 +52,4 @@ c4a8bd70a1c247ff630d4e6c2bfbb768dc48d3fa [knowledge-architect, methodology, plan
 5b3a0ef6dafb97a4d159d8971d10ed092482ba18 [methodology, plans] Organize the methodology register into six design areas
 1b7317dd03fe67c5803821330137654b11d861c0 [methodology, plans] Give readers landmarks within design subjects and across an area
 e4fadd2139e8ccf6be425d2979bfa54386dd008a [plans, methodology, knowledge-architect] Start engineering knowledge work with explicit method triggers
+be59dce54b299e554cef9039baa5a710604096a0 [methodology, plans] Adapt a working plan as trials settle or reopen choices

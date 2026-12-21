@@ -346,7 +346,7 @@ solution becomes obsolete.
 Q1019–1020 allow a project to add one row per custom register kind
 to “Where knowledge goes”. A location in the project map answers where to find a known
 register. A reader deciding how a game should feel may have no reason
-to look for that location. Compare the examples in [recording](recording.md).
+to look for that location. Compare the [custom register examples](recording-foundations.md).
 
 Proposed example for a project that registered its game design under a
 location called game-vision.
