@@ -1,7 +1,8 @@
 # Which examples help a contributor exercise judgement?
 
 Q1208–1209. The agreement covers the examination and preservation of
-useful material. The changes proposed here remain open for discussion.
+useful material. The proposals below describe the edition examined. See the decisions
+below for what we have applied.
 
 Five independent Claude Opus investigators worked from the commit
 “Choose examples for difficult distinctions and check values separately
@@ -192,3 +193,19 @@ Line numbers and links in the reports refer to the investigated tree.
   and [the investigator's script as text](material/examples/record-paste-trial.sh.txt).
   It replaces directories under its argument and assumes the original
   disposable checkout. Reconstruct the fixture in scratch before reuse.
+
+## Decisions applied · Q1210–1213
+
+- **Q1210.** Generate the comparison argument from the manifest base
+  with main as the example when absent. After the change we ran the
+  published preview without launching workers in three repositories.
+  Each comparison resolved, including a declared trunk, an undeclared
+  base with local main and a branch containing shell punctuation.
+- **Q1211.** Keep the three relationships between examples in
+  `design@methodology@teaching-a-method`. They help maintainers
+  recognise when a premise travels between otherwise sound passages.
+- **Q1212.** Planning keeps the local documentation case separate
+  from distributing programs. Discuss whether anyone needs both
+  formats before proposing an order for switching.
+- **Q1213.** Implementation teaches tracing two changes directly.
+  Reserve thresholds for the choice of whether to share a rule.

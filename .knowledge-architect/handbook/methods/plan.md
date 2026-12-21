@@ -74,7 +74,7 @@ An old link names two possible targets. Should the converter choose
 one, report the ambiguity or leave the link alone?
 
 Settle the policy before handing over work that depends on it.
-Explain which forms readers must support during the transition,
+Explain which forms the parser must support during the transition,
 who will repair ambiguous records and how to check that each link
 still leads to the intended explanation. A sample parser can silently
 choose the first match. Make the agreement explicit.
@@ -92,7 +92,7 @@ Suppose the implementer finds forty ambiguous links.
 - If the plan assumed every link had a unique target, that premise
   has failed. Show how the possible interpretations affect a reader.
   Return to [design](../methods/design.md) for the missing choice.
-  Suppose readers need the whole collection in one format. Pause
+  Suppose the published collection must use one format. Pause
   the conversion, including records that mix both kinds of link.
   Continue testing unambiguous cases on copies.
 
@@ -169,7 +169,7 @@ If the scope of the update could mislead, say what you compared and
 what remains open. A short note can be enough.
 
 > The migration instructions reflect the decision to repair records
-> by hand. We checked the reader against the new layout. The delivery
+> by hand. We checked the parser against the new layout. The delivery
 > examples still use the old headings and need another pass before
 > anyone copies them.
 
@@ -219,9 +219,9 @@ scrutiny while the answers can still change what happens next.
 | Reason for a boundary | Example |
 | --- | --- |
 | Learning | Try resuming an interrupted conversation before designing operations that depend on it. |
-| Dependency | Finish the reader before switching the writer to the new format. |
-| Coordination | Share sample files so another contributor can start building the converter. |
-| Review | Examine how the reader interprets ambiguous links before converting thousands of records. |
+| Dependency | Settle how to identify a run before building commands that select one. |
+| Coordination | Share sample files so another contributor can start building an importer. |
+| Review | Check how the diagnostic identifies ambiguous links before asking people to repair thousands of records. |
 | Comprehension | Separate a behaviour-preserving refactor from the change it enables so a reader can judge each. |
 | Integration | Make an independently useful query available while work on another consumer continues. |
 
@@ -238,21 +238,24 @@ might examine a refactor on its own for changes in behaviour, then
 read both commits together to judge how well the refactor prepares
 for the new operation.
 
-Consider the documentation migration. Try the reader on a sample
-while the writer still produces the old format. Ask a reviewer to
-challenge the interpretation of ambiguous links before converting
-the collection.
+Consider a program that writes files for another program to read.
+Who needs a period when the reader accepts both formats?
 
-- If another tool already produces the new format, integrating the
-  reader early can help users now. Even without that benefit, you
-  might need to distribute the reader first so existing installations
-  can open files when the writer changes.
-- If the two parts only help together and each merge would require a
-  temporary adapter, try one branch with focused checks and reviews
-  along the way. Weigh how long other work would wait and how late
-  you might discover a conflict with it. Before the range grows large,
-  decide how to divide the final reading and who will examine how the
-  parts work together.
+- If you control both programs and nobody needs the old files,
+  try switching both together. A clear diagnostic for an obsolete
+  file may be enough.
+- If teams install the reader separately, try the new reader on a
+  sample while the writer still produces the old format. You may
+  need to distribute the reader first so existing installations
+  can open files when the writer changes. If another tool already
+  produces the new format, an early release can help users now.
+
+If the two parts only help together and each merge would require a
+temporary adapter, try one branch with focused checks and reviews
+along the way. Weigh how long other work would wait and how late
+you might discover a conflict with it. Before the range grows large,
+decide how to divide the final reading and who will examine how the
+parts work together.
 
 Explain the strategy in the plan where it affects how someone should
 proceed. Describe deliberate mismatches, when to revisit them and
@@ -308,7 +311,7 @@ three different ways the plan could fail.
 | --- | --- |
 | Unusable | Ask a cold reader to try the next meaningful step with only the plan and project. Where must they guess at a consequential choice? How would they judge the result? |
 | Unfaithful | Give a transcript reader the discussion. Which reasons, commitments, qualifications or open questions did the plan lose or misrepresent? |
-| Technically unsound | Try a case where an important premise could fail. Can the proposed reader distinguish two old links that look identical but have different targets? |
+| Technically unsound | Try a case where an important premise could fail. Can the proposed parser distinguish two old links that look identical but have different targets, or report the ambiguity? |
 
 Keep the cold reading independent of the discussion. The same reader
 can also challenge a technical premise. Seek specialist help when

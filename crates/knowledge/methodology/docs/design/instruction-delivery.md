@@ -523,10 +523,22 @@ every trial increases reading cost and can suggest a closed list of
 solutions. A familiar operation may need only its deciding condition.
 
 A worked case earns space when a difficult distinction or construction
-would otherwise remain obscure. Reusing the setting can save explanation
-when each step builds on the last. Scattering the same setting through
-a chapter can also invite readers to import a premise that no longer
-holds. Keep connected steps together or give the local premise again.
+would otherwise remain obscure. A reader who recognises the setting
+may also carry forward a premise the author has silently changed.
+Examine the relationship between passages before deciding which to keep.
+
+| What returns? | What a reader can reasonably infer | How to examine it |
+| --- | --- | --- |
+| One continuing case | Earlier facts and choices still hold. | Follow them through the later passage. Explain what changed if the conclusion now differs. |
+| A familiar setting | A familiar detail might still determine the answer. | Supply the deciding premise locally. Someone examining an imported copy may still need to find out what the original export contained. |
+| The same lesson | There is a further difficulty to work through. | Try removing the illustration. What would the reader have to work out that the first encounter left unexplained? |
+
+The difference matters when a repeated solution starts to look like
+a general obligation. A project migrating its own documents can decide
+to repair them by hand. A team shipping a file writer to people who
+install readers separately may need a transition period. Presenting the
+second situation as the next step of the first gives the local project
+a compatibility problem it may never face.
 
 #### How can an author practise leaving a choice open?
 
