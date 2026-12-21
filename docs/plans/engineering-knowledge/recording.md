@@ -169,6 +169,62 @@ Follow these consequences through the remaining migration.
   temporary home for declarations during adoption. Check upgrade guidance
   before concluding that either occasion is covered.
 
+### What survives when the proposal goes away?
+
+For discussion, Q1300–1303. Compare the [history investigation](material/recording/recovery/accounts-history.md)
+with the [transcript investigation](material/recording/recovery/accounts-transcript.md).
+Both sampled evidence. Check their leads before promoting them to current
+explanations. In particular, losing a route to evidence differs from
+losing the evidence itself.
+
+The old plan for path quick fixes was abandoned. Its deliberation
+survives in the parent of 361ac17d8 under docs/plans/specs/path-quickfixes.
+Look for “The tree cannot tell two meanings”. The same spelling with a
+single matching directory referred sometimes to this project's directory
+and sometimes to a convention in every adopting project. A resolver
+could identify a candidate without establishing the author's intent.
+
+Three different questions survive that plan.
+
+- **What constrains a repair today?** Test the distinction between unique
+  resolution and intended meaning against the current lints during the
+  Check migration. The old finding alone cannot settle which repairs
+  are safe now. See `design@check@id-lints-write-no-fix`.
+- **What did the investigation establish?** The census concerns the
+  then-current syntax and sample. Read the correction in argument 18
+  before using any figures. Consider grounding if the sample still
+  informs a live question. Its cost alone cannot settle that.
+- **How did the team reach its view?** The initial classification and the
+  owner's challenge both help explain how a misleading count arose.
+  That use survives even if today's tools need a new measurement.
+
+Q252 and Q659–666 suggest distinguishing three difficulties for a new
+reader. They may never think to ask, reconstruct a plausible but different
+reason, or pay repeatedly to establish something they could have checked.
+Retain the contrary experience from the pruning passes. Incidental
+explanations can hide important ones and drift. Ask what a reader would
+use and how to reach it. A reviewer who knows to look for an answer can
+succeed at reconstructing it in all three cases.
+
+Try moving the comparison of uses into Kinds of account. Q510 and
+Q518–520 distinguish the question that brings someone to an account
+from how much they can rely on a statement there. An issue may establish
+a failure and merely suggest its cause. A plan may settle an interface
+and still explore the implementation. A report may give excellent
+evidence for an obsolete version. Keep tentative ideas distinguishable
+wherever they occur. Try explaining that once across these uses before
+adding another subject.
+
+Two cases from this pass test whether an issue still earns a place.
+The three readers of plan layout now share discovery. Keep the distinction
+between identifying plans and excluding supporting material in
+`design@model@plan-model-first-class`. The old repair example also
+expired, yet two paths to one current document still get different
+advice. See `issue@model@the-refusal-of-a-plan-file-by-its-path-names-no-relative-link`.
+Retiring an example, settling an issue and preserving an explanation are
+independent choices. Apply the same reasoning when work stops without
+landing, while its evidence is still easy to find.
+
 ### Later divisions to try
 
 For methodological knowledge, try following a lesson from experience
