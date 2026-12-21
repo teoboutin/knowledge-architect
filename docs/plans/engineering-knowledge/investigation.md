@@ -197,15 +197,11 @@ when the immediate application disappears. Preserve costly findings
 that would otherwise have to be established again. A small observation
 that serves one argument may be clearest in that argument.
 
-#### Open layout questions
+#### Layout questions raised by Q956–959
 
 The owner suggested subdirectories for grounding and possibly design,
-with an area per directory, a file per group and deeper subareas where
-useful. Keep supporting material reachable from grounding. Compare the
-model's current use of a relative path as one area identity with a
-hierarchy that gives enclosing areas their own introductions. Preserve
-the ability to cite a group after moving it. Examine how to represent
-an ungrouped subject and where readers get the area introduction.
+initially with an area per directory and a file per group. The trials
+and the subsequent proposal below supersede that first distinction.
 
 Try both a small survey with a reproduction script and the much larger
 workflow experience collection. Decide what should have an independent
@@ -246,6 +242,29 @@ may live, how to preserve map order and how to migrate redundant
 levels and links. Plan material is a precedent for checking that a
 supporting file exists without treating its contents as authored prose.
 No new layout is implemented yet.
+
+#### Recursive areas agreed at Q966–967 and Q969–970
+
+Remove groups as a separate concept. A leaf is a Markdown file with
+a level-one area title, introduction and level-two subjects. Use
+`subject:<id>` in backticks on the subject heading. Internal headings
+start at level three. Move the existing level-four design declarations
+to level three too. The change concerns design and grounding. Other
+registers retain their own syntax.
+
+To subdivide an area, replace its file with a directory of the same
+stem. Keep its title, shared introduction and navigation in README.md.
+Only leaves hold subjects. A general explanation that readers might
+want independently can have a leaf alongside the specialised ones.
+
+Q968 remains open. The owner now leans towards retaining the enclosing
+path in an area reference. A unique final name keeps citations short
+and survives moves, but can force authors to repeat the context the
+hierarchy already supplies. Compare a shared account of validation
+with the distinct ways two methods are validated. A shared area can
+explain the common criteria while each method has its own validation
+subarea. Moving a subject may also change the premises delivered with
+it, even if its citation still resolves. Check those separately.
 
 ### Candidate investigator brief
 
