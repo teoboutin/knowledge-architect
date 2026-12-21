@@ -109,8 +109,8 @@ Disabling the flag here leaves the released checker available to adopters
 still migrating. Revisit retirement after both this project and Thaum
 have upgraded. See `issue@model@retiring-legacy-records`.
 
-- Read earlier design homes while the project converts its navigation
-  and writes useful headings for existing subjects. See
+- Allow missing internal headings in design subjects. Require the same
+  area layout and declarations throughout the transition under
   `design@check@design-layout-migration`.
 - Keep old rejected alternatives and tripwires addressable where their homes still
   exist, including explicit locations. Discover each from the observed paths so a
@@ -131,14 +131,11 @@ For the distinction between a register, a location and an area see
 `metadata.<key>.values` and optional `discovery`. For an `opt-in` register, list the `components` that
 carry it, per `design@model@a-component-carries-what-a-project-attaches`.
 `[locations.<name>]` declares a directory and the registers it carries.
-The built-in registers include `design`, `grounding` and `issue` for every component, `goal`, carried by the project's root alone, per
-`design@model@goal-register-carried-by-the-root-alone`; `principle`, carried by the root alone too,
-per `design@model@design-principles`; `assumption`, the root's alone as well, per
-`design@model@assumption-register`; and `plan` and `item`, carried by the plans
-directory and each plan respectively, per `design@model@plan-register`. A
-declaration for a built-in register accepts `kinds` on `issue` and nothing else, because the
-storage of the first three is what the word component means, and the goals, principles and
-assumptions homes are what the root holds for the whole project. A table for a plan register or an
+Every component carries `design`, `grounding` and `issue`. The root
+alone carries `goal`. The plans directory carries `plan` and each plan
+carries `item`, per `design@model@plan-register`. Reserve `principle` and
+`assumption` for embedded declarations. Built-in registers accept only
+the `kinds` setting on `issue`. A table for a plan register or an
 item register is refused whole, and so is any of their names in a location's `registers` list, as
 are `goal`, `principle` and `assumption` there, and a
 component register whose home at the root would be the plans directory: the plans layout is the
