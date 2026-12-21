@@ -4,7 +4,7 @@ use crate::design::{DeclarationKind, DesignDeclaration};
 use crate::entity::{spelled, Anchors, Entities, Kind};
 use crate::records::EntryKey;
 use crate::reliance::DirectReliance;
-use crate::subjects::{Area, AreaContents, Explanations, Subject};
+use crate::subjects::Explanations;
 use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::path::Path;
@@ -74,19 +74,6 @@ struct Passage<'a> {
     key: EntryKey,
 }
 
-fn visit<'a, H>(areas: &'a [Area<Subject<H>>], f: &mut impl FnMut(&'a str, &'a Subject<H>)) {
-    for area in areas {
-        match area.contents() {
-            AreaContents::Subareas(children) => visit(children, f),
-            AreaContents::Subjects(subjects) => {
-                for subject in subjects {
-                    f(area.path(), subject);
-                }
-            }
-        }
-    }
-}
-
 impl<'a> Foundations<'a> {
     /// Collect all applications before presenting any declaration.
     ///
@@ -110,53 +97,57 @@ impl<'a> Foundations<'a> {
                 })?;
                 let key = |id: &str| (Kind::new(name), component.clone(), id.into());
                 match register {
-                    Explanations::Design(reg) => visit(reg.areas(), &mut |area, subject| {
-                        let host = Host {
-                            key: key(&subject.id),
-                            title: &subject.title,
-                        };
-                        result.sources.insert(
-                            host.key.clone(),
-                            Source {
-                                title: host.title,
-                                host: None,
-                            },
-                        );
-                        for heading in &subject.headings {
-                            let Some(d) = &heading.declaration else {
-                                continue;
+                    Explanations::Design(reg) => {
+                        reg.subjects().into_iter().for_each(|(area, subject)| {
+                            let host = Host {
+                                key: key(&subject.id),
+                                title: &subject.title,
                             };
-                            let kind = d.kind.name();
-                            let key = (
-                                Kind::new(kind),
-                                anchors.root_name().to_owned(),
-                                d.id.clone(),
-                            );
                             result.sources.insert(
-                                key.clone(),
+                                host.key.clone(),
                                 Source {
-                                    title: &heading.title,
-                                    host: Some(host.clone()),
+                                    title: host.title,
+                                    host: None,
                                 },
                             );
-                            result.declarations.push(Passage {
-                                area: spelled("design-area", component, area),
-                                title: &heading.title,
-                                host: host.clone(),
-                                declaration: d,
-                                key,
-                            });
-                        }
-                    }),
-                    Explanations::Grounding(reg) => visit(reg.areas(), &mut |_, subject| {
-                        result.sources.insert(
-                            key(&subject.id),
-                            Source {
-                                title: &subject.title,
-                                host: None,
-                            },
-                        );
-                    }),
+                            for heading in &subject.headings {
+                                let Some(d) = heading.declaration() else {
+                                    continue;
+                                };
+                                let kind = d.kind.name();
+                                let key = (
+                                    Kind::new(kind),
+                                    anchors.root_name().to_owned(),
+                                    d.id.clone(),
+                                );
+                                result.sources.insert(
+                                    key.clone(),
+                                    Source {
+                                        title: &heading.title,
+                                        host: Some(host.clone()),
+                                    },
+                                );
+                                result.declarations.push(Passage {
+                                    area: spelled("design-area", component, area),
+                                    title: &heading.title,
+                                    host: host.clone(),
+                                    declaration: d,
+                                    key,
+                                });
+                            }
+                        })
+                    }
+                    Explanations::Grounding(reg) => {
+                        reg.subjects().into_iter().for_each(|(_, subject)| {
+                            result.sources.insert(
+                                key(&subject.id),
+                                Source {
+                                    title: &subject.title,
+                                    host: None,
+                                },
+                            );
+                        })
+                    }
                     Explanations::Custom(_) => continue,
                 }
                 for usage in &inspection.dependencies.items {

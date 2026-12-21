@@ -333,8 +333,8 @@ Grounding and custom subject registers use this organisation too.
 
 Give each design subject internal headings that let a reader see
 the shape of the argument. Use descriptive titles. A heading can
-also end in `tag:warning` or `tag:alternative` to identify a passage
-a reader might seek out.
+instead end in `tag:warning` or `tag:implementation-gap` to identify a passage
+a reader might seek out. Give each heading one marker at most.
 
 A subject can cover several choices with different grounds. Explain
 how the parts fit, which properties matter to preserve and why.

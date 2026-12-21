@@ -1227,12 +1227,16 @@ fn a_design_area_reports_each_unreadable_heading() {
         ),
         (
             "#### Too deep `principle:too-deep`",
-            "unsupported marker principle:too-deep",
+            "misplaced marker principle:too-deep",
         ),
         ("### Odd `tag:unusual`", "unknown design tag unusual"),
         (
             "### Twice `tag:warning` `tag:warning`",
-            "repeated design tag",
+            "repeated marker tag:warning",
+        ),
+        (
+            "### Both `principle:both-ways` `tag:implementation-gap`",
+            "principle:both-ways and tag:implementation-gap on one heading",
         ),
     ];
     let mut area = "# Premises\n\n### Too early\n\n".to_string();

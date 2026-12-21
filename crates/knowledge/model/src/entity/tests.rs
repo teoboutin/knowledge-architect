@@ -2030,7 +2030,7 @@ fn design_problems_are_visible_together_even_when_two_layouts_claim_an_area() {
     let problems = structure(&found);
     for (site, reason) in [
         ("docs/design/a.md:3", "unknown design tag other"),
-        ("docs/design/a.md:3", "repeated design tag"),
+        ("docs/design/a.md:3", "repeated marker tag:warning"),
         ("docs/design/b.md:1", "design-area b already defined"),
         ("docs/design/wrong_name.md:1", "lowercase area name"),
         ("docs/design/bad_dir/c.md:1", "invalid area name bad_dir"),
@@ -2042,7 +2042,7 @@ fn design_problems_are_visible_together_even_when_two_layouts_claim_an_area() {
             "{site} {reason}: {found:#?}"
         );
     }
-    assert_eq!(problems.len(), 5, "{found:#?}");
+    assert_eq!(problems.len(), 6, "{found:#?}");
     // Both layouts of the area are named, so a reader opening either learns of the other.
     let duplicates: Vec<&str> = found
         .iter()
@@ -2056,7 +2056,7 @@ fn design_problems_are_visible_together_even_when_two_layouts_claim_an_area() {
         duplicates,
         ["docs/design/b/README.md:1", "docs/design/b.md:1"]
     );
-    assert_eq!(found.len(), 7, "{found:#?}");
+    assert_eq!(found.len(), 8, "{found:#?}");
 }
 
 #[test]
@@ -2071,9 +2071,9 @@ fn design_markers_must_attach_to_the_heading_they_classify() {
             "# A
 ### Outside `tag:warning`
 ## Subject `tag:warning` `subject:some-name`
-### A `tag:alternative` inside a title
+### A `tag:warning` inside a title
 ### `tag:warning` Prefix
-### Valid `tag:warning` `tag:alternative`
+### Valid `tag:implementation-gap`
 #### Wrong level `principle:some-rule`
 ### Retired `group:example`
 Prose about `tag:warning`.

@@ -59,6 +59,20 @@ that condition a separate identity. Keep the claim visible when the
 target is missing. Resolving it requires other registers and can
 fail even though the source is readable.
 
+### What if a heading carries two markers?
+
+A design heading has at most one meaning, for the reasons in
+`design@knowledge@heading-meanings`. The validated heading holds one
+of several exclusive alternatives, so no caller has to decide which
+of two classifications wins. The reader first collects the trailing
+markers as written. It reports competing, repeated, unknown and
+misplaced ones at their heading, and any report withholds the register.
+
+Keep a sound declaration among the recognised definitions even when
+another marker competes with it. Otherwise every citation of that
+principle would be reported as dangling too, and an author would have
+to find the one heading that explains them all.
+
 ### What happens halfway through splitting an area?
 
 If a contributor copies a leaf into a child document before removing

@@ -3,7 +3,10 @@ use super::{
     Area, AreaContents, Explanations, GroundingAnnotation, Landmark, Opening, StructureProblem,
     Subject, SubjectInspection, SubjectRegister,
 };
-use crate::design::{marker, sections, DesignHeading, DesignTag, Section};
+use crate::design::{
+    marker, sections, DesignDeclaration, DesignHeading, DesignTag, HeadingMeaning, Section,
+    TrailingMarker, TrailingMarkers,
+};
 use crate::entity::{is_entity_id, is_entry_id, Anchors, Kind, Site};
 use crate::finding::slashed;
 use crate::model::Document;
@@ -516,39 +519,116 @@ impl Validation<'_> {
     }
 }
 
+/// Declarations open the sections directly inside a subject.
+const DECLARATION_LEVEL: u8 = 3;
+
 fn design_heading(
     v: &mut Validation,
     site: Site,
     h: &Section<'_>,
     lines: &[&str],
 ) -> DesignHeading {
-    let heading = DesignHeading::read(site, h, lines, 3);
-    let file = &heading.site.file;
-    v.title(file, h.line, &heading.title);
-    for (i, tag) in heading.tags.iter().enumerate() {
-        if let DesignTag::Unknown(value) = tag {
-            v.report(file, h.line, format!("unknown design tag {value}"));
-        } else if heading.tags[..i].contains(tag) {
-            v.report(file, h.line, "repeated design tag");
-        }
-    }
-    if let Some(d) = &heading.declaration {
-        if is_entry_id(&d.id) {
-            let root = v.anchors.root_name();
-            v.define(d.kind.name(), root, &d.id, heading.site.clone());
-            v.owners.push((
-                h.line..=h.last,
-                (Kind::new(d.kind.name()), root.into(), d.id.clone()),
-            ));
-        } else {
+    let TrailingMarkers { title, markers } = TrailingMarkers::read(h.text);
+    v.title(&site.file, h.line, title);
+    // Any report withholds the register, so a caller never sees which of
+    // several markers the heading ended up with.
+    let mut meaning = HeadingMeaning::Ordinary;
+    for (i, marker) in markers.iter().enumerate() {
+        if markers[..i].contains(marker) {
             v.report(
-                file,
+                &site.file,
                 h.line,
-                format!("invalid {} identifier {}", d.kind.name(), d.id),
+                format!("repeated marker {marker}, keep one"),
             );
+            continue;
+        }
+        if let Some(read) = v.design_marker(&site, h, lines, *marker) {
+            meaning = read;
         }
     }
-    heading
+    if let Some((first, other)) = markers
+        .split_first()
+        .and_then(|(first, rest)| Some((first, rest.iter().find(|m| *m != first)?)))
+    {
+        v.report(
+            &site.file,
+            h.line,
+            format!(
+                "{first} and {other} on one heading. Keep one marker here and move \
+                 the passage the other describes under a heading of its own, inside this \
+                 section if it qualifies it"
+            ),
+        );
+    }
+    DesignHeading {
+        site,
+        last: h.last,
+        level: h.level,
+        title: title.into(),
+        meaning,
+    }
+}
+
+impl Validation<'_> {
+    /// Report an unsound marker. Define a sound declaration even when it
+    /// competes with another marker, so that repairing one heading does not
+    /// first show up as a dangling citation everywhere it is used.
+    fn design_marker(
+        &mut self,
+        site: &Site,
+        h: &Section<'_>,
+        lines: &[&str],
+        marker: TrailingMarker<'_>,
+    ) -> Option<HeadingMeaning> {
+        let (kind, id) = match marker {
+            TrailingMarker::Tag(name) => {
+                let tag = DesignTag::named(name);
+                if tag.is_none() {
+                    let known = DesignTag::ALL.map(|t| format!("tag:{}", t.name()));
+                    self.report(
+                        &site.file,
+                        h.line,
+                        format!(
+                            "unknown design tag {name}. Use {}, or no tag for an ordinary heading",
+                            known.join(" or ")
+                        ),
+                    );
+                }
+                return tag.map(HeadingMeaning::Tagged);
+            }
+            TrailingMarker::Declaration(kind, id) => (kind, id),
+        };
+        if h.level != DECLARATION_LEVEL {
+            self.report(
+                &site.file,
+                h.line,
+                format!(
+                    "misplaced marker {marker}. Declare it on a level-three heading, \
+                     directly inside the subject"
+                ),
+            );
+            return None;
+        }
+        if !is_entry_id(id) {
+            self.report(
+                &site.file,
+                h.line,
+                format!("invalid {} identifier {id}", kind.name()),
+            );
+            return None;
+        }
+        let root = self.anchors.root_name();
+        self.define(kind.name(), root, id, site.clone());
+        self.owners.push((
+            h.line..=h.last,
+            (Kind::new(kind.name()), root.into(), id.into()),
+        ));
+        Some(HeadingMeaning::Declaration(DesignDeclaration {
+            kind,
+            id: id.into(),
+            body: lines[h.line as usize..h.last as usize].join("\n"),
+        }))
+    }
 }
 
 fn grounding_heading(

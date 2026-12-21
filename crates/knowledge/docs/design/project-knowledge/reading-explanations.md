@@ -165,7 +165,7 @@ give a match context without classifying every child the same way.
 | --- | --- | --- |
 | Applicability in grounding | Which difference could invalidate my use of the finding? | The heading travels with a direct grounding premise in a lookup or investigation partition. |
 | A warning in design | What might reveal a failing premise even while ordinary checks pass? | The design register outline shows the marked heading. |
-| An alternative in design | Which competing solution should I reconsider and why? | The design register outline shows the marked heading. |
+| An implementation gap in design | Which agreed behaviour can I not use yet? | The design register outline shows the marked heading. |
 
 Before introducing a classification, identify what a reader could ask
 a tool to recover or check with it. For instance, a maintainer questioning
@@ -175,6 +175,8 @@ judgement both help explain the value of recording a hazard, but which passages 
 purposes depends on the reader and task. We have no corresponding use
 for classifying passages by those benefits. Asking writers to do so
 would add work and suggest a precision the labels cannot support.
+See `design@knowledge@heading-meanings` for a tag we removed on
+these grounds and for what one heading can declare.
 
 ### What a selection by tag should mean
 
@@ -250,3 +252,55 @@ Ordinary prose can still discuss the syntax. Leave the significance of the obser
 the soundness of the argument and the possibility of missing knowledge
 to readers able to investigate them. See `design@check@meaning-of-a-pass`
 for the scope of a check.
+
+## What can one heading declare? `subject:heading-meanings`
+
+A principle can guide new work while some existing operations fall
+short of it. An author might mark its heading both as a principle and
+as a limitation. A reader of the outline then has to guess whether
+the limitation concerns the rule itself, one of its applications or
+everything under the heading.
+
+### Give each heading at most one meaning
+
+An internal design heading is ordinary, or it declares a principle,
+an assumption, a warning or an implementation gap. Each answers
+a different question.
+
+| Meaning | Question it answers |
+| --- | --- |
+| Principle | How should I reason about this kind of choice? |
+| Assumption | Under what conditions can I rely on this approach? |
+| Warning | What might reveal that a premise is failing? |
+| Implementation gap | Which agreed behaviour can I not use yet? |
+
+To qualify a principle or an assumption, put a heading inside it.
+Its own title can then name the limitation, such as an operation that
+still accepts invalid input. The section reaches someone opening just
+the principle or its generated copy, because both keep the body.
+Both rebuild the title from its text and its identity, so a second
+marker on that heading would disappear there. A sibling heading would
+be left out altogether.
+
+Headings nest freely within the subject. A child has its own meaning
+and inherits none. A declaration extends over its subsections up to
+the next sibling.
+
+### When does a classification earn its place?
+
+- `relies-on` `principle@structure-for-judgement`
+- `relies-on` `principle@conventions-for-modelled-knowledge`
+
+We once offered a tag for alternatives. We imagined a reader looking
+for options to reconsider. Such a reader is already questioning
+a particular choice and has a reason to open its subject. The
+comparison is there, with the argument it belongs to. No design here
+used the tag when we removed it.
+
+Ask what would lead someone to the passage before they know its
+subject, or which other operation needs to tell it apart. A warning
+passes because the reader does not suspect the risk. An implementation
+gap passes because someone planning work can look across subjects.
+That a passage matters is no answer. Most of a good explanation
+matters. Another kind of reader could still justify a tag for
+alternatives. Start from what they would ask.

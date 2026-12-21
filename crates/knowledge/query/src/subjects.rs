@@ -2,8 +2,8 @@
 //! and assignments. A new assignment must be readable on its own.
 
 use crate::model::table::{
-    spelled, Area, AreaContents, DesignHeading, DesignTag, Entities, Explanations,
-    GroundingAnnotation, GroundingSubject, Opening, Site, Subject, SubjectRegister,
+    spelled, Area, AreaContents, DesignHeading, Entities, Explanations, GroundingAnnotation,
+    GroundingSubject, HeadingMeaning, Opening, Site, Subject, SubjectRegister,
 };
 use std::rc::Rc;
 
@@ -25,28 +25,16 @@ pub(crate) struct OutlineHeading<'a> {
     pub title: &'a str,
     pub site: &'a Site,
     pub level: u8,
-    /// Annotations as authored. A nested heading inherits none.
-    pub marks: Vec<String>,
+    /// The declared meaning as authored. A nested heading inherits none.
+    pub mark: Option<String>,
 }
 
 fn design_landmark(heading: &DesignHeading) -> Option<OutlineHeading<'_>> {
-    let declaration = heading
-        .declaration
-        .iter()
-        .map(|d| format!("{}:{}", d.kind.name(), d.id));
-    let tags = heading.tags.iter().map(|tag| {
-        let name = match tag {
-            DesignTag::Warning => "warning",
-            DesignTag::Alternative => "alternative",
-            DesignTag::Unknown(name) => name,
-        };
-        format!("tag:{name}")
-    });
     Some(OutlineHeading {
         title: &heading.title,
         site: &heading.site,
         level: heading.level,
-        marks: declaration.chain(tags).collect(),
+        mark: (heading.meaning != HeadingMeaning::Ordinary).then(|| heading.meaning.to_string()),
     })
 }
 

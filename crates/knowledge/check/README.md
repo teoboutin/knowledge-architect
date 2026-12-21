@@ -357,8 +357,11 @@ In storage/commits.md write the subject.
 
 Cite this subject as `design@<component>@interrupted-write`. Subject
 identifiers are unique within the component's register. Design subjects
-need internal headings. Use optional `tag:warning` and `tag:alternative`
-on internal headings to distinguish those passages.
+need internal headings. An internal heading takes one marker at most.
+End a level-three heading with a `principle:` or `assumption:`
+identifier, or end any internal heading with `tag:warning` or
+`tag:implementation-gap`. To qualify a principle or an assumption,
+give the qualification its own heading inside it.
 
 **Upgrading an older design register**
 

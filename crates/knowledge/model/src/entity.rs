@@ -1207,6 +1207,32 @@ impl Entities {
         self.subjects.get(&(anchor.into(), register.into()))
     }
 
+    /// The heading introducing a principle or assumption and the subject
+    /// around it. Nothing when definitions compete or the register holding
+    /// the declaration needs repair, since either could mislead a reader.
+    pub fn declaration(
+        &self,
+        (kind, anchor, id): &crate::records::EntryKey,
+    ) -> Option<(&crate::design::DesignSubject, &crate::design::DesignHeading)> {
+        let [site] = self.sites(kind, anchor, id) else {
+            return None;
+        };
+        self.subjects
+            .values()
+            .filter_map(|inspection| match inspection.register.as_ref() {
+                Ok(crate::subjects::Explanations::Design(register)) => Some(register.subjects()),
+                _ => None,
+            })
+            .flatten()
+            .find_map(|(_, subject)| {
+                let heading = subject
+                    .headings
+                    .iter()
+                    .find(|h| h.site == *site && h.declaration().is_some())?;
+                Some((subject, heading))
+            })
+    }
+
     fn subject_definitions(&mut self, model: &Model, anchors: &Anchors) {
         for (anchor, register, home) in anchors.instances() {
             if register.shape != Shape::Subject {

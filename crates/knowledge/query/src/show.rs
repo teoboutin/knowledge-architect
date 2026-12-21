@@ -339,9 +339,12 @@ fn outline(rows: &[crate::subjects::Row<'_>], register: &str, anchor: &str) -> V
         for heading in &row.landmarks {
             // Subjects are level two, so their immediate headings sit one step in.
             let indent = "  ".repeat(depth + usize::from(heading.level.saturating_sub(2)));
-            let marks: String = heading.marks.iter().map(|m| format!(" `{m}`")).collect();
+            let mark = heading
+                .mark
+                .as_ref()
+                .map_or(String::new(), |m| format!(" `{m}`"));
             lines.push(format!(
-                "{indent}- {}{marks} — {}",
+                "{indent}- {}{mark} — {}",
                 heading.title, heading.site
             ));
         }
@@ -472,7 +475,7 @@ skip-files = []
             ),
             (
                 "docs/design/a/leaf.md".into(),
-                "# Leaf\n## Choice `subject:some-choice`\n### Lost readings `tag:warning`\n#### Another format `tag:alternative` `tag:warning`\n### Ask first `principle:ask-first`\n### Plain".into(),
+                "# Leaf\n## Choice `subject:some-choice`\n### Lost readings `tag:warning`\n#### Another format `tag:implementation-gap`\n### Ask first `principle:ask-first`\n### Plain".into(),
             ),
             ("docs/design/z.md".into(), "# Overview\nIntro".into()),
         ]);
@@ -487,7 +490,7 @@ skip-files = []
                 "    - Leaf — `design-area@sample@a/leaf` — docs/design/a/leaf.md:1",
                 "      - Choice — `design@sample@some-choice` — docs/design/a/leaf.md:2",
                 "        - Lost readings `tag:warning` — docs/design/a/leaf.md:3",
-                "          - Another format `tag:alternative` `tag:warning` — docs/design/a/leaf.md:4",
+                "          - Another format `tag:implementation-gap` — docs/design/a/leaf.md:4",
                 "        - Ask first `principle:ask-first` — docs/design/a/leaf.md:5",
                 "        - Plain — docs/design/a/leaf.md:6",
             ]
