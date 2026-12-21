@@ -12,7 +12,7 @@
 # is not `check`, per `design@knowledge-architect@one-required-context`. The other systems of
 # `design@knowledge-architect@platforms-served` run in platforms.yml, which blocks nothing.
 #
-# The merge procedure it serves is root CLAUDE.md `Git`: a pull request is merged through GitHub
+# The merge procedure it serves is in the Contribute method. A pull request is merged through GitHub
 # once the latest run of this workflow on its current head succeeded, which the ruleset requires
 # up to date with main.
 #
@@ -61,11 +61,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # The branch's head, not the default merge ref: that ref is a synthetic merge
-          # commit, which would be the last commit of the range `commits` judges and never lands.
+          # Check the contribution itself. A synthetic merge could mask a stale base.
           ref: ${{ github.event.pull_request.head.sha }}
-          # FULL DEPTH. The range check resolves origin/main..HEAD and the rebased gate asks
-          # whether HEAD contains origin/main; a shallow clone answers neither.
+          # The rebased gate checks whether HEAD contains origin/main.
           fetch-depth: 0
 
       - name: toolchains

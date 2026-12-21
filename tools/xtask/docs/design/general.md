@@ -40,7 +40,8 @@ of each other and of `gates`.
 ## The gate list lives here, and CI runs it `subject:gates-list-primary-home`
 
 The list in `path@xtask@src/gates.rs` is the one home of what the project's gates are: the
-recommended list of the gates library, `design@gates@recommended-gate-list`, with this
+recommended list of the gates library, `design@gates@recommended-gate-list`, except for the
+range check discussed in `design@xtask@checking-contribution-history`, with this
 repository's own package as the checker, and, after `clippy`, clippy for Windows, per
 `design@gates@cross-clippy-gate`, its target `x86_64-pc-windows-gnu`, since the stub of
 `design@gates@cross-clippy-stub` fails for an `-msvc` one. No code here is particular to macOS, so no
@@ -86,8 +87,8 @@ stdout and wraps each gate in workflow commands, per `design@gates@gates-refuse-
 `--locked`: locally a
 legitimately updated `Cargo.lock` must not fail a gate, while in CI lock drift is exactly what
 must fail. `--fail-fast`: CI's deliverable is a verdict, a local run's is the complete work list,
-per `design@gates@gates-run-all`. `--merge-ready`, per `design@gates@merge-checks-behind-one-flag`: the merge predicate in root
-`CLAUDE.md` asks the same ancestry question with git before the merge, and CI's full-depth
+per `design@gates@gates-run-all`. `--merge-ready`, per `design@gates@merge-checks-behind-one-flag`: the merge predicate in the
+Contribute method asks the same ancestry question with git before the merge, and CI's full-depth
 checkout has fetched origin/main before the gate `rebased` reads it; the session assumed that the gate
 `clean` passes on a fresh checkout of CI's, which writes the branch's head alone, its build under the
 ignored target/, an assumption each run of the job `check` tests. The job `check` keeps the tool's
@@ -138,10 +139,44 @@ exits 0 and restores the block, and `cargo --locked x --help` exits 101.
 
 - `relies-on` `design@xtask@ci-differs-by-flags`
 
+## When should a commit meet the checker’s rules? `subject:checking-contribution-history`
+
+### A moving standard
+
+The range check reads each tree with the checker at the tip
+(`design@check@every-commit-judged-by-the-tip-checker`). Consumers normally
+keep one version throughout a branch. Here a change to the checker can
+make the record it replaced unreadable. For instance, requiring nested
+areas would reject earlier contributions using the old layout. Reordering
+or folding sound commits to satisfy later rules can obscure how a change
+developed. See also `issue@check@moved-checker-sources-in-history`.
+
+### What we verify
+
+Keep the library default for consumers. In this repository check each
+new commit's tree and message with the checkout's checker while that
+commit is current, before pushing it
+(`design@knowledge-architect@push-after-the-commits-check`).
+
+Recheck after rewriting history. A clean rebase can still invalidate a
+message citing an issue that the new base has already closed. Checking
+only the newest commit misses that failure earlier in the rewritten range.
+Split the check at incompatible changes to the checker.
+
+Local gates and CI check the contribution tree. Neither certifies every
+intermediate revision. A missed push check can therefore leave a bad
+message undetected. It can also leave a citation of a branch commit
+in the final tree. Only `commits` checks those identities against Git
+history, and a rebase merge changes them. See
+`design@check@branch-shas-are-refused`.
+
+Rebuilding the checker at each revision would give
+independent verification at a cost that grows with branch length and
+checker changes. We accept the gap here.
+
 ## CI builds and tests the branch's tip alone `subject:ci-builds-the-tip-alone`
 
-`commits` judges every commit's message and tree, and nothing compiles or tests a commit before
-the tip: the suite takes minutes per run on the runners, and a range holds several commits. The
+CI compiles and tests the tip because the suite takes minutes per run on the runners, and a range holds several commits. The
 jobs' step times re-take it, `gh api 'repos/{owner}/{repo}/actions/runs/<run id>/jobs' --jq '.jobs[] | .name as $job | .steps[] | [$job, .name, .started_at, .completed_at]'`,
 where the `gates` step of a job holds every gate that job runs. A
 commit before the tip that does not compile passes CI, and is found only by whoever builds it

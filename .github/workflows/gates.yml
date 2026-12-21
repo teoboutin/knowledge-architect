@@ -48,11 +48,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # The commit the caller names: a pull request's head, never its synthetic merge commit,
-          # which would be the last commit of the range `commits` judges and never lands; the
-          # commit a release tag names; or main's head.
+          # Check the requested PR head, release tag or main revision.
           ref: ${{ inputs.ref }}
-          # FULL DEPTH. The range check resolves origin/main..HEAD; a shallow clone cannot.
           fetch-depth: 0
 
       - name: toolchains

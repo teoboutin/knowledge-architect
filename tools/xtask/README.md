@@ -33,11 +33,14 @@ The gates, in cost order:
 | `clean` | no path `git status --porcelain --untracked-files=all --ignore-submodules=untracked` lists, and no index entry marked assume-unchanged or skip-worktree, read by the gates library through the git library, under `--merge-ready` only |
 | `fmt` | `cargo fmt --all --check` |
 | `check` | `cargo run -q --release -p knowledge-architect -- check` |
-| `commits` | `cargo run -q --release -p knowledge-architect -- commits origin/main..HEAD` |
 | `clippy` | `cargo clippy --workspace --all-targets -- -D warnings` |
 | `clippy-x86_64-pc-windows-gnu`, except on Windows | `cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings`, with `CC`, `CXX` and `AR` for the target set to `true` and `RUSTC_WRAPPER` empty, as `cross_clippy` of the gates library says; by hand, `RUSTC_WRAPPER= CC_x86_64_pc_windows_gnu=true CXX_x86_64_pc_windows_gnu=true AR_x86_64_pc_windows_gnu=true cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings` |
 | `doc` | `cargo doc --workspace --no-deps`, with `CARGO_ENCODED_RUSTDOCFLAGS` set to `-D` and `warnings` joined by the byte 0x1f; by hand, `CARGO_ENCODED_RUSTDOCFLAGS="$(printf '%s\037%s' -D warnings)" cargo doc --workspace --no-deps` |
 | `test` | `cargo test --workspace --no-fail-fast` |
+
+Run `cargo klarch commits` after each commit and before pushing it.
+The local gate list omits the library's range check because this project
+changes the checker itself. See `design@xtask@checking-contribution-history`.
 
 ## Before mutating a build input
 
@@ -74,7 +77,8 @@ executable with `mutate restore` from the same project root. See
 
 **Stdout must be a terminal or a file.** `gates` refuses to start when stdout is a pipe, per
 `design@gates@gates-refuse-a-pipe`: a pipe's reader replaces the exit code and a filter drops
-lines. When the text is wanted, redirect: `cargo x gates > target/gates/run.txt 2>&1`. Under
+lines. To save the text in a fresh checkout, create the destination first.
+Run `mkdir -p target/gates && cargo x gates > target/gates/run.txt 2>&1`. Under
 GitHub Actions (`GITHUB_ACTIONS=true`) a pipe is accepted, since the runner reads the exit code
 itself, and each gate is wrapped in `::group::` and, when it fails, one `::error` line, per
 `design@gates@annotations-under-actions`.

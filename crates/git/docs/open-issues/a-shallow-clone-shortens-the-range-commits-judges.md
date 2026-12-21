@@ -57,10 +57,9 @@ read.
 
 ## Why it matters
 
-The range check before the merge is where the guarantee of
-`design@check@one-command-judges-messages-after-the-commit` lies: a message with a finding never reaches the
-main branch, since every commit of the branch is judged. A shorter range gives that guarantee for
-part of the branch and reports the verdict of the whole. It strains
+Projects using the default range gate depend on the complete list to
+catch bad messages before merge. A truncated range can silently skip
+the very commit the gate should reject. It strains
 `design@git@failed-git-is-an-error`: an invocation a verdict depends on gives an incomplete answer,
 and the caller cannot tell it from a complete one. A run that passes while it skipped commits
 reads as a clean verdict, against `principle@incomplete-verification`.

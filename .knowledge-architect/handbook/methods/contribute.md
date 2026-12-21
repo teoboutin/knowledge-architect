@@ -46,6 +46,12 @@ the documents to survive first. See [retiring a plan](../methods/plan.md).
 
 Follow the Git section of .knowledge-architect/guide.md. Fetch origin/main
 and bring the branch up to date as described in point 3 before judging readiness.
+
+Check `git rev-list --count origin/main..HEAD`. GitHub allows
+at most 100 commits in a rebase merge. If the branch approaches that limit,
+prepare the contribution history while preserving the work documents and
+revisions readers need. Leave room for review repairs.
+
 Run `cargo --locked x gates --merge-ready` in the feature worktree.
 Resolve failures before asking for any further review. Recheck the candidate
 after repairs.

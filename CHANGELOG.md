@@ -90,9 +90,9 @@
   for `--staged`. Update scripts and Rust callers of `Command::Index`
   to use `Command::Generate` and `GenerateArgs`. Retire register indexes
   with `klarch migration registers --apply` before editing the entries.
-  Update links to those listings. File, directory and plan registers need
-  no introduction or placeholder directory while empty. Individual plans
-  and directory entries still require their README.
+  Update links to those listings. File and plan registers need no
+  introduction or placeholder directory while empty. Each plan still
+  needs its own README.
 - major: Repair invalid or ambiguous design subject identifiers
   before dispatch. Preview the selected subjects and their shared introductions
   with `klarch partition design --bodies`.

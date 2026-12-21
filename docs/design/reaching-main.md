@@ -46,6 +46,16 @@ into one, and a merge commit breaks the linear history that
 pushed from a checkout is a direct push, which that ruleset refuses, and GitHub offers no fast-forward merge
 method.
 
+### How much history can travel through one pull request?
+
+[GitHub’s rebase limit](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits#rebase-limits)
+is 100 commits per pull request. A long discussion can reach this limit
+through frequent checkpoints even when the contribution belongs together.
+Splitting at an arbitrary count can expose unfinished transitions on main.
+Group related changes while preserving the revisions readers need to recover
+investigation evidence. Check the trees at those landmarks as well as the
+final tree. A familiar commit title alone cannot establish what survived.
+
 ### How can the next task start from what landed?
 
 GitHub advances its branch independently of our principal checkout.

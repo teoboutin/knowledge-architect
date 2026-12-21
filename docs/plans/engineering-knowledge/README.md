@@ -14,7 +14,7 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-### Proposed integration while this plan remains active
+### Integration checkpoint while this plan remains active
 
 The owner wants to try bounded engineering work in a separate session
 while migration continues. Integration at this point would deliver the
@@ -23,6 +23,18 @@ material and the remaining work on main. Resume migration on a fresh
 branch after integration. The remaining subject reviews, Setup, Audit
 and smaller methods below still belong to this undertaking. Revisit
 requirements tied to integration below at the corresponding stage.
+
+The integration review traced a new contributor’s route from the
+introduction through a bounded history issue. Recheck rewritten messages
+before pushing. The other reviews traced creation and lookup and examined
+CI and preservation of evidence. Follow up on declaration context,
+marker order and migration diagnostics in the model issues.
+
+The original working branch exceeds GitHub’s rebase limit. Preserve its
+96 study revisions listed in the [revision list](material/revisions.txt)
+as individual endpoints when grouping work for contribution. Keep the
+original branch for comparison. Compare each endpoint by tree and title,
+including the study revision named below.
 
 ### Recover the shared design · Q1294–1331
 
@@ -290,7 +302,7 @@ response would reintroduce a problem. Retire obsolete machinery when the
 underlying concern is gone or better addressed elsewhere.
 
 During review compare what a contributor actually receives with what the
-design says they need. Before integration revisit the remaining areas,
+design says they need. Before retiring this plan revisit the remaining areas,
 including subjects outside the four main stages such as dynamic answers,
 implementation guidance and retrospectives. Check that the account as a
 whole supports the next redesign, including where the method stays as it
@@ -311,7 +323,9 @@ existing text.
 
 ## How we will work together
 
-Keep one branch through the four stages. Maintain this document during the
+Keep related iterations together on a branch until an integration
+checkpoint. Resume the next stage from the integrated tree.
+Maintain this document during the
 discussion. Apply settled prose while the reasons are fresh and read the
 result in its delivered surroundings. Reopen choices when the text exposes
 a difficulty. Decide implementation details of code changes before building.
@@ -330,7 +344,7 @@ adds little to that judgement.
 Use a cold reader to test what someone can do from the delivered material
 alone. Separately compare consequential conclusions with the relevant
 owner exchanges while the scope is manageable. Keep later choices open.
-Before integration examine the combined experience, including whether a
+At each integration checkpoint examine the combined experience, including whether a
 newcomer can find and use the methods. Transfer durable knowledge and
 unresolved leads before retiring this document.
 
@@ -414,21 +428,10 @@ tool or representation before adding a behavioural instruction.
 
 ## Which checker should judge a historical commit?
 
-The owner wants the commits gate to be optional and disabled here.
-Discuss the implementation and any replacement near integration.
-Current checks and push instructions remain in force in the meantime.
-
-The gate applies the tip checker to the range from origin/main to HEAD.
-After the base catches up, that range is empty. A consumer keeping the
-same checker between upgrades can ordinarily expect the same rules
-throughout that interval. Here the branch itself can change those rules.
-A new checker can reject a record that was valid when written. Requiring
-retroactive agreement has distorted development choices in the owner’s
-experience. One risk is rearranging otherwise useful intermediate commits.
-See `issue@check@moved-checker-sources-in-history` for one reproduction.
-
-Consider checking each revision with its own checker. That tests each record
-against the rules in effect when contributors wrote it. Weigh the cost of
-building several checkers in CI and what to do with intermediate states
-of a coordinated refactor. Decide separately how to verify the final
-tree and any checks on commit messages that would disappear with the gate.
+Q1332–1334 settle the local exception in
+`design@xtask@checking-contribution-history`. Keep the consumer default.
+Check each commit as written and the final contribution through the gates.
+We are leaving per-revision builds out of CI. During preparation for this
+checkpoint the tip checker rejected 220 of the first 246 trees. The last
+26, starting at the nested-area transition, passed. That run does not
+establish which checks earlier trees passed when written.

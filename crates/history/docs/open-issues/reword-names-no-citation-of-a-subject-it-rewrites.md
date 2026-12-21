@@ -10,9 +10,9 @@ hand. The reword holds both subjects and reads the range, so its plan could name
 
 ## Context
 
-- The rule: this repository's root `CLAUDE.md`, `## Git` point 5, names a branch's commit by its
-  subject, per `design@knowledge-architect@no-branch-sha-is-cited`; the installed primer counts a
-  commit named by its subject among the text outside the checker's syntax.
+- This repository names a branch commit by its subject under
+  `design@knowledge-architect@no-branch-sha-is-cited`. The checker does
+  not resolve such quotations.
 - What the command does: the plan of `history reword`, written by `path@history@src/reword.rs`,
   prints each commit it rewrites with its old subject and its new one, and reads no other message
   of the range, and no file, for a quotation of either.
