@@ -365,6 +365,13 @@ reasons for a particular input filter in software design. Each can
 change while the other two remain useful. Link the accounts where a
 reader needs to compare them.
 
+A team can abandon a plan for implementing the controls and still
+stand by its intended player experience. Keeping that intention only
+in the plan risks losing it when the plan retires. Stating it as
+current behaviour can mislead players and testers. A game design
+register lets the team revise its intentions on their own terms and
+compare each implementation with them.
+
 #### Which distinctions need separate identities?
 
 | What varies | How to represent it |

@@ -107,7 +107,7 @@ important or make an incidental choice look binding.
 | --- | --- |
 | A settled principle or assumption already guides work | Explain its basis, scope, application and limits now. |
 | A record conflicts with reality | Expose the discrepancy in an issue while establishing which side needs correction. |
-| A decision awaits implementation | Keep intended behaviour in the plan. Prepare records alongside code on the branch and check what is true before integration. |
+| A decision describes a forthcoming change to the software | Keep the proposed change in the plan. Update accounts of current behaviour alongside the code and check them against the result before integration. |
 | An investigation establishes more than you needed | Preserve costly reusable findings with their sources and conditions. |
 | An implementation detail matters only at its use | Explain a surprising mechanism locally or a caller obligation in API documentation. |
 
@@ -118,10 +118,14 @@ flags needed to reproduce a measurement can be essential.
 %% See `design@methodology@reuse-investigations`.
 ### Would readers use this knowledge as a collection of its own?
 
-%% See `design@knowledge@project-map` for how readers discover local collections.
+%% See `design@knowledge@custom-registers` and `design@knowledge@project-map`.
 Imagine replacing the implementation. What would people still read,
 discuss and maintain together? Who would come for that account even
 if they never worked on the software?
+
+A collection can state what the project intends even while the
+software falls short of it. Ask whether readers would still maintain
+that account if the current implementation plan were abandoned.
 
 | Collection | What its readers share | What to keep distinct |
 | --- | --- | --- |
@@ -244,11 +248,22 @@ For a new capability, try walking through an ordinary use. Give the
 reader a case that distinguishes two plausible interpretations of
 success.
 
-Here is a hypothetical subject in a design area. Its level-three
-title ends with a stable identifier. The internal heading explains
-how the display and the stored data relate.
+To add a design area for comparisons, put this bullet in the
+component's docs/design/README.md. It can start the navigation
+list after the introduction. Replace `<component>` with the
+component anchor.
 
 ```markdown
+- `design-area@<component>@comparing` covers comparisons between runs.
+```
+
+Save the area in the component's docs/design/comparing.md. The
+filename supplies the area name. The level-three heading gives the
+subject its own stable identifier.
+
+```markdown
+# Comparing runs
+
 ### Compare runs from the moment a load is applied `##compare-loading-runs`
 
 An experimenter wants to compare how quickly two samples respond

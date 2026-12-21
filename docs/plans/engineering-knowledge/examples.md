@@ -262,3 +262,16 @@ files. That leaves the cause open without assuming familiarity with
 how this checker enumerates files. The citation guidance asks directly
 for the reasoning and conditions behind an owner's tradeoff. A project
 can apply it without a goal about owner participation.
+
+## Placing a worked subject and keeping an intention · Q1226–1227
+
+Show the design map bullet and area file together. The original paste
+trial left a reader to guess both. A new component starts with just
+an introduction in the map. We copied the published blocks into fresh
+projects, substituting a different anchor in each. Both passed the checker and returned the subject through show.
+Repeat the trial when the design layout changes.
+
+Ask which intentions would still matter if the team abandoned the
+implementation plan. A custom register can keep that account available
+while the plan changes and current behaviour differs. See
+`design@knowledge@custom-registers`.
