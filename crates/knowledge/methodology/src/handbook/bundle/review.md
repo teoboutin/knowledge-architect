@@ -131,7 +131,13 @@ reveal a consequential gap without repeating the whole undertaking.
 
 ### Dispatching managed workers
 
-With managed workers on Linux preview the assignments first. For example,
+Managed workers review a committed revision in a separate checkout.
+Commit the work you want examined and check the comparison in the
+preview. Staged and unstaged edits stay outside that checkout.
+A review checkpoint can later be reorganised for contribution. Keep
+the versions needed to recover working documents and review evidence.
+
+On Linux preview the assignments first. For example,
 replace the comparison with the branch's actual base and choose a configured
 worker. Read `{{command}} operation start --help` for preparation and limits.
 
@@ -145,8 +151,7 @@ including project additions. Compare editions when guidance itself changes.
 An assignment can use an explicit alternative if its role is unavailable.
 A worker can edit a disposable checkout. Collect any supporting material
 before releasing it. Use `operation wait` or `operation show` with the
-returned identifier to examine reports. Changes in your working tree
-are outside that review.
+returned identifier to examine reports.
 
 %% See `design@methodology@independent-judgement` and `design@methodology@authoring-occasion`. A worker may receive only the assignment and a role.
 ## Reviewing instructions for agents

@@ -82,6 +82,12 @@ who will repair ambiguous records and how to check that each link
 still leads to the intended explanation. A sample parser can silently
 choose the first match. Make the agreement explicit.
 
+Before the owner leaves, check how far the contributor has authority
+to proceed. An agreement on the design alone leaves open whether
+someone can spend quota on reviewers, integrate the change or publish
+a release. Check standing permissions and settle any gaps that would
+block the intended work.
+
 Suppose the implementer finds forty ambiguous links.
 
 - If the agreement was to report ambiguity for manual repair, try the
@@ -244,7 +250,9 @@ the collection.
 - If the two parts only help together and each merge would require a
   temporary adapter, try one branch with focused checks and reviews
   along the way. Weigh how long other work would wait and how late
-  you might discover a conflict with it.
+  you might discover a conflict with it. Before the range grows large,
+  decide how to divide the final reading and who will examine how the
+  parts work together.
 
 Explain the strategy in the plan where it affects how someone should
 proceed. Describe deliberate mismatches, when to revisit them and
@@ -316,6 +324,11 @@ before a costly change. It can also evolve with the implementation.
 ## Hand work over and pick it up again
 
 %% See `design@methodology@plan-handoff`.
+Give the next contributor a starting point they can actually open.
+Commit a plan that another checkout needs. Name the branch or revision
+containing it and make sure the contributor has access. A new worktree
+created from main cannot see a plan that exists only on a feature branch.
+
 Before handing over, try finding each consequential commitment from
 the active plan. Suppose the owner chose a particular version of an
 older tool as the reference for a port. Name that version, explain

@@ -135,6 +135,11 @@ follows the same naming rules as a method id. Methods and roles take
 a single name. Moving a source alone leaves its published id intact.
 When changing an id, revisit links and additions that name it.
 
+Try the task that should lead someone to your addition. Would they
+open the method you chose? For example, a contributor editing only
+documentation may never read a rule attached to Implementation.
+Check the published catalogue again when upgrading.
+
 An addition follows the existing text. It cannot remove a shared passage.
 Identify any technique the project replaces and when to follow the local
 approach. If the addition conflicts with an essential responsibility,

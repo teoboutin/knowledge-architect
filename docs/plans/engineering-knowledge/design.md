@@ -46,7 +46,10 @@ should have to discover whether the plan itself makes the case.
 Which parts of the introduction help apply the standard and which
 would accidentally supply a missing argument?
 
-### A conversation to try in the handbook
+### Earlier draft of the measurement conversation
+
+Superseded at Q1112–1116. This draft prematurely keeps the plot
+change. The published example leaves that choice open.
 
 Here is an invented example. The owner asks to simplify a measurement
 export by rounding small values to zero.
@@ -398,17 +401,12 @@ frequency of benefit. Ask an independent reader to challenge a plausible
 failure the author accepted when that judgement carries the design.
 Keep the technique without creating a register entry for every cause.
 
-### Questions for a later round
+### Disposition of earlier questions
 
-- D1. Try the export dialogue. Where should a session stop developing
-  options and ask for the owner's particular experience? I would ask as
-  soon as different credible answers would alter the comparison.
-- D2. When does naming a distinction improve technical work? Try
-  the variance case beside the existing terms in the Ventus account.
-  Is the lesson different when recovering a user's vocabulary?
-- D3. What needs a recurring summary? I would surface changes affecting
-  the present question and revisit the whole at dependency changes.
-  The live document should let the owner find the rest on demand.
+Q1112–1116 cover when the comparison needs the owner's experience,
+Q1117–1120 cover vocabulary and Q1131 covers recurring summaries.
+See the [managed review](managed-review.md) for what changed after
+examining the chapters together.
 
 ## Reports from this work
 
