@@ -672,13 +672,26 @@ Q1329–1331 preserved the use of a controlled vocabulary in
 travel with direct grounding premises. A [comparison of warnings](recording-navigation.md#a-warning-outline-for-review)
 is future work under `issue@query@warning-outline-for-review`.
 
-Still to examine
+#### What a passing check establishes
 
-- Trace surviving uses of `goal@documentation-stays-consistent`
-  against its earlier wording. For instance the argument for the
-  commit citation check still attributes the division of labour
-  between reviewers and tools to that goal. Re-examine the open
-  opt-out question against today's checker promise.
+The [history of the consistency goal](material/recording/recovery/consistency-goal-and-opt-out.md)
+corrects the chronology in the earlier report. Several arguments still
+drew on retired wording even though the same citation resolved. In
+particular, a working branch citation can pass a reader’s spot check
+until integration changes its target’s identity. That is a reason for
+a mechanical check independent of who the old goal assigned it to.
+
+The opt-out issue compared readings that no longer appear in the goal
+or the two subjects it named. Preserve the recurring risk of suppressing
+future findings to silence one today. Distinguish that from choosing
+a supported format, including an explicit migration window. The
+current inventory exposes missing headings separately from check.
+Whether a pass should signal that limitation directly remains open.
+
+The three reports in this section examined the reviewed PR head.
+Its tree matches the merged revision “Prepare a single contribution
+and retain the integration findings”. Their transcript line numbers
+refer to the original session.
 
 #### Can an agreed design precede implementation? Open after Q1331
 
@@ -695,6 +708,20 @@ entering via a citation, generated principle, premise or assignment?
 What happens when only part ships or the direction is abandoned?
 Distinguish a proposal still under discussion from an agreed direction.
 Keep the existing recording guidance until we settle this.
+
+The [transcript investigation](material/recording/recovery/current-vs-agreed-design.md)
+and [historical cases](material/recording/recovery/design-before-implementation.md)
+recover the earlier distinction between a proposal, a decision awaiting
+implementation and a discrepancy that calls for investigation. The Ventus
+cases involved unmarked claims. They tell us little about explicit status.
+The path repair work also shows that leaving a decision in a plan does
+not by itself tell another contributor when that decision stopped guiding work.
+
+The exploration principle guides new work today. Some existing operations
+do not yet meet it. The parent subject explained this in a sibling section,
+which neither the isolated principle nor the generated collection included.
+Moving the qualification inside the principle made it visible in all three readings.
+This is a trial with the current model. No new status syntax is settled.
 
 ### Later divisions to try
 

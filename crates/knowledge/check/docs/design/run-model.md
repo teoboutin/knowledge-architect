@@ -62,19 +62,33 @@ reopens it.
 
 ## Enforce every rule applicable to the selected document `subject:the-regime-has-no-opt-out`
 
-The manifest selects the walk and the record formats. There is no general
-mechanism for suppressing individual rule failures in a selected document.
-The temporary legacy declaration changes which forms the reader accepts
-and how it treats historical instruction pointers. The selected tree
-itself must declare that choice. See `design@check@meaning-of-a-pass`.
+A contributor blocked by a finding can often make it disappear cheaply
+if a rule has a switch. Disabling a rule to admit one file also suppresses
+the next failure in an unrelated file. Removing the original file gives
+nobody a reason to remember the switch. Preserve the coverage a reader
+expects when the same kind of record appears elsewhere.
+
+### Which rules apply?
+
+The manifest determines the walk and the kinds of records to read.
+The checker has no general facility to suppress a finding in an included
+document. Choosing a supported format changes which rules apply.
+For example, the temporary legacy mode accepts historical instruction
+pointers without resolving them and defers the internal heading requirement
+for design subjects. The selected tree must declare the mode.
+See `design@check@meaning-of-a-pass`.
+
+### What lies outside the check?
 
 The historical installer namespace is outside the walk per
 `design@check@installed-files-outside-the-walk`. Supporting material in
 a plan also lies outside it under `design@model@a-harvested-slice-is-frozen`.
 The assembled changelog, where two changelog crates or more are read, per `design@model@assembled-changelog-from-two-crates`, is a generated file, held to the bytes rendered from the crates' changelogs, which are walked, per `design@model@assembled-changelog-location`.
 
-**A declared register adds obligations and removes none**, which is what keeps
-`design@model@registers-are-declared` inside this head rather than an exception to it. Declaring one
+### What changes when a project opts in?
+
+**A declared register adds obligations and removes none.** See
+`design@model@registers-are-declared`. Declaring one
 gives a project a kind, a shape and a home to be checked against; it cannot loosen the built-in
 ones, and it cannot exempt a document from anything. A manifest that declares no register is checked
 exactly as under the default.
@@ -138,10 +152,8 @@ read, is an error that carries the tool's reason wherever a verdict on a project
 depends on it, never an empty answer. An empty answer reads as a project that holds nothing: a walk reported as holding no
 document is a run that checked nothing and said so as a clean verdict, and a manifest read as one
 stating nothing, or a failed `cargo metadata` read as a graph with no dependency, is a verdict on a
-project Cargo itself refuses. Both are against `goal@documentation-stays-consistent`, which asks
-that contributors detect obsolete, unsupported or contradictory claims. They also break
-`design@check@meaning-of-a-pass`, under which a tree that passes the checker conforms, in the texts
-the checker reads, to every rule it holds, which needs a verdict to be about the project's own tree.
+project Cargo itself refuses. A verdict about that empty project cannot answer the
+caller’s question. See `design@check@meaning-of-a-pass`.
 
 The invocations of git this covers are `design@git@failed-git-is-an-error`, and the reads of Cargo
 `design@cargo-reader@failed-cargo-is-an-error`.
@@ -158,12 +170,25 @@ check would report a file stale that nobody had changed, and `generate` would re
 
 ## A pass establishes conformance to the applicable mechanical checks `subject:meaning-of-a-pass`
 
-A pass concerns the inspected tree, the declared walk and the enabled
-rules. Check recognized references against the declared homes. Report
-incomplete inputs when the answer depends on them. A deliberate exclusion
-limits what a pass can establish. During migration, accepted historical
-instruction pointers remain unresolved. Use the migration inventory to
-find them before leaving compatibility mode.
+### What was examined?
+
+A pass concerns the inspected tree, the declared walk and the rules
+applicable under that configuration. For instance, the checker resolves
+recognised references against the declared homes wherever the rules
+require resolution. An unreadable input required for
+a verdict must stop that verdict. A deliberate exclusion limits its scope.
+A file outside the walk may still contain a broken citation.
+
+### What changes during migration?
+
+With `legacy-records = true`, a design subject can pass without an
+internal heading. The model still collects the missing headings.
+Accepted historical instruction pointers can also remain unresolved.
+Use `klarch migration` to locate deferred work. Remove the setting
+and rerun the checker to establish readiness.
+A passing check alone cannot show that the transition is complete.
+
+### What remains a matter of judgement?
 
 Contributors still have to judge whether a decision holds, whether its
 grounds are sound and whether relevant knowledge is absent. A well-formed

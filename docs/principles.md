@@ -356,6 +356,13 @@ For diagnostics, keep the observations needed for repair, such as
 both sites of a duplicate definition. Contributors can use the
 checker and inspect the files directly while the record is broken.
 
+#### What can callers rely on today?
+
+Apply this principle when changing existing tools too. Some lookups
+and partitions still operate on incomplete inputs. Until
+`issue@knowledge@validate-record-for-exploration` is resolved, check
+the record before relying on those operations for a complete answer.
+
 ### Define simple conventions for the knowledge tools must recognise `principle@conventions-for-modelled-knowledge`
 
 From What can a reader infer from the absence of a match? `design@knowledge@explicit-knowledge`

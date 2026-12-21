@@ -273,9 +273,9 @@ there either. The scanner could require a resolvable shape
 and see nothing without one, which needs no finding and no migration. It would also mean every
 pointer written in an older form with an `@`, as `<anchor>@<path>`, stops being checked with
 nothing saying so; the older form with no `@`, a slug with a hash sign, is read by no check, per
-`design@check@hash-slug-span-read-by-no-lint`. A silent false negative passes a tree that does not
-conform, against `design@check@meaning-of-a-pass`: a tree that passes the checker conforms to
-the reference grammar in the texts the checker reads, save what a declaration switches off. A plan's supporting
+`design@check@hash-slug-span-read-by-no-lint`. Dropping an unresolvable candidate would conceal
+the very failure that the reference check is supposed to detect.
+See `design@check@meaning-of-a-pass`. A plan's supporting
 material supplies neither definitions nor references to this check.
 See `design@model@a-harvested-slice-is-frozen`. The
 candidate rule that bounds this is `design@model@at-span-candidate-rule`.

@@ -77,7 +77,7 @@ project is asked to do.
 link, since the listing classifies an entry by its mode before either reader touches a byte. Under
 `check` the manifest is read by `Manifest::load` before the walk, which needs it, so that argument
 does not reach it. A project can pass `check` on every commit and have `commits` refuse the whole
-branch, against `goal@documentation-stays-consistent`. The skipped comparison of `check --fix` is
+branch. The skipped comparison of `check --fix` is
 the silence `staged_generated`'s doc comment names as the failure it guards: a partial commit
 recorded with the generated files of the wrong tree.
 

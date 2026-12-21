@@ -44,9 +44,9 @@ that point git at another repository, which every invocation removes, per
 property of the commit rather than of the machine. The per-clone exclude file is the one ignore
 source left that is not the commit's: a document it removes is out of every check on that clone, and
 the summary block's `walk: n file(s)` line differs from CI's count for the same commit with no
-finding. This threatens `goal@documentation-stays-consistent`, met while the checker's verdict fails on
-a tree where any of its three conditions fails: a pass on one clone can judge fewer documents than
-the same commit holds.
+finding. A contributor can therefore mistake a local pass for a check of
+the same documents that CI reads. Even with identical tracked files and
+manifest, the scope can differ. See `design@check@meaning-of-a-pass`.
 
 ## Possible resolution
 
