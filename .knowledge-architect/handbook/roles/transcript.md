@@ -251,10 +251,13 @@ Read the full methods applicable to your work, including project
 additions. Reuse complete, current methods already in context. If you have only part of a method or its instructions
 have changed, read it again before continuing that work.
 
-Prefer a direct file reader when available. Check the returned range
-and any truncation notices. Some tools show both ends and omit the
-middle. If you get a preview or a partial result, read the missing
-ranges before relying on the chapter.
+If your harness offers a file reader, prefer it to printing the file
+with a shell command. The harness may truncate command output even
+when its file reader can deliver the whole chapter.
+
+Whichever route you use, check the returned range and any truncation
+notices. Both ends can be visible while the middle is missing. Read
+any missing ranges before relying on the chapter.
 
 After context compaction, identify the activities you are continuing.
 Restore the applicable methods unless their full text is still present.

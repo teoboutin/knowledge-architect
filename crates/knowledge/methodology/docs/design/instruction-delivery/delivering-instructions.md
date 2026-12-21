@@ -101,6 +101,14 @@ apply. Even the last line can survive a cut in the middle. Teach readers
 to check the ranges they received and recover missing text. This also
 covers additions an author of a shared method could never anticipate.
 
+A reader can also mistake a list of familiar titles for enough
+information to decide which principles apply. The qualification that
+changes the decision may appear only in the body. For project decisions
+teach a complete reading of the foundations and selective consultation
+of the design subjects behind them. Prefer individual file reads when
+available. Combining several commands can turn individually readable
+answers into a single preview.
+
 Use 30 KB of published text as an occasion to look for a useful split.
 A fixed limit would reject readable chapters and give false confidence
 about others.
