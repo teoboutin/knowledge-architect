@@ -289,7 +289,9 @@ reasoning. We have no established incident here showing its frequency.
 
 A blanket prohibition would also discourage protecting users from an
 answer they could mistake for complete. Ask what the behaviour achieves
-today. An intention alone can stay in a plan. A check that stops a
+today. An intention alone can stay in a plan. An agreed design can state
+what is missing, as in `design@knowledge@design-ahead-of-implementation`,
+and leave the code free of placeholders. A check that stops a
 caller acting on an incomplete inventory serves a present need.
 
 ### The same stage tells different observers different things

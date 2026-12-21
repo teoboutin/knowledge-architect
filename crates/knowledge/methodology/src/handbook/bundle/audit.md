@@ -7,7 +7,8 @@ about older assumptions or the combined result.
 
 Bound a first pass by a subject, component or important use. Ask a few
 complementary questions. What can safely disappear? What still serves a
-purpose but misleads? Which important constraints are missing? Try pruning
+purpose but misleads? Which important constraints are missing? Which
+[implementation gaps](handbook:methods/investigate.md#find-the-knowledge-behind-the-answer) still describe the software? Try pruning
 obscuring material before detailed examination. Use [investigation](handbook:methods/investigate.md)
 and [review](handbook:methods/review.md) on the existing state. If coverage
 matters, name the corpus and check what readers actually examined.

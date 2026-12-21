@@ -52,6 +52,14 @@ The following examples suggest questions to try.
 - Would a reader consulting the operating assumptions discover the
   conditions the project counts on? Has a local premise been given
   project-wide reach?
+- Does a design describe behaviour the software lacks? If the passage
+  carries `tag:implementation-gap`, check that the project knowingly
+  accepted the difference and that a caller can tell what works today.
+  A failure to meet an older expectation may be a defect instead.
+- Did part of a marked change land? Try what the passage calls missing
+  and check that it was narrowed to what remains.
+- Did a marked limitation or a warning disappear? Compare the base.
+  Establish whether it was resolved, reconsidered or lost in the edit.
 - Try using a subject on its own. Did a split strand the objection
   to a choice elsewhere? Does a broad title hide a useful answer?
 

@@ -16,6 +16,10 @@
   what the project does today. When the record and the implementation
   disagree, investigate which needs correction. Make unresolved
   discrepancies visible.
+%% See `design@knowledge@design-ahead-of-implementation`.
+- **Mark a design that knowingly runs ahead of the software.** Say what
+  a caller can rely on today and what remains, even when nothing is built
+  yet. End that section's heading with `tag:implementation-gap`.
 %% See `design@methodology@maintaining-affected-knowledge`.
 - **Check what depends on an edit.** Before changing or removing an
   account, identify what readers and implementations rely on it for.
@@ -108,7 +112,7 @@ important or make an incidental choice look binding.
 | --- | --- |
 | A settled principle or assumption already guides work | Explain its basis, scope, application and limits now. |
 | A record conflicts with reality | Expose the discrepancy in an issue while establishing which side needs correction. |
-| A decision describes a forthcoming change to the software | Keep the proposed change in the plan. Update accounts of current behaviour alongside the code and check them against the result before integration. |
+| The project agreed on a change the software does not follow yet | Record the design now and [mark the difference](#when-the-design-runs-ahead-of-the-software). Keep a proposal still under discussion in the plan. |
 | An investigation establishes more than you needed | Preserve costly reusable findings with their sources and conditions. |
 | An implementation detail matters only at its use | Explain a surprising mechanism locally or a caller obligation in API documentation. |
 
@@ -124,7 +128,9 @@ uncertain, open an issue. The finding matters even if you abandon
 the proposed work.
 
 If the claim still holds and only the planned change would invalidate
-it, update the account alongside that change.
+it, keep it as the account of what callers get today. You can record
+an agreed replacement beside it as an implementation gap. Otherwise
+update the account alongside the change.
 
 %% See `design@knowledge@design-subjects` and `design@methodology@explaining-design`.
 %% See `design@methodology@reuse-investigations`.
@@ -299,6 +305,41 @@ it out of the comparison and say which marker is missing.
 The reason for keeping the clock gives a future designer room to
 change how offsets are stored while preserving the link to the log.
 
+%% See `design@knowledge@design-ahead-of-implementation`.
+### When the design runs ahead of the software
+
+Suppose the team agrees that every import must reject a file with
+a missing calibration. The command does. The older batch import still
+accepts one and uses a default. Someone writing a third importer needs
+the agreement. Someone reading batch results needs to know about the default.
+
+```markdown
+### Refuse a file without its calibration
+
+A default would give plausible values with the wrong scale.
+
+#### Batch import still uses a default `tag:implementation-gap`
+
+The command refuses such a file. Batch import accepts it and applies
+the factory calibration. Until that changes, check its inputs first.
+```
+
+Name the missing behaviour in the title, since readers can meet it in
+a list. The mark promises no work. Open an issue or a plan if someone
+intends to do it or there is more to say about the repair.
+
+| Situation | What to do |
+| --- | --- |
+| The software already had to behave this way and fails | [Investigate a defect](#track-unfinished-work). Agreeing on a repair does not make it a deliberate gap. |
+| A new rule leaves earlier work acceptable | State the scope of the rule. The earlier work has no gap. |
+| Part of the work lands | Narrow the passage to what remains. Check what other readers were told. |
+| All of it lands | Describe the behaviour as it is and remove the marked section. |
+| The project changes its mind | Reconsider the design and the arguments that rely on it before removing the mark. |
+
+To limit a principle or an assumption, put the marked heading inside
+its section. Readers who open the declaration alone then see it.
+A missing mark cannot show that everything is built.
+
 ### What should survive a replacement?
 
 Imagine removing the solution. What would return? What would an
@@ -343,8 +384,11 @@ Grounding and custom subject registers use this organisation too.
 
 Give each design subject internal headings that let a reader see
 the shape of the argument. Use descriptive titles. A heading can
-instead end in `tag:warning` or `tag:implementation-gap` to identify a passage
-a reader might seek out. Give each heading one marker at most.
+end in `tag:warning` for a sign that a premise may be failing or
+`tag:implementation-gap` for agreed behaviour that is still missing.
+Give each heading one marker at most. When a second one seems to fit,
+give that point its own heading, nested if it qualifies the first.
+List marked passages with `{{command}} show register@<component>@design --tag warning`.
 
 A subject can cover several choices with different grounds. Explain
 how the parts fit, which properties matter to preserve and why.
@@ -412,7 +456,8 @@ beside the display design and point back to the interpretation.
 ### Keep the reasoning with the choice
 
 Explain an attractive alternative likely to come up again alongside
-the choice it helps explain. Make its status clear to someone arriving
+the choice it helps explain. Use an ordinary heading. Someone reconsidering
+the choice will open its subject. Make its status clear to someone arriving
 through search. If several choices draw on that comparison, point
 to where it is argued and explain its consequence for each. Give the
 comparison its own subject when it answers an independently useful
@@ -514,9 +559,11 @@ Inside a principle or assumption the bullet speaks for that declaration.
 Elsewhere it speaks for the enclosing subject. Add an explanation on
 following lines indented by two spaces when readers would need one.
 
-For a grounding premise, try opening the argument with `{{command}} show`.
+For any premise, try opening the argument with `{{command}} show`.
 A direct declaration brings the finding and the titles of any marked
-applicability sections to the reader's attention. Would someone miss a
+applicability sections to the reader's attention. For a design premise,
+a principle or an assumption it brings the titles of its marked
+implementation gaps. Would someone miss a
 limit on the argument without that help? If the finding only illustrates
 a point, declaring reliance could suggest a dependency that does not
 exist. An ordinary citation can lead readers to the illustration.

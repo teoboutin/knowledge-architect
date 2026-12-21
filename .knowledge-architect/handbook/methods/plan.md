@@ -395,6 +395,10 @@ decision. Ordinary reorganizations can proceed within existing discretion.
 | Plan | How do we intend to carry out this undertaking? |
 | Optional roadmap | Why pursue it, why now and what should precede it? |
 
+Look at the marked [implementation gaps](../methods/investigate.md#find-the-knowledge-behind-the-answer)
+when considering what to undertake next. A gap records an agreed
+direction and leaves its priority open.
+
 Update or propose roadmap priorities as knowledge changes. Link the
 relevant work and explain the tradeoff, possibly for a group of items.
 Distinguish a recommendation from an owner commitment about release scope.
