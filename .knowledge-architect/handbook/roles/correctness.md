@@ -329,7 +329,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 - [design](../methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
 - [implement](../methods/implement.md) — Use when making and verifying changes to code or documentation.
 - [investigate](../methods/investigate.md) — Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change.
-- [plan](../methods/plan.md) — Use when work needs a lasting explanation of how to proceed, coordination or checkpoints.
+- [plan](../methods/plan.md) — Use when starting or continuing work from a plan, or when work needs coordination, checkpoints or a lasting explanation of how to proceed.
 - [record](../methods/record.md) — Use before any change, alongside design and when an investigation uncovers a surprise, discrepancy or costly finding.
 - [review](../methods/review.md) — Use when deciding what needs independent scrutiny, arranging or conducting review, reporting findings or acting on them.
 
