@@ -179,22 +179,69 @@ before removing the guard.
 
 ## Choose verification for a purpose
 
-Ask what could go wrong under supported conditions and what would
-distinguish that mistake from a correct result. Prefer excluding invalid
-states by construction where practical. Otherwise look for an observable
-violation and choose executions that could expose it.
+### What would a future edit put at risk?
 
-Inspecting a new catalog row and its assembled output can settle a
-particular edit. A test repeating the row adds little. A test that would
-catch a class of omitted entries across future changes may earn its cost.
-Use existing checks where they establish the property. When adding a test,
-check that it reaches the relevant path and fails for the intended reason
-on a plausible defect. See [test oracles](../references/oracles.md)
-for reusable checks, independent comparisons and targeted mutation.
+Start with a mistake that matters under the conditions the project
+supports. Who would notice it, and how? Consider whether the design
+can rule it out by construction. Look at what existing checks would
+already catch.
 
-Distinguish the driver that exercises the behaviour from the oracle that
-recognizes a mistake. When a defect escapes, did the tests reach the
-situation? If they did, why did they accept the result?
+| Question | Example |
+| --- | --- |
+| What would settle today's question? | To check that you added a catalogue entry, inspect the declaration and open the page where the reader should see it. |
+| What should we protect through future changes? | An edit to the assembler could drop every project addition. Try generating a page with a distinctive addition and checking that it reaches the intended reader. |
+
+Imagine the next contributor changing the implementation without
+remembering today's discussion. What should they be free to change?
+A test that repeats the spelling of a declaration can resist a harmless
+rename while missing a defect in the assembler.
+
+### Could the test pass with the mistake present?
+
+Suppose a file format specifies that the high byte of a two-byte
+integer comes first. You write a value and read it back successfully.
+Could another program still misread the file?
+
+| Concept | Question | Try it on this test |
+| --- | --- | --- |
+| Driver | What exercises the behaviour? | Write the value 258. Its bytes differ, so reversing them can change the result. |
+| Observation | What do we examine? | Inspect the bytes delivered to the other program. Reading only the decoded value hides their order. |
+| Oracle | How do we recognise a mistake? | Expect hexadecimal bytes 01 then 02, as required by the format. |
+| Independence | Which error could affect both answers? | A writer and reader using the same wrong byte order can agree. Derive the expected bytes directly from the specification. |
+
+When adding a test, check that it reaches the relevant path and
+would fail for the intended reason. Try a known bad result if you
+can supply one directly. When you doubt whether the test would
+notice a mistake inside the implementation, try introducing that
+mistake temporarily. This is **targeted mutation**.
+
+If the test still passes, investigate before adding another test.
+Did the intended test run? Did the change affect anything a caller
+relies on? Another test may already catch it. Several useful scenarios
+can detect the same fault. Keep inputs for the situations they exercise
+even when you cannot name a mutation unique to each one.
+
+See [test oracles](../references/oracles.md) for reusing a check
+across scenarios, running a mutation and interpreting the result.
+
+### What makes a failure unreachable?
+
+Suppose a command rejects invalid names before calling a library.
+Removing the library's own check leaves the command tests passing.
+What would make it safe to remove that check?
+
+| Explanation | What to investigate |
+| --- | --- |
+| The type can hold only valid names. | Check construction routes, including deserialisation. Can any of them bypass validation? |
+| The command rejects invalid names. | Look for other entry points. Could another program call the library directly? |
+| All current callers supply valid names. | Check what the library promises future callers. Who must validate the input? |
+
+If the library promises to reject bad names independently, exercise
+it directly. If construction already guarantees validity, check the
+conversions responsible for that guarantee. A passing command test
+alone cannot tell you which boundary needs protection.
+
+### Which adverse conditions matter?
 
 For adverse conditions consider supporting, recovering, refusing, accepting
 a limitation or removing the capability. Which promises still apply and

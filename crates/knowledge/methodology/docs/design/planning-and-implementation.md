@@ -479,6 +479,47 @@ a requirement whose verification appears to require solving a much
 harder problem, such as reconstructing a legal play history from an
 arbitrary game state.
 
+### What does a passing test tell a maintainer? `##testing-sensitivity`
+
+#### The choice of question shapes the evidence
+
+A contributor asked to demonstrate each claim can choose claims that
+are easy to demonstrate. A test for a declaration and a mutation that
+deletes it make a convincing pair even if the consumer never receives
+the declared content. The owner observed tests of incidental details
+and suspects that making mutation cheap amplified this incentive.
+We have no measure of how often that happened.
+
+Teach contributors to start with a consequential mistake. Separate
+the evidence that settles a particular edit from the protection a
+future maintainer needs. Inspecting the assembled page can settle
+today's addition. Exercising the assembly mechanism with a recognisable
+addition can protect later changes without fixing the wording in place.
+
+#### Sensitivity depends on the experiment
+
+A test can miss a defect because its driver never exercises it, the
+observation hides it or the oracle accepts it. A shared error can
+also make two computations agree. The distinction tells a developer
+where to intervene. More inputs alone cannot fix a round trip whose
+two sides share a wrong convention.
+
+Teach targeted mutation when sensitivity is uncertain. A surviving
+mutation may expose an issue with the experiment itself. Two sessions
+missed an empty test selection despite a warning. See
+`issue@mutate@a-filter-that-matches-no-test-reads-as-survived`.
+Give readers a way to confirm selection and investigate which boundary
+owns the guarantee before deciding a check needs another test.
+
+#### Faults and scenarios overlap in both directions
+
+One realistic input can expose several faults. Several scenarios
+can all catch the same injected fault while exercising different
+interactions. Requiring a unique mutation for each would favour
+discarding useful inputs whenever the experimenter had yet to imagine
+a fault specific to them. Keep mutation results tied to the faults
+tried. Judge coverage of intended uses separately.
+
 ### Separate maintenance and test builds `##release-maintenance-build`
 
 Building workspace tests can replace a maintenance binary when dependency

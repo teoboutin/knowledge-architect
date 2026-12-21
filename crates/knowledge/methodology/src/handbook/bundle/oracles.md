@@ -56,6 +56,25 @@ comparisons on a selected population when needed and make the scope clear.
 Use the same oracle on example cases and generated sequences. Challenge
 it with a deliberate violation and a nearby legitimate case.
 
+%% See `design@methodology@testing-sensitivity`.
+### When several scenarios detect the same fault
+
+Try the client comparison above with three ways to lose sight of
+an entity. Move behind a wall, let a light expire and load a saved
+game that takes a visible entity out of sight. Use the same driver
+to replay each sequence and
+the same oracle to compare views after each step.
+
+Omitting a shared revocation can break all three tests. A defect in
+restoring the lighting state might affect only the saved game. If
+both views use the same faulty lighting state, they can even agree.
+Try a saved example whose expected visibility you know independently.
+
+A count of caught mutations describes the faults you tried. It cannot
+tell you which uses you covered. When deciding whether to keep an
+input, look at the circumstances it exercises, the cost of running
+it and how easily someone could reproduce the failure without it.
+
 ## When targeted mutation helps
 
 Introduce a realistic fault when constructing a bad result directly would
@@ -66,7 +85,8 @@ commands for this entry point start at the Git worktree root.
 
     {{command}} mutate run --file src/view.rs \
       --replace 'revoke(entity);' --with '/* omitted */' \
-      --build 'cargo test --no-run' -- cargo test loses_visibility
+      --build 'cargo test -p simulation --lib --no-run' -- \
+      cargo test -p simulation --lib view::tests::loses_visibility -- --exact
 
 Adapt this example to the real code. Inspect the baseline and confirm
 the selected test actually ran against the modified code. Read the failure.
@@ -74,6 +94,30 @@ A build error or unrelated failing test can make a command fail. The
 tool's own successful exit means the run completed. Read the verdict
 separately. After interruption inspect the record and use
 `{{command}} mutate restore` from the same project root.
+
+### Did the experiment run?
+
+For a Rust library test, try the selection on the original code first.
+Adapt the package and test names to the project.
+
+    cargo test -p simulation --lib -- --list
+    cargo test -p simulation --lib view::tests::loses_visibility -- --exact
+
+Copy the full test name from the list. Look for that name beside
+`ok` in the second run. With `--exact`, using just `loses_visibility`
+can select zero tests and still exit successfully. In a workspace,
+check the result for the binary containing the test.
+
+Use the same selection after the mutation command's `--`. Check the
+test output for the modified run too. If you cannot establish what ran,
+resolve that uncertainty before interpreting a verdict. A reported
+survivor with no tests selected tells you nothing about sensitivity.
+
+### If the test still passes
+
+Try the wider suite when another test could already protect this
+behaviour. Distinguish what the selected test detects from what
+the suite as a whole detects.
 
 For a survivor, did the execution reach the change? Did it affect an
 observable result? Could the oracle distinguish it? Does the distinction

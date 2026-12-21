@@ -1,7 +1,8 @@
 # Implementation when the evidence changes
 
 Q1163–1166 settled how to recognise new choices during repairs.
-Next try the testing example, followed by interfaces and code
+Q1179–1182 cover test selection and sensitivity. Next examine adverse
+conditions, followed by interfaces and code
 organisation. Keep review responsibilities in view when judging what
 should be taught to the implementer.
 
@@ -120,6 +121,16 @@ still expose data loss in a supported path. Trace the consequence before
 invoking an operating assumption.
 
 ## 2. What would distinguish a real mistake?
+
+### Q1179–1182 · Which mistakes would we notice?
+
+Use `design@methodology@testing-sensitivity` for the reasoning.
+Implementation teaches driver, observation, oracle and independence
+through byte order. The reference uses several inputs with one client
+comparison. The owner emphasised that each scenario need not expose
+a unique fault. The author of the mutations can simply have missed an
+important difference. Keep the Cargo exercise with the mutation technique.
+The question of which guarantees deserve support remains open below.
 
 ### Why deleting mandatory mutation was only part of the change
 
