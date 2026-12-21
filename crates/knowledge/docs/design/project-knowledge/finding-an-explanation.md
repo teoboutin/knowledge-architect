@@ -69,7 +69,8 @@ For an unattached register there is no destination to advertise.
 
 Without a question, still give the register name and a usable route
 for component attachments. Named locations already list what they
-carry. A mechanical inventory can save every newcomer a lookup, but
+carry. Include them too when giving routes for a mixed collection.
+Otherwise a reader could reach an empty home and stop there. A mechanical inventory can save every newcomer a lookup, but
 only someone familiar with the project can supply the reader's question.
 
 ### How far should the reader look?
@@ -87,7 +88,7 @@ protect. Teach the occasion and its consequence in project guidance.
 Let investigators judge the extent of the search and reviewers look
 beyond the author's starting points.
 
-Citations lead to known connections. An outline can reveal a related
+Citations lead to known connections. A design outline can reveal a related
 subject elsewhere, especially if its internal headings name premises
 that the title leaves implicit. Neither route proves completeness.
 See `grounding@methodology@record-search-coverage` for the limits of

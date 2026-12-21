@@ -308,8 +308,11 @@ lets a future contributor challenge it before applying it elsewhere.
 
 Start with the subject shape for explanations. A team developing
 interpretations of a specification may want to organise them by topic
-and track which designs depend on a particular reading. Before changing
-an existing register, identify what the current shape protects. For
+and find designs citing a particular reading. A citation alone leaves
+open whether a design depends on it. Custom subjects currently support
+neither declared reliance on them nor the warning tag.
+
+Before changing an existing register, identify what the current shape protects. For
 example, Thaum's file register checks a common status vocabulary and
 sections for rules, reading and consequences. Requiring a schema for every explanation would make
 authors predict the distinctions their readers will need. Extend the

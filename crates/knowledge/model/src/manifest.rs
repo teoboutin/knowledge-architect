@@ -884,17 +884,22 @@ impl Manifest {
                 .registers
                 .get(name)
                 .and_then(|d| d.discovery.as_ref());
-            // Named locations already list their registers in the project map.
-            // A component attachment would otherwise be invisible to a newcomer.
             let destination = if register.scope == Scope::Component {
                 format!("Every component · `register@*@{name}`")
             } else {
+                // Location-only collections already appear in the map. Once
+                // we give a route here, readers need every attachment.
+                if row.is_none() && register.components.is_empty() {
+                    continue;
+                }
                 let routes = register
                     .components
                     .iter()
-                    .chain(self.locations().iter().filter_map(|(anchor, l)| {
-                        (row.is_some() && l.registers.contains(name)).then_some(anchor)
-                    }))
+                    .chain(
+                        self.locations()
+                            .iter()
+                            .filter_map(|(anchor, l)| l.registers.contains(name).then_some(anchor)),
+                    )
                     .map(|anchor| format!("`register@{anchor}@{name}`"))
                     .collect::<Vec<_>>();
                 if routes.is_empty() {

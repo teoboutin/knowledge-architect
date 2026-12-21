@@ -43,7 +43,7 @@ Follow the local consequences into the affected tools and methods.
 
 - `design-area@knowledge@project-knowledge/preserving-understanding` — What a new contributor could miss and how to locate the loss
 - `design-area@knowledge@project-knowledge/kinds-of-account` — Where to find an answer and what a reader can rely on
-- `design-area@knowledge@project-knowledge/finding-an-explanation` — Finding an explanation
+- `design-area@knowledge@project-knowledge/finding-an-explanation` — How newcomers discover relevant knowledge and recover its context
 - `design-area@knowledge@project-knowledge/reading-explanations` — Reading and maintaining explanations
 - `design-area@knowledge@project-knowledge/foundations` — Which choices require the owner and how contributors discover guidance and assumptions across components
 - `design-area@knowledge@project-knowledge/connections` — Interpreting connections

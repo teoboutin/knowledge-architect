@@ -1983,7 +1983,7 @@ revisit = "The boundary conditions change."
 [locations.lab]
 path = "laboratory"
 description = "Instrument calibration"
-registers = ["calibration"]
+registers = ["calibration", "readings"]
 [registers.calibration]
 scope = "opt-in"
 components = ["solver"]
@@ -2010,7 +2010,7 @@ question = "How accurate is this reading?"
             .unwrap();
     for text in [table, brief.as_str()] {
         assert!(text.contains("`register@*@conventions`"));
-        assert!(text.contains("`register@solver@readings`"));
+        assert!(text.contains("`register@solver@readings`, `register@lab@readings`"));
         assert!(!text.contains("@unused`"));
     }
     assert_eq!(table.matches("Which scheme applies?").count(), 1);

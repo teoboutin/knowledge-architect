@@ -494,6 +494,19 @@ should happen to the information now carried by fields, and check
 what readers and tools use it for. A change to this project need
 not prescribe an upgrade for Thaum.
 
+The intermediate general reviewer reproduced a mixed attachment
+where the only entry belonged to a location and the fallback row
+led to an empty component. Include all routes when giving any.
+The reviewer also tried the same heading under three register kinds.
+Only design exposed it in the inventory. Keep the question of
+extending that capability separate from today's guidance.
+
+In Thaum the interpretation recording skill says `ambiguous` means
+that no reading was chosen and code must avoid depending on either.
+The manifest checks vocabulary. That cannot establish which reading
+a design actually uses. Preserve this distinction when discussing
+warning tags and declared reliance.
+
 ### Later divisions to try
 
 For methodological knowledge, try following a lesson from experience
