@@ -432,11 +432,27 @@ in the [plan](handbook:methods/plan.md).
 ## Keep the discussion coherent
 
 %% See `design@methodology@structure-the-flow` and `design@methodology@plan-lifetime`.
+A discussion can keep every answer in view and still lose its way.
+Distinguish three difficulties.
+
+| Concern | What can go wrong? | What to try |
+| --- | --- | --- |
+| Continuity | Someone loses track of an earlier choice or qualification. | Briefly recall what changed and why when returning to the subject. |
+| Consistency | A new answer undermines a conclusion elsewhere. | Follow the changed premise to the choices that relied on it. |
+| Convergence | We keep refining a solution long after a simpler one would serve. | Reconsider the proposal as a whole in light of what we now know. |
+
+### Help participants follow the discussion
+
 Discuss a small group of related questions at a time in ordinary
 conversation. Explain the reasoning before asking for a choice.
 Offer a recommendation where you have one and invite answers outside
 the alternatives you proposed. If an answer changes the problem,
 follow it. Drop questions that no longer matter.
+
+When an answer redirects the discussion, try a short summary in the
+conversation. What changed, which earlier agreement still holds and
+what question does that leave us with? Give participants a chance to
+correct your reading before building on it.
 
 Give questions stable numbers when they help participants reply or
 return to a point. In a long discussion, note the relevant numbers
@@ -448,8 +464,31 @@ can be enough. Keep the conclusion understandable on the page.
 For substantial work update a shared working document along the way.
 Integrate corrections where readers will use them. Keep the current
 proposal, reasons, alternatives, dependencies and unresolved questions
-easy to find. Occasionally look at the whole. Which earlier choices
-have lost their purpose? Could two responsibilities now be one?
+easy to find. If a correction changes a premise, look for the
+conclusions that depended on it. Update those explanations too.
+
+### Would we still propose this solution?
+
+Return to the original problem when an important premise changes,
+exceptions accumulate around one choice or substantial implementation
+work is about to begin. Include what you have learned about the need
+since the discussion started.
+
+Suppose contributors need guidance suited to their task. We propose
+a command that selects instructions using the current state of the
+work. Then we discover that contributors can choose the right chapter
+themselves from a short catalogue.
+
+We could keep the command and change it to accept a chapter name.
+That would be consistent with the new choice. But why do readers
+still have to run anything? Publishing a handbook would let them
+consult the same chapters even when the project fails to build.
+
+Try reasoning from today's understanding. Which difficulties have
+disappeared? What exists only to address them? Could two responsibilities
+now be one? Reconsider alternatives ruled out on grounds that no
+longer hold. Check what else the existing solution does for its users
+before removing it.
 
 When the stakes warrant it, imagine a faithful implementation that still
 disappoints. Test a doubtful premise, revisit a misunderstood need with the
