@@ -14,6 +14,17 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
+### Current direction · Q1201–1202
+
+Examine [work across methods](across-methods.md) before resuming the
+[knowledge migration](recording.md). Look for lessons for the authoring
+method as well as problems facing the people following the handbook.
+
+Once the knowledge component and its children have enough of their
+record migrated to guide further work, return to Setup and Audit,
+then the smaller methods. Discuss the owner's ideas for Audit before
+designing it. Other components need not finish migration first.
+
 ### Investigation and the organisation of explanations
 
 We have worked through investigation and the investigator brief.

@@ -493,6 +493,27 @@ Someone writing a method needs the relationship between grouping and
 applicability directly, as explained in
 `design@knowledge@presentation-and-meaning`.
 
+#### What might a reader generalise from an example?
+
+An author who illustrates light verification with a catalogue entry
+knows that only a label changed. A reader can infer that all catalogue
+edits deserve light verification. A detection limit in the same row
+can change the interpretation of measurements without changing the
+displayed catalogue at all. See `design@methodology@testing-sensitivity`.
+
+Varying the consequence while keeping the edit similar reveals what
+the example left implicit. Moving the reasoning to a different setting
+tests whether the reader could recognise it without the original cue.
+These comparisons help the author choose what to explain. Publishing
+every trial increases reading cost and can suggest a closed list of
+solutions. A familiar operation may need only its deciding condition.
+
+A worked case earns space when a difficult distinction or construction
+would otherwise remain obscure. Reusing the setting can save explanation
+when each step builds on the last. Scattering the same setting through
+a chapter can also invite readers to import a premise that no longer
+holds. Keep connected steps together or give the local premise again.
+
 #### How can an author practise leaving a choice open?
 
 Give the author a draft to edit. An instruction to match an earlier

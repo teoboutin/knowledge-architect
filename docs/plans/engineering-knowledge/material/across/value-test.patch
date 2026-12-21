@@ -1,0 +1,243 @@
+From 3c55e137f8a00e61e2cf90b58522a6643111dc18 Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Mon, 21 Dec 2026 18:32:38 +0100
+Subject: [PATCH 1/5] base
+
+---
+ Cargo.toml       |  5 +++++
+ src/catalogue.rs | 30 ++++++++++++++++++++++++++++++
+ src/lib.rs       |  2 ++
+ src/main.rs      | 12 ++++++++++++
+ src/report.rs    | 30 ++++++++++++++++++++++++++++++
+ 5 files changed, 79 insertions(+)
+ create mode 100644 Cargo.toml
+ create mode 100644 src/catalogue.rs
+ create mode 100644 src/lib.rs
+ create mode 100644 src/main.rs
+ create mode 100644 src/report.rs
+
+diff --git a/Cargo.toml b/Cargo.toml
+new file mode 100644
+index 0000000..a903673
+--- /dev/null
++++ b/Cargo.toml
+@@ -0,0 +1,5 @@
++[package]
++name = "fieldkit"
++version = "0.1.0"
++edition = "2021"
++[workspace]
+diff --git a/src/catalogue.rs b/src/catalogue.rs
+new file mode 100644
+index 0000000..21d1689
+--- /dev/null
++++ b/src/catalogue.rs
+@@ -0,0 +1,30 @@
++//! The sensors this program knows.
++
++pub struct Sensor {
++    pub id: &'static str,
++    pub label: &'static str,
++    pub unit: &'static str,
++    /// Lowest flow the data sheet says the sensor can detect. A reading
++    /// equal to it is a detection.
++    pub detection_limit: f64,
++}
++
++pub const CATALOGUE: &[Sensor] = &[
++    Sensor { id: "fl-1", label: "River flow, mark 1", unit: "m3/s", detection_limit: 0.10 },
++    Sensor { id: "fl-2", label: "Canal flow", unit: "m3/s", detection_limit: 0.10 },
++];
++
++pub fn find(id: &str) -> Option<&'static Sensor> {
++    CATALOGUE.iter().find(|s| s.id == id)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test]
++    fn ids_are_unique() {
++        for (i, s) in CATALOGUE.iter().enumerate() {
++            assert!(CATALOGUE[..i].iter().all(|t| t.id != s.id), "{} repeats", s.id);
++        }
++    }
++}
+diff --git a/src/lib.rs b/src/lib.rs
+new file mode 100644
+index 0000000..ed440d5
+--- /dev/null
++++ b/src/lib.rs
+@@ -0,0 +1,2 @@
++pub mod catalogue;
++pub mod report;
+diff --git a/src/main.rs b/src/main.rs
+new file mode 100644
+index 0000000..d360d63
+--- /dev/null
++++ b/src/main.rs
+@@ -0,0 +1,12 @@
++use fieldkit::{catalogue::CATALOGUE, report};
++fn main() {
++    let args: Vec<String> = std::env::args().skip(1).collect();
++    match args.as_slice() {
++        [cmd] if cmd == "list" => print!("{}", report::list(CATALOGUE)),
++        [cmd, id, value] if cmd == "report" => {
++            let sensor = fieldkit::catalogue::find(id).expect("unknown sensor");
++            println!("{}", report::line(sensor, value.parse().expect("number")));
++        }
++        _ => eprintln!("usage: fieldkit list | report <sensor> <value>"),
++    }
++}
+diff --git a/src/report.rs b/src/report.rs
+new file mode 100644
+index 0000000..8528938
+--- /dev/null
++++ b/src/report.rs
+@@ -0,0 +1,30 @@
++//! What a reader sees.
++
++use crate::catalogue::Sensor;
++
++/// The catalogue page: one line for each sensor.
++pub fn list(sensors: &[Sensor]) -> String {
++    sensors.iter().map(|s| format!("{}\t{}\t{}\n", s.id, s.label, s.unit)).collect()
++}
++
++/// One reading. A value under the detection limit is reported as such,
++/// never as a measurement.
++pub fn line(sensor: &Sensor, value: f64) -> String {
++    if value < sensor.detection_limit {
++        format!("{}: below detection (<{} {})", sensor.id, sensor.detection_limit, sensor.unit)
++    } else {
++        format!("{}: {value} {}", sensor.id, sensor.unit)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::catalogue::find;
++    #[test]
++    fn a_reading_under_the_limit_is_not_a_measurement() {
++        let s = find("fl-1").unwrap();
++        assert!(line(s, s.detection_limit / 2.0).contains("below detection"));
++        assert!(!line(s, s.detection_limit * 2.0).contains("below detection"));
++    }
++}
+--
+2.53.0
+
+
+From 183352e72e54fcd2c0ebfa07ae0dc656b3252b07 Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Mon, 21 Dec 2026 18:32:51 +0100
+Subject: [PATCH 2/5] A: add fl-3
+
+---
+ src/catalogue.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/catalogue.rs b/src/catalogue.rs
+index 21d1689..ab7404a 100644
+--- a/src/catalogue.rs
++++ b/src/catalogue.rs
+@@ -11,6 +11,7 @@ pub struct Sensor {
+
+ pub const CATALOGUE: &[Sensor] = &[
+     Sensor { id: "fl-1", label: "River flow, mark 1", unit: "m3/s", detection_limit: 0.10 },
++    Sensor { id: "fl-3", label: "River flow, mark 2", unit: "m3/s", detection_limit: 0.05 },
+     Sensor { id: "fl-2", label: "Canal flow", unit: "m3/s", detection_limit: 0.10 },
+ ];
+
+--
+2.53.0
+
+
+From 7664b661d49925460f42d7ab2d052e398fad4943 Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Mon, 21 Dec 2026 18:32:52 +0100
+Subject: [PATCH 3/5] A assembler test
+
+---
+ src/report.rs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/src/report.rs b/src/report.rs
+index 8528938..4b83efb 100644
+--- a/src/report.rs
++++ b/src/report.rs
+@@ -27,4 +27,15 @@ mod tests {
+         assert!(line(s, s.detection_limit / 2.0).contains("below detection"));
+         assert!(!line(s, s.detection_limit * 2.0).contains("below detection"));
+     }
++    #[test]
++    fn the_page_lists_every_sensor_it_is_given() {
++        let made: Vec<Sensor> = ["zz-1", "zz-2", "zz-3"]
++            .into_iter()
++            .map(|id| Sensor { id, label: "made up", unit: "u", detection_limit: 1.0 })
++            .collect();
++        let page = list(&made);
++        for s in &made {
++            assert!(page.contains(s.id), "{} is missing from the page", s.id);
++        }
++    }
+ }
+--
+2.53.0
+
+
+From 044f235e5f44b5ff8b122abe3b3d8e4f84b4dd80 Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Mon, 21 Dec 2026 18:33:00 +0100
+Subject: [PATCH 4/5] B: fl-1 limit 0.05
+
+---
+ src/catalogue.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/catalogue.rs b/src/catalogue.rs
+index ab7404a..997a552 100644
+--- a/src/catalogue.rs
++++ b/src/catalogue.rs
+@@ -10,7 +10,7 @@ pub struct Sensor {
+ }
+
+ pub const CATALOGUE: &[Sensor] = &[
+-    Sensor { id: "fl-1", label: "River flow, mark 1", unit: "m3/s", detection_limit: 0.10 },
++    Sensor { id: "fl-1", label: "River flow, mark 1", unit: "m3/s", detection_limit: 0.05 },
+     Sensor { id: "fl-3", label: "River flow, mark 2", unit: "m3/s", detection_limit: 0.05 },
+     Sensor { id: "fl-2", label: "Canal flow", unit: "m3/s", detection_limit: 0.10 },
+ ];
+--
+2.53.0
+
+
+From 9b672e38cfbb3a34e654b65d9d980ee5379778a1 Mon Sep 17 00:00:00 2001
+From: t <t@t>
+Date: Mon, 21 Dec 2026 18:33:01 +0100
+Subject: [PATCH 5/5] B boundary test
+
+---
+ src/report.rs | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/src/report.rs b/src/report.rs
+index 4b83efb..fe92d10 100644
+--- a/src/report.rs
++++ b/src/report.rs
+@@ -38,4 +38,12 @@ mod tests {
+             assert!(page.contains(s.id), "{} is missing from the page", s.id);
+         }
+     }
++    /// The data sheet for mark 1 gives 0.05 m3/s as the lowest flow detected.
++    #[test]
++    fn mark_one_detects_from_the_data_sheet_limit() {
++        let s = find("fl-1").unwrap();
++        assert!(line(s, 0.049).contains("below detection"));
++        assert_eq!(line(s, 0.05), "fl-1: 0.05 m3/s");
++        assert_eq!(line(s, 0.07), "fl-1: 0.07 m3/s");
++    }
+ }
+--
+2.53.0

@@ -36,10 +36,28 @@ projection rules independently, particularly if both paths use them.
 | Reach | Which states, inputs and implementations actually encounter it? |
 | Independence | Which mistaken assumption or computation could affect both answers? |
 
-For example, regenerating a handbook and comparing bytes detects staleness.
-It cannot establish that the assembler preserved the intended meaning.
-Inspect an independently chosen expected passage in a representative
-edition and read the complete document for its effect on a reader.
+%% See `design@methodology@testing-sensitivity`.
+### Does the test check the value or the rule?
+
+A sensor's data sheet gives a detection limit of 0.05 m³/s. The
+report should display a measurement at or above the limit. Below it,
+the report should say “below detection”. The catalogue still holds
+the old limit of 0.10 m³/s. A test reads the configured limit, supplies
+half that flow and expects “below detection”. It passes with either
+setting. With the old limit it actually accepts suppressing a reading
+of 0.05 m³/s, the first value the data sheet says to display.
+
+| What could be wrong? | Independent check |
+| --- | --- |
+| The comparison excludes equality. | Supply a test sensor with a limit of 1 m³/s. Try 0.99 and 1. Expect a measurement only at 1. |
+| The catalogue has the wrong limit. | Compare the stored value with the data sheet. |
+| The report ignores the updated value. | Select the real catalogue entry. At 0.07 m³/s the new limit should produce a measurement and the old one would suppress it. |
+
+The equality test can survive recalibration unchanged. The report check
+can expose either an incorrect value or a failure to use it. If a
+silent reversal matters enough to keep that check as a test, give
+the expected value an independent source and revisit it when the
+sensor is recalibrated.
 
 ## Make the check reusable
 

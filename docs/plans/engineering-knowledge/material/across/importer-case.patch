@@ -1,0 +1,269 @@
+diff --git a/crates/importer/README.md b/crates/importer/README.md
+new file mode 100644
+index 0000000..8516e2e
+--- /dev/null
++++ b/crates/importer/README.md
+@@ -0,0 +1,3 @@
++# importer
++
++What importer is for, and how to use it: not written yet.
+diff --git a/crates/importer/docs/design/README.md b/crates/importer/docs/design/README.md
+new file mode 100644
+index 0000000..d9fbc82
+--- /dev/null
++++ b/crates/importer/docs/design/README.md
+@@ -0,0 +1,5 @@
++# Design
++
++How importer is built, and why.
++
++- `design-area@importer@readings` How a field becomes a reading.
+diff --git a/crates/importer/docs/design/readings.md b/crates/importer/docs/design/readings.md
+new file mode 100644
+index 0000000..31c8b37
+--- /dev/null
++++ b/crates/importer/docs/design/readings.md
+@@ -0,0 +1,15 @@
++# Readings
++
++### Keep a missed reading distinct from a corrupt one `##missed-readings-are-not-corrupt`
++
++A scientist reads the corrupt count to decide whether to rerun a transfer.
++Counting gaps there would send them after a fault that never happened.
++
++#### Classify the empty field before parsing
++
++An empty field becomes `Reading::Missed`. Anything else that fails to parse
++becomes `Reading::Corrupt`.
++
++**Relies on:**
++
++- `assumption@empty-means-no-reading`
+diff --git a/crates/importer/docs/grounding/README.md b/crates/importer/docs/grounding/README.md
+new file mode 100644
+index 0000000..927e24d
+--- /dev/null
++++ b/crates/importer/docs/grounding/README.md
+@@ -0,0 +1,3 @@
++# Grounding
++
++Investigations, evidence and limits of findings relevant to importer.
+diff --git a/crates/importer/src/lib.rs b/crates/importer/src/lib.rs
+new file mode 100644
+index 0000000..1652f1f
+--- /dev/null
++++ b/crates/importer/src/lib.rs
+@@ -0,0 +1,15 @@
++//! Read instrument exports.
++#[derive(Debug, PartialEq, Clone, Copy)]
++pub enum Reading { Value(f64), Missed, Corrupt }
++pub fn classify(field: &str) -> Reading {
++    // An empty field means no reading. Letting the parser reject it would
++    // count a gap as corrupt. See `design@importer@missed-readings-are-not-corrupt`.
++    if field.is_empty() { return Reading::Missed; }
++    field.parse().map(Reading::Value).unwrap_or(Reading::Corrupt)
++}
++pub fn import(text: &str) -> Vec<(u32, Reading)> {
++    text.lines().skip(1).filter_map(|l| {
++        let mut f = l.split(',');
++        Some((f.next()?.parse().ok()?, classify(f.next().unwrap_or(""))))
++    }).collect()
++}
+diff --git a/crates/report/README.md b/crates/report/README.md
+new file mode 100644
+index 0000000..9cfe546
+--- /dev/null
++++ b/crates/report/README.md
+@@ -0,0 +1,3 @@
++# report
++
++What report is for, and how to use it: not written yet.
+diff --git a/crates/report/docs/design/README.md b/crates/report/docs/design/README.md
+new file mode 100644
+index 0000000..2a45272
+--- /dev/null
++++ b/crates/report/docs/design/README.md
+@@ -0,0 +1,5 @@
++# Design
++
++How report is built, and why.
++
++- `design-area@report@completeness` What the campaign summary counts.
+diff --git a/crates/report/docs/design/completeness.md b/crates/report/docs/design/completeness.md
+new file mode 100644
+index 0000000..75cd69d
+--- /dev/null
++++ b/crates/report/docs/design/completeness.md
+@@ -0,0 +1,9 @@
++# Completeness
++
++### Completeness is the share of intervals with a reading `##completeness-share`
++
++A campaign is published when completeness reaches 90 per cent.
++
++#### Count missed readings against the campaign
++
++We divide valid readings by rows. Missed readings count as absent.
+diff --git a/crates/report/docs/grounding/README.md b/crates/report/docs/grounding/README.md
+new file mode 100644
+index 0000000..0d6f624
+--- /dev/null
++++ b/crates/report/docs/grounding/README.md
+@@ -0,0 +1,3 @@
++# Grounding
++
++Investigations, evidence and limits of findings relevant to report.
+diff --git a/crates/report/src/lib.rs b/crates/report/src/lib.rs
+new file mode 100644
+index 0000000..5d1feff
+--- /dev/null
++++ b/crates/report/src/lib.rs
+@@ -0,0 +1,5 @@
++//! Summarise a campaign. An empty field already arrived here as a gap.
++use importer::Reading;
++pub fn completeness(rows: &[(u32, Reading)]) -> f64 {
++    rows.iter().filter(|(_, r)| matches!(r, Reading::Value(_))).count() as f64 / rows.len() as f64
++}
+diff --git a/docs/assumptions.md b/docs/assumptions.md
+new file mode 100644
+index 0000000..33f3cb2
+--- /dev/null
++++ b/docs/assumptions.md
+@@ -0,0 +1,17 @@
++# Assumptions
++
++Premises shared by several parts of fieldlog.
++
++### An empty value field means the instrument took no reading `##empty-means-no-reading`
++
++We expect every export we import to leave the value field empty when the
++instrument took no reading, and to do so for no other reason. The operators
++reported this for the loggers in use when the importer was written.
++
++Revisit this if an instrument or an export writes an empty field for
++another reason.
++
++**Applies to:**
++
++- `importer`
++- `report`
+diff --git a/docs/design/README.md b/docs/design/README.md
+new file mode 100644
+index 0000000..af98b6b
+--- /dev/null
++++ b/docs/design/README.md
+@@ -0,0 +1,3 @@
++# Design
++
++How fieldlog is built, and why.
+diff --git a/docs/goals.md b/docs/goals.md
+new file mode 100644
+index 0000000..709059b
+--- /dev/null
++++ b/docs/goals.md
+@@ -0,0 +1,3 @@
++# Goals
++
++What fieldlog is for. No entry yet: the goals are stated with the owner.
+diff --git a/docs/grounding/README.md b/docs/grounding/README.md
+new file mode 100644
+index 0000000..6e9c6bc
+--- /dev/null
++++ b/docs/grounding/README.md
+@@ -0,0 +1,3 @@
++# Grounding
++
++Investigations, evidence and limits of findings relevant to fieldlog.
+diff --git a/docs/plans/archive-import/README.md b/docs/plans/archive-import/README.md
+new file mode 100644
+index 0000000..fa98b7c
+--- /dev/null
++++ b/docs/plans/archive-import/README.md
+@@ -0,0 +1,16 @@
++# Import archive exports
++
++Scientists want to import the archive export as well as the live one.
++The owner wants a gap to stay visible in the campaign summary (Q2).
++
++## What the prototype showed
++
++The archive omits the row when the probe is disconnected. It leaves the
++value empty and writes the flag L when a reading is below the detection
++limit. `assumption@empty-means-no-reading` holds for the live export we
++tried and fails for the archive.
++
++## Next step
++
++Read the flag. Classify L as below the limit. For the trial the owner
++accepted counting it as a reading (Q4).
+diff --git a/docs/principles.md b/docs/principles.md
+new file mode 100644
+index 0000000..4065374
+--- /dev/null
++++ b/docs/principles.md
+@@ -0,0 +1,3 @@
++# Principles
++
++Defeasible guidance for design decisions in fieldlog. Each entry says why it holds, what would outweigh it, and the components it applies to in its Applies to list. No entry yet.
+diff --git a/samples/archive-half-missing.csv b/samples/archive-half-missing.csv
+new file mode 100644
+index 0000000..66dbf1e
+--- /dev/null
++++ b/samples/archive-half-missing.csv
+@@ -0,0 +1,6 @@
++t,value,flag
++0,1.2,
++2,1.0,
++4,0.9,
++6,0.9,
++8,0.9,
+diff --git a/samples/archive.csv b/samples/archive.csv
+new file mode 100644
+index 0000000..9b473b3
+--- /dev/null
++++ b/samples/archive.csv
+@@ -0,0 +1,10 @@
++t,value,flag
++0,1.2,
++1,1.1,
++2,1.0,
++4,0.9,
++5,,L
++6,,L
++7,0.8,
++8,0.9,
++9,1.0,
+diff --git a/samples/live-half-missing.csv b/samples/live-half-missing.csv
+new file mode 100644
+index 0000000..2bd4304
+--- /dev/null
++++ b/samples/live-half-missing.csv
+@@ -0,0 +1,11 @@
++t,value,flag
++0,1.2,
++1,,
++2,1.0,
++3,,
++4,0.9,
++5,,
++6,0.9,
++7,,
++8,0.9,
++9,,
+diff --git a/samples/live.csv b/samples/live.csv
+new file mode 100644
+index 0000000..70e0caf
+--- /dev/null
++++ b/samples/live.csv
+@@ -0,0 +1,11 @@
++t,value,flag
++0,1.2,
++1,1.1,
++2,1.0,
++3,,
++4,0.9,
++5,0.0,L
++6,0.0,L
++7,0.8,
++8,0.9,
++9,1.0,

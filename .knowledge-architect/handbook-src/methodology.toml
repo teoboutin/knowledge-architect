@@ -9,11 +9,6 @@ description = "Use when adding a published crate to knowledge-architect, before 
 source = "references/published-crate.md"
 
 [[addition]]
-id = "standards"
-target = "methods/review"
-source = "additions/standards.md"
-
-[[addition]]
 id = "checker-rules"
 target = "references/audit"
 source = "additions/checker-rules.md"

@@ -158,9 +158,13 @@ the owner. Keep the commitment in force until the owner changes it.
 
 Start where the reader first has to make a choice. What can they
 observe then? Describe that situation in the pointer they will see
-before deciding. Someone who sees a directory left after a failed
-checkout can recognise “before deleting a directory left by a failed
-checkout” even if they have never heard of a worktree lease.
+before deciding. Use words they know before learning the technique.
+
+An optional technique needs a recognisable occasion too. “When you
+doubt the tests” assumes the reader already suspects a problem.
+“A deliberate change in behaviour left every test passing” gives
+them a reason to examine what those tests can detect. Leave the
+choice of how to investigate open.
 
 When moving instructions, trace both routes from the same starting
 point. A worker may receive its brief without the method that dispatched
@@ -242,16 +246,11 @@ project. The second helps them decide where to explain it.
   If [implementation](../methods/implement.md) reveals that import
   discards the uncertainty, revisit any promises that depended on it.
 
-Consider a project revising its own instructions. [Investigation](../methods/investigate.md)
-can uncover a missed instruction. During design, use authoring to
-decide whether better placement would help before adding another rule.
-If the response spans several chapters, [planning](../methods/plan.md)
-can help coordinate their revision. A first draft may reveal that two
-readers need different explanations and reopen the placement decision.
-
-Try this with your own chapters. Follow the same example far enough
-to see where the reader's question changes. Give each chapter the
-part of the explanation that helps answer its reader's question.
+Try this with your own chapters. Follow one case far enough to see
+where the reader's question changes. Give each chapter the part of
+the explanation that helps answer its reader's question. If several
+chapters need revision, [planning](../methods/plan.md) can help
+coordinate the edits.
 
 ### What should a reader get from one chapter?
 
@@ -260,12 +259,8 @@ Try a case with the published instructions, including project additions.
 | Question | Where to help |
 | --- | --- |
 | Would someone recognise the need to think about this? | Describe the occasion in AGENTS.md or the method that raises the question. |
-| Can they handle an ordinary case correctly? | Keep the reasoning, qualifications and a usable example in the method. |
+| Can they handle an ordinary case correctly? | Keep the reasoning and qualifications needed for that decision in the method. |
 | Can they handle a difficult or specialised case? | Where they can recognise the difficulty, point to a reference that teaches the technique. |
-
-For example, show how a test can repeat the error in the calculation
-it checks. Someone looking for an independent comparison for a numerical
-result now has a reason to consult [test oracles](../references/oracles.md).
 
 Around 30 KB of published text, look for a useful split. A project
 addition can push a chapter past a tool's limit. The limit varies
@@ -274,7 +269,7 @@ with the tool and the text, so treat size as a prompt to investigate.
 Try opening the assembled chapter through the tools readers use.
 Check for missing ranges, including in the middle. If a normal read
 loses part of it, look for a distinct question readers can pursue
-separately. Keep the example that makes the ordinary case intelligible.
+separately. Keep enough context to make the ordinary case intelligible.
 
 ### How will the explanation reach each reader?
 
@@ -435,6 +430,27 @@ An experienced developer may already know how to trace callers. They
 may have no way to guess which measurement is authoritative here. Give
 them that project knowledge or a route to it, including enough context
 to recognise when they need it.
+
+### Would an example help here?
+
+Read the explanation without the example. Where would the intended
+reader still struggle to recognise a distinction or apply an unfamiliar
+technique? Show the part they would have to invent. If they can
+already act confidently for the right reasons, leave the example out.
+
+Try varying the case while drafting.
+
+- Keep the situation looking much the same. Change one condition that
+  should lead to a different decision. Can the reader tell what matters?
+- Change the setting but keep the same reason for acting. Would the
+  reader recognise it elsewhere?
+
+Often the comparison reveals a condition worth stating directly.
+Publish both cases only when seeing the difference helps. If you
+return to an earlier example, check what the reader must remember.
+A change of premise can make two sound recommendations look
+inconsistent. Give the relevant premise where it matters or keep
+the explanation together.
 
 ## Which instructions belong together?
 
