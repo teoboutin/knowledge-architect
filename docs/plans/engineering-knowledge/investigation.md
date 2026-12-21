@@ -214,6 +214,39 @@ purposes concern what to look for. They need no corresponding storage
 categories. The current guide still describes a narrower home for
 external readings. Reconcile it when the register design settles.
 
+#### Q961–964 and the single-area proposal
+
+Use a common organisation for design and grounding with distinct
+subject meanings and typed representations. Support supplementary
+material in both. The owner leans towards recursive areas and proposes
+removing the separate group concept. A leaf is a file of subjects.
+On subdivision it becomes a directory with a README and child areas.
+Prefer a mechanical conversion to a single current format. Reassessing
+the value of the knowledge is a separate editorial undertaking.
+
+A layout trial on the tree of “Include internal findings in grounding
+and examine nested areas” took the tracked Markdown area files under
+docs/design in every component, excluding README files. For an explicit
+group it wrote a child file named by the group slug, using the group
+title and body. It promoted subject and internal headings one level
+outside fenced examples. The earlier area opening went into the parent
+README with a list of children. Files without groups stayed leaves.
+
+The trial compared the ordered subject slug sequences per input file.
+All 648 matched across 65 inputs. Six inputs had no groups. The other
+59 produced 91 leaf files and 59 parent maps. Of 45 parents with a
+single child, 40 contained only a title and one navigation line.
+These counts illustrate the cost of literal conversion on this tree.
+The trial did not validate citation resolution, wording, inherited
+introductions or migration of other projects. A single child alone
+does not establish that the parent and child mean the same thing.
+
+Next decide how moving an area affects its identity, where subjects
+may live, how to preserve map order and how to migrate redundant
+levels and links. Plan material is a precedent for checking that a
+supporting file exists without treating its contents as authored prose.
+No new layout is implemented yet.
+
 ### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to
