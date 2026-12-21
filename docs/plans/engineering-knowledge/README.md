@@ -19,10 +19,15 @@ Use this undertaking to try that approach on the methodology itself.
 We are discussing [investigation](investigation.md) with the owner.
 The handbook now covers discoveries, external surveys and reuse of
 earlier findings. Q956–1009 establish the direction for grounding,
-recursive areas, shared Markdown structure and migration. Implementation
-of the new register model is still ahead. See the baseline in that
-working document before changing the reader. Return to the investigator
-brief and remaining discussion groups as the tools take shape.
+recursive areas, shared Markdown structure and migration. Custom subject
+registers and grounding now use the recursive reader. We migrated our
+grounding and checked delivery of direct applicability conditions.
+
+Next, continue the [relocation trials](recording.md) before switching
+design and the project-wide declarations together. Use the migration
+of knowledge and its children to try [recovering reasoning from
+history](investigation.md). Return to investigator briefs and the
+remaining investigation questions as the tools take shape.
 
 The five drafts below include the first independent challenges.
 Use the questions to reopen a topic with the owner.
@@ -307,19 +312,23 @@ missed the occasion to act, misunderstood the text, lacked a technique or
 omitted an understood action. These can coexist. Consider changing the
 tool or representation before adding a behavioural instruction.
 
-## Integration question after the component move
+## Which checker should judge a historical commit?
 
-The owner is considering accepting a failing commits gate for this
-branch. No waiver has been decided. The default gate checks commits in
-the range from origin/main to HEAD using the tip checker. Once the
-remote base advances to the merged tip the range is empty. Even an
-explicit replay of the same commits can produce different answers
-after the checker changes. See
-`issue@check@moved-checker-sources-in-history` for one reproduction.
+The owner wants the commits gate to be optional and disabled here.
+Discuss the implementation and any replacement near integration.
+Current checks and push instructions remain in force in the meantime.
 
-Before integration distinguish the value of checking the resulting
-project from the value of validating intermediate revisions. A consumer
-holding a checker version fixed between upgrades has a stronger reason
-to expect stable replay than this repository, where changing the
-checker is ordinary work. Revisit the standing policy separately from
-the exception being considered for this branch.
+The gate applies the tip checker to the range from origin/main to HEAD.
+After the base catches up, that range is empty. A consumer keeping the
+same checker between upgrades can ordinarily expect the same rules
+throughout that interval. Here the branch itself can change those rules.
+A new checker can reject a record that was valid when written. Requiring
+retroactive agreement has distorted development choices in the owner’s
+experience. One risk is rearranging otherwise useful intermediate commits.
+See `issue@check@moved-checker-sources-in-history` for one reproduction.
+
+Consider checking each revision with its own checker. That tests each record
+against the rules in effect when contributors wrote it. Weigh the cost of
+building several checkers in CI and what to do with intermediate states
+of a coordinated refactor. Decide separately how to verify the final
+tree and any checks on commit messages that would disappear with the gate.

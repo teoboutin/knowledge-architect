@@ -443,14 +443,43 @@ verification guidance may hide what the local check actually establishes.
 Use `design@knowledge@learning-from-our-own-use` before moving a
 declaration. The first relocation trial preserved the reasoning, but
 assumed both principles would still need separate local delivery.
-Reopen their markers. The operating assumption remains relevant to
-designing the product. Keep the old sources active through the switch.
+Q1015–1017 settled the first trial. Keep the standalone registers active
+until the reader switches.
+
+- Keep the assumption about prior context. Understanding a commitment
+  must be possible without a private exchange. Recovering how people
+  arrived at it can still benefit from that exchange.
+- Retire the two local principle declarations about future decisions
+  and recovering problems at the switch. Their design explanations
+  remain. The shared design and recording methods guide contributors
+  through a replacement and the judgement of what to preserve.
+- Keep the additional local choice as a principle. We develop the
+  methodology we evaluate through our own use. A local fix can conceal
+  a defect that we could repair for all adopters.
 
 These are editorial proposals. Compare the shared passages an adopter
 receives, excluding our project additions. A similar phrase in the
 handbook does not establish that the same audience learns what to do
 at the right moment. Preserve the problem and grounds in design even
 where the independent declaration goes away.
+
+#### When a body of knowledge needs its own register
+
+Teach this choice in the recording method when revising the guidance
+on choosing a home. Try naming the reader and what they would come
+to understand even if they knew nothing about the implementation.
+
+| Possible custom subject register | What makes it independently useful? | What belongs elsewhere? |
+| --- | --- | --- |
+| Numerical methods | Scientists selecting a method and developers implementing it can read the same equations, assumptions and limits. Maintaining one account can prevent two explanations from drifting. | A solver design explains a practical approximation. Grounding can give the convergence measurements under specified conditions. |
+| Game design | The game's identity, interacting systems, intended player experience, visual direction and ideas about what makes play engaging can develop together well ahead of the code. | An engineering design explains how a system runs. Playtest observations can challenge a claim about what players enjoy. |
+
+Independence from any single component is a clue. A shared engineering
+problem can also span components and belong in a parent's design area.
+Ask what readers would still maintain together if the implementation
+were replaced. Keep intended experience distinguishable from observed
+play and the described method distinguishable from what a release
+actually implements. Choose where to anchor the register separately.
 
 #### Teach through the shared methodology
 

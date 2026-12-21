@@ -71,9 +71,10 @@ If understanding a standing commitment requires finding a previous
 participant or a private exchange, examine what the project record
 lacks or makes difficult to find. Account for this when deciding what
 to give a newcomer, what a plan must explain and what to preserve
-after the work.
+after the work. An earlier exchange can still help investigate how
+a commitment came about.
 
-#### Preserve what helps a future contributor decide `principle:preserve-knowledge-for-future-decisions`
+#### Preserve what helps a future contributor decide
 
 Start with a judgement a future contributor will face. What would help
 them notice a constraint, distinguish alternatives or avoid repeating
@@ -142,7 +143,7 @@ revise the response while preserving what we learnt about the problem.
 If the difficulty came from the old solution itself, reconsider whether
 anything still needs to address it.
 
-#### Recover the problem before retiring its solution `principle:recover-the-problem`
+#### Recover the problem before retiring its solution
 
 A successful solution can hide the difficulty that made it necessary.
 Before replacing an implementation, removing a check or rewriting a
@@ -545,9 +546,9 @@ give the tool.
 
 Try reading a marker or citation in isolation. Prefer a word that
 names the distinction over a symbol whose meaning depends on remembering
-a convention. For example, the word in `principle:recover-the-problem`
+a convention. For example, the word in `assumption:no-prior-context`
 tells an editor what the heading declares. A reader following
-`principle@recover-the-problem` can use that citation directly with
+`assumption@no-prior-context` can use that citation directly with
 `klarch show`.
 
 For a citation, ask which parts of the target's identity and provenance
