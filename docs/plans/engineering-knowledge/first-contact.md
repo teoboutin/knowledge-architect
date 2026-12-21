@@ -574,3 +574,56 @@ a worked replacement. Explain how to inspect the assembled result and
 compare with upstream improvements on upgrades. A replacement takes over
 maintenance of the procedure. A local addition that supplies a further
 check can keep receiving the shared procedure's improvements.
+
+### Which branch is the basis for local integration?
+
+Q932 selects two whole replacements, one for concurrent work and one
+for integration. Q934 includes retiring the task's worktree and local
+and remote feature branches after confirming integration. Preserve
+branches with unrelated work or a separate continuing purpose. Q936
+places integration in a broader contribution method. Leave room for
+branch and history preparation. Those procedures still need design.
+
+Q935 keeps main as the ordinary branch. A project may start without
+a remote and add one later. The owner favours local integration as
+the default because an early project often has one contributor and
+setting up CI immediately costs effort. Multiple sessions can still
+work concurrently. Use local main as the base for the default gates.
+If the project publishes main, push after the local fast-forward.
+A project integrating on a host can use a different base.
+
+#### Try the transitions in a scratch repository
+
+- Set Git's initial branch name to trunk and initialise a Rust project.
+  The new repository starts on trunk. Before the first commit the
+  feature command cannot resolve HEAD. Establish the initial branch
+  and first commit before relying on the ordinary procedure.
+- Add origin with an empty bare repository. The name origin/main is
+  still missing until the remote branch exists and is known locally.
+  The Rust scaffold currently uses it both for the commits range
+  and for checking ancestry at integration.
+- Start two independent feature worktrees from main. Fast-forward
+  main to the first without pushing. The second still contains
+  origin/main but no longer contains main. A local fast-forward fails.
+  Reassess the second contribution against the new base.
+- Advance the remote from another clone before pushing the first
+  contribution. The push is rejected. Fetching shows one commit unique
+  to each side. Rebasing the unpublished local commit on origin/main
+  makes an ordinary push possible. Git range-diff shows the same patch
+  with a new identity. After removing the worktree, git branch -d
+  refuses the original local feature branch in this example.
+
+#### What does a failed push establish?
+
+The owner proposes rebasing on origin/main when the remote has moved.
+Establish what actually reached the remote first. A failed connection
+can leave that unknown. A refusal by policy or lack of permission can
+persist after any rebase. If both sides advanced, identify the unpublished
+work before replaying it. Reconsider checks and review against the combined
+result before retrying. Keep the original contribution available until
+the outcome is known. A force push would discard the concurrent change.
+
+Discuss how to handle the interval between a local fast-forward and
+a confirmed push. Another session could start work on the local commit
+or integrate its own contribution. Avoid assuming every unpublished
+commit belongs to the session recovering from the failure.
