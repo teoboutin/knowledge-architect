@@ -460,7 +460,7 @@ fn owed_documents(
             Shape::Heading => out.push((home.file, text, Some(home.readme))),
             // An empty register of files, directories or plans needs no directory and no
             // introduction; an item lives inside a plan's documents and has no home of its own.
-            Shape::Subject | Shape::File | Shape::Directory | Shape::Plan | Shape::Section => {}
+            Shape::Subject | Shape::File | Shape::Plan | Shape::Section => {}
         }
     }
     let mut seen = std::collections::HashSet::new();
@@ -1240,7 +1240,7 @@ mod tests {
         let anchors = Anchors::of(&m, &[] as &[PathBuf]);
         let mut entries = 0;
         for (_, register, home) in anchors.instances() {
-            if matches!(register.shape, Shape::File | Shape::Directory | Shape::Plan) {
+            if matches!(register.shape, Shape::File | Shape::Plan) {
                 entries += 1;
                 assert!(
                     !rels.iter().any(|rel| rel.starts_with(&home.dir)),

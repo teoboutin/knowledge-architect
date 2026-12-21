@@ -68,14 +68,14 @@ pub enum RegistersFinding {
         /// What the home's groups hold.
         members: Members,
     },
-    /// A directory at the path of a file, directory or plan register's optional introduction.
+    /// A directory at the path of a file or plan register's optional introduction.
     ReadmeIsDirectory {
         /// The register.
         register: String,
         /// The README's path.
         readme: PathBuf,
     },
-    /// Something at the reserved path of a file, directory or plan register's retired index.
+    /// Something at the reserved path of a file or plan register's retired index.
     RetiredIndex {
         /// The register.
         register: String,

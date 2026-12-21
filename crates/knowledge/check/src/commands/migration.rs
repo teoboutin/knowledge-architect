@@ -117,7 +117,7 @@ fn inventory(
                 report.design.insert((site.file, site.line, description));
             }
         }
-        if matches!(register.shape, Shape::File | Shape::Directory | Shape::Plan)
+        if matches!(register.shape, Shape::File | Shape::Plan)
             && facts.present.contains(&home.index)
         {
             report.indexes.insert(home.index);

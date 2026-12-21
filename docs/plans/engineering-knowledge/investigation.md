@@ -702,10 +702,9 @@ git show -s --format=%B a7f7f1b39
 git show a7f7f1b39:crates/core/docs/design.md
 ```
 
-The account lived under core in a single document. Compare today's
-`design@model@declarable-directory-register` and
-`design@model@home-at-the-carrier-path`. The current account retains
-the game example. Which needs concerned organising explanations, and
+The account lived under core in a single document. Compare the original declared directory register with
+`design@model@home-at-the-carrier-path`. Read the game example in
+`design@knowledge@custom-registers` alongside the older account. Which needs concerned organising explanations, and
 which required each directory to establish a separate citation anchor?
 Try that distinction against the new recursive subject register before
 deciding which mechanisms still earn their cost.
@@ -719,7 +718,7 @@ moving an explanation from movement.md to movement/feel.md. Introductions
 supply the context of both the game and the movement area.
 
 The claim during Q988 that an entry could carry several registers was
-wrong. The checker accepts only one. Two registers would claim the same
+wrong. The checker at that point accepted only one. Two registers would claim the same
 files. The review repair at 0d4055a7a reports the owner's choice to
 keep one rather than introduce another level of directories.
 
@@ -728,7 +727,7 @@ Three choices were intertwined in the old implementation.
 | Need | Evidence and consequence |
 | --- | --- |
 | Give the collection a home outside a component | A location can carry an opt-in register at its own path with `dir = "."`. A component can also opt in under docs/ since 345ee6eab. Keep placement independent of layout. |
-| Organise related explanations | Recursive areas supply navigation and an address for each area. The argument about a generated listing in `design@model@declarable-directory-register` is stale after “Retire generated register listings and allow empty homes”. |
+| Organise related explanations | Recursive areas supply navigation and an address for each area. The argument for a directory register based on its generated listing became stale after “Retire generated register listings and allow empty homes”. |
 | Give each new directory its own identity as an anchor | A declared directory register gives each entry a separate namespace for the register it carries. The original game example used this mechanism. Would contributors actually need repeated local identifiers, paths relative to each entry or a file register with its own fields at each entry? Plans gained their own representation at 518cf47ca. |
 
 In a scratch repository, assign a subject register called game to a
@@ -747,6 +746,16 @@ If a project needs repeated subject identifiers, consider an optional
 mode requiring the full area path in every subject citation for that
 custom register. Moving a subject would then require changing its
 citations. Wait for a real need before introducing this tradeoff.
+
+For example, consider one area per instrument, each documenting a
+calibration procedure with the same local name. Does the instrument
+give the procedure its identity even when the collection is reorganised?
+If so, an area path may be the wrong qualifier. A location can already
+express that identity, at the cost of a manifest change per instrument.
+Look for collections where adding such declarations is a real burden
+and an area's place in the hierarchy is itself part of the meaning.
+Qualifying subjects would still leave file paths relative to their
+location and would not create separate file registers per instrument.
 
 #### Check the repairs after the apparent decision
 

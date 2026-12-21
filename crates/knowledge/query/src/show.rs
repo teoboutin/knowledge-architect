@@ -196,7 +196,6 @@ pub fn show(
                     register.shape,
                     crate::model::declared::Shape::Subject
                         | crate::model::declared::Shape::File
-                        | crate::model::declared::Shape::Directory
                         | crate::model::declared::Shape::Plan
                 ) && !listed(&home.dir))
             {

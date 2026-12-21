@@ -193,7 +193,7 @@ fn a_generic_path_to_a_register_home_names_the_generic_register_form() {
 }
 
 /// The claim, per `design@model@path-to-a-home-is-reported`: the README of a heading register's
-/// directory is its home's head, and the README and index of a file or directory register's
+/// directory is its home's head, and the README and index of a file register's or the plans
 /// directory are files inside the home, which stay `path` references; so are a subdocument
 /// and an entry. Mutation checked, and caught: the `readme` comparison of `home_target` applied to
 /// every shape.

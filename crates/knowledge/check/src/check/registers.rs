@@ -10,18 +10,17 @@
 //! its design recorded wherever the last session happened to put it, and a component with no
 //! issue directory has what is open about it in no report.
 //!
-//! **Three register shapes, and this module asserts each.** A heading register has the two homes
+//! **Heading, file and plan checks.** A heading register has the two homes
 //! of `design@check@heading-register-two-shapes`: the single file, or the directory whose `README.md`
 //! links every subdocument. A file register has one home, a directory holding one file per
 //! entry beside an optional hand-written `README.md` and an optional `register.toml`; the
 //! entries' frontmatter, title, sections and owed subsections are asserted here, per
 //! `design@check@a-file-register-is-a-directory-of-entries` and
-//! `design@model@frontmatter-subset`. Each entry of a Directory register is a directory whose
-//! README is asserted as a File entry is. In the plans home, docs/plans, each plan is a directory
+//! `design@model@frontmatter-subset`. In the plans home, docs/plans, each plan is a directory
 //! whose `README.md` opens with its title. A plan owes no section; what else it holds is its
 //! authors', and its `material/` is read by no check of content.
 //!
-//! **A file, directory or plan home owes no navigation file.** Its introduction is optional, and
+//! **A file or plan home owes no navigation file.** Its introduction is optional, and
 //! a directory at the introduction's path is still refused. Its generated `index.md` is retired:
 //! the path stays reserved at the root of the home, refused unless the record migration window
 //! tolerates an index left from before, and never read as an entry: a former index read as one
@@ -108,10 +107,6 @@ pub(crate) fn check_under(
                     counts.entries += file_home(
                         &mut out, anchor, register, &home, model, anchors, inputs, legacy,
                     );
-                }
-                Shape::Directory => {
-                    counts.entries +=
-                        directory_home(&mut out, register, &home, model, anchors, inputs, legacy);
                 }
                 // An item is a heading of a plan's documents, judged where it is defined, in the
                 // entity table; its home is the plan's documents, which the plans home judges.
@@ -311,39 +306,6 @@ fn file_home(
     judged
 }
 
-/// A Directory register: its reserved files, and each entry's README as an entry.
-///
-/// Its entries are the entry anchors directly under its home. What else the home holds, and
-/// which directories are entries, is phase 2's, in phase 2, an entry's missing README among
-/// them; what is asserted here is the same shape a File home owes, over the README of each
-/// entry. Returns how many entries were judged.
-fn directory_home(
-    out: &mut Vec<Finding>,
-    register: &Register,
-    home: &Home,
-    model: &Model,
-    anchors: &Anchors,
-    inputs: &Inputs,
-    legacy: bool,
-) -> usize {
-    if !inputs.directories.contains(&home.dir) {
-        return 0;
-    }
-    reserved(out, register, home, inputs, legacy);
-    let mut judged = 0;
-    for entry in anchors.all() {
-        if !entry.is_entry_in(&register.name, &home.dir) {
-            continue;
-        }
-        let readme = entry.path.join("README.md");
-        if let Some(doc) = model.documents().iter().find(|d| d.rel == readme) {
-            judged += 1;
-            self::entry(out, register, &register.sections, doc, None);
-        }
-    }
-    judged
-}
-
 /// The plans home, docs/plans: its reserved files, and the title of each plan's `README.md`.
 ///
 /// A plan is a plan anchor directly under the home. Which directories are plans, and what else the
@@ -403,7 +365,7 @@ fn headings(doc: &Document) -> Vec<(u8, &str)> {
         .collect()
 }
 
-/// The two paths a file, directory or plan home reserves at its root: its optional introduction,
+/// The two paths a file or plan home reserves at its root: its optional introduction,
 /// which may be absent but is no directory, and its retired index.
 ///
 /// `legacy` is the record migration window, which tolerates an index file left from before

@@ -126,9 +126,11 @@ have upgraded. See `issue@model@retiring-legacy-records`.
 
 ### Which registers exist beyond the built-in ones is the manifest's `##registers-are-declared`
 
+For the distinction between a register, a location and an area see
+`design@knowledge@custom-registers`.
+
 `[registers.<name>]` declares a register's `scope`, `shape`, `dir`, `level`, `sections`,
-`metadata.<key>.values`, for a Directory register `carries`, per
-`design@model@declarable-directory-register`, for an `opt-in` register the `components` that
+`metadata.<key>.values` and optional `discovery`. For an `opt-in` register, list the `components` that
 carry it, per `design@model@a-component-carries-what-a-project-attaches`.
 `[locations.<name>]` declares a directory and the registers it carries.
 The built-in registers include `design`, `grounding` and `issue` for every component, `goal`, carried by the project's root alone, per
@@ -273,9 +275,9 @@ spelling of the former readings, with no model problem, per the census in the me
 
 ### An `opt-in` register declared with `dir = "."` keeps its home at its carrier's own directory, and that carrier carries no other register `##home-at-the-carrier-path`
 
-A location at `<path>` carrying such a register is that register's home, so a Directory register
-places its entries directly under the location, as `<path>/<entry>/`, and a heading register's
-subdocuments sit in the location's directory, behind its README. Any other register the location
+A location at `<path>` carrying such a register is that register's home, so a subject
+register can put its area map directly there. A heading register can
+put its subdocuments alongside its README. Any other register the location
 named would keep its home inside that one, one path with two meanings, so the location carries the
 first such register it names and the others leave its row, each a phase-1 finding, per
 `design@model@anchor-collisions-refused`. At component scope it is refused: every component would
@@ -283,8 +285,8 @@ keep the home at its own `docs/`, among its other homes. A register at `.` has n
 shape, which would be `<path>.md`, outside the location: a file beside the location is one more
 document of the anchor holding it.
 
-**It serves a home directly at a directory outside every Component's `docs/`**, such as subjects at
-`<path>/<subject>/` under the project's root. Its nearest rival is an ordinary `dir`, which puts the
+**It serves a home directly at a directory outside every Component's `docs/`**, such as game design at
+game-design/ with an area in game-design/movement.md. Its nearest rival is an ordinary `dir`, which puts the
 home one segment under the location, at `<path>/<dir>/`, a directory level the records do not need.
 A home under a Component's `docs/` is placed by attaching the register to the Component, per
 `design@model@a-component-carries-what-a-project-attaches`, with no location to name. This key is
@@ -345,75 +347,3 @@ every offset the analysis returns is an offset into the file as written.
 **Relies on:**
 
 - `design@model@grammars-not-prefixes`
-
-### A project declares a Directory register, each entry an anchor carrying the register its `carries` names `##declarable-directory-register`
-
-`shape = "directory"` with `carries = [<register>]`: its home holds an optional introduction
-and one directory per entry, each holding a file `README.md`, which is the
-entry's document and owes a level-one title. Nothing else sits in the home, and no entry holds a
-`register.toml` or a subdirectory; each of these is a phase-2 finding, because the entries are
-anchors read off the tree. An entry is defined at its `README.md`, and only while the walk reads
-that file, as a File entry the walk leaves out defines nothing, and it is cited
-`<register>@<parent>@<id>`, the parent being the anchor that carries the home.
-
-**Each entry is an anchor carrying, at its own directory, the one register `carries` names**, an
-`opt-in` register of the heading or file shape, one a location could carry: a component-scoped
-register is carried by every component already, a plan register by the plan anchors alone, and a
-Directory register carried by an entry would nest anchors inside anchors, which no case has asked
-for. **One register**: a second would keep its home at the same directory, one path with two
-meanings, which `design@model@anchor-collisions-refused` refuses for every other anchor, and a home
-of its own under the entry would put a directory level between a subject and its files. How a
-carried home is shaped is `design@model@entry-anchor-carries`, and what names an entry's files is
-`design@model@entry-anchor-path-kind`.
-
-**When does a directory need to be an anchor?** Imagine one directory
-per instrument, each with a file register of calibration records. Two
-instruments can use the same local record name. The instrument name
-in the citation distinguishes them. Adding an instrument introduces
-its own namespace without a manifest change. A separate location per
-instrument would need such a change. This illustrates the capability.
-The motivating game design case at a7f7f1b39 asked for several files
-per topic without a manifest change per topic. That need alone does
-not establish a use for independent namespaces.
-
-When directories organise explanations, a subject register can give
-each area an address while keeping subjects identifiable across moves.
-A game's movement rules can move between areas without changing the
-references to them. Creating an anchor for every topic would make the
-topic part of each reference and restrict subdivision.
-
-The manifest currently also accepts a subject register in `carries`.
-The entry layout rejects subdirectories, including nested areas and
-material/. A flat example can pass and then fail on the first split.
-Use a subject register directly for recursive explanations.
-
-**Relies on:**
-
-- `design@model@anchor-collisions-refused`
-
-### A register an entry carries keeps the directory shape alone, the entry's README its head `##entry-anchor-carries`
-
-The home of what an entry carries is the entry's own directory, beside its `README.md`, which is
-both the entry's document and the head of that home: it links every file of a carried heading
-register and defines no slug, per `design@check@heading-register-two-shapes`. The single-file shape
-would be `<id>.md` beside the entry directory, so a heading register at an entry would have two
-homes, which that head refuses: `<id>.md` beside an entry is a phase-2 finding. An empty carried file
-register still shares the defining README of its entry. The rule is a declared Directory
-register's alone: a plan document is no entry of that shape, per
-`design@model@plan-model-first-class`.
-
-**Relies on:**
-
-- `design@check@heading-register-two-shapes`
-
-### An entry of a declared Directory register carries `path`, and its directory and README are named by the entry's reference `##entry-anchor-path-kind`
-
-A file inside an entry, other than its README, is no entry of any register: it is a subdocument of
-the heading register the entry carries, so a `path` is its only name, `path@<entry>@<file>`. The
-rule is a declared Directory register's alone. The rival is the plan anchors' rule, which carries no
-`path` kind because every plan document has a kind's name, and the files beside it are reached from
-it by relative links, per `design@model@plan-document-kinds`; a subject's file has no kind's name,
-and texts outside its entry cite it. The entry's directory
-and its README are the entry itself, so a `path` or a `register` reference to either is a finding
-whose repair names `<register>@<parent>@<id>`, per `design@model@path-to-a-home-is-reported` and
-`design@model@register-home-reference`: one directory has one name, so `show` finds every citation.

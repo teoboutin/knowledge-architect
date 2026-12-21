@@ -36,7 +36,7 @@ pub struct Structure {
     pub locations: usize,
     /// Anchor-and-register pairs whose home was asserted.
     pub instances: usize,
-    /// The entries of file, directory and plan registers whose shape was asserted.
+    /// The entries of file and plan registers whose shape was asserted.
     pub entries: usize,
     /// Distinct entities the table holds.
     pub entities: usize,

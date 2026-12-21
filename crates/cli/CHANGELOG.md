@@ -8,6 +8,16 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Replace custom `shape = "directory"` declarations
+  and their `carries` lists by hand. For a collection of explanations,
+  declare one `shape = "subject"` register and turn the entry directories
+  into areas. List children in each README.md and give each level-two
+  subject a unique identifier and an internal heading. Update citations
+  to use the collection's anchor. Where names need separate namespaces,
+  declare locations and attach the relevant opt-in register to each.
+  Check references after moving the files and review their meaning.
+  Built-in plans keep their own anchors.
+
 - New features, minor: Add a discovery table to a custom register declaration
   to include its question and lookup in the generated AGENTS.md.
 

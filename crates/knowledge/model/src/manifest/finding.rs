@@ -229,24 +229,6 @@ pub enum ManifestFinding {
         /// The directory.
         dir: String,
     },
-    /// A directory register carries a name it cannot carry.
-    CarriedRefused {
-        /// The directory register.
-        register: String,
-        /// The name it carries.
-        carried: String,
-        /// Why it cannot.
-        why: CarriedRefusal,
-    },
-    /// A directory register carries more than one register.
-    CarriesTwo {
-        /// The directory register.
-        register: String,
-        /// The register kept.
-        first: String,
-        /// The register refused.
-        extra: String,
-    },
     /// A table is declared for a plan register.
     PlanRegisterDeclared {
         /// The register.
@@ -283,17 +265,7 @@ pub enum ManifestFinding {
         /// The register.
         register: String,
     },
-    /// A directory register declares sections or metadata.
-    SectionsOnDirectory {
-        /// The register.
-        register: String,
-    },
-    /// A directory register declares no `carries`.
-    NoCarries {
-        /// The register.
-        register: String,
-    },
-    /// A register that is no directory register declares `carries`.
+    /// A register declares `carries`.
     CarriesOnLeaf {
         /// The register.
         register: String,
@@ -314,11 +286,6 @@ pub enum ManifestFinding {
     },
     /// A heading register declares no level.
     NoLevel {
-        /// The register.
-        register: String,
-    },
-    /// A directory register declares a level.
-    LevelOnDirectory {
         /// The register.
         register: String,
     },
@@ -412,19 +379,6 @@ pub enum ComponentRefusal {
         /// The directory.
         dir: String,
     },
-}
-
-/// Why a directory register cannot carry a name.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum CarriedRefusal {
-    /// It is no register.
-    NoRegister,
-    /// It is a built-in register.
-    BuiltIn,
-    /// Every component carries it already.
-    ComponentScoped,
-    /// It is a directory register.
-    Directory,
 }
 
 /// A list of `[changelog]` that names Components.
@@ -978,37 +932,6 @@ impl ManifestFinding {
                 format!("the {register} and {other} registers share the home directory `{dir}`"),
                 ONE_HOME_ONE_REGISTER.into(),
             ),
-            ManifestFinding::CarriedRefused {
-                register,
-                carried,
-                why,
-            } => {
-                let why = match why {
-                    CarriedRefusal::NoRegister => "is no register",
-                    CarriedRefusal::BuiltIn => "is a built-in register",
-                    CarriedRefusal::ComponentScoped => "is carried by every component already",
-                    CarriedRefusal::Directory => "is a directory register",
-                };
-                (
-                    format!("{} carries `{carried}`, which {why}", registers(register)),
-                    "name an `opt-in` register of the heading or file shape; each entry carries \
-                     it at the entry's own directory"
-                        .into(),
-                )
-            }
-            ManifestFinding::CarriesTwo {
-                register,
-                first,
-                extra,
-            } => (
-                format!(
-                    "{} carries `{extra}` besides `{first}`",
-                    registers(register)
-                ),
-                "name one register; an entry keeps what it carries at its own directory, and \
-                 one directory answers for one register"
-                    .into(),
-            ),
             ManifestFinding::PlanRegisterDeclared { register } => (
                 format!("{} declares a plan register", registers(register)),
                 format!(
@@ -1059,12 +982,16 @@ impl ManifestFinding {
             ),
             ManifestFinding::BadShape { register, shape } => (
                 format!(
-                    "{} declares shape {}; a declared register takes `subject`, `heading`, `file` or \
-                     `directory`",
+                    "{} declares shape {}. Choose `subject`, `heading` or `file`",
                     registers(register),
                     shape.as_deref().unwrap_or("nothing")
                 ),
-                "set shape to `subject`, `heading`, `file` or `directory`".into(),
+                if shape.as_deref() == Some("directory") {
+                    "move explanations to a `subject` register, remove carries and update citations. \
+                     Use distinct locations for separate namespaces".into()
+                } else {
+                    "set shape to `subject`, `heading` or `file`".into()
+                },
             ),
             ManifestFinding::SectionsOnHeading { register } => (
                 format!(
@@ -1073,26 +1000,9 @@ impl ManifestFinding {
                 ),
                 SECTIONS_ACTION.into(),
             ),
-            ManifestFinding::SectionsOnDirectory { register } => (
-                format!(
-                    "{} declares sections or metadata on a directory register, whose entries \
-                     are directories",
-                    registers(register)
-                ),
-                SECTIONS_ACTION.into(),
-            ),
-            ManifestFinding::NoCarries { register } => (
-                format!(
-                    "{} declares no carries; a directory register names the registers each of \
-                     its entries carries",
-                    registers(register)
-                ),
-                "set carries to the registers each entry carries".into(),
-            ),
             ManifestFinding::CarriesOnLeaf { register, shape } => (
                 format!(
-                    "{} declares carries on a {} register; only a directory register's entries \
-                     carry registers",
+                    "{} declares carries on a {} register",
                     registers(register),
                     if *shape == Shape::Subject { "subject" } else if *shape == Shape::Heading {
                         "heading"
@@ -1100,7 +1010,7 @@ impl ManifestFinding {
                         "file"
                     }
                 ),
-                "remove carries, or set shape to `directory`".into(),
+                "remove carries and attach registers to components or locations".into(),
             ),
             ManifestFinding::ComponentsOnComponentScope { register } => (
                 format!(
@@ -1127,13 +1037,6 @@ impl ManifestFinding {
                     registers(register)
                 ),
                 LEVEL_ACTION.into(),
-            ),
-            ManifestFinding::LevelOnDirectory { register } => (
-                format!(
-                    "{} declares a level on a directory register, whose entries are directories",
-                    registers(register)
-                ),
-                LEVEL_OFF_ACTION.into(),
             ),
             ManifestFinding::LevelOnFile { register } => (
                 format!(

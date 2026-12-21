@@ -126,8 +126,7 @@ The three commands that print what is recorded, given a reference or an anchor. 
 
 **`show <kind>@<anchor>@<id>`** prints one entry and then every reference to it, as `file:line`:
 
-- a file register's entry is printed **whole**, frontmatter included, and a directory register's
-  entry as its `README.md`, whole;
+- a file register's entry is printed **whole**, frontmatter included;
 - a heading register's entry is printed as **its section** — the heading through to the next
   heading at the same level or shallower;
 - `path@<anchor>@<path>` prints the walked document's text, or says the path is outside the walk;
@@ -425,12 +424,10 @@ stdout gives a file that is only observations.
 ## `anchors`
 
 Every anchor of the project, as `check` builds them: the Components and the locations the
-manifest declares, then `plans`, each entry of a Directory register, a milestone included, and
-each spec. One line per anchor gives its name, its kind and its path; an entry's kind is the
-register it is an entry of. Under every anchor but a plan's, one line per register it carries
-gives the home the tree holds: the file, the directory, both where both exist, or `missing`, which
-`check` reports with its repair. A plan's items live in the plan's own documents, so a milestone
-and a spec list no register. The output is internal, per
+manifest declares, then `plans` and each plan directory.
+Each line gives an anchor's name, kind and path. Under each anchor
+the inventory gives its register homes. A plan's named items live in
+the plan's documents, so it has no separate home to list. The output is internal, per
 `design@knowledge-architect@printed-output-internal-unless-named`.
 
 ## `changelog`

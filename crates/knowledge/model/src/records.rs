@@ -8,7 +8,7 @@
 //! **A file register's entry is its file; a heading register's entry is its section.** That is
 //! the whole of the difference between the two shapes here: the body of the first is the file's
 //! text, and the body of the second is the heading line through to the next heading at or above
-//! its level. A Directory register's entry, and a plan document, is its README's file.
+//! its level. A plan is defined at its README.
 //!
 //! Nothing here reads the filesystem or spawns a process. The last-change column a listing
 //! prints comes from `git::last_changed`, which `issues` of `query` calls beside these; every function
@@ -182,9 +182,8 @@ pub fn records(model: &Model, anchors: &Anchors, entities: &Entities, kind: &Kin
                 record
             }
             Some(Shape::File) => file_record(anchors, kind, anchor_name, id, site, doc),
-            // A Directory entry and a plan document are their README, whole; the directory is
-            // the entry, not a group.
-            Some(Shape::Directory) | Some(Shape::Plan) => Record {
+            // The README represents the whole plan. Its directory identifies the plan itself.
+            Some(Shape::Plan) => Record {
                 group: None,
                 ..file_record(anchors, kind, anchor_name, id, site, doc)
             },
@@ -709,7 +708,7 @@ pub type EntryKey = (Kind, String, String);
 /// Every edge among the entries of `kinds`: an entry, and an entry of `kinds` it cites.
 ///
 /// A reference counts where the citing entry is written, as [`records`] reads its body: a
-/// heading entry's section, a file entry's file, a Directory entry's README. Prose of a home
+/// heading entry's section, a file entry's file, a plan's README. Prose of a home
 /// outside every entry yields no edge, and neither does an entry's reference to itself. An entry
 /// defined twice is read at its first site, which is the one [`records`] prints.
 pub fn edges(
@@ -748,7 +747,7 @@ pub(crate) fn edges_with_missing(
                 .and_then(|a| anchors.home(a, kind))
                 .map(|home| home.shape);
             let (from, to) = match shape {
-                Some(Shape::File) | Some(Shape::Directory) | Some(Shape::Plan) => (1, u32::MAX),
+                Some(Shape::File) | Some(Shape::Plan) => (1, u32::MAX),
                 _ => section(doc, site.line),
             };
             let citing: EntryKey = (kind.clone(), anchor.to_string(), id.to_string());

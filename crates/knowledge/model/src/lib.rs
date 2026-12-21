@@ -100,8 +100,8 @@ pub use finding::{
     ModelFinding, Position, Region, RenderContext, Source,
 };
 pub use manifest::{
-    Anchor, CarriedRefusal, CategoryRefusal, ChangelogList, ComponentRefusal, Declaration,
-    FindError, GlobRefusal, Manifest, ManifestFinding, PathRefusal, PreambleKey, MANIFEST_NAME,
+    Anchor, CategoryRefusal, ChangelogList, ComponentRefusal, Declaration, FindError, GlobRefusal,
+    Manifest, ManifestFinding, PathRefusal, PreambleKey, MANIFEST_NAME,
 };
 pub use model::{Document, Model};
 pub use project_map::ComponentLine;
@@ -155,8 +155,8 @@ pub mod table {
     };
     pub use crate::entity::{
         candidate, is_anchor_name, is_entity_id, is_entry_id, is_reserved_anchor, spelled, Anchor,
-        Anchors, Candidate, Constructed, Entities, EntryOf, Home, Kind, Resolution, Site,
-        EVERY_ANCHOR, INSTRUCTIONS_KIND, REGISTER_KIND,
+        Anchors, Candidate, Constructed, Entities, Home, Kind, Resolution, Site, EVERY_ANCHOR,
+        INSTRUCTIONS_KIND, REGISTER_KIND,
     };
     pub use crate::foundations::{
         Applicability, FoundationEntry, FoundationKind, ScopeProblem, ScopeReason,

@@ -70,9 +70,7 @@ pub fn register_index_paths<'a>(
     Anchors::of(manifest, paths)
         .instances()
         .into_iter()
-        .filter(|(_, register, _)| {
-            matches!(register.shape, Shape::File | Shape::Directory | Shape::Plan)
-        })
+        .filter(|(_, register, _)| matches!(register.shape, Shape::File | Shape::Plan))
         .map(|(_, _, home)| home.index)
         .collect()
 }

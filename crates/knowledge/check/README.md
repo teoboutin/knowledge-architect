@@ -264,7 +264,7 @@ registers = ["issue", "interpretation"]
 
 [registers.interpretation]
 scope = "opt-in"               # `component` (every component carries it) or `opt-in` (those naming it)
-shape = "file"                 # file, heading, subject or directory
+shape = "file"                 # file, heading or subject
 dir = "interpretations"        # the basename of the home; defaults to the register's name
 sections = ["Rules", "Reading", "Consequences"]
 
@@ -292,7 +292,16 @@ registers = ["game-design"]
 scope = "opt-in"
 shape = "subject"
 dir = "."
+
+[registers.game-design.discovery]
+question = "What experience should the player have?"
+name = "Game design"
+revisit = "When changing a game system or its intended feel."
 ```
+
+The optional discovery table adds a row to the generated AGENTS.md
+when the register has a home. Supply a question and a name. Omit
+`revisit` if there is no useful general occasion to suggest.
 
 Start game-design/README.md with a title. Introduce the game, then
 list its areas in reading order. For example, the following bullet
@@ -391,19 +400,6 @@ which holds what a reader fixing the issue needs and a reader judging it against
 does not; the check reports a heading of level two or one after it, since `show
 --without-supplement` and the record search give the entry up to that heading alone.
 
-A **directory register** keeps one directory per entry under `<dir>/`, beside an optional
-`README.md`. Each entry directory holds a `README.md`, the entry's
-document, which owes a level-one title, beside the files of what it carries, and holds no
-subdirectory and no `register.toml`. Each entry is an anchor named by its basename, cited as a
-whole `<register>@<parent>@<id>`, the parent being the anchor that carries the home, and it carries
-the one register `carries` names, an `opt-in` heading or file register, with its home at the
-entry's own directory: a carried heading register's README is the entry's README, which links
-every file and defines no slug. A `register` or a `path` reference to an entry's directory or to
-its README is a finding naming the entry's reference. Choose at least two lowercase words joined by hyphens for the entry
-name. Avoid kinds, component and location names, reserved words and
-names already taken by plans or earlier entries. Plans are considered
-first, then declared directory registers by name and their entries by path. The argument is `design@model@declarable-directory-register`.
-
 **`dir = "."` puts a register's home at its carrier's own directory**, for an `opt-in` register
 only: the location carrying it carries no other register, since every other home would sit inside
 that one, per `design@model@home-at-the-carrier-path`.
@@ -417,10 +413,9 @@ included, each keeping its home at `<component>/docs/<dir>/`, per
 Component's `docs/` itself, at the root's plans directory, or at the directory of another register
 the Component carries.
 
-`[registers.issue]` accepts `kinds` and nothing else; the design, goal, principle, assumption,
-tripwire and rejected registers accept nothing, `level`, `carries` and `components`
-included, and a table for a plan register or an
-item register is refused whole. The
+`[registers.issue]` accepts only `kinds`. Design, grounding, goal,
+principle and assumption have no configurable fields. Declaring a
+table for a plan or item register is an error. The
 arguments are `design@model@registers-are-declared` and
 `design@check@a-file-register-is-a-directory-of-entries`.
 
@@ -450,9 +445,8 @@ refused like one named `path`.
 `register@*@issue`, and names the home in whichever shape the tree holds, so a home that outgrows
 one file breaks no reference. The anchor is a component, a declared location or `plans`, or `*`
 for a component-scoped register. A `path` reference to a home, a heading register's file, its
-directory or that directory's `README.md`, a file register's directory, or a directory register's
-directory, is a finding whose repair names this form; a `path` reference to an entry's directory or
-its `README.md` names the entry's own reference. A register named `register` is refused like one named `path`.
+directory or that directory's `README.md`, a file or subject register's
+directory, is a finding whose repair names this form. A register named `register` is refused like one named `path`.
 
 Choose a plan identifier of at least two lowercase words separated by
 hyphens. Check for collisions with other anchors and register names.

@@ -158,13 +158,6 @@ pub enum Cause {
         /// The register's name.
         id: String,
     },
-    /// A `register` reference names a register only the entries of a Directory register carry.
-    CarriedByEntries {
-        /// The register's name.
-        id: String,
-        /// The name of the Directory register whose entries carry it.
-        by: String,
-    },
     /// A `register` reference at the escape anchor, which serves the path kind alone.
     RegisterAtEscape {
         /// The names of the anchors that carry the register, comma-separated.
@@ -204,14 +197,6 @@ pub enum Cause {
         /// The reference to the plan, by its kind.
         form: String,
     },
-    /// A `register` reference at an entry of a Directory register, whose homes are its own
-    /// directory.
-    RegisterAtEntry {
-        /// The entry's name.
-        name: String,
-        /// The reference to the entry as a whole.
-        form: String,
-    },
     /// A `register` reference names an anchor that does not carry the register.
     RegisterNotCarried {
         /// The anchor's name.
@@ -222,11 +207,6 @@ pub enum Cause {
         carriers: String,
         /// The names of the registers the anchor carries, comma-separated.
         registers: String,
-    },
-    /// A path names an entry of a Directory register, its directory or its README.
-    EntryByPath {
-        /// The reference to the entry as a whole.
-        form: String,
     },
     /// A path names a register's home.
     HomeByPath {
@@ -546,16 +526,6 @@ impl Cause {
                      its items, as `{ITEM_REGISTER}@<plan>@<id>`"
                 ),
             ),
-            CarriedByEntries { id, by } => (
-                format!(
-                    "`{span}` names the {id} register, whose homes are the entries of the {by} \
-                     register"
-                ),
-                format!(
-                    "cite the entry whose home it is, as `{by}@<anchor>@<entry>`; one directory has \
-                     one name, so `show` finds every citation of it"
-                ),
-            ),
             RegisterAtEscape { carriers, every } => (
                 format!("`{span}` names `{ESCAPE_ANCHOR}`, which serves the path kind alone"),
                 format!("anchor at one of {carriers}{every}"),
@@ -590,13 +560,6 @@ impl Cause {
                      it"
                 ),
             ),
-            RegisterAtEntry { name, form } => (
-                format!("`{span}` names the entry `{name}`, whose homes are its own directory"),
-                format!(
-                    "cite the entry as `{form}`; one directory has one name, so `show` finds every \
-                     citation of it"
-                ),
-            ),
             RegisterNotCarried {
                 name,
                 id,
@@ -607,13 +570,6 @@ impl Cause {
                 format!(
                     "the anchors that carry one: {carriers}; the registers `{name}` carries: \
                      {registers}"
-                ),
-            ),
-            EntryByPath { form } => (
-                format!("`{span}` cites an entry by its path"),
-                format!(
-                    "cite it as `{form}`; one directory has one name, so `show` finds every \
-                     citation of it"
                 ),
             ),
             HomeByPath { anchor, register } => {
@@ -963,7 +919,7 @@ fn harness_written(kind: &Kind, owner: &str, id: &str, entities: &Entities) -> O
 ///
 /// Returns the [`Cause`] when the reference names no home the manifest declares: no such register,
 /// an item register, a register only entries carry, the escape anchor, `*` for a register not
-/// every Component carries, an unknown anchor, a plan or an entry anchor, or an anchor that does
+/// every Component carries, an unknown anchor, a plan, or an anchor that does
 /// not carry the register. Where the name carries a line suffix or a fragment, the cause is
 /// [`Cause::Located`] or [`Cause::Suffixed`], as the name without it gives.
 pub fn register(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
@@ -1001,26 +957,11 @@ fn register_written(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
         anchors
             .all()
             .iter()
-            .filter(|a| !a.is_entry() && !a.is_plan() && a.registers.iter().any(|n| n == id))
+            .filter(|a| !a.is_plan() && a.registers.iter().any(|n| n == id))
             .map(|a| a.name.as_str())
             .collect::<Vec<_>>()
             .join(", ")
     };
-    // A register only the entries of a Directory register carry has its homes at those entries'
-    // own directories, which each entry's reference names, so no anchor gives it this form. At an
-    // entry, the arm below names that entry's own reference.
-    if carriers().is_empty() && !anchors.by_name(anchor).is_some_and(|a| a.is_entry()) {
-        if let Some(by) = registers
-            .all()
-            .iter()
-            .find(|d| d.shape == Shape::Directory && d.carries.iter().any(|c| c == id))
-        {
-            return Err(Cause::CarriedByEntries {
-                id: id.to_string(),
-                by: by.name.to_string(),
-            });
-        }
-    }
     match anchor {
         ESCAPE_ANCHOR => Err(Cause::RegisterAtEscape {
             carriers: carriers(),
@@ -1050,12 +991,6 @@ fn register_written(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
             Some(a) if a.is_plan() => Err(Cause::RegisterAtPlan {
                 name: name.to_string(),
                 form: plan_form(name),
-            }),
-            // An entry keeps what it carries at its own directory, which the entry's own
-            // reference names, per `design@model@register-home-reference`.
-            Some(a) if a.is_entry() => Err(Cause::RegisterAtEntry {
-                name: name.to_string(),
-                form: a.entry_form().unwrap_or_default(),
             }),
             Some(a) if !a.registers.iter().any(|n| n == id) => Err(Cause::RegisterNotCarried {
                 name: name.to_string(),
@@ -1187,7 +1122,7 @@ fn resolved_here(path: &str, rel: &Path, anchors: &Anchors, tree: &TreeInputs) -
 /// Returns the [`Cause`] when the reference names no target it may name: at the escape anchor, a
 /// target this tree holds; at `*`, a refused shape, a register's home, or a path no Component
 /// holds with the claimed kind; at a named anchor, an unknown anchor, a plan, a refused shape, a
-/// target in a plan, an entry of a Directory register, a register's home, a target
+/// target in a plan, a register's home, a target
 /// inside a deeper anchor, and a target the ignore rules do not cover that is missing or of the
 /// other kind than claimed. Where the path carries a line suffix or a fragment,
 /// the cause is [`Cause::Located`] or [`Cause::Suffixed`], as the path without it gives.
@@ -1223,9 +1158,6 @@ fn path_written(
             };
             // A home is named by its own kind, so the repair names that form rather than
             // a `path` the next run would report.
-            if let Some(form) = entry_at(anchors, &target) {
-                return Err(Cause::EntryByPath { form });
-            }
             if let Some((keeper, r)) = anchors.home_target(&target) {
                 return Err(Cause::HomeByPath {
                     anchor: keeper.name.to_string(),
@@ -1410,14 +1342,6 @@ fn anchored_target(
     if let Some(form) = plan_document(anchors, &target) {
         return Err(Cause::PlanDocumentByPath { form });
     }
-    // An entry's directory, and its README, which is both the entry's document and the head of
-    // what it carries, are named by the entry's own reference, per
-    // `design@model@path-to-a-home-is-reported`; a file beside the README is a path target. A
-    // `planned` path to an entry that now exists takes the same repair, which is the one form
-    // that resolves.
-    if let Some(form) = entry_at(anchors, &target) {
-        return Err(Cause::EntryByPath { form });
-    }
     // A register's home is named by its own kind, whichever anchor the path was written from:
     // the finding names the anchor that keeps the home, so it replaces the deeper-anchor finding
     // rather than following it. A `planned` path names no home: a home is a declared anchor's.
@@ -1557,7 +1481,7 @@ fn converted(anchors: &Anchors, anchor: &str, target: &Path, path: &str) -> Stri
 ///
 /// Returns the [`Cause`] when the anchor is `*` or the escape anchor, unknown, or a plan; when the
 /// path's shape is refused, or it is a line suffix or a fragment alone; when the target is in a
-/// plan or is an entry of a Directory register; or when it sits inside a deeper anchor.
+/// plan; or when it sits inside a deeper anchor.
 pub fn planned_target(anchor: &str, path: &str, anchors: &Anchors) -> Result<PathBuf, Cause> {
     if anchor == ESCAPE_ANCHOR || anchor == entity::EVERY_ANCHOR {
         return Err(Cause::PlannedAtReserved {
@@ -1573,18 +1497,6 @@ pub fn in_plans_directory(rel: &Path, anchors: &Anchors) -> bool {
         .all()
         .iter()
         .any(|a| a.constructed == Some(Constructed::Plans) && rel.starts_with(&a.path))
-}
-
-/// The reference naming the entry of a declared Directory register whose directory, or whose
-/// README, `target` is, or `None` where it is neither. A plan's are `plan_document`'s.
-fn entry_at(anchors: &Anchors, target: &Path) -> Option<String> {
-    anchors
-        .all()
-        .iter()
-        .find(|e| {
-            e.is_entry() && !e.is_plan() && (target == e.path || target == e.path.join("README.md"))
-        })
-        .and_then(|e| e.entry_form())
 }
 
 /// The reference to the plan named `name`, as a whole.

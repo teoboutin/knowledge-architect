@@ -208,10 +208,6 @@ pub enum EntryRefusal {
     ComponentName,
     /// It is the name of a location.
     LocationName,
-    /// A plan holds it.
-    PlanName,
-    /// An entry of this register holds it.
-    EntryName(String),
 }
 
 impl EntryRefusal {
@@ -225,10 +221,6 @@ impl EntryRefusal {
             EntryRefusal::KindName => "is the name of a kind".to_string(),
             EntryRefusal::ComponentName => "is the name of a component".to_string(),
             EntryRefusal::LocationName => "is the name of a location".to_string(),
-            EntryRefusal::PlanName => "is also the name of a plan".to_string(),
-            EntryRefusal::EntryName(register) => {
-                format!("is also the name of an entry of `{register}`")
-            }
         }
     }
 }
