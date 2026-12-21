@@ -880,6 +880,34 @@ search can look alike to someone receiving a list without context.
 See the preview trial below. No incident caused by this wording has
 been established.
 
+#### Q1052–1054 · Who is investigating?
+
+The owner distinguishes the shared methods of investigating from the
+tools each participant can use and their responsibility for the result.
+Teach how to challenge an answer and judge when to stop in investigation.
+Keep assignment, authority and starting material distinct. How to
+deliver the common method to a worker (Q1051) is still open.
+
+| Question | Main session | Assigned investigator |
+| --- | --- | --- |
+| What needs explaining? | Establish the user's need and choose what to commission. | Interpret the question, challenge its premises and flag consequential gaps. |
+| How can we tell? | Follow the evidence and try cases that could change the answer. | Same reasoning within the assignment. Follow relevant leads beyond suggested starting points. |
+| What if the search needs more? | Weigh cost, discuss expansion and arrange further work. | Identify the gap, what could settle it and why that matters to the caller. |
+| What becomes of the result? | Reconcile findings, advise the owner, decide how to proceed and preserve useful knowledge. | Report findings and implications with the grounds the caller needs. Flag discoveries worth preserving. |
+
+In crates/agents/src/lib.rs, WorkerRequest::prompt treats material
+read as evidence. It gives the worker a checkout and separate scratch
+directory. The method is a file in that checkout. Resolve the status
+of explicitly designated methodology before relying on its delivery.
+The Claude adapter names Read, Glob, Grep, Bash, Edit and Write. Native
+web search is absent. Shell access alone establishes neither network
+access nor permission. The Codex adapter suppresses project startup
+documents. In crates/cli/src/cli/operation.rs the journal helper is
+prepared for review. A searcher cannot count on receiving it. Consider
+what the caller must supply for a survey, a draft outside the assigned
+revision or an earlier exchange. Keep variable capabilities out of
+the general method where possible.
+
 ### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to

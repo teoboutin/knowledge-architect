@@ -333,6 +333,8 @@
 
 #### knowledge-architect-methodology
 
+- patch: Investigation shows how to challenge a plausible
+  answer and distinguish sufficient evidence from a blocked search.
 - patch: Investigation explains when to delegate a search
   and how to tailor reports for reuse or a design decision.
 - patch: Investigation and the investigator role now point

@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: Investigation shows how to challenge a plausible
+  answer and distinguish sufficient evidence from a blocked search.
+
 - Workflow, patch: Investigation explains when to delegate a search
   and how to tailor reports for reuse or a design decision.
 

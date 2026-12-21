@@ -167,6 +167,25 @@ local evidence cannot establish. For an external dependency, check the
 relevant version and preserve the source or a reproducible observation.
 
 %% See `design@methodology@reuse-investigations`.
+%% See `design@methodology@testing-an-answer`.
+### What could make a convincing answer misleading?
+
+Try giving the answer now. Imagine someone acts on it and gets a
+surprise. What might you have missed? Look for an observation that
+would distinguish your explanation from another plausible one, or a
+case where the answer would change.
+
+| Question | What a first answer could miss | How to investigate |
+| --- | --- | --- |
+| Why did the import fail? | An empty field could mean a missed reading or an incomplete transfer. | Compare the instrument's original row with the bytes the importer received. |
+| Would the proposed importer fit this project? | Accepting gaps could break a calculation that assumes one sample per second. | Follow a gap into a caller. Try a calculation spanning it and compare the result with what users expect. |
+| How does the instrument represent missing samples? | A live export and an archive might use different conventions. | Check which modes the manual covers and examine a sample from each mode the answer needs to cover. |
+
+If the original row already contains a gap, you may have settled
+where to investigate the failure next. You still have little basis
+for a claim about every export mode. Match the reach of your conclusion
+to the cases you could examine.
+
 ### Can you use an earlier investigation?
 
 Start with the claim you need. What did the earlier investigation
@@ -388,10 +407,18 @@ origin of any material supplied alongside the checkout.
 
 ## Decide when you know enough
 
-Extend the search when the answer could change, an error could silently
-affect other uses, or a small further check would settle a costly question.
-Otherwise explain the conclusion, the evidence that supports it and what
-remains uncertain.
+%% See `design@methodology@testing-an-answer`.
+Consider the strongest remaining doubt. What would change if it proved
+well founded? Look further when an error could silently affect other
+uses or a small check could settle a costly question.
+
+- **The evidence suffices for this use.** Explain the conclusion,
+  what supports it and the limits that matter. You can stop when
+  further checks are unlikely to affect the decision.
+- **An important question remains beyond reach.** Give the partial
+  answer. Say what prevented you from going further, what could
+  settle the question and which decisions still depend on it.
+  An assigned investigator brings that gap to the caller.
 
 When using a report, compare its actual scope with the conclusion
 you need. Ask what could make a consequential finding misleading.

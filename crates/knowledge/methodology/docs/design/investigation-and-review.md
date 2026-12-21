@@ -58,6 +58,24 @@ complete reading remains useful for changing a classification across
 the entire record. Split very large subjects along reader questions
 and check interactions across the split.
 
+### How far should an investigation test its answer? `##testing-an-answer`
+
+A convincing first explanation can fit the example and still mislead
+the person using it. A diagnosis may overlook a competing cause. A
+design can preserve behaviour at one interface while invalidating a
+caller's assumptions. An observation can hold in one mode of operation.
+Teach investigators to imagine a consequential surprise and look for
+evidence that would expose it. A fixed number of rival explanations
+or reads would give little assurance that they tried the relevant case.
+
+The main session and a delegated investigator face the same problem.
+Keep the technique in investigation. The use of the answer determines
+which doubts matter. When further checks are unlikely to change the
+decision, the caller can use the conclusion within its limits. When
+a decisive source is inaccessible, an equally long search might still
+leave the decision open. Explain the missing evidence and how to get
+it so the caller can decide whether to pursue it.
+
 ### When can a contributor reuse an earlier investigation? `##reuse-investigations`
 
 #### Repeating the work can still leave the wrong question open
