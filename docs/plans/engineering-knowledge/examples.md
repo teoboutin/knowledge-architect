@@ -239,3 +239,12 @@ examples. We recorded the signal for reconsidering their use in
 `design@methodology@teaching-a-method`. This examination deliberately
 sought problems with examples. The number found here alone cannot
 establish how often ordinary reviews will encounter them.
+
+## Investigation · Q1220–1222
+
+State the limit of one matching implementation directly. Drop the
+fixture and guide illustration because the preceding table already
+distinguishes what the two sources can establish. Keep the comparison
+of diagnosis, design suitability and external survey. Start with the
+received copy alone so the reader knows why obtaining the original
+could change the diagnosis.

@@ -96,6 +96,18 @@ Teach investigators to imagine a consequential surprise and look for
 evidence that would expose it. A fixed number of rival explanations
 or reads would give little assurance that they tried the relevant case.
 
+A nearby implementation can give a newcomer a working approach.
+Copying it as a project convention can also spread a local workaround.
+A use under different constraints or a deliberate exception helps
+identify what the project expects other implementations to share.
+
+Keep the three investigation questions together so a reader can see
+how the evidence needed changes with the question. Knowing what an
+instrument writes leaves open what happened to a particular file on
+its way to the importer. Comparing the original and received copies
+can settle that question without establishing how other export modes
+behave or whether a downstream calculation can tolerate gaps.
+
 The main session and a delegated investigator face the same problem.
 Keep the technique in investigation. The use of the answer determines
 which doubts matter. When further checks are unlikely to change the
