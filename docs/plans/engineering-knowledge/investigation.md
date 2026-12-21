@@ -179,6 +179,43 @@ should bring back before deciding how a future reader can find it.
 
 
 
+### Grounding and the direction of investigation · Q956–959
+
+Distinguish internal and external investigation by the subject we
+are trying to understand. Running Git on this machine can establish
+something about an external dependency. An owner's report about using
+our own tool elsewhere can teach us about the applications of our
+product. Combine the two when judging whether a guarantee is achievable.
+
+Include both in grounding. Preserve evidence and distinguish attributed
+interpretations and hypotheses from observations. A reported incident
+can be well established as testimony while its cause remains uncertain.
+Keep recommendations about what we should build in the design.
+
+An independently useful explanation can merit a grounding entry even
+when the immediate application disappears. Preserve costly findings
+that would otherwise have to be established again. A small observation
+that serves one argument may be clearest in that argument.
+
+#### Open layout questions
+
+The owner suggested subdirectories for grounding and possibly design,
+with an area per directory, a file per group and deeper subareas where
+useful. Keep supporting material reachable from grounding. Compare the
+model's current use of a relative path as one area identity with a
+hierarchy that gives enclosing areas their own introductions. Preserve
+the ability to cite a group after moving it. Examine how to represent
+an ungrouped subject and where readers get the area introduction.
+
+Try both a small survey with a reproduction script and the much larger
+workflow experience collection. Decide what should have an independent
+address before prescribing how many files to create. The six survey
+purposes concern what to look for. They need no corresponding storage
+categories. The current guide still describes a narrower home for
+external readings. Reconcile it when the register design settles.
+
+### Candidate investigator brief
+
 > Investigate the assigned question so the caller can decide what to
 > rely on. Use the named checkout's AGENTS.md for the introduction and
 > map and .knowledge-architect/handbook/methods/investigate.md for search
