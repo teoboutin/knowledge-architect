@@ -352,9 +352,10 @@ mistake temporarily. This is **targeted mutation**.
 Before mutating a build input, ask whether the experiment can
 change the tool running it or leave the original setting in effect.
 
-- Cargo reads configuration from ancestor directories. To test removing
-  a setting, use a worktree outside the enclosing checkout and verify
-  the effective setting.
+- If a test reads a configuration file directly, try a sample with the
+  setting omitted. If you need to know what the build actually uses,
+  check for inherited settings. Cargo can read a removed setting from
+  an enclosing checkout. Try the build outside that directory tree.
 - If the runner itself builds from the source you plan to mutate,
   check how you would restore the file after an interruption if the
   tool could no longer build. Keep a working executable available.

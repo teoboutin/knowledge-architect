@@ -41,8 +41,10 @@ The gates, in cost order:
 
 ## Before mutating a build input
 
-Run mutations of `path@knowledge-architect@.cargo/config.toml` outside
-the principal checkout's directory tree. Our usual feature worktrees
+To check the contents of `path@knowledge-architect@.cargo/config.toml`,
+a direct read or a test on sample text can suffice. To check how Cargo
+behaves without a setting, run the experiment outside the principal
+checkout's directory tree. Our usual feature worktrees
 and pool slots are separate Git checkouts **inside** that tree.
 Cargo can inherit the setting you removed from the enclosing checkout.
 

@@ -370,6 +370,22 @@ stage statuses 2 and 0. Bash reported 0 by default and 2 with pipefail.
 The gate refused both runs. Setup now teaches how to detect hidden failures.
 The local guide still explains how to collect a report.
 
+### Is a Cargo configuration mutation worth running?
+
+The release alias test inspects the text directly. Removing the flag
+showed the assertion noticed that edit. Reading the assertion or trying
+a sample can settle that question without changing the project's build.
+In contrast, an earlier checkout identity experiment supplied a conflicting
+environment value and removed the force setting. The suite then failed.
+That comparison tested whether the protection mattered in use.
+
+Look up the commits beginning “The alias `x` runs the maintenance crate”
+and “Six reviewers read the checkout tie” for the original trials.
+The inherited alias trial behind the worktree warning established a risk
+when relying on Cargo's effective configuration. It supplies no reason
+by itself to require a configuration mutation. For possible delivery at
+the command see `issue@mutate@target-specific-mutation-precautions`.
+
 ### Independent reading of the function and local guidance changes
 
 The [instructions reviewer](material/review/functions-and-local-guidance.md)
