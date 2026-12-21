@@ -149,9 +149,11 @@ tool does not see the file a reference names, which
 
 ### A `path` reference whose target is a register's home is a finding, whose repair names the `register` form `##path-to-a-home-is-reported`
 
-A home target is a heading register's file, its directory, or that directory's `README.md`, which
-is the home's head per `design@check@heading-register-two-shapes`; a file or subject register's
-directory. Files inside the register can still have paths. A plan's own
+Use the register citation for the directory of a register, the single
+file of a heading register and the root README.md of a heading or
+subject register. See `design@check@heading-register-two-shapes`.
+For example, the root map introduces the whole subject collection.
+An individual area file can still be named by path. A plan's own
 directory is addressed through its plan citation, per
 `design@model@plan-document-kinds`.
 

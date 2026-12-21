@@ -136,7 +136,7 @@ mod tests {
         let found = complaints_of("[locations.plain]\npath = \"one\"\nregisters = [\"a b\"]\n\n");
         assert!(
             found.iter().any(|c| c.starts_with(
-                "[locations.plain] carries `a b`, which is no register → declare it in \
+                "[locations.plain] carries `a b`, which is no register → declare or repair it in \
                  [registers.\"a b\"], or name one of"
             )),
             "{found:#?}"

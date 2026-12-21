@@ -641,7 +641,7 @@ impl ManifestFinding {
                     locations(location)
                 ),
                 format!(
-                    "declare it in {}, or name one of {}",
+                    "declare or repair it in {}, or name one of {}",
                     registers(register),
                     known.join(", ")
                 ),
