@@ -139,6 +139,39 @@ a whole model would dominate the work, try borrowing a view, processing
 chunks or updating a privately owned value while preserving the same
 observable invariants.
 
+## Example · moving a Rust parser
+
+Suppose the public function `import::read` calls a private decoder
+`decode` and checks the units of the measurements. A second format is
+coming. You want to work on decoding independently while keeping
+one place responsible for checking units. A separate reporting
+module should only receive checked measurements.
+
+Try moving the first decoder in two ways. Assume `import` and
+`report` are children of the crate root.
+
+| Layout | How the importer calls the decoder | Can the reporting module call it directly? |
+| --- | --- | --- |
+| Private function in `import` | `decode` | No. |
+| Private child module `import::format` with `pub(super) fn decode` | `format::decode` | No. The parent and its descendants retain access. |
+| Crate root module `format` with `pub(crate) fn decode` | `crate::format::decode` | Yes. A report could now use measurements without checking units. |
+
+In each layout `report` can still use `crate::import::read`. Try compiling
+a direct call to the decoder from `report` too. A successful build
+of the original callers would miss the difference.
+
+The child layout fits if each decoder can change independently and
+the importer can check units for both. If decoding a quantity requires
+interpreting the units at every step, trace a unit conversion through
+the proposed split. Would someone changing a conversion need to
+reconcile two accounts of the same rule? Consider keeping that work
+together or returning a quantity whose type guarantees its units.
+
+If another module genuinely needs unchecked measurements, for example
+to diagnose a faulty instrument, decide what that use should expose.
+A diagnostic operation could report the original reading and unit
+without letting callers mistake it for a checked value.
+
 ## Example · an interface across Rust crates
 
 Suppose an internal `storage` crate defines `Document` and a supported

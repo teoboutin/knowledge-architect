@@ -47,11 +47,31 @@ reason for your preference against evidence and a plausible alternative.
 and what remains uncertain. A rationale supplied afterwards can make
 an unexamined choice look settled.
 
+%% See `design@methodology@module-split-guidelines`.
+## What should a move preserve?
+
 Follow agreed structural preparation. If the change reveals new coupling,
 decide whether to separate responsibilities, consolidate scattered logic
 or change an interface. Keep substantial preparation independently
 reviewable. Say what should remain equivalent and how to check. Preserve
 worthwhile deferred improvements with the reason and what affects timing.
+
+A build can catch a caller that lost access. It can stay green when
+another caller gains access to an operation it should never use.
+
+| Concern | What to compare before and after the move |
+| --- | --- |
+| Behaviour | Try the same successful and failing operations. Compare results and effects, including state left after failure. |
+| Reach | Which callers can now invoke a helper or bypass a check? Examine the enclosing modules and re-exports as well as visibility markers. |
+| Interface | Try the supported paths and contracts from a caller's side. Would an existing client have to change? |
+
+Strongly prefer preserving reach during a move. If a new caller needs
+access, decide what it should be able to do. Try a narrower operation
+before exposing the underlying helper. Explain consequential changes
+where a future editor will need the reason. See the [Rust module
+example](handbook:references/architecture.md).
+
+## Make the operation easy to follow
 
 Let a reader follow one meaningful operation through subordinate operations
 at a comparable level of detail. Extract a part when it has independent

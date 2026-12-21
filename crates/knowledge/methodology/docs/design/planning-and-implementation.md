@@ -355,6 +355,8 @@ signal. Default read limits vary. A line count cannot tell which code
 needs to be considered together. See
 `grounding@methodology@review-scope`.
 
+#### Why decide on preparation early?
+
 Investigate the boundary in design. Once implementation has started,
 a worthwhile restructuring can look unrelated to the immediate fix.
 Separate preparation from behaviour changes when that helps a reviewer
@@ -362,8 +364,23 @@ tell which step introduced a regression. A pure move makes that
 comparison easy. Requiring one even when the new boundary needs a small
 refactor would force an artificial intermediate layout. In that case
 explain the equivalence to check.
-Check reachability and caller paths because a widened interface can
-leave a build green.
+
+#### What can a successful move conceal?
+
+In 0ebccb3d3 private decoders in the Git module moved to a sibling
+module with crate-wide visibility. Compare the declarations of
+`nul_strings` before and after the move. This demonstrates a change
+in who could call the decoder. We have no evidence here of a resulting
+fault.
+
+Existing tests can exercise unchanged behaviour and existing clients
+can keep their import paths while a new caller gains access to an
+unchecked operation. Distinguish behaviour, reach and interface in
+Implementation. Prefer preserving reach. Keeping the same visibility
+marker can change reach when the enclosing module changes. Conversely,
+a private helper moved into a child can need parent visibility to
+preserve access. A deliberate widening deserves examination on its
+merits. Explain the consequential reason where an editor could lose it.
 
 ### How can a designer find a useful separation of responsibilities? `##separating-responsibilities`
 
