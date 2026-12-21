@@ -11,7 +11,7 @@ integration = "integration.md"
 
 [[method]]
 id = "author"
-description = "Use when proposing, writing or reviewing agent instructions, including additions, worker briefs and changes arising from audits or retrospectives."
+description = "Use when proposing, writing or evaluating standing instructions, including project additions and reusable worker briefs."
 source = "author.md"
 
 [[method]]
@@ -31,27 +31,27 @@ source = "plan.md"
 
 [[method]]
 id = "implement"
-description = "Use when changing or verifying code or documentation, including repairs prompted by review, failed checks or integration conflicts."
+description = "Use when developing or repairing code, tests, build systems, automation or configuration that affects how software runs."
 source = "implement.md"
 
 [[method]]
 id = "record"
-description = "Use before any change, alongside design and when an investigation uncovers a surprise, discrepancy or costly finding."
+description = "Use before any change, alongside design, when opening or maintaining issues and when investigation reveals a surprise, discrepancy or costly finding."
 source = "record.md"
 
 [[method]]
 id = "review"
-description = "Use when deciding what needs independent scrutiny, arranging or conducting review, reporting findings or acting on them."
+description = "Use when deciding what needs independent scrutiny, arranging or conducting review, reporting or addressing findings, and concluding a design discussion with the owner."
 source = "review.md"
 
 [[reference]]
 id = "foundations"
-description = "Establish or reconsider goals, principles and operating assumptions"
+description = "Use when starting a project, changing direction or questioning a goal, principle or operating assumption."
 source = "foundations.md"
 
 [[reference]]
 id = "architecture"
-description = "Design representations, pure operations, effects and consumer interfaces"
+description = "Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose."
 source = "architecture.md"
 
 [[reference]]
@@ -71,22 +71,22 @@ source = "organisation.md"
 
 [[reference]]
 id = "oracles"
-description = "Choose comparisons, test the checks and investigate surviving mutations"
+description = "Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation."
 source = "oracles.md"
 
 [[reference]]
 id = "audit"
-description = "Examine existing knowledge and recurring problems across changes"
+description = "Use when accumulated changes may have hidden a constraint, left misleading explanations or caused a recurring problem."
 source = "audit.md"
 
 [[reference]]
 id = "retrospective"
-description = "Learn from real work and assess earlier reports"
+description = "Use when a working experience suggests an improvement, gathering feedback on a new method or interpreting earlier reports."
 source = "retrospective.md"
 
 [[reference]]
 id = "setup"
-description = "Adopt or upgrade, recover a broken build and configure workers"
+description = "Use when adopting or upgrading knowledge-architect, configuring workers or diagnosing a project command that fails to start."
 source = "setup.md"
 
 [[reference]]
@@ -156,7 +156,7 @@ source = "foundations-role.md"
 
 [[method]]
 id = "contribute"
-description = "Use when preparing a contribution for independent review or integration."
+description = "Use when preparing to integrate a contribution, resolving integration failures, merging or cleaning up branches and worktrees afterwards."
 source = "contribute.md"
 
 [[reference]]

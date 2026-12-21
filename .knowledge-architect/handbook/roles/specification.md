@@ -320,26 +320,26 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 
 ## Methods
 
-- [author](../methods/author.md) — Use when proposing, writing or reviewing agent instructions, including additions, worker briefs and changes arising from audits or retrospectives.
-- [contribute](../methods/contribute.md) — Use when preparing a contribution for independent review or integration.
+- [author](../methods/author.md) — Use when proposing, writing or evaluating standing instructions, including project additions and reusable worker briefs.
+- [contribute](../methods/contribute.md) — Use when preparing to integrate a contribution, resolving integration failures, merging or cleaning up branches and worktrees afterwards.
 - [design](../methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
-- [implement](../methods/implement.md) — Use when changing or verifying code or documentation, including repairs prompted by review, failed checks or integration conflicts.
+- [implement](../methods/implement.md) — Use when developing or repairing code, tests, build systems, automation or configuration that affects how software runs.
 - [investigate](../methods/investigate.md) — Use before any change and when explaining behaviour, diagnosing a problem, tracing dependencies or investigating an external source.
 - [plan](../methods/plan.md) — Use when work needs coordination, checkpoints or a lasting explanation of how to proceed, and when following, revising or retiring a plan.
-- [record](../methods/record.md) — Use before any change, alongside design and when an investigation uncovers a surprise, discrepancy or costly finding.
-- [review](../methods/review.md) — Use when deciding what needs independent scrutiny, arranging or conducting review, reporting findings or acting on them.
+- [record](../methods/record.md) — Use before any change, alongside design, when opening or maintaining issues and when investigation reveals a surprise, discrepancy or costly finding.
+- [review](../methods/review.md) — Use when deciding what needs independent scrutiny, arranging or conducting review, reporting or addressing findings, and concluding a design discussion with the owner.
 
 ## References
 
-- [architecture](../references/architecture.md) — Design representations, pure operations, effects and consumer interfaces
-- [audit](../references/audit.md) — Examine existing knowledge and recurring problems across changes
-- [foundations](../references/foundations.md) — Establish or reconsider goals, principles and operating assumptions
+- [architecture](../references/architecture.md) — Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose.
+- [audit](../references/audit.md) — Use when accumulated changes may have hidden a constraint, left misleading explanations or caused a recurring problem.
+- [foundations](../references/foundations.md) — Use when starting a project, changing direction or questioning a goal, principle or operating assumption.
 - [handbook](../references/handbook.md) — Use when deciding what a newcomer needs in AGENTS.md, editing handbook sources, configuring additions or publishing an edition.
 - [knowledge/design-examples](../references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - [knowledge/grounding](../references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.
 - [knowledge/organisation](../references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
 - [knowledge/recovery](../references/knowledge/recovery.md) — Use when a missing reason could change what you preserve or when tracing a choice through earlier records and corrections.
-- [oracles](../references/oracles.md) — Choose comparisons, test the checks and investigate surviving mutations
+- [oracles](../references/oracles.md) — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
 - [prose](../references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
-- [retrospective](../references/retrospective.md) — Learn from real work and assess earlier reports
-- [setup](../references/setup.md) — Adopt or upgrade, recover a broken build and configure workers
+- [retrospective](../references/retrospective.md) — Use when a working experience suggests an improvement, gathering feedback on a new method or interpreting earlier reports.
+- [setup](../references/setup.md) — Use when adopting or upgrading knowledge-architect, configuring workers or diagnosing a project command that fails to start.

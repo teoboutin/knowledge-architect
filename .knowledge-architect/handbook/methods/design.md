@@ -32,7 +32,7 @@ to find where to keep what you learn and how to revise existing accounts.
 
 Use [planning](../methods/plan.md) when the work needs
 coordination or a lasting account of how to proceed.
-When designing agent instructions, use [authoring](../methods/author.md)
+When designing standing agent instructions, use [authoring](../methods/author.md)
 while the choice of whether to add instructions is still open.
 
 ## Decide what needs discussion
@@ -552,6 +552,15 @@ An implementer may know how to proceed while the owner still wants
 to understand how an algorithm handles uncertain readings. Walk
 through a case together before committing to that choice. If the
 owner is unavailable, continue work that leaves the choice open.
+
+### What did the owner understand?
+
+As a design discussion concludes, arrange independent
+[transcript review](../methods/review.md), even if the only
+result is a change to the record. A reader can catch a qualification
+lost from the plan or a claim about the result that the work cannot
+support. During a long discussion, give readers manageable portions
+and let them follow later corrections.
 
 ## Choose how to carry the design into the work
 

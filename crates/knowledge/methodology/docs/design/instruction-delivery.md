@@ -131,6 +131,40 @@ actions and let the investigation determine how much work is warranted.
 An investigation can also end in an explanation alone. A surprising or
 costly result can call for recording even then.
 
+### How does someone recognise which chapter to open? `##method-occasions`
+
+#### Describe the situation before the reader knows the technique
+
+A contributor wondering whether a test would notice a mistake can
+recognise that question without knowing the term “oracle”. A catalogue
+that names only the technique asks a newcomer to supply the connection
+that an experienced contributor has learned. Give an occasion for
+consulting each reference too. References offer deeper help as needed.
+
+#### Avoid bringing in a whole procedure through a shared word
+
+An early reading of an experiment needs Review. Triggering Contribute
+on every request for independent scrutiny also brings the project's
+integration procedure into the discussion. Likewise a one-off search
+assignment needs a question and evidence routes. Author earns its
+place when shaping instructions that will govern future assignments.
+
+A documentation change can require verification even when it touches
+no executable behaviour. Recording reaches that reader and can teach
+how to check an explanation and present a change of meaning. Keep
+guidance about documenting code and citing its reasons in Implementation
+where an engineer changing behaviour needs it. File location alone
+cannot distinguish editing a comment from altering a test. Local file
+standards still apply. Keep a route from Contribute to the repair
+guidance because an integration conflict can turn into a code change
+after the contributor has finished implementation.
+
+The catalogue alone can miss someone who has already begun work.
+See `design@knowledge@methods-together`. At the close of design,
+point to transcript review even for a discussion that leaves only a
+record. Someone who sees no code change may never think to prepare
+a contribution for review.
+
 ### Extend a published method or add a project method `##project-additions`
 
 A versioned catalog names documents independently of their private
@@ -287,8 +321,11 @@ that tells agents to do something unnecessary. By the time the author
 looks up how to declare a fragment, the design discussion may already
 have made that choice. Make authoring a method discoverable from the
 task and from design. Keep the mechanics of editing and regenerating
-files available separately. A reviewer judging a brief needs the same
-distinctions even if the brief never enters a handbook file.
+files available separately. A reviewer judging a reusable brief
+needs the same distinctions even if it lives outside the handbook.
+The method commissioning an individual assignment gives criteria
+for that task. See `design@methodology@method-occasions` for the
+difference in scope.
 
 A managed reviewer can start with a role and an assignment alone.
 An earlier comparison of the authoring and audit instructions found

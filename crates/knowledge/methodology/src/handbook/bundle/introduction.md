@@ -16,7 +16,8 @@ what you have learned.
 When the work changes, check which methods and project standards
 now apply. For example, while correcting a page of documentation,
 you might find a defect in the project's generator. Before editing
-that code, check the project's development standards too.
+that code, read [Implementation](handbook:methods/implement.md)
+and the project's development standards.
 Look for specialised project methods in the list below. Reuse
 complete, current instructions already in context.
 

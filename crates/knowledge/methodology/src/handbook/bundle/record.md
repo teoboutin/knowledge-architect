@@ -23,6 +23,26 @@
   every citation still resolves. A tool that updates links can leave
   the arguments around them unchanged.
 
+%% See `design@methodology@method-occasions`.
+## When the change is documentation
+
+Try following the explanation as its reader. For an API comment,
+compare the promise with the behaviour a caller can observe. For
+instructions, try the example from the reader's starting directory.
+Check the published result when a generator or renderer intervenes.
+Run applicable project checks and verify repairs.
+
+Help a reviewer follow the change. For example, moving a chapter
+in one commit and changing its advice in the next can make a change
+of meaning easier to see.
+
+A documentation edit alone can proceed without the implementation
+method, even inside a source file. Follow project standards for the
+files you edit. If a comment supplies command help, check how the
+command displays the revised words. If you change executable behaviour,
+including an assertion in a runnable documentation example, use
+[Implementation](handbook:methods/implement.md).
+
 ## What will another contributor need?
 
 Imagine the next person changing this part of the project. What
