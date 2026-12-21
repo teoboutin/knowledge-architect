@@ -316,6 +316,35 @@ model and project map. Distinguish an absent directory from a failed
 read or a populated register with no map. The design register still
 requires its map. These agreements await implementation.
 
+#### Q980–984 · What an investigator leaves behind
+
+A grounding subject enables another contributor to use, question or
+extend established knowledge without reconstructing the investigation.
+Give it the same freely titled internal heading requirement as a design
+subject. Teach question, source, circumstances, method, observation,
+interpretation, limitations, reproduction and applicability. Preserve
+distinctions in prose. No classification of every piece of evidence.
+
+Correct errors and revisit uses that depended on them. A finding can
+remain true of the observed circumstances after it ceases to apply
+elsewhere. Keep useful knowledge even in the absence of a current
+consumer. No automatic expiry or schedule for repeating investigations.
+Check applicability before relying on an earlier finding. Seek stronger
+evidence when the remaining uncertainty or consequences warrant it.
+
+The owner sees a condition for revisiting grounding as close to an
+operating condition. Distinguish the circumstances actually examined,
+the conditions thought to matter, and a project choosing to rely on
+those conditions. Consider a marked heading or last verification date
+only against a specific use for mechanical selection. A subject can
+combine observations made at different times.
+
+Make this organisation available to custom registers and recommend it
+as the usual starting point. Establish how a project declares it and
+which facilities follow from its shape. Existing directory registers
+give each entry an anchor carrying further registers. A nested area
+has a different purpose and stays within the register's original anchor.
+
 ### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to

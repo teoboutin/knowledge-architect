@@ -58,6 +58,47 @@ complete reading remains useful for changing a classification across
 the entire record. Split very large subjects along reader questions
 and check interactions across the split.
 
+### When can a contributor reuse an earlier investigation? `##reuse-investigations`
+
+#### Repeating the work can still leave the wrong question open
+
+Someone who established that an inventory excludes ignored files
+may have answered the tool question completely. Whether that excludes
+actual samples depends on where an instrument writes. Teach contributors
+to identify the claim they need and compare the circumstances that
+could change its truth. A trustworthy account can settle the question
+without a new trial. Independent scrutiny or a costly remaining doubt
+can justify seeking another source even when the version is unchanged.
+
+The old primer asked readers to establish claims through implementation
+or observation. See
+`issue@methodology@verify-before-relying-lapses-recur-beyond-the-claim-check`
+for cases where a superficial check missed consequential behaviour.
+The owner also recalls agents examining checker internals to write
+documented syntax. Whether distrust, missing instructions or warranted
+caution prompted that work remains open in
+`issue@methodology@verification-and-use-of-documented-tools`.
+Teach the judgement in investigation where consumer projects receive
+it. This project also expresses it in
+`principle@verify-claims-before-reliance`.
+
+#### What a reader needs to judge applicability
+
+The measurements in `path@transcript@docs/grounding/codex-history.md`
+distinguish listing child conversations from reading them by known
+identifier. A failed listing did not establish that direct access would
+fail. The installation, versions and comparison explain both the value
+of trying another route and the limits of generalising that result.
+
+Preserve how a finding was established, what it shows and what it
+leaves uncertain. A corrected measurement can invalidate an argument.
+A newer installation leaves the historical observation intact but
+raises a question about its reach. A useful account can outlive every
+current application. Classifying each statement by evidence type would
+add work without answering whether it supports a particular conclusion.
+A witness can establish what they saw even when their explanation of
+the cause is doubtful.
+
 ### Learning from other systems `##learning-from-other-systems`
 
 #### A survey can change the question
