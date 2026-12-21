@@ -201,6 +201,6 @@ check separately establishes whether the named target exists. A pass
 cannot establish that the dependency is real or that every premise
 has been recorded.
 
-- `relies-on` `design@model@design-principles`
-- `relies-on` `design@model@assumption-register`
 - `relies-on` `design@model@relies-on-list`
+  Two declarations can use the same premise. Detecting a duplicate
+  requires knowing which declaration each bullet belongs to.

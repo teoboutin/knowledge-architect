@@ -40,21 +40,20 @@ Selecting every warning by tag still needs separate work.
 
 ## Which questions bring readers to Knowledge?
 
-Q1294–1295 settle the order. The divisions below are proposals. Try
+Q1294–1296 settle the order and initial divisions. Try
 them on the shared problems before moving subjects. An area earns a
 place when several questions share a useful starting point. Keep a
 distinction within a subject if readers need both sides to use the answer.
 
 ### Project knowledge
 
-The current reading area spans several tasks. Consider giving readers
-these routes directly under project knowledge. The rows describe
+Establish these routes incrementally under project knowledge. The rows describe
 questions to investigate, including possible gaps in the current record.
 
-| Proposed area | What brings a reader here? | Existing starting points |
+| Initial area | What brings a reader here? | Existing starting points |
 | --- | --- | --- |
 | Preserving understanding | What will the next contributor need, and how can we tell where it was lost? | `design@knowledge@preserving-understanding` and `design@knowledge@where-knowledge-was-lost` |
-| Foundations | Which commitments, methods of reasoning and premises should someone discover before knowing which components matter? | [Relocation trials](recording-foundations.md), `design@model@design-principles` and `design@model@assumption-register` |
+| Foundations | Which commitments, methods of reasoning and premises should someone discover before knowing which components matter? | `design@knowledge@goal-authority` and `design@knowledge@discovering-foundations` |
 | Kinds of account | What would a reader expect to learn from an engineering explanation, evidence or a domain collection? | `design@knowledge@design-subjects`, `design@knowledge@grounding-subjects` and `design@knowledge@custom-registers` |
 | Finding an explanation | How can a newcomer locate a subject and understand it when entering partway through? | `design@knowledge@project-map` and `design@knowledge@design-navigation` |
 | Connections | What would change if we revised this premise? Which uses can we discover? | Bring `design@knowledge@shared-premises` alongside `design@knowledge@citation-purpose` and `design@knowledge@direct-reliance` |
@@ -95,7 +94,10 @@ revealed the drift. Checking that each citation resolved could not.
 
 ### What must a reader know before choosing a component?
 
-Draft for the Foundations discussion. Q782–794 and Q805–815 cover
+Q1297–1299 settled the first two subjects in
+`design-area@knowledge@project-knowledge/foundations`. Keep the account
+of authority separate from discovery. The initial sketch below explains
+the relationship between them. Q782–794 and Q805–815 cover
 independent reading and collection. Q826–837 qualify what deserves
 a project principle here.
 
@@ -145,7 +147,7 @@ can have excellent reasons to require an outcome. What matters is
 whether the owner would still require it if another approach served
 every other purpose better.
 
-Three points to carry into the next discussion follow.
+Follow these consequences through the remaining migration.
 
 - **Reach a subject before knowing its name.** A proposal can conflict
   with a general rule without touching any existing application or
@@ -160,7 +162,7 @@ Three points to carry into the next discussion follow.
   Compare the example of a command supposedly owed to users in
   [Tools](recording-tools.md). A replacement citation can leave prose
   claiming authority the new target never had.
-- **Revisit delivery alongside the methods.** Q784 raised the need for
+- **Revisit delivery alongside the methods.** Q784 and Q1299 establish the need for
   contributors and reviewers to reconsider the declarations as new
   choices arise. Check the actual route when the work changes direction,
   including what an independent reviewer receives. Q817 also raised a

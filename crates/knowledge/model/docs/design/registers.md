@@ -148,55 +148,67 @@ and the compiled value stands.
 **Declarations go in the manifest because its header promises that what is checked is said in one
 place.** Its bulk is comments, which is what a declaration owes a reader.
 
-## The register `goal` is carried by the project's root alone, by a scope compiled in that no declaration gives or changes `subject:goal-register-carried-by-the-root-alone`
+## How can we recognise a misplaced goals home? `subject:goal-register-carried-by-the-root-alone`
 
-A goal is what the project is for, so it names no part of the project, and which
-Components exist is a design choice that a goal would otherwise follow, per
-goals guidance. A goals home in a Component other than the root
-is refused in phase 2, with the repair of its case: where it holds no goal, its content inspected and
-any useful part kept before the home is removed; each goal moved to the root's home, or turned into
-a design head, where it holds one. Since the tool fixes the
-register's one carrier, a goal is cited with no anchor, per
+Goals remain project commitments even if the components change.
+See `design@knowledge@goal-authority`. Give the built-in goal register
+a fixed root scope. A manifest cannot attach it to another component.
+A citation therefore needs no component name, as explained in
 `design@model@root-register-reference-has-no-anchor`.
 
-## Where can a reader find a principle shared across components? `subject:design-principles`
+### Detect the home before interpreting individual entries
 
-One investigation of reference checking found a rule against exemptions
-spread across thirteen explanations in three components. None gave
-the rule in full. Readers changing one component could easily miss
-what another depended on.
+A goals file or directory under another component can contain useful
+prose even if no heading declares a goal. Reporting only misplaced
+identifiers would miss that case and leave the author to diagnose
+the problem one heading at a time.
 
-### Keep the reason local and the identity project-wide
+Check the listing of the selected tree for each misplaced home.
+When any heading carries a slug, even at the wrong level, call for
+examination of each entry. A project commitment belongs at the root.
+A local choice may need a design explanation in that component.
+Otherwise ask the contributor to preserve useful material before
+removing the home.
 
-Declare the principle once within the design subject explaining the
-problem. Give that section a stable `principle@<id>` identity even if
-the subject moves. Requiring a separate register gave readers one place
-to look, but separated the guidance from the circumstances that led to it.
+## How can a principle move without breaking citations? `subject:design-principles`
 
-Collect these sections across the project with their hosts and declared
-applications. Describe when to use a principle in the passage itself.
-A list of components cannot tell a reader which choices within a component
-it affects, or anticipate a new component facing the same problem.
+A principle can guide work outside the component that first needed
+it. A citation that includes that component would have to change
+whenever the argument found a better home. See
+`design@knowledge@discovering-foundations` for the two ways readers
+approach the same passage.
 
-- `relies-on` `design@model@root-register-reference-has-no-anchor`
+### Preserve the definition site independently of the lookup key
 
-## Which premises should other components see? `subject:assumption-register`
+Resolve `principle@<id>` under the project root. For the citation
+form see `design@model@root-register-reference-has-no-anchor`. Retain the component,
+subject and extent of the declaring section so readers can return to
+the argument. Two components declaring the same principle identifier
+compete for one identity. Report the collision even when both design
+registers are locally unambiguous.
 
-A premise used in one decision can stay in its argument. When several
-designs depend on the same condition, contrary evidence may require a
-contributor to revisit all of them. Give that condition a project-wide
-identity with `assumption@<id>` within the subject that explains it.
+A query can collect these definitions without giving the principle
+collection a register home. Reading a generated copy as another
+source would introduce a second definition of each principle.
 
-### Why distinguish assumptions from principles?
+- `relies-on` `design@knowledge@discovering-foundations`
 
-A contributor can weigh a reason to depart from a principle. Evidence
-against an assumption instead calls into question whether dependent
-work still holds. Preserve that distinction in the type and let readers
-collect the two kinds separately. An empty reading means no declarations
-were found. A project can still depend on unstated conditions.
+## How can a reader follow a disputed assumption to its uses? `subject:assumption-register`
 
-- `relies-on` `design@model@design-principles`
-- `relies-on` `design@model@root-register-reference-has-no-anchor`
+A design can rely on an operating condition without adopting a
+principle declared alongside it. If both were ordinary headings of
+the same subject, a reader following incoming claims could miss which
+arguments need rechecking when the condition fails.
+
+### Preserve the kind at both ends of a lookup
+
+Index `assumption@<id>` with the same project-wide scope as a
+principle. Preserve the distinct kind when resolving the reference,
+collecting assumptions and selecting direct applications. The enclosing
+subject identifies where to read the grounds. An assumption can also
+declare premises of its own under `design@model@relies-on-list`.
+
+- `relies-on` `design@knowledge@discovering-foundations`
 
 ## Which claim depends on a premise? `subject:relies-on-list`
 
@@ -238,7 +250,7 @@ create new definitions or double the apparent uses. The ownership notice
 distinguishes a reading copy from an earlier authored register at the
 same path. Refuse to overwrite an unmarked original.
 
-- `relies-on` `design@model@design-principles`
+- `relies-on` `design@knowledge@discovering-foundations`
 - `relies-on` `design@model@relies-on-list`
 
 ## An `opt-in` register declared with `dir = "."` keeps its home at its carrier's own directory, and that carrier carries no other register `subject:home-at-the-carrier-path`
