@@ -12,6 +12,15 @@ A blind assignment can omit the proposed answer. Passing an
 entire session to an adapter would require every adapter to filter it
 correctly.
 
+A role may direct a worker to use a method in the assigned checkout.
+Treating all documents as evidence only would prevent the worker
+from following that method. Treating every instruction it encounters
+as binding would let a historical plan redirect the investigation.
+Give the role and assignment the power to designate methods. The
+project introduction supplies context and navigation. A list of
+starting points helps a worker begin. Respect explicit limits while
+letting the worker follow a relevant connection elsewhere.
+
 Carry the lease's scratch, checkout and target together as one
 `WorkerEnvironment`. Every path is absolute. The worker starts in scratch
 and runs project commands in the checkout. Let Cargo use ordinary build

@@ -1,5 +1,22 @@
 # Investigate
 
+%% See `design@methodology@delegating-investigations`.
+Use the same investigation techniques in the main session and on an
+assignment. “For the main session” covers commissioning and using
+results. An assigned investigator reports to the caller, who decides how to use the result.
+
+## Essential responsibilities
+
+- **Establish what the evidence supports.** Check consequential premises.
+  Distinguish what you observed, what someone reported and what you infer.
+- **Test the answer against its use.** Pursue plausible ways it could
+  mislead the person relying on it. Identify important limits and gaps.
+- **Notice discoveries worth preserving.** Keep enough of their grounds
+  for someone to understand and challenge them. On assignment, include
+  these discoveries in your report.
+
+## What are you trying to establish?
+
 Start with the uncertainty that matters. Ask what different answers would
 change for the reader, the proposed decision or the repair. Sometimes a
 reproduction or a clear explanation is the whole task.
@@ -14,9 +31,8 @@ reproduction or a clear explanation is the whole task.
 | Exploration | What alternatives might remove the limitation? |
 
 These purposes often overlap. Let the evidence change the question.
-If a result surprises you, contradicts the record or took real effort
-to establish, consult [recording](handbook:methods/record.md) while
-the evidence is available, even if the request was just for an explanation.
+A surprise, a contradiction or an expensive finding can be worth
+preserving even when the request was just for an explanation.
 
 ## Find the knowledge behind the answer
 
@@ -71,9 +87,11 @@ For the measurement importer, a fixture containing an empty field may
 show what the program accepts. A scientist's guide to the output may
 explain why counting that field as corrupt would invalidate a report.
 
-For the current session try `{{command}} journal search 'term'` and
+In the main session try `{{command}} journal search 'term'` and
 inspect the original with `{{command}} journal show ID`. Missing
-results can reflect gaps in capture.
+results can reflect gaps in capture. On assignment, use the evidence
+routes provided by the caller. A worker's own session may have a
+different journal.
 
 %% See `design@methodology@component-cut-grounds`.
 When starting in one component, check the design maps of enclosing
@@ -101,10 +119,10 @@ or removes.
 | Reorganising or retiring knowledge | What readers could discover from the old presentation |
 
 Look on both sides of the change. What led to it? What did the next
-repair reveal? For a substantial search, the main session should usually delegate to an
-[investigator](handbook:roles/searcher.md) when you need the findings
-and can judge them without repeating the search. Ask for the evidence
-behind consequential conclusions, contrary indications and limits.
+repair reveal? For a substantial search the main session can usually
+delegate to an [investigator](handbook:roles/searcher.md). Ask for the
+evidence behind consequential conclusions, contrary indications and
+limits.
 See [recovering knowledge](handbook:references/knowledge/recovery.md)
 for an example assignment and ways to follow changing terminology,
 deleted records and conflicting accounts.
@@ -162,8 +180,9 @@ an intent, a test shows a particular expectation and a run establishes what
 happened under particular conditions. If they disagree, identify what
 would distinguish an implementation defect from a stale explanation.
 Try an input on which competing explanations predict different results.
-Ask the owner about intended applications or operating conditions that
-local evidence cannot establish. For an external dependency, check the
+When only the owner can establish intended uses or operating conditions,
+identify the question for them. An assigned investigator passes it to
+the caller. For an external dependency, check the
 relevant version and preserve the source or a reproducible observation.
 
 %% See `design@methodology@reuse-investigations`.
@@ -263,8 +282,8 @@ project too, especially when a refactor moves a responsibility.
 Checking an outside source can be part of ordinary investigation.
 If a survey would substantially extend the undertaking or consume
 significant resources, explain what you hope to learn, where you
-would look and the likely cost. Discuss that expansion with the owner.
-Workers bring proposals for further dispatch to the main session.
+would look and the likely cost. The main session discusses expansion
+with the owner. An investigator brings the proposal to the caller.
 
 Bound the search by its purpose. If it also establishes a costly fact
 useful elsewhere, consider preserving it with its source and limits.
@@ -345,8 +364,7 @@ A quick look at the next processing step might reveal a more serious
 risk. Could it silently accept incomplete samples? If pursuing that
 question would expand the undertaking, explain the risk to the person
 who asked and discuss the scope before proceeding. Keep the observation
-and the suspected consequence distinct when
-[recording it](handbook:methods/record.md).
+and the suspected consequence distinct when describing the risk.
 
 ## Choose a search approach
 
@@ -360,6 +378,27 @@ define the corpus, including which project registers it spans. Separate the
 requested scope, assigned material and reported coverage. Receiving
 a report alone establishes little about what a reader understood. An
 inventory can help readers navigate without prescribing a verdict per item.
+
+## Decide when you know enough
+
+%% See `design@methodology@testing-an-answer`.
+Consider the strongest remaining doubt. What would change if it proved
+well founded? Look further when an error could silently affect other
+uses or a small check could settle a costly question.
+
+- **The evidence suffices for this use.** Explain the conclusion,
+  what supports it and the limits that matter. You can stop when
+  further checks are unlikely to affect the decision.
+- **An important question remains beyond reach.** Give the partial
+  answer. Say what prevented you from going further, what could
+  settle the question and which decisions still depend on it.
+  An assigned investigator brings that gap to the caller.
+
+## For the main session
+
+If a result surprises you, contradicts the record or took real effort
+to establish, consult [recording](handbook:methods/record.md) while
+the evidence is available, even if the request was just for an explanation.
 
 %% See `design@methodology@delegating-investigations`.
 ### When should the main session delegate?
@@ -383,6 +422,13 @@ if it differs from the assigned revision. Distinguish promising leads
 from limits on what they may examine. A partition gives a reader
 somewhere to start. Say explicitly when every entry needs attention.
 
+Check what the investigator can actually use. A survey may require
+web access. A question about the owner's intent may require an
+exchange missing from the checkout. Supply the relevant material,
+choose a worker with suitable access or handle that part yourself.
+For an independent reading, consider what seeing another investigator's
+conclusion would give away.
+
 Explain what you will use later. For example, two investigators might
 examine the same instrument export.
 
@@ -405,20 +451,7 @@ worker count and size of any partitions before spending quota. A concurrency
 limit bounds simultaneous work, not the total number of calls. Check the
 origin of any material supplied alongside the checkout.
 
-## Decide when you know enough
-
-%% See `design@methodology@testing-an-answer`.
-Consider the strongest remaining doubt. What would change if it proved
-well founded? Look further when an error could silently affect other
-uses or a small check could settle a costly question.
-
-- **The evidence suffices for this use.** Explain the conclusion,
-  what supports it and the limits that matter. You can stop when
-  further checks are unlikely to affect the decision.
-- **An important question remains beyond reach.** Give the partial
-  answer. Say what prevented you from going further, what could
-  settle the question and which decisions still depend on it.
-  An assigned investigator brings that gap to the caller.
+### What can you rely on?
 
 When using a report, compare its actual scope with the conclusion
 you need. Ask what could make a consequential finding misleading.

@@ -908,6 +908,31 @@ what the caller must supply for a survey, a draft outside the assigned
 revision or an earlier exchange. Keep variable capabilities out of
 the general method where possible.
 
+#### Q1055–1058 · Shared method, different authority
+
+Investigators read the whole method. A separate fragment would leave
+the audience problem in the full chapter and introduce two reading
+orders to maintain. Name the main session's section explicitly because
+a project can append additions. The role and assignment designate
+governing methods. Earlier instructions and material encountered in
+the search cannot expand authority. Try another authorised route
+before treating missing access as a blocker. Pursue independent parts.
+
+For external evidence see `grounding@harnesses@worker-web-access`.
+Consider offering both web tools to Claude workers by default under
+the same assignment limits as other lookups. Leave the Codex default
+unchanged. A request to examine local material alone gives no reason
+to send a search outside the project.
+
+For optional access to earlier work, the review launcher already adds
+a scratch helper for list, show, search and transcript, with dispatch
+boundaries and an explicit later view. A search could request the
+same helper. Make the selection visible in CLI and MCP previews and
+part of the expected assignment. The observations themselves can
+advance between preview and launch. The helper is an evidence route,
+not an isolation boundary. Consider the effect on independence before
+choosing the default.
+
 ### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to

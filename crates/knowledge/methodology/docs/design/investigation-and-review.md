@@ -171,6 +171,33 @@ A quick lookup rarely repays briefing someone else. Where each finding
 could redirect discussion with the owner, separate out a narrower
 question or work directly. See `design@methodology@session-carries-its-own-work`.
 
+#### Which instructions reach the person doing the investigation?
+
+A delegated investigator can face the same doubts as the caller.
+If only the caller reads the method, much of the teaching reaches
+someone who has delegated the choice it should help with. Give both
+the full investigation method. Duplicating selected parts in a role
+would leave two apparent accounts of what the investigator should
+do if they later open the method. Sharing fragments would still
+require maintaining both reading orders and explaining which parts
+of the full method apply.
+
+Keep the main session's commissioning and follow-up together under
+an explicit heading. The investigator identifies discoveries and
+reports them. The caller involves the owner, arranges further work
+and decides what to preserve. Keep the conditions of an assignment
+distinct from suggested leads. The common prompt designates which
+instructions a worker can act on per `design@agents@worker-request`.
+
+The same technique can require different tools in different sessions.
+Check whether the worker can reach the decisive evidence before
+dispatch. A failed route alone leaves open whether the answer is
+available elsewhere. A web fetch in `grounding@harnesses@worker-web-access` returned
+only a preview of a manual. Searching the saved response and reading
+an omitted line reached the requested section. Teach the investigator
+to try a permitted alternative, pursue independent parts and tell the
+caller what a remaining gap prevents them from concluding.
+
 #### What the report has to carry
 
 A list of source locations can let the caller check every claim while

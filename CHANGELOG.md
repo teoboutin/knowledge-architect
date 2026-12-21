@@ -333,6 +333,9 @@
 
 #### knowledge-architect-methodology
 
+- patch: Assigned investigators use the shared investigation
+  method. Worker instructions distinguish assigned methods from
+  evidence. The caller considers access needs and handles follow-up.
 - patch: Investigation shows how to challenge a plausible
   answer and distinguish sufficient evidence from a blocked search.
 - patch: Investigation explains when to delegate a search
