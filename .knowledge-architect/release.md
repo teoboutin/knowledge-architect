@@ -1,5 +1,9 @@
 # Release
 
+Before adding a published crate, use the project handbook reference
+on adding a published crate. It covers the dependencies, package contents
+and release inventories to check before integration.
+
 Read this procedure when the owner asks to release knowledge-architect. Also use the
 placeholder section after a merge adds a published crate or removes one whose only
 version is its placeholder. Tell the owner as soon as the merge lands.
@@ -18,8 +22,8 @@ cargo metadata --no-deps --format-version 1 --locked |
 
 ## The release branch
 
-Use a separate branch `release-<version>` under this project's Git rules. Use development
-guidance for any code repair.
+Use a separate branch `release-<version>` under this project's Git rules. For code repairs,
+use Implementation and the repository guide.
 
 1. Choose the version under `design@knowledge-architect@versioning-policy`. Update
    `[workspace.package] version`, every exact inter-crate pin `version = "=<version>"`,

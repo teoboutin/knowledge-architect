@@ -141,7 +141,9 @@ Use the feature checkout's Cargo alias. Reconnect MCP after changes to the binar
 branch or configuration. Read the source and its rationale, then inspect the actual
 output for every affected role, including project additions and continuations.
 
-For checked citations in the checker's own Rust sources, use comments.
+Use comments for checked citations in every Rust directory listed as
+`checker source` by `cargo klarch check`. These include libraries linked
+into the checker, even when their main purpose lies elsewhere.
 See `design@check@checker-source-literals-are-data` for the scope of the
 exception for string literals.
 
