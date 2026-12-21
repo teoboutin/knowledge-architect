@@ -285,3 +285,23 @@ nonblocking platform CI is meant to catch a regression while it can
 still be attributed to the change, per
 `design@knowledge-architect@post-merge-platform-read`. Discuss the
 occasion and cost of each separately before changing either.
+
+## What belongs before the first method?
+
+The earlier primer introduced the system of records before using its
+vocabulary. The current page asks someone to use the record before
+explaining what counts as one, and puts the project's introduction
+after shared rules. The new map gives a place to start but still says
+to use a name in citations without showing one.
+
+Try opening with the project's own purpose, then giving the reader two
+questions. Where can I find out how we work? Where can I find out what
+we know about this project? Show how working on a change connects the
+two. Explain the obligation to investigate before judging scope and
+how to involve the owner. Try following a concrete citation from a
+comment through the map to a subject before assuming the reader knows
+the vocabulary. Compare what a reader asking just for an explanation
+needs with what a contributor proposing a change needs.
+
+For later grouping ideas see
+`issue@knowledge-architect@shared-knowledge-of-git-and-agent-operations`.
