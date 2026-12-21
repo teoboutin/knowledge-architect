@@ -667,16 +667,34 @@ compare what each spelling preserves once the author has chosen
 the meaning. A file and an explanation in it can each be the right
 destination for a different purpose.
 
-Two questions remain for this area.
+Q1329–1331 preserved the use of a controlled vocabulary in
+`design@knowledge@explicit-knowledge`. Applicability headings already
+travel with direct grounding premises. A [comparison of warnings](recording-navigation.md#a-warning-outline-for-review)
+is future work under `issue@query@warning-outline-for-review`.
 
-- Separate a tag's meaning from what a command currently retrieves.
-  Compare warnings with the applicability headings already delivered
-  for grounding premises. Revisit the proposed review of lost warnings.
+Still to examine
+
 - Trace surviving uses of `goal@documentation-stays-consistent`
   against its earlier wording. For instance the argument for the
   commit citation check still attributes the division of labour
   between reviewers and tools to that goal. Re-examine the open
   opt-out question against today's checker promise.
+
+#### Can an agreed design precede implementation? Open after Q1331
+
+The owner suggested marking a subject or an internal section whose
+content the code does not yet implement. A contributor could preserve
+a settled answer while the reasoning is fresh. Someone working on
+an unrelated part could discover the intended direction before the
+work lands. This might absorb some reasons to open an issue and
+change when design, recording and implementation hand work over.
+
+Try a subject where current behaviour remains important alongside
+an agreed replacement. Can a reader tell what to rely on today when
+entering via a citation, generated principle, premise or assignment?
+What happens when only part ships or the direction is abandoned?
+Distinguish a proposal still under discussion from an agreed direction.
+Keep the existing recording guidance until we settle this.
 
 ### Later divisions to try
 

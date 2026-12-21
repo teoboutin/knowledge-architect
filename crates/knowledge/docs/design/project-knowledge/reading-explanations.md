@@ -141,12 +141,27 @@ Require an unambiguous identity before using it to assign work. See
 
 ### When authors choose what to signal
 
-An author can mark an internal heading as a warning or an alternative.
-A warning calls attention to a sign that could undermine the design even
-when ordinary checks succeed. An alternative helps someone reopening a
-choice find a competing approach and the grounds for deciding between
-them. A reader can use either distinction without requiring every subject
-to contain both kinds of reasoning.
+A reader opening `design@methodology@guidance-selection` can see
+that the route, version and content can change how much text reaches
+an agent. The author of the underlying investigation marked that
+condition with `tag:applicability`. The design declares reliance on
+the finding. Together those two declarations bring the qualification
+to a reader who might never have thought to ask about it. The reader
+still has to decide whether the evidence applies to a particular
+harness. See `design@knowledge@grounding-subjects`.
+
+A controlled vocabulary lets the handbook teach authors what readers
+will use each distinction for. A freely chosen label may tell a reader
+little more than the heading already says. Agreed spellings also let
+the checker catch an unknown tag that would silently disappear from
+a selection. Each heading carries its own declarations. A parent can
+give a match context without classifying every child the same way.
+
+| Mark a passage about | What a reader might need | Where the signal reaches readers today |
+| --- | --- | --- |
+| Applicability in grounding | Which difference could invalidate my use of the finding? | The heading travels with a direct grounding premise in a lookup or investigation partition. |
+| A warning in design | What might reveal a failing premise even while ordinary checks pass? | The design register outline shows the marked heading. |
+| An alternative in design | Which competing solution should I reconsider and why? | The design register outline shows the marked heading. |
 
 Before introducing a classification, identify what a reader could ask
 a tool to recover or check with it. For instance, a maintainer questioning
@@ -157,17 +172,38 @@ purposes depends on the reader and task. We have no corresponding use
 for classifying passages by those benefits. Asking writers to do so
 would add work and suggest a precision the labels cannot support.
 
-Use a controlled vocabulary so authors and tools can agree on the
-question a tag answers. An unrecognised spelling would otherwise look
-like an absence. Each heading carries its own declarations. A parent can
-give a match context without classifying every child the same way.
+### What a selection by tag should mean
 
-Select by the marked heading, read and cite by subject. Show which
-headings matched and return the explanation once even when several
-match. This keeps the premises and qualifications available and lets
-authors reorganise the explanation without breaking citations. An empty
-selection can establish at most that no matching declaration was found
-in the material examined. A design may still carry an unrecognised risk.
+The design outline exposes the tags. A dedicated selection by tag
+remains future work. Select by heading, read and cite by subject.
+Show which headings matched and return the explanation once even
+when several match. This keeps premises and qualifications available
+and lets authors reorganise the explanation without breaking citations.
+
+An empty selection could establish at most that no matching declaration
+was found in the material examined. A design may still carry an
+unrecognised risk. A contributor may also have recognised it and left
+the warning in ordinary prose.
+
+### How could a reviewer discover a warning that a change removes?
+
+Preserving the warning beside the argument helps someone who knows
+to open it. A reviewer trying to discover an unexpected failure mode
+needs a way in. In earlier work on Thaum a retrospective attributed
+several useful discoveries to reviewers reading the standing list.
+That judgement about what readers might otherwise have missed gives
+us a reason to try making warnings visible again. It cannot predict
+how often a new outline would help. See
+`grounding@methodology@audit-findings`.
+
+A reviewer starting from the proposed tree alone could miss the only
+account of a hazard precisely when a refactor removes its protection.
+Offer a compact outline from both revisions when the records support
+comparison. Let the reviewer choose what to pursue. Requiring a verdict
+on every heading would make review cost grow with the accumulated list.
+Keep the outline separate when even the title could give away the
+answer a cold reader is meant to discover. Implementation remains
+open in `issue@query@warning-outline-for-review`.
 
 ### Define simple conventions for the knowledge tools must recognise `principle:conventions-for-modelled-knowledge`
 

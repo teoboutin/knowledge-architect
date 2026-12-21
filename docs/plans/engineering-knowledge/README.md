@@ -14,7 +14,17 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-### Recover the shared design · Q1294–1309
+### Proposed integration while this plan remains active
+
+The owner wants to try bounded engineering work in a separate session
+while migration continues. Integration at this point would deliver the
+handbook and record model to those sessions. Keep this plan, its
+material and the remaining work on main. Resume migration on a fresh
+branch after integration. The remaining subject reviews, Setup, Audit
+and smaller methods below still belong to this undertaking. Revisit
+requirements tied to integration below at the corresponding stage.
+
+### Recover the shared design · Q1294–1331
 
 The [structural migration](recording.md) is complete. Principles and
 operating assumptions live in design subjects. The two generated
@@ -29,7 +39,7 @@ As we migrate each area, examine the evidence and its limits as well
 as uses that could benefit from declaring reliance. Finding an explanation
 now covers discovery before any application cites a register. [Connections](recording.md#connections)
 now covers the consequences of correcting a shared premise and
-the lookup of declared applications. Next examine what tools can establish
+the lookup of declared applications. Continue [what tools can establish](recording.md#what-tools-can-establish)
 before moving on to methodological knowledge. Follow
 the consequences into Methodology, Model, Check and Query. Reconsider
 the divisions as we recover the problems behind each choice.
