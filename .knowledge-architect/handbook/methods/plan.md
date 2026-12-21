@@ -189,6 +189,11 @@ need, and which choices must wait for it?
 Walk a representative change through the tree. Resolve consequential
 architecture choices and schedule worthwhile preparation, such as separating
 logic buried in a large parser before adding a second input format.
+Give a reviewer a way to examine the preparation separately. For
+example, run the existing input samples before and after extracting
+the parser, then introduce the second format. A small refactor can
+belong in that preparation. Say what should remain equivalent.
+
 For each important dependency ask what would let someone proceed safely.
 
 | Dependency | One possible approach |
