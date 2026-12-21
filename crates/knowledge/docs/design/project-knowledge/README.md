@@ -42,4 +42,5 @@ together where a replacement would have to answer the same question.
 Follow the local consequences into the affected tools and methods.
 
 - `design-area@knowledge@project-knowledge/reading-explanations` — Reading and maintaining explanations
+- `design-area@knowledge@project-knowledge/foundations` — Which choices require the owner and how contributors discover guidance and assumptions across components
 - `design-area@knowledge@project-knowledge/connections` — Interpreting connections
