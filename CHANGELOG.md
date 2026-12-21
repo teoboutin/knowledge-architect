@@ -46,6 +46,10 @@
 
 #### knowledge-architect
 
+- minor: Move heading definitions out of raw HTML and metadata
+  blocks. Review affected records for missing entries and references
+  that now resolve differently. A line must open a Markdown section
+  to define a heading entry.
 - major: Remove `--rust` from `klarch init` commands. Rust is
   now the default. Add `--docs-only` to keep creating just the handbook
   and records, including inside existing Cargo projects. New repositories

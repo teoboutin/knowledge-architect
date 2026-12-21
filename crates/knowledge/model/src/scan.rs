@@ -524,13 +524,26 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                 paragraph.end(&mut tokens);
                 continue;
             }
-            let heading = HEADING.is_match(line) && !fenced.contains(&n);
+            // Markdown owns section boundaries. The spelling check narrows
+            // those headings to our supported syntax. Rust comments retain
+            // heading-shaped mentions for misplaced-slug diagnostics only.
+            let heading = if region.structural {
+                parsed
+                    .section_starting_at(n)
+                    .and_then(|_| HEADING.captures(line))
+            } else {
+                HEADING.captures(line).filter(|_| !fenced.contains(&n))
+            };
             // A paragraph also ends where a fence opens or closes, and at a list item or a table
             // row, each a block a renderer shows apart, so a quotation left open in one does not
             // silence the next.
             let fence_edge = fenced.contains(&n) != was_fenced;
             was_fenced = fenced.contains(&n);
-            if line.trim().is_empty() || heading || fence_edge || BLOCK_START.is_match(line) {
+            if line.trim().is_empty()
+                || heading.is_some()
+                || fence_edge
+                || BLOCK_START.is_match(line)
+            {
                 paragraph.end(&mut tokens);
             }
             let quotes = outside_backticks(
@@ -543,7 +556,7 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                 |token| (n, token),
                 name_line == Some(n),
             );
-            if heading {
+            if heading.is_some() {
                 paragraph.end(&mut tokens);
             }
             let mut push = |what| out.push(Located { line: n, what });
@@ -562,7 +575,7 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
             // A heading-shaped line inside a fence is an ILLUSTRATION. The generated index
             // labels each citation by the last heading seen, so one in a fenced example
             // relabelled every entry after it.
-            if let Some(c) = HEADING.captures(line).filter(|_| !fenced.contains(&n)) {
+            if let Some(c) = &heading {
                 push(Observation::Heading {
                     level: c[1].len() as u8,
                     text: c[2].to_string(),
@@ -595,13 +608,16 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                 // trimmed line, so every other slug-shaped span on the line is recorded as
                 // what it is: a second slug on a definition line is a mention, not a second
                 // definition. Dropped, it was neither defined nor misplaced.
-                let primary = SLUG_SITE.captures(trimmed).filter(|_| at_head).map(|c| {
-                    if let Some(span) = c.get(2) {
-                        (span.range(), SlugSite::Heading(c[1].len() as u8))
-                    } else {
-                        (c.get(4).unwrap().range(), SlugSite::LineHead)
-                    }
-                });
+                let primary = SLUG_SITE
+                    .captures(trimmed)
+                    .filter(|c| at_head && (c.get(2).is_none() || heading.is_some()))
+                    .map(|c| {
+                        if let Some(span) = c.get(2) {
+                            (span.range(), SlugSite::Heading(c[1].len() as u8))
+                        } else {
+                            (c.get(4).unwrap().range(), SlugSite::LineHead)
+                        }
+                    });
                 let in_row = trimmed.starts_with('|');
                 for c in SLUG_ANY.captures_iter(trimmed) {
                     let span = c.get(0).unwrap();
