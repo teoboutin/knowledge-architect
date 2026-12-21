@@ -14,7 +14,8 @@ Versions with no category and no class: 0.1.0.
   knowledge.
 
 - Workflow, minor: The project introduction shows how to look up
-  goals and interpret a citation. The handbook reference helps projects
+  records and when to revisit them. Investigation also covers sources
+  outside registers. The handbook reference helps projects
   decide which local knowledge to supply on arrival.
 
 - Workflow, minor: Recording, investigation, implementation and authoring

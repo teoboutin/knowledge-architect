@@ -6,20 +6,24 @@ in projects developed over many agent sessions. Each change can make
 sense in isolation, yet over time the project stops meeting needs that
 earlier contributors took care to satisfy.
 
-Imagine finding a conversion that looks redundant. Every current writer
-already produces the new format. Removing the conversion simplifies
-the reader and all the tests pass. Then a user tries to open a file
-saved ten years ago.
+Imagine simplifying a program that imports scientific measurements.
+It checks for an empty field before asking a library to parse a number.
+The library already rejects empty fields. You remove what looks like
+a redundant check and all the tests pass.
 
-The team may have promised that those files would remain readable.
+After the next field campaign, a scientist finds thousands of readings
+reported as corrupt. The instrument leaves a field empty when it takes
+no reading. The team had deliberately distinguished gaps in the series
+from malformed numbers.
+
 The agent starting today's session wasn't there for that discussion.
-Even the owner may have forgotten which part of the code keeps the
-promise.
+Even the owner may have forgotten which part of the program preserves
+the distinction.
 
 This project uses knowledge-architect to carry that understanding from
 one contribution to the next. The **project record** is where contributors
-explain commitments like this one and how the software meets them.
-The **handbook** teaches ways to find those commitments, question
+explain what matters to the project, why and how the software addresses
+it. The **handbook** teaches ways to find those explanations, question
 whether they still apply and preserve what you learn for the next
 contributor.
 
@@ -47,9 +51,30 @@ serve as anchors for the registers they carry.
 
 `{{command}} check` checks the structure of the record and whether
 recognised citations resolve. A citation can resolve even when the
-conclusion drawn from it is wrong. If a comment cites a compatibility
-policy to justify dropping an old format, read the policy and check
-whether its conditions for ending support are met.
+conclusion drawn from it is wrong. If a comment cites the design of
+the importer to explain an empty field, check which instruments the
+explanation covers. A second instrument might use a different convention.
+
+## Where knowledge goes
+
+Start with the question you need to answer. Open the usual path below
+or pass the register citation to `{{command}} show`. For design and
+issues, start from the component or location in the project map.
+Use `{{command}} anchors` for exact register paths and custom locations.
+
+| Reader's question | Knowledge | Where to start | When to revisit it |
+| --- | --- | --- | --- |
+| What must the project achieve, and for whom? | Goal | docs/goals.md · `register@goal` | A proposal puts a commitment at risk. Use [foundations](handbook:references/foundations.md) to bring the conflict to the owner. |
+| How should we reason about a recurring choice? | Principle | docs/principles.md · `register@principle` | An exception exposes a limit or suggests a better way of deciding. |
+| Under what conditions can we rely on this approach? | Operating assumption | docs/assumptions.md · `register@assumption` | Experience calls a premise into question. Check which designs depend on it. |
+| What did someone observe, measure or report? | Grounding | The explanation using the evidence or a survey it cites | The source changes or conditions differ. [Investigate](handbook:methods/investigate.md) whether the result still applies. |
+| Why do we handle this problem this way? | Design subject | Component's docs/design/README.md · `register@<component>@design` | A premise, use or solution changes. Reopen the [design](handbook:methods/design.md) to see what the old solution protected. |
+| What still needs attention? | Issue | Usually docs/open-issues/ · `register@<anchor>@issue` | New evidence changes the diagnosis or the concern is resolved. [Update the record](handbook:methods/record.md). |
+| What are we trying to do and how far have we got? | Working document | docs/plans/ · `register@plans@plan` | A choice settles or the approach changes. Update the [plan](handbook:methods/plan.md). |
+
+For the importer, a survey might establish what the instrument writes.
+The design can explain why a scientist needs to distinguish gaps from
+corruption. A nearby comment can lead the next editor to that explanation.
 
 ## Before changing the project
 
