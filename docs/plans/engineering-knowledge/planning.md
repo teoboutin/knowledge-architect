@@ -143,6 +143,19 @@ before committing material. A plan must remain usable without reading
 a transcript. Expensive established discoveries can warrant a durable
 home before implementation. Future behaviour stays a proposal until true.
 
+### Q1116 and follow-up · Participation and autonomous work
+
+The owner found that implementing during this discussion helped us
+develop a shared understanding. In a larger engineering effort the
+work after design can take far longer than the discussion. Keep a
+route to finish the design together and then implement autonomously.
+The first trial can inform the plan for the rest. Revisit what a
+handoff needs and how to recognise readiness during planning.
+
+For topics discussed in several places, keep relevant question
+numbers with the explanation so a reader can return to the transcript.
+This is an informal navigation aid. See [design](design.md).
+
 ### Separate the reasons for a boundary
 
 | Why pause here? | Example | What need not happen at this point |

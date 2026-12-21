@@ -12,6 +12,13 @@ that clarify the choice, including the limits of what the owner endorsed.
 Distinguish examples and leads from agreed requirements. A survey result
 may deserve preservation while its implications are still open.
 
+When a discussion uses numbered questions, note the relevant numbers
+where you explain each subject. This gives a reader a way back to
+the exchange if a qualification matters later. Group the explanation
+by subject even when the discussion returned to it several times.
+If numbers repeat across sessions, mention which conversation to
+look in. No particular notation or check of every number is needed.
+
 ## Give the next contributor a way in
 
 Start a directory under `docs/plans/<id>/` with a README.md and a level-one
