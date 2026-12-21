@@ -3,7 +3,8 @@
 Q1139–1142 settled the purposes of a plan and how the work can
 change what the document needs to explain. Sections 2 onward contain
 working proposals alongside earlier agreements identified by question
-number. Next consider what a reader can trust during a discussion.
+number. Q1143–1146 cover trust in the working document. Next consider
+execution and handoff, then retirement.
 
 ## 1. What could someone lose without a plan?
 
@@ -124,6 +125,39 @@ A handoff review asks whether a new person can finish responsibly.
 
 ## 2. How can an evolving plan stay useful?
 
+### Q1143–1146 · What can a reader trust?
+
+Agreed to distinguish currency, authority and applicability. Combine
+ongoing edits with occasional consolidation. Identify the limits of
+what has been checked when readers could mistake a proposal for a
+decision. A date or formal status on every section would itself need
+maintenance. See `design@methodology@plan-lifetime`.
+
+We tried the method on [recording](recording.md). An independent
+[inventory before consolidation](material/planning/inventory.md)
+followed the proposed migration from the entry page and the old
+notes into the later discussion and implementation. The converter
+still exists for the intermediate layout, but the next migration
+retires it. Current behaviour alone could confirm the wrong plan.
+The report's suggestion to settle the first three declarations again
+overlooks Q1015–1017. Check their delivery at the switch.
+
+The earlier trials remain available by subject. Correct both the
+route from the overview and the advice someone could reach through
+search. This exercise checked migration conflicts and delivery of
+recording guidance. It did not revalidate every earlier experiment
+or complete the remaining editorial assessment.
+
+The [fresh reading of the consolidation](material/planning/consolidation.md)
+identified a lost warning about missing tag selection and stale guidance
+on heading levels. We restored the warning, corrected the examples
+and followed references across the new files. The reviewer saw two
+drafts. The final mechanical checks cover the resulting tree. A split
+can leave a phrase such as “above” pointing nowhere even if all the
+file links resolve.
+
+### Working proposals for handoff and execution
+
 Keep the entry page short enough to regain orientation. Link explanatory
 subjects and evidence. Put the current understanding at the place a
 reader will consult. Revise earlier claims when superseded. Preserve
@@ -220,8 +254,8 @@ Compare the earlier planning-execution chapter under
 3cf8078f3^ in docs/plans/project-foundations, the owner's qualifications
 at Q29–34, Q281–285, Q345–346, Q414–431 and especially Q859–863.
 Q649–652 chose iteration for this branch. See the opening of this plan,
-the combination and chaining section of authoring.md and the open
-maintenance questions in recording.md. The present plan method already
+the combination and chaining section of authoring.md and [the recording trials on
+iteration](recording-examples.md). The present plan method already
 permits many shapes. The proposals add ways to choose, re-evaluate and
 hand them over. They do not require new plan syntax.
 
@@ -347,7 +381,7 @@ reasons to try this. They did not measure comparative savings.
 
 ### Discussion groups
 
-- P1. What can another reader trust while the account is changing?
+- P1. How do we choose boundaries for execution?
 - P2. Try the handoff passage on the remaining history commands. What
   should the implementer verify, and what should the author make explicit?
 - P3. On a long branch, which discrepancies and review boundaries need

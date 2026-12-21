@@ -128,6 +128,49 @@ A reviewer may have
 challenged an earlier draft. Say which objection changed the plan and
 where the objection still matters.
 
+## What can a reader trust in a working document?
+
+Imagine a contributor starting tomorrow with the plan and the project.
+Pick a consequential passage. Could they tell how far to rely on it?
+
+| Question | What to check | Example |
+| --- | --- | --- |
+| Currency | Does this still reflect the latest understanding of this subject? | A summary still calls for a trial whose results appear in another chapter. |
+| Authority | What was agreed, proposed, observed or left open? Who can decide? | The owner chose the easier reversal. A contributor suspects input sampling explains the replay failure. |
+| Applicability | Do the premises hold where someone wants to use the conclusion? | The keyboard trial tells us little about control with a controller. |
+
+A recent edit might only have fixed a link. An old passage can still
+express a commitment. Follow a doubtful claim to the exchange that
+settled it or check the premise against the project, according to
+which question matters. If you cannot establish a consequential
+agreement, say what remains uncertain and ask whoever can settle it.
+
+### Bring the account together when someone needs to rely on it
+
+Keep editing as you learn. Occasionally follow a real question from
+the entry page to the passages someone would act on. Try this before
+a handoff, when the work changes direction or when participants have
+trouble finding what they agreed.
+
+Suppose the migration summary still says to build a converter. A
+later discussion settled on manual migration with diagnostics.
+Correct the summary and the instructions someone would follow.
+Keep the earlier trials where a reader can find which mistakes the
+diagnostics need to catch. Label the superseded approach there too.
+Someone searching for “converter” could enter through the trial.
+
+If the scope of the update could mislead, say what you compared and
+what remains open. A short note can be enough.
+
+> The migration instructions reflect the decision to repair records
+> by hand. We checked the reader against the new layout. The delivery
+> examples still use the old headings and need another pass before
+> anyone copies them.
+
+Keep the qualification near the affected material. Follow consequences
+into other subjects where necessary. A change to one decision rarely
+requires reading the entire document at every pause.
+
 ## Decide how to carry it out
 
 Start with “When can the discussion end?” in [Design](../methods/design.md).

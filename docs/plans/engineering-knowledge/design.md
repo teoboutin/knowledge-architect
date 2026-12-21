@@ -314,9 +314,8 @@ why something matters when the owner supplies the missing context.
 Challenge attractive generalisations with a case where they would
 mislead. A method useful across projects belongs in the product design
 and its teaching. A local principle needs a recurring local reason.
-For now consult the recording method as published. The agreed direction in recording.md is a maintenance reference.
-Which passages move and how readers reach them still need work.
-Keep knowledge discovery inside this discussion either way. A review
+Use the recording method alongside design. For how the ordinary cases
+and specialist references fit together see [the delivery trial](recording-tools.md). A review
 repair or an investigation with no proposed edit can also establish
 something worth preserving.
 

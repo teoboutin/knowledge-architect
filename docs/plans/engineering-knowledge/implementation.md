@@ -270,7 +270,7 @@ every message.
 
 Read against the archived implementation-practice chapter at 3cf8078f3^,
 Q26–32 and Q432–470, the repair case in authoring.md, and the proposed
-disposition of existing principles in recording.md. The worked examples
+disposition of existing principles in [the relocation trial](recording-foundations.md). The worked examples
 are teaching proposals. Only the Cargo comparison above is a new test.
 
 ## Reports from this work

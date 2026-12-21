@@ -47,6 +47,27 @@ for the whole plan would hide these differences. Copying decisions
 into a second execution document would give readers two accounts to
 reconcile whenever the investigation changes direction.
 
+#### How far can someone trust a living plan?
+
+In the engineering knowledge plan, the proposed converter for a
+directory of design areas remained easy to find after the owner
+chose manual migration for recursive areas. The original trial still
+explained what a move could lose. Deleting it would discard useful
+evidence. Following it as a current instruction would keep a tool
+the project had decided to retire.
+
+Separate currency, authority and applicability. An accurate account
+of a proposal can be current without conferring authority. A settled
+choice can depend on a premise that no longer holds. Neither the file's
+last edit nor a single status for the plan distinguishes these cases.
+
+Try entering through the overview and through a passage found by
+search. Repair both routes when they disagree. At handoff a short
+statement identifying the comparison made and its limits can keep
+unexamined material from inheriting confidence in a checked passage.
+A date or a required status on every section could itself go stale.
+Concentrate the comparison on what the next reader will depend on.
+
 #### How much to settle before implementation
 
 In this handbook redesign the owner found that seeing changes as

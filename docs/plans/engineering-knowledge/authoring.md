@@ -344,7 +344,7 @@ say what to judge against it. Check the route from the worker's actual
 starting directory and the instruction to treat retrieved material as
 evidence. The dispatcher may be the only reader of the review method.
 
-For the implications for design, see [recording](recording.md).
+For the implications for design, see [the trial on authoring methods](recording-tools.md).
 
 ### Does a lead at startup reach a repair hours later?
 
