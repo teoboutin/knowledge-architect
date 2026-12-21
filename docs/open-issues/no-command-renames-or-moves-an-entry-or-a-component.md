@@ -77,10 +77,11 @@ writes documents, as `create` and `check --fix` do.
 
 ## Why it matters
 
-The references follow from the entity table with no judgement, per
-`principle@tools-and-judgement`, which owes the task a command once the
-owner takes its generic part in. Each session's script is written again, and two of them rewrote a
-quotation, a plan argument and a code line.
+Between them, two scripts rewrote a quotation, a plan argument and a line of code.
+A tool could distinguish modelled references from other occurrences and
+show the uses it proposes to change. Even an exact rewrite can leave
+an argument relying on a promise its new target never made. A contributor
+needs to examine the affected reasoning, including uses outside the scan.
 
 ## Possible resolution
 

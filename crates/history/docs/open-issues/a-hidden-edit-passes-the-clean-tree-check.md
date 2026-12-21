@@ -31,8 +31,7 @@ dirty path.
 ## Why it matters
 
 A plan run that exits 0 and an `--apply` that then fails after the branch has moved leave the
-agent to run the printed undo, a recovery the plan was meant to make needless, under
-`principle@tools-and-judgement`.
+agent to run the printed undo. A successful preview can therefore hide the need for recovery.
 
 ## Possible resolution
 

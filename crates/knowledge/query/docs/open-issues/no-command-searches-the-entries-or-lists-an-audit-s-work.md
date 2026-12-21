@@ -22,11 +22,7 @@ its own, which reopens that head.
 
 ## Why it matters
 
-`design@knowledge-architect@shared-product-scope` has knowledge-architect provide a
-tool for a task that recurs and that a tool does at a lower cost or better, searching what a project
-holds included,
-once knowledge-architect's owner has taken the task in. The owner has yet to take in the ranked
-search. A grep misses an entry whose words differ from the search's.
+Whether to offer ranked search remains open. A grep misses an entry whose words differ from the search's.
 
 ## Possible resolution
 

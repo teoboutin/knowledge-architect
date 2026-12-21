@@ -22,14 +22,10 @@ requires distinguishing a request from a result and preserving evidence
 of omissions across providers. A planning excerpt may leave out tools.
 See review guidance.
 
-It serves `goal@usable-development-methods`, since without it a session that
-consults a transcript writes its own script. `design@knowledge-architect@shared-product-scope` has
-knowledge-architect provide the tool, so that each session of a target project gets the same
-result, since, on the owner's word, the owner took the transcript commands' tasks in. The task is
-one workflow guidance asks of every project that adopts the workflow, with no procedure of this
-repository's own, so it is a published crate's to automate, not the maintenance tool's, per
-`design@xtask@a-local-task-is-the-maintenance-tool-s`. The nearest rival, a command of the maintenance tool, is
-never published, so a project that adopts the workflow, such as thaum, would have no copy.
+The owner chose to make transcript consultation available to adopting
+projects. Keeping it in our maintenance tool would leave each project
+to reconstruct how to read provider formats and recognise missing
+information. See `design@xtask@a-local-task-is-the-maintenance-tool-s`.
 
 **Relies on:**
 
@@ -151,9 +147,7 @@ The review before a merge needs the
 sessions of a branch, and `list --containing` computes the session holding the message where a
 piece of work begins. The
 nearest rival, one verb that prints a whole extraction, leaves those two lists and every survey to a
-script each session writes again, which `design@knowledge-architect@shared-product-scope` gives to a
-tool knowledge-architect provides once its owner has taken the task in: on the owner's word, the
-owner took the transcript commands' tasks in. The inventory of the transcripts' line kinds, the measurement taken before a value of the
+script each session writes again. The inventory of the transcripts' line kinds, the measurement taken before a value of the
 format is classed, is no list for a survey of past sessions: it serves the reader's maintainers
 alone, so it is `cargo x transcript-kinds`, per `design@xtask@a-local-task-is-the-maintenance-tool-s`,
 and not a verb.

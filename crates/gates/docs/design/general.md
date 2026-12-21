@@ -55,14 +55,12 @@ them in, with the distiller each one is named with, from the closed set of
 
 Where two gates' costs do not separate, the reason for their order is a comment at the gate.
 
-The list is the generic part of a Rust project's gates, and
-`design@knowledge-architect@shared-product-scope` ships such a part to each target project that
-carries out its activity once knowledge-architect's owner takes it in. So a gate enters the list on
-the owner's word, which is that taking-in: the owner took the documentation build and the clean
-tree in. A gate taken
-in can also be offered beside the list, for a project to add, as `design@gates@cross-clippy-gate`
-is. The nearest rival, no recommended list, leaves each project to write its own list, so no gate
-the owner took in reaches a target project.
+A recommendation gives a project a starting point for its own list.
+The owner chose to include the documentation build and the clean tree
+check. Sharing a gate leaves a separate decision about recommending it
+by default. For example, `design@gates@cross-clippy-gate` describes an
+opt-in gate. Offering only individual gates would leave every project
+to assemble a starting list and work out which ones to run together.
 
 ### The library offers clippy for another system as a gate a project adds to its list, outside the recommended list `##cross-clippy-gate`
 
@@ -77,8 +75,7 @@ reports them once the branch reaches it. No failure of a test is. A warning in c
 share is reported twice. Each toolchain that builds the project downloads the target, and each
 target directory holds a build for it.
 
-It is the generic part that `design@knowledge-architect@shared-product-scope` has shipped once
-knowledge-architect's owner takes it in, which the owner did, as a gate a project opts in to. A
+The owner chose to offer this check to projects that want it. A
 project for which it comes to fail on something outside knowledge-architect drops it from its list,
 and loses little: what it reports, the other system's own gates report later.
 
@@ -431,8 +428,8 @@ entry, where `cargo --locked x gates --merge-ready` refused to start, per thaum'
 flag in `path@elsewhere@thaum/tools/xtask/docs/design.md`.
 
 The flag names the moment, a merge, and not a check: a check that moment later needs joins it as
-one more marked gate, and no command that runs it changes, so a procedure can name the one
-invocation every project runs before a merge, per `design@knowledge-architect@shared-product-scope`.
+one more marked gate, and no command that runs it changes, so a procedure can name a stable
+invocation across changes to the set of checks.
 The nearest rival, one flag per check, as a flag for the rebase check beside one for the clean
 tree, changes that invocation whenever a check is added, and no run needs one of the checks
 without the others.

@@ -7,11 +7,9 @@ This observation concerns the former installed suite. Recheck it against current
 and its implementation. Historical identifiers below, including in quotations,
 use slashes between their parts.
 
-`design@knowledge-architect@shared-product-scope` has the generic part of a tool or a procedure that a
-target project sets up shipped once knowledge-architect's owner takes it in. This repository is a
-target project too. The retrospective now asks each session for the tools it sets up, in the
-workflow's file, but the tools this repository already holds were never
-checked for a generic part.
+Our local tools can reveal operations that other projects repeatedly
+reconstruct. Asking about new tools during retrospectives left a gap
+for tools that already existed when that question was introduced.
 
 ## Context
 

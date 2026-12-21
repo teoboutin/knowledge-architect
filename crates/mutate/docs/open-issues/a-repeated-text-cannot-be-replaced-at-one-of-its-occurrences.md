@@ -33,9 +33,9 @@ since the restore compares bytes; no head changes.
 
 ## Why it matters
 
-A patch written by hand for a task with no judgement is the task
-`principle@tools-and-judgement` gives a tool, for a run
-`design@mutate@mutation-command` already took in; met once, so its weight is low.
+The author already knows which occurrence to change. Preparing the
+patch by hand adds work and an opportunity to mutate the wrong site.
+The single reported instance gives little indication of frequency.
 
 ## Possible resolution
 

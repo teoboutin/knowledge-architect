@@ -42,8 +42,8 @@ The rule of the consumer interface does not depend on such a procedure.
 
 ## Why it matters
 
-Under `design@knowledge-architect@shared-product-scope`, the generic part of a publishing method is
-shipped once the owner takes it in, and the owner reported intending to. Until then a consuming
+The owner reported an intention to share the generic parts of the
+publishing method. Until then a consuming
 project that declares `[changelog]` gets the checks of its changelogs and writes its release
 procedure by hand, which `issue@knowledge-architect@the-publish-order-is-spelled-by-hand` shows
 drifting in this repository.

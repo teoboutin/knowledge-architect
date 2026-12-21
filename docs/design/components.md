@@ -253,7 +253,7 @@ if more commands over dependency graphs arrive.
 `knowledge-architect-transcript`, in crates/transcript, depends on `git` alone among the workspace's crates, by path and by exact version, for the main
 worktree's path, and takes the project's root from its caller. It takes the decisions of a domain the checks' purpose does not cover,
 how a harness's transcript is read, which change when the harness's format does, and imports nothing
-of them. `cli` depends on it, and offers the command, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`. It serves `principle@tools-and-judgement`, which reaches searching what a project's past sessions said.
+of them. `cli` depends on it, and offers the command, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`.
 The nearest rival, a module of `check`, puts those decisions in the checker's crate, for no design the two share.
 
 Keep provider discovery, decoding and parentage inside this component.
@@ -403,9 +403,9 @@ function. The crate depends on
 `design@worktree-pool@pool-depends-on-git-alone`, and asks git through it alone, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`. `cli` depends on it, and offers the command
 `klarch worktree`, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`. It
-serves `design@knowledge-architect@shared-product-scope`, which reaches making and reusing the worktrees and scratch directories
-of a batch of agents, a task that follows from a commit and a list of agents with no judgement, and making a session's
-feature worktree, which the tool took in on the owner's word.
+handles the creation and reuse of worktrees and scratch directories
+for batches of agents. The owner also requested support for creating
+a session's feature worktree.
 
 Against the default Component criteria: its one
 purpose, managing the worktrees of one clone, pays because their location is decided once, in
@@ -465,8 +465,7 @@ No other crate does: `cli` implements its hook, which writes a commit's generate
 publishes, per `design@check@check-publishes-the-generated-files-of-a-commit`. The rival, `check` implementing the hook,
 adds an edge from `check` to the history crate; the hook's substance is `check`'s list and tree assembly, which `check`
 publishes either way, so `check` depends on no command crate. It
-serves `design@knowledge-architect@shared-product-scope`
-and `goal@git-history-tools`, which the commands serve as means: what to shape is a judgement no command
+serves `goal@git-history-tools`, which the commands serve as means: what to shape is a judgement no command
 makes, and how to rewrite the commits once it is made follows from the commits and the arguments with no judgement.
 
 Against the default Component criteria: its one
