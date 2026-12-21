@@ -624,7 +624,7 @@ specific decisions in `design@gates@recommended-gate-list`.
 
 #### How much of recording needs to travel with every design?
 
-Q1035 opens the composition question. Trial proposal. Try the split
+Q1035–1040. Agreed direction. Try the split
 from the perspective of a contributor who reads investigation, design
 and recording together before any change, then discovers the need for
 a more specialised account.
@@ -640,6 +640,14 @@ Test the ordinary route without consulting a reference. A contributor
 should know how to record a straightforward change and recognise when
 the examples no longer suffice. Keep the distinctions that let someone
 notice that they face one of the more difficult cases.
+
+Judge each chapter by focus, usability and whether a normal read
+delivers it in full. Readers can open more files as different questions
+arise. Preserve the conceptual tables and the complete load example.
+The current recording method reached Claude Read, Codex and Pi in
+full but Claude Bash returned a preview. See
+`grounding@methodology@handbook-file-reads`. Leave margin for project
+additions where practical. The earlier size estimate is no target.
 
 #### A citation can keep its destination and lose its authority
 

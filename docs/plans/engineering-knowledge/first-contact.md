@@ -776,3 +776,14 @@ Reconsider audit and retrospective as methods when designing those
 activities. A retrospective can start from a real experience and seek
 a better way to work, even without producing a report. Revisit the
 scope of audits with the owner before changing their guidance.
+
+Q1036–1040. Distinguish deciding to undertake an activity from the
+responsibilities of someone who does. Treat setup, retrospective and
+audit as methods in their redesigns. Point from setup to technical
+references. Revisit audit with the owner. Leave their current paths
+and adoption mappings in place until the corresponding work.
+
+Publish nested reference ids by subject, keeping individual occasions
+visible in the catalogue. Project authors choose their own hierarchy
+below references/project/. Keep method and role names flat. See
+`design@methodology@project-additions`.

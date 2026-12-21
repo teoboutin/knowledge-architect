@@ -64,9 +64,30 @@ requires no restoration.
 
 A switch of activity can add a method without displacing another.
 Requiring a fresh read on every switch would repeatedly deliver the
-same chapters during iterative design. Teach authors to consider the
-combined burden. Keep the means of recognising a question close to the
-choice and let readers retrieve specialised help when they need it.
+same chapters during iterative design.
+
+#### Can a reader use the chapter in full?
+
+A contributor can consult several chapters as the need arises. The
+risk within one chapter is different. A reader can miss a truncation notice and lose the
+qualification that makes an instruction safe to apply. Even the last
+line can survive a cut in the middle. The examples in
+`grounding@methodology@handbook-file-reads` depend on the tool,
+edition and text. A single size rule would both reject readable
+chapters and give false confidence about others.
+
+Keep the occasion visible before the reader needs to choose a method.
+Teach enough in the method to handle an ordinary case, including a
+worked example where a distinction is difficult. Put deeper help
+where a reader who recognises the special case can follow it. Test
+the assembled chapter through likely reading tools. Cutting the
+example to fit one tool can leave a complete but unusable chapter.
+
+An activity can be optional to start and carry responsibilities once
+undertaken. Setting up a project involves choices about its operation
+even if nobody needs the details of configuring a particular CI host.
+That distinction makes setup a method and the host instructions
+reference material.
 
 ### Recognise when to investigate a design before judging its scope `##recognise-design-work`
 
@@ -91,6 +112,14 @@ headings. A project can add a local method, reference or worker brief,
 or append text to an existing one. Keep the shared passage visible so a
 local departure can explain when and why it applies. Project names and
 fragment lookups have separate scopes to prevent accidental replacement.
+
+As references accumulate, let authors group them under a subject
+such as testing. A worked solution and a general technique can answer
+related questions. Putting all examples in one directory would split
+them apart. The published path gives human readers that organisation
+while each description in the catalogue lets a newcomer recognise
+the occasion without guessing the directory. Reserve references/project/
+for local pages so shared paths cannot claim that space.
 
 Expand from declared inputs. Validate even unused fragments so a missing
 name surfaces while the author remembers the edit. Bound expansion depth

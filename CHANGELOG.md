@@ -320,6 +320,8 @@
 
 #### knowledge-architect-methodology
 
+- minor: Reference ids can group handbook pages in
+  subdirectories, including project references.
 - minor: Use the Contribute method before final review
   and integration. The defaults use feature worktrees and local main.
   Replace either procedure in the project handbook catalog with
@@ -331,6 +333,8 @@
 
 #### knowledge-architect-methodology
 
+- patch: Authoring distinguishes what readers need to recognise,
+  what a method should teach directly and when to offer a reference.
 - patch: Recording opens with the responsibilities of authors,
   including checking the consequences of an edit even when references
   still resolve.

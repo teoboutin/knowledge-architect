@@ -8,6 +8,11 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, minor: Reference ids can group handbook pages in
+  subdirectories, including project references.
+- Workflow, patch: Authoring distinguishes what readers need to recognise,
+  what a method should teach directly and when to offer a reference.
+
 - Workflow, patch: Recording opens with the responsibilities of authors,
   including checking the consequences of an edit even when references
   still resolve.

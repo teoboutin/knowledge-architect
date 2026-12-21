@@ -143,7 +143,18 @@ impl Assembly {
             ("roles", catalog.role),
         ] {
             for doc in docs {
-                name(&doc.id)?;
+                if kind == "references" {
+                    if !project && doc.id.starts_with("project/") {
+                        return Err(format!(
+                            "{CONFIG}: references/project/ is reserved for project references"
+                        ));
+                    }
+                    for segment in doc.id.split('/') {
+                        name(segment)?;
+                    }
+                } else {
+                    name(&doc.id)?;
+                }
                 let key = format!("{kind}/{namespace}{}", doc.id);
                 if doc.description.trim().is_empty()
                     || doc.description.contains(['\n', '\r'])
