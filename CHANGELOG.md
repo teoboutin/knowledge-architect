@@ -21,6 +21,13 @@
 
 #### knowledge-architect-model
 
+- major: Remove `Shape::Directory`, `Register::carries`,
+  `EntryOf`, `Anchor::entry_of`, `Anchor::is_entry_in` and
+  `Constructed::Entry` from callers. Walk custom subject areas
+  through the subject reader. Use `Anchor::is_plan` for plans.
+  Drop matches on `CarriedRefusal`, directory entry and carried
+  register findings and the resolver causes `CarriedByEntries`,
+  `RegisterAtEntry` and `EntryByPath`.
 - major: Handle `Shape::Subject` in exhaustive register matches
   and the new subject layout and area collision findings in diagnostic matches.
 - major: Include a description when constructing a
@@ -50,6 +57,15 @@
 
 #### knowledge-architect
 
+- major: Replace custom `shape = "directory"` declarations
+  and their `carries` lists by hand. For a collection of explanations,
+  declare one `shape = "subject"` register and turn the entry directories
+  into areas. List children in each README.md and give each level-two
+  subject a unique identifier and an internal heading. Update citations
+  to use the collection's anchor. Where names need separate namespaces,
+  declare locations and attach the relevant opt-in register to each.
+  Check references after moving the files and review their meaning.
+  Built-in plans keep their own anchors.
 - major: Grounding is now built in. Rename conflicting custom
   registers or citation kinds (`grounding` and `grounding-area`). For
   existing docs/grounding/ directories, add a README.md with a title

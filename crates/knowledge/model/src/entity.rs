@@ -14,11 +14,7 @@
 //!
 //! **An anchor is a named directory that carries registers.** A component carries every
 //! component-scoped register with its homes under `docs/`; a location carries the subset it
-//! declares, with its homes directly under its own path, or at it. Both are the same shape, which is why
-//! `Anchor` holds its register list and its home base as data. Three kinds of location are
-//! constructed by the tool rather than declared: `plans`, at the plans directory, one anchor per
-//! entry of a declared Directory register, and one per plan document's directory, a spec's or a
-//! milestone's, each read off the tree, per `crate::plan`; a slice's directory is none.
+//! declares, with its homes directly under its own path, or at it. An anchor holds its register list and home base. The tool constructs the plans anchor and one anchor per plan.
 //!
 //! **The `path` kind is resolved against the tree, not the table.** Its ids are paths, its
 //! anchors are the same anchors but the plan anchors, plus two reserved words, and the check that
@@ -257,18 +253,6 @@ pub struct Anchor {
     pub is_component: bool,
     /// Which location the tool constructs this is, or `None` for a declared anchor.
     pub constructed: Option<Constructed>,
-    /// For an entry of a Directory register, the register and the anchor whose home holds it.
-    pub entry_of: Option<EntryOf>,
-}
-
-/// The Directory register an entry anchor is an entry of, and the anchor that carries it: what a
-/// reference to the entry as a whole names, `<register>@<parent>@<entry>`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct EntryOf {
-    /// The Directory register's name.
-    pub register: String,
-    /// The name of the anchor whose home holds the entry.
-    pub parent: String,
 }
 
 /// The locations the tool constructs rather than a manifest row declares.
@@ -279,9 +263,6 @@ pub struct EntryOf {
 pub enum Constructed {
     /// The anchor `plans` at the plans directory. It owes a `README.md` beside its two homes.
     Plans,
-    /// One entry of a declared Directory register: a directory under the register's home holding
-    /// a `README.md`. Each register it carries has its home at the anchor's own path.
-    Entry,
     /// One plan owns the items defined across all its authored documents.
     Plan,
 }
@@ -300,7 +281,6 @@ impl Anchor {
                 .collect(),
             is_component: true,
             constructed: None,
-            entry_of: None,
         }
     }
 
@@ -314,7 +294,6 @@ impl Anchor {
             registers,
             is_component: false,
             constructed: None,
-            entry_of: None,
         }
     }
 
@@ -330,56 +309,18 @@ impl Anchor {
         }
     }
 
-    /// The anchor of one entry of a Directory register held by the anchor `parent`, carrying
-    /// what the register's `carries` names, each at the anchor's own path.
-    pub(crate) fn entry(name: &str, path: &Path, register: &Register, parent: &str) -> Self {
-        Self {
-            constructed: Some(Constructed::Entry),
-            entry_of: Some(EntryOf {
-                register: register.name.clone(),
-                parent: parent.to_string(),
-            }),
-            ..Self::location(name, path, register.carries.clone())
-        }
-    }
-
     /// The anchor of one plan directory, carrying its items.
-    pub(crate) fn plan(name: &str, path: &Path, register: &Register) -> Self {
+    pub(crate) fn plan(name: &str, path: &Path) -> Self {
         Self {
             constructed: Some(Constructed::Plan),
-            entry_of: Some(EntryOf {
-                register: PLAN_REGISTER.to_string(),
-                parent: PLANS_ANCHOR.to_string(),
-            }),
-            ..Self::location(name, path, register.carries.clone())
+            ..Self::location(name, path, vec![ITEM_REGISTER.into()])
         }
-    }
-
-    /// Whether this is the anchor of an entry of a declared Directory register.
-    pub(crate) fn is_entry(&self) -> bool {
-        self.constructed == Some(Constructed::Entry)
-    }
-
-    /// Whether this is an entry anchor held directly by the home `dir` of `register`.
-    pub fn is_entry_in(&self, register: &str, dir: &Path) -> bool {
-        self.entry_of
-            .as_ref()
-            .is_some_and(|e| e.register == register)
-            && self.path.parent() == Some(dir)
     }
 
     /// Whether this is a plan anchor, which carries named items and
     /// no `path` kind.
     pub fn is_plan(&self) -> bool {
         matches!(self.constructed, Some(Constructed::Plan))
-    }
-
-    /// How a reference names this anchor as a whole, where it is an entry: a milestone as
-    /// `plan@plans@<id>`, any other entry as `<register>@<parent>@<id>`.
-    pub(crate) fn entry_form(&self) -> Option<String> {
-        self.entry_of
-            .as_ref()
-            .map(|e| format!("{}@{}@{}", e.register, e.parent, self.name))
     }
 
     /// The sections declared for an entry.
@@ -408,17 +349,10 @@ impl Anchor {
 
     /// The home of one register here, given that register's declaration.
     ///
-    /// An entry keeps each register it carries at its own path, so a heading register's single
-    /// file, and the File shape's retired one, is the `<id>.md` beside the entry directory; a
-    /// register declared at its carrier's path has its home at the anchor's own directory too. A
-    /// plan anchor keeps what it carries in its own directory, which has no single-file shape: an
-    /// item register's home is the plan's own documents, which no check asserts, and a
-    /// milestone's slices are directories of its own.
+    /// Plan items live inside the plan itself.
     pub fn home_of(&self, register: &Register) -> Home {
         let (dir, file) = if self.is_plan() {
             (self.path.clone(), self.path.clone())
-        } else if self.is_entry() {
-            (self.path.clone(), self.path.with_extension("md"))
         } else if register.dir == CARRIER_DIR {
             // A register at its carrier's own path has no single-file shape: `<path>.md` would
             // sit outside the carrier, in its parent. The directory stands in for it, and a
@@ -469,9 +403,9 @@ impl Anchors {
     }
 
     /// The anchors of one tree: the components and locations its manifest declares, then the
-    /// anchor `plans`, one per plan, and one per entry of a declared Directory register.
+    /// anchor `plans` and one anchor per plan.
     ///
-    /// **`paths` is the tree's listing**, files and directories or files alone: the entry and
+    /// **`paths` is the tree's listing**, files and directories or files alone: the
     /// plan anchors are read off it, so every caller that builds the anchors of a tree hands in
     /// that tree's own paths, a commit's included. An entry whose name `placed_entries`
     /// refuses is no anchor, and `tree` reports it.
@@ -490,18 +424,10 @@ impl Anchors {
         if manifest.plans() {
             list.push(Anchor::plans());
         }
-        // Every entry of every Directory register, a plan first, in the order that decides
-        // which of two entries of one name is the anchor; a refused one is `tree`'s
-        // finding, per `design@model@a-placed-name-reads-as-nothing-else`.
+        // Tree findings explain any rejected plan names.
         let placed = placed_entries(manifest, &paths);
         for entry in placed.iter().filter(|e| e.refusal.is_none()) {
-            if let Some(register) = registers.by_name(&entry.register) {
-                list.push(if entry.register == PLAN_REGISTER {
-                    Anchor::plan(&entry.name, &entry.path, register)
-                } else {
-                    Anchor::entry(&entry.name, &entry.path, register, &entry.parent)
-                });
-            }
+            list.push(Anchor::plan(&entry.name, &entry.path));
         }
         // A retiring home belongs to the observed tree only while it exists. Keep
         // partial and malformed homes visible so the tree checks can diagnose them.
@@ -693,16 +619,13 @@ impl Anchors {
     /// Whether `word` could stand in the anchor position of some reference: a declared
     /// anchor, or a word the tool reserves.
     ///
-    /// The name of an anchor the tree places, an entry or a spec, is not one: the retired form
+    /// Exclude plan names. The retired form
     /// this answers for is a path written with no kind, from before any such anchor existed, so
     /// no such span ever named one. Its name comes from the tree, so counting it would turn an
-    /// email address or a git remote in an unrelated document into a finding the moment an entry
+    /// email address or a git remote in an unrelated document into a finding the moment a plan
     /// of that name is created.
     pub fn is_anchor_word(&self, word: &str) -> bool {
-        is_reserved_anchor(word)
-            || self
-                .by_name(word)
-                .is_some_and(|a| !a.is_plan() && !a.is_entry())
+        is_reserved_anchor(word) || self.by_name(word).is_some_and(|a| !a.is_plan())
     }
 
     /// Whether `rel` is an entry of `anchor`'s file register: a file the anchor owns.
@@ -771,16 +694,15 @@ impl Anchors {
     }
 
     /// The anchor and the register whose home a project-relative target is, or `None`: a heading
-    /// register's file, its directory or that directory's README, which is the home's head; a file
-    /// or directory register's directory. A plan anchor's registers are cited by the plan
-    /// document's kind, any other entry's homes are its own directory, which the entry's reference
-    /// names, and an item register's home is a plan's documents, so none of them is a home target.
+    /// register's file, its directory or that directory's README, which is the home's head; a subject
+    /// register's directory or map, or a file or plan register's directory. Cite a plan's
+    /// documents through the plan itself.
     ///
     /// The target is compared as a path, so a trailing slash or a suffix is the caller's to strip.
     pub(crate) fn home_target(&self, target: &Path) -> Option<(&Anchor, &Register)> {
         self.instances()
             .into_iter()
-            .filter(|(a, r, _)| !a.is_plan() && !a.is_entry() && r.shape != Shape::Section)
+            .filter(|(a, r, _)| !a.is_plan() && r.shape != Shape::Section)
             .find(|(_, r, home)| match r.shape {
                 Shape::Heading => {
                     target == home.file || target == home.dir || target == home.readme
@@ -813,86 +735,23 @@ impl Anchors {
     }
 }
 
-/// One directory under a Directory register's home that holds a `README.md`: an entry the tree
-/// places, with the reason it is no anchor, or `None` when it is one.
+/// A plan directory and any obstacle to using its name as an anchor.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct PlacedEntry {
-    /// The Directory register whose home holds it.
-    pub register: String,
-    /// The anchor that carries that home.
-    pub parent: String,
     /// Its basename, the entry's id and the anchor's name.
     pub name: String,
     pub path: PathBuf,
     pub refusal: Option<EntryRefusal>,
 }
 
-/// Every entry of every Directory register the tree places, in the order that decides which of
-/// two of one name is the anchor: the plans first, then the declared Directory registers by
-/// name, each register's entries by path, per `design@model@a-placed-name-reads-as-nothing-else`.
-///
-/// A name is refused by [`entry_refusal`], or because an earlier entry or a spec already holds
-/// it: one name gives one anchor, and an entry and a spec are both anchors the tree places.
-/// `paths` is the tree's listing, as for [`Anchors::of`].
+/// Plans in the selected tree, including invalid names for diagnostics.
 pub(crate) fn placed_entries(manifest: &Manifest, paths: &[&PathBuf]) -> Vec<PlacedEntry> {
-    let registers = manifest.registers();
     let mut out: Vec<PlacedEntry> = Vec::new();
     if manifest.plans() {
         let home = Path::new(PLANS_DIR);
         for (name, path) in directory_entries(home, paths.iter().copied()) {
             let refusal = entry_refusal(&name, manifest);
             out.push(PlacedEntry {
-                register: PLAN_REGISTER.to_string(),
-                parent: PLANS_ANCHOR.to_string(),
-                name,
-                path,
-                refusal,
-            });
-        }
-    }
-    let mut declared: Vec<&Register> = registers
-        .all()
-        .iter()
-        .filter(|r| r.shape == Shape::Directory && !r.built_in)
-        .collect();
-    declared.sort_by(|a, b| a.name.cmp(&b.name));
-    for register in declared {
-        let mut homes: Vec<(String, PathBuf)> = Vec::new();
-        for component in manifest.components().all() {
-            if register.scope == crate::manifest::Scope::Component
-                || register.components.contains(&component.name)
-            {
-                let base = component.path.join("docs");
-                homes.push((component.name.clone(), register.home_in(&base)));
-            }
-        }
-        for (name, decl) in manifest.locations() {
-            if decl.registers.contains(&register.name) {
-                homes.push((name.clone(), register.home_in(&decl.path)));
-            }
-        }
-        let mut found: Vec<(PathBuf, String, String)> = Vec::new();
-        for (parent, home) in &homes {
-            for (name, path) in directory_entries(home, paths.iter().copied()) {
-                found.push((path, name, parent.clone()));
-            }
-        }
-        found.sort();
-        for (path, name, parent) in found {
-            let refusal = entry_refusal(&name, manifest).or_else(|| {
-                out.iter()
-                    .find(|e| e.name == name && e.refusal.is_none())
-                    .map(|other| {
-                        if other.register == PLAN_REGISTER {
-                            EntryRefusal::PlanName
-                        } else {
-                            EntryRefusal::EntryName(other.register.clone())
-                        }
-                    })
-            });
-            out.push(PlacedEntry {
-                register: register.name.clone(),
-                parent,
                 name,
                 path,
                 refusal,
@@ -931,13 +790,9 @@ pub(crate) fn directory_entries<'a>(
     out
 }
 
-/// Why an entry directory's name makes it no anchor, whatever else the tree holds, or `None`
-/// when it may be one.
-///
-/// An entry is cited `<register>@<parent>@<id>`, and its name stands in the anchor position of
-/// every reference to what it carries, so it is an entry id, of two segments or more, and no other
-/// anchor's name and no reserved word, per `design@model@a-placed-name-reads-as-nothing-else`. A
-/// name another entry already holds is [`placed_entries`]' question.
+/// A plan name serves as both an entry id and the anchor for its items.
+/// A collision would leave the intended meaning of the name ambiguous.
+/// See `design@model@a-placed-name-reads-as-nothing-else`.
 pub(crate) fn entry_refusal(name: &str, manifest: &Manifest) -> Option<EntryRefusal> {
     // The grammar comes first, and it refuses every one-word name, `index` among them, which
     // would read as the home's retired listing beside the entry's `<id>.md`.
@@ -1615,8 +1470,8 @@ impl Entities {
     /// whose id no reference can spell, which is reported rather than passed over.
     fn file_definitions(&mut self, model: &Model, anchors: &Anchors) {
         for (anchor, register, home) in anchors.instances() {
-            if matches!(register.shape, Shape::Directory | Shape::Plan) {
-                self.directory_definitions(model, anchors, anchor, register, &home);
+            if matches!(register.shape, Shape::Plan) {
+                self.plan_definitions(model, anchors, anchor, register, &home);
                 continue;
             }
             if register.shape != Shape::File {
@@ -1661,14 +1516,14 @@ impl Entities {
         }
     }
 
-    /// One entity per entry anchor directly under a Directory home, defined at its README.
+    /// One entity per plan directly under the plans home, defined at its README.
     ///
     /// The entries are anchors, so they are read off the anchor list rather than off the
     /// documents: a directory the tree holds that is no anchor is `tree`'s finding. An
     /// entry whose README the walk does not read defines nothing, as a File entry the walk
     /// leaves out defines nothing, so every reference to it dangles rather than passing over a
     /// document no check judged.
-    fn directory_definitions(
+    fn plan_definitions(
         &mut self,
         model: &Model,
         anchors: &Anchors,
@@ -1677,7 +1532,7 @@ impl Entities {
         home: &Home,
     ) {
         for entry in anchors.all() {
-            if !entry.is_entry_in(&register.name, &home.dir) {
+            if !entry.is_plan() || entry.path.parent() != Some(home.dir.as_path()) {
                 continue;
             }
             let readme = entry.path.join("README.md");

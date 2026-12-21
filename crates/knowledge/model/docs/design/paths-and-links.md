@@ -115,10 +115,9 @@ stays silent under `design@check@backticked-bare-id`.
 - **The anchor** is a component, a declared location or the anchor `plans`, where it carries the
   register; `*` names every component's own home of a component-scoped register, per
   `design@model@generic-anchor-names-every-component-copy`. The home of a register the root alone carries names no anchor,
-  `register@<register>`, as `register@goal`, per `design@model@root-register-reference-has-no-anchor`. An entry or a plan anchor is no anchor of the form: an entry's
-  homes are its own directory, which the entry's reference already names, as
-  `plan@plans@<id>` names a plan's, and one document has one name, per
-  `design@model@plan-document-kinds` and `design@model@declarable-directory-register`.
+  `register@<register>`, as `register@goal`, per `design@model@root-register-reference-has-no-anchor`. A plan's own
+  directory is already named by `plan@plans@<id>`. Keep one name for
+  the document per `design@model@plan-document-kinds`.
 - **The id** is a register's name, built in or declared. An item register is no id of the form:
   its home is a plan's own documents, cited by the plan document's kind.
 - **Each refusal names the form that resolves**, per `design@check@finding-names-the-repair`.
@@ -151,12 +150,10 @@ tool does not see the file a reference names, which
 ### A `path` reference whose target is a register's home is a finding, whose repair names the `register` form `##path-to-a-home-is-reported`
 
 A home target is a heading register's file, its directory, or that directory's `README.md`, which
-is the home's head per `design@check@heading-register-two-shapes`; a file register's directory; a
-Directory register's directory. A file register's `README.md` and retired `index.md`, a
-subdocument and an entry are files inside a home, and stay `path` targets. **An entry's directory
-and its `README.md` are no home target**: they are the entry, and a `path` to either is a finding
-whose repair names the entry's reference, `<register>@<parent>@<id>`, per
-`design@model@declarable-directory-register`; a milestone's, by `design@model@plan-document-kinds`.
+is the home's head per `design@check@heading-register-two-shapes`; a file or subject register's
+directory. Files inside the register can still have paths. A plan's own
+directory is addressed through its plan citation, per
+`design@model@plan-document-kinds`.
 
 - The finding is raised for a named anchor after the refusals of a refused shape and of a plan
   document cited by its path, on the target resolved to the anchor that keeps the home, and in

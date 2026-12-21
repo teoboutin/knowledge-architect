@@ -346,17 +346,15 @@ pub fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
 }
 
 /// The manifest of the worklist project: the root `core-mock`, a Component `widget` whose design
-/// home is a directory, and a location `notes` carrying a declared file register with groups and a
-/// declared Directory register, `topic`, whose entry anchors the tool constructs, each carrying a
-/// declared heading register `rule`.
+/// home is a directory, and a location `notes` carrying a declared file register with groups, a
+/// declared subject register, `topic`, and a declared heading register, `rule`.
 pub const WORKLIST_MANIFEST: &str =
     "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
     components = [{ path = \"widget\", description = \"Test widget records\" }]\n\n\
-    [locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"reading\", \"topic\"]\n\n\
+    [locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"reading\", \"topic\", \"rule\"]\n\n\
     [registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"readings\"\n\
     sections = [\"Reading\"]\n\n\
-    [registers.topic]\nscope = \"opt-in\"\nshape = \"directory\"\ndir = \"topics\"\n\
-    carries = [\"rule\"]\n\n\
+    [registers.topic]\nscope = \"opt-in\"\nshape = \"subject\"\ndir = \"topics\"\n\n\
     [registers.rule]\nscope = \"opt-in\"\nshape = \"heading\"\ndir = \"rules\"\nlevel = 2\n\n\
     [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
 
@@ -394,8 +392,8 @@ pub fn worklist_issue(cites: &str) -> String {
 /// The worklist project, and a directory outside it for the work list, which does not exist yet.
 ///
 /// Beside the entries above: an issue of the root citing heads of both its subjects, one of
-/// `widget` citing a head of the root, and a topic of `notes`, `alpha-topic`,
-/// whose rule is an entry of an anchor the tool constructs.
+/// `widget` citing a head of the root, and in `notes` a topic area, `alpha-topic`, holding one
+/// subject, and one rule.
 pub fn worklist_project(tag: &str) -> (Sandbox, PathBuf) {
     let on_goal = worklist_issue("`goal@top-goal`");
     let on_head = worklist_issue("`design@core-mock@first-head`");
@@ -438,18 +436,21 @@ pub fn worklist_project(tag: &str) -> (Sandbox, PathBuf) {
                 "notes/readings/loops/loop-reading.md",
                 "# Loop\n\n## Reading\n\nx\n",
             ),
-            ("notes/topics/README.md", "# Topics\n"),
             (
-                "notes/topics/alpha-topic/README.md",
-                "# Alpha\n\n- [Rules](rules.md)\n",
+                "notes/topics/README.md",
+                "# Topics\n\n- `topic-area@notes@alpha-topic` — the first\n",
             ),
             (
-                "notes/topics/alpha-topic/rules.md",
-                "# Rules — alpha\n\n## An alpha rule `##alpha-rule`\n\nx\n",
+                "notes/topics/alpha-topic.md",
+                "# Alpha\n\n## An alpha claim `subject:alpha-claim`\n\n### Reason\n\nx\n",
+            ),
+            (
+                "notes/rules.md",
+                "# Rules\n\n## An alpha rule `##alpha-rule`\n\nx\n",
             ),
         ],
     );
-    // The generated indexes of the issue homes and of the topics, written as the tree holds them.
+    // The generated files, written as the tree holds them.
     let (stdout, stderr, code) = sandbox.run(&["generate"]);
     assert_eq!(code, 0, "{stdout}{stderr}");
     sandbox.stage();

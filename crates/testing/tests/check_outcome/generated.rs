@@ -1,6 +1,6 @@
 //! The generated files: what `check` finds on them in each reader, what `generate` and
 //! `generate --staged` write and refuse, what `check --fix` writes and refuses on them, and the
-//! declared Directory registers.
+//! declared subject registers at a location's own path and at a Component's.
 //!
 //! Register indexes are no longer generated, so the generated files here are the ones that remain:
 //! a handbook's pages and root entry, which `check` and `check --staged` compare, and an assembled
@@ -14,12 +14,10 @@ use knowledge_architect_check::commands::{
 use knowledge_architect_check::run::Phase;
 use knowledge_architect_check::{
     CommitId, Finding, Fix, Found, GeneratedFinding, GeneratedRepair, Judged, LevelRepair,
-    ModelFinding, ReferencesFinding, Region, RegistersFinding, RenderContext, Source,
+    ModelFinding, ReferencesFinding, Region, RegistersFinding, Source,
 };
 use knowledge_architect_model::resolve::Cause;
-use knowledge_architect_model::{
-    EntityFinding, EntryRefusal, HeadingHome, Misplacement, TreeFinding,
-};
+use knowledge_architect_model::TreeFinding;
 
 use crate::links::link_file;
 use crate::runner;
@@ -207,25 +205,6 @@ fn references(findings: &[Finding]) -> Vec<Finding> {
         .filter(|f| matches!(f, Finding::References(_)))
         .cloned()
         .collect()
-}
-
-/// A declared entry's name refused as an anchor.
-fn entry_not_anchor(
-    register: &str,
-    name: &str,
-    why: EntryRefusal,
-    parent: &str,
-    path: &str,
-) -> Finding {
-    tree(
-        TreeFinding::EntryNotAnchor {
-            register: register.to_string(),
-            name: name.to_string(),
-            why,
-            parent: parent.to_string(),
-        },
-        path,
-    )
 }
 
 /// The claim: a symlink at a generated path is told to leave and the file to be generated in its
@@ -1000,14 +979,13 @@ fn a_clone_that_converts_line_endings_holds_current_generated_files() {
     );
 }
 
-/// The claim: a declared Directory register places one anchor per entry directory, named by its
-/// basename and carrying what the register's `carries` names at its own directory, so an entry of
-/// another subject, the subject as a whole, the home and a file beside the README all resolve. The
-/// anchors, the citations `anchors` and `show` print, and the inventory `show` lists of the home
-/// are `path@testing@tests/binary.rs`'s test of the same name.
+/// The claim: an `opt-in` subject register at a location's own path holds its areas and subjects
+/// under that one anchor, so a subject of another area, an area as a whole, the home and a file of
+/// an area all resolve. The anchors, the citations `anchors` and `show` print, and the outline
+/// `show` lists of the home are `path@testing@tests/binary.rs`'s test of the same name.
 #[test]
-fn a_declared_directory_register_places_one_anchor_per_entry_carrying_its_registers() {
-    let sandbox = game_sandbox("directory-register");
+fn a_subject_register_at_a_location_s_path_keeps_its_areas_under_one_anchor() {
+    let sandbox = game_sandbox("subject-register");
     let (found, _) = findings(&sandbox.dir, CheckMode::Working);
     assert_eq!(found, Vec::new());
     assert!(
@@ -1016,188 +994,47 @@ fn a_declared_directory_register_places_one_anchor_per_entry_carrying_its_regist
     );
 }
 
-/// The claim: a declared Directory home holds its optional README and one directory per entry,
-/// each holding a README and no subdirectory or register.toml, and each departure is a phase-2
-/// finding naming the register's entry.
+/// The claim: a subject register at its carrier's own path has the carrier's directory and its
+/// README as its home, so a path to either, from the anchor above, from the carrier, through the
+/// escape anchor, or as a `planned` path the tree now holds, is refused with the `register` form
+/// as the repair.
 #[test]
-fn a_declared_directory_home_holds_its_entries_and_nothing_else() {
-    let sandbox = game_sandbox("directory-layout");
-    sandbox.write("game-design/lore/notes.md", "# Notes\n");
-    sandbox.write("game-design/stray.md", "# Stray\n");
-    sandbox.write("game-design/close-combat/extra/deep.md", "# Deep\n");
-    sandbox.write("game-design/war-economy/register.toml", "groups = []\n");
-    sandbox.stage();
-    let outcome = judged(&sandbox.dir, CheckMode::Working);
-    let report = &judgement(&outcome).report;
-    assert_eq!(report.phase, Phase::Tree);
-    let subject = || "subject".to_string();
-    assert_eq!(
-        report.findings,
-        vec![
-            tree(
-                TreeFinding::EntrySubdirectory {
-                    path: PathBuf::from("game-design/close-combat/extra"),
-                    register: subject(),
-                },
-                "game-design/close-combat/extra"
-            ),
-            tree(
-                TreeFinding::NoEntryReadme {
-                    path: PathBuf::from("game-design/lore"),
-                    register: subject(),
-                    listing: "game-design".to_string(),
-                },
-                "game-design/lore"
-            ),
-            tree(
-                TreeFinding::StrayInEntries {
-                    path: PathBuf::from("game-design/stray.md"),
-                    register: subject(),
-                    listing: "game-design".to_string(),
-                },
-                "game-design/stray.md"
-            ),
-            tree(
-                TreeFinding::EntryConfig {
-                    register: subject()
-                },
-                "game-design/war-economy/register.toml"
-            ),
-        ]
-    );
-}
-
-/// The claim: an entry's name is refused when it reads as another anchor, and of two entries of
-/// one name the anchor is decided by the order `design@model@a-placed-name-reads-as-nothing-else`
-/// states, a plan first, then the Directory registers by name, whatever the order of the
-/// declarations: AC3 of the discussion that made the shape declarable. The findings are compared
-/// whole, so neither the area entry `close-combat` nor the plan `war-economy` is refused.
-#[test]
-fn an_entry_named_like_another_anchor_is_refused_in_a_fixed_order() {
-    let sandbox = game_sandbox("directory-names");
-    // A second Directory register, declared after `subject` and named before it.
-    let manifest = GAME_MANIFEST.replace(
-        "[walk]",
-        "[locations.world]\ndescription = \"Test world records\"\npath = \"world\"\nregisters = [\"area\"]\n\n\
-         [registers.area]\nscope = \"opt-in\"\nshape = \"directory\"\ncarries = [\"game-design\"]\n\n\
-         [walk]",
-    );
-    sandbox.write("knowledge-architect.toml", &manifest);
-    sandbox.write("world/README.md", "# World\n");
-    sandbox.write("world/area/README.md", "# Areas\n");
-    sandbox.write("world/area/close-combat/README.md", "# Combat areas\n");
-    sandbox.write("world/area/war-economy/README.md", "# Market\n");
-    sandbox.write("docs/plans/war-economy/README.md", "# A war-economy plan\n");
-    sandbox.write(
-        "game-design/game-design/README.md",
-        "# A subject named like a kind\n",
-    );
-    sandbox.stage();
-    let (found, _) = findings(&sandbox.dir, CheckMode::Working);
-    assert_eq!(
-        found,
-        vec![
-            // `area` sorts before `subject`, so its `close-combat` is the anchor.
-            entry_not_anchor(
-                "subject",
-                "close-combat",
-                EntryRefusal::EntryName("area".to_string()),
-                "gdd",
-                "game-design/close-combat"
-            ),
-            entry_not_anchor(
-                "subject",
-                "game-design",
-                EntryRefusal::KindName,
-                "gdd",
-                "game-design/game-design"
-            ),
-            // A plan comes first of all.
-            entry_not_anchor(
-                "subject",
-                "war-economy",
-                EntryRefusal::PlanName,
-                "gdd",
-                "game-design/war-economy"
-            ),
-            entry_not_anchor(
-                "area",
-                "war-economy",
-                EntryRefusal::PlanName,
-                "world",
-                "world/area/war-economy"
-            ),
-        ]
-    );
-}
-
-/// The claim: an entry's README is the head of what it carries, so a slug there defines nothing
-/// and is reported: AC4 of the discussion that made the shape declarable.
-#[test]
-fn a_slug_in_an_entry_s_readme_defines_nothing() {
-    let sandbox = game_sandbox("directory-readme-slug");
-    sandbox.write(
-        "game-design/close-combat/README.md",
-        "# Combat\n\n- [Melee](melee.md)\n- [Ranged](ranged.md)\n\n### Parry `##parry`\n",
-    );
-    sandbox.stage();
-    let (found, _) = findings(&sandbox.dir, CheckMode::Working);
-    assert_eq!(
-        found,
-        vec![Finding::from(ModelFinding::from(Found::at(
-            EntityFinding::MisplacedSlug {
-                id: "parry".to_string(),
-                at: Misplacement::DirectoryReadme(PathBuf::from("game-design/close-combat")),
-                homes: vec![HeadingHome {
-                    register: "game-design".to_string(),
-                    level: Some(3),
-                    dir: "game-design".to_string(),
-                }],
-                forms: Vec::new(),
-            },
-            "game-design/close-combat/README.md",
-            6
-        )))]
-    );
-}
-
-/// The claim: what an entry carries is named by the entry's own reference, so a `register` or a
-/// `path` reference to an entry's directory or README is refused with that reference as the
-/// repair, and a path to a file beside the README resolves.
-#[test]
-fn an_entry_s_directory_is_cited_by_the_entry_and_by_nothing_else() {
-    let sandbox = game_sandbox("directory-forms");
+fn every_path_to_a_home_at_its_carrier_s_path_names_the_register() {
+    let sandbox = game_sandbox("carrier-home-forms");
     sandbox.write(
         "README.md",
-        "# core-mock\n\nSee `register@close-combat@game-design`, `path@gdd@close-combat/` and \
-         `path@close-combat@README.md`.\n",
+        "# core-mock\n\nSee `path@core-mock@game-design/`, `path@gdd@README.md` and \
+         `path@elsewhere@game-design/README.md`.\n",
     );
+    let plan = "docs/plans/a-plan/README.md";
+    sandbox.write(plan, "# A plan\n\nIt creates `planned@gdd@README.md`.\n");
     sandbox.stage();
     let (found, _) = findings(&sandbox.dir, CheckMode::Working);
-    let form = || "subject@gdd@close-combat".to_string();
+    let by_path = |span: &str| {
+        unresolved(
+            "README.md",
+            3,
+            span,
+            Cause::HomeByPath {
+                anchor: "gdd".to_string(),
+                register: "game-design".to_string(),
+            },
+        )
+    };
     assert_eq!(
-        found,
+        references(&found),
         vec![
+            by_path("path@core-mock@game-design/"),
+            by_path("path@gdd@README.md"),
+            by_path("path@elsewhere@game-design/README.md"),
             unresolved(
-                "README.md",
+                plan,
                 3,
-                "register@close-combat@game-design",
-                Cause::RegisterAtEntry {
-                    name: "close-combat".to_string(),
-                    form: form(),
+                "planned@gdd@README.md",
+                Cause::NowExists {
+                    target: PathBuf::from("game-design/README.md"),
+                    form: "register@gdd@game-design".to_string(),
                 }
-            ),
-            unresolved(
-                "README.md",
-                3,
-                "path@gdd@close-combat/",
-                Cause::EntryByPath { form: form() }
-            ),
-            unresolved(
-                "README.md",
-                3,
-                "path@close-combat@README.md",
-                Cause::EntryByPath { form: form() }
             ),
         ]
     );
@@ -1212,38 +1049,7 @@ fn an_entry_s_directory_is_cited_by_the_entry_and_by_nothing_else() {
 /// `path@testing@tests/binary.rs`'s test of the same name.
 #[test]
 fn a_component_carries_the_register_a_project_attaches_to_it() {
-    let manifest = GAME_MANIFEST
-        .replace(
-            "[locations.gdd]\ndescription = \"Test gdd records\"\npath = \"game-design\"\nregisters = [\"subject\"]\n\n",
-            "",
-        )
-        .replace(
-            "dir = \".\"\ncarries = [\"game-design\"]\n",
-            "dir = \"game-design\"\ncarries = [\"game-design\"]\ncomponents = [\"core-mock\"]\n",
-        );
-    assert!(
-        manifest.contains("components = [\"core-mock\"]"),
-        "{manifest}"
-    );
-    let files: Vec<(String, String)> = GAME_FILES[1..]
-        .iter()
-        .map(|(rel, text)| {
-            (
-                format!("docs/{rel}"),
-                text.replace("subject@gdd@", "subject@core-mock@")
-                    .replace("register@gdd@", "register@core-mock@"),
-            )
-        })
-        .chain(std::iter::once((
-            "knowledge-architect.toml".to_string(),
-            manifest,
-        )))
-        .collect();
-    let seeded: Vec<(&str, &str)> = files
-        .iter()
-        .map(|(rel, text)| (rel.as_str(), text.as_str()))
-        .collect();
-    let sandbox = Sandbox::seeded("component-attached", "core", &seeded);
+    let sandbox = attached_game_sandbox("component-attached");
     let (found, _) = findings(&sandbox.dir, CheckMode::Working);
     assert_eq!(found, Vec::new());
 
@@ -1258,9 +1064,9 @@ fn a_component_carries_the_register_a_project_attaches_to_it() {
     assert_eq!(
         found,
         vec![tree(
-            TreeFinding::NoEntryDirectoryHome {
+            TreeFinding::NoFileHome {
                 anchor: "core-mock".to_string(),
-                register: "subject".to_string(),
+                register: "game-design".to_string(),
             },
             "docs/game-design"
         )]
@@ -1300,10 +1106,10 @@ fn a_register_at_its_carrier_s_path_claims_no_file_beside_it() {
     assert_eq!(found, Vec::new());
 }
 
-/// The claim: what has no `register` form is refused with the form that names it: a register only
-/// entries carry is named by the entry, and a register attached to Components by one of them,
-/// under `register` and under a `path` through `*`; and a register at its carrier's own path is
-/// named by the repair of an undefined entry as that carrier's own directory.
+/// The claim: what has no `register` form is refused with the form that names it: a register
+/// attached to Components by one of them, under `register` and under a `path` through `*`; and a
+/// register at its carrier's own path is named by the repair of an undefined entry as that
+/// carrier's own directory.
 #[test]
 fn a_home_with_no_register_form_is_refused_with_the_form_that_names_it() {
     let manifest = GAME_MANIFEST.replace(
@@ -1316,23 +1122,14 @@ fn a_home_with_no_register_form_is_refused_with_the_form_that_names_it() {
     sandbox.write("docs/lore/README.md", "# Lore\n");
     sandbox.write(
         "README.md",
-        "# core-mock\n\nSee `register@gdd@game-design`, `register@*@lore`, `path@*@docs/lore/` \
-         and `subject@gdd@nowhere`.\n",
+        "# core-mock\n\nSee `register@*@lore`, `path@*@docs/lore/` and \
+         `game-design@gdd@nowhere`.\n",
     );
     sandbox.stage();
     let (found, _) = findings(&sandbox.dir, CheckMode::Working);
     assert_eq!(
         found,
         vec![
-            unresolved(
-                "README.md",
-                3,
-                "register@gdd@game-design",
-                Cause::CarriedByEntries {
-                    id: "game-design".to_string(),
-                    by: "subject".to_string(),
-                }
-            ),
             unresolved(
                 "README.md",
                 3,
@@ -1355,10 +1152,10 @@ fn a_home_with_no_register_form_is_refused_with_the_form_that_names_it() {
             unresolved(
                 "README.md",
                 3,
-                "subject@gdd@nowhere",
+                "game-design@gdd@nowhere",
                 Cause::Undefined {
                     anchor: "gdd".to_string(),
-                    kind: "subject".to_string(),
+                    kind: "game-design".to_string(),
                     id: "nowhere".to_string(),
                     home: "home at its own directory".to_string(),
                 }
@@ -1367,82 +1164,13 @@ fn a_home_with_no_register_form_is_refused_with_the_form_that_names_it() {
     );
 }
 
-/// The claim: the order of `design@model@a-placed-name-reads-as-nothing-else` decides every
-/// clash: a plan before any declared entry, even where a refused entry of another register holds
-/// the name first; among one register's entries, the first by path, whichever home holds it, so
-/// the later path is the one refused, and once; and an entry named `index` is refused, since it is
-/// no id of two segments and would read as its own home's listing.
+/// The claim: a subject register kept by two homes, and a component-scoped one at the root's
+/// `docs/<dir>/`, leave nothing found in either tree, and no listing is generated for either home.
+/// The outline `show` lists of each home, its own subjects alone, and the home `anchors` prints for
+/// the component's register are `path@testing@tests/binary.rs`'s test of the same name.
 #[test]
-fn an_entry_s_name_gives_way_to_a_plan_and_to_an_earlier_path() {
-    let sandbox = game_sandbox("entry-name-order");
-    let manifest = two_homes_manifest().replace(
-        "[walk]",
-        "[locations.world]\ndescription = \"Test world records\"\npath = \"world\"\nregisters = [\"area\"]\n\n\
-         [registers.area]\nscope = \"opt-in\"\nshape = \"directory\"\ndir = \".\"\n\
-         carries = [\"game-design\"]\n\n[walk]",
-    );
-    sandbox.write("knowledge-architect.toml", &manifest);
-    sandbox.write("aa-lore/README.md", "# Lore\n");
-    sandbox.write("aa-lore/close-combat/README.md", "# Combat lore\n");
-    sandbox.write("world/README.md", "# World\n");
-    sandbox.write("world/war-economy/README.md", "# A market\n");
-    sandbox.write(
-        "docs/plans/war-economy/README.md",
-        "# A plan named war-economy\n",
-    );
-    sandbox.write("game-design/index/README.md", "# An entry named index\n");
-    sandbox.stage();
-    let (found, _) = findings(&sandbox.dir, CheckMode::Working);
-    assert_eq!(
-        found,
-        vec![
-            // aa-lore/close-combat sorts before game-design/close-combat.
-            entry_not_anchor(
-                "subject",
-                "close-combat",
-                EntryRefusal::EntryName("subject".to_string()),
-                "gdd",
-                "game-design/close-combat"
-            ),
-            entry_not_anchor(
-                "subject",
-                "index",
-                EntryRefusal::NotAnId,
-                "gdd",
-                "game-design/index"
-            ),
-            // The area entry is refused for the plan, and the subject entry too, for the plan
-            // rather than for the refused area entry.
-            entry_not_anchor(
-                "subject",
-                "war-economy",
-                EntryRefusal::PlanName,
-                "gdd",
-                "game-design/war-economy"
-            ),
-            entry_not_anchor(
-                "area",
-                "war-economy",
-                EntryRefusal::PlanName,
-                "world",
-                "world/war-economy"
-            ),
-        ]
-    );
-}
-
-/// The claim: a Directory register kept by two homes, and an entry of a component-scoped Directory
-/// register placed under every component's `docs/<dir>/`, leave nothing found in either tree, and
-/// no listing is generated for either home. The inventory `show` lists of each home, its own entries
-/// alone, and the anchor `anchors` prints for the component's entry are
-/// `path@testing@tests/binary.rs`'s test of the same name.
-#[test]
-fn each_home_of_a_directory_register_lists_its_own_entries() {
-    let sandbox = game_sandbox("directory-two-homes");
-    sandbox.write("knowledge-architect.toml", &two_homes_manifest());
-    sandbox.write("aa-lore/README.md", "# Lore\n");
-    sandbox.write("aa-lore/high-magic/README.md", "# Magic\n");
-    sandbox.stage();
+fn each_home_of_a_subject_register_lists_its_own_subjects() {
+    let sandbox = two_homes_sandbox("subject-two-homes");
     let (found, _) = findings(&sandbox.dir, CheckMode::Working);
     assert_eq!(found, Vec::new());
     for home in ["game-design", "aa-lore"] {
@@ -1452,72 +1180,9 @@ fn each_home_of_a_directory_register_lists_its_own_entries() {
         );
     }
 
-    let manifest = GAME_MANIFEST.replace(
-        "[walk]",
-        "[registers.area]\nscope = \"component\"\nshape = \"directory\"\ndir = \"areas\"\n\
-         carries = [\"game-design\"]\n\n[walk]",
-    );
-    sandbox.write("knowledge-architect.toml", &manifest);
-    sandbox.write("docs/areas/README.md", "# Areas\n");
-    sandbox.write(
-        "docs/areas/far-north/README.md",
-        "# North\n\n- [Paths](paths.md)\n",
-    );
-    sandbox.write(
-        "docs/areas/far-north/paths.md",
-        "# Paths\n\n### A path `##a-path`\n",
-    );
-    std::fs::remove_dir_all(sandbox.path("aa-lore")).expect("the second home");
-    sandbox.stage();
+    let sandbox = component_subject_sandbox("subject-component-scope");
     let (found, _) = findings(&sandbox.dir, CheckMode::Working);
     assert_eq!(found, Vec::new());
-}
-
-/// The claim: an entry's name is no anchor word, so a span headed by it is silent, and a path of
-/// either path kind to an entry's directory or README, through the escape anchor or as a
-/// `planned` path the tree now holds, is refused with the entry's reference as the repair. The
-/// findings of the family `references` are compared whole, and no finding of any family names
-/// `close-combat@north`.
-#[test]
-fn every_path_to_an_entry_s_directory_names_the_entry() {
-    let sandbox = game_sandbox("entry-path-forms");
-    sandbox.write(
-        "README.md",
-        "# core-mock\n\nSee `close-combat@north` and `path@elsewhere@game-design/close-combat/README.md`.\n",
-    );
-    let plan = "docs/plans/a-plan/README.md";
-    sandbox.write(
-        plan,
-        "# A plan\n\nIt creates `planned@gdd@close-combat/`.\n",
-    );
-    sandbox.stage();
-    let (found, _) = findings(&sandbox.dir, CheckMode::Working);
-    let form = || "subject@gdd@close-combat".to_string();
-    assert_eq!(
-        references(&found),
-        vec![
-            unresolved(
-                "README.md",
-                3,
-                "path@elsewhere@game-design/close-combat/README.md",
-                Cause::EntryByPath { form: form() }
-            ),
-            unresolved(
-                plan,
-                3,
-                "planned@gdd@close-combat/",
-                Cause::EntryByPath { form: form() }
-            ),
-        ]
-    ); // No finding of any family names the span headed by the entry's name.
-    let context = RenderContext::default();
-    for finding in &found {
-        let (what, action) = finding.texts(&context);
-        assert!(
-            !format!("{what}{action}").contains("close-combat@north"),
-            "{finding:?}"
-        );
-    }
 }
 
 /// A directory made read-only while the guard lives, so a generated file written into it cannot be

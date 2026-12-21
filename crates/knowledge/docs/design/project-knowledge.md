@@ -346,6 +346,41 @@ strategies supplies no evidence of a successful run on Windows. A date alone wou
 neither distinction. Leave the wording to the author and keep the
 evidence and its limits together.
 
+### When does a collection need its own register? `##custom-registers`
+
+A scientific project can explain a numerical method to its users
+and cite the same explanation when discussing its implementation.
+A game designer can describe the intended experience of movement
+before anyone builds the controls. Both collections make sense to a
+reader who knows nothing about the program's components. Hiding them
+in implementation design makes them harder to find and encourages a
+second version for users or designers.
+
+#### What question does the collection answer?
+
+Give an independent body of knowledge a name readers can use in
+citations. A game design subject can describe how momentum should feel.
+Keep measurements of how players actually steer in grounding and the
+reasons for a particular input filter in software design. Each can
+change while the other two remain useful. Link the accounts where a
+reader needs to compare them.
+
+#### Which distinctions need separate identities?
+
+| What varies | How to represent it |
+| --- | --- |
+| The kind of knowledge readers seek | Declare a register. Use the subject shape for related explanations. A file register suits individual documents with common fields. |
+| Where the collection belongs | Attach it to the relevant components or give it a named location. A location can put its only register directly at its own path. |
+| How readers navigate one collection | Arrange subjects in areas. Splitting an area changes the reading map while citations to the subjects remain valid. |
+
+Making each topic an anchor would let several topics each have a
+subject called *movement*. It would also turn an editorial subdivision
+into a new namespace for paths and records. A contributor reorganising
+one explanation would have to find out which citations now mean
+something different. Keep subject identifiers unique within one
+register at one anchor. Where collections really have independent
+identities, separate locations let each use its own names.
+
 ### Where should a new contributor start looking? `##project-map`
 
 A contributor familiar with the project can usually name the part that

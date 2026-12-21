@@ -954,13 +954,14 @@ fn a_message_naming_a_skill_its_commit_adds_by_its_bare_name_is_a_finding() {
     );
 }
 
-/// The claim: `commits` judges a message against the entry anchors of its own commit's tree, or
-/// of its first parent's: a message naming an entry the commit adds resolves, one naming it from
-/// the commit that deletes it resolves against the parent, and one naming it after resolves to
-/// nothing: AC5 of the discussion that made the shape declarable.
+/// The claim: `commits` judges a message against the subject registers of its own commit's tree, or
+/// of its first parent's: a message naming an area and a subject the commit adds resolves, one
+/// naming them from the commit that deletes them resolves against the parent, and one naming the
+/// subject after resolves to nothing. The plan anchors of each commit's tree are
+/// `a_commit_s_plan_anchors_are_read_off_its_own_tree`'s.
 #[test]
-fn commits_reads_the_entry_anchors_of_each_commit_s_own_tree() {
-    let history = History::new("directory-commits");
+fn commits_reads_the_subjects_of_each_commit_s_own_tree() {
+    let history = History::new("subject-commits");
     tiny_project(&history, false);
     let manifest = GAME_MANIFEST.replace("name = \"core-mock\"", "name = \"tiny\"");
     history.write("knowledge-architect.toml", &manifest);
@@ -969,26 +970,24 @@ fn commits_reads_the_entry_anchors_of_each_commit_s_own_tree() {
     }
     let base = history.commit("The project is created\n");
     history.write(
-        "game-design/high-magic/README.md",
-        "# Magic\n\n- [Spells](spells.md)\n",
+        "game-design/README.md",
+        &format!("{GAME_MAP}- `game-design-area@gdd@high-magic` — spells\n"),
     );
     history.write(
-        "game-design/high-magic/spells.md",
-        "# Spells\n\n### A fireball costs mana `##fireball-cost`\n",
+        "game-design/high-magic.md",
+        "# Magic\n\n## A fireball costs mana `subject:fireball-cost`\n\n### Cost\n\nMana.\n",
     );
     history.commit(
-        "The subject `subject@gdd@high-magic` holds `game-design@high-magic@fireball-cost`\n",
+        "The area `game-design-area@gdd@high-magic` holds `game-design@gdd@fireball-cost`\n",
     );
-    for rel in [
-        "game-design/high-magic/README.md",
-        "game-design/high-magic/spells.md",
-    ] {
-        history.remove(rel);
-    }
-    history.commit("The subject `subject@gdd@high-magic` leaves, with `game-design@high-magic@fireball-cost`\n");
+    history.write("game-design/README.md", GAME_MAP);
+    history.remove("game-design/high-magic.md");
+    history.commit(
+        "The area `game-design-area@gdd@high-magic` leaves, with `game-design@gdd@fireball-cost`\n",
+    );
     let outcome = commits_since(&history, &base);
     assert_eq!(outcome.findings, []);
-    let late = history.commit("Nothing names `game-design@high-magic@fireball-cost` any more\n");
+    let late = history.commit("Nothing names `game-design@gdd@fireball-cost` any more\n");
     let outcome = commits_since(&history, &base);
     let [finding] = outcome.findings.as_slice() else {
         panic!("one finding: {:#?}", outcome.findings);
@@ -1001,9 +1000,10 @@ fn commits_reads_the_entry_anchors_of_each_commit_s_own_tree() {
     else {
         panic!("an unresolved reference: {finding:#?}");
     };
-    assert_eq!(span, "game-design@high-magic@fireball-cost");
+    assert_eq!(span, "game-design@gdd@fireball-cost");
     assert_eq!(source, &message_line(&history, &late, 1));
 }
+
 /// The claim: a Markdown file under `.knowledge-architect/history/` quoting a citation nothing
 /// defines passes `check`; a range that commits it and then removes it passes `commits`; git
 /// recovers it, `log --diff-filter=A` naming the commit that added it and `show` giving its text

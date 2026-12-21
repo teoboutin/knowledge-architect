@@ -1150,12 +1150,10 @@ entry must leave the register discoverable in a fresh checkout.
 
 | Role of the README | What happens when it is absent |
 | --- | --- |
-| Introduction to a file, directory or plan register | The register works with or without an authored introduction. No placeholder is needed. |
+| Introduction to a file or plan register | The register works with or without an authored introduction. No placeholder is needed. |
 | Introduction to one plan | A plan directory with material but no entry document still needs repair. |
-| Entry in a custom directory register | The entry still requires its defining document, including when it also introduces an empty file register. |
 | Reading map for a design register | The map carries authored reading order and remains required. |
 
-Check the shared-path case in `design@model@entry-anchor-carries`.
 An optional introduction does not cancel another role of the same
 file. Preserve authored introductions through migration. Check both
 register discovery and the later navigation checks in

@@ -460,53 +460,91 @@ pub const STAGED_ENTRY: &str = "---\nkind: todo\n---\n# An entry staged for this
 
 pub const WORKING_ENTRY: &str = "---\nkind: todo\n---\n# An entry left for a later commit\n\n## Summary\n\nUnstaged.\n\n## Details\n\n### What\n\nUnstaged.\n\n### Why it matters\n\nIt is.\n\n### What would close it\n\nA later commit.\n";
 
-/// The manifest of a project that declares a Directory register at a location's own path, each
-/// entry carrying one heading register, per `design@model@declarable-directory-register` and
-/// `design@model@home-at-the-carrier-path`: the layout a game project keeps its game design in, one
-/// subject per directory.
+/// The location that carries the game design in `GAME_MANIFEST`.
+const GAME_LOCATION: &str = "[locations.gdd]\ndescription = \"Test gdd records\"\n\
+    path = \"game-design\"\nregisters = [\"game-design\"]\n\n";
+
+/// The manifest of a project that declares an `opt-in` subject register at a location's own path,
+/// per `design@model@home-at-the-carrier-path`: the layout a game project keeps its game design
+/// in, one area per directory.
 pub const GAME_MANIFEST: &str =
     "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
     components = []\n\n\
-    [locations.gdd]\ndescription = \"Test gdd records\"\npath = \"game-design\"\nregisters = [\"subject\"]\n\n\
-    [registers.subject]\nscope = \"opt-in\"\nshape = \"directory\"\ndir = \".\"\n\
-    carries = [\"game-design\"]\n\n\
-    [registers.game-design]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\n\n\
+    [locations.gdd]\ndescription = \"Test gdd records\"\n\
+    path = \"game-design\"\nregisters = [\"game-design\"]\n\n\
+    [registers.game-design]\nscope = \"opt-in\"\nshape = \"subject\"\ndir = \".\"\n\n\
     [walk]\nskip-dirs = []\nskip-files = []\n\n\
     [agents]\nharness = []\n";
 
-/// The documents of that project's game design: two subjects, each a README linking its files,
-/// whose entries cite each other across subjects.
+/// The map of that project's game design, which lists its two areas.
+pub const GAME_MAP: &str = "# Game design\n\nOne directory per area.\n\n\
+    - `game-design-area@gdd@close-combat` — how a fight plays\n\
+    - `game-design-area@gdd@war-economy` — what a fight costs\n";
+
+/// The documents of that project's game design: two areas, each a map of its files, whose subjects
+/// cite each other across areas.
 pub const GAME_FILES: [(&str, &str); 7] = [
     ("knowledge-architect.toml", GAME_MANIFEST),
-    (
-        "game-design/README.md",
-        "# Game design\n\nOne directory per subject; the listing beside this file is generated.\n",
-    ),
+    ("game-design/README.md", GAME_MAP),
     (
         "game-design/close-combat/README.md",
-        "# Combat\n\n- [Melee](melee.md)\n- [Ranged](ranged.md)\n",
+        "# Combat\n\n- `game-design-area@gdd@close-combat/melee` — blades\n\
+         - `game-design-area@gdd@close-combat/ranged` — bows\n",
     ),
     (
         "game-design/close-combat/melee.md",
-        "# Melee\n\n### A sword swing takes 400 ms `##sword-swing`\n\n\
-         It costs stamina, per `game-design@war-economy@stamina-is-a-currency`.\n",
+        "# Melee\n\n## A sword swing takes 400 ms `subject:sword-swing`\n\n### Cost\n\n\
+         It costs stamina, per `game-design@gdd@stamina-is-a-currency`.\n",
     ),
     (
         "game-design/close-combat/ranged.md",
-        "# Ranged\n\n### Arrows drop with gravity `##arrow-drop`\n\n\
-         Slower than `game-design@close-combat@sword-swing`, in the subject `subject@gdd@close-combat`, \
-         beside `path@close-combat@melee.md`.\n",
+        "# Ranged\n\n## Arrows drop with gravity `subject:arrow-drop`\n\n### Flight\n\n\
+         Slower than `game-design@gdd@sword-swing`, in the area `game-design-area@gdd@close-combat`, \
+         beside `path@gdd@close-combat/melee.md`.\n",
     ),
     (
         "game-design/war-economy/README.md",
-        "# Economy\n\n- [Resources](resources.md)\n",
+        "# Economy\n\n- `game-design-area@gdd@war-economy/resources` — what is spent\n",
     ),
     (
         "game-design/war-economy/resources.md",
-        "# Resources\n\n### Stamina is spent like a currency `##stamina-is-a-currency`\n\n\
-         See `game-design@close-combat@arrow-drop`, and every subject in `register@gdd@subject`.\n",
+        "# Resources\n\n## Stamina is spent like a currency `subject:stamina-is-a-currency`\n\n\
+         ### Spending\n\n\
+         See `game-design@gdd@arrow-drop`, and every subject in `register@gdd@game-design`.\n",
     ),
 ];
+
+/// The same game design attached to the root Component, at its docs/game-design/, with no location:
+/// a copy of the `core` mock, staged.
+pub fn attached_game_sandbox(tag: &str) -> Sandbox {
+    let manifest = GAME_MANIFEST.replace(GAME_LOCATION, "").replace(
+        "dir = \".\"\n",
+        "dir = \"game-design\"\ncomponents = [\"core-mock\"]\n",
+    );
+    assert!(
+        !manifest.contains("[locations.") && manifest.contains("components = [\"core-mock\"]"),
+        "{manifest}"
+    );
+    let files: Vec<(String, String)> = GAME_FILES[1..]
+        .iter()
+        .map(|(rel, text)| {
+            (
+                format!("docs/{rel}"),
+                text.replace("path@gdd@", "path@core-mock@docs/game-design/")
+                    .replace("@gdd@", "@core-mock@"),
+            )
+        })
+        .chain(std::iter::once((
+            "knowledge-architect.toml".to_string(),
+            manifest,
+        )))
+        .collect();
+    let seeded: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(rel, text)| (rel.as_str(), text.as_str()))
+        .collect();
+    Sandbox::seeded(tag, "core", &seeded)
+}
 
 /// A copy of the `core` mock holding that game design, its indexes generated, staged.
 pub fn game_sandbox(tag: &str) -> Sandbox {
@@ -517,11 +555,45 @@ pub fn game_sandbox(tag: &str) -> Sandbox {
     sandbox
 }
 
-/// The game manifest with a second location, `zz` at aa-lore/, carrying the same Directory
-/// register at its own path, so one register keeps two homes.
-pub fn two_homes_manifest() -> String {
-    GAME_MANIFEST.replace(
-        "[registers.subject]",
-        "[locations.zz]\ndescription = \"Test zz records\"\npath = \"aa-lore\"\nregisters = [\"subject\"]\n\n[registers.subject]",
-    )
+/// The game sandbox with a second location, `zz` at aa-lore/, carrying the same subject register
+/// at its own path, so one register keeps two homes; staged.
+pub fn two_homes_sandbox(tag: &str) -> Sandbox {
+    let sandbox = game_sandbox(tag);
+    let manifest = GAME_MANIFEST.replace(
+        "[registers.game-design]",
+        "[locations.zz]\ndescription = \"Test zz records\"\npath = \"aa-lore\"\n\
+         registers = [\"game-design\"]\n\n[registers.game-design]",
+    );
+    sandbox.write("knowledge-architect.toml", &manifest);
+    sandbox.write(
+        "aa-lore/README.md",
+        "# Lore\n\n- `game-design-area@zz@high-magic` — spells\n",
+    );
+    sandbox.write(
+        "aa-lore/high-magic.md",
+        "# Magic\n\n## A fireball costs mana `subject:fireball-cost`\n\n### Cost\n\nMana.\n",
+    );
+    sandbox.stage();
+    sandbox
+}
+
+/// The game sandbox with a component-scoped subject register, `region`, at every Component's
+/// docs/regions/, holding one area at the root; staged.
+pub fn component_subject_sandbox(tag: &str) -> Sandbox {
+    let sandbox = game_sandbox(tag);
+    let manifest = GAME_MANIFEST.replace(
+        "[walk]",
+        "[registers.region]\nscope = \"component\"\nshape = \"subject\"\ndir = \"regions\"\n\n[walk]",
+    );
+    sandbox.write("knowledge-architect.toml", &manifest);
+    sandbox.write(
+        "docs/regions/README.md",
+        "# Regions\n\n- `region-area@core-mock@far-north` — the cold\n",
+    );
+    sandbox.write(
+        "docs/regions/far-north.md",
+        "# North\n\n## A path crosses it `subject:a-path`\n\n### Route\n\nOver the ice.\n",
+    );
+    sandbox.stage();
+    sandbox
 }

@@ -10,7 +10,7 @@ use crate::citation_free::Level;
 use crate::entity::EntryRefusal;
 use crate::finding::RenderContext;
 use crate::manifest::{
-    keyed_table, ITEM_REGISTER, MANIFEST_NAME, PLANS_DIR, PLAN_REGISTER, PRINCIPLE_REGISTER,
+    keyed_table, ITEM_REGISTER, MANIFEST_NAME, PLAN_REGISTER, PRINCIPLE_REGISTER,
 };
 use crate::slashed;
 use crate::source::Trouble;
@@ -65,13 +65,6 @@ pub enum TreeFinding {
         /// The README's path.
         readme: PathBuf,
     },
-    /// A file occupies a Directory register's home.
-    NoEntryDirectoryHome {
-        /// The anchor that carries it.
-        anchor: String,
-        /// The register.
-        register: String,
-    },
     /// A file occupies a file register's directory.
     NoFileHome {
         /// The anchor that carries it.
@@ -86,7 +79,7 @@ pub enum TreeFinding {
         /// The plan's directory.
         plan: PathBuf,
     },
-    /// A directory of an entry home, or of the plans directory, holding no README.md.
+    /// A plan directory without a README.md.
     NoEntryReadme {
         /// The directory.
         path: PathBuf,
@@ -95,7 +88,7 @@ pub enum TreeFinding {
         /// The home directory's name.
         listing: String,
     },
-    /// An entry directory whose name makes it no anchor.
+    /// A plan directory whose name prevents using it as an anchor.
     EntryNotAnchor {
         /// The register.
         register: String,
@@ -106,19 +99,7 @@ pub enum TreeFinding {
         /// The anchor that carries the register's home.
         parent: String,
     },
-    /// A subdirectory of an entry of a declared Directory register.
-    EntrySubdirectory {
-        /// The subdirectory.
-        path: PathBuf,
-        /// The register.
-        register: String,
-    },
-    /// A register.toml in an entry of a declared Directory register.
-    EntryConfig {
-        /// The register.
-        register: String,
-    },
-    /// A path in an entry home, or in the plans directory, that is none of what it holds.
+    /// An unexpected path in the plans directory.
     StrayInEntries {
         /// The path.
         path: PathBuf,
@@ -367,8 +348,7 @@ impl TreeFinding {
                  holds"
                     .to_string(),
             ),
-            TreeFinding::NoEntryDirectoryHome { anchor, register }
-            | TreeFinding::NoFileHome { anchor, register } => (
+            TreeFinding::NoFileHome { anchor, register } => (
                 format!("a file occupies the {register} directory of `{anchor}`"),
                 "move the file aside so entries can be created here".to_string(),
             ),
@@ -386,81 +366,25 @@ impl TreeFinding {
                     s(plan)
                 ),
             ),
-            TreeFinding::NoEntryReadme {
-                path,
-                register,
-                listing,
-            } => (
+            TreeFinding::NoEntryReadme { path, listing, .. } => (
+                format!("`{}` holds no README.md, so it is no plan", s(path)),
+                format!("create its README.md, the plan's document, or move the directory out of {listing}/"),
+            ),
+            TreeFinding::EntryNotAnchor { name, why, parent, .. } => (
+                format!("the plan `{name}` is no anchor: its name {}", why.clause()),
                 format!(
-                    "`{}` holds no README.md, so it is no {}",
-                    s(path),
-                    noun(register)
+                    "rename the directory; a plan is cited `{PLAN_REGISTER}@{parent}@<id>` and \
+                     its items `{ITEM_REGISTER}@<id>@<slug>`, so its name must not read as \
+                     anything else"
                 ),
-                if register == PLAN_REGISTER {
-                    format!(
-                        "create its README.md, the plan's document, or move the directory out of \
-                         {PLANS_DIR}/"
-                    )
-                } else {
-                    format!(
-                        "create its README.md, the entry's document, or move the directory out of \
-                         {listing}/"
-                    )
-                },
             ),
-            TreeFinding::EntryNotAnchor {
-                register,
-                name,
-                why,
-                parent,
-            } => (
+            TreeFinding::StrayInEntries { path, listing, .. } => (
                 format!(
-                    "the {} `{name}` is no anchor: its name {}",
-                    noun(register),
-                    why.clause()
+                    "`{}` sits in {listing}/, which holds an optional README.md and one directory per plan",
+                    s(path)
                 ),
-                if register == PLAN_REGISTER {
-                    format!(
-                        "rename the directory; a plan is cited `{PLAN_REGISTER}@{parent}@<id>` and \
-                         its items `{ITEM_REGISTER}@<id>@<slug>`, so its name must not read as \
-                         anything else"
-                    )
-                } else {
-                    format!(
-                        "rename the directory; the entry is cited `{register}@{parent}@<id>` and \
-                         what it carries `<kind>@<id>@<entry>`, so its name must not read as \
-                         anything else"
-                    )
-                },
-            ),
-            TreeFinding::EntrySubdirectory { path, register } => (
-                format!("`{}` is a subdirectory of a {}", s(path), noun(register)),
-                "move its files up beside the entry's README; an entry holds its README and the \
-                 files of what it carries, ungrouped"
-                    .to_string(),
-            ),
-            TreeFinding::EntryConfig { register } => (
-                format!("a {} directory holds no register.toml", noun(register)),
-                "delete it; what an entry carries sits beside its README, ungrouped".to_string(),
-            ),
-            TreeFinding::StrayInEntries {
-                path,
-                register,
-                listing,
-            } => (
-                format!(
-                    "`{}` sits in {listing}/, which holds an optional README.md and one \
-                     directory per {}",
-                    s(path),
-                    noun(register)
-                ),
-                if register == PLAN_REGISTER {
-                    "a plan is a directory holding its README.md; move a plan written as a file to \
-                     `<id>/README.md` here, and anything else out"
-                } else {
-                    "an entry is a directory holding its README.md; move anything else out"
-                }
-                .to_string(),
+                "a plan is a directory holding its README.md; move a plan written as a file to \
+                 `<id>/README.md` here, and anything else out".into(),
             ),
             TreeFinding::NoHeadingHome {
                 anchor,
@@ -705,15 +629,5 @@ impl TreeFinding {
                 },
             ),
         }
-    }
-}
-
-/// What one entry of a register's entry home is called: a plan keeps the wording of the plans
-/// layout, whose words its findings and planning guidance share.
-fn noun(register: &str) -> String {
-    if register == PLAN_REGISTER {
-        "plan".to_string()
-    } else {
-        format!("{register} entry")
     }
 }

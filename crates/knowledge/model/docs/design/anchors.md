@@ -53,7 +53,7 @@ row declares and nothing else, with its homes directly under its own path, or at
 declared there, per `design@model@home-at-the-carrier-path` — a location's directory is already
 documentation, where a component's is source code.
 
-A location carrying only file or directory registers may disappear
+A location carrying only file or subject registers may disappear
 from Git when its last entry closes. Its declaration still places
 the next entry, even for a register at the location's own path.
 A file blocking that path remains an error. A component or location
@@ -74,25 +74,20 @@ anchors', per `design@model@registers-are-declared`, and `goal`, `principle` and
 harness kinds have no anchor even under a declared location, per
 `design@model@harness-kinds`.
 
-**Three kinds of location are constructed by the tool rather than declared**, and each is a location
+**Two kinds of location are constructed by the tool rather than declared**, and each is a location
 in every respect but the one its layout fixes:
 
 - **`plans`**, at docs/plans/ of the root, carrying `plan`, per
   `design@model@plan-register`. It is judged against the declared anchors like a location, first
   among the anchors of its depth, so a declaration that collides with it is the one refused and
   its complaint names a declaration the project can change. The introduction is optional.
-- **One anchor per entry of a declared Directory register**: each directory of a Directory
-  register's home holding a file `README.md`, named by its basename, per
-  `design@model@declarable-directory-register`. Each register it carries has its home at the
-  anchor's own path. A directory whose name `design@model@a-placed-name-reads-as-nothing-else`
-  refuses is no anchor.
 - **One anchor per plan directory** supplies a shared namespace for all its
   documents and named headings. See `design@model@spec-directory-is-an-anchor`.
 
-**The entry and plan anchors are read off the tree, so every builder of the anchors is handed the
+**Plan anchors are read off the tree, so every builder of the anchors is handed the
 tree's paths**: a check the survey's listing, a command git's listing, `commits` each commit's own
-listing. An entry is a directory a session creates, not a declaration, so asking the manifest
-alone would give a commit the working tree's entries and judge its message against anchors it
+listing. A plan is a directory a session creates, not a declaration, so asking the manifest
+alone would give a commit the working tree's plans and judge its message against anchors it
 never held. `manifest::collides` does not judge them, because a register's home places them; the
 name check is their collision check, and it is a phase-2 finding.
 
@@ -132,8 +127,8 @@ shapes above.
 A reference's head is read as a kind before it is read as an anchor, so an anchor named `design`, `path` or `skill` would be shadowed there, and the old form
 written with it would be misread. Every kind's name, the harness kinds' whatever the harness and
 every declared register's included, is refused for a Component, a location, the project, a
-plan and an entry of a directory register, per `design@model@a-placed-name-reads-as-nothing-else`
-for the last two. The decision stands on that shadowing, which reaches every kind.
+plan. See `design@model@a-placed-name-reads-as-nothing-else` for plans.
+The decision stands on that shadowing, which reaches every kind.
 
 ### No two anchors the manifest resolves share a name `##anchor-names-unique`
 
@@ -146,7 +141,7 @@ this check, per `design@model@plans-is-a-reserved-anchor`. The refused anchor is
 finding's repair is to rename one where its name is declared. Supporting two of one name, by
 qualifying the word with a path, is refused: two Components of one basename are either one Component
 or not named specifically enough, which is bad practice; the session concludes that the support
-would serve no project the workflow leads to. The anchors of a directory register's entries are read
+would serve no project the workflow leads to. Plan anchors are read
 off the tree later, and this head says nothing of them.
 
 ### A Component carries every register the workflow needs, and any register the project attaches to it `##a-component-carries-what-a-project-attaches`
@@ -186,13 +181,9 @@ scatter a register's scope across those tables.
 
 ### A name the tree places as an anchor reads as no kind's name, no declared anchor's and no other placed anchor's `##a-placed-name-reads-as-nothing-else`
 
-A plan's name and the name of an entry of a declared Directory register sit in
-the anchor position of a reference, since each of their directories is an anchor; a slice's name is
-placed by no anchor, since a slice's directory is none. So such a name that is a
-kind's name, a component's name, a location's name or a reserved word is a phase-2 finding, and so
-is one another placed anchor already holds; a name so refused is no anchor. Otherwise a reference
-reads as the other anchor, and which one wins depends on the order the anchors were built in.
-Plans take precedence over declared directory entries. The latter are
-considered by register name and then by path. An entry's name is also an entity
-id, since it is the id of an entry of its register, and is not `index`: beside an entry, `<id>.md`
-is the refused single-file shape of what it carries, which for `index` is the reserved path of its former listing.
+A plan name appears both as the identifier in a plan citation and as
+the anchor of its named items. Reject a name that already identifies
+a kind, a declared anchor or a reserved word. Otherwise the meaning
+of an item reference could depend on the order in which the anchors
+were discovered. Check the names against the paths of the revision
+under examination, even when the working tree has different plans.

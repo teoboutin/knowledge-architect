@@ -8,6 +8,14 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Remove `Shape::Directory`, `Register::carries`,
+  `EntryOf`, `Anchor::entry_of`, `Anchor::is_entry_in` and
+  `Constructed::Entry` from callers. Walk custom subject areas
+  through the subject reader. Use `Anchor::is_plan` for plans.
+  Drop matches on `CarriedRefusal`, directory entry and carried
+  register findings and the resolver causes `CarriedByEntries`,
+  `RegisterAtEntry` and `EntryByPath`.
+
 - New features, minor: Use `Manifest::discovery_rows` for the custom register routes in the handbook.
 
 - Migration, major: Handle `Shape::Subject` in exhaustive register matches

@@ -59,14 +59,11 @@ impl RegisterInventory {
         match register.shape {
             Shape::File => Self::files(documents, register, home.clone()),
             Shape::Subject | Shape::Heading => Self::headings(documents, register, home.clone()),
-            Shape::Directory | Shape::Plan => {
+            Shape::Plan => {
                 let mut inventory = Self::empty(home);
                 for entry in anchors.all() {
-                    let belongs = if register.shape == Shape::Plan {
-                        entry.is_plan() && entry.path.parent() == Some(inventory.home.dir.as_path())
-                    } else {
-                        entry.is_entry_in(&register.name, &inventory.home.dir)
-                    };
+                    let belongs = entry.is_plan()
+                        && entry.path.parent() == Some(inventory.home.dir.as_path());
                     if !belongs {
                         continue;
                     }
