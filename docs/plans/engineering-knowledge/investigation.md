@@ -344,9 +344,8 @@ Allow an optional applicability tag on a grounding heading. A reader
 opening a design subject that declares reliance on the grounding
 could discover the qualifications at the point of use. For example,
 compare the Codex transcript source choice with the circumstances
-of the comparison that informed it. Settle the precise lookup and
-relationship behaviour before implementation. Missing tags give no
-assurance of universal applicability.
+of the comparison that informed it. Missing tags give no assurance
+of universal applicability.
 
 Keep relevant dates, versions and revisions in the explanation.
 A single last verification date could mislead when parts of a subject
@@ -359,6 +358,34 @@ identities and exploration capabilities. Keep specialised semantic
 declarations specific to built-in registers. Existing directory registers
 give each entry an anchor carrying further registers. A nested area
 has a different purpose and stays within the register's original anchor.
+
+#### Q990–994 · Bring the limits of a finding to its uses
+
+Extend the `relies-on` declaration in [recording](recording.md) to
+grounding subjects at either end. A finding can supply a premise
+for another finding. If a comparison assumes that two instruments
+use the same clock, correcting the clock evidence can invalidate
+the comparison while leaving the original readings intact.
+
+For individual consultation include the title and full citation of
+each directly relied-upon grounding subject. Beneath it show the titles
+of its `tag:applicability` headings, if any. Choose titles that help
+readers recognise a relevant difference. Open the complete subject to
+learn what that difference implies.
+
+Give investigators the same context in partitions containing the
+accounts. Within an assignment present shared grounding details once
+and preserve which entries declared each reliance. A reader assigned
+just one of the uses still needs the context in that assignment.
+
+Stop automatic delivery at direct reliance. A second link might
+explain a different part of the intermediate subject. Following every
+path can overwhelm readers and suggest dependencies nobody asserted.
+During migration of our design and grounding registers look for cases
+where a reader would miss a consequential qualification or receive
+too much unrelated context. Use real examples before extending reach.
+See `design@knowledge@direct-reliance` for the different questions
+a reader can ask of the same declaration.
 
 ### Candidate investigator brief
 

@@ -581,6 +581,29 @@ can repeat the pointer without explaining the reasoning. Check whether
 the reader can recognise the connection and explain it where needed.
 The model's reading of the current form is in `design@model@relies-on-list`.
 
+#### How the reader’s question changes what to follow
+
+| Use | Reader’s question | How reliance helps |
+| --- | --- | --- |
+| Discovery | What knowledge exists that could matter to this work? | Start with a familiar application and follow its premises to other uses. |
+| Contextual delivery | What additional knowledge should accompany the explanation I am reading? | Draw attention to conditions on the findings the argument uses directly. |
+| Impact analysis | What other knowledge might need reconsideration if this finding changes? | Start with the finding and examine the arguments that rely on it. |
+
+Consider the comparison in `path@transcript@docs/grounding/codex-history.md`.
+In the installation examined, listing threads missed children that
+could be read by identifier. Someone choosing how to discover children
+needs to know which installation and queries the comparison covered.
+Someone discovering a new listing capability needs to find the
+arguments for other ways of locating children. The original observation
+can remain accurate even when those arguments deserve another look.
+
+A declaration should express the dependence the author understands.
+Which links to follow depends on the reader's question. A reader
+investigating impact may need to pursue several steps, examining at
+each step whether the affected conclusion supplies the next premise.
+Presenting every reachable condition alongside an explanation would
+suggest that the author relied on all of them.
+
 #### When the route leads back to the starting point
 
 A cycle is a reason to question how the account was written. Try stating
