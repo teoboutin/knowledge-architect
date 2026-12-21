@@ -346,6 +346,35 @@ useful. Revisit the tradeoff if a growing context or repeated compaction
 disrupts design. The cost of the earlier experiment is still uncertain.
 See `issue@methodology@cost-of-implementation-delegation`.
 
+### Which operations should share an abstraction? `##function-boundaries`
+
+#### Similar code can express independent knowledge
+
+A display threshold and an instrument's detection limit can coincide.
+Sharing one threshold then makes a presentation change capable of
+altering the interpretation of archived measurements. The opposite
+failure occurs when each renderer independently decides what counts
+as missing. A change to one can leave two accounts of the same
+measurement. Ask which answers must agree and try changing the
+premise behind each one. Independent policies can still share a
+mechanism such as converting units.
+
+#### What does the reader have to reconstruct?
+
+Two requests can affect a function because it coordinates their
+results. Ask what a maintainer changing one must understand about
+the other. Hiding a measurement rule in a renderer can defeat a
+change even when the caller reads simply. Separating every step
+can also hide the invariant a reader needs to see together.
+
+Teach extracting an operation and mentally inlining it as complementary
+experiments. An informative name, a useful contract or an independent
+way to exercise a decision can justify even a single use. A wrapper
+that repeats a comparison can add a jump without explaining anything.
+Give the architecture reviewer the same experiments. Requiring a
+defence of every local boundary would invite arguments about style
+without identifying a consequence for readers or callers.
+
 ### Identify preparation before the change `##module-split-guidelines`
 
 Group code judged together against a contract, invariant, specification

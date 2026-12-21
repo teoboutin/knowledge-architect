@@ -3,7 +3,7 @@
 Q1163–1166 settled how to recognise new choices during repairs.
 Q1179–1182 cover test selection and sensitivity. Q1183–1186 cover adverse
 conditions. Q1187–1190 cover interfaces and caller documentation.
-Q1191–1195 cover structural preparation. Next examine functions. Keep review responsibilities in view when judging what
+Q1191–1195 cover structural preparation. Q1196–1200 cover functions. Keep review responsibilities in view when judging what
 should be taught to the implementer.
 
 ## 1. When a repair becomes new work
@@ -326,7 +326,13 @@ the split and preparation advice and moved general guidance outside
 the section about moves. The reader also showed how probing a stale
 path or missing a re-export can make a compile failure misleading.
 
-### Functions · leads for discussion
+### Q1196–1200 · Functions and shared knowledge
+
+Implementation and Architecture review now try independent changes
+and compare extraction with inlining. The report example in the
+architecture reference illustrates choosing a level of detail.
+See `design@methodology@function-boundaries` for the distinction
+between a shared rule and coincidentally similar operations.
 
 At v0.12.0 compare the installed code shape reviewer and the development
 design subject on one reason to change. Its useful question was whether

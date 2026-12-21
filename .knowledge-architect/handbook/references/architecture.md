@@ -93,6 +93,32 @@ many intervals, determine coverage for one interval, then combine
 those outcomes to identify gaps. Let each renderer choose how to
 show a gap. Keep the decision about whether one exists in the logic.
 
+### At what level should the caller describe the work?
+
+Imagine the report routine grew to read like this, in pseudocode.
+
+    observations = read_log(path)
+    events = []
+    for event in observations:
+        if event.attempt == requested_attempt:
+            events.append(event)
+    delivery = interpret_sequence(events)
+    display(delivery)
+
+While following the report, readers now have to infer that the loop
+selects one attempt and keeps its events in order. Try replacing the
+loop and interpretation with the call to `assess_delivery` above.
+The caller now explains the report in three steps. Someone verifying
+the decision can give the assessment events from interleaved attempts
+without reading a file.
+
+Now try extracting `event.attempt == requested_attempt` into a helper
+called `attempt_equals`. What does the name tell you that the comparison
+didn't? If attempt numbers can repeat across sessions, however,
+deciding whether an event belongs to this attempt needs a rule about
+identity. A named operation that applies that rule can help even if
+only this loop calls it. Test it with two sessions using the same number.
+
 ### What can the representation guarantee?
 
 Look for combinations with no sensible meaning. If only a finished attempt
