@@ -58,6 +58,34 @@ complete reading remains useful for changing a classification across
 the entire record. Split very large subjects along reader questions
 and check interactions across the split.
 
+#### Why challenge the selection separately?
+
+An argument that nobody else uses an interface can look particularly
+strong after careful examination of all the users someone identified.
+The most consequential error may have occurred when deciding who
+counted as a user. Giving a second investigator the same list up front
+can direct attention to the same places.
+
+Share the proposed change and its operating conditions. Let the reader
+choose starting points independently, then compare what the searches
+reached. Withholding the selection is a precaution against anchoring.
+A reader who already knows the plan can still find omissions but
+cannot give us that fresh start.
+
+A broad title scan uncovered useful leads in a historical trial in
+`grounding@methodology@record-search-coverage`. The trial gives us
+no comparison of the two briefing orders. A dependency
+incidental to a subject can be invisible in its title. Teach readers
+to follow actual uses and try different vocabulary too.
+
+Raise the question in design while it can change the alternatives,
+and at plan finalisation because the commitments may have expanded
+since the original search. The difference lies in what the caller
+asks and when the reader sees earlier results. The investigator uses
+the same techniques, authority and reporting standards. A dedicated
+role would split their maintenance and could suggest an extra dispatch
+even where a reader can explore first and then examine the plan.
+
 ### How far should an investigation test its answer? `##testing-an-answer`
 
 A convincing first explanation can fit the example and still mislead

@@ -62,6 +62,14 @@ Verify it against the real code before relying on it.
 
 ## Examine the plan while it can change
 
+Before finalising a plan, compare its actual commitments with the
+questions investigated along the way. A plan to change an exporter
+may now include retiring the old format. If the sequence depends on
+having found every consumer, consider an [independent challenge](handbook:methods/investigate.md)
+to that selection while you can still change the migration.
+Give the reader the proposed change before showing them the plan's
+list of consumers.
+
 For a substantial discussion, two independent readings answer different
 questions.
 
