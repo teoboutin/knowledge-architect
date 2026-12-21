@@ -56,9 +56,29 @@ policy even when working alone. The examples are reasoning exercises.
 ### Method selection after Q1166
 
 The catalogue now names external investigation, repairs and plan
-retirement. Discuss whether every documentation edit needs Implementation,
+retirement. The review raised whether every documentation edit needs Implementation,
 which assignments need Author, whether intermediate readings need
 Contribute and where to cue transcript review after design.
+
+### Q1167–1171 · Which activity does the edit involve?
+
+Implementation covers engineering changes. A documentation edit alone
+uses Recording even inside code. Keep in-code guidance available to
+implementers. Separate integration from intermediate review and standing
+instructions from one-off assignments. Mention issues in Recording and
+transcript review at the conclusion of Design. Revisit reference
+descriptions by testing what someone could recognise before learning
+the technique. See `design@methodology@method-occasions`.
+
+The [review of the revised catalogue](material/implementation/occasions.md)
+tried documentation, worker assignments and integration. We distinguished
+changing a runnable assertion from checking displayed help, pointed
+from Contribute to repair guidance and clarified the route for handing
+over implementation. Six reference descriptions now name occasions
+for consultation. No released edition of this catalogue needs migration.
+When attaching project additions, check which readers will actually
+open the method. Here Recording supplies a check of published text
+even for someone who never opens the Rust addition.
 
 ### Earlier draft of the transition into a repair
 
@@ -283,7 +303,6 @@ every message.
 
 ### Suggested discussion order
 
-- I1. Check the method triggers against the work they actually guide.
 - I2. Try the selection example and the hidden guard. How much reasoning
   should be in the method before consulting the oracle reference?
 - I3. Try a change used by another crate but never released. Which

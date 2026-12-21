@@ -5,6 +5,11 @@ discovered after review can change the very behaviour a reviewer examined.
 For [intermediate reviews](../methods/review.md), tell the reader
 which parts are ready and what remains open.
 
+A failed check or conflict can leave you choosing between two
+different behaviours. For a code repair, use [Implementation](../methods/implement.md)
+to examine what the change affects. Reopen [design](../methods/design.md)
+when the choice itself needs reconsideration.
+
 ## Essential responsibilities
 
 - Verify the contribution before integration. Run the applicable checks

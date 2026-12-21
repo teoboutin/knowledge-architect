@@ -220,10 +220,11 @@ risks and incomplete checks to the owner. Reviewers advise. The main
 session can resolve a concern without their agreement within its usual
 authority. Follow project integration requirements.
 
-When a finding leads to an edit, use [Implementation](../methods/implement.md)
-to distinguish the reported problem from its proposed explanation
-and remedy. Check which other methods and project standards apply
-to the work you are about to do.
+When a finding leads to an edit, distinguish the reported problem
+from its proposed explanation and remedy. Check which methods and
+project standards apply to the repair. For code changes,
+[Implementation](../methods/implement.md) shows how to follow
+the effects through other callers.
 
 Before adopting a repair, ask what new choice it introduces.
 Moving a command to the right tool might require exporting a library

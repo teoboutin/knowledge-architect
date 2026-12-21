@@ -225,10 +225,11 @@ session can resolve a concern without their agreement within its usual
 authority. Follow project integration requirements.
 
 %% See `design@methodology@repair-decisions`.
-When a finding leads to an edit, use [Implementation](handbook:methods/implement.md)
-to distinguish the reported problem from its proposed explanation
-and remedy. Check which other methods and project standards apply
-to the work you are about to do.
+When a finding leads to an edit, distinguish the reported problem
+from its proposed explanation and remedy. Check which methods and
+project standards apply to the repair. For code changes,
+[Implementation](handbook:methods/implement.md) shows how to follow
+the effects through other callers.
 
 %% See `design@methodology@record-searched-before-the-work`.
 Before adopting a repair, ask what new choice it introduces.
