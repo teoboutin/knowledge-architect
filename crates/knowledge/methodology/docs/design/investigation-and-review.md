@@ -756,6 +756,15 @@ overstated approval, consequential actions left unexplained and useful
 knowledge lost. Quoting an approval verbatim can still attribute the
 agent's reasoning to the owner.
 
+#### When only the conversation can reveal a discrepancy
+
+A technically coherent account can omit the condition under which
+the owner accepted a choice. Even if the record is the whole result,
+someone independent needs to compare it with the design discussion.
+A clarification that locates evidence may settle no design question.
+Base the obligation on what the exchange decided or explored together,
+regardless of the number of messages or files changed.
+
 For long work inspect bounded parts while the discussion and evidence
 remain available. Reconcile later changes and unresolved gaps before
 integration. One reader asked to reconstruct a long refactor at the

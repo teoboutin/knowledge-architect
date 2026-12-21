@@ -131,6 +131,21 @@ actions and let the investigation determine how much work is warranted.
 An investigation can also end in an explanation alone. A surprising or
 costly result can call for recording even then.
 
+#### What does it cost to recognise a small change?
+
+A shortcut for apparently small changes would ask a newcomer to
+recognise the consequences before learning where to look for them.
+We accept the initial reading cost even when investigation confirms
+a trivial repair. The owner reports that routinely loading substantial
+instructions worked well in earlier Claude sessions. That experience
+supports trying this scope here, with no assurance about other readers.
+
+Evaluate the cumulative cost separately from whether a reader receives
+one chapter intact. A session can have ample space and still lose the
+middle of a tool result. After compaction a summary can retain the
+decision while losing the example that shows when to reopen it.
+Restore missing methods and reuse complete current readings.
+
 ### How does someone recognise which chapter to open? `##method-occasions`
 
 #### Describe the situation before the reader knows the technique

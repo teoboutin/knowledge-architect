@@ -31,7 +31,7 @@ of commits and branches. Q1151–1154 cover temporary
 behaviour in Planning and Implementation. Q1155–1158 cover handoff
 and resuming planned work. Q1159–1162 cover retirement. Q1163–1166 cover
 repairs in [Implementation](implementation.md). Q1167–1171 cover method selection.
-Q1172–1174 introduce [managed review of committed work](managed-review.md).
+Q1172–1178 cover [managed review of committed work](managed-review.md).
 Next consider verification.
 
 Q956–1009 establish the
