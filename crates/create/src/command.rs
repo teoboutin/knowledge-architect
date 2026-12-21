@@ -459,7 +459,7 @@ fn owed_documents(
             Shape::Heading => out.push((home.file, text, Some(home.readme))),
             // An empty register of files, directories or plans needs no directory and no
             // introduction; an item lives inside a plan's documents and has no home of its own.
-            Shape::File | Shape::Directory | Shape::Plan | Shape::Section => {}
+            Shape::Subject | Shape::File | Shape::Directory | Shape::Plan | Shape::Section => {}
         }
     }
     let mut seen = std::collections::HashSet::new();

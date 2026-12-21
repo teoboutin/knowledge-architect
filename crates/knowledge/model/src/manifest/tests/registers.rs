@@ -652,7 +652,7 @@ fn each_register_complaint_names_its_own_repair() {
                 register: note(),
                 shape: Some("list".to_string()),
             },
-            "set shape to `heading`, `file` or `directory`",
+            "set shape to `subject`, `heading`, `file` or `directory`",
         ),
         (
             format!("{scope}shape = \"heading\"\nlevel = 3\nsections = [\"A\"]\n"),
@@ -869,5 +869,35 @@ fn an_opt_in_register_is_carried_by_the_components_it_names() {
     ] {
         let w = kinds(&declaring(table));
         assert!(w.contains(&complaint), "{complaint:?}: {w:?}");
+    }
+}
+
+#[test]
+fn a_subject_register_claims_its_area_kind_only_when_declared() {
+    let custom = "[registers.research]\nscope = 'component'\nshape = 'subject'\n";
+    let conflicting = "[registers.research-area]\nscope = 'component'\nshape = 'file'\n";
+    assert!(with_widget(conflicting)
+        .registers()
+        .by_name("research-area")
+        .is_some());
+    for tables in [
+        format!("{custom}{conflicting}"),
+        format!("{conflicting}{custom}"),
+    ] {
+        let m = with_widget(&tables);
+        assert!(kinds(&m).contains(&ManifestFinding::AreaKindCollision {
+            name: "research-area".into()
+        }));
+        assert!(m.registers().by_name("research-area").is_none());
+        assert_eq!(
+            m.registers().area_register("research-area").unwrap().name,
+            "research"
+        );
+    }
+    for field in ["level = 2", "sections = ['A']", "metadata.x.values = ['v']"] {
+        let m = with_widget(&format!("{custom}{field}\n"));
+        assert!(kinds(&m).contains(&ManifestFinding::SubjectFields {
+            register: "research".into()
+        }));
     }
 }

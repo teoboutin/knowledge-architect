@@ -65,6 +65,7 @@ mod partition;
 pub use partition::{partitions, Partition};
 mod rows;
 mod show;
+mod subjects;
 
 pub use anchors::anchors;
 pub use audit::audit_inventory;

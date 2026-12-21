@@ -17,6 +17,8 @@ use std::path::{Path, PathBuf};
 pub enum Shape {
     /// Entries are headings at the register's level carrying a slug.
     Heading,
+    /// Explanations in a tree of mapped areas.
+    Subject,
     /// One file per entry with an optional introduction.
     File,
     /// One directory per entry, itself an anchor carrying further registers.
@@ -117,6 +119,12 @@ impl Registers {
     /// The register whose kind word is `name`, or `None` where no register has it.
     pub fn by_name(&self, name: &str) -> Option<&Register> {
         self.entries.iter().find(|r| r.name == name)
+    }
+
+    /// The subject register whose areas use this citation kind.
+    pub fn area_register(&self, kind: &str) -> Option<&Register> {
+        self.by_name(kind.strip_suffix("-area")?)
+            .filter(|r| r.shape == Shape::Subject)
     }
 
     /// Every register a declaration may name, as a finding lists them: all but the plan
@@ -346,6 +354,26 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
         taken.push((register.name.clone(), register.dir.clone()));
         true
     });
+    // Custom declarations follow built-ins in BTreeMap order, so a name
+    // always precedes its own extension regardless of source order.
+    // A real register can end in -area until another declaration
+    // needs that same name for its area citations.
+    let mut areas = std::collections::BTreeSet::new();
+    registers.entries.retain(|register| {
+        if areas.contains(&register.name) {
+            complaints.push(
+                ManifestFinding::AreaKindCollision {
+                    name: register.name.clone(),
+                }
+                .on_manifest(),
+            );
+            return false;
+        }
+        if register.shape == Shape::Subject {
+            areas.insert(format!("{}-area", register.name));
+        }
+        true
+    });
     resolve_carries(registers, complaints);
 }
 
@@ -493,6 +521,7 @@ pub(super) fn build_registers(
         };
         let shape = match decl.shape.as_deref() {
             Some("heading") => Shape::Heading,
+            Some("subject") => Shape::Subject,
             Some("file") => Shape::File,
             Some("directory") => Shape::Directory,
             other => {
@@ -503,6 +532,14 @@ pub(super) fn build_registers(
                 Shape::File
             }
         };
+        if shape == Shape::Subject
+            && (decl.level.is_some() || !decl.sections.is_empty() || !decl.metadata.is_empty())
+        {
+            complaints.push(ManifestFinding::SubjectFields {
+                register: register(),
+            });
+            continue;
+        }
         if shape == Shape::Heading && (!decl.sections.is_empty() || !decl.metadata.is_empty()) {
             complaints.push(ManifestFinding::SectionsOnHeading {
                 register: register(),
@@ -567,15 +604,15 @@ pub(super) fn build_registers(
                 });
                 None
             }
-            // A declared shape is `heading`, `file` or `directory`; `Section` is the item
-            // registers', and `Plan` the plan registers'.
+            // Subject fields were checked together above.
             (Shape::File | Shape::Section | Shape::Plan, Some(_)) => {
                 complaints.push(ManifestFinding::LevelOnFile {
                     register: register(),
                 });
                 None
             }
-            (Shape::File | Shape::Directory | Shape::Section | Shape::Plan, None) => None,
+            (Shape::Subject, _)
+            | (Shape::File | Shape::Directory | Shape::Section | Shape::Plan, None) => None,
         };
         out.push(Register {
             name: name.clone(),

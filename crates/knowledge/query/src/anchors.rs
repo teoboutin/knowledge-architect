@@ -87,7 +87,7 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
             // its first entry. A file blocking that destination is still an error.
             let dir_held = match register.shape {
                 Shape::Heading => holds_dir(&home.dir),
-                Shape::File | Shape::Directory | Shape::Plan => !listed(&home.dir),
+                Shape::Subject | Shape::File | Shape::Directory | Shape::Plan => !listed(&home.dir),
                 Shape::Section => continue,
             };
             if dir_held {

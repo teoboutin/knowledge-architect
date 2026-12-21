@@ -15,6 +15,11 @@ use crate::slashed;
 /// A finding of the entity table: a definition misplaced, malformed or made twice.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum EntityFinding {
+    /// The subject register cannot supply a coherent hierarchy.
+    SubjectStructure {
+        /// What to repair at the reported site.
+        reason: String,
+    },
     /// The spelling would make the collection impossible to cite consistently.
     InvalidDesignName {
         /// Observed identifier.
@@ -476,6 +481,10 @@ impl EntityFinding {
                 } else {
                     "place one principle or assumption marker last on a level-four heading inside a design subject".into()
                 },
+            ),
+            EntityFinding::SubjectStructure { reason } => (
+                "invalid subject register".into(),
+                reason.clone(),
             ),
             EntityFinding::UnknownTag { tag } => (
                 format!("unknown design heading tag `tag:{tag}`"),

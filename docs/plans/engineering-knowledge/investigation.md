@@ -581,8 +581,14 @@ the very opening can still denote metadata. Keep that distinction
 visible in upgrade guidance.
 
 The recursive reader described in `design@model@establish-subject-structure`
-is available on supplied documents. The manifest, checker and queries
-still use the current register layouts.
+is available on supplied documents. Custom subject registers now use
+it through the manifest, checker, individual lookup and partitions.
+Design and grounding still await the built-in switch. The CLI README
+has a worked example. A scratch project exercised the live and commit
+checks with a citation to a supporting file containing a deliberately
+broken reference. A broken reference in the subject itself failed the
+check while the subject remained readable. A missing subject identifier
+blocked that register while the goal inventory remained available.
 
 A second trial used the frozen baseline above excluding test projects.
 Move groups into child files, preserve their introductions and authored

@@ -1938,3 +1938,62 @@ fn an_old_trailing_project_path_cannot_be_consumed_as_a_description() {
     );
     assert_eq!(std::fs::read_dir(scratch.dir()).unwrap().count(), 0);
 }
+
+#[test]
+fn nested_subjects_share_context_but_leave_supporting_files_outside_the_scan() {
+    let project = Scratch::new("subjects");
+    let run = |args: &[&str], expected: i32| {
+        let (out, err, status) = klarch(project.dir(), args);
+        assert_eq!(status, expected, "{args:?}\n{out}\n{err}");
+        format!("{out}{err}")
+    };
+    run(&["init", "--docs-only", "--name", "solver"], 0);
+    let manifest = "knowledge-architect.toml";
+    let mut text = std::fs::read_to_string(project.path(manifest)).unwrap();
+    text.push_str("\n[registers.numerics]\nscope = 'component'\nshape = 'subject'\n");
+    project.write(manifest, &text);
+    run(&["check"], 0);
+    project.write(
+        "docs/numerics/flows/material/measurements.md",
+        "raw `design@solver@missing-name`",
+    );
+    assert!(run(&["check"], 1).contains("docs/numerics/README.md"));
+    project.write(
+        "docs/numerics/README.md",
+        "# Numerics\nUnits\n- `numerics-area@solver@flows`",
+    );
+    project.write(
+        "docs/numerics/flows/README.md",
+        "# Flows\nConditions\n- `numerics-area@solver@flows/time`",
+    );
+    let leaf = "docs/numerics/flows/time.md";
+    let account = "# Time\nClock\n## Step `subject:time-step`\n### Stability\nSee `path@solver@docs/numerics/flows/material/measurements.md`";
+    project.write(leaf, account);
+    project.write("use.md", "See `numerics@solver@time-step`");
+    run(&["check"], 0);
+    let lookup = ["show", "numerics@solver@time-step"];
+    let result = run(&lookup, 0);
+    for expected in ["Units", "Conditions", "Clock", "Stability", "use.md:1"] {
+        assert!(result.contains(expected), "{result}");
+    }
+    let material = run(
+        &[
+            "show",
+            "path@solver@docs/numerics/flows/material/measurements.md",
+        ],
+        0,
+    );
+    assert!(
+        material.contains("time.md:5") && !material.contains("missing-name"),
+        "{material}"
+    );
+    project.write(
+        leaf,
+        &format!("{account}\nSee `numerics@solver@unknown-name`"),
+    );
+    assert!(run(&["check"], 1).contains("unknown-name"));
+    assert!(run(&lookup, 0).contains("unknown-name"));
+    project.write(leaf, &format!("{account}\n## Missing"));
+    assert!(run(&lookup, 2).contains("time.md:6"));
+    run(&["show", "register@goal"], 0);
+}

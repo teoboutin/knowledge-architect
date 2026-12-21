@@ -46,6 +46,16 @@ inside a component belongs to the project. Index it under the root
 so the same name used in another component can be recognised as a
 collision when the project combines the registers.
 
+#### What establishes that a register exists?
+
+The files of a subject register can all be supporting material.
+The scanned documents alone would then make a populated register
+look absent and excuse a missing map. Use the same listing that
+establishes anchors in the working tree or a Git revision. Retain
+the files for path lookup even when excluding their contents from
+the scan. Limit that exclusion to material belonging to the anchor
+so a nested component can still be checked in its own right.
+
 #### What can wait for an editorial visit?
 
 A missing internal heading makes the outline less useful. It leaves

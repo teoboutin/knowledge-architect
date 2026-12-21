@@ -58,6 +58,7 @@ Versions with no category and no class: 0.1.0.
   Set `[project] legacy-records = true` to write the headings over time.
   Use `klarch migration` to find outstanding work. Remove the flag and
   run `klarch check` to verify completion.
+- New features, minor: Declare a custom `subject` register for nested areas with checked citations, shared introductions and supporting files.
 - New features, minor: Use `klarch show register@<component>@design` for the
   outline. Open an area with `design-area@<component>@<relative-name>` or a
   group with `design-group@<component>@<slug>`. Design lookups include

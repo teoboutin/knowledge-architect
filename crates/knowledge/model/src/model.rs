@@ -276,6 +276,7 @@ impl Model {
                     .is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
         });
         generated.extend(retired);
+        generated.extend(crate::entity::Anchors::of(manifest, &listing).subject_material(&listing));
         generated.extend(files.iter().filter(|f| manifest.owned(f)).cloned());
         // A plan's material leaves the walk by construction and is read for nothing; the
         // listing still holds it, so a link into it resolves.

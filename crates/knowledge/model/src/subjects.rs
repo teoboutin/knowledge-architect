@@ -146,6 +146,17 @@ pub enum Explanations {
     Custom(SubjectRegister<CustomSubject>),
 }
 
+impl Explanations {
+    /// The map opening shared by every subject, if this home exists.
+    pub fn opening(&self) -> Option<&Opening> {
+        match self {
+            Self::Design(register) => register.opening(),
+            Self::Grounding(register) => register.opening(),
+            Self::Custom(register) => register.opening(),
+        }
+    }
+}
+
 mod read;
 
 #[cfg(test)]

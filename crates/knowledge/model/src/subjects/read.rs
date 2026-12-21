@@ -181,8 +181,26 @@ impl Explanations {
         present: bool,
         documents: impl IntoIterator<Item = &'a Document>,
     ) -> SubjectInspection {
+        Self::inspect(
+            (manifest.root_name(), manifest.legacy_records()),
+            directory,
+            anchor,
+            kind,
+            present,
+            documents,
+        )
+    }
+
+    pub(crate) fn inspect<'a>(
+        (project, legacy): (&str, bool),
+        directory: &Path,
+        anchor: &str,
+        kind: &str,
+        present: bool,
+        documents: impl IntoIterator<Item = &'a Document>,
+    ) -> SubjectInspection {
         let mut validation = Validation {
-            root: manifest.root_name(),
+            root: project,
             anchor,
             kind,
             problems: Vec::new(),
@@ -228,7 +246,7 @@ impl Explanations {
         };
         let missing = validation.missing_headings;
         let design = matches!(register, Self::Design(_));
-        if !design || !manifest.legacy_records() {
+        if !design || !legacy {
             validation
                 .problems
                 .extend(missing.iter().cloned().map(|site| StructureProblem {

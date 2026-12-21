@@ -167,6 +167,63 @@ entry with no commit shows `uncommitted`; where git cannot answer the column sho
 A date never enters a generated file, per `design@check@generated-files-are-pure` — it is printed
 here and nowhere else.
 
+### Organising an explanatory register
+
+Use a subject register for explanations that readers should be able
+to find by topic or cite individually. For example, put this table in
+knowledge-architect.toml to make numerical methods available in every
+component. With `scope = "opt-in"`, attach the register to selected
+components or locations instead.
+
+```toml
+[registers.numerics]
+scope = "component"
+shape = "subject"
+```
+
+The directory can stay absent until the first contribution. In a component
+named solver, start docs/numerics/README.md with a title, an optional
+introduction and one bullet for each immediate area in reading order.
+
+```markdown
+# Numerical methods
+
+All measurements use SI units.
+
+- `numerics-area@solver@flows` covers the fluid models.
+```
+
+An area can be a file such as flows.md. To subdivide it, use a directory
+instead. Give flows/README.md the same map structure, listing its own
+children by full path, for example `numerics-area@solver@flows/time`.
+In flows/time.md write a title, any shared introduction, then subjects.
+
+```markdown
+# Time integration
+
+## Choosing a time step `subject:time-step`
+
+### Stability limits
+
+Use the smallest admissible step across the coupled regions.
+```
+
+Choose a unique identifier of two or more hyphenated words for each
+subject within the register. Give each explanation at least one internal
+heading. This layout fixes the heading levels and leaves the internal
+titles to the author. Omit level, sections, metadata and carries from
+the declaration.
+
+Try `klarch show numerics@solver@time-step` to read the subject with
+the introductions it inherits. `klarch partition numerics --bodies` gives
+each reader the relevant introductions in map order. Repair an invalid
+hierarchy before using either command. A missing citation target can
+still be investigated by reading the explanation that cites it.
+
+Keep supporting files under material/ at the register root or inside
+an area directory. Cite a file by path. Its contents stay outside
+the documentation scan.
+
 ## `generate`
 
 Regenerate the handbook, assembled changelog and extension outputs from

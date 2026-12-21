@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Handle `Shape::Subject` in exhaustive register matches
+  and the new subject layout and area collision findings in diagnostic matches.
+
 - Migration, major: Include a description when constructing a
   `Component` or `LocationDecl`. The implicit root has an empty
   description. Use `Components::outline` for containment order.

@@ -21,6 +21,8 @@
 
 #### knowledge-architect-model
 
+- major: Handle `Shape::Subject` in exhaustive register matches
+  and the new subject layout and area collision findings in diagnostic matches.
 - major: Include a description when constructing a
   `Component` or `LocationDecl`. The implicit root has an empty
   description. Use `Components::outline` for containment order.
@@ -231,6 +233,7 @@
 
 #### knowledge-architect
 
+- minor: Declare a custom `subject` register for nested areas with checked citations, shared introductions and supporting files.
 - minor: Use `klarch show register@<component>@design` for the
   outline. Open an area with `design-area@<component>@<relative-name>` or a
   group with `design-group@<component>@<slug>`. Design lookups include
