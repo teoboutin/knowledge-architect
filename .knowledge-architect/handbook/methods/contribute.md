@@ -23,6 +23,25 @@ when the choice itself needs reconsideration.
 - Confirm the outcome before retiring working material. Preserve unrelated
   work and branches that still serve a purpose.
 
+## Prepare a history others can follow
+
+Your **working history** can include frequent checkpoints. Read the
+**contribution history** as someone trying to understand why the
+changes belong together. Can they follow a refactor separately from
+the behaviour change it enables? Keep useful divisions. Where project
+rules permit a rewrite, consider regrouping changes that only make
+sense together.
+
+Preserve historical work documents through integration. A plan and
+its reports can disappear if you combine the commits that introduced
+and retired them. Comparing the final trees would miss that loss.
+
+Before giving up the original history, try retrieving those documents
+from the proposed history. Follow the pointers given to reviewers and
+successors. Update handoffs if the revisions they name will disappear.
+If the integration procedure itself squashes commits, arrange for
+the documents to survive first. See [retiring a plan](../methods/plan.md).
+
 ## Prepare against origin/main
 
 Follow the Git section of .knowledge-architect/guide.md. Fetch origin/main

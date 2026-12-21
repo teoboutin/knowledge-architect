@@ -119,19 +119,22 @@ historical locators and distinguished intake analyses from original
 reports. Design notes now identify the superseded example. Design
 explains why a question form can prematurely narrow the alternatives.
 
-### Questions to consider
+### Decisions on delivery and review · Q1175–1178
 
-- How explicitly should we state the responsibility for transcript
-  review after owner discussion? The earlier Q538 distinction covers
-  record-only design too. A single clarification may involve no design.
-- At the reviewed edition, Investigation, Design and Recording totalled
-  88,788 bytes. Adding Author brought the total to 119,815 bytes.
-  This first-read cost applies even to a small handbook edit. The
-  earlier review flagged it for the owner and the summary missed it.
-  Design alone opened in full in the instructions trial. Keep the
-  examples that help decide whether to involve the owner accessible
-  before that decision. Revisit the combined reading burden separately
-  from whether a particular chapter risks truncation.
+Teach working and contribution history separately. Keep detailed
+history preparation for the later Contribute discussion. Require
+independent transcript review after design discussion, including
+knowledge-only outcomes. An ordinary clarification can need none.
+
+Keep the initial reading scope. The owner accepts the cost because
+a reader cannot reliably identify small changes in advance. Revisit
+delivery after Implementation. In this session some reads were
+truncated and the main session proceeded without restoring all the
+missing passages. Full results in a transcript alone cannot establish
+what reached the reader.
+
+Leave the journal discovery repair for orchestration work. Resume
+Implementation with verification and test selection.
 
 ## Reassessment on a later commit
 

@@ -224,7 +224,8 @@ a regression test beside its fix when reading them together explains the
 defect. Put equivalence checks before a refactor when running them on the
 original helps establish what must survive.
 
-Strongly prefer usable intermediate commits, especially buildable states
+In the [contribution history](handbook:methods/contribute.md), strongly
+prefer usable intermediate commits, especially buildable states
 for investigation. Decide separately when the whole suite should pass.
 A failing reproducer before a fix can be instructive. Follow the
 [plan](handbook:methods/plan.md) and project rules for shared history and

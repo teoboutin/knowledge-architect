@@ -22,6 +22,9 @@ give back the chance to shape it.
 - Bring your own engineering judgement. Develop and challenge proposals
   from either participant. Explain the consequences and the reasons
   for your recommendation.
+- As a design discussion with the owner concludes, arrange independent
+  [transcript review](../methods/review.md). This applies even
+  when the only change is to the record.
 
 ## Which methods belong alongside design?
 
@@ -557,9 +560,7 @@ owner is unavailable, continue work that leaves the choice open.
 
 ### What did the owner understand?
 
-As a design discussion concludes, arrange independent
-[transcript review](../methods/review.md), even if the only
-result is a change to the record. A reader can catch a qualification
+A reader comparing the discussion with the result can catch a qualification
 lost from the plan or a claim about the result that the work cannot
 support. During a long discussion, give readers manageable portions
 and let them follow later corrections.

@@ -189,6 +189,14 @@ worktrees. Independent clones have independent branches, even on the
 same machine. Agree on a shared integration point with the owner before
 starting concurrent development across clones.
 
+## Preserve progress as you work
+
+Commit frequently on your working branch. A checkpoint lets you
+return to a trial or share an exact revision for review. Before
+integration, [prepare the history](.knowledge-architect/handbook/methods/contribute.md)
+so others can follow the changes. Preserve historical work documents
+through any rewrite.
+
 ## When to seek another perspective
 
 Consider [independent review](.knowledge-architect/handbook/methods/review.md) while a
