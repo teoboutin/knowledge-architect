@@ -354,7 +354,7 @@ Expose the common organisation as a custom register shape named
 Give it the shared structure, navigation, supporting files, checked
 identities and exploration capabilities. Keep specialised semantic
 declarations specific to built-in registers. Existing directory registers
-give each entry an anchor carrying further registers. A nested area
+give each entry an anchor carrying exactly one register. A nested area
 has a different purpose and stays within the register's original anchor.
 
 #### Q990–994 · Bring the limits of a finding to its uses
@@ -709,6 +709,53 @@ the game example. Which needs concerned organising explanations, and
 which required each directory to establish a separate citation anchor?
 Try that distinction against the new recursive subject register before
 deciding which mechanisms still earn their cost.
+
+#### A directory can organise documents without creating an anchor
+
+Recommend the recursive subject shape for a body of game design or
+numerical methods. With one named location for the game, adding a new
+area requires no manifest change. The same subject citation survives
+moving an explanation from movement.md to movement/feel.md. Introductions
+supply the context of both the game and the movement area.
+
+The claim during Q988 that an entry could carry several registers was
+wrong. The checker accepts only one. Two registers would claim the same
+files. The review repair at 0d4055a7a reports the owner's choice to
+keep one rather than introduce another level of directories.
+
+Three choices were intertwined in the old implementation.
+
+| Need | Evidence and consequence |
+| --- | --- |
+| Give the collection a home outside a component | A location can carry an opt-in register at its own path with `dir = "."`. A component can also opt in under docs/ since 345ee6eab. Keep placement independent of layout. |
+| Organise related explanations | Recursive areas supply navigation and an address for each area. The argument about a generated listing in `design@model@declarable-directory-register` is stale after “Retire generated register listings and allow empty homes”. |
+| Give each new directory its own identity as an anchor | A declared directory register gives each entry a separate namespace for the register it carries. The original game example used this mechanism. Would contributors actually need repeated local identifiers, paths relative to each entry or a file register with its own fields at each entry? Plans gained their own representation at 518cf47ca. |
+
+In a scratch repository, assign a subject register called game to a
+location named game-vision at game/ with the placement above. A movement
+area file and its subdivision both passed check and showed the same
+player-momentum subject. Repeat under a component-scoped directory
+register called worlds with game-vision as an entry carrying game.
+The flat example passed. The manifest accepts the combination, but
+the tree check rejects movement/ as a subdirectory of the entry even
+though show reads the nested subject. This also affects the ability
+to keep supplementary material. Resolve the combination before shipping.
+Consider retiring the directory shape before adding support for mixing
+the two. Ordinary directories, named locations, opt-in and file registers
+serve separate purposes.
+
+#### Check the repairs after the apparent decision
+
+The independent reviewer found a useful sequence. Read the
+messages of a7f7f1b39, 345ee6eab and 0d4055a7a together. The first
+added placement directly at a location. The second allowed a component
+to opt in. The review repair explains that a location could already
+place a home under the component’s docs/ once direct placement existed.
+An argument based on an earlier trial had become false during the work
+itself. The remaining reasons for attachment included fewer declarations
+and keeping the component's name in citations. Stopping at the apparent
+introduction of the feature could recover the very rationale the review
+corrected. Look for nearby repairs and later changes to the alternatives.
 
 #### What to learn for other projects
 

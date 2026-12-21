@@ -217,7 +217,8 @@ Review other findings before changing any project input.
 
 ## Registers
 
-Every component carries `design` and `issue`. During an upgrade set
+Every component carries `design`, `grounding` and `issue`. A missing
+grounding directory represents an empty register. During an upgrade set
 `legacy-records = true` in `[project]` to keep existing `rejected` and
 `tripwire` homes readable while moving arguments into the decisions they inform.
 Each home can disappear independently. Update its callers and remove obsolete
@@ -263,7 +264,7 @@ registers = ["issue", "interpretation"]
 
 [registers.interpretation]
 scope = "opt-in"               # `component` (every component carries it) or `opt-in` (those naming it)
-shape = "file"                 # `file` (one file per entry), `heading` (slugs in a home) or `directory`
+shape = "file"                 # file, heading, subject or directory
 dir = "interpretations"        # the basename of the home; defaults to the register's name
 sections = ["Rules", "Reading", "Consequences"]
 
@@ -277,26 +278,48 @@ dir = "decisions"
 level = 2                      # a heading register only: the heading level its entries sit at
 ```
 
-The next tables are a game project's: its design split by subject, one directory per subject under
-game-design/, each entry cited `game-design@<subject>@<id>`:
+Use a **subject register** for a collection of explanations. For
+example, a game team can describe the intended player experience
+independently of the components that implement it.
 
 ```toml
 [locations.gdd]
 path = "game-design"
-description = "Group game design by subject"
-registers = ["subject"]
-
-[registers.subject]
-scope = "opt-in"
-shape = "directory"            # one directory per entry, each an anchor of its own
-dir = "."                      # the home is the carrier's own directory: game-design/<subject>/
-carries = ["game-design"]      # what each entry carries, at the entry's own directory
+description = "Describe the game and intended player experience"
+registers = ["game-design"]
 
 [registers.game-design]
 scope = "opt-in"
-shape = "heading"
-level = 3
+shape = "subject"
+dir = "."
 ```
+
+Start game-design/README.md with a title. Introduce the game, then
+list its areas in reading order. For example, the following bullet
+points to movement.md or, after subdivision, movement/README.md.
+
+```markdown
+- `game-design-area@gdd@movement` covers movement and controls.
+```
+
+A leaf file has a title and level-two subjects. Each subject needs
+an identifier unique within the register at this location and at
+least one internal heading.
+
+```markdown
+# Movement
+
+## Changing direction at speed `subject:player-momentum`
+
+### Give the player time to anticipate a turn
+
+At full speed the character slides before reversing direction.
+```
+
+Try `klarch show game-design@gdd@player-momentum`. Moving this subject
+into movement/feel.md and listing that area in movement/README.md as
+`game-design-area@gdd@movement/feel` leaves the subject citation intact.
+Use material/ for supporting files.
 
 A **heading register** keeps its entries as slugged headings, in `<dir>.md` or in `<dir>/` behind
 a `README.md` that links every subdocument. It declares `level`, from 2 to 6: every heading at that
@@ -376,10 +399,10 @@ whole `<register>@<parent>@<id>`, the parent being the anchor that carries the h
 the one register `carries` names, an `opt-in` heading or file register, with its home at the
 entry's own directory: a carried heading register's README is the entry's README, which links
 every file and defines no slug. A `register` or a `path` reference to an entry's directory or to
-its README is a finding naming the entry's reference. An entry's name is refused when it is a
-kind's, a Component's, a location's or a reserved word, or when a milestone, a spec or an earlier
-entry holds it: the milestones first, then the specs, then the declared registers by name, each
-register's entries by path. The argument is `design@model@declarable-directory-register`.
+its README is a finding naming the entry's reference. Choose at least two lowercase words joined by hyphens for the entry
+name. Avoid kinds, component and location names, reserved words and
+names already taken by plans or earlier entries. Plans are considered
+first, then declared directory registers by name and their entries by path. The argument is `design@model@declarable-directory-register`.
 
 **`dir = "."` puts a register's home at its carrier's own directory**, for an `opt-in` register
 only: the location carrying it carries no other register, since every other home would sit inside
@@ -390,7 +413,7 @@ included, each keeping its home at `<component>/docs/<dir>/`, per
 `design@model@a-component-carries-what-a-project-attaches`. The game design above could sit at
 `<root>/docs/game-design/` with no location: `dir = "game-design"` and
 `components = ["<root>"]`, the root being named by `[project] name`, in place of the location and
-`dir = "."`, each subject then cited `subject@<root>@<subject>`. A name that is no Component is a finding, and so is a home at the
+`dir = "."`, each subject then cited `game-design@<root>@player-momentum`. A name that is no Component is a finding, and so is a home at the
 Component's `docs/` itself, at the root's plans directory, or at the directory of another register
 the Component carries.
 
