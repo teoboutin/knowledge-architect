@@ -33,6 +33,22 @@ resolution across registers. Readers may need the explanation itself
 to repair the reference. Keep that question separate from establishing
 local structure and from judging the argument on its merits.
 
+#### What can wait for an editorial visit?
+
+A missing internal heading makes the outline less useful. It leaves
+the identity, text and boundaries of a design subject intact. Many
+short explanations need reconsideration alongside related subjects.
+Forcing a heading during a layout change can encourage repeating the
+title just to pass the check.
+
+The recursive reader collects those sites even if another problem
+prevents consultation. The selected manifest's `legacy-records` flag
+lets design defer that repair. The reader still requires the same
+map, subject identities and section boundaries. Grounding needs
+editorial work to identify its subjects in the first place, and a
+project choosing the custom subject shape starts with that convention.
+Both require internal headings immediately.
+
 ### A tree opts into old record forms independently of its instruction layout `##record-migration-window`
 
 A project may replace its harness setup before revisiting hundreds of old arguments.

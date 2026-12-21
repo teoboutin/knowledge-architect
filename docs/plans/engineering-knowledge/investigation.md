@@ -603,10 +603,22 @@ explains in one sentence why that makes an editor's outline useful.
 These are leads for editorial review. A short passage can also
 belong in a larger subject.
 
-Settle when to require internal headings on existing short explanations
-before switching commands to this reader. The current legacy option
-exempts design from the check. A missing landmark diminishes the
-outline but leaves subject boundaries and identities intact.
+#### Q1013–1014 · Phase in internal headings on existing designs
+
+Use the single new layout throughout. With `legacy-records = true`
+allow design subjects to lack internal headings. Continue asking
+authors to provide them in new work. List the remaining sites in the
+migration inventory so contributors can improve existing outlines as
+they revisit each question. Apply every other structural check to
+these registers. Grounding and custom subject registers require
+internal headings from the outset.
+
+The recursive reader returns missing design heading sites separately
+from the result of structural validation. Repeating the baseline trial
+without probe headings under this project's manifest preserved all
+643 subject identities in reading order. Its inventory matched all
+598 sites reported by the strict reader. Wire these sites into the
+migration command when switching design over to the recursive reader.
 
 ### Candidate investigator brief
 

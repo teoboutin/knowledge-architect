@@ -4,6 +4,26 @@ use crate::Model;
 use std::path::Path;
 
 fn read(kind: &str, files: &[(&str, &str)]) -> Result<Explanations, Vec<StructureProblem>> {
+    inspect(kind, files, false).register
+}
+
+fn inspect(kind: &str, files: &[(&str, &str)], legacy: bool) -> SubjectInspection {
+    let manifest = crate::Manifest::parse(
+        Path::new("/nowhere"),
+        &format!(
+            r#"
+[project]
+name = "solver"
+checker-version = "fixture"
+legacy-records = {legacy}
+components = []
+[walk]
+skip-dirs = []
+skip-files = []
+"#
+        ),
+    )
+    .unwrap();
     let model = Model::from_documents(
         files
             .iter()
@@ -11,6 +31,7 @@ fn read(kind: &str, files: &[(&str, &str)]) -> Result<Explanations, Vec<Structur
             .collect(),
     );
     Explanations::read(
+        &manifest,
         Path::new("docs/home"),
         "solver",
         kind,
@@ -148,4 +169,46 @@ fn absence_differs_from_existing_files_without_a_map() {
         assert!(read(kind, &[]).is_ok());
         assert!(read(kind, &[("material/raw.md", "data")]).is_err());
     }
+}
+
+#[test]
+fn the_window_defers_only_design_landmarks_and_preserves_their_locations() {
+    let leaf = "# Access\n## Read `subject:read-access`\nShort account.\n## Write `subject:write-access`\n### Conditions";
+    for kind in ["design", "grounding", "methods"] {
+        let map = format!("# Map\n- `{kind}-area@solver@access`");
+        let files = [("README.md", map.as_str()), ("access.md", leaf)];
+        for legacy in [true, false] {
+            let inspection = inspect(kind, &files, legacy);
+            let site = Site {
+                file: "docs/home/access.md".into(),
+                line: 2,
+            };
+            if kind == "design" {
+                assert_eq!(
+                    inspection.missing_design_headings,
+                    std::slice::from_ref(&site)
+                );
+            } else {
+                assert!(inspection.missing_design_headings.is_empty());
+            }
+            if legacy && kind == "design" {
+                let Explanations::Design(reg) = inspection.register.unwrap() else {
+                    panic!()
+                };
+                let AreaContents::Subjects(items) = reg.areas()[0].contents() else {
+                    panic!()
+                };
+                assert_eq!(items[0].id, "read-access");
+                assert!(items[0].headings.is_empty());
+                assert_eq!(items[1].headings.len(), 1);
+            } else {
+                let problems = inspection.register.unwrap_err();
+                assert_eq!(problems.len(), 1);
+                assert_eq!(problems[0].site, site);
+            }
+        }
+    }
+    let missing_map = inspect("design", &[("access.md", leaf)], true);
+    assert!(missing_map.register.is_err());
+    assert_eq!(missing_map.missing_design_headings.len(), 1);
 }

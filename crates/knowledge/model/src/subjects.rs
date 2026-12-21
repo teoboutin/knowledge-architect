@@ -66,6 +66,16 @@ impl<S> Area<S> {
     }
 }
 
+/// Result of reading one register under the selected project's rules.
+#[derive(Debug)]
+pub struct SubjectInspection {
+    /// A valid hierarchy or all the problems that prevent using it.
+    pub register: Result<Explanations, Vec<StructureProblem>>,
+    /// Design subjects still needing an internal heading. Migration can
+    /// list these even if another error prevents using the hierarchy.
+    pub missing_design_headings: Vec<Site>,
+}
+
 /// A structural problem with an authored document or expected map.
 #[derive(Debug, PartialEq, Eq)]
 pub struct StructureProblem {

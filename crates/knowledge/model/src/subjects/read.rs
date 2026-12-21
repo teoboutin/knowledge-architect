@@ -1,7 +1,7 @@
 //! Establish structure from all observed files before consulting authored order.
 use super::{
     Area, AreaContents, Explanations, GroundingAnnotation, Landmark, Opening, StructureProblem,
-    Subject, SubjectRegister,
+    Subject, SubjectInspection, SubjectRegister,
 };
 use crate::design::{marker, sections, DesignHeading, DesignTag, Section};
 use crate::entity::{is_entity_id, is_entry_id, Site};
@@ -22,6 +22,7 @@ struct Observed<'a> {
 struct Validation {
     problems: Vec<StructureProblem>,
     identities: BTreeMap<String, Site>,
+    missing_headings: Vec<Site>,
 }
 
 fn navigation<'a>(
@@ -148,15 +149,16 @@ impl Explanations {
     /// The caller supplies only files owned by that anchor. A present directory
     /// requires a map even when it contains only supporting material.
     ///
-    /// # Errors
-    /// Collect structural problems across the register before returning.
+    /// The migration window defers only the internal heading requirement
+    /// for design. See `design@model@establish-subject-structure`.
     pub fn read<'a>(
+        manifest: &crate::Manifest,
         directory: &Path,
         anchor: &str,
         kind: &str,
         present: bool,
         documents: impl IntoIterator<Item = &'a Document>,
-    ) -> Result<Self, Vec<StructureProblem>> {
+    ) -> SubjectInspection {
         let mut validation = Validation::default();
         let mut root = Observed::default();
         let mut required = present || kind == "design";
@@ -195,10 +197,23 @@ impl Explanations {
                 .read(&mut validation, root, required),
             ),
         };
-        if validation.problems.is_empty() {
-            Ok(register)
-        } else {
-            Err(validation.problems)
+        let missing = validation.missing_headings;
+        let design = matches!(register, Self::Design(_));
+        if !design || !manifest.legacy_records() {
+            validation
+                .problems
+                .extend(missing.iter().cloned().map(|site| StructureProblem {
+                    site,
+                    reason: "give this subject an internal heading".into(),
+                }));
+        }
+        SubjectInspection {
+            register: if validation.problems.is_empty() {
+                Ok(register)
+            } else {
+                Err(validation.problems)
+            },
+            missing_design_headings: if design { missing } else { Vec::new() },
         }
     }
 }
@@ -301,7 +316,7 @@ impl<H> Reader<'_, H> {
                 .map(|next| (self.landmark)(v, site(next.line), next, &lines))
                 .collect();
             if landmarks.is_empty() {
-                v.report(&doc.rel, h.line, "give this subject an internal heading");
+                v.missing_headings.push(site(h.line));
             }
             subjects.push(Subject {
                 id: id.into(),

@@ -175,7 +175,7 @@ pub mod table {
     };
     pub use crate::subjects::{
         Area, AreaContents, CustomSubject, Explanations, GroundingAnnotation, GroundingSubject,
-        Landmark, Opening, StructureProblem, Subject, SubjectRegister,
+        Landmark, Opening, StructureProblem, Subject, SubjectInspection, SubjectRegister,
     };
 }
 
