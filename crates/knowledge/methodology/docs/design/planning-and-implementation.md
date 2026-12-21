@@ -455,6 +455,36 @@ use, including re-export paths. Revisit the boundary at adoption or
 a pin change when the intended use is unclear. See
 `grounding@methodology@compatibility-exceptions`.
 
+#### Why separate four questions?
+
+Visibility tells us who can reach an operation. Intended audience
+explains whose needs shaped it. Compatibility depends on promises
+that may cover more than the known callers. Migration responsibility
+depends on who can change each side and when. A permitted break can
+still require a diagnostic and migration instructions for people who
+cannot update their files themselves.
+
+#### Which transition does the consumer face?
+
+An adjacent commit can show an interface that no consumer ever saw.
+Starting there can create needless adapters and miss the actual
+upgrade. For example, a consumer moving from installed skills to a
+handbook needs no migration between unpublished handbook layouts.
+Use the last release for the ordinary comparison, then check for
+longer support commitments and real deployments outside releases.
+An internal adapter can still earn its cost if consumers must switch
+at different times. Identify the dependency that will end its use.
+
+#### What documentation does a caller need?
+
+An internal caller needs to know whether a failed operation left
+partial effects just as an external caller does. A contributor trying
+to write retry logic can expose the missing promise even when every
+documentation lint passes. Teach that exercise in Implementation.
+Adopters choose their own lint policies. A project choosing them
+should consider where the definitions live, as explained in
+`design@methodology@documentation-lints-asked-where-the-review-relies`.
+
 ## Verification and builds `group:verification-and-builds`
 
 ### Documentation lints follow definitions `##documentation-lints-asked-where-the-review-relies`
@@ -471,13 +501,116 @@ A specific threat or unsafe boundary may need specialist scrutiny. Here
 we forbid unsafe code. A project that allows it can require explanations
 at each block, but no lint proves the explanation correct.
 
-Distinguish a meaningful counterexample from a change that merely
-breaks the build. Testing the presence of a line in a list rarely
-adds to inspecting the generated result. A mutation helps when it
-reveals whether a test distinguishes a plausible wrong result. Escalate
-a requirement whose verification appears to require solving a much
-harder problem, such as reconstructing a legal play history from an
-arbitrary game state.
+For the choice of which failures deserve support see
+`design@methodology@adverse-conditions`. For interpreting a mutation
+see `design@methodology@testing-sensitivity`.
+
+### When does another defensive check solve the wrong problem? `##adverse-conditions`
+
+#### A valid counterexample can lead to the wrong repair
+
+The owner describes work on thaum where loading a position required
+rejecting invalid games. As the rules grew, reviewers found positions
+the loader accepted that play could never produce. Each additional
+check could exclude a real counterexample. Together they risked
+reimplementing the game backwards, without establishing that every
+accepted position had a legal history. For the uses the owner had
+in mind, driving the game forward sufficed.
+
+The owner cautions that this account may exaggerate the scale and
+would have favoured removing the feature even without the validation
+problem. They suspect both the wording of the goal and repeated
+challenges from adversarial reviewers encouraged further checks.
+This is a reason to teach reviewers to question the guarantee itself.
+It does not establish how much either factor contributed.
+
+The example separates decoding a representation, checking relationships
+within it and establishing reachability. It gives no general reason
+to abandon snapshot import. A position editor may depend on constructing
+positions without a history. A replay system may lack the information
+to reproduce a particular game. Rules can also change between
+saving and loading. A response to one failure can break a separate
+commitment to keep older files usable.
+
+#### Who bears the cost of failure?
+
+An implementer can overextend the contract by treating every possible
+input as a use to support. Dismissing an unsupported input outright
+can overlook damage to work entrusted to the program. Teach contributors
+to establish how a failure arises, what must survive it and whether
+the capability justifies the cost of those guarantees. Recovery can
+itself destroy information. The choice depends on the affected users,
+applicable obligations and what losses the project accepts.
+
+#### Give independent readers different ways to challenge the choice
+
+A correctness reviewer can find a counterexample that separates two
+guarantees. An architecture reviewer can trace why every change to
+one operation forces another to reconstruct the same rules. Both
+can reveal that the cost belongs to a promise few callers need.
+Separating a demonstrated defect from a proposal to change the promise
+lets the owner consider the latter without losing sight of the former.
+This applies the independent perspectives of `design@methodology@review-axes`.
+
+### What does a passing test tell a maintainer? `##testing-sensitivity`
+
+#### The choice of question shapes the evidence
+
+A contributor asked to demonstrate each claim can choose claims that
+are easy to demonstrate. A test for a declaration and a mutation that
+deletes it make a convincing pair even if the consumer never receives
+the declared content. The owner observed tests of incidental details
+and suspects that making mutation cheap amplified this incentive.
+We have no measure of how often that happened.
+
+Teach contributors to start with a consequential mistake. Separate
+the evidence that settles a particular edit from the protection a
+future maintainer needs. Inspecting the assembled page can settle
+today's addition. Exercising the assembly mechanism with a recognisable
+addition can protect later changes without fixing the wording in place.
+
+#### Sensitivity depends on the experiment
+
+A test can miss a defect because its driver never exercises it, the
+observation hides it or the oracle accepts it. A shared error can
+also make two computations agree. The distinction tells a developer
+where to intervene. More inputs alone cannot fix a round trip whose
+two sides share a wrong convention.
+
+A change that merely breaks the build supplies no evidence that a
+test can detect a plausible wrong result. The build probe must cover
+the targets the test run will compile.
+
+Teach targeted mutation when sensitivity is uncertain. A surviving
+mutation may expose an issue with the experiment itself. Two sessions
+missed an empty test selection despite a warning. See
+`issue@mutate@a-filter-that-matches-no-test-reads-as-survived`.
+Give readers a way to confirm selection and investigate which boundary
+owns the guarantee before deciding a check needs another test.
+
+#### A guard can hide a second boundary
+
+The retrospective on value checks while parsing (12 November 2026,
+preserved before a973e5cb5) reports that rejecting bad names in the
+command parser stopped a binary test reaching the tool's own check.
+Removing the latter survived the suite. Two reviewers spotted the
+gap. The repair exercised a name derived from PATH and a call in
+process.
+
+A test through a different caller can expose an obligation hidden
+by the first guard. Automatically pinning the inner guard with a
+private test would assume that obligation exists. It could also be
+redundant. Teach readers to locate the promise and examine ways of
+constructing the input before deciding what to protect.
+
+#### Faults and scenarios overlap in both directions
+
+One realistic input can expose several faults. Several scenarios
+can all catch the same injected fault while exercising different
+interactions. Requiring a unique mutation for each would favour
+discarding useful inputs whenever the experimenter had yet to imagine
+a fault specific to them. Keep mutation results tied to the faults
+tried. Judge coverage of intended uses separately.
 
 ### Separate maintenance and test builds `##release-maintenance-build`
 

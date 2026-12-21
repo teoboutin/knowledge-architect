@@ -14,11 +14,13 @@ The library runs the gates it is given and decides none of them, so a project wr
 beyond its list and the call that runs it: the rest is the library's, per
 `design@knowledge-architect@gates-crate`. A project adds, removes or reorders gates in the list it
 receives, so a Rust project's list is the recommended one, `design@gates@recommended-gate-list`,
-with its own edits. It removes no gate that a tool or method relies on, a condition stated where
-the project makes that choice, as `design@knowledge-architect@ask-by-reliance` asks: the clippy gate with warnings denied, which the
-documentation lints of consumer-facing crates need, and
-`clippy::undocumented_unsafe_blocks` in a crate that denies `unsafe` code rather than forbidding it,
-per setup guidance. The nearest rival, a list the library fixes, would leave no place for what is
+with its own edits. Keep the checks that project commitments depend on.
+For instance, if a project relies on Clippy with warnings denied to
+block missing documentation, removing that gate can admit changes the
+project meant to reject. The project chooses the lints and how to
+enforce them. See `design@knowledge-architect@ask-by-reliance`.
+
+The nearest rival, a list the library fixes, would leave no place for what is
 particular to one project, which `design@knowledge-architect@shared-product-scope` keeps in that
 project: a gate of one project's own is in that project's list alone until knowledge-architect's
 owner takes it in.

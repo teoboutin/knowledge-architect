@@ -1,8 +1,9 @@
 # Implementation when the evidence changes
 
 Q1163–1166 settled how to recognise new choices during repairs.
-Next try the testing example, followed by interfaces and code
-organisation. Keep review responsibilities in view when judging what
+Q1179–1182 cover test selection and sensitivity. Q1183–1186 cover adverse
+conditions. Q1187–1190 cover interfaces and caller documentation.
+Next examine code organisation. Keep review responsibilities in view when judging what
 should be taught to the implementer.
 
 ## 1. When a repair becomes new work
@@ -121,6 +122,16 @@ invoking an operating assumption.
 
 ## 2. What would distinguish a real mistake?
 
+### Q1179–1182 · Which mistakes would we notice?
+
+Use `design@methodology@testing-sensitivity` for the reasoning.
+Implementation teaches driver, observation, oracle and independence
+through byte order. The reference uses several inputs with one client
+comparison. The owner emphasised that each scenario need not expose
+a unique fault. The author of the mutations can simply have missed an
+important difference. Keep the Cargo exercise with the mutation technique.
+See Q1183–1186 below for deciding which guarantees deserve support.
+
 ### Why deleting mandatory mutation was only part of the change
 
 Compare v0.12.0 crates/agent-skills/content/skills/development/SKILL.md
@@ -189,6 +200,37 @@ original example. The historical account in 7ec5d40b9 describes
 independent reviewers finding survivors after author checks. That report covers two units of work elsewhere. A second reader
 may imagine a fault outside the author's assumptions.
 
+### Trial of the published mutation example · Q1181
+
+In a disposable Git repository create a Rust library called simulation.
+Declare a view module. Give it a hide function that passes a mutable
+boolean to revoke, which sets it to false. In the module's tests start
+with true, call hide and assert that the value is false. Name the test
+loses_visibility. Commit the source before the experiment.
+
+We tried the oracle reference command using the branch's release binary
+directly. Both versions built, with unused code warnings after mutation.
+The full name selected one passing test on the original. The same test
+failed on the visibility assertion after removing the call, giving
+a caught verdict. Changing only the exact filter to the short name
+selected zero tests twice and yielded SURVIVED. In each trial the
+source matched the committed file afterwards.
+
+This confirms the selection hazard with an actual mutation. The tiny
+example says nothing about the reliability of a real projection oracle.
+
+### Independent reading of the verification guidance
+
+The [Instructions reviewer](material/review/testing-sensitivity.md)
+tried “Choose verification by the mistakes a future change could
+introduce” in an adopter project and a test crate. Widening only
+the test command let a build error masquerade as detection. We now
+explain how to match the probe to the command. The reviewer also
+identified a lost question about escaped defects and the missing
+historical basis for examining guards. We restored both, clarified
+the scope of the Rust example and updated the open mutation issue.
+The tool still judges command status alone.
+
 ### Try an allegedly unreachable state
 
 First ask which uses need the guarantee and whether the boundary
@@ -213,6 +255,28 @@ deliberate second boundary. Adding a private test automatically would
 prejudge which explanation holds. Prefer observing the interface a real
 consumer has. If no caller needs the observation, consider a focused
 internal test before expanding the public surface.
+
+### Q1183–1186 · When a guarantee deserves reconsideration
+
+Implementation uses a configuration import to separate occurrence,
+obligations and value, then compares five possible responses. The
+game example shows how individually sound fixes can leave the central
+question unanswered. Correctness examines the promise still in force.
+Architecture traces the cost of maintaining it as the system evolves.
+See `design@methodology@adverse-conditions`.
+
+The [Instructions reviewer](material/review/adverse-conditions.md)
+examined “Question costly guarantees while protecting existing
+commitments”. The original process stopped without a report. The
+resumed reviewer repeated the interrupted experiment on a fresh
+clone. The report describes a guard that passed two suites yet
+prevented opening an older presentation. The worker's experimental
+patch and probe remain local to the operation, outside this archive.
+
+We restored detectability as a condition for refusal. Check the
+response against other promises, including older saves after rule
+changes. We also kept the owner's qualifications in the rationale
+and made the Architecture reviewer's route back to the owner explicit.
 
 ### Sometimes the property is wrong
 
@@ -257,6 +321,28 @@ than moving lines. Schedule an improvement already judged
 worthwhile. Revisit its merit if the grounds change. For a possibility
 still in doubt, keep the conditions that would make it worthwhile. No automatic split by size.
 
+### Q1187–1190 · What does the consumer rely on?
+
+Implementation introduces the four questions in
+`design@methodology@consumer-interface-argued-from-goals`. The
+architecture reference carries the Rust re-export example. Use the
+last release as the starting point for upgrades and changelogs, account
+for other users, and prefer changing internal callers together.
+Try writing a caller from the documented contract. We kept workspace
+lint selection local and corrected its rationale.
+
+The [Instructions reviewer](material/review/consumer-interfaces.md)
+tried “Identify the consumer upgrade path and document what callers
+can rely on” against our model crate. When reviewing the changelogs,
+check migration claims involving DesignRegister, DesignHeading and
+DesignSubject against v0.12.0. Distinguish changes affecting previously
+released interfaces from changes only to these newer types.
+
+We corrected the remaining lint rationale for the binary maintenance
+tool and the gates example. Recording reaches a changelog-only editor.
+Implementation now explains when a permitted break can call for
+diagnostics and migration instructions.
+
 ### At an interface change
 
 Separate visibility, intended users, compatibility promises and who
@@ -283,14 +369,13 @@ the reason near the code where needed. See
 temporary restrictions, including those with no issue. Distinguish the caller's current
 contract from the hoped-for extension.
 
-### What needs separate reconciliation
+### Study findings before Q1190
 
 At the study revision docs/design/build-and-tests.md under documentation
 lints says setup requires these lints on certain consumer crates. The
 shipped setup reference does not make that demand. We can retain a
 local lint policy and teach useful caller documentation irrespective of
-whether we recommend the lint to adopters. Repair the claim when
-reconciling the design account. Avoid reinstating an instruction solely
+whether we recommend the lint to adopters. Q1190 corrected that claim. Avoid reinstating an instruction solely
 to make an old rationale true.
 
 Q461–465 separated preserving progress, presenting changes for review and

@@ -43,4 +43,21 @@ the transition separately. A worthwhile improvement can wait. If it
 can, tell the caller what makes it worth preserving as an opportunity
 issue and what future work might make it timely.
 
+%% See `design@methodology@adverse-conditions`.
+## What drives the accumulation of special cases?
+
+Follow a recent change through both the ordinary operation and the
+checks that protect it. For example, does every new game rule also
+require the loader to recognise which positions that rule makes
+possible? Look for a disagreement the two implementations could develop.
+
+Recover the use that requires this work. Try satisfying it through
+another interface, such as replaying moves. Which real callers would
+lose an operation they need? Explain whether the cost follows from
+the guarantee itself or from the chosen representation. A long list
+of checks alone gives little reason to weaken a promise. If maintaining
+the capability threatens another important use or its costs seem to
+outweigh its benefits, explain the tradeoff to the caller for discussion with
+the owner.
+
 {{fragment:findings}}

@@ -39,12 +39,19 @@ what remains unknown about the rest.
 
 ## Does the requirement serve the use?
 
-If fulfilling a requirement seems infeasible or counterproductive,
-show the conflict for the owner. For example, accepting a saved state
-might require proving that some sequence of valid operations could
-have produced it. What would that cost? What does the caller actually
-need to trust? Establish separately whether the implementation meets
-the requirement in force.
+When a repair adds another guard, try a nearby case that passes
+all the guards. Which guarantee does the caller still lack? For a
+game loader, a consistent position might still be unreachable through
+legal play. Show which promise the example violates. If the input
+itself falls outside supported use, check what the failure does to
+existing work the caller expects to keep.
+
+If a requirement appears infeasible or counterproductive, show the
+conflict even on the first attempt. If successive repairs leave the
+same guarantee in doubt, explain why
+another check might still fall short. Report any defect against the
+current commitment separately from reasons to reconsider that
+commitment with the owner.
 
 ## Your responsibility as a reviewer
 

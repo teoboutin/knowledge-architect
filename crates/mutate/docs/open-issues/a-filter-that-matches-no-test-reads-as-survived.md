@@ -5,8 +5,10 @@ kind: defect
 
 `cargo x mutate` runs a command and reads its exit code alone. A test filter that names no test, by
 a wrong module path, runs nothing and exits 0, so the baseline passes and the mutated run reads as
-`SURVIVED`: a false record that a test does not discriminate. The development guidance warns of it;
-two sessions read the warning and met it.
+`SURVIVED`: a false record that a test does not discriminate. Two sessions encountered this despite a
+warning in the development skill then in use. The handbook reference
+on test oracles now shows how to verify selection manually. Revisit
+that advice when improving the verdict.
 
 ## Context
 
@@ -31,8 +33,7 @@ Instances:
 - the session on the primer's import line, 2026-11-11, its project file: the same slip, noted as no
   finding and corrected by the session.
 
-Ruled out: a lapse. The instruction says what to look for and gives no check, and both sessions
-read it.
+The earlier instruction named the risk without showing how to check the selection.
 
 The shapes:
 

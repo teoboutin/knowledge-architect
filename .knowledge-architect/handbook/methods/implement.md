@@ -63,12 +63,65 @@ the reader now has to follow more jumps to understand one invariant.
 | Which project-wide constraints matter? | Goals, principles and assumptions |
 | How did it evolve? | History |
 
-Check the [interface and migration](../references/architecture.md)
-from the consumer's side, including old files, commands and callers outside
-the tree. Change both sides together where practical. For temporary
-adapters identify what will allow removal.
+## Who relies on this interface?
 
-### Leave a route from the code to its reasons
+Suppose a helper becomes public so a second crate can call it.
+Before preserving the old signature or removing it, separate four
+questions. Try them on commands and file formats too.
+
+| Concept | Question | Where to look |
+| --- | --- | --- |
+| Visibility | Who can reach it? | Follow imports, re-exports and examples through the paths available to consumers. |
+| Intended audience | Who is it for? | Compare the project goals, published documentation and actual callers. |
+| Compatibility | What must keep working, and for how long? | Check the project's versioning policy, promises about behaviour and support for stored data. |
+| Migration responsibility | Who can update each side, and when? | Identify who controls callers, deployments and existing files. Can they change together? |
+
+A search of the workspace can miss external callers. A project may
+promise compatibility for every public item. Check that policy even
+if the only callers you find are internal. See the
+[architecture reference](../references/architecture.md) for a Rust re-export
+and two different decisions about supporting old files.
+
+### Which version will people upgrade from?
+
+Compare the proposed result with the last released version when
+assessing migration and writing the changelog. Check earlier supported
+versions too. Look for actual deployments of unreleased builds and
+commitments made before release.
+
+Suppose a format changed twice between releases, from A to B to C.
+A comparison with the previous commit might suggest writing a B reader
+and miss the people still using A. Try a file produced by the released
+writer. If B existed only in disposable experiments and nobody relies
+on it, leave it out of the upgrade instructions. For a first release,
+check what early users already have.
+
+Use the actual commitment to choose a response. Preserve access for
+the promised period. If a break is permitted, a diagnostic that
+identifies the old format and instructions for migrating the files
+may suffice. Try the migration on a copy. Bring potential data loss
+or an unclear promise to the owner before committing to that route.
+
+### Who can change together?
+
+Normally update an internal helper and its callers together. If two
+subsystems must migrate independently, a temporary adapter can let
+one switch first. Explain who still needs it and what will let you
+remove it. Check the last caller and any stored data before retiring it.
+
+### Could someone use the operation from its documentation?
+
+Try writing a caller without looking at the implementation. What
+inputs can it supply? Which state changes can it rely on? Where
+could the operation fail or panic? After failure, what remains usable?
+
+For instance, an import can return an error after writing some rows.
+Could a caller safely retry the same file? Explain the behaviour the
+caller needs to handle, then check it against an actual failure.
+Use these questions to find gaps. A short contract can answer several
+at once.
+
+## Leave a route from the code to its reasons
 
 Look for places where someone could simplify away behaviour the
 project needs. Explain the local danger beside the code. If a design
@@ -179,31 +232,139 @@ before removing the guard.
 
 ## Choose verification for a purpose
 
-Ask what could go wrong under supported conditions and what would
-distinguish that mistake from a correct result. Prefer excluding invalid
-states by construction where practical. Otherwise look for an observable
-violation and choose executions that could expose it.
+### What would a future edit put at risk?
 
-Inspecting a new catalog row and its assembled output can settle a
-particular edit. A test repeating the row adds little. A test that would
-catch a class of omitted entries across future changes may earn its cost.
-Use existing checks where they establish the property. When adding a test,
-check that it reaches the relevant path and fails for the intended reason
-on a plausible defect. See [test oracles](../references/oracles.md)
-for reusable checks, independent comparisons and targeted mutation.
+Start with a mistake that matters under the conditions the project
+supports. Who would notice it, and how? Consider whether the design
+can rule it out by construction. Look at what existing checks would
+already catch.
 
-Distinguish the driver that exercises the behaviour from the oracle that
-recognizes a mistake. When a defect escapes, did the tests reach the
-situation? If they did, why did they accept the result?
+| Question | Example |
+| --- | --- |
+| What would settle today's question? | To check that you added a catalogue entry, inspect the declaration and open the page where the reader should see it. |
+| What should we protect through future changes? | An edit to the assembler could drop every project addition. Try generating a page with a distinctive addition and checking that it reaches the intended reader. |
 
-For adverse conditions consider supporting, recovering, refusing, accepting
-a limitation or removing the capability. Which promises still apply and
-what could the user lose? Distinguish disposable state from entrusted work. Check what
-the underlying tool itself guarantees. Public visibility alone establishes
-no security promise. When fixes accumulate at a boundary, ask whether
-the disputed condition arises in intended use and whether the capability
-earns the cost. For instance, accepting arbitrary snapshots might require
-reconstructing a history that callers could have supplied directly. Bring a doubtful goal to the owner.
+Imagine the next contributor changing the implementation without
+remembering today's discussion. What should they be free to change?
+A test that repeats the spelling of a declaration can resist a harmless
+rename while missing a defect in the assembler.
+
+### Could the test pass with the mistake present?
+
+Suppose a file format specifies that the high byte of a two-byte
+integer comes first. You write a value and read it back successfully.
+Could another program still misread the file?
+
+| Concept | Question | Try it on this test |
+| --- | --- | --- |
+| Driver | What exercises the behaviour? | Write the value 258. Its bytes differ, so reversing them can change the result. |
+| Observation | What do we examine? | Inspect the bytes delivered to the other program. Reading only the decoded value hides their order. |
+| Oracle | How do we recognise a mistake? | Expect hexadecimal bytes 01 then 02, as required by the format. |
+| Independence | Which error could affect both answers? | A writer and reader using the same wrong byte order can agree. Derive the expected bytes directly from the specification. |
+
+When a reported defect escaped a passing suite, use the same questions
+in reverse. Did any test exercise the failing situation? If so, why
+did it accept the result? Adding the reported input alone can leave
+the original blind spot intact.
+
+When adding a test, check that it reaches the relevant path and
+would fail for the intended reason. Try a known bad result if you
+can supply one directly. When you doubt whether the test would
+notice a mistake inside the implementation, try introducing that
+mistake temporarily. This is **targeted mutation**.
+
+If the test still passes, investigate before adding another test.
+Did the intended test run? Did the change affect anything a caller
+relies on? Another test may already catch it. Several useful scenarios
+can detect the same fault. Keep inputs for the situations they exercise
+even when you cannot name a mutation unique to each one.
+
+See [test oracles](../references/oracles.md) for reusing a check
+across scenarios, running a mutation and interpreting the result.
+
+### What makes a failure unreachable?
+
+Suppose a command rejects invalid names before calling a library.
+Removing the library's own check leaves the command tests passing.
+What would make it safe to remove that check?
+
+| Explanation | What to investigate |
+| --- | --- |
+| The type can hold only valid names. | Check construction routes, including deserialisation. Can any of them bypass validation? |
+| The command rejects invalid names. | Look for other entry points. Could another program call the library directly? |
+| All current callers supply valid names. | Check what the library promises future callers. Who must validate the input? |
+
+If the library promises to reject bad names independently, exercise
+it directly. If construction already guarantees validity, check the
+conversions responsible for that guarantee. A passing command test
+alone cannot tell you which boundary needs protection.
+
+## Which adverse conditions deserve support?
+
+Suppose an import fails on a malformed configuration. Before adding
+a recovery path or dismissing the problem, separate three questions.
+
+| Question | What to investigate |
+| --- | --- |
+| Can this happen? | Trace where the file comes from. Could an interrupted save leave a partial file during ordinary use? |
+| What must still hold? | Check the project's promises and applicable standards. Who could lose what? Follow the failure through cleanup and the next attempt. |
+| Is the capability worth providing on these terms? | Find out who needs automatic recovery. Could someone choose a known good copy instead? What would they lose? |
+
+A project may decline to read a malformed file and still owe the user
+preservation of the last valid configuration. Try the failing import
+with existing work present. Distinguish disposable state from data
+entrusted to the program. Check what any underlying tools guarantee
+and what the project promises beyond that.
+
+### Choose a response
+
+Several responses can apply to the same failure. Try each promising
+response against other commitments. For example, would a stricter
+check reject files the project promises users they can still open?
+
+| Response | When it helps | Example |
+| --- | --- | --- |
+| Support | The situation belongs to intended use. | Read a documented older format. |
+| Recover | You can establish a trustworthy way forward. | Offer to restore a verified backup and explain which edits would be lost. |
+| Refuse | You can recognise the condition and continuing would put a guarantee at risk. | Reject an incomplete import before replacing the active configuration. |
+| Accept a limitation | The project accepts the consequences under the stated conditions. | Let an interrupted preview lose its disposable cache. |
+| Remove the capability | Another route serves the actual need at a more acceptable cost. | Drop automatic repair if users can reliably regenerate the file from its source. |
+
+Public visibility alone tells you little about the threats a project
+must address. Check who can supply inputs and what authority the
+operation exercises. Bring a consequential tradeoff or a doubtful
+commitment back to [design](../methods/design.md) with the owner.
+Keep existing commitments in force until they change.
+
+### When each repair uncovers another exception
+
+Suppose a game promises to reject invalid saved games. A reviewer
+finds a position that passes every check but could never arise in
+play. What would it take to fulfil the promise?
+
+| Guarantee | What would establish it? |
+| --- | --- |
+| Parseability | The loader can decode the file. |
+| Internal consistency | The decoded fields satisfy the required relationships, such as no two pieces sharing a square in a game that forbids stacking. |
+| Reachability | Some sequence of legal moves from a permitted starting position produces this state. |
+
+Checking another relationship can rule out the reported position
+while leaving the reachability question open. Ask what the next
+check would establish and how much of the game it would have to
+reconstruct. Would every new rule require changes to both play and
+validation?
+
+Find out who needs to load arbitrary positions. If players only need
+to resume their own games, replaying recorded moves could establish
+reachability by construction. Can you reproduce the same game?
+Consider recording random outcomes. A rules update could make an
+old move illegal or change its result. Must earlier saves still work?
+
+Check whether anyone needs to import positions without a move history.
+Show the owner which uses each alternative preserves before proposing
+a narrower promise.
+
+## Before requesting review
 
 Run applicable project checks before [independent review](../methods/review.md).
 Explain residual uncertainty, including what could not run, and verify
