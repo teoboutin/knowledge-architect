@@ -16,7 +16,7 @@ use std::process::ExitCode;
 
 use crate::check::commands::{CheckMode, Library};
 use crate::check::extension::Extension;
-use crate::model::declared::{Shape, ASSUMPTION_REGISTER};
+use crate::model::declared::Shape;
 use crate::model::table::{Anchor, Anchors};
 use crate::model::Manifest;
 use crate::model::{slashed, Judged, RenderContext, MANIFEST_NAME};
@@ -171,6 +171,12 @@ pub fn init(
                 root.display(),
                 found.display()
             ));
+        }
+    }
+    for kind in crate::model::table::DeclarationKind::ALL {
+        let path = root.join(kind.path());
+        if std::fs::symlink_metadata(&path).is_ok() {
+            return Err(format!("{} is reserved for a generated reading copy. Preserve any authored content and move it aside before initialising.", path.display()));
         }
     }
     // A repository's `.git` directory is no walk's, as a Component there is refused.
@@ -456,7 +462,7 @@ fn owed_documents(
             // A directory already there is the directory shape: its README is written where
             // missing, and the single file never, which would make a second home beside it.
             Shape::Subject if register.built_in => out.push((home.readme, text, Some(home.file))),
-            Shape::Heading if register.name == "design" || root.join(&home.dir).is_dir() => {
+            Shape::Heading if root.join(&home.dir).is_dir() => {
                 out.push((home.readme, text, Some(home.file)));
             }
             Shape::Heading => out.push((home.file, text, Some(home.readme))),
@@ -569,22 +575,6 @@ fn home_text(register: &str, anchor: &str) -> String {
         "goal" => (
             "Goals",
             format!("What {anchor} is for. No entry yet: the goals are stated with the owner."),
-        ),
-        "principle" => (
-            "Principles",
-            format!(
-                "Defeasible guidance for design decisions in {anchor}. Each \
-                 entry says why it holds, what would outweigh it, and the components it applies \
-                 to in its Applies to list. No entry yet."
-            ),
-        ),
-        ASSUMPTION_REGISTER => (
-            "Assumptions",
-            format!(
-                "Premises shared by design decisions in {anchor}. Each \
-                 entry says why it is believed, what would show it false, and the components it \
-                 applies to in its Applies to list. No entry yet."
-            ),
         ),
         "grounding" => (
             "Grounding",

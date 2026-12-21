@@ -1,8 +1,6 @@
 # knowledge-architect design: How work reaches main
 
-## 4. How work reaches main `group:4-how-work-reaches-main`
-
-### A GitHub ruleset with no bypass guards main `##main-is-guarded-by-a-ruleset`
+## A GitHub ruleset with no bypass guards main `subject:main-is-guarded-by-a-ruleset`
 
 A GitHub ruleset on main, with no bypass, the owner included, requires a pull request, the status
 check of CI on a branch up to date with main, and a linear history, and blocks force pushes and
@@ -12,7 +10,7 @@ history, with no merge commit. The rules are checked by GitHub, not by a session
 judged the tree main receives, which is what matters; a rebase-and-merge button alone, with no ruleset, leaves CI meaningless where the
 history was not already linear.
 
-### The merge waits for the latest run of the required workflow on the head to succeed, not for the exit code of `gh pr checks` `##the-merge-waits-for-a-successful-run-on-the-head`
+## The merge waits for the latest run of the required workflow on the head to succeed, not for the exit code of `gh pr checks` `subject:the-merge-waits-for-a-successful-run-on-the-head`
 
 The merge predicate of `path@agent-config@handbook-src/integration.md` checks that GitHub's head of the pull request is
 the session's `HEAD`, and reads, in `gh pr view --json statusCheckRollup`, the check named `check`
@@ -34,11 +32,9 @@ the list with no filter 11 seconds later, and in the `--commit` filter not yet a
 of the pull request, those of `platforms.yml` included, which block no merge, and counts a job that
 a condition skipped as passing, per the same file.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@one-required-context`
 
-- `design@knowledge-architect@one-required-context`
-
-### A pull request reaches main by GitHub's rebase merge, the only method enabled `##rebase-merge-alone`
+## A pull request reaches main by GitHub's rebase merge, the only method enabled `subject:rebase-merge-alone`
 
 The rebase merge gives main the branch's commits with the same trees and messages, so each commit
 the per-commit check judged, and its message, a document of the project, reach main as they were,
@@ -50,7 +46,7 @@ into one, and a merge commit breaks the linear history that
 pushed from a checkout is a direct push, which that ruleset refuses, and GitHub offers no fast-forward merge
 method.
 
-#### How can the next task start from what landed?
+### How can the next task start from what landed?
 
 GitHub advances its branch independently of our principal checkout.
 A linked worktree starting from local main can miss changes to code,
@@ -66,11 +62,9 @@ The branch name alone cannot tell us whether someone added further
 work. Keep these checks with the hosted procedure in
 `path@agent-config@handbook-src/integration.md`.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@main-is-guarded-by-a-ruleset`
 
-- `design@knowledge-architect@main-is-guarded-by-a-ruleset`
-
-### One job of one workflow, on Linux, reports the one status check the ruleset requires `##one-required-context`
+## One job of one workflow, on Linux, reports the one status check the ruleset requires `subject:one-required-context`
 
 In `path@knowledge-architect@.github/workflows/ci.yml` one job, `check`, runs the gates step on
 `ubuntu-latest`, and the ruleset of `design@knowledge-architect@main-is-guarded-by-a-ruleset`
@@ -90,11 +84,9 @@ ruleset set to the composed name, puts what the workflow names in a setting of G
 changes in step with the workflow. The pull request that changes it reports none of the contexts
 required before it that it removes, so the old setting refuses it.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@main-is-guarded-by-a-ruleset`
 
-- `design@knowledge-architect@main-is-guarded-by-a-ruleset`
-
-### Linux, the system the project is developed on, alone blocks a merge `##blocking-jobs`
+## Linux, the system the project is developed on, alone blocks a merge `subject:blocking-jobs`
 
 The required workflow, `path@knowledge-architect@.github/workflows/ci.yml`, runs the gates on Linux,
 and its run is the merge's verdict, per `design@knowledge-architect@one-required-context`; a
@@ -121,11 +113,9 @@ the commit "[plans, knowledge-architect, agent-skills, xtask] A spec: CI runs on
 opened when the work is ready, Linux alone blocks a merge, and a release waits for the three
 systems" re-takes.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@release-platform-check`
 
-- `design@knowledge-architect@release-platform-check`
-
-### Windows and macOS run the gates on every pull request, in a workflow that blocks no merge `##other-systems-on-each-pull-request`
+## Windows and macOS run the gates on every pull request, in a workflow that blocks no merge `subject:other-systems-on-each-pull-request`
 
 `path@knowledge-architect@.github/workflows/platforms.yml` runs on the same events as `ci.yml` and
 calls `path@knowledge-architect@.github/workflows/gates.yml` on Windows and macOS at the pull
@@ -146,13 +136,11 @@ pull request, which blocks no merge. Each pull request over a schedule: the sess
 defect on the pull request that caused it, with no judgement of when to start a run, above the
 runner minutes the schedule saves, which no goal ranks.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@post-merge-platform-read`
+- `relies-on` `design@knowledge-architect@one-required-context`
+- `relies-on` `design@knowledge-architect@blocking-jobs`
 
-- `design@knowledge-architect@post-merge-platform-read`
-- `design@knowledge-architect@one-required-context`
-- `design@knowledge-architect@blocking-jobs`
-
-### A weekly run on main saves the build caches that a pull request's first run restores `##weekly-cache-fill-on-main`
+## A weekly run on main saves the build caches that a pull request's first run restores `subject:weekly-cache-fill-on-main`
 
 `path@knowledge-architect@.github/workflows/cache.yml` calls
 `path@knowledge-architect@.github/workflows/gates.yml` on Linux, Windows and macOS at main's head,
@@ -199,12 +187,10 @@ saves on each system, as the gate times before and after a restore in the commit
 first run restores" measure, above two more workflows, this one and the cleanup, and a notice when
 a scheduled run fails, its runner time being free in a public repository.
 
-**Relies on:**
+- `relies-on` `design@xtask@gates-list-primary-home`
+- `relies-on` `design@knowledge-architect@other-systems-on-each-pull-request`
 
-- `design@xtask@gates-list-primary-home`
-- `design@knowledge-architect@other-systems-on-each-pull-request`
-
-### CI checks every push to an open pull request, and a branch has no pull request until its work is ready `##ci-trigger-shape`
+## CI checks every push to an open pull request, and a branch has no pull request until its work is ready `subject:ci-trigger-shape`
 
 `path@knowledge-architect@.github/workflows/ci.yml` and
 `path@knowledge-architect@.github/workflows/platforms.yml` start on `pull_request` with its default
@@ -236,11 +222,9 @@ request pushed to after it was marked ready could not merge; and what it saves i
 alone is required, the wait of a run on Linux, which `design@knowledge-architect@blocking-jobs`
 measures.
 
-**Relies on:**
+- `relies-on` `design@xtask@gates-list-primary-home`
 
-- `design@xtask@gates-list-primary-home`
-
-### A session waits for CI by watching the run of the head commit `##watch-the-head-run`
+## A session waits for CI by watching the run of the head commit `subject:watch-the-head-run`
 
 After the pull request is opened, and after each push to it, a session waits until GitHub's head of
 the pull request is `git rev-parse HEAD` and the pull request reports the check `check` of
@@ -264,11 +248,9 @@ on pull request 127, so a non-zero exit is a verdict only once the run's status 
 the verdict is then the run's own, read with `gh run view --exit-status`, which `gh run view
 --help` describes as "Exit with non-zero status if run failed".
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`
 
-- `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`
-
-### After a merge, a session reads the run of the systems that do not block it `##post-merge-platform-read`
+## After a merge, a session reads the run of the systems that do not block it `subject:post-merge-platform-read`
 
 Once a pull request is merged, the session reads the conclusion of the latest run of
 `path@knowledge-architect@.github/workflows/platforms.yml` on its last head, as
@@ -282,7 +264,7 @@ issue entry. The nearest rival, no read, the release gate of
 traced back among every merge since, once the work's context is gone. The release gate stays the
 backstop: a failure nobody read delays a release, and no version carries it.
 
-### No operation can lose content in a checkout that holds work `##no-operation-loses-content`
+## No operation can lose content in a checkout that holds work `subject:no-operation-loses-content`
 
 No operation can lose content, committed or not. Content is lost in two forms: an operation after
 which uncommitted content is held by neither the working tree, git's index nor a commit, as
@@ -299,7 +281,7 @@ released slot loses no content in this rule's sense. Only verified pool ownershi
 authorize that disposal; the age or the location of a checkout establishes neither. Work worth
 keeping moves to a branch, or into the report or the take's scratch, before the release.
 
-### The branch's own history is edited only with a clean tree, unless the edit changes no tree and checks none out `##history-edited-only-with-a-clean-tree`
+## The branch's own history is edited only with a clean tree, unless the edit changes no tree and checks none out `subject:history-edited-only-with-a-clean-tree`
 
 With a clean tree, editing the branch's own history is an ordinary move, bounded by verifying that
 nothing was lost, per `design@knowledge-architect@no-operation-loses-content`. While uncommitted
@@ -338,11 +320,9 @@ repair of a failing message above one rule with no exception, which no goal rank
 The rule binds a checkout that holds work, and a scratch worktree is outside it, per
 `design@knowledge-architect@scratch-worktree-outside-git-rules`.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@no-operation-loses-content`
 
-- `design@knowledge-architect@no-operation-loses-content`
-
-### A rebase stopped on a conflict finishes its commit with that commit's own message, kept verbatim `##a-stopped-rebase-keeps-its-message`
+## A rebase stopped on a conflict finishes its commit with that commit's own message, kept verbatim `subject:a-stopped-rebase-keeps-its-message`
 
 Once the tree resolves the conflict and the resolution is staged, the stopped commit is made with
 `git commit -q --cleanup=verbatim -C REBASE_HEAD`, then `git rebase --continue` goes on. Measured
@@ -362,11 +342,9 @@ deliberation it may carry. The script that takes the measurement again is in the
 commit "[review] Second decision-record repairs: the git flow head split, a head for the stopped
 rebase, and two questions to the owner".
 
-**Relies on:**
+- `relies-on` `design@check@a-commit-message-is-a-document`
 
-- `design@check@a-commit-message-is-a-document`
-
-### A scratch worktree made only for temporary testing is outside every Git rule `##scratch-worktree-outside-git-rules`
+## A scratch worktree made only for temporary testing is outside every Git rule `subject:scratch-worktree-outside-git-rules`
 
 A worktree made only for temporary testing, such as the one an adversarial reviewer runs its
 mutations in, or a slot of the pool of `klarch worktree` from its `take` to its `release`, is
@@ -392,12 +370,10 @@ worktree is outside that scope, and inside every Git rule: it carries a branch's
 the feature worktree procedure. Why reusing a released slot gains over skipping or recreating it,
 and at what cost, is `design@worktree-pool@take-deletes-unignored-untracked-files`.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@no-operation-loses-content`
+- `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 
-- `design@knowledge-architect@no-operation-loses-content`
-- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
-
-### A commit is pushed only after the commits check passed on it `##push-after-the-commits-check`
+## A commit is pushed only after the commits check passed on it `subject:push-after-the-commits-check`
 
 A commit is pushed only after `commits` has passed on it, since a failing message on the remote
 branch is what a later fetch or review reads. The push runs in a command of its own, or behind
@@ -406,7 +382,7 @@ whatever the check found. This repository’s Claude Code settings request
 `pipefail` through `SHELLOPTS`. Other shells need not inherit that setting,
 and it cannot protect a push after `;`.
 
-### No text cites the SHA of a commit of its own branch `##no-branch-sha-is-cited`
+## No text cites the SHA of a commit of its own branch `subject:no-branch-sha-is-cited`
 
 GitHub's rebase merge gives the branch's commits new SHAs, even when the branch is already up
 to date with main. Its documentation says it "always updates the committer information and
@@ -424,7 +400,7 @@ no reader follows a SHA in it to a commit: the plan document that cites the comm
 subject. Replacing each such SHA by hand would alter the record it exists to keep, and the walk
 reads no `.txt` file, so `commits` does not see it, per `design@check@branch-shas-are-refused`.
 
-### A record carried by a commit message rides on a commit that changes a file `##a-record-rides-on-a-commit-that-changes-a-file`
+## A record carried by a commit message rides on a commit that changes a file `subject:a-record-rides-on-a-commit-that-changes-a-file`
 
 **A commit that changes no file does not reach main.** GitHub's rebase merge drops it: a pull
 request of eight commits, two of them made with `--allow-empty` to record the owner's rulings, gave

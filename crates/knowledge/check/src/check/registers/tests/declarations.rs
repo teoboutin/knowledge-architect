@@ -26,15 +26,16 @@ fn a_location_carries_the_registers_it_declares_and_no_others() {
     // The last issue can take the whole location with it. A heading
     // register still needs its authored home and hence its carrier.
     assert!(tree_findings(&manifest, &all_of("")).is_empty());
-    let with_design = declaring_full(
+    let with_notes = declaring_full(
         "",
-        "[locations.agent-config]\npath = \".claude\"\nregisters = [\"issue\", \"design\"]\n",
+        "[locations.agent-config]\npath = \".claude\"\nregisters = [\"issue\", \"note\"]\n\n\
+             [registers.note]\nscope = \"opt-in\"\nshape = \"heading\"\nlevel = 3\ndir = \"notes\"\n",
         "[]",
         "[]",
         "[]",
         "[]",
     );
-    let found = tree_findings(&with_design, &all_of(""));
+    let found = tree_findings(&with_notes, &all_of(""));
     assert_eq!(
         found,
         [(
@@ -465,13 +466,22 @@ fn an_anchor_whose_directory_holds_another_s_register_home_is_reported() {
     // One finding for the pair, naming every home held rather than one per home: four
     // findings from one declaration would bury the declaration.
     assert_eq!(holding.len(), 1, "{found:#?}");
-    assert!(
-        holding[0].contains(
-            "the location `papers` at `docs` holds the design, grounding, goal, principle, assumption, \
-                 tripwire, rejected and issue homes of `a-project`"
-        ),
-        "{found:#?}"
-    );
+    let (_, homes) = holding[0]
+        .split_once("the location `papers` at `docs` holds the ")
+        .expect("the location and its path");
+    let (homes, _) = homes
+        .split_once(" homes of `a-project`")
+        .expect("the component whose homes it holds");
+    for register in [
+        "design",
+        "grounding",
+        "goal",
+        "tripwire",
+        "rejected",
+        "issue",
+    ] {
+        assert!(homes.contains(register), "{register}: {homes}");
+    }
 }
 
 #[test]
@@ -484,7 +494,12 @@ fn a_component_inside_another_component_s_register_home_is_reported() {
     present.push("docs/goals".to_string());
     present.push("docs/goals/README.md".to_string());
     present.push("docs/goals/nested".to_string());
-    present.extend(all_of("docs/goals/nested"));
+    // The nested component's own design map would be a second document of the goal home.
+    present.extend(
+        all_of("docs/goals/nested")
+            .into_iter()
+            .filter(|p| !p.contains("/design")),
+    );
     let model = Model::from_documents(vec![(
         PathBuf::from("docs/goals/README.md"),
         "# Goals\n".to_string(),

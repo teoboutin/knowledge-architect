@@ -1,8 +1,6 @@
 # knowledge-architect design: Naming, facades and what a package ships
 
-## 2. Naming, facades and what a package ships `group:2-naming-facades-and-what-a-package-ships`
-
-### No Component's directory is named after the project, and a published crate's directory may differ from its package's name `##no-component-directory-named-after-the-project`
+## No Component's directory is named after the project, and a published crate's directory may differ from its package's name `subject:no-component-directory-named-after-the-project`
 
 A Component is named by the basename of its directory, and the project root by the project's name,
 per `design@model@components-carry-the-same-documents`, so a directory named `knowledge-architect`
@@ -15,11 +13,9 @@ package knowledge-architect. The cost: a reference says `cli` where cargo says
 The checker's crate in crates/knowledge-architect was refuted by that run, not by argument: the
 directory's basename and the project's name are the same anchor.
 
-**Relies on:**
+- `relies-on` `design@model@components-carry-the-same-documents`
 
-- `design@model@components-carry-the-same-documents`
-
-### The package that holds the binary keeps the name `knowledge-architect`, whichever crate holds the checks `##the-binary-crate-keeps-the-package-name`
+## The package that holds the binary keeps the name `knowledge-architect`, whichever crate holds the checks `subject:the-binary-crate-keeps-the-package-name`
 
 A project that runs the checker or writes an extension names this package alone of the checker's for what it builds: its dependency line, its `cargo install` and an extension's imports
 all spell it, and an extension's tests add `knowledge-architect-testing`, per `design@knowledge-architect@testing-crate`. So `cli` has that name and keeps every path such a build names, re-exporting what the checks' crate holds, as
@@ -29,11 +25,9 @@ The rival, a new name for the top-level crate, changes every project's dependenc
 to gain a name, and a scaffold template would change with them; a migration is its whole cost, per
 `design@knowledge-architect@capability-cost-before-migration`, and the name buys a consumer no capability.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@capability-cost-before-migration`
 
-- `design@knowledge-architect@capability-cost-before-migration`
-
-### Publish the interfaces adopters actually use and keep other crates internal `##this-repository-s-consumer-interface`
+## Publish the interfaces adopters actually use and keep other crates internal `subject:this-repository-s-consumer-interface`
 
 The goals identify uses. This decision selects the interfaces through which
 we support them. Publishing an internal dependency to make installation
@@ -75,7 +69,7 @@ extension, like a project's own tool under `goal@project-specific-capabilities`,
 `knowledge_architect::…`, the package a project's build names, per
 `design@knowledge-architect@the-binary-crate-keeps-the-package-name`.
 
-#### When a test needs access across a crate boundary
+### When a test needs access across a crate boundary
 
 Across crates, expose an item when a dependent needs it. A crate's
 own tests alone do not justify making an item public. Exercise
@@ -89,11 +83,9 @@ leaving any call site in this workspace. Check the reachable paths
 before adding or narrowing an item. Conversely, an item used only
 between internal crates need not become a supported extension API.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@the-binary-crate-keeps-the-package-name`
 
-- `design@knowledge-architect@the-binary-crate-keeps-the-package-name`
-
-### Name the public output contracts of the checker, workflow tools, gates and mutation runner `##printed-output-internal-unless-named`
+## Name the public output contracts of the checker, workflow tools, gates and mutation runner `subject:printed-output-internal-unless-named`
 
 What a tool knowledge-architect ships prints is internal, so its wording changes with no changelog
 entry and no bump, except the forms this head names, each with the crate whose interface a consumer
@@ -139,7 +131,7 @@ changelog entry such a change needs is owed under the row of what agents do diff
 output is usually no stable interface, with documented exceptions left open, which agrees; the
 verdict line is one such exception.
 
-### The crates of the checker's tools are facades, every module but a role module private `##api-facade`
+## The crates of the checker's tools are facades, every module but a role module private `subject:api-facade`
 
 Each crate root, with the role modules beside it where
 `design@knowledge-architect@facade-role-modules-per-kind-of-use` gives the crate any, publishes what
@@ -161,7 +153,7 @@ tree: thaum's rules extension at thaum's e98e296 named 13 of the 16 modules publ
 distinct names `git grep -o "documentation::[a-z_]*"` prints over its tools/rules-corpus, the
 function `component_dir` aside.
 
-### A crate an extension is written against groups its facade in role modules, one per kind of use `##facade-role-modules-per-kind-of-use`
+## A crate an extension is written against groups its facade in role modules, one per kind of use `subject:facade-role-modules-per-kind-of-use`
 
 `check`, `cli` and `testing` hold what an extension and its tests are written against: `check` defines it, and `cli`
 and `testing` re-export it at the paths an intended consumer names, per
@@ -196,7 +188,7 @@ for f in crates/knowledge/check/src/{commands/mod,document,extension,run}.rs; do
 The ranking reopens if a name comes to sit in two role modules, or if `extension` comes to hold most of the names of
 the four, since then a flat root costs its author little.
 
-### A public type is non-exhaustive only where no consumer can usefully match or build it `##ne-minimal`
+## A public type is non-exhaustive only where no consumer can usefully match or build it `subject:ne-minimal`
 
 `#[non_exhaustive]` sits on `cli::Command`, `extension::Inputs`, `extension::ExtensionReport`
 and `extension::Resolution`. Every other public enum and struct is exhaustive on purpose.
@@ -235,11 +227,9 @@ The nearest rival, `#[non_exhaustive]` on every public enum expected to grow, as
 prevents breakage: it relabels a break that hits only the consumers who opted into an exhaustive
 match, and removes that option from every consumer.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@zero-x-minor-takes-the-second-number`
 
-- `design@knowledge-architect@zero-x-minor-takes-the-second-number`
-
-### A finding is an enum of kinds whose text the crate holding the kind builds from its bricks `##a-finding-is-an-enum-of-kinds`
+## A finding is an enum of kinds whose text the crate holding the kind builds from its bricks `subject:a-finding-is-an-enum-of-kinds`
 
 `model`'s `ModelFinding` holds the findings of phases 1 to 3, and `check`'s `Finding` holds
 `Model(ModelFinding)`, the findings of the last phase and of `commits`, and `Custom`. Each holds one
@@ -261,11 +251,9 @@ knowledge-architect raises `Custom`. The enums are exhaustive, per
   `cli` it would make a cycle, since `model` and `query` render causes and `cli` depends on both.
 
 
-**Relies on:**
+- `relies-on` `design@model@cause-words-in-the-resolver`
 
-- `design@model@cause-words-in-the-resolver`
-
-### An extension builds only the variant `Custom` of a finding, and every other variant is internal `##an-extension-builds-only-custom`
+## An extension builds only the variant `Custom` of a finding, and every other variant is internal `subject:an-extension-builds-only-custom`
 
 An extension builds a finding as `Custom`, with its check's name, its kind's name, its source, its
 two texts and its fix, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`. The consumer
@@ -289,12 +277,10 @@ session ranked a check removed or a variant reshaped with no change of the consu
 one text per kind for an extension, which no goal ranks. The owner reported, as a judgement of
 expected use, little reason for now for an extension to match on the checker's variants.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@a-finding-is-an-enum-of-kinds`
+- `relies-on` `design@knowledge-architect@printed-output-internal-unless-named`
 
-- `design@knowledge-architect@a-finding-is-an-enum-of-kinds`
-- `design@knowledge-architect@printed-output-internal-unless-named`
-
-### Each published crate ships a whitelist of files `##package-include-whitelist`
+## Each published crate ships a whitelist of files `subject:package-include-whitelist`
 
 Each crate under crates/ declares `include` in its Cargo.toml, listing its sources, its Cargo.toml,
 its README, its license files and its CHANGELOG.md, and nothing else. Cargo adds the file `readme`
@@ -314,7 +300,7 @@ carries none of these files. This keeps out of every package what is particular 
 repository, itself a target project, per `design@knowledge-architect@adopter-upgrades`: what
 knowledge-architect provides holds nothing particular to one target project.
 
-### A published crate's package holds the changelog of that crate's entries alone, never the whole project's `##changelog-per-published-crate`
+## A published crate's package holds the changelog of that crate's entries alone, never the whole project's `subject:changelog-per-published-crate`
 
 Each changelog crate, per `design@model@changelog-crates-are-listed-or-published`, every crate
 under crates/ here, holds a CHANGELOG.md in its directory, listed in its `include`, per
@@ -354,11 +340,9 @@ file that grows with every release, and the pin move does not read it, per
 `design@knowledge-architect@changelog-the-pin-reads`. The cost: an entry that concerns several
 crates is written once in each.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@changelog-section-fixed-at-release`
 
-- `design@knowledge-architect@changelog-section-fixed-at-release`
-
-### A published crate's crates.io page is a short CRATES-IO.md that holds no reference, and its README stays repository-facing `##crates-io-page-file`
+## A published crate's crates.io page is a short CRATES-IO.md that holds no reference, and its README stays repository-facing `subject:crates-io-page-file`
 
 Each crate under crates/ names a CRATES-IO.md beside its README as its crates.io page, with
 `readme = "CRATES-IO.md"` in its Cargo.toml. The page says what the crate is, how to install or use
@@ -378,7 +362,7 @@ so the rule has no exception. This serves `goal@accessible-adoption`: a person o
 a crate who looks for it on crates.io finds there what to do with it, where its documentation is,
 in plain words that name nothing the page cannot show.
 
-### One executable carries checks and guidance `##binary-bundles-workflow`
+## One executable carries checks and guidance `subject:binary-bundles-workflow`
 
 The pinned executable supplies common guidance over CLI and MCP. A project commits
 the checked introduction, which names its command, and its own additions.
@@ -392,6 +376,4 @@ tagging. The harness's plugin cache is per user, so two projects on one machine 
 versions was never shown to work. And a version mismatch could only be warned about, where an
 installed file can be checked. A custom marketplace gave no discoverability in exchange.
 
-**Relies on:**
-
-- `design@knowledge-architect@version-lockstep`
+- `relies-on` `design@knowledge-architect@version-lockstep`

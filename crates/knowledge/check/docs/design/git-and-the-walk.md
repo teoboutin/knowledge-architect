@@ -1,8 +1,6 @@
 # Check design: Git and the walk
 
-## Git and the walk `group:git-and-the-walk-2`
-
-### `check --staged` judges the tree git's index would commit, and plain `check` the working tree `##staged-tree-source`
+## `check --staged` judges the tree git's index would commit, and plain `check` the working tree `subject:staged-tree-source`
 
 `cargo klarch check` judges the working tree as git lists it, untracked files included, and prints
 no `tree:` line. `cargo klarch check --staged` judges the tree
@@ -31,7 +29,7 @@ where the working tree passes and what is committed does not.
   Plain `check` prints no `tree:` line, so a `walk:` count CI compares with a local one is of the
   working tree on both sides.
 
-### The summary block prints the walked-file count `##summary-prints-the-walked-file-count`
+## The summary block prints the walked-file count `subject:summary-prints-the-walked-file-count`
 
 Every `cargo klarch check` that judges the tree prints `walk: n file(s)` in its summary block, on a
 stop as on a pass, so two machines disagreeing about the walk is visible in the output rather than
@@ -45,11 +43,9 @@ defect naming both counts and both git versions, until the check of
 `issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes` reports what the
 per-clone exclude file alone removes from the walk.
 
-**Relies on:**
+- `relies-on` `design@model@git-supplies-the-walk`
 
-- `design@model@git-supplies-the-walk`
-
-### `check --staged` applies `check`'s rules, as on a clean checkout of the staged tree `##staged-check-semantics`
+## `check --staged` applies `check`'s rules, as on a clean checkout of the staged tree `subject:staged-check-semantics`
 
 The staged introduction is compared with the running binary’s template, per
 `design@check@shared-entry`, and the files git both tracks and ignores are reported. The rival, `commits`'s rules over the
@@ -58,11 +54,9 @@ introduction passes a tree CI fails. Two reads stay the working tree's: the igno
 asks, as for `commits`, and the version pin, compared before any command per
 `design@check@installed-binary-version-check`.
 
-**Relies on:**
+- `relies-on` `design@check@shared-entry`
 
-- `design@check@shared-entry`
-
-### Which command checks a particular commit? `##check-judges-no-given-commit`
+## Which command checks a particular commit? `subject:check-judges-no-given-commit`
 
 Use `commits <rev>~1..<rev>`, or `commits <rev>` for a root commit,
 to judge that commit with the tip checker. This already gives callers

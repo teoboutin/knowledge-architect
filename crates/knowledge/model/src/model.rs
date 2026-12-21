@@ -612,7 +612,7 @@ mod tests {
         // Change just the checkout after staging. An accidental live read in the
         // snapshot path would lose the right-to-left edge.
         crate::git::stage_generated(root, &docs).unwrap();
-        std::fs::write(root.join("right/docs/design.md"), "# Removed\n").unwrap();
+        std::fs::write(root.join("right/docs/design/general.md"), "# Removed\n").unwrap();
         let paths: Vec<_> = docs.iter().map(|(rel, _)| rel.clone()).collect();
         let staged = crate::git::blobs(root, crate::git::Source::Index, &paths).unwrap();
         let staged =
@@ -649,10 +649,10 @@ mod tests {
             assert_eq!(row.id, "same-name");
         }
         assert_eq!(left.len(), 2);
-        assert_eq!(left[0].file, Path::new("right/docs/design.md"));
+        assert_eq!(left[0].file, Path::new("right/docs/design/general.md"));
         assert_eq!(left[1].file, Path::new("right/src/lib.rs"));
         assert_eq!(right.len(), 1);
-        assert_eq!(right[0].file, Path::new("left/docs/design.md"));
+        assert_eq!(right[0].file, Path::new("left/docs/design/general.md"));
     }
 
     /// The claim: an extension's row of the dump names the document the extension gave, spelled with

@@ -21,6 +21,8 @@ pub enum GeneratedFinding {
     Retired,
     /// The project sources did not produce a complete edition.
     Handbook(String),
+    /// A declaration or its publication destination needs repair.
+    Foundations(String),
     /// The file is absent, git listing it or not.
     Missing {
         /// What writes it.
@@ -106,6 +108,13 @@ impl GeneratedFinding {
                 } else {
                     "add `description` beside `path` in this location’s table explaining what belongs there".into()
                 },
+            ),
+            GeneratedFinding::Foundations(reason) => (
+                reason.clone(),
+                format!(
+                    "repair the sources or destinations, then {}",
+                    super::index_repair(context)
+                ),
             ),
             GeneratedFinding::Retired => (
                 "this file no longer belongs to the handbook edition".into(),

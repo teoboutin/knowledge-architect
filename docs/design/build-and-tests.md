@@ -1,8 +1,6 @@
 # knowledge-architect design: How the workspace builds and is tested
 
-## 5. How the workspace builds and is tested `group:5-how-the-workspace-builds-and-is-tested`
-
-### The workspace builds, and its gates run, on Linux, Windows and macOS `##platforms-served`
+## The workspace builds, and its gates run, on Linux, Windows and macOS `subject:platforms-served`
 
 The build of the workspace and the gates of `design@xtask@gates-list-primary-home` run on the three
 systems: on each pull request, where Linux alone blocks its merge, per
@@ -22,7 +20,7 @@ another system a crate that does not compile for that system: where it takes the
 offers, its workspace links the checker, the gates library and the hand mutation, through its
 maintenance crate. The release's run of the gates on the three systems refuses such a version.
 
-#### Keep the cost of supporting another environment in view `principle:consider-portability`
+### Keep the cost of supporting another environment in view `principle:consider-portability`
 
 When choosing a dependency or interface, ask which intended users it
 would exclude and what would need to change to serve them later. Prefer
@@ -32,7 +30,7 @@ worker supervision, for example, need not limit where a project can run
 its verification gates. Set actual support and release commitments in
 design so this preference creates no implicit promise to every platform.
 
-### A test is left out on a system only where it covers development workflow on Windows, or a behaviour the system lacks by nature `##platform-skips`
+## A test is left out on a system only where it covers development workflow on Windows, or a behaviour the system lacks by nature `subject:platform-skips`
 
 Every other test of the workspace runs on the three systems of
 `design@knowledge-architect@platforms-served`, and one that fails on a system is repaired, in the test
@@ -59,11 +57,9 @@ or in what it tests.
 The nearest rival leaves out a test wherever it fails on a system: the job of that system then passes
 over a behaviour that a project meets there, and the coverage of the system shrinks with no sign.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@platforms-served`
 
-- `design@knowledge-architect@platforms-served`
-
-### A test that makes a symbolic link fails where the machine refuses links `##no-skip-where-links-are-refused`
+## A test that makes a symbolic link fails where the machine refuses links `subject:no-skip-where-links-are-refused`
 
 A test that makes a link panics where the machine refuses it, and never skips, under
 `KNOWLEDGE_ARCHITECT_CI` or without it. The nearest rival skips there, and fails under that variable.
@@ -74,11 +70,9 @@ be a copy in each package of `design@knowledge-architect@symlink-helper-home`, f
 does not hold. The other reading, under which the right is a tool that a machine may lack, is the rival's.
 A Windows machine on which the tests are to run without that right reopens this.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@platforms-served`
 
-- `design@knowledge-architect@platforms-served`
-
-### Each package whose tests make a symbolic link on every system holds its own copy of the helper that makes one `##symlink-helper-home`
+## Each package whose tests make a symbolic link on every system holds its own copy of the helper that makes one `subject:symlink-helper-home`
 
 `check`, `cli`, `git`, `mutate`, `testing` and `transcript` each hold, in their test code, the functions
 they use of `link_file` and `link_dir`, which make a link on the three systems. A link made on Unix alone,
@@ -91,12 +85,10 @@ owes a Component's documents, for two short functions, against
 components guidance. The cost is a copy in six packages,
 which a change of one leaves behind in the others.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@no-crate-depends-on-testing`
+- `relies-on` `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 
-- `design@knowledge-architect@no-crate-depends-on-testing`
-- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
-
-### Every text file of this repository is checked out with LF, and one added with CRLF is committed with LF `##line-endings-of-this-repository`
+## Every text file of this repository is checked out with LF, and one added with CRLF is committed with LF `subject:line-endings-of-this-repository`
 
 `path@knowledge-architect@.gitattributes` holds `* text=auto eol=lf`. Under `text=auto` git judges by its
 content whether a file is text, and converts the line endings of one that is, unless git already holds it
@@ -118,7 +110,7 @@ history, which a later development on Windows would meet, above that exception, 
 A project without such a file meets the conversion, and
 `design@check@generated-text-compared-without-line-endings` is for it: its test clones under that setting a project that has none.
 
-### Every component builds under one pinned toolchain `##toolchain-is-pinned`
+## Every component builds under one pinned toolchain `subject:toolchain-is-pinned`
 
 rust-toolchain.toml at the root names one Rust release, with rustfmt and clippy, and the target of the
 gate that runs clippy for Windows, whose reason is `design@xtask@gates-list-primary-home`, and rustup
@@ -127,7 +119,7 @@ their verdict is a property of the toolchain as much as of the tree: on floating
 adding a clippy lint fails CI on a tree that passes locally, or the reverse, with no change in the
 diff. An upgrade is a one-line commit of that file, and the gates judge it like any other change.
 
-### Every crate takes its lints from the workspace's one lint table, the maintenance tool included `##doc-lints-table`
+## Every crate takes its lints from the workspace's one lint table, the maintenance tool included `subject:doc-lints-table`
 
 The lint table of the root `path@knowledge-architect@Cargo.toml`, `[workspace.lints.rust]` and
 `[workspace.lints.clippy]`, holds the lint on `unsafe` code, per
@@ -146,9 +138,9 @@ Observed on cargo 1.98.0, and re-taken by a workspace whose one member declares
 `[lints] workspace = true` and, beside it, `[lints.rust] missing_docs = "warn"`: `cargo check` fails
 to load the member's manifest, with "cannot override `workspace.lints` in `lints`".
 
-### Why check documentation across the workspace? `##documentation-lints-on-every-crate`
+## Why check documentation across the workspace? `subject:documentation-lints-on-every-crate`
 
-#### Internal callers need contracts too
+### Internal callers need contracts too
 
 We enable documentation lints for every crate. For libraries, a
 developer in another crate needs to know about
@@ -156,7 +148,7 @@ errors and panics even if the operation has no external callers.
 A definition in an internal crate can also reach consumers through
 a re-export. See `design@methodology@documentation-lints-asked-where-the-review-relies`.
 
-#### Why include the maintenance tool?
+### Why include the maintenance tool?
 
 The maintenance tool has binary targets only. It inherits the checks
 to keep a single lint table. This gives no assurance that every public
@@ -169,11 +161,9 @@ require separate lint tables that could drift as shared policy changes.
 This workspace chooses the broader coverage. Adopting projects decide
 their own lint policy.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@doc-lints-table`
 
-- `design@knowledge-architect@doc-lints-table`
-
-### A test tells a finding's text, or a cause's, by a fragment, and compares the text whole only where its claim is that the text holds nothing of a kind `##cause-text-by-fragment-unless-absence`
+## A test tells a finding's text, or a cause's, by a fragment, and compares the text whole only where its claim is that the text holds nothing of a kind `subject:cause-text-by-fragment-unless-absence`
 
 A test that reads the texts a variant of a finding renders, per
 `design@knowledge-architect@a-finding-is-an-enum-of-kinds`, or those of `Cause::texts`, beside
@@ -202,13 +192,11 @@ a cause's words whole as interface would reopen that choice. The choice stands u
 `design@knowledge-architect@printed-output-internal-unless-named`, which names no word of a finding,
 a cause's included: a fragment test holds a fragment and leaves the other words free to change.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@printed-output-internal-unless-named`
 
-- `design@knowledge-architect@printed-output-internal-unless-named`
+## A test holds its scratch directory in a guard to attempt cleanup even on assertion failure `subject:scratch-removed-by-a-guard`
 
-### A test holds its scratch directory in a guard to attempt cleanup even on assertion failure `##scratch-removed-by-a-guard`
-
-#### Give each test ownership of its scratch directories `principle:test-scratch-lifetime`
+### Give each test ownership of its scratch directories `principle:test-scratch-lifetime`
 
 Leftover test directories once exhausted the temporary filesystem's
 inodes and blocked unrelated builds. Cleanup at the end of a test
@@ -223,7 +211,7 @@ Use a `klarch-` prefix so we can recognise leftovers if the process
 is killed or removal fails. A familiar prefix alone does not establish
 that an abandoned directory is safe to remove.
 
-#### What the lint can establish
+### What the lint can establish
 
 The lint in `path@knowledge-architect@clippy.toml` refuses calls to
 `std::env::temp_dir`. It cannot see whether a fixture holds the guard
@@ -250,7 +238,7 @@ made is found. The name `tempfile` gives by default says nothing of whose a dire
 `/tmp/klarch` shared by every run needs writing rights arranged between the users of a machine, and
 gathers little once a guard removes the files, which the prefix gathers without it.
 
-#### Limits of the evidence
+### Limits of the evidence
 
 Removal can fail silently. See
 `issue@knowledge-architect@a-directory-a-test-holds-may-stay-on-windows`.
@@ -267,7 +255,7 @@ directory was full, and builds failed there for lack of space. Every scratch dir
 directory, `CARGO_TARGET_TMPDIR`, fails for a test whose project must lie outside every worktree,
 since that directory is inside this one.
 
-### No normal dependency brings `tempfile` into the build of `testing` or of `mutate` `##tempfile-for-tests-alone`
+## No normal dependency brings `tempfile` into the build of `testing` or of `mutate` `subject:tempfile-for-tests-alone`
 
 The tests of an extension depend on `testing`, per `design@knowledge-architect@testing-crate`, and a
 maintenance crate that carries the hand mutation depends on `mutate`, per
@@ -288,13 +276,11 @@ directory on a panic and leave it in the temporary directory after a kill.
 That argument covers that one site. Other code that needs a directory is not decided here, nor is a
 package outside those builds: a site with no directory of its own to write in is argued when it is met.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@testing-crate`
+- `relies-on` `design@knowledge-architect@mutation-command-host`
+- `relies-on` `design@mutate@record-lives-in-the-git-directory`
 
-- `design@knowledge-architect@testing-crate`
-- `design@knowledge-architect@mutation-command-host`
-- `design@mutate@record-lives-in-the-git-directory`
-
-### Nothing of this repository sweeps what a killed test run leaves `##nothing-sweeps-a-killed-run`
+## Nothing of this repository sweeps what a killed test run leaves `subject:nothing-sweeps-a-killed-run`
 
 A killed process drops no guard, per `design@knowledge-architect@scratch-removed-by-a-guard`. The
 directories that the tests of a killed run made stay in the temporary directory, where their prefix
@@ -345,11 +331,9 @@ alone over a sweep by a lock file: the owner ranked the hassle of implementing i
 run leaves, which no goal ranks. The readings of the two crates are in
 `grounding@knowledge-architect@cleanup-guarantees`.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@scratch-removed-by-a-guard`
 
-- `design@knowledge-architect@scratch-removed-by-a-guard`
-
-### Every build that cargo starts inside a checkout is tied to that checkout `##a-build-is-tied-to-its-checkout`
+## Every build that cargo starts inside a checkout is tied to that checkout `subject:a-build-is-tied-to-its-checkout`
 
 The `[env]` table of the cargo configuration sets `KNOWLEDGE_ARCHITECT_CHECKOUT` to the checkout's
 root, with `relative` and `force`. Every library root reads it with `option_env!`. A target of a
@@ -391,7 +375,7 @@ Tying the build to `CARGO_MANIFEST_DIR`, which every crate already reads, was re
 run: a binary printing `env!("CARGO_MANIFEST_DIR")` was not rebuilt in the second copy and printed
 the first copy's directory.
 
-### The dev profile builds every dependency at opt-level 1 `##dev-deps-opt-level`
+## The dev profile builds every dependency at opt-level 1 `subject:dev-deps-opt-level`
 
 The root Cargo.toml sets `opt-level = 1` in `[profile.dev.package."*"]`, which cargo applies to
 every package outside the workspace. Every crate keeps its debug assertions and overflow checks, on
@@ -425,7 +409,7 @@ so that is longer than with the dependencies at 0 reopens the decision.
 A debugger stepping into a dependency meets optimised code. The comment at the table names the
 override that builds the dependencies at 0 for such a session.
 
-### The workspace's own crates build at opt-level 0 in the dev profile, the CI run outweighing a shorter local iteration `##workspace-crates-at-opt-level-0`
+## The workspace's own crates build at opt-level 0 in the dev profile, the CI run outweighing a shorter local iteration `subject:workspace-crates-at-opt-level-0`
 
 The root Cargo.toml sets no `opt-level` under `[profile.dev]`, so the workspace's crates keep the
 dev profile's 0, in every dev build that `design@knowledge-architect@dev-deps-opt-level` names. The
@@ -458,6 +442,4 @@ the workspace at 1 gives the shorter local iteration and a warm Linux job that t
 with the profile as it stands, beyond the spread between its samples, both measurements point to 1,
 no choice is left to rank, and the decision reopens.
 
-**Relies on:**
-
-- `design@knowledge-architect@dev-deps-opt-level`
+- `relies-on` `design@knowledge-architect@dev-deps-opt-level`

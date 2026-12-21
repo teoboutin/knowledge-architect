@@ -1,8 +1,6 @@
 # knowledge-architect design: The Components and how they depend on each other
 
-## 1. The Components and how they depend on each other `group:1-the-components-and-how-they-depend-on-each-other`
-
-### The library code of the checker's tools asks git only through the `git` crate `##checker-asks-git-through-the-crate`
+## The library code of the checker's tools asks git only through the `git` crate `subject:checker-asks-git-through-the-crate`
 
 The library code of `check`, of `model`, of `query`, of `transcript`, of `create`, of `worktree-pool` and of `history` starts no git process of its own: every
 question one asks git, and every operation on a repository one needs, is a function of the `git` crate, called by the code that gathers what a run reads,
@@ -19,13 +17,11 @@ writes goes through the writer whose refusals `git` holds; that no tool needs a 
 its fixture.
 
 
-**Relies on:**
+- `relies-on` `design@check@model-then-checks`
+- `relies-on` `design@git@git-is-asked-through-invocation`
+- `relies-on` `design@knowledge-architect@git-crate`
 
-- `design@check@model-then-checks`
-- `design@git@git-is-asked-through-invocation`
-- `design@knowledge-architect@git-crate`
-
-### What a run reads of a project is a crate of its own, which the checks depend on `##model-crate`
+## What a run reads of a project is a crate of its own, which the checks depend on `subject:model-crate`
 
 `knowledge-architect-model`, in crates/knowledge/model, holds the manifest, the walk, the parse, the entity table,
 phases 1 to 3 and the resolver, and `check` depends on it by path and by exact version, per
@@ -86,7 +82,7 @@ document there, and a tool that wants a form read otherwise meets the decision i
 reads and a check judges, is one of the four classes the command counts, and the commits that
 touched one side alone are the reason the boundary is there.
 
-### The checks, and the commands that run the checker, are a crate of their own, between the model and the binary `##check-crate`
+## The checks, and the commands that run the checker, are a crate of their own, between the model and the binary `subject:check-crate`
 
 `knowledge-architect-check`, in crates/knowledge/check, reports each breach of the rules it holds for every
 project and of those a project declares, and keeps what it generates current. It holds every check
@@ -114,13 +110,11 @@ The dependency on methodology lets setup and checking share the entry
 comparison under `design@methodology@root-introduction`. Migration stays
 in create because it needs a separate judgement of ownership.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@create-crate`
+- `relies-on` `design@knowledge-architect@model-crate`
+- `relies-on` `design@query@query-depends-on-no-check`
 
-- `design@knowledge-architect@create-crate`
-- `design@knowledge-architect@model-crate`
-- `design@query@query-depends-on-no-check`
-
-### Git is wrapped by a crate of its own rather than by a module of the checker `##git-crate`
+## Git is wrapped by a crate of its own rather than by a module of the checker `subject:git-crate`
 
 `knowledge-architect-git`, in crates/git, wraps git for the checker's tools, the pool of worktrees
 and the history commands among them: `check`, `model`, `query`, `transcript`, `create`, `worktree-pool` and `history` depend on it by
@@ -165,12 +159,10 @@ where the rival, the checker's git module made public, would give each such crat
 boundary as a function on one side and its call on the other, and a change of git itself changes
 this crate alone.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@checker-asks-git-through-the-crate`
+- `relies-on` `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`
 
-- `design@knowledge-architect@checker-asks-git-through-the-crate`
-- `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`
-
-### Cargo is read by a crate of its own rather than by a module of the model `##cargo-reader-crate`
+## Cargo is read by a crate of its own rather than by a module of the model `subject:cargo-reader-crate`
 
 `knowledge-architect-cargo-reader`, in crates/cargo-reader, reads what the tools of
 knowledge-architect need of Cargo: the facts of a `Cargo.toml`, and the run and the output of
@@ -208,11 +200,9 @@ between two of them and a new reader adds one edge alone; a new fact a
 check or a command reads crosses its boundary as a function on one side and its call on the other,
 and a change of Cargo's formats changes this crate alone.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@tools-read-cargo-through-the-crate`
 
-- `design@knowledge-architect@tools-read-cargo-through-the-crate`
-
-### The library code of the published crates reads a `Cargo.toml` and the output of `cargo metadata` only through `cargo-reader` `##tools-read-cargo-through-the-crate`
+## The library code of the published crates reads a `Cargo.toml` and the output of `cargo metadata` only through `cargo-reader` `subject:tools-read-cargo-through-the-crate`
 
 No published crate but `cargo-reader` parses a `Cargo.toml` or runs `cargo metadata` in its library
 code: every fact a tool needs of either is a function of
@@ -226,11 +216,9 @@ project's gates and mutations, and `gates` reads the lines Cargo prints, which n
 fact of a package; a test, the maintenance tool and the release workflow may read Cargo for their
 own assertions.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@cargo-reader-crate`
 
-- `design@knowledge-architect@cargo-reader-crate`
-
-### The commands that read a project's record, or the changelogs of its dependencies, and run no check are a crate of their own `##query-crate`
+## The commands that read a project's record, or the changelogs of its dependencies, and run no check are a crate of their own `subject:query-crate`
 
 The query crate reads the project's knowledge without building the
 checker. Keep listings, lookup and partitioning together because they
@@ -244,11 +232,9 @@ and rendering with `model`. Its small additional responsibility is
 choosing the crates and version ranges to report. Revisit this boundary
 if more commands over dependency graphs arrive.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@model-crate`
 
-- `design@knowledge-architect@model-crate`
-
-### The reader of the harness's transcripts is a crate of its own, which `cli` depends on `##transcript-crate`
+## The reader of the harness's transcripts is a crate of its own, which `cli` depends on `subject:transcript-crate`
 
 `knowledge-architect-transcript`, in crates/transcript, depends on `git` alone among the workspace's crates, by path and by exact version, for the main
 worktree's path, and takes the project's root from its caller. It takes the decisions of a domain the checks' purpose does not cover,
@@ -287,12 +273,10 @@ reader's format all the same. The location of the user-level file, per
 user-level file the product has: it serves the redaction alone and changes with it. A second
 user-level file reopens where the location lives, then a decision of the root.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@one-program-for-the-tools`
+- `relies-on` `design@transcript@home-paths-from-tilde`
 
-- `design@knowledge-architect@one-program-for-the-tools`
-- `design@transcript@home-paths-from-tilde`
-
-### Share storage across operations and evidence readers `##local-state-component`
+## Share storage across operations and evidence readers `subject:local-state-component`
 
 The `local-state` component supplies project location and immutable bytes.
 Execution and journal readers need the same content addresses without
@@ -300,7 +284,7 @@ requiring each other's database or depending on the lifetime of a checkout.
 Keep the old database separately addressable so operators can still
 identify outstanding leases without treating old operations as resumable.
 
-### Execution owns effects that outlive a caller `##execution-component`
+## Execution owns effects that outlive a caller `subject:execution-component`
 
 The `execution` component commits a driver's checkpoint and publishes
 its worker requests together. It depends on `agents` for the identities
@@ -309,7 +293,7 @@ for the project location and artifact protocol. A driver interprets the
 checkpoint. Storage can therefore recover a worker's report without
 loading a particular review or search implementation.
 
-### Keep observations independent of control `##journal-component`
+## Keep observations independent of control `subject:journal-component`
 
 The `journal` component stores observations and their associations.
 It reads the original report bytes through `local-state`. The executable
@@ -322,7 +306,7 @@ leases and cannot decide when a report stops being useful. Keep local
 persistence outside the project reader so a versioned tree remains
 readable without a writable checkout or a session database.
 
-### Agents defines independent execution `##agents-component`
+## Agents defines independent execution `subject:agents-component`
 
 The `agents` Component and its crate `knowledge-architect-agents` own
 the request, observations and interpretation shared by worker adapters.
@@ -334,7 +318,7 @@ state. Scripted execution uses the same contract without needing a
 project or credentials. The library is internal per
 `design@knowledge-architect@this-repository-s-consumer-interface`.
 
-### Knowledge groups the design shared by readers, tools and methods `##knowledge-component`
+## Knowledge groups the design shared by readers, tools and methods `subject:knowledge-component`
 
 What a reader should be able to recover from a record shapes the
 representation, checks, queries and guidance. Filing the reasons only
@@ -343,7 +327,7 @@ to know which others to investigate. Give this domain its own
 `register@knowledge@design`. The two areas follow the distinction in
 `register@goal`. A project principle can participate in both.
 
-#### What the common responsibility requires
+### What the common responsibility requires
 
 The shared record needs an identifiable home and routes from Model,
 Check, Query and Methodology. It needs no Rust interface, package or
@@ -357,7 +341,7 @@ this connection visible before a reader opens any design map. See `design@method
 for the distinction between organising knowledge and choosing crate
 boundaries.
 
-### Harnesses groups adapters without a runtime dependency `##harnesses-component`
+## Harnesses groups adapters without a runtime dependency `subject:harnesses-component`
 
 The `harnesses` Component groups shared adapter decisions. A separate
 Component holds each provider's protocol and operational assumptions.
@@ -371,7 +355,7 @@ the worker contract from `agents`. Neither the common contract nor the
 project reader depends on either implementation. Both adapters are internal
 per `design@knowledge-architect@this-repository-s-consumer-interface`.
 
-### Assemble one edition for contributors and workers `##methodology-component`
+## Assemble one edition for contributors and workers `subject:methodology-component`
 
 The methodology crate assembles the handbook from explicit inputs.
 The checker and setup share that assembly so they agree about the
@@ -380,7 +364,7 @@ belong to callers. Reading an older commit must not substitute a newer
 bundle. Keep provider details out of the sources so humans and agents
 can read the same instructions without starting a harness.
 
-### Orchestration relates assignments to worker results `##orchestration-component`
+## Orchestration relates assignments to worker results `subject:orchestration-component`
 
 An investigation knows what its assignments mean, which results are
 missing and how a follow-up changes the batch. Execution knows when a
@@ -390,7 +374,7 @@ the protocol for each assignment. The application chooses the provider.
 The journal can retain partial results without deciding whether the
 investigation achieved its purpose.
 
-### One crate manages a clone's shared worktrees for `cli` through `git` `##pool-component`
+## One crate manages a clone's shared worktrees for `cli` through `git` `subject:pool-component`
 
 `knowledge-architect-worktree-pool`, in crates/worktree-pool, manages the worktrees
 a clone shares across sessions. It places new working files under the principal
@@ -435,13 +419,11 @@ a branch's history, `design@knowledge-architect@history-crate`, groups a list
 of tasks, not one purpose. The pool's logic in `check`,
 `query`, `create` or `git` puts its decisions in a crate whose purpose head covers another domain.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@one-program-for-the-tools`
+- `relies-on` `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
+- `relies-on` `design@worktree-pool@pool-depends-on-git-alone`
 
-- `design@knowledge-architect@one-program-for-the-tools`
-- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
-- `design@worktree-pool@pool-depends-on-git-alone`
-
-### The pool's crate is `worktree-pool` and its command `klarch worktree` `##worktree-pool-and-klarch-worktree-names`
+## The pool's crate is `worktree-pool` and its command `klarch worktree` `subject:worktree-pool-and-klarch-worktree-names`
 
 The Component, its directory crates/worktree-pool and its package `knowledge-architect-worktree-pool` are named
 `worktree-pool`, and the command `cli` declares for it is `klarch worktree`, whose verbs the heads of
@@ -452,7 +434,7 @@ rival does: `worktrees` for the crate and `klarch worktrees` for the command.
 the pool apart from the worktree operations that stay in `git` above a crate and a command that share one word, as
 `transcript` and `klarch transcript` do, which no goal ranks.
 
-### The history commands are a crate of their own, on `git`, which `cli` depends on `##history-crate`
+## The history commands are a crate of their own, on `git`, which `cli` depends on `subject:history-crate`
 
 `knowledge-architect-history`, in crates/history, holds the commands that rewrite a branch's history and answer queries
 over it, `klarch history <subcommand>`: the range and its base, the plan and `--apply`, the verification after a rewrite,
@@ -494,15 +476,13 @@ The nearest rivals lose. The commands in one Component with the pool of worktree
 purpose. The queries in `query` put the reading of a
 branch's blobs in a crate whose purpose head covers another domain.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@one-program-for-the-tools`
+- `relies-on` `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
+- `relies-on` `design@check@check-publishes-the-generated-files-of-a-commit`
+- `relies-on` `design@check@installed-binary-version-check`
+- `relies-on` `design@knowledge-architect@query-crate`
 
-- `design@knowledge-architect@one-program-for-the-tools`
-- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
-- `design@check@check-publishes-the-generated-files-of-a-commit`
-- `design@check@installed-binary-version-check`
-- `design@knowledge-architect@query-crate`
-
-### Creating a project, or a Component in one, is a crate of its own, above the checks `##create-crate`
+## Creating a project, or a Component in one, is a crate of its own, above the checks `subject:create-crate`
 
 `knowledge-architect-create`, in crates/create, holds `init`, `new-component` and `init --rust`, and depends on `check`, since
 each run inside a worktree ends as `check --fix` ends, on `model`, `git`, and `methodology` for the introduction it writes, by path and by exact
@@ -526,7 +506,7 @@ depends on it, so no cycle forms; a document every project comes to owe changes 
 this crate writes together, the one change the goals predict that crosses, and the snippets and the
 manifest it writes change alone.
 
-### The binary and the parsing of its commands are a crate above every crate that contributes a command `##cli-crate`
+## The binary and the parsing of its commands are a crate above every crate that contributes a command `subject:cli-crate`
 
 `cli` holds the binary `klarch`, the declarations and the dispatch of its commands, and pulls each command's logic from
 the crate that holds it, per `design@cli@command-parsing-home`; a project names this one package for what it builds, per
@@ -556,12 +536,10 @@ crosses its boundary, touching the crate of its logic and this one, the cost
 change of a command's logic alone crosses nothing.
 
 
-**Relies on:**
+- `relies-on` `design@cli@command-parsing-home`
+- `relies-on` `design@cli@the-commands-are-a-library-module`
 
-- `design@cli@command-parsing-home`
-- `design@cli@the-commands-are-a-library-module`
-
-### Every tool of knowledge-architect that a target project runs is a command of `klarch`, but one whose result needs the project's build or its tests `##one-program-for-the-tools`
+## Every tool of knowledge-architect that a target project runs is a command of `klarch`, but one whose result needs the project's build or its tests `subject:one-program-for-the-tools`
 
 `klarch` is the one program through which a target project runs the tools of knowledge-architect:
 the checks, the listings of the record and its search, the reader of the transcripts, the pool
@@ -593,11 +571,9 @@ binary, whose `--help` lists it beside the gates and the hand mutation, so the a
 places a tool in `klarch` rather than beside it. Each tool adds to the build of `klarch`, which a
 pin move rebuilds in release mode: a cost not measured.
 
-**Relies on:**
+- `relies-on` `design@cli@the-commands-are-a-library-module`
 
-- `design@cli@the-commands-are-a-library-module`
-
-### A tool whose result does not exist without running the project's build or its tests is no command of `klarch` `##build-or-test-tools-outside-klarch`
+## A tool whose result does not exist without running the project's build or its tests is no command of `klarch` `subject:build-or-test-tools-outside-klarch`
 
 Such a tool is a library that a project's maintenance crate calls, as the gates runner and the hand
 mutation are, per `design@knowledge-architect@gates-crate` and
@@ -622,11 +598,9 @@ it, beside the build, the lints and the tests. Neither tool needs the checker:
 `knowledge-architect-mutate` lists `clap` alone. `history` skips the refusals only where no manifest of the repository is found,
 so it is no exception here: a broken manifest refuses it too, where the gates must still run.
 
-**Relies on:**
+- `relies-on` `design@check@installed-binary-version-check`
 
-- `design@check@installed-binary-version-check`
-
-### The harness an extension's tests need is a published crate of its own `##testing-crate`
+## The harness an extension's tests need is a published crate of its own `subject:testing-crate`
 
 `knowledge-architect-testing`, in crates/testing, publishes what an extension's tests need, since a project tests its extension as `check` tests
 its own checks, per `goal@project-specific-capabilities`. It depends on `check`, by path and by exact version. An extension's tests add it
@@ -653,33 +627,27 @@ dev-dependencies included; a split of the published harness from the unshipped t
 tests depend on the harness, a dependency between the parts, for two parts that change together when
 the means of running over a project changes.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@mock-projects-in-one-crate`
+- `relies-on` `design@knowledge-architect@no-crate-depends-on-testing`
 
-- `design@knowledge-architect@mock-projects-in-one-crate`
-- `design@knowledge-architect@no-crate-depends-on-testing`
-
-### No crate of the workspace depends on `testing`, a dev-dependency included `##no-crate-depends-on-testing`
+## No crate of the workspace depends on `testing`, a dev-dependency included `subject:no-crate-depends-on-testing`
 
 `path@testing@tests/dependency_rules.rs` holds that no crate of the workspace names `knowledge-architect-testing`.
 The unshipped tests of `testing` dev-depend on `cli`, `model` and `gates`, by path alone, which publishing drops. The graph remains acyclic even with these dev-dependencies. So where a test of
 the binary sits, `design@testing@binary-tests-in-testing`, is what this direction rests on.
 The nearest rival, `cli` depending on `testing` to offer the harness under its own paths, makes a cycle with the tests of `testing` that use `cli`.
 
-**Relies on:**
+- `relies-on` `design@testing@binary-tests-in-testing`
 
-- `design@testing@binary-tests-in-testing`
-
-### This repository's mock projects and the tests over them sit in one crate, not in the crates they test `##mock-projects-in-one-crate`
+## This repository's mock projects and the tests over them sit in one crate, not in the crates they test `subject:mock-projects-in-one-crate`
 
 `testing`'s `tests/` holds the mock projects and the tests of `klarch`'s crates that need the shared means of running over a project, the mock projects themselves among those means, and no crate's test loads a project kept in another crate. A crate's own test may keep a small project of its own. Integrated tests moved out of
 the unit tests, and sometimes out of the crates, test the public API, per `design@knowledge-architect@a-typed-command-returns-its-outcome`, and one crate might keep others from duplicating fixtures or reaching into another's, the shape of the shared test Component convention. No package ships them, per
 `design@knowledge-architect@package-include-whitelist`. The nearest rival, the mock tests kept as a unit-test module of each crate, reads internals a consumer cannot, and needs either a copy of each mock or a path into another crate.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@a-typed-command-returns-its-outcome`
 
-- `design@knowledge-architect@a-typed-command-returns-its-outcome`
-
-### A typed command returns what it did as a value, which a renderer prints once and turns into the exit code `##a-typed-command-returns-its-outcome`
+## A typed command returns what it did as a value, which a renderer prints once and turns into the exit code `subject:a-typed-command-returns-its-outcome`
 
 Each command's function takes the domain's types, names no clap type, prints nothing, and returns a
 value holding what it found, what it wrote and what it refused; its `Err` is a could-not-run that did
@@ -696,11 +664,9 @@ terminal rendering. Keep CLI tests for the actual printed contract.
 When separating these concerns preserve the order of reported changes,
 especially when a writer stops part way through.
 
-**Relies on:**
+- `relies-on` `design@cli@exit-code-ladder`
 
-- `design@cli@exit-code-ladder`
-
-### A combination of arguments the domain refuses is a type of the domain, refused while parsing and again by `cli::run` `##a-refused-argument-combination-is-a-domain-type`
+## A combination of arguments the domain refuses is a type of the domain, refused while parsing and again by `cli::run` `subject:a-refused-argument-combination-is-a-domain-type`
 
 A command is parsed in `cli` and its logic takes a domain's types, per
 `design@cli@command-parsing-home`. A combination of arguments the domain refuses is a type of the
@@ -709,12 +675,10 @@ domain that cannot hold it, as `design@check@fix-with-staged` is, and `cli`'s de
 reach it without clap, with exit 2 before any work, as `design@cli@a-refusal-by-arguments-writes-nothing` has an invocation refused, and a test holds
 the declaration and the conversion each, so a drift between them fails one.
 
-**Relies on:**
+- `relies-on` `design@cli@command-parsing-home`
+- `relies-on` `design@cli@a-refusal-by-arguments-writes-nothing`
 
-- `design@cli@command-parsing-home`
-- `design@cli@a-refusal-by-arguments-writes-nothing`
-
-### A check the value alone decides is made by the declaration while parsing, unless the value names something in the project or is what the command is asked about `##a-value-alone-is-checked-while-parsing`
+## A check the value alone decides is made by the declaration while parsing, unless the value names something in the project or is what the command is asked about `subject:a-value-alone-is-checked-while-parsing`
 
 **A check that needs the value alone is made by the declaration, while parsing**, as
 The convention of parsing in the binary crate has `cli` apply the checks that can be made while parsing: a date an
@@ -723,7 +687,7 @@ value is valid in the project is the tool's to answer, since finding out may tak
 that names something in the project, or that the command is asked about, whatever its form. A rule the tool's own type
 holds stays in the tool's crate: the declaration spells it, as a value parser that calls the rule does.
 
-### A crate of commands that may not depend on the checks holds a copy of the writer to stdout, rather than a crate of its own holding it `##a-copy-of-the-writer-per-crate`
+## A crate of commands that may not depend on the checks holds a copy of the writer to stdout, rather than a crate of its own holding it `subject:a-copy-of-the-writer-per-crate`
 
 Whatever prints a command's output, the command as it works or a renderer, needs what ends a run
 with exit 2 on a closed stdout, per `design@cli@exit-code-ladder`. `query`, `transcript`, `worktree-pool` and `history` may depend on nothing of the checks, per `design@query@query-depends-on-no-check`, `design@knowledge-architect@transcript-crate`, `design@worktree-pool@pool-depends-on-git-alone` and `design@history@history-depends-on-git-alone`, and the one crate
@@ -739,16 +703,14 @@ rival by a default, not a rule. A copy that serves commands still printing as th
 when those commands return outcomes, per `design@knowledge-architect@a-typed-command-returns-its-outcome`.
 
 
-**Relies on:**
+- `relies-on` `design@cli@exit-code-ladder`
+- `relies-on` `design@query@query-depends-on-no-check`
+- `relies-on` `design@knowledge-architect@transcript-crate`
+- `relies-on` `design@worktree-pool@pool-depends-on-git-alone`
+- `relies-on` `design@history@history-depends-on-git-alone`
+- `relies-on` `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 
-- `design@cli@exit-code-ladder`
-- `design@query@query-depends-on-no-check`
-- `design@knowledge-architect@transcript-crate`
-- `design@worktree-pool@pool-depends-on-git-alone`
-- `design@history@history-depends-on-git-alone`
-- `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
-
-### No binary restores `SIGPIPE`'s default action, so each write handles a closed pipe itself `##sigpipe-stays-ignored`
+## No binary restores `SIGPIPE`'s default action, so each write handles a closed pipe itself `subject:sigpipe-stays-ignored`
 
 The Rust runtime ignores `SIGPIPE` before `main`, as
 `cargo test -p knowledge-architect --test closed_stderr` measures: its run of `klarch` with stderr
@@ -767,13 +729,11 @@ then dies by a signal, with no exit code of its binary's contract: `design@cli@e
 child that exited early, where `path@git@src/invocation.rs` reads the error and reports git's own
 message.
 
-**Relies on:**
+- `relies-on` `design@cli@exit-code-ladder`
+- `relies-on` `design@gates@verdict-from-each-gate-s-own-result`
+- `relies-on` `design@mutate@report-not-gate`
 
-- `design@cli@exit-code-ladder`
-- `design@gates@verdict-from-each-gate-s-own-result`
-- `design@mutate@report-not-gate`
-
-### A write to stderr ignores its error, never through `eprintln!` or `eprint!` `##stderr-written-with-its-error-ignored`
+## A write to stderr ignores its error, never through `eprintln!` or `eprint!` `subject:stderr-written-with-its-error-ignored`
 
 A write to stderr is `let _ = writeln!(std::io::stderr(), ...)`, its error ignored. A write to a
 closed pipe returns an error, since no binary restores `SIGPIPE`'s default action, per
@@ -803,15 +763,13 @@ Test code is outside the rule, since no decision governs the exit code of a test
 binary copies, and the setup snippet, state the reason in their own comment rather than citing this
 head, since they land in another project, where no reference to this one resolves.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@sigpipe-stays-ignored`
+- `relies-on` `design@cli@exit-code-ladder`
+- `relies-on` `design@gates@verdict-from-each-gate-s-own-result`
+- `relies-on` `design@mutate@report-not-gate`
+- `relies-on` `design@gates@a-refusal-exits-two`
 
-- `design@knowledge-architect@sigpipe-stays-ignored`
-- `design@cli@exit-code-ladder`
-- `design@gates@verdict-from-each-gate-s-own-result`
-- `design@mutate@report-not-gate`
-- `design@gates@a-refusal-exits-two`
-
-### The gates runner is a published library, and a project keeps a small binary of its own `##gates-crate`
+## The gates runner is a published library, and a project keeps a small binary of its own `subject:gates-crate`
 
 The runner is the package knowledge-architect-gates. A project’s maintenance crate,
 xtask run through a Cargo alias, hands it the project root, its gate list and the
@@ -847,11 +805,9 @@ gate's behaviour a project may keep in its own code is the upstream tool rule,
 which that head cites as its exception.
 
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@build-or-test-tools-outside-klarch`
 
-- `design@knowledge-architect@build-or-test-tools-outside-klarch`
-
-### The gates library asks git for the clean tree through the git library, never through its own spawn helper `##gates-asks-git-through-the-git-library`
+## The gates library asks git for the clean tree through the git library, never through its own spawn helper `subject:gates-asks-git-through-the-git-library`
 
 The clean gate of `design@gates@the-clean-gate` asks git through the git library's `worktree_clean`
 and `hidden_index_entries`, and `worktree_prefix` for the project's directory from the worktree's
@@ -867,14 +823,12 @@ the workspace pins another, per `design@knowledge-architect@version-lockstep`, a
 no crate of the workspace, so no cycle forms.
 
 
-**Relies on:**
+- `relies-on` `design@gates@the-clean-gate`
+- `relies-on` `design@git@repository-variables-dropped`
+- `relies-on` `design@git@per-user-ignore-file-pinned`
+- `relies-on` `design@git@index-file-variable-kept`
 
-- `design@gates@the-clean-gate`
-- `design@git@repository-variables-dropped`
-- `design@git@per-user-ignore-file-pinned`
-- `design@git@index-file-variable-kept`
-
-### The hand mutation is a published crate of its own, which a project's maintenance crate depends on, and no crate of the checker or the gates links `##mutation-command-host`
+## The hand mutation is a published crate of its own, which a project's maintenance crate depends on, and no crate of the checker or the gates links `subject:mutation-command-host`
 
 The hand mutation is the package `knowledge-architect-mutate`, the Component `mutate`, in
 crates/mutate. A project's maintenance crate depends on it, pinned as
@@ -905,12 +859,10 @@ project's content, is decided in one home. Of the signals
 of components guidance: it depends on no crate of the workspace, the maintenance crate depends on it, and no cycle
 forms; the changes the goals predict, a mode of the run or a way to restore, stay inside it.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@gates-crate`
+- `relies-on` `design@knowledge-architect@build-or-test-tools-outside-klarch`
 
-- `design@knowledge-architect@gates-crate`
-- `design@knowledge-architect@build-or-test-tools-outside-klarch`
-
-### This repository's maintenance commands are a crate of their own, never published, apart from the published program `##xtask-crate`
+## This repository's maintenance commands are a crate of their own, never published, apart from the published program `subject:xtask-crate`
 
 Use `cargo x <command>` for this repository's maintenance commands.
 The crate stays unpublished so changes to our procedures can stay
@@ -934,12 +886,10 @@ signals for a split: it depends on `cli`, `gates` and `mutate` by path, and incl
 `transcript` with `#[path]`, per `design@knowledge-architect@internals-included-not-exported`;
 no crate depends on it, so no cycle forms; a task added changes its own module alone.
 
-**Relies on:**
+- `relies-on` `design@xtask@a-local-task-is-the-maintenance-tool-s`
+- `relies-on` `design@knowledge-architect@mutation-command-host`
 
-- `design@xtask@a-local-task-is-the-maintenance-tool-s`
-- `design@knowledge-architect@mutation-command-host`
-
-### A command of the maintenance tool reaches a published crate's internals by including their file with `#[path]`, and the crate exports nothing for it `##internals-included-not-exported`
+## A command of the maintenance tool reaches a published crate's internals by including their file with `#[path]`, and the crate exports nothing for it `subject:internals-included-not-exported`
 
 `path@xtask@src/main.rs` includes
 `path@transcript@src/reader.rs`, `path@transcript@src/inventory.rs` and
@@ -955,6 +905,4 @@ The costs: each file's tests also run in the maintenance tool's test binary, and
 code, since each uses part of the file. The crate's own test build allows none, so an item that no unit
 uses still warns there.
 
-**Relies on:**
-
-- `design@knowledge-architect@api-facade`
+- `relies-on` `design@knowledge-architect@api-facade`

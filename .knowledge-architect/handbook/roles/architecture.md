@@ -261,8 +261,8 @@ Grounding, issue and plan directories can be absent while empty.
 | Reader's question | Knowledge | Where to start | When to revisit it |
 | --- | --- | --- | --- |
 | What must the project achieve, and for whom? | Goal | docs/goals.md · `register@goal` | A proposal puts a commitment at risk. Use [foundations](../references/foundations.md) to bring the conflict to the owner. |
-| How should we reason about a recurring choice? | Principle | docs/principles.md · `register@principle` | An exception exposes a limit or suggests a better way of deciding. |
-| Under what conditions can we rely on this approach? | Operating assumption | docs/assumptions.md · `register@assumption` | Experience calls a premise into question. Check which designs depend on it. |
+| How should we reason about a recurring choice? | Principle | Within design subjects · `cargo klarch show principles` | An exception exposes a limit or suggests a better way of deciding. |
+| Under what conditions can we rely on this approach? | Operating assumption | Within design subjects · `cargo klarch show assumptions` | Experience calls a premise into question. Check which designs depend on it. |
 | What did someone observe, measure or report? | Grounding | Component's docs/grounding/README.md · `register@<component>@grounding` | The source changes or conditions differ. [Investigate](../methods/investigate.md) whether the result still applies. |
 | Why do we handle this problem this way? | Design subject | Component's docs/design/README.md · `register@<component>@design` | A premise, use or solution changes. Reopen the [design](../methods/design.md) to see what the old solution protected. |
 | What still needs attention? | Issue | `cargo klarch issues` across the project · usually docs/open-issues/ or `register@<anchor>@issue` for one location | New evidence changes the diagnosis or the concern is resolved. [Update the record](../methods/record.md). |

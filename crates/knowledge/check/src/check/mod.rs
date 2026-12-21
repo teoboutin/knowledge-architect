@@ -244,7 +244,7 @@ pub(crate) fn run(
         structure.instances = counts.instances;
         structure.entries = counts.entries;
     }
-    findings.extend(family(lists::check(model, manifest, inputs)));
+    findings.extend(family(lists::check(model)));
     {
         let (found, c) = references::check(model, manifest, inputs);
         findings.extend(family(found));

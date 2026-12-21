@@ -160,7 +160,7 @@ pub fn item_document(title: &str, slug: &str) -> String {
     format!("# {title} `##{slug}`\n\nOne document of its plan.\n")
 }
 
-/// Everything a project owes, written out, with one design slug and one issue entry.
+/// Everything a project owes, written out, with one design subject and one issue entry.
 ///
 /// `unloadable` writes a `[project]` key the grammar does not know, so the manifest does not
 /// load and the commit fails the range.
@@ -185,22 +185,27 @@ pub fn tiny_project(history: &History, unloadable: bool) {
     );
     history.write("AGENTS.md", include_str!("../projects/core/AGENTS.md"));
     history.write(
-        "docs/design.md",
-        "# tiny — design\n\n### A decision this project records `##tiny-anchor`\n\n\
-         It exists so that a message has something to name.\n",
+        "docs/design/README.md",
+        "# tiny — design\n\n- `design-area@tiny@recorded` — the one decision\n",
+    );
+    history.write(
+        "docs/design/recorded.md",
+        "# Recorded decisions\n\n## A decision this project records `subject:tiny-anchor`\n\n\
+         ### Why\n\nIt exists so that a message has something to name.\n",
     );
     history.write(
         "docs/goals.md",
         "# Goals — tiny\n\n### Be committed, so a message has a tree `##tiny-goal`\n\n\
          The one goal of this project.\n",
     );
+    // The generated reading copies of a project that declares neither kind, as `core` holds them.
     history.write(
         "docs/principles.md",
-        "# Principles — tiny\n\nNo principle yet.\n",
+        include_str!("../projects/core/docs/principles.md"),
     );
     history.write(
         "docs/assumptions.md",
-        "# Assumptions — tiny\n\nNo assumption yet.\n",
+        include_str!("../projects/core/docs/assumptions.md"),
     );
     history.write(
         "docs/tripwires.md",

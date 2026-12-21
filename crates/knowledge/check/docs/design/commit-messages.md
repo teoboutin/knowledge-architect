@@ -1,8 +1,6 @@
 # Check design: Commit messages
 
-## Commit messages `group:commit-messages-2`
-
-### A commit message is a document under the regime, judged against the tree its commit carries `##a-commit-message-is-a-document`
+## A commit message is a document under the regime, judged against the tree its commit carries `subject:a-commit-message-is-a-document`
 
 A commit message is parsed as one markdown document — its subject line, its blank line and its
 body — and every rule of the regime runs over it: every reference is judged against the entity
@@ -28,17 +26,15 @@ failing tree fails the range, a branch that changes its ignore rules orders its 
 as a branch that makes the checker stricter does, per
 `design@check@every-commit-judged-by-the-tip-checker`: the change first, or a squash.
 
-### A message is judged byte for byte, as the commit holds it `##message-judged-byte-for-byte`
+## A message is judged byte for byte, as the commit holds it `subject:message-judged-byte-for-byte`
 
 `commits` reads the message with `%B` and cleans nothing: git applied its own cleanup before the
 commit existed, and a second pass would take bytes of a commit out of the regime of
 `design@check@a-commit-message-is-a-document` — under `-m` a `#` line is committed verbatim.
 
-**Relies on:**
+- `relies-on` `design@check@a-commit-message-is-a-document`
 
-- `design@check@a-commit-message-is-a-document`
-
-### One command judges messages, after the commit exists `##one-command-judges-messages-after-the-commit`
+## One command judges messages, after the commit exists `subject:one-command-judges-messages-after-the-commit`
 
 `commits <range>` judges every commit of the range against its own tree, with its first parent, and
 `commits` with no range judges HEAD alone, per `design@check@no-range-judges-head-alone`. It is run
@@ -69,11 +65,9 @@ had judged. Its test, `is_fifo` on stdout, missed ksh93, which builds its pipeli
 and every caller capturing the output had to hand the child a regular file. The range check
 before the merge guards it either way.
 
-**Relies on:**
+- `relies-on` `design@check@no-range-judges-head-alone`
 
-- `design@check@no-range-judges-head-alone`
-
-### `commits` with no range judges HEAD alone, the run made after a commit `##no-range-judges-head-alone`
+## `commits` with no range judges HEAD alone, the run made after a commit `subject:no-range-judges-head-alone`
 
 `commits` with no range judges HEAD, with its first parent, or with none for a root commit. The
 run after a commit is the one a session makes most, and HEAD alone costs one commit's tree whatever
@@ -89,7 +83,7 @@ commits. `commits HEAD`, one revision, keeps git's reading, every ancestor of HE
 earlier commit of the branch is still refused, since the SHAs refused are the branch's, per
 `design@check@branch-shas-are-refused`.
 
-### Every commit of the range is judged by the tip checker, and a tree that fails is a finding `##every-commit-judged-by-the-tip-checker`
+## Every commit of the range is judged by the tip checker, and a tree that fails is a finding `subject:every-commit-judged-by-the-tip-checker`
 
 The tip checker is the binary built from the working tree, and it judges every commit's tree and
 every commit's message. **Every commit of the range is judged alike, the last one included, and
@@ -117,23 +111,21 @@ is squashed to one commit before its review. Checker changes are rare and land o
 their own, so this costs a history edit on those branches alone; the alternative that avoids it,
 building each commit's own checker, costs one release build per commit on every branch.
 
-### A historical tree's `[project] checker-version` is read, not compared `##historical-pin-read-not-compared`
+## A historical tree's `[project] checker-version` is read, not compared `subject:historical-pin-read-not-compared`
 
 Its absence stops the tree in phase 1; its value is never compared with the tip checker's version,
 so moving the pin fails no earlier commit, per `design@check@installed-binary-version-check`.
 
-### An extension leaves out, over a commit's tree, a check whose subject is not the tree `##extension-leaves-out-checks-not-about-the-tree`
+## An extension leaves out, over a commit's tree, a check whose subject is not the tree `subject:extension-leaves-out-checks-not-about-the-tree`
 
 The per-commit model judges each commit's tree and its message, per
 `design@check@every-commit-judged-by-the-tip-checker`. A check of filesystem state has no subject
 in either, and one that would read every archived input at every step of the range decides nothing
 about them; `check` is what judges a checkout against such a check.
 
-**Relies on:**
+- `relies-on` `design@check@every-commit-judged-by-the-tip-checker`
 
-- `design@check@every-commit-judged-by-the-tip-checker`
-
-### A message's references resolve against its commit's tree or its first parent's, and its lints stand where either tree holds what they name `##message-references-resolve-in-either-tree`
+## A message's references resolve against its commit's tree or its first parent's, and its lints stand where either tree holds what they name `subject:message-references-resolve-in-either-tree`
 
 At the first upgrade, the parent can predate the migration key. When a commit
 enables compatibility, a separate lookup of that parent can read the retiring
@@ -159,11 +151,9 @@ prepared for it and no check runs over it, because nobody reads its verdict. The
 because two trees can refuse one reference for different reasons and comparing the words whole
 would let a reference that resolves in neither pass.
 
-**Relies on:**
+- `relies-on` `design@check@unanchored-path-first-segment-here`
 
-- `design@check@unanchored-path-first-segment-here`
-
-### `check` reads no range of history `##check-reads-no-range-of-history`
+## `check` reads no range of history `subject:check-reads-no-range-of-history`
 
 A message is not a file of the tree, and a check whose verdict moved with the branch's history would be a check nobody could reproduce from a checkout:
 `git stash` alone would move it. `check --staged` reads HEAD's tree and the index, one tree and no
@@ -173,11 +163,9 @@ to `HEAD`, so what is judged is the branch's own commits and never `main`'s. No
 check and no gate reads the history before that base, per
 `design@knowledge-architect@no-history-beyond-the-branch`, which this head serves for `check`.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@no-history-beyond-the-branch`
 
-- `design@knowledge-architect@no-history-beyond-the-branch`
-
-### Material is outside content checking in every tree `##a-frozen-file-is-guarded-by-the-review`
+## Material is outside content checking in every tree `subject:a-frozen-file-is-guarded-by-the-review`
 
 A change to source material is reviewed for its effect on the work.
 The checker can tell whether a link still resolves. It cannot say whether
@@ -189,11 +177,9 @@ refusing the move out would also refuse removing a mistaken harvest or a
 stray file. A check cannot reliably cover every sequence of actions a
 session may take on frozen files; a review handles those sequences.
 
-**Relies on:**
+- `relies-on` `design@model@a-harvested-slice-is-frozen`
 
-- `design@model@a-harvested-slice-is-frozen`
-
-### `commits` refuses a citation of a commit of the branch by SHA, whatever range it judges, where the manifest turns it on `##branch-shas-are-refused`
+## `commits` refuses a citation of a commit of the branch by SHA, whatever range it judges, where the manifest turns it on `subject:branch-shas-are-refused`
 
 Under `[commits] refuse-branch-shas = true`, `commits` reports every run of 7 to 64 lowercase hex
 digits, bounded by bytes that are not ASCII letters, digits or `_`, that prefixes the SHA of a
@@ -245,10 +231,8 @@ repository under SHA-256. A citation of a commit the branch rewrote before `comm
 the branch, and is not seen: no clone can tell reliably which commits a branch once held, since a
 fresh clone, such as CI's, never fetched them.
 
-**Relies on:**
-
-- `design@check@a-commit-message-is-a-document`
-- `design@history@no-merge-base-refused-naming-both-causes`
-- `design@knowledge-architect@the-base-key-names-a-whole-revision`
-- `design@knowledge-architect@the-branch-base-is-one-project-key`
-- `design@knowledge-architect@no-history-beyond-the-branch`
+- `relies-on` `design@check@a-commit-message-is-a-document`
+- `relies-on` `design@history@no-merge-base-refused-naming-both-causes`
+- `relies-on` `design@knowledge-architect@the-base-key-names-a-whole-revision`
+- `relies-on` `design@knowledge-architect@the-branch-base-is-one-project-key`
+- `relies-on` `design@knowledge-architect@no-history-beyond-the-branch`

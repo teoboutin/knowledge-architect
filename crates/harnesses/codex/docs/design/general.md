@@ -1,8 +1,6 @@
-# Design
+# Local workers
 
-## Local workers `group:local-workers`
-
-### Start a separate turn for every assignment `##independent-exec`
+## Start a separate turn for every assignment `subject:independent-exec`
 
 Run [Codex in non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)
 with a prompt on stdin, the `workspace-write` sandbox and JSON events. Leave
@@ -43,9 +41,7 @@ cache observations optional. Use the supervisor in
 `design@agents@cli-supervision` for stopping and exit evidence and apply
 `design@agents@worker-response` before using any reply.
 
-**Relies on:**
-
-- `design@harnesses@adapter-boundary`
-- `design@agents@worker-request`
-- `design@agents@cli-supervision`
-- `design@agents@worker-response`
+- `relies-on` `design@harnesses@adapter-boundary`
+- `relies-on` `design@agents@worker-request`
+- `relies-on` `design@agents@cli-supervision`
+- `relies-on` `design@agents@worker-response`

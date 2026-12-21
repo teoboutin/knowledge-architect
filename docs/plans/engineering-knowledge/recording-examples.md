@@ -309,7 +309,7 @@ teaches them. Keep introductions useful to readers entering the
 collection. Decide whether an investigation deserves a separate
 account by what future readers would gain even at a single use.
 
-The local principle now uses `principle@reliable-explanations` because
+The local principle now uses the former principle *reliable-explanations* because
 its earlier identifier suggested a single home in every case.
 Compare the delivered recording guidance with the author and reviewer
 routes before retiring it. The same evolving standard can matter to
@@ -346,7 +346,7 @@ inventory at the target. It also dismissed a link as decoration if a
 change at the target would leave the source unaffected. That loses
 navigation, comparisons and ways to find examples. A dependence can
 also exist without any citation. See `design@knowledge@direct-reliance`
-and `principle@purpose-of-structure-and-citations`.
+and the former principle *purpose-of-structure-and-citations*.
 
 #### Try the route in the earlier checkout
 

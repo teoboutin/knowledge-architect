@@ -1,10 +1,8 @@
 # Model design: Generated files
 
-## Generated files `group:generated-files`
+## Register inventories on demand `subject:a-file-register-index-is-rows`
 
-### Register inventories on demand `##a-file-register-index-is-rows`
-
-#### The cost of a second copy
+### The cost of a second copy
 
 A contributor looking for an existing issue needs to see the titles,
 groups and declared metadata together. A directory listing gives only
@@ -17,7 +15,7 @@ pins”, 18 changed at least one issue or plan listing outside fixtures and
 archived material. That counts edits. A separate replay test demonstrated
 conflicts when reordering two changes to the same issue register.
 
-#### Discovery without a committed table
+### Discovery without a committed table
 
 Derive the inventory on demand from the model. Include paths and titles,
 each declared metadata field, and the identifier for a plan or directory
@@ -25,7 +23,7 @@ entry. A plan's own README supplies its row regardless of how much
 supporting material sits under it. A reader browsing without the tool
 can still open the files directly.
 
-#### Retiring the old paths
+### Retiring the old paths
 
 Reserve index.md at the root of each such register. Otherwise yesterday's
 listing can become today's issue. Keep these paths outside the walk and
@@ -38,7 +36,7 @@ a reconstructed table would require maintaining a second implementation
 of yesterday's format and would strand stale listings. Leave local changes
 and files whose status Git hides for inspection.
 
-### Inventory rows follow the entries on disk `##index-rows-from-walked-entries`
+## Inventory rows follow the entries on disk `subject:index-rows-from-walked-entries`
 
 A group is the subdirectory an entry sits in, so an undeclared group still lists its entries and a
 declared group holding none prints no heading; an entry whose id, title or metadata the shape check refuses is

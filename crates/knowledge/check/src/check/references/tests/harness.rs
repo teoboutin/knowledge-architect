@@ -128,8 +128,8 @@ fn a_bare_name_of_a_skill_or_an_agent_is_reported() {
             (".claude/skills/twin-name/SKILL.md", "# Twin\n"),
             (".claude/agents/twin-name.md", "---\nname: twin-name\n---\n# Twin\n"),
             (
-                "parts/a-part/docs/design.md",
-                "# D\n\n### A decision `##a-decision`\n",
+                "parts/a-part/docs/design/decisions.md",
+                "# D\n\n## A decision `subject:a-decision`\n",
             ),
             (
                 "notes/prose.md",

@@ -1,8 +1,6 @@
-# Design
+# Execution
 
-## Execution `group:execution`
-
-### Keep provider commitments local `##adapter-boundary`
+## Keep provider commitments local `subject:adapter-boundary`
 
 Keep live probes opt-in. Exclude real sessions, credentials and raw provider
 streams from fixtures. Recheck installed CLI options and provider guidance
@@ -22,11 +20,9 @@ Recheck authentication, permissions and invocation support when the
 installed provider or intended use changes. Leave credentials with the
 provider's ordinary client.
 
-**Relies on:**
+- `relies-on` `design@agents@worker-request`
 
-- `design@agents@worker-request`
-
-### Bind each role to an enabled worker `##worker-selection`
+## Bind each role to an enabled worker `subject:worker-selection`
 
 The manifest limits the providers under `design@check@agents-table`.
 Choose one explicitly for each operation and optionally name a model.
@@ -40,6 +36,4 @@ use. Report a failed preflight with the attempt, without launching a
 worker. Reading an earlier report needs neither sign-in nor an enabled
 provider.
 
-**Relies on:**
-
-- `design@check@agents-table`
+- `relies-on` `design@check@agents-table`

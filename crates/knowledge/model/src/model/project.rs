@@ -52,15 +52,29 @@ impl Project {
         let carrier = self.anchors.by_name(anchor).unwrap();
         let register = self.anchors.registers().by_name(kind).unwrap();
         let home = self.anchors.home(carrier, &Kind::new(kind)).unwrap();
-        let level = register.level.expect("a heading register");
-        let text = self
-            .docs
-            .entry(home.file)
-            .or_insert_with(|| format!("# {kind}\n"));
-        text.push_str(&format!(
-            "\n{} Entry `##{id}`\n\n{body}\n",
-            "#".repeat(usize::from(level))
-        ));
+        let text = if kind == "design" {
+            self.docs.insert(
+                home.readme,
+                format!("# Design\n\n- `design-area@{anchor}@general`\n"),
+            );
+            let text = self
+                .docs
+                .entry(home.dir.join("general.md"))
+                .or_insert_with(|| "# General\n".into());
+            text.push_str(&format!("\n## Entry `subject:{id}`\n### Details\n{body}\n"));
+            text
+        } else {
+            let level = register.level.expect("a heading register");
+            let text = self
+                .docs
+                .entry(home.file)
+                .or_insert_with(|| format!("# {kind}\n"));
+            text.push_str(&format!(
+                "\n{} Entry `##{id}`\n\n{body}\n",
+                "#".repeat(usize::from(level))
+            ));
+            text
+        };
         for &(k, a, i) in references {
             text.push_str(&format!("See `{}`.\n", spelled(k, a, i)));
         }
@@ -70,7 +84,12 @@ impl Project {
         (self.manifest, self.docs.into_iter().collect())
     }
 
-    fn observe(self) -> (Model, Anchors, Entities) {
+    fn observe(mut self) -> (Model, Anchors, Entities) {
+        for anchor in self.anchors.all().iter().filter(|a| a.is_component) {
+            self.docs
+                .entry(anchor.path.join("docs/design/README.md"))
+                .or_insert_with(|| "# Design".into());
+        }
         let (manifest, docs) = self.into_sources();
         let model = Model::from_documents(docs);
         let anchors = Anchors::of(&manifest, model.documents().iter().map(|d| &d.rel));
@@ -129,6 +148,31 @@ fn missing_target_beside_forward_edge() {
     );
 }
 
+/// Each site reported as a duplicate. The design hierarchy also reports the later definition
+/// of a pair as a problem of its own. No other finding may accompany them.
+fn duplicate_sites(entities: &Entities) -> Vec<(&Path, u32)> {
+    use crate::entity::EntityFinding;
+    use crate::finding::ModelFinding;
+    let (mut duplicates, mut structure) = (Vec::new(), Vec::new());
+    for finding in entities.definition_findings() {
+        let source = finding.source().unwrap();
+        let site = (source.path().unwrap(), source.line().unwrap());
+        match finding {
+            ModelFinding::Entities(found) => match &found.kind {
+                EntityFinding::Duplicate { .. } => duplicates.push(site),
+                EntityFinding::SubjectStructure { .. } => structure.push(site),
+                other => panic!("{other:?}"),
+            },
+            other => panic!("{other:?}"),
+        }
+    }
+    assert!(
+        structure.iter().all(|site| duplicates.contains(site)),
+        "{structure:?} beside {duplicates:?}"
+    );
+    duplicates
+}
+
 /// Two declarations survive collection. The listing uses the first body and the
 /// checker can point to both sites.
 /// Mutation caught in `report_duplicates` of `path@model@src/entity.rs` by adding
@@ -140,16 +184,8 @@ fn duplicate_keeps_both_sites() {
         project.entry(("design", "left", "same-name"), body, &[]);
     }
     let (model, anchors, entities) = project.observe();
-    let lines: Vec<_> = entities
-        .definition_findings()
-        .iter()
-        .map(|finding| {
-            let source = finding.source().unwrap();
-            assert_eq!(source.path(), Some(Path::new("left/docs/design.md")));
-            source.line().unwrap()
-        })
-        .collect();
-    assert_eq!(lines, [3, 7]);
+    let general = Path::new("left/docs/design/general.md");
+    assert_eq!(duplicate_sites(&entities), [(general, 3), (general, 7)]);
     let rows = records(&model, &anchors, &entities, &Kind::new("design"));
     assert_eq!(rows.len(), 1);
     assert!(rows[0].body.contains("First"));
@@ -161,13 +197,13 @@ fn duplicate_keeps_both_sites() {
 /// `**Examples:**` alongside the requested label.
 #[test]
 fn an_example_is_not_a_premise() {
-    use crate::records::{edges, labelled_lists, RELIES_ON_LABEL};
+    use crate::records::edges;
 
     let mut project = Project::new(Path::new("/nowhere"), "a-project", &["left"], "");
     project.entry(
         ("design", "left", "a-decision"),
         "Uses `design@left@a-premise`.\n\n**Examples:**\n\n- `design@left@an-example`\n\n\
-         **Relies on:**\n\n- `design@left@a-premise`",
+         - `relies-on` `design@left@a-premise`",
         &[],
     );
     project.entry(("design", "left", "an-example"), "Example", &[]);
@@ -178,31 +214,29 @@ fn an_example_is_not_a_premise() {
     let links = edges(&model, &anchors, &entities, std::slice::from_ref(&design));
     let targets: Vec<_> = links.iter().map(|(_, (_, _, id))| id.as_str()).collect();
     assert_eq!(targets, ["a-premise", "an-example"]);
-    let rows = records(&model, &anchors, &entities, &design);
-    let decision = rows.iter().find(|r| r.id == "a-decision").unwrap();
-    let lists = labelled_lists(&model, &decision.site, RELIES_ON_LABEL);
-    let premises: Vec<_> = lists
-        .iter()
-        .flat_map(|list| &list.items)
-        .map(|item| item.backticked())
-        .collect();
-    assert_eq!(premises, [Some("design@left@a-premise")]);
+    let items = &entities
+        .subjects("left", "design")
+        .unwrap()
+        .dependencies
+        .items;
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0].target.2, "a-premise");
 }
 
 /// Repeating a list item in prose adds a site, but leaves the dependency unchanged.
 #[test]
 fn repeating_a_premise_adds_only_a_citation_site() {
     use crate::records::{edges, Inbound};
-    use crate::reliance::reliance;
+
     let target = |p: &mut Project| p.entry(("design", "parser", "syntax-rule"), "Grammar.", &[]);
     for (argument, lines) in [
-        ("Grammar matters.", vec![9]),
-        ("See `design@parser@syntax-rule`.", vec![5, 9]),
+        ("Grammar matters.", vec![7]),
+        ("See `design@parser@syntax-rule`.", vec![5, 7]),
     ] {
         let source = |p: &mut Project| {
             p.entry(
                 ("design", "compiler", "compile-rule"),
-                &format!("{argument}\n\n**Relies on:**\n\n- `design@parser@syntax-rule`"),
+                &format!("{argument}\n\n- `relies-on` `design@parser@syntax-rule`"),
                 &[],
             )
         };
@@ -227,13 +261,15 @@ fn repeating_a_premise_adds_only_a_citation_site() {
             let to = (kind.clone(), "parser".to_owned(), "syntax-rule".to_owned());
             let sites = Inbound::build(&model, &anchors).of(&kind, "parser", "syntax-rule");
             assert_eq!(sites.iter().map(|s| s.line).collect::<Vec<_>>(), lines);
-            let site = &entities.sites(&kind, "compiler", "compile-rule")[0];
-            let list = reliance(&model, &anchors, &entities, &from, site)
+            let items = &entities
+                .subjects("compiler", "design")
                 .unwrap()
-                .unwrap();
-            assert_eq!(list.items().len(), 1);
-            assert_eq!(list.items()[0].target(), &to);
-            assert_eq!(list.items()[0].site(), sites.last().unwrap());
+                .dependencies
+                .items;
+            assert_eq!(items.len(), 1);
+            assert_eq!(items[0].target, to);
+            assert_eq!(items[0].source, from);
+            assert_eq!(&items[0].site, sites.last().unwrap());
             assert_eq!(
                 edges(&model, &anchors, &entities, &[kind]),
                 [(from, to)].into()
@@ -275,7 +311,7 @@ fn compose_design_contributions_before_reading() {
         let mut expected = BTreeMap::<_, Vec<Site>>::new();
         for &(name, line) in declarations {
             expected.entry(key(name)).or_default().push(Site {
-                file: Path::new(name.1).join("docs/design.md"),
+                file: Path::new(name.1).join("docs/design/general.md"),
                 line,
             });
         }
@@ -291,19 +327,7 @@ fn compose_design_contributions_before_reading() {
             .flatten()
             .map(|site| (site.file.as_path(), site.line))
             .collect::<Vec<_>>();
-        let reported: Vec<_> = entities
-            .definition_findings()
-            .iter()
-            .map(|finding| {
-                assert!(
-                    matches!(finding, crate::finding::ModelFinding::Entities(found)
-                if matches!(&found.kind, crate::entity::EntityFinding::Duplicate { .. }))
-                );
-                let source = finding.source().unwrap();
-                (source.path().unwrap(), source.line().unwrap())
-            })
-            .collect();
-        assert_eq!(reported, conflicts);
+        assert_eq!(duplicate_sites(&entities), conflicts);
         if conflicts.is_empty() {
             assert_eq!(
                 edges(&model, &anchors, &entities, std::slice::from_ref(&design)),

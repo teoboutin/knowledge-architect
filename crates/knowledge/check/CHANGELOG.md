@@ -17,11 +17,9 @@ Versions with no category and no class: 0.1.0.
   introduction or listing needs no repair. Use the actual fix outcome
   instead of the removed `staged_changes_stop_the_fix` prediction.
 
-- Migration, major: Handle `Outcome::Design` in exhaustive matches.
-  Use `migrate_design` to preview or convert design layouts.
-  Handle `RegistersFinding` variants `SingleDesignFile`, `UnmappedDesignArea`,
-  `RepeatedDesignArea`, `UnnamedDesignGroup` and `UnstructuredDesignSubject`. The new `design`
-  field of `Migration` lists the outstanding repairs.
+- Migration, major: Inspect `Migration` for design subjects missing
+  internal headings. Repair structural findings before relying on the
+  migration inventory.
 
 ## 0.11.0
 

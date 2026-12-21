@@ -6,8 +6,8 @@
 //! its code alone. [`super`] re-exports its public items, so their paths are unchanged.
 
 use super::*;
+use crate::design::DeclarationKind;
 use crate::finding::ModelFinding;
-use crate::foundations::FoundationKind;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -33,8 +33,7 @@ pub enum Scope {
     /// Every component carries it.
     Component,
     /// The project's root alone carries it, by a rule compiled into the tool that no declaration
-    /// changes, so a reference to it names no anchor. Only the built-in `goal`, `principle` and `assumption`
-    /// have it.
+    /// changes, so a reference to it names no anchor. Only the built-in `goal` has it.
     Root,
     /// Only the locations that name it carry it.
     OptIn,
@@ -161,7 +160,7 @@ impl Registers {
     /// Whether `name` is the name of a register the project's root alone carries. The scope is
     /// the tool's alone to give, to a built-in register, so the name answers with no manifest.
     pub fn is_root_register_name(name: &str) -> bool {
-        FoundationKind::registered(name).is_some()
+        name == GOAL_REGISTER
     }
 
     /// These names remain reserved so an old citation cannot silently change meaning.
@@ -191,17 +190,14 @@ impl Registers {
             components: Vec::new(),
             built_in: true,
         };
-        let mut out = vec![
-            heading("design", "design", 3),
-            Register {
-                shape: Shape::Subject,
-                level: None,
-                ..heading("grounding", "grounding", 2)
-            },
-        ];
-        out.extend(FoundationKind::ACTIVE.map(|kind| Register {
+        let mut out = vec![Register {
             scope: Scope::Root,
-            ..heading(kind.name(), kind.directory(), kind.level())
+            ..heading(GOAL_REGISTER, "goals", 3)
+        }];
+        out.extend(["design", "grounding"].map(|name| Register {
+            shape: Shape::Subject,
+            level: None,
+            ..heading(name, name, 2)
         }));
         out.extend([
             heading(TRIPWIRE_REGISTER, "tripwires", 2),
@@ -304,6 +300,7 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
                 register.name.as_str(),
                 crate::entity::AREA | crate::entity::GROUP
             )
+            || DeclarationKind::named(&register.name).is_some()
             || register.name == crate::entity::REGISTER_KIND
         {
             Some(ManifestFinding::ReservedKindRegister { name })

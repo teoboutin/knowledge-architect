@@ -25,7 +25,7 @@ What can we then do reliably for the next investigator?
 The first choice spans all tools. Consider a root principle near
 `design@knowledge-architect@shared-product-scope`. For the second,
 try combining `principle@structure-for-judgement` with the question
-about requiring a field from `principle@purpose-of-structure-and-citations`
+about requiring a field from the former principle *purpose-of-structure-and-citations*
 in `design@knowledge@explicit-knowledge`. Preserve the effect of an
 empty home on what contributors think to record and the cumulative
 cost of small judgement calls. Keep the third choice independently
@@ -142,7 +142,7 @@ readers recognise these occasions as we use the new arrangement.
 
 In “Adopt the revised foundations and reconnect dependent decisions”,
 look at the diff of the root issue about renaming an entry or component.
-The citation changed from an owner goal to `principle@tools-and-judgement`.
+The citation changed from an owner goal to the former principle *tools-and-judgement*.
 The surrounding words still said that the project owes a command once
 the owner accepts the generic task. Read the parent revision's
 docs/goals/built-on-the-model.md. Its goal made a conditional promise
@@ -231,7 +231,7 @@ The earlier discussion of this need is still ahead of the delivery.
 | What part can a tool establish? | Design the operation alongside the judgement left to its user. | Finding incoming references can be predictable. An author may have relied on a promise without citing it. Even complete retrieval of citations cannot establish all the consequences. |
 | What will still prompt the agent to exercise that judgement? | Keep the local principle with `design@knowledge-architect@attention-after-automation`. | Removing the need to inspect every edit can also remove the only occasion to notice that an argument lost its premise. |
 
-At the register switch retire `principle@tools-and-judgement`.
+At the register switch retire the former principle *tools-and-judgement*.
 Design now follows the caller beyond the operation and separates
 predictable work from judgement. Implement takes the contributor
 from a local workaround to a possible tool or issue. Keep the product reasoning about what
@@ -252,7 +252,7 @@ project. Keep the owner's decision about product scope in
 Keep two principles inside the project knowledge area. The tagged
 drafts are in `design@knowledge@choosing-structure` and
 `design@knowledge@explicit-knowledge`. At the switch retire
-`principle@purpose-of-structure-and-citations`. Recording teaches the
+the former principle *purpose-of-structure-and-citations*. Recording teaches the
 author how to judge a citation from both ends. The product still needs
 to decide which meanings to represent and how to recognise them.
 

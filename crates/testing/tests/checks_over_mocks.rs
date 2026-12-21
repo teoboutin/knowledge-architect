@@ -114,12 +114,20 @@ mod planted {
         OwedLevel, Position, Preamble, ReferencesFinding, Region, RegistersFinding, Source,
     };
 
-    /// The generated files this project would have if they were current: the assembled
-    /// changelog alone, since no register index is generated any longer.
+    /// The generated files this project would have if they were current: the reading copies of
+    /// the principles and assumptions its subjects declare, and the assembled changelog. No
+    /// register index is generated any longer.
     fn current_generated(manifest: &Manifest) -> HashMap<PathBuf, String> {
         let model = Model::build(manifest, &[]).expect("a model");
+        let anchors = km::table::Anchors::of(manifest, model.listing());
+        let entities = km::table::Entities::build(&model, &anchors);
+        let readings = km::table::Foundations::read(&anchors, &entities).expect("the declarations");
+        let copies = readings
+            .generated()
+            .map(|(rel, text)| (rel.to_path_buf(), text));
         km::changelog::assembled_file(manifest, &model)
             .into_iter()
+            .chain(copies)
             .collect()
     }
 
@@ -250,7 +258,18 @@ mod planted {
         texts.iter().map(|t| t.to_string()).collect()
     }
 
-    fn lists(kind: ListsFinding, path: &str, at: u32) -> Finding {
+    /// The area holding the decisions of the root and what they rely on.
+    const RECORDED: &str = "docs/design/recorded.md";
+
+    /// The area holding a list under each retired label.
+    const RETIRED: &str = "docs/design/retired-lists.md";
+
+    /// A list under a retired label, which the finding quotes as `text`.
+    fn retired(label: Label, text: &str, path: &str, at: u32) -> Finding {
+        let kind = ListsFinding::RetiredLabel {
+            label,
+            text: s(text),
+        };
         Finding::Lists(found(kind, line(path, at)))
     }
 
@@ -329,7 +348,7 @@ mod planted {
 
     /// Every current kind name, as a finding of an anchor in the kind's position lists them.
     const KINDS: &str =
-        "design, grounding, goal, principle, assumption, issue, plan, item, grounding-area, design-area, design-group, path, planned, register";
+        "goal, design, grounding, issue, plan, item, design-area, grounding-area, principle, assumption, path, planned, register";
 
     fn anchor_in_kind(span: &str, head: &str, path: &str, at: u32, repair: LevelRepair) -> Finding {
         references(
@@ -468,119 +487,20 @@ mod planted {
             (
                 "lists",
                 vec![
-                    // In docs/principles.md, one principle per defect of a `**Applies to:**` list:
-                    // none, one with no item, and an item naming no Component beside a misplaced
-                    // `*`.
-                    lists(
-                        ListsFinding::NoAppliesTo {
-                            kind: "principle",
-                            id: s("rule-with-no-list"),
-                        },
-                        "docs/principles.md",
-                        3,
-                    ),
-                    lists(
-                        ListsFinding::EmptyAppliesTo {
-                            kind: "principle",
-                            id: s("rule-with-an-empty-list"),
-                        },
-                        "docs/principles.md",
-                        9,
-                    ),
-                    lists(
-                        ListsFinding::NoComponent {
-                            kind: "principle",
-                            id: s("rule-naming-no-component"),
-                            item: s("`nowhere`"),
-                            components: strings(&["planted", "widget", "gizmo"]),
-                        },
-                        "docs/principles.md",
-                        17,
-                    ),
-                    lists(
-                        ListsFinding::WildcardWithOthers {
-                            kind: "principle",
-                            id: s("rule-naming-no-component"),
-                        },
-                        "docs/principles.md",
-                        18,
-                    ),
-                    // In docs/design.md, the goal is prohibited but the list-only design
-                    // citation is valid. A different list has prose after it. In
-                    // docs/rejected.md, a list on an entry that is no head and no principle. The
-                    // principle listing a head in docs/principles.md is admitted.
-                    lists(
-                        ListsFinding::WrongKind {
-                            entry: s("design@planted@names-what-it-stands-on"),
-                            named: s("goal@planted-goal"),
-                        },
-                        "docs/design.md",
-                        18,
-                    ),
-                    lists(
-                        ListsFinding::NotLast {
-                            entry: s("design@planted@list-not-last"),
-                            next: 29,
-                        },
-                        "docs/design.md",
-                        25,
-                    ),
-                    lists(
-                        ListsFinding::Elsewhere {
-                            entry: s("rejected@planted@uncited-design"),
-                            label: Label::ReliesOn,
-                        },
-                        "docs/rejected.md",
-                        7,
-                    ),
-                    // Then a list holding an item that is no reference, its own entry and a
-                    // repeated item; a list with no item; a near spelling of the label; and, in
-                    // notes/lists.md, a list outside every entry.
-                    lists(
-                        ListsFinding::NotAReference {
-                            entry: s("design@planted@malformed-list"),
-                            item: s("the decision above"),
-                        },
-                        "docs/design.md",
-                        37,
-                    ),
-                    lists(
-                        ListsFinding::NamesItself {
-                            entry: s("design@planted@malformed-list"),
-                        },
-                        "docs/design.md",
-                        38,
-                    ),
-                    lists(
-                        ListsFinding::NamedTwice {
-                            entry: s("design@planted@malformed-list"),
-                            named: s("design@planted@twice-defined"),
-                        },
-                        "docs/design.md",
-                        40,
-                    ),
-                    lists(
-                        ListsFinding::EmptyReliesOn {
-                            entry: s("design@planted@empty-list"),
-                        },
-                        "docs/design.md",
-                        46,
-                    ),
-                    lists(
-                        ListsFinding::NearLabel {
-                            label: Label::ReliesOn,
-                            text: s("**Relies on**:"),
-                        },
-                        "docs/design.md",
-                        52,
-                    ),
-                    lists(
-                        ListsFinding::Outside {
-                            label: Label::AppliesTo,
-                        },
-                        "notes/lists.md",
-                        5,
-                    ),
+                    // In docs/design/retired-lists.md, a list under each retired label: the
+                    // premises, once with items and once with none, a near spelling of that label,
+                    // and both spellings of a scope, on an embedded principle and an embedded
+                    // assumption. The principle after them explains its scope in a sentence, which
+                    // is no list.
+                    retired(Label::ReliesOn, "**Relies on:**", RETIRED, 7),
+                    retired(Label::ReliesOn, "**Relies on:**", RETIRED, 13),
+                    retired(Label::ReliesOn, "**Relies on**:", RETIRED, 19),
+                    retired(Label::AppliesTo, "**Applies to:**", RETIRED, 25),
+                    retired(Label::Constrains, "**Constrains:**", RETIRED, 31),
+                    // In docs/rejected.md, on an entry of another register, and in notes/lists.md,
+                    // outside every entry.
+                    retired(Label::ReliesOn, "**Relies on:**", "docs/rejected.md", 7),
+                    retired(Label::AppliesTo, "**Applies to:**", "notes/lists.md", 5),
                 ],
             ),
             (
@@ -749,7 +669,25 @@ mod planted {
                         12,
                         kept,
                     ),
-                    // A `rejected` entry no design entry cites, which the orphan check reports.
+                    // In docs/design/recorded.md, a premise a subject relies on and one an embedded
+                    // assumption relies on, neither defined. A premise is a citation, so its
+                    // target is resolved like any other. The premises that resolve are silent.
+                    unresolved(
+                        "design@planted@no-such-premise",
+                        undefined("design", "no-such-premise", "design home"),
+                        RECORDED,
+                        18,
+                        kept,
+                    ),
+                    unresolved(
+                        "principle@no-such-rule",
+                        undefined("principle", "no-such-rule", "register home"),
+                        RECORDED,
+                        28,
+                        kept,
+                    ),
+                    // A `rejected` entry no design subject cites, which the orphan check reports.
+                    // The one beside it is cited by an embedded principle, part of a subject.
                     references(
                         ReferencesFinding::OrphanRejected {
                             id: s("uncited-design"),
@@ -983,9 +921,11 @@ mod planted {
             (
                 "generated",
                 vec![
-                    // The assembled changelog, the one generated file: this copy does not hold
-                    // it, so it is reported missing, and its fix writes what the generator
+                    // The two reading copies and the assembled changelog: this copy holds none
+                    // of them, so each is reported missing, and its fix writes what the generator
                     // writes. No register index is generated, so none is missing.
+                    missing(PRINCIPLES, &generated),
+                    missing(ASSUMPTIONS, &generated),
                     missing(CHANGELOG, &generated),
                 ],
             ),
@@ -1137,14 +1077,18 @@ mod planted {
         }
     }
 
-    /// The project's one generated file, the assembled changelog. Its committed copy is the
+    /// The reading copies of the embedded declarations, committed current.
+    const PRINCIPLES: &str = "docs/principles.md";
+    const ASSUMPTIONS: &str = "docs/assumptions.md";
+
+    /// The assembled changelog. Its committed copy is the
     /// planted stale one, last written before the command's rename, so a run over the mock in
     /// place carries a finding of the family `generated`.
     const CHANGELOG: &str = "notes/CHANGELOG.md";
 
-    /// The assembled changelog is the one generated file, and the committed copy differs from
+    /// The committed reading copies are current, and the committed changelog differs from
     /// its generation by the banner alone, the command's former name, so a planted defect that
-    /// drifts to current, or a body that drifts from the changelogs, fails here. And the mock
+    /// drifts to current, or a body that drifts from its sources, fails here. And the mock
     /// keeps no register index: none is generated, so none is the planted state of one.
     #[test]
     fn the_committed_changelog_is_stale_by_its_banner_and_no_register_index_remains() {
@@ -1152,8 +1096,16 @@ mod planted {
         let want = current_generated(&manifest);
         let mut generated: Vec<&PathBuf> = want.keys().collect();
         generated.sort();
-        assert_eq!(generated, [Path::new(CHANGELOG)]);
-        let have = std::fs::read_to_string(manifest.root().join(CHANGELOG)).expect("committed");
+        assert_eq!(
+            generated,
+            [ASSUMPTIONS, PRINCIPLES, CHANGELOG].map(Path::new)
+        );
+        let committed =
+            |rel: &str| std::fs::read_to_string(manifest.root().join(rel)).expect("committed");
+        for rel in [ASSUMPTIONS, PRINCIPLES] {
+            assert_eq!(committed(rel), want[Path::new(rel)], "{rel}");
+        }
+        let have = committed(CHANGELOG);
         assert_ne!(have, want[Path::new(CHANGELOG)]);
         assert_eq!(
             have.replacen("`klarch index`", "`klarch generate`", 1),
@@ -1322,9 +1274,119 @@ mod planted {
             })
             .count();
         assert_eq!(
-            missing, 1,
-            "the assembled changelog, and no register index: {gone:#?}"
+            missing, 3,
+            "the reading copies and the assembled changelog, and no register index: {gone:#?}"
         );
+    }
+
+    /// The findings of the family `generated` over a copy whose generated files are current but
+    /// for what `edit` does to the tree.
+    fn generated_after(tag: &str, edit: impl FnOnce(&Path)) -> Vec<Finding> {
+        let (_scratch, manifest) = copy(tag, "planted", |dir| {
+            write_all(
+                dir,
+                &current_generated(&Manifest::load(dir).expect("the manifest")),
+            );
+            edit(dir);
+        });
+        super::findings(&manifest)
+            .into_iter()
+            .filter(|f| matches!(f, Finding::Generated(_)))
+            .collect()
+    }
+
+    /// The claim: editing a declaration in its subject makes its reading copy alone out of date,
+    /// from the line that differs, and the fix writes the edited sentence there. Unedited, the
+    /// same tree has no finding of the family.
+    #[test]
+    fn an_edited_declaration_makes_its_reading_copy_out_of_date() {
+        let before = "It applies to every Component.";
+        let after = "It applies to the widget alone.";
+        assert_eq!(generated_after("declaration-kept", |_| {}), []);
+        let mut at = 0;
+        let found = generated_after("declaration-edited", |dir| {
+            let copy = std::fs::read_to_string(dir.join(PRINCIPLES)).expect("the reading copy");
+            at = copy
+                .lines()
+                .position(|l| l.contains(before))
+                .expect("the copy holds the declaration's text")
+                + 1;
+            let source = std::fs::read_to_string(dir.join(RECORDED)).expect("the area");
+            assert_eq!(source.matches(before).count(), 1);
+            std::fs::write(dir.join(RECORDED), source.replace(before, after)).expect("the edit");
+        });
+        let [Finding::Generated(Found {
+            kind: GeneratedFinding::OutOfDate { .. },
+            source,
+            fix: Some(Fix::Write { path, text }),
+        })] = found.as_slice()
+        else {
+            panic!("one copy out of date: {found:#?}");
+        };
+        assert_eq!(
+            *source,
+            line(PRINCIPLES, u32::try_from(at).expect("a line number"))
+        );
+        assert_eq!(path, Path::new(PRINCIPLES));
+        assert!(
+            text.contains(after) && !text.contains(before),
+            "the fix carries the edit: {text}"
+        );
+    }
+
+    /// The claim: a register written by hand at a reading copy's path is refused rather than
+    /// offered for replacement, since the guidance in it may exist nowhere else.
+    #[test]
+    fn an_authored_register_at_a_reading_copy_s_path_is_never_offered_for_replacement() {
+        for rel in [PRINCIPLES, ASSUMPTIONS] {
+            let found = generated_after("authored-copy", |dir| {
+                std::fs::write(dir.join(rel), "# An authored register\n\nOne rule.\n")
+                    .expect("the authored file");
+            });
+            let [Finding::Generated(Found {
+                kind: GeneratedFinding::Foundations(reason),
+                fix: None,
+                ..
+            })] = found.as_slice()
+            else {
+                panic!("one refusal with no fix: {found:#?}");
+            };
+            assert!(reason.contains(rel), "{reason}");
+        }
+    }
+
+    /// The claim: a subject with no internal heading is tolerated while the migration window is
+    /// open, and is a finding at its heading once the window closes. The subjects that hold one
+    /// are silent in both.
+    #[test]
+    fn only_the_migration_window_admits_a_subject_with_no_internal_heading() {
+        let structure = |tag: &str, open: bool| {
+            let (_scratch, manifest) = copy(tag, "planted", |dir| {
+                let path = dir.join("knowledge-architect.toml");
+                let text = std::fs::read_to_string(&path).expect("the manifest");
+                let row = "legacy-records = true";
+                assert_eq!(text.matches(row).count(), 1, "{text}");
+                let to = format!("legacy-records = {open}");
+                std::fs::write(&path, text.replace(row, &to)).expect("the manifest rewritten");
+            });
+            assert_eq!(manifest.legacy_records(), open);
+            let model = Model::build(&manifest, &[]).expect("a model");
+            let anchors = km::table::Anchors::of(&manifest, model.listing());
+            km::table::Entities::build(&model, &anchors)
+                .definition_findings()
+                .iter()
+                .filter_map(|f| match f {
+                    km::ModelFinding::Entities(Found {
+                        kind: km::EntityFinding::SubjectStructure { .. },
+                        source,
+                        ..
+                    }) => Some(source.clone()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(structure("window-open", true), []);
+        assert_eq!(structure("window-closed", false), [line(RECORDED, 3)]);
     }
 
     /// `design@model@plan-document-kinds`: a plan document is cited by its kind, so each `path`
@@ -1487,7 +1549,10 @@ mod planted {
             [],
             "a qualified reference that resolves must be silent"
         );
-        assert_eq!(in_file("parts/widget/docs/design.md"), []);
+        assert_eq!(
+            in_file("parts/widget/docs/design/own-decisions/names.md"),
+            []
+        );
     }
 
     #[test]

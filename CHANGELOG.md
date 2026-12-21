@@ -13,11 +13,9 @@
   with `ReadmeIsDirectory` and `RetiredIndex` as applicable. A missing register
   introduction or listing needs no repair. Use the actual fix outcome
   instead of the removed `staged_changes_stop_the_fix` prediction.
-- major: Handle `Outcome::Design` in exhaustive matches.
-  Use `migrate_design` to preview or convert design layouts.
-  Handle `RegistersFinding` variants `SingleDesignFile`, `UnmappedDesignArea`,
-  `RepeatedDesignArea`, `UnnamedDesignGroup` and `UnstructuredDesignSubject`. The new `design`
-  field of `Migration` lists the outstanding repairs.
+- major: Inspect `Migration` for design subjects missing
+  internal headings. Repair structural findings before relying on the
+  migration inventory.
 
 #### knowledge-architect-model
 
@@ -33,27 +31,13 @@
 - major: Include a description when constructing a
   `Component` or `LocationDecl`. The implicit root has an empty
   description. Use `Components::outline` for containment order.
-- major: Include `last` on `DesignSubject` and `list_items` on
-  `Parsed`. Read explicit dependencies and their explanations with
-  `table::direct_reliances` before resolving their targets. For recursive
-  registers use `SubjectInspection::dependencies` and check the register
-  result for structural problems.
-- major: Include `declaration` when constructing a
-  `table::DesignHeading`. Use `DesignSubject::declaration_at` to identify
-  the principle or assumption enclosing a line of the subject.
-- major: Handle `EntityFinding::MisplacedDesignMarker` and
-  `EntityFinding::UnexpectedAreaTitle`. Include `navigation` and
-  `misplaced` when constructing a `DesignRegister` and `unexpected_titles`
-  when constructing a `DesignArea`.
+- major: Read design through `Entities::subjects`. Use
+  `SubjectInspection::dependencies` for direct reliance, and
+  `Foundations::read` for project-wide declarations and applications.
+  Reserve area citation kinds for navigation.
 - major: Use register inventories for on-demand listings. The former
   `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
   retired. `generated_paths` excludes reserved `register_index_paths`.
-- major: Reserve `design-area` and `design-group` for citations
-  to design collections. Rename anchors or registers using these names.
-  Handle the new `EntityFinding` variants `InvalidDesignName`,
-  `SharedDesignName`, `UnknownTag` and `RepeatedTag` in exhaustive matches.
-- major: Include the map opening in the new `introduction`
-  field when constructing a `DesignRegister`.
 
 #### knowledge-architect
 
@@ -111,20 +95,18 @@
 - major: Repair invalid or ambiguous design subject identifiers
   before dispatch. Preview the selected subjects and their shared introductions
   with `klarch partition design --bodies`.
-- major: Handle `MigrationAction::Design`. Preview with
-  `klarch migration design` on committed records, then repeat with
-  `--apply`. Review incoming links and stage the moved files together.
-  Each design register now requires a directory, typed area map, named
-  groups where present and at least one internal heading per subject.
-  Start exactly one bullet per area with its typed citation. Repair
-  invalid file stems and directory segments by hand using lowercase
-  hyphen-separated words and update incoming links. Check links to
-  headings when adding group identifiers because rendered anchors may
-  change. Preserve fragment destinations manually. Keep a single opening
-  title per area and place tags last on headings inside subjects.
-  Set `[project] legacy-records = true` to write the headings over time.
-  Use `klarch migration` to find outstanding work. Remove the flag and
-  run `klarch check` to verify completion.
+- major: Move design into docs/design/ with a README.md map
+  at every level. Give subjects level-two headings ending in `subject:<id>`.
+  See the worked migration in the checker README. Only missing internal
+  design headings can wait under `legacy-records = true`. Locate these
+  with `klarch migration`.
+- major: Move principles and shared assumptions into the design
+  subjects that explain them. Use level-three headings ending in
+  `principle:<id>` or `assumption:<id>`. Reserve both kind names.
+  Describe applicability in prose. Replace final reliance lists with
+  direct reliance bullets at their point of use. Preserve authored
+  originals and move them aside before generating docs/principles.md
+  and docs/assumptions.md. Check both readings and incoming citations.
 - major: migrate plans in the first upgrade commit even with
   `legacy-records = true`. The old layout and item kinds have retired.
   1. Inventory continuing plans and references to them, including audit inputs.
@@ -153,8 +135,6 @@
   remaining uses by register, issue and instruction target. Use `--staged`
   to inspect the index alone. Resolve reported gaps before relying on the
   list. Remove the flag and run `check` to verify the transition.
-  In the first commit also change principle scope labels to `**Applies to:**`
-  and create the root assumptions home as described below.
 - major: move each goal heading from level two to level three
   in every project, including test fixtures. Keep the slug. Move any
   headings within each goal one level deeper. Level two is available for
@@ -209,24 +189,6 @@
   written before this version, such as to `## Supplement notes`, so the entry reads as it did.
 - major: `cli::ShowArgs` gains the field `without_supplement`: a binary that builds it
   by a literal adds `without_supplement: false`.
-- major: `check` reads the scope of a principle from an `**Applies to:**` list and
-  reports the retired `**Constrains:**` label, or a near spelling of it, wherever it stands. Replace
-  each `**Constrains:**` label with `**Applies to:**` alone on its line and keep its items. A list
-  that repeats `*` or puts `*` beside a Component name is a finding. Such a list selected every
-  Component before this version. Check the other names, resolve any problem they show,
-  then replace the whole list with the single item `*` to keep that scope.
-- major: `assumption` is a built-in register of the root. An assumption is cited
-  `assumption@<id>`, and the assumptions home by a `register` reference that names the register
-  `assumption` and no anchor. Before upgrading, rename a register the manifest declares as
-  `assumption`, and an anchor, Component or location of that name, and repair every reference to
-  it. Move any prose already at docs/assumptions.md or under docs/assumptions/ elsewhere unless it
-  is meant as the home. Then add the empty home at the root, either docs/assumptions.md holding a
-  level-one `# Assumptions` title and an introduction, or a docs/assumptions/ directory whose
-  README.md holds them and links each subject file. Run `generate`, then `check`.
-- major: `commits` judges every commit of its range with the current checker, so a commit
-  that still spells `**Constrains:**` or lacks the assumptions home is a finding. Put the version
-  pin, the relabelled lists and the new home in the first commit of the branch that upgrades, and
-  run `check --staged` before committing it.
 
 #### knowledge-architect-query
 

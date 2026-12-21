@@ -1,8 +1,6 @@
 # Check design: The agent configuration
 
-## The agent configuration `group:the-agent-configuration`
-
-### The `[agents]` table selects worker harnesses `##agents-table`
+## The `[agents]` table selects worker harnesses `subject:agents-table`
 
 `[agents] harness` selects which workers a project enables. The recognised
 names are `claude` and `codex`. Either can be enabled alone or both together.
@@ -27,7 +25,7 @@ Component a place for its contracts but split the authority for them. Implementa
 constraints stay with the code, and rationale with the records that grounding selects,
 including on bounded work. A local constraint that escapes both paths reopens it.
 
-### Judge a shared root entry and its project additions in the last phase `##shared-entry`
+## Judge a shared root entry and its project additions in the last phase `subject:shared-entry`
 
 The entry and additions do not supply documentation entities. Their
 absence or invalidity leaves the model usable. Check the managed block
@@ -67,7 +65,7 @@ opened mid-line. A CommonMark parser is right only as far as it matches
 the harness's, and the last line is no exception, since an unclosed
 fence runs to the end of the document.
 
-### Every project declares and ignores the pool directory `##worktree-pool-ignored`
+## Every project declares and ignores the pool directory `subject:worktree-pool-ignored`
 
 The last phase reports a finding on the project's `.gitignore` unless that regular file
 contains the exact line /.knowledge-architect/worktrees/ and Git confirms that the
@@ -89,12 +87,10 @@ at the principal checkout root. Allocation checks that destination separately.
 project is to append the rule by hand. The order of patterns can change what a project
 tracks, so `check --fix` leaves the file alone, per `design@check@safe-fix-definition`.
 
-**Relies on:**
+- `relies-on` `design@worktree-pool@pool-location`
+- `relies-on` `design@check@safe-fix-definition`
 
-- `design@worktree-pool@pool-location`
-- `design@check@safe-fix-definition`
-
-### Require coverage before local facts exist `##local-file-ignored`
+## Require coverage before local facts exist `subject:local-file-ignored`
 
 Require the local ignore rule of `design@check@shared-entry` even on
 a machine with no local instructions. For an installed Claude snapshot
@@ -107,12 +103,10 @@ Checking one path is cheaper than asking a session to check it, per
 usable, so it belongs in the last phase. Only setup or the project
 writes these rules, per `design@check@safe-fix-definition`.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@ask-checked-where-cheaper`
+- `relies-on` `design@check@safe-fix-definition`
 
-- `design@knowledge-architect@ask-checked-where-cheaper`
-- `design@check@safe-fix-definition`
-
-### Reject a local file in any judged commit `##local-file-committed-is-a-finding`
+## Reject a local file in any judged commit `subject:local-file-committed-is-a-finding`
 
 Apply `design@check@shared-entry` to each adopted tree. For a historical
 Claude installation check for CLAUDE.local.md in the commit even when
@@ -121,7 +115,7 @@ Git ignores it. A commit has no index for
 commit and removed in the next would pass at the tip and still reach
 every clone through history.
 
-### Whether the `.gitignore` files cover the machine-local instruction file is asked of those files alone, whatever the index, the clone or the disk says `##local-file-asked-of-gitignore-files`
+## Whether the `.gitignore` files cover the machine-local instruction file is asked of those files alone, whatever the index, the clone or the disk says `subject:local-file-asked-of-gitignore-files`
 
 Git is asked with `check-ignore --no-index --verbose`, under `core.ignorecase=false` and the per-user
 excludes file pinned away, per `design@git@per-user-ignore-file-pinned`, and a match counts only
@@ -136,11 +130,9 @@ with the index, the clone and the disk, as the measurements in the message of th
 the review of the local instruction file: the question is asked of the `.gitignore` files alone,
 `commits` refuses a commit that holds the file, and `init` asks the same question" show.
 
-**Relies on:**
+- `relies-on` `design@git@per-user-ignore-file-pinned`
 
-- `design@git@per-user-ignore-file-pinned`
-
-### A project declares the command it runs the checker by `##declared-command`
+## A project declares the command it runs the checker by `subject:declared-command`
 
 `[project] command` names the command a project runs the checker by; when it is absent the command
 is `klarch`, the binary's name. The checker prints it in its messages, in the header of every
@@ -153,7 +145,7 @@ holding a line break or a backtick, is refused in phase 1, and the default stand
 `goal@project-specific-capabilities`. Every project reads
 instructions naming the command it actually runs.
 
-### Historical installed files are outside the walk `##installed-files-outside-the-walk`
+## Historical installed files are outside the walk `subject:installed-files-outside-the-walk`
 
 An installed snapshot excludes the shipped files by construction.
 Their illustrations could refer to paths absent from the consuming
@@ -163,7 +155,7 @@ Preserve definitions for historical citations under
 introduces no such paths into the walk. The root entry itself is a
 project document.
 
-### Apply a historical declaration of the level `entries` to its copies `##installed-copies-read-at-the-level-entries`
+## Apply a historical declaration of the level `entries` to its copies `subject:installed-copies-read-at-the-level-entries`
 
 Under `design@check@installed-files-outside-the-walk`, a glob in an installed snapshot can select a shipped Markdown copy to
 check its citations for portability. Read that copy's spans in
@@ -173,18 +165,16 @@ other prose checks. A source comparison would need the producer's
 fragments, substitutions and comment rules, absent in a consumer.
 The level `all` reaches only walked documents.
 
-**Relies on:**
+- `relies-on` `design@check@installed-files-outside-the-walk`
 
-- `design@check@installed-files-outside-the-walk`
-
-### A historical namespace classifies files for reading alone `##owned-namespace-check`
+## A historical namespace classifies files for reading alone `subject:owned-namespace-check`
 
 Use the reserved prefix and directory of an installed Claude tree to
 distinguish the copies excluded from its walk from its own definitions.
 A filename supplies no proof of ownership for changing that file.
 Migration separately requires `design@create@setup-ownership`.
 
-### Compare current instructions only on disk and in the index `##only-check-compares-installed-files`
+## Compare current instructions only on disk and in the index `subject:only-check-compares-installed-files`
 
 Apply the introduction comparison of `design@check@shared-entry` to
 the working and staged trees. Under
@@ -193,6 +183,4 @@ evidence of the instructions and headings in force. Comparing it to
 current text would fail a valid branch at every earlier revision
 whenever the instructions change.
 
-**Relies on:**
-
-- `design@check@every-commit-judged-by-the-tip-checker`
+- `relies-on` `design@check@every-commit-judged-by-the-tip-checker`

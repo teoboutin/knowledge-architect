@@ -63,7 +63,11 @@ Before treating it as a convention, look for a use with different
 constraints or a deliberate exception.
 
 For a project decision, read the goals, principles and operating assumptions
-together. Look for intended uses, priorities and conditions that change how
+together. Use `{{command}} show principles` and `{{command}} show assumptions`.
+Follow a declaration back to its design subject when its grounds matter.
+The listed applications give leads. Other work can depend on it too.
+
+Look for intended uses, priorities and conditions that change how
 you would judge an alternative. Check local guidance for knowledge specific
 to this project, including custom registers. Empty homes tell you little
 about what the owner needs.

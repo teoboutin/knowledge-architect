@@ -1,6 +1,6 @@
 # dirhome — design
 
-The head of the directory design home: an introduction, and a bullet list linking every
-subdocument, each link relative to this README. It defines no slug.
+The map of the design home: an introduction, and a bullet list naming every area in reading
+order. It defines no subject.
 
-- [one subject](one-subject.md) — the recorded decision
+- `design-area@dirhome@one-subject` — the recorded decision

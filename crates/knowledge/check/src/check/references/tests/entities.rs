@@ -10,18 +10,19 @@ fn a_reference_resolves_against_the_anchor_and_register_it_names() {
         &manifest(),
         vec![
             (
-                "docs/design.md",
-                "### The decision `##a-decision`\n\nIt rests on `design@a-part@a-decision`.\n",
+                "docs/design/decisions.md",
+                "# D\n\n## The decision `subject:a-decision`\n\nIt rests on `design@a-part@a-decision`.\n",
             ),
             (
-                "parts/a-part/docs/design.md",
-                "### The decision `##a-decision`\n\nIt rests on `design@a-project@a-decision`.\n",
+                "parts/a-part/docs/design/decisions.md",
+                "# D\n\n## The decision `subject:a-decision`\n\nIt rests on `design@a-project@a-decision`.\n",
             ),
         ],
         &[],
     );
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
-    assert_eq!((counts.entities, counts.references), (2, 2));
+    // Each area is an entity beside its subject.
+    assert_eq!((counts.entities, counts.references), (4, 2));
 }
 
 #[test]
@@ -56,7 +57,7 @@ fn each_way_a_reference_resolves_to_nothing_is_reported_as_the_repair_it_needs()
     let (found, _) = checked_docs(
         &manifest(),
         vec![
-            ("docs/design.md", head()),
+            ("docs/design/decisions.md", head()),
             (
                 "docs/open-issues.md",
                 "Naming an anchor nothing declares: `design@nowhere@a-decision`.\n\
@@ -307,8 +308,8 @@ fn a_reference_written_without_backticks_is_reported_except_beside_an_issue() {
     let m = manifest();
     let docs = vec![
         (
-            "parts/a-part/docs/design.md",
-            "# Design\n\n### A decision `##a-decision`\n",
+            "parts/a-part/docs/design/decisions.md",
+            "# Design\n\n## A decision `subject:a-decision`\n",
         ),
         ("parts/a-part/docs/open-issues/a-gap.md", "# A gap\n"),
         (
@@ -473,7 +474,7 @@ fn a_reserved_anchor_serves_the_path_kind_alone() {
     let (found, _) = checked_docs(
         &manifest(),
         vec![
-            ("docs/design.md", head()),
+            ("docs/design/decisions.md", head()),
             (
                 "notes/a.md",
                 "`design@*@a-decision` and `design@elsewhere@a-decision`\n",
@@ -544,7 +545,7 @@ fn a_hash_slug_span_is_read_by_no_lint_whatever_it_names() {
     let (found, counts) = checked_docs(
         &manifest(),
         vec![
-            ("docs/design.md", head()),
+            ("docs/design/decisions.md", head()),
             (
                 "notes/prose.md",
                 "`a-project#a-decision`, `design#a-decision`, `knowledge#a-decision`, \
@@ -583,15 +584,18 @@ fn the_definition_findings_belong_to_the_entity_table_and_not_to_this_check() {
         &manifest(),
         vec![
             (
-                "docs/design.md",
-                "### One `##defined-twice`\n\n### Two `##defined-twice`\n\n#### Deep `##deep`\n",
+                "docs/design/decisions.md",
+                "# D\n\n## One `subject:defined-twice`\n\n## Two `subject:defined-twice`\n\n### Deep `##deep`\n",
             ),
             ("notes/a.md", "### Stray `##stray`\n"),
         ],
         &[],
     );
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
-    assert_eq!(counts.entities, 1, "one entity, defined twice");
+    assert_eq!(
+        counts.entities, 2,
+        "the area and one subject, defined twice"
+    );
 }
 
 #[test]
@@ -601,7 +605,7 @@ fn the_counts_are_entities_reference_occurrences_and_links() {
     let (found, counts) = checked_docs(
         &manifest(),
         vec![
-            ("docs/design.md", head()),
+            ("docs/design/decisions.md", head()),
             (
                 "docs/open-issues.md",
                 "`design@a-project@a-decision` and again `design@a-project@a-decision`.\n",
@@ -616,6 +620,7 @@ fn the_counts_are_entities_reference_occurrences_and_links() {
     assert!(found.is_empty(), "{found:#?}");
     assert_eq!(
         (counts.entities, counts.references, counts.links),
-        (1, 3, 1)
+        (2, 3, 1),
+        "the area and its subject are entities"
     );
 }

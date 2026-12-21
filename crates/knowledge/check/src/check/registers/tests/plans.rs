@@ -155,6 +155,7 @@ fn an_empty_plans_home_and_its_introduction_may_be_absent() {
 
 /// Whether phases 1 to 3 pass over a listing.
 fn phases_pass(manifest: &Manifest, present: &[String]) -> bool {
+    let model = with_design_maps(&Model::from_documents(Vec::new()), present);
     let present: HashSet<PathBuf> = present.iter().map(PathBuf::from).collect();
     let directories = crate::check::testing::implied_directories(&present);
     let inputs = Inputs {
@@ -174,7 +175,7 @@ fn phases_pass(manifest: &Manifest, present: &[String]) -> bool {
         local_document_committed: false,
         compare_entry: true,
     };
-    crate::check::foundation(&Model::from_documents(Vec::new()), manifest, &inputs).is_ok()
+    crate::check::foundation(&model, manifest, &inputs).is_ok()
 }
 
 /// The claim: the plans home owes no index, and an `index.md` inside a plan, an archived listing

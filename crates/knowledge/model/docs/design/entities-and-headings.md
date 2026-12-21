@@ -1,8 +1,6 @@
 # Model design: Entities, ids and headings
 
-## Entities, ids and headings `group:entities-ids-and-headings`
-
-### Every citeable thing is an entity with a kind, an id, a definition site and, where its kind takes one, an anchor, held in one table built from the model, and every check that resolves a name reads that table `##one-entity-table`
+## Every citeable thing is an entity with a kind, an id, a definition site and, where its kind takes one, an anchor, held in one table built from the model, and every check that resolves a name reads that table `subject:one-entity-table`
 
 **A kind is a register's name, or `path`, or `planned`, or `register`, or, in an installed Claude
 snapshot, a harness kind**: `skill`, `agent`, `primer` or `instructions`, which is no register and takes no anchor, per
@@ -34,7 +32,7 @@ published. A check that resolves a name of its own is the shape this refuses: tw
 disagree the first time one of them is edited, and only the entities one of them knows can be
 printed or rewritten.
 
-### Each heading register declares the one heading level its entries sit at, and every heading at that level in its home carries a slug `##an-entry-is-a-heading-at-the-register-level`
+## Each heading register declares the one heading level its entries sit at, and every heading at that level in its home carries a slug `subject:an-entry-is-a-heading-at-the-register-level`
 
 **The level is part of the register.** `design`, `goal`, `principle` and `assumption` sit at
 level three. This leaves level two available for grouping related goals so an owner
@@ -46,14 +44,14 @@ is a checked invariant, so the tool can tell a heading that is no entry from an 
 is missing. Without it, a decision written without a slug is defined nowhere, listed by nothing
 and reported by nothing.
 
-#### What else a design heading can name
+### What else a design heading can name
 
 A design area can group level-three subjects under level-two headings.
 The group identifier gives the collection its own address. Internal
 headings outline the subject and remain part of its explanation.
 See `design@knowledge@design-navigation` for the distinction.
 
-#### When a marker would disappear
+### When a marker would disappear
 
 Reserve group and tag spans in design headings. Consume the trailing
 markers appropriate to that heading and report any left over. A tag
@@ -63,7 +61,7 @@ under a stale group. Report the interruption where it occurs. See
 `design@knowledge@explicit-knowledge` for what readers
 rely on when selecting by a declaration.
 
-#### Where a heading can define an entry
+### Where a heading can define an entry
 
 Read entries in the register file or the subdocuments of its directory.
 Design requires a directory outside the compatibility window under
@@ -87,21 +85,21 @@ table defines from every home shape of every heading register the anchor carries
 definition that sits where none may; whether the home is there at all, and in which shape, is
 `tree`'s.
 
-### Entry identifiers have at least two segments `##two-segment-ids`
+## Entry identifiers have at least two segments `subject:two-segment-ids`
 
 A register entry identifier follows `[a-z0-9]+(-[a-z0-9]+)+`.
 Report a one-word slug at the definition so the author can distinguish
 a missing identifier from one that needs another segment. Register
 names and their directories can use one segment.
 
-#### When a single word can name a collection
+### When a single word can name a collection
 
 Area and group names can use a single segment. Check their explicit
 references without treating every use of a word like “execution” as
 a potential bare identifier. Area and group names share one namespace
 per component under `design@knowledge@design-navigation`.
 
-#### Why distinguish an entry from an ordinary word?
+### Why distinguish an entry from an ordinary word?
 
 Two segments keep a defined id from being an ordinary word,
 so the lints on ids, `design@check@backticked-bare-id` and `design@check@plain-word-lint`, report a
@@ -121,24 +119,22 @@ tree that still holds one-word ids, as a project's at its upgrade, by counting t
 the backticked words equal to each, `git grep -nwF` on each id, since the lints read ids of two
 segments only. This serves `design@check@meaning-of-a-pass`.
 
-**Relies on:**
+- `relies-on` `design@check@backticked-bare-id`
+- `relies-on` `design@check@plain-word-lint`
+- `relies-on` `design@knowledge-architect@capability-cost-before-migration`
 
-- `design@check@backticked-bare-id`
-- `design@check@plain-word-lint`
-- `design@knowledge-architect@capability-cost-before-migration`
-
-### An entry's heading puts its statement before its slug `##statement-precedes-the-slug`
+## An entry's heading puts its statement before its slug `subject:statement-precedes-the-slug`
 
 **The statement precedes the slug in the heading**, so a document outline lists the entries
 rather than a set of identifiers, and an editor's outline view is the index.
 
-### A slug is read wherever it sits in its heading `##a-slug-is-read-anywhere-in-its-heading`
+## A slug is read wherever it sits in its heading `subject:a-slug-is-read-anywhere-in-its-heading`
 
 **The slug may sit anywhere in the heading.** A pattern that requires text after the slug matches
 no heading carrying nothing but the slug, and every reference to such an anchor is then reported
 as dangling while the definition sits in the file.
 
-### A slug anywhere but at a heading of its register's level in the register's home defines nothing, and is reported as a misplaced definition `##a-slug-elsewhere-defines-nothing`
+## A slug anywhere but at a heading of its register's level in the register's home defines nothing, and is reported as a misplaced definition `subject:a-slug-elsewhere-defines-nothing`
 
 A slug anywhere but at a heading of its register's level in the register's home defines nothing
 and is reported as a misplaced definition: at a heading of another level, level one included, in a
@@ -161,7 +157,7 @@ definition site is a heading, and the scanner already reads no heading inside a 
 stance covers both. This is the one place a fence still suppresses anything in the grammar —
 references are live in a fence for every kind, per `design@model@a-reference-is-live-in-every-prose`.
 
-### A heading is a line that opens with `#` marks, and a heading markdown reads in any other shape is reported `##headings-open-with-hash-marks`
+## A heading is a line that opens with `#` marks, and a heading markdown reads in any other shape is reported `subject:headings-open-with-hash-marks`
 
 The checker reads a heading where markdown reads an ATX heading at the start of a line: one to six
 `#` marks, at most three spaces in, then a space or a tab, then text. A line indented four spaces
@@ -174,7 +170,7 @@ as a line that opens with `#` marks and holds text, with no list or block-quote 
 them. Where a line of `-` or `=` under a paragraph is meant as no heading, as a thematic break or
 as text, the repair is a blank line above that line, after which markdown reads no heading there.
 
-#### Which passage owns a declaration?
+### Which passage owns a declaration?
 
 A line in a raw HTML block or metadata can have exactly the spelling
 of a subject heading. Opening a section there would create an entry
@@ -198,7 +194,7 @@ that follow the preamble. A heading entry takes its extent from its
 section, including nested headings. Use that same boundary for checks
 and consultation so a reader can see the premises the checker examined.
 
-#### What happens to unsupported headings?
+### What happens to unsupported headings?
 
 Report unsupported forms in phase 2 under
 `design@knowledge-architect@phases-gate-the-report`. An unsupported
@@ -210,12 +206,10 @@ definitions with a line search.
 Rust comments can contain Markdown, but their enclosing scopes are
 Rust items. A comment underlined with dashes needs no heading repair.
 
-**Relies on:**
+- `relies-on` `design@model@an-entry-is-a-heading-at-the-register-level`
+- `relies-on` `design@knowledge-architect@phases-gate-the-report`
 
-- `design@model@an-entry-is-a-heading-at-the-register-level`
-- `design@knowledge-architect@phases-gate-the-report`
-
-### An entity of a register belongs to its anchor and is unique inside one register instance, and a reference to it names all three, `` `<kind>@<anchor>@<id>` ``, but where the tool fixes the anchor `##an-entity-belongs-to-its-anchor`
+## An entity of a register belongs to its anchor and is unique inside one register instance, and a reference to it names all three, `` `<kind>@<anchor>@<id>` ``, but where the tool fixes the anchor `subject:an-entity-belongs-to-its-anchor`
 
 A definition is owned by where its document sits — the deepest anchor whose path holds it, and
 the register whose home holds it — rather than by anything the line says, so moving a document
@@ -238,7 +232,7 @@ both of which sit inside code spans in thaum's tree, and `:`, the other candidat
 separator; `@` meets almost nothing in Rust and only email addresses in prose, which never sit in
 backticks here.
 
-### A reference that resolves to nothing is reported, with the repair its failing segment needs `##an-unresolved-reference-is-reported`
+## A reference that resolves to nothing is reported, with the repair its failing segment needs `subject:an-unresolved-reference-is-reported`
 
 Identify the part of the citation that needs repair. An unknown anchor needs
 the list of anchors. An anchor lacking a register needs the carriers of that
@@ -274,7 +268,7 @@ not asked: they tell another tool's notation from a pointer, and a span with an 
 whatever follows its id. An escaped path that names nothing here resolves as written, so it is not
 judged again.
 
-### A span read as a reference is recorded and reported when it resolves to nothing, never dropped `##an-unresolved-reference-is-never-dropped`
+## A span read as a reference is recorded and reported when it resolves to nothing, never dropped `subject:an-unresolved-reference-is-never-dropped`
 
 A span the candidate rule reads as a reference, in a file the walk reads, stays in the model
 whatever it resolves to, and one that resolves to nothing is a finding, whose repair is

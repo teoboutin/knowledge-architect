@@ -1,8 +1,6 @@
 # Check design: The model, the phases and the findings
 
-## The model, the phases and the findings `group:the-model-the-phases-and-the-findings`
-
-### The model is built once, and every check is a pure function over it `##model-then-checks`
+## The model is built once, and every check is a pure function over it `subject:model-then-checks`
 
 `model` builds the model and gathers from the working tree what a phase and the resolver read, and
 `check` gathers what the last phase alone reads and runs the checks, per `design@knowledge-architect@model-crate`.
@@ -39,18 +37,16 @@ state while it prepares a checkout, per `design@check@an-extension-plugs-in-thro
 That is a different thing from a check over documents, which stays pure. A check over a
 document the model does not read is pure too: the extension that reads it hands it the text.
 
-### An extension prepares its tree only once the first three phases find nothing `##an-extension-prepares-once-the-first-three-phases-pass`
+## An extension prepares its tree only once the first three phases find nothing `subject:an-extension-prepares-once-the-first-three-phases-pass`
 
 An extension prepares its tree when the last phase of `design@knowledge-architect@phases-gate-the-report` is
 reached, so a run that stops earlier resolves no release and fetches nothing, whatever it would
 have judged. The rival, preparing before
 the gate, would resolve and fetch for a run whose report the gate then stops.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@phases-gate-the-report`
 
-- `design@knowledge-architect@phases-gate-the-report`
-
-### Nothing selects a subset of the checks `##no-check-selected`
+## Nothing selects a subset of the checks `subject:no-check-selected`
 
 The checks cross the phases — what `registers`
 asserts sits in phases 2 and 4, what `references` asserts in 3 and 4 — so a selection could be
@@ -64,7 +60,7 @@ a full run over thaum's tree against a references-only one with the GNU time com
 message of the change that removed it; a full run over thaum's tree growing past a few seconds
 reopens it.
 
-### Enforce every rule applicable to the selected document `##the-regime-has-no-opt-out`
+## Enforce every rule applicable to the selected document `subject:the-regime-has-no-opt-out`
 
 The manifest selects the walk and the record formats. There is no general
 mechanism for suppressing individual rule failures in a selected document.
@@ -108,7 +104,7 @@ milestone, so the same asymmetry holds of them. That asymmetry is the
 whole of it: exempting a document that is about to be deleted costs the guarantee nothing, and
 exempting a rule costs it everywhere at once.
 
-### A finding names a cause only where the repair depends on which cause holds `##finding-names-the-repair`
+## A finding names a cause only where the repair depends on which cause holds `subject:finding-names-the-repair`
 
 A finding's action names the repair. It names a cause only when several causes can produce the
 finding and each needs a different repair; the finding then tells them apart by naming each case
@@ -125,7 +121,7 @@ fix, and it is the same repair whatever left the file out of date. How a repair 
 carried out safely is the project's rule for that operation, not the finding's text. This serves
 `goal@accessible-adoption`: the finding is what a consumer reads first.
 
-### A safe fix writes only a generated file with the exact bytes computed for this tree `##safe-fix-definition`
+## A safe fix writes only a generated file with the exact bytes computed for this tree `subject:safe-fix-definition`
 
 Automatic repair serves `goal@coherence-across-contributions` when the declared
 generator and judged inputs determine every byte. Reject the entire set
@@ -135,7 +131,7 @@ material from a local edit. Even restoring an exact introduction can
 displace project prose. Use a separate preview and explicit adoption for
 that operation, per `design@create@setup-ownership`.
 
-### A failure of git or of Cargo that a verdict on a project's documents depends on is an error carrying the reason, never an empty answer `##failed-git-or-cargo-is-an-error`
+## A failure of git or of Cargo that a verdict on a project's documents depends on is an error carrying the reason, never an empty answer `subject:failed-git-or-cargo-is-an-error`
 
 A failed invocation of git or of Cargo, and a text or an output of either that its reader cannot
 read, is an error that carries the tool's reason wherever a verdict on a project's documents
@@ -150,7 +146,7 @@ the checker reads, to every rule it holds, which needs a verdict to be about the
 The invocations of git this covers are `design@git@failed-git-is-an-error`, and the reads of Cargo
 `design@cargo-reader@failed-cargo-is-an-error`.
 
-### A generated file's content is a function of the walked tree `##generated-files-are-pure`
+## A generated file's content is a function of the walked tree `subject:generated-files-are-pure`
 
 Edit the sources of a generated file. Each is what its generator returns over the model, which is what lets the
 check verify one by regenerating it and comparing, as `path@check@src/check/generated.rs` does,
@@ -160,7 +156,7 @@ rather than by writing the file and reading it back.
 timestamp, a hostname, or anything the walk does not see would break both consequences at once: the
 check would report a file stale that nobody had changed, and `generate` would rewrite on every run.
 
-### A pass establishes conformance to the applicable mechanical checks `##meaning-of-a-pass`
+## A pass establishes conformance to the applicable mechanical checks `subject:meaning-of-a-pass`
 
 A pass concerns the inspected tree, the declared walk and the enabled
 rules. Check recognized references against the declared homes. Report

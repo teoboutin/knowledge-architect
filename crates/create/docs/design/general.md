@@ -1,10 +1,8 @@
-# Design
+# Creating a project and adding a Component
 
 How create is built, and why.
 
-## Creating a project and adding a Component `group:creating-a-project-and-adding-a-component`
-
-### `init` writes the project and a shared root introduction `##init-command`
+## `init` writes the project and a shared root introduction `subject:init-command`
 
 Pin the creating binary's version in the manifest. Use its declared
 command in a single AGENTS.md introduction per
@@ -49,16 +47,14 @@ document as soon as the requirements change. The initial text of a
 document is a separate choice. See
 `design@model@nothing-of-a-project-is-compiled-in`.
 
-**Relies on:**
+- `relies-on` `design@check@safe-fix-definition`
+- `relies-on` `design@methodology@root-introduction`
+- `relies-on` `design@check@shared-entry`
+- `relies-on` `design@git@failed-git-is-an-error`
+- `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `relies-on` `principle@one-computation-per-answer`
 
-- `design@check@safe-fix-definition`
-- `design@methodology@root-introduction`
-- `design@check@shared-entry`
-- `design@git@failed-git-is-an-error`
-- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
-- `principle@one-computation-per-answer`
-
-### `init` follows `cargo init` wherever no argument departs from it `##init-follows-cargo-init`
+## `init` follows `cargo init` wherever no argument departs from it `subject:init-follows-cargo-init`
 
 `goal@rust-projects` puts projects built with Rust and Cargo first, and `cargo init` is the
 command their users already type to start a project. Following `cargo init`'s usage as far as possible carries a user's habits over to `init`: a
@@ -72,7 +68,7 @@ refusal of a directory holding files outside a worktree, and `--vcs` restricted 
 `design@create@init-runs-git-init`; the refusal of a `Cargo.toml` above PATH, in
 `design@create@rust-scaffold`.
 
-### `init` takes a PATH, created when missing, and names the project after its basename, as `cargo init` does `##init-name-and-path`
+## `init` takes a PATH, created when missing, and names the project after its basename, as `cargo init` does `subject:init-name-and-path`
 
 `klarch init [PATH] [--name <NAME>]`: PATH is `.` by default, and is created with its parents when
 it does not exist; the name is PATH's basename unless `--name` gives one. Per
@@ -81,11 +77,9 @@ this act, and `git init` uses the same word for a repository: `cargo init d` cre
 does not exist, measured with cargo 1.98.0. `bootstrap <name>`, the rival, named the same act in a
 word neither of them types for it.
 
-**Relies on:**
+- `relies-on` `design@create@init-follows-cargo-init`
 
-- `design@create@init-follows-cargo-init`
-
-### `init` declares the project's command at creation when `--command` names one `##init-declares-the-command`
+## `init` declares the project's command at creation when `--command` names one `subject:init-declares-the-command`
 
 `--command <CMD>` writes `[project] command` into the manifest `init` creates, per
 `design@check@declared-command`. It serves a project whose command is neither `klarch`, the default
@@ -94,18 +88,16 @@ keeps in its own tree. The rival, no flag, leaves such a project to edit
 the manifest by hand after its creation, and a command left undeclared is the default, which no
 check reports, so the messages and the root introduction name a command that project does not run.
 
-**Relies on:**
+- `relies-on` `design@check@declared-command`
 
-- `design@check@declared-command`
-
-### Project names no longer reserve an installation prefix `##init-refuses-the-installer-s-prefix`
+## Project names no longer reserve an installation prefix `subject:init-refuses-the-installer-s-prefix`
 
 The former restriction protected local skills from a prefix-based
 installer. The shared entry creates no such namespace. Accept project
 names beginning with `knowledge-architect-` subject to the same spelling
 and collision rules as other anchors.
 
-### `init` asks for no confirmation, and every refusal comes before its first write `##init-asks-no-confirmation`
+## `init` asks for no confirmation, and every refusal comes before its first write `subject:init-asks-no-confirmation`
 
 `init` reads no input. It refuses, exit 2, having written nothing, on anything at the manifest's
 path, a name the manifest's parse complains of, a destination that is not a regular file or lies
@@ -126,13 +118,11 @@ failure exits 1, not 2, which promises a run that touched nothing, as
 closed early, which ends every command with 2, per `design@cli@exit-code-ladder`; `check --fix`
 completes such a run.
 
-**Relies on:**
+- `relies-on` `design@create@init-follows-cargo-init`
+- `relies-on` `design@methodology@root-introduction`
+- `relies-on` `design@cli@arguments-parse-through-clap`
 
-- `design@create@init-follows-cargo-init`
-- `design@methodology@root-introduction`
-- `design@cli@arguments-parse-through-clap`
-
-### `init` keeps a hand-written document that exists, so it serves an existing project `##init-keeps-existing-files`
+## `init` keeps a hand-written document that exists, so it serves an existing project `subject:init-keeps-existing-files`
 
 Create the design map even for a component with no subjects. Adding its
 first area should require no relocation. See
@@ -158,7 +148,7 @@ project the owner would migrate; refusing whenever a destination exists would le
 project with the hand procedure. A manifest at PATH still refuses the run: that project exists, and
 `new-component` is what extends it.
 
-### Outside every git worktree, `init` creates a repository in a new or empty directory, and refuses one holding files unless `--vcs` decides `##init-runs-git-init`
+## Outside every git worktree, `init` creates a repository in a new or empty directory, and refuses one holding files unless `--vcs` decides `subject:init-runs-git-init`
 
 When creating a repository, set the initial branch to main. Relying on
 the user's Git configuration can leave the generated gates without their
@@ -206,13 +196,11 @@ spare every mistaken run a messy cleanup: `design@create@init-asks-no-confirmati
 `design@create@init-keeps-existing-files` answer that by keeping or refusing what a run would
 overwrite, not by refusing the place.
 
-**Relies on:**
+- `relies-on` `design@create@init-follows-cargo-init`
+- `relies-on` `design@model@git-supplies-the-walk`
+- `relies-on` `design@git@failed-git-is-an-error`
 
-- `design@create@init-follows-cargo-init`
-- `design@model@git-supplies-the-walk`
-- `design@git@failed-git-is-an-error`
-
-### `new-component` adds a Component behind the writer gate, writing what the check requires of it `##component-command`
+## `new-component` adds a Component behind the writer gate, writing what the check requires of it `subject:component-command`
 
 `klarch new-component DIR --description TEXT` runs inside a located project and behind the writer gate, so over a
 model phases 1 to 3 find incomplete it refuses, exit 2, writing nothing, per
@@ -230,11 +218,9 @@ carries those registers, per `design@model@goal-register-carried-by-the-root-alo
 `design@model@design-principles` and `design@model@assumption-register`. What a Component owes
 beyond its files, its purpose and the record a split moves into it, belongs to the main session following Component guidance.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 
-- `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
-
-### The manifest is edited with a format-preserving editor, and parsed before it is written `##component-manifest-edit`
+## The manifest is edited with a format-preserving editor, and parsed before it is written `subject:component-manifest-edit`
 
 `new-component` appends the directory and description to `[project] components` with `toml_edit`, which keeps every byte it
 does not change, comments included, then parses the edited text with `Manifest::parse` and refuses
@@ -245,9 +231,9 @@ hand-written and carries the reasons beside its rows, and the
 is a map of values, as its source under the cargo registry shows. Printing the line for the user to
 add was the rival: the command could then not finish in one run.
 
-### `init` writes a pinned maintenance crate, workspace and aliases `##rust-scaffold`
+## `init` writes a pinned maintenance crate, workspace and aliases `subject:rust-scaffold`
 
-#### What should a new project get without choosing options?
+### What should a new project get without choosing options?
 
 A new Rust project should be able to use the common development workflow
 without first designing how to install the tools. Give it a pinned
@@ -256,7 +242,7 @@ and `goal@common-development-workflow`. An existing workspace may already
 supply both. Let the contributor request `--docs-only` explicitly so a
 failed attempt to install tools cannot look like successful setup.
 
-#### Which branch should the gates check against?
+### Which branch should the gates check against?
 
 Contributors can share local main through feature worktrees before
 there is a remote or CI. Even after publication, another session may
@@ -265,7 +251,7 @@ branch missing that contribution. Use local main for the commit range
 and the ancestry check. A project integrating on a host should establish
 the host's actual base in CI or configure its gates accordingly.
 
-#### When can the workspace be installed intact?
+### When can the workspace be installed intact?
 
 The Rust scaffold refuses a `Cargo.toml` at or above PATH, above PATH a departure argued here under
 `design@create@init-follows-cargo-init`, since adding the maintenance crate to an
@@ -291,18 +277,16 @@ the exact maintenance source as an example and exercise the generated
 aliases against the workspace crates to catch integration errors while
 the corresponding versions are still unpublished.
 
-**Relies on:**
+- `relies-on` `design@create@init-follows-cargo-init`
+- `relies-on` `design@create@init-command`
 
-- `design@create@init-follows-cargo-init`
-- `design@create@init-command`
-
-### `init` writes no CI workflow `##init-writes-no-ci-workflow`
+## `init` writes no CI workflow `subject:init-writes-no-ci-workflow`
 
 A workflow assumes a host. Keep a tested example at
 `path@create@src/scaffold/ci.yml` for projects using that host. Projects
 choose whether to run CI and how to integrate it.
 
-### `init` takes no contribution from an extension `##init-has-no-extension-hook`
+## `init` takes no contribution from an extension `subject:init-has-no-extension-hook`
 
 An extension binary that dispatches `cli::init` writes a manifest holding none of the extension's
 tables, and its first check reports each, with its repair, per
@@ -312,11 +296,9 @@ extension would not need to run `klarch init`, so a hook would serve no adoption
 The rival, a hook through which an extension contributes its manifest tables to `init`, would add
 to the extension interface for a case the check already reports with its repair.
 
-**Relies on:**
+- `relies-on` `design@model@an-extension-claims-its-manifest-tables`
 
-- `design@model@an-extension-claims-its-manifest-tables`
-
-### Preview adoption and retain verified legacy files for recovery `##setup-ownership`
+## Preview adoption and retain verified legacy files for recovery `subject:setup-ownership`
 
 A name in an old installer namespace is insufficient evidence of ownership.
 The project may have adapted an instruction or added a sibling file. For
@@ -349,7 +331,7 @@ text through temporary files. Setup makes no transaction across files.
 An interrupted apply can leave earlier edits and a partial recovery
 directory. Inspect both before repeating it.
 
-### Edit existing inputs by replacing the project name alone `##replace-input`
+## Edit existing inputs by replacing the project name alone `subject:replace-input`
 
 Use the setup writer for the root ignore file and Component list too.
 A regular file can have another name outside the project. An in-place

@@ -16,24 +16,6 @@ const MOVE_OUT: &str = "move out what the directory holds, then remove it";
 /// it holds, and the shape of each entry it holds.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum RegistersFinding {
-    /// A design register still lives in a single document.
-    SingleDesignFile,
-    /// An area needs a typed reference in its reading map.
-    UnmappedDesignArea {
-        /// Full reference to add.
-        reference: String,
-    },
-    /// A second navigation row would make the intended order ambiguous.
-    RepeatedDesignArea {
-        /// Area cited at the start of the row.
-        reference: String,
-        /// Earlier navigation row.
-        first: u32,
-    },
-    /// A design group still lacks its own identifier.
-    UnnamedDesignGroup,
-    /// A design subject has no internal heading.
-    UnstructuredDesignSubject,
     /// A register.toml beside a heading register, which has no per-instance option.
     ConfigBesideHeadingRegister {
         /// The options file.
@@ -216,26 +198,6 @@ impl RegistersFinding {
     /// them.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         match self {
-            RegistersFinding::SingleDesignFile => (
-                "the design register still uses a single file".into(),
-                format!("preview the directory conversion with `{} migration design`, then repeat with --apply",context.command)
-            ),
-            RegistersFinding::UnmappedDesignArea {reference} => (
-                format!("the design map is missing `{reference}`"),
-                format!("add a bullet starting with `{reference}` in reading order with a description, or convert an existing link with `{} migration design --apply`",context.command)
-            ),
-            RegistersFinding::RepeatedDesignArea { reference, first } => (
-                format!("duplicate navigation entry for `{reference}` (first on line {first})"),
-                "keep one navigation row and put ordinary mentions after some introductory text".into()
-            ),
-            RegistersFinding::UnnamedDesignGroup => (
-                "a design group has no identifier".into(),
-                "end the heading with a unique marker such as `group:storage`. Reserve area names and existing group names in this component".into()
-            ),
-            RegistersFinding::UnstructuredDesignSubject => (
-                "a design subject has no internal heading".into(),
-                "use a level-four to level-six heading to help readers locate a meaningful part of the explanation".into()
-            ),
             RegistersFinding::ConfigBesideHeadingRegister { config, register } => (
                 format!(
                     "`{}` sits beside the {register} register, which is a heading register",

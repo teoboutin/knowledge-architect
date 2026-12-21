@@ -12,9 +12,8 @@ use std::ops::Range;
 use std::path::Path;
 use std::rc::Rc;
 
-use crate::design::{map_pointer, opening};
 use crate::model::document::Observation;
-use crate::model::table::{records, spelled, Anchors, DesignRegister, Entities, Kind, Site};
+use crate::model::table::{records, spelled, Anchors, Entities, Kind, Site};
 use crate::model::{Document, Model};
 
 /// One worker's share of a register.
@@ -22,7 +21,7 @@ use crate::model::{Document, Model};
 pub struct Partition {
     /// One line per entry: its title, its reference, its subject where it has one, and its site.
     pub inventory: String,
-    /// Whole entries with references and sites. Design includes shared introductions once per reader.
+    /// Whole entries with references and sites. Subjects include shared introductions once per reader.
     pub collection: String,
     /// The canonical reference of each entry, in reading order.
     pub ids: Vec<String>,
@@ -41,13 +40,13 @@ impl Partition {
 /// The entries of `register` in the invoking working tree, narrowed by `component`, an exact
 /// anchor name, and `subject`, the exact text of the level-two heading containing a level-three
 /// heading entry or the full leaf area path for subject registers, split into at most `workers` non-empty contiguous groups of roughly even byte
-/// load. Design and subject registers follow authored area order, other registers follow source path and line.
+/// load. Subject registers follow authored area order, other registers follow source path and line.
 ///
 /// # Errors
 ///
 /// An `Err` where the project cannot be read, the register or the anchor is unknown, an entry of
-/// the register is defined more than once, a selected design subject lacks a unique
-/// identity, or nothing is left to partition.
+/// the register is defined more than once, a selected subject register needs structural
+/// repair, or nothing is left to partition.
 pub fn partitions(
     manifest: &crate::Manifest,
     checker: &[&Path],
@@ -77,109 +76,9 @@ struct Item {
     subject: Option<String>,
     site: Site,
     body: String,
-    /// Shared introductions from register through group, in nesting order.
+    /// Shared introductions from register through leaf area, in nesting order.
     context: Vec<Rc<str>>,
     grounding: Vec<crate::subjects::GroundingUse>,
-}
-
-/// Select observed subjects before relying on identity. An absent slug
-/// would otherwise silently remove a subject from every assignment.
-fn design_items(
-    model: &Model,
-    anchors: &Anchors,
-    entities: &Entities,
-    component: Option<&str>,
-    heading: Option<&str>,
-) -> Result<Vec<Item>, String> {
-    let kind = Kind::new("design");
-    let mut items = vec![];
-    let mut problems = vec![];
-    for anchor in anchors
-        .all()
-        .iter()
-        .filter(|a| component.is_none_or(|name| name == a.name))
-    {
-        let Some(design) = DesignRegister::read(model, anchors, anchor) else {
-            continue;
-        };
-        for file in &design.unreadable {
-            problems.push(format!(
-                "cannot read {}. Repair the document before selecting subjects",
-                file.display()
-            ));
-        }
-        let mut context: Vec<Rc<str>> = vec![];
-        if let Some(pointer) = map_pointer(&design) {
-            context.push(
-                format!("{}\n\n{pointer}", design.introduction)
-                    .trim()
-                    .into(),
-            );
-        }
-        for area in design.areas {
-            for site in &area.unexpected_titles {
-                problems.push(format!("{site} a level-one heading interrupts the design area. Repair the hierarchy before assigning its subjects"));
-            }
-            let mut area_context = context.clone();
-            let title = area.title.as_deref().unwrap_or("[missing area title]");
-            area_context.push(opening(1, title, &area.introduction).into());
-            let groups = std::iter::once((None, area.ungrouped)).chain(
-                area.groups
-                    .into_iter()
-                    .map(|g| (Some((g.title, g.introduction)), g.subjects)),
-            );
-            for (group, subjects) in groups {
-                let name = group.as_ref().map(|(title, _)| title.as_str());
-                if heading.is_some() && heading != name {
-                    continue;
-                }
-                let mut group_context = area_context.clone();
-                if let Some((title, intro)) = &group {
-                    group_context.push(opening(2, title, intro).into());
-                }
-                for subject in subjects {
-                    let Some(id) = subject.id else {
-                        problems.push(format!(
-                            "{} missing slug on {:?}. Add a trailing `##<slug>` to this heading",
-                            subject.site, subject.title
-                        ));
-                        continue;
-                    };
-                    if !crate::model::table::is_entry_id(&id) {
-                        problems.push(format!("{} invalid subject slug {id:?}. Use at least two hyphen-separated words",subject.site));
-                        continue;
-                    }
-                    let reference = spelled("design", &anchor.name, &id);
-                    let sites = entities.sites(&kind, &anchor.name, &id);
-                    if sites != std::slice::from_ref(&subject.site) {
-                        let locations = sites
-                            .iter()
-                            .map(Site::to_string)
-                            .collect::<Vec<_>>()
-                            .join(", ");
-                        problems.push(format!("{reference} at {} has no unique definition ({locations}). Repair the subject identifiers",subject.site));
-                        continue;
-                    }
-                    items.push(Item {
-                        reference,
-                        title: subject.title,
-                        subject: name.map(str::to_owned),
-                        site: subject.site,
-                        body: subject.body,
-                        context: group_context.clone(),
-                        grounding: vec![],
-                    });
-                }
-            }
-        }
-    }
-    if !problems.is_empty() {
-        return Err(format!(
-            "Repair the design selection before partitioning:\n{}",
-            problems.join("\n")
-        ));
-    }
-    Ok(items)
 }
 
 /// The selected entries in register reading order.
@@ -209,12 +108,22 @@ fn select(
         .is_some_and(|r| r.shape == crate::model::declared::Shape::Subject)
     {
         let mut items = Vec::new();
+        let mut problems = Vec::new();
         for a in anchors
             .all()
             .iter()
             .filter(|a| component.is_none_or(|c| c == a.name))
         {
-            for row in crate::subjects::rows(&entities, &a.name, register)? {
+            // Report every selected component at once so the dispatcher can
+            // repair the whole selection before launching readers.
+            let rows = match crate::subjects::rows(&entities, &a.name, register) {
+                Ok(rows) => rows,
+                Err(problem) => {
+                    problems.push(problem);
+                    continue;
+                }
+            };
+            for row in rows {
                 let Some(body) = row.body else { continue };
                 if subject.is_some_and(|s| s != row.area) {
                     continue;
@@ -230,9 +139,10 @@ fn select(
                 });
             }
         }
+        if !problems.is_empty() {
+            return Err(problems.join("\n"));
+        }
         items
-    } else if register == "design" {
-        design_items(model, anchors, &entities, component, subject)?
     } else {
         let twice: Vec<String> = entities
             .of_kind(&kind)
@@ -348,7 +258,7 @@ fn render(items: &[Item], number: usize, count: usize) -> Partition {
         if !collection.is_empty() {
             collection.push('\n');
         }
-        // A new partition has no predecessor, even in the middle of a group.
+        // A new partition has no predecessor, even in the middle of an area.
         let shared = previous
             .iter()
             .zip(&item.context)
@@ -513,11 +423,12 @@ mod tests {
         components = [\"other\"]\n\n\
         [locations.notes]\npath = \"notes\"\nregisters = [\"rule\"]\n\n\
         [registers.surveys]\nscope = \"component\"\nshape = \"subject\"\n\n\
+        [registers.choice]\nscope = \"component\"\nshape = \"heading\"\ndir = \"choices\"\nlevel = 3\n\n\
         [registers.rule]\nscope = \"opt-in\"\nshape = \"heading\"\ndir = \"rules\"\nlevel = 2\n\n\
         [agents]\nharness = []\n\n\
         [walk]\nskip-dirs = []\nskip-files = []\n\n";
 
-    const DESIGN: &str = "# Design\n\n## Chain\n\n\
+    const CHOICES: &str = "# Choices\n\n## Chain\n\n\
         ### Head a `##head-a`\n\nFirst.\n\n\
         ### Head b `##head-b`\n\nSecond.\n\n\
         ## Apart\n\n### Head c `##head-c`\n\nThird.\n";
@@ -545,28 +456,31 @@ mod tests {
 
     #[test]
     fn a_selection_reads_source_order_and_filters_by_anchor_and_subject() {
-        let other = "# Design\n\n## Chain\n\n### Head z `##head-z`\n\nElsewhere.\n";
-        let docs = [("other/docs/design.md", other), ("docs/design.md", DESIGN)];
-        let all = select_over(&docs, "design", None, None).expect("entries");
+        let other = "# Choices\n\n## Chain\n\n### Head z `##head-z`\n\nElsewhere.\n";
+        let docs = [
+            ("other/docs/choices.md", other),
+            ("docs/choices.md", CHOICES),
+        ];
+        let all = select_over(&docs, "choice", None, None).expect("entries");
         assert_eq!(
             refs(&all),
             [
-                "design@a-project@head-a",
-                "design@a-project@head-b",
-                "design@a-project@head-c",
-                "design@other@head-z",
+                "choice@a-project@head-a",
+                "choice@a-project@head-b",
+                "choice@a-project@head-c",
+                "choice@other@head-z",
             ]
         );
         assert_eq!(all[0].subject.as_deref(), Some("Chain"));
         assert_eq!(all[2].subject.as_deref(), Some("Apart"));
         assert!(all[0].body.starts_with("### Head a"), "{}", all[0].body);
-        let chain = select_over(&docs, "design", Some("a-project"), Some("Chain")).expect("two");
+        let chain = select_over(&docs, "choice", Some("a-project"), Some("Chain")).expect("two");
         assert_eq!(
             refs(&chain),
-            ["design@a-project@head-a", "design@a-project@head-b"]
+            ["choice@a-project@head-a", "choice@a-project@head-b"]
         );
         assert!(
-            select_over(&docs, "design", None, Some("chain")).is_err(),
+            select_over(&docs, "choice", None, Some("chain")).is_err(),
             "exact subject"
         );
     }
@@ -585,32 +499,38 @@ mod tests {
 
     #[test]
     fn unknown_names_duplicates_and_an_empty_selection_are_refused() {
-        let docs = [("docs/design.md", DESIGN)];
+        let docs = [("docs/choices.md", CHOICES)];
         assert!(select_over(&docs, "no-such", None, None).is_err());
-        assert!(select_over(&docs, "design", Some("no-such"), None).is_err());
-        assert!(select_over(&docs, "design", None, Some("Nowhere")).is_err());
+        assert!(select_over(&docs, "choice", Some("no-such"), None).is_err());
+        assert!(select_over(&docs, "choice", None, Some("Nowhere")).is_err());
         assert!(select_over(&docs, "rule", None, None).is_err(), "no entry");
-        let twice = "# Design\n\n## Chain\n\n### One `##head-a`\n\nx\n\n### Two `##head-a`\n\ny\n";
-        let err = select_over(&[("docs/design.md", twice)], "design", None, None)
+        let twice = "# Choices\n\n## Chain\n\n### One `##head-a`\n\nx\n\n### Two `##head-a`\n\ny\n";
+        let err = select_over(&[("docs/choices.md", twice)], "choice", None, None)
             .expect_err("a duplicate");
-        assert!(err.contains("design@a-project@head-a"), "{err}");
+        assert!(err.contains("choice@a-project@head-a"), "{err}");
     }
 
     #[test]
     fn a_second_area_title_cannot_silently_change_the_premises_of_an_assignment() {
-        let docs = [("docs/design/a.md", "# A\n## Group `group:some-group`\n### One `##some-choice`\n# Appendix\nLost premise.\n### Two `##other-choice`")];
-        let error = select_over(&docs, "design", None, None).unwrap_err();
-        assert!(error.contains("a.md:4"), "{error}");
+        let docs = [
+            ("docs/design/README.md", "# Map\n- `design-area@a-project@a`"),
+            ("docs/design/a.md", "# A\n## One `subject:some-choice`\n### Reason\n# Appendix\nLost premise.\n## Two `subject:other-choice`\n### Reason"),
+        ];
+        let error = select_over(&docs, "design", Some("a-project"), None).unwrap_err();
+        assert!(error.contains("docs/design/a.md:4"), "{error}");
     }
 
     #[test]
-    fn each_reader_gets_shared_premises_once_even_when_starting_inside_a_group() {
+    fn each_reader_gets_shared_premises_once_even_when_starting_inside_an_area() {
         let docs = [
-            ("docs/design/README.md", "# Map\n- Read `design-area@a-project@a` last.\nRegister premise.\n## Start here\n- `design-area@a-project@z`\n- `design-area@a-project@a`"),
-            ("docs/design/a.md", "# A\nLast premise.\n### Last `##last-one`"),
-            ("docs/design/z.md", "# Z\nArea premise.\n## Team `group:team`\nGroup premise.\n### One `##first-one`\n### Two `##second-one`\n## Next\nNew premise.\n### Three `##third-one`"),
+            ("docs/design/README.md", "# Map\nRegister premise.\n## Start here\n- `design-area@a-project@z`\n- `design-area@a-project@a`"),
+            ("docs/design/a.md", "# A\nLast premise.\n## Last `subject:last-one`\n### Reason"),
+            ("docs/design/z/README.md", "# Z\nArea premise.\n- `design-area@a-project@z/team`\n- `design-area@a-project@z/next`"),
+            ("docs/design/z/team.md", "# Team\nTeam premise.\n## One `subject:first-one`\n### Reason\n## Two `subject:second-one`\n### Reason"),
+            ("docs/design/z/next.md", "# Next\nNew premise.\n## Three `subject:third-one`\n### Reason"),
         ];
-        let items = select_over(&docs, "design", None, None).unwrap();
+        let read = |area| select_over(&docs, "design", Some("a-project"), area);
+        let items = read(None).unwrap();
         assert_eq!(
             refs(&items),
             [
@@ -625,9 +545,9 @@ mod tests {
         for p in [&full, &partial] {
             for s in [
                 "Register premise.",
-                "Reading map — docs/design/README.md",
+                "docs/design/README.md:1",
                 "Area premise.",
-                "Group premise.",
+                "Team premise.",
                 "New premise.",
                 "Last premise.",
             ] {
@@ -639,15 +559,11 @@ mod tests {
                 );
             }
             assert!(!p.collection.contains("Start here"));
-            assert!(
-                p.collection.find("Group premise.").unwrap()
-                    < p.collection.find("### Two").unwrap()
-            );
-            assert!(
-                p.collection.find("### Two").unwrap() < p.collection.find("New premise.").unwrap()
-            );
+            let at = |s| p.collection.find(s).unwrap();
+            assert!(at("Team premise.") < at("## Two"));
+            assert!(at("## Two") < at("New premise."));
         }
-        let team = select_over(&docs, "design", None, Some("Team")).unwrap();
+        let team = read(Some("z/team")).unwrap();
         let selection = render(&team, 1, 1);
         assert_eq!(selection.ids.len(), 2);
         assert!(selection.inventory.contains(&format!(
@@ -656,44 +572,59 @@ mod tests {
         )));
         assert!(!selection.collection.contains("Last premise."));
         assert!(!selection.collection.contains("New premise."));
+        assert!(read(Some("team")).is_err(), "full area path");
     }
 
     #[test]
-    fn repair_identity_before_dispatch_only_where_it_affects_selection() {
+    fn design_repairs_are_reported_together_for_the_selected_components() {
         let docs = [
-            ("docs/design.md", "# Root\n## Good\n### One `##only-one`\n## Bad\n### Incomplete\n### Short `##short`"),
-            ("other/docs/design.md", "# Other\n## Good\n### Missing"),
+            ("docs/design/README.md", "# Map\n- `design-area@a-project@a`"),
+            ("docs/design/a.md", "# A\n## Incomplete\n### Reason\n## Short `subject:short`\n### Reason\n## One `subject:same-name`\n### Reason\n## Two `subject:same-name`\n### Reason"),
+            ("other/docs/design/README.md", "# Map\n- `design-area@other@b`"),
+            ("other/docs/design/b.md", "# B\n## Missing\n### Reason"),
         ];
-        assert!(select_over(&docs, "design", Some("a-project"), Some("Good")).is_ok());
-        let err = select_over(&docs, "design", Some("a-project"), None).unwrap_err();
+        let read = |component| select_over(&docs, "design", component, None).unwrap_err();
+        let all = read(None);
+        for site in [
+            "docs/design/a.md:2",
+            "docs/design/a.md:4",
+            "docs/design/a.md:8",
+            "other/docs/design/b.md:2",
+        ] {
+            assert!(all.contains(site), "{site} in {all}");
+        }
+        assert!(!read(Some("a-project")).contains("other/docs"));
+    }
+
+    #[test]
+    fn a_design_reader_sees_which_explanation_uses_a_finding() {
+        let docs = [
+            ("docs/design/README.md", "# Map\n- `design-area@a-project@a`"),
+            ("docs/design/a.md", "# A\n## One `subject:first-one`\n### Reason\n- `relies-on` `grounding@other@clock-model`\n### Ask `principle:ask-first`\n- `relies-on` `grounding@other@clock-model`\n## Two `subject:second-one`\n### Reason"),
+            ("other/docs/grounding/README.md", "# Map\n- `grounding-area@other@trial`"),
+            ("other/docs/grounding/trial.md", "# Trial\n## Sampling `subject:clock-model`\n### Only in winter `tag:applicability`"),
+        ];
+        let items = select_over(&docs, "design", Some("a-project"), None).unwrap();
+        let text = render(&items[..1], 1, 2).collection;
+        let details = text.split_once("Direct grounding premises").unwrap().1;
+        assert_eq!(details.matches("Only in winter").count(), 1);
         assert!(
-            err.contains("docs/design.md:5") && err.contains("missing slug"),
-            "{err}"
+            details.contains("Used by `design@a-project@first-one`, `principle@ask-first`"),
+            "{details}"
         );
-        assert!(
-            err.contains("docs/design.md:6") && err.contains("short"),
-            "{err}"
-        );
-        assert!(!err.contains("other/docs"));
-        let ambiguous = [(
-            "docs/design.md",
-            "# Root\n## Selected\n### One `##same-name`\n## Other\n### Two `##same-name`",
-        )];
-        let err = select_over(&ambiguous, "design", None, Some("Selected")).unwrap_err();
-        assert!(
-            err.contains("docs/design.md:3") && err.contains("docs/design.md:5"),
-            "{err}"
-        );
+        assert!(!render(&items[1..], 2, 2)
+            .collection
+            .contains("Direct grounding premises"));
     }
 
     #[test]
     fn a_partition_lists_and_collects_its_entries() {
-        let docs = [("docs/design.md", DESIGN)];
-        let items = select_over(&docs, "design", None, None).expect("entries");
+        let docs = [("docs/choices.md", CHOICES)];
+        let items = select_over(&docs, "choice", None, None).expect("entries");
         let p = render(&items[..2], 1, 2);
         assert_eq!(
             p.ids,
-            ["design@a-project@head-a", "design@a-project@head-b"]
+            ["choice@a-project@head-a", "choice@a-project@head-b"]
         );
         assert!(
             p.inventory.starts_with("Partition 1 of 2: 2 entries"),
@@ -702,21 +633,20 @@ mod tests {
         );
         assert!(
             p.inventory.contains(
-                "- Head a — `design@a-project@head-a` — under: Chain — docs/design.md:5\n"
+                "- Head a — `choice@a-project@head-a` — under: Chain — docs/choices.md:5\n"
             ),
             "{}",
             p.inventory
         );
         assert!(
-            p.collection.starts_with(
-                "# Design\n\n## Chain\n\n`design@a-project@head-a`  docs/design.md:5\n\n### Head a"
-            ),
+            p.collection
+                .starts_with("# `choice@a-project@head-a`  docs/choices.md:5\n\n### Head a"),
             "{}",
             p.collection
         );
         assert!(p
             .collection
-            .contains("\n`design@a-project@head-b`  docs/design.md:9\n"));
+            .contains("\n# `choice@a-project@head-b`  docs/choices.md:9\n"));
         assert!(!p.collection.contains("Third."), "{}", p.collection);
     }
 }

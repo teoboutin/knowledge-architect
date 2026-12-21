@@ -1,8 +1,6 @@
 # knowledge-architect design: The phases of a run
 
-## 8. The phases of a run `group:8-the-phases-of-a-run`
-
-### A finding is classified by the phase that produces it, the report stops at the first non-empty phase, and every check runs at the last `##phases-gate-the-report`
+## A finding is classified by the phase that produces it, the report stops at the first non-empty phase, and every check runs at the last `subject:phases-gate-the-report`
 
 Findings are not independent. Some say what the model could not read or resolve, and every
 finding computed from that model afterwards is then unreliable in both directions, missing and
@@ -44,7 +42,7 @@ model, the model the table, and every check consumes the table. A future check w
 another check reads would be a second chain, and nothing prevents one: such a check is a phase,
 not a check of the last one, and it goes before its consumers.
 
-### A command whose output an incomplete model would make false runs the first three phases first, and refuses over it `##a-writer-refuses-over-an-incomplete-model`
+## A command whose output an incomplete model would make false runs the first three phases first, and refuses over it `subject:a-writer-refuses-over-an-incomplete-model`
 
 The phases are those of `design@knowledge-architect@phases-gate-the-report`. **A writer refuses over an incomplete model**: `index`,
 `new-component` and a writing command of an extension, such as thaum's `rules bump`, run the first
@@ -69,11 +67,9 @@ judged against an incomplete entity table is judged against nothing. The scan fo
 branch's commits by SHA needs no entity table, so it still reads that message, per
 `design@check@branch-shas-are-refused`.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@phases-gate-the-report`
 
-- `design@knowledge-architect@phases-gate-the-report`
-
-### A run's findings are ordered where the run collects each family, `agents` first and each family by its source, and the renderer prints them in that order `##findings-ordered-where-collected`
+## A run's findings are ordered where the run collects each family, `agents` first and each family by its source, and the renderer prints them in that order `subject:findings-ordered-where-collected`
 
 A report holds its findings, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`, in the
 order a reader acts on them: the families in the order the run

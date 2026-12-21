@@ -9,7 +9,8 @@ use crate::ManifestFinding;
 use std::collections::HashSet;
 use std::path::PathBuf;
 
-/// Every path a component owes, under `dir`, with the file-shaped heading homes.
+/// Every path a component owes, under `dir`, with the file-shaped heading homes and the design
+/// map.
 fn all_of(dir: &str) -> Vec<String> {
     let at = |name: &str| {
         if dir.is_empty() {
@@ -25,10 +26,9 @@ fn all_of(dir: &str) -> Vec<String> {
         .collect();
     out.push(at("docs"));
     for name in [
-        "design.md",
+        "design",
+        "design/README.md",
         "goals.md",
-        "principles.md",
-        "assumptions.md",
         "tripwires.md",
         "rejected.md",
     ] {
@@ -1006,7 +1006,8 @@ fn foreign_home_findings(home: &str, text: &str) -> Vec<(String, TreeFinding)> {
         "part/README.md",
         "part/CLAUDE.md",
         "part/docs",
-        "part/docs/design.md",
+        "part/docs/design",
+        "part/docs/design/README.md",
         "part/docs/tripwires.md",
         "part/docs/rejected.md",
         "part/docs/open-issues",
@@ -1031,90 +1032,69 @@ fn foreign_home_findings(home: &str, text: &str) -> Vec<(String, TreeFinding)> {
     kinds(&check(&model, &manifest, &inputs))
 }
 
-/// The claim: a home, in a Component other than the root, of a register the root alone
-/// carries is refused with the repair of its case: one holding a slugged heading, at the
-/// register's level or at another, has each entry moved, a goal through the goal-setting skill
-/// and a principle through the decision-recording skill; one holding none is deleted.
-/// Mutations checked, each caught: in `foreign_root_homes`, `let through = if register.name ==
-/// crate::manifest::PRINCIPLE_REGISTER {` made `let through = if true {`, which sends a goal
-/// through decision-recording, and made `let through = if false {`, which sends a principle
-/// through goal-setting; and `crate::scan::SlugSite::Heading(_),` made
-/// `crate::scan::SlugSite::Heading(3),`, which tells the home holding a level-2 principle, or a
-/// level-2 goal, to be deleted.
+/// The claim: a home, in a Component other than the root, of the goal register, which the root
+/// alone carries, is refused with the repair of its case: one holding a slugged heading, at the
+/// register's level or at another, has each entry moved through the goal-setting activity; one
+/// holding none is inspected before removal. Mutation checked, caught: in `foreign_root_homes`,
+/// `crate::scan::SlugSite::Heading(_),` made `crate::scan::SlugSite::Heading(3),`, which tells
+/// the home holding a level-2 goal that it holds no entry.
 #[test]
 fn a_foreign_root_home_holding_a_slugged_heading_at_any_level_has_its_entries_moved() {
-    let foreign = |home: &str, register: &str, holds_entries: bool| {
+    let foreign = |holds_entries: bool| {
+        let home = "part/docs/goals.md";
         (
             home.to_string(),
             TreeFinding::ForeignRootHome {
                 home: PathBuf::from(home),
-                register: register.to_string(),
+                register: "goal".to_string(),
                 component: "part".to_string(),
                 holds_entries,
             },
         )
     };
-    let goal = "a goal through the project's goal-setting";
-    let principle = "a principle through the project's decision-recording";
-    for (register, text, through) in [
-        (
-            "assumptions",
-            "# Assumptions\n\n### A premise `##premise`\n",
-            "an assumption through the project's decision-recording",
-        ),
-        (
-            "goals",
-            "# Goals\n\n### A goal `##part-goal`\n\nIt.\n",
-            goal,
-        ),
-        (
-            "goals",
-            "# Goals\n\n## A goal too high `##part-goal`\n\nIt.\n",
-            goal,
-        ),
-        (
-            "principles",
-            "# Principles\n\n### A rule `##part-rule`\n\nIt.\n",
-            principle,
-        ),
-        (
-            "principles",
-            "# Principles\n\n## A rule too high `##part-rule`\n\nIt.\n",
-            principle,
-        ),
+    for text in [
+        "# Goals\n\n### A goal `##part-goal`\n\nIt.\n",
+        "# Goals\n\n## A goal too high `##part-goal`\n\nIt.\n",
     ] {
-        let home = format!("part/docs/{register}.md");
-        let name = register.strip_suffix('s').unwrap();
-        let found = foreign_home_findings(&home, text);
-        assert_eq!(found, [foreign(&home, name, true)], "{text}");
-        // The skill each register's entry moves through is the texts' choice, from the
-        // register's brick.
+        let found = foreign_home_findings("part/docs/goals.md", text);
+        assert_eq!(found, [foreign(true)], "{text}");
         let (_, action) = found[0].1.texts(&RenderContext::default());
         assert_eq!(
             action,
-            format!(
-                "move each entry to the root's home of the register, {through}, or turn it \
-                     into a design head of `part`; then delete the home"
-            ),
+            "move each entry to the root's home of the register, a goal through the project's \
+             goal-setting, or turn it into a design head of `part`; then delete the home",
             "{text}"
         );
     }
-    let prose = foreign_home_findings("part/docs/assumptions.md", "# Notes\n\nOwner prose.\n");
-    assert_eq!(
-        prose,
-        [foreign("part/docs/assumptions.md", "assumption", false)]
-    );
-    assert!(prose[0]
-        .1
-        .texts(&RenderContext::default())
-        .1
-        .contains("preserve"));
-    let found = foreign_home_findings(
-        "part/docs/principles.md",
-        "# Principles\n\n## No slug here\n\nIt.\n",
-    );
-    assert_eq!(
-        found,
-        [foreign("part/docs/principles.md", "principle", false)]
-    );
+    for text in [
+        "# Notes\n\nOwner prose.\n",
+        "# Goals\n\n## No slug here\n\nIt.\n",
+    ] {
+        let found = foreign_home_findings("part/docs/goals.md", text);
+        assert_eq!(found, [foreign(false)], "{text}");
+        let (_, action) = found[0].1.texts(&RenderContext::default());
+        assert!(action.contains("preserve"), "{action}");
+    }
+}
+
+/// The claim: the single file that held a component's design is told to become a directory,
+/// beside a directory already there or alone.
+#[test]
+fn a_design_written_as_a_single_file_is_told_of_its_directory() {
+    let manifest = declaring("");
+    let retired = TreeFinding::RetiredFileHome {
+        file: PathBuf::from("docs/design.md"),
+        register: "design".to_string(),
+        dir: PathBuf::from("docs/design"),
+    };
+    for keeps_directory in [true, false] {
+        let mut present = all_of("");
+        present.retain(|p| keeps_directory || !p.starts_with("docs/design"));
+        present.push("docs/design.md".to_string());
+        assert_eq!(
+            tree_findings(&manifest, &present),
+            [("docs/design.md".to_string(), retired.clone())],
+            "{keeps_directory}"
+        );
+    }
 }

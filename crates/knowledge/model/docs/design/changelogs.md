@@ -1,8 +1,6 @@
 # Model design: The changelogs
 
-## A crate's changelog and the assembled file `group:a-crate-s-changelog-and-the-assembled-file`
-
-### The changelog crates are the Components `[changelog]` lists, or else every Component whose `Cargo.toml` Cargo would publish `##changelog-crates-are-listed-or-published`
+## The changelog crates are the Components `[changelog]` lists, or else every Component whose `Cargo.toml` Cargo would publish `subject:changelog-crates-are-listed-or-published`
 
 Where the manifest declares `[changelog]`, per `design@check@changelog-opt-in`, the changelog crates
 are the Components its `components` key lists, in the manifest's order of the Components. Where it
@@ -27,7 +25,7 @@ consequences, so a review sees a list left behind. Reading `publish` discovers n
 it picks among the Components the manifest declares, by what each one's `Cargo.toml` holds, per
 `design@model@components-carry-the-same-documents`.
 
-### A changelog entry is one list item that tags its category and its class, under no category heading `##changelog-entry-categories`
+## A changelog entry is one list item that tags its category and its class, under no category heading `subject:changelog-entry-categories`
 
 A crate's changelog is its preamble, per `design@check@category-order-in-preamble`; then
 `## Next release`, required and possibly empty; then one `## <version>` per released version, in
@@ -54,11 +52,9 @@ The nearest rival, a category heading in each crate's file, loses because a crat
 entries would carry three headings, and a category that one crate alone uses
 would exist in one file, as Workflow would in this repository.
 
-**Relies on:**
+- `relies-on` `design@model@nothing-of-a-project-is-compiled-in`
 
-- `design@model@nothing-of-a-project-is-compiled-in`
-
-### A version heading names a release version: three numbers with no leading zero, no pre-release and no build metadata `##changelog-version-is-a-release-version`
+## A version heading names a release version: three numbers with no leading zero, no pre-release and no build metadata `subject:changelog-version-is-a-release-version`
 
 The `<version>` of a version heading, per `design@model@changelog-entry-categories`, is three
 numbers joined by `.`, none with a leading zero. Cargo refuses a leading zero in a `version`, as
@@ -73,11 +69,9 @@ While such a line stands the writers refuse, per `design@model@assembled-file-no
 no entry is lost. The nearest rival, any version
 Cargo accepts, would hand the bump check a version it cannot judge.
 
-**Relies on:**
+- `relies-on` `design@model@assembled-file-not-overwritten`
 
-- `design@model@assembled-file-not-overwritten`
-
-### A crate's changelog holds a section only for a version with an entry in that crate `##absent-version-section`
+## A crate's changelog holds a section only for a version with an entry in that crate `subject:absent-version-section`
 
 A released version with no entry in a crate has no heading in that crate's file, and a version
 heading of a released version with no entry is a finding. Under the lockstep, the bump check reads the versions every
@@ -85,11 +79,9 @@ crate's file holds together, per `design@check@changelog-bump-check`, so a headi
 adds nothing a check or a reader uses. The rival, every version's heading in every crate's file,
 adds an empty heading to each file a release does not change.
 
-**Relies on:**
+- `relies-on` `design@check@changelog-bump-check`
 
-- `design@check@changelog-bump-check`
-
-### The assembled changelog is at the path `[changelog] assembled` names `##assembled-changelog-location`
+## The assembled changelog is at the path `[changelog] assembled` names `subject:assembled-changelog-location`
 
 The assembled changelog, the one changelog of the whole project, is generated at the path
 `[changelog] assembled` names, `CHANGELOG.md` at the project's root where the key is absent. The path
@@ -100,7 +92,7 @@ Use the project's declared path. The
 nearest rival, the assembled changelog placed by Component, does not cover the project whose root
 is no published crate, as this repository's is; a path covers it.
 
-### An assembled path that its writers could not carry out is refused `##assembled-path-taken-by-no-other-file`
+## An assembled path that its writers could not carry out is refused `subject:assembled-path-taken-by-no-other-file`
 
 The path `[changelog] assembled` names, its default included, per
 `design@model@assembled-changelog-location`, is refused where the writers could not act on it:
@@ -118,12 +110,10 @@ The path `[changelog] assembled` names, its default included, per
 The nearest rival, a path accepted as declared, leaves a declaration that no writer can carry out:
 a run that loops, two owners for one path, or a hand-written changelog overwritten.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `relies-on` `design@check@owned-namespace-check`
 
-- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
-- `design@check@owned-namespace-check`
-
-### Every `[changelog]` value a preamble writes is refused where it holds a line break `##preamble-values-hold-no-line-break`
+## Every `[changelog]` value a preamble writes is refused where it holds a line break `subject:preamble-values-hold-no-line-break`
 
 A category, the `assembled` path and the `assembled-url` are each written into a crate's preamble,
 the categories into its list, the path and the URL into the sentence that names the assembled file.
@@ -158,11 +148,9 @@ The nearest rival refuses the line break in the URL alone. It loses because the 
 written into the same sentence of the preamble, so a path holding a line break injects a line the
 same way.
 
-**Relies on:**
+- `relies-on` `design@check@category-order-in-preamble`
 
-- `design@check@category-order-in-preamble`
-
-### Only a project with two changelog crates or more has an assembled changelog `##assembled-changelog-from-two-crates`
+## Only a project with two changelog crates or more has an assembled changelog `subject:assembled-changelog-from-two-crates`
 
 With one changelog crate, nothing is assembled, whatever `[changelog] assembled` says: that crate's
 changelog is the project's. The path is then no generated path, and a file at it is walked as any
@@ -173,7 +161,7 @@ The rival, an assembled changelog for one crate, would hold that crate's entries
 a second file that says what the crate's own file says. At the default path, in a project whose one
 crate is its root, it would take the place of that crate's own `CHANGELOG.md`.
 
-### The assembled changelog groups each version's entries by category, then by crate `##assembled-changelog-layout`
+## The assembled changelog groups each version's entries by category, then by crate `subject:assembled-changelog-layout`
 
 The assembled changelog opens with a generated header, as an `index.md` does; then each version,
 `Next release` first, as `## <version>`; under it each category in its declared order, as
@@ -194,7 +182,7 @@ entries as one block.** The nearest rival, version then crate then category, sca
 over every crate. Its cost: the assembled file is a re-sort of the crates' entries, not their
 concatenation.
 
-### The assembled changelog gives a category's crates in the manifest's order of the Components `##assembled-crates-in-the-manifest-s-order`
+## The assembled changelog gives a category's crates in the manifest's order of the Components `subject:assembled-crates-in-the-manifest-s-order`
 
 Under each category of a version, and under a version that `unclassed` lists, the changelog crates
 follow the order in which the manifest declares the Components. That order is a choice the project
@@ -202,7 +190,7 @@ already sets, so it needs no option of its own, where the project would have no 
 alphabetical order. The nearest rival, the alphabetical order of the package
 names, puts the binary first only by chance.
 
-### Every writer of the assembled changelog refuses, writing nothing, over a file at its path without the generated header and while the file would omit what a changelog crate holds `##assembled-file-not-overwritten`
+## Every writer of the assembled changelog refuses, writing nothing, over a file at its path without the generated header and while the file would omit what a changelog crate holds `subject:assembled-file-not-overwritten`
 
 `cargo klarch generate`, `cargo klarch generate --staged`, `cargo klarch check --fix` and the hook of a
 tree-changing history command, over each new commit's tree, per
@@ -241,8 +229,6 @@ function of `model`, over the parsed changelogs and the texts the gathering alre
 generated path, so no writer refuses what another would write over.
 
 
-**Relies on:**
-
-- `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
-- `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
-- `design@check@category-order-in-preamble`
+- `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+- `relies-on` `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
+- `relies-on` `design@check@category-order-in-preamble`

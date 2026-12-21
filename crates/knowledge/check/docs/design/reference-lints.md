@@ -1,13 +1,11 @@
 # Check design: Reference spans and their lints
 
-## Reference spans and their lints `group:reference-spans-and-their-lints`
-
 **The assembled CHANGELOG.md at the root is read by none of the lints**: it is a generated file,
 outside the walk. Each crate's CHANGELOG.md is in the walk, at the citation-free level `all`, per
 `design@knowledge-architect@changelogs-hold-no-citation`, where every span shaped as a reference is
 a finding, per `design@check@citation-free-paths`.
 
-### A slug written with a hash sign in backticks, `#<id>` or `<word>#<id>`, is read by no lint `##hash-slug-span-read-by-no-lint`
+## A slug written with a hash sign in backticks, `#<id>` or `<word>#<id>`, is read by no lint `subject:hash-slug-span-read-by-no-lint`
 
 A backticked `#<id>` or `<word>#<id>` is text. It holds no `@`, so it is no reference, and no lint
 reads it, whatever its id and its word name: an entry of this project, an anchor, a kind, or
@@ -42,12 +40,12 @@ notation stays silent so that a project that never used the form does not rewrit
 to pass, which serves `goal@accessible-adoption`. A span of this form that reaches the
 main branch past a review, naming a live entry, defeats the owner's premise and reopens the choice.
 
-### The interpretation register's old entry numbers are read by no lint `##interpretation-numbers-read-by-no-lint`
+## The interpretation register's old entry numbers are read by no lint `subject:interpretation-numbers-read-by-no-lint`
 
 A bare `R` followed by digits, the entry number of an interpretation register, is text. The numbers
 were thaum's own, and a lint naming them would belong to thaum's extension rather than to `check`.
 
-### A reference-shaped token outside backticks is a finding in every prose region the checker reads, unless a backticked reference to an issue entry stands in the same paragraph `##reference-shape-outside-span`
+## A reference-shaped token outside backticks is a finding in every prose region the checker reads, unless a backticked reference to an issue entry stands in the same paragraph `subject:reference-shape-outside-span`
 
 A token outside every backtick span and every quotation, in a document, a Rust comment, an unbound
 string literal outside the checker's own source or a commit message, fenced blocks included, is a
@@ -90,12 +88,10 @@ which is the evasion
 `design@knowledge-architect@plain-text-is-no-repair` refuses, and serves
 `design@check@meaning-of-a-pass`.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@plain-text-is-no-repair`
+- `relies-on` `design@model@a-reference-is-live-in-every-prose`
 
-- `design@knowledge-architect@plain-text-is-no-repair`
-- `design@model@a-reference-is-live-in-every-prose`
-
-### A backticked span that is exactly a defined id is a finding, whose repair names every reference the id can take `##backticked-bare-id`
+## A backticked span that is exactly a defined id is a finding, whose repair names every reference the id can take `subject:backticked-bare-id`
 
 The scanner records every backticked span that is one word in the grammar of one segment or more,
 a span wrapped across a line break at one of its hyphens joined, outside a quotation, per
@@ -142,11 +138,9 @@ chooses none.** A skill and an agent of one name, and an agent's section slug sh
 are among the cases the census found, 18 such ids here and 41 in thaum, in the spec named above. Choosing the nearest definition would make the checker supply a meaning the writer did not
 write, so the writer chooses. The same holds for the plain-word lint.
 
-**Relies on:**
+- `relies-on` `design@model@two-segment-ids`
 
-- `design@model@two-segment-ids`
-
-### A plain word that is exactly a defined id is a finding `##plain-word-lint`
+## A plain word that is exactly a defined id is a finding `subject:plain-word-lint`
 
 A word outside every backtick span and every quotation, per
 `design@check@quotation-read-by-no-id-lint`, in every prose region the checker reads, that is
@@ -185,7 +179,7 @@ so that a term's mentions read as its pointers, buys little: a pointer should be
 reference, and `show` lists every citation of an entry. Its cost is bounded by
 `design@check@id-lints-cost-bound`.
 
-### A quotation is read by none of the lints on ids `##quotation-read-by-no-id-lint`
+## A quotation is read by none of the lints on ids `subject:quotation-read-by-no-id-lint`
 
 A quotation is text between `"` and `"`, or `“` and `”`, within one paragraph, or a blockquote
 line. None of the three lints on ids, `design@check@reference-shape-outside-span`,
@@ -198,7 +192,7 @@ the rest of a file. A pointer someone writes inside a quotation goes unchecked, 
 exemption costs. The nearest rival, no exemption, would report words the writer may not change.
 This exemption applies the exception that recording guidance makes for quoted text.
 
-### `check --fix` writes nothing for the lints on ids `##id-lints-write-no-fix`
+## `check --fix` writes nothing for the lints on ids `subject:id-lints-write-no-fix`
 
 The three lints on ids, `design@check@reference-shape-outside-span`,
 `design@check@backticked-bare-id` and `design@check@plain-word-lint`, report, and none has a fix:
@@ -206,12 +200,10 @@ no respelling of a hand-written file is among the fixes `design@check@fix-scope`
 `design@check@safe-fix-definition`. No recorded decision admits respelling a span into its
 reference.
 
-**Relies on:**
+- `relies-on` `design@check@fix-scope`
+- `relies-on` `design@check@safe-fix-definition`
 
-- `design@check@fix-scope`
-- `design@check@safe-fix-definition`
-
-### The lints on ids make a check over this repository no more than 10% slower than one without them `##id-lints-cost-bound`
+## The lints on ids make a check over this repository no more than 10% slower than one without them `subject:id-lints-cost-bound`
 
 The lints on ids are `design@check@reference-shape-outside-span`, `design@check@backticked-bare-id`
 and `design@check@plain-word-lint`. **They cost little time.** The bound is re-taken with
@@ -226,7 +218,7 @@ and `Observation::UnquotedReference`, and, in `scan` in `path@model@src/scan.rs`
 `outside_backticks`, its result replaced by an empty list. The bound of 10% over another, which no
 goal ranks: the session's ranking.
 
-### A file the manifest declares citation-free holds no reference at the level `all`, and none naming the project's own entries or anchors at the level `entries` `##citation-free-paths`
+## A file the manifest declares citation-free holds no reference at the level `all`, and none naming the project's own entries or anchors at the level `entries` `subject:citation-free-paths`
 
 Which files a project declares, at which level, by which globs, is
 `design@model@citation-free-globs`. The rule over each level is this head's, written in
@@ -246,7 +238,7 @@ installed copy no span is resolved:**
 | --- | --- |
 | `skill@<name>`, `agent@<name>`, `primer@<slug>`, with a section where the kind takes one | admitted |
 | `instructions@<slug>` | a finding: it names a section of the project's own root CLAUDE.md |
-| a `path` or `register` reference under a reserved anchor, `*`, `plans` or `elsewhere`, `register@goal`, `register@principle` and `register@assumption` | admitted |
+| a `path` or `register` reference under a reserved anchor, `*`, `plans` or `elsewhere` or `register@goal` | admitted |
 | a `path` or `register` reference under any other anchor, one the project declares or the checker constructs: a Component's, a location's, a plan document's, a directory entry's | a finding |
 | `planned@<anchor>@<path>` | a finding: the form is legal only in a plan document |
 | a reference to an entry of any register, a plan item included | a finding |
@@ -275,7 +267,7 @@ holds free of citations is held so by the check, not by a reading. One level ref
 portable references such as the goals home and, in historical snapshots,
 citations between the installed copies.
 
-### A finding raised in a citation-free file names no repair that the file's level refuses `##citation-free-repairs-name-admitted-forms`
+## A finding raised in a citation-free file names no repair that the file's level refuses `subject:citation-free-repairs-name-admitted-forms`
 
 The lints on ids and the unanchored-path lint keep reading a citation-free file, and no repair a
 finding names there is a form the file's level, per `design@check@citation-free-paths`, refuses,
@@ -297,7 +289,5 @@ own. It serves `design@check@meaning-of-a-pass`: conformance is established by r
 checker and following its findings, not by a reader who knows the level's rules, so each repair a
 finding names clears that finding rather than raising another.
 
-**Relies on:**
-
-- `design@check@citation-free-paths`
-- `design@knowledge-architect@plain-text-is-no-repair`
+- `relies-on` `design@check@citation-free-paths`
+- `relies-on` `design@knowledge-architect@plain-text-is-no-repair`

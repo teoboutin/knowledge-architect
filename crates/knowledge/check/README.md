@@ -100,8 +100,7 @@ entries = ["templates/*.md"]
   files the walk reads.
 - **`entries`**: the file holds no reference to an entry or to an anchor of the project. It may
   cite a path under the anchor `*`, `plans` or
-  `elsewhere`, a register's home under `*` or `plans`, the goals home, `register@goal`, the
-  principles home, `register@principle`, and the assumptions home, `register@assumption`; a
+  `elsewhere`, a register's home under `*` or `plans`, or the goals home, `register@goal`. A
   reference to an entry of any register, a `path` or `register` reference under an anchor the
   project declares or constructs, a `planned` reference and an `instructions` reference are
   findings. A refused span is not resolved; an admitted one is resolved as anywhere else. Every
@@ -226,30 +225,20 @@ location opt-ins before removing the flag. The flag also accepts old instruction
 pointers for migration. They supply no active guidance or checked dependency.
 The checker reads this setting from the tree being checked, including the Git index.
 
-`goal`, `principle` and `assumption` are the root's alone: a
-goals, a principles or an assumptions home in any other Component, and a location that declares any
-of these registers, is refused. A goal is cited `goal@<id>`, its home `register@goal`, a principle
-`principle@<id>`, its home `register@principle`, and an assumption `assumption@<id>`, its home
-`register@assumption`, with no anchor. The principles home, docs/principles.md or a docs/principles/
-directory, holds defeasible guidance for design decisions on its subject. The assumptions home,
-docs/assumptions.md or a docs/assumptions/ directory, holds the operating premises shared by
-several decisions. Each principle and each assumption is a level-three heading whose body carries
-one `**Applies to:**` bullet list, one or more Component names in backticks, or `*` in backticks
-alone, for every Component. The `lists` check reports a principle or an assumption with no such
-list, a second list, a list with no item, an item that is not one Component's name or `*` in
-backticks, and `*` beside another item. The label `**Constrains:**` is retired. The `lists` check
-reports it, or a near spelling of it, wherever it stands, with the repair of replacing it by
-`**Applies to:**` alone on its line and keeping its items. A design head, a principle or an
-assumption may end with a `**Relies on:**` bullet list, the label alone on its line, naming the
-design heads, principles and assumptions it stands on. The list alone can supply the citation.
-The `lists` check reports an item that is not one reference to a design head, a
-principle or an assumption, an item naming the entry itself or named
-a second time, a list with no item, a list that is not the entry's last block, and a list on an
-entry of any other register. It reports an `**Applies to:**` list on an entry of any register but
-`principle` and `assumption`. For both labels, it also reports a list outside every entry, and a
-line a reader takes for the label that is none, such as `**Relies on**:`, a label in a block quote or
-a label with text after it on its line. A label followed on its line by an HTML comment alone is the
-label. During migration, `rejected` holds the designs a Component did not keep,
+The root holds the goals. Cite a goal as `goal@<id>` and the register as
+`register@goal`. Principles and assumptions live in design subjects in
+any component. Cite them as `principle@<id>` and `assumption@<id>` across
+the project. Read the collections with `klarch show principles` and
+`klarch show assumptions`.
+
+Design and grounding subjects and embedded declarations can rely on
+one another. Write a bullet such as ``- `relies-on` `principle@<id>``
+at the point of use. An optional explanation follows on lines indented
+two spaces. A bullet within an embedded declaration belongs to it.
+Elsewhere it belongs to the subject. The checker reports malformed,
+duplicate and self-directed claims and unresolved citations.
+
+During migration, `rejected` holds the designs a Component did not keep,
 per `design@check@rejected-register`, each cited by the design entries whose argument covers it, and an entry that no design entry, no
 principle and no assumption cites is a finding, per `design@check@orphan-rejected-entry`. `spec` and `milestone` are the plan documents, and `thread`,
 `argument`, `criterion` and `acceptance` their items, described under "Plan documents" below. A project declares further ones in its
@@ -334,55 +323,57 @@ A **heading register** keeps its entries as slugged headings, in `<dir>.md` or i
 a `README.md` that links every subdocument. It declares `level`, from 2 to 6: every heading at that
 level in its home is an entry and carries a slug, per
 `design@model@an-entry-is-a-heading-at-the-register-level`, and a slug at any other level defines
-nothing, per `design@model@a-slug-elsewhere-defines-nothing`. The built-in levels are 3 for
-`design`, `goal`, `principle` and `assumption`. During migration `rejected` uses level 3 and `tripwire` level 2. A heading is a line that opens with `#` marks, at most
+nothing, per `design@model@a-slug-elsewhere-defines-nothing`. Goals use level 3. During migration `rejected` uses level 3 and `tripwire` level 2. A heading is a line that opens with `#` marks, at most
 three spaces in, followed by a space or a tab and text. A setext heading, a heading after a list or
 block-quote marker on its line, and a heading with no text are reported in any markdown document,
 per `design@model@headings-open-with-hash-marks`.
 
-The **design register** requires a directory in strict mode. Its
-`README.md` lists the areas in reading order with typed references.
-Begin one bullet per local area with its citation. Use a dash, plus
-or asterisk followed by whitespace. A mention later in a sentence or
-a fenced example leaves the order alone. The first navigation row or
-level-two heading ends the introduction.
-For example, a component can list its storage area and
-write the following group within it.
+A **subject register** has a directory with a README.md listing its
+immediate areas in reading order. Each area is a file or a directory
+with its own README.md listing child areas. Use full paths relative
+to the register, without file extensions. Each path segment uses
+lowercase ASCII letters and digits in hyphen-separated words.
+
+For example, the design map lists storage with a bullet beginning
+with `design-area@<component>@storage`. In storage/README.md list
+the child with the following bullet.
 
 ```markdown
-- `design-area@<component>@storage` — Storage and recovery
+- `design-area@<component>@storage/commits` — Commit boundaries
 ```
+
+In storage/commits.md write the subject.
 
 ```markdown
-# Storage and recovery
+# Commit boundaries
 
-## Commit boundaries `group:commits`
+## Recover after an interrupted write `subject:interrupted-write`
 
-### Recover after an interrupted write `##interrupted-write`
+### What survives a restart
 
-#### What survives a restart
+### One writer per store `assumption:single-writer`
 ```
 
-Cite these with the corresponding component and name.
+Cite this subject as `design@<component>@interrupted-write`. Subject
+identifiers are unique within the component's register. Design subjects
+need internal headings. Use optional `tag:warning` and `tag:alternative`
+on internal headings to distinguish those passages.
 
-```markdown
-`design-group@<component>@commits`
-`design@<component>@interrupted-write`
-```
+**Upgrading an older design register**
 
-Area names come from
-the relative path without the extension. Each path segment and group
-identifier uses lowercase ASCII letters and digits in hyphen-separated
-words. Area and group names share a namespace within the component.
-Groups are optional. Each subject needs an internal heading at level
-four through six. Append `tag:warning` or `tag:alternative` in separate
-code spans to mark relevant subsections. Reserve these markers for
-the ends of headings inside subjects and group markers for the ends
-of level-two area headings. Give each area at most one opening title.
-
-With `legacy-records = true` a project can convert existing files with
-`klarch migration design`, then `klarch migration design --apply`, and
-use `klarch migration` to locate the remaining editorial work.
+1. Move an old storage file's commits group to storage/commits.md as
+   above. Keep shared context in storage/README.md. Redirect citations
+   of the old group to the new area.
+2. Move the old level-three subject to level two and change its marker
+   from the old double-hash form to `subject:interrupted-write`. Move the
+   interior headings up one level too.
+3. Place each shared principle or assumption under the subject explaining
+   its reasons. Explain scope in prose. Reassess old reliance lists and
+   mark actual dependencies on the appropriate subject or declaration.
+4. Preserve authored originals before moving them aside. `klarch generate`
+   owns docs/principles.md and docs/assumptions.md once marked. Run
+   `klarch check` to find broken references. For Design, `legacy-records = true`
+   only defers missing internal headings. Use `klarch migration` to locate them.
 
 A **file register** takes no `level`. It keeps one file per entry under `<dir>/`, beside an
 optional `README.md` and an optional `register.toml` declaring the

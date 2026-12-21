@@ -9,90 +9,34 @@ a plausible justification for a choice nobody had examined.
 
 ## Where to resume the migration
 
-This account brings the earlier recording trials together with
-[Investigation](investigation.md) Q966–1017 and the guidance through
-Q1043. During Planning Q1143–1146 we checked the points of conflict
-below against the branch. We have yet to reassess every declaration
-or verify every proposed exploration capability. Counts in the trial
-notes describe the material examined then.
+### The structural switch
 
-### What can we rely on today?
+All 25 design registers now use recursive areas. The conversion check
+compared 670 subjects in their previous reading order, 445 reliance
+statements and 23 embedded declarations before editing the explanations
+of the change. The switch preserves subject identities. A former group
+can become a child area or disappear into its parent when both would
+serve the same readers. See [Investigation](investigation.md) Q966–1017.
 
-- Design still uses area files, optional groups and level-three
-  subjects. Its final reliance lists and the authored principle and
-  assumption registers remain in use. Keep the published syntax until
-  the switch. Use the existing register lookups for now.
-- Grounding and custom subject registers already use recursive areas.
-  Model, Methodology, Check and Query are children of Knowledge. The
-  possible merger of Model and Check is a separate question.
-- The recording method covers ordinary work. The specialised references
-  carry detailed examples. The [exposition trials](recording-examples.md)
-  explain why various passages need different treatment.
+The two relocation trials in [Foundations](recording-foundations.md)
+and [Tools](recording-tools.md) describe the choices behind the 15
+principles and eight assumptions. Read the live collections with
+`cargo klarch show principles` and `cargo klarch show assumptions`.
+Their generated copies replace the authored registers. Earlier counts
+and references to former principles describe those trials.
 
-Selecting design subjects by warning tag remains unimplemented.
-An outline can help a reviewer spot warnings in subjects they have
-already found. It cannot supply an inventory of every declared warning.
+### What remains
 
-### Which choices govern the next change?
+The structural conversion does not establish that the arguments hold.
+Recover the reasons by subject, starting with Knowledge and its children.
+Check the inherited introductions and the authority of each surviving
+instruction. Treat old component lists as leads when assessing actual
+dependencies. Keep the legacy exception for missing internal headings
+until that work reaches the affected subjects.
 
-**Relocate declarations with their reasons.** Start with the first
-relocation trial and Q1015–1017 in [Foundations](recording-foundations.md).
-Keep the assumption about prior context. Preserve the reasons for
-recovering problems and helping future contributors decide in design
-and shared guidance. Retire those two local declarations at the switch.
-Keep the additional local choice about learning from our own use.
-The tagged passages in Knowledge are drafts for the new reader.
-
-Continue with [the second trial](recording-tools.md). Compare the live
-registers including introductions with what an adopter receives without
-our local additions. The original 28 principles predate
-`principle@preserve-opportunities-for-judgement`. Check the current
-inventory again at the switch. Distinguish a local choice from guidance
-already delivered in the handbook before removing either. Q1029–1030
-retain the local principle about preserving opportunities for judgement.
-Follow incoming uses for changes of authority even if all citations still resolve.
-
-**Prepare the switch of readers and declarations.** Q1010–1012
-allow conversion once reading and checking work, while consultation
-is still under development on this branch. Avoid competing definitions
-of the same identity. Compare the intended result with
-`design@model@establish-subject-structure`.
-
-Use the recursive layout in [Investigation](investigation.md) Q966–979.
-A directory map orders immediate children. A leaf holds level-two
-subjects marked `subject:<id>`. The register-relative area path
-distinguishes identically named leaves in different branches. Keep subject identities independent of their location. Revisit
-shared introductions and incoming uses when moving an explanation.
-
-Use [the reliance examples](recording-reliance.md) for who owns each
-claim. Move immediate declarations to level three. Describe applicability
-in prose. Keep their project-wide identities and give the reader a
-route to the enclosing explanation. Replace mandatory component lists
-and the two whole-register citations when switching to generated
-reading views. Preserve the authored introductions before generation.
-Apply Q990–994 for direct grounding premises. Compare what people can
-read through live queries and generated collections with the authored
-passages, their reasons and their actual applications.
-
-**Migrate by meaning.** Q1007–1014 supersede the
-[intermediate conversion](recording-conversion.md). Retire the design
-converter at the switch. Offer a worked example and diagnostics.
-The legacy exception covers missing internal design headings alone.
-See the [pre-consolidation inventory](material/planning/inventory.md)
-for places that advertise the converter. Its line numbers refer to the
-tree of “Adapt a working plan as trials settle or reopen choices”.
-Q1015–1017 already settled the first three declarations. Check their
-delivery before reopening their disposition.
-Compare against a fresh inventory of the branch before conversion.
-The frozen baseline in Investigation is useful for detecting loss but
-predates later edits. Compare identities, order, introductions, bodies
-and what readers can infer at both ends of a citation.
-
-Use [the navigation trials](recording-navigation.md) to challenge
-discovery in the new layout. Recover hard-won reasoning from history
-in Knowledge and its children, including the subjects changed while
-revising methods. Preserve explanations elsewhere during conversion.
-A general audit of unrelated domains can wait.
+The [intermediate conversion](recording-conversion.md) is historical.
+Q1007–1014 favour manual migration with a worked example and diagnostics.
+Selecting every warning by tag still needs separate work.
 
 ## Agreed direction
 
@@ -228,7 +172,7 @@ appropriate while a broader explanation remains tentative.
   could rediscover without us. The earlier observations identify risks,
   not a measured improvement from the proposed method.
 
-Keep the general questions in `principle@preserve-knowledge-for-future-decisions`
+Keep the general questions in the former principle *preserve-knowledge-for-future-decisions*
 and `design@methodology@partition-by-argument` in view. Revisit the
 recording method, principles, maintained rationale and issue guidance
 together. Apply to touched subjects as we go.

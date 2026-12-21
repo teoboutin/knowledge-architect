@@ -291,7 +291,7 @@ fn a_changelog_line_the_parse_cannot_read_stops_the_rewrite() {
 const LIB: [(&str, &str); 5] = [
     ("lib/README.md", "# lib\n\nThe library.\n"),
     (
-        "lib/docs/design.md",
+        "lib/docs/design/README.md",
         "# lib — design\n\nNo decision recorded yet.\n",
     ),
     (

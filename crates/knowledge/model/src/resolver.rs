@@ -476,7 +476,9 @@ impl Cause {
                 home,
             } => (
                 format!("`{span}` is referenced and `{anchor}` defines no {kind} `{id}`"),
-                format!("define it in the {home} of `{anchor}`, or repair the reference"),
+                if crate::design::DeclarationKind::named(kind).is_some() {
+                    format!("end a level-three heading in a design subject with `{kind}:{id}`, or repair the reference")
+                } else {format!("define it in the {home} of `{anchor}`, or repair the reference")},
             ),
             NoOwner { kind, owner } => (
                 format!("`{span}` is referenced and no {kind} is named `{owner}`"),
@@ -1709,6 +1711,20 @@ mod tests {
         Manifest::parse_legacy(Path::new("/nowhere"), text).expect("a declaration")
     }
 
+    /// A root design holding the one subject `a-decision`.
+    fn decided() -> Model {
+        Model::from_documents(vec![
+            (
+                PathBuf::from("docs/design/README.md"),
+                "# Design\n\n- `design-area@a-project@general`\n".to_string(),
+            ),
+            (
+                PathBuf::from("docs/design/general.md"),
+                "# General\n\n## A decision `subject:a-decision`\n### Details\n".to_string(),
+            ),
+        ])
+    }
+
     /// Resolves a `path` reference over a listing and the ignore answers given.
     fn path_over(
         anchor: &str,
@@ -1959,10 +1975,7 @@ mod tests {
     fn a_kind_outside_the_path_kinds_resolves_to_what_it_names() {
         let m = manifest();
         let anchors = Anchors::of(&m, &[] as &[PathBuf]);
-        let model = Model::from_documents(vec![(
-            PathBuf::from("docs/design.md"),
-            "# Design\n\n### A decision `##a-decision`\n".to_string(),
-        )]);
+        let model = decided();
         let entities = Entities::build(&model, &anchors);
         assert_eq!(
             table(
@@ -2086,10 +2099,7 @@ mod tests {
     fn a_suffixed_table_reference_is_told_to_drop_its_suffix() {
         let m = manifest();
         let anchors = Anchors::of(&m, &[] as &[PathBuf]);
-        let model = Model::from_documents(vec![(
-            PathBuf::from("docs/design.md"),
-            "# Design\n\n### A decision `##a-decision`\n".to_string(),
-        )]);
+        let model = decided();
         let entities = Entities::build(&model, &anchors);
         let (present, directories, ignored) = (HashSet::new(), HashSet::new(), HashSet::new());
         let tree = tree_of(&present, &directories, &ignored);

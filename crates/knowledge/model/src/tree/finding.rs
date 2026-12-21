@@ -440,10 +440,11 @@ impl TreeFinding {
                     "`{}` is the retired file shape of the {register} register",
                     s(file)
                 ),
-                format!(
-                    "split it into `{}/`, one file per entry, with an optional README.md",
-                    s(dir)
-                ),
+                if register=="design" {
+                    format!("move the subjects to area files under `{}/` and list the areas in its required README.md",s(dir))
+                } else {
+                    format!("move the entries under `{}/` using the layout of the {register} register",s(dir))
+                },
             ),
             TreeFinding::HomeOutsideWalk {
                 list,
