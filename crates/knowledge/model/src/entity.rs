@@ -1327,15 +1327,20 @@ impl Entities {
                             .home(owner, &Kind::new("design"))
                             .is_some_and(|home| doc.rel.starts_with(home.dir)) =>
                     {
-                        self.findings.push(ModelFinding::from(Found::at(
-                            EntityFinding::SubjectStructure {reason: format!("replace the old design slug with `subject:{id}` on a level-two subject heading in an area file")},
-                            &doc.rel,l.line,
-                        )));
+                        self.push_misplaced(misplaced(Misplacement::Design), id, false)
                     }
                     None => {
-                        let f = misplaced(Misplacement::NoHome {
-                            file: doc.rel.clone(),
-                            owner: owner.name.clone(),
+                        let former = DeclarationKind::ALL.into_iter().find(|kind| {
+                            let file = owner.path.join(kind.path());
+                            owner.is_component
+                                && (doc.rel == file || doc.rel.starts_with(file.with_extension("")))
+                        });
+                        let f = misplaced(match former {
+                            Some(kind) => Misplacement::FormerDeclaration(kind.name()),
+                            None => Misplacement::NoHome {
+                                file: doc.rel.clone(),
+                                owner: owner.name.clone(),
+                            },
                         });
                         self.push_misplaced(f, id, false)
                     }

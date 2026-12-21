@@ -151,19 +151,38 @@ pub(crate) fn grounding(
     register: &str,
     row: &Row<'_>,
 ) -> Vec<GroundingUse> {
+    let Some(last) = row.last else { return vec![] };
+    premises(entities, anchor, register, |claim| {
+        claim.site.file == row.site.file && (row.site.line..=last).contains(&claim.site.line)
+    })
+}
+
+/// A declaration selected by itself inherits only its own premises.
+pub(crate) fn declaration_grounding(
+    entities: &Entities,
+    component: &str,
+    kind: &str,
+    id: &str,
+) -> Vec<GroundingUse> {
+    premises(entities, component, "design", |claim| {
+        claim.source.0.name() == kind && claim.source.2 == id
+    })
+}
+
+fn premises(
+    entities: &Entities,
+    anchor: &str,
+    register: &str,
+    selected: impl Fn(&crate::model::table::DirectReliance) -> bool,
+) -> Vec<GroundingUse> {
     let Some(inspection) = entities.subjects(anchor, register) else {
         return vec![];
     };
-    let Some(last) = row.last else { return vec![] };
     inspection
         .dependencies
         .items
         .iter()
-        .filter(|claim| {
-            claim.target.0.name() == "grounding"
-                && claim.site.file == row.site.file
-                && (row.site.line..=last).contains(&claim.site.line)
-        })
+        .filter(|claim| claim.target.0.name() == "grounding" && selected(claim))
         .map(|claim| {
             let (kind, owner, id) = &claim.source;
             let source = spelled(kind.name(), owner, id);

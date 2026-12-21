@@ -394,6 +394,7 @@ fn migration(report: &super::Migration) -> ExitCode {
             "working tree"
         }
     );
+    outln!("This lists work deferred under legacy-records. Run check on the same tree for mandatory repairs, including authored files at generated destinations.");
     for (name, sites) in &report.registers {
         outln!("\nOnly legacy-records supplies the {name} register. Reconsider callers before removing homes and declarations.");
         for (path, line, detail) in sites {

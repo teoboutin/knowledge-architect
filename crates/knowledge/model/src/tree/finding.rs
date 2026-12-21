@@ -9,9 +9,7 @@ use std::path::{Path, PathBuf};
 use crate::citation_free::Level;
 use crate::entity::EntryRefusal;
 use crate::finding::RenderContext;
-use crate::manifest::{
-    keyed_table, ITEM_REGISTER, MANIFEST_NAME, PLAN_REGISTER, PRINCIPLE_REGISTER,
-};
+use crate::manifest::{keyed_table, ITEM_REGISTER, MANIFEST_NAME, PLAN_REGISTER};
 use crate::slashed;
 use crate::source::Trouble;
 use crate::walk::NameRefusal;
@@ -611,15 +609,7 @@ impl TreeFinding {
                     s(home)
                 ),
                 if *holds_entries {
-                    // The activity that moves an entry is the one its register's entries are written
-                    // under: a goal is the owner's, a principle a decision like a head.
-                    let through = if register == crate::manifest::ASSUMPTION_REGISTER {
-                        "an assumption through the project's decision-recording"
-                    } else if register == PRINCIPLE_REGISTER {
-                        "a principle through the project's decision-recording"
-                    } else {
-                        "a goal through the project's goal-setting"
-                    };
+                    let through = "a goal through the project's goal-setting";
                     format!(
                         "move each entry to the root's home of the register, {through}, or turn it \
                          into a design head of `{component}`; then delete the home"

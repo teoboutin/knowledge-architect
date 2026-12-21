@@ -39,7 +39,10 @@ them to different readers. Collect direct grounding premises from the
 source sections that actually travel together. Group them by complete
 citation after partitioning so each reader gets the title and any
 applicability headings once, with the identities of the uses. The same
-rendering serves a reader opening an individual subject.
+rendering serves a reader opening an individual subject. When a reader
+asks for just one principle or assumption, include the premises it
+declares. Including every premise of its host could make a condition
+appear necessary for applying the principle to a different problem.
 
 If the target cannot be read, say so alongside its citation. Hiding
 the source would prevent a reader from judging how to repair the

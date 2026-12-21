@@ -47,28 +47,27 @@ is `groups`. A key other than `groups` is a finding, a file with no `groups` is 
 
 ## Preserve the scope of a design during conversion `subject:design-layout-migration`
 
-### What a mechanical move can preserve
+### What can safely change together?
 
-A split by topic requires understanding the argument of each subject.
-Move a single design file intact into a general area before attempting
-that work. Preserve its headings and the displayed titles of existing
-groups so that saved selections keep finding the same material.
-Reserve all area names and existing group identifiers in the component
-before deriving names from the remaining titles. On collision try
-numeric suffixes starting at 2. A later editor can give the division a
-more informative name when revisiting its purpose.
+A relative link inside a moving source can acquire a different base.
+A link to a heading can lose its destination even when the file still
+exists. Moving a subject under a different introduction can change its
+meaning while every link resolves. A converter can preserve the words
+and still leave a reader with the wrong conclusion.
 
-### Which operations belong together
+Choose areas and preserve the applicable context by hand under
+`principle@migration-by-hand`. Keep subject identifiers where the same
+explanation survives. Check incoming links and any saved selections
+that used the former grouping. A project can start with one general
+area and split it as the reasons become clearer.
 
-Removing generated listings and moving authored material have different
-consequences. Give each its own preview and application. The design
-conversion can run before the new checks pass. Preserve the wording
-and order of simple map rows. Point out incoming links to moved files.
-A relative link inside a moving source would acquire a different base.
-A link to a heading would lose its destination if replaced by an area
-citation. Name the line and leave that choice to the contributor under
-`principle@migration-by-hand`. Keep local edits out of the conversion
-and leave staging to the contributor.
+### What can wait?
+
+Readers need the area maps, subject boundaries and identities from
+the first revision using this reader. Writing useful internal headings
+can require recovering the original argument. Allow projects to do
+that progressively. Expose outstanding subjects in the migration
+inventory using the same observation as the strict check.
 
 ## A heading register's home is `<dir>.md` or a `<dir>/` directory, never both `subject:heading-register-two-shapes`
 
@@ -77,20 +76,15 @@ register has outgrown it. In the directory shape, `README.md` introduces the
 register and maps its subdocuments. Ordinary heading registers use
 relative Markdown links for that map.
 The entries and their slug anchors live in the subdocuments.
-The design register has a stricter rule once a project leaves the
-compatibility window. Other heading registers keep both shapes.
 
-### What the design checks establish
+### Why design always has a directory
 
-Follow `design@knowledge@design-navigation` for the reasons
-to require a directory, area citations and group identities. In strict
-mode compare the model's navigation rows with the observed areas.
-Report a repeated row at its line and identify the first so the author
-can decide which to keep. Share the comparison with the migration
-inventory. Check each subject
-for an internal heading. Whether that heading exposes a useful
-distinction is a reading question under
-`design@knowledge@design-subjects`. See
+A design register is a collection of subjects under
+`design@knowledge@design-navigation`. Check the map against the immediate
+areas at every level. Even a project deferring the internal headings
+must have one coherent hierarchy. The checker can establish the presence
+of a heading. How well it explains the argument remains a reading
+question under `design@knowledge@design-subjects`. See
 `design@check@design-layout-migration` for the transition.
 
 ### Which checks establish coverage?

@@ -126,8 +126,8 @@ completes such a run.
 
 Create the design map even for a component with no subjects. Adding its
 first area should require no relocation. See
-`design@check@heading-register-two-shapes`. Leave conversion of an
-existing single design file to the dedicated migration command.
+`design@check@design-layout-migration`. Leave any existing single
+design file available to the contributor moving its subjects.
 
 Create the grounding map too. Even though a missing directory can
 mean an empty register, a contributor with a finding should see where
@@ -139,8 +139,16 @@ the shared instructions, per `design@methodology@root-introduction`.
 
 Where a heading register's home directory already exists,
 complete it as the directory shape, writing its `README.md` where missing and never the single
-file, which would make a second home beside it. This lets an existing project start the
-assumptions home in either shape. Never install, rewrite or remove
+file, which would make a second home beside it. The goals can use either shape.
+
+### What if an existing document occupies an output path?
+
+Principles and assumptions live inside design subjects. A hand-written
+document at the destination of a generated reading copy could hold the
+only account of a project constraint. Refuse an occupied destination
+before writing the manifest so the owner can relocate it and retry.
+
+Never install, rewrite or remove
 harness files during initialization, even outside a Git worktree.
 `init` serves an existing project, which
 `goal@accessible-adoption` admits beside a new one, and the owner reported an existing
@@ -213,9 +221,10 @@ Only a current declaration can authorize scaffolding. Even before `init` writes 
 walk would miss those files. The command writes the Component's required
 documents and the home of every register it carries, through the code `init` uses, and ends as
 `init` ends. A register declared `opt-in` is not guessed: the user names the Component in its
-`components`, and the check reports the home. It writes no goals, principles or assumptions home, since the root alone
-carries those registers, per `design@model@goal-register-carried-by-the-root-alone`,
-`design@model@design-principles` and `design@model@assumption-register`. What a Component owes
+`components`, and the check reports the home. A component needs no separate
+foundation files. Goals belong at the root and a component can declare
+principles and assumptions in its own design subjects.
+What a Component owes
 beyond its files, its purpose and the record a split moves into it, belongs to the main session following Component guidance.
 
 - `relies-on` `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`

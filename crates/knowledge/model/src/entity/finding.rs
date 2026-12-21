@@ -133,6 +133,10 @@ pub enum EntityFinding {
 /// Where a slug of a heading register's anchor is written, when it defines nothing.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Misplacement {
+    /// A declaration in a former heading register.
+    FormerDeclaration(&'static str),
+    /// An old slug in a design area or map.
+    Design,
     /// In a table cell.
     Cell,
     /// At the head of a plain line.
@@ -255,6 +259,20 @@ impl EntityFinding {
                 forms,
             } => {
                 let why = match at {
+                    Misplacement::FormerDeclaration(kind) => {
+                        return (
+                            format!("`##{id}` is in a retired {kind} home and defines nothing"),
+                            format!("preserve the {kind} and its reasons in a design subject. End its level-three section heading with `{kind}:{id}` and explain where it applies"),
+                        )
+                    }
+                    Misplacement::Design => {
+                        return (
+                            format!("`##{id}` is an old design slug and defines nothing"),
+                            format!(
+                                "use `subject:{id}` on a level-two subject heading in an area file"
+                            ),
+                        )
+                    }
                     Misplacement::Cell => "in a table cell".to_string(),
                     Misplacement::LineHead => "at the head of a plain line".to_string(),
                     Misplacement::Inline => "in the middle of a line".to_string(),

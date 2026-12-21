@@ -349,8 +349,8 @@ fn a_slug_outside_every_home_is_misplaced_and_defines_nothing() {
         assert!(
             matches!(
                 found.as_slice(),
-                [(site, EntityFinding::MisplacedSlug { at: Misplacement::NoHome { owner, .. }, .. })]
-                    if *site == format!("{at}:1") && owner == "a-part"
+                [(site, EntityFinding::MisplacedSlug { at: Misplacement::NoHome { .. } | Misplacement::FormerDeclaration(_), .. })]
+                    if *site == format!("{at}:1")
             ),
             "{found:#?}"
         );
@@ -2112,10 +2112,11 @@ fn an_old_design_heading_points_to_the_subject_form() {
         MAP,
         (AREA_FILE, "# Choices\n### Old heading `##first-choice`\n"),
     ]);
-    assert!(
-        structure(&found)
-            .iter()
-            .any(|(_, reason)| reason.contains("subject:first-choice")),
-        "{found:?}"
-    );
+    assert!(found.iter().any(|(_, problem)| matches!(
+        problem,
+        EntityFinding::MisplacedSlug {
+            at: Misplacement::Design,
+            ..
+        }
+    )));
 }

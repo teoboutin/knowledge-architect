@@ -370,7 +370,9 @@ on internal headings to distinguish those passages.
 3. Place each shared principle or assumption under the subject explaining
    its reasons. Explain scope in prose. Reassess old reliance lists and
    mark actual dependencies on the appropriate subject or declaration.
-4. Preserve authored originals before moving them aside. `klarch generate`
+4. Review the introductions and subdocuments of any former docs/principles/
+   and docs/assumptions/ directories as well as single files. Preserve
+   useful context and move authored originals aside. `klarch generate`
    owns docs/principles.md and docs/assumptions.md once marked. Run
    `klarch check` to find broken references. For Design, `legacy-records = true`
    only defers missing internal headings. Use `klarch migration` to locate them.
