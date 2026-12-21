@@ -787,3 +787,20 @@ Publish nested reference ids by subject, keeping individual occasions
 visible in the catalogue. Project authors choose their own hierarchy
 below references/project/. Keep method and role names flat. See
 `design@methodology@project-additions`.
+
+## Reports from this work
+
+Early comparisons examined [delivery and setup](material/first-contact/early-delivery.md),
+[when instructions earn inclusion](material/first-contact/early-admission.md) and
+[how contributors recognise when to act](material/first-contact/early-activation.md).
+A [cold reading](material/first-contact/early-cold.md) tried the resulting directions.
+
+For the revised introduction compare the [earlier primer](material/first-contact/history.md),
+[newcomer experience](material/first-contact/cold.md), [shared workflow goal](material/first-contact/goal.md) and
+[knowledge review](material/first-contact/record.md). Later reviews tested assumptions about
+[entry and project generation](material/first-contact/entry.md) and [replacing the integration procedure](material/first-contact/contribution.md) in the proposed changes.
+
+For the entry review, compare the draft findings with “Show component
+purposes and containment on arrival”. The contribution review concerns
+the changes leading to “Let projects replace checkout and integration
+procedures independently”.

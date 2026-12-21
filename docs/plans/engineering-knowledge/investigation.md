@@ -1137,3 +1137,40 @@ the end and coverage of long outputs before treating them as whole.
   reviewer after trying its technique.
 - G3. Try the four verification questions. When is the documented
   contract sufficient and what should trigger a deeper check?
+
+## Reports from this work
+
+The [historical investigation](material/investigation/history.md) compared investigation, external surveys and selection
+across earlier methods and the study revision identified in the plan
+README. A fresh reader then [challenged the working proposal](material/investigation/critique.md).
+The critique addresses an earlier draft. Use the discussion above to
+see which objections changed the proposal.
+
+The [managed search](material/investigation/worker-delivery.md) followed what the worker actually
+received. Later reviews examined [worker resources and journal scope](material/investigation/resources.md),
+[independent challenge](material/investigation/challenge.md) and [verification of tool results](material/investigation/verification.md).
+Read these against the corresponding revisions. For example, the
+verification review caught a misleading example in the draft. Releasing
+a checkout can leave a file readable until reuse.
+
+### Reading the later reviews
+
+The first three reports below concern staged drafts. The resulting
+commits include repairs. Their line numbers can differ from the reports.
+
+| Draft reviewed | What changed afterwards |
+| --- | --- |
+| “Show worker resources and offer journal access to investigators” | The brief now explains the default session scope. An empty result cannot exclude other discussions. |
+| “Teach investigators to challenge the selection behind a design or plan” | The historical trial supports broadening a search. It did not compare the effects of giving the first selection early or late. We distinguished a fresh search from one after reading a plan. |
+| “Match verification of a documented tool to the claim at stake” | The example now uses a disposable trial and checks retrieval after cleanup. |
+| [Review of preserving these reports](material/investigation/preservation.md) | We recovered snapshot identities, explained the limits of draft comparisons and connected selected findings to their repairs. |
+
+The last reader saw an intermediate tree. The review exposed a cost
+of this approach. A text search also finds superseded claims in saved
+reports. Limit a search to current instructions or records when asking
+what applies today. We have yet to see which of these reports a later
+undertaking will reuse.
+
+We kept consequential outcomes in the working text rather than
+reconstructing a verdict for every old finding. That would make
+preserving an existing report depend on a new investigation.

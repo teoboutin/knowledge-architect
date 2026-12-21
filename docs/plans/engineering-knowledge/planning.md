@@ -317,3 +317,11 @@ reasons to try this. They did not measure comparative savings.
 - P3. On a long branch, which discrepancies and review boundaries need
   to remain visible? Beyond correcting the account
   of what was settled, what evidence would justify extra work at retirement?
+
+## Reports from this work
+
+The [historical investigation](material/planning/history.md) compared handoff, iteration and retirement
+across earlier methods and the study revision identified in the plan
+README. A fresh reader then [challenged the working proposal](material/planning/critique.md).
+The critique addresses an earlier draft. Use the discussion above to
+see which objections changed the proposal.

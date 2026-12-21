@@ -199,6 +199,13 @@ revision. Check what each reader covered and what supports the claim.
 | Consequence | Who is affected, how seriously and how soon? |
 | Response | Decide what warrants correction, investigation, communication or later work. Evaluate a suggested repair separately. |
 
+%% See `design@methodology@search-record-kept-per-occasion`.
+When there is a [plan](handbook:methods/plan.md), normally keep substantive
+critiques and review reports in its `material/` directory. A finding
+that reopened a choice can help a later reader understand why the plan
+changed. Explain the outcome of consequential findings in the plan.
+If someone reassessed a repair, link that report alongside the original.
+
 A pre-existing defect elsewhere may deserve an issue. The same defect
 on the new capability's critical path may defeat its purpose. Explain
 consequential findings and repairs, material disagreements, residual

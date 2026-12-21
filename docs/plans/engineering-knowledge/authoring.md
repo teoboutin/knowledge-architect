@@ -362,3 +362,17 @@ writers and reviewers here. This revisits the earlier preference for
 sharing whole standards by fragment. Keep the risks on both sides
 visible when evaluating the roles. A managed worker may receive neither
 the catalogue nor an earlier partial reading of the standard.
+
+## Reports from this work
+
+These readers examined successive drafts. A concern can explain a
+later edit even where the passage it names has disappeared.
+
+| Question | Historical investigation | Assessment of the draft | Record review |
+| --- | --- | --- | --- |
+| Who has authority and when? | [Admission and authority](material/authoring/author-history-1.md) | [Responsibilities](material/authoring/author-correct-1.md) | |
+| How can a reader act on a passage? | [Delivery](material/authoring/prose-history.md) | [Prose and handoff](material/authoring/prose-correct.md) | |
+| What guidance earns inclusion? | [Earlier tests](material/authoring/need-history.md) | [Practical use](material/authoring/need-correct.md) | [Reasons](material/authoring/need-record.md) |
+| Where does judgement enter? | [Ambiguity](material/authoring/need-precision-history.md) | [Discretion](material/authoring/need-precision-correct.md) | [Reasons](material/authoring/need-precision-record.md) |
+| How do methods fit together? | [Earlier arrangements](material/authoring/need-composition-past.md) | [Assembled handbook](material/authoring/need-composition-now.md) | |
+| When do methods combine or follow one another? | [Experience](material/authoring/combine-history.md) | [Reader](material/authoring/combine-reader.md) | [Reasons](material/authoring/combine-record.md) |

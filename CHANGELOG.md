@@ -346,6 +346,9 @@
 
 #### knowledge-architect-methodology
 
+- patch: Normally keep substantive investigations, critiques
+  and review reports in the plan's material directory. Keep later
+  corrections distinct and preserve useful findings in maintained homes.
 - patch: Investigation distinguishes using documented tools
   from verifying results, coverage and correctness. Follow consequential
   properties through to the point of use.

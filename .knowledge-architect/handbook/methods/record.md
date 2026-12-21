@@ -507,6 +507,14 @@ problem prompted the change? What did the owner actually agree to?
 Include enough of the question to interpret a short answer. For other
 work, choose evidence when reconstructing the sequence would be valuable.
 
+A [plan](../methods/plan.md) can already hold the original
+investigation or review in `material/`. Leave it there with the
+question it addressed. Preserve the findings people will routinely
+depend on in the maintained record, including the reasons and limits
+they need. Someone using that record should not have to find an old
+report to learn whether the conclusion holds for their case.
+
+For exchanges you still need to archive, follow the procedure below.
 Use `cargo klarch journal export --help` to select observations and native
 transcript ranges. Inspect the redacted result under the project's
 publication policy. Check attribution and flag gaps or later corrections.

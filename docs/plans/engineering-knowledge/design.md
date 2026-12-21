@@ -309,3 +309,11 @@ Keep the technique without creating a register entry for every cause.
 - D3. What needs a recurring summary? I would surface changes affecting
   the present question and revisit the whole at dependency changes.
   The live document should let the owner find the rest on demand.
+
+## Reports from this work
+
+The [historical investigation](material/design/history.md) compared owner participation, discussion and implementation architecture
+across earlier methods and the study revision identified in the plan
+README. A fresh reader then [challenged the working proposal](material/design/critique.md).
+The critique addresses an earlier draft. Use the discussion above to
+see which objections changed the proposal.
