@@ -1,8 +1,6 @@
 # Checker design: The changelog checks
 
-## The changelog checks `group:the-changelog-checks`
-
-### The changelog checks run only where the manifest declares `[changelog]` `##changelog-opt-in`
+## The changelog checks run only where the manifest declares `[changelog]` `subject:changelog-opt-in`
 
 A project whose manifest declares no `[changelog]` table is asked nothing: no changelog finding, no
 file assembled, and the check `changelog` is not named among the checks a report lists, neither as
@@ -18,7 +16,7 @@ dependency's migration notes does not require the adopter to keep its
 own changelog the same way. Imposing this layout merely because a
 project publishes crates would force a migration unrelated to that task.
 
-### Each released version follows the next lower one by the highest class of its entries, read in the tree alone `##changelog-bump-check`
+## Each released version follows the next lower one by the highest class of its entries, read in the tree alone `subject:changelog-bump-check`
 
 A released version must be a successor of the next lower version that the highest class among its
 entries admits, as Cargo's semver reads the three numbers:
@@ -56,11 +54,9 @@ release chosen by a person from the classes of the `Next release` entries and ch
 release's review alone, is what the check replaces: a count over a section that every gate passes
 when it is wrong.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@no-history-beyond-the-branch`
 
-- `design@knowledge-architect@no-history-beyond-the-branch`
-
-### A changelog crate's package holds its `CHANGELOG.md`, as Cargo lists the files it packages `##changelog-include-check`
+## A changelog crate's package holds its `CHANGELOG.md`, as Cargo lists the files it packages `subject:changelog-include-check`
 
 A changelog crate whose `Cargo.toml` sets `include`, or sets `exclude` and no `include`, under which
 Cargo would not package its `CHANGELOG.md`, is a finding; a crate that sets neither packages every
@@ -74,7 +70,7 @@ measured with `cargo package --list`, is `grounding@cargo-reader@file-patterns`.
 whose package omits its changelog, by whichever key, publishes none, so a consumer reading the
 sources cargo fetched finds no changelog of that crate.
 
-### A crate's changelog opens with the preamble the manifest determines, which names its category order, so the file is read with no manifest `##category-order-in-preamble`
+## A crate's changelog opens with the preamble the manifest determines, which names its category order, so the file is read with no manifest `subject:category-order-in-preamble`
 
 A crate's preamble, its lines above the first version heading, is determined by the manifest: it
 names the crate's package; says the file holds that crate's entries only; where a file is
@@ -93,11 +89,9 @@ as `design@check@generated-text-compared-without-line-endings` reads a generated
 whose message gives the expected text whole. `check --fix` writes no byte of a crate's changelog,
 which is hand-written, per `design@check@safe-fix-definition` and `design@check@fix-scope`.
 
-**Relies on:**
+- `relies-on` `design@check@safe-fix-definition`
 
-- `design@check@safe-fix-definition`
-
-### The preamble links the assembled changelog only by the URL `[changelog] assembled-url` declares, never by one built from a package's `repository` `##preamble-links-only-the-declared-url`
+## The preamble links the assembled changelog only by the URL `[changelog] assembled-url` declares, never by one built from a package's `repository` `subject:preamble-links-only-the-declared-url`
 
 Where `[changelog] assembled-url` is set, the preamble gives it as the link to the assembled
 changelog; where it is not, the preamble names the file in words alone, and no package's
@@ -105,7 +99,7 @@ changelog; where it is not, the preamble names the file in words alone, and no p
 which a repository URL alone cannot establish. An explicit setting lets
 the project supply a working link under its own hosting arrangements.
 
-### With one changelog crate, a file at the assembled path that opens with the generated header is a finding `##generated-header-at-an-unassembled-path`
+## With one changelog crate, a file at the assembled path that opens with the generated header is a finding `subject:generated-header-at-an-unassembled-path`
 
 Where one changelog crate is read, nothing is assembled, per
 `design@model@assembled-changelog-from-two-crates`, and a walked file at the path
@@ -116,6 +110,4 @@ the checker holds, a generated file's rule, that it holds what the tree renders,
 nearest rival, the file walked with no finding, leaves that stale text standing in a passing tree.
 A file at the path without the header is the project's, and is judged as any walked file.
 
-**Relies on:**
-
-- `design@model@assembled-changelog-from-two-crates`
+- `relies-on` `design@model@assembled-changelog-from-two-crates`

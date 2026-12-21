@@ -1,7 +1,8 @@
 use super::*;
 use crate::{
-    table::{records, Entities, Kind},
-    Manifest,
+    subjects::{AreaContents, Explanations},
+    table::{records, Anchors, Entities, Kind},
+    Manifest, Model,
 };
 use std::path::Path;
 
@@ -27,211 +28,122 @@ skip-files = []
     (Model::from_documents(docs), Anchors::declared(&manifest))
 }
 
-fn read(model: &Model, anchors: &Anchors) -> DesignRegister {
-    DesignRegister::read(model, anchors, anchors.by_name("sample").unwrap()).unwrap()
-}
-
-#[test]
-fn the_map_orders_even_empty_areas_and_never_hides_an_unlisted_file() {
-    let map = "# Map\n## Start here\n- `design-area@sample@z/path`\n- `design-area@sample@a`\n- `design-area@sample@z/path`";
+/// Read the subjects of the one area `one` under a sound map.
+fn with_subjects(area: &str, check: impl FnOnce(&Model, &Anchors, &[DesignSubject])) {
     let (model, anchors) = project(&[
-        ("design/b.md", "# B"),
-        ("design/a.md", "# A"),
-        ("design/z/path.md", "# Z\n\nRead this first."),
-        ("design/README.md", map),
+        ("design/README.md", "# Map\n\n- `design-area@sample@one`"),
+        ("design/one.md", area),
     ]);
-    let reg = read(&model, &anchors);
-    assert_eq!(reg.map.unwrap().1, map);
-    assert_eq!(
-        reg.areas
-            .iter()
-            .map(|a| a.id.as_deref().unwrap())
-            .collect::<Vec<_>>(),
-        ["z/path", "a", "b"]
-    );
-    assert_eq!(reg.areas[0].introduction, "Read this first.");
-    assert!(reg.areas.iter().all(|a| a.groups.is_empty()));
-}
-
-#[test]
-fn observed_subjects_survive_missing_and_ambiguous_names() {
-    let (model, anchors) = project(&[
-        (
-            "design/README.md",
-            "# Order\n- [Last](z.md)\n- [First](a.md)",
-        ),
-        (
-            "design/a.md",
-            "# A\n## Old group\n### Another `##same-name`",
-        ),
-        (
-            "design/z.md",
-            "# Z\nIntro\n### Missing\n## New group `group:new`\nGroup intro\n### One `##same-name`",
-        ),
-    ]);
-    let reg = read(&model, &anchors);
-    let z = &reg.areas[0];
-    assert_eq!(z.introduction, "Intro");
-    assert_eq!(z.ungrouped[0].body, "### Missing");
-    let g = &z.groups[0];
-    assert_eq!(g.title, "New group");
-    assert_eq!(g.id.as_deref(), Some("new"));
-    assert_eq!(g.introduction, "Group intro");
-    assert_eq!(reg.areas[1].groups[0].id, None);
-    assert_eq!(
-        reg.subjects().map(|s| s.id.as_deref()).collect::<Vec<_>>(),
-        [None, Some("same-name"), Some("same-name")]
-    );
     let entities = Entities::build(&model, &anchors);
-    assert_eq!(
-        records(&model, &anchors, &entities, &Kind::new("design")).len(),
-        1
-    );
+    let inspection = entities.subjects("sample", "design").unwrap();
+    let Explanations::Design(register) = inspection.register.as_ref().unwrap() else {
+        panic!("not a design register")
+    };
+    let AreaContents::Subjects(subjects) = register.areas()[0].contents() else {
+        panic!("not a leaf")
+    };
+    check(&model, &anchors, subjects);
 }
 
 #[test]
-fn landmarks_are_local_and_preserve_the_whole_section() {
-    let (model, anchors) = project(&[(
-        "design.md",
-        "# A
-### One `##first-subject`
-#### Risk `tag:alternative` `tag:warning`
-##### Why
+fn landmarks_keep_their_tags_and_extents_and_the_whole_section() {
+    let area = "# A
+## One `subject:first-subject`
+### Risk `tag:alternative` `tag:warning`
+#### Why
 ```
-#### Example
+### Example
 ```
-#### Check `tag:unknown` `tag:warning` `tag:warning`
+### Check `tag:warning`
 Details
-### Two `##second-subject`",
-    )]);
-    let reg = read(&model, &anchors);
-    assert_eq!(reg.areas[0].id, None);
-    let subject = reg.subjects().next().unwrap();
-    let h = &subject.headings;
-    assert_eq!(h.len(), 3);
-    assert_eq!(h[0].title, "Risk");
-    assert_eq!(h[0].tags, [DesignTag::Alternative, DesignTag::Warning]);
-    assert_eq!((h[0].site.line, h[0].last), (3, 7));
-    assert!(h[1].tags.is_empty());
-    assert_eq!((h[1].level, h[1].last), (5, 7));
-    assert_eq!(h[2].last, 9);
-    assert_eq!(
-        h[2].tags,
-        [
-            DesignTag::Unknown("unknown".to_owned()),
-            DesignTag::Warning,
-            DesignTag::Warning
-        ]
-    );
-    let entities = Entities::build(&model, &anchors);
-    let old = records(&model, &anchors, &entities, &Kind::new("design"));
-    assert_eq!(
-        subject.body,
-        old.iter().find(|r| r.site == subject.site).unwrap().body
-    );
-}
-
-#[test]
-fn the_map_can_start_directly_after_the_introductory_prose() {
-    for row in [
-        "- [Overview](overview.md)",
-        "- `design-area@sample@overview`",
-    ] {
-        let text = format!("# Map\n\nSee [background](../background.md).\n\n{row}\n");
-        let (model, anchors) = project(&[("design/README.md", &text)]);
-        assert_eq!(
-            read(&model, &anchors).introduction,
-            "# Map\n\nSee [background](../background.md)."
-        );
-    }
+## Two `subject:second-subject`
+### Ordinary";
+    with_subjects(area, |model, anchors, subjects| {
+        let subject = &subjects[0];
+        let h = &subject.headings;
+        assert_eq!(h.len(), 3);
+        assert_eq!(h[0].title, "Risk");
+        assert_eq!(h[0].tags, [DesignTag::Alternative, DesignTag::Warning]);
+        assert_eq!((h[0].site.line, h[0].last), (3, 7));
+        assert!(h[1].tags.is_empty());
+        assert_eq!((h[1].level, h[1].last), (4, 7));
+        assert_eq!(h[2].tags, [DesignTag::Warning]);
+        assert_eq!(h[2].last, 9);
+        // The record view of the same subject reads the same section.
+        let entities = Entities::build(model, anchors);
+        let rows = records(model, anchors, &entities, &Kind::new("design"));
+        assert_eq!(rows.len(), 2);
+        let row = rows.iter().find(|r| r.site == subject.site).unwrap();
+        assert_eq!((&row.title, &row.body), (&subject.title, &subject.body));
+    });
 }
 
 #[test]
 fn a_declaration_owns_its_subsections_but_stops_at_a_sibling() {
     let area = "# Access
-### Git operations `##shared-access`
-#### Choose a wrapper `tag:warning` `principle:shared-wrapper`
+## Git operations `subject:shared-access`
+### Choose a wrapper `tag:warning` `principle:shared-wrapper`
 Keep environment rules together.
-##### Which index?
+#### Which index?
 Use the index of the commit.
-#### Other approaches
+### Other approaches
 Call Git directly.
-#### Caller environment `assumption:local-access`
+### Caller environment `assumption:local-access`
 Git runs on this machine.
-### Another subject `##other-subject`
-#### Ordinary heading";
-    let (model, anchors) = project(&[("design/git.md", area)]);
-    let register = read(&model, &anchors);
-    assert!(register.misplaced.is_empty());
-    let subject = register.subjects().next().unwrap();
-    let heading = &subject.headings[0];
-    assert_eq!(heading.title, "Choose a wrapper");
-    assert_eq!(heading.tags, [DesignTag::Warning]);
-    let principle = subject.declaration_at(3).unwrap();
-    assert_eq!(principle.kind, DeclarationKind::Principle);
-    assert_eq!(principle.id, "shared-wrapper");
-    assert_eq!(
-        principle.body,
-        "Keep environment rules together.\n##### Which index?\nUse the index of the commit."
-    );
-    assert_eq!(subject.declaration_at(6), Some(principle));
-    assert_eq!(subject.declaration_at(7), None);
-    assert_eq!(subject.declaration_at(8), None);
-    let premise = subject.declaration_at(10).unwrap();
-    assert_eq!(premise.kind, DeclarationKind::Assumption);
-    assert_eq!(premise.body, "Git runs on this machine.");
-    assert_eq!(subject.declaration_at(11), None);
-}
-
-#[test]
-fn misplaced_declarations_cannot_steal_a_passage() {
-    let area = "# Experiment
-#### Outside `principle:outside-subject`
-### A choice `##a-choice`
-#### Guidance `principle:check-inputs`
-##### Nested `assumption:nested-premise`
-Text
-#### More `principle:early-marker` with more words
-```
-#### Example `assumption:only-an-example`
-```";
-    let (model, anchors) = project(&[("design/one.md", area)]);
-    let register = read(&model, &anchors);
-    assert_eq!(
-        register
-            .misplaced
-            .iter()
-            .map(|(site, _)| site.line)
-            .collect::<Vec<_>>(),
-        [2, 5, 7]
-    );
-    let subject = register.subjects().next().unwrap();
-    assert_eq!(subject.declaration_at(6).unwrap().id, "check-inputs");
-    assert_eq!(subject.declaration_at(9), None);
+## Another subject `subject:other-subject`
+### Ordinary heading";
+    with_subjects(area, |_, _, subjects| {
+        let subject = &subjects[0];
+        let heading = &subject.headings[0];
+        assert_eq!(heading.title, "Choose a wrapper");
+        assert_eq!(heading.tags, [DesignTag::Warning]);
+        let principle = subject.declaration_at(3).unwrap();
+        assert_eq!(principle.kind, DeclarationKind::Principle);
+        assert_eq!(principle.id, "shared-wrapper");
+        assert_eq!(
+            principle.body,
+            "Keep environment rules together.\n#### Which index?\nUse the index of the commit."
+        );
+        assert_eq!(subject.declaration_at(6), Some(principle));
+        assert_eq!(subject.declaration_at(7), None);
+        assert_eq!(subject.declaration_at(8), None);
+        let premise = subject.declaration_at(10).unwrap();
+        assert_eq!(premise.kind, DeclarationKind::Assumption);
+        assert_eq!(premise.body, "Git runs on this machine.");
+        assert_eq!(subject.declaration_at(11), None);
+    });
 }
 
 fn dependencies(area: &str) -> crate::table::DirectReliances {
     let (model, anchors) = project(&[("design/one.md", area)]);
-    crate::table::direct_reliances(&model, &anchors, &read(&model, &anchors))
+    crate::subjects::Explanations::inspect(
+        &anchors,
+        Path::new("docs/design"),
+        "sample",
+        "design",
+        true,
+        model.documents(),
+    )
+    .dependencies
 }
 
 #[test]
 fn direct_reliance_keeps_explanations_with_the_exact_source() {
     let claims = dependencies(
         r#"# Area
-### A choice `##my-choice`
+## A choice `subject:my-choice`
 - `relies-on` `principle@sharing`
   Also see `design@sample@another-choice`.
   It answers a related question.
 Outside the explanation.
 
-#### Conditions `assumption:shared-install`
-##### What callers see
+### Conditions `assumption:shared-install`
+#### What callers see
 - `relies-on` `principle@sharing`
   One installation.
 
   Second paragraph.
-#### Unrelated section
+### Unrelated section
 - `relies-on` `assumption@shared-install`
 "#,
     );
@@ -285,7 +197,7 @@ Outside the explanation.
 fn only_real_items_can_declare_reliance() {
     let claims = dependencies(
         r#"# Area
-### Subject `##my-choice`
+## Subject `subject:my-choice`
 ```markdown
 - `relies-on` `principle@in-fence`
 ```
@@ -312,14 +224,14 @@ fn a_malformed_declaration_never_consumes_the_next_claim() {
     let claims = dependencies(
         r#"# Area
 - `relies-on` `principle@my-rule`
-### A choice `##my-choice`
+## A choice `subject:my-choice`
 - `relies-on` `design@sample@my-choice`
 - `relies-on` `goal@other-goal`
 - `relies-on` `principle@my-rule` trailing prose
 - `relies-on` `no-reference`
 - relies-on `principle@my-rule`
 - `relies-on` `principle@my-rule`
-#### Another part
+### Another part
 - `relies-on` `principle@my-rule`
 ## A new group `group:more`
 - `relies-on` `principle@other-rule`

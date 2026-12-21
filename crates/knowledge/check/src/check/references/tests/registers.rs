@@ -128,13 +128,16 @@ fn a_register_name_is_no_entity_id() {
 
 /// The claim: a `path` reference to a register's home is a finding whose repair is the
 /// `register` form at the anchor that keeps the home, for each home target: a heading
-/// register's file, directory and README, a file register's directory, from the anchor written
+/// register's file and README, a subject register's directory and map, a file register's directory, from the anchor written
 /// or from an anchor above it, existing or not, with any
 /// trailing slash.
 #[test]
 fn a_path_to_a_register_home_names_the_register_form() {
     let cases = [
-        ("path@a-part@docs/design.md", "register@a-part@design"),
+        (
+            "path@a-part@docs/design/README.md",
+            "register@a-part@design",
+        ),
         ("path@a-part@docs/design/", "register@a-part@design"),
         ("path@a-part@docs/design", "register@a-part@design"),
         (
@@ -149,7 +152,7 @@ fn a_path_to_a_register_home_names_the_register_form() {
         ),
         ("path@notes@open-issues/", "register@notes@issue"),
         (
-            "path@a-project@parts/a-part/docs/design.md",
+            "path@a-project@parts/a-part/docs/design/",
             "register@a-part@design",
         ),
     ];
@@ -172,9 +175,9 @@ fn a_path_to_a_register_home_names_the_register_form() {
 #[test]
 fn a_generic_path_to_a_register_home_names_the_generic_register_form() {
     for (span, form) in [
-        ("path@*@docs/design.md", "register@*@design"),
         ("path@*@docs/design/", "register@*@design"),
-        ("path@*@docs/design.md/", "register@*@design"),
+        ("path@*@docs/design/README.md", "register@*@design"),
+        ("path@*@docs/tripwires.md/", "register@*@tripwire"),
         ("path@*@docs/tripwires/README.md", "register@*@tripwire"),
         ("path@*@docs/open-issues/", "register@*@issue"),
     ] {
@@ -234,10 +237,10 @@ fn a_readme_is_a_home_target_by_its_register_shape() {
 #[test]
 fn a_suffixed_home_target_is_named_and_told_to_drop_the_suffix() {
     for span in [
-        "path@a-part@docs/design.md:12",
-        "path@a-part@docs/design.md#a-heading",
-        "path@a-part@docs/design.md#1-intro",
-        "path@a-part@docs/design.md:3#a",
+        "path@a-part@docs/design/README.md:12",
+        "path@a-project@docs/goals.md#a-heading",
+        "path@a-project@docs/goals.md#1-intro",
+        "path@a-project@docs/goals.md:3#a",
         "path@*@docs/rejected.md:3-9",
     ] {
         // The legacy `rejected` register exists only in the record migration window.
@@ -254,8 +257,8 @@ fn a_suffixed_home_target_is_named_and_told_to_drop_the_suffix() {
     assert!(!found[0].contains("register@"), "{found:#?}");
     // An open range or an empty suffix is no suffix: the path keeps it, and names no home.
     for span in [
-        "path@a-part@docs/design.md:3-",
-        "path@a-part@docs/design.md#",
+        "path@a-project@docs/goals.md:3-",
+        "path@a-project@docs/goals.md#",
     ] {
         let found = register_checked(&format!("See `{span}`.\n"));
         assert_eq!(found.len(), 1, "{span}: {found:#?}");
@@ -304,7 +307,7 @@ fn a_path_to_the_root_s_goals_home_names_it_with_no_anchor() {
 fn a_repair_that_lands_on_a_home_names_the_register_form() {
     // The legacy `rejected` home of `a-part` is one only in the record migration window and
     // where the tree holds it, so the anchors observe what the listing holds.
-    let listed = ["parts/a-part/docs/rejected.md", "docs/design.md"];
+    let listed = ["parts/a-part/docs/rejected.md", "docs/goals.md"];
     let (_, anchors) = register_project_with(true, &listed);
     let present: Vec<String> = listed.iter().map(|p| p.to_string()).collect();
     for (at, text, form) in [
@@ -320,8 +323,8 @@ fn a_repair_that_lands_on_a_home_names_the_register_form() {
         ),
         (
             "prose/p.md",
-            "See `path@elsewhere@docs/design.md`.\n",
-            "`register@a-project@design`",
+            "See `path@elsewhere@docs/goals.md`.\n",
+            "`register@goal`",
         ),
     ] {
         let (found, _) = checked_under(vec![(at, text)], &present, &anchors);

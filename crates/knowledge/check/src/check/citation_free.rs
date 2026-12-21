@@ -53,7 +53,7 @@ const PLAIN_WORD_RENAME: &str = "; where the word is meant as an ordinary term, 
 /// elsewhere names a form of the project's entries or anchors.
 const ENTRIES_REPAIR: &str = "rewrite the sentence in words, naming what it points at with no \
      reference, or cite only shared forms: a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` \
-     or `plans`, `register@goal`, `register@principle` or `register@assumption`; where the sentence illustrates a form, \
+     or `plans`, or `register@goal`; where the sentence illustrates a form, \
      write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed";
 
 /// The finding on a span that parses as a reference, in a file at `level`, or `None` where the
@@ -158,9 +158,8 @@ impl LevelRefusal {
 /// Only historical projects can use harness kinds other than `instructions`.
 /// The shared forms include a `path` or a `register`
 /// reference under a reserved anchor, `*` and `plans` naming what each project carries and
-/// `elsewhere` nothing of the project; and `register@goal`, `register@principle` and
-/// `register@assumption`, the root's
-/// homes of the registers only the root carries. **It refuses what names this project**: an entry of any register, a plan
+/// `elsewhere` nothing of the project; and `register@goal`, the root's
+/// home of the register only the root carries. **It refuses what names this project**: an entry of any register, a plan
 /// item included; a `path` or a `register` reference under an anchor the project declares or
 /// constructs, a Component's, a location's or a plan document's; a `planned` reference, a form
 /// legal only in a plan document; and `instructions@<slug>`, a section of this project's own root

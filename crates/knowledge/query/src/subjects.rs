@@ -2,8 +2,8 @@
 //! and assignments. A new assignment must be readable on its own.
 
 use crate::model::table::{
-    spelled, Area, AreaContents, Entities, Explanations, GroundingAnnotation, GroundingSubject,
-    Opening, Site, Subject, SubjectRegister,
+    spelled, Area, AreaContents, DesignHeading, DesignTag, Entities, Explanations,
+    GroundingAnnotation, GroundingSubject, Opening, Site, Subject, SubjectRegister,
 };
 use std::rc::Rc;
 
@@ -16,6 +16,38 @@ pub(crate) struct Row<'a> {
     pub body: Option<&'a str>,
     last: Option<u32>,
     pub area: &'a str,
+    /// Internal headings that help a reader choose a design subject.
+    pub landmarks: Vec<OutlineHeading<'a>>,
+}
+
+/// A part of a subject worth recognising before opening the whole account.
+pub(crate) struct OutlineHeading<'a> {
+    pub title: &'a str,
+    pub site: &'a Site,
+    pub level: u8,
+    /// Annotations as authored. A nested heading inherits none.
+    pub marks: Vec<String>,
+}
+
+fn design_landmark(heading: &DesignHeading) -> Option<OutlineHeading<'_>> {
+    let declaration = heading
+        .declaration
+        .iter()
+        .map(|d| format!("{}:{}", d.kind.name(), d.id));
+    let tags = heading.tags.iter().map(|tag| {
+        let name = match tag {
+            DesignTag::Warning => "warning",
+            DesignTag::Alternative => "alternative",
+            DesignTag::Unknown(name) => name,
+        };
+        format!("tag:{name}")
+    });
+    Some(OutlineHeading {
+        title: &heading.title,
+        site: &heading.site,
+        level: heading.level,
+        marks: declaration.chain(tags).collect(),
+    })
 }
 
 pub(crate) fn rows<'a>(
@@ -35,9 +67,9 @@ pub(crate) fn rows<'a>(
         format!("Repair {name} under {anchor} before reading subjects.\n{repairs}")
     })?;
     Ok(match register {
-        Explanations::Design(reg) => collect(reg),
-        Explanations::Grounding(reg) => collect(reg),
-        Explanations::Custom(reg) => collect(reg),
+        Explanations::Design(reg) => collect(reg, design_landmark),
+        Explanations::Grounding(reg) => collect(reg, |_| None),
+        Explanations::Custom(reg) => collect(reg, |_| None),
     })
 }
 
@@ -50,15 +82,19 @@ fn context(opening: &Opening) -> Rc<str> {
     .into()
 }
 
-fn collect<H>(register: &SubjectRegister<Subject<H>>) -> Vec<Row<'_>> {
+fn collect<H>(
+    register: &SubjectRegister<Subject<H>>,
+    landmark: fn(&H) -> Option<OutlineHeading<'_>>,
+) -> Vec<Row<'_>> {
     let mut rows = vec![];
     let mut inherited = register.opening().map(context).into_iter().collect();
-    visit(register.areas(), &mut inherited, &mut rows);
+    visit(register.areas(), landmark, &mut inherited, &mut rows);
     rows
 }
 
 fn visit<'a, H>(
     areas: &'a [Area<Subject<H>>],
+    landmark: fn(&H) -> Option<OutlineHeading<'_>>,
     inherited: &mut Vec<Rc<str>>,
     rows: &mut Vec<Row<'a>>,
 ) {
@@ -71,10 +107,11 @@ fn visit<'a, H>(
             body: None,
             last: None,
             area: area.path(),
+            landmarks: vec![],
         });
         inherited.push(context(area.opening()));
         match area.contents() {
-            AreaContents::Subareas(children) => visit(children, inherited, rows),
+            AreaContents::Subareas(children) => visit(children, landmark, inherited, rows),
             AreaContents::Subjects(items) => rows.extend(items.iter().map(|subject| Row {
                 id: &subject.id,
                 title: &subject.title,
@@ -83,6 +120,7 @@ fn visit<'a, H>(
                 body: Some(&subject.body),
                 last: Some(subject.last),
                 area: area.path(),
+                landmarks: subject.headings.iter().filter_map(landmark).collect(),
             })),
         }
         inherited.pop();

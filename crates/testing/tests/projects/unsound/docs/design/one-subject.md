@@ -1,5 +1,7 @@
-# dirhome — one subject
+# unsound — one subject
 
-### A decision recorded in a subdocument `##dir-anchor`
+## A decision recorded in a subdocument `subject:dir-anchor`
 
-The anchor lives here rather than in the README, which is the head.
+### Where the anchor lives
+
+The anchor lives here rather than in the README, which is the map.

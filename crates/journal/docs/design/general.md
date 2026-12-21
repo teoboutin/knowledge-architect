@@ -1,8 +1,6 @@
-# Design
+# Original observations and discovery
 
-## Original observations and discovery `group:original-observations-and-discovery`
-
-### Preserve evidence independently of execution `##passive-observations`
+## Preserve evidence independently of execution `subject:passive-observations`
 
 A worker can finish after the caller goes away. An investigation can
 still succeed when journal storage fails. Save the original reply in
@@ -23,11 +21,9 @@ recovered later cannot retroactively enter an earlier review's scope.
 Keep the listing disposable so that changes to discovery do not require
 editing or collecting the original evidence again.
 
-**Relies on:**
+- `relies-on` `design@local-state@immutable-publication`
 
-- `design@local-state@immutable-publication`
-
-### Distinguish availability from delivery `##review-scope`
+## Distinguish availability from delivery `subject:review-scope`
 
 A reviewer starting late could otherwise see another reviewer's findings
 as evidence the implementer had. Take one journal position and a native

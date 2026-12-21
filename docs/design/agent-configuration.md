@@ -1,19 +1,15 @@
 # knowledge-architect design: This repository's agent configuration
 
-## 6. This repository's agent configuration `group:6-this-repository-s-agent-configuration`
-
-### Every finding on the workflow that this repository's own use of it produces stays in this repository, never on GitHub `##workflow-findings-stay-here`
+## Every finding on the workflow that this repository's own use of it produces stays in this repository, never on GitHub `subject:workflow-findings-stay-here`
 
 Here the upstream is this repository. Handle incidental defects here and
 repair shared instructions at their source. A finding already fixed or
 recorded needs no second copy. Sending a report back to ourselves would
 duplicate evidence and divide the backlog.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@the-record-lives-in-the-repository`
 
-- `design@knowledge-architect@the-record-lives-in-the-repository`
-
-### Preserve selected reports and investigate by subject `##committed-findings-analysis`
+## Preserve selected reports and investigate by subject `subject:committed-findings-analysis`
 
 A frozen report captures what someone observed under a particular
 version of the workflow. Preserve selected reports with provenance.
@@ -27,7 +23,7 @@ observation, often before we knew which question mattered. Start
 with the question and use whatever reports help answer it. A private
 collection stays private unless its owner elects to share material.
 
-### Distinguish caught mistakes from escaped defects `##received-caught-slips-tallied`
+## Distinguish caught mistakes from escaped defects `subject:received-caught-slips-tallied`
 
 A caught mistake can show a safeguard working, an instruction failing
 or both. Look at how the mistake arose and how someone caught it.
@@ -37,7 +33,7 @@ little about exposure or whether changing delivery would help.
 When comparing reports, check whether different descriptions refer
 to the same instruction. Separate tallies can hide recurrence.
 
-### Support Claude Code and Codex through the same project operations `##supported-clients`
+## Support Claude Code and Codex through the same project operations `subject:supported-clients`
 
 The supported main sessions are Claude Code and Codex. Maintain each alone
 and together under `goal@supported-agent-harnesses`. Only the owner initiates
@@ -65,7 +61,5 @@ capabilities separately before offering them. Never infer authority to use a pro
 quota from the presence of its transcript. Follow
 `design@harnesses@worker-selection` and `design@harnesses@adapter-boundary`.
 
-**Relies on:**
-
-- `design@harnesses@worker-selection`
-- `design@harnesses@adapter-boundary`
+- `relies-on` `design@harnesses@worker-selection`
+- `relies-on` `design@harnesses@adapter-boundary`

@@ -63,7 +63,7 @@ fn changelog_project(tag: &str) -> Sandbox {
     for (rel, text) in [
         ("lib/README.md", "# lib\n\nThe library crate.\n"),
         (
-            "lib/docs/design.md",
+            "lib/docs/design/README.md",
             "# lib — design\n\nNo decision recorded yet.\n",
         ),
         (
@@ -409,7 +409,7 @@ fn the_stale_file_action_names_the_declared_command() {
 #[test]
 fn check_fix_writes_no_generated_file_over_an_incomplete_model() {
     let sandbox = stale_page("fix-incomplete");
-    std::fs::remove_file(sandbox.path("docs/design.md")).expect("a register home is removed");
+    std::fs::remove_file(sandbox.path("docs/goals.md")).expect("a register home is removed");
     sandbox.stage();
     let before = std::fs::read(sandbox.path(FIX_PAGE)).expect("the page");
     let outcome = judged(&sandbox.dir, CheckMode::Fix);
@@ -1230,6 +1230,15 @@ impl Drop for ReadOnlyDir {
     }
 }
 
+/// Put a generated file out of date below its first line, which is what tells a generated reading
+/// copy from an authored register: without it the run refuses the file and writes nothing.
+#[cfg(unix)]
+fn make_stale(sandbox: &Sandbox, rel: &Path) {
+    let path = sandbox.dir.join(rel);
+    let text = std::fs::read_to_string(&path).expect("the generated file");
+    std::fs::write(&path, format!("{text}stale\n")).expect("the stale file");
+}
+
 /// The claim: `generate` that cannot write a generated file stops there, and lists no file after
 /// it, since it never reached them. Mutation checked: in `index_working`, the `break` after a file it
 /// did not write made `continue`; caught.
@@ -1238,15 +1247,23 @@ impl Drop for ReadOnlyDir {
 fn index_lists_no_file_after_the_one_it_failed_to_write() {
     let sandbox = handbook_project("index-stops-at-a-failure");
     let all = runner::index(&sandbox.dir, IndexMode::Working).expect("generate runs");
-    assert!(all.files.len() >= 2, "{:?}", all.files);
-    let (first, _) = all.files[0].clone();
-    std::fs::write(sandbox.dir.join(&first), "stale\n").expect("the file");
-    let Some(_read_only) = ReadOnlyDir::of(&sandbox, &first) else {
+    // The first handbook page, since a reading copy before it is written in place, which a
+    // read-only directory does not stop.
+    let failing = all
+        .files
+        .iter()
+        .position(|(path, _)| path.starts_with(".knowledge-architect/handbook"))
+        .expect("a handbook page");
+    assert!(failing + 1 < all.files.len(), "{:?}", all.files);
+    let (page, _) = &all.files[failing];
+    make_stale(&sandbox, page);
+    let Some(_read_only) = ReadOnlyDir::of(&sandbox, page) else {
         return;
     };
     let outcome = runner::index(&sandbox.dir, IndexMode::Working).expect("generate runs");
     assert!(outcome.failure.is_some(), "{outcome:?}");
-    assert_eq!(outcome.files, []);
+    // `all` found every file current, so the files before the page are listed as they were.
+    assert_eq!(outcome.files, all.files[..failing]);
 }
 
 /// The claim: when a second generated file refuses a write, check --fix
@@ -1266,13 +1283,11 @@ fn check_fix_exits_one_when_a_write_fails_after_a_write() {
         .map(|(path, _)| path)
         .find(|path| path.parent() != first.parent())
         .expect("a generated file in another directory");
-    let failing = sandbox.dir.join(second);
-    std::fs::write(&failing, "stale\n").unwrap();
+    make_stale(&sandbox, second);
     let Some(_read_only) = ReadOnlyDir::of(&sandbox, second) else {
         return;
     };
-    let written = sandbox.dir.join(first);
-    std::fs::write(&written, "stale\n").unwrap();
+    make_stale(&sandbox, first);
     sandbox.stage();
     let outcome = runner::check(&sandbox.dir, CheckMode::Fix).unwrap();
     assert_eq!(outcome.fixed, [FixedFile::Regenerated(first.clone())]);
@@ -1280,7 +1295,7 @@ fn check_fix_exits_one_when_a_write_fails_after_a_write() {
         matches!(outcome.end, CheckEnd::Refused(message) if message.contains(&second.to_string_lossy()[..]))
     );
 
-    std::fs::write(&written, "stale\n").unwrap();
+    make_stale(&sandbox, first);
     let (out, err, code) = sandbox.run(&["check", "--fix"]);
     assert_eq!(code, 1, "{out}{err}");
     assert!(err.contains(&second.to_string_lossy()[..]), "{err}");

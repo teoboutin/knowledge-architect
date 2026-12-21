@@ -1,8 +1,6 @@
 # Model design: Reading a file
 
-## Reading a file `group:reading-a-file`
-
-### A parse that cannot be trusted is reported, never silent `##a-failed-parse-is-loud`
+## A parse that cannot be trusted is reported, never silent `subject:a-failed-parse-is-loud`
 
 A file the walk cannot read, a source the grammar cannot parse, and a source nested deeper than the
 walk goes all produce a finding naming the file. Silence would remove every citation in it from the

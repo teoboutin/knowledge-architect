@@ -1,8 +1,6 @@
 # Model design: The agent configuration as entities
 
-## The agent configuration as entities `group:the-agent-configuration-as-entities`
-
-### Shared instructions leave the historical kinds reserved `##harness-kinds`
+## Shared instructions leave the historical kinds reserved `subject:harness-kinds`
 
 Under the shared root entry the worker selection controls dispatch only.
 It grants no ownership of project skills, agents or workflows. Treat a
@@ -43,11 +41,9 @@ enabled, the model checks references against the historical definitions,
 which serves `goal@discover-and-use-project-knowledge`. The current `show` command
 has no installed sections to list.
 
-**Relies on:**
+- `relies-on` `design@check@agents-table`
 
-- `design@check@agents-table`
-
-### Only the root CLAUDE.md defines instruction sections in an installed historical tree `##root-instructions-alone-modelled`
+## Only the root CLAUDE.md defines instruction sections in an installed historical tree `subject:root-instructions-alone-modelled`
 
 Preserve the root section definitions for citations in installed
 Claude snapshots. A walk exclusion or generated declaration hiding
@@ -57,7 +53,7 @@ without a section namespace. The owner reported unreliable delivery
 of scoped instructions. The shared entry has no such requirement
 or section namespace, per `design@check@shared-entry`.
 
-### In historical Claude snapshots a project skill is named by its directory and an agent by its file, and a frontmatter `name`, where one is set, equals that name `##harness-entity-names`
+## In historical Claude snapshots a project skill is named by its directory and an agent by its file, and a frontmatter `name`, where one is set, equals that name `subject:harness-entity-names`
 
 "The directory name also invokes the skill", in the harness's documentation of skills, even where a
 frontmatter `name` sets a second command. An agent's "identity comes only from the `name`
@@ -71,7 +67,7 @@ renames the directory. Read only the unindented `name:` lines of the opening fro
 block. Other fields, including multiline descriptions, supply no names
 and cause no finding under this rule.
 
-### Reject unspellable skill and agent names and reserved skill names in installed Claude snapshots `##unusable-harness-name-is-a-finding`
+## Reject unspellable skill and agent names and reserved skill names in installed Claude snapshots `subject:unusable-harness-name-is-a-finding`
 
 A skill or an agent named outside the id grammar of `design@model@two-segment-ids` could not be
 cited. The harness's documentation of skills says a skill folder is not named "`synced`, in any
@@ -82,11 +78,9 @@ documentation with no check, would pass a skill no session can use. This check e
 It cannot establish that an agent loads or that a current client
 accepts a given name.
 
-**Relies on:**
+- `relies-on` `design@model@two-segment-ids`
 
-- `design@model@two-segment-ids`
-
-### The installed skills, agents and primer are defined from the installed copies of the tree being judged `##installed-entities-from-the-tree`
+## The installed skills, agents and primer are defined from the installed copies of the tree being judged `subject:installed-entities-from-the-tree`
 
 For an installed historical tree, `commits` hands the model the
 commit's own installed blobs even when walk rows skip their directory.
@@ -97,6 +91,4 @@ Read these copies for definitions and only the declared portability
 check of `design@check@installed-copies-read-at-the-level-entries`.
 A tree using the shared introduction has no installed definitions.
 
-**Relies on:**
-
-- `design@check@every-commit-judged-by-the-tip-checker`
+- `relies-on` `design@check@every-commit-judged-by-the-tip-checker`

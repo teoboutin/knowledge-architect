@@ -152,7 +152,11 @@ the command's status, then read the file.
 
 Discuss enough [foundations](../references/foundations.md) to guide
 initial work. Keep empty register homes ready for discoveries.
-Start with docs/goals.md, docs/principles.md and docs/assumptions.md. For an
+Write goals in docs/goals.md. Declare shared principles and assumptions
+inside the design subjects that explain them. `cargo klarch generate` collects
+them into docs/principles.md and docs/assumptions.md for reading.
+
+For an
 existing project locate earlier material, investigate callers and behaviour
 and ask the owner about consequential gaps. The owner chooses how much
 older knowledge to recover. An empty record provides little evidence

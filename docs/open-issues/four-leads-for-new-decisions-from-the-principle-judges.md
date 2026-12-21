@@ -7,7 +7,7 @@ This observation concerns the former installed suite. Recheck it against current
 and its implementation. Historical identifiers below, including in quotations,
 use slashes between their parts.
 
-The judges that read each candidate for the principles home, `register@principle`, in the work of
+The judges that read each candidate for the former principles home, in the work of
 the scoped record search, found four heads whose argument holds a general rule that is not the
 head's whole rule. A head is a principle only when what remains of its argument, without its
 comparisons with its rivals, its measurements and any fork's choice, entails its rule for every

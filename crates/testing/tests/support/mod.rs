@@ -318,7 +318,7 @@ pub fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
         ),
         ("part/README.md", "# part\n\nA Component.\n".to_string()),
         (
-            "part/docs/design.md",
+            "part/docs/design/README.md",
             "# part — design\n\nNo entry.\n".to_string(),
         ),
         (
@@ -346,7 +346,7 @@ pub fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
 }
 
 /// The manifest of the worklist project: the root `core-mock`, a Component `widget` whose design
-/// home is a directory, and a location `notes` carrying a declared file register with groups, a
+/// home holds one area of two subjects, and a location `notes` carrying a declared file register with groups, a
 /// declared subject register, `topic`, and a declared heading register, `rule`.
 pub const WORKLIST_MANIFEST: &str =
     "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
@@ -358,16 +358,20 @@ pub const WORKLIST_MANIFEST: &str =
     [registers.rule]\nscope = \"opt-in\"\nshape = \"heading\"\ndir = \"rules\"\nlevel = 2\n\n\
     [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
 
-/// The root's design home, one file: a head before any subject, then two subjects. The second
-/// subject's head is long, so that a small bound puts its cluster above it, and the root's search
-/// unit above half of a bound the others fit under.
+/// The map of the root's design home: the area `core` holds, whose one subject is
+/// `one-decision`, then two areas of one subject each.
 pub const WORKLIST_DESIGN: &str = "# Design — core-mock\n\n\
-    ### One decision `##one-decision`\n\nA decision under no subject. The design it did not keep is \
-    `rejected@core-mock@other-way`.\n\n\
-    ## First subject\n\n\
-    ### A first head `##first-head`\n\nIt serves `goal@fine-goal`.\n\n\
-    ## Second subject\n\n\
-    ### A long head `##long-head`\n\n\
+    - `design-area@core-mock@choices` — the choice of the mock\n\
+    - `design-area@core-mock@first-topic` — a short argument\n\
+    - `design-area@core-mock@second-topic` — a long one\n";
+
+pub const WORKLIST_FIRST_TOPIC: &str = "# First topic\n\n\
+    ## A first head `subject:first-head`\n\n### Purpose\n\nIt serves `goal@fine-goal`.\n";
+
+/// The one subject of this area is long, so that a small bound puts it above the bound the other
+/// areas fit under.
+pub const WORKLIST_SECOND_TOPIC: &str = "# Second topic\n\n\
+    ## A long head `subject:long-head`\n\n### Argument\n\n\
     one two three four five six seven eight nine ten one two three four five six seven eight nine \
     ten one two three four five six seven eight nine ten one two three four five six seven eight \
     nine ten one two three four five six seven eight nine ten one two three four five six seven \
@@ -391,7 +395,7 @@ pub fn worklist_issue(cites: &str) -> String {
 
 /// The worklist project, and a directory outside it for the work list, which does not exist yet.
 ///
-/// Beside the entries above: an issue of the root citing heads of both its subjects, one of
+/// Beside the entries above: an issue of the root citing subjects of two of its areas, one of
 /// `widget` citing a head of the root, and in `notes` a topic area, `alpha-topic`, holding one
 /// subject, and one rule.
 pub fn worklist_project(tag: &str) -> (Sandbox, PathBuf) {
@@ -404,7 +408,9 @@ pub fn worklist_project(tag: &str) -> (Sandbox, PathBuf) {
         "core",
         &[
             ("knowledge-architect.toml", WORKLIST_MANIFEST),
-            ("docs/design.md", WORKLIST_DESIGN),
+            ("docs/design/README.md", WORKLIST_DESIGN),
+            ("docs/design/first-topic.md", WORKLIST_FIRST_TOPIC),
+            ("docs/design/second-topic.md", WORKLIST_SECOND_TOPIC),
             ("docs/goals.md", WORKLIST_GOALS),
             ("docs/tripwires.md", WORKLIST_TRIPWIRES),
             ("docs/open-issues/on-the-goal.md", &on_goal),
@@ -420,12 +426,12 @@ pub fn worklist_project(tag: &str) -> (Sandbox, PathBuf) {
             ),
             (
                 "widget/docs/design/README.md",
-                "# Design — widget\n\n- [Parts](parts.md)\n",
+                "# Design — widget\n\n- `design-area@widget@parts` — what moves\n",
             ),
             (
                 "widget/docs/design/parts.md",
-                "# Parts\n\n## The gears\n\n### Gears turn `##gears-turn`\n\nThey do.\n\n\
-                 ## The springs\n\n### Springs coil `##springs-coil`\n\nThey do.\n",
+                "# Parts\n\n## Gears turn `subject:gears-turn`\n\n### Why\n\nThey do.\n\n\
+                 ## Springs coil `subject:springs-coil`\n\n### Why\n\nThey do.\n",
             ),
             ("notes/readings/README.md", "# Readings\n"),
             (

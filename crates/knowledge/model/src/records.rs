@@ -133,7 +133,8 @@ pub(crate) fn guarded(registers: &Registers, kind: &str) -> bool {
     kind != ISSUE_REGISTER
         && kind != TRIPWIRE_REGISTER
         && kind != REJECTED_REGISTER
-        && registers.by_name(kind).is_some()
+        && (registers.by_name(kind).is_some()
+            || crate::design::DeclarationKind::named(kind).is_some())
 }
 
 /// Every entry of one register kind, in `(anchor, id)` order.
@@ -167,16 +168,11 @@ pub fn records(model: &Model, anchors: &Anchors, entities: &Entities, kind: &Kin
                     ..heading_record(anchors, anchor_name, id, site, doc)
                 }
             }
-            _ if kind.name() == crate::entity::GROUP => {
+            _ if shape == Some(Shape::Subject)
+                || crate::design::DeclarationKind::named(kind.name()).is_some() =>
+            {
                 let mut record = heading_record(anchors, anchor_name, id, site, doc);
-                if let Some((title, _)) = crate::design::marker(&record.title, "group:") {
-                    record.title = title.to_owned();
-                }
-                record
-            }
-            Some(Shape::Subject) => {
-                let mut record = heading_record(anchors, anchor_name, id, site, doc);
-                if let Some((title, _)) = crate::design::marker(&record.title, "subject:") {
+                if let Some((title, _)) = crate::design::marker(&record.title, "") {
                     record.title = title.into();
                 }
                 record

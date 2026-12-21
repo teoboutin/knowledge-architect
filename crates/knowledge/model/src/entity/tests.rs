@@ -68,12 +68,65 @@ fn legacy_findings(docs: Vec<(&str, &str)>) -> Vec<(String, EntityFinding)> {
 }
 
 fn table_under(docs: Vec<(&str, &str)>, anchors: &Anchors) -> Entities {
-    let model = Model::from_documents(
-        docs.into_iter()
-            .map(|(p, t)| (PathBuf::from(p), t.to_string()))
-            .collect(),
+    let docs = docs
+        .into_iter()
+        .map(|(p, t)| (PathBuf::from(p), t.to_string()))
+        .collect();
+    Entities::build(&Model::from_documents(mapped(docs, anchors)), anchors)
+}
+
+/// `docs` with an empty design map for each component holding no design document. Every
+/// component owes a map, and a test of another register is not about it. A fixture that writes
+/// an area supplies its own map, so an absent one still shows.
+fn mapped(mut docs: Vec<(PathBuf, String)>, anchors: &Anchors) -> Vec<(PathBuf, String)> {
+    for component in anchors.all().iter().filter(|a| a.is_component) {
+        let home = component.home_base.join("design");
+        let holds = |(p, _): &(PathBuf, String)| {
+            p.starts_with(&home) && p.extension().is_some_and(|e| e == "md")
+        };
+        if !docs.iter().any(holds) {
+            docs.push((home.join("README.md"), "# Design\n".to_string()));
+        }
+    }
+    docs
+}
+
+/// The root's design map, listing the one area [`AREA_FILE`] holds.
+const MAP: (&str, &str) = (
+    "docs/design/README.md",
+    "# Design\n\n- `design-area@a-project@general`\n",
+);
+
+/// The document of the area `general` at the root.
+const AREA_FILE: &str = "docs/design/general.md";
+
+/// Each problem of the design hierarchy among the findings, with its location.
+fn structure(found: &[(String, EntityFinding)]) -> Vec<(&str, &str)> {
+    found
+        .iter()
+        .filter_map(|(at, f)| match f {
+            EntityFinding::SubjectStructure { reason } => Some((at.as_str(), reason.as_str())),
+            _ => None,
+        })
+        .collect()
+}
+
+/// A component with no design document at all is told to write its map. [`mapped`] keeps this
+/// finding out of the tests of other registers.
+#[test]
+fn every_component_owes_a_design_map() {
+    let a = anchors();
+    let e = Entities::build(&Model::from_documents(Vec::new()), &a);
+    let found = located(&e);
+    let sites: Vec<&str> = structure(&found).iter().map(|(at, _)| *at).collect();
+    assert_eq!(
+        sites,
+        [
+            "docs/design/README.md:1",
+            "parts/a-part/docs/design/README.md:1"
+        ]
     );
-    Entities::build(&model, anchors)
+    assert_eq!(found.len(), 2, "{found:#?}");
 }
 
 /// The table of a tree of plan documents, its anchors read off the documents' own paths, as
@@ -155,18 +208,23 @@ fn findings(docs: Vec<(&str, &str)>) -> Vec<(String, EntityFinding)> {
 
 #[test]
 fn a_slug_in_each_register_home_defines_an_entity_of_that_kind() {
-    // The four heading registers, file shape, each defining the same word: four
-    // entities, because the register is part of the key. The two retiring registers exist
-    // under `legacy-records` alone.
+    // A design subject and an entry of each heading register, all of one word: four
+    // entities beside the design area, because the register is part of the key. The two
+    // retiring registers exist under `legacy-records` alone.
     let docs = vec![
-        ("docs/design.md", "### A decision `##same-slug`\n"),
+        MAP,
+        (
+            AREA_FILE,
+            "# General\n\n## A decision `subject:same-slug`\n### Details\n",
+        ),
         ("docs/goals.md", "### A goal `##same-slug`\n"),
         ("docs/tripwires.md", "## Guarding it `##same-slug`\n"),
         ("docs/rejected.md", "### A design not kept `##same-slug`\n"),
     ];
     let a = legacy_anchors(&docs.iter().map(|(p, _)| *p).collect::<Vec<_>>());
     let e = table_under(docs, &a);
-    assert_eq!(e.len(), 4);
+    assert_eq!(e.len(), 5);
+    assert!(e.defines(&Kind::new("design-area"), "a-project", "general"));
     assert!(e.definition_findings().is_empty(), "{:#?}", e.findings);
     // A level-three heading of the rejected home is an entry, so one with no slug is
     // reported, per `design@check@rejected-register`.
@@ -278,8 +336,25 @@ fn a_slug_outside_every_home_is_misplaced_and_defines_nothing() {
         "{found:#?}"
     );
     // A file merely NAMED like a home, in a directory that is no anchor's docs/.
-    let found = findings(vec![("notes/docs/design.md", "### A decision `##stray`\n")]);
+    let found = findings(vec![("notes/docs/goals.md", "### A goal `##stray`\n")]);
     assert_eq!(found.len(), 1, "{found:#?}");
+    // The single files that held designs, principles and assumptions are homes no longer. An
+    // entry left in one is reported rather than passed over.
+    for retired in ["design", "principles", "assumptions"] {
+        let at = format!("parts/a-part/docs/{retired}.md");
+        let docs = vec![(at.as_str(), "### An entry `##left-behind`\n")];
+        let e = table(docs.clone());
+        assert_eq!(e.len(), 0, "{at}");
+        let found = located(&e);
+        assert!(
+            matches!(
+                found.as_slice(),
+                [(site, EntityFinding::MisplacedSlug { at: Misplacement::NoHome { owner, .. }, .. })]
+                    if *site == format!("{at}:1") && owner == "a-part"
+            ),
+            "{found:#?}"
+        );
+    }
     // A slug inside a FILE register's instance is misplaced too: its entries are files.
     let found = findings(vec![(
         "docs/open-issues/an-entry.md",
@@ -292,7 +367,7 @@ fn a_slug_outside_every_home_is_misplaced_and_defines_nothing() {
 fn a_slug_at_the_wrong_heading_level_or_at_a_line_head_is_misplaced_even_in_a_home() {
     for (line, why) in [
         ("# A title `##deep`\n", Misplacement::Level(1)),
-        // One level off the design register's level three, above and below.
+        // One level off the goal register's level three, above and below.
         ("## A grouping `##deep`\n", Misplacement::Level(2)),
         ("#### A deep heading `##deep`\n", Misplacement::Level(4)),
         ("##### A deeper heading `##deep`\n", Misplacement::Level(5)),
@@ -302,9 +377,9 @@ fn a_slug_at_the_wrong_heading_level_or_at_a_line_head_is_misplaced_even_in_a_ho
         ("| A decision in a row | `##deep` |\n", Misplacement::Cell),
         ("| `##deep` | A decision in a row |\n", Misplacement::Cell),
     ] {
-        let e = table(vec![("docs/design.md", line)]);
+        let e = table(vec![("docs/goals.md", line)]);
         assert_eq!(e.len(), 0, "{line:?} must define nothing");
-        let found = findings(vec![("docs/design.md", line)]);
+        let found = findings(vec![("docs/goals.md", line)]);
         assert_eq!(found.len(), 1, "{line:?}: {found:#?}");
         assert!(
             matches!(
@@ -325,10 +400,10 @@ fn a_slug_at_the_wrong_heading_level_or_at_a_line_head_is_misplaced_even_in_a_ho
 
 #[test]
 fn a_slug_is_judged_against_the_level_of_the_register_whose_home_holds_it() {
-    // The same level-three heading defines in the design home and is misplaced in the
+    // The same level-three heading defines in the goals home and is misplaced in the
     // tripwires home, whose level is two; the reverse holds for a level-two heading.
     let e = legacy_table(vec![
-        ("docs/design.md", "### A decision `##at-three`\n"),
+        ("docs/goals.md", "### A goal `##at-three`\n"),
         ("docs/tripwires.md", "## Guarding it `##at-two`\n"),
     ]);
     assert_eq!(e.len(), 2);
@@ -351,8 +426,8 @@ fn a_slug_is_judged_against_the_level_of_the_register_whose_home_holds_it() {
             .any(|h| h.register == "tripwire" && h.level == Some(2)),
         "{found:#?}"
     );
-    // A goal sits at level three like a decision, so a level-two heading in the goals home
-    // is a group heading: a slug on it is misplaced and defines nothing.
+    // A goal sits at level three, so a level-two heading in the goals home is a group heading:
+    // a slug on it is misplaced and defines nothing.
     let e = table(vec![("docs/goals.md", "## A goal `##at-two`\n")]);
     assert_eq!(e.len(), 0);
     let found = whats(&e);
@@ -404,39 +479,50 @@ fn a_heading_at_the_register_level_with_no_slug_is_a_finding_and_no_other_is() {
         legacy_table(vec![("docs/tripwires.md", "## Guarding it\n")]).len(),
         0
     );
-    // In the design home, level three owes a slug, and the title, a level-two grouping
-    // and a level-four heading owe none.
-    let found = findings(vec![(
-        "docs/design.md",
-        "# Decisions\n\n## A grouping\n\n### Lost its slug\n\n#### Detail\n",
-    )]);
-    assert_eq!(found.len(), 1, "{found:#?}");
-    assert_eq!(
-        found[0],
+    // In a design area, level two owes a subject identifier, and the title and the headings
+    // inside a subject owe none.
+    let found = findings(vec![
+        MAP,
         (
-            "docs/design.md:5".to_string(),
-            EntityFinding::UnsluggedEntry {
-                level: 3,
-                text: "Lost its slug".to_string(),
-                register: "design".to_string(),
-            }
-        )
-    );
+            AREA_FILE,
+            "# General\n\n## Lost its identifier\n\n### Detail\n\n## Kept `subject:kept-one`\n\n\
+             ### Detail\n\n#### Finer detail\n",
+        ),
+    ]);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    let [(site, reason)] = structure(&found)[..] else {
+        panic!("{found:#?}");
+    };
+    assert_eq!(site, "docs/design/general.md:3");
+    assert!(reason.contains("subject identifier"), "{reason}");
 }
 
 #[test]
 fn an_indented_heading_is_judged_like_any_other() {
     // Markdown reads a heading indented by up to three spaces as a heading, so the
     // invariant holds of it: unslugged, it is reported.
-    let found = findings(vec![("docs/design.md", "   ### Indented and unslugged\n")]);
+    let found = findings(vec![("docs/goals.md", "   ### Indented and unslugged\n")]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
         matches!(
             &found[0].1,
-            EntityFinding::UnsluggedEntry { level: 3, register, .. } if register == "design"
+            EntityFinding::UnsluggedEntry { level: 3, register, .. } if register == "goal"
         ),
         "{found:#?}"
     );
+    // The same holds of a subject heading: indented, it defines and it owes its identifier.
+    let docs = vec![
+        MAP,
+        (
+            AREA_FILE,
+            "# General\n\n   ## Indented `subject:indented-one`\n### Details\n\n   ## Unmarked\n",
+        ),
+    ];
+    let e = table(docs);
+    assert!(e.defines(&Kind::new("design"), "a-project", "indented-one"));
+    let found = located(&e);
+    assert_eq!(found.len(), 1, "{found:#?}");
+    assert_eq!(structure(&found)[0].0, "docs/design/general.md:6");
 }
 
 #[test]
@@ -461,23 +547,26 @@ fn a_reference_on_an_unslugged_heading_is_not_its_slug() {
 fn a_rust_file_under_a_directory_home_is_no_register_document() {
     // A home holds markdown. A doc comment's heading owes no slug, and a slug in one is
     // misplaced, whatever directory the file sits in.
-    let e = table(vec![(
-        "docs/design/example.rs",
-        "//! ### A heading in a doc comment\n//! ### Another `##from-rust`\nfn f() {}\n",
-    )]);
-    assert_eq!(e.len(), 0, "{:#?}", e.defined);
-    let found = whats(&e);
-    assert_eq!(found.len(), 1, "{found:#?}");
-    assert!(
-        matches!(
-            &found[0],
-            EntityFinding::MisplacedSlug {
-                at: Misplacement::NoHome { .. },
-                ..
-            }
-        ),
-        "{found:#?}"
-    );
+    // Neither a heading register's directory nor a subject register's reads one.
+    for at in ["docs/goals/example.rs", "docs/design/example.rs"] {
+        let e = table(vec![(
+            at,
+            "//! ### A heading in a doc comment\n//! ### Another `##from-rust`\nfn f() {}\n",
+        )]);
+        assert_eq!(e.len(), 0, "{at}: {:#?}", e.defined);
+        let found = whats(&e);
+        assert_eq!(found.len(), 1, "{at}: {found:#?}");
+        assert!(
+            matches!(
+                &found[0],
+                EntityFinding::MisplacedSlug {
+                    at: Misplacement::NoHome { .. },
+                    ..
+                }
+            ),
+            "{at}: {found:#?}"
+        );
+    }
 }
 
 #[test]
@@ -485,13 +574,13 @@ fn the_findings_of_one_document_come_in_line_order() {
     // The unslugged-heading findings and the misplaced ones are produced by two passes,
     // and a reader walks the file top to bottom.
     let found = findings(vec![(
-        "docs/design.md",
+        "docs/goals.md",
         "#### Deep `##a-deep-one`\n\n### No slug\n\n#### Deep `##another`\n",
     )]);
     let lines: Vec<&str> = found.iter().map(|(at, _)| at.as_str()).collect();
     assert_eq!(
         lines,
-        vec!["docs/design.md:1", "docs/design.md:3", "docs/design.md:5"],
+        vec!["docs/goals.md:1", "docs/goals.md:3", "docs/goals.md:5"],
         "{found:#?}"
     );
 }
@@ -500,6 +589,7 @@ fn the_findings_of_one_document_come_in_line_order() {
 fn the_readme_of_a_directory_home_owes_no_slug() {
     // It is the head of the home: an introduction, not an entry.
     let found = findings(vec![
+        ("docs/goals/README.md", "# Goals\n\n### How to read them\n"),
         ("docs/design/README.md", "# Design\n\n### How to read it\n"),
         (
             "docs/tripwires/README.md",
@@ -589,11 +679,22 @@ fn a_register_declared_at_level_six_sees_its_headings() {
 
 #[test]
 fn a_definition_belongs_to_the_deepest_anchor_holding_its_document() {
+    let area = "# General\n\n## A decision `subject:a-word`\n### Details\n";
     let e = table(vec![
-        ("docs/design.md", "### A decision `##a-word`\n"),
-        ("parts/a-part/docs/design.md", "### A decision `##a-word`\n"),
+        MAP,
+        (AREA_FILE, area),
+        (
+            "parts/a-part/docs/design/README.md",
+            "# Design\n\n- `design-area@a-part@general`\n",
+        ),
+        ("parts/a-part/docs/design/general.md", area),
     ]);
-    assert_eq!(e.len(), 2, "two anchors, two entities");
+    assert_eq!(e.of_kind(&Kind::new("design")).len(), 2);
+    assert_eq!(
+        e.len(),
+        4,
+        "two anchors, each with its subject and its area"
+    );
     assert!(e.definition_findings().is_empty());
     let a = anchors();
     assert_eq!(
@@ -610,34 +711,33 @@ fn a_definition_belongs_to_the_deepest_anchor_holding_its_document() {
 fn two_definitions_in_one_instance_are_a_finding_at_each_site() {
     // Mutation checked: iterating `sites.iter().take(1)` leaves one finding, and the
     // assertion on two fails.
-    let found = findings(vec![
+    let twice = |named: &str, file: &str, line: u32, other: u32| {
         (
-            "docs/design.md",
-            "### One `##twice-defined`\n\n### Two `##twice-defined`\n",
-        ),
-        ("docs/goals.md", "### A goal `##twice-defined`\n"),
-    ]);
-    // Each names the entity in the grammar, and the other site.
-    let twice = |line: u32, other: u32| {
-        (
-            format!("docs/design.md:{line}"),
+            format!("{file}:{line}"),
             EntityFinding::Duplicate {
-                named: "design@a-project@twice-defined".to_string(),
+                named: named.to_string(),
                 others: vec![Site {
-                    file: PathBuf::from("docs/design.md"),
+                    file: PathBuf::from(file),
                     line: other,
                 }],
             },
         )
     };
-    assert_eq!(found, vec![twice(1, 3), twice(3, 1)]);
+    let subject = "# General\n\n## One `subject:twice-defined`\n### Details\n";
+    let e = table(vec![
+        (
+            "docs/goals.md",
+            "### One `##twice-defined`\n\n### Two `##twice-defined`\n",
+        ),
+        MAP,
+        (AREA_FILE, subject),
+    ]);
+    // Each names the entity in the grammar, and the other site.
+    let goal = |line, other| twice("goal@twice-defined", "docs/goals.md", line, other);
+    assert_eq!(located(&e), vec![goal(1, 3), goal(3, 1)]);
     // The repair names both causes, since two copies of one entry and two entries sharing
     // an id are repaired apart. Mutation checked: in the arm `Duplicate` of
     // `EntityFinding::texts`, the repair that keeps one definition alone.
-    let e = table(vec![(
-        "docs/design.md",
-        "### One `##twice-defined`\n\n### Two `##twice-defined`\n",
-    )]);
     assert!(
         whats(&e).iter().all(|k| {
             matches!(k, EntityFinding::Duplicate { .. })
@@ -648,13 +748,76 @@ fn two_definitions_in_one_instance_are_a_finding_at_each_site() {
         "{:#?}",
         e.definition_findings()
     );
+    // Two subjects of one register are told at each site too, beside the hierarchy's own
+    // problem at the second.
+    let found = findings(vec![
+        MAP,
+        (
+            AREA_FILE,
+            &format!("{subject}## Two `subject:twice-defined`\n### Details\n"),
+        ),
+    ]);
+    let duplicates: Vec<_> = found
+        .iter()
+        .filter(|(_, f)| matches!(f, EntityFinding::Duplicate { .. }))
+        .cloned()
+        .collect();
+    let design = |line, other| twice("design@a-project@twice-defined", AREA_FILE, line, other);
+    assert_eq!(duplicates, vec![design(3, 5), design(5, 3)]);
+    assert!(
+        structure(&found)
+            .iter()
+            .all(|(at, _)| *at == "docs/design/general.md:5"),
+        "{found:#?}"
+    );
+}
+
+/// The claim: a principle or an assumption has one identity in the whole project, so two
+/// components declaring it collide although each hierarchy is sound by itself.
+#[test]
+fn a_declaration_embedded_in_two_components_is_a_duplicate() {
+    let area = "# General\n\n## A decision `subject:a-word`\n\
+                ### Reuse the reader `principle:shared-rule`\n";
+    let docs = vec![
+        MAP,
+        (AREA_FILE, area),
+        (
+            "parts/a-part/docs/design/README.md",
+            "# Design\n\n- `design-area@a-part@general`\n",
+        ),
+        ("parts/a-part/docs/design/general.md", area),
+    ];
+    let e = table(docs);
+    let found = located(&e);
+    let sites: Vec<&str> = found
+        .iter()
+        .map(|(at, f)| {
+            assert!(
+                matches!(f, EntityFinding::Duplicate { named, others }
+                    if named == "principle@shared-rule" && others.len() == 1),
+                "{f:#?}"
+            );
+            at.as_str()
+        })
+        .collect();
+    assert_eq!(
+        sites,
+        [
+            "docs/design/general.md:4",
+            "parts/a-part/docs/design/general.md:4"
+        ]
+    );
 }
 
 #[test]
 fn a_misplaced_definition_does_not_count_toward_a_duplicate() {
     // It defines nothing, so it cannot collide with the one that does.
     let found = findings(vec![
-        ("docs/design.md", "### One `##just-once`\n"),
+        MAP,
+        (
+            AREA_FILE,
+            "# General\n\n## One `subject:just-once`\n### Details\n",
+        ),
         ("notes/a.md", "### One `##just-once`\n"),
     ]);
     assert_eq!(found.len(), 1, "{found:#?}");
@@ -719,6 +882,44 @@ fn a_root_register_is_read_with_no_anchor_and_its_anchored_forms_are_malformed()
         candidate("register@design", &a),
         Candidate::Malformed { .. }
     ));
+}
+
+/// The claim: a principle and an assumption are cited by their id alone, as the root's register
+/// is, and have no register home to cite. A citation of the home they had is told where they
+/// are read now.
+#[test]
+fn embedded_declarations_are_cited_with_no_anchor_and_have_no_register_home() {
+    let a = anchors();
+    for kind in ["principle", "assumption"] {
+        assert_eq!(
+            candidate(&format!("{kind}@be-fast"), &a),
+            Candidate::Reference {
+                kind: Kind::new(kind),
+                anchor: "a-project",
+                id: "be-fast"
+            }
+        );
+        assert_eq!(
+            spelled(kind, "a-project", "be-fast"),
+            format!("{kind}@be-fast")
+        );
+        for span in [
+            format!("{kind}@a-project@be-fast"),
+            format!("{kind}@a-part@be-fast"),
+            format!("{kind}@*@be-fast"),
+        ] {
+            let Candidate::Malformed { repair, .. } = candidate(&span, &a) else {
+                panic!("{span} is not malformed: {:?}", candidate(&span, &a));
+            };
+            assert!(repair.contains("with no anchor"), "{span}: {repair}");
+        }
+        for span in [format!("register@{kind}"), format!("register@{kind}#top")] {
+            let Candidate::Malformed { repair, .. } = candidate(&span, &a) else {
+                panic!("{span} is not malformed: {:?}", candidate(&span, &a));
+            };
+            assert!(repair.contains(&format!("{kind}@<id>")), "{span}: {repair}");
+        }
+    }
 }
 
 /// The claim: `spelled` writes a register the root alone carries, and its home, with no
@@ -898,11 +1099,16 @@ fn each_way_a_reference_resolves_to_nothing_is_told_apart() {
     let root = base.by_name("a-project").expect("the root").clone();
     let bare = Anchor::location("bare", Path::new("bare"), vec!["tripwire".to_string()]);
     let a = Anchors::from_list(vec![root, bare], base.registers().clone());
-    let model = Model::from_documents(vec![(
-        PathBuf::from("docs/design.md"),
-        "### A decision `##a-word`\n".to_string(),
-    )]);
-    let e = Entities::build(&model, &a);
+    let e = table_under(
+        vec![
+            MAP,
+            (
+                AREA_FILE,
+                "# General\n\n## A decision `subject:a-word`\n### Details\n",
+            ),
+        ],
+        &a,
+    );
     assert_eq!(
         e.resolve(&a, &Kind::new("design"), "nowhere", "a-word"),
         Resolution::UnknownAnchor
@@ -1017,19 +1223,19 @@ fn an_anchor_name_is_spellable_exactly_when_the_pattern_accepts_it() {
 /// A model of walked documents and installed copies, and its table under the anchors of a
 /// project serving the `claude` harness, which the fixture manifest does by default.
 fn harness_table(walked: Vec<(&str, &str)>, installed: Vec<(&str, &str)>) -> Entities {
-    let mut model = Model::from_documents(
-        walked
-            .into_iter()
-            .map(|(p, t)| (PathBuf::from(p), t.to_string()))
-            .collect(),
-    );
+    let anchors = anchors();
+    let walked = walked
+        .into_iter()
+        .map(|(p, t)| (PathBuf::from(p), t.to_string()))
+        .collect();
+    let mut model = Model::from_documents(mapped(walked, &anchors));
     model.set_installed(
         installed
             .into_iter()
             .map(|(p, t)| (PathBuf::from(p), t.to_string()))
             .collect(),
     );
-    Entities::build(&model, &anchors())
+    Entities::build(&model, &anchors)
 }
 
 fn whats(e: &Entities) -> Vec<EntityFinding> {
@@ -1639,9 +1845,11 @@ fn a_slug_naming_several_entities_names_each_form() {
             "CLAUDE.md",
             "# The project\n\n## Git `##git-workflow`\n\nAs `##git-workflow` says.\n",
         ),
+        MAP,
         (
-            "docs/design.md",
-            "# Design\n\n### A decision `##one-subject`\n\nSee `##one-subject` below.\n",
+            AREA_FILE,
+            "# General\n\n## A decision `subject:one-subject`\n### Details\n\n\
+             See `##one-subject` below.\n",
         ),
         (
             "docs/open-issues/one-subject.md",
@@ -1694,12 +1902,19 @@ fn retired_citations() {
         let a = Anchors::declared(&m);
         let e = table_under(
             vec![
-                ("docs/design.md", "### Kept `##same-name`\n"),
+                (
+                    "docs/design/README.md",
+                    "# Design\n\n- `design-area@example@general`\n",
+                ),
+                (
+                    AREA_FILE,
+                    "# General\n\n## Kept `subject:same-name`\n### Details\n",
+                ),
                 (".claude/skills/same-name/SKILL.md", "# Project skill\n"),
             ],
             &a,
         );
-        assert_eq!(e.len(), 1);
+        assert_eq!(e.len(), 2, "the subject and its area");
         assert_eq!(
             e.resolve(&a, &Kind::new("design"), "example", "same-name"),
             Resolution::Resolved
@@ -1746,94 +1961,161 @@ fn old_plan_kinds_cannot_leave_live_pointers_unchecked() {
 }
 
 #[test]
-fn design_collection_names_are_local_and_subjects_have_their_own_namespace() {
+fn design_area_names_are_local_and_subjects_have_their_own_namespace() {
     let a = anchors();
     let e = table(vec![
         (
-            "docs/design/one/two.md",
-            "# Area\n## Group `group:small-group`\n### Subject `##small-group`",
+            "docs/design/README.md",
+            "# Design\n\n- `design-area@a-project@one`\n",
         ),
         (
-            "parts/a-part/docs/design/small-group.md",
-            "# Another area\n## First `group:one`",
+            "docs/design/one/README.md",
+            "# One\n\n- `design-area@a-project@one/two`\n",
+        ),
+        (
+            "docs/design/one/two.md",
+            "# Two\n\n## Subject `subject:nested-subject`\n### Details\n",
+        ),
+        (
+            "parts/a-part/docs/design/README.md",
+            "# Design\n\n- `design-area@a-part@small-area`\n",
+        ),
+        (
+            "parts/a-part/docs/design/small-area.md",
+            "# Small\n\n## Subject `subject:small-area`\n### Details\n",
         ),
     ]);
-    assert!(located(&e).is_empty());
+    assert!(located(&e).is_empty(), "{:#?}", located(&e));
     for (form, expected) in [
+        ("design-area@a-project@one", Resolution::Resolved),
         ("design-area@a-project@one/two", Resolution::Resolved),
-        ("design-group@a-project@small-group", Resolution::Resolved),
-        ("design@a-project@small-group", Resolution::Resolved),
-        ("design-area@a-project@small-group", Resolution::Undefined),
-        ("design-area@a-part@small-group", Resolution::Resolved),
-        ("design-group@a-part@one", Resolution::Resolved),
-        ("design@a-part@one", Resolution::Undefined),
+        // The path names an area, so its last segment alone does not.
+        ("design-area@a-project@two", Resolution::Undefined),
+        ("design@a-project@nested-subject", Resolution::Resolved),
+        ("design-area@a-part@small-area", Resolution::Resolved),
+        ("design@a-part@small-area", Resolution::Resolved),
+        ("design-area@a-project@small-area", Resolution::Undefined),
+        ("design@a-project@small-area", Resolution::Undefined),
     ] {
         let Candidate::Reference { kind, anchor, id } = candidate(form, &a) else {
             panic!("{form}")
         };
         assert_eq!(e.resolve(&a, &kind, anchor, id), expected, "{form}");
     }
+    // Groups are gone, and a citation of one is told what replaced them.
+    let Candidate::Malformed { repair, .. } = candidate("design-group@a-project@small-area", &a)
+    else {
+        panic!("a group citation still reads as a reference");
+    };
+    assert!(repair.contains("design-area@<anchor>@<path>"), "{repair}");
 }
 
 #[test]
-fn design_problems_are_visible_even_when_a_group_precedes_the_conflicting_area() {
+fn design_problems_are_visible_together_even_when_two_layouts_claim_an_area() {
     let e = table(vec![
-        ("docs/design/a.md", "# A\n## First `group:b`\n### Subject `##some-name`\n#### Risk `tag:other` `tag:warning` `tag:warning`"),
-        ("docs/design/b.md", "# B\n## Second `group:bad/name`"),
+        (
+            "docs/design/README.md",
+            "# Map\n\n- `design-area@a-project@a`\n- `design-area@a-project@b`\n",
+        ),
+        (
+            "docs/design/a.md",
+            "# A\n## Subject `subject:some-name`\n### Risk `tag:other` `tag:warning` `tag:warning`",
+        ),
+        ("docs/design/b.md", "# B"),
+        ("docs/design/b/README.md", "# B again"),
         ("docs/design/wrong_name.md", "# Another"),
+        ("docs/design/bad_dir/c.md", "# C"),
     ]);
-    let errors = located(&e);
-    assert_eq!(errors.len(), 5, "{errors:?}");
-    assert!(errors.iter().any(|(_,f)| matches!(f,EntityFinding::SharedDesignName {id,area} if id=="b" && area.file.ends_with("b.md"))));
-    assert!(errors
+    let found = located(&e);
+    let problems = structure(&found);
+    for (site, reason) in [
+        ("docs/design/a.md:3", "unknown design tag other"),
+        ("docs/design/a.md:3", "repeated design tag"),
+        ("docs/design/b.md:1", "design-area b already defined"),
+        ("docs/design/wrong_name.md:1", "lowercase area name"),
+        ("docs/design/bad_dir/c.md:1", "invalid area name bad_dir"),
+    ] {
+        assert!(
+            problems
+                .iter()
+                .any(|(at, why)| *at == site && why.contains(reason)),
+            "{site} {reason}: {found:#?}"
+        );
+    }
+    assert_eq!(problems.len(), 5, "{found:#?}");
+    // Both layouts of the area are named, so a reader opening either learns of the other.
+    let duplicates: Vec<&str> = found
         .iter()
-        .any(|(_, f)| matches!(f,EntityFinding::RepeatedTag {tag} if tag=="warning")));
-    assert!(errors
-        .iter()
-        .any(|(_, f)| matches!(f,EntityFinding::UnknownTag {tag} if tag=="other")));
+        .filter(|(_, f)| {
+            matches!(f, EntityFinding::Duplicate { named, .. }
+                if named == "design-area@a-project@b")
+        })
+        .map(|(at, _)| at.as_str())
+        .collect();
     assert_eq!(
-        errors
-            .iter()
-            .filter(|(_, f)| matches!(f, EntityFinding::InvalidDesignName { .. }))
-            .count(),
-        2
+        duplicates,
+        ["docs/design/b/README.md:1", "docs/design/b.md:1"]
     );
+    assert_eq!(found.len(), 7, "{found:#?}");
 }
 
 #[test]
 fn design_markers_must_attach_to_the_heading_they_classify() {
     let e = table(vec![
-        ("docs/design/README.md", "# Map\n## Navigation `group:bad`"),
+        (
+            "docs/design/README.md",
+            "# Map\n## Navigation `group:bad`\n- `design-area@a-project@a`",
+        ),
         (
             "docs/design/a.md",
             "# A
-## First `group:a-group`
-#### Outside `tag:warning`
-### Subject `tag:warning` `##some-name`
-#### A `tag:alternative` inside a title
-#### `tag:warning` Prefix
-#### Valid `tag:warning` `tag:alternative`
-##### Wrong level `group:example`
+### Outside `tag:warning`
+## Subject `tag:warning` `subject:some-name`
+### A `tag:alternative` inside a title
+### `tag:warning` Prefix
+### Valid `tag:warning` `tag:alternative`
+#### Wrong level `principle:some-rule`
+### Retired `group:example`
 Prose about `tag:warning`.
 ```
-#### `tag:warning` example
-```",
+### `tag:warning` example
+```
+### Rule `principle:kept-rule`",
         ),
     ]);
-    let errors = located(&e);
-    assert_eq!(errors.len(), 6, "{errors:?}");
-    for site in [
-        "README.md:2",
-        "a.md:3",
-        "a.md:4",
-        "a.md:5",
-        "a.md:6",
-        "a.md:8",
-    ] {
-        assert!(
-            errors.iter().any(|(s, f)| s.ends_with(site)
-                && matches!(f, EntityFinding::MisplacedDesignMarker { .. })),
-            "{errors:?}"
-        );
-    }
+    let found = located(&e);
+    let mut sites: Vec<&str> = structure(&found).iter().map(|(at, _)| *at).collect();
+    sites.sort_unstable();
+    assert_eq!(
+        sites,
+        [
+            "docs/design/README.md:2",
+            "docs/design/a.md:2",
+            "docs/design/a.md:3",
+            "docs/design/a.md:4",
+            "docs/design/a.md:5",
+            "docs/design/a.md:7",
+            "docs/design/a.md:8",
+        ],
+        "{found:#?}"
+    );
+    assert_eq!(found.len(), sites.len(), "{found:#?}");
+    // A marker at a level that declares nothing defines nothing, and hides no later one.
+    let principle = Kind::new("principle");
+    assert!(!e.defines(&principle, "a-project", "some-rule"));
+    assert!(e.defines(&principle, "a-project", "kept-rule"));
+}
+
+#[test]
+fn an_old_design_heading_points_to_the_subject_form() {
+    let found = findings(vec![
+        MAP,
+        (AREA_FILE, "# Choices\n### Old heading `##first-choice`\n"),
+    ]);
+    assert!(
+        structure(&found)
+            .iter()
+            .any(|(_, reason)| reason.contains("subject:first-choice")),
+        "{found:?}"
+    );
 }

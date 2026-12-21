@@ -119,7 +119,7 @@ pub enum Command {
         #[arg(long)]
         staged: bool,
     },
-    /// Show an entry or register inventory and incoming references. Use * for a summary across components.
+    /// Read an entry, register inventory, principles or assumptions. Use * for a summary across components.
     Show(ShowArgs),
     /// Whether each id is free: every entity the project defines under it, or `free`, or that it
     /// is no id.
@@ -361,12 +361,6 @@ pub struct CheckArgs {
 /// Working tree conversions, read-only by default.
 #[derive(Subcommand, Debug)]
 pub enum MigrationAction {
-    /// Preview design directories, area maps and group identifiers.
-    Design {
-        /// Convert clean committed sources without staging the result.
-        #[arg(long)]
-        apply: bool,
-    },
     /// Preview removal of verified generated register indexes.
     Registers {
         /// Remove clean committed listings. Leave local changes for inspection.
@@ -405,7 +399,7 @@ pub struct CommitsArgs {
 /// The arguments of `show`.
 #[derive(Args)]
 pub struct ShowArgs {
-    /// The reference to print, `<kind>@<anchor>@<id>`.
+    /// A checked reference, or `principles` or `assumptions` for the live collection.
     #[arg(value_name = "REF")]
     pub reference: String,
     /// Print an issue entry up to its `## Supplement`, followed by one line giving the words
@@ -510,13 +504,6 @@ pub fn run(
         Command::Migration { staged, action } => match action {
             None => commands::migration(manifest, staged, checker, extensions)
                 .map(|report| commands::render(&commands::Outcome::Migration(report))),
-            Some(MigrationAction::Design { apply }) => {
-                if staged {
-                    return Err("migration design operates only on the working tree".into());
-                }
-                commands::migrate_design(manifest, checker, apply)
-                    .map(|report| commands::render(&commands::Outcome::Design(report)))
-            }
             Some(_) if staged => {
                 Err("migration registers operates only on the working tree".into())
             }

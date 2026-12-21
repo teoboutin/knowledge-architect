@@ -1,8 +1,6 @@
 # Check design: What is prose
 
-## What is prose `group:what-is-prose`
-
-### The checker's own source reads its string literals as data `##checker-source-literals-are-data`
+## The checker's own source reads its string literals as data `subject:checker-source-literals-are-data`
 
 Under the tool's own directories, which `design@check@checker-directories-are-compiled-in` gives
 the walk, a string literal is never prose. Its comments are prose like every other file's, and
@@ -46,11 +44,9 @@ goal ranks, is the owner's ranking. Reading no string literal anywhere would lea
 assertion messages in the tests of thaum's `thaum-testing` crate that cite a rule behind a marker
 and are checked today.
 
-**Relies on:**
+- `relies-on` `design@model@at-span-candidate-rule`
 
-- `design@model@at-span-candidate-rule`
-
-### The directories of the checker's own source are compiled in, never declared `##checker-directories-are-compiled-in`
+## The directories of the checker's own source are compiled in, never declared `subject:checker-directories-are-compiled-in`
 
 The walk reads every string literal under these directories as data, per
 `design@check@checker-source-literals-are-data`, so only these directories can be exempt from reading
@@ -82,13 +78,11 @@ it sits inside the tree being checked: a tree that sits inside it instead, such 
 crate keeps as a mock, is a foreign project and every literal in it is prose.
 
 
-**Relies on:**
+- `relies-on` `design@check@checker-source-literals-are-data`
+- `relies-on` `design@check@the-regime-has-no-opt-out`
+- `relies-on` `design@check@a-foreign-build-is-refused`
 
-- `design@check@checker-source-literals-are-data`
-- `design@check@the-regime-has-no-opt-out`
-- `design@check@a-foreign-build-is-refused`
-
-### A binary built from another checkout of the tool is refused before any command `##a-foreign-build-is-refused`
+## A binary built from another checkout of the tool is refused before any command `subject:a-foreign-build-is-refused`
 
 Two checkouts sharing one
 target directory leave the last build's binary for both, and cargo does not rebuild it for the
@@ -144,7 +138,7 @@ another relative path is refused. `klarch` does this in
 `path@testing@tests/binary.rs`; an extension binary does it in its own suite, because only it
 links its extension's library.
 
-### The manifest pins the checker's version, every binary that dispatches a command of the checker refuses to run over a project it does not satisfy, and a binary that dispatches none makes no call `##installed-binary-version-check`
+## The manifest pins the checker's version, every binary that dispatches a command of the checker refuses to run over a project it does not satisfy, and a binary that dispatches none makes no call `subject:installed-binary-version-check`
 
 Every manifest declares `[project] checker-version`: the exact version of the checker the project
 runs, which is the version of the `check` library whatever binary links it, or one of the two values
@@ -192,7 +186,7 @@ with the commit that gives every manifest the key, per
 since `[project]` denies unknown keys: it runs no command, so it cannot suggest a downgrade, but
 its message does not name the pin.
 
-### A checker version that is no version is accepted only where the running binary's build confirms it `##checked-sentinel-values`
+## A checker version that is no version is accepted only where the running binary's build confirms it `subject:checked-sentinel-values`
 
 Two values of `[project] checker-version` are not versions, for a project's own tests and for a
 tree the checker is built from:
@@ -220,6 +214,4 @@ layouts that confirmed a sentinel on a real project, a root that is an extension
 registry inside the tree, and closed each by its own rule; a third would argue for accepting the
 values everywhere again.
 
-**Relies on:**
-
-- `design@check@the-regime-has-no-opt-out`
+- `relies-on` `design@check@the-regime-has-no-opt-out`

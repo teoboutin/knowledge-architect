@@ -1,8 +1,6 @@
 # Model design: Anchors and Components
 
-## Anchors and Components `group:anchors-and-components`
-
-### Every Component carries a common minimum `##components-carry-the-same-documents`
+## Every Component carries a common minimum `subject:components-carry-the-same-documents`
 
 The components are the manifest's `[project]` list, per
 `design@model@nothing-of-a-project-is-compiled-in`: the project root, named by `project.name`, and
@@ -37,11 +35,9 @@ no worker is enabled.
 **A directory that carries outstanding state without being a component is a location**, per
 `design@model@anchors-are-components-and-locations`.
 
-**Relies on:**
+- `relies-on` `design@model@nothing-of-a-project-is-compiled-in`
 
-- `design@model@nothing-of-a-project-is-compiled-in`
-
-### An anchor is a component or a location, and a location carries the registers it declares or the tool gives it `##anchors-are-components-and-locations`
+## An anchor is a component or a location, and a location carries the registers it declares or the tool gives it `subject:anchors-are-components-and-locations`
 
 Both carry registers. Every anchor is a named directory and a path anchor under
 `design@model@every-path-names-its-anchor`, except the plan anchors the tool constructs, below,
@@ -91,11 +87,9 @@ alone would give a commit the working tree's plans and judge its message against
 never held. `manifest::collides` does not judge them, because a register's home places them; the
 name check is their collision check, and it is a phase-2 finding.
 
-**Relies on:**
+- `relies-on` `design@model@an-entity-belongs-to-its-anchor`
 
-- `design@model@an-entity-belongs-to-its-anchor`
-
-### No two anchors give one path two meanings: an anchor sits inside another's directory, never at its path or comparable with one of its register homes `##anchor-collisions-refused`
+## No two anchors give one path two meanings: an anchor sits inside another's directory, never at its path or comparable with one of its register homes `subject:anchor-collisions-refused`
 
 A location inside a component is the ordinary case, and the deepest anchor wins, so a document
 under a location belongs to it and not to the component holding it. Four declarations take that rule away. Each is a complaint of the manifest's
@@ -122,7 +116,7 @@ register's home can be a compiled document. Outside those shapes two anchors' ho
 overlapping homes put one anchor's directory on the path to the other's home, which is one of the
 shapes above.
 
-### No anchor wears a kind's name `##kind-names-refused-as-anchors`
+## No anchor wears a kind's name `subject:kind-names-refused-as-anchors`
 
 A reference's head is read as a kind before it is read as an anchor, so an anchor named `design`, `path` or `skill` would be shadowed there, and the old form
 written with it would be misread. Every kind's name, the harness kinds' whatever the harness and
@@ -130,7 +124,7 @@ every declared register's included, is refused for a Component, a location, the 
 plan. See `design@model@a-placed-name-reads-as-nothing-else` for plans.
 The decision stands on that shadowing, which reaches every kind.
 
-### No two anchors the manifest resolves share a name `##anchor-names-unique`
+## No two anchors the manifest resolves share a name `subject:anchor-names-unique`
 
 A reference names its anchor by one word, so two anchors of one name would make every reference to
 either name both, and `design@check@meaning-of-a-pass` asks that each resolve. The resolution of
@@ -144,7 +138,7 @@ or not named specifically enough, which is bad practice; the session concludes t
 would serve no project the workflow leads to. Plan anchors are read
 off the tree later, and this head says nothing of them.
 
-### A Component carries every register the workflow needs, and any register the project attaches to it `##a-component-carries-what-a-project-attaches`
+## A Component carries every register the workflow needs, and any register the project attaches to it `subject:a-component-carries-what-a-project-attaches`
 
 Every Component carries the component registers, the built-in ones and those declared with
 `scope = "component"`, which the workflow needs in every Component, per
@@ -179,7 +173,7 @@ declaration. Component declarations in `[project] components` have their
 own tables for paths and purposes. Putting attachments there would
 scatter a register's scope across those tables.
 
-### A name the tree places as an anchor reads as no kind's name, no declared anchor's and no other placed anchor's `##a-placed-name-reads-as-nothing-else`
+## A name the tree places as an anchor reads as no kind's name, no declared anchor's and no other placed anchor's `subject:a-placed-name-reads-as-nothing-else`
 
 A plan name appears both as the identifier in a plan citation and as
 the anchor of its named items. Reject a name that already identifies

@@ -158,7 +158,7 @@ fn a_committed_symlink_is_one_phase_two_finding_in_commits() {
     let history = History::new("commit-symlink");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
-    link_file("design.md", history.dir.join("docs/link.md"));
+    link_file("goals.md", history.dir.join("docs/link.md"));
     let sha = history.commit("A symlink is added\n");
     let outcome = judged(&history, &base);
     assert_eq!(
@@ -209,7 +209,7 @@ fn tiny_project_of_two_changelog_crates(history: &History) {
     for (rel, text) in [
         ("lib/README.md", "# lib\n\nThe library crate.\n".to_string()),
         (
-            "lib/docs/design.md",
+            "lib/docs/design/README.md",
             "# lib — design\n\nNo decision recorded yet.\n".to_string(),
         ),
         (
@@ -858,7 +858,7 @@ fn a_last_commit_whose_tree_stops_before_the_last_phase_fails_and_its_message_is
     // reference would dangle; the message is right, and the tree is what is wrong.
     history.write_bytes(
         "docs/new.md",
-        b"# New\n\n### A new decision `##new-one`\n\ncaf\xe9\n",
+        b"# New\n\n## A new decision `subject:new-one`\n\ncaf\xe9\n",
     );
     let sha = history.commit("Adds `design@tiny@new-one`\n");
     let outcome = judged(&history, &base);

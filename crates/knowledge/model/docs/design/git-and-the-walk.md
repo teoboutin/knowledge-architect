@@ -1,8 +1,6 @@
 # Model design: The walk
 
-## The walk `group:the-walk`
-
-### The walk is git's listing, from which no ignore rule can take a tracked file `##git-supplies-the-walk`
+## The walk is git's listing, from which no ignore rule can take a tracked file `subject:git-supplies-the-walk`
 
 The walked set is git's listing from the manifest's directory, `git ls-files --cached --others
 --exclude-standard`, with `[walk] skip-dirs`, `skip-files` and `exclude` applied after it, and the
@@ -50,11 +48,9 @@ can expose a discrepancy even when neither checkout reports a finding.
 Check each clone's exclude file as well. See
 `issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes`.
 
-**Relies on:**
+- `relies-on` `assumption@git-development`
 
-- `assumption@git-development`
-
-### Every path the manifest declares is checkable: a generated path leaves the walk by construction, never by a declared row `##every-declared-path-is-checkable`
+## Every path the manifest declares is checkable: a generated path leaves the walk by construction, never by a declared row `subject:every-declared-path-is-checkable`
 
 No generated path is declared by a `[walk]` row: `target` and /.knowledge-architect/worktrees/ are
 covered by the ignore rules, which the walk of `design@model@git-supplies-the-walk` reads, so no row
@@ -79,11 +75,9 @@ at it inherits nothing from the key, and one that opens with the generated heade
 `design@check@generated-header-at-an-unassembled-path`. Every other path in the manifest is one git
 lists, and `tree` asserts each one exists.
 
-**Relies on:**
+- `relies-on` `design@model@git-supplies-the-walk`
 
-- `design@model@git-supplies-the-walk`
-
-### A declared path is spelled the way git lists it: a `.` and an empty segment are dropped, a `..` segment and a leading `/` refused `##declared-path-spelled-as-git-lists-it`
+## A declared path is spelled the way git lists it: a `.` and an empty segment are dropped, a `..` segment and a leading `/` refused `subject:declared-path-spelled-as-git-lists-it`
 
 A path the manifest declares holds no `.` segment, no empty segment, no `..` segment and no leading
 `/`, the way git lists a path in the walk of `design@model@git-supplies-the-walk`. A `.` segment and
@@ -96,11 +90,9 @@ writer for a respelling that changes nothing the row names. A row holding `..` o
 absolute path is refused as a finding and acted on by nothing, because what it names depends on
 where the manifest sits rather than on the tree.
 
-**Relies on:**
+- `relies-on` `design@model@git-supplies-the-walk`
 
-- `design@model@git-supplies-the-walk`
-
-### A glob of `[walk.citation-free]` at the level `all` is matched against the walked files, and one at the level `entries` also against historical installed copies `##citation-free-globs`
+## A glob of `[walk.citation-free]` at the level `all` is matched against the walked files, and one at the level `entries` also against historical installed copies `subject:citation-free-globs`
 
 The table holds two lists of globs, `all` and `entries`; what a file at each level may hold, and
 the findings on what it holds, are `design@check@citation-free-paths`, the rules a glob is
@@ -116,11 +108,9 @@ neither set, so no glob matches it: its findings are its sources'. The resolved 
 `Manifest::citation_free`, and the library's `declared` module names `CitationFree`, `Glob` and
 `Level`.
 
-**Relies on:**
+- `relies-on` `design@check@installed-copies-read-at-the-level-entries`
 
-- `design@check@installed-copies-read-at-the-level-entries`
-
-### A glob of `[walk.citation-free]` that matches nothing a level reads is a phase-2 finding at the manifest `##citation-free-glob-matches-nothing`
+## A glob of `[walk.citation-free]` that matches nothing a level reads is a phase-2 finding at the manifest `subject:citation-free-glob-matches-nothing`
 
 **A glob is checkable, as every other declaration of the walk is**, per
 `design@model@every-declared-path-is-checkable`. A glob of `all` that matches no walked file, and one of
@@ -138,11 +128,9 @@ that matches nothing: a finding at the glob would send the writer to delete a co
 The rival, a glob that matches nothing passing in silence, is the dead row that
 `design@model@every-declared-path-is-checkable` refuses for every declared path.
 
-**Relies on:**
+- `relies-on` `design@model@every-declared-path-is-checkable`
 
-- `design@model@every-declared-path-is-checkable`
-
-### A walked file that a glob of each level of `[walk.citation-free]` matches is a phase-2 finding at the file `##citation-free-levels-overlap`
+## A walked file that a glob of each level of `[walk.citation-free]` matches is a phase-2 finding at the file `subject:citation-free-levels-overlap`
 
 The two levels admit different spans, so a declaration that puts one file under both says two
 things of it, and no precedence between them is what the manifest declared: the rival, `all`
@@ -152,11 +140,9 @@ walked paths. `CitationFree::level` answers `all` for such a file, the stricter 
 span that parses as a reference is a finding, per `design@check@citation-free-paths`, so a caller
 that reads the file past the phase-2 finding reports every span that either level reports.
 
-**Relies on:**
+- `relies-on` `design@check@citation-free-paths`
 
-- `design@check@citation-free-paths`
-
-### A glob of `[walk.citation-free]` is written in a dialect of three rules, and in no glob library's dialect `##citation-free-glob-dialect`
+## A glob of `[walk.citation-free]` is written in a dialect of three rules, and in no glob library's dialect `subject:citation-free-glob-dialect`
 
 `*` matches any run of characters within one path segment, never a `/`; a segment that is exactly
 `**` matches any number of whole segments, none included; and a glob ending with `/` names every
@@ -171,11 +157,9 @@ a later version must keep accepting, by the manifest test of
 `design@knowledge-architect@versioning-policy`. A dialect of three rules, written here, holds no
 spelling the project did not choose.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@versioning-policy`
 
-- `design@knowledge-architect@versioning-policy`
-
-### A glob of `[walk.citation-free]` holding a leading `/`, a `.`, a `..` or an empty segment is refused, where a `[walk]` path's `.` and empty segments are dropped `##citation-free-glob-spelling`
+## A glob of `[walk.citation-free]` holding a leading `/`, a `.`, a `..` or an empty segment is refused, where a `[walk]` path's `.` and empty segments are dropped `subject:citation-free-glob-spelling`
 
 A glob is compared with git's listing, which spells a path with no leading `/`, no `.` or `..`
 segment and no empty segment, so a glob spelled otherwise matches nothing git lists. Such a glob is
@@ -192,7 +176,7 @@ cover, so the writer, not the loader, spells it again. That argument is the empt
 segment is refused with it: one rule for every segment a glob must not spell, over a respelling the
 drop would spare, which no goal ranks: the session's ranking.
 
-### A symlink and a gitlink are read as no document, and each is a phase-2 finding naming it `##links-are-no-documents`
+## A symlink and a gitlink are read as no document, and each is a phase-2 finding naming it `subject:links-are-no-documents`
 
 Git records a symlink as mode `120000` and a submodule's gitlink as `160000`, in the index and in
 every commit's tree alike, so the listing classifies an entry by mode before either reader touches
@@ -204,7 +188,7 @@ into, so everything under it would be conformant by vacuum. A `skip-files` row k
 and an `exclude` row a submodule, as declared silences. What a submodule is to the project that
 holds it is an open question, `issue@check@a-submodule-is-a-project-of-its-own`.
 
-### A name holding a line break, or one Windows cannot create, is refused with a finding naming the file and the reason `##unportable-names-refused`
+## A name holding a line break, or one Windows cannot create, is refused with a finding naming the file and the reason `subject:unportable-names-refused`
 
 Two grounds, and the second covers more names than the first:
 
@@ -222,7 +206,7 @@ once with any line break escaped — `Finding` escapes a line break in the path 
 and in the statement it makes, so a reader taking the output by line meets one finding per line
 whatever route a name took to reach it. A project that means to keep such a file names it in `skip-files` or in an ignore rule.
 
-### A tracked file the ignore rules also cover is a phase-2 finding naming the file `##tracked-and-ignored-is-a-finding`
+## A tracked file the ignore rules also cover is a phase-2 finding naming the file `subject:tracked-and-ignored-is-a-finding`
 
 The two states contradict each other and the contradiction is otherwise silent: the walk reads the
 file, and `git check-ignore` skips what the index holds so a reference to it is asserted too — the
@@ -231,6 +215,4 @@ that judge what the tree holds against what the project declares. The run stops 
 every phase-2 finding, per `design@knowledge-architect@phases-gate-the-report`: the model holds a file the
 project says is out of it, so a finding computed from that model is unreliable.
 
-**Relies on:**
-
-- `design@knowledge-architect@phases-gate-the-report`
+- `relies-on` `design@knowledge-architect@phases-gate-the-report`

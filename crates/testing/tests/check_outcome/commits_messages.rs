@@ -216,6 +216,9 @@ fn a_message_naming_the_file_its_commit_deletes_by_a_bare_path_is_a_finding() {
     );
 }
 
+/// The one design area of a `tiny_project`.
+const RECORDED: &str = "docs/design/recorded.md";
+
 /// The claim: a message's lints on ids read its first parent's tree too, so a message that names
 /// in words the decision its commit deletes is reported, and one that names it in the commit
 /// before is reported too, against its own tree. Mutation checked: judging the message's lints
@@ -224,15 +227,17 @@ fn a_message_naming_the_file_its_commit_deletes_by_a_bare_path_is_a_finding() {
 fn a_message_naming_in_words_the_entry_its_commit_deletes_is_a_finding() {
     let history = History::new("commit-plain-id");
     tiny_project(&history, false);
-    let design = "# tiny — design\n\n### A decision this project records `##tiny-anchor`\n\n\
-                  It exists so that a message has something to name.\n";
+    let design = std::fs::read_to_string(history.dir.join(RECORDED)).expect("the design area");
     history.write(
-        "docs/design.md",
-        &format!("{design}\n### A decision a later commit removes `##gone-anchor`\n"),
+        RECORDED,
+        &format!(
+            "{design}\n## A decision a later commit removes `subject:gone-anchor`\n\n\
+             ### Why\n\nIt is there to leave.\n"
+        ),
     );
     let base = history.commit("The project is created\n");
     let named = history.commit("A subject line\n\nIt keeps the gone-anchor decision.\n");
-    history.write("docs/design.md", design);
+    history.write(RECORDED, &design);
     let sha = history.commit("The decision leaves\n\nIt removes the gone-anchor decision.\n");
     let outcome = commits_since(&history, &base);
     let plain = || outside_form("gone-anchor", IdForm::Plain, &["design@tiny@gone-anchor"]);
@@ -252,15 +257,17 @@ fn a_message_naming_in_words_the_entry_its_commit_deletes_is_a_finding() {
 fn a_message_naming_an_id_two_trees_define_apart_lists_both() {
     let history = History::new("commit-id-two-trees");
     tiny_project(&history, false);
-    let design = "# tiny — design\n\n### A decision this project records `##tiny-anchor`\n\n\
-                  It exists so that a message has something to name.\n";
+    let design = std::fs::read_to_string(history.dir.join(RECORDED)).expect("the design area");
     history.write(
-        "docs/design.md",
-        &format!("{design}\n### A second decision `##second-way`\n"),
+        RECORDED,
+        &format!(
+            "{design}\n## A second decision `subject:second-way`\n\n### Why\n\n\
+             It is there to be reversed.\n"
+        ),
     );
     let base = history.commit("The project is created\n");
     history.write(
-        "docs/design.md",
+        RECORDED,
         &format!("{design}It rejected `rejected@tiny@second-way`.\n"),
     );
     history.write(
@@ -333,20 +340,13 @@ fn a_lint_both_trees_raise_is_reported_once() {
     let history = History::new("commit-lint-once");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
-    let sha =
-        history.commit("A subject line\n\nIt reads `docs/design.md`.\nAnd `docs/design.md`.\n");
+    let sha = history.commit("A subject line\n\nIt reads `docs/goals.md`.\nAnd `docs/goals.md`.\n");
     let outcome = commits_since(&history, &base);
     assert_eq!(
         outcome.findings,
         [
-            reference(
-                unanchored("docs/design.md"),
-                message_line(&history, &sha, 3)
-            ),
-            reference(
-                unanchored("docs/design.md"),
-                message_line(&history, &sha, 4)
-            ),
+            reference(unanchored("docs/goals.md"), message_line(&history, &sha, 3)),
+            reference(unanchored("docs/goals.md"), message_line(&history, &sha, 4)),
         ]
     );
 }
@@ -381,14 +381,19 @@ fn a_message_s_ignored_spans_are_judged_in_each_tree_with_its_own_anchors() {
     history.write(".gitignore", "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\nbuild/\n");
     let base = history.commit("The project is created\n");
     let rename = || {
-        for rel in ["knowledge-architect.toml", "docs/tripwires.md"] {
+        for rel in [
+            "knowledge-architect.toml",
+            "docs/tripwires.md",
+            "docs/design/README.md",
+        ] {
             let text =
                 std::fs::read_to_string(history.dir.join(rel)).expect("a file of the project");
             history.write(
                 rel,
                 &text
                     .replace("name = \"tiny\"", "name = \"small\"")
-                    .replace("design@tiny@", "design@small@"),
+                    .replace("design@tiny@", "design@small@")
+                    .replace("design-area@tiny@", "design-area@small@"),
             );
         }
     };
@@ -417,7 +422,7 @@ fn a_message_span_git_refuses_to_ask_about_fails_its_commit_alone() {
     let history = History::new("commit-message-beyond-link");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
-    let sha = history.commit("A subject line\n\nIt is not `path@tiny@link/design.md`.\n");
+    let sha = history.commit("A subject line\n\nIt is not `path@tiny@link/goals.md`.\n");
     link_dir("docs", history.dir.join("link"));
     let outcome = commits_since(&history, &base);
     // The span names nothing in either tree too, which is a finding of its own.
@@ -514,17 +519,14 @@ fn a_lint_repeated_on_a_line_is_one_finding_per_occurrence_in_either_tree() {
     history.remove("scratch/notes.md");
     let sha = history.commit(
         "The notes leave\n\nIt deletes `scratch/notes.md` and `scratch/notes.md`.\n\
-         It keeps `docs/design.md` and `docs/design.md`.\n",
+         It keeps `docs/goals.md` and `docs/goals.md`.\n",
     );
     let outcome = commits_since(&history, &base);
     let deleted = reference(
         unanchored("scratch/notes.md"),
         message_line(&history, &sha, 3),
     );
-    let kept = reference(
-        unanchored("docs/design.md"),
-        message_line(&history, &sha, 4),
-    );
+    let kept = reference(unanchored("docs/goals.md"), message_line(&history, &sha, 4));
     assert_eq!(
         outcome.findings,
         [deleted.clone(), deleted, kept.clone(), kept]
@@ -592,7 +594,10 @@ fn a_message_naming_a_path_of_a_component_its_commit_removes_is_a_finding() {
             "part/README.md",
             "# part\n\nA Component a later commit removes.\n",
         ),
-        ("part/docs/design.md", "# part — design\n\nNo entry.\n"),
+        (
+            "part/docs/design/README.md",
+            "# part — design\n\nNo entry.\n",
+        ),
         (
             "part/docs/tripwires.md",
             "# Tripwires — part\n\nNo entry.\n",
@@ -637,22 +642,22 @@ fn a_bare_path_through_a_tracked_symlink_is_a_finding_and_not_an_error() {
     .expect("the manifest is rewritten");
     link_dir("docs", history.dir.join("lnk"));
     let base = history.commit("The project is created\n");
-    let sha = history.commit("A subject line\n\nIt reads `lnk/design.md`.\n");
+    let sha = history.commit("A subject line\n\nIt reads `lnk/goals.md`.\n");
     let outcome = commits_since(&history, &base);
     assert_eq!(
         outcome.findings,
         [reference(
-            unanchored("lnk/design.md"),
+            unanchored("lnk/goals.md"),
             message_line(&history, &sha, 3)
         )]
     );
-    history.write("notes.md", "# Notes\n\nSee `lnk/design.md`.\n");
+    history.write("notes.md", "# Notes\n\nSee `lnk/goals.md`.\n");
     let checked = runner::check(&history.dir, CheckMode::Working).expect("check runs");
     let judgement = checked.judgement().expect("a judgement");
     assert_eq!(
         judgement.report.findings,
         [reference(
-            unanchored("lnk/design.md"),
+            unanchored("lnk/goals.md"),
             Some(Source::file("notes.md".into(), Some(Region::line(3)))),
         )]
     );
@@ -849,8 +854,13 @@ fn a_reference_no_tree_defines_is_reported_though_the_two_refuse_it_differently(
     for (rel, text) in [
         ("other/README.md", "# other\n\nA second component.\n"),
         (
-            "other/docs/design.md",
-            "# other — design\n\n### It records one decision `##other-anchor`\n\nIt exists.\n",
+            "other/docs/design/README.md",
+            "# other — design\n\n- `design-area@other@recorded` — the one decision\n",
+        ),
+        (
+            "other/docs/design/recorded.md",
+            "# Recorded\n\n## It records one decision `subject:other-anchor`\n\n\
+             ### Why\n\nIt exists.\n",
         ),
         (
             "other/docs/tripwires.md",

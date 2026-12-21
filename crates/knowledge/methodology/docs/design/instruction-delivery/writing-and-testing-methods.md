@@ -1,0 +1,361 @@
+# Writing and testing methods
+
+## When does an author need help deciding what to teach? `subject:authoring-occasion`
+
+A project extending the handbook can publish a perfectly valid addition
+that tells agents to do something unnecessary. By the time the author
+looks up how to declare a fragment, the design discussion may already
+have made that choice. Make authoring a method discoverable from the
+task and from design. Keep the mechanics of editing and regenerating
+files available separately. A reviewer judging a reusable brief
+needs the same distinctions even if it lives outside the handbook.
+The method commissioning an individual assignment gives criteria
+for that task. See `design@methodology@method-occasions` for the
+difference in scope.
+
+A managed reviewer can start with a role and an assignment alone.
+An earlier comparison of the authoring and audit instructions found
+that a rule based on predicted behaviour could be admitted by an author
+while an auditor encountering the same need first would open an issue.
+The old skill gave both a common standard. Its value survives a change
+in what evidence we accept. An audit or retrospective proposing a
+change needs the same authoring method as the person editing the file.
+
+Give the reviewer the authoring method and the delivered text.
+See `design@methodology@independent-judgement` for what to keep
+separate while that reviewer forms a judgement.
+
+### What can look like a harmless transfer?
+
+A release procedure may require checking a version. The author still
+has to decide who needs instructions about that check. A tool might
+already reject the wrong version. A reviewer might need to know why
+the version matters without having to repeat a check. Apply the same
+standard to shared instructions and project additions. Compare what
+the intended reader receives using the distinctions in
+`design@knowledge@learning-from-our-own-use`.
+
+## Preserve the reason for an instruction when its effect is hard to see `subject:instruction-rationale`
+
+### What an editor can recover
+
+A successful instruction can remove the very observations that would
+explain why it exists. An editor may see a run of successful sessions
+and find the warning unnecessary. An instruction deliberately left out
+leaves even less evidence that anyone considered the problem.
+
+| What we want to recover | Software implementation | Agent methodology |
+| --- | --- | --- |
+| What the solution does | Inspect the code and execute it | Read the instructions and observe sessions |
+| What problem motivated it | Sometimes apparent from implementation and tests | Frequently invisible in the resulting instructions |
+| Why it takes this particular shape | Sometimes recoverable from technical constraints | Often depends on accumulated experience with agents |
+| What happens if we remove it | Potentially demonstrated through tests | May require numerous real sessions before the consequences surface |
+| Why an alternative was abandoned | Sometimes recoverable through experiments | Previous experience can be expensive or impossible to reproduce |
+
+These are tendencies. A workaround in code can be just as opaque. When
+applying `design@methodology@recognise-valuable-knowledge`, ask what the
+next editor would have to establish again in this domain. Even one
+apparently redundant phrase can carry a distinction learned over many
+iterations.
+
+### Why a test for the words can miss the loss
+
+The owner highlighted an asymmetry. A change to tested code can
+expose a broken expectation immediately. Dropping a qualification
+from an instruction can leave generation and every test green.
+The consequences may surface only in a later session. That gives
+particular value to comments pointing to the purpose of the wording,
+even for a phrase that looks easy to rewrite.
+
+The owner anticipated that agents might propose pinning the wording
+in tests. Their objection was that updating an expected string adds
+little difficulty to an ill-considered removal while burdening every
+justified rewrite.
+
+Even checking the sentence in the intended chapter can miss a new
+exception elsewhere. For example, an exemption for fixes suggested
+by a reviewer could defeat the instruction to investigate repairs
+during review. The contributor acting on the finding now has two
+conflicting directions. See `design@knowledge@shared-premises` for
+a similar limitation of checking quotations.
+
+Test mechanical behaviour where the text is evidence for it.
+For example, the assembly test in
+`path@methodology@src/handbook/tests.rs` looks for words supplied by
+a fixture to check that a fragment reached the assembled destination.
+To judge a change of meaning, take the situation that motivated the
+instruction and read what the intended participant would now receive.
+
+### What to leave for whom
+
+Give the reader the explanation needed to apply the method. Leave a
+`%%` comment beside wording whose local purpose an editor might miss.
+For example, the introduction names repairs during review because finding
+a defect can look like settling its remedy. An editor shortening the
+sentence might reasonably think “any change” already covers that case.
+
+Use source comments to point from a passage to the design that governs
+it. A maintainer can start at the sentence under discussion and follow
+the checked citation straight to the argument. Going the other way,
+someone reconsidering the design can find affected passages through
+incoming references. Place the pointer where its scope is clear. One
+can serve a section whose paragraphs address the same problem.
+
+Keep the wider problem and reasoning in the design register when they
+should survive replacement of the wording or the whole method. A comment
+can disappear with the very passage being reconsidered. Here the wider
+question is how to recognise the need for design before judging scope,
+covered by `design@methodology@recognise-design-work`.
+
+Distinguish observations of what happened under particular instructions,
+our explanation of how those instructions might have contributed, and
+the engineering judgement behind the response and its accepted costs.
+A plausible mechanism can guide a choice while remaining uncertain.
+Preserve that uncertainty when revisiting the choice.
+
+## How can a reader construct a result they can already recognise? `subject:teaching-a-method`
+
+A reviewer can point out that a test requires running an expensive
+process. Telling the implementer to make the decision logic testable
+may leave them exactly where they started. They can see the problem
+without knowing how to separate the decision from the effect.
+
+### Give the reader an operation to try
+
+Start from what the intended reader can reasonably know. A developer
+may understand the programming language and still need a suggestion
+for a different representation. Treating the requested operation as
+data gives them a design they can try. Feeding a failure back to
+the decision logic gives them a way to examine the result.
+
+The same problem arises when an author asks an investigator to verify
+a premise without indicating which observations could distinguish the
+credible explanations. A judgement may need the considerations that
+change the answer. A creative task may need a way to generate an
+alternative. Teaching a way forward can broaden the choices available
+to the reader while leaving the decision to them.
+
+### Which distinctions need to travel with the method?
+
+Keep the contrasts between a desired outcome, a criterion, a warning,
+a method and an example together in the authoring method. A reader
+deciding whether an instruction gives enough help needs to see how
+all five could describe the same problem. The comparison across kinds
+of work then helps the author apply the lesson beyond code design.
+These examples illustrate how to help. Requiring all five elements in
+each instruction would create a new writing procedure even for a
+reader who needs only the name of a command.
+
+Keep the presentation examples available both here and in the working
+prose reference through a shared fragment. Someone drafting a review
+report needs no introduction to maintaining agent configuration.
+Someone writing a method needs the relationship between grouping and
+applicability directly, as explained in
+`design@knowledge@presentation-and-meaning`.
+
+### Can the reader diagnose the failure in the example?
+
+Try the failure the instruction is meant to explain. In handbook
+generation, a missing edit can survive a check of the source declaration.
+A declared fragment can have no page that includes it. Editing a
+published page directly can lose the edit during the very operation
+intended to verify it. Put that warning before generation and follow
+the text through inclusion to the page the reader receives.
+
+### What might a reader generalise from an example?
+
+An author who illustrates light verification with a catalogue entry
+knows that only a label changed. A reader can infer that all catalogue
+edits deserve light verification. A detection limit in the same row
+can change the interpretation of measurements without changing the
+displayed catalogue at all. See `design@methodology@testing-sensitivity`.
+
+Varying the consequence while keeping the edit similar reveals what
+the example left implicit. Moving the reasoning to a different setting
+tests whether the reader could recognise it without the original cue.
+These comparisons help the author choose what to explain. Publishing
+every trial increases reading cost and can suggest a closed list of
+solutions. A familiar operation may need only its deciding condition.
+
+A worked case earns space when a difficult distinction or construction
+would otherwise remain obscure. A reader who recognises the setting
+may also carry forward a premise the author has silently changed.
+Examine the relationship between passages before deciding which to keep.
+
+| What returns? | What a reader can reasonably infer | How to examine it |
+| --- | --- | --- |
+| One continuing case | Earlier facts and choices still hold. | Follow them through the later passage. Explain what changed if the conclusion now differs. |
+| A familiar setting | A familiar detail might still determine the answer. | Supply the deciding premise locally. Someone examining an imported copy may still need to find out what the original export contained. |
+| The same lesson | There is a further difficulty to work through. | Try removing the illustration. What would the reader have to work out that the first encounter left unexplained? |
+
+The difference matters when a repeated solution starts to look like
+a general obligation. A project migrating its own documents can decide
+to repair them by hand. A team shipping a file writer to people who
+install readers separately may need a transition period. Presenting the
+second situation as the next step of the first gives the local project
+a compatibility problem it may never face.
+
+### When repairs to examples keep recurring `tag:warning`
+
+A case can teach its author something worth keeping even when publishing
+the case adds little for the reader. Each published example also commits
+us to keeping its facts correct and making clear where its conclusion
+applies. An invented setting leaves room for indefinitely many extra
+conditions that would change the answer.
+
+Watch for successive reviews spending more effort qualifying examples
+while the teaching stays the same. Reconsider how often we use examples
+across the handbook if that pattern recurs. Try giving the deciding
+condition directly. Keep the worked case with the design or investigation
+when it explains how we learnt the lesson.
+
+Ask whether the objection changes what a reader could reasonably do
+in the situation described. A short list of review assignments can
+look complete and silently excuse transcript review for a small change.
+Restore the governing condition there. If the objection needs a new
+premise outside the stated scope, extending the story to cover it can
+obscure the very distinction the reader needs.
+
+### How can an author practise leaving a choice open?
+
+Give the author a draft to edit. An instruction to match an earlier
+calculation can quietly turn a suggested verification technique into
+a promise to reproduce errors. Show how to separate the commitment,
+the choice of technique and the question the project has yet to
+settle. Then change the commitment and show how that affects the
+wording. See `design@knowledge@precision-and-discretion`.
+
+The point of the example is the change an author makes to the text.
+An implementer confronting the error needs different help, such as
+how to find an independent oracle. Sharing the distinction between
+activities does not by itself justify sharing the whole passage.
+
+## How should authors decide what to teach? `subject:instruction-admission`
+
+An author can respond to every omission with another reminder. An
+auditor trying to control growth can remove explanations because they
+contribute no additional step. Both can leave a reader less able to
+make the next decision. Give authors and reviewers the same questions
+about need, contribution and delivery from
+`design@knowledge@value-of-guidance`. Use them to examine a choice
+in context. Asking for an answer per clause would split contributions
+that depend on each other and demand paperwork even for a routine edit.
+Admission here means deciding what to offer, where and with what force.
+
+### What can explain a missing action?
+
+A design subject left unchanged may still be accurate. Establish the
+consequence first. Where something important was lost, follow what the
+reader received before changing the instructions.
+
+| Possible gap | Why the distinction changes the response |
+| --- | --- |
+| Knowledge | Someone unaware of a constraint needs the fact or a way to find it. |
+| Activation | Someone familiar with the constraint may miss the occasion to apply it. Help them recognise the situation in time. |
+| Interpretation | Someone who read the passage and acted can still have understood a different obligation. Show how the readings diverge. |
+| Capability | Someone who understands the obligation may need a technique or a tool to fulfil it. |
+| Conformance | Someone who understood and could act may still omit the action. Look for competing demands or an opportunity to simplify the work. |
+
+Trace delivery first. A rule absent from a worker's brief cannot be
+clarified for that worker by rewriting the dispatcher's method alone.
+When the words do arrive, the arrangement itself can suggest a different
+reading, as in `design@knowledge@presentation-and-meaning`.
+
+One omission can fit several explanations. The authoring method uses
+one running example so a reader can compare them without changing the
+observed result. An additional reminder can worsen the competition for
+attention. A tool that exposes dependencies can remove the need to
+reconstruct them, even when the instructions were clear.
+
+A reminder can help when the occasion is hard to notice and the reader
+will encounter the reminder at that moment. Verify the premise. In one
+intake nine of ten reports from this repository for work begun after
+a restatement still reported a lapse in checking commit messages. See
+`issue@methodology@the-claim-check-of-a-commit-message-is-read-at-the-start-and-needed-at-each-commit`.
+Those reports give reason to question the sufficiency of restatement.
+They cannot establish which readers saw it or how often sessions in
+general miss the check.
+
+### What justifies intervening before an incident?
+
+A module move can make a symbol reachable by more callers while leaving
+the build green. That mechanism can justify teaching someone to check
+reachability without claiming that anyone has broken it. A technique
+for constructing an independent test oracle can be useful even to a
+team whose current tests are effective. Waiting for a failure would
+withhold an engineering opportunity. Claims about actual improvements
+remain subject to `design@methodology@evidence-scope`. Teach extension authors to
+distinguish receiving an instruction, acting on it and improving the
+result. Each requires different evidence.
+
+Weigh the stated operating conditions, likelihood where known and
+consequences against the cost of the intervention. Include what could
+go wrong if readers follow the proposed rule. An imaginable mishap
+alone gives little reason to restrict the choices of every reader.
+
+The v0.12.0 agent-skills design on how installed text changes reports
+that 34 edits to one revision of designing-together produced ten
+interaction defects, nearly all between rules scripting one exchange.
+One skill gives a reason to examine interactions, not an estimate of
+their frequency elsewhere. When several rules prescribe responses to
+similar situations, try an occasion where two apply together. Could
+the reader satisfy both? Could one shared explanation of the choice
+replace several prescriptions?
+
+For a proposed caveat, try the ordinary reading without it. Would a
+competent reader see the danger in time? A build can hide a change
+in visibility. A successful cleanup can conceal an unintended deletion.
+The reason to explain a hidden consequence applies in either domain.
+A general warning about every possible mistake can obscure just the
+case the reader would miss.
+
+### Who applies the reasoning?
+
+Use the authoring method for shared and local guidance, including
+changes arising from audits, review or retrospective reports. A release
+step requiring a version check received opposing readings on whether a
+recorded decision settled the need for an instruction. Exempting a
+recorded step lets an author bypass the question that an auditor
+would ask of the same words. Respect the decision. Separately establish
+who needs help carrying it out and whether a tool could provide the
+check directly.
+
+Compare what readers receive together before and after the change.
+Restating a standard in several methods can let their criteria diverge.
+See `design@methodology@partition-by-argument` for the different
+measurement criteria once given to an author and a reviewer.
+A shared source or a clear route to the standard can preserve agreement.
+Removing a duplicate from a worker brief can also remove the only copy
+that reaches the worker. Follow the actual route and try the example
+against the procedure available there. See
+`design@methodology@independent-judgement` for how a reviewer can
+challenge the author's case.
+
+## Match evidence to the claim `subject:evidence-scope`
+
+A project can change what its agents receive and observe a change in
+what they do. To decide whether to recommend that change elsewhere,
+separate three claims.
+
+| Claim | Useful evidence | Limit |
+| --- | --- | --- |
+| Harness behaviour | Probe a mechanism under controlled conditions. | Other configurations or versions can differ. |
+| Instruction following | Observe whether the agent takes the specified action. | One response establishes neither reliability nor quality. |
+| Engineering quality | Examine the consequences in real project work. | Other differences between projects can explain the result. |
+
+Keep the setup, event and limitations. A harness can list a tool the
+worker never uses. A worker can read an entire method and still reach
+a poor decision. Conversely a reviewer may find no defect because the
+change was sound. Counting findings alone would reward false alarms.
+
+### What can a trial establish?
+
+Judge work quality from real use. A synthetic assignment graded by its
+finished result depends both on how well the assignment represents
+real work and on the grading judgement. Repetition alone cannot repair
+an unrepresentative task. This restriction leaves room for deterministic
+tests of assembly, delivery and state transitions with invented input.
+Reasoned arguments, primary external sources and direct observations
+can support a change without a prior incident. Separate the predicted
+consequence from an observed one. Retain the evidence on which a lasting
+decision depends.

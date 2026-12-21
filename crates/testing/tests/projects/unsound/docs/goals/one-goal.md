@@ -1,4 +1,4 @@
-# dirhome — one goal
+# unsound — one goal
 
 ### A goal recorded in a subdocument `##dir-goal`
 

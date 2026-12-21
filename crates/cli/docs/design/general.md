@@ -1,10 +1,8 @@
-# Design
+# The commands
 
 How the command line is built, and why.
 
-## The commands `group:the-commands`
-
-### The commands are a library module, so a binary that registers extensions offers them unchanged `##the-commands-are-a-library-module`
+## The commands are a library module, so a binary that registers extensions offers them unchanged `subject:the-commands-are-a-library-module`
 
 The commands and the code that parses and dispatches them are a module of this crate's library rather than of its binary. A binary that registers extensions
 flattens the command enum into its own and adds the commands of its extensions beside them, so each command keeps one
@@ -34,17 +32,15 @@ dispatch changed. The host supplies its build inventory, extensions and
 the arguments preceding a klarch command in that executable. An alias
 used to invoke Cargo need not be available to a running binary.
 
-**Relies on:**
+- `relies-on` `design@check@declared-command`
 
-- `design@check@declared-command`
-
-### A binary hands `init` to `cli::init` before it locates a project `##init-is-handed-over-before-a-project-is-located`
+## A binary hands `init` to `cli::init` before it locates a project `subject:init-is-handed-over-before-a-project-is-located`
 
 `init` creates the project the other commands locate. Shared dispatch
 calls `cli::init` first. The ordinary `cli::run` path requires a manifest
 and would therefore refuse initialization where it is needed.
 
-### A binary hands `history` to `cli::history` where no manifest of the repository is found, before the refusals `##history-is-handed-over-where-no-manifest-of-the-repository-is-found`
+## A binary hands `history` to `cli::history` where no manifest of the repository is found, before the refusals `subject:history-is-handed-over-where-no-manifest-of-the-repository-is-found`
 
 Shared dispatch calls `cli::locate_typed` and hands `history` to
 `cli::history` where `cli::history_without_manifest` answers `true` for
@@ -64,13 +60,11 @@ generated files that
 refuse it with no manifest in every other binary, since each flattens the same command enum, per
 `design@cli@the-commands-are-a-library-module`.
 
-**Relies on:**
+- `relies-on` `design@check@installed-binary-version-check`
+- `relies-on` `design@cli@the-commands-are-a-library-module`
+- `relies-on` `design@history@every-command-refuses-the-index-file-variable-at-the-entry`
 
-- `design@check@installed-binary-version-check`
-- `design@cli@the-commands-are-a-library-module`
-- `design@history@every-command-refuses-the-index-file-variable-at-the-entry`
-
-### A manifest whose root lies above the git work tree's top level is no manifest of the repository for `history` `##a-manifest-above-the-work-tree-is-another-repository-s`
+## A manifest whose root lies above the git work tree's top level is no manifest of the repository for `history` `subject:a-manifest-above-the-work-tree-is-another-repository-s`
 
 `cli::history_without_manifest` counts a manifest for `history` only where its root lies in the git work tree of the
 working directory, at or below its top level; one above it is another repository's, such as the project that holds a
@@ -81,7 +75,7 @@ a ref of the manifest's own repository, and the pin guards the outer project's r
 repository holds. The rival, any manifest found governs, reads in the inner repository a base that names a ref of
 another repository, and refuses its commands for a pin of records it does not hold.
 
-### The typed forms of the search for the manifest sit beside `Manifest::find` and `cli::locate`, which keep their signatures `##typed-forms-beside-find-and-locate`
+## The typed forms of the search for the manifest sit beside `Manifest::find` and `cli::locate`, which keep their signatures `subject:typed-forms-beside-find-and-locate`
 
 The typed forms `Manifest::find_typed`, `FindError` and `cli::locate_typed` sit beside `Manifest::find` and
 `cli::locate`, which keep their signatures, and tell no manifest, `NotFound`, from a manifest found but unreadable or a
@@ -90,7 +84,7 @@ file at each site could disagree with the one `Manifest::find` makes. The rival,
 `FindError`, breaks the build of every extension binary whose `cli::locate().and_then(...)` closure answers a `String`
 error.
 
-### A command of klarch is parsed in this crate, and its logic takes a domain's types `##command-parsing-home`
+## A command of klarch is parsed in this crate, and its logic takes a domain's types `subject:command-parsing-home`
 
 This crate is the nearest the binaries among those every binary offering these commands depends on, per
 development guidance, as `klarch` and an extension's own binary both depend on it,
@@ -102,7 +96,7 @@ The
 nearest rival, each domain crate parsing its own commands, flattened by this crate, puts clap's types in each crate's interface. The cost accepted: each new command touches two crates. `gates` and `mutate` keep that shape, since
 the binary that offers them is each project's own maintenance binary, which no shared crate sits above.
 
-### Every command's arguments are declared through clap, and every binary tests its declaration `##arguments-parse-through-clap`
+## Every command's arguments are declared through clap, and every binary tests its declaration `subject:arguments-parse-through-clap`
 
 When clap already refuses an input, a binary test cannot exercise the same
 refusal inside the tool. Call that check in process or supply the value
@@ -122,11 +116,9 @@ declaration (`conflicts_with`, `requires`, `ArgGroup`) that a test checks as a w
 an unknown argument is refused. A declaration is checked only by such a test: clap finds a
 malformed one at the first invocation that reaches it, not at build time.
 
-**Relies on:**
+- `relies-on` `design@cli@the-commands-are-a-library-module`
 
-- `design@cli@the-commands-are-a-library-module`
-
-### A refusal by arguments is tested by one argument a command does not declare, over every command, and no test is built to detect every breach `##a-refusal-by-arguments-is-tested-by-one-undeclared-argument`
+## A refusal by arguments is tested by one argument a command does not declare, over every command, and no test is built to detect every breach `subject:a-refusal-by-arguments-is-tested-by-one-undeclared-argument`
 
 Tests in `path@testing@tests/binary.rs` show the rule of `design@cli@a-refusal-by-arguments-writes-nothing`
 on the commands they give it to, an argument a command does not declare over every command the
@@ -134,11 +126,9 @@ declaration holds. No test is built to detect every breach: one undeclared argum
 mechanical test that detects any breach, the owner ranking the effort such a test costs above what it
 would detect, which no goal ranks.
 
-**Relies on:**
+- `relies-on` `design@cli@a-refusal-by-arguments-writes-nothing`
 
-- `design@cli@a-refusal-by-arguments-writes-nothing`
-
-### Return the same view to a resuming reader `##grounding-pages`
+## Return the same view to a resuming reader `subject:grounding-pages`
 
 An MCP response may exceed the client's context budget. Preserve the last
 operation result and the last journal result separately for the connection.
@@ -148,7 +138,7 @@ since the first call. Repeating an action just to get its next page could
 launch additional paid workers. If the connection is lost, locate the
 operation and inspect it again.
 
-### Use one request and response across CLI and MCP `##workflow-interface`
+## Use one request and response across CLI and MCP `subject:workflow-interface`
 
 Expose tasks through clap and [MCP tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
 Use explicit purpose, assignments and provider selections. Neither client
@@ -167,11 +157,9 @@ and diagnostics on stderr. A disconnect can lose delivery after dispatch.
 Use `operation list` and `operation show` after losing a response.
 A disconnect or cancellation notification cannot prove absence.
 
-**Relies on:**
+- `relies-on` `design@cli@grounding-pages`
 
-- `design@cli@grounding-pages`
-
-### Dispatch from the invoking build `##operation-host`
+## Dispatch from the invoking build `subject:operation-host`
 
 On Linux each process starts its immediate successor through
 `/proc/self/exe` with the embedding program's command prefix. A path
@@ -195,7 +183,7 @@ and offer a fingerprint over the resolved jobs, including their input
 digests. A caller can require that fingerprint at launch when the
 selection must stay fixed, or submit the current selection directly.
 
-#### Which evidence can the investigator use?
+### Which evidence can the investigator use?
 
 An investigator reconstructing a decision may need the owner's actual
 words. Another investigator forming an independent judgement of the
@@ -218,7 +206,7 @@ after the preview. Keep those initial boundaries across follow-ups.
 The worker can explicitly request newer evidence where appropriate.
 See `design@orchestration@coordinator-recovery` for delivery.
 
-### Name a worker's cost and access on every route that can launch one `##launching-routes-say-so`
+## Name a worker's cost and access on every route that can launch one `subject:launching-routes-say-so`
 
 The help of `operation start`,
 `operation continue` and `operation recover` and the descriptions of
@@ -237,13 +225,11 @@ since the first take or eligible prune after an upgrade can discard old
 work immediately. One constant appends the notice to the launching tools,
 and a test compares both surfaces with an independently written list.
 
-**Relies on:**
+- `relies-on` `design@cli@workflow-interface`
+- `relies-on` `design@methodology@routine-tool-permissions`
+- `relies-on` `design@methodology@worker-lifetime-delivery`
 
-- `design@cli@workflow-interface`
-- `design@methodology@routine-tool-permissions`
-- `design@methodology@worker-lifetime-delivery`
-
-### Revalidate a live server before each operation `##server-binding`
+## Revalidate a live server before each operation `subject:server-binding`
 
 A binary forwards its complete library, package, checker and extension
 inventory to the MCP entry point. The ordinary command runner lacks the
@@ -264,12 +250,10 @@ but detects a rebuild with the same package version and path. Source
 changes awaiting a rebuild are outside this guarantee. A host that
 locks the executable may require stopping the server before rebuilding.
 
-**Relies on:**
+- `relies-on` `design@check@a-foreign-build-is-refused`
+- `relies-on` `design@check@installed-binary-version-check`
 
-- `design@check@a-foreign-build-is-refused`
-- `design@check@installed-binary-version-check`
-
-### Distinguish a negative answer from a command or output failure `##exit-code-ladder`
+## Distinguish a negative answer from a command or output failure `subject:exit-code-ladder`
 
 | code | meaning |
 | ---- | ---------------------------------------------------------------------- |
@@ -300,7 +284,7 @@ clap supplies 2 for a parse failure, per `design@cli@arguments-parse-through-cla
 the boundary costs nothing at the parse. What the ladder costs is that a command routes its own
 unreadable-input errors to 2 rather than to the code it uses for a negative answer.
 
-### An invocation of a command of `cli::Command` that its arguments refuse writes nothing `##a-refusal-by-arguments-writes-nothing`
+## An invocation of a command of `cli::Command` that its arguments refuse writes nothing `subject:a-refusal-by-arguments-writes-nothing`
 
 An invocation is refused by its arguments when it gives an argument the command does not declare, omits one the
 command requires, gives a value the argument's declaration does not accept, or gives a combination the command does

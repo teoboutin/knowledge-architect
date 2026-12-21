@@ -150,17 +150,14 @@ pub mod listing {
 /// The entity table, the anchors, and the records over them.
 pub mod table {
     pub use crate::design::{
-        DeclarationKind, DesignArea, DesignDeclaration, DesignGroup, DesignHeading, DesignRegister,
-        DesignSubject, DesignTag,
+        DeclarationKind, DesignDeclaration, DesignHeading, DesignSubject, DesignTag,
     };
     pub use crate::entity::{
         candidate, is_anchor_name, is_entity_id, is_entry_id, is_reserved_anchor, spelled, Anchor,
         Anchors, Candidate, Constructed, Entities, Home, Kind, Resolution, Site, EVERY_ANCHOR,
         INSTRUCTIONS_KIND, REGISTER_KIND,
     };
-    pub use crate::foundations::{
-        Applicability, FoundationEntry, FoundationKind, ScopeProblem, ScopeReason,
-    };
+    pub use crate::foundations::{Foundations, NOTICE as FOUNDATIONS_NOTICE};
     pub use crate::inventory::{InventoryEntry, RegisterInventory};
     pub use crate::model::DumpRow;
     pub use crate::records::{
@@ -169,10 +166,7 @@ pub mod table {
         Supplement, APPLIES_TO_LABEL, RELIES_ON_LABEL, RETIRED_CONSTRAINS_LABEL,
         SUPPLEMENT_SECTION,
     };
-    pub use crate::reliance::{
-        direct_reliances, reliance, DirectReliance, DirectReliances, RelianceItem, RelianceList,
-        RelianceProblem, RelianceReason,
-    };
+    pub use crate::reliance::{DirectReliance, DirectReliances, RelianceProblem, RelianceReason};
     pub use crate::subjects::{
         Area, AreaContents, CustomSubject, Explanations, GroundingAnnotation, GroundingSubject,
         Landmark, Opening, StructureProblem, Subject, SubjectInspection, SubjectRegister,

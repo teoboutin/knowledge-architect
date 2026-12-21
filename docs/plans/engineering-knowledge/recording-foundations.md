@@ -105,7 +105,7 @@ declared applications, which are scattered across the tree. Reconsider
 the extra generated changes and potential conflicts if that reading
 proves of little use.
 
-Keep the current files of `register@principle` and `register@assumption` as generated views.
+Keep the current files of the former principle register and the former assumption register as generated views.
 Group by originating component and area, keeping authored order within
 each area. Include the [incoming reliance information](recording-reliance.md).
 Put a short visible notice at the top directing edits to the source
@@ -200,8 +200,8 @@ retiring the old source.
 The first trial placed three passages in
 `design@knowledge@preserving-understanding` and
 `design@knowledge@design-subjects`. The current registers still supply
-`assumption@no-prior-context`, `principle@preserve-knowledge-for-future-decisions`
-and `principle@recover-the-problem` until the reader changes.
+`assumption@no-prior-context`, the former principle *preserve-knowledge-for-future-decisions*
+and the former principle *recover-the-problem* until the reader changes.
 Preserve the distinction between loss and repeated acquisition in the
 first subject, together with the issue tracker example, version context
 and separate use of historical evidence. The second already explains
@@ -286,22 +286,22 @@ actually implements. Choose where to anchor the register separately.
 
 #### Teach through the shared methodology
 
-Q1243–1246 moved `principle@tools-and-judgement` into this group.
+Q1243–1246 moved the former principle *tools-and-judgement* into this group.
 See [the second trial](recording-tools.md) for what Design and
 Implement teach and which additional local principle remains.
 
 | Existing principle | What to keep or repair before retiring the local instruction |
 | --- | --- |
-| `principle@judge-design-and-timing-separately` | Design already separates merit from timing. Keep prior commitments distinct from the mere fact of earlier approval. |
-| `principle@judge-failures-in-context` | Implementation and correctness review discuss intended use. Give designers and reviewers the distinction between an unusual valid input, an unsupported condition and a guarantee that holds independently of expected use. |
-| `principle@scope-of-a-decision` | Design separates purpose, preference and premise. Make sure a proposed interpretation followed by silence cannot become an owner ruling. |
-| `principle@preserve-knowledge-for-future-decisions` | Recording covers omission and actual grounds. Teach the repeated cost of successful recovery and how an author can reveal different consequences of two plausible reasons. |
-| `principle@recover-the-problem` | Design asks for the purpose and recording mentions history. Follow an actual use through the replacement before concluding that the original concern is covered. |
-| `principle@preserve-uncertainty` | Recording covers original grounds. Carry source, version and limits through investigation reports and summaries too. |
-| `principle@reliable-explanations` | Recording covers changed meanings. Teach when repeating a premise with a reference is useful and who would have reason to revisit it. |
-| `principle@verify-claims-before-reliance` | Investigation needs both distinctions above, including ordinary reliance on documented capabilities. Reconsider release citations on their own grounds. |
-| `principle@distinguish-review-findings` | Review explains validity and the role briefs distinguish findings. Preserve independent exploration beyond supplied context and distinguish a challenge to the governing criterion from a violation of it. |
-| `principle@test-observable-behaviour` | The oracles reference covers an actual consumer path. Bring the choice of test boundary into implementation, including when a public interface cannot reveal an internal distinction. |
+| the former principle *judge-design-and-timing-separately* | Design already separates merit from timing. Keep prior commitments distinct from the mere fact of earlier approval. |
+| the former principle *judge-failures-in-context* | Implementation and correctness review discuss intended use. Give designers and reviewers the distinction between an unusual valid input, an unsupported condition and a guarantee that holds independently of expected use. |
+| the former principle *scope-of-a-decision* | Design separates purpose, preference and premise. Make sure a proposed interpretation followed by silence cannot become an owner ruling. |
+| the former principle *preserve-knowledge-for-future-decisions* | Recording covers omission and actual grounds. Teach the repeated cost of successful recovery and how an author can reveal different consequences of two plausible reasons. |
+| the former principle *recover-the-problem* | Design asks for the purpose and recording mentions history. Follow an actual use through the replacement before concluding that the original concern is covered. |
+| the former principle *preserve-uncertainty* | Recording covers original grounds. Carry source, version and limits through investigation reports and summaries too. |
+| the former principle *reliable-explanations* | Recording covers changed meanings. Teach when repeating a premise with a reference is useful and who would have reason to revisit it. |
+| the former principle *verify-claims-before-reliance* | Investigation needs both distinctions above, including ordinary reliance on documented capabilities. Reconsider release citations on their own grounds. |
+| the former principle *distinguish-review-findings* | Review explains validity and the role briefs distinguish findings. Preserve independent exploration beyond supplied context and distinguish a challenge to the governing criterion from a violation of it. |
+| the former principle *test-observable-behaviour* | The oracles reference covers an actual consumer path. Bring the choice of test boundary into implementation, including when a public interface cannot reveal an internal distinction. |
 
 #### Keep guidance for designing this product
 
@@ -312,10 +312,10 @@ Implement teach and which additional local principle remains.
 | `principle@consider-portability` | Which capabilities can rely on a narrower environment without excluding users of the others? |
 | `principle@structure-for-judgement` | Which distinctions should our model or checker carry so that reviewers can spend their attention elsewhere? |
 | `principle@conventions-for-modelled-knowledge` | How much freedom of spelling should the model accept while reliably recognising knowledge? |
-| `principle@responsibilities-and-techniques` | Which outcomes and actions should the product require across different projects? |
-| `principle@actionable-guidance` | How can we tell whether an unfamiliar reader could apply the method we ship? |
+| the former principle *responsibilities-and-techniques* | Which outcomes and actions should the product require across different projects? |
+| the former principle *actionable-guidance* | How can we tell whether an unfamiliar reader could apply the method we ship? |
 | `principle@lifetime-cost-of-work` | Where does our design repeatedly spend owners' time and paid inference across tasks? |
-| `principle@economy-of-delivery` | What should the product preserve, select and express more economically, in what order? |
+| the former principle *economy-of-delivery* | What should the product preserve, select and express more economically, in what order? |
 | `principle@trace-knowledge-loss` | Where between recording, discovery, delivery and use should we intervene when a contributor misses something? |
 | `principle@protect-project-work` | What can our tools replace or discard given the ownership and recoverability of a particular resource? |
 | `principle@declared-project-inputs` | Which assumptions about our checkout would make an answer wrong for another project? |
@@ -325,9 +325,9 @@ Implement teach and which additional local principle remains.
 
 | Existing principle | Product choice to preserve locally | Guidance to deliver to adopters |
 | --- | --- | --- |
-| `principle@purpose-of-structure-and-citations` | Which uses justify a field or link and what can a check establish about it? | Recording should teach authors how to judge the benefit of a particular citation from both ends. |
+| the former principle *purpose-of-structure-and-citations* | Which uses justify a field or link and what can a check establish about it? | Recording should teach authors how to judge the benefit of a particular citation from both ends. |
 | `principle@incomplete-verification` | How can callers distinguish a partial answer from a complete one and still use independent findings? | Teach the execution, coverage and validity distinction wherever a reader acts on results. Review already uses it. |
-| `principle@permissions-and-authority` | Which resources must we supervise while leaving isolation policy to adopters? | Entry and design instructions already separate permission to execute from authority to decide. |
+| the former principle *permissions-and-authority* | Which resources must we supervise while leaving isolation policy to adopters? | Entry and design instructions already separate permission to execute from authority to decide. |
 
 Keep examples and tables where they help readers make these choices.
 The groupings do not prescribe a count of replacement declarations.
@@ -382,7 +382,7 @@ trusted publishing. It cannot confirm which publisher was configured.
 Preserve the two questions, the evidence available for each and the
 remaining dependence on owner confirmation. The neighbouring remote tag
 lookup can directly answer whether the tag is listed. Simply replacing
-both appeals to `principle@verify-claims-before-reliance` with a pointer
+both appeals to the former principle *verify-claims-before-reliance* with a pointer
 to Investigate would hide the difference. This reads the recorded
 argument. Recheck external behaviour when revisiting release practice.
 
@@ -401,8 +401,8 @@ not establish that a run was incomplete.
 
 ### Authoring methodology and operating costs · Q1255–1258
 
-At the register switch retire `principle@responsibilities-and-techniques`,
-`principle@actionable-guidance` and `principle@economy-of-delivery`.
+At the register switch retire the former principle *responsibilities-and-techniques*,
+the former principle *actionable-guidance* and the former principle *economy-of-delivery*.
 Author now teaches these choices to extension authors too. Preserve
 their reasons in `design@knowledge@experience-into-guidance` and
 `design@knowledge@value-of-guidance`. Separating the cost of following
@@ -429,7 +429,7 @@ explanation beside the question of what survives a change of contributor
 and point to it from methodological knowledge too. A reviewer given
 the same incomplete selection as an author may reproduce the omission.
 
-Retire `principle@evidence-for-methods` at the switch. Keep the table in
+Retire the former principle *evidence-for-methods* at the switch. Keep the table in
 `design@methodology@evidence-scope`. Author teaches extension authors
 to compare what arrived, what the agent did and the quality of the work.
 
@@ -505,7 +505,7 @@ investigation results. No query behaviour changed.
   Check what the operation may replace and what could actually be
   recovered. Release relinquishes the checkout contents. Scratch for
   the attempt can still hold the only copy of a report.
-- Retire `principle@permissions-and-authority` at the switch. The shared
+- Retire the former principle *permissions-and-authority* at the switch. The shared
   introduction and Design already distinguish execution permission
   from authority. The new draft in
   `design@knowledge-architect@resource-handoff` concerns the lifetime

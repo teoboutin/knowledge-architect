@@ -289,7 +289,7 @@ fn old_and_new() {
     fs::remove_file(root.join(skill)).unwrap();
     fs::remove_file(root.join(PRIMER)).unwrap();
     setup(root, true, 0);
-    let design = "# Choices\n\n### Decision `##same-name`\n\n#### Why\n";
+    let design = "# Choices\n\n## Decision `subject:same-name`\n\n### Why\n";
     fs::write(root.join("docs/design/choices.md"), design).unwrap();
     fs::write(
         root.join("docs/design/README.md"),

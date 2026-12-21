@@ -78,7 +78,7 @@ fn a_citation_free_level_sets_its_repair_on_each_finding_as_a_brick() {
     let anchors = Anchors::of(&m, &[] as &[std::path::PathBuf]);
     let (found, _) = found_under(
         vec![
-            ("docs/design.md", head()),
+            ("docs/design/decisions.md", head()),
             (
                 "free/entries-a.md",
                 "The a-decision word.\n\nSee [it](gone.md).\n\n`design@a-project@a-decision`\n",
@@ -348,9 +348,9 @@ fn tree() -> Vec<String> {
     ]
 }
 
-/// A design-home line defining the slug `a-decision`.
+/// A design area defining the subject `a-decision`.
 fn head() -> &'static str {
-    "### The decision `##a-decision`\n"
+    "# Decisions\n\n## The decision `subject:a-decision`\n\n### Why\n\nIt holds.\n"
 }
 
 /// A historical manifest with the root and one Component beside it.
@@ -361,24 +361,51 @@ fn root_and_part_manifest() -> Manifest {
     Manifest::parse_legacy(std::path::Path::new("/nowhere"), text).expect("a declaration")
 }
 
+/// The claim: an area is cited by its path in its register, and the words naming it are ordinary
+/// prose elsewhere. A path no area has is one finding.
 #[test]
-fn short_design_names_only_point_when_explicitly_cited() {
-    let area = (
-        "docs/design/slow-path.md",
-        "# Storage\n## Costs `group:costs`",
-    );
-    let (found, _) = checked_docs(&manifest(), vec![
-        area,
-        ("docs/notes.md", "The slow-path `costs` are explained in `design-area@a-project@slow-path` and `design-group@a-project@costs`."),
-    ], &[]);
+fn an_area_name_only_points_when_explicitly_cited() {
+    let area = ("docs/design/storage/slow-path.md", head());
+    let cited = |note: &str| {
+        let docs = vec![area, ("docs/notes.md", note)];
+        checked_docs(&manifest(), docs, &[]).0
+    };
+    let found = cited("The slow-path costs are in `design-area@a-project@storage/slow-path`.\n");
     assert!(found.is_empty(), "{found:?}");
+    let found = cited("`design-area@a-project@slow-path`\n");
+    assert_eq!(found.len(), 1, "{found:?}");
+}
+
+/// The claim: a premise declared with `relies-on` is a citation like any other, so a missing
+/// target is one finding at the declaration, from a design or a grounding subject and from a
+/// principle embedded in one. An existing target is none.
+#[test]
+fn a_reliance_on_a_missing_target_is_reported_at_its_declaration() {
+    let design = "# Decisions\n\n## The decision `subject:a-decision`\n\n\
+                  ### A rule `principle:a-rule`\n\n\
+                  - `relies-on` `design@a-part@gone-decision`\n\n\
+                  ### Why\n\n- `relies-on` `principle@a-rule`\n\
+                  - `relies-on` `assumption@gone-premise`\n";
+    let grounding = "# Runs\n\n## A finding `subject:a-finding`\n\n### Observed\n\n\
+                     - `relies-on` `design@a-project@a-decision`\n\
+                     - `relies-on` `grounding@a-project@gone-finding`\n";
     let (found, _) = checked_docs(
         &manifest(),
         vec![
-            area,
-            ("docs/notes.md", "`design-group@a-project@slow-path`"),
+            ("docs/design/decisions.md", design),
+            ("docs/grounding/runs.md", grounding),
         ],
         &[],
     );
-    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found.len(), 3, "{found:#?}");
+    for (site, id) in [
+        ("docs/design/decisions.md:7 ", "`gone-decision`"),
+        ("docs/design/decisions.md:12 ", "`gone-premise`"),
+        ("docs/grounding/runs.md:8 ", "`gone-finding`"),
+    ] {
+        assert!(
+            found.iter().any(|f| f.starts_with(site) && f.contains(id)),
+            "{site}{id}: {found:#?}"
+        );
+    }
 }

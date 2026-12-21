@@ -1,7 +1,10 @@
-# dirhome — design
+# unsound — design
 
-The head of the directory design home: an introduction, and a bullet list linking every
-subdocument, each link relative to this README. It defines no slug.
+A map wrong on purpose: it lists one area twice and one that is not there, and leaves out
+the area `unlisted`.
 
-- [one subject](one-subject.md) — the recorded decision
-- [Definitions wrong on purpose](planted.md)
+- `design-area@unsound@one-subject` — the recorded decision
+- `design-area@unsound@planted` — subjects wrong on purpose
+- `design-area@unsound@premises` — premises wrong on purpose
+- `design-area@unsound@planted` — the same area a second time
+- `design-area@unsound@no-such-area` — an area nobody wrote

@@ -627,6 +627,11 @@ impl ManifestFinding {
                 )
             }
             ManifestFinding::LocationUnknownRegister { location, register, .. }
+                if crate::design::DeclarationKind::named(register).is_some() => (
+                    format!("{} names the embedded declaration `{register}`", locations(location)),
+                    "remove it from the register list and declare it within a design subject".into(),
+                ),
+            ManifestFinding::LocationUnknownRegister { location, register, .. }
                 if super::Registers::is_legacy(register) => (
                     format!("{} names the retired register `{register}`", locations(location)),
                     "Remove this opt-in after migration, or enable legacy-records during the transition".into(),
@@ -881,7 +886,7 @@ impl ManifestFinding {
                 )
             }
             ManifestFinding::ReservedKindRegister { name } => {
-                let what = if matches!(name.as_str(), crate::entity::AREA | crate::entity::GROUP) { "a design collection" } else if name == REGISTER_KIND {
+                let what = if crate::design::DeclarationKind::named(name).is_some() { "an embedded design declaration" } else if matches!(name.as_str(), crate::entity::AREA | crate::entity::GROUP) { "a design collection" } else if name == REGISTER_KIND {
                     "a register's home"
                 } else {
                     "a file or directory"

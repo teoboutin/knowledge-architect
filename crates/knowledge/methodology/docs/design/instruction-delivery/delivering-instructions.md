@@ -1,0 +1,349 @@
+# Delivering instructions
+
+## Publish the introduction and handbook together `subject:root-introduction`
+
+The reader arriving with no previous context needs the project's
+purpose, a map of the work and enough information to choose a starting
+point. Making discovery depend on a working build fails precisely when
+someone needs setup instructions. A contributor also needs to see what
+another session could read at a particular revision. A transcript alone
+may show only fragments.
+
+Let the project speak first. A newcomer needs to know whose work
+the page describes before reading examples shared by unrelated projects.
+Introduce the vocabulary of the record before the methods use it.
+Demonstrate the first lookup with the goal register. Choosing a particular
+goal would make the introduction change as goals move and leave a new
+project with no example until it has a goal. A register lookup also
+teaches the reader how to get an actual citation from this project.
+
+Give readers a way to start without knowing the responsible component.
+For example, someone investigating a truncated listing may suspect
+the query tool while an existing issue explains how an agent read
+the result. Offer the project-wide issue search at entry. Teach
+filtering and its limits at diagnosis, where it can save a reader
+from losing part of a long listing to a tool's output limit.
+
+Publish one edition with navigation in AGENTS.md. Keep editable project
+sources separate from generated files. Conversion from a partly managed
+introduction requires recognizing the exact block we supplied. Markers
+alone give no authority to replace edits. Preserve other prose, including
+the whole document if the markers disappeared. After adoption the entire
+generated directory belongs to the publisher so it can retire obsolete
+paths.
+
+### Which revision should a review example name?
+
+A new repository can have a local main and no remote. A preview
+against origin/main then fails before the contributor sees the
+assignment. Generate the comparison argument from the manifest base
+alongside the project command. Where the declaration is absent, use
+main in the example because setup creates that branch. Keep the
+choice of an earlier checkpoint visible for intermediate reviews.
+
+A comparison revision can name a remote-tracking ref. Procedures for
+starting work and advancing a local branch have their own reasons
+to name a local ref. Stripping a prefix would also misinterpret a
+local branch whose name contains a slash.
+
+### Which parts should reach an assigned reader?
+
+A reviewer needs the intended use and standards of the project. An
+investigator needs to recognise the right register or component before
+choosing where to look. Neither should have to rediscover the project
+layout or infer that instructions to start a new contribution belong
+to someone else. Directing every worker to the whole root page and
+copying that page into every role both expose them to the same problem.
+
+Share project.md between the root and all published roles. Keep
+main-session directions in introduction.md. Assemble the shared
+knowledge guide, tool entry point, project map and method and reference
+catalogues from the same sources. Resolve handbook links at each
+destination. Leave each role's purpose and reading order first.
+
+Repeating context in generated files increases diffs when the map
+changes. It lets owners inspect what workers receive, including local
+additions, without recreating a launch. A separate maintained
+introduction for workers could drift. Reconsider how much to include
+if catalogue growth starts hiding the assignment or truncating briefs.
+
+## Let the reader select a method `subject:guidance-selection`
+
+A discussion can alternate between investigation, design and recording.
+A repair can reopen any of them. A tool selecting the next instruction
+would need the agent to keep describing the situation in a second
+representation. It could still miss a consequence the agent discovers
+while working. Describe when each method helps and link to it from the
+places that raise the question. Use references for deeper techniques
+that only some work needs. Keep enough in the method to recognize the
+problem before the reader knows the technique by name.
+
+### When does a contributor need the method again?
+
+A summary can preserve the result of an investigation and lose the
+conditions for involving the owner, or omit a project addition at the
+end of a chapter. Ask contributors to work with the full applicable
+methods in context. After compaction, recover what is missing for the
+activities that continue. Elapsed time alone tells us little about
+what the harness has retained. Resuming with the same full context
+requires no restoration.
+
+A switch of activity can add a method without displacing another.
+Requiring a fresh read on every switch would repeatedly deliver the
+same chapters during iterative design.
+
+### Can a reader use the chapter in full?
+
+A contributor can consult several chapters as the need arises. The
+risk within one chapter is different. A reader can miss a truncation notice and lose the
+qualification that makes an instruction safe to apply. Even the last
+line can survive a cut in the middle. The examples in
+`grounding@methodology@handbook-file-reads` depend on the tool,
+edition and text. A single size rule would both reject readable
+chapters and give false confidence about others. Use 30 KB of published
+text as an occasion to look for a useful split. At that size even a
+single chapter approaches the observed Claude Bash preview threshold,
+although it can still fit comfortably in a direct read. Teach readers
+to check the ranges they received and recover missing text. This also
+covers additions an author of a shared method could never anticipate.
+
+Keep the occasion visible before the reader needs to choose a method.
+Teach enough in the method to handle an ordinary case, including a
+worked example where a distinction is difficult. Put deeper help
+where a reader who recognises the special case can follow it. Test
+the assembled chapter through likely reading tools. Cutting the
+example to fit one tool can leave a complete but unusable chapter.
+
+An activity can be optional to start and carry responsibilities once
+undertaken. Setting up a project involves choices about its operation
+even if nobody needs the details of configuring a particular CI host.
+That distinction makes setup a method and the host instructions
+reference material.
+
+## Recognise when to investigate a design before judging its scope `subject:recognise-design-work`
+
+A request can look settled because the owner suggested a solution.
+A one-line repair can reverse a consequential choice. If a reader has
+to decide the design is unsettled before consulting the method that
+teaches that judgement, they may never reach it. The same difficulty
+arises when the owner questions a design without requesting an edit.
+
+Use the request or the impending change as the signal. Investigate to
+establish scope. Consult design to decide what needs discussion and
+recording to notice knowledge while the reasons are available. Reading
+the methods costs time even for small work. Reuse them across related
+actions and let the investigation determine how much work is warranted.
+An investigation can also end in an explanation alone. A surprising or
+costly result can call for recording even then.
+
+### What does it cost to recognise a small change?
+
+A shortcut for apparently small changes would ask a newcomer to
+recognise the consequences before learning where to look for them.
+We accept the initial reading cost even when investigation confirms
+a trivial repair. The owner reports that routinely loading substantial
+instructions worked well in earlier Claude sessions. That experience
+supports trying this scope here, with no assurance about other readers.
+
+General engineering competence can produce a plausible reason for an
+existing mechanism. Several reasons may fit it equally well and imply
+different choices when the mechanism changes. The owner reports losing
+important reasoning across two refactors here. For example, a shorter
+method can keep every action yet lose the example that taught someone
+when to question the action. By the time the replacement works, the
+occasion to notice that loss may have passed. This is why Recording
+belongs alongside investigation and design from the outset.
+
+Evaluate the cumulative cost separately from whether a reader receives
+one chapter intact. A session can have ample space and still lose the
+middle of a tool result. After compaction a summary can retain the
+decision while losing the example that shows when to reopen it.
+Restore missing methods and reuse complete current readings. See
+`grounding@methodology@handbook-file-reads` for the measured cost
+and the limits of transcript evidence.
+
+## How does someone recognise which chapter to open? `subject:method-occasions`
+
+### Describe the situation before the reader knows the technique
+
+A contributor wondering whether a test would notice a mistake can
+recognise that question without knowing the term “oracle”. A catalogue
+that names only the technique asks a newcomer to supply the connection
+that an experienced contributor has learned. Give an occasion for
+consulting each reference too. References offer deeper help as needed.
+
+### Avoid bringing in a whole procedure through a shared word
+
+An early reading of an experiment needs Review. Triggering Contribute
+on every request for independent scrutiny also brings the project's
+integration procedure into the discussion. Likewise a one-off search
+assignment needs a question and evidence routes. Author earns its
+place when shaping instructions that will govern future assignments.
+
+A documentation change can require verification even when it touches
+no executable behaviour. Recording reaches that reader and can teach
+how to check an explanation and present a change of meaning. Keep
+guidance about documenting code and citing its reasons in Implementation
+where an engineer changing behaviour needs it. File location alone
+cannot distinguish editing a comment from altering a test. Local file
+standards still apply. Keep a route from Contribute to the repair
+guidance because an integration conflict can turn into a code change
+after the contributor has finished implementation.
+
+The catalogue in a worker role can tell someone that a method exists.
+It gives no assurance that they will open the chapter containing a
+project addition. Trace the reader’s route to the actual instruction
+before relying on that addition or copying its contents into the role.
+
+The catalogue alone can miss someone who has already begun work.
+See `design@knowledge@methods-together`. At the close of design,
+point to transcript review even for a discussion that leaves only a
+record. Someone who sees no code change may never think to prepare
+a contribution for review.
+
+## Extend a published method or add a project method `subject:project-additions`
+
+A versioned catalog names documents independently of their private
+headings. A project can add a local method, reference or worker brief,
+or append text to an existing one. Keep the shared passage visible so a
+local departure can explain when and why it applies. Project names and
+fragment lookups have separate scopes to prevent accidental replacement.
+
+As references accumulate, let authors group them under a subject
+such as testing. A worked solution and a general technique can answer
+related questions. Putting all examples in one directory would split
+them apart. The published path gives human readers that organisation
+while each description in the catalogue lets a newcomer recognise
+the occasion without guessing the directory. Reserve references/project/
+for local pages so shared paths cannot claim that space.
+
+Expand from declared inputs. Validate even unused fragments so a missing
+name surfaces while the author remembers the edit. Bound expansion depth
+and size because a short source can reproduce a large fragment many
+times. Preserve fenced examples literally. An example demonstrating a
+maintenance comment or substitution must survive its own assembly.
+
+## Replace a procedure without giving contributors two incompatible instructions `subject:procedure-replacement`
+
+### Why an addition can arrive too late
+
+A project integrating through a host may require a pull request before
+main moves. A reader following local integration could already have
+advanced main before reaching an appended exception. At the same time
+the project may want exactly the usual way of starting work. Preserve
+the common workflow across projects (`goal@common-development-workflow`)
+by replacing one whole procedure at a time.
+
+| Choice | What can vary | What remains shared |
+| --- | --- | --- |
+| Concurrent work | How to obtain a task's checkout | Other sessions can start here and work independently. |
+| Integration | Which base and checks establish readiness, where and how changes land and how to clean up | Verify before final review, cover the actual result, respect delegated authority and establish the outcome before retirement. |
+
+### Where a contributor needs the distinction
+
+Give isolation instructions before the first edit. Two branches alone
+still leave concurrent sessions sharing working files and an index.
+Linked worktrees let a session keep its build and changes separate.
+Assume setup has established the first commit and target ignore rule.
+
+A new project can start with one contributor and no remote or CI.
+Use local main for integration in that setting. Warn at entry about
+the limit of this default. Separate clones on one machine can accept
+divergent changes just as easily as clones on different machines.
+Linked worktrees share main but another session can advance it during
+review. Check the base before final review to avoid reviewing work
+about to change. Check again at integration and fast-forward only.
+A rebase can invalidate a review even when the conflict looks mechanical.
+A failed push may leave integration complete locally and publication
+uncertain. Preserve the contribution until the outcome is known.
+
+### Keep local changes deliberate
+
+The bundle declares replaceable names separately from private helpers.
+A project opts in by name. Resolve its procedure with project helpers
+and then assemble at the shared destination so links and commands refer
+to the delivered page. Reject unknown replacements. A spelling mistake
+could otherwise silently restore the procedure the project must avoid.
+
+Keep occasions and shared responsibilities outside the replaceable text.
+Per-step switches could mix assumptions about who advances main and which
+revision was verified. Replacing the whole procedure costs the project
+upstream improvements to that text. Use an addition for an extra check
+when the original instructions still apply.
+
+## Preserve the configured workflow across environments `subject:configured-workflow`
+
+Apply the project's pinned methodology together with its additions.
+An outside skill or instruction may fill a gap. It cannot silently
+displace an applicable project requirement. Otherwise two sessions with
+different personal configurations could produce different obligations
+from identical project inputs. A user-level worktree preference once
+conflicted with the project's pool rules. The owner gave project rules
+precedence where they spoke. Report an actual conflict with a binding
+harness constraint to the main session for resolution.
+
+### What happens when a local instruction differs?
+
+Appending an addition preserves every word of the original method.
+It can still reverse what a reader does. The design recorded this
+risk when guidance was delivered on demand. In the move to handbook
+editions the reference still asked authors to identify the advice a
+local passage replaced, but the distinction between replacing advice
+and removing a duty disappeared from the account. A check comparing
+generated text with its source would pass in either case.
+
+An extension can recommend a different technique. Someone adapting
+review to a scientific project might ask a specialist to examine a
+calculation directly. Waiving independent scrutiny for calculations
+already covered by tests would change the responsibility itself. An
+owner can deliberately depart from the workflow. Surface the conflict
+while it can be resolved and make the departure visible. A durable
+instruction can otherwise silently change the workflow for every
+subsequent session. A standing departure needs to identify the owner's
+ruling and its scope where later readers encounter the conflict. Keep
+one-time exceptions local to the occasion.
+
+Explain responsibilities, guidance and capabilities in the introduction
+so readers can interpret the catalogue before choosing a method. Group
+essential responsibilities in the method where they apply. An addition
+can group its own requirements separately because it follows the shared
+text. An explicit requirement retains its force outside such a heading.
+For instance, keep independent review as a direct instruction at entry.
+Using it only as an example of a responsibility risks making it look
+optional. An imperative in an example or a suggested technique should
+leave the choice of technique open. Selecting a tool still commits the caller to that tool's
+operating conditions.
+
+### What must be visible before choosing a technique?
+
+A list of required readings tells contributors where to look. Someone
+can read every chapter and still miss an obligation if the chapters
+leave its force unclear. Name the shared responsibilities together
+at entry, including reporting consequential choices and remaining
+uncertainty to the owner. A reader looking only at a list of review
+and reporting duties could take verification and preservation to be
+optional. Leave the choice of technique with the contributor where
+the project has no further requirement.
+
+### Which requirements can arise together?
+
+Distinguish four sources of requirements.
+
+| Source | What to follow |
+| --- | --- |
+| Project requirements | Respect owner reservations, repository rules and operating conditions. |
+| Shared instructions | Investigate before action, involve owners in consequential choices, preserve useful knowledge, verify results and obtain independent scrutiny. Choose techniques according to risk. |
+| Operation contracts | Meet the inputs and recovery conditions of an operation when choosing it. For example, resuming a worker requires identifying the earlier exchange. |
+| Mechanical integration checks | Pass the checks the project requires, whichever techniques supplied the work. |
+
+Turning a useful technique into a universal requirement makes exceptions
+accumulate as different tasks expose its limits. A one-issue branch can
+receive meaningful independent scrutiny directly. Requiring a managed
+operation there would make assembling its evidence part of every such
+change. The existence of a ledger entry alone establishes nothing about
+the quality of the investigation.
+
+A failed operation still needs reconciliation. Check for running workers,
+preserve their results and disclose any remaining gap. Use another approach
+when it can meet the responsibility safely. A project's explicit requirement
+for a specific method still applies.

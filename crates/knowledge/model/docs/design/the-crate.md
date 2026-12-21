@@ -1,8 +1,6 @@
 # Model design: the crate and its interface
 
-## The crate and its interface `group:the-crate-and-its-interface`
-
-### The public API is one file of role modules, each naming its items `##model-facade`
+## The public API is one file of role modules, each naming its items `subject:model-facade`
 
 `path@model@src/lib.rs` names every public item, in the root or in a role module whose body is in that
 file, and every other module is private. So the surface is read in one file, and moving an item between
@@ -14,7 +12,7 @@ surface from the whole module tree rather than read it in one file.
 and a glob, on which the lint is silent. A method of a named type is public through its type, and the
 facade does not list it.
 
-### An item of `model` is public because a dependent needs it across a crate boundary, never for this crate's own tests `##public-for-a-dependent-across-a-crate-boundary`
+## An item of `model` is public because a dependent needs it across a crate boundary, never for this crate's own tests `subject:public-for-a-dependent-across-a-crate-boundary`
 
 Check and Query need access to the model across crate boundaries.
 An adopter can also receive a type through a re-export in the CLI
@@ -23,11 +21,9 @@ Keep a test that needs only the internal representation inside Model.
 Exposing a helper just to reach it from an integration test would
 give dependents an additional way to couple to that representation.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@this-repository-s-consumer-interface`
 
-- `design@knowledge-architect@this-repository-s-consumer-interface`
-
-### The resolver says what a reference names or why it names nothing, with no finding attached `##resolver-outcome`
+## The resolver says what a reference names or why it names nothing, with no finding attached `subject:resolver-outcome`
 
 The function of each kind, in `model::resolve`, returns a `Target`, or a `Cause` holding what its
 texts need. A site renderer needs the resolution and no finding, per
@@ -36,7 +32,7 @@ one from `Cause::texts_at`, or from `Cause::texts` where the goals home gives it
 this crate writes none, per `design@model@what-the-model-represents`. `reference` takes a
 candidate of an anchored kind to the function of its kind, and `harness` takes one of a historical harness kind.
 
-### The words of a cause, and the two texts of every finding of phases 1 to 3, are `model`'s, so a tool that links no check prints them `##cause-words-in-the-resolver`
+## The words of a cause, and the two texts of every finding of phases 1 to 3, are `model`'s, so a tool that links no check prints them `subject:cause-words-in-the-resolver`
 
 A cause's two texts, what is wrong and what repairs it, per `design@check@finding-names-the-repair`,
 are given in `model`: a reference's by the resolver's `Cause::texts`, which `show` prints, or by
@@ -56,12 +52,10 @@ These items are named in prose, per `issue@model@a-rust-item-named-in-prose-has-
 The nearest rival, the words of a cause in the lints of the checks, would leave a tool that prints
 a refusal to link the checks or write the words again.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@model-crate`
+- `relies-on` `design@knowledge-architect@a-finding-is-an-enum-of-kinds`
 
-- `design@knowledge-architect@model-crate`
-- `design@knowledge-architect@a-finding-is-an-enum-of-kinds`
-
-### A finding's source is data: a file or a commit message, of a commit or of the tree judged, with a region `##finding-source-is-data`
+## A finding's source is data: a file or a commit message, of a commit or of the tree judged, with a region `subject:finding-source-is-data`
 
 A finding carries an `Option<Source>`, per `design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 `Source::File` names a path, which may not exist, as a missing home's, and a region, none for a
@@ -79,7 +73,7 @@ The rival, a path and one line, loses: a finding over several lines, a commit me
 a commit's tree have no faithful form in it, and under it `commits` writes a label into the path
 to name the commit, which a consumer then has to parse.
 
-### What a tool reads of the working tree for phases 1 to 3 and the resolver is gathered in `model`, the ignore batch included `##tree-inputs-gathered-here`
+## What a tool reads of the working tree for phases 1 to 3 and the resolver is gathered in `model`, the ignore batch included `subject:tree-inputs-gathered-here`
 
 `Gathered` reads it from the working tree: one survey and the two git batches. The
 resolver reads the ignore answers, so a tool that links no check needs the batch here, or it reads a
@@ -96,11 +90,9 @@ paths of a complete tree to the check. The view borrows the model and manifest t
 that an extension cannot change the declarations while a caller still uses the view.
 It says nothing about a later checkout or the validity of the content.
 
-**Relies on:**
+- `relies-on` `design@model@ignored-targets-are-not-asserted`
 
-- `design@model@ignored-targets-are-not-asserted`
-
-### An extension's phase-1 contribution reaches the model as data `##contribution-is-data`
+## An extension's phase-1 contribution reaches the model as data `subject:contribution-is-data`
 
 `model::extension::Contribution` holds the tables a binary's extensions claim, their complaints, their
 declared paths and their generated files, and `contribute` records them. `check` computes the value
@@ -110,11 +102,9 @@ with a value, and a tool with no extension has no trait to name. The nearest riv
 contribution as a second trait, would have phase 1 call an extension's code, so a test of phase 1
 would need an extension.
 
-**Relies on:**
+- `relies-on` `design@check@an-extension-plugs-in-through-phased-hooks`
 
-- `design@check@an-extension-plugs-in-through-phased-hooks`
-
-### An extension claims the manifest tables it reads, and `model` refuses a table nobody claims `##an-extension-claims-its-manifest-tables`
+## An extension claims the manifest tables it reads, and `model` refuses a table nobody claims `subject:an-extension-claims-its-manifest-tables`
 
 `model` parses the built-in tables, `[changelog]` among them, each a field of its own in `Declared`,
 an item named beside `issue@model@a-rust-item-named-in-prose-has-no-checked-form`, so no extension
@@ -133,11 +123,9 @@ skipping the regime in silence.
 `[extensions.<name>]`, loses because the refusal of an unclaimed table already reports a table
 nobody owns.
 
-**Relies on:**
+- `relies-on` `design@check@the-regime-has-no-opt-out`
 
-- `design@check@the-regime-has-no-opt-out`
-
-### The manifest is found by a walk up that stops at an entry it cannot read `##the-manifest-walk-stops-at-what-it-cannot-read`
+## The manifest is found by a walk up that stops at an entry it cannot read `subject:the-manifest-walk-stops-at-what-it-cannot-read`
 
 `Manifest::find_typed` of `path@model@src/manifest.rs` walks up to the nearest directory holding a manifest file, and
 answers `FindError`: `NotFound` where none lies on the walk, `Unreadable`, with the path and the reason, where an entry on
@@ -147,33 +135,29 @@ hands `history` over without the version refusal where the walk answers `NotFoun
 never read as none: the rival, a walk that goes past an entry it cannot read, would run `history` unrefused inside a
 project whose pin it never read.
 
-**Relies on:**
+- `relies-on` `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`
 
-- `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`
-
-### The walk for the manifest starts from the absolute form of its start `##the-manifest-walk-starts-from-the-absolute-form`
+## The walk for the manifest starts from the absolute form of its start `subject:the-manifest-walk-starts-from-the-absolute-form`
 
 `Manifest::find_typed` walks from `std::path::absolute(start)`. The rival, a start taken as given, would walk a relative
 start's own ancestors alone, so `find(".")` inside a project would answer `NotFound`.
 
-### The walk for the manifest goes past a path that holds no manifest `##the-manifest-walk-goes-past-what-holds-no-manifest`
+## The walk for the manifest goes past a path that holds no manifest `subject:the-manifest-walk-goes-past-what-holds-no-manifest`
 
 `Manifest::find_typed` walks past a path that holds no manifest: a missing entry, a start under a file, and a symbolic
 link that cannot be followed, dangling or in a loop, unless following it is denied. The rival, a stop at a file or an
 unfollowable link, would refuse every command below it, where no manifest can lie.
 
-### This crate depends on no code that judges a document's content `##no-check-below-the-model`
+## This crate depends on no code that judges a document's content `subject:no-check-below-the-model`
 
 A tool over the documents needs the model and no check, per `design@knowledge-architect@model-crate`, so
 such a dependency would put every check into the build of each of those tools. `cargo tree -e normal -p
 knowledge-architect-model` lists no such crate; a dev-dependency builds into no consumer. Phases 1 to 3 read no shipped text either, so
 `methodology` is no dependency of this crate.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@model-crate`
 
-- `design@knowledge-architect@model-crate`
-
-### Nothing about a project is compiled into the tool, and the project's own files declare every list a check reads `##nothing-of-a-project-is-compiled-in`
+## Nothing about a project is compiled into the tool, and the project's own files declare every list a check reads `subject:nothing-of-a-project-is-compiled-in`
 
 Every list a check reads comes from the project's `knowledge-architect.toml`, or from a file of the
 project that already declares it: the components, the locations, the registers and the walk's
@@ -217,7 +201,7 @@ These are compiled in, and none of them describes a project:
   convention for a kind of document, as the plans layout is. The categories are the project's,
   declared by `[changelog] categories`, which is required.
 
-### Represent what the sources establish and preserve gaps `##what-the-model-represents`
+## Represent what the sources establish and preserve gaps `subject:what-the-model-represents`
 
 Use a common reference grammar and explicit identities across projects so
 the same spelling has a single interpretation in its declared context.

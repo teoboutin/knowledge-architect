@@ -10,7 +10,7 @@ library, `register@gates@design`. Which workflows belong here is
 How its arguments parse is not a decision of this tool's: it parses through clap and tests its
 declaration, as `design@cli@arguments-parse-through-clap` argues for the checker's binaries.
 
-### Which commands belong in xtask? `##a-local-task-is-the-maintenance-tool-s`
+## Which commands belong in xtask? `subject:a-local-task-is-the-maintenance-tool-s`
 
 Keep a command here when it performs work specific to maintaining this
 repository. A task performed once can still justify a command. Conversely,
@@ -28,7 +28,7 @@ every adopter a maintenance command for our readers. Keeping transcript
 consultation here would leave adopters without the tool their reviewers
 need. See `design@transcript@transcript-command-reads-any-project`.
 
-### One module per subcommand, sharing only what every subcommand needs `##one-module-per-subcommand`
+## One module per subcommand, sharing only what every subcommand needs `subject:one-module-per-subcommand`
 
 A subcommand is one module owning everything it is, plus one variant in `path@xtask@src/main.rs`'s
 command enum. Code is shared only when every subcommand needs it. What that admits today: the gates
@@ -37,7 +37,7 @@ module; its `project_root`; and the `MANIFEST_NAME` of the package `knowledge-ar
 its variant and edits no other module of this tool. This is what keeps later workflows independent
 of each other and of `gates`.
 
-### The gate list lives here, and CI runs it `##gates-list-primary-home`
+## The gate list lives here, and CI runs it `subject:gates-list-primary-home`
 
 The list in `path@xtask@src/gates.rs` is the one home of what the project's gates are: the
 recommended list of the gates library, `design@gates@recommended-gate-list`, with this
@@ -66,11 +66,9 @@ The job UI names the failing gate through
 `design@gates@annotations-under-actions`, and the logs reach the reader as the workflow's
 artifact `gate-logs-<system>`, uploaded when the job of that system fails.
 
-**Relies on:**
+- `relies-on` `design@gates@cross-clippy-stub`
 
-- `design@gates@cross-clippy-stub`
-
-### CI and a local run differ in what they run by flags alone `##ci-differs-by-flags`
+## CI and a local run differ in what they run by flags alone `subject:ci-differs-by-flags`
 
 Where CI and a local run differ in what they run, the difference is a flag that CI passes and a
 local run does not: a flag of the gates library, per `design@gates@the-library-owns-the-flags`, or
@@ -102,7 +100,7 @@ until the job's time limit, the job's log holds the output under this flag alone
 group line says without it, per `design@gates@annotations-under-actions`. `--ci`, per
 `design@gates@ci-flag-for-ci-only-requirements`, sets KNOWLEDGE_ARCHITECT_CI=1 for command gates.
 
-### Only the CI run a merge waits for passes `--merge-ready` `##only-the-run-a-merge-waits-for-passes-merge-ready`
+## Only the CI run a merge waits for passes `--merge-ready` `subject:only-the-run-a-merge-waits-for-passes-merge-ready`
 
 The job `check` of `path@knowledge-architect@.github/workflows/ci.yml` alone passes
 `--merge-ready`: its run is the verdict a merge waits for, and the ruleset of
@@ -127,12 +125,10 @@ ruleset merges no branch behind main, and the release gate of
 `design@knowledge-architect@release-platform-check` judges every published version on the three
 systems.
 
-**Relies on:**
+- `relies-on` `design@knowledge-architect@main-is-guarded-by-a-ruleset`
+- `relies-on` `design@knowledge-architect@other-systems-on-each-pull-request`
 
-- `design@knowledge-architect@main-is-guarded-by-a-ruleset`
-- `design@knowledge-architect@other-systems-on-each-pull-request`
-
-### CI passes `--locked` to cargo ahead of the `x` alias, as well as to the tool `##ci-passes-locked-ahead-of-the-alias`
+## CI passes `--locked` to cargo ahead of the `x` alias, as well as to the tool `subject:ci-passes-locked-ahead-of-the-alias`
 
 In CI lock drift must fail, per `design@xtask@ci-differs-by-flags`. The tool's flag alone, the
 nearest rival, reaches its children alone: the `x` alias resolves the workspace
@@ -140,11 +136,9 @@ before the tool starts and rewrites a drifted lock, so CI also passes cargo's ow
 ahead of the alias. Re-taken by deleting one package block from `Cargo.lock`: `cargo x --help`
 exits 0 and restores the block, and `cargo --locked x --help` exits 101.
 
-**Relies on:**
+- `relies-on` `design@xtask@ci-differs-by-flags`
 
-- `design@xtask@ci-differs-by-flags`
-
-### CI builds and tests the branch's tip alone `##ci-builds-the-tip-alone`
+## CI builds and tests the branch's tip alone `subject:ci-builds-the-tip-alone`
 
 `commits` judges every commit's message and tree, and nothing compiles or tests a commit before
 the tip: the suite takes minutes per run on the runners, and a range holds several commits. The

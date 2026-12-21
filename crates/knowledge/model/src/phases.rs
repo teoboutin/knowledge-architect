@@ -347,7 +347,7 @@ mod phase_tests {
         Manifest::parse(std::path::Path::new("/nowhere"), &text).expect("a declaration")
     }
 
-    /// The tree every component owes, in the file-shaped heading homes.
+    /// The tree every component owes, in the file-shaped heading homes, with its design map.
     /// Directories are listed too: what exists is asked of `present`, and a checkout's
     /// listing holds a directory wherever a file sits under it.
     fn complete_tree() -> HashSet<PathBuf> {
@@ -356,10 +356,10 @@ mod phase_tests {
             "docs/open-issues",
             "README.md",
             "CLAUDE.md",
-            "docs/design.md",
+            "docs/design",
+            "docs/design/README.md",
+            "docs/design/general.md",
             "docs/goals.md",
-            "docs/principles.md",
-            "docs/assumptions.md",
             "docs/tripwires.md",
             "docs/rejected.md",
             "docs/open-issues/README.md",
@@ -370,6 +370,25 @@ mod phase_tests {
         .map(PathBuf::from)
         .collect()
     }
+
+    /// A model whose design holds the area `general` with this text, beside `others`.
+    fn designed(area: &str, others: &[(&str, &str)]) -> Model {
+        let map = "# Design\n\n- `design-area@p@general`\n";
+        let design = [
+            ("docs/design/README.md", map),
+            ("docs/design/general.md", area),
+        ];
+        Model::from_documents(
+            design
+                .iter()
+                .chain(others)
+                .map(|(rel, text)| (PathBuf::from(rel), text.to_string()))
+                .collect(),
+        )
+    }
+
+    /// An area holding one sound subject, `decision-one`.
+    const SOUND: &str = "# General\n\n## A decision `subject:decision-one`\n### Details\n";
 
     fn foundation_over<'a>(
         manifest: &'a Manifest,
@@ -428,14 +447,14 @@ mod phase_tests {
     #[test]
     fn a_location_holding_the_root_s_homes_is_the_one_finding_and_owns_no_slug() {
         // The shape the cascade entry was about: a location at the root's `docs/`, refused for
-        // holding the root's homes, and a slug in the design home that it would have owned. The
+        // holding the root's homes, and a slug in the goals home that it would have owned. The
         // refusal is the one finding; nothing reports the slug misplaced against the location.
         // With no `legacy-records`, the retiring tripwire and rejected registers are no homes.
         let m = manifest("[locations.papers]\npath = \"docs\"\nregisters = [\"issue\"]\n");
-        let model = Model::from_documents(vec![(
-            PathBuf::from("docs/design.md"),
-            "# Design\n\n### A decision `##decision-one`\n".to_string(),
-        )]);
+        let model = designed(
+            SOUND,
+            &[("docs/goals.md", "# Goals\n\n### A goal `##goal-one`\n")],
+        );
         let stop = foundation_over(&m, complete_tree(), &model).expect_err("the run stops");
         assert_eq!(stop.phase, Phase::Resolution, "{:#?}", stop.findings);
         assert_eq!(stop.findings.len(), 1, "{:#?}", stop.findings);
@@ -444,8 +463,7 @@ mod phase_tests {
                 crate::manifest::tests::kind(&stop.findings[0]),
                 crate::ManifestFinding::AnchorHoldsHomes { inner, registers, .. }
                     if inner.name == "papers"
-                        && registers
-                            == ["design", "grounding", "goal", "principle", "assumption", "issue"]
+                        && registers == ["goal", "design", "grounding", "issue"]
             ),
             "{:#?}",
             stop.findings
@@ -455,10 +473,10 @@ mod phase_tests {
     #[test]
     fn a_definition_defect_stops_the_run_at_phase_three_and_a_complete_tree_passes() {
         let m = manifest("");
-        let model = Model::from_documents(vec![(
-            PathBuf::from("docs/design.md"),
-            "# Design\n\n#### Too deep `##too-deep`\n".to_string(),
-        )]);
+        let model = designed(
+            SOUND,
+            &[("docs/goals.md", "# Goals\n\n#### Too deep `##too-deep`\n")],
+        );
         let stop = foundation_over(&m, complete_tree(), &model).expect_err("the run stops");
         assert_eq!(stop.phase, Phase::Definitions, "{:#?}", stop.findings);
         assert!(
@@ -470,10 +488,20 @@ mod phase_tests {
             "{:#?}",
             stop.findings
         );
-        let clean = Model::from_documents(vec![(
-            PathBuf::from("docs/design.md"),
-            "# Design\n\n### A decision `##decision-one`\n".to_string(),
-        )]);
+        // An unsound design hierarchy stops the run there too.
+        let unmarked = designed("# General\n\n## No identifier\n", &[]);
+        let stop = foundation_over(&m, complete_tree(), &unmarked).expect_err("the run stops");
+        assert_eq!(stop.phase, Phase::Definitions, "{:#?}", stop.findings);
+        assert!(
+            matches!(
+                stop.findings.as_slice(),
+                [ModelFinding::Entities(found)]
+                    if matches!(&found.kind, EntityFinding::SubjectStructure { .. })
+            ),
+            "{:#?}",
+            stop.findings
+        );
+        let clean = designed(SOUND, &[]);
         let checked = foundation_over(&m, complete_tree(), &clean).unwrap();
         assert_eq!(checked.anchors().root_name(), "p");
         assert_eq!(checked.entities().by_id()["decision-one"].len(), 1);
@@ -488,16 +516,19 @@ mod phase_tests {
     #[test]
     fn the_stop_at_phase_three_keeps_the_order_of_the_sources() {
         let m = manifest("");
-        let model = Model::from_documents(vec![
-            (
-                PathBuf::from("docs/design.md"),
-                "# Design\n\n### One `##one-twice`\n\n### Two `##one-twice`\n".to_string(),
-            ),
-            (
-                PathBuf::from("docs/goals.md"),
-                "# Goals\n\nA slug `##stray-slug` mid-line.\n".to_string(),
-            ),
-        ]);
+        let model = designed(
+            SOUND,
+            &[
+                (
+                    "docs/goals.md",
+                    "# Goals\n\n### One `##one-twice`\n\n### Two `##one-twice`\n",
+                ),
+                (
+                    "docs/notes.md",
+                    "# Notes\n\nA slug `##stray-slug` mid-line.\n",
+                ),
+            ],
+        );
         let stop = foundation_over(&m, complete_tree(), &model).expect_err("the run stops");
         assert_eq!(stop.phase, Phase::Definitions, "{:#?}", stop.findings);
         let sources: Vec<(String, u32)> = stop
@@ -539,16 +570,12 @@ mod phase_tests {
             )
         };
         let says = |manifest: &Manifest| {
-            foundation_over(
-                manifest,
-                complete_tree(),
-                &Model::from_documents(Vec::new()),
-            )
-            .err()
-            .map(|stop| {
-                assert_eq!(stop.phase, Phase::Tree, "{:#?}", stop.findings);
-                stop.findings.iter().any(outside_the_walk)
-            })
+            foundation_over(manifest, complete_tree(), &designed(SOUND, &[]))
+                .err()
+                .map(|stop| {
+                    assert_eq!(stop.phase, Phase::Tree, "{:#?}", stop.findings);
+                    stop.findings.iter().any(outside_the_walk)
+                })
         };
         let skip_file = "skip-dirs = []\nskip-files = [\"CLAUDE.md\"]\nexclude = []";
         let exclude = "skip-dirs = []\nskip-files = []\nexclude = [\"CLAUDE.md\"]";

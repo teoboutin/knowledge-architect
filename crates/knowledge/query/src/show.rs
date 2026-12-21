@@ -5,7 +5,8 @@ use std::process::ExitCode;
 
 use crate::model::slashed;
 use crate::model::table::{
-    spelled, Anchors, Candidate, DesignRegister, Entities, RegisterInventory, EVERY_ANCHOR,
+    spelled, Anchors, Candidate, DeclarationKind, Entities, Foundations, RegisterInventory,
+    EVERY_ANCHOR,
 };
 use crate::output::outln;
 use crate::Manifest;
@@ -44,6 +45,21 @@ pub fn show(
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     let anchors = Anchors::of(manifest, model.listing());
     let reference = reference.trim_matches('`');
+    if let Some(collection) = DeclarationKind::ALL
+        .into_iter()
+        .find(|k| k.selector() == reference)
+    {
+        let entities = Entities::build(&model, &anchors);
+        let readings = Foundations::read(&anchors, &entities)?;
+        outln!(
+            "{}",
+            readings
+                .render(collection, None)
+                .expect("a collection always has a reading")
+                .trim_end()
+        );
+        return Ok(ExitCode::SUCCESS);
+    }
     let (kind, anchor, id) = match crate::model::table::candidate(reference, &anchors) {
         Candidate::Reference { kind, anchor, id } => (kind, anchor, id),
         // The owner stands where the anchor does: the table keys a harness kind's entity so.
@@ -74,7 +90,14 @@ pub fn show(
     // The body first, then what points at it. A reader asking for an entry wants the entry; the
     // inbound list is what tells them what closing it would break.
     let mut found = false;
-    if kind.is_harness() {
+    if let Some(declaration) = DeclarationKind::named(kind.name()) {
+        let entities = Entities::build(&model, &anchors);
+        if let Some(reading) = Foundations::read(&anchors, &entities)?.render(declaration, Some(id))
+        {
+            outln!("{}", reading.trim_end());
+            found = true;
+        }
+    } else if kind.is_harness() {
         // A skill or an agent prints whole, a section from its heading to the next heading of
         // its level or above, out of the walked document or the installed copy that defines it.
         let entities = Entities::build(&model, &anchors);
@@ -231,26 +254,11 @@ pub fn show(
                             outln!("{}", opening.introduction);
                         }
                     }
-                    let area_kind = format!("{id}-area");
-                    for row in rows {
-                        let kind = if row.body.is_some() { id } else { &area_kind };
-                        outln!(
-                            "{}- {} — `{}` — {}",
-                            "  ".repeat(row.context.len()),
-                            row.title,
-                            spelled(kind, &a.name, row.id),
-                            row.site
-                        );
+                    for line in outline(&rows, id, &a.name) {
+                        outln!("{line}");
                     }
                 }
                 continue;
-            }
-            if anchor != EVERY_ANCHOR && id == "design" {
-                if let Some(design) = DesignRegister::read(&model, &anchors, a) {
-                    summary(design.subjects().count(), &design.unreadable);
-                    outln!("{}", design_outline(&design));
-                    continue;
-                }
             }
             let inventory = RegisterInventory::read(&model, &anchors, a, register);
             summary(inventory.entries.len(), &inventory.unreadable);
@@ -282,14 +290,6 @@ pub fn show(
                 let uses = crate::subjects::grounding(&entities, anchor, register, row);
                 crate::subjects::append_grounding(&mut text, uses.iter());
                 text
-            } else if kind.name() == "design" || kind.is_design_collection() {
-                let mut parts = anchors
-                    .by_name(anchor)
-                    .and_then(|a| DesignRegister::read(&model, &anchors, a))
-                    .map(|design| crate::design::enclosing(&design, &record.site, kind.name()))
-                    .unwrap_or_default();
-                parts.push(body);
-                parts.join("\n\n")
             } else {
                 body
             };
@@ -311,68 +311,36 @@ pub fn show(
     Ok(ExitCode::SUCCESS)
 }
 
-/// A document with only an introduction still has a place in the reading order.
-fn design_outline(register: &DesignRegister) -> String {
-    let mut rows = Vec::new();
-    if !register.introduction.is_empty() {
-        rows.push(register.introduction.clone());
-        rows.push(String::new());
-    }
-    rows.extend(crate::design::map_pointer(register));
-    let row = |indent: &str,
-               kind: &str,
-               id: Option<&str>,
-               title: &str,
-               site: &crate::model::table::Site| {
-        let reference = match id {
-            Some(id) => spelled(kind, &register.component, id),
-            None if kind == "design-area" => "[single file]".to_owned(),
-            None => "[missing slug]".to_owned(),
-        };
-        let title = if title.is_empty() {
-            "[missing title]"
+/// Areas without subjects still have a place in the reading order. Under a
+/// design subject, show the headings that could lead a reader to open it.
+fn outline(rows: &[crate::subjects::Row<'_>], register: &str, anchor: &str) -> Vec<String> {
+    let area_kind = format!("{register}-area");
+    let mut lines = Vec::new();
+    for row in rows {
+        let kind = if row.body.is_some() {
+            register
         } else {
-            title
+            &area_kind
         };
-        format!("{indent}- {title} — {reference} — {site}")
-    };
-    for area in &register.areas {
-        rows.push(row(
-            "",
-            "design-area",
-            area.id.as_deref(),
-            area.title.as_deref().unwrap_or_default(),
-            &area.site,
+        let depth = row.context.len();
+        lines.push(format!(
+            "{}- {} — `{}` — {}",
+            "  ".repeat(depth),
+            row.title,
+            spelled(kind, anchor, row.id),
+            row.site
         ));
-        for subject in &area.ungrouped {
-            rows.push(row(
-                "  ",
-                "design",
-                subject.id.as_deref(),
-                &subject.title,
-                &subject.site,
+        for heading in &row.landmarks {
+            // Subjects are level two, so their immediate headings sit one step in.
+            let indent = "  ".repeat(depth + usize::from(heading.level.saturating_sub(2)));
+            let marks: String = heading.marks.iter().map(|m| format!(" `{m}`")).collect();
+            lines.push(format!(
+                "{indent}- {}{marks} — {}",
+                heading.title, heading.site
             ));
-        }
-        for group in &area.groups {
-            rows.push(row(
-                "  ",
-                "design-group",
-                group.id.as_deref(),
-                &group.title,
-                &group.site,
-            ));
-            for subject in &group.subjects {
-                rows.push(row(
-                    "    ",
-                    "design",
-                    subject.id.as_deref(),
-                    &subject.title,
-                    &subject.site,
-                ));
-            }
         }
     }
-    rows.join("\n")
+    lines
 }
 
 /// Keep the source visible even when two rows have the same spelling.
@@ -504,7 +472,7 @@ fn section_text(doc: &crate::model::Document, line: u32) -> String {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn outline_includes_introductory_areas_and_source_of_incomplete_subjects() {
+    fn design_outline_follows_the_maps_and_exposes_marked_headings() {
         use super::*;
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
@@ -525,21 +493,31 @@ skip-files = []
                 "# Order\n- `design-area@sample@z`\n- `design-area@sample@a`".into(),
             ),
             (
-                "docs/design/a.md".into(),
-                "# A\n## Details `group:detail`\n### Missing".into(),
+                "docs/design/a/README.md".into(),
+                "# A\n- `design-area@sample@a/leaf`".into(),
+            ),
+            (
+                "docs/design/a/leaf.md".into(),
+                "# Leaf\n## Choice `subject:some-choice`\n### Lost readings `tag:warning`\n#### Another format `tag:alternative` `tag:warning`\n### Ask first `principle:ask-first`\n### Plain".into(),
             ),
             ("docs/design/z.md".into(), "# Overview\nIntro".into()),
         ]);
         let anchors = Anchors::of(&manifest, model.listing());
-        let design =
-            DesignRegister::read(&model, &anchors, anchors.by_name("sample").unwrap()).unwrap();
-        let text = design_outline(&design);
-        assert!(
-            text.find("Overview — design-area@sample@z").unwrap()
-                < text.find("A — design-area@sample@a").unwrap()
+        let entities = Entities::build(&model, &anchors);
+        let rows = crate::subjects::rows(&entities, "sample", "design").unwrap();
+        assert_eq!(
+            outline(&rows, "design", "sample"),
+            [
+                "  - Overview — `design-area@sample@z` — docs/design/z.md:1",
+                "  - A — `design-area@sample@a` — docs/design/a/README.md:1",
+                "    - Leaf — `design-area@sample@a/leaf` — docs/design/a/leaf.md:1",
+                "      - Choice — `design@sample@some-choice` — docs/design/a/leaf.md:2",
+                "        - Lost readings `tag:warning` — docs/design/a/leaf.md:3",
+                "          - Another format `tag:alternative` `tag:warning` — docs/design/a/leaf.md:4",
+                "        - Ask first `principle:ask-first` — docs/design/a/leaf.md:5",
+                "        - Plain — docs/design/a/leaf.md:6",
+            ]
         );
-        assert!(text.contains("Details — design-group@sample@detail"));
-        assert!(text.contains("Missing — [missing slug] — docs/design/a.md:3"));
     }
 
     /// The claim: a section runs to the next heading of level two or one outside a fence, and a
