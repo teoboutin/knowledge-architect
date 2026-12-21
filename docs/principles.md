@@ -306,12 +306,25 @@ From Which distinctions should the model carry? `design@knowledge@choosing-struc
 Before requiring a field, classification or relationship, try using
 it. What could a reader discover, compare or check? What could they
 miss without it? What would a mistaken declaration lead them to believe?
-For a relationship, try starting from each end.
 
-Count the choices each contributor and reviewer must remember to make
-across a whole task. Even easy judgements compete for attention. Where
-a convention can prevent a mistake or make it detectable, weigh the
-saving across later uses against the work of maintaining the structure.
+For a relationship, try starting from each end. Are authors already
+expressing the connection? If so, see whether a stricter convention
+would let tools recognise it consistently. If authors would have to
+make a new distinction, show what a reader could learn or do with
+it beyond what the existing record already supports.
+
+Count the choices contributors and reviewers must remember across
+a whole task. Even easy judgements compete for attention. Checking
+each convention by hand can leave a reviewer less able to notice
+a missing premise elsewhere.
+
+When readers need to cite an item independently, try making the
+first citation from another component. If it requires adding an
+identifier to someone else's document, a contributor may judge that
+edit out of scope and point to a whole file instead. Reviewers then
+have to spot such workarounds. Weigh that recurring burden against
+the cost of requiring an identity when the item is written and
+maintaining it through later changes.
 
 Include the effect on what people think to record. An empty register
 can help a newcomer recognise a kind of knowledge worth preserving
@@ -343,11 +356,18 @@ checker and inspect the files directly while the record is broken.
 
 From What can a reader infer from the absence of a match? `design@knowledge@explicit-knowledge`
 
-Start with what the author needs to express. For a distinction the
-model already carries, choose a spelling that tells a reader what
-was declared and lets a tool recover it reliably. Try reading a
-citation away from its source. Can someone identify the target and
-its provenance and use the citation directly for lookup?
+Eliminate ambiguity about the declared meaning while preserving
+judgement about which meaning applies.
+
+Try two ways of expressing the same intention. What could a reader
+or tool recover from each? If one loses a distinction the author
+intended, consider requiring the more informative form. For example,
+a link to a file can keep working after a subject has been removed.
+A checked citation to the subject lets the checker report the missing
+target. Keep a way to cite the file when the whole file matters.
+
+Try reading a citation away from its source. Can someone identify
+the target and its provenance and use the citation directly for lookup?
 
 We can require a single spelling when alternatives express the same
 thing. Each additional form needs consistent interpretation wherever

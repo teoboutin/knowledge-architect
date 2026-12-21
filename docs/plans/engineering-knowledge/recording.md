@@ -657,11 +657,18 @@ loss independently of the move into Model.
 The [historical investigation](material/recording/recovery/answers-history.md)
 and the transcript investigation examined the revision introducing
 the shared reverse index before the owner's clarification about repair.
-Revisit the following as we migrate these subjects.
 
-- Distinguish recognising a relation authors already intend from
-  asking authors to declare a new one. Recover the attention cost of
-  optional identities and the temptation to invent an easier route.
+Q1326–1328 restored two parts of `principle@structure-for-judgement`.
+Try making the first citation from outside the component before
+leaving identities optional. Distinguish recognising a connection
+authors already intend from introducing a new distinction that must
+earn its place. In `principle@conventions-for-modelled-knowledge`,
+compare what each spelling preserves once the author has chosen
+the meaning. A file and an explanation in it can each be the right
+destination for a different purpose.
+
+Two questions remain for this area.
+
 - Separate a tag's meaning from what a command currently retrieves.
   Compare warnings with the applicability headings already delivered
   for grounding premises. Revisit the proposed review of lost warnings.
