@@ -242,10 +242,9 @@ links and repeat with `--apply` to remove clean committed listings.
 Their contents remain in Git. Inspect any local changes before removing
 the remaining files. The command leaves the Git index untouched.
 
-Running it to look therefore costs nothing, not even an mtime. **Whether a generated file is
-current is not this command's question** — that is `cargo klarch check`, whose `generated` check
-is a gate and names the first line at which the committed file and the regenerated one disagree; a
-file that differs by its line endings alone is current there, and `generate` rewrites it.
+To inspect currency without writing, run `cargo klarch check`. Its
+`generated` check names the first differing line. A file that differs only
+in line endings is current there, and `generate` rewrites it.
 The two halves are `design@check@index-takes-no-dry-run` and `design@check@a-generated-file-s-currency-is-the-check-s-question`.
 
 **`generate --staged` writes into git's index instead, for a commit of part of the working tree**,

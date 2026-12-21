@@ -13,9 +13,14 @@ after repairs.
   consequences. A single reader checking an issue against its source can be enough.
 - Verify findings against their sources. Check repairs and any new risks they introduce.
   Use point 2 of the repository guide to append or fold repairs so each commit passes.
-- Once the branch is ready, proceed through the merge without asking again. Wait if the
-  owner asked to see the result first or if a question put to them remains open.
-  This standing permission to integrate does not authorize publication.
+%% See `design@knowledge-architect@owner-reservations`.
+- Wait if the owner asked to examine the result first or if the contribution
+  still needs a decision reserved to the owner.
+- If the owner left a suggestion unanswered and the choice is within your
+  discretion, decide it on its merits. Tell the owner what you decided and
+  why. Never present silence as approval.
+- Once the branch is ready and those conditions are met, proceed through
+  the merge without asking again. Publication requires separate authority.
 - Once the branch is rebased and the repairs are pushed, open its pull request, not as a draft,
   with its title and body given so that no prompt waits: `gh pr create --fill`, or
   `gh pr create --title <title> --body <body>`, per `design@knowledge-architect@ci-trigger-shape`.

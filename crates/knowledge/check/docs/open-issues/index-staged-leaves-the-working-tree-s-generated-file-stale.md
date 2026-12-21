@@ -43,10 +43,9 @@ The shapes:
    states it: the line names each working copy out of date for the working tree, since in a partial
    commit the working copy rightly differs from the staged file. It names the file and leaves it stale: the second instance above is dated after the
    commit that holds the line, "[review] Repairs of the review before the merge of the pre-release
-   branch". The line stands in an open divergence from
-   `design@check@a-generated-file-s-currency-is-the-check-s-question`, under which whether a generated file is current is
-   `check`'s question: which of the two is the defect no head argues, and
-   `design@check@index-staged-write` does not state the line.
+   branch". The warning can share the comparison under
+   `design@check@a-generated-file-s-currency-is-the-check-s-question`.
+   Whether a warning alone suffices remains open.
    `design@check@generated-text-compared-without-line-endings` names the line among the places that ask,
    so a removal of the line rewrites that head;
 2. `index --staged` also writes the working tree's copy where that copy equals HEAD's, the dispatch

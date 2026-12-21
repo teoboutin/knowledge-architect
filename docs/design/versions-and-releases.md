@@ -355,7 +355,7 @@ Identify what a consumer could no longer do and why it matters.
 Account separately for the files and references an adopter must
 change when moving the pin.
 
-A possible break in a later version gives little reason to keep a
+A possible break in a later version gives no reason by itself to keep a
 worse design today. Documentation effort can affect scheduling. Keep
 the opportunity visible when deferring a better solution. The owner
 reserved the priority for stable releases until the project approaches
@@ -388,8 +388,9 @@ still use.
 Identify what someone would lose and estimate the work of adapting
 a real project. Compare that with the recurring cost of supporting
 both behaviours. During experimental 0.x releases the owner accepts
-breaking changes and gives preserving useful capabilities priority
-over avoiding migration. Revisit that ranking as stability approaches.
+breaking changes and ranks the loss of a useful capability first
+among costs. Measure and name the work of migrating, but rank it last.
+Revisit that ranking as stability approaches.
 
 ##### Would an accepted break justify a converter?
 
@@ -481,6 +482,7 @@ That the approval is the owner's alone is an instruction of `path@agent-config@r
 **Relies on:**
 
 - `design@knowledge-architect@publish-credential`
+- `assumption@cooperative-participants`
 
 ### A release's tag is created, pushed and deleted on origin by the owner, or by the session where the owner asks it to, and each push read back on origin by the session `##owner-pushes-the-release-tag`
 

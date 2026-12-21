@@ -749,6 +749,30 @@ discarding useful inputs whenever the experimenter had yet to imagine
 a fault specific to them. Keep mutation results tied to the faults
 tried. Judge coverage of intended uses separately.
 
+### How can a test undermine another run? `##test-resources`
+
+#### The assertion can be sound while the evidence is wrong
+
+Two tests using the same output path can observe each other's results.
+A previous run can leave a file that lets a broken writer pass on the
+next run. Even isolated directories can accumulate until unrelated
+builds fail, as happened here. See
+`design@knowledge-architect@scratch-removed-by-a-guard`.
+
+#### Which part should every contributor learn?
+
+Teach contributors writing tests to trace overlapping runs, a failed
+assertion and an interrupted process. Each exposes a different limit
+of the fixture. A unique path can prevent interference while leaking
+space. A guard can clean up during unwinding yet leave files behind
+when a process is killed.
+
+Put those questions in Implementation where a contributor chooses
+how to exercise the code. Keep the choice of Rust guard, naming
+convention and lint in this project's principle. A contributor can
+apply the same reasoning with a different framework or with a
+resource that must be shared.
+
 ### Separate maintenance and test builds `##release-maintenance-build`
 
 Building workspace tests can replace a maintenance binary when dependency

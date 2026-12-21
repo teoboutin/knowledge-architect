@@ -27,8 +27,9 @@ workflow, on 2026-11-01:
 
 Ruled out: an option `--at <commit>` on each listing, the shape the tripwire pass's file proposed.
 The counts asked are a difference between two trees, which a script would still compute from two
-such lists. `design@check@check-judges-no-given-commit` bars `check` from judging a given commit; a
-listing judges nothing, so it is not barred. `issue@query@no-command-searches-the-entries-or-lists-an-audit-s-work`
+such lists. The question of sharing the comparison in
+`design@check@check-judges-no-given-commit` leaves the choice of entry point open.
+`issue@query@no-command-searches-the-entries-or-lists-an-audit-s-work`
 records the lists an audit axis builds before its agents judge, not the counts after a pass.
 
 ## Why it matters

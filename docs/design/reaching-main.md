@@ -383,8 +383,7 @@ mutation, keeps the rule's letter at the cost of a full build per mutation.
 
 A slot is within that scope while leased, and its release relinquishes it whole: its next `take`
 discards tracked and staged edits, commits made on its detached HEAD, a mutation record, and every
-untracked or ignored file but its assigned target directory, bytes that
-`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote, per
+untracked or ignored file but its assigned target directory, as agreed in
 `design@worktree-pool@release-relinquishes-the-slot`. An experiment may therefore edit, stage and
 commit on the slot's detached HEAD, where the host permits it. Two limits stay: durable work never
 goes in a slot, and an experiment writes no shared state of the clone, its refs, branches, stash,

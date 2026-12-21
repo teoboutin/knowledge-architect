@@ -583,3 +583,87 @@ Keep both cases in view when selecting evidence for review.
 All eight assumptions and fifteen principles now have proposed homes.
 Review the explanations, their authority and what reaches an adopter
 before switching readers. The existing registers still govern meanwhile.
+
+## Independent review before switching readers · Q1289
+
+Three Claude Opus 5.5 reviewers used the committed briefs on the
+coordination and Git checkpoint. The reports describe that revision,
+before the following repairs.
+
+- [Foundations](material/foundations-review/foundations.md) examined
+  authority, reasons and application across the proposed collection.
+- [Knowledge](material/foundations-review/knowledge.md) traced retired
+  guidance and checked what other passages attribute to changed subjects.
+- [Instructions](material/foundations-review/instructions.md) followed
+  the paths available to adopters. A fresh docs-only project delivered
+  the same Author, Design and Implement text after accounting for the
+  command name. The correctness role also varied in project context.
+
+### What the comparison recovered
+
+Two readers independently caught a weaker 0.x ruling. The earlier
+owner-approved change ranked migration last even against costs other
+than lost capabilities. Restore that ordering and the decision about
+hypothetical future breaks. Stable releases remain an open question.
+
+Distinguish authority to dispose of released slot contents from a
+decision to abandon project work. Correct the explanations in History
+and the pool. Git ignoring a file gives no authority to overwrite it.
+A credential gives no authority to act on a project's behalf.
+
+The agent's cooperation matters for release approval and for trusting
+the review brief on a branch. Preserve the experience behind the
+assumption. Add direct reliance there and for the model's Git walk.
+At the switch use the old component lists as leads for checking real
+dependencies. A shared scope alone cannot establish reliance.
+
+Check what another contributor could infer from a principle alone.
+Keep independent test oracles possible. Justify compulsory operations
+as carefully as compulsory instructions. Preserve the distinction
+between challenging a criterion and finding a defect when combining
+reviews. Teach readers to investigate an unstated boundary, including
+guarantees that apply under unexpected use.
+
+Correct the design map, the audit pointer and the alleged prohibitions
+on sharing checks. The issue about uncited premises reports an earlier
+audit. Keep its quotations as historical evidence. Reassess the live
+examples when revisiting that issue.
+
+### Where must someone encounter the lesson?
+
+A documentation migration may require a script even when the contributor
+has no reason to consult Implementation. The next contributor might
+recreate the same script and repeat the same mistakes. This is one
+instance of a wider question about noticing opportunities during any
+activity.
+
+### Identify opportunities for improvement · Q1290
+
+Make this an active responsibility in the shared introduction.
+A contributor who waits to notice a problem can miss an opportunity
+even after repeated effort. See `design@methodology@improvement-opportunities`.
+Keep the choice of whether to maintain a tool in Implementation. When
+revisiting retrospective, distinguish recognising something worth
+improving during work from examining a pattern across experiences.
+Remember useful practices as well as difficulties. Avoid requiring a
+separate report for every task.
+
+### Test resources · Q1291
+
+Teach the reasoning in Implementation. See `design@methodology@test-resources`.
+Keep `principle@test-scratch-lifetime` for the workspace's concrete
+conventions and the limits of its lint. Reassess the need for a
+separate principle after trying the shared guidance.
+
+### Unanswered proposals and integration · Q1292
+
+Clarified the local integration procedure under
+`design@knowledge-architect@owner-reservations`. Asking for advice
+preserves delegated discretion. Wait for a reserved decision or a
+requested examination of the result.
+
+### Still open
+
+Revisit chapter boundaries in Author and Design
+if direct reads prove unreliable. A shell preview already truncates
+both. Keep the guidance to check that the full chapter arrived.

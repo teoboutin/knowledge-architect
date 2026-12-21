@@ -77,8 +77,8 @@ extension, like a project's own tool under `goal@project-specific-capabilities`,
 
 #### When a test needs access across a crate boundary
 
-For Model and Check, expose an item when a dependent needs it.
-Their own tests alone do not justify making an item public. Exercise
+Across crates, expose an item when a dependent needs it. A crate's
+own tests alone do not justify making an item public. Exercise
 an adopter's use through the facade the adopter actually receives.
 For an internal distinction, a unit test in the defining crate can
 inspect it without expanding the interface.

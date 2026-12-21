@@ -103,7 +103,17 @@ agent's reasoning, reject its proposals, change priorities, forget a
 constraint or end a discussion without warning. An owner can also decide
 that a question is no longer worth pursuing.
 
-This lets us rely on ordinary discussion to clarify intent and correct
+We also expect agents to pursue the work in good faith. We can
+give reviewers the instructions from the revision under review.
+They can still misunderstand a brief or overlook a defect. We need
+independent judgement and safeguards against accidental interference.
+
+The owner recalls early methods accumulating instructions about
+how to proceed if an owner refused or changed direction. Designing
+for an adversarial owner drew attention away from understanding
+what the owner wanted.
+
+Good faith lets us rely on ordinary discussion to clarify intent and correct
 misunderstandings. It leaves no basis for treating silence as agreement
 or assuming that an owner catches every mistake.
 
@@ -161,8 +171,10 @@ Our development workflow relies on Git to identify revisions, compare
 changes, provide independent checkouts and recover earlier material.
 A project without Git would need other means of supplying those capabilities.
 
-If we take on such a project, revisit the parts of planning, review,
-worker isolation and historical investigation that use those facilities.
+File discovery also depends on Git. The checker needs to know which
+files the project tracks even when an ignore rule matches them.
+If we take on a project without Git, revisit that selection alongside
+planning, review, worker isolation and historical investigation.
 An independently useful tool can have narrower requirements.
 
 **Applies to:**
