@@ -5,7 +5,7 @@ change what the document needs to explain. Sections 2 onward contain
 working proposals alongside earlier agreements identified by question
 number. Q1143–1146 cover trust in the working document. Q1147–1150
 distinguish reasons for dividing work. Q1151–1154 cover temporary
-behaviour. Q1155–1158 cover handoff and resumption. Next consider retirement.
+behaviour. Q1155–1158 cover handoff and resumption. Q1159–1162 cover retirement.
 
 ## 1. What could someone lose without a plan?
 
@@ -236,7 +236,26 @@ a reviewed plan alone can establish a shared basis for several branches.
 The plan author should explain which strategy fits. A general execution
 method cannot infer it from the plan's size or directory shape.
 
-## 3. What must be true before retirement?
+## 3. Q1159–1162 · What must be true before retirement?
+
+We agreed to compare settled commitments, actual results and open work
+with what will remain, including when work stops without implementation.
+Examine dependencies wherever they occur. Correct the account of the
+outcome while preserving intelligible earlier explorations. See
+`design@methodology@retiring-plans` and the [historical investigation](material/planning/history.md)
+section 5.3. The archived ventus account groups the December 1 W4
+and December 4 W3 reports. Both describe premature recording caught
+before integration.
+
+The [review of the retirement draft](material/planning/retirement.md)
+tried an abandoned migration and a dependent plan. We clarified
+where the historical account and current reasons belong, how to
+notice remaining transition work and how to expose a failed premise
+without redesigning the dependent plan. The earlier reason for
+deferring that choice appears in the agent-skills plan-documents
+design at v0.12.0, lines 879–881.
+
+### Earlier examples and roadmap considerations
 
 A live document can contain wrong proposals. A retired one can become
 someone's best historical evidence. Before it goes, correct a misleading
@@ -433,11 +452,13 @@ boundary exists. Before the range grows large, identify how to divide
 later review and who will examine interactions. The earlier trials give
 reasons to try this. They did not measure comparative savings.
 
-### Discussion groups
+### Earlier P3 question about extra work
 
-- P3. On a long branch, which discrepancies and review boundaries need
-  to remain visible? Beyond correcting the account
-  of what was settled, what evidence would justify extra work at retirement?
+The earlier question about how much evidence warrants additional
+investigation at retirement remains a matter of judgement. A missing
+reason someone still needs or a consequential disagreement between
+plan and result gives a concrete question to pursue. The length of
+the plan alone tells us little about the need for further work.
 
 ## Reports from this work
 

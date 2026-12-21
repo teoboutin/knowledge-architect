@@ -357,7 +357,7 @@ Correct the affected plan passages and alert anyone relying on them.
 Bring consequential changes of direction back to [design](handbook:methods/design.md).
 Continue work that remains sound.
 
-## Maintain direction and retire finished work
+## Maintain direction
 
 Keep a short progress summary current when what a contributor can use,
 what depends on it or what remains unresolved changes. If reordering
@@ -376,7 +376,62 @@ Distinguish a recommendation from an owner commitment about release scope.
 A plan can take over an idea with its leads. Keep a defect visible until
 resolved, even when a repair is planned.
 
-[Transfer knowledge](handbook:methods/record.md) as it becomes useful.
+## What must survive when a plan retires?
+
+%% See `design@methodology@retiring-plans`.
+A plan can finish with working software, a decision to stop or a
+different undertaking taking its place. A survey might settle the
+question without any implementation. Once the plan has served its
+purpose, try answering these questions from what will remain.
+
+| Question | What to look for |
+| --- | --- |
+| What did we settle? | A commitment, qualification or reason that someone might otherwise have to reconstruct. |
+| What did we actually establish? | Behaviour people can rely on, a discovery during implementation or a limit exposed by a failed trial. |
+| What remains unresolved? | A defect, an unanswered question or a lead worth pursuing under different conditions. |
+
+[Transfer knowledge](handbook:methods/record.md) as it becomes useful
+throughout the work. At retirement compare the maintained account
+with the agreements and actual results. Correct discrepancies and
+give missing reasons and established findings a maintained home where
+future work needs them. Leave worthwhile unfinished work and its leads
+in issues or other plans.
+
+If the direction changed, revisit arrangements that depended on the
+old sequence. Suppose the team cancels the writer change after shipping
+a reader for both formats. Does anyone still need the second format?
+Check other producers before deciding whether to keep that support.
+
+### What did other work expect?
+
+Follow incoming references and look for other work that depended on
+the expected outcome. Consider plans, design explanations, issues and
+roadmap priorities.
+
+Suppose another plan expects a query to find every use of a rule.
+The delivered query finds only explicit citations. Redirecting the
+link would leave the next contributor trusting an incomplete search.
+Revise the dependent plan to explain what else needs examination.
+If choosing a replacement would reopen the other plan's design,
+flag the failed premise and leave the choice to that discussion.
+Keep unresolved questions visible in issues.
+
+Alert contributors you know are relying on the outcome. A plan on
+another branch can be invisible here. When bringing your own branch
+up to date, check what a missing plan reference used to promise.
+
+### What would a later reader understand?
+
+Correct the plan’s own account of consequential agreements before
+removing it. Suppose the owner agreed to investigate automatic conversion
+and later chose manual migration after a trial lost data. Preserve
+that progression in the plan. Keep the reason manual migration is
+needed with the maintained design. A reader of the trial should be able to tell
+that its proposal was superseded and find the reason. Earlier drafts
+and raw material can stay as they were when their status is clear.
+
+### When can the files go?
+
 Keep the plan available to any remaining review that depends on it.
 A history rewrite can invalidate a reviewer's pointer to a deleted version.
 Before removing the files, make sure the revision containing the
@@ -385,8 +440,5 @@ arrange where to retain them first. For example, integrate the plan
 with its reports before retiring it in a later contribution. See [recording](handbook:methods/record.md)
 for preserving historical material.
 
-Before retiring a plan, ask what would become hard to recover tomorrow.
-Move lasting reasons and established findings to maintained homes, leave
-unfinished work with leads in issues or other plans, repair incoming
-references and preserve selected historical context. Earlier versions
-remain available in Git.
+Repair incoming references when removing the plan. Check that the
+surviving explanations still answer the questions those readers had.
