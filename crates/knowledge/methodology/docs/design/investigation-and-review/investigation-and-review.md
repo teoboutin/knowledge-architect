@@ -88,6 +88,15 @@ Teach investigators to imagine a consequential surprise and look for
 evidence that would expose it. A fixed number of rival explanations
 or reads would give little assurance that they tried the relevant case.
 
+An accurate observation can answer the wrong question. When deciding
+how reword should handle invalid UTF-8, we knew Git warned and
+succeeded. Only reading the resulting commit showed that Git also
+converted the sample bytes under its default settings. A tool that
+warned and preserved the bytes would give the same visible response
+and leave a different commit. Teach investigators to check the effect
+the next consumer depends on. That can settle the question without
+tracing the tool's implementation.
+
 A nearby implementation can give a newcomer a working approach.
 Copying it as a project convention can also spread a local workaround.
 A use under different constraints or a deliberate exception helps

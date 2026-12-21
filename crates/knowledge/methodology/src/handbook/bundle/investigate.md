@@ -74,8 +74,17 @@ One matching implementation shows that an approach is possible.
 Before treating it as a convention, look for a use with different
 constraints or a deliberate exception.
 
-For a project decision, read the goals, principles and operating assumptions
-together. Use `{{command}} show principles` and `{{command}} show assumptions`.
+For a project decision, read the goals, principles and operating
+assumptions in full. A title can hide the condition that makes a rule
+relevant. Reuse complete, current readings already in context.
+
+- Read docs/goals.md or, for a split register, the files in docs/goals/.
+  `{{command}} show register@goal` gives an index.
+- Read docs/principles.md and docs/assumptions.md separately. If the
+  generated copies are missing or stale, use `{{command}} show principles`
+  and `{{command}} show assumptions` in separate calls. Recover any
+  missing ranges if the harness truncates a result.
+
 Follow a declaration back to its design subject when its grounds matter.
 The listed applications give leads. Other work can depend on it too.
 
@@ -233,6 +242,11 @@ Try giving the answer now. Imagine someone acts on it and gets a
 surprise. What might you have missed? Look for an observation that
 would distinguish your explanation from another plausible one, or a
 case where the answer would change.
+
+When a decision depends on what an operation changes, inspect the
+result where the next reader or operation will use it. A warning can
+accompany either preserving input or converting it. Compare the
+stored value with the input to distinguish those outcomes.
 
 Suppose you have only the file the importer received. A field is empty.
 

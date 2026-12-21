@@ -1184,3 +1184,41 @@ undertaking will reuse.
 We kept consequential outcomes in the working text rather than
 reconstructing a verdict for every old finding. That would make
 preserving an existing report depend on a new investigation.
+
+## Reword smoke test · Q1358–1361
+
+The owner asked Claude to decide how reword should handle invalid UTF-8
+and carry the change through. This was small work relative to the intended
+projects. Judge the consequences of departures from guidance before
+changing the method. One session cannot establish what caused a choice.
+
+The first shell reads produced previews. After noticing, Claude used
+the harness file reader. Comparing the returned lines with the starting
+revision confirmed complete delivery of the guide and six methods.
+The combined principles, assumptions, goal index and issue searches
+also produced a preview. This time Claude extracted titles and read
+the Git history goal. That can miss a decisive condition in the body
+of a declaration. Prefer separate direct reads for full foundations.
+
+Inspecting stored bytes revealed a conversion behind Git's warning.
+A later review supplied the missing qualification about configuration.
+Keep that case for the discussion of recording and independent review.
+There is no general expectation to vary every configuration setting.
+
+### Questions to return to
+
+- Distinguish compact discovery through list from complete readings
+  through show. The current goal lookup by register returns titles,
+  while principles and assumptions return full bodies. Separate names
+  can clarify intent but cannot prevent a single large answer being cut.
+- Test delivery of the same readings by direct file access, command
+  output and MCP in both harnesses. Compare what reached the reader,
+  including the middle, and the effort to recover omissions. The
+  current stdio server offers journal and operation tools. Record
+  queries would need exposure there. Check which worktree a long-lived
+  server reads after the agent starts work in a feature checkout.
+- Park reconsideration of orchestration ownership while migrating
+  knowledge. Compare focused native delegation with the actual uses
+  of independent checkouts, resumption and mechanical work between
+  agents. Revisit `goal@independent-agent-delegation` and
+  `goal@compose-agent-and-mechanical-operations` separately.
