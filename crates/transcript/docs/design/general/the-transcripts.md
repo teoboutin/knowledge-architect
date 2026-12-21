@@ -40,14 +40,16 @@ empty query. Refuse when neither source can be read.
 
 ## Read local Codex events for action evidence and child discovery `subject:codex-history-source`
 
-The comparison in `grounding@transcript@codex-history-discovery` found the
-app-server projection useful for checking the conversation. Even with
+In a comparison with stored events, the app-server projection helped
+check the conversation. Even with
 all source kinds selected the listing missed children, and the item
 projection did not preserve the request ids of the outer tool calls.
 Use stored events as the source for the Codex adapter. Use the API
 as a control during investigation. Combining both streams would count
 some events twice. Reconsider the direct reader when the interface
 recovers these relationships and outcomes.
+
+- `relies-on` `grounding@transcript@codex-history-discovery`
 
 Keep file identity from the opening metadata. In a child history the
 next line can be the parent's metadata followed by inherited events.
@@ -153,10 +155,15 @@ Report absent branch evidence on a filtered query. In Claude Code,
 `list --branch` and `search --branch` take the `gitBranch` field a chain
 line carries, or a `cwd` inside the branch's feature worktree, whose path the caller computes
 through worktree-pool and hands in, per `design@worktree-pool@feature-worktree-verb`, since this
-crate depends on git alone, per `design@knowledge-architect@transcript-crate`: a session that
-moved there by `cd`, per session guidance, can carry on its lines a
-`gitBranch` that does not name the branch, `HEAD` until the branch's first push, measured, per
-the historical Claude worktree investigation.
+crate depends on git alone, per `design@knowledge-architect@transcript-crate`.
+
+In a Claude Code transcript examined after a move by `cd`, the recorded
+branch was `HEAD` until the first push even though `cwd` already named
+the feature worktree. This explains why a branch-only search can miss
+older sessions. The observation establishes no general rule about when
+the field changes.
+
+- `relies-on` `grounding@harnesses@claude-worktree-transcript`
 
 The caller supplies both the current path under the principal checkout and the older
 path under the common Git directory. A session can outlive its worktree and the switch

@@ -29,12 +29,37 @@ account. No item estimates a success rate or shows that a later design caused a 
 - The former rule separating individual decisions led to seven disputes
   across pull requests 106, 114, 117 and 118, three about the exception
   clause (rejected.md, discussion of the one-decision test).
+- The fewer-review-rounds milestone (README at 28ca67dcc, “The
+  measurement”) reports that 27 of 34 splits divided entries written
+  on the same branch. Of 129 follow-up findings, 99 concerned text
+  written by the preceding repair. The study compared ten December
+  pull requests with five earlier ones. These are counts from the
+  old decision review process. They cannot isolate the effect of
+  splitting on the number of rounds.
 - Two decision titles reached 51 and 54 words under tests for full scope
   and distinction from the nearest alternative (rejected.md,
   title-tests-of-reach-and-full-scope, measured at c811787e).
 - Four readers applied an entry test to 178 decisions at ca83444.
   A broad reading admitted almost everything, a narrow one almost
   nothing (rejected.md, entry-test-for-unbuilt-work).
+
+## What did pruning remove from the design record? `subject:record-pruning`
+
+### Placement tests used on 12 and 13 December 2026 `tag:applicability`
+
+Compare the removal lists in 418abc00c and 642afe21c with the account
+at 3d0f60f4d. The first pass removed 18 design entries and 116 rejected
+alternatives. Disagreements over what counted as evidence or a second
+use led to changes in the tests. The second pass removed another nine
+design entries and ten rejected alternatives. Reasons often moved into
+comments next to the instructions or code. The review repairs at
+fe3a3f3bf restored some lost reasons.
+
+These counts describe entries removed, not the reduction in reading or
+maintenance. The later goal at 3d1080101 and the test for deciding
+whether to write a statement at all at 1d7c25ca9 followed both passes.
+For the owner's objection to estimating the cost of unnecessary
+readings, see the account of Q23 in the commit message at 4eb69e1f1.
 
 ## What searchers could find and how much they read `subject:record-search-coverage`
 

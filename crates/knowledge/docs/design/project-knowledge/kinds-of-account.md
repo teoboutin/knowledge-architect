@@ -12,7 +12,7 @@ where to look and judging what to rely on are separate decisions.
 | Account | What a reader comes to recover |
 | --- | --- |
 | Design | What problem does the project address this way, why does the solution fit and what could change the judgement? |
-| Grounding | What has been established, on what evidence and under which conditions? |
+| Grounding | What was observed, reported or inferred, on what evidence and under which conditions? |
 | Domain-specific register | What should I understand about a subject with its own audience, such as a scientific method used by the software? |
 | Issue | What remains unresolved or worth pursuing after the session or proposal that exposed it? |
 | Plan | What are we trying to accomplish in this undertaking, what have we settled and what remains open? |
@@ -71,6 +71,24 @@ revise the response while preserving what we learnt about the problem.
 If the difficulty came from the old solution itself, reconsider whether
 anything still needs to address it.
 
+### Why keep the problem and response together?
+
+A reader questioning a solution needs to judge it against the problem.
+A reader starting from the problem needs to know how far the current
+response solves it. Giving each half a separate register would force
+both readers to assemble the argument. If several solutions address
+the same difficulty, explain what they share where a reader can compare
+them. Give an independently useful explanation its own subject.
+
+Distinguish what prompted the original change from what justifies
+keeping it today. A workaround introduced for one caller can acquire
+other users. Removing the first caller settles only the original need.
+Explain the remaining dependency even if the original motivation is
+unknown. Conversely, recovering the original motivation leaves open
+whether the cost is still justified. A new capability can start with
+an opportunity. Inventing a past failure to explain it gives the reader
+a false premise.
+
 ### Recover the problem before retiring its solution
 
 A successful solution can hide the difficulty that made it necessary.
@@ -112,10 +130,21 @@ reader can see its outline.
 A discussion follows the order in which participants discover and
 resolve questions. The owner recalls that trying to preserve those
 divisions in the record sometimes led to further splits during review.
-Other difficulties contributed too. A later
-reader may need several of the answers at once, or approach one part
-of a broad discussion independently. Give that reader an address for
+The review measurements in
+`grounding@methodology@workflow-probes` record seven disputes about
+whether an entry contained one decision. Other difficulties contributed
+to the review effort too. A later reader may need several of the
+answers at once, or approach one part of a broad discussion independently. Give that reader an address for
 the explanation they can use and landmarks for navigating its parts.
+
+The split of the Git file walk in “The head on git's walk is split
+into four heads” illustrates the other direction. A reader investigating
+why a tracked but missing file stays in the inventory and one deciding
+how to spell a declared path could use different answers. Callers could
+then cite the part they needed. That is a reason to separate those
+explanations even if the choices were made together. Compare
+`design@methodology@partition-by-argument` for a case where callers
+still needed the whole definition.
 
 ### What a title can hide
 
@@ -134,6 +163,32 @@ reader can judge whether it helps.
 
 ## What makes the evidence reusable outside the argument? `subject:grounding-subjects`
 
+### What can the reader take from the evidence?
+
+Grounding preserves what an investigation supports and where that
+support ends. The question can concern our own project or something
+outside it. Running Git locally can teach us about Git. An owner's
+report from another machine can teach us about our own software.
+
+| What the reader finds | What remains to judge |
+| --- | --- |
+| An observation under specified conditions | Would the result carry over to another case? |
+| An attributed report | What did the witness experience and which parts are their explanation? |
+| An interpretation or hypothesis | How far does the evidence support it and what other explanations remain possible? |
+
+An owner can report that a session missed a constraint. A proposed
+cause can help the next investigator even if we cannot establish what
+the session received. Preserve the difference. Someone correcting the
+hypothesis should be able to keep the report.
+
+An operating assumption identifies a condition the project chooses
+to rely on. A design explains what to do about it. Two teams with the
+same measurements might reasonably choose to support different cases.
+Keep the recommendation in the argument for the choice. See
+`design@methodology@reuse-investigations` for what to check on reuse.
+
+### Who will need the finding?
+
 Someone investigating how to recover a missing conversation can use
 `grounding@transcript@codex-history-discovery` even if the implementation
 that prompted the comparison has gone. Searching for the original
@@ -141,6 +196,15 @@ decision would require knowing who used the finding and why. Give
 reusable evidence an address under the component that studies the
 question. An observation needed only to understand one choice can stay
 with that argument.
+
+Ask who could use a finding if the proposal went away. A costly result
+can deserve an address before anyone cites it. Several consumers may
+share a home for the evidence in a parent component. When retiring a
+component, follow uses outside it. Removing our agent skills left
+worktree selection and transcript search pointing to an unnamed past
+investigation. A reader could find neither the trial conditions nor
+which claims came from a manual. The surviving findings now have a
+home in `grounding-area@harnesses@claude-worktrees`.
 
 ### Let the reader find the relevant part of a survey
 
@@ -162,9 +226,21 @@ A local result can be accurate yet insufficient for the next use.
 An applicability heading lets a reader spot which condition might
 matter before pursuing the evidence. In the transcript comparison
 the installation and version matter. A source comparison of cleanup
-strategies supplies no evidence of a successful run on Windows. A date alone would reveal
-neither distinction. Leave the wording to the author and keep the
-evidence and its limits together.
+strategies supplies no evidence of a successful run on Windows.
+
+Different parts of a survey can be checked at different times. A single
+verification date can lend an old observation the apparent freshness
+of yesterday's correction. Keep versions and dates beside the relevant
+evidence. Correct an invalid measurement and examine what used it.
+A new version can instead limit the reach of a sound earlier result.
+
+The applicability marker has a concrete use. When an argument declares
+direct reliance, a reader opening it can see the titles of the marked
+qualifications. Absence of a marker gives no assurance of generality.
+Classifying every sentence by type of evidence would still leave the
+reader to judge its force. Keep those distinctions in prose. See
+`design@knowledge@direct-reliance` for the consequences of declaring
+a connection.
 
 ## When does a collection need its own register? `subject:custom-registers`
 
@@ -192,6 +268,38 @@ current behaviour can mislead players and testers. A game design
 register lets the team revise its intentions on their own terms and
 compare each implementation with them.
 
+### Who needs the same account?
+
+Suppose a solver substitutes another approximation near a boundary.
+A scientist interpreting the results needs to know where this happens
+and what it means for those results. Developers implementing the method
+need that same account. Two independent descriptions can drift even
+when each reads well. Keep one reference that both audiences can use,
+distinguishing the proposed method from what a particular release
+computes. Explain the engineering tradeoff in solver design and the
+conditions and results of a convergence study in grounding.
+
+Spanning components is a clue. A shared engineering problem can still
+belong in a parent's design. Conversely, one component can maintain
+a reference work that makes sense independently of the component.
+Ask what readers would keep developing together if the implementation
+changed. A collection of reports assembled for one investigation may
+only need to accompany the work.
+
+### When must a contributor know to look?
+
+The Thaum finding in “Record two end-of-session findings” concerned
+an implementation exposing a life total to every viewer. The rule
+as reported there required the value to be trackable. The inference about visibility
+had gone unrecorded. A collection of interpretations can give projects
+a place to settle such readings independently of any one application.
+
+Someone implementing a new rule can need those readings before a
+citation exists. Give newcomers a question leading to the collection
+in the project introduction. When particular work needs a wider search,
+explain that occasion in the project's investigation guidance. An
+inventory alone cannot tell a reader when missing one reading matters.
+
 ### Which distinctions need separate identities?
 
 | What varies | How to represent it |
@@ -199,6 +307,14 @@ compare each implementation with them.
 | The kind of knowledge readers seek | Declare a register. Use the subject shape for related explanations. A file register suits individual documents with common fields. |
 | Where the collection belongs | Attach it to the relevant components or give it a named location. A location can put its only register directly at its own path. |
 | How readers navigate one collection | Arrange subjects in areas. Splitting an area changes the reading map while citations to the subjects remain valid. |
+
+Start with the subject shape for explanations. For entries like
+Thaum's interpretations, where a common status and sections for the
+rule, reading and consequences matter, a file register can express
+that regularity. Requiring a schema for every explanation would make
+authors predict the distinctions their readers will need. Extend the
+special declarations of design or grounding to another collection
+only when a reader has a use for that meaning there.
 
 Making each topic an anchor would let several topics each have a
 subject called *movement*. It would also turn an editorial subdivision
