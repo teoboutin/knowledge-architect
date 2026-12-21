@@ -567,3 +567,19 @@ for the owner's proposal. Who may decide now, who made an earlier
 decision and how to refer to a contributor in prose are distinct
 questions. The operating assumption alone settles none of them for
 a particular project.
+
+### Coordination and development history (Q1286–1289)
+
+| Assumption | Subject | What would warrant another look? |
+| --- | --- | --- |
+| `assumption@main-session-coordination` | `design@knowledge-architect@work-coordination` | Several sessions routinely direct one change together, or successors struggle to recover the discussion. |
+| `assumption@git-development` | `design@knowledge-architect@development-scope` | An adopter needs revision identity, comparisons, recovery or isolated work without Git. |
+| `assumption@linear-development-history` | `design@knowledge-architect@development-scope` | Ordinary integration uses merges. Check separately what each operation needs from a specific range. |
+
+One conversation can coordinate a long undertaking through many
+compactions. A single branch can also outlive several conversations.
+Keep both cases in view when selecting evidence for review.
+
+All eight assumptions and fifteen principles now have proposed homes.
+Review the explanations, their authority and what reaches an adopter
+before switching readers. The existing registers still govern meanwhile.

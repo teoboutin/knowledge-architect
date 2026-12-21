@@ -344,10 +344,7 @@ useful after that lease ends.
 ### Distinguish the development workflow from independently useful tools `##development-scope`
 
 Design the workflow for agents and owners maintaining primarily Rust and
-Cargo projects, including mixed-language builds. Git supplies revision
-identity, recovery and independent checkouts. Linear integration simplifies
-ordinary review. These conditions follow `assumption@git-development` and
-`assumption@linear-development-history`. A compatible extension can serve
+Cargo projects, including mixed-language builds. A compatible extension can serve
 other projects. The absence of a current user alone cannot establish that
 a supported use can safely disappear.
 
@@ -360,6 +357,41 @@ veto a useful convention.
 The gates and mutation libraries have independent consumers. The CLI
 also offers history operations without a knowledge-architect manifest.
 Check each operation's requirements before relying on it.
+
+#### Projects using the development workflow keep their work in Git `assumption:git-development`
+
+Our development workflow relies on Git to identify revisions, compare
+changes, provide independent checkouts and recover earlier material.
+A project without Git would need other means of supplying those capabilities.
+
+If we take on such a project, revisit the parts of planning, review,
+worker isolation and historical investigation that use those facilities.
+An independently useful tool can have narrower requirements.
+
+#### The ordinary development history is linear `assumption:linear-development-history`
+
+We expect changes to reach the main branch in a linear sequence. This lets
+us design the ordinary integration and review procedures around that sequence.
+
+Some operations have stricter requirements on the particular range they
+handle. For example, rewriting a sequence of commits can require each commit
+to have exactly one parent even where an inspection tool can read a merge.
+Each operation needs to establish the conditions it relies on before it
+changes history.
+
+If merge-based development becomes a use we want to support, reexamine
+how we identify the changes under review, check their history and prepare
+them for integration. A merge elsewhere in the repository need not affect
+those operations.
+
+#### Which guarantee does a caller have?
+
+A project can produce linear history by squashing. Here we also want
+reviewers to be able to follow the individual contributions after
+integration. Our ruleset requires a pull request and we use rebase
+merge for the reasons in `design@knowledge-architect@rebase-merge-alone`.
+Even that policy gives a rewrite tool no guarantee about the ancestry
+of an arbitrary range a caller selects.
 
 #### Routine agent operations can proceed independently `assumption:routine-agent-access`
 
@@ -380,6 +412,45 @@ two workers from using a checkout at once. Conversely, making a worker
 reliable cannot grant it access to a private dependency. Diagnose the
 missing permission separately from a failure to release resources.
 See `design@knowledge-architect@resource-handoff`.
+
+### Who brings the work together across a handoff? `##work-coordination`
+
+A reviewer needs to find the discussion that settled a choice. A
+successor needs to know which questions remain open. Asking an agent
+to maintain a second account of every step adds work and leaves both
+readers having to establish whether that account is still accurate.
+
+#### One main session usually coordinates a piece of work `assumption:main-session-coordination`
+
+In the owner's experience, most ordinary investigations, design discussions
+and changes fit within one main conversation. It can span interruptions and
+context compactions. Several sessions may work in parallel on separate
+questions, and each can delegate to independent workers.
+
+That gives a piece of work a natural point of coordination. The main agent
+can bring questions to the owner, combine findings and decide what to
+preserve. The journal can start with this session and its workers. Most
+reviews can begin there too. We can avoid asking every agent to maintain a
+separate account of progress or reconcile its observations with every other
+session in the checkout.
+
+A long branch can span many such conversations. A discussion can move to
+another session. Preserve what a successor needs and check which earlier
+exchanges are actually available when reviewing the work. Neither duration
+nor session identity establishes that the evidence is complete.
+
+Revisit coordination, handoff and journal discovery if several main sessions
+regularly have to direct the same change together, or if recovering earlier
+work becomes a routine obstacle.
+
+#### What survives a change of coordinator?
+
+Keep settled reasons in the project record and outstanding questions
+in the working document where a successor can pick them up. Follow the
+discussion across sessions when a review depends on what the owner
+heard. The journal preserves observations independently of progress
+through the work. See `design@journal@passive-observations` for what
+it collects and `design@journal@review-scope` for what reaches a reviewer.
 
 ### The owner sets supported scope and decides which capabilities to share `##shared-product-scope`
 
