@@ -21,13 +21,18 @@ fn every_crate_of_the_workspace_yields_its_name_the_workspace_version_and_no_pub
         .workspace
         .expect("the root manifest holds the workspace")
         .package;
+    // Follow workspace membership so nesting a component cannot silently
+    // remove its crate from the test. This workspace lists explicit paths.
+    let text = std::fs::read_to_string(root.join("Cargo.toml")).unwrap();
+    let declared: toml::Table = toml::from_str(&text).unwrap();
     let mut crates = 0;
-    for entry in std::fs::read_dir(root.join("crates")).expect("crates/ is readable") {
-        let dir = entry.expect("an entry of crates/").path();
-        let manifest = dir.join("Cargo.toml");
-        if !manifest.is_file() {
+    for member in declared["workspace"]["members"].as_array().unwrap() {
+        let path = Path::new(member.as_str().unwrap());
+        if !path.starts_with("crates") {
             continue;
         }
+        let dir = root.join(path);
+        let manifest = dir.join("Cargo.toml");
         crates += 1;
         let package = read(&manifest)
             .package

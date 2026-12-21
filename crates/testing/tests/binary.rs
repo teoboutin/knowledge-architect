@@ -76,12 +76,12 @@ fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() 
     };
     let dirs = [
         "crates/cli",
-        "crates/check",
+        "crates/knowledge/check",
         "crates/git",
         "crates/cargo-reader",
-        "crates/model",
+        "crates/knowledge/model",
         "crates/create",
-        "crates/query",
+        "crates/knowledge/query",
         "crates/transcript",
         "crates/worktree-pool",
         "crates/history",
@@ -90,7 +90,7 @@ fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() 
         "crates/execution",
         "crates/journal",
         "crates/local-state",
-        "crates/methodology",
+        "crates/knowledge/methodology",
         "crates/orchestration",
         "crates/harnesses/claude",
         "crates/harnesses/codex",
@@ -1006,10 +1006,14 @@ fn a_tree_holding_the_git_crate_at_another_path_than_the_binarys_is_refused() {
 /// another path than the binary was built from is refused.
 #[test]
 fn a_tree_holding_a_command_s_crate_at_another_path_than_the_binarys_is_refused() {
-    for name in ["create", "query", "transcript"] {
+    for (directory, name) in [
+        ("create", "create"),
+        ("knowledge/query", "query"),
+        ("transcript", "transcript"),
+    ] {
         let package = format!("knowledge-architect-{name}");
         let manifest = format!("[package]\nname = \"{package}\"\n");
-        let path = format!("crates/{name}/Cargo.toml");
+        let path = format!("crates/{directory}/Cargo.toml");
         let sandbox = Sandbox::seeded(
             &format!("foreign-{name}"),
             "minimal",
@@ -1043,7 +1047,7 @@ fn a_tree_holding_a_linked_library_at_another_path_than_the_binarys_is_refused()
         ("execution", "execution"),
         ("journal", "journal"),
         ("local-state", "local-state"),
-        ("methodology", "methodology"),
+        ("knowledge/methodology", "methodology"),
         ("orchestration", "orchestration"),
         ("harnesses/claude", "claude"),
         ("harnesses/codex", "codex"),
@@ -1074,7 +1078,7 @@ fn a_tree_holding_the_model_crate_at_another_path_than_the_binarys_is_refused() 
         "foreign-model",
         "minimal",
         &[(
-            "crates/model/Cargo.toml",
+            "crates/knowledge/model/Cargo.toml",
             "[package]\nname = \"knowledge-architect-model\"\n",
         )],
     );
@@ -2452,7 +2456,7 @@ fn a_copy_of_the_checker_s_library_is_refused() {
         "foreign-check",
         "minimal",
         &[(
-            "crates/check/Cargo.toml",
+            "crates/knowledge/check/Cargo.toml",
             "[package]\nname = \"knowledge-architect-check\"\n",
         )],
     );

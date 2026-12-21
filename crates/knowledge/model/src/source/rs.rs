@@ -539,7 +539,7 @@ mod tests {
     /// with nothing checked, which no other test of a parse would see.
     #[test]
     fn every_tracked_rust_file_yields_prose() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let root = crate::manifest::tests::this_project();
         let out = std::process::Command::new("git")
             .arg("-C")
             .arg(&root)

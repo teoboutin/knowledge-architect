@@ -12,8 +12,8 @@ use super::*;
 pub(crate) fn this_project() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
-        .nth(2)
-        .expect("this crate sits two levels below the project root")
+        .find(|dir| dir.join(MANIFEST_NAME).is_file())
+        .expect("the checkout contains the project manifest")
         .to_path_buf()
 }
 
@@ -459,7 +459,7 @@ fn with_registers(body: &str) -> Manifest {
 #[test]
 fn the_walk_up_finds_the_root_from_below_it() {
     let root = this_project();
-    let deep = root.join("crates/check/src");
+    let deep = root.join("crates/knowledge/check/src");
     assert_eq!(Manifest::find(&deep).expect("a manifest").root(), root);
 }
 
