@@ -780,7 +780,7 @@ solely because the design runs ahead of the software.
 Preserve present behaviour alongside the agreed change wherever someone
 could mistake one for the other. Keep proposals distinguishable from
 settled direction. An inventory would help discover agreed changes that
-existing implementations have yet to adopt. Its shape and use remain open.
+existing implementations have yet to adopt.
 
 #### Marking a known difference · Q1338–1341
 
@@ -799,7 +799,34 @@ alone creates no gap in earlier work that remains acceptable as it is.
 
 Provide selection by design heading tag, including warnings and alternatives.
 The tag and the selection are agreed changes awaiting implementation.
-The command form, presentation and occasions for consultation remain open.
+#### Finding and reviewing gaps · Q1342–1345
+
+Proposed selections for `cargo klarch show` once implemented
+
+| Reference | Options |
+| --- | --- |
+| `register@*@design` | `--tag implementation-gap` |
+| `register@methodology@design` | `--tag warning` |
+| `design-area@knowledge@project-knowledge` | `--tag implementation-gap --bodies` |
+
+Search the selected register or area, including nested areas. Give the
+complete subject citation and matching headings in a compact outline.
+With `--bodies`, deliver each matching subject once with its usual
+introductory context. A heading can identify a useful lead even when
+the argument needed to judge it spans several sections.
+
+Teach investigators to look across gaps when considering a roadmap,
+planning work, auditing the record or preparing a release. For ordinary
+changes, start with the relevant subjects. Reading every gap at session
+start would routinely deliver unrelated work. Consider separately how
+a reader might discover that a premise of the subject has a limitation.
+
+When reviewing an addition, establish whether the project knowingly
+accepted the difference and whether a caller can tell what works today.
+After partial adoption, check that the explanation still describes what
+remains. On removal, distinguish fulfilment from a change of direction
+or accidental loss. Leave mechanical comparison across revisions with
+`issue@query@warning-outline-for-review`.
 
 #### Trying the inventory
 
