@@ -82,16 +82,15 @@ See the [report example](handbook:references/architecture.md).
 
 ### Which decisions are entangled?
 
-Imagine two plausible requests, such as changing the definition of
-a missing measurement and changing how a report displays gaps.
-A function can coordinate both by calling a classifier and passing
-its answer to a renderer. Both requests might touch the coordinator.
+Imagine two changes that should be independent. Trace each one
+through the function. What must you understand about one decision
+to change the other?
 
-Now suppose the renderer compares a raw reading with a threshold
-to decide whether to print a dash. Someone changing the measurement
-rule has to find it in the display code. Could a second renderer
-give a different answer? Try deciding once what the reading means
-and giving each renderer that result.
+A coordinator may need editing for both changes because it passes
+the result of one operation to another. Check where each decision
+is made. If changing how a measurement is classified requires
+finding the same rule in several renderers, decide once what the
+reading means and pass that result to each renderer.
 
 ### Try extracting an operation, then putting it back
 

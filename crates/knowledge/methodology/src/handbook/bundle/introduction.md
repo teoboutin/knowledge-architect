@@ -14,12 +14,32 @@ what you have learned.
 
 %% See `design@knowledge@methods-together` and `design@methodology@repair-decisions`.
 When the work changes, check which methods and project standards
-now apply. For example, while correcting a page of documentation,
-you might find a defect in the project's generator. Before editing
-that code, read [Implementation](handbook:methods/implement.md)
-and the project's development standards.
-Look for specialised project methods in the list below. Reuse
-complete, current instructions already in context.
+now apply. If a documentation repair leads you to change code,
+read [Implementation](handbook:methods/implement.md) and the project's
+development standards before editing it. Look for specialised project
+methods below. Reuse complete, current instructions already in context.
+
+%% See `design@methodology@incidental-repairs`.
+### When you notice another problem
+
+Respect explicit limits on the assignment. Would leaving the problem
+alone undermine the requested result or a premise it depends on?
+If so, address it as part of the work. Raise any conflict with the
+assignment before proceeding with the affected part.
+
+You may make an incidental repair when the intended result is clear,
+you can verify the correction and its consequences with proportionate
+effort, and no consequential choice needs the owner's participation.
+Consider the extra risk, delay and review effort before including it.
+
+Correct a false statement you encounter when the evidence readily
+establishes what it should say. Could a reviewer see why from the
+diff or a nearby source? If the code and a documented promise disagree,
+establish which needs correction before changing either.
+
+If a worthwhile discovery remains unresolved, [record it](handbook:methods/record.md#track-unfinished-work)
+where someone can pursue it. An observation issue can preserve what
+you found while the cause and remedy are still open.
 
 ## Before editing
 

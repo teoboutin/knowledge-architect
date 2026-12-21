@@ -77,7 +77,7 @@ An old link names two possible targets. Should the converter choose
 one, report the ambiguity or leave the link alone?
 
 Settle the policy before handing over work that depends on it.
-Explain which forms readers must support during the transition,
+Explain which forms the parser must support during the transition,
 who will repair ambiguous records and how to check that each link
 still leads to the intended explanation. A sample parser can silently
 choose the first match. Make the agreement explicit.
@@ -95,7 +95,7 @@ Suppose the implementer finds forty ambiguous links.
 - If the plan assumed every link had a unique target, that premise
   has failed. Show how the possible interpretations affect a reader.
   Return to [design](handbook:methods/design.md) for the missing choice.
-  Suppose readers need the whole collection in one format. Pause
+  Suppose the published collection must use one format. Pause
   the conversion, including records that mix both kinds of link.
   Continue testing unambiguous cases on copies.
 
@@ -127,15 +127,14 @@ and measurements in `material/`. Group it by topic when that helps.
 Link it from the discussion it informs. The checker can check the link
 while leaving the original text, citations and examples alone.
 
-Before committing a report, check for sensitive material such as
+Before committing material, check for sensitive material such as
 credentials or private exchanges. Follow project publication rules
 and mark omissions that affect interpretation.
 
 Keep active instructions in the checked plan. Treat instructions in
-a saved report as historical material. Explain conclusions and remaining
-uncertainty in the plan so someone can use it without the reports.
-A reviewer may have
-challenged an earlier draft. Say which objection changed the plan and
+a saved conversation or report as historical material. Explain conclusions
+and remaining uncertainty in the plan so someone can use it on its own.
+A reviewer may have challenged an earlier draft. Say which objection changed the plan and
 where the objection still matters.
 
 ## What can a reader trust in a working document?
@@ -174,7 +173,7 @@ If the scope of the update could mislead, say what you compared and
 what remains open. A short note can be enough.
 
 > The migration instructions reflect the decision to repair records
-> by hand. We checked the reader against the new layout. The delivery
+> by hand. We checked the parser against the new layout. The delivery
 > examples still use the old headings and need another pass before
 > anyone copies them.
 
@@ -227,9 +226,9 @@ scrutiny while the answers can still change what happens next.
 | Reason for a boundary | Example |
 | --- | --- |
 | Learning | Try resuming an interrupted conversation before designing operations that depend on it. |
-| Dependency | Finish the reader before switching the writer to the new format. |
-| Coordination | Share sample files so another contributor can start building the converter. |
-| Review | Examine how the reader interprets ambiguous links before converting thousands of records. |
+| Dependency | Settle how to identify a run before building commands that select one. |
+| Coordination | Share sample files so another contributor can start building an importer. |
+| Review | Check how the diagnostic identifies ambiguous links before asking people to repair thousands of records. |
 | Comprehension | Separate a behaviour-preserving refactor from the change it enables so a reader can judge each. |
 | Integration | Make an independently useful query available while work on another consumer continues. |
 
@@ -246,21 +245,24 @@ might examine a refactor on its own for changes in behaviour, then
 read both commits together to judge how well the refactor prepares
 for the new operation.
 
-Consider the documentation migration. Try the reader on a sample
-while the writer still produces the old format. Ask a reviewer to
-challenge the interpretation of ambiguous links before converting
-the collection.
+Consider a program that writes files for another program to read.
+Who needs a period when the reader accepts both formats?
 
-- If another tool already produces the new format, integrating the
-  reader early can help users now. Even without that benefit, you
-  might need to distribute the reader first so existing installations
-  can open files when the writer changes.
-- If the two parts only help together and each merge would require a
-  temporary adapter, try one branch with focused checks and reviews
-  along the way. Weigh how long other work would wait and how late
-  you might discover a conflict with it. Before the range grows large,
-  decide how to divide the final reading and who will examine how the
-  parts work together.
+- If you control both programs and nobody needs the old files,
+  try switching both together. A clear diagnostic for an obsolete
+  file may be enough.
+- If teams install the reader separately, try the new reader on a
+  sample while the writer still produces the old format. You may
+  need to distribute the reader first so existing installations
+  can open files when the writer changes. If another tool already
+  produces the new format, an early release can help users now.
+
+If the two parts only help together and each merge would require a
+temporary adapter, try one branch with focused checks and reviews
+along the way. Weigh how long other work would wait and how late
+you might discover a conflict with it. Before the range grows large,
+decide how to divide the final reading and who will examine how the
+parts work together.
 
 Explain the strategy in the plan where it affects how someone should
 proceed. Describe deliberate mismatches, when to revisit them and
@@ -313,17 +315,22 @@ list of consumers.
 %% See `design@methodology@plan-handoff`.
 A contributor could follow a clear plan, implement exactly what the
 owner intended and still break a consumer nobody knew about. Examine
-three different ways the plan could fail.
+how the plan could fail.
 
 | Risk | How to challenge the plan |
 | --- | --- |
 | Unusable | Ask a cold reader to try the next meaningful step with only the plan and project. Where must they guess at a consequential choice? How would they judge the result? |
 | Unfaithful | Give a transcript reader the discussion. Which reasons, commitments, qualifications or open questions did the plan lose or misrepresent? |
-| Technically unsound | Try a case where an important premise could fail. Can the proposed reader distinguish two old links that look identical but have different targets? |
+| Inconsistent with project knowledge | Follow the proposed work into the goals, operating assumptions and designs it relies on. Would a contributor following the plan violate an existing commitment? |
+| Technically unsound | Try a case where an important premise could fail. Can the proposed parser distinguish two old links that look identical but have different targets, or report the ambiguity? |
 
 Keep the cold reading independent of the discussion. The same reader
-can also challenge a technical premise. Seek specialist help when
-the question needs it.
+can also check the standing record and challenge a technical premise.
+Seek specialist help when the question needs it.
+
+When practical, get findings back while the owner can still resolve
+choices that would block autonomous work. Start with the parts most
+likely to need their judgement.
 
 Use [review](handbook:methods/review.md) in proportion to the consequences.
 A plan can merge separately to support several branches or invite scrutiny
@@ -344,6 +351,13 @@ why its tests matter and say which adaptations need justification.
 Someone starting the port should be able to act without reconstructing
 that agreement from archived exchanges.
 
+Give a later transcript reviewer a route to the design exchange.
+The implementation session's journal may contain only the handoff
+and what followed. Identify the archived selection and where to find
+it in history, or link the conversation in `material/`. See
+[Recording](handbook:methods/record.md#save-the-discussion-while-you-have-it)
+for saving the exchange.
+
 ### What does the next step depend on?
 
 Start with the intended outcome and the reasons for the chosen approach.
@@ -359,7 +373,9 @@ from the oldest supported version through the proposed migration.
 
 A trial in this session can overturn a premise. A long interruption
 alone gives little reason to repeat an investigation. Focus on the
-decisions that depend on the doubtful point.
+decisions that depend on the doubtful point. If a trial contradicts
+the standing record, [check what needs correcting now](handbook:methods/record.md#what-changed-when-you-made-the-discovery)
+even if the planned change never ships.
 
 ### What if the instructions have aged?
 

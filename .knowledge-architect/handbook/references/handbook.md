@@ -5,8 +5,10 @@ to teach and where readers need it. Use [review](../methods/review.md)
 to prepare or carry out a review of the result.
 
 The generator owns the root AGENTS.md and everything in the handbook directory.
-Regeneration removes obsolete files there. Keep editable sources in the sibling
-handbook-src directory.
+Regeneration overwrites direct edits and removes obsolete files there.
+Keep project instructions in the sibling handbook-src directory. If you
+already edited a generated page, transfer the change to its source or
+a project addition before running `cargo klarch generate` or `cargo klarch check --fix`.
 
 ## What should someone know on arrival?
 
@@ -155,6 +157,15 @@ fragment reference on its own line. Fenced examples remain literal.
 %% Revisit this on the next calibration run.
 {{fragment:units}}
 [Measurement](handbook:methods/project/measurement.md)
+```
+
+Outside fences the generator fills in the project command and the
+comparison revision. In a shell example, give the revision its own
+argument. The generator quotes it when needed. It uses the project
+base from the manifest or main if the project omits it.
+
+```markdown
+{{command}} operation start --purpose review --base {{base}} …
 ```
 
 Run `cargo klarch generate` and inspect the differences. For a partial commit,

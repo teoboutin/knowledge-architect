@@ -101,6 +101,10 @@ for examining test sensitivity. Test Oracles carries the sensor trial
 in place of a separate handbook example. The intended result is a
 choice of evidence, with no obligation to demonstrate a failing run.
 
+Q1208–1209. See [which examples to keep](examples.md) for the
+examination of all eight methods before resuming the other findings.
+Keep the useful trials accessible even when they leave the handbook.
+
 ### Repair · Does the example or the product need to change?
 
 The [broken example investigation](material/across/example.md) found
@@ -110,16 +114,28 @@ a nonexistent command, first recover what the reader needs. Try an
 existing route, check for a broken promise and separate any proposal
 for a new capability. An example alone grants no authority to create it.
 
-The authoring chapter already discusses realistic examples. Recording
-already asks the contributor to try the example. Consider teaching
-the decision after a failed trial in Authoring. A new review obligation
-would duplicate the main session's responsibility for the remedy.
+Q1228–1229. Authoring now helps the contributor choose a response
+after trying the example. An existing route can help the reader even
+while a broken promise still needs attention. Keep review focused on
+what the instructions let someone do. No additional review is required.
+
+The distinction between working, maintained and historical material in
+`design@knowledge@preserving-understanding` tells readers where to
+start. It leaves open which details within a single passage or test
+carry a commitment. We added that question there, including the risk
+of erasing a real promise by correcting the example alone.
 
 The same investigator found that a direct edit to a generated chapter
 can disappear. We reproduced the overwrite in a disposable project.
 See `issue@check@handbook-edit-before-regeneration`. A contributor
 who knows they edited a chapter may have no idea it has a separate
 source. A catalogue trigger mentioning only source edits misses them.
+
+Q1230–1232. Name the generated entry point and pages in the catalogue.
+Give the recovery steps before recommending regeneration, including
+staging source changes when appropriate. Keep the mechanical protection
+question open. A diagnostic helps a reader who runs the check first.
+It cannot protect someone invoking a writer directly.
 
 ### Handoff · What has already changed?
 
@@ -149,6 +165,22 @@ the owner while they are available when practical. If another session
 will continue the work, give it a route to the design exchange. Its own
 journal need not contain that discussion.
 
+Q1233–1236. Recording addresses a discovery that invalidates current
+knowledge. Planning adds the standing record comparison and recommends
+getting consequential questions back while the owner can answer them.
+Design and Recording identify when to preserve the discussion, including
+the owner's signal before an iterative session ends. Review and Planning
+point later readers to the exchange that actually informed the work.
+
+A conversation-only journal export of part of this discussion in a
+disposable project retained two intermediate agent updates around the
+owner's reply in order. Intervening tool bodies were absent. We checked
+the exported file in the history directory and again as a linked plan
+supplement. Both passed. This observation covers the local Codex trace.
+A synthetic Claude transcript also preserved intermediate text in the
+same message as a tool call and omitted the call and its result.
+The conversation view cannot prove display or recover missing messages.
+
 ### Authority · Who can now act?
 
 The [historical investigation](material/across/permission.md) found
@@ -159,13 +191,21 @@ can still grant more discretion than anyone intended. Compare a case
 that the earlier condition excluded and the new wording admits. Try
 the reverse for a permission that could have disappeared.
 
-Two choices remain separate. Authoring and instructions review could
-use that comparison generally. Whether the old limit on unrequested
-repairs fits today's workflow needs discussion with the owner. It
-prevented a correct-looking diff from authorising a behaviour change.
-It could also discourage a clearly justified correction or misclassify
-a fix merely because it changes a test result. Nothing here reinstates
-the old rule or establishes permission to expand an assignment.
+Q1237. Authoring and the instructions role now compare the permitted
+actions in both directions. See `design@knowledge@learning-from-our-own-use`.
+
+Q1238–1242. The owner confirmed that the useful part of the original
+test was how readily a reader could establish the correction. The
+v0.12.0 primer explicitly named wording that had become false. Keep
+that expectation for documentation, allowing readily available evidence
+outside the diff. A disagreement with an implementation can still be
+a defect in the implementation.
+
+The main session now distinguishes work needed for the requested
+result, incidental repairs and unresolved discoveries worth preserving.
+See `design@methodology@incidental-repairs`. The old ban on changing
+behaviour or test outcomes, separate commit per fix and required
+end-of-turn inventory stay retired.
 
 ## Questions to take back into authoring
 

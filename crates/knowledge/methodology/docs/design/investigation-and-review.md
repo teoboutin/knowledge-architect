@@ -96,6 +96,18 @@ Teach investigators to imagine a consequential surprise and look for
 evidence that would expose it. A fixed number of rival explanations
 or reads would give little assurance that they tried the relevant case.
 
+A nearby implementation can give a newcomer a working approach.
+Copying it as a project convention can also spread a local workaround.
+A use under different constraints or a deliberate exception helps
+identify what the project expects other implementations to share.
+
+Keep the three investigation questions together so a reader can see
+how the evidence needed changes with the question. Knowing what an
+instrument writes leaves open what happened to a particular file on
+its way to the importer. Comparing the original and received copies
+can settle that question without establishing how other export modes
+behave or whether a downstream calculation can tolerate gaps.
+
 The main session and a delegated investigator face the same problem.
 Keep the technique in investigation. The use of the answer determines
 which doubts matter. When further checks are unlikely to change the
@@ -442,6 +454,14 @@ Comparison with discussion asks whether the plan conveys what was
 settled. Supplying the answers to the cold reader defeats the first
 question. Treat independence as a condition of the assignment since
 the same checkout can make history accessible.
+
+A plan can be actionable and faithful to a discussion in which
+everyone overlooked the same operating assumption. Ask a reader to
+compare the proposal with the standing record as well. This can fit
+an existing assignment while preserving the cold reader’s independence
+from the discussion. Conversely, an issue alone can embody a design
+choice. Examples grouped by the size of the result can hide the need
+to examine the exchange that produced it.
 
 Let reviewers explore files, history and evidence directly. When each
 lookup went through main, one reviewer exhausted its attempts asking

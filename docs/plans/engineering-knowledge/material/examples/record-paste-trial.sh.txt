@@ -1,0 +1,16 @@
+set -u
+T=$1; K=/home/teo/dev/knowledge-architect/.git/klarch/worktrees/2/target/release/klarch
+H=/home/teo/dev/knowledge-architect/.git/klarch/worktrees/2/.knowledge-architect/handbook
+ex(){ awk -v n="$2" '/^```markdown/{c++;on=(c==n);next} /^```/{on=0} on' "$1"; }
+R=$H/methods/record.md; G=$H/references/knowledge/grounding.md
+v(){ rm -rf "$T/$1"; cp -r "$T/base" "$T/$1"; cd "$T/$1"; }
+rep(){ git add -A; { echo "##### $1"; $K check 2>&1 | grep -v '^checker source'; shift; for c in "$@"; do echo "--- show $c"; $K show "$c" 2>&1 | grep -v '^checker source'; done; } > "$T/$V.out"; }
+D=importer/docs/design
+a(){ V=A; v A; { echo; ex $R 1; } >> $D/README.md; rep "load example pasted in design README"; }
+b(){ V=B; v B; { echo '# Comparing runs'; echo; ex $R 1; } > $D/comparing.md; printf '\n- `design-area@importer@comparing` covers comparisons.\n' >> $D/README.md; rep "area + design-area bullet" design@importer@compare-loading-runs; }
+c(){ V=C; v C; { echo '# Comparing runs'; echo; ex $R 1; } > $D/comparing.md; printf '\n- `design@importer@comparing` covers comparisons.\n' >> $D/README.md; rep "area + guessed design@ bullet"; }
+d(){ V=D; v D; { echo '# Comparing runs'; echo; ex $R 1 | grep -v '^####'; } > $D/comparing.md; printf '\n- `design-area@importer@comparing` covers comparisons.\n' >> $D/README.md; rep "internal heading removed"; }
+e(){ V=E; v E; mkdir -p importer/docs/open-issues; ex $R 4 > importer/docs/open-issues/file-counts-differ.md; rep "issue example"; $K issues >> $T/E.out 2>&1; }
+f(){ V=F; v F; g=importer/docs/grounding; { echo; ex $G 1 | sed 's/<component>/importer/'; } >> $g/README.md; ex $G 2 > $g/instruments.md; { echo; echo '## Compare two stations by missed samples `subject:station-comparison`'; echo; echo '### Counting gaps'; echo; ex $G 3 | sed 's/<component>/importer/'; } >> $g/instruments.md; rep "grounding examples" grounding@importer@station-comparison; }
+g(){ V=G; v G; { echo '# Comparing runs'; echo; ex $R 1; echo; ex $R 2; echo; ex $R 3; } > $D/comparing.md; printf '\n- `design-area@importer@comparing` covers comparisons.\n' >> $D/README.md; rep "placeholders left unsubstituted"; }
+for x in a b c d e f g; do ( $x ) & done; wait

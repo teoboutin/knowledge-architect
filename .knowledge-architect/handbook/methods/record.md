@@ -102,18 +102,33 @@ important or make an incidental choice look binding.
 | --- | --- |
 | A settled principle or assumption already guides work | Explain its basis, scope, application and limits now. |
 | A record conflicts with reality | Expose the discrepancy in an issue while establishing which side needs correction. |
-| A decision awaits implementation | Keep intended behaviour in the plan. Prepare records alongside code on the branch and check what is true before integration. |
+| A decision describes a forthcoming change to the software | Keep the proposed change in the plan. Update accounts of current behaviour alongside the code and check them against the result before integration. |
 | An investigation establishes more than you needed | Preserve costly reusable findings with their sources and conditions. |
 | An implementation detail matters only at its use | Explain a surprising mechanism locally or a caller obligation in API documentation. |
 
 These are examples. A routine search command might add little. Unusual
 flags needed to reproduce a measurement can be essential.
 
+### What changed when you made the discovery?
+
+Compare the finding with the scope of the existing claim. If it
+disproves that claim today, correct the record promptly and check
+who relies on it. If the discrepancy is clear but the remedy is
+uncertain, open an issue. The finding matters even if you abandon
+the proposed work.
+
+If the claim still holds and only the planned change would invalidate
+it, update the account alongside that change.
+
 ### Would readers use this knowledge as a collection of its own?
 
 Imagine replacing the implementation. What would people still read,
 discuss and maintain together? Who would come for that account even
 if they never worked on the software?
+
+A collection can state what the project intends even while the
+software falls short of it. Ask whether readers would still maintain
+that account if the current implementation plan were abandoned.
 
 | Collection | What its readers share | What to keep distinct |
 | --- | --- | --- |
@@ -236,11 +251,22 @@ For a new capability, try walking through an ordinary use. Give the
 reader a case that distinguishes two plausible interpretations of
 success.
 
-Here is a hypothetical subject in a design area. Its level-three
-title ends with a stable identifier. The internal heading explains
-how the display and the stored data relate.
+To add a design area for comparisons, put this bullet in the
+component's docs/design/README.md. It can start the navigation
+list after the introduction. Replace `<component>` with the
+component anchor.
 
 ```markdown
+- `design-area@<component>@comparing` covers comparisons between runs.
+```
+
+Save the area in the component's docs/design/comparing.md. The
+filename supplies the area name. The level-three heading gives the
+subject its own stable identifier.
+
+```markdown
+# Comparing runs
+
 ### Compare runs from the moment a load is applied `##compare-loading-runs`
 
 An experimenter wants to compare how quickly two samples respond
@@ -266,10 +292,16 @@ Imagine removing the solution. What would return? What would an
 alternative still have to accomplish? Which difficulties would leave
 with the old approach?
 
-Ask separately what you learned while solving them. A report form
-that allowed invalid combinations may be gone. Preserve useful
-observations as grounding. Identify the version and conditions so
-readers can tell which mistakes the old form allowed.
+Ask separately what you learned while solving them. Preserve useful
+observations as grounding, including the version and conditions under
+which they held.
+
+A search report offered a field for describing how each entry related
+to the task. The instructions reserved it for confirmed relationships.
+Agents repeatedly filled it in for entries they marked as only
+possibly relevant. Someone designing another form might ask when to
+offer a field. Whether the blank field itself prompted the errors
+remains uncertain.
 
 If the reasoning would guide other choices, try applying it in a
 second situation before proposing a principle. Keep the lesson where
@@ -398,10 +430,12 @@ can illustrate its reasoning with a particular implementation. Avoid
 maintaining a second inventory of callers in the design. It can look
 complete long after a new caller arrives elsewhere.
 
-Cite the particular explanation, constraint or evidence. If an owner
-chose an unusual tradeoff, a general goal about owner participation
-rarely explains it. Keep the local reasoning a reader needs even
-when they can follow the link.
+Cite the particular explanation, constraint or evidence. Keep the
+local reasoning a reader needs even when they can follow the link.
+
+When an owner settles a tradeoff, preserve the reasoning and the
+conditions they accepted. A citation establishing who had authority
+to decide leaves those questions unanswered.
 
 ### How do I write and check a citation?
 
@@ -491,7 +525,7 @@ kind: observation
 # Different file counts for the same commit
 
 Two machines reported success with different counts. We have yet to
-establish whether Git supplied the same files to both walks.
+establish whether the two runs examined the same files.
 ```
 
 | Kind | Why open it? |
@@ -532,20 +566,39 @@ problem prompted the change? What did the owner actually agree to?
 Include enough of the question to interpret a short answer. For other
 work, choose evidence when reconstructing the sequence would be valuable.
 
-A [plan](../methods/plan.md) can already hold the original
-investigation or review in `material/`. Leave it there with the
-question it addressed. Preserve the findings people will routinely
-depend on in the maintained record, including the reasons and limits
-they need. Someone using that record should not have to find an old
-report to learn whether the conclusion holds for their case.
+### Save the discussion while you have it
 
-For exchanges you still need to archive, follow the procedure below.
-Use `cargo klarch journal export --help` to select observations and native
-transcript ranges. Inspect the redacted result under the project's
-publication policy. Check attribution and flag gaps or later corrections.
-Commit the selection under .knowledge-architect/history/ and remove it
-in a later commit. Keep both commits through integration. If the project
-squashes changes, agree on a lasting location first.
+When the owner signals that a substantial discussion is ending,
+save the exchange while you still have access. For autonomous work,
+do this as you finish planning. When iterating together, do it before
+the session ends or you retire the working document.
 
-A historical exchange can explain how an idea arose. Preserve the reasons
-that still justify a choice in the maintained record itself.
+Use `cargo klarch journal export --help` to select the discussion.
+With `--transcript --conversation`, the export focuses on the owner's
+and agent's messages. Leave tool calls and results out of this copy.
+Keep intermediate progress messages as well as questions, replies
+and corrections. An update can shape what the owner understands
+even when the final answer never mentions it.
+
+Inspect the redacted Markdown under the project's publication policy.
+Check attribution and flag consequential gaps. The transcript alone
+cannot prove what appeared on the owner's screen.
+
+### Where will a later reader find it?
+
+The export writes a README.md under .knowledge-architect/history/.
+For an archive, commit the selection there and remove it in a later
+commit. Keep both commits through integration. If the project squashes
+changes, agree on a lasting location first.
+
+If readers need the exchange while using a [plan](../methods/plan.md),
+you can instead move that file into the plan's `material/` directory
+under a descriptive name. Link it from the relevant discussion.
+Keep original investigation and review reports there too. One copy
+of each is enough.
+
+A historical exchange can explain how an idea arose. Keep findings
+people routinely depend on in the maintained record, including the
+reasons and limits they need to judge whether a conclusion applies.
+Readers should be able to make that judgement without finding the
+original report.

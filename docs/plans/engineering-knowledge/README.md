@@ -16,7 +16,8 @@ Use this undertaking to try that approach on the methodology itself.
 
 ### Current direction · Q1201–1202
 
-Examine [work across methods](across-methods.md) before resuming the
+Examine [work across methods](across-methods.md), including the
+[examples in the eight methods](examples.md), before resuming the
 [knowledge migration](recording.md). Look for lessons for the authoring
 method as well as problems facing the people following the handbook.
 

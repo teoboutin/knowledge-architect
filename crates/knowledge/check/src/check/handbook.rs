@@ -68,6 +68,7 @@ pub(crate) fn edition(
         &bundled(),
         &files.sources,
         manifest.command(),
+        manifest.base(),
         &manifest.project_map(),
         &manifest.discovery_rows(),
     )?;

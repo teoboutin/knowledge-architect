@@ -47,6 +47,17 @@ When a passage disappears, try using the remaining material without
 supplying what you remember from the original. Look for a condition,
 reason or example that made the advice usable.
 
+### Who can act without asking?
+
+Compare the earlier and proposed instructions for the same reader.
+Try an action just outside the original permission. Did a condition
+disappear that would now let the reader proceed? Try one just inside.
+Would the reader now have to stop or seek approval?
+
+If the answer changes, identify the action and the affected reader.
+Check what authorised the change. A deliberate revision of the
+permission can be the purpose of the edit.
+
 ### Try the next decision
 
 Start with a task the intended reader faces.
@@ -419,7 +430,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 - [architecture](../references/architecture.md) — Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose.
 - [audit](../references/audit.md) — Use when accumulated changes may have hidden a constraint, left misleading explanations or caused a recurring problem.
 - [foundations](../references/foundations.md) — Use when starting a project, changing direction or questioning a goal, principle or operating assumption.
-- [handbook](../references/handbook.md) — Use when deciding what a newcomer needs in AGENTS.md, editing handbook sources, configuring additions or publishing an edition.
+- [handbook](../references/handbook.md) — Use before editing AGENTS.md or any handbook page. Both are generated. Find the editable sources, decide what newcomers need, configure additions or publish an edition.
 - [knowledge/design-examples](../references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - [knowledge/grounding](../references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.
 - [knowledge/organisation](../references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.

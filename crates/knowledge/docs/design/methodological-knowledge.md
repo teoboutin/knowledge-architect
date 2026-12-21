@@ -131,6 +131,23 @@ method can leave the person doing the work unaware of it. If the
 responsibility itself deserves reconsideration, decide that explicitly
 and explain why. Moving the words alone should not settle the question.
 
+#### A clear instruction can quietly change who decides
+
+An instruction allowed contributors to fix unrelated mistakes when
+the diff established the correction and no behaviour, decision or
+test outcome changed. A shorter account kept only the test of whether
+the diff showed the fix was right. A behaviour change can pass that
+test. Review caught the wider permission. The incident establishes
+the difference between the texts. We have no evidence that anyone
+used the extra discretion.
+
+Reading the replacement alone can establish that it is intelligible
+while missing a transfer of authority. Compare the same action under
+both editions, then try the other side of the original boundary.
+Losing an exception can also take discretion away. Give authors and
+independent reviewers both questions. Whether the old limit still
+serves the project is a separate design choice.
+
 #### When both uses survive
 
 A reviewer needs to distinguish an actual defect from a challenge to

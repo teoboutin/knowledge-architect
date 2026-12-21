@@ -115,6 +115,21 @@ nor its age establishes the truth of a claim. A finding can enter the
 maintained record directly. Requiring a plan and an archive for every
 finding would make preservation depend on the scale of the undertaking.
 
+#### Which details carry a commitment?
+
+A failing test, an unusable example in a guide or a plan sketch that
+cannot work exposes a discrepancy. Making the software match the text
+can turn an incidental choice into a public interface. Changing the
+text to match the software can hide the loss of a promise.
+
+Recover what the example was meant to establish. Which details did
+the project ask people to rely on? A plan may settle the identity of
+the result while illustrating one possible command spelling. A published
+guide may have given users good reason to rely on that exact spelling.
+A test can pin either detail. Its failure shows which expectation the
+change violated. Whether that expectation should govern the repair
+depends on the commitment and what people rely on in practice.
+
 #### What should remain available with a revision?
 
 Keep the explanation recoverable with the version it describes. A
@@ -364,6 +379,13 @@ Keep measurements of how players actually steer in grounding and the
 reasons for a particular input filter in software design. Each can
 change while the other two remain useful. Link the accounts where a
 reader needs to compare them.
+
+A team can abandon a plan for implementing the controls and still
+stand by its intended player experience. Keeping that intention only
+in the plan risks losing it when the plan retires. Stating it as
+current behaviour can mislead players and testers. A game design
+register lets the team revise its intentions on their own terms and
+compare each implementation with them.
 
 #### Which distinctions need separate identities?
 

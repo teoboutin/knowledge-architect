@@ -55,10 +55,9 @@ requirement, look in the enclosing component for the problem that
 led to it. Compare a sibling when that would distinguish a common
 constraint from a local workaround.
 
-For example, two importers might both treat empty fields as gaps.
-Look for a shared requirement about how to report missing readings.
-Check each instrument's convention before assuming that both importers
-can recognise a missing reading the same way.
+One matching implementation shows that an approach is possible.
+Before treating it as a convention, look for a use with different
+constraints or a deliberate exception.
 
 For a project decision, read the goals, principles and operating assumptions
 together. Look for intended uses, priorities and conditions that change how
@@ -79,10 +78,6 @@ question into the places where people use that knowledge too.
 | Why phrase an instruction this way? | Comments in the authored source | Look for an explanation deliberately omitted from the delivered text. |
 | Which behaviours have been examined? | Tests and fixtures | Ask whether the expectation protects an intended outcome or an incidental choice. |
 | How did this situation arise? | Git history, earlier plans and saved discussions | Look for later corrections and check what still holds. |
-
-For the measurement importer, a fixture containing an empty field may
-show what the program accepts. A scientist's guide to the output may
-explain why counting that field as corrupt would invalidate a report.
 
 In the main session try `cargo klarch journal search 'term'` and
 inspect the original with `cargo klarch journal show ID`. Missing
@@ -214,15 +209,17 @@ surprise. What might you have missed? Look for an observation that
 would distinguish your explanation from another plausible one, or a
 case where the answer would change.
 
+Suppose you have only the file the importer received. A field is empty.
+
 | Question | What a first answer could miss | How to investigate |
 | --- | --- | --- |
-| Why did the import fail? | An empty field could mean a missed reading or an incomplete transfer. | Compare the instrument's original row with the bytes the importer received. |
+| Why did the import fail? | The instrument may have left the field empty, or the value may have been lost in transfer. | Obtain the original export and compare that field with the received copy. |
 | Would the proposed importer fit this project? | Accepting gaps could break a calculation that assumes one sample per second. | Follow a gap into a caller. Try a calculation spanning it and compare the result with what users expect. |
 | How does the instrument represent missing samples? | A live export and an archive might use different conventions. | Check which modes the manual covers and examine a sample from each mode the answer needs to cover. |
 
-If the original row already contains a gap, you may have settled
-where to investigate the failure next. You still have little basis
-for a claim about every export mode. Match the reach of your conclusion
+If the field was already empty in the original export, you can rule
+out loss in transfer for that value. You still have little basis for
+a claim about every export mode. Match the reach of your conclusion
 to the cases you could examine.
 
 ### Can you use an earlier investigation?

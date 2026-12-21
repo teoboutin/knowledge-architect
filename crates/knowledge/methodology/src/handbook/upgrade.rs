@@ -35,7 +35,7 @@ pub fn upgrade(command: &str, existing: &str, legacy: Option<&str>) -> Result<So
     if prose
         .lines()
         .any(|line| line.trim_start().starts_with("%%"))
-        || ["{{fragment:", "{{command}}", "](handbook:"]
+        || ["{{fragment:", "{{command}}", "{{base}}", "](handbook:"]
             .iter()
             .any(|token| prose.contains(token))
     {
@@ -58,7 +58,9 @@ pub fn upgrade(command: &str, existing: &str, legacy: Option<&str>) -> Result<So
                 if fence.fenced(line) {
                     line.contains("{{fragment:")
                 } else {
-                    line.contains("{{command}}") || line.contains("](handbook:")
+                    line.contains("{{command}}")
+                        || line.contains("{{base}}")
+                        || line.contains("](handbook:")
                 }
             }) {
                 return Err("inspect .knowledge-architect/methodology.toml before adoption. Resolve fenced fragment references or literal handbook substitutions that would change meaning.".into());
