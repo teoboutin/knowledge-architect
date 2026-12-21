@@ -18,10 +18,11 @@ Use this undertaking to try that approach on the methodology itself.
 
 We have worked through investigation and the investigator brief.
 [Review](review.md) through Q1111 now covers role delivery, specialist
-investigations and judging scrutiny throughout the work. [Design](design.md) through Q1116 addresses owner participation,
-reasoning together and the choice of iteration or a handoff. Next
-examine how naming concepts helps technical design. Revisit intermediate states and mergeable steps in
-[planning](planning.md).
+investigations and judging scrutiny throughout the work.
+[Design](design.md) through Q1120 covers owner participation, reasoning
+together, iteration or handoff and recovering useful vocabulary. Next
+connect intended behaviour and implementation architecture. Revisit
+intermediate states and mergeable steps in [planning](planning.md).
 
 Q956–1009 establish the
 direction for grounding, recursive areas, shared Markdown structure

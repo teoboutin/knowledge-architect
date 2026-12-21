@@ -125,8 +125,29 @@ inventing weak options and makes the chosen shape look better without testing it
 A fixed round limit can close an unresolved question just as new evidence appears.
 The owner can stop the discussion or redirect the effort.
 
-Give a useful distinction a name when the discussion keeps returning
-to it. Define each term by the question it answers and show how it
-changes a choice. A table helps compare like things. Naming every
-topic instead obscures distinctions between open questions, settled
-choices and different ways to approach a single problem.
+#### What can a change of vocabulary lose?
+
+The owner described a Ventus design discussion that replaced familiar
+terms, including “artifact” for an output declared for checking. The
+project's earlier tool already distinguished those artifacts from
+everything a study produces. The analysis of W1 in
+the Ventus setup-to-protocol-design workflow retrospective of 1 December 2026 under docs/retrospective-reports
+at 1c59b37d8^ describes how
+the generic language of the goals carried into the protocol. A good
+word for a broad purpose can hide a distinction an interface needs.
+
+Recover both the concept and the language people already use for it.
+Preserving a distinction under an unfamiliar name still asks every
+user to learn a translation. A designer may also rediscover a familiar
+engineering concept without knowing its established name. Check usage
+among the intended readers before naming a public operation or explaining
+it in documentation. A familiar term that implies the wrong contract
+can mislead them. Prefer a precise phrase in that case.
+
+When two cases call for different treatment, naming the distinction
+lets participants reason about further cases. Giving it a type can
+prevent an invalid operation. These are separate benefits. A question
+number can locate an exchange without naming a new concept, and a
+useful concept can improve a discussion without becoming a type.
+Naming every topic obscures the difference between open questions,
+settled choices and different approaches to the same problem.

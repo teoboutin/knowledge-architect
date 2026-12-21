@@ -143,15 +143,27 @@ applies. When your recommendation changes, identify what changed your
 mind. A newly stated preference can settle a trade-off while leaving
 the technical comparison intact.
 
-### Find another way to frame the problem
+%% See `design@methodology@structure-the-flow`.
+### Which distinctions matter?
 
-When a word needs repeated qualifications, compare two cases where the
-same argument leads to different answers. Name the distinction and test
-whether it helps decide another case. For example, a **slot** is a reusable
-checkout. A **lease** gives a worker temporary use of it. Ending a lease
-can discard edits while retaining the slot's build cache. Give a concept
-a name when it improves reasoning. Use simple headings or question numbers
-when people just need to find their place in a discussion.
+Start with the words owners and users already use. Compare the project
+record with earlier tools and interfaces. A broad term that serves a
+goal can hide a distinction users need in a command. When one term
+covers cases that need different treatment, name what varies and try
+using the distinction to reason about another case.
+
+Before inventing a term, look for one used in software engineering or
+the application domain. For a public interface or document, ask what
+its intended readers will expect the name to mean. If audiences differ,
+try qualifying or defining a familiar term before replacing it. A phrase
+can fit better than a single word. Discuss what users would have to
+relearn if an established term changes.
+
+A shared vocabulary can be enough. Consider distinct types when confusing
+the concepts could admit an invalid state or operation. Use headings or
+question numbers when people just need to find their place in a discussion.
+
+### Find another way to frame the problem
 
 Compare like things in a table. Explain how unlike things relate in
 prose or a diagram. When the choices seem artificially narrow, reverse

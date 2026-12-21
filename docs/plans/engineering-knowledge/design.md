@@ -104,18 +104,25 @@ We also added a way to notice drift during sustained iteration.
 
 ## 2. Can a useful concept change a technical design?
 
-Q399–408 and Q256–261 proposed teaching the discovery of distinctions.
-The current chapter already mentions repeatedly qualifying a word and
-uses a slot and lease. Extend it by showing how a distinction earns its
-keep. Compare two cases the same word describes. Change one condition.
-If the right response now differs, name what varied, give a case that
-separates the meanings and try the distinction on another decision.
+### Q1117–1120 · Recover vocabulary before inventing it
+
+The Ventus difficulty included losing familiar words even where a
+replacement might describe the same thing. The owner had used “artifact”
+for the declared subset. Check how users, earlier tools and the wider
+field name the concept. Try the term in a public operation or explanation
+and ask what the reader will infer. A phrase can fit better than a single
+word. Represent a distinction in types when the boundary can prevent
+a meaningful mistake.
+
+Keep the method short. Investigation already illustrates the declared
+subset. Retain the following examples here for later design work rather
+than adding a catalogue to the chapter. See also Q399–408 and Q256–261.
 
 | Candidate distinction | Separating case | What can change as a result |
 | --- | --- | --- |
 | Review responsibility, technique and assignment | One reader can check both the intended contract and what its examples miss. | Require independent scrutiny without buying a worker for every technique. |
 | Conversation, exchange and execution attempt | An interrupted process can leave a native conversation available. Retrying an unanswered request and asking a new question have different duplication risks. | Decide which identifier a caller resumes, which attempt owns a result and what an interruption test should observe. |
-| Study outputs and the subset declared for checking | In the 1 December Ventus retrospective, W1 (see the analysis under docs/retrospective-reports at 1c59b37d8^), a study declared only some results for checking. A generic name obscured a distinction users already had. | Try expressing which outputs a verifier must inspect before naming the protocol fields. This is a reported experience. |
+| Study outputs and the subset declared for checking | In Ventus (see W1 in the Ventus setup-to-protocol-design workflow retrospective of 1 December 2026 under docs/retrospective-reports at 1c59b37d8^), a study declared only some results for checking. A generic name obscured a distinction users already had. | Try expressing which outputs a verifier must inspect before naming the protocol fields. This is a reported experience. |
 | Missing reading and corrupt reading | The same numeric parse fails for an empty field and a malformed value. | Represent the two outcomes before parsing erases the difference. Test what a scientist sees in a summary. |
 | New file, old file | If every rule and operation treats both identically, the distinction changes no decision. | Keep an ordinary description. Adding a name, type or heading would suggest an invariant nobody relies on. |
 
@@ -130,6 +137,12 @@ another case. A design subject explains a continuing problem. Forcing
 all three into one named thread loses those differences. Naming a
 distinction does not require making it a type. Consider a type when it
 would rule out a real confusion at a boundary.
+
+The [vocabulary review](material/design/vocabulary.md) pointed out
+that familiar terms may suggest different meanings to different
+audiences. These are possible readings, not observations of Ventus
+users. Design now asks about the intended readers and explicitly
+checks broad goal wording against the interface.
 
 ### Connect use and implementation while both can move
 
