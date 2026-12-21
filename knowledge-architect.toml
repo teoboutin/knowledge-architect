@@ -28,30 +28,30 @@ command = "cargo klarch"
 # `design@history@range-and-base` and `design@check@branch-shas-are-refused`.
 base = "origin/main"
 components = [
-    "crates/check",
-    "crates/gates",
-    "crates/mutate",
-    "tools/xtask",
-    "crates/git",
-    "crates/cargo-reader",
-    "crates/model",
-    "crates/cli",
-    "crates/transcript",
-    "crates/worktree-pool",
-    "crates/query",
-    "crates/create",
-    "crates/testing",
-    "crates/history",
-    "crates/local-state",
-    "crates/execution",
-    "crates/journal",
-    "crates/agents",
-    "crates/harnesses",
-    "crates/harnesses/claude",
-    "crates/harnesses/codex",
-    "crates/methodology",
-    "crates/orchestration",
-    "crates/knowledge",
+    { path = "crates/check", description = "Check records, report violations and offer repairs" },
+    { path = "crates/gates", description = "Run a project's verification suites through one command" },
+    { path = "crates/mutate", description = "Apply targeted mutations and check which tests catch them" },
+    { path = "tools/xtask", description = "Run this workspace's maintenance commands through cargo x" },
+    { path = "crates/git", description = "Provide shared Git operations to the tools" },
+    { path = "crates/cargo-reader", description = "Read Cargo manifests and workspace metadata" },
+    { path = "crates/model", description = "Parse project files, represent knowledge and resolve citations" },
+    { path = "crates/cli", description = "Expose commands through klarch, MCP and extension binaries" },
+    { path = "crates/transcript", description = "Read and interpret harness session transcripts" },
+    { path = "crates/worktree-pool", description = "Manage feature worktrees and reusable slots for workers" },
+    { path = "crates/query", description = "Select and present answers from project records and dependency changelogs" },
+    { path = "crates/create", description = "Set up projects, components and the handbook" },
+    { path = "crates/testing", description = "Build test projects and exercise the checker and its extensions" },
+    { path = "crates/history", description = "Inspect and rewrite branch history" },
+    { path = "crates/local-state", description = "Store local data shared by checkouts of a clone" },
+    { path = "crates/execution", description = "Supervise worker processes and recover interrupted runs" },
+    { path = "crates/journal", description = "Preserve and search observations from sessions and workers" },
+    { path = "crates/agents", description = "Define independent worker requests and outcomes" },
+    { path = "crates/harnesses", description = "Define shared expectations for harness integration" },
+    { path = "crates/harnesses/claude", description = "Run workers through Claude Code" },
+    { path = "crates/harnesses/codex", description = "Run workers through Codex" },
+    { path = "crates/methodology", description = "Write and assemble the methods, references and worker briefs" },
+    { path = "crates/orchestration", description = "Coordinate workers and evidence for project activities" },
+    { path = "crates/knowledge", description = "Design how projects organise, preserve and explore knowledge" },
 ]
 handbook = "v1"
 
@@ -63,6 +63,7 @@ harness = ["claude", "codex"]
 # This repository's own agent configuration carries an issue register, for defects of the
 # configuration itself.
 [locations.agent-config]
+description = "Issues with this repository’s own agent configuration"
 path = ".knowledge-architect"
 registers = ["issue"]
 

@@ -6,6 +6,9 @@
 
 #### knowledge-architect-check
 
+- major: Supply a nonempty single-line description for each
+  declared component and location. The live checker reports omissions
+  together so a project can migrate its own manifest.
 - major: Replace matches on `NoNavigationFile` and `NavigationFile`
   with `ReadmeIsDirectory` and `RetiredIndex` as applicable. A missing register
   introduction or listing needs no repair. Use the actual fix outcome
@@ -18,6 +21,9 @@
 
 #### knowledge-architect-model
 
+- major: Include a description when constructing a
+  `Component` or `LocationDecl`. The implicit root has an empty
+  description. Use `Components::outline` for containment order.
 - major: Include `last` on `DesignSubject` and `list_items` on
   `Parsed`. Read explicit dependencies and their explanations with
   `table::direct_reliances` before resolving their targets.
@@ -40,6 +46,16 @@
 
 #### knowledge-architect
 
+- major: Give each component a one-line purpose. In
+  `[project] components` replace each path string with an inline table
+  such as `{ path = "io", description = "Read and write measurements" }`.
+  Add a description to each location too. Keep register attachment lists
+  unchanged. Run `klarch generate` and inspect the map in AGENTS.md.
+  Give an explicit project path with `init --component DIR DESCRIPTION`.
+  The Rust field `InitArgs.path` now takes an option.
+  Use `new-component DIR --description TEXT`. Rust callers supply
+  alternating strings in `InitArgs.components` and the new
+  `NewComponentArgs.description` field.
 - major: replace `klarch index` with `klarch generate` including
   for `--staged`. Update scripts and Rust callers of `Command::Index`
   to use `Command::Generate` and `GenerateArgs`. Retire register indexes
@@ -176,11 +192,21 @@
 
 #### knowledge-architect-create
 
+- major: Pass a description after the directory to
+  `new_component` and supply directory and description pairs in
+  `InitOptions.components`.
 - major: Expect a design directory with a README for new
   components, including the root. Existing single files are preserved.
 - major: Remove expectations of empty file register and plan
   directories from callers of project and component creation. Their
   introductions are optional and no listings are generated.
+
+#### knowledge-architect-methodology
+
+- major: Pass the project map as the fourth argument of
+  `handbook::assemble`. The project supplies component and location
+  purposes. The generated introduction shows where to look for shared
+  knowledge.
 
 ### New features
 

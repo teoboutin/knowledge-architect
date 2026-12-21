@@ -16,6 +16,7 @@ components = []
 # `notes/` carries outstanding state and a register of its own, and nothing else a component
 # carries. A location gives it an anchor, so its entries can be cited.
 [locations.notes]
+description = "Exercise notes records"
 path = "notes"
 registers = ["issue", "reading", "note"]
 

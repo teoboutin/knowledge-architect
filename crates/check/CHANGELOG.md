@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Supply a nonempty single-line description for each
+  declared component and location. The live checker reports omissions
+  together so a project can migrate its own manifest.
+
 - Migration, major: Replace matches on `NoNavigationFile` and `NavigationFile`
   with `ReadmeIsDirectory` and `RetiredIndex` as applicable. A missing register
   introduction or listing needs no repair. Use the actual fix outcome

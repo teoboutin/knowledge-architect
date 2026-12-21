@@ -102,7 +102,7 @@ help. The knowledge component has no Cargo package. A package summary
 may describe what a consumer buys while an editor needs to know which
 part of a problem belongs here.
 
-The current anchors output identifies names, kinds, paths and register
+The earlier anchors output identified names, kinds, paths and register
 homes. It includes a location, the plans home and individual plans.
 The annotated layout copied the guide's purpose column. Neither a full
 dump of anchors nor a copy of the handwritten table solves both needs.
@@ -132,8 +132,8 @@ description lets someone distinguish neighbours. A list of internal
 functions, an inventory of commands or a repetition of the path rarely
 helps with that choice.
 
-The manifest currently accepts only path strings under project components.
-Try one inline table per declaration, for example
+The earlier manifest accepted only path strings under project components.
+Use one inline table per declaration, for example
 `{ path = "crates/query", description = "Select and present answers from project records and dependency changelogs" }`.
 A purpose added when declaring a component would also reach new projects
 and components created by the CLI. Keep declaration order. The root
@@ -198,7 +198,7 @@ Pass the same resolved map into assembly in both paths. Check the
 effect on generated files when adding a component, editing only a
 description or declaring a parent around existing children.
 
-The following proposals remain open for discussion.
+Q899–901 settle the following choices.
 
 - Keep the root name and path in the map. Let the project introduction
   explain the implicit root. Leave locations outside the component tree.
@@ -209,6 +209,13 @@ The following proposals remain open for discussion.
   report all missing descriptions together. The project supplies the
   purposes. Test reading historical trees separately from checking
   what a contributor can submit today.
+
+The first increment implements the map, including the guidance to
+look for a shared constraint in the enclosing component. The earlier
+guide table can retire. The map also changes when adding a component
+to a partially staged checkout. If the two trees need different
+editions, finish generation for the intended tree explicitly.
+See `design@knowledge@project-map` for what the map must explain.
 
 ## Which local instructions still earn their place?
 

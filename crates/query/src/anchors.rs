@@ -30,7 +30,24 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
     let listed = |p: &Path| model.listing().iter().any(|l| l == p);
     let holds_dir = |p: &Path| model.listing().iter().any(|l| l.starts_with(p) && l != p);
     let mut missing = false;
-    for anchor in anchors.all() {
+    let components = manifest.components();
+    let tree = components.outline();
+    let declared = tree.iter().filter_map(|line| {
+        let c = line.component;
+        Some((
+            anchors.by_name(&c.name)?,
+            line.prefix.as_str(),
+            c.description.as_str(),
+        ))
+    });
+    let other = anchors.all().iter().filter(|a| !a.is_component).map(|a| {
+        let description = manifest
+            .locations()
+            .get(&a.name)
+            .map_or("", |l| l.description.as_str());
+        (a, "", description)
+    });
+    for (anchor, prefix, description) in declared.chain(other) {
         // An entry is named by the Directory register a project declares it an entry of, and a
         // plan's directory as a plan; a document nested in a plan is no anchor.
         let kind = match (&anchor.constructed, &anchor.entry_of) {
@@ -46,7 +63,12 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
         } else {
             slashed(&anchor.path)
         };
-        outln!("{}  {kind}  {path}", anchor.name);
+        let detail = if description.is_empty() {
+            String::new()
+        } else {
+            format!("  — {}", description.trim())
+        };
+        outln!("{prefix}{}  {kind}  {path}{detail}", anchor.name);
         // A plan's items have their homes in the plan's own documents: nothing to locate. Any
         // other entry lists what it carries, each home at the entry's own directory.
         if anchor.is_plan() {

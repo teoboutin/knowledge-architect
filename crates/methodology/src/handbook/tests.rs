@@ -69,7 +69,7 @@ source = "more.md"
 fn one_edition_from_independent_sources() {
     let mut shared = bundle();
     let mut local = project();
-    let edition = assemble(&shared, &local, "cargo k").unwrap();
+    let edition = assemble(&shared, &local, "cargo k", "sample  .\n").unwrap();
     let read = |path: &str| edition[&PathBuf::from(path)].as_str();
     assert_eq!(edition.len(), 6);
     let entry = read("AGENTS.md");
@@ -96,7 +96,10 @@ fn one_edition_from_independent_sources() {
         "%% changed\nA reader needs the reasoning.".into(),
     );
     local.insert(INTRO.into(), "".into());
-    assert_eq!(assemble(&shared, &local, "cargo k").unwrap(), edition);
+    assert_eq!(
+        assemble(&shared, &local, "cargo k", "sample  .\n").unwrap(),
+        edition
+    );
 }
 
 #[test]
@@ -104,7 +107,7 @@ fn examples_survive_expansion() {
     let mut local = project();
     let example = "~~~\n%% literal\n{{fragment:missing}}\n[units](handbook:missing.md)\n~~~";
     local.insert("units.md".into(), example.into());
-    let edition = assemble(&bundle(), &local, "k").unwrap();
+    let edition = assemble(&bundle(), &local, "k", "sample  .\n").unwrap();
     assert_eq!(
         edition[&PathBuf::from(format!("{ROOT}/references/project/units.md"))].trim(),
         example
@@ -122,7 +125,7 @@ fn invalid_inputs_never_yield_a_partial_edition() {
     ] {
         let mut local = project();
         local.insert(path.into(), bad.into());
-        let err = assemble(&bundle(), &local, "k").unwrap_err();
+        let err = assemble(&bundle(), &local, "k", "sample  .\n").unwrap_err();
         assert!(err.contains(reason), "{err}");
     }
     for (old, new) in [
@@ -132,6 +135,6 @@ fn invalid_inputs_never_yield_a_partial_edition() {
     ] {
         let mut local = project();
         local.insert(CONFIG.into(), local[CONFIG].replace(old, new));
-        assert!(assemble(&bundle(), &local, "k").is_err());
+        assert!(assemble(&bundle(), &local, "k", "sample  .\n").is_err());
     }
 }

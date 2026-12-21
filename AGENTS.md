@@ -62,6 +62,42 @@ Before working on a release, a new published crate or a placeholder
 removal, read [release instructions](.knowledge-architect/release.md).
 Publication requires separate authorization from the owner.
 
+## Project map
+
+Each component has its own design and issues. Use the name before the path in citations.
+When a choice may be shared, look for its rationale in the enclosing component.
+
+```text
+knowledge-architect  .
+├─ check  crates/check  — Check records, report violations and offer repairs
+├─ gates  crates/gates  — Run a project's verification suites through one command
+├─ mutate  crates/mutate  — Apply targeted mutations and check which tests catch them
+├─ xtask  tools/xtask  — Run this workspace's maintenance commands through cargo x
+├─ git  crates/git  — Provide shared Git operations to the tools
+├─ cargo-reader  crates/cargo-reader  — Read Cargo manifests and workspace metadata
+├─ model  crates/model  — Parse project files, represent knowledge and resolve citations
+├─ cli  crates/cli  — Expose commands through klarch, MCP and extension binaries
+├─ transcript  crates/transcript  — Read and interpret harness session transcripts
+├─ worktree-pool  crates/worktree-pool  — Manage feature worktrees and reusable slots for workers
+├─ query  crates/query  — Select and present answers from project records and dependency changelogs
+├─ create  crates/create  — Set up projects, components and the handbook
+├─ testing  crates/testing  — Build test projects and exercise the checker and its extensions
+├─ history  crates/history  — Inspect and rewrite branch history
+├─ local-state  crates/local-state  — Store local data shared by checkouts of a clone
+├─ execution  crates/execution  — Supervise worker processes and recover interrupted runs
+├─ journal  crates/journal  — Preserve and search observations from sessions and workers
+├─ agents  crates/agents  — Define independent worker requests and outcomes
+├─ harnesses  crates/harnesses  — Define shared expectations for harness integration
+│  ├─ claude  crates/harnesses/claude  — Run workers through Claude Code
+│  └─ codex  crates/harnesses/codex  — Run workers through Codex
+├─ methodology  crates/methodology  — Write and assemble the methods, references and worker briefs
+├─ orchestration  crates/orchestration  — Coordinate workers and evidence for project activities
+└─ knowledge  crates/knowledge  — Design how projects organise, preserve and explore knowledge
+
+Locations and their registers
+agent-config  .knowledge-architect  [issue]  — Issues with this repository’s own agent configuration
+```
+
 ## Methods
 
 - [author](.knowledge-architect/handbook/methods/author.md) — Use when proposing, writing or reviewing agent instructions, including additions, worker briefs and changes arising from audits or retrospectives.

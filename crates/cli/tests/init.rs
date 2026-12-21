@@ -392,7 +392,7 @@ fn the_assumption_kind_is_no_name_and_no_custom_register() {
     for args in [
         &["init", "p", "--name", "assumption"][..],
         &["init", "assumption"],
-        &["init", "q", "--component", "assumption"],
+        &["init", "q", "--component", "assumption", "Service"],
     ] {
         let (out, err, code) = klarch(scratch.dir(), args);
         assert_eq!(code, 2, "{args:?}: {out}{err}");
@@ -408,7 +408,10 @@ fn the_assumption_kind_is_no_name_and_no_custom_register() {
     );
     std::fs::write(&manifest, &declared).unwrap();
     let before = snapshot(&scratch.path("own"));
-    let (out, err, code) = klarch(&scratch.path("own"), &["new-component", "svc"]);
+    let (out, err, code) = klarch(
+        &scratch.path("own"),
+        &["new-component", "svc", "--description", "Service"],
+    );
     assert_eq!(code, 2, "{out}{err}");
     assert_eq!(snapshot(&scratch.path("own")), before);
 }
@@ -659,7 +662,7 @@ fn new_component_over_a_clean_index_says_nothing_of_staged_changes() {
             "p",
         ],
     );
-    let (out, err, _) = klarch(&p, &["new-component", "c"]);
+    let (out, err, _) = klarch(&p, &["new-component", "c", "--description", "Service"]);
     assert!(
         !format!("{out}{err}").contains("staged changes"),
         "{out}{err}"
@@ -693,13 +696,9 @@ fn comment_lines(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// The claims: over a project whose git index holds staged changes, `new-component` writes the
-/// Component, which owes no generated file, so where no generated file differs between the two
-/// trees the fix runs and no note speaks of staged changes. Where one does differ, here the entry
-/// file generated from a handbook introduction staged in one version and edited further, the run
-/// says why it stops, which the refusal of `check --fix` keeps from a partial commit, per
-/// `design@check@fix-refusal-mixed-state`, and names the command that finishes it; after it the
-/// check passes.
+/// Adding a component now changes the generated project map. Even an
+/// unrelated staged README leaves two different editions of AGENTS.md,
+/// per `design@check@fix-refusal-mixed-state`.
 #[test]
 fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
     let scratch = Scratch::new("staged-component");
@@ -723,13 +722,15 @@ fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
     let readme = std::fs::read_to_string(p.join("README.md")).unwrap();
     std::fs::write(p.join("README.md"), format!("{readme}\nMore.\n")).unwrap();
     git(&p, &["add", "README.md"]);
-    let (out, err, code) = klarch(&p, &["new-component", "b"]);
-    assert_eq!(code, 0, "{out}{err}");
-    assert!(p.join("b/README.md").exists(), "the Component is written");
-    assert!(
-        !format!("{out}{err}").contains("staged changes"),
-        "{out}{err}"
-    );
+    let (out, err, code) = klarch(&p, &["new-component", "b", "--description", "Service"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(p.join("b/README.md").exists());
+    assert!(format!("{out}{err}").contains("AGENTS.md"));
+    assert_eq!(klarch(&p, &["generate"]).2, 0);
+    assert!(std::fs::read_to_string(p.join("AGENTS.md"))
+        .unwrap()
+        .contains("b  b  — Service"));
+    assert_eq!(klarch(&p, &["check", "--staged"]).2, 0);
 
     let introduction = p.join(".knowledge-architect/handbook-src/introduction.md");
     let text = std::fs::read_to_string(&introduction).unwrap();
@@ -743,7 +744,7 @@ fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
         format!("{text}\nStaged words.\n\nWorking words.\n"),
     )
     .unwrap();
-    let (out, err, code) = klarch(&p, &["new-component", "c"]);
+    let (out, err, code) = klarch(&p, &["new-component", "c", "--description", "Service"]);
     assert_eq!(code, 1, "{out}{err}");
     assert!(p.join("c/README.md").exists(), "the Component is written");
     let said = format!("{out}{err}");
@@ -774,7 +775,7 @@ fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
         ],
     );
     git(&p, &["rm", "-q", "--cached", "README.md"]);
-    let (out, err, code) = klarch(&p, &["new-component", "d"]);
+    let (out, err, code) = klarch(&p, &["new-component", "d", "--description", "Service"]);
     assert!(
         !format!("{out}{err}").contains("staged changes"),
         "{out}{err}"
@@ -801,7 +802,10 @@ fn new_component_keeps_every_comment_of_the_manifest() {
         )
         .replace("skip-dirs = []", "skip-dirs = []  # in the walk table");
     std::fs::write(&path, &text).unwrap();
-    let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "svc"]);
+    let (out, err, code) = klarch(
+        &scratch.path("p"),
+        &["new-component", "svc", "--description", "Service"],
+    );
     assert_eq!(code, 0, "{out}{err}");
     let after = std::fs::read_to_string(&path).unwrap();
     assert_eq!(comment_lines(&after), comment_lines(&text), "{after}");
@@ -814,28 +818,35 @@ fn new_component_keeps_every_comment_of_the_manifest() {
 
     // A reason beside an element stays on that element's line, with or without its comma, and
     // the new element takes a line of its own.
-    for (case, listed) in [
-        "components = [\n    \"a\", # reason for a\n    \"b\", # reason for b\n]",
-        "components = [\n    \"a\", # reason for a\n    \"b\" # reason for b\n]",
-    ]
-    .into_iter()
-    .enumerate()
-    {
+    for (case, comma) in [",", ""].into_iter().enumerate() {
         let project = format!("q{case}");
-        let args = ["init", &project, "--component", "a", "--component", "b"];
+        let args = [
+            "init",
+            &project,
+            "--component",
+            "a",
+            "Service",
+            "--component",
+            "b",
+            "Service",
+        ];
         assert_eq!(klarch(scratch.dir(), &args).2, 0);
         let path = scratch.path(&format!("{project}/knowledge-architect.toml"));
         let written = std::fs::read_to_string(&path).unwrap();
-        let line = written
-            .lines()
-            .find(|l| l.starts_with("components = "))
-            .unwrap();
-        std::fs::write(&path, written.replace(line, listed)).unwrap();
-        let (out, err, code) = klarch(&scratch.path(&project), &["new-component", "svc"]);
+        let commented = written
+            .replace("},\n    {", "}, # reason for a\n    {")
+            .replace("},\n]", &format!("}}{comma} # reason for b\n]"));
+        std::fs::write(&path, commented).unwrap();
+        let (out, err, code) = klarch(
+            &scratch.path(&project),
+            &["new-component", "svc", "--description", "Service"],
+        );
         assert_eq!(code, 0, "{out}{err}");
         let after = std::fs::read_to_string(&path).unwrap();
         for element in ["a", "b"] {
-            let line = format!("    \"{element}\", # reason for {element}");
+            let line = format!(
+                "    {{ path = \"{element}\", description = \"Service\" }}, # reason for {element}"
+            );
             assert!(
                 after.lines().any(|l| l == line),
                 "{line:?} not in:\n{after}"
@@ -844,7 +855,8 @@ fn new_component_keeps_every_comment_of_the_manifest() {
         assert!(
             after
                 .lines()
-                .any(|l| l.trim_end_matches(',') == "    \"svc\""),
+                .any(|l| l.trim_end_matches(',')
+                    == "    { path = \"svc\", description = \"Service\" }"),
             "{after}"
         );
     }
@@ -866,7 +878,10 @@ fn a_component_added_either_way_passes_the_check() {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, "Keep this prose.\n").unwrap();
     }
-    let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "crates/check"]);
+    let (out, err, code) = klarch(
+        &scratch.path("p"),
+        &["new-component", "crates/check", "--description", "Service"],
+    );
     assert_eq!(code, 0, "{out}{err}");
     for path in [&readme, &local] {
         assert_eq!(std::fs::read_to_string(path).unwrap(), "Keep this prose.\n");
@@ -884,7 +899,10 @@ fn a_component_added_either_way_passes_the_check() {
     assert!(!scratch.path("p/docs/assumptions").exists());
     assert_eq!(klarch(&scratch.path("p"), &["check"]).2, 0);
 
-    let (out, err, code) = klarch(scratch.dir(), &["init", "q", "--component", "svc"]);
+    let (out, err, code) = klarch(
+        scratch.dir(),
+        &["init", "q", "--component", "svc", "Service"],
+    );
     assert_eq!(code, 0, "{out}{err}");
     let manifest = std::fs::read_to_string(scratch.path("q/knowledge-architect.toml")).unwrap();
     assert_eq!(manifest.matches("\"svc\"").count(), 1, "{manifest}");
@@ -912,14 +930,20 @@ fn new_component_refuses_before_any_write() {
     let manifest = scratch.path("p/knowledge-architect.toml");
     let before = std::fs::read_to_string(&manifest).unwrap();
 
-    let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "p"]);
+    let (out, err, code) = klarch(
+        &scratch.path("p"),
+        &["new-component", "p", "--description", "Service"],
+    );
     assert_eq!(code, 2, "{out}{err}");
     assert!(err.contains("names 2 anchors"), "{err}");
     assert_eq!(std::fs::read_to_string(&manifest).unwrap(), before);
     assert!(!scratch.path("p/p").exists());
 
     std::fs::remove_file(scratch.path("p/docs/design/README.md")).unwrap();
-    let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "svc"]);
+    let (out, err, code) = klarch(
+        &scratch.path("p"),
+        &["new-component", "svc", "--description", "Service"],
+    );
     assert_eq!(code, 2, "{out}{err}");
     assert!(err.contains("incomplete"), "{err}");
     assert_eq!(std::fs::read_to_string(&manifest).unwrap(), before);
@@ -927,7 +951,10 @@ fn new_component_refuses_before_any_write() {
 
     scratch.write("p/docs/design/README.md", "# Design\n\nNo entry yet.\n");
     scratch.write("p/own/docs/open-issues/index.md", "# Our own table\n");
-    let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "own"]);
+    let (out, err, code) = klarch(
+        &scratch.path("p"),
+        &["new-component", "own", "--description", "Service"],
+    );
     assert_eq!(code, 1, "{out}{err}");
     assert!(out.contains("migration registers"), "{out}{err}");
     assert_ne!(std::fs::read_to_string(&manifest).unwrap(), before);
@@ -1018,14 +1045,17 @@ fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
 fn rust_refuses_a_component_its_ignore_rule_would_ignore() {
     let scratch = Scratch::new("rust-target");
     for dir in ["target", "target/sub"] {
-        let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--rust", "--component", dir]);
+        let (out, err, code) = klarch(
+            scratch.dir(),
+            &["init", "p", "--rust", "--component", dir, "Service"],
+        );
         assert_eq!(code, 2, "{out}{err}");
         assert!(err.contains("lies at or under `target`"), "{err}");
         assert!(!scratch.path("p").exists(), "nothing is written for {dir}");
     }
     let (out, err, code) = klarch(
         scratch.dir(),
-        &["init", "p", "--rust", "--component", "targets"],
+        &["init", "p", "--rust", "--component", "targets", "Service"],
     );
     assert_eq!(code, 0, "{out}{err}");
 }
@@ -1042,7 +1072,7 @@ fn the_ignored_pool_cannot_hold_a_component() {
         ".knowledge-architect/worktrees/service",
         ".KNOWLEDGE-ARCHITECT/Worktrees/service",
     ] {
-        let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--component", dir]);
+        let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--component", dir, "Service"]);
         assert_eq!(code, 2, "{out}{err}");
         assert!(
             err.contains("lies at or under `.knowledge-architect/worktrees`"),
@@ -1057,6 +1087,7 @@ fn the_ignored_pool_cannot_hold_a_component() {
             "p",
             "--component",
             ".knowledge-architect/worktrees-other",
+            "Service",
         ],
     );
     assert_eq!(code, 0, "{out}{err}");
@@ -1064,7 +1095,12 @@ fn the_ignored_pool_cannot_hold_a_component() {
     let before = std::fs::read(&manifest).unwrap();
     let (out, err, code) = klarch(
         &scratch.path("p"),
-        &["new-component", ".knowledge-architect/worktrees/service"],
+        &[
+            "new-component",
+            ".knowledge-architect/worktrees/service",
+            "--description",
+            "Service",
+        ],
     );
     assert_eq!(code, 2, "{out}{err}");
     assert!(
@@ -1076,7 +1112,10 @@ fn the_ignored_pool_cannot_hold_a_component() {
         ".Knowledge-Architect/State/service",
         ".knowledge-architect/LOCAL.md/service",
     ] {
-        let (out, err, code) = klarch(&scratch.path("p"), &["new-component", path]);
+        let (out, err, code) = klarch(
+            &scratch.path("p"),
+            &["new-component", path, "--description", "Service"],
+        );
         assert_eq!(code, 2, "{out}{err}");
     }
     assert_eq!(std::fs::read(manifest).unwrap(), before);
@@ -1393,7 +1432,10 @@ fn a_failure_after_the_first_write_exits_one() {
             std::fs::Permissions::from_mode(0o555),
         )
         .unwrap();
-        let (out, err, code) = klarch(&scratch.path("d"), &["new-component", "svc"]);
+        let (out, err, code) = klarch(
+            &scratch.path("d"),
+            &["new-component", "svc", "--description", "Service"],
+        );
         std::fs::set_permissions(
             scratch.path("d/svc"),
             std::fs::Permissions::from_mode(0o755),
@@ -1445,8 +1487,8 @@ fn init_refuses_every_destination_it_cannot_write_safely() {
     scratch.write("fd/docs", "a file where a directory is due");
     refused(&["init", "fd"], "fd");
 
-    refused(&["init", "ov", "--component", "README.md"], "ov");
-    refused(&["init", "g1", "--component", ".git/c"], "g1");
+    refused(&["init", "ov", "--component", "README.md", "Service"], "ov");
+    refused(&["init", "g1", "--component", ".git/c", "Service"], "g1");
     scratch.write("ambiguous/AGENTS.md", "<!-- knowledge-architect:end -->");
     refused(&["init", "ambiguous"], "ambiguous");
     assert_eq!(
@@ -1499,7 +1541,7 @@ fn init_refuses_every_destination_it_cannot_write_safely() {
 
     scratch.write(".gitignore", "ign/\nbuild/\n");
     refused(&["init", "ign/p"], "ign/p");
-    refused(&["init", "cb", "--component", "build"], "cb");
+    refused(&["init", "cb", "--component", "build", "Service"], "cb");
 
     scratch.write("ks/docs/design/README.md", "# Our design\n");
     let (out, err, code) = klarch(scratch.dir(), &["init", "ks"]);
@@ -1535,12 +1577,18 @@ fn new_component_keeps_the_manifest_whole() {
     let manifest = scratch.path("p/knowledge-architect.toml");
     let before = std::fs::read_to_string(&manifest).unwrap();
     std::fs::create_dir_all(scratch.path("p/svc/README.md")).unwrap();
-    let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "svc"]);
+    let (out, err, code) = klarch(
+        &scratch.path("p"),
+        &["new-component", "svc", "--description", "Service"],
+    );
     assert_eq!(code, 2, "{out}{err}");
     assert_eq!(std::fs::read_to_string(&manifest).unwrap(), before);
 
     std::fs::write(&manifest, before.replace('\n', "\r\n")).unwrap();
-    let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "lib"]);
+    let (out, err, code) = klarch(
+        &scratch.path("p"),
+        &["new-component", "lib", "--description", "Service"],
+    );
     assert_eq!(code, 0, "{out}{err}");
     let after = std::fs::read_to_string(&manifest).unwrap();
     assert_eq!(
@@ -1551,15 +1599,20 @@ fn new_component_keeps_the_manifest_whole() {
 
     // Every byte outside the array is kept: a byte-order mark, and line endings that mix; the
     // array's own `\n` line breaks stay `\n`.
-    let mixed = format!("\u{feff}{}", before.replacen('\n', "\r\n", 1))
-        .replace("components = []", "components = [\n    \"lib\",\n]");
+    let mixed = format!("\u{feff}{}", before.replacen('\n', "\r\n", 1)).replace(
+        "components = []",
+        "components = [\n    { path = \"lib\", description = \"Service\" },\n]",
+    );
     std::fs::write(&manifest, &mixed).unwrap();
-    let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "app"]);
+    let (out, err, code) = klarch(
+        &scratch.path("p"),
+        &["new-component", "app", "--description", "Service"],
+    );
     assert!(code < 2, "{out}{err}");
     assert!(out.contains("wrote    app/README.md"), "{out}");
     assert_eq!(
         std::fs::read_to_string(&manifest).unwrap(),
-        mixed.replace("    \"lib\",\n]", "    \"lib\",\n    \"app\",\n]")
+        mixed.replace("    { path = \"lib\", description = \"Service\" },\n]", "    { path = \"lib\", description = \"Service\" },\n    { path = \"app\", description = \"Service\" },\n]")
     );
 }
 
@@ -1602,7 +1655,7 @@ fn a_closed_stdout_leaves_every_document_written() {
         ],
     );
     let status = Command::new(env!("CARGO_BIN_EXE_klarch"))
-        .args(["new-component", "svc"])
+        .args(["new-component", "svc", "--description", "Service"])
         .current_dir(scratch.path("p"))
         .stdin(std::process::Stdio::null())
         .stdout(full())
@@ -1620,11 +1673,17 @@ fn a_closed_stdout_leaves_every_document_written() {
 #[test]
 fn a_component_cannot_overlap_the_root_entry() {
     let scratch = Scratch::new("over-entry");
-    let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--component", "AGENTS.md"]);
+    let (out, err, code) = klarch(
+        scratch.dir(),
+        &["init", "p", "--component", "AGENTS.md", "Service"],
+    );
     assert_eq!(code, 2, "{out}{err}");
     assert!(!scratch.path("p").exists());
     let component = ".claude/skills/knowledge-architect-x";
-    let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--component", component]);
+    let (out, err, code) = klarch(
+        scratch.dir(),
+        &["init", "p", "--component", component, "Service"],
+    );
     assert_eq!(code, 0, "{out}{err}");
     assert!(scratch
         .path("p")
@@ -1690,7 +1749,10 @@ fn edits_do_not_follow_other_names() {
     let before = std::fs::read(&manifest).unwrap();
     let alias = scratch.path("manifest-copy");
     std::fs::hard_link(&manifest, &alias).unwrap();
-    let (out, err, code) = klarch(&scratch.path("p"), &["new-component", "engine"]);
+    let (out, err, code) = klarch(
+        &scratch.path("p"),
+        &["new-component", "engine", "--description", "Service"],
+    );
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(std::fs::read(alias).unwrap(), before);
     assert_ne!(std::fs::read(manifest).unwrap(), before);
@@ -1720,4 +1782,108 @@ fn nested_init_checks_the_edition_before_creating_the_destination() {
     assert_eq!(code, 2, "{out}{err}");
     assert!(err.contains("roles/"), "{err}");
     assert!(!scratch.path("p").exists());
+}
+
+#[test]
+fn the_map_follows_declared_ancestors_and_changes_with_their_purpose() {
+    let scratch = Scratch::new("outline");
+    let (out, err, code) = klarch(
+        scratch.dir(),
+        &[
+            "init",
+            "p",
+            "--component",
+            "io/adapters/json",
+            "Read JSON",
+            "--component",
+            "other",
+            "Other tools",
+            "--component",
+            "io",
+            "Shared file formats",
+        ],
+    );
+    assert_eq!(code, 0, "{out}{err}");
+    let root = scratch.path("p");
+    let page = std::fs::read_to_string(root.join("AGENTS.md")).unwrap();
+    let (anchors, err, code) = klarch(&root, &["anchors"]);
+    assert_eq!(code, 0, "{anchors}{err}");
+    for text in [&page, &anchors] {
+        assert!(
+            text.contains("└─ io ") && text.contains("   └─ json "),
+            "{text}"
+        );
+        assert!(text.find("Shared file formats").unwrap() < text.find("Read JSON").unwrap());
+    }
+    let manifest = root.join("knowledge-architect.toml");
+    let original = std::fs::read_to_string(&manifest).unwrap();
+    std::fs::write(
+        &manifest,
+        original.replace("Shared file formats", "File exchange"),
+    )
+    .unwrap();
+    let (out, err, code) = klarch(&root, &["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains("AGENTS.md"));
+    assert_eq!(klarch(&root, &["generate"]).2, 0);
+    assert!(std::fs::read_to_string(root.join("AGENTS.md"))
+        .unwrap()
+        .contains("File exchange"));
+    let old = original
+        .replace(
+            r#"{ path = "other", description = "Other tools" }"#,
+            r#""other""#,
+        )
+        .replace("Shared file formats", "  ");
+    std::fs::write(
+        &manifest,
+        format!("{old}\n[locations.notes]\npath = 'notes'\nregisters = ['issue']\n"),
+    )
+    .unwrap();
+    let (out, err, code) = klarch(&root, &["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    for name in ["other", "io", "notes"] {
+        assert!(
+            out.contains(&format!("`{name}` needs a nonempty")),
+            "{out}{err}"
+        );
+    }
+}
+
+#[test]
+fn empty_or_multiline_purposes_never_create_a_component() {
+    let scratch = Scratch::new("blank-description");
+    for invalid in ["  ", "first\nsecond"] {
+        assert_eq!(
+            klarch(
+                scratch.dir(),
+                &["init", "p", "--component", "child", invalid]
+            )
+            .2,
+            2
+        );
+        assert!(!scratch.path("p").exists());
+    }
+    assert_eq!(klarch(scratch.dir(), &["init", "p"]).2, 0);
+    let path = scratch.path("p/knowledge-architect.toml");
+    let before = std::fs::read(&path).unwrap();
+    assert_eq!(
+        klarch(
+            &scratch.path("p"),
+            &["new-component", "child", "--description", "  "]
+        )
+        .2,
+        2
+    );
+    assert_eq!(before, std::fs::read(path).unwrap());
+}
+
+#[test]
+fn an_old_trailing_project_path_cannot_be_consumed_as_a_description() {
+    let scratch = Scratch::new("init-destination");
+    assert_eq!(
+        klarch(scratch.dir(), &["init", "--component", "svc", "proj"]).2,
+        2
+    );
+    assert_eq!(std::fs::read_dir(scratch.dir()).unwrap().count(), 0);
 }

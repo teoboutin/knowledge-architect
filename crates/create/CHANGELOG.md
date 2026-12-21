@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Pass a description after the directory to
+  `new_component` and supply directory and description pairs in
+  `InitOptions.components`.
+
 - Migration, major: Expect a design directory with a README for new
   components, including the root. Existing single files are preserved.
 - Migration, major: Remove expectations of empty file register and plan

@@ -34,6 +34,22 @@ pub(crate) fn check(
 ) -> Vec<Finding> {
     let mut findings = Vec::new();
 
+    // Historical trees keep the map they shipped and may predate descriptions.
+    if inputs.compare_entry {
+        for (component, name) in manifest.missing_descriptions() {
+            findings.push(
+                Found::in_file(
+                    GeneratedFinding::Description {
+                        component,
+                        name: name.to_owned(),
+                    },
+                    Path::new(crate::model::MANIFEST_NAME),
+                )
+                .into(),
+            );
+        }
+    }
+
     for file in extension_files {
         compare(
             &file.rel,

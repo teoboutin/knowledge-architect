@@ -8,6 +8,17 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Give each component a one-line purpose. In
+  `[project] components` replace each path string with an inline table
+  such as `{ path = "io", description = "Read and write measurements" }`.
+  Add a description to each location too. Keep register attachment lists
+  unchanged. Run `klarch generate` and inspect the map in AGENTS.md.
+  Give an explicit project path with `init --component DIR DESCRIPTION`.
+  The Rust field `InitArgs.path` now takes an option.
+  Use `new-component DIR --description TEXT`. Rust callers supply
+  alternating strings in `InitArgs.components` and the new
+  `NewComponentArgs.description` field.
+
 - Migration, major: replace `klarch index` with `klarch generate` including
   for `--staged`. Update scripts and Rust callers of `Command::Index`
   to use `Command::Generate` and `GenerateArgs`. Retire register indexes

@@ -67,7 +67,19 @@ fn files(
         before.as_deref().unwrap_or_default(),
         legacy,
     )?;
-    let mut edition = assemble(&bundled(), &sources, manifest.command())?;
+    let missing: Vec<_> = manifest
+        .missing_descriptions()
+        .map(|(_, name)| name)
+        .collect();
+    if !missing.is_empty() {
+        return Err(format!("supply a one-line description in {MANIFEST_NAME} for {} before adopting the handbook. Run the checker for individual repairs.",missing.join(", ")));
+    }
+    let mut edition = assemble(
+        &bundled(),
+        &sources,
+        manifest.command(),
+        &manifest.project_map(),
+    )?;
     crate::model::handbook::navigation(&edition, |path| {
         planned(path)
             || sources

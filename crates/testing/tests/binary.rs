@@ -2242,7 +2242,7 @@ fn a_declared_directory_register_places_one_anchor_per_entry_carrying_its_regist
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
     for line in [
-        "gdd  location  game-design",
+        "gdd  location  game-design  — Test gdd records",
         "  subject  game-design/",
         "close-combat  subject  game-design/close-combat",
         "  game-design  game-design/close-combat/",
@@ -2273,7 +2273,7 @@ fn a_declared_directory_register_places_one_anchor_per_entry_carrying_its_regist
 fn a_component_carries_the_register_a_project_attaches_to_it() {
     let manifest = GAME_MANIFEST
         .replace(
-            "[locations.gdd]\npath = \"game-design\"\nregisters = [\"subject\"]\n\n",
+            "[locations.gdd]\ndescription = \"Test gdd records\"\npath = \"game-design\"\nregisters = [\"subject\"]\n\n",
             "",
         )
         .replace(

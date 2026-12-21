@@ -289,6 +289,51 @@ it denotes. Short names can orient a reader even when they would say
 too little about an individual problem. A typed reference distinguishes
 a request for a collection from a request for one explanation.
 
+### Where should a new contributor start looking? `##project-map`
+
+A contributor familiar with the project can usually name the part that
+owns a problem and distinguish it from its neighbours. Each new session
+would otherwise have to reconstruct this familiarity. Even a cheap lookup
+has to occur to the reader first. Missing a shared requirement can leave
+an apparently sound local repair at odds with the rest of the project.
+
+#### What the project must explain
+
+Keep a short purpose beside each component directory and each named
+location in the manifest. Ask what would make a reader choose this one
+over a neighbour. For instance, knowing that two components handle
+references leaves open which one decides what a reference means and
+which one implements resolution.
+
+A package summary addresses potential users and some components have
+no package. A register introduction may need to explain how to read a
+collection. Keeping this orientation with the declaration makes it
+available even during repair of the record. Require it when adding a
+component so later readers need not reconstruct it. The checker can
+detect an omission. Only a reader can judge whether the distinction
+helps. Let the project introduction explain the implicit root.
+
+#### What containment tells the reader
+
+Show each component beneath the nearest component enclosing its path.
+An ordinary directory in between carries no such claim. Preserve
+declaration order among siblings so the project can put related
+concerns together. A flat list suffices for a single level below the
+root. List locations separately with the registers they carry.
+
+Look to the parent when a local choice might reflect a shared constraint.
+A sibling can reveal how that constraint plays out elsewhere. This is
+a way to find an explanation. Nesting alone establishes neither a
+dependency nor an obligation to read every sibling.
+
+#### When to deliver it
+
+Generate the map in AGENTS.md so the reader can choose where to begin
+even before building the project. Give the same orientation in the
+anchor inventory alongside the actual register homes. Keep changing
+inventories such as open plans in the command. Otherwise opening a
+plan would require refreshing instructions for every contributor.
+
 ### What connects explanations that use the same premise? `##shared-premises`
 
 A contributor replacing one solution may remove the only account of
