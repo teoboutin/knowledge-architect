@@ -1,8 +1,8 @@
 # Design through an argued exchange
 
-Through Q1134 we have covered participation, technical design,
-coherence and premortems. Next consider how to recognise readiness
-for the next undertaking.
+Through Q1138 we have covered participation, technical design,
+coherence, premortems and readiness. Continue with the trial and
+handoff examples in [Planning](planning.md).
 
 ## 1. What did we lose even when the owner agreed?
 
@@ -291,15 +291,21 @@ without conferring authority. Keep an actionable warning with a
 choice if the failure might otherwise go unnoticed. The example
 now compares two reports to expose overlap.
 
-### Still to discuss · Readiness
+### Q1135–1138 · Readiness
 
-Judge readiness against the next undertaking. Could two competent
-implementers diverge in ways that matter? For a trial they may need
-only an observation to seek and a limit on the cost. For unattended
-implementation they need settled behaviour and architecture, examples
-of discretion and reasons to return. A discussion can also end with
-a correction, a preserved reason to retain the incumbent or an issue.
-A plan is optional. See the planning proposal for both ways of working.
+Keep the five examples of readiness in Design. An open consequential
+choice needs a reason to wait and a way to settle it in time. Ordinary
+discretion needs no inventory. Consider owner understanding even when
+the implementer has enough to proceed. Planning takes up how to organise
+and communicate the work. See `design@methodology@plan-lifetime`.
+
+The [independent review of the handoff](material/design/readiness.md)
+tried a trial and autonomous implementation. A benchmark can inform
+a reserved choice without conferring authority to decide it. Clarified
+who settles an open choice, how to preserve the owner's opportunity
+to influence it and what observation could answer a trial question.
+Keep the shared work row applicable to several people trying an idea
+together as well as to autonomous implementation.
 
 ### What changes in the record?
 

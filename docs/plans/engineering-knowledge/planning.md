@@ -12,6 +12,10 @@ examples below also test existing advice on review and coordination.
 
 ## 1. What could someone lose without a plan?
 
+Q1135–1138 settled how [Design](design.md) judges readiness. Here
+try explaining how to proceed from that point. What would let someone
+recognise when the work has become ready for a different undertaking?
+
 Q281–285 and Q414–431 identified communication, coordination,
 continuity and evaluation. A directory can be unnecessary for a repair
 one person will finish now. A single consequential choice can justify
@@ -235,7 +239,7 @@ putting the passage in implementation. An independent reader pointed
 out that someone resuming a survey needs it too. Keeping it in planning
 also avoids growing a second general execution procedure.
 
-### Three different### Three different failures at handoff
+### Three different failures at handoff
 
 | Question | Historical evidence | Proposed response |
 | --- | --- | --- |

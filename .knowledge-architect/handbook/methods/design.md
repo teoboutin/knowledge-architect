@@ -531,12 +531,27 @@ with the affected choice.
 
 ## When can the discussion end?
 
-Ask what would happen if you stopped here. A correction, a deferred
-idea or a decision to leave things alone can answer the original
-question. If work will continue, can the next contributor tell what
-they can safely do and which choices still depend on an answer?
-Reopen affected choices if a premise changes. Independent work can
-continue.
+A correction, a deferred idea or a decision to leave things alone
+can answer the original question. If work continues, judge readiness
+by what someone will do next. Several rows can apply together.
+
+| Next undertaking | What needs to be established |
+| --- | --- |
+| Further investigation | What uncertainty matters and what different answers would change. |
+| Experimental implementation | What observation would answer the question, what must remain intact and how far to go. |
+| Iteration with the owner | What is settled enough to try and what the owner needs to experience or examine next. |
+| Autonomous implementation | Intended behaviour, consequential architecture, how to verify the result, discretion and reasons to return to the owner. |
+| Independent implementation by several contributors | What each contributor needs for their part, shared interfaces, dependencies and how to combine results. |
+
+For a consequential choice left open, explain why it can wait,
+who will decide and how to settle it in time. A benchmark can
+inform a choice the owner reserved. Ordinary implementation details
+such as local variable names need no such account.
+
+An implementer may know how to proceed while the owner still wants
+to understand how an algorithm handles uncertain readings. Walk
+through a case together before committing to that choice. If the
+owner is unavailable, continue work that leaves the choice open.
 
 ## Choose how to carry the design into the work
 
