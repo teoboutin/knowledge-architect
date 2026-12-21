@@ -233,78 +233,111 @@ enters the library once a second tool needs it, loses to this: under a count of 
 operation changes its home when a tool is added, with no change to the operation, so the design and
 the code move after the fact.
 
-### A tool of knowledge-architect that writes into a project loses nothing the project wrote `##a-tool-s-writes-lose-nothing-the-project-wrote`
+### What may a tool replace in a project? `##a-tool-s-writes-lose-nothing-the-project-wrote`
 
-Within its declared operating conditions, a command must preserve
-the project's own content. See
+A contributor trying a tool for the first time may have no recovery
+point. For instance, `init --vcs none` can run outside a repository.
+A mutation can start with uncommitted edits. A list of overwritten
+files after the operation could identify the loss without providing
+any way to recover the work.
+
+#### Protect project work when a tool changes state `principle:protect-project-work`
+
+Identify who owns the affected material, what the requested operation
+allows the tool to replace and what recovery would cost. A committed
+copy can make a mistake cheap to repair. Check whether it contains
+the work at risk. An uncommitted edit may exist only at the destination.
+
+For generated material, distinguish the sources contributors maintain
+from the outputs regeneration replaces. Make the boundary clear while
+someone can still move a direct edit into the sources.
+
+Validate the destination and inputs before writing. Recheck mutable
+facts where a stale observation could cause loss. If ownership or the
+scope of replacement is unclear, preserve the material and surface
+the uncertainty. Respect decisions reserved to the owner.
+
+A verified slot can be reset after release. Its holder agreed to give
+up the checkout contents. That agreement says nothing about a similar
+directory of unknown origin or a report kept separately for the caller.
+
+#### Where the project entrusts content to a command
+
+Within its declared operating conditions, a command preserves the
+project's own content outside the intended edit. If it would overwrite
+or remove that content, it refuses before its first write or keeps what
+stands and reports it. See
 `design@knowledge-architect@shipped-tool-operating-condition-is-an-ask`.
-If a command would overwrite or remove that content, it refuses before its first write or
-keeps what stands and reports it. Treat each byte as the project's except for three kinds.
 
-1. Generated files identified under `design@check@safe-fix-definition`.
-2. Output the current run itself wrote.
-3. Disposable state left in a directory the tool keeps for reuse. Outside
-   the working copy there this includes what the tool previously left.
-   Within the copy, the holder relinquishes edits and commits on release
-   where the tool explicitly defines that contract. Before resetting it,
-   verify that this is the tool's disposable directory and nobody holds it.
+Three cases call for different evidence.
 
-What the rule admits today:
+| What might be replaced | What establishes the boundary |
+| --- | --- |
+| Generated output | The project gave the generator these destinations. Direct edits may still exist only in the output. See `design@check@index-takes-no-dry-run` for warning contributors before repair. |
+| A run's own output | The current contents still belong to that run. Someone else may have edited them since the write. |
+| A reusable checkout | The tool identified its own slot and verified release under the pool's disposal policy. A path or prefix alone cannot establish that. |
 
-- `init` and `new-component` keep each hand-written document that exists, and each refusal comes
-  before the first write, per `design@create@init-keeps-existing-files` and
-  `design@create@init-asks-no-confirmation`;
-- `new-component` keeps every byte of the manifest it does not change, per
-  `design@create@component-manifest-edit`;
-- `check --fix` and `index` write generated content under
-  `design@check@safe-fix-definition` and `design@check@index-takes-no-dry-run`.
-  Adoption preserves project prose and retains verified legacy bytes under
-  `design@create@setup-ownership`;
-- the hand mutation writes a file's earlier content back only over the mutant the run wrote, per
-  `design@mutate@restore-by-comparison`;
-- a detached slot in `worktree-pool` is such a directory wherever it is registered, per
-  `design@worktree-pool@pool-location`, and its release relinquishes the whole copy, per
-  `design@worktree-pool@release-relinquishes-the-slot`. `take` discards in a released slot only
-  bytes of the third kind, keeping the assigned target directory as a cache. It leaves scratch
-  intact. Both `take` and `prune` skip slots whose ownership, identity or lease they cannot
-  verify. Neither reclaims feature worktrees or deletes branch refs. Only the owner can
-  authorize `prune`. Besides removing eligible free slots it deletes scratch for takes at or
-  before the age cutoff that hold no leases. Scratch can hold the only copy of a report, per
-  `design@worktree-pool@take-resets-slot`,
-  `design@worktree-pool@take-deletes-unignored-untracked-files`,
-  `design@worktree-pool@clean-keeps-ignored-paths`, `design@worktree-pool@take-deletes-no-scratch`
-  and `design@worktree-pool@slot-pruning`;
-- `worktree feature` writes only what the run itself creates, refuses before it creates the worktree
-  where it would write over a branch or a path that exists, and removes on a failure only what it made,
-  per `design@worktree-pool@feature-worktree-verb` and
+#### How the boundary differs by operation
+
+- **Adoption.** Keep existing handwritten documents. Preserve project
+  prose and verified legacy bytes during setup. See
+  `design@create@init-keeps-existing-files` and `design@create@setup-ownership`.
+  Adding a component preserves the rest of the manifest under
+  `design@create@component-manifest-edit`.
+- **Generation.** `generate` and `check --fix` can replace generated
+  content. The latter also has to distinguish a mechanical repair from
+  a choice the contributor must make. See `design@check@safe-fix-definition`.
+- **Mutation.** Restore the original file only over the mutant the
+  run wrote. See `design@mutate@restore-by-comparison`.
+- **Slot reuse.** Verify the slot and its lease before resetting a
+  released checkout. Keep its assigned build cache and leave the
+  attempt's separate scratch space intact. See
+  `design@worktree-pool@release-relinquishes-the-slot` and
+  `design@worktree-pool@take-deletes-no-scratch`.
+- **Pruning.** Only the owner can authorise pruning. Besides eligible
+  free slots, pruning can remove scratch for old takes without leases.
+  Scratch can hold the only copy of a report. See
+  `design@worktree-pool@slot-pruning`.
+- **Feature worktrees.** A failed creation can remove what that run
+  made. Reusable slot disposal rules give no permission to reclaim a
+  feature worktree or its branch. See
+  `design@worktree-pool@feature-worktree-verb` and
   `design@worktree-pool@a-failed-feature-run-leaves-nothing-of-its-own`.
 
-`goal@extensive-agent-assistance` has agents carry a project's work with less
-supervision, so a command an agent runs writes with no person reading first what it would replace.
-`init` can encounter an existing project's work even on first adoption.
-Losing it would make trying the tool costly.
+### When can a resource pass to the next user? `##resource-handoff`
 
-The nearest rival overwrites or removes, lists what it did, and leaves the recovery to git. No
-commit holds a project's uncommitted content: `init --vcs none` runs where no repository exists,
-and the hand mutation runs over uncommitted work, so a line printed after the write recovers
-nothing.
+A caller can receive a useful result before the process that produced
+it has finished. Conversely, an interrupted request can leave a
+checkout in use even when the caller never received an answer.
+Trusting the worker to cooperate cannot settle either question.
 
-The third kind holds because such a directory holds no work of the project: what the tool put
-there is a copy of the project that a commit or the working copy holds, and what an earlier run
-left in that copy is that run's own output, since the project's work is done in its working copy
-or on a branch. A release makes the boundary explicit: what its holder did not keep elsewhere
-before releasing is relinquished. The pool uses this boundary for its slots. In exchange,
-the rule gains an exception, and a file
-written into such a directory by mistake, or an edit kept there past the release, is lost at the
-tool's next run. A tool that keeps such a directory states, in a head of its own, what keeps the
-project's work out of it, its rival and its cost, as
-`design@worktree-pool@release-relinquishes-the-slot` and
-`design@worktree-pool@take-deletes-unignored-untracked-files` do for a slot.
+#### Account for the resources our tools control `principle:managed-resource-lifetime`
 
-A harness path or prefix cannot show who wrote the bytes it contains.
-If evidence is insufficient, keep them and ask for investigation. The main
-session may delegate that investigation. Only the owner can authorize
-irreversible loss.
+Follow each resource from acquisition to release. Who can still use
+it after success, interruption or a failed handoff? Identify what
+establishes that the next user can safely take over. When that evidence
+is missing, keep the resource out of reuse and explain what needs
+investigation.
+
+Leave permissions and isolation policy to adopters. Even trusted
+workers can interfere with one another. A worker can return its report
+while a child process is still writing into the checkout. Before
+reassigning it, establish that the managed work has stopped.
+
+#### Which decision belongs to whom?
+
+| Question | Who can settle it? |
+| --- | --- |
+| Execution permission | The operator and harness determine what a process can do in the chosen environment. |
+| Decision authority | The project and owner determine who may decide to take the action. |
+| Resource responsibility | The tool managing a process or checkout must account for its use through handoff and recovery. |
+
+For a managed attempt, even recovery after the runner disappears must
+account for a worker that could still start. See
+`design@execution@worker-scope` for the ordering that closes that race
+and `design@execution@attempt-lease` for the evidence of checkout
+ownership. A separate report in the attempt's scratch space can remain
+useful after that lease ends.
 
 ## Project scope and adoption `group:project-scope-and-adoption`
 

@@ -28,11 +28,13 @@ environment failure, so the verdict would be false.
 
 ## Why it matters
 
-The run's contract is that the tree after it holds what it held before, but for what the command
-itself wrote; a tracked file the run's own mutation caused to change is left changed. It strains
-`design@mutate@restore-by-comparison`, which restores only the target, and
-`principle@protect-project-work` where a lock file with an undeclared dependency is
-committed.
+Restoring the target can leave a contributor with an unrelated change
+to commit by mistake. `design@mutate@restore-by-comparison` explains
+when the tool can restore the mutation target. Extending that policy
+to the lock file would require knowing which changes belong to the
+command and which belong to someone else. See
+`principle@protect-project-work`. A changed lock file alone cannot
+establish that overwriting it is safe.
 
 ## Possible resolution
 

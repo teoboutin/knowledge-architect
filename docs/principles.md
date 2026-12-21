@@ -607,8 +607,8 @@ never drops. Arrange for handles into the directory to close before
 the guard drops.
 
 Use a `klarch-` prefix so we can recognise leftovers if the process
-is killed or removal fails. See
-`design@knowledge-architect@scratch-removed-by-a-guard`.
+is killed or removal fails. A familiar prefix alone does not establish
+that an abandoned directory is safe to remove.
 
 **Applies to:**
 
@@ -689,19 +689,23 @@ a routine gate is useful when there is a specific reason to doubt its result.
 
 ### Protect project work when a tool changes state `##protect-project-work`
 
-Identify who owns the affected material and how it can be recovered.
-Validate the intended destinations and inputs before writing. Recheck
-mutable facts at the point where a stale observation could cause loss.
+Identify who owns the affected material, what the requested operation
+allows the tool to replace and what recovery would cost. A committed
+copy can make a mistake cheap to repair. Check whether it contains
+the work at risk. An uncommitted edit may exist only at the destination.
 
-Where generation can replace files, keep handwritten content
-distinguishable. Identify which destinations the generator owns
-before treating their contents as reproducible.
+For generated material, distinguish the sources contributors maintain
+from the outputs regeneration replaces. Make the boundary clear while
+someone can still move a direct edit into the sources.
 
-If the tool cannot establish what is safe, preserve what it found and
-return the uncertainty for investigation. Keep irreversible decisions
-with the owner. A verified slot can contain disposable scratch work after
-release. That permission to discard scratch work says nothing about a
-similar-looking directory whose ownership is unknown.
+Validate the destination and inputs before writing. Recheck mutable
+facts where a stale observation could cause loss. If ownership or the
+scope of replacement is unclear, preserve the material and surface
+the uncertainty. Respect decisions reserved to the owner.
+
+A verified slot can be reset after release. Its holder agreed to give
+up the checkout contents. That agreement says nothing about a similar
+directory of unknown origin or a report kept separately for the caller.
 
 **Applies to:**
 

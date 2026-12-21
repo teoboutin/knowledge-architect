@@ -497,3 +497,21 @@ two commands agreeing about an absent home with different exit codes.
 See `issue@query@show-answers-otherwise-than-the-check-on-some-references`
 for the observations and the separate issue with dates. These are
 investigation results. No query behaviour changed.
+
+### Ownership and protection · Q1274–1277
+
+- Keep `principle@protect-project-work` with
+  `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
+  Check what the operation may replace and what could actually be
+  recovered. Release relinquishes the checkout contents. Scratch for
+  the attempt can still hold the only copy of a report.
+- Retire `principle@permissions-and-authority` at the switch. The shared
+  introduction and Design already distinguish execution permission
+  from authority. The new draft in
+  `design@knowledge-architect@resource-handoff` concerns the lifetime
+  of resources our tools control, including after an interruption.
+  Adopters choose isolation policy.
+- Keep `principle@test-scratch-lifetime` in
+  `design@knowledge-architect@scratch-removed-by-a-guard`. The lint
+  on the system temporary directory cannot establish how long a
+  fixture keeps its guard or whether handles close before cleanup.

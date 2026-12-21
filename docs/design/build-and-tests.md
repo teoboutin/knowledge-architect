@@ -208,13 +208,28 @@ a cause's included: a fragment test holds a fragment and leaves the other words 
 
 ### A test holds its scratch directory in a guard to attempt cleanup even on assertion failure `##scratch-removed-by-a-guard`
 
+#### Give each test ownership of its scratch directories `principle:test-scratch-lifetime`
+
+Leftover test directories once exhausted the temporary filesystem's
+inodes and blocked unrelated builds. Cleanup at the end of a test
+misses the runs that unwind through a failed assertion.
+
+Keep a `tempfile::TempDir` in the test or fixture until the last use,
+including for scratch space under `CARGO_TARGET_TMPDIR`. A static guard
+never drops. Arrange for handles into the directory to close before
+the guard drops.
+
+Use a `klarch-` prefix so we can recognise leftovers if the process
+is killed or removal fails. A familiar prefix alone does not establish
+that an abandoned directory is safe to remove.
+
 #### What the lint can establish
 
 The lint in `path@knowledge-architect@clippy.toml` refuses calls to
 `std::env::temp_dir`. It cannot see whether a fixture holds the guard
 long enough, what name the directory has or how tests create scratch
-space under another path. Apply `principle@test-scratch-lifetime`
-in those cases too.
+space under another path. Inspect the fixture's lifetime and the
+order in which handles close even when the lint passes.
 
 The directory a guard is made in, where it is not the temporary directory, is no scratch directory: a
 test makes it when it is absent and leaves it, inside a build directory that git ignores. Four test
