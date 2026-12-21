@@ -387,6 +387,49 @@ too much unrelated context. Use real examples before extending reach.
 See `design@knowledge@direct-reliance` for the different questions
 a reader can ask of the same declaration.
 
+#### Q995–998 · A custom register of explanations
+
+A scientific project might teach numerical methods separately from
+the design of its solver and the experiments supporting its claims.
+
+```toml
+[registers.numerical-methods]
+scope = "component"
+shape = "subject"
+```
+
+Within the solver component, an area at
+docs/numerical-methods/interpolation/validation.md could have the
+citation `numerical-methods-area@solver@interpolation/validation`.
+One explanation within it could be cited independently as
+`numerical-methods@solver@stability-of-cubic-interpolation`.
+
+| Capability | Registers using it |
+| --- | --- |
+| Recursive areas, ordered maps, introductions, stable identities and supplementary material | All subject registers |
+| At least one freely titled internal heading per subject | All subject registers |
+| Checked citations, incoming references, individual and partitioned consultation | All subject registers |
+| Principles, assumptions, warnings and alternatives | Design |
+| Applicability headings | Grounding |
+| Direct reliance as source or target | Design and grounding, including principles and assumptions |
+
+Keep custom subjects free of manifest-defined sections and metadata.
+File registers already serve entries with prescribed fields. Require
+a concrete use before generalising the meaning of built-in declarations
+to arbitrary knowledge.
+
+Derive the area citation kind from each subject register name. Reject
+actual collisions in the project vocabulary, including anchor conflicts.
+For example, declaring a subject register named research makes
+research-area unavailable as another register name, regardless of
+declaration order. Leave that name available otherwise.
+
+A declaration makes a custom subject register discoverable at each
+applicable anchor even when its directory is absent. Treat absence as
+empty. Require a valid map once the directory exists, even if it has
+no areas yet. This lets a project introduce the kind of knowledge across
+components before each has an explanation to contribute.
+
 ### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to
