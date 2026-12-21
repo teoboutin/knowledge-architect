@@ -101,6 +101,10 @@ for examining test sensitivity. Test Oracles carries the sensor trial
 in place of a separate handbook example. The intended result is a
 choice of evidence, with no obligation to demonstrate a failing run.
 
+Q1208–1209. See [which examples to keep](examples.md) for the
+examination of all eight methods before resuming the other findings.
+Keep the useful trials accessible even when they leave the handbook.
+
 ### Repair · Does the example or the product need to change?
 
 The [broken example investigation](material/across/example.md) found
