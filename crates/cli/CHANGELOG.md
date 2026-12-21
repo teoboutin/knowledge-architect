@@ -11,7 +11,10 @@ Versions with no category and no class: 0.1.0.
 - Migration, minor: Move heading definitions out of raw HTML and metadata
   blocks. Review affected records for missing entries and references
   that now resolve differently. A line must open a Markdown section
-  to define a heading entry.
+  to define a heading entry. At the start of a file, paired dash or
+  plus delimiters can open metadata. Within the body, a dash underline
+  can now expose an unsupported heading. Insert a blank line before a
+  thematic break or use a hash-prefixed heading.
 
 - Migration, major: Remove `--rust` from `klarch init` commands. Rust is
   now the default. Add `--docs-only` to keep creating just the handbook

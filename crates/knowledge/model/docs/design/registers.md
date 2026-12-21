@@ -2,6 +2,37 @@
 
 ## Registers and their homes `group:registers-and-their-homes`
 
+### What can a reader trust about an area hierarchy? `##establish-subject-structure`
+
+Suppose a contributor adds a document and forgets to mention it
+in the parent map. Traversing the map alone would hide the document.
+Reading the files alphabetically could present a specialised case
+before the explanation it uses.
+
+#### Discover files first and take reading order from maps
+
+The subject reader in `path@model@src/subjects/read.rs` collects files
+by register-relative path. It checks each map against the immediate
+children it found. It visits an unlisted child too, so a missing
+navigation line cannot hide a duplicate subject identifier. A parent
+map and its children can replace a leaf at the same path. Seeing both
+at once leaves that area's identity ambiguous.
+
+A successful read gives callers one hierarchy. Each area contains
+either subareas or subjects. Specialise the type of the internal
+headings so a caller examining grounding can find applicability
+conditions without having to interpret design declarations.
+Keep the original explanation alongside those landmarks.
+
+#### What this establishes
+
+A malformed register can still supply locations and reasons for repair.
+Withhold the hierarchy if its structure fails validation. Another
+register can remain usable. A reference to a missing premise requires
+resolution across registers. Readers may need the explanation itself
+to repair the reference. Keep that question separate from establishing
+local structure and from judging the argument on its merits.
+
 ### A tree opts into old record forms independently of its instruction layout `##record-migration-window`
 
 A project may replace its harness setup before revisiting hundreds of old arguments.

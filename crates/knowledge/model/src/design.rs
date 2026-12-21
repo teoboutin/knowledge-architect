@@ -321,14 +321,14 @@ impl DesignRegister {
 }
 
 /// A heading and the one-based inclusive bounds of its section.
-struct Section<'a> {
-    line: u32,
-    last: u32,
-    level: u8,
-    text: &'a str,
+pub(crate) struct Section<'a> {
+    pub(crate) line: u32,
+    pub(crate) last: u32,
+    pub(crate) level: u8,
+    pub(crate) text: &'a str,
 }
 
-fn sections(doc: &Document) -> Vec<Section<'_>> {
+pub(crate) fn sections(doc: &Document) -> Vec<Section<'_>> {
     doc.observations_of(|what| match what {
         Observation::Heading { level, text } => Some((*level, text.as_str())),
         _ => None,
@@ -431,7 +431,7 @@ impl DesignArea {
                     headings: rest
                         .iter()
                         .take_while(|s| s.line <= h.last)
-                        .map(|s| DesignHeading::read(site(s.line), s, &lines))
+                        .map(|s| DesignHeading::read(site(s.line), s, &lines, 4))
                         .collect(),
                 }),
                 _ => {}
@@ -442,10 +442,10 @@ impl DesignArea {
 }
 
 impl DesignHeading {
-    fn read(site: Site, h: &Section<'_>, lines: &[&str]) -> Self {
+    pub(crate) fn read(site: Site, h: &Section<'_>, lines: &[&str], declaration_level: u8) -> Self {
         let mut title = h.text;
         let mut declaration = None;
-        if h.level == 4 {
+        if h.level == declaration_level {
             if let Some((before, kind, id)) = DeclarationKind::split(title) {
                 title = before;
                 declaration = Some(DesignDeclaration {

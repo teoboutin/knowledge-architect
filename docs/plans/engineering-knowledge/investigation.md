@@ -570,6 +570,44 @@ promised to callers and the preservation and delivery of knowledge
 after migration. Return to investigator briefs and remaining questions
 about investigation once the model is available.
 
+#### First implementation checks
+
+The shared Markdown reader passed a byte comparison of the baseline
+design partition with bodies before the rationale edits. Independent
+review exposed a parser extension treating thematic breaks as metadata
+inside a document. The reviewer reproduced the corrected section and
+issue supplement boundaries after the repair. Paired delimiters at
+the very opening can still denote metadata. Keep that distinction
+visible in upgrade guidance.
+
+The recursive reader described in `design@model@establish-subject-structure`
+is available on supplied documents. The manifest, checker and queries
+still use the current register layouts.
+
+A second trial used the frozen baseline above excluding test projects.
+Move groups into child files, preserve their introductions and authored
+order, promote headings and respell the subject markers. The new reader
+reported 598 subjects without internal headings across 24 components.
+These were its only structural complaints. Adding a temporary heading
+to each affected explanation in scratch produced the same ordered
+subject identifiers as the baseline within every component. No trial
+heading belongs in the project. This tests the organisation and
+identity of the material, leaving the quality of the explanations,
+inherited context and relationships to examine.
+
+In the same trial, strip the probe heading and stop before the first
+bold Relies on label. Counting blank-line-separated blocks in each
+remaining body gives 265 single-block accounts among those 598. For
+example, the subject about putting the statement before the slug
+explains in one sentence why that makes an editor's outline useful.
+These are leads for editorial review. A short passage can also
+belong in a larger subject.
+
+Settle when to require internal headings on existing short explanations
+before switching commands to this reader. The current legacy option
+exempts design from the check. A missing landmark diminishes the
+outline but leaves subject boundaries and identities intact.
+
 ### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to

@@ -49,7 +49,10 @@
 - minor: Move heading definitions out of raw HTML and metadata
   blocks. Review affected records for missing entries and references
   that now resolve differently. A line must open a Markdown section
-  to define a heading entry.
+  to define a heading entry. At the start of a file, paired dash or
+  plus delimiters can open metadata. Within the body, a dash underline
+  can now expose an unsupported heading. Insert a blank line before a
+  thematic break or use a hash-prefixed heading.
 - major: Remove `--rust` from `klarch init` commands. Rust is
   now the default. Add `--docs-only` to keep creating just the handbook
   and records, including inside existing Cargo projects. New repositories
@@ -221,6 +224,8 @@
 
 #### knowledge-architect-model
 
+- minor: Use `table::Explanations::read` to validate and
+  explore a supplied set of documents organised into recursive areas.
 - minor: Read the design outline with `table::DesignRegister`,
   including introductions, incomplete subjects and tagged subsections.
 
