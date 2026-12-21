@@ -331,6 +331,22 @@ correctly check a rule for any configured value and accept a mistake
 in the value itself. See [test oracles](../references/oracles.md)
 for how to check each independently.
 
+### Where could a test observe the mistake?
+
+Exercise the interface an intended consumer can actually use. Follow
+the operation far enough to observe the consequence they care about.
+A test that calls a helper directly can miss a caller passing it the
+wrong input.
+
+If two internal cases produce the same public result, ask why the
+distinction matters. Test it directly inside the component when it
+protects an invariant the public result cannot reveal.
+
+Before widening an interface for a test, identify who else needs
+that information and why. Would those callers benefit from the same
+distinction, or would they have to learn an implementation detail
+you want to keep free to change?
+
 ### Could the test pass with the mistake present?
 
 Suppose a file format specifies that the high byte of a two-byte

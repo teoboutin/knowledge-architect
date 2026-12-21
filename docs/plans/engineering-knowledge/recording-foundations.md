@@ -515,3 +515,34 @@ investigation results. No query behaviour changed.
   `design@knowledge-architect@scratch-removed-by-a-guard`. The lint
   on the system temporary directory cannot establish how long a
   fixture keeps its guard or whether handles close before cleanup.
+
+### The last three principle dispositions · Q1278–1281
+
+Retire all three at the reader switch.
+
+| What readers need | Where it reaches them |
+| --- | --- |
+| Keeping independent explanations accurate | Record and its organisation reference ask what changes with a premise and what changes with one solution. See `design@knowledge@shared-premises`. |
+| Distinguishing a defect, a disputed criterion and an opportunity | Review and the shared findings guidance reach the coordinator and the independent reviewer respectively. See `design@methodology@review-axes`. |
+| Choosing where a test could detect a mistake | Implement asks which consumer could see it and whether an internal invariant needs a direct test. See `design@methodology@testing-sensitivity`. |
+
+For Model and Check the decision about visibility stands on
+`design@knowledge-architect@this-repository-s-consumer-interface`.
+An extension can call a method through a re-export even if we can
+find no calls in this checkout. Other projects may choose different
+boundaries for test access.
+
+### Principle inventory before switching readers
+
+Of the 30 active identities, 13 have a draft under the same name.
+Retire 17, including the combined permission and authority declaration.
+Two new drafts address the additional local choice when using our
+own methods and the lifetime of managed resources. Expect 15 distinct
+principles from these drafts. These counts describe the trial only.
+
+The inventory caught a missing draft in
+`design@knowledge-architect@attention-after-automation` and an incoming
+use in the local guide's issue register. Include hidden directories
+when looking for uses. Recheck the plans themselves at the switch.
+Historical descriptions of retiring identities still have to be
+understandable when those identities no longer resolve.

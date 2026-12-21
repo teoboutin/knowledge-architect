@@ -677,6 +677,19 @@ future maintainer needs. Inspecting the assembled page can settle
 today's addition. Exercising the assembly mechanism with a recognisable
 addition can protect later changes without fixing the wording in place.
 
+#### Which boundary can reveal the mistake?
+
+A helper can pass its tests while the application never calls it.
+A test of the application can pass because a different layer removes
+the input that would expose a library defect. Start with the intended
+consumer and identify the earliest point where the mistake matters
+and the result that consumer can observe.
+
+An internal invariant may deserve a direct test even when the interface
+conceals the distinction. Asking who else needs the information helps
+authors decide whether to test inside the component or expose a useful
+operation. Projects differ in what support they owe public callers.
+
 #### When a passing suite deserves another look
 
 A contributor confident in a passing suite may never act on advice

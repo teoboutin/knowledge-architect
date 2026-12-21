@@ -504,6 +504,33 @@ the scope of the answer where the agent receives it and help the
 agent investigate uses outside that scope. Asking the agent to
 confirm that it considered every use would add little evidence.
 
+#### Preserve opportunities for judgement in tools and methods `principle:preserve-opportunities-for-judgement`
+
+For a new operation, imagine an agent seeing a successful result.
+What question might it reasonably think is settled? Compare that
+with what the operation establishes. If the difference matters,
+show what remains to be judged while the agent can still act on it.
+
+When automating an operation or shortening a method, walk through
+what an agent would previously have seen. Which observations could
+have prompted a question that still matters? Where will the agent
+encounter them now?
+
+If a step can disappear, keep the benefit of the simplification.
+Where a judgement remains, make the occasion to exercise it clear
+and give the agent access to the relevant evidence at that point.
+
+When a precaution applies rarely, ask which tool first knows enough
+to recognise the situation. Can it explain the risk and how to proceed
+before the user incurs it? Keep enough guidance earlier for choices
+people must make before invoking the tool or when working without it.
+A confirmation flag earns its cost only if the pause helps someone
+make a consequential choice.
+
+For example, a tool could update every citation after a rename. Show
+how to find the passages that relied on the original claim while
+the author can still compare them with it.
+
 #### What should survive simplification?
 
 Compare three questions when designing the operation and its guidance.
