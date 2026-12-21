@@ -10,6 +10,26 @@ use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 
 use super::{Frontmatter, Parsed, Prose, Scope, ScopeKind};
 
+fn metadata_options() -> Options {
+    Options::ENABLE_YAML_STYLE_METADATA_BLOCKS | Options::ENABLE_PLUSES_DELIMITED_METADATA_BLOCKS
+}
+
+// The extensions also accept delimiters between ordinary paragraphs.
+// Ask only about the first block, then parse the body without them.
+// See `design@model@headings-open-with-hash-marks`.
+fn initial_metadata(text: &str) -> Option<(u32, u32)> {
+    if !text.starts_with("---") && !text.starts_with("+++") {
+        return None;
+    }
+    let (Event::Start(Tag::MetadataBlock(_)), range) = Parser::new_ext(text, metadata_options())
+        .into_offset_iter()
+        .next()?
+    else {
+        return None;
+    };
+    (range.start == 0).then(|| (1, text[range].lines().count() as u32))
+}
+
 /// A markdown file: one prose region covering all of it, and a scope per heading.
 pub fn parse(text: &str) -> Parsed {
     let (frontmatter, block_lines) = frontmatter(text);
@@ -19,7 +39,8 @@ pub fn parse(text: &str) -> Parsed {
     // **The blanking replaces each byte with a space rather than removing it**, so every
     // byte offset the analysis returns is an offset into the file as written; the key lines
     // stay in the prose region itself, so a reference in a value is still scanned.
-    let analysed = match &block_lines {
+    let structure_mask = block_lines.or_else(|| initial_metadata(text));
+    let analysed = match &structure_mask {
         Some((first, last)) => blank_lines(text, *first, *last),
         None => text.to_string(),
     };
@@ -179,11 +200,11 @@ pub(crate) fn analyse(text: &str, prose: &Prose) -> Analysis {
     let mut title = String::new();
     let mut start_line = 0u32;
 
-    // Every extension but wikilinks. On a wikilink it gives up on, such as `[[x|]] `a` ]`, the
+    // Metadata is handled at the document opening. On a wikilink it gives up on, such as `[[x|]] `a` ]`, the
     // wikilink extension hands text events over out of order and a code span twice, so a
     // heading holding one would be named out of order. The checker reads no wikilink, so the
     // extension buys nothing.
-    let options = Options::all().difference(Options::ENABLE_WIKILINKS);
+    let options = Options::all().difference(Options::ENABLE_WIKILINKS | metadata_options());
     for (event, range) in Parser::new_ext(text, options).into_offset_iter() {
         match event {
             Event::Start(Tag::Item) => list_items.push(prose.file_line_at(range.start)),
