@@ -38,6 +38,151 @@ The [intermediate conversion](recording-conversion.md) is historical.
 Q1007–1014 favour manual migration with a worked example and diagnostics.
 Selecting every warning by tag still needs separate work.
 
+## Which questions bring readers to Knowledge?
+
+Q1294–1295 settle the order. The divisions below are proposals. Try
+them on the shared problems before moving subjects. An area earns a
+place when several questions share a useful starting point. Keep a
+distinction within a subject if readers need both sides to use the answer.
+
+### Project knowledge
+
+The current reading area spans several tasks. Consider giving readers
+these routes directly under project knowledge. The rows describe
+questions to investigate, including possible gaps in the current record.
+
+| Proposed area | What brings a reader here? | Existing starting points |
+| --- | --- | --- |
+| Preserving understanding | What will the next contributor need, and how can we tell where it was lost? | `design@knowledge@preserving-understanding` and `design@knowledge@where-knowledge-was-lost` |
+| Foundations | Which commitments, methods of reasoning and premises should someone discover before knowing which components matter? | [Relocation trials](recording-foundations.md), `design@model@design-principles` and `design@model@assumption-register` |
+| Kinds of account | What would a reader expect to learn from an engineering explanation, evidence or a domain collection? | `design@knowledge@design-subjects`, `design@knowledge@grounding-subjects` and `design@knowledge@custom-registers` |
+| Finding an explanation | How can a newcomer locate a subject and understand it when entering partway through? | `design@knowledge@project-map` and `design@knowledge@design-navigation` |
+| Connections | What would change if we revised this premise? Which uses can we discover? | Bring `design@knowledge@shared-premises` alongside `design@knowledge@citation-purpose` and `design@knowledge@direct-reliance` |
+| What tools can establish | What must authors declare, and what can selection, silence or a passing check tell us? | `design@knowledge@choosing-structure`, `design@knowledge@explicit-knowledge` and `design@check@meaning-of-a-pass` |
+
+Try the distinction between finding and interpreting an answer on
+`design@query@register-partitions`. Which context must follow a subject
+into a worker's assignment? What would justify calling a selection
+complete? Keep the context with navigation and the coverage question
+with what tools can establish if readers can use each independently.
+Leave the partition algorithm in Query where it preserves those answers.
+
+### A first case for foundations
+
+The scoped search discussion at 6c4ac13c5, in the first transcript
+under docs/plans/specs/scoped-record-search, corrects its own account
+of K16. Search for “No head was about frozen files” and then “quietly
+promoting”. A proposed exemption for frozen files exposed a pattern
+across thirteen accounts in three components. Discovering that pattern
+helped challenge the change. It did not establish that the pattern
+ought to govern future work.
+
+The original objection to marking a principle in place was that
+labelling those fragments would still leave readers to assemble the
+rule. A subject explaining the shared problem gives an author somewhere
+to argue the principle in full. A reader starting elsewhere still needs
+to find it. Test this with a designer of a new component, for whom
+neither an old component list nor existing applications can settle
+whether the reasoning applies.
+
+The example also tests recovery itself. A plan's supporting material
+can preserve an obsolete definition without making it available for
+current citations. Compare `design@model@a-harvested-slice-is-frozen`
+with the tests for plan material in the testing component. Several
+explanations in Model and Check still described the earlier behaviour
+even after the cited subject changed. Searching for the old vocabulary
+revealed the drift. Checking that each citation resolved could not.
+
+### What must a reader know before choosing a component?
+
+Draft for the Foundations discussion. Q782–794 and Q805–815 cover
+independent reading and collection. Q826–837 qualify what deserves
+a project principle here.
+
+Suppose someone adds a component with a new configuration format.
+Where would they learn to ask whether an adopter needs a converter?
+The reasoning in `principle@migration-by-hand` arose in release design.
+Someone who has yet to think about upgrades has little reason to look
+there. A list of components affected when the principle was written
+could never name the new one.
+
+**Three decisions shape what the reader receives.**
+
+| Decision | Consequence for a new contributor |
+| --- | --- |
+| What kind of claim is this? | A goal calls for an owner decision to change direction. Weigh a principle against the circumstances. Test a doubtful assumption and reconsider the arguments that need it. |
+| Where do we maintain the explanation? | An owner can require an outcome whatever the current design. Keep goals together at the project root. Maintain transferable reasoning and shared premises within the subjects that explain why they matter. |
+| How can someone discover it? | Give each declaration a project-wide identity. Collect declarations for readers who do not know their origins. Show the source and direct applications so they can pursue a question in context. |
+
+A principle can arise in one component and guide a choice in another.
+The origin tells the reader where to examine the reasoning. The
+applications illustrate where contributors have used it. Neither
+settles its applicability. Explain the occasion and limits in the
+passage itself. A reader should be able to make an ordinary choice
+from the collection and recognise when to follow the argument further.
+
+An observation about the first adopter's upgrade belongs with that
+evidence. The expectation that future adopters can carry out similar
+repairs can be doubtful even if the observation holds. Keep a premise
+needed only for this decision with it. Give one that several designs
+depend on an identity a reader can follow back from each use.
+
+The author edits one passage. Someone checking an unfinished change
+needs the live collection because a new application can appear long
+before regeneration. A person browsing a revision benefits from a
+readable collection with applications even without a build. If the
+generated copies become expensive to maintain, reconsider that reading
+aid separately from the ability to discover the declarations together.
+
+### What the discussion adds
+
+The [independent transcript investigation](material/recording/recovery/foundations-transcript.md)
+read selected exchanges around Q770–834 and Q1015–1017 and followed
+leads into the wider conversation and the tree at the structural switch.
+Use the report's line numbers with the original session. Its early
+quotation about goals needs the later qualification from Q39. An owner
+can have excellent reasons to require an outcome. What matters is
+whether the owner would still require it if another approach served
+every other purpose better.
+
+Three points to carry into the next discussion follow.
+
+- **Reach a subject before knowing its name.** A proposal can conflict
+  with a general rule without touching any existing application or
+  citing it. Following known dependencies alone cannot reveal that
+  conflict. The collected declarations give the reader another way in.
+  Their incoming lists show only explicit applications. At the structural
+  switch only three declarations showed any. Investigate actual uses as
+  we visit each area. An empty list says little about relevance.
+- **Distinguish authority from an argument.** A contributor can question
+  how well a principle serves the work. Treating every principle as an
+  owner commitment could suppress the first sign that it leads us astray.
+  Compare the example of a command supposedly owed to users in
+  [Tools](recording-tools.md). A replacement citation can leave prose
+  claiming authority the new target never had.
+- **Revisit delivery alongside the methods.** Q784 raised the need for
+  contributors and reviewers to reconsider the declarations as new
+  choices arise. Check the actual route when the work changes direction,
+  including what an independent reviewer receives. Q817 also raised a
+  temporary home for declarations during adoption. Check upgrade guidance
+  before concluding that either occasion is covered.
+
+### Later divisions to try
+
+For methodological knowledge, try following a lesson from experience
+to a decision to teach it, then ask how a contributor recognises and
+applies it. Compare separate areas for learning from experience,
+designing guidance and reaching readers with the present single file.
+Keep a common example together when splitting it would hide a tradeoff.
+
+In the children, compare the nearly parallel Model and Check maps
+against actual reader questions. Trace one declaration through recognition,
+resolution, diagnostics and presentation. A common subject can explain
+what must survive that journey while each implementation explains its
+own difficulties. Test whether the general area in Query contributes
+context beyond its children. Revisit Methodology's existing divisions
+as we recover the reasoning behind particular activities.
+
 ## Agreed direction
 
 Keep the design register. Call the unit of explanation a **design subject**.

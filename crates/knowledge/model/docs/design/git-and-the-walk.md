@@ -4,17 +4,19 @@
 
 The walked set is git's listing from the manifest's directory, `git ls-files --cached --others
 --exclude-standard`, with `[walk] skip-dirs`, `skip-files` and `exclude` applied after it, and the
-generated files, per `design@model@every-declared-path-is-checkable`, and
-the frozen files of a harvested slice removed by construction, the last per
+generated files, supporting material and archived discussion excerpts excluded.
+For generated paths see `design@model@every-declared-path-is-checkable`.
+For the distinction between listing a file and interpreting its contents see
 `design@model@a-harvested-slice-is-frozen`. Of what remains, the walk keeps the files whose suffix
 the tool reads, `LIVE_SUFFIXES` in `path@model@src/walk.rs`, and no name the tool refuses, per
 `design@model@unportable-names-refused`.
 
 `--cached` is unaffected by the ignore rules, so no ignore line, however written, can take a live
-document out of every check. What leaves the walk does so by the manifest or by the layout the tool
-fixes: a declared row, an exclusion derived from a declaration, as for generated indexes, or the frozen
-location of the plans layout, as the files of a harvested slice are. That is what a hand-rolled
-matcher cannot promise, and it is the property the whole walk is chosen for.
+document out of every check. A tracked document can still leave the walk through an explicit
+selection in the manifest or a convention of the layout. For instance, a survey
+under a plan's material directory can contain examples of invalid references.
+Its place in the archive tells us how to treat it. An ignore pattern cannot
+make that distinction for a tracked document.
 
 **The rival, a hand-rolled gitignore matcher reading the root file alone, with the walk pruning
 what it covered**, needed no `git` on the path and no process per run, and its supported subset was
