@@ -194,13 +194,18 @@ the reverse for a permission that could have disappeared.
 Q1237. Authoring and the instructions role now compare the permitted
 actions in both directions. See `design@knowledge@learning-from-our-own-use`.
 
-Q1238. Reconsider the default for unrequested repairs. The original
-ruling addressed small discoveries that were mentioned in passing
-and then neither corrected nor recorded. The limit had a second purpose. It
-prevented a correct-looking diff from authorising a behaviour change.
-It could also discourage a clearly justified correction or misclassify
-a fix merely because it changes a test result. Nothing here reinstates
-the old rule or establishes permission to expand an assignment.
+Q1238–1242. The owner confirmed that the useful part of the original
+test was how readily a reader could establish the correction. The
+v0.12.0 primer explicitly named wording that had become false. Keep
+that expectation for documentation, allowing readily available evidence
+outside the diff. A disagreement with an implementation can still be
+a defect in the implementation.
+
+The main session now distinguishes work needed for the requested
+result, incidental repairs and unresolved discoveries worth preserving.
+See `design@methodology@incidental-repairs`. The old ban on changing
+behaviour or test outcomes, separate commit per fix and required
+end-of-turn inventory stay retired.
 
 ## Questions to take back into authoring
 
