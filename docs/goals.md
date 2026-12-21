@@ -156,6 +156,22 @@ every adopting project to invent the method for itself. Owners should be
 able to discover and understand the methods, examine the instructions that
 apply to a particular activity or assignment and adapt them to their project.
 
+### Provide a common development workflow across projects `##common-development-workflow`
+
+Give contributors a familiar way to work across projects that adopt
+knowledge-architect.
+
+In particular, they should be able to rely on common ways to:
+
+- Start concurrent work from the same checkout.
+- Prepare and organise changes for examination.
+- Run the project's verification procedures.
+- Establish whether a contribution is ready for integration.
+- Integrate completed work under the project's authority.
+
+Projects should benefit from improvements to these practices without
+having to maintain their own versions of the procedures.
+
 ### Help projects develop good software `##the-workflow-leads-to-better-code`
 
 Share engineering knowledge and examples that contributors can use across

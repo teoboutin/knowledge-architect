@@ -154,7 +154,7 @@ pub enum Command {
         #[arg(long)]
         handbook: bool,
     },
-    /// Create a manifest, shared root introduction, documents and register homes.
+    /// Create a Rust workspace with verification tools, a handbook and project records.
     Init(InitArgs),
     /// Add a Component to the project: its line in the manifest, its documents and its register
     /// homes. Existing project documents are preserved.
@@ -322,14 +322,12 @@ pub struct InitArgs {
     /// DESCRIPTION says in one line what the Component is.
     #[arg(long = "component", requires="path", num_args = 2, value_names = ["DIR", "DESCRIPTION"])]
     pub components: Vec<String>,
-    /// Also write the maintenance crate of a Rust project, `xtask`, with its virtual workspace,
-    /// its cargo aliases and `/target` in `.gitignore`, as the setup guidance describes. Refused
-    /// where a `Cargo.toml` lies at or above PATH, a file it writes already exists, or a Component
-    /// lies at or under `target`.
-    #[arg(long)]
+    /// Install the handbook and project records without creating a Rust workspace.
+    /// Use this in an existing Cargo project and integrate the maintenance tools separately.
+    /// By default init writes a workspace, xtask, Cargo aliases and a target ignore rule.
+    #[arg(long = "docs-only", action = clap::ArgAction::SetFalse)]
     pub rust: bool,
-    /// The project's command, written as `[project] command`; the default is `klarch`, or
-    /// `cargo klarch` under `--rust`.
+    /// The project's command. Defaults to `cargo klarch`, or `klarch` with `--docs-only`.
     #[arg(long, value_name = "CMD")]
     pub command: Option<String>,
     /// Whether to run `git init`. The default runs it outside every git worktree, and refuses

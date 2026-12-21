@@ -12,6 +12,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
+      - name: Set the local integration base for the detached checkout
+        run: git branch main origin/main
       - name: gates
         run: cargo --locked x gates --locked --fail-fast --merge-ready --full --ci
       - name: gate logs

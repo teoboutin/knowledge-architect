@@ -13,6 +13,15 @@ Versions with no category and no class: 0.1.0.
   purposes. The generated introduction shows where to look for shared
   knowledge.
 
+- Workflow, minor: The introduction and setup reference explain when
+  local integration is safe. Concurrent contributors need one principal
+  checkout with linked worktrees or a shared integration point agreed
+  across clones.
+
+- Workflow, minor: Keep the full applicable methods in context, including
+  project additions. Restore missing methods after context compaction.
+  Authoring now covers the combined cost of methods used together.
+
 - Workflow, minor: The introduction states the shared responsibilities
   together. Revisit the project introduction when reconsidering goals.
   Authoring now shows how to check what a procedure carried before

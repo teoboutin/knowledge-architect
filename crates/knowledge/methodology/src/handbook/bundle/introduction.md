@@ -86,9 +86,10 @@ change, including documentation edits and repairs during review. Use
 them also when asked whether an existing design fits its purpose, even
 without a request to change it.
 
-Read each applicable method when its occasion arises. Reuse guidance
-still in context across activities. Return to it when circumstances
-change or after an interruption leaves it unclear.
+An **activity** is a kind of work that a handbook method addresses.
+Several activities can be in progress together. For example, while
+designing a change you may continue investigating and start recording
+what you have learned.
 
 %% See `design@methodology@configured-workflow`. An agent can choose how to fulfil a responsibility.
 | What the handbook gives you | How to use it |
@@ -97,8 +98,22 @@ change or after an interruption leaves it unclear.
 | Guidance | Choose techniques that suit the work. A reviewer might try to reproduce a suspected defect. |
 | Capability | Choose a tool when it helps. If you use it, follow its operating conditions. |
 
+## Before starting concurrent work
+
+If this project integrates changes by advancing local main, use one
+shared principal checkout. Give each concurrent session a separate
+feature worktree linked to it. Take turns integrating changes on main.
+
+**Local integration is safe only while everyone shares that checkout.**
+A second clone has its own main, even on the same machine. If development
+will proceed concurrently from different principal checkouts, agree on
+a shared integration procedure with the owner before starting.
+
 ## Essential responsibilities across activities
 
+- Work with the full text of the applicable methods in context,
+  including project additions. At the start of an activity, read any
+  applicable method you do not already have in full.
 - Investigate before judging the scope of a change or deciding how to act.
 - Involve the owner in consequential design choices while they can
   still shape and understand the result. Sometimes investigation shows
@@ -119,6 +134,22 @@ it with the main session. Follow the responsibility unless the owner
 has deliberately decided to depart from it in this case. Make that
 departure explicit. Resolve any uncertainty about the owner's intent
 with them before acting on the disputed point.
+
+%% See `design@methodology@guidance-selection`.
+### When to read a method again
+
+Reuse complete, current methods already in context as you switch
+activities. If you have only part of a method or its instructions
+have changed, read it again before continuing that work.
+
+After context compaction, identify the activities you are continuing.
+Restore the applicable methods unless their full text is still present.
+A summary may preserve a decision while omitting the conditions under
+which you should reconsider it.
+
+Use references for deeper help as needed. For example, if a test
+repeats the calculation it checks, [test oracles](handbook:references/oracles.md)
+can help you find an independent comparison.
 
 ## Using project tools
 

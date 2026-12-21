@@ -256,7 +256,7 @@ fn git(root: &Path, args: &[&str]) {
 #[test]
 fn old_and_new() {
     let dir = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
-    run(dir.path(), &["init", "example"], 0);
+    run(dir.path(), &["init", "--docs-only", "example"], 0);
     let root = &dir.path().join("example");
     // Reconstruct a checkout that predates handbook ownership.
     let manifest = root.join("knowledge-architect.toml");

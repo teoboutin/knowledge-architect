@@ -434,13 +434,30 @@ The Rust scaffold already supplies cargo x gates. The issue suggests
 one merge-ready invocation for both local fast-forward integration and
 pull requests with CI. Neither route grants permission to push or merge.
 
-Discuss whether `goal@usable-development-methods` should explicitly
-cover the common experience. `goal@common-verification-gates` concerns
-a separately usable tool. Distinguish what contributors can rely on,
-what our default implementation provides and what a project must
-supply. Keep `assumption@linear-development-history` in view. A manifest
-choice is a lead if another supported procedure needs it. No change
-to the supported history or shared integration rules decided yet.
+Q922 adopts `goal@common-development-workflow`. Individually useful
+methods could still leave every adopter maintaining its own procedures.
+The new goal covers the common experience. `goal@common-verification-gates`
+also serves projects using the gates tool independently.
+
+Q923 keeps `assumption@linear-development-history` as the ordinary
+operating condition. Design one complete procedure around it. Local
+fast-forward integration and a pull request can both produce linear
+history. Defer a manifest choice until another supported procedure
+needs it.
+
+Q924 brings shared branch work, verification and integration into this
+undertaking after introductory guidance. Trace a contribution from a
+shared checkout to integration. Distinguish what contributors can
+count on, what the default tools supply and what the project must
+decide. Revisit the local guide as we go. Release and publication
+procedures remain separate.
+
+The independent goal review highlighted two cases to try in that design.
+An institution may require a named approver. Where will contributors see
+that condition if the project adds it to the common procedure? Also try
+a project where the gates pass and the owner reserves every merge.
+Distinguish verification, readiness and permission. The standing
+permission to merge in this repository belongs to its owner.
 
 Q918 puts the six shared responsibilities together at entry. Q919
 leaves the status of precedents and unresolved discrepancies for
@@ -457,3 +474,191 @@ a shape, try finding a survey without knowing any design that cites it.
 Compare an observation used once in a subject, a reusable external
 investigation, and raw evidence in a plan. Revisit discovery, recording,
 review and adoption together. No new layout is fixed yet.
+
+### What should an adopter get by default?
+
+The original init specification treated optional Rust support as a
+consequence of the earlier goal that installed guidance work anywhere.
+Reassess that choice under `goal@rust-projects`. A Rust project still
+has two starting points. Creating a workspace is useful for a new
+project. Integrating xtask, pins and aliases into an existing workspace
+needs project-specific decisions. See `design@create@rust-scaffold`.
+
+In a scratch Git repository with an existing workspace manifest,
+the Rust option refused without writing. Plain init installed the
+documentation layout and passed its checks. That success says nothing
+about whether the project has the shared gates command yet.
+Q925 settles the interface for the shared workflow work. Make the Rust
+scaffold the default. Replace the Rust flag with an explicit `--docs-only`
+for installing the record and handbook without creating a workspace.
+Explain the next steps for existing projects at refusal. Silently
+switching modes could leave an adopter assuming the gates are available.
+
+### When does a method need another reading?
+
+Q926–928 require the full applicable methods in context, including
+project additions. Reuse complete current chapters across switches.
+Recover missing methods after compaction. A resumed conversation may
+still have everything it needs. A reader need not detect an interruption
+or infer anything from timestamps. See `design@methodology@guidance-selection`.
+
+### How might a project replace a standard procedure?
+
+Q929 accepts an overridable default. The owner proposes replacing a
+fragment at assembly so only the selected instructions reach contributors.
+Try the two cases of entering an isolated checkout and integrating a
+reviewed change. This project's GitHub commands belong in local sources.
+The shared default should be usable without a forge.
+
+The current assembler expands project and bundled fragments separately.
+An addition arrives after the shared page. Appending a replacement can
+leave a reader with two incompatible sequences and invite action on the
+first. Keep private fragments isolated. Explore naming just the public
+procedures a project may replace. Keep the occasion, the responsibilities
+and what later work relies on outside the replaceable text. Decide
+where authority to integrate comes from separately.
+
+Keep CI setup advice independent of the procedure a contributor follows.
+See `issue@methodology@explain-ci-setup-and-tradeoffs`.
+
+### Two procedures to try before implementing replacement
+
+Q930–931 settle explicit declarations in the bundled and project
+methodology catalogs. Only names the bundle exposes may be replaced.
+A project source can use its own comments, fragments and handbook
+links. Q933 calls for working through both procedures before building
+the mechanism. The table comparing responsibilities and techniques
+described dimensions of one replacement. No per-step switches proposed.
+
+| Procedure | Where the reader needs it | What a replacement must leave true |
+| --- | --- | --- |
+| Concurrent work | At entry, before the first edit | Other sessions can start here. Each task can edit, stage and commit independently. |
+| Integration | When preparing to land a reviewed contribution | The authorised contribution reaches the intended branch under the project's conditions. Establish the outcome before retiring working material. |
+
+**Concurrent work.** The v0.12.0 primer gave the main checkout a stable
+purpose. A session updating it by fast-forward could start its own
+branch there. For new work, try updating the clean main checkout by
+fast-forward if it tracks a remote, then running the project's worktree
+feature command. Use the printed directory for edits, commits, checks
+and dispatch. Confirm where commands run even when the harness starts
+each call in the same directory. Reuse an existing checkout assigned to
+this task. Two branches alone cannot give simultaneous sessions separate
+working files and indexes.
+
+**Integration.** The owner's Thaum example (CLAUDE.md, Git steps 3–5)
+fetches origin/main, checks ancestry before review, runs cargo --locked
+x gates --merge-ready in the feature worktree and fast-forwards main
+locally before pushing. The same commit reaches main. A concurrent
+change to main can invalidate readiness. Reassess the changed basis
+and the coverage of checks and review. A failed push can leave main
+advanced locally. Determine what reached the remote before retrying or
+retiring anything. Thaum deletes published feature branches as part of
+its convention for recognising ongoing work. Decide separately whether
+that belongs in a default.
+
+Keep shared readiness, independent scrutiny and owner authority outside
+the replacement. A procedure can establish readiness in different ways.
+The implementation used here checks the reviewed head through a pull
+request and can produce different commit identities on main. Keep the
+host-specific verification and cleanup together. Do not copy this
+repository's standing permission into a default.
+
+Q937–940 assume one shared Git repository. Parallel work uses its linked
+worktrees. Serialise integration by convention. Sharing a machine alone
+does not give independent clones a common main. Concurrent integration
+from separate machines calls for a different procedure.
+
+New repositories start on main. Inspect the scaffold and make the first
+commit before creating worktrees. Default Rust gates use local main.
+Keep this project's hosted checks against origin/main. Teach integration
+in Contribute and design branch and history preparation later.
+
+**Teaching replacement.** The handbook maintenance reference should
+identify each replaceable procedure, its trigger, inputs, obligations,
+result and assumptions made by surrounding text. Show the manifest and
+a worked replacement. Explain how to inspect the assembled result and
+compare with upstream improvements on upgrades. A replacement takes over
+maintenance of the procedure. A local addition that supplies a further
+check can keep receiving the shared procedure's improvements.
+
+### Which branch is the basis for local integration?
+
+Q932 selects two whole replacements, one for concurrent work and one
+for integration. Q934 includes retiring the task's worktree and local
+and remote feature branches after confirming integration. Preserve
+branches with unrelated work or a separate continuing purpose. Q936
+places integration in a broader contribution method. Leave room for
+branch and history preparation. Those procedures still need design.
+
+Q935 keeps main as the ordinary branch. A project may start without
+a remote and add one later. The owner favours local integration as
+the default because an early project often has one contributor and
+setting up CI immediately costs effort. Multiple sessions can still
+work concurrently. Use local main as the base for the default gates.
+If the project publishes main, push after the local fast-forward.
+A project integrating on a host can use a different base.
+
+#### Observations in a scratch repository before changing init
+
+- Set Git's initial branch name to trunk and initialise a Rust project.
+  The new repository starts on trunk. Before the first commit the
+  feature command cannot resolve HEAD. Establish the initial branch
+  and first commit before relying on the ordinary procedure.
+- Add origin with an empty bare repository. The name origin/main is
+  still missing until the remote branch exists and is known locally.
+  The Rust scaffold currently uses it both for the commits range
+  and for checking ancestry at integration.
+- Start two independent feature worktrees from main. Fast-forward
+  main to the first without pushing. The second still contains
+  origin/main but no longer contains main. A local fast-forward fails.
+  Reassess the second contribution against the new base.
+- Advance the remote from another clone before pushing the first
+  contribution. The push is rejected. Fetching shows one commit unique
+  to each side. Rebasing the unpublished local commit on origin/main
+  makes an ordinary push possible. Git range-diff shows the same patch
+  with a new identity. After removing the worktree, git branch -d
+  refuses the original local feature branch in this example.
+
+#### What does a failed push establish?
+
+The owner proposes rebasing on origin/main when the remote has moved.
+Establish what actually reached the remote first. A failed connection
+can leave that unknown. A refusal by policy or lack of permission can
+persist after any rebase. If both sides advanced, identify the unpublished
+work before replaying it. Reconsider checks and review against the combined
+result before retrying. Keep the original contribution available until
+the outcome is known. A force push would discard the concurrent change.
+
+Under the shared local procedure, unexpected divergence warrants
+investigation. Keep publication and cleanup in the same integration
+turn. Avoid assuming every unpublished commit belongs to the session
+recovering from the failure.
+
+#### Where the warning belongs
+
+State the condition before concurrent work begins. The local procedure
+is safe only with one principal checkout and its linked worktrees.
+A second principal checkout on the same machine has the same problem as
+one on a different machine. Each can accept a conflicting contribution
+before either tries to publish. A remote used for publication alone
+does not coordinate integration. Keep this warning with the local
+procedure when introducing replacements.
+
+#### Draft for Contribute
+
+After independent review, confirm the owner has authorised integration.
+Take turns integrating into the principal checkout. Check that the
+reviewed revision includes current main and that the verification
+still applies. If main has advanced past your base, bring the branch
+up to date and reassess the combined result.
+
+From the clean principal checkout on main, fast-forward to the verified
+revision with git merge --ff-only. If the project publishes main, push
+to its agreed destination within the authority the owner gave you.
+If publication fails, establish what reached the remote before retrying.
+Unexpected independent changes call the shared checkout assumption into
+question. Coordinate recovery before rewriting a shared branch.
+
+Confirm integration and any expected publication before removing the
+task's clean worktree and retiring its local and published feature
+branches. Preserve unrelated work and branches still in use.
