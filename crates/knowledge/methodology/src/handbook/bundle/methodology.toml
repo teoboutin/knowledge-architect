@@ -16,7 +16,7 @@ source = "author.md"
 
 [[method]]
 id = "investigate"
-description = "Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change."
+description = "Use before any change and when explaining behaviour, diagnosing a problem, tracing dependencies or investigating an external source."
 source = "investigate.md"
 
 [[method]]
@@ -26,12 +26,12 @@ source = "design.md"
 
 [[method]]
 id = "plan"
-description = "Use when starting or continuing work from a plan, or when work needs coordination, checkpoints or a lasting explanation of how to proceed."
+description = "Use when work needs coordination, checkpoints or a lasting explanation of how to proceed, and when following, revising or retiring a plan."
 source = "plan.md"
 
 [[method]]
 id = "implement"
-description = "Use when making and verifying changes to code or documentation."
+description = "Use when changing or verifying code or documentation, including repairs prompted by review, failed checks or integration conflicts."
 source = "implement.md"
 
 [[method]]

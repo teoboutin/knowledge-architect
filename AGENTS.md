@@ -162,6 +162,13 @@ Several activities can be in progress together. For example, while
 designing a change you may continue investigating and start recording
 what you have learned.
 
+When the work changes, check which methods and project standards
+now apply. For example, while correcting a page of documentation,
+you might find a defect in the project's generator. Before editing
+that code, check the project's development standards too.
+Look for specialised project methods in the list below. Reuse
+complete, current instructions already in context.
+
 ## Before editing
 
 Keep the principal checkout available for other sessions. Each task
@@ -247,9 +254,9 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 - [author](.knowledge-architect/handbook/methods/author.md) — Use when proposing, writing or reviewing agent instructions, including additions, worker briefs and changes arising from audits or retrospectives.
 - [contribute](.knowledge-architect/handbook/methods/contribute.md) — Use when preparing a contribution for independent review or integration.
 - [design](.knowledge-architect/handbook/methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
-- [implement](.knowledge-architect/handbook/methods/implement.md) — Use when making and verifying changes to code or documentation.
-- [investigate](.knowledge-architect/handbook/methods/investigate.md) — Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change.
-- [plan](.knowledge-architect/handbook/methods/plan.md) — Use when starting or continuing work from a plan, or when work needs coordination, checkpoints or a lasting explanation of how to proceed.
+- [implement](.knowledge-architect/handbook/methods/implement.md) — Use when changing or verifying code or documentation, including repairs prompted by review, failed checks or integration conflicts.
+- [investigate](.knowledge-architect/handbook/methods/investigate.md) — Use before any change and when explaining behaviour, diagnosing a problem, tracing dependencies or investigating an external source.
+- [plan](.knowledge-architect/handbook/methods/plan.md) — Use when work needs coordination, checkpoints or a lasting explanation of how to proceed, and when following, revising or retiring a plan.
 - [record](.knowledge-architect/handbook/methods/record.md) — Use before any change, alongside design and when an investigation uncovers a surprise, discrepancy or costly finding.
 - [review](.knowledge-architect/handbook/methods/review.md) — Use when deciding what needs independent scrutiny, arranging or conducting review, reporting findings or acting on them.
 

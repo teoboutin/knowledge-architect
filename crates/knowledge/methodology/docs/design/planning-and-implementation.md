@@ -267,6 +267,47 @@ restriction for policy. Requiring a separate tracking entry for
 every intermediate state would make ordinary unfinished work compete
 for attention with the transitions someone actually needs to manage.
 
+### When does a repair introduce a new decision? `##repair-decisions`
+
+#### A repair can change what nobody thought to examine
+
+An earlier review method sent changes to recorded decisions back to
+reviewers while allowing changes in executable behaviour to pass
+without further code review. The November 27, 2026 changelog checks
+retrospective (W1) reports that a fresh reading of repaired or moved
+code caught a writer silently dropping a crate's entries. The changelog
+command retrospective (W1) reports five failures on accepted inputs
+after a repair addressing eleven findings. Both reports are archived
+under docs/retrospective-reports at 1c59b37d8^ in this repository.
+These reports establish
+the possibility of consequential gaps. They give no failure rate.
+
+A contributor trying to satisfy a reviewer can accept the suggested
+repair without establishing the cause or noticing a new policy choice.
+The reported observation, its explanation and the proposed remedy can
+each be mistaken independently. Reproduce the effect where useful,
+distinguish plausible causes and follow the proposed change through
+other callers. A failed check or a conflict can present the same
+problem. The scope of the change determines what needs examination.
+
+The installer example includes a deliberate difference because a
+discrepancy alone cannot establish a defect. Here a checkout can
+convert line endings without invalidating generated text, while an
+explicit write can aim for exact bytes. See
+`design@check@generated-text-compared-without-line-endings`.
+Trying identical files also distinguishes a writer that always writes
+from one reacting to a difference in bytes.
+
+#### Reach the contributor when the activity changes
+
+The catalogue helps someone starting work. A contributor already
+responding to a finding may still think of it as review after moving
+from prose to a generator. See `design@knowledge@methods-together`.
+Teach the transition at entry and point back to the applicable method
+when acting on findings. A project can supply specialised methods we
+cannot anticipate. Implementation teaches how to examine a repair.
+Review judges how much earlier independent scrutiny still applies.
+
 ### Keep responsibility with the main session `##session-carries-its-own-work`
 
 A worker starting without context can pay much of the original
