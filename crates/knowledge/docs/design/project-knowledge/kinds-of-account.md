@@ -286,7 +286,7 @@ Ask what readers would keep developing together if the implementation
 changed. A collection of reports assembled for one investigation may
 only need to accompany the work.
 
-### When must a contributor know to look?
+### Recognising a reading worth recording
 
 The Thaum finding in “Record two end-of-session findings” concerned
 an implementation exposing a life total to every viewer. The rule
@@ -294,11 +294,9 @@ as reported there required the value to be trackable. The inference about visibi
 had gone unrecorded. A collection of interpretations can give projects
 a place to settle such readings independently of any one application.
 
-Someone implementing a new rule can need those readings before a
-citation exists. Give newcomers a question leading to the collection
-in the project introduction. When particular work needs a wider search,
-explain that occasion in the project's investigation guidance. An
-inventory alone cannot tell a reader when missing one reading matters.
+Ask which step between the written rule and its implementation
+another developer might take differently. Recording that inference
+lets a future contributor challenge it before applying it elsewhere.
 
 ### Which distinctions need separate identities?
 
@@ -308,10 +306,12 @@ inventory alone cannot tell a reader when missing one reading matters.
 | Where the collection belongs | Attach it to the relevant components or give it a named location. A location can put its only register directly at its own path. |
 | How readers navigate one collection | Arrange subjects in areas. Splitting an area changes the reading map while citations to the subjects remain valid. |
 
-Start with the subject shape for explanations. For entries like
-Thaum's interpretations, where a common status and sections for the
-rule, reading and consequences matter, a file register can express
-that regularity. Requiring a schema for every explanation would make
+Start with the subject shape for explanations. A team developing
+interpretations of a specification may want to organise them by topic
+and track which designs depend on a particular reading. Before changing
+an existing register, identify what the current shape protects. For
+example, Thaum's file register checks a common status vocabulary and
+sections for rules, reading and consequences. Requiring a schema for every explanation would make
 authors predict the distinctions their readers will need. Extend the
 special declarations of design or grounding to another collection
 only when a reader has a use for that meaning there.

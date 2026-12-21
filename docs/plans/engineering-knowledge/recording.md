@@ -434,7 +434,7 @@ Moving a qualification after the first area row left it visible on the
 map but absent from both routes. Corrected the description of those
 routes and the advice on where to put shared qualifications.
 
-#### Proposals for discussion, Q1310–1314
+#### Agreed direction, Q1310–1314
 
 - Split the area by reader question. Keep project orientation and
   layout identities separately addressable. Give recognising relevance
@@ -451,6 +451,48 @@ routes and the advice on where to put shared qualifications.
 - Test the discovery guidance on fresh readers using a relevant
   uncited interpretation and a fixture-only control before considering
   mechanical selection again.
+
+The owner clarified that investigators should choose how far to
+look. A reviewer can pursue overlooked connections independently.
+Keep the reason for broader consultation available without teaching
+a separate procedure for whole-register searches.
+
+#### Trial with fresh readers
+
+In two small auction projects the same introduction asked how to
+resolve ambiguities in auction rules. Only one project added advice
+to the investigation method about looking for interpretations when
+the winner might change. The advice also explained why fixture
+storage would usually be independent. No code cited the interpretation.
+
+Four fresh Claude Opus 5.5 sessions received the generated investigator
+brief, one per combination of project and question. Both investigators
+asked about input ordering found the uncited time priority rule and
+the implementation's dependence on input order. Both asked about
+creating parent directories for test fixtures also encountered the
+rule in broader reads. Both distinguished it from the file question
+and reported the discrepancy separately. The extra advice reached
+both intended readers. We saw no difference in the main conclusions.
+
+One attempt per case in a project small enough to read almost in full
+cannot measure the benefit of the advice. Some shell calls required
+approval and the readers took other routes. There was no comparison
+without an introduction. Retain the distinction between encountering
+a document, judging it relevant and acting on it.
+
+#### Custom register evolution
+
+Prefer subject registers for new explanations. Consider phasing out
+older shapes for design-like collections. Keep the case for individual
+files such as issues separate. No support removed here.
+
+Thaum's interpretation register currently uses files with checked
+sections and a status vocabulary. A trial with a custom subject found
+that the checker refuses both a warning within it and a design reliance
+on it. Consider both uses before recommending a move. Decide what
+should happen to the information now carried by fields, and check
+what readers and tools use it for. A change to this project need
+not prescribe an upgrade for Thaum.
 
 ### Later divisions to try
 

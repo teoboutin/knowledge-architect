@@ -879,25 +879,22 @@ impl Manifest {
         let mut rows = String::new();
         for register in self.registers().all().iter().filter(|r| !r.built_in) {
             let name = &register.name;
-            let Some(row) = self
+            let row = self
                 .declared
                 .registers
                 .get(name)
-                .and_then(|d| d.discovery.as_ref())
-            else {
-                continue;
-            };
+                .and_then(|d| d.discovery.as_ref());
+            // Named locations already list their registers in the project map.
+            // A component attachment would otherwise be invisible to a newcomer.
             let destination = if register.scope == Scope::Component {
                 format!("Every component · `register@*@{name}`")
             } else {
                 let routes = register
                     .components
                     .iter()
-                    .chain(
-                        self.locations()
-                            .iter()
-                            .filter_map(|(anchor, l)| l.registers.contains(name).then_some(anchor)),
-                    )
+                    .chain(self.locations().iter().filter_map(|(anchor, l)| {
+                        (row.is_some() && l.registers.contains(name)).then_some(anchor)
+                    }))
                     .map(|anchor| format!("`register@{anchor}@{name}`"))
                     .collect::<Vec<_>>();
                 if routes.is_empty() {
@@ -905,13 +902,17 @@ impl Manifest {
                 }
                 routes.join(", ")
             };
-            rows.push_str(&format!(
-                "| {} | {} | {} | {} |\n",
-                row.question.trim(),
-                row.name.trim(),
-                destination,
-                row.revisit.as_deref().unwrap_or("—").trim()
-            ));
+            if let Some(row) = row {
+                rows.push_str(&format!(
+                    "| {} | {} | {} | {} |\n",
+                    row.question.trim(),
+                    row.name.trim(),
+                    destination,
+                    row.revisit.as_deref().unwrap_or("—").trim()
+                ));
+            } else {
+                rows.push_str(&format!("| — | `{name}` | {destination} | — |\n"));
+            }
         }
         rows
     }

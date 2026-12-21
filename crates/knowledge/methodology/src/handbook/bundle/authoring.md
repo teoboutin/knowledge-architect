@@ -57,7 +57,7 @@ recognise the concern and find the policy before deciding what to do?
 
 ## Help readers find a custom register
 
-%% See `design@knowledge@project-map`.
+%% See `design@knowledge@recognising-relevance`.
 A newcomer might look for a movement rule in the physics code and
 never suspect that the designers have described how it should feel.
 When [choosing a home](handbook:methods/record.md) for a collection,
@@ -96,8 +96,14 @@ be empty. For a register shared across components, look for a single
 row leading to a count of entries per component. Replace the `*` in
 that citation with a component anchor to see its inventory. Even a
 component with zero subjects can have introductory material.
-An opt-in register gets a route for
-each attached component or location once it has at least one.
+Without a discovery table, the introduction still lists component
+attachments by register name. Named locations list their registers
+in the project map.
+
+If understanding when to look takes more than a question, add guidance
+to `methods/investigate` as described below. Explain what could go
+wrong if a reader misses the connection and when that concern is
+unlikely to apply. Leave investigators room to follow the evidence.
 
 ## Add to the handbook
 
