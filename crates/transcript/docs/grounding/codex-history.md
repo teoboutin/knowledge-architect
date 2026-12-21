@@ -1,10 +1,14 @@
 # Codex history evidence
 
+## Which sessions and actions a history query can recover `subject:codex-history-discovery`
+
+### One installation with Codex CLI 0.177.4 `tag:applicability`
+
 Measured on 2026-12-17 with Codex CLI 0.177.4. The local inventory
 also contains children written by 0.178.0. These are observations of
 one installation and one long conversation. The API can change.
 
-## Read-only comparison
+### Read-only comparison
 
 The [app-server protocol](https://learn.chatgpt.com/docs/app-server)
 documents stored history access without resuming a session. Generate
@@ -34,7 +38,7 @@ the request and its returned value. Five paired spawn requests also had
 no corresponding item id. This comparison checks identity and text, never
 the quality of an agent's work.
 
-## Local cross-check
+### Local cross-check
 
 Run `cargo x transcript-kinds --codex --json`. Count the first session
 metadata record per file separately from repeated headers. Of 78 files,

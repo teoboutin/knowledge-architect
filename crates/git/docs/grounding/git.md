@@ -4,7 +4,9 @@ Findings read in the documentation git ships, on a machine with `git version 2.5
 package. What git does there, measured, is in the design head each measurement serves, with the
 script that takes it again, in `register@git@design`.
 
-## `hash-object` and a malformed commit
+## What Git documents about validating commit objects `subject:object-validation`
+
+### `hash-object` and a malformed commit
 
 It grounds `check_message` of `path@git@src/rewrite.rs`, which refuses a message holding a NUL byte
 before any object is written, per `design@git@a-message-holding-a-nul-is-refused-before-any-write`.
@@ -14,7 +16,9 @@ before any object is written, per `design@git@a-message-holding-a-nul-is-refused
   code as "git fsck"", and do not name the NUL byte. That a git below 2.40 writes such a message is
   inferred from that note, and was not measured.
 
-## `merge-tree --merge-base` and `git replay`
+## When explicit merge bases and replay became available `subject:merge-availability`
+
+### `merge-tree --merge-base` and `git replay`
 
 It grounds `design@git@merge-replay-needs-git-2-40` and `design@git@replay-and-fold-answer-one-commit-at-a-time`.
 
@@ -24,7 +28,9 @@ It grounds `design@git@merge-replay-needs-git-2-40` and `design@git@replay-and-f
   `path@elsewhere@usr/share/doc/git/RelNotes/2.44.0.adoc` on that machine: "Introduce "git replay",
   a tool meant on the server side without working tree to recreate a history."
 
-## `git status` and `--no-optional-locks`
+## When reading status can change the index `subject:status-writes`
+
+### `git status` and `--no-optional-locks`
 
 It grounds `worktree_clean` of `path@git@src/repository.rs`, which asks whether the worktree is
 clean and writes nothing.
@@ -33,7 +39,9 @@ clean and writes nothing.
   will automatically refresh the index, updating the cached stat information from the working tree
   and writing out the result", and scripts "should consider using git --no-optional-locks status".
 
-## `ls-files -v` and the fsmonitor mark
+## How to distinguish index flags `subject:monitor-flags`
+
+### `ls-files -v` and the fsmonitor mark
 
 It grounds the tag parse of `hidden_index_entries` of `path@git@src/repository.rs`, through
 `tagged_entries` of `path@git@src/snapshot.rs`, which reads a lower-case tag as an entry marked

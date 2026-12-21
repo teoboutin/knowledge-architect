@@ -38,7 +38,7 @@ minor release under `0.y.z` the book admits a bump of `z` or of `y`. The check t
 Cargo never forbids, since a bump of the left-most non-zero number is one it reads as
 incompatible: a minor release then never reaches a consumer's requirement on `0.y` through
 `cargo update`, the property `design@knowledge-architect@zero-x-minor-takes-the-second-number`
-gives this repository's releases. The passages of the Cargo book, quoted, are `path@check@docs/grounding/cargo-semver.md`. A
+gives this repository's releases. The passages of the Cargo book, quoted, are `grounding@check@version-compatibility`. A
 pre-release version is no version of the grammar, per
 `design@model@changelog-version-is-a-release-version`, so the check judges none.
 
@@ -70,7 +70,7 @@ packages whatever the patterns say, the `Cargo.toml` and the files `license-file
 name, counted as packaged; a pattern Cargo refuses, in either list, under which Cargo lists no file
 of the package, is a finding too. The match is `cargo-reader`'s, per
 `design@knowledge-architect@tools-read-cargo-through-the-crate`, and its reading of Cargo's patterns,
-measured with `cargo package --list`, is `path@cargo-reader@docs/grounding/cargo-manifest.md`. A crate
+measured with `cargo package --list`, is `grounding@cargo-reader@file-patterns`. A crate
 whose package omits its changelog, by whichever key, publishes none, so a consumer reading the
 sources cargo fetched finds no changelog of that crate.
 

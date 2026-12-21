@@ -248,7 +248,7 @@ pub fn assemble(
     } else {
         format!("{introduction}\n\n{shared}")
     };
-    root.push_str("\n\n## Project map\n\nEach component has its own design and issues. Use the name before the path in citations.\nWhen a choice may be shared, look for its rationale in the enclosing component.\n\n```text\n");
+    root.push_str("\n\n## Project map\n\nEach component has its own design, grounding and issues. Use the name before the path in citations.\nWhen a choice may be shared, look for its rationale in the enclosing component.\n\n```text\n");
     root.push_str(map);
     root.push_str("```\n");
     root.push_str(&assembly.catalog(&format!("{ROOT}/"), false));

@@ -10,14 +10,16 @@ the bump check of `path@check@src/check/changelog/bump.rs` and the versions of
 with the command given. Which of the readings below the check takes, and why, is
 `design@check@changelog-bump-check`.
 
-## The classes
+## Which releases Cargo considers compatible `subject:version-compatibility`
+
+### The classes
 
 - **Three levels of change**: "Major change: a change that requires a major SemVer bump. Minor
   change: a change that requires only a minor SemVer bump. Possibly-breaking change: a change that
   some projects may consider major and others consider minor." A possibly-breaking change is the
   writer's to class as one of the two, a judgement no check makes.
 
-## Which bump Cargo reads as incompatible
+### Which bump Cargo reads as incompatible
 
 - **The book's terms assume `1.0.0` or later**: "This guide uses the terms "major" and "minor"
   assuming this relates to a "1.0.0" release or later. Initial development releases starting with
@@ -43,7 +45,7 @@ too, since it changes that number from zero. The readings of a release after eac
   `version = "0.18446744073709551615.0"`, and refuses `0.18446744073709551616.0`, "value of minor
   version number exceeds u64::MAX", so a number that is `u64::MAX` has no successor.
 
-## What a version is
+### What a version is
 
 - **Three numbers, a pre-release and a build part**: "Versions must have three numeric parts, the
   major version, the minor version, and the patch version. A pre-release part can be added after a

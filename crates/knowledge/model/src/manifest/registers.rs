@@ -196,7 +196,14 @@ impl Registers {
             components: Vec::new(),
             built_in: true,
         };
-        let mut out = vec![heading("design", "design", 3)];
+        let mut out = vec![
+            heading("design", "design", 3),
+            Register {
+                shape: Shape::Subject,
+                level: None,
+                ..heading("grounding", "grounding", 2)
+            },
+        ];
         out.extend(FoundationKind::ACTIVE.map(|kind| Register {
             scope: Scope::Root,
             ..heading(kind.name(), kind.directory(), kind.level())

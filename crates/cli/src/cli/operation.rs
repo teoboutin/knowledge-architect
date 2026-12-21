@@ -139,7 +139,7 @@ pub struct Start {
     /// Limit the register to one component or location anchor.
     #[arg(long)]
     anchor: Option<String>,
-    /// Select an exact level-two heading containing level-three entries.
+    /// Exact leaf area path for subject registers, otherwise the level-two heading above level-three entries.
     #[arg(long)]
     heading: Option<String>,
     /// Upper bound on partition count. Defaults to one.

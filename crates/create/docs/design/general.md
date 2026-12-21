@@ -9,7 +9,7 @@ How create is built, and why.
 Pin the creating binary's version in the manifest. Use its declared
 command in a single AGENTS.md introduction per
 `design@methodology@root-introduction`. Every Component gets its README
-and required heading homes. File and directory registers need no placeholders. A scoped instruction file would give a second home to
+and required heading homes, plus a grounding map. File and directory registers need no placeholders. A scoped instruction file would give a second home to
 contracts already kept with the API or design. Keep the root entry
 independent of worker selection per `design@check@shared-entry`.
 
@@ -137,6 +137,10 @@ Create the design map even for a component with no subjects. Adding its
 first area should require no relocation. See
 `design@check@heading-register-two-shapes`. Leave conversion of an
 existing single design file to the dedicated migration command.
+
+Create the grounding map too. Even though a missing directory can
+mean an empty register, a contributor with a finding should see where
+to put it. See `design@knowledge@grounding-subjects`.
 
 Keep existing READMEs and register homes byte for byte. Keep project
 prose in the editable introduction. It opens the generated page before

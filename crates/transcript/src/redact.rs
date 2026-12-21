@@ -138,7 +138,7 @@ fn home_dir(machine: &Machine) -> Result<PathBuf, String> {
 /// `Err` naming `APPDATA` where, on Windows, it is unset or empty, per
 /// `design@transcript@redaction-refuses-before-printing`.
 // A relative `XDG_CONFIG_HOME` reads as unset, as the XDG Base Directory specification asks, per
-// `path@transcript@docs/grounding/xdg-base-directory.md`. Read against the working directory,
+// `grounding@transcript@configuration-root`. Read against the working directory,
 // which is the project, such a value would also let a project's tree supply the file.
 fn config_path(machine: &Machine, home: &Path) -> Result<PathBuf, String> {
     let base = if machine.windows {

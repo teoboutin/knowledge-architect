@@ -1,13 +1,13 @@
 # GitHub Actions and rulesets: what this repository's CI decisions lean on
 
 Findings established outside this project, in GitHub's documentation, on how a workflow is started,
-how a job's check is reported, and which checks a branch ruleset counts. The heads that lean on
-them cite this file. Each is read again at the source it names before a decision relies on it. The
-source is the repository github/docs, read with
+how a job's check is reported, and which checks a branch ruleset counts. The source is the repository github/docs, read with
 `gh api repos/github/docs/contents/<path>?ref=<commit>` at the commit 25e3666845c5 of its main
 branch, on 2026-12-02. A page is named by its path in that repository, under the name `docs`.
 
-## What starts a workflow on a pull request
+## When GitHub schedules or skips a run `subject:workflow-triggers`
+
+### What starts a workflow on a pull request
 
 - **`pull_request` starts a workflow on three activity types by default.**
   `path@elsewhere@docs/content/actions/reference/workflows-and-actions/events-that-trigger-workflows.md`,
@@ -34,7 +34,9 @@ branch, on 2026-12-02. A page is named by its path in that repository, under the
   section `pull_request`: "Workflows will not run on `pull_request` activity if the pull request has
   a merge conflict. The merge conflict must be resolved first."
 
-## Which checks a ruleset counts
+## Which results can satisfy a merge requirement `subject:required-checks`
+
+### Which checks a ruleset counts
 
 - **A required check is matched by its name alone.**
   `path@elsewhere@docs/content/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/troubleshooting-rules.md`,
@@ -66,7 +68,9 @@ branch, on 2026-12-02. A page is named by its path in that repository, under the
   reads, so an earlier run of the same workflow on that commit is no verdict. That reading is this
   project's, not the page's.
 
-## How a step's shell runs
+## What determines the shell and its failure behaviour `subject:step-shell`
+
+### How a step's shell runs
 
 - **An explicit `bash` adds `pipefail` and drops the profile.** `path@elsewhere@docs/content/actions/reference/workflows-and-actions/workflow-syntax.md`:
   "When `shell: bash` is specified, `-o pipefail` is also applied to enforce early exit from
@@ -74,7 +78,9 @@ branch, on 2026-12-02. A page is named by its path in that repository, under the
   `path@elsewhere@docs/data/reusables/actions/supported-shells.md`, gives the command of an unspecified shell on Linux
   as `bash -e {0}`, and of `bash` as `bash --noprofile --norc -eo pipefail {0}`.
 
-## How a build cache is scoped and keyed
+## Which runs can reuse a build cache `subject:cache-reuse`
+
+### How a build cache is scoped and keyed
 
 The first two findings are read in `path@elsewhere@docs/content/actions/reference/workflows-and-actions/dependency-caching.md`
 at the commit 2acea33b3562 of github/docs, on 2026-12-14; the others in the README of

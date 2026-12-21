@@ -174,7 +174,7 @@ cargo publish
 Then, in the crate's settings on crates.io, the owner adds its trusted publisher, this repository,
 the workflow file release.yml and the environment `release`, and turns on "Require trusted
 publishing for all new versions". crates.io limits how many new crates one account publishes in a
-short time, per `path@knowledge-architect@docs/grounding/crates-io-publishing.md`. On HTTP 429 the owner waits until the stated retry time before trying again.
+short time, per `grounding@knowledge-architect@publish-limits`. On HTTP 429 the owner waits until the stated retry time before trying again.
 
 After the merge of a branch that removes a crate whose only version on crates.io is its placeholder,
 the owner deletes that crate on crates.io, which crates.io allows while the crate has one owner, few

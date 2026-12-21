@@ -444,7 +444,7 @@ mod phase_tests {
                 crate::ManifestFinding::AnchorHoldsHomes { inner, registers, .. }
                     if inner.name == "papers"
                         && registers
-                            == ["design", "goal", "principle", "assumption", "issue"]
+                            == ["design", "grounding", "goal", "principle", "assumption", "issue"]
             ),
             "{:#?}",
             stop.findings

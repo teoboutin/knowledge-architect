@@ -114,7 +114,7 @@ change to a command takes its own class under `design@knowledge-architect@versio
 ### Under 0.x, a minor or a major change bumps the second number of the version, and a patch the third `##zero-x-minor-takes-the-second-number`
 
 Under 0.x, Cargo has two positions: a requirement "0.3" accepts 0.3.2 and refuses 0.4, as the
-passages of the Cargo book quoted in `path@check@docs/grounding/cargo-semver.md` say. So while at
+passages of the Cargo book quoted in `grounding@check@version-compatibility` say. So while at
 0.x, the classes major and minor of `design@knowledge-architect@versioning-policy` both bump
 0.MINOR, and patch bumps 0.x.PATCH, and a version stricter than a patch never reaches a project
 through a plain `cargo update`. A library break and a stricter check therefore get the same
@@ -564,7 +564,7 @@ The argument:
   release procedure states.
 - **The rate limit on new crates is met before the tag.** crates.io limits how many new crates one
   account publishes in a short time with an API token, per
-  `path@knowledge-architect@docs/grounding/crates-io-publishing.md`. A placeholder it refuses waits
+  `grounding@knowledge-architect@publish-limits`. A placeholder it refuses waits
   for the time the refusal names, while no version of the release is published yet.
 - **The lockstep of versions holds.** The reason of `design@knowledge-architect@version-lockstep` is
   that a checker's delivered instructions are those of its own version; the placeholder holds no checker,
@@ -597,7 +597,7 @@ placeholder publishes it before its tag.
 crates.io's usage policy forbids a package that "exists only to reserve a name for a prolonged
 period of time (often called "name squatting") without having any genuine functionality, purpose,
 or significant development activity on the corresponding repository", per
-`path@knowledge-architect@docs/grounding/crates-io-publishing.md`. A placeholder whose README states
+`grounding@knowledge-architect@name-policy`. A placeholder whose README states
 its purpose and points to its crate's code on main has a purpose and development activity on its
 repository, so it is not such a package; and the README's statement holds by construction, since a
 crate on main is published by the next release, per `design@knowledge-architect@version-lockstep`.

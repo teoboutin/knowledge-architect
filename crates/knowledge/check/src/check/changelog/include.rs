@@ -4,7 +4,7 @@
 //!
 //! Cargo packages the file `readme` or `license-file` names whatever the patterns say, reads
 //! `exclude` only where `include` is unset or empty, and lists no file of a package one of whose
-//! patterns it refuses, in either list, as `path@cargo-reader@docs/grounding/cargo-manifest.md`
+//! patterns it refuses, in either list, as `grounding@cargo-reader@file-patterns`
 //! records measured; so each of these reads the same way here.
 
 use knowledge_architect_cargo_reader::{exclude_matches, include_matches};

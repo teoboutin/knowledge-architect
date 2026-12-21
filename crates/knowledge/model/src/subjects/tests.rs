@@ -263,3 +263,31 @@ fn competing_area_layouts_preserve_both_sets_of_definitions_for_repair() {
     }
     assert_eq!(sites("design-area", "access/read").len(), 1);
 }
+
+#[test]
+fn an_unrecognised_boundary_cannot_extend_the_previous_subject_silently() {
+    let check = |tail: &str| {
+        let leaf = format!("# A\n## One `subject:first-one`\n### Results\n\n{tail}");
+        read(
+            "design",
+            &[
+                ("README.md", "# Map\n- `design-area@solver@a`"),
+                ("a.md", &leaf),
+            ],
+        )
+    };
+    for bad in [
+        "##Two `subject:second-one`",
+        "###Rule `principle:second-rule`",
+        "<details>\n## Two `subject:second-one`",
+    ] {
+        assert!(
+            check(bad)
+                .unwrap_err()
+                .iter()
+                .any(|p| p.reason.contains("opens no Markdown section")),
+            "{bad}"
+        );
+    }
+    check("Mention `subject:second-one`\n\n```\n##Two `subject:second-one`\n```\n\n    ##Two `subject:second-one`\n\n<!--\n##Two `subject:second-one`\n-->").unwrap();
+}

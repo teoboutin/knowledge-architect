@@ -193,6 +193,11 @@ All measurements use SI units.
 - `numerics-area@solver@flows` covers the fluid models.
 ```
 
+Put shared conditions in the opening of each map. Readers arriving
+through a subject inherit only the text before the first navigation
+bullet or heading after the title, whichever comes first. Keep later
+sections for navigation.
+
 An area can be a file such as flows.md. To subdivide it, use a directory
 instead. Give flows/README.md the same map structure, listing its own
 children by full path, for example `numerics-area@solver@flows/time`.

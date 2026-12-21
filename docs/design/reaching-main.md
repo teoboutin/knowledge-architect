@@ -18,7 +18,7 @@ The merge predicate of `path@agent-config@handbook-src/integration.md` checks th
 the session's `HEAD`, and reads, in `gh pr view --json statusCheckRollup`, the check named `check`
 of the workflow `path@knowledge-architect@.github/workflows/ci.yml` on that head, the context the
 ruleset requires, whose conclusion must be `SUCCESS`. GitHub's required status checks read the
-latest check suite of each workflow, per `path@knowledge-architect@docs/grounding/github-actions.md`, whose reading of that page this
+latest check suite of each workflow, per `grounding@knowledge-architect@required-checks`, whose reading of that page this
 head takes, so the latest run is the one the ruleset reads, and a successful earlier run of a head
 run again since is no verdict. A run of `path@knowledge-architect@.github/workflows/platforms.yml`
 on the same head is no merge verdict either, per `design@knowledge-architect@one-required-context`.
@@ -79,7 +79,7 @@ reports a job that calls one under a composed name, `<job name> / <called job na
 `path@knowledge-architect@.github/workflows/platforms.yml` reports `gates / gates (windows-latest)`,
 so a job `check` calling `path@knowledge-architect@.github/workflows/gates.yml` would report no
 context `check`, and every pull request would wait for it. GitHub matches a required check by its
-name alone, whatever workflow, matrix or event reports it, per `path@knowledge-architect@docs/grounding/github-actions.md`. So no other
+name alone, whatever workflow, matrix or event reports it, per `grounding@knowledge-architect@required-checks`. So no other
 workflow names a job `check`, or its job would report the required context. The systems that do not
 block a merge run in `platforms.yml`, which the ruleset does not require, per
 `design@knowledge-architect@other-systems-on-each-pull-request`. A test of
@@ -141,7 +141,7 @@ start a run by hand: over the 18 runs of `ci.yml` with the three systems, from 2
 2026-12-01, one pull request had such a defect, run 46517048652 on Windows, which clippy for Windows
 run on Linux had passed. A scheduled workflow runs on the default branch alone, and is turned off
 after 60 days with no activity in a public repository, per
-`path@knowledge-architect@docs/grounding/github-actions.md`. The cost is the runner time of two more systems on each
+`grounding@knowledge-architect@workflow-triggers`. The cost is the runner time of two more systems on each
 pull request, which blocks no merge. Each pull request over a schedule: the session ranked finding a
 defect on the pull request that caused it, with no judgement of when to start a run, above the
 runner minutes the schedule saves, which no goal ranks.
@@ -163,7 +163,7 @@ weekly, on a push to main that changes `rust-toolchain.toml`, and by hand. The c
 
 A pull request's run restores the caches of its own ref, of its base and of main, and the cache it
 saves serves the later runs of that pull request alone, per
-`path@knowledge-architect@docs/grounding/github-actions.md`; without a run on main, a pull request's
+`grounding@knowledge-architect@cache-reuse`; without a run on main, a pull request's
 first run builds every dependency from nothing. The action keys a cache by the job's id unless a
 shared key replaces it, and `ci.yml`'s job is `check` where `gates.yml`'s is `gates`, so without one
 key the Linux job that blocks a merge restores no cache `cache.yml` saved. A pull request's run
@@ -207,7 +207,7 @@ a scheduled run fails, its runner time being free in a public repository.
 
 `path@knowledge-architect@.github/workflows/ci.yml` and
 `path@knowledge-architect@.github/workflows/platforms.yml` start on `pull_request` with its default
-activity types, `opened`, `synchronize` and `reopened`, per `path@knowledge-architect@docs/grounding/github-actions.md`, and hold no
+activity types, `opened`, `synchronize` and `reopened`, per `grounding@knowledge-architect@workflow-triggers`, and hold no
 condition on the draft flag. A
 branch's pull request is opened once the branch is rebased and its review's repairs are pushed, per
 `path@agent-config@handbook-src/integration.md`, so a run judges the work as it reaches main, never a state in the middle
@@ -217,7 +217,7 @@ opened as a draft is checked like any other. A session runs every gate of
 adds is a failure only its machines show.
 
 GitHub's `on.pull_request` has no filter on the draft state: its filters are `types`, `branches`,
-`branches-ignore`, `paths` and `paths-ignore`, per `path@knowledge-architect@docs/grounding/github-actions.md`. So the nearest rival,
+`branches-ignore`, `paths` and `paths-ignore`, per `grounding@knowledge-architect@workflow-triggers`. So the nearest rival,
 a run started by `types: [ready_for_review]` alone, starts no run on a push to a ready pull request,
 and a ruleset that requires a context no run reports leaves the merge blocked until the pull request
 is turned back to a draft and marked ready after every push; its one gain, the draft pull request as
@@ -255,7 +255,7 @@ exits 1 in a shell with no terminal, as `gh run watch </dev/null` shows. A harne
 refused a foreground `sleep`. In that case run the watch in the background. Two
 states give no verdict, and the watch leaves each by its own exit: a pull request that conflicts
 with main gets no run, as GitHub's documentation says, read in
-`path@knowledge-architect@docs/grounding/github-actions.md`, so a wait for the check stops while
+`grounding@knowledge-architect@workflow-triggers`, so a wait for the check stops while
 `mergeable` reads `CONFLICTING`, where it would otherwise poll with no end; and `gh run watch`
 exits 1 on an HTTP error of GitHub's API while the run goes on, as one session saw with an HTTP 502
 on pull request 127, so a non-zero exit is a verdict only once the run's status is `completed`, and

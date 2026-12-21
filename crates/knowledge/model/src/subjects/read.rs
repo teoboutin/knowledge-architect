@@ -28,6 +28,8 @@ struct Validation<'a> {
     missing_headings: Vec<Site>,
 }
 
+const MARKERS: [&str; 5] = ["subject:", "group:", "principle:", "assumption:", "tag:"];
+
 fn navigation<'a>(
     doc: &'a Document,
     lines: &'a [&str],
@@ -88,6 +90,20 @@ impl Validation<'_> {
                 return;
             }
             node = node.children.entry(name.into_owned()).or_default();
+        }
+        // An intended boundary that Markdown missed would silently fold
+        // the next explanation into its predecessor, even in a clean tree.
+        // Leave prose mentioning the syntax and code examples alone.
+        for (index, text) in doc.text.lines().enumerate() {
+            let line = index as u32 + 1;
+            if text.trim_start().starts_with('#')
+                && MARKERS.iter().any(|prefix| marker(text, prefix).is_some())
+                && doc.parsed.section_starting_at(line).is_none()
+                && !doc.parsed.fenced.contains(&line)
+                && !doc.parsed.inert.contains(&line)
+            {
+                self.report(&doc.rel, line, "this declaration opens no Markdown section. Separate the hashes from the title and check surrounding blocks");
+            }
         }
         for line in crate::scan::unread_headings(&doc.parsed) {
             self.report(&doc.rel, line, "use a supported hash-prefixed heading");
@@ -397,10 +413,7 @@ impl Validation<'_> {
             self.report(file, line, "give this heading a title");
         }
         for span in title.split('`').skip(1).step_by(2) {
-            if ["subject:", "group:", "principle:", "assumption:", "tag:"]
-                .iter()
-                .any(|p| span.starts_with(p))
-            {
+            if MARKERS.iter().any(|p| span.starts_with(p)) {
                 self.report(
                     file,
                     line,

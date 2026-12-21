@@ -1,0 +1,7 @@
+# Grounding for methodology
+
+- `grounding-area@methodology@crate-boundaries` — Crate boundaries: Cargo's rules and one project's testing crate
+- `grounding-area@methodology@goal-standard` — The goal standard: how other fields state and review high-level goals
+- `grounding-area@methodology@module-split` — Module splits: one project's threshold of lines, and its cut by scope of review
+- `grounding-area@methodology@rust-compatibility-policy` — Rust's compatibility policy: semver for every public item, with documented exceptions
+- `grounding-area@methodology@workflow-experience` — Historical measurements of the workflow in use

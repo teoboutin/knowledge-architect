@@ -3,16 +3,21 @@
 Findings read in the sources of crates, at the versions named, as crates.io served them on
 2026-11-24. They ground `design@knowledge-architect@nothing-sweeps-a-killed-run` and the entries it
 cites. Each is read again at the source it names: `https://static.crates.io/crates/<name>/<name>-<version>.crate`.
+
+## What can clean up after an interrupted run? `subject:cleanup-guarantees`
+
+### Windows cleanup was not tested `tag:applicability`
+
 None was run on Windows.
 
-## tempfile 3.27.0
+### tempfile 3.27.0
 
 - **No removal where the destructor does not run.** The crate documentation,
   `path@elsewhere@tempfile-3.27.0/src/lib.rs`, "Resource Leaking": "Destructors may fail to run if
   the process exits through an unhandled signal interrupt (like `SIGINT`), or if the instance is
   declared statically (like with [`lazy_static`]), among other possible reasons."
 
-## mod-tempdir 1.2.0
+### mod-tempdir 1.2.0
 
 - **The sweep takes the default names only.** `cleanup_orphans_in` of
   `path@elsewhere@mod-tempdir-1.2.0/src/cleanup.rs`, whose private `try_remove_one` reads a name that
@@ -26,7 +31,7 @@ None was run on Windows.
 - **A caller calls it.** `cleanup_orphans` and `cleanup_orphans_in` are public functions, the first
   calling the second, that no other code of the crate calls, and their last argument is a minimum age in hours.
 
-## testdir 0.10.0
+### testdir 0.10.0
 
 - **It keeps by count.** `KEEP_DEFAULT` of `path@elsewhere@testdir-0.10.0/src/lib.rs` is 8, and
   `NumberedDirBuilder::count` of `path@elsewhere@testdir-0.10.0/src/builder.rs` takes a `NonZeroU8`. No type
@@ -37,7 +42,7 @@ None was run on Windows.
 - **Its dependencies**, `path@elsewhere@testdir-0.10.0/Cargo.toml`, hold `cargo_metadata` and
   `sysinfo`.
 
-## plumcraft-scratch 0.7.0
+### plumcraft-scratch 0.7.0
 
 - **It belongs to another project**: the names are fixed, `ROOT_PREFIX` and `owner` of
   `path@elsewhere@plumcraft-scratch-0.7.0/src/lib.rs` taking those that open with `plumcraft-`.
@@ -45,7 +50,7 @@ None was run on Windows.
   `sweep`, by a process id asked of `kill -0`, and `alive` answers true where the platform is not
   Unix, so nothing is swept there.
 
-## test-temp-dir 0.9.1
+### test-temp-dir 0.9.1
 
 - **It wraps tempfile by default**: `TestTempDir` of `path@elsewhere@test-temp-dir-0.9.1/src/lib.rs` is an
   enum, whose variant `Ephemeral` holds a `tempfile::TempDir`. The other, `Persistent`, holds a path that
