@@ -423,3 +423,48 @@ The reports of missed consultations and partial copies in
 open how often an explicit pointer would work. Sharing a source keeps its
 copies together but cannot reach a missing reader or correct a
 contradictory paraphrase elsewhere.
+
+### What would an experienced contributor already know on arrival? `##contributor-familiarity`
+
+A returning engineer might have to look up the exact invocation for
+a tool. They usually remember which problem it solves and where to
+look. A new session can miss even a cheap lookup because it has no
+reason to suspect the capability exists. When it does work out where
+to start, the next session has to do the same work again. See
+`assumption@no-prior-context`.
+
+#### What experience can the introduction supply?
+
+| Familiarity | What the reader can recognise |
+| --- | --- |
+| Project | Who uses this project, for what and under which conditions |
+| Organisation | Which parts belong together and where to start looking |
+| Knowledge | What the project preserves and how to find and interpret it |
+| Methodology | When a way of working applies and where to learn it |
+| Operations | Which tools exist and how to begin ordinary work |
+
+Use these questions to try the assembled page with a newcomer. A project
+may need to explain only a few of these things itself. The component
+map, for instance, combines project purposes with shared knowledge of
+the layout. See `design@knowledge@project-map`. Teach adopters how
+to identify the experience only they can supply.
+
+#### What can a successful check establish?
+
+A reader who takes a resolved citation as proof can pass a false premise
+on to the next contributor. Even the description of klarch once offered
+to say whether what the documents held still held. Give readers an
+example at first use showing both what a tool establishes and what
+they need to examine themselves. A reference can resolve to the right
+subject while the conditions for applying its conclusion no longer
+hold. Checking those conditions requires reading the grounds and
+comparing them with the current situation.
+
+#### Why explain how successive contributions interact?
+
+The reason for consulting the record can be hardest to see when a
+change looks obvious. A reader needs to see how a sensible local
+change could cause trouble elsewhere and how preserving the reason
+for an earlier choice could prevent that. Listing memory limitations
+and then directing someone to read documentation leaves that inference
+to each newcomer. See `design@knowledge@presentation-and-meaning`.

@@ -15,7 +15,7 @@
 - [architecture](references/architecture.md) — Design representations, pure operations, effects and consumer interfaces
 - [audit](references/audit.md) — Examine existing knowledge and recurring problems across changes
 - [foundations](references/foundations.md) — Establish or reconsider goals, principles and operating assumptions
-- [handbook](references/handbook.md) — Use when editing handbook sources, configuring additions or publishing an edition.
+- [handbook](references/handbook.md) — Use when deciding what a newcomer needs in AGENTS.md, editing handbook sources, configuring additions or publishing an edition.
 - [oracles](references/oracles.md) — Choose comparisons, test the checks and investigate surviving mutations
 - [prose](references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
 - [retrospective](references/retrospective.md) — Learn from real work and assess earlier reports

@@ -214,3 +214,20 @@ When diagnosing a gap, ask whether the reader lacked basic knowledge,
 missed the occasion to act, misunderstood the text, lacked a technique or
 omitted an understood action. These can coexist. Consider changing the
 tool or representation before adding a behavioural instruction.
+
+## Integration question after the component move
+
+The owner is considering accepting a failing commits gate for this
+branch. No waiver has been decided. The default gate checks commits in
+the range from origin/main to HEAD using the tip checker. Once the
+remote base advances to the merged tip the range is empty. Even an
+explicit replay of the same commits can produce different answers
+after the checker changes. See
+`issue@check@moved-checker-sources-in-history` for one reproduction.
+
+Before integration distinguish the value of checking the resulting
+project from the value of validating intermediate revisions. A consumer
+holding a checker version fixed between upgrades has a stronger reason
+to expect stable replay than this repository, where changing the
+checker is ordinary work. Revisit the standing policy separately from
+the exception being considered for this branch.
