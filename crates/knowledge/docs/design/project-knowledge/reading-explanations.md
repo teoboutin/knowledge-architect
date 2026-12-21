@@ -23,11 +23,15 @@ it beyond what the existing record already supports.
 Count the choices contributors and reviewers must remember across
 a whole task. Even easy judgements compete for attention. Checking
 each convention by hand can leave a reviewer less able to notice
-a missing premise elsewhere.
+a missing premise elsewhere. Try a convention that prevents the
+mistake or lets a tool detect it. Weigh the attention saved across
+later uses against the work of maintaining the structure. Even a
+small mistake can justify a check when the choice recurs often.
 
 When readers need to cite an item independently, try making the
-first citation from another component. If it requires adding an
-identifier to someone else's document, a contributor may judge that
+first citation from another component. An author with no immediate
+use for an optional identifier may well have omitted it. If adding
+it now requires editing a second document, a contributor may judge that
 edit out of scope and point to a whole file instead. Reviewers then
 have to spot such workarounds. Weigh that recurring burden against
 the cost of requiring an identity when the item is written and
@@ -170,12 +174,14 @@ in the material examined. A design may still carry an unrecognised risk.
 Eliminate ambiguity about the declared meaning while preserving
 judgement about which meaning applies.
 
-Try two ways of expressing the same intention. What could a reader
-or tool recover from each? If one loses a distinction the author
-intended, consider requiring the more informative form. For example,
-a link to a file can keep working after a subject has been removed.
-A checked citation to the subject lets the checker report the missing
-target. Keep a way to cite the file when the whole file matters.
+For a distinction the model already carries, try two ways of
+expressing the same intention. What could a reader or tool recover
+from each? If one loses a distinction the author intended, consider
+requiring the more informative form.
+
+For example, a link to a file can keep working after a subject has
+been removed. A citation to the subject lets the checker report
+the missing target. Keep a way to cite the file when the whole file matters.
 
 Try reading a citation away from its source. Can someone identify
 the target and its provenance and use the citation directly for lookup?
