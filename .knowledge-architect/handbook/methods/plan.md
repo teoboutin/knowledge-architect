@@ -47,6 +47,11 @@ where the objection still matters.
 
 ## Decide how to carry it out
 
+Start with “When can the discussion end?” in [Design](../methods/design.md).
+Try describing the next action to the person who will take it.
+What must they know before starting? Which result will someone else
+need, and which choices must wait for it?
+
 Walk a representative change through the tree. Resolve consequential
 architecture choices and schedule worthwhile preparation, such as separating
 logic buried in a large parser before adding a second input format.
