@@ -798,11 +798,11 @@ does not turn that defect into a deliberate gap. A rule for future work
 alone creates no gap in earlier work that remains acceptable as it is.
 
 Provide selection by design heading tag for warnings and implementation gaps.
-The tag and the selection are agreed changes awaiting implementation.
+The tag and the selection now exist. See `design@query@selection-by-tag`.
 
 #### Finding and reviewing gaps · Q1342–1345
 
-Proposed selections for `cargo klarch show` once implemented
+Selections offered by `cargo klarch show`
 
 | Reference | Options |
 | --- | --- |
