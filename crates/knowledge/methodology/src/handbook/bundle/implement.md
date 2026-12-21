@@ -345,6 +345,16 @@ can supply one directly. When you doubt whether the test would
 notice a mistake inside the implementation, try introducing that
 mistake temporarily. This is **targeted mutation**.
 
+Before mutating a build input, ask whether the experiment can
+change the tool running it or leave the original setting in effect.
+
+- Cargo reads configuration from ancestor directories. To test removing
+  a setting, use a worktree outside the enclosing checkout and verify
+  the effective setting.
+- If the runner itself builds from the source you plan to mutate,
+  check how you would restore the file after an interruption if the
+  tool could no longer build. Keep a working executable available.
+
 If the test still passes, investigate before adding another test.
 Did the intended test run? Did the change affect anything a caller
 relies on? Another test may already catch it. Several useful scenarios

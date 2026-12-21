@@ -196,13 +196,15 @@ a cause's included: a fragment test holds a fragment and leaves the other words 
 
 - `design@knowledge-architect@printed-output-internal-unless-named`
 
-### A test holds its scratch directory in a guard, so a run that ends, passing or failing, leaves nothing in the temporary directory `##scratch-removed-by-a-guard`
+### A test holds its scratch directory in a guard to attempt cleanup even on assertion failure `##scratch-removed-by-a-guard`
 
-A scratch directory a test makes, in the temporary directory or elsewhere, is a `tempfile::TempDir`
-whose name opens with `klarch-`, held by the test or by the value it works through, and removed when
-that value is dropped. The lint of `path@knowledge-architect@clippy.toml` refuses a call of
-`std::env::temp_dir`, so the gate stops a directory made by hand, and the sentence of
-`path@agent-config@development.md` holds what the lint does not see.
+#### What the lint can establish
+
+The lint in `path@knowledge-architect@clippy.toml` refuses calls to
+`std::env::temp_dir`. It cannot see whether a fixture holds the guard
+long enough, what name the directory has or how tests create scratch
+space under another path. Apply `principle@test-scratch-lifetime`
+in those cases too.
 
 The directory a guard is made in, where it is not the temporary directory, is no scratch directory: a
 test makes it when it is absent and leaves it, inside a build directory that git ignores. Four test
@@ -223,7 +225,12 @@ made is found. The name `tempfile` gives by default says nothing of whose a dire
 `/tmp/klarch` shared by every run needs writing rights arranged between the users of a machine, and
 gathers little once a guard removes the files, which the prefix gathers without it.
 
-The measurement: with a `TMPDIR` that names a new directory, `cargo test --workspace` leaves that
+#### Limits of the evidence
+
+Removal can fail silently. See
+`issue@knowledge-architect@a-directory-a-test-holds-may-stay-on-windows`.
+
+In a trial with a `TMPDIR` that names a new directory, `cargo test --workspace` leaves that
 directory empty, and a run of the tests of `testing` in which some are made to fail leaves it empty
 too. An entry left by either, or by a failed test of any package, reopens the decision.
 

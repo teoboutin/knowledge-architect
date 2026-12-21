@@ -349,6 +349,27 @@ helper that names a domain rule with one that merely restates a lookup.
 Consider teaching these comparisons to reviewers without requiring
 a justification for every helper.
 
+### Local Rust guidance following Q1200
+
+Readers now use Implementation directly. The repository guide keeps
+the prohibition on recursive gates, verification of CI and delivered
+guidance, and the current constraint on checker changes until we revisit
+the commits gate. Tool defects already stay here under the project guide.
+
+- The scratch directory principle explains ownership and recovery after
+  interrupted tests. The design distinguishes attempted cleanup from
+  observed results.
+- The mutation manual and Implementation teach how a checkout or rebuild
+  can invalidate an experiment. The xtask README identifies the local inputs.
+- Keep the pointer to the checker literal exception while the checker
+  question about source citations remains open.
+- The project handbook lists a dedicated reference for adding published crates.
+
+On Linux outside GitHub Actions, piping xtask gates to cat produced
+stage statuses 2 and 0. Bash reported 0 by default and 2 with pipefail.
+The gate refused both runs. Setup now teaches how to detect hidden failures.
+The local guide still explains how to collect a report.
+
 ### Before coding
 
 Two operations now change independently but both rewrite the same
