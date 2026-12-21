@@ -595,6 +595,82 @@ let contributors follow the same identities interactively.
 Keeping presentation separate also makes it cheap to test the
 answer independently of terminal wording.
 
+### What tools can establish
+
+#### How far does an answer reach? Q1322–1325
+
+The old rationale for allowing exploration over an incomplete model
+says the things printed still exist. At b939f50f4 the same command
+already printed “referenced by nothing”. The argument works for an
+observed site. It misses the stronger claim a reader can take from
+the whole list, even when the list contains some correct sites.
+See `issue@query@unreadable-input-disappears-from-lookup`.
+
+In a temporary copy of the retention trial, put the only citation
+to the export removal subject in a root Markdown file. Keep the
+subject unchanged. Compare `show` on the subject and `check`.
+
+| Variation | Lookup | Check |
+| --- | --- | --- |
+| Ordinary checked citation | Lists the source | Passes |
+| Exclude the file with the manifest | Referenced by nothing | Passes |
+| Include it but append an invalid UTF-8 byte | Referenced by nothing | Reports the unreadable file |
+| Restore the text and omit the citation backticks | Referenced by nothing | Reports a likely attempt and suggests the spelling |
+
+With the unreadable file, `id` refused to answer. Adding a readable
+second citation made the lookup plausible again without restoring
+coverage. Asking for the unreadable file by path gave an empty body.
+
+#### Should exploration require a sound record?
+
+The owner expects the checker to pass on each commit. Broken states
+during editing should be short. Q1002 already favoured limited support
+for imperfect records. See the [transcript investigation](material/recording/recovery/answers-transcript.md)
+and [exchanges](material/recording/recovery/answers-exchanges.md).
+The proposal to support partial exploration wherever an observation
+survives now looks expensive for its likely use. A caller could have
+to interpret several independent qualifications to one lookup.
+
+Q1322–1325 settled the direction in
+`design@knowledge@validity-for-exploration`. Keep the distinction
+between structural, relational and semantic validity from Q1003–1005.
+Replace the earlier allowance for exploration of independent registers.
+The owner expects contributors to use checker diagnostics and ordinary
+shell tools for repairs. Require project-wide structural and relational
+validity for exploration and worker selections. Model owns both
+guarantees. Check retains policy over the resulting representation.
+
+In the trial, remove the subject identifier and `id` refuses at phase 3.
+Restore it and change a reliance to a nonexistent subject. The identifier
+query can answer again while the checker reports a dangling citation.
+Reusing today's structural gate alone would miss this difference.
+
+Carry the implementation on a later branch under
+`issue@knowledge@validate-record-for-exploration`. A separate trial
+on a passing tree confirmed the generic path problem in
+`issue@query@show-answers-otherwise-than-the-check-on-some-references`.
+A valid input can still be interpreted inconsistently. Assess that
+loss independently of the move into Model.
+
+#### Leads from recovery
+
+The [historical investigation](material/recording/recovery/answers-history.md)
+and the transcript investigation examined the revision introducing
+the shared reverse index before the owner's clarification about repair.
+Revisit the following as we migrate these subjects.
+
+- Distinguish recognising a relation authors already intend from
+  asking authors to declare a new one. Recover the attention cost of
+  optional identities and the temptation to invent an easier route.
+- Separate a tag's meaning from what a command currently retrieves.
+  Compare warnings with the applicability headings already delivered
+  for grounding premises. Revisit the proposed review of lost warnings.
+- Trace surviving uses of `goal@documentation-stays-consistent`
+  against its earlier wording. For instance the argument for the
+  commit citation check still attributes the division of labour
+  between reviewers and tools to that goal. Re-examine the open
+  opt-out question against today's checker promise.
+
 ### Later divisions to try
 
 For methodological knowledge, try following a lesson from experience

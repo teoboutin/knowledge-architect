@@ -38,6 +38,70 @@ A warning illustrates another possibility. A tool can select the
 subject by a marked passage while readers cite the whole explanation.
 See `design@knowledge@explicit-knowledge`.
 
+## When can exploration trust the record? `subject:validity-for-exploration`
+
+A contributor considering removal of a subject asks who cites it.
+An unreadable file can hide the only citation. With two callers the
+answer can be more convincing still. The one site returned is correct,
+yet the contributor may remove a promise the other caller relies on.
+A worker receiving only selected material has even less opportunity
+to notice what went missing.
+
+### Establish structural and relational validity before exploration `principle:validate-before-exploration`
+
+When designing a way to explore the record, try leaving a source
+unreadable, duplicating an identity in another component or removing
+the target of a relationship. Could someone act on the resulting
+selection as though it came from a sound record?
+
+Before answering even a local query, require the model to establish
+that it could read the declared record across the project, identify
+its parts unambiguously and resolve the declared relationships to
+permitted targets. A caller in another component can otherwise
+disappear from an apparently complete list of references. Apply
+the same requirement before dividing a selection among investigators.
+Direct the caller to the checker for repairs when this fails.
+
+For diagnostics, keep the observations needed for repair, such as
+both sites of a duplicate definition. Contributors can use the
+checker and inspect the files directly while the record is broken.
+
+### Which questions can a model settle?
+
+| Validity | Question | Who can establish it? |
+| --- | --- | --- |
+| Structural | Could we read the required inputs and identify each part unambiguously? | The model checks the declared scope, organisation and identities. |
+| Relational | Do the declared relations resolve to permitted targets with the intended cardinality? | The model resolves them across the project. |
+| Semantic | Does the evidence support the explanation and the dependence it claims? | Contributors and reviewers examine the grounds and their application. |
+
+A reference to a nonexistent subject prevents interpreting the relation.
+A rejected approach with no incoming citation has an intelligible
+position in the record. Whether such an entry is allowed is a policy
+for the checker. A stale generated copy or an extension's need to
+retrieve external evidence need not prevent reading the authored record.
+
+### Why require the whole project?
+
+A file outside the requested component can refer to it or compete
+for a shared identifier. Allowing exploration through local failures
+would require every operation to determine which omissions matter and
+every caller to interpret those limits. We expect contributors to
+restore a passing record before committing. For the brief period of
+repair, checker diagnostics and ordinary file tools suffice.
+
+The scope still matters. An intentionally excluded file contributes
+no citations. A valid record can omit a dependence entirely. Even a
+correct declaration can be lost by a query that interprets the target
+differently from the checker. Try following a known use in both
+directions through the actual operation. See
+`principle@incomplete-verification` and `design@knowledge@explicit-knowledge`.
+
+### Adoption
+
+This principle guides changes to existing tools too. Some lookups
+and partitions still operate on incomplete inputs. See
+`issue@knowledge@validate-record-for-exploration` for the outstanding work.
+
 ## What can a reader infer from the absence of a match? `subject:explicit-knowledge`
 
 A reader looking for a warning might find a heading about a migration

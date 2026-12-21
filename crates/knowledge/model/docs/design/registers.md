@@ -32,11 +32,11 @@ mentions of the marker in prose available to authors.
 ### What this establishes
 
 A malformed register can still supply locations and reasons for repair.
-Withhold the hierarchy if its structure fails validation. Another
-register can remain usable. A reference to a missing premise requires
-resolution across registers. Readers may need the explanation itself
-to repair the reference. Keep that question separate from establishing
-local structure and from judging the argument on its merits.
+Withhold the hierarchy if its structure fails validation. The model
+can still examine other registers for diagnostic purposes. A well-formed
+hierarchy alone cannot establish that its references resolve across
+registers. See `design@knowledge@validity-for-exploration` for what
+callers need before using the record to answer a question.
 
 ### Which explanation makes a claim about a premise?
 

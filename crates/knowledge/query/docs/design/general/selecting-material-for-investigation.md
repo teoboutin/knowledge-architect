@@ -24,7 +24,11 @@ that component. Inspect the observed subjects before relying on
 their identities. Otherwise a missing slug silently shrinks the assigned
 scope. Return the repair to the dispatcher before launching workers.
 A duplicate elsewhere matters if it makes a selected reference ambiguous.
-Other components with sound hierarchies remain available.
+The current selection can still proceed when an unselected
+component has a broken hierarchy. This falls short of
+`principle@validate-before-exploration`. The dispatcher can otherwise
+give a worker an apparently reliable selection with no way to detect
+an omitted source.
 
 Expose the same partitioning without a worker. Someone exploring a large
 record can examine the proposed selection and decide what to read or
@@ -44,7 +48,8 @@ asks for just one principle or assumption, include the premises it
 declares. Including every premise of its host could make a condition
 appear necessary for applying the principle to a different problem.
 
-If the target cannot be read, say so alongside its citation. Hiding
-the source would prevent a reader from judging how to repair the
-reference. Following further links automatically would imply a
+The current output identifies an unreadable target beside the
+citation. This helps locate the break but cannot make the selection
+reliable. Use the checker to diagnose the reference. Following
+further links automatically would imply a
 dependence the source never asserted. See `design@knowledge@direct-reliance`.

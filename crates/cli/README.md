@@ -122,7 +122,9 @@ invocation costs no walk.
 
 ## `show`, `issues` and `tripwires`
 
-The three commands that print what is recorded, given a reference or an anchor. Use `check` to judge whether the recorded entries are valid.
+These commands explore the record. If the record may be broken, run `check` first
+and repair the reported problems. An unreadable source can silently disappear from
+a reference list. Even a passing check leaves the grounds of each claim to the reader.
 
 **`show <kind>@<anchor>@<id>`** prints one entry and its incoming references
 with `file:line` locations. For design and grounding subjects, principles and assumptions,
