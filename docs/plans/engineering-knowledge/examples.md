@@ -194,7 +194,7 @@ Line numbers and links in the reports refer to the investigated tree.
   It replaces directories under its argument and assumes the original
   disposable checkout. Reconstruct the fixture in scratch before reuse.
 
-## Decisions applied · Q1210–1213
+## Decisions applied · Q1210–1216
 
 - **Q1210.** Generate the comparison argument from the manifest base
   with main as the example when absent. After the change we ran the
@@ -209,3 +209,18 @@ Line numbers and links in the reports refer to the investigated tree.
   formats before proposing an order for switching.
 - **Q1213.** Implementation teaches tracing two changes directly.
   Reserve thresholds for the choice of whether to share a rule.
+- **Q1214.** Check the source before regeneration can erase a direct
+  edit. Trace a missing fragment through inclusion to the published page.
+  The declaration alone passed in the investigator’s trial.
+- **Q1215.** Distinguish the description in every published role from
+  an addition that reaches only readers who open its chapter.
+- **Q1216.** Keep the two measurement questions together in Authoring.
+  Link the sections in Design and Recording for optional comparison.
+  This lets an author follow the reasoning without finding the example
+  in two long chapters first.
+
+We tried the handbook reference's measurement method in a fresh
+docs-only project. The description reached AGENTS.md and every bundled
+role. The calibration addition appeared in the method alone. The units
+fragment appeared there only after the method included it. Both section
+links in Authoring matched the generated headings.

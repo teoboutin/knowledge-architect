@@ -199,6 +199,11 @@ standards still apply. Keep a route from Contribute to the repair
 guidance because an integration conflict can turn into a code change
 after the contributor has finished implementation.
 
+The catalogue in a worker role can tell someone that a method exists.
+It gives no assurance that they will open the chapter containing a
+project addition. Trace the reader’s route to the actual instruction
+before relying on that addition or copying its contents into the role.
+
 The catalogue alone can miss someone who has already begun work.
 See `design@knowledge@methods-together`. At the close of design,
 point to transcript review even for a discussion that leaves only a
@@ -506,6 +511,15 @@ report needs no introduction to maintaining agent configuration.
 Someone writing a method needs the relationship between grouping and
 applicability directly, as explained in
 `design@knowledge@presentation-and-meaning`.
+
+#### Can the reader diagnose the failure in the example?
+
+Try the failure the instruction is meant to explain. In handbook
+generation, a missing edit can survive a check of the source declaration.
+A declared fragment can have no page that includes it. Editing a
+published page directly can lose the edit during the very operation
+intended to verify it. Put that warning before generation and follow
+the text through inclusion to the page the reader receives.
 
 #### What might a reader generalise from an example?
 

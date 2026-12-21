@@ -200,18 +200,20 @@ helps the owner judge the consequences and identify what a future
 contributor will need to understand.
 
 Someone starting from design might never think to look for a method
-called “interpretation”. Use the project method's description in the
-[handbook sources](handbook:references/handbook.md) to give them a lead
-in the AGENTS.md catalogue. For example, “Use during design or repair
-when two readings of the specification would change which inputs we
-accept.”
+called “interpretation”. Describe when to use it in the
+[handbook sources](handbook:references/handbook.md). For example,
+“Use during design or repair when two readings of the specification
+would change which inputs we accept.”
 
-Someone encountering the ambiguity hours later may have forgotten the
-catalogue. Look for a second occasion you can reach. For example, an
-addition to the design method could show how to compare two readings
-during design. Check whether readers will reach the addition in time.
-A worker receiving only a role and an assignment needs the lead in
-one of those places.
+The generator includes that description in the catalogue in AGENTS.md
+and in every published worker role. Someone encountering the ambiguity
+hours later may have forgotten the catalogue. Where could you reach
+them again?
+
+An addition to Design could show how to compare the two readings.
+A worker sees that addition only if they open Design. If they need
+the technique before they would think to look there, point to it
+in their role or assignment.
 
 ### What depends on the answer?
 
@@ -231,30 +233,23 @@ work can continue.
 Requiring all design to finish before anyone tries an example would
 delay the very discovery the designer needs.
 
-### Try both relationships on the methods in this handbook
+### Where does the reader’s question change?
 
-Follow the example of measurement uncertainty from
-[design](handbook:methods/design.md) into [recording](handbook:methods/record.md).
-Suppose someone asks for more digits on a display. The first chapter
-helps designers recognise a concern shared by several parts of the
-project. The second helps them decide where to explain it.
+Follow one case through your chapters. Suppose someone asks for more
+digits on a display.
 
-- **Combine.** While investigating the request, a designer asks what
-  precision the input supports. Thinking about what a future contributor
-  would need to understand reveals a wider question. Do import,
-  calculation and display agree on what the uncertainty means? Exploring
-  that question can change the answer to the original request.
-- **Chain.** Once the interpretation is settled, explain it where
-  maintainers of all three can find it. The display design can now
-  explain why it rounds as it does and refer to that shared account.
-  If [implementation](handbook:methods/implement.md) reveals that import
-  discards the uncertainty, revisit any promises that depended on it.
+- **Design.** What precision do the measurements support? Check how
+  import, calculation and display each interpret uncertainty.
+- **Recording.** Once that interpretation is settled, where can
+  maintainers of all three find it? Explain the rounding choice
+  beside the display design and point to the shared interpretation.
 
-Try this with your own chapters. Follow one case far enough to see
-where the reader's question changes. Give each chapter the part of
-the explanation that helps answer its reader's question. If several
-chapters need revision, [planning](handbook:methods/plan.md) can help
-coordinate the edits.
+Give each chapter the part that answers its reader’s question.
+To see how these chapters divide the work, compare
+[Recognise an emerging area of knowledge](handbook:methods/design.md#recognise-an-emerging-area-of-knowledge)
+with [Which area and component should hold this explanation?](handbook:methods/record.md#which-area-and-component-should-hold-this-explanation).
+If several chapters need revision, [planning](handbook:methods/plan.md)
+can help coordinate the edits.
 
 %% See `design@methodology@guidance-selection`.
 ### What should a reader get from one chapter?
@@ -430,7 +425,7 @@ The example shows where to look for evidence that it worked. See
 
 | Kind of work | What makes guidance actionable | Example |
 | --- | --- | --- |
-| Mechanical operation | Show how to perform it and interpret the result. | After editing a handbook source, run `{{command}} generate`. Inspect the published passage. If the edit is missing, check which source `methodology.toml` names. |
+| Mechanical operation | Show how to perform it and interpret the result. | Check that you edited the source. Regeneration overwrites edits to published pages. Run `{{command}} generate` and inspect the published passage. If a fragment is missing, trace where the page includes it. Declaring a fragment alone leaves it unused. |
 | Investigation | Identify where to look and which observations distinguish explanations. | If a worker missed a rule, compare its actual brief with the published role. A rule absent from the brief could have been lost during delivery. |
 | Judgement | Explain which considerations matter and when they change the conclusion. | A precision change can be harmless for display yet alter a decision if the rounded value is compared with a threshold. Trace which value the comparison uses. |
 | Creative design | Give a way to generate alternatives and explore their consequences. | Move the decision about retrying a failed operation from the worker to its caller. Which one can tell whether repeating the operation would duplicate an effect? |
