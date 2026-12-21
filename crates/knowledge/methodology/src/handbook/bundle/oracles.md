@@ -82,6 +82,10 @@ revocation. Would the client comparison notice? Use
 `{{command}} mutate run --help` for one replacement or a patch. Paths and
 commands for this entry point start at the Git worktree root.
 
+If the mutation could prevent the runner from rebuilding, save a
+working copy of the executable before starting. Check that you can
+invoke it directly with `mutate restore --help`.
+
     {{command}} mutate run --file src/view.rs \
       --replace 'revoke(entity);' --with '/* omitted */' \
       --build 'cargo test -p simulation --lib --no-run' -- \
@@ -91,8 +95,11 @@ Adapt this example to the real code. Inspect the baseline and confirm
 the selected test actually ran against the modified code. Read the failure.
 A build error or unrelated failing test can make a command fail. The
 tool's own successful exit means the run completed. Read the verdict
-separately. After interruption inspect the record and use
-`{{command}} mutate restore` from the same project root.
+separately.
+
+After interruption inspect the record. Run `{{command}} mutate restore`
+from the same project root. If the launcher cannot rebuild the tool,
+run the saved executable with `mutate restore` there.
 
 ### Did the experiment run?
 

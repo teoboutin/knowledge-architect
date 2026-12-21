@@ -41,15 +41,32 @@ The gates, in cost order:
 
 ## Before mutating a build input
 
-Run mutations of `path@knowledge-architect@.cargo/config.toml` in a worktree
-outside the principal checkout. Otherwise Cargo can inherit the original
-setting from the enclosing checkout.
+Run mutations of `path@knowledge-architect@.cargo/config.toml` outside
+the principal checkout's directory tree. Our usual feature worktrees
+and pool slots are separate Git checkouts **inside** that tree.
+Cargo can inherit the setting you removed from the enclosing checkout.
 
-The next `cargo x` invocation can rebuild xtask if you change the mutation
-library it links or the files it compiles directly from
+Both `cargo x` and `cargo klarch` build their runners from this workspace.
+Check `cargo tree -p xtask` or `cargo tree -p knowledge-architect` for
+dependencies. Even a change in a library several levels down can stop
+the recovery command from building. In addition, xtask compiles
 `path@transcript@src/reader.rs`, `path@transcript@src/inventory.rs` and
-`path@transcript@src/kinds.rs`. Check how you would recover an interrupted
-run before mutating these inputs. See `path@mutate@README.md`.
+`path@transcript@src/kinds.rs` directly.
+
+For example, with the default Cargo target directory on Linux, prepare
+a copy before a risky experiment. Keep the printed path for recovery.
+
+```sh
+cargo build --release -p xtask
+recovery=$(mktemp -d)
+cp target/release/xtask "$recovery/xtask"
+echo "$recovery/xtask"
+"$recovery/xtask" mutate restore --help
+```
+
+If the run is interrupted and Cargo cannot rebuild xtask, run the saved
+executable with `mutate restore` from the same project root. See
+`path@mutate@README.md` for how to handle concurrent edits.
 
 ## What a run produces
 

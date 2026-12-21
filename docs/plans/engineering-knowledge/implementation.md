@@ -370,6 +370,26 @@ stage statuses 2 and 0. Bash reported 0 by default and 2 with pipefail.
 The gate refused both runs. Setup now teaches how to detect hidden failures.
 The local guide still explains how to collect a report.
 
+### Independent reading of the function and local guidance changes
+
+The [instructions reviewer](material/review/functions-and-local-guidance.md)
+tried an interrupted mutation that broke the gates crate. A saved xtask
+executable succeeded where the Cargo alias could no longer build. The
+xtask instructions now cover transitive dependencies and direct includes.
+A separate Cargo trial confirmed that only the nested project inherited
+an environment setting from an outer configuration.
+
+Setup now gives a Bash example and distinguishes worker shells from
+the main session. The reviewer observed a successful pipeline after
+a failed first command in a managed worker. During cleanup the reviewer
+also targeted every process matching a particular sleep command. We
+do not know whether this interrupted another session. The shared review
+instructions now explain how to restrict cleanup to one's own child.
+
+We clarified the scope of checker sources and the release procedure's
+pointers. Sharing advice now asks about dependency costs. Two callers
+can need consistent behaviour while requiring independent builds.
+
 ### Before coding
 
 Two operations now change independently but both rewrite the same

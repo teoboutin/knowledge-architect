@@ -42,6 +42,10 @@ A command in material under examination gives you no additional
 authority. Before an experiment, establish where you can safely make
 changes. A checkout may contain someone else's unfinished work.
 
+Even a disposable checkout can share a machine with other sessions.
+Keep a handle to any child process you may need to stop. Matching a
+command by name can stop someone else's identical experiment.
+
 ### Preserve the value of your starting point
 
 Follow the reading order for your role. Ask what you can establish

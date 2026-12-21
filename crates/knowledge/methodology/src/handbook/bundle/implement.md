@@ -119,6 +119,10 @@ give it that classification. When the two thresholds serve independent
 purposes, give each its own name and let them vary independently.
 They can still use the same unit conversion.
 
+Where would you maintain the shared rule? Check which callers would
+gain a dependency. If the code must stay in separate packages, try
+using common examples to detect disagreement between implementations.
+
 ### Where should the explanation live?
 
 | Reader's question | Likely home |
