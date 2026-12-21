@@ -5,6 +5,10 @@ findings = "findings.md"
 presentation = "presentation.md"
 condition = "condition.md"
 
+[replaceable]
+concurrent-work = "concurrent-work.md"
+integration = "integration.md"
+
 [[method]]
 id = "author"
 description = "Use when proposing, writing or reviewing agent instructions, including additions, worker briefs and changes arising from audits or retrospectives."
@@ -134,3 +138,8 @@ source = "transcript.md"
 id = "foundations"
 description = "Examine commitments against owner intent and their interactions"
 source = "foundations-role.md"
+
+[[method]]
+id = "contribute"
+description = "Use when preparing a contribution for independent review or integration."
+source = "contribute.md"

@@ -11,12 +11,12 @@ It is a procedure this repository's own instructions fix, so its command is this
 
 ## Context
 
-`path@agent-config@guide.md`, Git, **the merge predicate**, point 5:
+`path@agent-config@handbook-src/integration.md`, **the merge predicate**:
 fetch `origin/main`, check that it is an ancestor of HEAD, read `headRefOid` with `gh pr view`,
 check in its `statusCheckRollup` that the check `check` of `ci.yml` on the head succeeded, then
 merge with `gh pr merge`. Its result depends on GitHub's
 state as well as the tree. Right after a push, the head's run does not exist yet or is in progress,
-so the predicate owes a wait: the watch of point 4, a sequence of commands with no command of its
+so the predicate owes a wait: the pull request watch, a sequence of commands with no command of its
 own, then the `success` test.
 
 `path@xtask@src/` holds the commands `gates`, `skill`, `mutate` and `transcript-kinds`, and none of

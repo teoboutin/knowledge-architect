@@ -537,9 +537,8 @@ described dimensions of one replacement. No per-step switches proposed.
 
 **Concurrent work.** The v0.12.0 primer gave the main checkout a stable
 purpose. A session updating it by fast-forward could start its own
-branch there. For new work, try updating the clean main checkout by
-fast-forward if it tracks a remote, then running the project's worktree
-feature command. Use the printed directory for edits, commits, checks
+branch there. Start new work from local main using the project's worktree
+feature command. A remote is optional. Use the printed directory for edits, commits, checks
 and dispatch. Confirm where commands run even when the harness starts
 each call in the same directory. Reuse an existing checkout assigned to
 this task. Two branches alone cannot give simultaneous sessions separate
@@ -644,7 +643,7 @@ before either tries to publish. A remote used for publication alone
 does not coordinate integration. Keep this warning with the local
 procedure when introducing replacements.
 
-#### Draft for Contribute
+#### Integration decisions
 
 After independent review, confirm the owner has authorised integration.
 Take turns integrating into the principal checkout. Check that the
@@ -665,3 +664,65 @@ question. Coordinate recovery before rewriting a shared branch.
 Confirm integration and any expected publication before removing the
 task's clean worktree and retiring its local and published feature
 branches. Preserve unrelated work and branches still in use.
+
+#### Try replacing just integration
+
+A project can give every session a linked worktree and merge on a host.
+The restriction on multiple principal checkouts follows from choosing
+local integration. Attaching it to the worktree command would give
+contradictory advice to a project replacing only integration. Keep an
+early conditional warning at entry. Put the reason and recovery in
+Contribute. Likewise avoid baking a fetch or pull into worktree creation.
+Local main can be ahead of the published branch. A hosted project may
+choose to refresh its starting point.
+
+**Proposed entry text**
+
+Keep the principal checkout available for other sessions. Before the
+first edit, use the feature worktree assigned to this task. If you need
+a new one, run `cargo klarch worktree feature <branch> --at main` from
+the principal checkout. Work in the directory printed on the first line.
+Run checks and dispatch workers from there too.
+
+**Proposed timing for Contribute**
+
+Read when preparing a contribution for independent review or integration.
+An outdated base can change the work reviewers need to see. Bring the
+branch up to date and run the project's checks before requesting review.
+Before integrating, establish whether their results still apply to the
+revision that will land. Confirm authority for integration and publication
+separately. A standing delegation may already answer either question.
+
+**Default checks to try**
+
+In the feature worktree check ancestry with
+`git merge-base --is-ancestor main HEAD`. Exit 1 means the branch needs
+a rebase. Investigate other errors. On the clean committed result run
+`cargo --locked x gates --merge-ready`. Repeat on a changed candidate.
+Use the integration draft above for the handoff to main and cleanup.
+
+**Adoption questions**
+
+- The feature command requires a commit and an ignored target directory.
+  A documentation-only installation supplies neither guarantee. Setup
+  should explain how to check these and how to select the verification
+  command. Avoid inferring the available gates from the checker command.
+- The example above uses the scaffold command. Render the project's
+  configured command in its place for worktree creation. Projects using
+  the same local integration procedure with a different verification
+  command should have a simple way to say so.
+
+#### Q941–944 applied
+
+Keep the early warning conditional. Linked worktrees remain useful with
+hosted integration. Keep checks before final review and allow intermediate
+review. Replace integration as a whole. Setup owns the prerequisites.
+See `design@methodology@procedure-replacement`. This project keeps the
+default worktree procedure and supplies its own integration text.
+
+Intermediate review exposed a difference between the two procedures
+at the beginning of the next task. A hosted merge leaves the principal
+checkout behind. Refresh local main here before creating a worktree
+and after a merge. Keep the treatment of empty commits and references
+to branch commits in the Git guide, where authors need them before
+they prepare for review.

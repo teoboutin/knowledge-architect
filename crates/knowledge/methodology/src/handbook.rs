@@ -25,6 +25,10 @@ struct Catalog {
     #[serde(default)]
     fragments: BTreeMap<String, String>,
     #[serde(default)]
+    replaceable: BTreeMap<String, String>,
+    #[serde(default)]
+    replace: BTreeMap<String, String>,
+    #[serde(default)]
     method: Vec<Document>,
     #[serde(default)]
     reference: Vec<Document>,
@@ -57,6 +61,7 @@ struct Page {
 #[derive(Default)]
 struct Assembly {
     pages: BTreeMap<String, Page>,
+    replacements: BTreeMap<String, String>,
     additions: Vec<(String, String, String)>,
 }
 
@@ -94,10 +99,29 @@ impl Assembly {
             files,
             used: BTreeSet::from([CONFIG.to_string()]),
         };
+        if project && !catalog.replaceable.is_empty() {
+            return Err(format!("{CONFIG}: only the bundle declares [replaceable]"));
+        }
+        if !project && !catalog.replace.is_empty() {
+            return Err(format!("{CONFIG}: only the project declares [replace]"));
+        }
         let mut fragments = BTreeMap::new();
         for (id, path) in &catalog.fragments {
             name(id)?;
             fragments.insert(id.clone(), inputs.read(path)?.into());
+        }
+        for (id, path) in &catalog.replaceable {
+            name(id)?;
+            if fragments.contains_key(id) {
+                return Err(format!("{CONFIG}: {id} is both private and replaceable"));
+            }
+            let default = inputs.read(path)?;
+            fragments.insert(
+                id.clone(),
+                self.replacements
+                    .remove(id)
+                    .unwrap_or_else(|| default.into()),
+            );
         }
         let mut expander = Expander::handbook(&fragments).map_err(|e| format!("{CONFIG}: {e}"))?;
         let mut read = |path: &str, empty| {
@@ -105,6 +129,12 @@ impl Assembly {
                 .document(inputs.read(path)?, empty)
                 .map_err(|e| format!("{path}: {e}"))
         };
+        // Resolve local helpers before selecting the shared procedure. Only the
+        // finished text crosses scopes. Fenced examples remain literal in both.
+        for (id, path) in &catalog.replace {
+            name(id)?;
+            self.replacements.insert(id.clone(), read(path, false)?);
+        }
         let intro = read(INTRO, project)?;
         let namespace = if project { "project/" } else { "" };
         for (kind, docs) in [
@@ -195,12 +225,17 @@ pub fn assemble(
     map: &str,
 ) -> Result<Edition, String> {
     let mut assembly = Assembly::default();
-    let shared = assembly
-        .add(bundle, false)
-        .map_err(|e| format!("bundled handbook: {e}"))?;
     let introduction = assembly
         .add(project, true)
         .map_err(|e| format!("{LOCAL}/{e}"))?;
+    let shared = assembly
+        .add(bundle, false)
+        .map_err(|e| format!("bundled handbook: {e}"))?;
+    if let Some(id) = assembly.replacements.keys().next() {
+        return Err(format!(
+            "{LOCAL}/{CONFIG}: {id} is not a replaceable procedure"
+        ));
+    }
     for (target, id, body) in assembly.additions.drain(..) {
         let page = assembly.pages.get_mut(&target).ok_or_else(|| {
             format!("{LOCAL}/{CONFIG}: addition {id} has unknown target {target}")
@@ -317,6 +352,9 @@ pub fn bundled() -> Sources {
         "oracles.md",
         "plan.md",
         "condition.md",
+        "contribute.md",
+        "concurrent-work.md",
+        "integration.md",
         "presentation.md",
         "prose.md",
         "record.md",

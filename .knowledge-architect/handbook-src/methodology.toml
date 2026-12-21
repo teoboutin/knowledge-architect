@@ -1,5 +1,8 @@
 version = 2
 
+[replace]
+integration = "integration.md"
+
 [[addition]]
 id = "rust"
 target = "methods/implement"

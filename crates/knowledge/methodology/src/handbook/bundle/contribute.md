@@ -1,0 +1,20 @@
+# Contribute
+
+Prepare the change against the branch that will receive it. A conflict
+discovered after review can change the very behaviour a reviewer examined.
+For [intermediate reviews](handbook:methods/review.md), tell the reader
+which parts are ready and what remains open.
+
+## Essential responsibilities
+
+- Verify the contribution before requesting final independent review.
+- Confirm that verification and review cover the result being integrated.
+  If a repair or a change to the base affects an earlier conclusion,
+  repeat the relevant checks and seek reassessment where needed.
+- Establish what the owner has authorised you to integrate and publish.
+  A standing delegation may already answer either question.
+- Confirm the outcome before retiring working material. Preserve unrelated
+  work and branches that still serve a purpose.
+
+%% See `design@methodology@procedure-replacement`.
+{{fragment:integration}}
