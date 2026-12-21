@@ -3,7 +3,7 @@
 Q1163–1166 settled how to recognise new choices during repairs.
 Q1179–1182 cover test selection and sensitivity. Q1183–1186 cover adverse
 conditions. Q1187–1190 cover interfaces and caller documentation.
-Next examine code organisation. Keep review responsibilities in view when judging what
+Q1191–1195 cover structural preparation. Next examine functions. Keep review responsibilities in view when judging what
 should be taught to the implementer.
 
 ## 1. When a repair becomes new work
@@ -301,6 +301,22 @@ time. The older requirement attached this to declared critical paths.
 The available record gives little reason to require a project-wide list.
 
 ## 3. What should the next editor or consumer inherit?
+
+### Q1191–1195 · Choosing and verifying a module boundary
+
+See `design@methodology@module-split-guidelines`. Decide on preparation
+during design, arrange independent examination in the plan and compare
+behaviour, reach and interface when carrying it out. Prefer preserving
+reach, allowing deliberate changes. A file that readers cannot examine
+as a whole deserves investigation. A line count cannot decide a split.
+
+We tried the architecture reference layouts with a minimal Rust 2024
+program. A report calling the importer's read function got the same
+value in all three. Calling the decoder directly failed with E0603
+in the original and child layouts and succeeded with the crate-visible
+sibling. This tests access alone. The units example illustrates why it
+could matter. The earlier Git move is evidence of widening, with no
+claim that anyone misused the additional access.
 
 ### Before coding
 

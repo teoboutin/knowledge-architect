@@ -427,11 +427,28 @@ routine that mixes reporting and decisions to a design you can test
 without opening a file. See [test oracles](handbook:references/oracles.md)
 for ways to distinguish a correct result from a plausible mistake.
 
-Trace a representative change through the existing code. Would unrelated
-concerns need to change together? Decide now whether to separate them.
-For example, isolate parsing before adding a second input format if that
-would let both formats exercise the same logic. Schedule useful preparation
-in the [plan](handbook:methods/plan.md).
+%% See `design@methodology@module-split-guidelines`.
+### Would a module split help with the change?
+
+Trace the proposed change through the code now. Once implementation
+starts, preparation that would help several features can look outside
+the scope of each one.
+
+| What suggests a split? | What could favour keeping the code together? |
+| --- | --- |
+| Two responsibilities change independently. | Most changes require understanding both parts together. |
+| A second subject obscures the operation under review. | A reader would have to follow one invariant across both modules. |
+| A boundary could prevent callers bypassing a check. | The split would expose a helper to unrelated callers. |
+| Readers struggle to examine the whole file, even when they request it in full. | One large item would remain just as hard to understand after moving it. |
+
+Try a change on each side of the proposed boundary. Who would own
+each effect, such as writing the file? A line count alone cannot
+answer that question. If a reader lost text, check for a preview
+limit before attributing the difficulty to the organisation of the code.
+
+See the [architecture example](handbook:references/architecture.md)
+for two ways to move a parser. Decide which preparation would help
+and schedule it in the [plan](handbook:methods/plan.md).
 
 ## Keep the discussion coherent
 
