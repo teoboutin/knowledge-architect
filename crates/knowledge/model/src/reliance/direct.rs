@@ -1,7 +1,7 @@
 //! Read explicit dependencies at their point of use. Target resolution
 //! comes later, once all components have contributed their definitions.
 
-use super::{permitted, reference, RelianceProblem, RelianceReason};
+use super::{reference, RelianceProblem, RelianceReason};
 use crate::entity::{Anchors, Site};
 use crate::records::EntryKey;
 use std::collections::BTreeSet;
@@ -89,7 +89,7 @@ fn read_target(text: &str, anchors: &Anchors) -> Option<Result<EntryKey, Relianc
         return Some(Err(RelianceReason::NearLabel(text.into())));
     };
     Some(match reference(span, anchors) {
-        Some(key) if permitted(&key.0) => Ok(key),
+        Some(key) if key.0.permits_reliance() => Ok(key),
         Some(_) => Err(RelianceReason::WrongKind(span.into())),
         None => Err(RelianceReason::NotAReference(span.into())),
     })

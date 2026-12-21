@@ -369,7 +369,10 @@ fn reverse_lookup_distinguishes_uses_in_the_same_subject() {
         ## Restore `subject:restore-snapshot`\n\n### Recovery window\n\n\
         Compare `design@core-mock@backup-lifetime`.\n\n\
         - `relies-on` `design@core-mock@backup-lifetime`\n\
-        \x20\x20We promise a month.\n\x20\x20A week falls short.\n";
+        \x20\x20We promise a month.\n\x20\x20A week falls short.\n\
+        See `principle@restore-promptly`.\n\
+        ### Restore promptly `principle:restore-promptly`\n\
+        Start immediately.\n";
     let project = sandbox("reverse-lookup", area, &[]);
     let example = format!("{PREMISES}:{}", line_in(area, "Compare"));
     let claim = format!("{PREMISES}:{}", line_in(area, "relies-on"));
@@ -405,6 +408,14 @@ fn reverse_lookup_distinguishes_uses_in_the_same_subject() {
         result.contains(&claim) && result.contains(&example),
         "{result}"
     );
+
+    // A broken collection still prevents reading a declaration by name.
+    // Keep the failure explicit and the incoming sites available.
+    let (_, error, code) = project.run(&["show", "principle@restore-promptly"]);
+    assert_eq!(code, 2, "{error}");
+    assert!(error.contains("Repair design under part"), "{error}");
+    let citation = format!("{PREMISES}:{}", line_in(area, "See"));
+    assert!(error.contains(&citation), "{error}");
 }
 
 /// The claim: a reliance names one permitted premise, once per passage, inside a passage that can

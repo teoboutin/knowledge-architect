@@ -32,9 +32,12 @@ pub enum RelianceReason {
     NamedTwice(EntryKey),
 }
 
-fn permitted(kind: &Kind) -> bool {
-    matches!(kind.name(), "design" | "grounding")
-        || crate::design::DeclarationKind::named(kind.name()).is_some()
+impl Kind {
+    /// Whether an author can name an entry of this kind as a direct premise.
+    pub fn permits_reliance(&self) -> bool {
+        matches!(self.name(), "design" | "grounding")
+            || crate::design::DeclarationKind::named(self.name()).is_some()
+    }
 }
 
 fn reference(span: &str, anchors: &Anchors) -> Option<EntryKey> {

@@ -591,7 +591,7 @@ Recording now teaches these together with reading incoming uses.
 
 The pure query in `design@query@reverse-lookup` returns a typed
 answer for the terminal renderer. A future graphical reader could
-navigate the same identities under `goal@publish-documentation`.
+let contributors follow the same identities interactively.
 Keeping presentation separate also makes it cheap to test the
 answer independently of terminal wording.
 

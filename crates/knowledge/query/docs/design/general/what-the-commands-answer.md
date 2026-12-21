@@ -137,6 +137,12 @@ for an otherwise readable subject, report that limitation and retain
 the citation sites. Silence would look like a successful search
 that found no declarations.
 
+Looking up an individual principle or assumption requires the
+collection itself to establish its identity across components.
+When that fails, keep the command failure and give the available
+citation sites for manual investigation. They can lead to uses
+without establishing which definition is authoritative.
+
 ### Keep the answer usable outside the terminal
 
 A graphical reader could offer separate links to the source and its

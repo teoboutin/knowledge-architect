@@ -88,14 +88,18 @@ pub fn show(
     };
 
     let key = (kind.clone(), anchor.to_owned(), id.to_owned());
-    let entities;
-    let mut declarations = Ok(Foundations::default());
+    let entities = Entities::build(&model, &anchors);
+    let index = crate::ReverseIndex::build(&model, &anchors, &entities);
     let mut found = false;
     if let Some(declaration) = DeclarationKind::named(kind.name()) {
-        entities = Entities::build(&model, &anchors);
-        let readings = Foundations::read(&anchors, &entities)?;
+        let readings = index.foundations().map_err(|_| {
+            let incoming = index.lookup(&key);
+            format!(
+                "Cannot read {reference}. {}",
+                crate::reverse::render(&incoming)
+            )
+        })?;
         if let Some(mut reading) = readings.passage(declaration, id) {
-            declarations = Ok(readings);
             if let Some(site) = entities.sites(&kind, anchor, id).first() {
                 let owner = anchors.owning(&site.file);
                 let uses =
@@ -108,7 +112,6 @@ pub fn show(
     } else if kind.is_harness() {
         // A skill or an agent prints whole, a section from its heading to the next heading of
         // its level or above, out of the walked document or the installed copy that defines it.
-        let entities = Entities::build(&model, &anchors);
         if let Some(site) = entities.sites(&kind, anchor, id).first() {
             let doc = model
                 .documents()
@@ -214,8 +217,8 @@ pub fn show(
             .collect();
         outln!("{reference}  the {id} register, shape {:?}", register.shape);
         outln!();
-        let subjects = (register.shape == crate::model::declared::Shape::Subject)
-            .then(|| Entities::build(&model, &anchors));
+        let subjects =
+            (register.shape == crate::model::declared::Shape::Subject).then_some(&entities);
         for a in homes {
             let home = a.home_of(register);
             let file = home.file.clone();
@@ -241,7 +244,7 @@ pub fn show(
                     outln!("  Incomplete listing. Cannot read {}", slashed(file));
                 }
             };
-            if let Some(entities) = &subjects {
+            if let Some(entities) = subjects {
                 let rows = match crate::subjects::rows(entities, &a.name, id) {
                     Ok(rows) => rows,
                     Err(problem) if anchor == EVERY_ANCHOR => {
@@ -276,7 +279,6 @@ pub fn show(
         }
         found = true;
     } else {
-        entities = Entities::build(&model, &anchors);
         let register = anchors
             .registers()
             .area_register(kind.name())
@@ -302,9 +304,6 @@ pub fn show(
                 body
             };
             outln!("{}", entry_text(reference, &record.site, &body));
-            if matches!(kind.name(), "design" | "grounding") {
-                declarations = Foundations::read(&anchors, &entities);
-            }
             found = true;
         }
     }
@@ -313,8 +312,7 @@ pub fn show(
         return Ok(ExitCode::FAILURE);
     }
 
-    let index = crate::model::table::Inbound::build(&model, &anchors);
-    let incoming = crate::reverse_lookup(&index, &anchors, &key, &declarations);
+    let incoming = index.lookup(&key);
     outln!("\n{}", crate::reverse::render(&incoming));
     Ok(ExitCode::SUCCESS)
 }

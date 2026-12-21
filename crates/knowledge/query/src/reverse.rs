@@ -1,6 +1,6 @@
 //! Incoming references to one entry. See `design@query@reverse-lookup`.
 use crate::model::table::{
-    append_applications, Anchors, Application, EntryKey, Foundations, Inbound, Site,
+    append_applications, Anchors, Application, Entities, EntryKey, Foundations, Inbound, Site,
 };
 use std::collections::HashSet;
 
@@ -15,30 +15,50 @@ pub struct ReverseLookup<'a> {
     pub references: Vec<Site>,
 }
 
-/// Look up one target in the citation inventory and the declarations.
-/// Use an empty collection only for kinds that cannot serve as premises. Preserve
-/// a failed reading so the caller can distinguish it from zero applications.
-pub fn reverse_lookup<'a>(
-    index: &Inbound,
-    anchors: &Anchors,
-    target: &EntryKey,
-    declarations: &Result<Foundations<'a>, String>,
-) -> ReverseLookup<'a> {
-    let (kind, anchor, id) = target;
-    let mut sites = cited_at(index, anchors, kind, anchor, id);
-    let applications = match declarations {
-        Ok(readings) => Ok(readings.applications(target)),
-        Err(reason) => Err(reason.clone()),
-    };
-    // Only the exact bullet is accounted for. A comparison or example
-    // in the same subject can still be useful.
-    if let Ok(uses) = &applications {
-        let declared: HashSet<_> = uses.iter().map(|usage| &usage.claim.site).collect();
-        sites.retain(|site| !declared.contains(site));
+/// Both inventories for a reading of the record. Build once to follow
+/// several premises without recollecting the declarations at each step.
+pub struct ReverseIndex<'a> {
+    index: Inbound,
+    anchors: &'a Anchors,
+    declarations: Result<Foundations<'a>, String>,
+}
+
+impl<'a> ReverseIndex<'a> {
+    /// Collect observations of the same model, retaining the citation
+    /// inventory even when a hierarchy is incomplete.
+    pub fn build(model: &crate::Model, anchors: &'a Anchors, entities: &'a Entities) -> Self {
+        Self {
+            index: Inbound::build(model, anchors),
+            anchors,
+            declarations: Foundations::read(anchors, entities),
+        }
     }
-    ReverseLookup {
-        applications,
-        references: sites,
+
+    pub(crate) fn foundations(&self) -> Result<&Foundations<'a>, String> {
+        self.declarations.as_ref().map_err(Clone::clone)
+    }
+
+    /// Separate direct applications from other sites. A failure to read
+    /// declarations matters only for kinds that can serve as premises.
+    pub fn lookup(&self, target: &EntryKey) -> ReverseLookup<'a> {
+        let (kind, anchor, id) = target;
+        let mut sites = cited_at(&self.index, self.anchors, kind, anchor, id);
+        let applications = if kind.permits_reliance() {
+            self.foundations()
+                .map(|readings| readings.applications(target))
+        } else {
+            Ok(Vec::new())
+        };
+        // Only the exact bullet is accounted for. A comparison or example
+        // in the same subject can still be useful.
+        if let Ok(uses) = &applications {
+            let declared: HashSet<_> = uses.iter().map(|usage| &usage.claim.site).collect();
+            sites.retain(|site| !declared.contains(site));
+        }
+        ReverseLookup {
+            applications,
+            references: sites,
+        }
     }
 }
 
@@ -99,7 +119,7 @@ fn cited_at(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::table::{Entities, Kind};
+    use crate::model::table::Kind;
 
     #[test]
     fn embedded_source_retains_its_own_identity_and_the_host() {
@@ -139,11 +159,15 @@ Compare `design@sample@backup-duration`.
         ]);
         let anchors = Anchors::of(&manifest, model.listing());
         let entities = Entities::build(&model, &anchors);
-        let index = Inbound::build(&model, &anchors);
-        let readings = Foundations::read(&anchors, &entities).unwrap();
+        let index = ReverseIndex::build(&model, &anchors, &entities);
         let key = |kind, id: &str| (Kind::new(kind), "sample".to_owned(), id.to_owned());
         let target = key("design", "backup-duration");
-        let answer = reverse_lookup(&index, &anchors, &target, &Ok(readings));
+        let answer = index.lookup(&target);
+        assert!(index
+            .lookup(&key("design", "backup-recovery"))
+            .applications
+            .unwrap()
+            .is_empty());
         let uses = answer.applications.unwrap();
         let [usage] = uses.as_slice() else {
             panic!("{uses:?}")
@@ -161,5 +185,20 @@ Compare `design@sample@backup-duration`.
         assert_eq!(host.title, "Recovery");
         assert_eq!(answer.references.len(), 1);
         assert_eq!(answer.references[0].line, 7);
+    }
+
+    #[test]
+    fn failed_classification_keeps_the_manual_route_visible() {
+        let answer = ReverseLookup {
+            applications: Err("Incomplete map".into()),
+            references: vec![Site {
+                file: "storage.md".into(),
+                line: 7,
+            }],
+        };
+        let text = render(&answer);
+        assert!(text.contains("Incomplete map"));
+        assert!(text.contains("storage.md:7"));
+        assert!(!text.contains("referenced by nothing"));
     }
 }
