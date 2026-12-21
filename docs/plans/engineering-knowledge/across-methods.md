@@ -191,9 +191,12 @@ can still grant more discretion than anyone intended. Compare a case
 that the earlier condition excluded and the new wording admits. Try
 the reverse for a permission that could have disappeared.
 
-Two choices remain separate. Authoring and instructions review could
-use that comparison generally. Whether the old limit on unrequested
-repairs fits today's workflow needs discussion with the owner. It
+Q1237. Authoring and the instructions role now compare the permitted
+actions in both directions. See `design@knowledge@learning-from-our-own-use`.
+
+Q1238. Reconsider the default for unrequested repairs. The original
+ruling addressed small discoveries that were mentioned in passing
+and then neither corrected nor recorded. The limit had a second purpose. It
 prevented a correct-looking diff from authorising a behaviour change.
 It could also discourage a clearly justified correction or misclassify
 a fix merely because it changes a test result. Nothing here reinstates

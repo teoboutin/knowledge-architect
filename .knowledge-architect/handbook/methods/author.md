@@ -577,6 +577,13 @@ Some problems disappear with the procedure. Decide which needs remain
 and where readers will meet them. Explain a deliberate change in what
 readers owe in the design account.
 
+When editing a permission, try a case just inside its original
+limits and another just outside. Compare both editions. What could
+someone now do without asking that used to need approval? What
+could they previously decide for themselves that they now have
+to bring back? Check that whoever can grant that authority intended
+each change.
+
 Read a shortened passage without the original. Can a reader still
 recognise the occasion, apply the exceptions and understand why the
 order matters? Restore the lead that identifies who needs a list or
