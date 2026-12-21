@@ -17,8 +17,9 @@ steps are still missing under `goal@usable-development-methods`.
 
 ## Why it matters
 
-A project adopting the workflow lacks our local procedures. Any generic steps it
-needs belong in the shared workflow under `design@knowledge-architect@shared-product-scope`.
+A project adopting the workflow lacks our local procedures. Identify
+which steps adopters would have to reconstruct and which depend on
+local publishing and integration policy.
 
 ## Possible resolution
 

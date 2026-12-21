@@ -44,9 +44,8 @@ record's entries by keywords: this one matches a given phrase exactly over given
 ## Why it matters
 
 A claim of absence written on a vacuous search is a false claim the primer's rule exists to
-prevent, and nothing but a reviewer who runs the search again finds it. The task recurs in every
-session that writes such a claim, and a command gives each the same result, per
-`design@knowledge-architect@shared-product-scope`; the owner took the task in at the intake of
+prevent, and nothing but a reviewer who runs the search again finds it. A shared search can account for line wrapping consistently. The owner
+accepted the task at the intake of
 twenty files.
 
 ## Possible resolution

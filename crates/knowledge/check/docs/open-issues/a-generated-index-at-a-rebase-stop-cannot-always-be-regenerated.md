@@ -61,9 +61,8 @@ word, for a design discussion.
 ## Why it matters
 
 A conflict whose resolution follows from the tree is resolved by hand, and a hand resolution took a
-wrong count that only the per-commit gate found, after the rebase. It strains
-`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, and `principle@tools-and-judgement` where the
-regeneration at each stop recurs.
+wrong count that only the per-commit gate found, after the rebase. A repair still needs to respect
+`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`.
 
 ## Possible resolution
 

@@ -572,12 +572,38 @@ knowledge preservation and working with our own tools. Our owner decides
 which capabilities we undertake to ship. Recurrence alone creates no
 publication commitment.
 
-Open for discussion. Separate the question of what warrants preserving
-as a reusable operation from the question of where judgement belongs
-within it. Reconsider local delivery once the shared design and
-implementation guidance reaches both audiences. The setup reference
+Q1024–1028. Teach two choices separately. What warrants preserving
+as a reusable operation? Which decisions still belong to the caller?
+During product design ask what consumers will routinely need to build
+around a feature. During implementation notice repeated work, even
+when an issue is the appropriate extent of the response. The setup reference
 explains adopting xtask, but a contributor discovering repeated work
 after setup has little reason to consult it.
+
+#### When automation changes what a contributor notices
+
+The owner identified two plausible effects of a rename tool. Reducing
+the work of editing links can free attention for the consequences of
+the change. It can also cause a contributor to treat a successful rename
+as completion of the whole task. These are possibilities to design for.
+We have no observation of agents using this proposed command.
+
+For our own agent-facing tools, consider a local principle. Ask what
+question an agent might reasonably think a successful result settled.
+Compare that with what the operation establishes. If the difference
+matters, decide where to make the remaining judgement apparent and
+what information would help the agent exercise it. A rename preview
+could group affected passages by the claims that cite the entry.
+The method can teach how to check those claims. A routine confirmation
+would provide little evidence that any claim was examined.
+
+Make the responsibility explicit in the recording method. On an edit,
+preserve the soundness of the knowledge that uses what changed. A
+pure spelling correction may leave no inference in doubt. A change
+from a commitment to advice may undermine claims even with no change
+of identifier. Read the affected arguments across component boundaries.
+The current section on changes of meaning already teaches how to do it.
+Revisit the remaining local declaration when shared guidance is ready.
 
 #### A citation can keep its destination and lose its authority
 
@@ -595,10 +621,14 @@ That is evidence for improving how contributors identify and edit uses.
 It cannot establish that the project promised a command. The issue
 flags its historical setting. The live xtask design in general.md also
 attributes the earlier promise to the principle, without that warning.
-Revisit the affected uses when settling the principle. Search outside
-knowledge too. Preserve actual commitments where there is independent
-evidence for them. Replacing the citation again by rote could repeat
-the mistake.
+The repair reached beyond knowledge. Searching for the old promise
+also exposed passages attributing it to the root product scope subject.
+For example, the recommended Rust gates and the optional cross-system
+gate both represent owner choices, but inclusion in a recommended set
+and availability for adoption are different commitments. Retain the
+specific choice where the passage supplies it. Do not deduce one from
+the general policy or assume a product commitment never existed just
+because its citation was wrong.
 
 For historical review, recover the proposition a passage used to rely
 on. Inspect a revision where the citation and target still coexisted,

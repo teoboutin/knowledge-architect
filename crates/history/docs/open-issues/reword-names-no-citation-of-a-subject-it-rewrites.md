@@ -42,11 +42,11 @@ hand. The reword holds both subjects and reads the range, so its plan could name
 
 ## Why it matters
 
-A stale citation by subject names a commit that no longer exists under that subject, and a reader
-of the message or the document cannot find it, against `goal@branch-work-shaped-for-review`. The
-search after each reword follows from the range and the two subjects with no judgement, a task
-`principle@tools-and-judgement` gives a tool once knowledge-architect's owner takes
-it in, which the owner did at the intake of seventy-nine files.
+When a subject changes, later references can stop leading a reader to
+the intended commit. See `goal@branch-work-shaped-for-review`. The owner
+accepted the task at the intake of seventy-nine files. The range and
+old subjects already give the tool a way to identify candidate mentions.
+Someone still needs to judge which mentions refer to the rewritten commit.
 
 ## Possible resolution
 

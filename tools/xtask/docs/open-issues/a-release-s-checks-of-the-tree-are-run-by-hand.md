@@ -36,9 +36,7 @@ release preflight command could compute all of them".
 
 ## Why it matters
 
-The checks recur at every release and follow from the tree, a task
-`principle@tools-and-judgement` gives a tool once the owner takes it in; each is a
-comparison a session can misread. A misread package list ships a version with a file missing or
+At each release the session repeats comparisons across crates. A misread package list ships a version with a file missing or
 added, and a published version never changes; a crate missed in the crates.io queries, such as one
 another account holds, fails its upload after the crates before it in the order of
 `design@knowledge-architect@partial-publish-rerun` are published.

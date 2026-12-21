@@ -324,8 +324,8 @@ The constraint derives from `design@knowledge-architect@adopter-upgrades`: each 
 new version when it chooses, and the Migration entries of every version crossed say what it must
 change. With one changelog per crate, per
 `design@knowledge-architect@changelog-per-published-crate`, those entries are spread over one file
-per crate, each with a section per version; read by hand, an entry is missed with no sign, so the
-reading is a tool's, per `principle@tools-and-judgement`, and the tool is the binary
+per crate, each with a section per version. Reading by hand can silently
+miss an entry. Collect them with the binary
 the project pins, which links the changelog model. Once cargo has fetched the new version, the
 registry sources hold every crate of the consumer's graph at the version it pins, so the reading
 needs no host but the one cargo fetched from.

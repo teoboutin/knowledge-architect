@@ -66,12 +66,9 @@ over an incomplete model, since a `free` there is the finding computed over an i
 `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model` refuses.
 
 This view serves a distinct query. In contrast, `show`
-takes a whole reference, and the lints compute the set only to report a span. A new design entry's
-slug is checked for a collision with the design and `rejected` entries of its Component when the
-entry is written, per recording guidance, and a new
-issue's, tripwire's or plan item's id raises the same question, which `id` answers by the same
-listing; without `id` a session answers each by a loop over `show` calls per candidate, the case
-`principle@tools-and-judgement` gives the checker. An anchor's name, a Component's,
+takes a whole reference, and the lints compute the set only to report a span. Checking a candidate across kinds by calling `show` would require
+knowing which kinds and anchors to try. A single lookup gives the reader
+all recorded matches. An anchor's name, a Component's,
 a location's or a plan's, is no entity, so `id` lists none: a plan named like an anchor is refused
 by `check`, per `design@model@anchors-are-components-and-locations`. The rule on which collision
 refuses an id stays with the reader, since another reader, such as a new entry of another

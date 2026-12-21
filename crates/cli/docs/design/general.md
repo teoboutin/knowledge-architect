@@ -265,12 +265,8 @@ refuse, per `design@cli@a-refusal-by-arguments-writes-nothing`. A project runs `
 Without code 2, a mistyped invocation or an unreadable input is indistinguishable from a tree
 that fails its check, and a gate that treats both as a failure cannot say which one to repair.
 
-It serves `goal@documentation-stays-consistent`, which asks that contributors detect obsolete,
-unsupported or contradictory claims, for the commands a project runs as gates, since a gate's exit
-code is how such a project detects them. For every other command it serves
-`principle@tools-and-judgement`: a task taken in by a tool is run by an agent, a
-saved workflow or a script that acts on the outcome, and a code that tells a run that did not happen
-from a negative answer lets it act without reading the output.
+A script also needs to distinguish a negative answer
+from a check that never ran so it can act on the status alone.
 
 clap supplies 2 for a parse failure, per `design@cli@arguments-parse-through-clap`, so
 the boundary costs nothing at the parse. What the ladder costs is that a command routes its own

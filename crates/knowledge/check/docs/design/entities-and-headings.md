@@ -36,9 +36,10 @@ goals home: no argument stands for a goals home's citation of the head on the li
 since that lifecycle rests on what goals guidance says, and a consumer's goals home cites
 none of this project's heads either.
 
-The rule is a check, not a rule the goal reviewer applies alone, since it is mechanical, per
-`principle@tools-and-judgement`, and the same in every project, per
-`design@check@the-regime-has-no-opt-out`. Its nearest rival, the one-way rule over every citation, from goals down to
+The checker can identify the kinds a goal cites from the reference syntax
+alone. Applying this check across projects lets a reviewer concentrate on
+whether the goal can stand independently of a particular implementation.
+See `design@check@the-regime-has-no-opt-out`. Its nearest rival, the one-way rule over every citation, from goals down to
 issues, covered every document for an acyclicity that only the
 record search's clusters would use. This rule covers the goals home alone and stands on the
 stability of goals, which that rival's reason does not reach, since its reason names the clusters'

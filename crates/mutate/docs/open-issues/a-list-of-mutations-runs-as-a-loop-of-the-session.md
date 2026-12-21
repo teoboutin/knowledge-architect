@@ -50,11 +50,10 @@ going to the owner where it ends at a fork again.
 
 ## Why it matters
 
-Each session writes the loop and its filter again, and a wrong filter hides verdicts, so a claim
-reads as shown, or a batch is run twice; the task follows from the list with no judgement, which
-`principle@tools-and-judgement` gives a tool, for a task
-`design@mutate@mutation-command` already took in, and the verdicts serve
-`goal@the-workflow-leads-to-better-code`.
+A session constructing its own loop can filter out a verdict or run
+the batch twice. The first mistake can make a test look convincing
+without showing that it detected the mutation. Weigh this risk against
+the reasons for a single run in `design@mutate@mutation-command`.
 
 ## Possible resolution
 

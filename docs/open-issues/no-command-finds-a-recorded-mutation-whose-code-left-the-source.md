@@ -37,18 +37,16 @@ The placement is open: under `design@knowledge-architect@mutation-command-host`,
 result exists without running the tests is no command of the mutation crate, and the rule that
 places every other tool in `klarch` is `design@knowledge-architect@one-program-for-the-tools`.
 
-The question: does the owner take the task in? `design@knowledge-architect@shared-product-scope`
-reserves it: "A task is taken in by a decision of knowledge-architect's owner, never because the
-workflow asks it." `design@mutate@mutation-command` takes in the run of a mutation, not a reading of
-the records.
+The owner decides whether to support this use under
+`design@knowledge-architect@shared-product-scope`. Running a mutation
+under `design@mutate@mutation-command` leaves open whether to check
+records of past runs.
 
 ## Why it matters
 
-A stale record states an evidence of a test that the code no longer gives, so the code-shape
-reviewer, which design / agent-skills / code-shape-axis and design / agent-skills / test-economy place
-over a test's recorded mutation, judges a test as shown that is not, against
-`goal@the-workflow-leads-to-better-code`. The result follows from the tree with no judgement, which
-`design@knowledge-architect@shared-product-scope` owes a tool once taken in.
+Readers can take a recorded mutation as evidence that a test still
+catches a defect. A tool could flag that the text to mutate has gone.
+A reader would still need to judge whether the test is effective.
 
 ## Possible resolution
 
