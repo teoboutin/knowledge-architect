@@ -217,8 +217,9 @@ subject meanings and typed representations. Support supplementary
 material in both. The owner leans towards recursive areas and proposes
 removing the separate group concept. A leaf is a file of subjects.
 On subdivision it becomes a directory with a README and child areas.
-Prefer a mechanical conversion to a single current format. Reassessing
-the value of the knowledge is a separate editorial undertaking.
+Aim for a single current format. The layout trial below examined how
+much a mechanical move could preserve. See the migration discussion
+below before deciding what tooling to ship.
 
 A layout trial on the tree of “Include internal findings in grounding
 and examine nested areas” took the tracked Markdown area files under
@@ -237,11 +238,8 @@ The trial did not validate citation resolution, wording, inherited
 introductions or migration of other projects. A single child alone
 does not establish that the parent and child mean the same thing.
 
-Next decide how moving an area affects its identity, where subjects
-may live, how to preserve map order and how to migrate redundant
-levels and links. Plan material is a precedent for checking that a
-supporting file exists without treating its contents as authored prose.
-No new layout is implemented yet.
+The following decisions describe the intended layout. Implementation
+and migration are still ahead.
 
 #### Recursive areas agreed at Q966–967 and Q969–970
 
@@ -471,6 +469,59 @@ silently settle its identity. Limit support for exploring imperfect
 records. Repair is usually cheap and the normal preparation for
 investigation. Keep independent answers where straightforward. Settle
 the boundary for commands before implementing it.
+
+#### Q1003–1006 · What a caller can rely on
+
+| Validity | What it establishes | Who establishes it |
+| --- | --- | --- |
+| Structural | A register has a coherent organisation, unambiguous local identities and well-formed declarations. | Model construction |
+| Relational | The named destinations exist, resolve uniquely and are permitted for the relationship. | Resolution across the project |
+| Semantic | The explanation holds and its connections express true claims. | Contributors and reviewers |
+
+Let the model establish the invariants of its representations and
+provide structural findings for the checker. Keep observations for
+diagnosis and basic orientation. Use a register as the ordinary unit
+of structural validity for consultation and partitioning. Ask for
+repair before exploring a malformed register. Leave independent
+registers available.
+
+A missing grounding destination can be exactly why someone wants to
+read its uses. Allow consultation of a structurally sound argument,
+identify the missing premise and make clear when an operation depending
+on resolution cannot give a complete answer.
+
+Unify Markdown heading recognition and section boundaries across
+readers first. Extend shared parsing to the other structures required
+by subject registers. Migrate overlapping uses where independent
+readings would contradict each other. Leave unrelated work on links
+and other Markdown features for separate consideration.
+
+#### Migration discussion · What the checker cannot infer
+
+The owner favours leaving layout changes to contributors. The cost
+of moving text is small beside deciding what should remain together,
+what a name should convey and which premises each subject inherits.
+Apply `principle@migration-by-hand` when deciding what to ship.
+
+In Thaum at 53656088, tools/rules-corpus/docs/design.md opens with
+three level-three subjects before the first level-two group, “1. What
+a rule quote owes”. The layout trial above assumed no such subjects.
+Making those three part of the first group changes their context.
+Creating a separate leaf preserves order but choosing a useful home
+requires reading them.
+
+In this project the CommonMark line endings note explains one
+distinction. The workflow measurements collect many investigations
+under shared qualifications about how to interpret the evidence.
+File boundaries alone cannot decide the subjects of the new grounding
+register. A path citation that survives a move can still fail to
+identify the particular finding a reader needs.
+
+Proposal for discussion: ship the new format, diagnostics and upgrade
+guidance. Retire the conversion to the intermediate design layout.
+For our own migration compare original and resulting explanations,
+identities, introductions and uses. A successful check alone cannot
+detect an uncited explanation omitted in its entirety.
 
 ### Candidate investigator brief
 
