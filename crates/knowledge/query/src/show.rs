@@ -212,7 +212,14 @@ pub fn show(
                 }
             };
             if let Some(entities) = &subjects {
-                let rows = crate::subjects::rows(entities, &a.name, id)?;
+                let rows = match crate::subjects::rows(entities, &a.name, id) {
+                    Ok(rows) => rows,
+                    Err(problem) if anchor == EVERY_ANCHOR => {
+                        outln!("{}: {held}  (incomplete listing)\n{problem}", a.name);
+                        continue;
+                    }
+                    Err(problem) => return Err(problem),
+                };
                 summary(rows.iter().filter(|r| r.body.is_some()).count(), &[]);
                 if anchor != EVERY_ANCHOR {
                     if let Some(opening) = entities

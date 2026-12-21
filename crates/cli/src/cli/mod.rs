@@ -166,7 +166,7 @@ pub enum Command {
         /// Restrict to one component or location.
         #[arg(long)]
         anchor: Option<String>,
-        /// Exact level-two heading above the entries.
+        /// Exact leaf area path for subject registers, otherwise the level-two heading above level-three entries.
         #[arg(long)]
         heading: Option<String>,
         /// Maximum number of nonempty partitions.
