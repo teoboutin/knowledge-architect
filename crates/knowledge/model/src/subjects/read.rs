@@ -4,9 +4,10 @@ use super::{
     Subject, SubjectInspection, SubjectRegister,
 };
 use crate::design::{marker, sections, DesignHeading, DesignTag, Section};
-use crate::entity::{is_entity_id, is_entry_id, Site};
+use crate::entity::{is_entity_id, is_entry_id, Kind, Site};
 use crate::finding::slashed;
 use crate::model::Document;
+use crate::records::EntryKey;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -18,10 +19,12 @@ struct Observed<'a> {
     children: BTreeMap<String, Observed<'a>>,
 }
 
-#[derive(Default)]
-struct Validation {
+struct Validation<'a> {
+    root: &'a str,
+    anchor: &'a str,
+    kind: &'a str,
     problems: Vec<StructureProblem>,
-    identities: BTreeMap<String, Site>,
+    definitions: BTreeMap<EntryKey, Vec<Site>>,
     missing_headings: Vec<Site>,
 }
 
@@ -43,7 +46,26 @@ fn navigation<'a>(
     })
 }
 
-impl Validation {
+impl Validation<'_> {
+    fn define(&mut self, kind: &str, anchor: &str, id: &str, site: Site) {
+        let sites = self
+            .definitions
+            .entry((Kind::new(kind), anchor.into(), id.into()))
+            .or_default();
+        if let Some(first) = sites.first() {
+            let remedy = if kind.strip_suffix("-area") != Some(self.kind) {
+                "give each definition a distinct identifier"
+            } else {
+                "choose a leaf or a directory for this area"
+            };
+            self.problems.push(StructureProblem {
+                site: site.clone(),
+                reason: format!("{kind} {id} already defined at {first}, {remedy}"),
+            });
+        }
+        sites.push(site);
+    }
+
     fn report(&mut self, file: &Path, line: u32, reason: impl Into<String>) {
         self.problems.push(StructureProblem {
             site: Site {
@@ -159,7 +181,14 @@ impl Explanations {
         present: bool,
         documents: impl IntoIterator<Item = &'a Document>,
     ) -> SubjectInspection {
-        let mut validation = Validation::default();
+        let mut validation = Validation {
+            root: manifest.root_name(),
+            anchor,
+            kind,
+            problems: Vec::new(),
+            definitions: BTreeMap::new(),
+            missing_headings: Vec::new(),
+        };
         let mut root = Observed::default();
         let mut required = present || kind == "design";
         for doc in documents {
@@ -213,6 +242,7 @@ impl Explanations {
             } else {
                 Err(validation.problems)
             },
+            definitions: validation.definitions,
             missing_design_headings: if design { missing } else { Vec::new() },
         }
     }
@@ -252,6 +282,16 @@ impl<H> Reader<'_, H> {
             );
             (None, node.children.keys().cloned().collect())
         };
+        if let Some(map) = &opening {
+            if !path.as_os_str().is_empty() {
+                v.define(
+                    &format!("{}-area", v.kind),
+                    v.anchor,
+                    &slashed(path),
+                    map.site.clone(),
+                );
+            }
+        }
         let mut areas = Vec::new();
         for name in order {
             let child = node
@@ -259,12 +299,23 @@ impl<H> Reader<'_, H> {
                 .remove(&name)
                 .expect("map order contains each child once");
             let at = path.join(name);
+            let id = slashed(&at);
             let (intro, contents) = if let Some(doc) = child.leaf {
                 if child.map.is_some() || !child.children.is_empty() {
-                    v.report(&doc.rel, 1, "choose a leaf or a directory for this area");
+                    // Even an ambiguous area can contain other definitions
+                    // that matter to a contributor repairing references.
+                    self.branch(v, &at, child);
                 }
                 let headings = sections(doc);
                 let intro = v.opening(doc, &headings, None);
+                if let Some(leaf) = &intro {
+                    v.define(
+                        &format!("{}-area", v.kind),
+                        v.anchor,
+                        &id,
+                        leaf.site.clone(),
+                    );
+                }
                 let subjects = self.leaf(v, doc, &headings);
                 (intro, AreaContents::Subjects(subjects))
             } else {
@@ -273,7 +324,7 @@ impl<H> Reader<'_, H> {
             };
             if let Some(opening) = intro {
                 areas.push(Area {
-                    path: slashed(&at),
+                    path: id,
                     opening,
                     contents,
                 });
@@ -300,15 +351,7 @@ impl<H> Reader<'_, H> {
                 v.report(&doc.rel, h.line, "end this heading with a subject identifier in backticks, e.g. `subject:clock-offset`");
                 continue;
             };
-            if let Some(first) = v.identities.get(id) {
-                v.report(
-                    &doc.rel,
-                    h.line,
-                    format!("subject {id} already defined at {first}"),
-                );
-            } else {
-                v.identities.insert(id.to_owned(), site(h.line));
-            }
+            v.define(v.kind, v.anchor, id, site(h.line));
             v.title(&doc.rel, h.line, title);
             let landmarks: Vec<_> = headings[i + 1..]
                 .iter()
@@ -330,7 +373,7 @@ impl<H> Reader<'_, H> {
     }
 }
 
-impl Validation {
+impl Validation<'_> {
     fn title(&mut self, file: &Path, line: u32, title: &str) {
         if title.trim().is_empty() {
             self.report(file, line, "give this heading a title");
@@ -419,7 +462,9 @@ fn design_heading(
         }
     }
     if let Some(d) = &heading.declaration {
-        if !is_entry_id(&d.id) {
+        if is_entry_id(&d.id) {
+            v.define(d.kind.name(), v.root, &d.id, heading.site.clone());
+        } else {
             v.report(
                 file,
                 h.line,

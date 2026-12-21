@@ -620,6 +620,19 @@ without probe headings under this project's manifest preserved all
 598 sites reported by the strict reader. Wire these sites into the
 migration command when switching design over to the recursive reader.
 
+#### Comparing definition sites before switching readers
+
+The recursive reader retains definition sites even when it rejects
+a hierarchy. On the same frozen trial it found all 643 subjects, all
+153 area paths derived independently from the files and four embedded
+declarations. Three of these declarations also have a standalone home
+in the current project. Compare the accounts before switching their
+authority. Indexing both versions as definitions would make the
+principles about preservation and recovering problems and the assumption
+about prior context ambiguous. The embedded principle about an additional
+local choice already illustrates what would be missed by reading the
+standalone homes alone.
+
 ### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to

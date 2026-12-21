@@ -33,6 +33,19 @@ resolution across registers. Readers may need the explanation itself
 to repair the reference. Keep that question separate from establishing
 local structure and from judging the argument on its merits.
 
+#### What happens halfway through splitting an area?
+
+If a contributor copies a leaf into a child document before removing
+the original, choosing either layout can conceal duplicate subjects.
+Inspect both and retain all recognised definition sites separately
+from the validated hierarchy. This lets a diagnostic identify the
+competing sources even when consultation must wait for repair.
+
+Key subjects and areas by their owning anchor. A principle declared
+inside a component belongs to the project. Index it under the root
+so the same name used in another component can be recognised as a
+collision when the project combines the registers.
+
 #### What can wait for an editorial visit?
 
 A missing internal heading makes the outline less useful. It leaves

@@ -3,6 +3,8 @@
 //! entry must never be the only way we find a document.
 
 use crate::entity::Site;
+use crate::records::EntryKey;
+use std::collections::BTreeMap;
 
 /// A structurally checked hierarchy in authored reading order.
 #[derive(Debug)]
@@ -71,6 +73,10 @@ impl<S> Area<S> {
 pub struct SubjectInspection {
     /// A valid hierarchy or all the problems that prevent using it.
     pub register: Result<Explanations, Vec<StructureProblem>>,
+    /// Recognised area, subject and embedded declaration sites, including
+    /// competing definitions even when the hierarchy cannot be used.
+    /// Project-wide uniqueness still needs checking across registers.
+    pub definitions: BTreeMap<EntryKey, Vec<Site>>,
     /// Design subjects still needing an internal heading. Migration can
     /// list these even if another error prevents using the hierarchy.
     pub missing_design_headings: Vec<Site>,

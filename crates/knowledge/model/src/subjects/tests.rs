@@ -13,7 +13,7 @@ fn inspect(kind: &str, files: &[(&str, &str)], legacy: bool) -> SubjectInspectio
         &format!(
             r#"
 [project]
-name = "solver"
+name = "project"
 checker-version = "fixture"
 legacy-records = {legacy}
 components = []
@@ -211,4 +211,55 @@ fn the_window_defers_only_design_landmarks_and_preserves_their_locations() {
     let missing_map = inspect("design", &[("access.md", leaf)], true);
     assert!(missing_map.register.is_err());
     assert_eq!(missing_map.missing_design_headings.len(), 1);
+}
+
+#[test]
+fn competing_area_layouts_preserve_both_sets_of_definitions_for_repair() {
+    let inspection = inspect(
+        "design",
+        &[
+            ("README.md", "# Map\n- `design-area@solver@access`"),
+            (
+                "access.md",
+                "# Access\n## Read `subject:read-access`\n### Shared `principle:shared-reader`",
+            ),
+            (
+                "access/README.md",
+                "# Access\n- `design-area@solver@access/read`",
+            ),
+            (
+                "access/read.md",
+                "# Read\n## Read `subject:read-access`\n### Also shared `principle:shared-reader`",
+            ),
+        ],
+        false,
+    );
+    let problems = inspection.register.unwrap_err();
+    assert_eq!(problems.len(), 3, "{problems:?}");
+    let sites = |kind, id: &str| {
+        &inspection.definitions[&(
+            crate::entity::Kind::new(kind),
+            if kind == "principle" {
+                "project"
+            } else {
+                "solver"
+            }
+            .into(),
+            id.into(),
+        )]
+    };
+    for (kind, id, file) in [
+        ("design-area", "access", "access/README.md"),
+        ("design", "read-access", "access/read.md"),
+        ("principle", "shared-reader", "access/read.md"),
+    ] {
+        let definitions = sites(kind, id);
+        assert_eq!(definitions.len(), 2);
+        for path in ["access.md", file] {
+            assert!(definitions
+                .iter()
+                .any(|s| s.file == Path::new("docs/home").join(path)));
+        }
+    }
+    assert_eq!(sites("design-area", "access/read").len(), 1);
 }
