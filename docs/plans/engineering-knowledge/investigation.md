@@ -430,6 +430,48 @@ empty. Require a valid map once the directory exists, even if it has
 no areas yet. This lets a project introduce the kind of knowledge across
 components before each has an explanation to contribute.
 
+#### Q999–1002 · From Markdown to a knowledge model
+
+A heading inside a raw HTML block can look like a definition to a
+line scanner while the Markdown parser sees no section. If the
+scanner opens a subject there, even a genuine reliance farther down
+can acquire the wrong owner. See
+`issue@model@a-heading-line-markdown-renders-as-no-heading-defines-an-entry`
+and `issue@model@markdown-structure-in-the-model`.
+
+| Question | Authority |
+| --- | --- |
+| Is this a heading, list item, code block or link? | Markdown parse |
+| Where does the section end and what encloses it? | Shared structure derived from that parse |
+| Is the spelling supported here? | Knowledge-architect syntax rules |
+| What does this heading introduce? | Interpretation for the register |
+| Is the definition or relationship valid? | Mechanical checks |
+| Does the reasoning justify the claim? | Contributor or reviewer |
+
+Build the shared structure needed by consumers from pulldown-cmark
+events and offsets. Preserve access to original source ranges. A
+rendered title alone loses the distinction between prose and an
+identifier in a final code span. A parser-recognised heading in an
+unsupported form still deserves a diagnostic. Avoid reconstructing
+sections independently in each reader. A complete Markdown tree
+can wait for operations that need arbitrary traversal.
+
+Share the recursive organisation across design, grounding and custom
+registers. In a well-formed register an area contains either subareas
+or subjects. Model that choice explicitly. Keep the subject type
+specific to the kind of knowledge. For example, a grounding heading
+can carry applicability while a design heading can declare a principle.
+A generic area over a concrete subject type leaves room for further
+specialisation at the leaves without introducing a framework of traits.
+
+Distinguish observations needed to explain mistakes from knowledge
+whose structural invariants callers can rely on. Preserve both sites
+of a duplicate definition for diagnosis. Never let a first match
+silently settle its identity. Limit support for exploring imperfect
+records. Repair is usually cheap and the normal preparation for
+investigation. Keep independent answers where straightforward. Settle
+the boundary for commands before implementing it.
+
 ### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to
