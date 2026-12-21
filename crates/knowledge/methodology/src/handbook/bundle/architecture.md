@@ -158,9 +158,14 @@ Try moving the first decoder in two ways. Assume `import` and
 | Private child module `import::format` with `pub(super) fn decode` | `format::decode` | No. The parent and its descendants retain access. |
 | Crate root module `format` with `pub(crate) fn decode` | `crate::format::decode` | Yes. A report could now use measurements without checking units. |
 
-In each layout `report` can still use `crate::import::read`. Try compiling
-a direct call to the decoder from `report` too. A successful build
-of the original callers would miss the difference.
+In each layout `report` can still use `crate::import::read`. Try
+compiling a direct call from `report` to the decoder at its current
+path. In order, try `crate::import::decode`, `crate::import::format::decode`
+and `crate::format::decode` in the corresponding layouts.
+
+Expect privacy errors for the first two. A missing name can mean
+you tried an old path. Even a privacy error establishes only that
+one route is closed. Look for re-exports and try those paths too.
 
 The child layout fits if each decoder can change independently and
 the importer can check units for both. If decoding a quantity requires

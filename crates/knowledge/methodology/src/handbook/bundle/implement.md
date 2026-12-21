@@ -48,13 +48,13 @@ and what remains uncertain. A rationale supplied afterwards can make
 an unexamined choice look settled.
 
 %% See `design@methodology@module-split-guidelines`.
-## What should a move preserve?
-
 Follow agreed structural preparation. If the change reveals new coupling,
 decide whether to separate responsibilities, consolidate scattered logic
 or change an interface. Keep substantial preparation independently
 reviewable. Say what should remain equivalent and how to check. Preserve
 worthwhile deferred improvements with the reason and what affects timing.
+
+## What should a move preserve?
 
 A build can catch a caller that lost access. It can stay green when
 another caller gains access to an operation it should never use.

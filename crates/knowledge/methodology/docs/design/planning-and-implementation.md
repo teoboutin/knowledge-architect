@@ -359,6 +359,8 @@ needs to be considered together. See
 
 Investigate the boundary in design. Once implementation has started,
 a worthwhile restructuring can look unrelated to the immediate fix.
+Postponement can make sense for each feature separately while leaving
+the same obstacle in place for every subsequent feature.
 Separate preparation from behaviour changes when that helps a reviewer
 tell which step introduced a regression. A pure move makes that
 comparison easy. Requiring one even when the new boundary needs a small
@@ -369,18 +371,23 @@ explain the equivalence to check.
 
 In 0ebccb3d3 private decoders in the Git module moved to a sibling
 module with crate-wide visibility. Compare the declarations of
-`nul_strings` before and after the move. This demonstrates a change
-in who could call the decoder. We have no evidence here of a resulting
-fault.
+`nul_strings` before and after the move. The assessment in bd99f2577 explains
+why the widening was harmless in that case. Only `Invocation` was
+to run the process. Calling a decoder directly could bypass no such
+restriction. A blanket ban on widening would treat that move as a
+defect. Requiring child modules would also exclude siblings sharing
+only operations already available to both.
 
 Existing tests can exercise unchanged behaviour and existing clients
 can keep their import paths while a new caller gains access to an
 unchecked operation. Distinguish behaviour, reach and interface in
-Implementation. Prefer preserving reach. Keeping the same visibility
+Implementation. Strongly prefer preserving reach. Keeping the same visibility
 marker can change reach when the enclosing module changes. Conversely,
 a private helper moved into a child can need parent visibility to
 preserve access. A deliberate widening deserves examination on its
-merits. Explain the consequential reason where an editor could lose it.
+merits. Explain consequential changes where an editor could lose the
+reason. Requiring a comment for every widened marker would also demand
+explanations for ordinary moves that preserve exactly the same access.
 
 ### How can a designer find a useful separation of responsibilities? `##separating-responsibilities`
 

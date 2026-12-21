@@ -318,6 +318,31 @@ sibling. This tests access alone. The units example illustrates why it
 could matter. The earlier Git move is evidence of widening, with no
 claim that anyone misused the additional access.
 
+The [Instructions reviewer](material/review/module-boundaries.md)
+examined “Weigh module splits and verify behaviour, reach and interfaces
+through moves”. The earlier assessment of the Git example explained
+why the wider access was harmless. We restored that reasoning, clarified
+the split and preparation advice and moved general guidance outside
+the section about moves. The reader also showed how probing a stale
+path or missing a re-export can make a compile failure misleading.
+
+### Functions · leads for discussion
+
+At v0.12.0 compare the installed code shape reviewer and the development
+design subject on one reason to change. Its useful question was whether
+two plausible changes were entangled. Touching the same function can
+be ordinary coordination. A formatter choosing whether a reading counts
+as missing instead of receiving that answer can couple presentation
+with the interpretation of measurements.
+
+The archived implementation practice discussion at 3cf8078f3^,
+Q451–455, also describes extracting a meaningful operation even for
+one caller. Try the reverse experiment too. Inline a helper in thought.
+What would a reader have to understand or verify again? Contrast a
+helper that names a domain rule with one that merely restates a lookup.
+Consider teaching these comparisons to reviewers without requiring
+a justification for every helper.
+
 ### Before coding
 
 Two operations now change independently but both rewrite the same
