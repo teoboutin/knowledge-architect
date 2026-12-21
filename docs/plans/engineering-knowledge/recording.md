@@ -264,3 +264,28 @@ We corrected the destination in the README and the heading level in
 the recording method. Old directory entries now lead to declarations
 in design. Inspect introductions separately when migrating. Ordinary
 prose can carry important context without a recognisable marker.
+
+The [correctness review](material/recording/switch/correctness.md)
+also compared all reliance pairs. It reproduced three test failures
+on the first conversion commit. We kept the typed misplaced-slug
+diagnostic and gave it a design-specific repair. The full suite then
+passed. The reviewer's mutation showed why generation must distinguish
+an unreadable original from a missing file. Exercise that case directly.
+
+The migration inventory describes work allowed to wait. It can miss
+a blocking repair such as relocating an authored reading copy. Direct
+the reader to check the selected tree for those repairs. Keep review
+of legacy introductions with the contributor doing the migration.
+
+### Follow up when we revisit the checker
+
+A recognisable attempt at a declaration can still read as ordinary
+prose. The review gives examples involving ordered lists, capitalisation
+and indentation. Consider which near misses are unambiguous enough
+to diagnose without treating ordinary examples as instructions. Keep
+the accepted forms narrow. Check the effect of a second generator
+claiming the same destination when revisiting extensions.
+
+The new commits pass their individual checks. The current reader
+rejects the earlier layouts throughout the branch. Revisit how to
+judge the history before integration as agreed with the owner.
