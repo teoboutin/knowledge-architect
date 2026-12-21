@@ -444,8 +444,8 @@ fn handbook_upgrade() {
     let dir = project();
     let root = dir.path();
     let prose = "# Existing project instructions\n";
-    let prefix =
-        include_str!("../../methodology/src/introduction.txt").replace("{command}", "klarch");
+    let prefix = include_str!("../../knowledge/methodology/src/introduction.txt")
+        .replace("{command}", "klarch");
     fs::write(root.join("AGENTS.md"), format!("{prefix}{prose}")).unwrap();
     assert!(!marker_free(
         &fs::read_to_string(root.join("AGENTS.md")).unwrap()

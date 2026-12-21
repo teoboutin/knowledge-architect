@@ -10,5 +10,5 @@ these commands and whose page says how to install and run it.
 ## Documentation
 
 - The library API: [docs.rs](https://docs.rs/knowledge-architect-query).
-- The [repository README of this crate](https://github.com/teoboutin/knowledge-architect/blob/main/crates/query/README.md).
+- The [repository README of this crate](https://github.com/teoboutin/knowledge-architect/blob/main/crates/knowledge/query/README.md).
 - The project: [the repository](https://github.com/teoboutin/knowledge-architect).

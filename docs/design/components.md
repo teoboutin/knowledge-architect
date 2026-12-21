@@ -27,7 +27,7 @@ its fixture.
 
 ### What a run reads of a project is a crate of its own, which the checks depend on `##model-crate`
 
-`knowledge-architect-model`, in crates/model, holds the manifest, the walk, the parse, the entity table,
+`knowledge-architect-model`, in crates/knowledge/model, holds the manifest, the walk, the parse, the entity table,
 phases 1 to 3 and the resolver, and `check` depends on it by path and by exact version, per
 `design@knowledge-architect@version-lockstep`. A tool over the record needs the model and at most
 phases 1 to 3, never the last phase: `id` requires all three. `show` and `partition`
@@ -88,7 +88,7 @@ touched one side alone are the reason the boundary is there.
 
 ### The checks, and the commands that run the checker, are a crate of their own, between the model and the binary `##check-crate`
 
-`knowledge-architect-check`, in crates/check, reports each breach of the rules it holds for every
+`knowledge-architect-check`, in crates/knowledge/check, reports each breach of the rules it holds for every
 project and of those a project declares, and keeps what it generates current. It holds every check
 of the last phase, the typed commands that run them and the extension hooks
 of `design@check@an-extension-plugs-in-through-phased-hooks`. It depends
@@ -347,9 +347,13 @@ to know which others to investigate. Give this domain its own
 
 The shared record needs an identifiable home and routes from Model,
 Check, Query and Methodology. It needs no Rust interface, package or
-runtime dependencies. These components currently occupy separate
-directories alongside Knowledge. Each design map points readers back
-to the shared reasoning. See `design@methodology@component-cut-grounds`
+runtime dependencies. Nest those four components under Knowledge so the project map
+shows a reader of any one of them where to look for the reasoning
+shared with the others. For example, changing how a contributor
+identifies a design subject may affect all four. Keep the shared
+question in the parent and the specific consequences with each child.
+The containment described in `design@knowledge@project-map` makes
+this connection visible before a reader opens any design map. See `design@methodology@component-cut-grounds`
 for the distinction between organising knowledge and choosing crate
 boundaries.
 

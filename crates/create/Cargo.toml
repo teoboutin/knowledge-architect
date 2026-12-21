@@ -14,7 +14,7 @@ include = ["/src/**", "/Cargo.toml", "/README.md", "/CRATES-IO.md", "/LICENSE-MI
 [dependencies]
 tempfile = "3"
 sha2 = "0.11"
-knowledge-architect-methodology = { path = "../methodology", version = "=0.12.0" }
+knowledge-architect-methodology = { path = "../knowledge/methodology", version = "=0.12.0" }
 # Edits a hand-written manifest keeping its comments and layout, which `toml` drops when it
 # writes a value back: `new-component` appends to `[project] components` with it.
 toml_edit = "0.25"
@@ -22,9 +22,9 @@ toml_edit = "0.25"
 toml = "1.1.4"
 # Pinned exactly, as every crate of the workspace carries one version, per
 # `design@knowledge-architect@version-lockstep`.
-knowledge-architect-check = { path = "../check", version = "=0.12.0" }
+knowledge-architect-check = { path = "../knowledge/check", version = "=0.12.0" }
 knowledge-architect-git = { path = "../git", version = "=0.12.0" }
-knowledge-architect-model = { path = "../model", version = "=0.12.0" }
+knowledge-architect-model = { path = "../knowledge/model", version = "=0.12.0" }
 
 [lints]
 workspace = true

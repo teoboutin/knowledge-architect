@@ -21,10 +21,10 @@ tree-sitter-rust = "0.24"
 serde = { version = "1", features = ["derive"] }
 toml = "1.1.4"
 # Every git invocation, per `design@knowledge-architect@checker-asks-git-through-the-crate`.
-knowledge-architect-git = { path = "../git", version = "=0.12.0" }
+knowledge-architect-git = { path = "../../git", version = "=0.12.0" }
 # What a Component's `Cargo.toml` declares, for the changelog crates, read through the one reader
 # of Cargo's formats, per `design@knowledge-architect@tools-read-cargo-through-the-crate`.
-knowledge-architect-cargo-reader = { path = "../cargo-reader", version = "=0.12.0" }
+knowledge-architect-cargo-reader = { path = "../../cargo-reader", version = "=0.12.0" }
 
 [dev-dependencies]
 # The guards its tests hold, per `design@knowledge-architect@scratch-removed-by-a-guard`: for tests

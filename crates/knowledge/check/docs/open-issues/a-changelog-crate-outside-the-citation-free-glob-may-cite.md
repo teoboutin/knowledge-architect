@@ -12,7 +12,7 @@ level `all`, or report one that no glob of that level matches?
 
 ## Context
 
-- The row in knowledge-architect.toml: `all = ["crates/*/CRATES-IO.md", "crates/*/CHANGELOG.md"]`
+- The row in knowledge-architect.toml: `all = ["crates/**/CRATES-IO.md", "crates/**/CHANGELOG.md"]`
   under `[walk.citation-free]`. It follows the directory layout. The changelog crates follow
   `[changelog]`: here every Component whose `Cargo.toml` Cargo would publish, per
   `design@model@changelog-crates-are-listed-or-published`.
