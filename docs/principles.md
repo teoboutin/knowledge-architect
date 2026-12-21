@@ -385,7 +385,12 @@ little evidence either way.
 
 - `*`
 
-### Preserve opportunities for judgement when simplifying work `##preserve-opportunities-for-judgement`
+### Preserve opportunities for judgement in tools and methods `##preserve-opportunities-for-judgement`
+
+For a new operation, imagine an agent seeing a successful result.
+What question might it reasonably think is settled? Compare that
+with what the operation establishes. If the difference matters,
+show what remains to be judged while the agent can still act on it.
 
 When automating an operation or shortening a method, walk through
 what an agent would previously have seen. Which observations could

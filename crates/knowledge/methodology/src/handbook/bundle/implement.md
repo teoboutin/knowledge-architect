@@ -54,6 +54,21 @@ or change an interface. Keep substantial preparation independently
 reviewable. Say what should remain equivalent and how to check. Preserve
 worthwhile deferred improvements with the reason and what affects timing.
 
+## Will someone have to devise this operation again?
+
+%% See `design@xtask@a-local-task-is-the-maintenance-tool-s`.
+When you assemble a script or work through a tricky sequence of
+commands, look for an existing project tool that could do the job.
+What did you have to learn to get it right? If the next contributor
+would have to discover the same edge cases, consider preserving the
+operation and its tests in the project's maintenance tools. In a Rust
+workspace, look for an xtask crate.
+
+Weigh the cost of repeating the work or getting it wrong against
+the cost of maintaining the tool. If the opportunity is worth pursuing
+outside this change, [record an issue](handbook:methods/record.md)
+with the use case and what you learned.
+
 ## What should a move preserve?
 
 A build can catch a caller that lost access. It can stay green when

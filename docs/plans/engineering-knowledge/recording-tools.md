@@ -213,3 +213,54 @@ reference currently allows projects to replace advice. Clarify what
 happens when a local addition appears to waive a responsibility, and
 how to surface a conflict with an owner commitment. Keep these questions
 distinct from how prominently to label a passage.
+
+## Returning to the second trial after Q1242
+
+A fresh project's Setup explains how to adopt xtask. Follow a
+contributor who joins later. Design follows an operation to the
+result its caller uses. Implement asks what happens when the code
+forces a new choice. Neither takes the reader from discovering a
+repeated workaround to deciding whether someone should maintain it.
+The earlier discussion of this need is still ahead of the delivery.
+
+### Three choices to try separately · Q1243–1246
+
+| Question | Proposed place to ask it | What a reader might otherwise miss |
+| --- | --- | --- |
+| Who has to devise the same operation again? | Design, when tracing what callers do around a feature. Implement, when assembling another local workaround. | A script can carry hard-won knowledge of edge cases. A correction made in one session can be lost to the next. A single costly occasion can also warrant a maintained tool. |
+| What part can a tool establish? | Design the operation alongside the judgement left to its user. | Finding incoming references can be predictable. An author may have relied on a promise without citing it. Even complete retrieval of citations cannot establish all the consequences. |
+| What will still prompt the agent to exercise that judgement? | Keep the local principle with `design@knowledge-architect@attention-after-automation`. | Removing the need to inspect every edit can also remove the only occasion to notice that an argument lost its premise. |
+
+At the register switch retire `principle@tools-and-judgement`.
+Design now follows the caller beyond the operation and separates
+predictable work from judgement. Implement takes the contributor
+from a local workaround to a possible tool or issue. Keep the product reasoning about what
+we can reliably collect and what we ask agents to judge in the
+surrounding design. We extended the local principle to new
+operations. Start with the conclusion an agent might draw from success
+even when there is no previous procedure to compare.
+
+Decide who should maintain the operation independently.
+`design@xtask@a-local-task-is-the-maintenance-tool-s` distinguishes
+the gate list from the runner. A project may need a stable way to run
+its checks long before it knows whether the runner would serve another
+project. Keep the owner's decision about product scope in
+`design@knowledge-architect@shared-product-scope`.
+
+### Which meaning warrants structure? · Q1247–1250
+
+Keep two principles inside the project knowledge area. The tagged
+drafts are in `design@knowledge@choosing-structure` and
+`design@knowledge@explicit-knowledge`. At the switch retire
+`principle@purpose-of-structure-and-citations`. Recording teaches the
+author how to judge a citation from both ends. The product still needs
+to decide which meanings to represent and how to recognise them.
+
+| Incoming use in Check | What the existing evidence supports |
+| --- | --- |
+| Bare identifier | A reader may see a reference invisible to reverse lookup. The census includes collisions. A match alone cannot establish intent. |
+| Plan item named with a hash | The old advice has changed. Plan now gives the checked spelling. In a fresh project both hash spellings together passed checks with zero references. Adding the checked form yielded one incoming location. The experiment leaves open whether a new diagnostic would help. |
+| Numbered instructions | A stale number can send someone to an equally plausible rule. Compare keeping the necessary conditions together before giving each point an identity. |
+
+The three passages now give their reasons directly. No new lint or
+citation syntax follows from this trial.

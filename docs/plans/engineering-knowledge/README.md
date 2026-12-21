@@ -14,12 +14,14 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-### Current direction · Q1201–1202
+### Current direction · after Q1242
 
-Examine [work across methods](across-methods.md), including the
-[examples in the eight methods](examples.md), before resuming the
-[knowledge migration](recording.md). Look for lessons for the authoring
-method as well as problems facing the people following the handbook.
+We examined [work across methods](across-methods.md) and
+[examples in the eight methods](examples.md). Resume the
+[knowledge migration](recording.md). Compare [the first trial](recording-foundations.md)
+and [the choices about automation](recording-tools.md) with what
+a fresh project receives. Agree on destinations before switching readers.
+The standalone registers still govern.
 
 Once the knowledge component and its children have enough of their
 record migrated to guide further work, return to Setup and Audit,

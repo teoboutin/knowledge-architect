@@ -286,6 +286,10 @@ actually implements. Choose where to anchor the register separately.
 
 #### Teach through the shared methodology
 
+Q1243–1246 moved `principle@tools-and-judgement` into this group.
+See [the second trial](recording-tools.md) for what Design and
+Implement teach and which additional local principle remains.
+
 | Existing principle | What to keep or repair before retiring the local instruction |
 | --- | --- |
 | `principle@judge-design-and-timing-separately` | Design already separates merit from timing. Keep prior commitments distinct from the mere fact of earlier approval. |
@@ -308,7 +312,6 @@ actually implements. Choose where to anchor the register separately.
 | `principle@consider-portability` | Which capabilities can rely on a narrower environment without excluding users of the others? |
 | `principle@structure-for-judgement` | Which distinctions should our model or checker carry so that reviewers can spend their attention elsewhere? |
 | `principle@conventions-for-modelled-knowledge` | How much freedom of spelling should the model accept while reliably recognising knowledge? |
-| `principle@tools-and-judgement` | Which parts of the work should our tools perform and which questions should reach an agent? |
 | `principle@responsibilities-and-techniques` | Which outcomes and actions should the product require across different projects? |
 | `principle@actionable-guidance` | How can we tell whether an unfamiliar reader could apply the method we ship? |
 | `principle@lifetime-cost-of-work` | Where does our design repeatedly spend owners' time and paid inference across tasks? |
@@ -331,3 +334,52 @@ Keep examples and tables where they help readers make these choices.
 The groupings do not prescribe a count of replacement declarations.
 Check for shared problems before retaining two local principles about
 closely related choices.
+
+## Reading the first trial from a fresh project after Q1242
+
+Generated a new project with `cargo klarch init --docs-only` using
+the branch build. Read the resulting entry instructions and followed
+the relevant methods without our local additions. This tests where an
+instruction reaches a reader. Whether agents act on it needs separate
+evidence. The live inventory now has 30 principles and eight assumptions.
+Include `principle@test-scratch-lifetime` and
+`principle@preserve-opportunities-for-judgement` alongside the original
+28 when checking destinations.
+
+### Does the first disposition still work?
+
+| Try starting here | What carries the reasoning |
+| --- | --- |
+| A contributor could reconstruct the reason for a test. Should we explain it? | Record asks what the test leaves obscure and what work the next reader could avoid. It reaches contributors before a change. |
+| A procedure disappears. Who still needs the precaution it taught? | Investigate follows the old use. Design traces a case through the replacement. Author separately tests responsibilities, ways of reasoning and discovery of capabilities, including changes to permissions. |
+| Someone needs a private exchange to understand a commitment. | The draft assumption in `design@knowledge@preserving-understanding` needs to preserve the distinction between understanding the commitment and investigating its origins. |
+
+Keep the disposition from Q1015–1017. The draft already makes the last
+distinction. The additional choice in `design@knowledge@learning-from-our-own-use`
+still matters here. A local reminder could conceal a gap for every adopter.
+
+Preserve the introductions when switching. A justified departure and
+a reason to reconsider a principle are different. A recurring exception
+can expose a bad scope. One counterexample can undermine the argument.
+For assumptions distinguish a necessary condition from a common case
+that influenced a design. Preserve these distinctions when reading a
+collection without opening the whole handbook.
+
+### Leads for the verification family
+
+Investigate distinguishes ordinary documented use, checking a
+consequential claim, reusing an earlier result and independent scrutiny.
+Record distinguishes testimony from inference and present reasons from
+original ones. Compare these with the use of reports and the design of
+tools returning incomplete answers before deciding the whole family.
+
+One incoming use needs particular care. In
+`design@knowledge-architect@owner-confirms-the-trusted-publisher`,
+the account describes a public field indicating whether a crate requires
+trusted publishing. It cannot confirm which publisher was configured.
+Preserve the two questions, the evidence available for each and the
+remaining dependence on owner confirmation. The neighbouring remote tag
+lookup can directly answer whether the tag is listed. Simply replacing
+both appeals to `principle@verify-claims-before-reliance` with a pointer
+to Investigate would hide the difference. This reads the recorded
+argument. Recheck external behaviour when revisiting release practice.

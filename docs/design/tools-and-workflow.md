@@ -293,7 +293,7 @@ Changes to the intended audience and conditions of support need the owner's
 direction. A new means of meeting an existing requirement can be decided on
 technical grounds.
 
-### What can an agent overlook when a task becomes easier? `##attention-after-automation`
+### What can an agent overlook when using a tool or method? `##attention-after-automation`
 
 #### A tool can do exactly what it promises
 
@@ -310,6 +310,21 @@ claims the project owes a particular feature. We encountered the
 mistaken inference in `design@methodology@maintaining-affected-knowledge`.
 The example illustrates what an automatic rename could hide. It
 also occurred without such a tool.
+
+#### What if there was no previous procedure?
+
+A new capability can give an agent its first understanding of the
+task. Start from the question the agent wants answered. A tool can
+collect the references it recognises and group them by subject.
+An agent investigating the impact of a change could reasonably
+read an empty list as evidence that nobody depends on the claim.
+A contributor may have relied on it without writing a citation.
+
+Providing the lookup saves each contributor from having to learn
+how to find every recognised spelling. Keep that benefit. Identify
+the scope of the answer where the agent receives it and help the
+agent investigate uses outside that scope. Asking the agent to
+confirm that it considered every use would add little evidence.
 
 #### What should survive simplification?
 

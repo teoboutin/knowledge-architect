@@ -1,15 +1,15 @@
 ---
 kind: question
 ---
-# A plan item named as a plain `#<id>`, inside its plan or outside it, is read by no check
+# Should we flag a hash followed by a plan item's slug inside its plan?
 
-Planning guidance prescribes a plain `#<id>` to name a plan item from outside its plan, and the
-design guidance's discussion uses the same form. No check reads that form, plain or in backticks.
-So a `#<id>` is never checked: inside a plan document, where the checked item form exists, it
-leaves the item "referenced by nothing"; outside, a wrong slug passes every gate, and a name that
-should follow a thread to the head its harvest writes goes stale silently.
+Plan teaches the checked form `item@<id>@<slug>`. A writer can still
+use a plain or backticked `#<slug>` and expect the same result.
+In a fresh project with one named plan heading, both spellings
+passed checks together and the item had no incoming references.
+Adding the checked citation inside that plan made the use visible.
 
-## Context
+## Evidence from the earlier workflow
 
 Instances seen, in four retrospectives of two projects:
 
@@ -35,7 +35,7 @@ Instances seen, in four retrospectives of two projects:
   review before the merge read", on main, holds its last tree. C2 of
   2026-11-22-knowledge-architect-owner-rulings-and-title-rules-klarch-workflow.
 
-The forms and checks as they stand:
+The following describes the earlier guidance and checks at the time of the reports.
 
 - planning guidance: "From anywhere else, a commit message and a
   design head included, the plan is cited whole, and an item is named in plain text with a hash
@@ -52,6 +52,8 @@ The forms and checks as they stand:
 
 The suspected mechanism, in one sentence: the one form the workflow prescribes for an item outside
 its plan is the one form the checker never reads, so its correctness rests on reviewers reading.
+
+## What remains open
 
 Plans can now cite one another's items under `design@model@plan-item-scope`.
 The historical concern remains for a reader outside the plans.
@@ -83,12 +85,11 @@ takes for a reference. The discussion this entry asks for weighs it beside the f
 
 ## Why it matters
 
-A wrong or stale item name in a commit message or a design head is a pointer nobody revisits,
-against `principle@purpose-of-structure-and-citations`.
-`design@model@at-span-candidate-rule` describes the silence of a backticked span meant as a
-reference, and leaves out the backticked `#<id>`, whose silence
-`design@check@hash-slug-span-read-by-no-lint` decides. A finding on a plain `#<id>` changes that
-head.
+A reverse lookup can miss a passage that depends on a plan item.
+Even if the spelling matches a known slug, a project may be discussing
+some other notation. Compare the cost of missing the use with that of
+asking authors to rewrite unrelated text. See
+`design@knowledge@explicit-knowledge`.
 
 ## Possible resolution
 
