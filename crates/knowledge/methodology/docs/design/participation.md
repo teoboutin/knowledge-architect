@@ -151,3 +151,49 @@ number can locate an exchange without naming a new concept, and a
 useful concept can improve a discussion without becoming a type.
 Naming every topic obscures the difference between open questions,
 settled choices and different approaches to the same problem.
+
+### How far should a technical discussion reach? `##technical-understanding`
+
+#### An interface can promise more than the implementation can know
+
+A caller who lost an answer may ask to retry. Whether that means
+retrieving a stored answer or paying for another operation depends on
+what survives an interruption and what the caller can identify. An
+owner choosing a retry command in isolation could miss that distinction.
+An implementer discovering it later could silently decide who bears
+the cost of uncertainty.
+
+Follow an ordinary use and vary a consequential condition together.
+Tracing who knows what at each step exposes both the missing evidence
+and the point where a different interface could improve the design.
+Use the same case to discuss how the implementation will be checked.
+A test of a retry decision can supply a simulated observation that
+the real system has no way to make.
+
+The depth that serves `goal@owner-participation-in-design` varies.
+For a scientific computation a practical approximation can change
+the interpretation of the result. The owner may need to understand
+the algorithm and the evidence of fidelity without reading each
+function. A fixed inventory of implementation details would spend
+discussion time regardless of what the owner needs to judge.
+
+#### An example can be the only expression of a commitment
+
+A command invocation can show an agreed public spelling alongside
+an arbitrary identifier. Treating every detail as binding can make
+an implementer distort the solution to fit a mistaken sketch. Treating
+the whole example as illustrative can leave two implementers free
+to produce incompatible commands.
+
+For example, in the worktree pool planning retrospective of 5 December
+2026 (W2), the session reported that a reader trying to implement the
+plan identified eleven gaps. The command properties had been discussed
+but the flags and output remained illustrations. The owner endorsed
+stating agreed interfaces explicitly in the design.
+
+State the consequential properties beside the example while participants
+can clarify them. Carry that distinction into the plan. A reader can
+then correct incidental details and recognise when a discovery instead
+calls the agreement into question. An unmarked example alone cannot
+settle the matter. Recover the agreement and check caller expectations.
+Even a new command without callers may already have an agreed interface.

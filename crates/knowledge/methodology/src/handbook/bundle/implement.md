@@ -8,9 +8,15 @@ choose the work. They need no written answer for every edit.
 
 ## Adapt the design to the real code
 
+%% See `design@methodology@technical-understanding`.
 Distinguish owner intent, the chosen design and its reasons, suggested
 implementation and examples. Verify a snippet before relying on it.
-Adapt a mistaken example while preserving intent. If a premise fails or
+Correct incidental details while preserving agreed properties. If
+an example is the only place a flag appears, check the discussion and
+caller expectations before changing its spelling. If the distinction
+matters and the agreement remains unclear, ask the owner.
+
+If a premise fails or
 materially different solutions emerge, return to [design](handbook:methods/design.md)
 for the affected choice. Keep independent work moving.
 

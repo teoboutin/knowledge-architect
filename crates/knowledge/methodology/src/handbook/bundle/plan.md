@@ -77,8 +77,15 @@ integration would require temporary compatibility work throughout a
 refactor, keep a longer branch with focused verification and review along
 the way. Explain intermediate inconsistencies, what each checkpoint
 establishes and what remains to check together. Leave room to decide later
-steps after an experiment. A working example in the plan is illustrative.
-Verify it against the real code before relying on it.
+steps after an experiment.
+
+%% See `design@methodology@technical-understanding`.
+When an example carries an agreed choice, spell out what the implementer
+must preserve and what can vary. For instance, a command may promise
+an exact flag spelling while the sample output merely illustrates the
+information to return. If scripts will parse an agreed output format,
+state the fields and their meaning explicitly. Check examples against
+the real code before relying on them.
 
 ## Examine the plan while it can change
 

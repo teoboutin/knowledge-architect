@@ -144,7 +144,32 @@ audiences. These are possible readings, not observations of Ventus
 users. Design now asks about the intended readers and explicitly
 checks broad goal wording against the interface.
 
-### Connect use and implementation while both can move
+### Q1121–1124 · Connect use and implementation while both can move
+
+Agreed to distinguish behaviour, public interfaces, architecture,
+implementation details and illustrations. Teach the operation and
+failure walkthrough and keep the table on owner understanding in the
+method. See `design@methodology@technical-understanding`. Next examine
+how a reader can actually arrive at a useful separation of responsibilities.
+
+The worktree-pool-spec retrospective of 5 December 2026, W2, gives
+a reason to qualify the example advice in planning too. The cold
+reader found eleven open points after the command properties were
+settled. Treating the snippets as illustrative left even interface
+choices for a later round. See the intake analysis under docs/retrospective-reports
+at the parent of 1c59b37d8. The owner endorsed distinguishing agreed
+interfaces from code sketches. The v0.12.0 planning skill explicitly
+taught that distinction.
+
+The [independent instructions review](material/design/technical-understanding.md)
+of the first Q1121–1124 draft found that a new interface can already
+be settled even if nobody calls it yet. Restored that qualification,
+the handoff advice about unresolved choices and the cue for an
+implementer facing an ambiguous example. Check the real backend can
+supply the evidence the design assumes. The owner questioned the
+placement of the two-implementer exercise. Use it while developing the
+proposal, where a disagreement about identifiers can improve the design.
+The review examined the earlier wording and had no transcript.
 
 Q26 gives a reason to do this early. A plan can settle the visible
 behaviour while leaving an implementer to choose a representation and
@@ -330,6 +355,8 @@ Keep the technique without creating a register entry for every cause.
 - D2. When does naming a distinction improve technical work? Try
   the variance case beside the existing terms in the Ventus account.
   Is the lesson different when recovering a user's vocabulary?
+- D2 continued. How can we separate the decision from the effect
+  without losing information the caller needs?
 - D3. What needs a recurring summary? I would surface changes affecting
   the present question and revisit the whole at dependency changes.
   The live document should let the owner find the rest on demand.
