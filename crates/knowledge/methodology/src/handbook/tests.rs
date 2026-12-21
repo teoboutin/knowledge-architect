@@ -147,3 +147,50 @@ fn invalid_inputs_never_yield_a_partial_edition() {
         assert!(assemble(&bundle(), &local, "k", "sample  .\n").is_err());
     }
 }
+
+#[test]
+fn only_explicit_procedures_cross_fragment_scopes() {
+    let mut shared = bundle();
+    shared
+        .get_mut(CONFIG)
+        .unwrap()
+        .push_str("\n[replaceable]\nmerge = 'merge.md'\nstart = 'start.md'\n");
+    shared.insert("merge.md".into(), "Local merge".into());
+    shared.insert("start.md".into(), "Start here".into());
+    shared.insert(
+        "plan.md".into(),
+        "{{fragment:start}}\n{{fragment:merge}}\n{{fragment:why}}".into(),
+    );
+    let mut local = project();
+    let plan = PathBuf::from(format!("{ROOT}/methods/plan.md"));
+    let render =
+        |sources: &Sources| assemble(&shared, sources, "k", "").map(|pages| pages[&plan].clone());
+    assert!(render(&local).unwrap().contains("Local merge"));
+    local
+        .get_mut(CONFIG)
+        .unwrap()
+        .push_str("\n[replace]\nmerge = 'host.md'\n");
+    local.insert(
+        "host.md".into(),
+        "%% local\nHost {{command}}\n{{fragment:why}}\n~~~\n{{fragment:example}}\n~~~".into(),
+    );
+    let text = render(&local).unwrap();
+    assert!(
+        text.contains("Start here\nHost k\nCheck [units](../references/project/units.md)."),
+        "{text}"
+    );
+    assert!(text.contains("{{fragment:example}}") && text.contains("A reader needs"));
+    assert!(!text.contains("Local merge") && !text.contains("%%"));
+    for (source, why) in [
+        ("%% empty", "empty guidance"),
+        ("{{fragment:start}}", "missing fragment"),
+    ] {
+        local.insert("host.md".into(), source.into());
+        assert!(render(&local).unwrap_err().contains(why));
+    }
+    local.insert("host.md".into(), "Hosted".into());
+    local.get_mut(CONFIG).unwrap().push_str("why = 'host.md'\n");
+    assert!(render(&local)
+        .unwrap_err()
+        .contains("why is not a replaceable"));
+}

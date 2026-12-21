@@ -92,3 +92,39 @@ fragment reference on its own line. Fenced examples remain literal.
 Run `{{command}} generate` and inspect the differences. For a partial commit,
 stage the source changes and run `{{command}} generate --staged`. If generation
 fails, fix the named source before relying on the published edition.
+
+## Replace a contribution procedure
+
+Use an addition for an extra check. Use a replacement when following
+the standard procedure would already be a mistake. For example, a
+project that integrates through a host must avoid advancing local main
+before the host accepts the contribution.
+
+| Name | Where it appears | What to provide |
+| --- | --- | --- |
+| concurrent-work | AGENTS.md before the first edit | Explain where to work, how to start or resume a task and how another session can use the principal checkout independently. |
+| integration | [Contribute](handbook:methods/contribute.md) before final review | Identify the receiving branch, checks and review conditions, how to integrate the verified result and how to confirm success before cleanup. |
+
+These are the two procedures the bundle exposes. Replace either one
+in full. For example, keep linked worktrees and change integration
+by adding this table to .knowledge-architect/handbook-src/methodology.toml.
+
+```toml
+[replace]
+integration = "integration.md"
+```
+
+Write integration.md beside the catalog. For a hosted project, explain
+how to check the branch against the host's current base, identify the
+checks for the reviewed revision and confirm what landed if the host
+rewrites commits. State who may merge and what to do if the base moves.
+
+Use project fragments, comments and handbook links as in other sources.
+The replacement takes the place of the default procedure. Shared
+responsibilities remain in the page and project additions still follow.
+
+Regenerate and read both AGENTS.md and Contribute. Try a second
+contributor arriving while the first is preparing to merge. Can both
+follow the instructions without interfering? On upgrades compare the
+new defaults in a fresh example project with your replacements. You
+maintain the text you replaced, including any improvements you adopt.

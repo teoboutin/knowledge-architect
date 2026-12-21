@@ -14,7 +14,7 @@ history was not already linear.
 
 ### The merge waits for the latest run of the required workflow on the head to succeed, not for the exit code of `gh pr checks` `##the-merge-waits-for-a-successful-run-on-the-head`
 
-The merge predicate of `path@agent-config@guide.md` checks that GitHub's head of the pull request is
+The merge predicate of `path@agent-config@handbook-src/integration.md` checks that GitHub's head of the pull request is
 the session's `HEAD`, and reads, in `gh pr view --json statusCheckRollup`, the check named `check`
 of the workflow `path@knowledge-architect@.github/workflows/ci.yml` on that head, the context the
 ruleset requires, whose conclusion must be `SUCCESS`. GitHub's required status checks read the
@@ -49,6 +49,22 @@ into one, and a merge commit breaks the linear history that
 `design@knowledge-architect@main-is-guarded-by-a-ruleset` requires. A fast-forward
 pushed from a checkout is a direct push, which that ruleset refuses, and GitHub offers no fast-forward merge
 method.
+
+#### How can the next task start from what landed?
+
+GitHub advances its branch independently of our principal checkout.
+A linked worktree starting from local main can miss changes to code,
+records and instructions. Refresh the principal checkout after a merge
+and before starting a new task, since someone else may have merged in
+the meantime. A rebase before final review would catch up too late to
+inform the investigation.
+
+Rewritten commits can prevent Git recognising the feature branch as
+merged. Before retiring it, compare its tip with the head GitHub
+actually merged and locate the resulting merge revision on main.
+The branch name alone cannot tell us whether someone added further
+work. Keep these checks with the hosted procedure in
+`path@agent-config@handbook-src/integration.md`.
 
 **Relies on:**
 
@@ -194,7 +210,7 @@ a scheduled run fails, its runner time being free in a public repository.
 activity types, `opened`, `synchronize` and `reopened`, per `path@knowledge-architect@docs/grounding/github-actions.md`, and hold no
 condition on the draft flag. A
 branch's pull request is opened once the branch is rebased and its review's repairs are pushed, per
-`path@agent-config@guide.md`, so a run judges the work as it reaches main, never a state in the middle
+`path@agent-config@handbook-src/integration.md`, so a run judges the work as it reaches main, never a state in the middle
 of the work, whose verdict has little value and is one more thing an agent watches. A pull request
 opened as a draft is checked like any other. A session runs every gate of
 `design@xtask@gates-list-primary-home` before the merge, `cargo --locked x gates --merge-ready`, so what CI
@@ -228,7 +244,7 @@ After the pull request is opened, and after each push to it, a session waits unt
 the pull request is `git rev-parse HEAD` and the pull request reports the check `check` of
 `path@knowledge-architect@.github/workflows/ci.yml` on it, then follows that check's run with
 `gh run watch <run id> --exit-status`, the run id read from the check's address, as
-`path@agent-config@guide.md` point 4 shows; the run of that workflow is the merge's verdict, per
+`path@agent-config@handbook-src/integration.md` shows; the run of that workflow is the merge's verdict, per
 `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`. Right after a push,
 the branch's latest run is the previous head's, so the nearest rival, a watch of the branch's latest
 run, follows a run of another commit. The rival lookup of the head's run,
@@ -254,7 +270,7 @@ the verdict is then the run's own, read with `gh run view --exit-status`, which 
 
 Once a pull request is merged, the session reads the conclusion of the latest run of
 `path@knowledge-architect@.github/workflows/platforms.yml` on its last head, as
-`path@agent-config@guide.md` point 5 shows. On main, only the runs of
+`path@agent-config@handbook-src/integration.md` shows. On main, only the runs of
 `design@knowledge-architect@weekly-cache-fill-on-main` run Windows and macOS, up to a week apart, so
 that read is the only one that ties a failure of those systems to the pull request that caused it
 before a release. A failure gets a fix branch, which repairs the code or the test

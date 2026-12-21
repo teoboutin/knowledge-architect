@@ -3,6 +3,7 @@
 ## Methods
 
 - [author](methods/author.md) — Use when proposing, writing or reviewing agent instructions, including additions, worker briefs and changes arising from audits or retrospectives.
+- [contribute](methods/contribute.md) — Use when preparing a contribution for independent review or integration.
 - [design](methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
 - [implement](methods/implement.md) — Use when making and verifying changes to code or documentation.
 - [investigate](methods/investigate.md) — Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change.

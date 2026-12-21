@@ -144,8 +144,16 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
 
 1. **The branch's commits and its changelog.**
 
+- GitHub's rebase merge gives main the branch's commits with the same trees and messages, and new
+  SHAs, **except a commit that changes no file, which it drops**:
+  a record carried by a message alone rides on a commit that changes a file. So **neither a commit message nor a document cites the
+  SHA of a commit of its own branch**: name that commit by its subject. A SHA already on main may
+  be cited. `cargo klarch commits` refuses such a citation, per
+  `design@check@branch-shas-are-refused`. Its homes are
+  `design@knowledge-architect@no-branch-sha-is-cited` and
+  `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`.
 - Once it holds a first commit, the branch is pushed, `git push -u origin <branch>`, and has no
-  pull request until its work is ready, at point 4, per `design@knowledge-architect@ci-trigger-shape`.
+  pull request until its work is ready, as described in Contribute, per `design@knowledge-architect@ci-trigger-shape`.
   A history edit of the branch then drops no pushed commit, the loss
   `design@knowledge-architect@no-operation-loses-content` names: origin holds the last pushed head
   until the edited branch is force-pushed over it. A branch pushed only once its work is ready keeps
@@ -209,7 +217,7 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
 
 3. **The branch is rebased on main before review and merge**, so the tree the review reads is the
    tree that lands: rebased only at the merge, every line the rebase changes is read again, as a
-   repair, per the merge predicate of point 5. GitHub's ruleset refuses to merge a pull request whose
+   repair, per the merge predicate in Contribute. GitHub's ruleset refuses to merge a pull request whose
    branch is behind main, per `design@knowledge-architect@main-is-guarded-by-a-ruleset`; the local
    check below finds it earlier.
 
@@ -237,79 +245,8 @@ conflict and is staged, `git commit -q --cleanup=verbatim -C REBASE_HEAD`, then
 plain `--continue` deletes every line of the message opening with `#`. The range-diff's
 `@@ Commit message` hunks then show no change for any commit the rebase carried.
 
-4. **Work is reviewed before any merge to main.**
-
-- Obtain independent scrutiny of the branch before merging. Ask independent readers
-  directly or use the managed review operation. Choose coverage according to the
-  consequences. A single reader checking an issue against its source can be enough.
-- Verify findings against their sources. Check repairs and any new risks they introduce.
-  Use point 2 to append or fold repairs so each commit passes.
-- Once the branch is ready, proceed through point 5 without asking again. Wait if the
-  owner asked to see the result first or if a question put to them remains open.
-  This standing permission to integrate does not authorize publication.
-- Once the branch is rebased and the repairs are pushed, open its pull request, not as a draft,
-  with its title and body given so that no prompt waits: `gh pr create --fill`, or
-  `gh pr create --title <title> --body <body>`, per `design@knowledge-architect@ci-trigger-shape`.
-  That starts CI, and every later push to it re-runs it.
-- **After the pull request is opened, and after each push to it, wait for CI with the watch of the
-  head's run**, never of the branch's latest run, per `design@knowledge-architect@watch-the-head-run`,
-  run as one background command, which re-invokes the session when it exits. It reads the run from
-  the pull request's check `check` once GitHub's head of the pull request is `HEAD`; it exits 3
-  while the pull request conflicts with main, on which GitHub starts no run, and runs the watch
-  again while a watch ends on an error of `gh` before its run completes:
-
-```sh
-until id=$(gh pr view --json headRefOid,statusCheckRollup -q "select(.headRefOid == \"$(git rev-parse HEAD)\") | .statusCheckRollup[] | select(.workflowName == \"ci\" and .name == \"check\") | .detailsUrl | capture(\"/runs/(?<id>[0-9]+)/\").id") && [ -n "$id" ]; do [ "$(gh pr view --json mergeable -q .mergeable)" != CONFLICTING ] || { echo "the pull request conflicts with main: rebase, per point 3"; exit 3; }; sleep 10; done; until gh run watch "$id" --exit-status; do [ "$(gh run view "$id" --json status -q .status)" != completed ] || { gh run view "$id" --exit-status > /dev/null; exit; }; sleep 10; done
-```
-
-5. **When CI passed on the current head, merge the pull request through GitHub.** main accepts
-   no direct push, per `design@knowledge-architect@main-is-guarded-by-a-ruleset`, and takes a rebase
-   merge, per `design@knowledge-architect@rebase-merge-alone`: a ruleset requires a pull request whose branch is up to date with main and
-   whose CI check passed, and a linear history. The merge predicate:
-
-```sh
-git fetch origin main
-git merge-base --is-ancestor origin/main HEAD    # still true, or go back to point 3; a line the
-                                                 # branch adds or removes that the rebase changed,
-                                                 # as `range-diff` shows, is reviewed as a repair is,
-                                                 # under review guidance
-gh pr view <branch> --json headRefOid             # equal to `git rev-parse HEAD`
-gh pr view <branch> --json statusCheckRollup -q '.statusCheckRollup[] | select(.workflowName == "ci" and .name == "check") | .conclusion'
-                                                 # SUCCESS: the check `check` of the latest run of
-                                                 # ci.yml on that head
-gh pr merge <branch> --rebase                    # no `--delete-branch`: the exit deletes the local
-                                                 # branch, and what `gh` does in a feature worktree
-                                                 # while the main checkout holds main is unmeasured
-```
-
-After confirming the merge, check for uncommitted changes and local files worth keeping.
-Return to the principal checkout. Remove the finished feature worktree with
-`git worktree remove <path>` only when clean. Delete the merged remote branch with
-`git push origin --delete <branch>`.
-
-- The check `check` of the pull request's head is read, rather than `gh run list --commit`, which
-  can list no run for minutes after the run exists, the exit code of `gh pr checks`, or any run of
-  another workflow, per `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`:
-  a run of `platforms.yml` is no merge verdict.
-- **After the merge, read the run of `platforms.yml` on the pull request's last head, once it has
-  finished**, per `design@knowledge-architect@post-merge-platform-read`, read whole. The command,
-  run as one background command, reads the checks of the merged pull request's last head itself,
-  waits until `platforms.yml` reports a check and each reports `COMPLETED`, its test computed in
-  the query with no pipe, then prints them:
-  `until n=$(gh pr view <number> --json statusCheckRollup -q '[.statusCheckRollup[] | select(.workflowName == "platforms")] | if length == 0 then 1 else map(select(.status != "COMPLETED")) | length end') && [ "$n" = 0 ]; do sleep 30; done; gh pr view <number> --json statusCheckRollup -q '.statusCheckRollup[] | select(.workflowName == "platforms") | [.name, .status, .conclusion] | @tsv'`.
-- GitHub's rebase merge gives main the branch's commits with the same trees and messages, and new
-  SHAs, **except a commit that changes no file, which it drops**:
-  a record carried by a message alone rides on a commit that changes a file. So **neither a commit message nor a document cites the
-  SHA of a commit of its own branch**: name that commit by its subject. A SHA already on main may
-  be cited. `cargo klarch commits` refuses such a citation, per
-  `design@check@branch-shas-are-refused`. Its homes are
-  `design@knowledge-architect@no-branch-sha-is-cited` and
-  `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file`.
-- A merge to main publishes nothing. A release is a separate procedure, per
-  `design@knowledge-architect@publish-after-merge`.
-- **A merge that adds a published crate, or removes one whose only version on crates.io is its
-  placeholder, is followed by the owner's publish, or deletion, of that placeholder**, as
-  the placeholder procedure in `path@agent-config@release.md` says: tell the owner once the merge has landed.
+For final review, the pull request, CI, merge and cleanup, follow
+the Contribute method in the handbook.
 
 ## Release status
 

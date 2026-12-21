@@ -98,16 +98,19 @@ what you have learned.
 | Guidance | Choose techniques that suit the work. A reviewer might try to reproduce a suspected defect. |
 | Capability | Choose a tool when it helps. If you use it, follow its operating conditions. |
 
-## Before starting concurrent work
+## Before editing
 
-If this project integrates changes by advancing local main, use one
-shared principal checkout. Give each concurrent session a separate
-feature worktree linked to it. Take turns integrating changes on main.
+Keep the principal checkout available for other sessions. Each task
+needs its own working files, index and branch.
 
-**Local integration is safe only while everyone shares that checkout.**
-A second clone has its own main, even on the same machine. If development
-will proceed concurrently from different principal checkouts, agree on
-a shared integration procedure with the owner before starting.
+%% See `design@methodology@procedure-replacement`.
+{{fragment:concurrent-work}}
+
+**If this project integrates changes locally**, concurrent development
+is safe only when everyone shares one principal checkout and its linked
+worktrees. Independent clones have independent branches, even on the
+same machine. Agree on a shared integration point with the owner before
+starting concurrent development across clones.
 
 ## Essential responsibilities across activities
 

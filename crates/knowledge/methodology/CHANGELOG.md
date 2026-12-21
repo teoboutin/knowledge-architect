@@ -13,6 +13,13 @@ Versions with no category and no class: 0.1.0.
   purposes. The generated introduction shows where to look for shared
   knowledge.
 
+- New features, minor: Use the Contribute method before final review
+  and integration. The defaults use feature worktrees and local main.
+  Replace either procedure in the project handbook catalog with
+  `[replace]` and the key `concurrent-work` or `integration`. See the
+  handbook maintenance reference for an example. Projects merging on a
+  host should replace local integration before adopting this edition.
+
 - Workflow, minor: The introduction and setup reference explain when
   local integration is safe. Concurrent contributors need one principal
   checkout with linked worktrees or a shared integration point agreed
