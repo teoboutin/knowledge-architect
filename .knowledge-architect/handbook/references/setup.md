@@ -19,6 +19,9 @@ with `cargo klarch migration registers`. Update links and repeat with
 changes. Use `cargo klarch show register@plans@plan` to list plans and
 `cargo klarch issues` to find issues.
 
+When adopting the workflow, use [the handbook author’s guide](../references/handbook.md)
+to decide which local knowledge a newcomer needs in AGENTS.md.
+
 ## Describe the project layout
 
 Give each component and location a one-line purpose that helps a

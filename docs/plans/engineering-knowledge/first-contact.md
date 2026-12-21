@@ -305,3 +305,47 @@ needs with what a contributor proposing a change needs.
 
 For later grouping ideas see
 `issue@knowledge-architect@shared-knowledge-of-git-and-agent-operations`.
+
+### A trial opening for adopting projects
+
+Q902–905 settle the five aspects of familiarity, the separate local and
+shared introductions, early vocabulary and citation reading, and the
+limits of mechanical checking. See `design@knowledge@contributor-familiarity`. Try
+the following shared passage after the project's own introduction.
+
+> **Why this project uses knowledge-architect**
+>
+> The developers of knowledge-architect have observed a recurring
+> problem in projects developed over many agent sessions.
+> Each change can make sense in isolation,
+> yet over time the project stops meeting needs that earlier contributors
+> took care to satisfy.
+>
+> Imagine finding a conversion that looks redundant. Every current
+> writer already produces the new format. Removing the conversion
+> simplifies the reader and all the tests pass. Then a user tries to
+> open a file saved ten years ago.
+>
+> The team may have promised that those files would remain readable.
+> The agent starting today's session wasn't there for that discussion.
+> Even the owner may have forgotten which part of the code keeps the
+> promise.
+>
+> This project uses knowledge-architect to carry that understanding
+> from one contribution to the next. The **project record** is where
+> contributors explain commitments like this one and how the software
+> meets them. The **handbook** teaches ways to find those commitments,
+> question whether they still apply and preserve what you learn for
+> the next contributor.
+
+Attribute the observation to the developers of knowledge-architect so
+that the introduction makes no claim about the history of the adopting
+project. Try carrying this example through the explanation of what a
+citation and a check can establish. The format promise is illustrative.
+
+Use `klarch show register@goal` for a real lookup. It displays the
+project’s current goal citations and has a stable invocation. Selecting
+the first goal during generation would change the example when goals
+move and require a fallback when a project has no goals yet.
+A goal has a shorter citation than a component's design subject.
+Show both shapes before relying on a reader to recognise the difference.

@@ -6,6 +6,37 @@ user or the reason an attractive alternative failed. Even the owner may
 forget these details between visits. Use the project record to recover
 that knowledge and preserve what future contributors will need.
 
+%% See `design@knowledge@contributor-familiarity`.
+## Reading the project record
+
+A **register** collects one kind of knowledge. A **citation** gives you
+a way to find an entry or a whole register.
+
+To see what the owners want the project to achieve, run
+`{{command}} show register@goal`. This lists the recorded goals with
+their titles, citations and source locations. A new project may have
+no goals recorded yet.
+
+To read an entry, pass its citation to `{{command}} show`. You can
+also open the source file directly.
+
+| Citation form | How to read it |
+| --- | --- |
+| `goal@<id>` | The goal with this identifier. Goals belong to the whole project. |
+| `design@<component>@<id>` | The design subject with this identifier in the named component. Look up the component in the project map below. |
+
+A component groups work with its own design and issues. The component
+name in a citation is an **anchor**. Other named locations can also
+serve as anchors for the registers they carry.
+
+`{{command}} check` checks the structure of the record and whether
+recognised citations resolve. A citation can resolve even when the
+conclusion drawn from it is wrong. If a comment cites a compatibility
+policy to justify dropping an old format, read the policy and check
+whether its conditions for ending support are met.
+
+## Before changing the project
+
 %% See `design@methodology@recognise-design-work` for the trigger.
 %% Keep repairs explicit. A reviewer can identify a defect without settling the design of its remedy.
 Read the investigation, design and recording methods below before any

@@ -5,6 +5,36 @@ user or the reason an attractive alternative failed. Even the owner may
 forget these details between visits. Use the project record to recover
 that knowledge and preserve what future contributors will need.
 
+## Reading the project record
+
+A **register** collects one kind of knowledge. A **citation** gives you
+a way to find an entry or a whole register.
+
+To see what the owners want the project to achieve, run
+`cargo klarch show register@goal`. This lists the recorded goals with
+their titles, citations and source locations. A new project may have
+no goals recorded yet.
+
+To read an entry, pass its citation to `cargo klarch show`. You can
+also open the source file directly.
+
+| Citation form | How to read it |
+| --- | --- |
+| `goal@<id>` | The goal with this identifier. Goals belong to the whole project. |
+| `design@<component>@<id>` | The design subject with this identifier in the named component. Look up the component in the project map below. |
+
+A component groups work with its own design and issues. The component
+name in a citation is an **anchor**. Other named locations can also
+serve as anchors for the registers they carry.
+
+`cargo klarch check` checks the structure of the record and whether
+recognised citations resolve. A citation can resolve even when the
+conclusion drawn from it is wrong. If a comment cites a compatibility
+policy to justify dropping an old format, read the policy and check
+whether its conditions for ending support are met.
+
+## Before changing the project
+
 Read the investigation, design and recording methods below before any
 change, including documentation edits and repairs during review. Use
 them also when asked whether an existing design fits its purpose, even
@@ -113,7 +143,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 - [architecture](.knowledge-architect/handbook/references/architecture.md) — Design representations, pure operations, effects and consumer interfaces
 - [audit](.knowledge-architect/handbook/references/audit.md) — Examine existing knowledge and recurring problems across changes
 - [foundations](.knowledge-architect/handbook/references/foundations.md) — Establish or reconsider goals, principles and operating assumptions
-- [handbook](.knowledge-architect/handbook/references/handbook.md) — Use when editing handbook sources, configuring additions or publishing an edition.
+- [handbook](.knowledge-architect/handbook/references/handbook.md) — Use when deciding what a newcomer needs in AGENTS.md, editing handbook sources, configuring additions or publishing an edition.
 - [oracles](.knowledge-architect/handbook/references/oracles.md) — Choose comparisons, test the checks and investigate surviving mutations
 - [prose](.knowledge-architect/handbook/references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
 - [retrospective](.knowledge-architect/handbook/references/retrospective.md) — Learn from real work and assess earlier reports
