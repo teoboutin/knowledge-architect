@@ -123,14 +123,10 @@ The lint table of the root `path@knowledge-architect@Cargo.toml`, `[workspace.li
 `[workspace.lints.clippy]`, holds the lint on `unsafe` code, per
 `design@methodology@no-security-axis`, the documentation lints, and the lint that refuses
 `eprintln!`, per `design@knowledge-architect@stderr-written-with-its-error-ignored`. Every crate
-takes the table whole, with `[lints] workspace = true`, so `xtask`, which is never published, warns on the
-documentation lints too, and its public items are documented as a published crate's are: the session
-ranked documenting `xtask`'s public items below a second copy of every other lint of the table, which
-no goal ranks. One table is what every crate shares, so a lint the table gains reaches every
-crate. A table of `xtask`'s own, without `workspace = true`, which cargo accepts, would keep it out
-of the documentation lints, at the cost of a second copy of every other lint of the table,
-`unsafe_code`, which setup requires of every crate, among them, and of
-a lint the workspace's table gains later not reaching it unless that copy is edited too.
+takes the table whole with `[lints] workspace = true`. A separate
+table for the unpublished maintenance tool could omit the documentation
+lints. It would have to repeat our other choices, including the prohibition
+on unsafe code, and could miss later additions to the shared table.
 
 The nearest rival, a table of the documentation lints in the manifest of each crate that warns on
 them, whatever set of crates that is, would repeat every lint of the table in each such manifest,
@@ -140,28 +136,28 @@ Observed on cargo 1.98.0, and re-taken by a workspace whose one member declares
 `[lints] workspace = true` and, beside it, `[lints.rust] missing_docs = "warn"`: `cargo check` fails
 to load the member's manifest, with "cannot override `workspace.lints` in `lints`".
 
-### The documentation lints are on every crate, not on the crates the setup's ask covers alone `##documentation-lints-on-every-crate`
+### Why check documentation across the workspace? `##documentation-lints-on-every-crate`
 
-Setup requires documentation lints on consumer-facing crates and crates
-defining items they re-export, per
-`design@methodology@documentation-lints-asked-where-the-review-relies`.
-This repository applies them to every crate, including `xtask`, under
-`design@knowledge-architect@doc-lints-table`. A public item's doc comment states what a
-caller must respect, per development guidance, and an internal
-crate's public items have callers too: the crates of this workspace that depend on it, whose
-developers read that statement as an extension's author reads it on an item of the consumer
-interface, so the lints report each undocumented public item in every crate alike.
+#### Internal callers need contracts too
 
-The rival covers only crates serving consumers under
-`design@knowledge-architect@this-repository-s-consumer-interface` and those
-defining re-exported items. It leaves the public items of the
-other crates undocumented, and takes one of two placements: the workspace's table without the
-documentation lints and a table in each covered crate's manifest, the nearest rival of
-`design@knowledge-architect@doc-lints-table`, which cargo's refusal of a crate's `[lints]` that
-takes the workspace's table and adds lints of its own makes repeat every lint of the table there; or the workspace's table with them
-and, in each crate the ask does not cover, a table of its own without them and without
-`workspace = true`, the shape `design@knowledge-architect@doc-lints-table` weighs for `xtask`, with the costs it names
-there borne in each such crate.
+We enable documentation lints for every crate. For libraries, a
+developer in another crate needs to know about
+errors and panics even if the operation has no external callers.
+A definition in an internal crate can also reach consumers through
+a re-export. See `design@methodology@documentation-lints-asked-where-the-review-relies`.
+
+#### Why include the maintenance tool?
+
+The maintenance tool has binary targets only. It inherits the checks
+to keep a single lint table. This gives no assurance that every public
+function has documentation. For example, a function marked `pub`
+inside a private module may still be inaccessible outside the crate.
+
+Limiting the checks to the consumer interface and its re-exported
+definitions would leave gaps for internal callers. It would also
+require separate lint tables that could drift as shared policy changes.
+This workspace chooses the broader coverage. Adopting projects decide
+their own lint policy.
 
 **Relies on:**
 

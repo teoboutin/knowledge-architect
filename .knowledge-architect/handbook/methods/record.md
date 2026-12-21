@@ -28,6 +28,12 @@ instructions, try the example from the reader's starting directory.
 Check the published result when a generator or renderer intervenes.
 Run applicable project checks and verify repairs.
 
+For a changelog or migration note, compare with the last release.
+Check earlier supported versions and any unreleased builds people
+rely on. For a first release, find out what early users have. See
+[Implementation](../methods/implement.md) for deciding which
+transitions need support.
+
 Help a reviewer follow the change. For example, moving a chapter
 in one commit and changing its advice in the next can make a change
 of meaning easier to see.
