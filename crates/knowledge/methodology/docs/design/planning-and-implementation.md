@@ -39,6 +39,18 @@ reasons, limits, verification approach and discretion to proceed
 independently. A trial can help establish just enough to prepare that
 handoff. Choose according to what can still be learned together.
 
+An omitted choice can reflect deliberate room for an experiment or
+a gap that forces an implementer to decide policy. Explain why a
+consequential question can wait, who will decide it and what will
+settle it before work relies on the answer. Explaining every ordinary implementation freedom
+would bury those boundaries. A designer can judge readiness by describing
+the next undertaking to the person who will carry it out. Planning makes the dependencies and occasions
+for deciding visible to whoever will act.
+
+An implementer can have enough information even while the owner lacks
+the understanding needed to influence the result. Check that opportunity
+separately, as in `design@methodology@fork-choice-in-weak-form`.
+
 #### When can others rely on the result?
 
 Choose how to land the work while planning it. A reviewed plan can
