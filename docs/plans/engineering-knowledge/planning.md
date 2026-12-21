@@ -5,7 +5,7 @@ change what the document needs to explain. Sections 2 onward contain
 working proposals alongside earlier agreements identified by question
 number. Q1143–1146 cover trust in the working document. Q1147–1150
 distinguish reasons for dividing work. Q1151–1154 cover temporary
-behaviour. Next consider handoff and retirement.
+behaviour. Q1155–1158 cover handoff and resumption. Next consider retirement.
 
 ## 1. What could someone lose without a plan?
 
@@ -280,13 +280,23 @@ hand them over. They do not require new plan syntax.
 
 ## 4. What the old execution method protected
 
-Q346 puts execution decisions in the plan. I would widen the catalogue
-trigger for planning to include continuing planned work and put the
-following guidance there. In implementation, point to it when starting
-a planned change or when the base moves. The first draft proposed
-putting the passage in implementation. An independent reader pointed
-out that someone resuming a survey needs it too. Keeping it in planning
-also avoids growing a second general execution procedure.
+### Q1155–1158 · What remains trustworthy at handoff?
+
+We adopted the three questions below. Put commitments in the active
+plan, test consequential premises when relying on them and use evidence
+that still applies. This includes discoveries within the same session.
+See `design@methodology@plan-handoff`. The catalogue now directs
+contributors continuing planned work to Planning. A survey can need
+this just as much as code. Implementation shows how a change of
+interface can invalidate a premise. The history commands trial below
+examined the handoff. An [independent review](material/planning/handoff.md)
+tried resuming that work with the revised methods. It identified a
+missing cue for someone inheriting an incomplete handoff. We restored
+the route through linked evidence, the cold reader's question about
+judging success and the general scope of returning to design. We
+brought the porting constraints into the history plan itself. The
+reviewer saw working notes during the trial, so this gives us examples
+of omissions rather than an independent test of cold discovery.
 
 ### Three different failures at handoff
 
@@ -305,7 +315,7 @@ by additions. One problem can exist on the day of writing. The other
 can arise between writing and use. Neither elapsed time nor a commit
 count decides which facts need attention.
 
-### A passage to try at the point of use
+### Working draft after the first critique
 
 > Start with the outcome, commitments and reasons in the current plan.
 > Find project-specific instructions the plan still depends on, including
@@ -324,15 +334,14 @@ count decides which facts need attention.
 > Expand the investigation when the change crosses the boundary you
 > relied on. Tell anyone working from the old premise what changed.
 
-Try this on docs/plans/history-commands at the study revision. The checked
+At the study revision we examined docs/plans/history-commands. The checked
 README points to the remaining path rewrites. The preserved chapter
 invokes rules 3, 5 and 6. The older README under material/previous
 contains those rules alongside instructions for a retired workflow.
 A reader can follow every link and still have trouble separating the
-applicable porting constraints from obsolete mechanics. Before resuming
-that plan, lift current commitments and the reference revision into the
-active explanation. Check each against the present project. Leave the
-historical source available. No general decoder for obsolete plans is
+applicable porting constraints from obsolete mechanics. We lifted the commitments and reference revision
+into the active explanation. Check them against the present project
+when resuming. The historical source remains available. No general decoder for obsolete plans is
 needed. The roadmap already suggests this work as a methods trial.
 
 The independent reader found a specific trap. Rule 1 selects triocfd
@@ -350,9 +359,9 @@ from one that was already empty.
 In the preserved transcript, owner exchanges L993, L1014 and L1021
 explain the value of the original tests, the limits of using one
 project's history to judge another and the scope of the porting rules.
-These are transcript labels. The active README gives the commands and
-behaviour but leaves these constraints in historical material alongside
-retired execution instructions. We examined the handoff only. The
+These are transcript labels. Before the repair the active README gave
+the commands and behaviour but left these constraints in historical
+material alongside retired execution instructions. We examined the handoff only. The
 port itself and its assumptions about external tools remain unverified.
 
 At handoff say which consequential parts were last checked against
@@ -426,8 +435,6 @@ reasons to try this. They did not measure comparative savings.
 
 ### Discussion groups
 
-- P2. Try the handoff passage on the remaining history commands. What
-  should the implementer verify, and what should the author make explicit?
 - P3. On a long branch, which discrepancies and review boundaries need
   to remain visible? Beyond correcting the account
   of what was settled, what evidence would justify extra work at retirement?

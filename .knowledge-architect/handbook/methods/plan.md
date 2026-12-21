@@ -285,17 +285,66 @@ to that selection while you can still change the migration.
 Give the reader the proposed change before showing them the plan's
 list of consumers.
 
-For a substantial discussion, two independent readings answer different
-questions.
+A contributor could follow a clear plan, implement exactly what the
+owner intended and still break a consumer nobody knew about. Examine
+three different ways the plan could fail.
 
-| Reader | What to examine |
+| Risk | How to challenge the plan |
 | --- | --- |
-| Cold reader | With just the plan and project, can someone start the work, make the intended choices and judge the result? Keep this reading independent of the discussion. |
-| Transcript reader | Against the original discussion, what purpose, qualification, reason or unresolved choice was lost or overstated? |
+| Unusable | Ask a cold reader to try the next meaningful step with only the plan and project. Where must they guess at a consequential choice? How would they judge the result? |
+| Unfaithful | Give a transcript reader the discussion. Which reasons, commitments, qualifications or open questions did the plan lose or misrepresent? |
+| Technically unsound | Try a case where an important premise could fail. Can the proposed reader distinguish two old links that look identical but have different targets? |
+
+Keep the cold reading independent of the discussion. The same reader
+can also challenge a technical premise. Seek specialist help when
+the question needs it.
 
 Use [review](../methods/review.md) in proportion to the consequences.
 A plan can merge separately to support several branches or invite scrutiny
 before a costly change. It can also evolve with the implementation.
+
+## Hand work over and pick it up again
+
+Before handing over, try finding each consequential commitment from
+the active plan. Suppose the owner chose a particular version of an
+older tool as the reference for a port. Name that version, explain
+why its tests matter and say which adaptations need justification.
+Someone starting the port should be able to act without reconstructing
+that agreement from archived exchanges.
+
+### What does the next step depend on?
+
+Start with the intended outcome and the reasons for the chosen approach.
+Ask what has to be true for the next step to work. A survey might depend
+on a representative sample. A migration might depend on finding every
+reader of a file.
+
+Look at what the earlier investigation established. Has a new caller
+appeared, has someone already done part of the work or did a trial
+change what you know? Use evidence that still applies. Where a mistake
+would matter, try a case that could expose it. For example, take a file
+from the oldest supported version through the proposed migration.
+
+A trial in this session can overturn a premise. A long interruption
+alone gives little reason to repeat an investigation. Focus on the
+decisions that depend on the doubtful point.
+
+### What if the instructions have aged?
+
+When the active plan leaves a gap, follow its links. An archived
+proposal or report can point to an agreement missing from the handoff.
+Check what the owner settled and whether it still governs before
+bringing it into the active plan. The presence of an instruction in
+the archive alone gives it no authority.
+
+Separate the commitment from the procedure used at the time. A retired
+testing command can have a current equivalent. An agreement to compare
+the port with the original tests can still matter. If the scope of an
+agreement is unclear, look up the exchange that settled it.
+
+Correct the affected plan passages and alert anyone relying on them.
+Bring consequential changes of direction back to [design](../methods/design.md).
+Continue work that remains sound.
 
 ## Maintain direction and retire finished work
 

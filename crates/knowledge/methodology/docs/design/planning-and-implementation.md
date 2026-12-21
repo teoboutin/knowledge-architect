@@ -104,6 +104,41 @@ their target in a history edit. A separate retirement after review
 avoids that dependency. Check for unresolved commitments, reasons
 and observations that would otherwise leave with the plan.
 
+### What can a contributor trust at handoff? `##plan-handoff`
+
+#### A plan can be faithful and usable yet lead to a mistake
+
+A cold reader exposes missing knowledge by trying to proceed without
+the discussion. A transcript reader needs that discussion to detect
+a changed commitment. Both can miss a mistaken technical premise
+shared by everyone involved. Challenge that premise against the
+project too. This distinction concerns the questions to answer.
+A cold reader can also examine the technical case.
+
+The remaining history commands illustrate the risk of leaving
+commitments in supplementary material. The old porting instructions
+combined an owner agreement to learn from a particular implementation
+and its tests with procedures for a workflow we retired. Applying
+everything would revive obsolete machinery. Discarding everything
+would lose the benefit of the earlier investigation. The active plan
+should carry what still governs and why, with the original exchange
+available to resolve doubts.
+
+#### A premise can fail before the next session
+
+Earlier execution guidance called for an audit per slice. The division
+of work tells us little about when a consumer appears or a trial
+disproves an assumption. Repeating an audit at each division wastes
+effort on settled questions and can delay scrutiny of a new doubt.
+Use the next action to identify what must hold and challenge doubtful
+premises where an error would change the work.
+
+Planning covers picking up surveys and other work as well as code.
+Implementation points out where the actual interface can overturn
+the plan. Keeping the execution strategy in the plan itself, as in
+`design@methodology@execution-boundaries`, lets both use the same
+reasoning without another general execution procedure.
+
 ### Where should work divide? `##execution-boundaries`
 
 #### A useful review can come before a useful installation
