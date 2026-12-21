@@ -133,8 +133,8 @@ divisions in the record sometimes led to further splits during review.
 The review measurements in
 `grounding@methodology@workflow-probes` record seven disputes about
 whether an entry contained one decision. Other difficulties contributed
-to the review effort too. A later reader may need several of the answers at once, or approach one part
-of a broad discussion independently. Give that reader an address for
+to the review effort too. A later reader may need several of the
+answers at once, or approach one part of a broad discussion independently. Give that reader an address for
 the explanation they can use and landmarks for navigating its parts.
 
 The split of the Git file walk in “The head on git's walk is split
@@ -288,8 +288,9 @@ only need to accompany the work.
 
 ### When must a contributor know to look?
 
-In Thaum an implementation exposed a value to every viewer. The rule
-required that the value be trackable. The inference about visibility
+The Thaum finding in “Record two end-of-session findings” concerned
+an implementation exposing a life total to every viewer. The rule
+as reported there required the value to be trackable. The inference about visibility
 had gone unrecorded. A collection of interpretations can give projects
 a place to settle such readings independently of any one application.
 

@@ -176,7 +176,7 @@ and the reasons for preserving understanding in
 `design@knowledge@preserving-understanding`. The two areas now have
 separate entries in the project knowledge overview. The existing subjects
 on engineering explanations, grounding and custom registers moved with
-the comparison. Their arguments still need examination.
+the comparison. Q1304–1309 below revisit their arguments.
 
 Compare the [history investigation](material/recording/recovery/accounts-history.md)
 with the [transcript investigation](material/recording/recovery/accounts-transcript.md).
@@ -234,7 +234,7 @@ landing, while its evidence is still easy to find.
 
 ### Which question does each explanation answer?
 
-Discussion after Q1300–1303. Compare the three existing subjects in
+Q1304–1309. Compare the three existing subjects in
 `design-area@knowledge@project-knowledge/kinds-of-account` with Q102,
 Q879–882, Q980–998 and the two collections in
 [the foundations trial](recording-foundations.md).
@@ -279,9 +279,8 @@ would still hold if we chose a different example.
 In a temporary edit, declare direct reliance on that finding in the
 Transcript subject and show the subject again. The lookup adds the
 finding title, source and qualification “One installation with Codex
-CLI 0.177.4”. The checker passed. The trial was reverted. Consider
-keeping the declaration there and teaching the delivery consequence
-at the decision to mark reliance. The detailed grounding reference
+CLI 0.177.4”. The checker passed. We reverted the trial before discussing
+whether to keep the declaration and where to teach its effect. The detailed grounding reference
 already explains it to writers of evidence. A designer using an existing
 finding may have no reason to consult that reference.
 
@@ -312,7 +311,7 @@ as leads. Both refer to the record before the following corrections.
   about naming from an observation about transcript fields. Restored
   routes via `design@transcript@branch-sessions-by-git-branch-or-worktree`
   and `design@worktree-pool@feature-worktrees-under-the-common-directory`.
-  Decide whether to recover those parts in Harnesses. No present-day
+  Q1306 settled the recovery in Harnesses. No present-day
   behaviour was measured. The Git and History survey openings described
   the placement of their own measurements. Clarified those pointers
   without assuming they imposed a general rule.
@@ -330,6 +329,64 @@ as leads. Both refer to the record before the following corrections.
   a new anchor per topic. Use the existing file shape for entries with
   regular fields. Defer extending semantic declarations to custom
   subjects until there is an operation that needs their meaning.
+
+#### What should independent scrutiny catch?
+
+Q1304–1309 settled the three register boundaries. The owner raised
+two possible explanations for missing reliance. Earlier evidence may
+itself need repair, and neither the recording method nor the reviewer
+may have drawn enough attention to the consequences of using the model.
+The absence of declarations alone cannot distinguish these explanations.
+Check the finding, its qualifications and the argument itself during
+migration before deciding how they should be connected.
+
+At v0.12.0 the decision record reviewer explicitly examined placement,
+absence and splitting. The issue about citing items “where they bear”
+also describes things that reviewer could miss. Keep the specific duty
+to examine the structure against the recording method. Apply it in both
+directions. What information will a reader fail to discover? What will
+a declaration cause the reader to believe without grounds? See
+`design@methodology@review-axes`.
+
+The earlier trial is now a standing use. Opening
+`design@transcript@codex-history-source` delivers the single-installation
+qualification. A partition of Transcript design with bodies also
+distinguishes that premise from the historical Claude transcripts used
+by `design@transcript@branch-sessions-by-git-branch-or-worktree`.
+Opening `design@knowledge@grounding-subjects` brings neither condition
+as a premise. The example there illustrates the benefit of independent
+access to evidence. Keep that distinction when evaluating other uses.
+
+We recovered the documentation reading, main-session directory trials
+and branch observations in `grounding-area@harnesses@claude-worktrees`.
+This recovery preserves the scope of the older investigation. It does
+not measure today's harness. Follow the remaining leads on discovering
+custom collections when examining how newcomers find an explanation.
+
+#### Intermediate review of the first three areas
+
+Three Claude readers examined knowledge, delivered instructions and
+agreement with the owner through the initial register changes. The
+knowledge reviewer distinguished the placement tests used during
+pruning from the later admission rule. The transcript reviewer
+recovered the correction to the quick-fix census. See
+`grounding@methodology@record-pruning` and
+`design@knowledge@preserving-understanding`.
+
+Both the knowledge and instructions reviews questioned the evidence
+for permission prompts. Following a new declaration exposed a gap
+even though the citation resolved. Entering by a dedicated tool,
+changing directory in a shell and accessing files outside the checkout
+are different operations. We recovered the old entry and subagent
+observations, kept permission concerns qualified and brought the
+directory advice to the point of use. This experience cannot establish
+that the revised brief caused the findings.
+
+Keep the structural judgement available to a general reviewer examining
+record changes too. Ask whether the evidence itself supports reuse,
+including what a reader would learn from the titles alone. No count
+of tags measures this. When examining Finding an explanation, try
+reaching an uncited custom reading from an implementation task.
 
 ### Later divisions to try
 

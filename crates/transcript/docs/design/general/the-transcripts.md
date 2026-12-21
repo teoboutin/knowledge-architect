@@ -40,8 +40,8 @@ empty query. Refuse when neither source can be read.
 
 ## Read local Codex events for action evidence and child discovery `subject:codex-history-source`
 
-The comparison in `grounding@transcript@codex-history-discovery` found the
-app-server projection useful for checking the conversation. Even with
+In a comparison with stored events, the app-server projection helped
+check the conversation. Even with
 all source kinds selected the listing missed children, and the item
 projection did not preserve the request ids of the outer tool calls.
 Use stored events as the source for the Codex adapter. Use the API
@@ -161,8 +161,7 @@ In a Claude Code transcript examined after a move by `cd`, the recorded
 branch was `HEAD` until the first push even though `cwd` already named
 the feature worktree. This explains why a branch-only search can miss
 older sessions. The observation establishes no general rule about when
-the field changes. For the comparison with `EnterWorktree`, see
-`grounding@harnesses@claude-worktree-transcript`.
+the field changes.
 
 - `relies-on` `grounding@harnesses@claude-worktree-transcript`
 

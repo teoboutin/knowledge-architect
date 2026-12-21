@@ -63,7 +63,7 @@ challenge a shared assumption or specialist expertise matters.
 | [Fitness for purpose](../roles/fitness.md) | Does this serve the actual need under intended conditions? |
 | [Correctness](../roles/correctness.md) | Does it work and what supports that confidence? |
 | [Design quality](../roles/architecture.md) | Can people understand, maintain and evolve this design? |
-| [Knowledge integrity](../roles/knowledge.md) | Can future contributors find and trust what they need? |
+| [Knowledge integrity](../roles/knowledge.md) | Can future contributors find and trust what they need? What does the structure reveal or obscure? |
 | [Instructions](../roles/instructions.md) | Can the intended reader make good decisions with the instructions they receive? |
 | [Faithfulness](../roles/transcript.md) | Did the session respect decisions, fulfil the undertaking and accurately explain what happened? |
 

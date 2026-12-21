@@ -39,13 +39,21 @@ knowledge. A passing check can leave both kinds of defect.
 
 Start from a reader's task. Try a lookup or follow a reference in
 reverse. Compare what reaches that reader with the full explanation.
+The following examples suggest questions to try.
 
+- Would someone looking for the evidence independently of this design
+  find it in the chosen component and register? Would separating a
+  local observation leave the argument harder to understand?
 - Could a contributor find a general principle while working outside
   the component that first needed it? Would marking local advice as
   a principle give it unwarranted reach?
-- Open an argument based on a measurement. Would declaring direct
-  reliance reveal an important condition the reader could miss?
+- Open an argument based on a measurement. Does the evidence explain
+  its limits? Would marking a condition on the finding or declaring
+  reliance in the argument reveal a limit the reader could miss?
   Does an existing declaration mistake an illustration for a premise?
+- Would a reader consulting the operating assumptions discover the
+  conditions the project counts on? Has a local premise been given
+  project-wide reach?
 - Try using a subject on its own. Did a split strand the objection
   to a choice elsewhere? Does a broad title hide a useful answer?
 

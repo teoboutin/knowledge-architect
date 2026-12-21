@@ -9,23 +9,32 @@ from there must reach exactly the same slots as one from the principal checkout.
 
 Using the harness's .claude/worktrees/ would require a separate
 location policy. On 6 December 2026 the Claude Code documentation described
-`--worktree` as prefixing branch names with `worktree-`. A directory
-outside the checkout also risks repeated permission prompts. In a
-Claude Code 2.1.337 trial a directory change outside the session's
+`--worktree` as prefixing branch names with `worktree-`. Entering
+an existing worktree through `EnterWorktree` also interfered with
+access to the shared pool in a historical trial.
+
+Keeping feature worktrees inside the principal checkout lets a session
+change into one without leaving the project's working directory.
+In a Claude Code 2.1.337 trial a directory change outside the session's
 working directories lasted only one call. Adding the directory with
-`--add-dir` made it persist. For the documentation reading and the
-separate trials, see `grounding@harnesses@claude-worktree-entry`.
+`--add-dir` made it persist.
 
 - `relies-on` `grounding@harnesses@claude-worktree-entry`
-  The cost of other locations depends on the harness's directory handling.
+  The choice of `cd` over the native entry tool depends on access to
+  the pool. The cost of other locations depends on directory handling.
 
 A transcript can outlive the worktree. Give the caller both possible paths,
 including `<common>/klarch/features/<name>`, even after removal. A directory name
 alone can match two branches, as recorded in
 `issue@worktree-pool@two-branch-names-share-one-feature-worktree-directory-once-the-first-is-removed`.
 
-The session accepted the cost of inheriting Cargo configuration from the principal
-checkout to avoid those prompts. A branch that removes a key can still build with
+The original tradeoff also included a concern that work outside the
+checkout might require repeated permissions. We have no measurement
+of those prompts for ordinary shell use. The approval requirement
+for `EnterWorktree` concerns a separate operation.
+
+We accepted the cost of inheriting Cargo configuration from the principal
+checkout. A branch that removes a key can still build with
 that key locally. A clean checkout in CI tests the branch without the
 principal checkout's configuration.
 

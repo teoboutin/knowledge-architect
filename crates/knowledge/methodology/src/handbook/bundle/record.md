@@ -59,6 +59,7 @@ Would they even suspect that they needed to check? Use
 you noticed from what you established. Use [design](handbook:methods/design.md)
 to explore what would still matter if the solution changed.
 
+%% See `design@knowledge@kinds-of-account`.
 | Purpose | Where to put it |
 | --- | --- |
 | Develop an explanation or coordinate a trial | A [working document](handbook:methods/plan.md) can hold guesses, open questions and corrections. Mark what is settled before someone acts on it. |
@@ -140,7 +141,7 @@ that account if the current implementation plan were abandoned.
 
 | Collection | What its readers share | What to keep distinct |
 | --- | --- | --- |
-| Numerical methods | A scientist choosing a method and a developer implementing it can use the same equations, assumptions and limits. | Tell users where a release departs from the ideal method and how to interpret the results. Explain why the solver makes that tradeoff in design. Keep the convergence study in grounding. |
+| Numerical methods | A scientist choosing a method and a developer implementing it can use the same equations, assumptions and limits. | In that shared account, tell users where a release departs from the ideal method and how to interpret the results. Explain why the solver makes that tradeoff in design. Keep the convergence study in grounding. |
 | Game design | Writers, artists and developers can describe the game's identity, systems, visual direction and intended player experience while implementation catches up. | Distinguish the experience you want from observations during playtesting and from what players can do in the current release. |
 
 A concern shared by several components can still be an engineering
@@ -186,6 +187,10 @@ Keep the circumstances that could change the conclusion with the
 finding. For example, an instrument might report gaps differently in
 a live export and an archive. Someone combining both needs to know
 which one you tested.
+
+When marking an applicability section, name the condition in its
+title. Someone opening an argument that relies on the finding may
+see only that title before deciding whether to read the evidence.
 
 When writing a grounding subject, see [preserving evidence](handbook:references/knowledge/grounding.md)
 for examples, how to make the finding discoverable and how to draw
