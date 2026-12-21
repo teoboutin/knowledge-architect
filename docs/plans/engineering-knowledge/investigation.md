@@ -286,10 +286,37 @@ out of that inherited prose.
 Reserve `material/` at any directory level in both registers. Keep its
 contents outside the documentation scan. Check references to the files
 and allow reuse from multiple subjects. Location alone confers no
-exclusive ownership. Decide reference spelling and what a lookup
-should deliver next. These agreements await implementation.
+exclusive ownership.
 
-### Candidate investigator brief### Candidate investigator brief
+#### Q975–979 · Supporting files and register discovery
+
+Use ordinary typed path citations to supporting files in design and
+grounding. The model recognises supplementary material, the checker
+verifies the target and a lookup reports the actual location, its
+status outside the documentation scan and incoming references. A
+reader can examine the file with tools appropriate to its format.
+Do not interpret the contents as project records or inject them
+automatically with the subject.
+
+Every component, including an intermediate component, has a grounding
+register. Use the same organisation as design. The register
+citation follows the existing three-part form with component anchor
+and register name grounding. Use the kind `grounding-area` with an
+anchor and area path, and `grounding` with an anchor and subject slug.
+For example, the following destinations would belong to a solver.
+
+```text
+`grounding-area@solver@interpolation/validation`
+`grounding@solver@interpolation-error-measurements`
+```
+
+Create docs/grounding/README.md by default. Accept an absent grounding
+directory as an empty register. Keep it discoverable through the
+model and project map. Distinguish an absent directory from a failed
+read or a populated register with no map. The design register still
+requires its map. These agreements await implementation.
+
+### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to
 > rely on. Use the named checkout's AGENTS.md for the introduction and
