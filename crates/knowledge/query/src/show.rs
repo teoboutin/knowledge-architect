@@ -87,14 +87,15 @@ pub fn show(
         }
     };
 
-    // The body first, then what points at it. A reader asking for an entry wants the entry; the
-    // inbound list is what tells them what closing it would break.
+    let key = (kind.clone(), anchor.to_owned(), id.to_owned());
+    let entities;
+    let mut declarations = Ok(Foundations::default());
     let mut found = false;
     if let Some(declaration) = DeclarationKind::named(kind.name()) {
-        let entities = Entities::build(&model, &anchors);
-        if let Some(mut reading) =
-            Foundations::read(&anchors, &entities)?.render(declaration, Some(id))
-        {
+        entities = Entities::build(&model, &anchors);
+        let readings = Foundations::read(&anchors, &entities)?;
+        if let Some(mut reading) = readings.passage(declaration, id) {
+            declarations = Ok(readings);
             if let Some(site) = entities.sites(&kind, anchor, id).first() {
                 let owner = anchors.owning(&site.file);
                 let uses =
@@ -275,7 +276,7 @@ pub fn show(
         }
         found = true;
     } else {
-        let entities = Entities::build(&model, &anchors);
+        entities = Entities::build(&model, &anchors);
         let register = anchors
             .registers()
             .area_register(kind.name())
@@ -301,6 +302,9 @@ pub fn show(
                 body
             };
             outln!("{}", entry_text(reference, &record.site, &body));
+            if matches!(kind.name(), "design" | "grounding") {
+                declarations = Foundations::read(&anchors, &entities);
+            }
             found = true;
         }
     }
@@ -310,11 +314,8 @@ pub fn show(
     }
 
     let index = crate::model::table::Inbound::build(&model, &anchors);
-    outln!();
-    outln!(
-        "{}",
-        inbound_text(&cited_at(&index, &anchors, &kind, anchor, id))
-    );
+    let incoming = crate::reverse_lookup(&index, &anchors, &key, &declarations);
+    outln!("\n{}", crate::reverse::render(&incoming));
     Ok(ExitCode::SUCCESS)
 }
 
@@ -427,38 +428,6 @@ pub(crate) fn supplement_line(
          whole)",
         crate::model::table::SUPPLEMENT_SECTION
     ))
-}
-
-/// What points at an entity, as `show` prints it: `referenced by nothing`, or `referenced at:`
-/// with one indented site per line.
-pub(crate) fn inbound_text(sites: &[crate::model::table::Site]) -> String {
-    if sites.is_empty() {
-        return "referenced by nothing".to_string();
-    }
-    let mut out = "referenced at:".to_string();
-    for site in sites {
-        out.push_str(&format!("\n  {site}"));
-    }
-    out
-}
-
-/// Every site that cites an entity, as `show` lists them.
-///
-/// A component's home of a register is cited through `*` too, and a change of that home's shape
-/// concerns every such citation, so the list holds them with the named ones.
-pub(crate) fn cited_at(
-    index: &crate::model::table::Inbound,
-    anchors: &Anchors,
-    kind: &crate::model::table::Kind,
-    anchor: &str,
-    id: &str,
-) -> Vec<crate::model::table::Site> {
-    let mut sites = index.of(kind, anchor, id);
-    if kind.is_register() && anchors.by_name(anchor).is_some_and(|a| a.is_component) {
-        sites.extend(index.of(kind, crate::model::table::EVERY_ANCHOR, id));
-        sites.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));
-    }
-    sites
 }
 
 /// Preserve the original Markdown within the section found by the parser.

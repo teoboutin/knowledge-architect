@@ -117,6 +117,37 @@ already gives its own introduction in the body. Add only the enclosing
 context and map location. For the register itself, preserve the authored
 opening alongside the inventory.
 
+## Which arguments use this premise? `subject:reverse-lookup`
+
+### Give a reader a starting point for investigating impact
+
+A list of locations makes readers reopen every passage to find even
+the dependencies authors took care to declare. An embedded principle
+can make a narrower claim than its enclosing subject. Give the
+reader the title and identity of the source, its enclosing subject
+when applicable, the declaration site and any explanation the author
+gave. Readers can then locate the argument and judge what it uses.
+
+- `relies-on` `design@knowledge@direct-reliance`
+
+A subject can also cite the same target in a comparison. Account
+for the declaration at its exact site and keep the other references
+available. If a broken hierarchy prevents collecting declarations
+for an otherwise readable subject, report that limitation and retain
+the citation sites. Silence would look like a successful search
+that found no declarations.
+
+### Keep the answer usable outside the terminal
+
+A graphical reader could offer separate links to the source and its
+enclosing subject. Flattening them into one label would force it to
+parse terminal text or repeat the lookup. A pure query takes the
+observations of the model and returns the identities, titles, sites
+and explanations separately. Tests can check those distinctions
+directly. The terminal renderer chooses how to label and group them
+for reading, sharing the presentation of applications with generated
+reading copies.
+
 ## A tripwire guards no `rejected` entry `subject:tripwire-guards-no-rejected-entry`
 
 The `guarding` column of `cargo klarch tripwires`, and its `--guarding` filter, read every

@@ -498,9 +498,11 @@ reverse lookup finding a particular use, look up the target with
 %% See `design@knowledge@direct-reliance` and `design@knowledge@grounding-subjects`.
 ### What does the connection mean?
 
-When a design subject, grounding subject, principle or assumption
-depends on another, would losing that premise require reconsideration?
-You can mark direct reliance where the dependence matters.
+As you form an argument, ask what you are taking from another
+passage. A later reader might reach the same conclusion for a
+different reason. Which premise, if withdrawn, would make you
+reconsider? You can mark that direct reliance between design
+subjects, grounding subjects, principles and assumptions.
 
 ```markdown
 - `relies-on` `assumption@<id>`
@@ -535,12 +537,24 @@ to require it. A citation to the exporter can still lead to the
 right place while the importer now relies on a promise nobody makes.
 
 Use `{{command}} show` with the old citation while it still resolves.
-Inspect incoming references and ask which passages draw a conclusion
-from what changed. A comparison may still be useful, a workaround may
+Start with any declared applications. Read the other references
+too. Which passages draw a conclusion from what changed?
+A comparison may still be useful, a workaround may
 need a different explanation, and a test may now protect the wrong
 behaviour. Search for the literal identifier in files outside the
 scan. Search by concept too. Tests and other callers can rely on a
 premise without citing it.
+
+If the importer can obtain a reliable timestamp another way, its
+own promise to callers may still hold. Follow a change to the next
+argument while the conclusion it uses is in doubt. Once it holds,
+you can stop along that route. A caller that also reads the export
+directly needs separate attention.
+
+Before retiring a destination, even a whole register or component,
+ask what each use still needs. If the premise survives elsewhere,
+point readers there. If it disappears, reconsider the argument that
+used it. Deleting a broken link alone can hide that work.
 
 Keep a slug through a reversal while it still identifies the subject.
 Reconsider it if the scope changes or it now implies a false answer.

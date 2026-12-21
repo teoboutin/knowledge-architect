@@ -256,6 +256,15 @@ each step whether the affected conclusion supplies the next premise.
 Presenting every reachable condition alongside an explanation would
 suggest that the author relied on all of them.
 
+### Where a change stops
+
+Two arguments can establish the same promise from different evidence.
+Replacing one argument may matter to someone relying on the evidence
+directly while changing nothing for a reader who needs only the
+promise. Follow each route until the conclusion used at the next
+step is established again. Reachability alone can neither require
+a revision nor rule one out along a different route.
+
 ### When the route leads back to the starting point
 
 A cycle is a reason to question how the account was written. Try stating

@@ -582,6 +582,19 @@ conclusion another argument uses? Try the case of retiring the
 destination while the premise survives. Keep additional relationship
 kinds and wider scan coverage separate.
 
+#### Settled in Q1318–1321
+
+Identify premises while forming the argument. Follow the conclusion
+each subsequent argument uses, including separate routes to the same
+source. Preserve a surviving premise when retiring its destination.
+Recording now teaches these together with reading incoming uses.
+
+The pure query in `design@query@reverse-lookup` returns a typed
+answer for the terminal renderer. A future graphical reader could
+navigate the same identities under `goal@publish-documentation`.
+Keeping presentation separate also makes it cheap to test the
+answer independently of terminal wording.
+
 ### Later divisions to try
 
 For methodological knowledge, try following a lesson from experience

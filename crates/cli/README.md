@@ -124,7 +124,10 @@ invocation costs no walk.
 
 The three commands that print what is recorded, given a reference or an anchor. Use `check` to judge whether the recorded entries are valid.
 
-**`show <kind>@<anchor>@<id>`** prints one entry and then every reference to it, as `file:line`:
+**`show <kind>@<anchor>@<id>`** prints one entry and its incoming references
+with `file:line` locations. For design and grounding subjects, principles and assumptions,
+declared applications appear separately with the source identity and any explanation.
+Other references can still lead to dependencies.
 
 - a file register's entry is printed **whole**, frontmatter included;
 - a heading register's entry is printed as **its section** — the heading through to the next
