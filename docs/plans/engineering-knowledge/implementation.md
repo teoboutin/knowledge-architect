@@ -3,7 +3,7 @@
 Q1163–1166 settled how to recognise new choices during repairs.
 Q1179–1182 cover test selection and sensitivity. Q1183–1186 cover adverse
 conditions. Q1187–1190 cover interfaces and caller documentation.
-Q1191–1195 cover structural preparation. Next examine functions. Keep review responsibilities in view when judging what
+Q1191–1195 cover structural preparation. Q1196–1200 cover functions. Keep review responsibilities in view when judging what
 should be taught to the implementer.
 
 ## 1. When a repair becomes new work
@@ -317,6 +317,58 @@ in the original and child layouts and succeeded with the crate-visible
 sibling. This tests access alone. The units example illustrates why it
 could matter. The earlier Git move is evidence of widening, with no
 claim that anyone misused the additional access.
+
+The [Instructions reviewer](material/review/module-boundaries.md)
+examined “Weigh module splits and verify behaviour, reach and interfaces
+through moves”. The earlier assessment of the Git example explained
+why the wider access was harmless. We restored that reasoning, clarified
+the split and preparation advice and moved general guidance outside
+the section about moves. The reader also showed how probing a stale
+path or missing a re-export can make a compile failure misleading.
+
+### Q1196–1200 · Functions and shared knowledge
+
+Implementation and Architecture review now try independent changes
+and compare extraction with inlining. The report example in the
+architecture reference illustrates choosing a level of detail.
+See `design@methodology@function-boundaries` for the distinction
+between a shared rule and coincidentally similar operations.
+
+At v0.12.0 compare the installed code shape reviewer and the development
+design subject on one reason to change. Its useful question was whether
+two plausible changes were entangled. Touching the same function can
+be ordinary coordination. A formatter choosing whether a reading counts
+as missing instead of receiving that answer can couple presentation
+with the interpretation of measurements.
+
+The archived implementation practice discussion at 3cf8078f3^,
+Q451–455, also describes extracting a meaningful operation even for
+one caller. Try the reverse experiment too. Inline a helper in thought.
+What would a reader have to understand or verify again? Contrast a
+helper that names a domain rule with one that merely restates a lookup.
+Consider teaching these comparisons to reviewers without requiring
+a justification for every helper.
+
+### Local Rust guidance following Q1200
+
+Readers now use Implementation directly. The repository guide keeps
+the prohibition on recursive gates, verification of CI and delivered
+guidance, and the current constraint on checker changes until we revisit
+the commits gate. Tool defects already stay here under the project guide.
+
+- The scratch directory principle explains ownership and recovery after
+  interrupted tests. The design distinguishes attempted cleanup from
+  observed results.
+- The mutation manual and Implementation teach how a checkout or rebuild
+  can invalidate an experiment. The xtask README identifies the local inputs.
+- Keep the pointer to the checker literal exception while the checker
+  question about source citations remains open.
+- The project handbook lists a dedicated reference for adding published crates.
+
+On Linux outside GitHub Actions, piping xtask gates to cat produced
+stage statuses 2 and 0. Bash reported 0 by default and 2 with pipefail.
+The gate refused both runs. Setup now teaches how to detect hidden failures.
+The local guide still explains how to collect a report.
 
 ### Before coding
 

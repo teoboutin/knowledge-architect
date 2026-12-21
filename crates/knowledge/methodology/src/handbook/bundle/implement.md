@@ -48,13 +48,13 @@ and what remains uncertain. A rationale supplied afterwards can make
 an unexamined choice look settled.
 
 %% See `design@methodology@module-split-guidelines`.
-## What should a move preserve?
-
 Follow agreed structural preparation. If the change reveals new coupling,
 decide whether to separate responsibilities, consolidate scattered logic
 or change an interface. Keep substantial preparation independently
 reviewable. Say what should remain equivalent and how to check. Preserve
 worthwhile deferred improvements with the reason and what affects timing.
+
+## What should a move preserve?
 
 A build can catch a caller that lost access. It can stay green when
 another caller gains access to an operation it should never use.
@@ -73,10 +73,53 @@ example](handbook:references/architecture.md).
 
 ## Make the operation easy to follow
 
-Let a reader follow one meaningful operation through subordinate operations
-at a comparable level of detail. Extract a part when it has independent
-meaning, a useful testing boundary or distracting detail. Check whether
-the reader now has to follow more jumps to understand one invariant.
+%% See `design@methodology@function-boundaries`.
+Read the body of a function as an explanation of what it does.
+Can you follow the main operation without switching repeatedly
+between the purpose of a step and the mechanics of carrying it out?
+Try naming the step at the same level of detail as its neighbours.
+See the [report example](handbook:references/architecture.md).
+
+### Which decisions are entangled?
+
+Imagine two plausible requests, such as changing the definition of
+a missing measurement and changing how a report displays gaps.
+A function can coordinate both by calling a classifier and passing
+its answer to a renderer. Both requests might touch the coordinator.
+
+Now suppose the renderer compares a raw reading with a threshold
+to decide whether to print a dash. Someone changing the measurement
+rule has to find it in the display code. Could a second renderer
+give a different answer? Try deciding once what the reading means
+and giving each renderer that result.
+
+### Try extracting an operation, then putting it back
+
+| Experiment | What would improve the code? |
+| --- | --- |
+| Give the operation a name and describe what its caller can rely on. | A reader can reason about the caller without reconstructing the calculation. |
+| Try a difficult input on the operation alone. | A decision becomes testable without setting up unrelated state. |
+| Inline the helper in thought. | If the body is as clear as the name and the reader can now see an invariant in one place, consider keeping it together. |
+
+Even one caller can benefit from a name that explains why a small
+calculation matters. A helper that just forwards its arguments may
+force readers to follow another call to learn the same thing.
+
+### Should these callers share an implementation?
+
+Suppose a sensor cannot detect flows below 0.1 and a plot suppresses
+noise below 0.1. Both use the same comparison. Now replace the sensor
+with a more sensitive one. Should the plot change? Try changing the
+plot for a presentation. Should that change which measurements the
+archive treats as below the detection limit?
+
+Share the rule when the answers must stay consistent. For example,
+if the plot marks readings the archive classified as below detection,
+give it that classification. When the two thresholds serve independent
+purposes, give each its own name and let them vary independently.
+They can still use the same unit conversion.
+
+### Where should the explanation live?
 
 | Reader's question | Likely home |
 | --- | --- |
@@ -301,6 +344,16 @@ would fail for the intended reason. Try a known bad result if you
 can supply one directly. When you doubt whether the test would
 notice a mistake inside the implementation, try introducing that
 mistake temporarily. This is **targeted mutation**.
+
+Before mutating a build input, ask whether the experiment can
+change the tool running it or leave the original setting in effect.
+
+- Cargo reads configuration from ancestor directories. To test removing
+  a setting, use a worktree outside the enclosing checkout and verify
+  the effective setting.
+- If the runner itself builds from the source you plan to mutate,
+  check how you would restore the file after an interruption if the
+  tool could no longer build. Keep a working executable available.
 
 If the test still passes, investigate before adding another test.
 Did the intended test run? Did the change affect anything a caller

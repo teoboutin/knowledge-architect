@@ -5,16 +5,14 @@ projects with agents. We use them here too. Treat defects in the checker,
 handbook or workflow as project findings.
 
 Use `cargo klarch` in the assigned checkout. For project standards see
-.knowledge-architect/guide.md on Git, verification and the record,
-.knowledge-architect/development.md for Rust and
+.knowledge-architect/guide.md on Git, verification and the record and
 .knowledge-architect/release.md for releases. Paths start at the
 repository root.
 
 ## Starting work in this repository
 
 Read [the repository guide](.knowledge-architect/guide.md) for Git,
-verification and where project knowledge lives. For Rust changes also read
-[development](.knowledge-architect/development.md).
+verification and where project knowledge lives.
 
 GitHub integrates this project's changes. Before creating a new feature
 worktree, refresh the clean principal checkout on main with
@@ -280,6 +278,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 - [knowledge/organisation](.knowledge-architect/handbook/references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
 - [knowledge/recovery](.knowledge-architect/handbook/references/knowledge/recovery.md) — Use when a missing reason could change what you preserve or when tracing a choice through earlier records and corrections.
 - [oracles](.knowledge-architect/handbook/references/oracles.md) — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
+- [project/published-crate](.knowledge-architect/handbook/references/project/published-crate.md) — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
 - [prose](.knowledge-architect/handbook/references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
 - [retrospective](.knowledge-architect/handbook/references/retrospective.md) — Use when a working experience suggests an improvement, gathering feedback on a new method or interpreting earlier reports.
 - [setup](.knowledge-architect/handbook/references/setup.md) — Use when adopting or upgrading knowledge-architect, configuring workers or diagnosing a project command that fails to start.

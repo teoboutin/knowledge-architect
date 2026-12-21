@@ -43,6 +43,21 @@ the transition separately. A worthwhile improvement can wait. If it
 can, tell the caller what makes it worth preserving as an opportunity
 issue and what future work might make it timely.
 
+%% See `design@methodology@function-boundaries`.
+## Which decisions should change together?
+
+Try two plausible changes independently. If both touch the same
+function, show where changing one risks altering the other. A caller
+can legitimately coordinate both. Look for an unrelated rule hidden
+in a step, such as a display operation deciding which readings count
+as missing.
+
+Try the converse. Inline a helper in thought. Does a reader now see
+one invariant clearly or have to reconstruct the meaning of a step?
+For shared code, try changing one caller's requirements. Would the
+others need the same change? Explain the consequence of a proposed
+split or consolidation. Caller counts alone settle neither question.
+
 %% See `design@methodology@adverse-conditions`.
 ## What drives the accumulation of special cases?
 

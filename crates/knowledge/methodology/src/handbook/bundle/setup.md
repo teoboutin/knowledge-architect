@@ -128,6 +128,18 @@ prefix and package for any gates invoking the checker. A project can
 configure the gates library independently. Keep checkout-sensitive builds
 separate or arrange for Cargo to rebuild when the checkout changes.
 
+## Can the harness see a failed check?
+
+Try `false | cat` in a shell launched by the harness. Inspect the
+pipeline's exit status. A zero means the successful last command
+can hide an earlier failure. Where the shell supports it, configure
+the harness to enable `set -o pipefail` in each shell. Try the same
+example in a fresh invocation and check for a nonzero status.
+
+A tool may still refuse a pipe, and a filter can hide diagnostics.
+To inspect a long report, redirect output to a regular file, check
+the command's status, then read the file.
+
 ## Make the first contribution possible
 
 Discuss enough [foundations](handbook:references/foundations.md) to guide

@@ -561,6 +561,25 @@ from improvements in how faithfully an agent follows a procedure.
 
 ## Engineering and verification
 
+### Give each test ownership of its scratch directories `##test-scratch-lifetime`
+
+Leftover test directories once exhausted the temporary filesystem's
+inodes and blocked unrelated builds. Cleanup at the end of a test
+misses the runs that unwind through a failed assertion.
+
+Keep a `tempfile::TempDir` in the test or fixture until the last use,
+including for scratch space under `CARGO_TARGET_TMPDIR`. A static guard
+never drops. Arrange for handles into the directory to close before
+the guard drops.
+
+Use a `klarch-` prefix so we can recognise leftovers if the process
+is killed or removal fails. See
+`design@knowledge-architect@scratch-removed-by-a-guard`.
+
+**Applies to:**
+
+- `*`
+
 ### Verify important claims before relying on them `##verify-claims-before-reliance`
 
 Identify what could establish the claim and check the relevant version,

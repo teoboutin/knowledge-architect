@@ -1,8 +1,7 @@
 ## Starting work in this repository
 
 Read [the repository guide](.knowledge-architect/guide.md) for Git,
-verification and where project knowledge lives. For Rust changes also read
-[development](.knowledge-architect/development.md).
+verification and where project knowledge lives.
 
 GitHub integrates this project's changes. Before creating a new feature
 worktree, refresh the clean principal checkout on main with

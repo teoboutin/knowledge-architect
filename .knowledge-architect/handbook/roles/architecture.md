@@ -42,6 +42,20 @@ the transition separately. A worthwhile improvement can wait. If it
 can, tell the caller what makes it worth preserving as an opportunity
 issue and what future work might make it timely.
 
+## Which decisions should change together?
+
+Try two plausible changes independently. If both touch the same
+function, show where changing one risks altering the other. A caller
+can legitimately coordinate both. Look for an unrelated rule hidden
+in a step, such as a display operation deciding which readings count
+as missing.
+
+Try the converse. Inline a helper in thought. Does a reader now see
+one invariant clearly or have to reconstruct the meaning of a step?
+For shared code, try changing one caller's requirements. Would the
+others need the same change? Explain the consequence of a proposed
+split or consolidation. Caller counts alone settle neither question.
+
 ## What drives the accumulation of special cases?
 
 Follow a recent change through both the ordinary operation and the
@@ -169,8 +183,7 @@ projects with agents. We use them here too. Treat defects in the checker,
 handbook or workflow as project findings.
 
 Use `cargo klarch` in the assigned checkout. For project standards see
-.knowledge-architect/guide.md on Git, verification and the record,
-.knowledge-architect/development.md for Rust and
+.knowledge-architect/guide.md on Git, verification and the record and
 .knowledge-architect/release.md for releases. Paths start at the
 repository root.
 
@@ -356,6 +369,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 - [knowledge/organisation](../references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
 - [knowledge/recovery](../references/knowledge/recovery.md) — Use when a missing reason could change what you preserve or when tracing a choice through earlier records and corrections.
 - [oracles](../references/oracles.md) — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
+- [project/published-crate](../references/project/published-crate.md) — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
 - [prose](../references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
 - [retrospective](../references/retrospective.md) — Use when a working experience suggests an improvement, gathering feedback on a new method or interpreting earlier reports.
 - [setup](../references/setup.md) — Use when adopting or upgrading knowledge-architect, configuring workers or diagnosing a project command that fails to start.

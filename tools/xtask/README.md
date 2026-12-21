@@ -39,6 +39,18 @@ The gates, in cost order:
 | `doc` | `cargo doc --workspace --no-deps`, with `CARGO_ENCODED_RUSTDOCFLAGS` set to `-D` and `warnings` joined by the byte 0x1f; by hand, `CARGO_ENCODED_RUSTDOCFLAGS="$(printf '%s\037%s' -D warnings)" cargo doc --workspace --no-deps` |
 | `test` | `cargo test --workspace --no-fail-fast` |
 
+## Before mutating a build input
+
+Run mutations of `path@knowledge-architect@.cargo/config.toml` in a worktree
+outside the principal checkout. Otherwise Cargo can inherit the original
+setting from the enclosing checkout.
+
+The next `cargo x` invocation can rebuild xtask if you change the mutation
+library it links or the files it compiles directly from
+`path@transcript@src/reader.rs`, `path@transcript@src/inventory.rs` and
+`path@transcript@src/kinds.rs`. Check how you would recover an interrupted
+run before mutating these inputs. See `path@mutate@README.md`.
+
 ## What a run produces
 
 **Stdout must be a terminal or a file.** `gates` refuses to start when stdout is a pipe, per
