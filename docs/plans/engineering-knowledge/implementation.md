@@ -237,7 +237,9 @@ state changes, limits, failure, panics and what remains usable after
 failure? Keep a local explanation where an editor might remove a
 necessary guard. Keep costly reasons in the design subject. A temporary
 refusal for unfinished work can later look like permanent policy. Give
-the reason and a route to the issue. Distinguish the caller's current
+the reason near the code where needed. See
+[Planning](planning.md) Q1151–1154 for the agreed treatment of
+temporary restrictions, including those with no issue. Distinguish the caller's current
 contract from the hoped-for extension.
 
 ### What needs separate reconciliation
