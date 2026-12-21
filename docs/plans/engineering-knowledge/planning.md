@@ -3,8 +3,9 @@
 Q1139–1142 settled the purposes of a plan and how the work can
 change what the document needs to explain. Sections 2 onward contain
 working proposals alongside earlier agreements identified by question
-number. Q1143–1146 cover trust in the working document. Next consider
-execution and handoff, then retirement.
+number. Q1143–1146 cover trust in the working document. Q1147–1150
+distinguish reasons for dividing work. Next consider temporary states,
+handoff and retirement.
 
 ## 1. What could someone lose without a plan?
 
@@ -190,11 +191,29 @@ For topics discussed in several places, keep relevant question
 numbers with the explanation so a reader can return to the transcript.
 This is an informal navigation aid. See [design](design.md).
 
-### Separate the reasons for a boundary
+### Q1147–1150 · Separate the reasons for a boundary
+
+Agreed to distinguish learning, dependency, coordination, review,
+comprehension and integration. Establish the useful divisions first.
+Then choose commits, branches and integration points. Put reasons
+that affect execution in the plan itself. See
+`design@methodology@execution-boundaries`. The cases below illustrate
+the reasoning. Temporary behaviour remains open for discussion.
+
+An [independent reading of the first draft](material/planning/boundaries.md)
+compared the published chapter with the previous instructions, then
+examined the design and working notes. It caught the loss of guidance
+on intermediate checks and deliberate discrepancies. The revised
+example explains why a reader might have to ship first and when to
+check the interaction with the writer. It also distinguishes examining
+a refactor alone from judging how it prepares the following change.
+Both tables remain because one identifies prerequisites and the other
+helps decide where to divide work.
 
 | Why pause here? | Example | What need not happen at this point |
 | --- | --- | --- |
 | A wrong premise could waste most later work. | Establish whether native continuation preserves a usable conversation. | Design every downstream task. |
+| A later change depends on a shared representation. | Settle which states a reader can return. | Publish a standalone library. |
 | Someone can judge a coherent result now. | Review the reader's interpretation before generating thousands of new links. | Merge a half-supported format. |
 | A second contributor can start. | Provide a settled input and output with examples of failures. | Require each to read the entire design register again. |
 | A coherent change can serve users. | Deliver an independently useful query before another consumer exists. | Hold it back until the whole programme finishes. |
@@ -381,7 +400,7 @@ reasons to try this. They did not measure comparative savings.
 
 ### Discussion groups
 
-- P1. How do we choose boundaries for execution?
+- P1. When does temporary behaviour help or mislead?
 - P2. Try the handoff passage on the remaining history commands. What
   should the implementer verify, and what should the author make explicit?
 - P3. On a long branch, which discrepancies and review boundaries need

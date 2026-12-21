@@ -184,6 +184,8 @@ Try describing the next action to the person who will take it.
 What must they know before starting? Which result will someone else
 need, and which choices must wait for it?
 
+### What has to happen first?
+
 Walk a representative change through the tree. Resolve consequential
 architecture choices and schedule worthwhile preparation, such as separating
 logic buried in a large parser before adding a second input format.
@@ -201,18 +203,60 @@ For each important dependency ask what would let someone proceed safely.
 Which surprising result would invalidate the most later work? Seek it
 early, while changing direction is cheap.
 
-Choose steps that concentrate attention on coherent changes. Explain how
-to integrate their results. Decide when to establish a property before
-depending on it, when independent judgement can still change direction,
-when a state is useful to other contributors and when it is suitable for
-release. These can be different points.
+### Where would it help to divide the work?
 
-For example, integrate an independently useful reader early. If repeated
-integration would require temporary compatibility work throughout a
-refactor, keep a longer branch with focused verification and review along
-the way. Explain intermediate inconsistencies, what each checkpoint
-establishes and what remains to check together. Leave room to decide later
-steps after an experiment.
+%% See `design@methodology@execution-boundaries`.
+Follow a dependency to the point where someone could act on the
+result. Look for useful places to learn, coordinate or ask for
+scrutiny while the answers can still change what happens next.
+
+| Reason for a boundary | Example |
+| --- | --- |
+| Learning | Try resuming an interrupted conversation before designing operations that depend on it. |
+| Dependency | Finish the reader before switching the writer to the new format. |
+| Coordination | Share sample files so another contributor can start building the converter. |
+| Review | Examine how the reader interprets ambiguous links before converting thousands of records. |
+| Comprehension | Separate a behaviour-preserving refactor from the change it enables so a reader can judge each. |
+| Integration | Make an independently useful query available while work on another consumer continues. |
+
+Try removing a proposed division. Who would have to wait, take
+something on trust or understand several changes at once? Combine
+steps where separating them buys little. Leave room for an experiment
+to change the order.
+
+### How should we organise the contributions?
+
+Choose commits, branches and integration points once you can explain
+what the divisions accomplish. Several can coincide. A reviewer
+might examine a refactor on its own for changes in behaviour, then
+read both commits together to judge how well the refactor prepares
+for the new operation.
+
+Consider the documentation migration. Try the reader on a sample
+while the writer still produces the old format. Ask a reviewer to
+challenge the interpretation of ambiguous links before converting
+the collection.
+
+- If another tool already produces the new format, integrating the
+  reader early can help users now. Even without that benefit, you
+  might need to distribute the reader first so existing installations
+  can open files when the writer changes.
+- If the two parts only help together and each merge would require a
+  temporary adapter, try one branch with focused checks and reviews
+  along the way. Weigh how long other work would wait and how late
+  you might discover a conflict with it.
+
+Explain the strategy in the plan where it affects how someone should
+proceed. Describe deliberate mismatches, when to revisit them and
+what each check establishes. A sample can test the reader before
+anyone has tried a file produced by the new writer.
+
+Before each integration, verify the contribution as it stands and
+make sure [independent review](handbook:methods/review.md) covers
+it. When the writer joins the reader, include their interaction.
+Decide separately when to release the result.
+
+### Which parts of an example can change?
 
 %% See `design@methodology@technical-understanding`.
 When an example carries an agreed choice, spell out what the implementer

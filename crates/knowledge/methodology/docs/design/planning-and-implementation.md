@@ -93,11 +93,9 @@ separately, as in `design@methodology@fork-choice-in-weak-form`.
 
 #### When can others rely on the result?
 
-Choose how to land the work while planning it. A reviewed plan can
-coordinate several independently useful changes. Requiring each stage
-of a coupled refactor to stand alone can instead create temporary
-interfaces and instructions with no lasting use. Name the integration
-point and how to check the work as it progresses. Leave room for
+A reviewed plan can coordinate several independently useful changes.
+Explain how to integrate and check them as in
+`design@methodology@execution-boundaries`. Leave room for
 implementation to invalidate an example or even a premise.
 
 Keep a readable version available through the review that needs it.
@@ -105,6 +103,47 @@ Earlier briefs pointed to the parent of a deletion commit and lost
 their target in a history edit. A separate retirement after review
 avoids that dependency. Check for unresolved commitments, reasons
 and observations that would otherwise leave with the plan.
+
+### Where should work divide? `##execution-boundaries`
+
+#### A useful review can come before a useful installation
+
+An independent reading of a parser can expose a wrong interpretation
+before it spreads to a whole migration. Requiring a separately mergeable
+change at that point can force the team to build an adapter whose only
+consumer is the intermediate installation. Conversely, waiting for the
+whole migration before examining the parser makes the same mistake
+expensive to correct.
+
+The owner identified this pressure when reviewing how we divided
+milestones. The executable methodology trial kept an old installation
+available while developing its successor. A live search exposed report
+formatting problems before integration. See the observations in
+`issue@knowledge-architect@when-should-a-refactor-share-one-branch`.
+The trial shows that early scrutiny and a shared branch can coexist.
+It gives no general estimate of the cost saved.
+
+#### Let the plan explain which results unlock further work
+
+Learning, dependencies, coordination, review, comprehension and
+integration can justify different divisions. Trace who needs which
+result and when before choosing commits and branches. A working
+interface can let another contributor start even if no user can
+benefit from the change yet. A useful early release can justify
+extra transition work in a different project.
+
+A contributor following a plan needs the strategy where it affects
+their choices. The document's size and directory structure cannot
+tell them which intermediate states can stand alone. Keeping work
+together also delays feedback from other development. Identify when
+to exercise the combined result even if the parts received scrutiny
+individually.
+
+A deliberate discrepancy can look like a defect to a successor.
+Someone might switch a writer too early to match a reader that
+already accepts a new format. Explain who needs the interval and
+what would make the switch safe. Otherwise even a contributor who
+preserves the discrepancy can miss when it stops serving its purpose.
 
 ### Keep responsibility with the main session `##session-carries-its-own-work`
 
