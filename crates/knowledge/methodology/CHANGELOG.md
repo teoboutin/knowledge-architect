@@ -13,6 +13,10 @@ Versions with no category and no class: 0.1.0.
   purposes. The generated introduction shows where to look for shared
   knowledge.
 
+- Workflow, minor: The project introduction shows how to look up
+  goals and interpret a citation. The handbook reference helps projects
+  decide which local knowledge to supply on arrival.
+
 - Workflow, minor: Recording, investigation, implementation and authoring
   now show how to connect explanations to code, tests and instructions,
   and how to find consequential uses when a premise changes.

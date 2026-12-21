@@ -268,6 +268,9 @@
 
 #### knowledge-architect-methodology
 
+- minor: The project introduction shows how to look up
+  goals and interpret a citation. The handbook reference helps projects
+  decide which local knowledge to supply on arrival.
 - minor: Recording, investigation, implementation and authoring
   now show how to connect explanations to code, tests and instructions,
   and how to find consequential uses when a premise changes.

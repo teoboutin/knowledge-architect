@@ -8,7 +8,38 @@ The generator owns the root AGENTS.md and everything in the handbook directory.
 Regeneration removes obsolete files there. Keep editable sources in the sibling
 handbook-src directory.
 
-Edit introduction.md for a project overview. The file may be empty.
+## What should someone know on arrival?
+
+%% See `design@knowledge@contributor-familiarity`.
+Edit .knowledge-architect/handbook-src/introduction.md to supply the
+experience a regular contributor would bring to a new task. A new
+session may know how to do the work and still miss an important
+constraint because it never occurred to the reader to look for it.
+
+Pick a recent change. Read the generated AGENTS.md as someone who
+knows the field but has never worked here. Where would they have to
+guess? Use the questions below to identify gaps. The introduction can
+stay empty if the assembled page already gives readers what they need.
+
+| Familiarity | What might a newcomer miss? | Where to supply it |
+| --- | --- | --- |
+| Project | Who depends on the software? Which uses would surprise someone reading the code? | Open with the project’s purpose, users and relevant conditions. |
+| Organisation | Which of two neighbouring components owns the problem? | Describe each in the manifest. Check the generated map. |
+| Knowledge | Where do we keep information specific to this field? | Name the resource and give a reason to consult it. |
+| Methodology | When does a local technique matter? | Give a recognisable occasion in the method description. Teach the technique in the method. |
+| Operations | Which command do regular contributors use to verify a change? | Give the ordinary invocation and a route to help with exceptions. |
+
+For example, “Researchers use this program to reanalyse measurements
+collected over decades” can change how a contributor approaches a file
+reader. If the project has a compatibility policy, tell the contributor
+where to find it before changing a format. Keep the list of supported
+versions with the policy so the introduction stays useful as it evolves.
+
+Regenerate the page and try the same change again. Can the reader now
+recognise the concern and find the policy before deciding what to do?
+
+## Add to the handbook
+
 Declare methods, references, roles and additions in methodology.toml.
 Use paths relative to that directory.
 

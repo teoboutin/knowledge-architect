@@ -1172,18 +1172,23 @@ fn the_fixture_project_is_one_the_checks_find_nothing_wrong_with() {
 /// library writes for a binary's author about the command enum.
 #[test]
 fn help_opens_with_the_binarys_description() {
-    let out = Command::new(klarch())
-        .arg("--help")
-        .output()
-        .expect("the binary runs");
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success(), "{stdout}");
-    assert_eq!(
-        stdout.lines().next(),
-        Some("What a project's documents hold, and whether it still holds."),
-        "{stdout}"
-    );
-    assert!(!stdout.contains("flattens this enum"), "{stdout}");
+    let description = |flag: &str| {
+        let out = Command::new(klarch())
+            .arg(flag)
+            .output()
+            .expect("the binary runs");
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert!(out.status.success(), "{stdout}");
+        let (intro, _) = stdout
+            .split_once("Usage:")
+            .expect("usage after the introduction");
+        assert!(
+            !intro.trim().is_empty() && !intro.contains("flattens this enum"),
+            "{stdout}"
+        );
+        intro.trim().to_owned()
+    };
+    assert_eq!(description("-h"), description("--help"));
 }
 
 /// The claim: the count line of `commits` counts a commit whose message alone carries findings

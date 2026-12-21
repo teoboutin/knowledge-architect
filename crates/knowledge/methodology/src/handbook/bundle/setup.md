@@ -19,6 +19,9 @@ with `{{command}} migration registers`. Update links and repeat with
 changes. Use `{{command}} show register@plans@plan` to list plans and
 `{{command}} issues` to find issues.
 
+When adopting the workflow, use [the handbook author’s guide](handbook:references/handbook.md)
+to decide which local knowledge a newcomer needs in AGENTS.md.
+
 ## Describe the project layout
 
 %% See `design@knowledge@project-map`.

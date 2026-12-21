@@ -16,7 +16,7 @@ use clap::Parser;
 #[command(
     name = "klarch",
     version,
-    about = "What a project's documents hold, and whether it still holds.",
+    about = "Explore project records, check their structure and references, and coordinate agent work.",
     arg_required_else_help = true
 )]
 struct Cli {
