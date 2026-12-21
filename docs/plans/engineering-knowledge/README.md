@@ -50,7 +50,8 @@ now covers discovery before any application cites a register. [Connections](reco
 now covers the consequences of correcting a shared premise and
 the lookup of declared applications. The [checker promise](recording.md#what-a-passing-check-establishes)
 and the [trial on agreed design](recording.md#can-an-agreed-design-precede-implementation-open-after-q1331)
-are the next discussion. Then move on to methodological knowledge. Follow
+have led to [the implementation gap assignment](implementation-gaps.md).
+Continue with methodological knowledge. Follow
 the consequences into Methodology, Model, Check and Query. Reconsider
 the divisions as we recover the problems behind each choice.
 
