@@ -482,9 +482,10 @@ last commit's file alone:
   CHANGELOG.md: 3 commits fail on this generated file; regenerate it at each of them and fold each regeneration into its commit
 ```
 
-The checker that judges every commit is the one built from the working tree, so a branch
-that makes it stricter puts that change in its first commit or is squashed before review, per
-`design@check@every-commit-judged-by-the-tip-checker`. A message's references resolve against its
+The checker built from the working tree judges the whole range. If a
+project requires every commit to pass a new checker, put the upgrade and
+its repairs first. See `design@check@every-commit-judged-by-the-tip-checker`.
+A message's references resolve against its
 commit's tree **or its first parent's**, which is what lets a commit that closes an issue name it; a
 parent whose manifest fails phase 1 is not read, and serves as no parent, per
 `design@check@message-references-resolve-in-either-tree`. No hook judges a message before the
@@ -516,8 +517,9 @@ the run, exit 2. Where the cited commit is already on the main branch, the base 
 The argument is `design@check@branch-shas-are-refused`.
 
 `check` reads no range of history, and `commits` judges the range it is given, or HEAD alone, per
-`design@check@check-reads-no-range-of-history`. `cargo x gates` runs
-`commits origin/main..HEAD` as a gate.
+`design@check@check-reads-no-range-of-history`. The recommended Rust gates include
+`commits origin/main..HEAD`. This repository makes a local exception
+under `design@xtask@checking-contribution-history`.
 
 **The range need not end at the checkout.** Any range `git rev-list` resolves is judged, commit by
 commit, and where HEAD sits changes nothing. The uses a range serves:

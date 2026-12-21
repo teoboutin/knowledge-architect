@@ -21,10 +21,10 @@ did not exist then, and the finding list would be a list of things nobody could 
 **The ignore rules a per-commit run asks are the working tree's.** `git check-ignore` reads the
 `.gitignore` files on disk and has no form that asks a historical tree. A commit whose ignore
 rules differed from today's is therefore judged against today's, which can cost a path reference
-asserted where that commit's own rules exempted it — a finding rather than a silence. Since a
-failing tree fails the range, a branch that changes its ignore rules orders its commits for it
-as a branch that makes the checker stricter does, per
-`design@check@every-commit-judged-by-the-tip-checker`: the change first, or a squash.
+asserted where that commit's own rules exempted it — a finding rather than a silence.
+A project checking a range should account for this difference when
+changing ignore rules, just as when changing the checker
+(`design@check@every-commit-judged-by-the-tip-checker`).
 
 ## A message is judged byte for byte, as the commit holds it `subject:message-judged-byte-for-byte`
 
@@ -40,9 +40,12 @@ commit existed, and a second pass would take bytes of a commit out of the regime
 `commits` with no range judges HEAD alone, per `design@check@no-range-judges-head-alone`. It is run
 with no range after each commit, so a finding in the newest commit's message is repaired
 by `git commit --amend`, or, where the tree holds uncommitted work, by `klarch history reword`, per
-`design@knowledge-architect@history-edited-only-with-a-clean-tree`, and over the branch,
-`<base>..HEAD`, by the gates and by CI before any merge, which is where the guarantee lies: `main` is never rewritten, so what must not
-happen is a message with a finding reaching it, and the range check before the merge excludes that.
+`design@knowledge-architect@history-edited-only-with-a-clean-tree`.
+
+The recommended Rust gates check `<base>..HEAD` before merge to catch
+messages missed locally or invalidated by a rewrite. This repository
+checks them before push under `design@xtask@checking-contribution-history`.
+
 No hook judges a draft before the commit exists. A hook repeats the range check's message half, not
 its tree half, at every commit; it is per-clone state a session has to install and check; and it
 resolves a message against HEAD, which under an amend, a reword or a squash is the commit being
@@ -62,8 +65,7 @@ the pipeline's status there. With `pipefail`, a checker failure stops the chain.
 Reproduced with the refusal in place, `bash -c 'cargo klarch check | tail -n 3 && echo commit'`
 printed the refusal, then `commit`, and exited 0, the chained command running over a tree nobody
 had judged. Its test, `is_fifo` on stdout, missed ksh93, which builds its pipelines from sockets,
-and every caller capturing the output had to hand the child a regular file. The range check
-before the merge guards it either way.
+and every caller capturing the output had to hand the child a regular file. Callers must preserve the checker’s exit status.
 
 - `relies-on` `design@check@no-range-judges-head-alone`
 
@@ -103,13 +105,12 @@ the number of commits. Separate counts of failed trees and
 failed messages in the header lose to this: one commit can fail on both, so either such a count
 overlaps the other, or one source is left out.
 
-**A branch that makes the checker stricter orders its commits for it.** A new check, or a change
-to the manifest format, makes an earlier commit of the same branch fail under the tip checker where
-that commit's tree breaks the new rule. A branch whose earlier trees break it puts that change in
-its first commit, with every fix the tree needs to pass it, or
-is squashed to one commit before its review. Checker changes are rare and land on branches of
-their own, so this costs a history edit on those branches alone; the alternative that avoids it,
-building each commit's own checker, costs one release build per commit on every branch.
+A stricter checker can reject trees that passed when written. Projects
+using the range gate can put an upgrade and the necessary repairs first
+on a branch. Building each revision’s checker inside the command would
+change what the range verdict means and could require a build per commit.
+This repository changes the checker alongside its own records, so it
+uses the procedure in `design@xtask@checking-contribution-history`.
 
 ## A historical tree's `[project] checker-version` is read, not compared `subject:historical-pin-read-not-compared`
 

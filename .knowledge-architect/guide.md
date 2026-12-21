@@ -184,6 +184,14 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   own, or behind `&&` on the bare check. A push after `;`, or after a check whose output went
   through a pipe in a shell without `pipefail`, runs whatever the check found. Its home is
   `design@knowledge-architect@push-after-the-commits-check`.
+- **Recheck rewritten commits before pushing.** After a rebase use
+  `cargo klarch commits origin/main..HEAD`. After a smaller rewrite use
+  `cargo klarch commits <last-unchanged-commit>..HEAD`. Checking only HEAD
+  misses earlier messages whose references broke on the new base.
+  If checker changes make the range incompatible, check each affected
+  span in a checkout at its last revision with that revision’s checker.
+  Resolve actual findings before pushing. Keep the current tree clean
+  and follow point 2 when revising history.
 - **The branch writes its changelog entries**, in the `Next release` section of the CHANGELOG.md
   of each crate under crates/ whose interface a consumer meets the change through, per
   `design@knowledge-architect@the-branch-writes-its-changelog-entries`; `cargo klarch check` judges

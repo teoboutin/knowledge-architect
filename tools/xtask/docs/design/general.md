@@ -87,8 +87,8 @@ stdout and wraps each gate in workflow commands, per `design@gates@gates-refuse-
 `--locked`: locally a
 legitimately updated `Cargo.lock` must not fail a gate, while in CI lock drift is exactly what
 must fail. `--fail-fast`: CI's deliverable is a verdict, a local run's is the complete work list,
-per `design@gates@gates-run-all`. `--merge-ready`, per `design@gates@merge-checks-behind-one-flag`: the merge predicate in root
-`CLAUDE.md` asks the same ancestry question with git before the merge, and CI's full-depth
+per `design@gates@gates-run-all`. `--merge-ready`, per `design@gates@merge-checks-behind-one-flag`: the merge predicate in the
+Contribute method asks the same ancestry question with git before the merge, and CI's full-depth
 checkout has fetched origin/main before the gate `rebased` reads it; the session assumed that the gate
 `clean` passes on a fresh checkout of CI's, which writes the branch's head alone, its build under the
 ignored target/, an assumption each run of the job `check` tests. The job `check` keeps the tool's
@@ -157,6 +157,11 @@ Keep the library default for consumers. In this repository check each
 new commit's tree and message with the checkout's checker while that
 commit is current, before pushing it
 (`design@knowledge-architect@push-after-the-commits-check`).
+
+Recheck after rewriting history. A clean rebase can still invalidate a
+message citing an issue that the new base has already closed. Checking
+only the newest commit misses that failure earlier in the rewritten range.
+Split the check at incompatible changes to the checker.
 
 Local gates and CI check the contribution tree. Neither certifies every
 intermediate revision. A missed push check can therefore leave a bad

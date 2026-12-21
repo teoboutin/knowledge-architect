@@ -12,7 +12,7 @@
 # is not `check`, per `design@knowledge-architect@one-required-context`. The other systems of
 # `design@knowledge-architect@platforms-served` run in platforms.yml, which blocks nothing.
 #
-# The merge procedure it serves is root CLAUDE.md `Git`: a pull request is merged through GitHub
+# The merge procedure it serves is in the Contribute method. A pull request is merged through GitHub
 # once the latest run of this workflow on its current head succeeded, which the ruleset requires
 # up to date with main.
 #
