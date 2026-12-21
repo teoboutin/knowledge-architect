@@ -8,10 +8,14 @@ changing to the directory printed by `klarch worktree feature`. A pool query
 from there must reach exactly the same slots as one from the principal checkout.
 
 Using the harness's .claude/worktrees/ would require a separate
-location policy. Claude Code's `--worktree` also prefixes the branch name with
-`worktree-`, per the historical Claude worktree investigation.
-A directory outside the checkout risks repeated permission prompts and a change
-of directory that lasts only one call.
+location policy. On 6 December 2026 the Claude Code documentation described
+`--worktree` as prefixing branch names with `worktree-`. A directory
+outside the checkout also risks repeated permission prompts. In a
+Claude Code 2.1.337 trial a directory change outside the session's
+working directories lasted only one call. Adding the directory with
+`--add-dir` made it persist. For the documentation reading and the
+separate trials, run
+`git show v0.12.0:crates/agent-skills/docs/grounding/claude-code-worktrees.md`.
 
 A transcript can outlive the worktree. Give the caller both possible paths,
 including `<common>/klarch/features/<name>`, even after removal. A directory name

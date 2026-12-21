@@ -63,11 +63,11 @@ Ruled out: a change to the field's reading since the release of 0.9.0, as
 `design@transcript@transcript-directory-resolution` makes a worktree's sessions the project's, which
 is a different question: the session is found under the project, and the branch filter drops it.
 
-A session that moves into its feature worktree by `cd`, as session guidance has every
-session do, is not such a case: its lines can carry a `gitBranch` that does not name the branch,
-`HEAD` until the branch's first push, measured, per
-the historical Claude worktree investigation, and their `cwd` lies in the branch's
-feature worktree, which `--branch` matches, tested in `path@testing@tests/transcript.rs`.
+Contrast a session that changed into the feature worktree and recorded
+that directory even while its branch field said `HEAD`. The directory
+match covers that case. See `design@transcript@branch-sessions-by-git-branch-or-worktree`
+for the historical observation and `path@testing@tests/transcript/discovery.rs`
+for the matching behaviour.
 
 ## Why it matters
 

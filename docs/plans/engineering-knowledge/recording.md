@@ -232,6 +232,105 @@ Retiring an example, settling an issue and preserving an explanation are
 independent choices. Apply the same reasoning when work stops without
 landing, while its evidence is still easy to find.
 
+### Which question does each explanation answer?
+
+Discussion after Q1300–1303. Compare the three existing subjects in
+`design-area@knowledge@project-knowledge/kinds-of-account` with Q102,
+Q879–882, Q980–998 and the two collections in
+[the foundations trial](recording-foundations.md).
+
+#### One practical departure from a numerical method
+
+Suppose a solver substitutes another approximation near a boundary.
+Who needs to learn that fact, and what would they do differently?
+
+| Reader | What needs explaining | What could change independently? |
+| --- | --- | --- |
+| Scientist interpreting a result | What method this release actually uses, where it departs from the idealisation and how that affects interpretation | A correction to the user account can be needed even when the code stays the same. |
+| Engineer replacing the solver | Which difficulty motivated the substitution and why the tradeoff was acceptable | A new implementation could remove the difficulty. |
+| Investigator extending the validation | What the comparison measured, on which cases and with what limits | New evidence can narrow confidence in the approximation without changing the algorithm. |
+
+The distinction is between uses of a fact. Assigning the whole topic
+of approximations to engineering design could hide one from a scientist.
+A game team can maintain the intended experience ahead of delivery.
+A numerical reference used to interpret results must distinguish a
+proposed method from what a particular version computes. A custom
+register can support either purpose. Ask which claim its readers expect
+and make the connection to the implementation explicit where it matters.
+Compare `goal@publish-documentation`.
+
+#### What a reader receives when an argument uses evidence
+
+At “Explain what survives an undertaking and what each account establishes”,
+a text search for grounding citations in tracked design Markdown under
+docs/design found 60 matching lines and none with a reliance marker.
+This counts lines, including illustrations. It cannot establish how
+many declarations are missing. The survey conversion preceded the
+delivery of grounding qualifications in queries.
+
+Try `cargo klarch show grounding@transcript@codex-history-discovery`.
+The four incoming passages include two very different uses of the same
+finding. The choice of a local history source in
+`design@transcript@codex-history-source` merits reconsideration if the
+protocol now preserves those relationships. The argument for giving
+evidence a discoverable home in `design@knowledge@grounding-subjects`
+would still hold if we chose a different example.
+
+In a temporary edit, declare direct reliance on that finding in the
+Transcript subject and show the subject again. The lookup adds the
+finding title, source and qualification “One installation with Codex
+CLI 0.177.4”. The checker passed. The trial was reverted. Consider
+keeping the declaration there and teaching the delivery consequence
+at the decision to mark reliance. The detailed grounding reference
+already explains it to writers of evidence. A designer using an existing
+finding may have no reason to consult that reference.
+
+#### What the history and conversation add
+
+Read the [Git investigation](material/recording/recovery/boundaries-history.md)
+and [conversation investigation](material/recording/recovery/boundaries-transcript.md)
+as leads. Both refer to the record before the following corrections.
+
+- **Design.** Try recovering the original motivation separately from
+  explaining today's justification. Either can be unknown. Separating
+  problem and solution into registers would often require the reader to
+  reconstruct the argument from both. Compare the seven disputes in
+  `grounding@methodology@workflow-probes` with the file walk split in
+  4bf81694d. Callers used different parts of the old account. That is
+  evidence for splitting even though the number of decisions alone
+  tells us little. The measurements in the fewer-review-rounds plan
+  at 28ca67dcc cannot establish what caused all the review effort.
+- **Grounding.** Q956–959 include internal observations, testimony and
+  clearly attributed interpretations. Ask what is supported, what
+  remains a hypothesis and what the project chooses to rely on.
+  Different parts of a survey can be checked on different dates. A
+  common verification date could mislead. Compare
+  `design@methodology@reuse-investigations`.
+- **Where evidence survives.** The retirement of agent-skills left
+  three passages pointing vaguely to a past investigation. The old
+  worktree report at v0.12.0 distinguishes a documentation reading
+  about naming from an observation about transcript fields. Restored
+  routes via `design@transcript@branch-sessions-by-git-branch-or-worktree`
+  and `design@worktree-pool@feature-worktrees-under-the-common-directory`.
+  Decide whether to recover those parts in Harnesses. No present-day
+  behaviour was measured. The Git and History survey openings described
+  the placement of their own measurements. Clarified those pointers
+  without assuming they imposed a general rule.
+- **Custom collections.** The finding recorded at b9f9d8e46 separated
+  a rule about tracking a value from a project's inference about who
+  can see it. Such readings can matter before the first code citation.
+  The old search selected a whole register by component. Compare the
+  optional discovery row and project investigation guidance today.
+  Discovering a register and knowing when to consult it are different
+  needs. Preserve the reason for the distinction without assuming
+  current discovery works as well as the old selection.
+- **Scope.** A parent component can maintain shared engineering design.
+  An independently useful reference work may be maintained by one
+  component. Subject registers give it navigation without requiring
+  a new anchor per topic. Use the existing file shape for entries with
+  regular fields. Defer extending semantic declarations to custom
+  subjects until there is an operation that needs their meaning.
+
 ### Later divisions to try
 
 For methodological knowledge, try following a lesson from experience

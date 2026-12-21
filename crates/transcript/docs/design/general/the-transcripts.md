@@ -153,10 +153,14 @@ Report absent branch evidence on a filtered query. In Claude Code,
 `list --branch` and `search --branch` take the `gitBranch` field a chain
 line carries, or a `cwd` inside the branch's feature worktree, whose path the caller computes
 through worktree-pool and hands in, per `design@worktree-pool@feature-worktree-verb`, since this
-crate depends on git alone, per `design@knowledge-architect@transcript-crate`: a session that
-moved there by `cd`, per session guidance, can carry on its lines a
-`gitBranch` that does not name the branch, `HEAD` until the branch's first push, measured, per
-the historical Claude worktree investigation.
+crate depends on git alone, per `design@knowledge-architect@transcript-crate`.
+
+In a Claude Code transcript examined after a move by `cd`, the recorded
+branch was `HEAD` until the first push even though `cwd` already named
+the feature worktree. This explains why a branch-only search can miss
+older sessions. The observation establishes no general rule about when
+the field changes. For the comparison with `EnterWorktree`, run
+`git show v0.12.0:crates/agent-skills/docs/grounding/claude-code-worktrees.md`.
 
 The caller supplies both the current path under the principal checkout and the older
 path under the common Git directory. A session can outlive its worktree and the switch

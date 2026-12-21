@@ -1,8 +1,8 @@
 # What git's documentation says, read for the history crate
 
-Findings read in the documentation git ships, on a machine with `git version 2.53.0`, the Debian
-package. What git does there, measured, is in the design head each measurement serves, with the
-command that takes it again, in `register@history@design`.
+We read the documentation shipped with Debian's Git 2.53.0.
+For measurements made to answer individual design questions, see the
+experiments alongside those arguments in `register@history@design`.
 
 ## When rebase honours autosquash `subject:automatic-squash`
 

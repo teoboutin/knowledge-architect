@@ -1,8 +1,8 @@
 # What git's documentation says, read for the `git` crate
 
-Findings read in the documentation git ships, on a machine with `git version 2.53.0`, the Debian
-package. What git does there, measured, is in the design head each measurement serves, with the
-script that takes it again, in `register@git@design`.
+We read the documentation shipped with Debian's Git 2.53.0.
+For measurements made to answer individual design questions, see the
+experiments alongside those arguments in `register@git@design`.
 
 ## What Git documents about validating commit objects `subject:object-validation`
 
