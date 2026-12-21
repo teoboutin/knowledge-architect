@@ -333,6 +333,8 @@
 
 #### knowledge-architect-methodology
 
+- patch: Investigation and the investigator role now point
+  to a reference on recovering reasoning from project history.
 - patch: Recording points to worked references on grounding,
   design examples and organising subjects. The introduction explains
   how to recognise an incomplete read.

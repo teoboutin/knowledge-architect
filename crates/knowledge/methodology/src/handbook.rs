@@ -374,6 +374,7 @@ pub fn bundled() -> Sources {
         "presentation.md",
         "prose.md",
         "record.md",
+        "recovery.md",
         "retrospective.md",
         "review.md",
         "searcher.md",

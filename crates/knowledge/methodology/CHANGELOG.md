@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: Investigation and the investigator role now point
+  to a reference on recovering reasoning from project history.
+
 - Workflow, patch: Recording points to worked references on grounding,
   design examples and organising subjects. The introduction explains
   how to recognise an incomplete read.

@@ -158,3 +158,8 @@ source = "foundations-role.md"
 id = "contribute"
 description = "Use when preparing a contribution for independent review or integration."
 source = "contribute.md"
+
+[[reference]]
+id = "knowledge/recovery"
+description = "Use when a missing reason could change what you preserve or when tracing a choice through earlier records and corrections."
+source = "recovery.md"

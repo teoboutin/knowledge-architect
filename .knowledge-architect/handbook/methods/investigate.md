@@ -69,12 +69,9 @@ For the measurement importer, a fixture containing an empty field may
 show what the program accepts. A scientist's guide to the output may
 explain why counting that field as corrupt would invalidate a report.
 
-To recover how an earlier choice arose, try
-`git log --diff-filter=A -- .knowledge-architect/history/` and read a
-selection with `git show COMMIT:PATH`. Compare it with the project at that
-revision before applying it today. For the current session try
-`cargo klarch journal search 'term'` and inspect the original with
-`cargo klarch journal show ID`. Missing results can reflect gaps in capture.
+For the current session try `cargo klarch journal search 'term'` and
+inspect the original with `cargo klarch journal show ID`. Missing
+results can reflect gaps in capture.
 
 When starting in one component, check the design maps of enclosing
 components up to the project root. A shared assumption or obligation
@@ -83,6 +80,30 @@ Follow the relevant behaviour across component boundaries. Search for
 names from both sides of an interface, earlier names in history, and terms
 a user would use to describe the effect. Read the relevant design subjects
 for the reasons behind choices and alternatives set aside.
+
+### When is a search through history worth the effort?
+
+Usually the current explanation and a check of what holds today
+suffice. Look deeper when the question is how a practice evolved
+or a missing reason could change what someone keeps, challenges
+or removes.
+
+| What prompts the search? | What could change the answer? |
+| --- | --- |
+| A costly restriction | A failure or commitment that still matters |
+| Unconvincing reasoning | A missing premise or a later correction |
+| A seemingly complete replacement | A less visible problem the old solution addressed |
+| A recurring difficulty | What happened when people tried an earlier remedy |
+| Reorganising or retiring knowledge | What readers could discover from the old presentation |
+
+Look on both sides of the change. What led to it? What did the next
+repair reveal? For a substantial search, the main session should usually delegate to an
+[investigator](../roles/searcher.md) when you need the findings
+and can judge them without repeating the search. Ask for the evidence
+behind consequential conclusions, contrary indications and limits.
+See [recovering knowledge](../references/knowledge/recovery.md)
+for an example assignment and ways to follow changing terminology,
+deleted records and conflicting accounts.
 
 ### Has someone already investigated this symptom?
 

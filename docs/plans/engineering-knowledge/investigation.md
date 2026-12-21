@@ -795,6 +795,72 @@ blocks a simplification. Give the investigation method cues for when
 to dig deeper. Consider a separate reference for how to do it, using
 the trials to judge what would transfer to adopters such as thaum.
 
+#### Trial beyond migration · Why did large modules generate issues?
+
+After Q1043 the handbook read measurements raised a question about
+what earlier module splits protected. The present explanation in
+`design@methodology@module-split-guidelines` already gives a reason
+to examine the boundary before implementation. If the task is simply
+to decide whether to prepare a split, start there.
+
+To decide whether to restore automatic follow-up for large files,
+look for what happened when the old workflow tried it. Searching
+commit messages for “one read” found f4adf87d3. The message names
+two refused reads and an issue about another file. Open that issue
+in the tree where the message names it.
+
+    git log -i --grep='one read' --oneline
+    git show f4adf87d3:crates/agent-skills/docs/open-issues/a-split-issue-met-by-bounded-work-is-weighed-by-no-work.md
+
+The issue reports two occasions when work on affected code brought
+a split back to attention. The procedure for small changes exempted
+the contributor from weighing the split. Going through design therefore
+satisfied the written premise while defeating its purpose. The account
+explicitly leaves frequency unknown. Searching for the filename across
+directories shows that the issue later lived under methodology and
+was deleted at 5f883f650. Deletion alone tells us little about which
+remedy anyone endorsed.
+
+Both proposed remedies presuppose the old distinction between paths
+through design. A question worth trying today is whether the occasion
+that brings a concern back to attention gives someone a real opportunity
+to decide it. This is our inference. The old account establishes no
+need for either remedy in the current workflow. In particular the
+30 KB prompt for authors invites a placement decision while editing
+the chapter. It creates no issue to dispose of later.
+
+#### Proposed place in investigation
+
+Raise recovery when a missing reason could change what someone keeps,
+challenges or removes, or when the question itself concerns how a
+practice evolved. Give the method one immediate technique. Look on
+both sides of the apparent decision, including nearby repairs. Offer
+a reference for following a question through earlier vocabulary,
+layouts and conflicting accounts. Try teaching it through two cases,
+a later correction to a premise and an observed difficulty whose
+proposed remedies have lost their setting. Keep attribution separate
+from a reconstruction and from our reasons for acting today.
+
+#### Q1044–1047 · What a caller needs from historical investigation
+
+The owner agreed to the four questions, the forward search for
+corrections and separate attribution of a lesson we derive today.
+Historical reconstruction should be exceptional. For a substantial
+one, recommend delegation when the caller can judge the findings
+without repeating the search. Explain depth and reporting to the
+investigator. The reference gives an example brief. The role points
+to it and leaves further dispatch to the caller.
+
+A Claude investigator recovered two editions of “Dispatching work”
+in .claude/knowledge-architect/PRIMER.md. Compare v0.11.0 lines
+270–289 with v0.12.0 lines 288–302 and the change at bec9f2b36.
+Both name investigation, despite different defaults for delegation
+in general. A search for the word “subagent” beside “investigation”
+missed the advice. It speaks of a “piece” of work and an “agent”.
+The investigator’s locations let the caller check the distinction
+directly. Revisit how to teach it for other investigations with the
+standing role and caller instructions.
+
 ### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to

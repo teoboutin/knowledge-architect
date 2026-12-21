@@ -99,6 +99,58 @@ add work without answering whether it supports a particular conclusion.
 A witness can establish what they saw even when their explanation of
 the cause is doubtful.
 
+### What can we recover when the current explanation falls short? `##recovering-reasoning`
+
+A contributor questioning a restriction usually needs the problem
+it solves and the conditions where it matters. A sound current account
+can supply both. Reconstructing the discussion each time would defeat
+much of the purpose of maintaining that account. Offer historical
+recovery for consequential gaps and for questions about the history
+itself. Give the reader an occasion to recognise in investigation,
+then put the extended search techniques in a reference.
+
+#### Why follow the choice in both directions?
+
+At 345ee6eab, the argument for attaching a register to a component
+drew on a trial of an alternative. The correction at 0d4055a7a
+explains that direct placement introduced at a7f7f1b39 had already
+changed what that alternative could do. The correction preserves
+other reasons for attachment. A diligent search ending at the apparent
+decision could still turn convenience into necessity.
+
+The issue about splitting files in crates/agent-skills at f4adf87d3
+reports work that repeatedly brought a question to attention without
+requiring anyone to decide it. Its proposed remedies depended on a
+division of work we have since removed. The observation can still
+help an author judge whether a cue reaches someone able to act.
+That lesson is a present inference. A plausible reconstruction can
+be worth preserving even when the evidence cannot establish what
+someone intended. Teach readers to distinguish events, motives,
+the underlying problem and their own judgement of what still matters.
+
+#### What makes the cost of a separate investigator worthwhile?
+
+Following old vocabulary through deleted plans, issues, review repairs
+and earlier layouts can fill a session with intermediate material.
+The main session often needs only the conclusions, qualifications and
+a way to check the decisive evidence. Recommend delegation in that case.
+A report that hides a contrary observation can make a wrong account
+look settled. One that omits how to find the evidence forces a second
+search. Give the investigator the actual choice, room to follow leads
+and a place for detail. Let the caller judge the inference and decide
+whether an open question warrants another dispatch.
+
+The installed primer at v0.11.0 encouraged dividing work to preserve
+the main session's context. At v0.12.0 it favoured carrying one's
+own work while explicitly retaining investigations and surveys as
+candidates for delegation. The owner reported difficulties with the
+broader approach. The costs of briefing, repeating investigation and
+checking reports remain uncertain. See `grounding@methodology@intake-reliability`.
+
+A quick lookup rarely repays briefing someone else. Where each finding
+could redirect discussion with the owner, separate out a narrower
+question or work directly. See `design@methodology@session-carries-its-own-work`.
+
 ### Learning from other systems `##learning-from-other-systems`
 
 #### A survey can change the question
