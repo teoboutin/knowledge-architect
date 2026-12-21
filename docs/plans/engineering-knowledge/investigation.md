@@ -517,11 +517,43 @@ File boundaries alone cannot decide the subjects of the new grounding
 register. A path citation that survives a move can still fail to
 identify the particular finding a reader needs.
 
-Proposal for discussion: ship the new format, diagnostics and upgrade
-guidance. Retire the conversion to the intermediate design layout.
-For our own migration compare original and resulting explanations,
-identities, introductions and uses. A successful check alone cannot
-detect an uncited explanation omitted in its entirety.
+#### Q1007–1009 · Ship one format and help contributors repair the record
+
+Ship the new format, diagnostics for mistakes that undermine exploration
+and upgrade guidance with a worked example. Retire `migration design`
+and its recommendations in findings, release notes and help. Provide
+neither a converter nor a compatibility reader for the old design layout.
+Keep other migration operations separate.
+
+Migrate our own registers component by component. Preserve the existing
+explanations and correct what a reader would misunderstand in the new
+organisation. Reconsider the problems, reasoning and boundaries in
+depth for the shared knowledge architecture and the methodology and
+other subjects we redesign here. Leave a general audit of unrelated
+domains for later. Temporary scripts can help with repetitive edits.
+
+#### Baseline for comparing the result
+
+Use the tree of “Bound exploration by register validity and examine
+manual migration”. Run `cargo klarch partition design` there and
+repeat with `--bodies` to recover identities, order, locations and
+what readers received. The feature checkout has an ignored snapshot
+in target/method-recovery/before-subjects/ including subjects.tsv,
+anchors, tracked file identities and leads for grounding uses.
+
+All 643 distinct subject citations in the partition matched their
+source headings. The earlier layout trial counted six more matches
+in test projects, including a deliberately misplaced slug. One new
+project subject about reusing investigations appeared between the
+two snapshots. Compare fixtures separately. The baseline also has
+19 grounding documents across eight components. Inspect their contents
+and callers since these files have no checked subject inventory yet.
+
+Compare identities and their explanations, introductions, order and
+uses. Investigate losses and changes of scope. An uncited explanation
+can disappear entirely without making the resulting tree inconsistent.
+When a subject is deliberately split or retired, check what a reader
+following each earlier use now learns.
 
 ### Candidate investigator brief
 
