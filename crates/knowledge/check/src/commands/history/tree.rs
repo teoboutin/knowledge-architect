@@ -406,6 +406,7 @@ pub(super) fn commit_tree(
         &read.listing,
     ));
     excluded.extend(installed.iter().cloned());
+    excluded.extend(anchors.subject_material(&read.listing));
     excluded.extend(
         files
             .iter()

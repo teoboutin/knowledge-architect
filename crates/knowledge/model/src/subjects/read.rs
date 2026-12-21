@@ -1,0 +1,525 @@
+//! Establish structure from all observed files before consulting authored order.
+use super::{
+    Area, AreaContents, Explanations, GroundingAnnotation, Landmark, Opening, StructureProblem,
+    Subject, SubjectInspection, SubjectRegister,
+};
+use crate::design::{marker, sections, DesignHeading, DesignTag, Section};
+use crate::entity::{is_entity_id, is_entry_id, Kind, Site};
+use crate::finding::slashed;
+use crate::model::Document;
+use crate::records::EntryKey;
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+
+#[derive(Default)]
+struct Observed<'a> {
+    map: Option<&'a Document>,
+    leaf: Option<&'a Document>,
+    children: BTreeMap<String, Observed<'a>>,
+}
+
+struct Validation<'a> {
+    root: &'a str,
+    anchor: &'a str,
+    kind: &'a str,
+    problems: Vec<StructureProblem>,
+    definitions: BTreeMap<EntryKey, Vec<Site>>,
+    missing_headings: Vec<Site>,
+}
+
+fn navigation<'a>(
+    doc: &'a Document,
+    lines: &'a [&str],
+    prefix: &'a str,
+) -> impl Iterator<Item = (u32, &'a str)> {
+    doc.parsed.list_items.iter().filter_map(move |&line| {
+        let item = lines[line as usize - 1]
+            .trim_start()
+            .strip_prefix(['-', '+', '*'])?;
+        let (id, _) = item
+            .trim_start()
+            .strip_prefix('`')?
+            .strip_prefix(prefix)?
+            .split_once('`')?;
+        Some((line, id))
+    })
+}
+
+impl Validation<'_> {
+    fn define(&mut self, kind: &str, anchor: &str, id: &str, site: Site) {
+        let sites = self
+            .definitions
+            .entry((Kind::new(kind), anchor.into(), id.into()))
+            .or_default();
+        if let Some(first) = sites.first() {
+            let remedy = if kind.strip_suffix("-area") != Some(self.kind) {
+                "give each definition a distinct identifier"
+            } else {
+                "choose a leaf or a directory for this area"
+            };
+            self.problems.push(StructureProblem {
+                site: site.clone(),
+                reason: format!("{kind} {id} already defined at {first}, {remedy}"),
+            });
+        }
+        sites.push(site);
+    }
+
+    fn report(&mut self, file: &Path, line: u32, reason: impl Into<String>) {
+        self.problems.push(StructureProblem {
+            site: Site {
+                file: file.into(),
+                line,
+            },
+            reason: reason.into(),
+        });
+    }
+
+    fn observe<'a>(&mut self, root: &mut Observed<'a>, relative: &Path, doc: &'a Document) {
+        let mut node = root;
+        for segment in relative.parent().into_iter().flat_map(Path::iter) {
+            let name = segment.to_string_lossy();
+            if name == "material" {
+                return;
+            }
+            if !is_entity_id(&name) {
+                self.report(&doc.rel, 1, format!("invalid area name {name}"));
+                return;
+            }
+            node = node.children.entry(name.into_owned()).or_default();
+        }
+        for line in crate::scan::unread_headings(&doc.parsed) {
+            self.report(&doc.rel, line, "use a supported hash-prefixed heading");
+        }
+        if doc.parsed.trouble.is_some() {
+            self.report(&doc.rel, 1, "cannot read this document");
+            return;
+        }
+        if relative.file_name().is_some_and(|s| s == "README.md") {
+            if node.map.is_some() {
+                self.report(&doc.rel, 1, "duplicate area map");
+            } else {
+                node.map = Some(doc);
+            }
+        } else if let Some(name) = relative
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .filter(|s| is_entity_id(s))
+        {
+            let slot = &mut node.children.entry(name.into()).or_default().leaf;
+            if slot.is_some() {
+                self.report(&doc.rel, 1, "duplicate area file");
+            } else {
+                *slot = Some(doc);
+            }
+        } else {
+            self.report(
+                &doc.rel,
+                1,
+                "use a lowercase area name with hyphens between words",
+            );
+        }
+    }
+
+    fn map(
+        &mut self,
+        doc: &Document,
+        prefix: &str,
+        path: &Path,
+        children: &BTreeMap<String, Observed<'_>>,
+    ) -> Vec<String> {
+        let lines: Vec<_> = doc.text.lines().collect();
+        let mut seen = BTreeSet::new();
+        let mut order = Vec::new();
+        for (line, id) in navigation(doc, &lines, prefix) {
+            let name = id.rsplit('/').next().unwrap_or_default();
+            if !children.contains_key(name) || slashed(&path.join(name)) != id {
+                self.report(
+                    &doc.rel,
+                    line,
+                    format!("{id} is not an immediate child of this map"),
+                );
+            } else if !seen.insert(name) {
+                self.report(&doc.rel, line, format!("list {id} only once"));
+            } else {
+                order.push(name.to_owned());
+            }
+        }
+        for name in children.keys().filter(|n| !seen.contains(n.as_str())) {
+            let id = slashed(&path.join(name));
+            self.report(
+                &doc.rel,
+                1,
+                format!("add a map bullet starting with `{prefix}{id}`"),
+            );
+            // Continue checking the unlisted subtree too.
+            order.push(name.clone());
+        }
+        order
+    }
+}
+
+struct Reader<'a, H> {
+    directory: &'a Path,
+    prefix: String,
+    landmark: fn(&mut Validation, Site, &Section<'_>, &[&str]) -> H,
+}
+
+impl Explanations {
+    /// Read Markdown documents of one anchor under a subject register home.
+    /// The caller supplies only files owned by that anchor. A present directory
+    /// requires a map even when it contains only supporting material.
+    ///
+    /// The migration window defers only the internal heading requirement
+    /// for design. See `design@model@establish-subject-structure`.
+    pub fn read<'a>(
+        manifest: &crate::Manifest,
+        directory: &Path,
+        anchor: &str,
+        kind: &str,
+        present: bool,
+        documents: impl IntoIterator<Item = &'a Document>,
+    ) -> SubjectInspection {
+        Self::inspect(
+            (manifest.root_name(), manifest.legacy_records()),
+            directory,
+            anchor,
+            kind,
+            present,
+            documents,
+        )
+    }
+
+    pub(crate) fn inspect<'a>(
+        (project, legacy): (&str, bool),
+        directory: &Path,
+        anchor: &str,
+        kind: &str,
+        present: bool,
+        documents: impl IntoIterator<Item = &'a Document>,
+    ) -> SubjectInspection {
+        let mut validation = Validation {
+            root: project,
+            anchor,
+            kind,
+            problems: Vec::new(),
+            definitions: BTreeMap::new(),
+            missing_headings: Vec::new(),
+        };
+        let mut root = Observed::default();
+        let mut required = present || kind == "design";
+        for doc in documents {
+            if let Ok(rel) = doc.rel.strip_prefix(directory) {
+                required = true;
+                if doc.is_markdown() {
+                    validation.observe(&mut root, rel, doc);
+                }
+            }
+        }
+        let prefix = format!("{kind}-area@{anchor}@");
+        let register = match kind {
+            "design" => Self::Design(
+                Reader {
+                    directory,
+                    prefix,
+                    landmark: design_heading,
+                }
+                .read(&mut validation, root, required),
+            ),
+            "grounding" => Self::Grounding(
+                Reader {
+                    directory,
+                    prefix,
+                    landmark: grounding_heading,
+                }
+                .read(&mut validation, root, required),
+            ),
+            _ => Self::Custom(
+                Reader {
+                    directory,
+                    prefix,
+                    landmark: custom_heading,
+                }
+                .read(&mut validation, root, required),
+            ),
+        };
+        let missing = validation.missing_headings;
+        let design = matches!(register, Self::Design(_));
+        if !design || !legacy {
+            validation
+                .problems
+                .extend(missing.iter().cloned().map(|site| StructureProblem {
+                    site,
+                    reason: "give this subject an internal heading".into(),
+                }));
+        }
+        SubjectInspection {
+            register: if validation.problems.is_empty() {
+                Ok(register)
+            } else {
+                Err(validation.problems)
+            },
+            definitions: validation.definitions,
+            missing_design_headings: if design { missing } else { Vec::new() },
+        }
+    }
+}
+
+impl<H> Reader<'_, H> {
+    fn read(
+        &self,
+        v: &mut Validation,
+        root: Observed<'_>,
+        required: bool,
+    ) -> SubjectRegister<Subject<H>> {
+        if !required {
+            return SubjectRegister {
+                opening: None,
+                areas: vec![],
+            };
+        }
+        let (opening, areas) = self.branch(v, Path::new(""), root);
+        SubjectRegister { opening, areas }
+    }
+
+    fn branch(
+        &self,
+        v: &mut Validation,
+        path: &Path,
+        mut node: Observed<'_>,
+    ) -> (Option<Opening>, Vec<Area<Subject<H>>>) {
+        let (opening, order) = if let Some(doc) = node.map {
+            let order = v.map(doc, &self.prefix, path, &node.children);
+            (v.opening(doc, &sections(doc), Some(&self.prefix)), order)
+        } else {
+            v.report(
+                &self.directory.join(path).join("README.md"),
+                1,
+                "introduce this area and list its children in reading order",
+            );
+            (None, node.children.keys().cloned().collect())
+        };
+        if let Some(map) = &opening {
+            if !path.as_os_str().is_empty() {
+                v.define(
+                    &format!("{}-area", v.kind),
+                    v.anchor,
+                    &slashed(path),
+                    map.site.clone(),
+                );
+            }
+        }
+        let mut areas = Vec::new();
+        for name in order {
+            let child = node
+                .children
+                .remove(&name)
+                .expect("map order contains each child once");
+            let at = path.join(name);
+            let id = slashed(&at);
+            let (intro, contents) = if let Some(doc) = child.leaf {
+                if child.map.is_some() || !child.children.is_empty() {
+                    // Even an ambiguous area can contain other definitions
+                    // that matter to a contributor repairing references.
+                    self.branch(v, &at, child);
+                }
+                let headings = sections(doc);
+                let intro = v.opening(doc, &headings, None);
+                if let Some(leaf) = &intro {
+                    v.define(
+                        &format!("{}-area", v.kind),
+                        v.anchor,
+                        &id,
+                        leaf.site.clone(),
+                    );
+                }
+                let subjects = self.leaf(v, doc, &headings);
+                (intro, AreaContents::Subjects(subjects))
+            } else {
+                let (intro, children) = self.branch(v, &at, child);
+                (intro, AreaContents::Subareas(children))
+            };
+            if let Some(opening) = intro {
+                areas.push(Area {
+                    path: id,
+                    opening,
+                    contents,
+                });
+            }
+        }
+        (opening, areas)
+    }
+
+    fn leaf(
+        &self,
+        v: &mut Validation,
+        doc: &Document,
+        headings: &[Section<'_>],
+    ) -> Vec<Subject<H>> {
+        let lines: Vec<_> = doc.text.lines().collect();
+        let mut subjects = Vec::new();
+        let site = |line| Site {
+            file: doc.rel.clone(),
+            line,
+        };
+        for (i, h) in headings.iter().enumerate().filter(|(_, h)| h.level == 2) {
+            let Some((title, id)) = marker(h.text, "subject:").filter(|(_, id)| is_entry_id(id))
+            else {
+                v.report(&doc.rel, h.line, "end this heading with a subject identifier in backticks, e.g. `subject:clock-offset`");
+                continue;
+            };
+            v.define(v.kind, v.anchor, id, site(h.line));
+            v.title(&doc.rel, h.line, title);
+            let landmarks: Vec<_> = headings[i + 1..]
+                .iter()
+                .take_while(|next| next.line <= h.last)
+                .map(|next| (self.landmark)(v, site(next.line), next, &lines))
+                .collect();
+            if landmarks.is_empty() {
+                v.missing_headings.push(site(h.line));
+            }
+            subjects.push(Subject {
+                id: id.into(),
+                site: site(h.line),
+                title: title.into(),
+                body: lines[h.line as usize - 1..h.last as usize].join("\n"),
+                headings: landmarks,
+            });
+        }
+        subjects
+    }
+}
+
+impl Validation<'_> {
+    fn title(&mut self, file: &Path, line: u32, title: &str) {
+        if title.trim().is_empty() {
+            self.report(file, line, "give this heading a title");
+        }
+        for span in title.split('`').skip(1).step_by(2) {
+            if ["subject:", "group:", "principle:", "assumption:", "tag:"]
+                .iter()
+                .any(|p| span.starts_with(p))
+            {
+                self.report(
+                    file,
+                    line,
+                    format!("misplaced or unsupported marker {span}"),
+                );
+            }
+        }
+    }
+
+    fn opening(
+        &mut self,
+        doc: &Document,
+        headings: &[Section<'_>],
+        map_prefix: Option<&str>,
+    ) -> Option<Opening> {
+        let Some(title) = headings.first().filter(|h| h.level == 1) else {
+            self.report(&doc.rel, 1, "start with a level-one title");
+            return None;
+        };
+        self.title(&doc.rel, title.line, title.text);
+        let mut in_subject = false;
+        for h in &headings[1..] {
+            if h.level == 1 {
+                self.report(&doc.rel, h.line, "only the area title uses level one");
+            } else if map_prefix.is_some() {
+                self.title(&doc.rel, h.line, h.text);
+            } else if h.level == 2 {
+                in_subject = true;
+            } else if !in_subject {
+                self.report(&doc.rel, h.line, "put internal headings inside a subject");
+            }
+        }
+        let lines: Vec<_> = doc.text.lines().collect();
+        let mut end = headings.get(1).map_or(lines.len(), |h| h.line as usize - 1);
+        if let Some(prefix) = map_prefix {
+            if let Some((line, _)) = navigation(doc, &lines, prefix).next() {
+                end = end.min(line as usize - 1);
+            }
+        }
+        if end < title.line as usize
+            || lines[..title.line as usize - 1]
+                .iter()
+                .any(|l| !l.trim().is_empty())
+        {
+            self.report(
+                &doc.rel,
+                1,
+                "place the area title before its introduction and navigation",
+            );
+            return None;
+        }
+        Some(Opening {
+            site: Site {
+                file: doc.rel.clone(),
+                line: title.line,
+            },
+            title: title.text.into(),
+            introduction: lines[title.line as usize..end].join("\n").trim().into(),
+        })
+    }
+}
+
+fn design_heading(
+    v: &mut Validation,
+    site: Site,
+    h: &Section<'_>,
+    lines: &[&str],
+) -> DesignHeading {
+    let heading = DesignHeading::read(site, h, lines, 3);
+    let file = &heading.site.file;
+    v.title(file, h.line, &heading.title);
+    for (i, tag) in heading.tags.iter().enumerate() {
+        if let DesignTag::Unknown(value) = tag {
+            v.report(file, h.line, format!("unknown design tag {value}"));
+        } else if heading.tags[..i].contains(tag) {
+            v.report(file, h.line, "repeated design tag");
+        }
+    }
+    if let Some(d) = &heading.declaration {
+        if is_entry_id(&d.id) {
+            v.define(d.kind.name(), v.root, &d.id, heading.site.clone());
+        } else {
+            v.report(
+                file,
+                h.line,
+                format!("invalid {} identifier {}", d.kind.name(), d.id),
+            );
+        }
+    }
+    heading
+}
+
+fn grounding_heading(
+    v: &mut Validation,
+    site: Site,
+    h: &Section<'_>,
+    _: &[&str],
+) -> Landmark<GroundingAnnotation> {
+    let (title, annotation) = match marker(h.text, "tag:") {
+        Some((title, "applicability")) => (title, GroundingAnnotation::Applicability),
+        _ => (h.text, GroundingAnnotation::Ordinary),
+    };
+    v.title(&site.file, h.line, title);
+    Landmark {
+        site,
+        title: title.into(),
+        last: h.last,
+        level: h.level,
+        annotation,
+    }
+}
+
+fn custom_heading(v: &mut Validation, site: Site, h: &Section<'_>, _: &[&str]) -> Landmark<()> {
+    v.title(&site.file, h.line, h.text);
+    Landmark {
+        site,
+        title: h.text.into(),
+        last: h.last,
+        level: h.level,
+        annotation: (),
+    }
+}

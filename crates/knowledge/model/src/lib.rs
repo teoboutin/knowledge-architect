@@ -82,6 +82,7 @@ mod reliance;
 mod resolver;
 mod scan;
 mod source;
+mod subjects;
 mod survey;
 mod tree;
 mod walk;
@@ -171,6 +172,10 @@ pub mod table {
     pub use crate::reliance::{
         direct_reliances, reliance, DirectReliance, DirectReliances, RelianceItem, RelianceList,
         RelianceProblem, RelianceReason,
+    };
+    pub use crate::subjects::{
+        Area, AreaContents, CustomSubject, Explanations, GroundingAnnotation, GroundingSubject,
+        Landmark, Opening, StructureProblem, Subject, SubjectInspection, SubjectRegister,
     };
 }
 

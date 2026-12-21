@@ -158,15 +158,26 @@ pub fn records(model: &Model, anchors: &Anchors, entities: &Entities, kind: &Kin
             .and_then(|a| anchors.home(a, kind))
             .map(|home| home.shape);
         let record = match shape {
-            _ if kind.name() == crate::entity::AREA => Record {
-                body: doc.text.clone(),
-                title: heading_text(doc, 1).unwrap_or_else(|| id.to_string()),
-                ..heading_record(anchors, anchor_name, id, site, doc)
-            },
+            _ if kind.name() == crate::entity::AREA
+                || anchors.registers().area_register(kind.name()).is_some() =>
+            {
+                Record {
+                    body: doc.text.clone(),
+                    title: heading_text(doc, 1).unwrap_or_else(|| id.to_string()),
+                    ..heading_record(anchors, anchor_name, id, site, doc)
+                }
+            }
             _ if kind.name() == crate::entity::GROUP => {
                 let mut record = heading_record(anchors, anchor_name, id, site, doc);
                 if let Some((title, _)) = crate::design::marker(&record.title, "group:") {
                     record.title = title.to_owned();
+                }
+                record
+            }
+            Some(Shape::Subject) => {
+                let mut record = heading_record(anchors, anchor_name, id, site, doc);
+                if let Some((title, _)) = crate::design::marker(&record.title, "subject:") {
+                    record.title = title.into();
                 }
                 record
             }

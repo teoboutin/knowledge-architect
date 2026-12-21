@@ -1,0 +1,163 @@
+//! Shared structure for registers organised into areas. Keep observations
+//! even when the hierarchy cannot be established. In particular, a map
+//! entry must never be the only way we find a document.
+
+use crate::entity::Site;
+use crate::records::EntryKey;
+use std::collections::BTreeMap;
+
+/// A structurally checked hierarchy in authored reading order.
+#[derive(Debug)]
+pub struct SubjectRegister<S> {
+    opening: Option<Opening>,
+    areas: Vec<Area<S>>,
+}
+
+/// A title and the author's introduction, excluding navigation.
+#[derive(Debug)]
+pub struct Opening {
+    /// Position of the title.
+    pub site: Site,
+    /// Original heading text.
+    pub title: String,
+    /// Markdown between title and navigation or subjects.
+    pub introduction: String,
+}
+
+/// A named subdivision. Its path survives replacing a leaf by a directory.
+#[derive(Debug)]
+pub struct Area<S> {
+    path: String,
+    opening: Opening,
+    contents: AreaContents<S>,
+}
+
+/// An intermediate area has a map. Only a leaf carries subjects.
+#[derive(Debug)]
+pub enum AreaContents<S> {
+    /// Immediate children in map order.
+    Subareas(Vec<Area<S>>),
+    /// Explanations in source order.
+    Subjects(Vec<S>),
+}
+
+impl<S> SubjectRegister<S> {
+    /// Absent for an optional register with no directory yet.
+    pub fn opening(&self) -> Option<&Opening> {
+        self.opening.as_ref()
+    }
+
+    /// Immediate children of the register.
+    pub fn areas(&self) -> &[Area<S>] {
+        &self.areas
+    }
+}
+
+impl<S> Area<S> {
+    /// Full path relative to the register, without an extension.
+    pub fn path(&self) -> &str {
+        &self.path
+    }
+    /// Title and context for every explanation below this area.
+    pub fn opening(&self) -> &Opening {
+        &self.opening
+    }
+    /// Either children or explanations.
+    pub fn contents(&self) -> &AreaContents<S> {
+        &self.contents
+    }
+}
+
+/// Result of reading one register under the selected project's rules.
+#[derive(Debug)]
+pub struct SubjectInspection {
+    /// A valid hierarchy or all the problems that prevent using it.
+    pub register: Result<Explanations, Vec<StructureProblem>>,
+    /// Recognised area, subject and embedded declaration sites, including
+    /// competing definitions even when the hierarchy cannot be used.
+    /// Project-wide uniqueness still needs checking across registers.
+    pub definitions: BTreeMap<EntryKey, Vec<Site>>,
+    /// Design subjects still needing an internal heading. Migration can
+    /// list these even if another error prevents using the hierarchy.
+    pub missing_design_headings: Vec<Site>,
+}
+
+/// A structural problem with an authored document or expected map.
+#[derive(Debug, PartialEq, Eq)]
+pub struct StructureProblem {
+    /// Location to repair. Missing files use their expected first line.
+    pub site: Site,
+    /// Explanation for the contributor.
+    pub reason: String,
+}
+
+/// One explanation with specialised internal headings.
+#[derive(Debug)]
+pub struct Subject<H> {
+    /// Identifier unique within the register.
+    pub id: String,
+    /// Heading location.
+    pub site: Site,
+    /// Display title without the subject marker.
+    pub title: String,
+    /// Complete authored section, including the heading.
+    pub body: String,
+    /// Internal headings in source order.
+    pub headings: Vec<H>,
+}
+
+/// A landmark within an explanation, with annotations specific to its register.
+#[derive(Debug)]
+pub struct Landmark<A> {
+    /// First line of the section.
+    pub site: Site,
+    /// Last line of the section, inclusive.
+    pub last: u32,
+    /// Markdown heading level.
+    pub level: u8,
+    /// Title without annotations.
+    pub title: String,
+    /// Meaning assigned by this kind of register.
+    pub annotation: A,
+}
+
+/// A grounding heading can draw attention to conditions on the finding.
+#[derive(Debug, PartialEq, Eq)]
+pub enum GroundingAnnotation {
+    /// Ordinary heading.
+    Ordinary,
+    /// Circumstances in which this evidence applies.
+    Applicability,
+}
+
+/// A grouping of independent explanations.
+pub type CustomSubject = Subject<Landmark<()>>;
+/// An account of established findings and their limits.
+pub type GroundingSubject = Subject<Landmark<GroundingAnnotation>>;
+
+/// A complete register with only the annotations appropriate to its kind.
+#[derive(Debug)]
+pub enum Explanations {
+    /// Engineering problems and their resolution.
+    Design(SubjectRegister<Subject<crate::design::DesignHeading>>),
+    /// Evidence and the circumstances under which it applies.
+    Grounding(SubjectRegister<GroundingSubject>),
+    /// Project-defined explanations.
+    Custom(SubjectRegister<CustomSubject>),
+}
+
+impl Explanations {
+    /// The map opening shared by every subject, if this home exists.
+    pub fn opening(&self) -> Option<&Opening> {
+        match self {
+            Self::Design(register) => register.opening(),
+            Self::Grounding(register) => register.opening(),
+            Self::Custom(register) => register.opening(),
+        }
+    }
+}
+
+mod read;
+
+#[cfg(test)]
+mod tests;

@@ -115,7 +115,8 @@ pub(crate) fn check_under(
                 }
                 // An item is a heading of a plan's documents, judged where it is defined, in the
                 // entity table; its home is the plan's documents, which the plans home judges.
-                Shape::Section => {}
+                // Subject structure is checked when collecting definition sites.
+                Shape::Subject | Shape::Section => {}
                 Shape::Plan => {
                     counts.entries +=
                         plan_home(&mut out, register, &home, model, anchors, inputs, legacy);

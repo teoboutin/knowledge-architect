@@ -513,6 +513,10 @@ pub struct Manifest {
 }
 
 impl Manifest {
+    pub(crate) fn root_name(&self) -> &str {
+        &self.declared.project.name
+    }
+
     /// The nearest project root at or above `start`, and its manifest.
     ///
     /// Walking up rather than reading a compiled-in path is what lets the tool be pointed at

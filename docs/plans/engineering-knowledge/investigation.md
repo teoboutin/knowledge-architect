@@ -570,6 +570,75 @@ promised to callers and the preservation and delivery of knowledge
 after migration. Return to investigator briefs and remaining questions
 about investigation once the model is available.
 
+#### First implementation checks
+
+The shared Markdown reader passed a byte comparison of the baseline
+design partition with bodies before the rationale edits. Independent
+review exposed a parser extension treating thematic breaks as metadata
+inside a document. The reviewer reproduced the corrected section and
+issue supplement boundaries after the repair. Paired delimiters at
+the very opening can still denote metadata. Keep that distinction
+visible in upgrade guidance.
+
+The recursive reader described in `design@model@establish-subject-structure`
+is available on supplied documents. Custom subject registers now use
+it through the manifest, checker, individual lookup and partitions.
+Design and grounding still await the built-in switch. The CLI README
+has a worked example. A scratch project exercised the live and commit
+checks with a citation to a supporting file containing a deliberately
+broken reference. A broken reference in the subject itself failed the
+check while the subject remained readable. A missing subject identifier
+blocked that register while the goal inventory remained available.
+
+A second trial used the frozen baseline above excluding test projects.
+Move groups into child files, preserve their introductions and authored
+order, promote headings and respell the subject markers. The new reader
+reported 598 subjects without internal headings across 24 components.
+These were its only structural complaints. Adding a temporary heading
+to each affected explanation in scratch produced the same ordered
+subject identifiers as the baseline within every component. No trial
+heading belongs in the project. This tests the organisation and
+identity of the material, leaving the quality of the explanations,
+inherited context and relationships to examine.
+
+In the same trial, strip the probe heading and stop before the first
+bold Relies on label. Counting blank-line-separated blocks in each
+remaining body gives 265 single-block accounts among those 598. For
+example, the subject about putting the statement before the slug
+explains in one sentence why that makes an editor's outline useful.
+These are leads for editorial review. A short passage can also
+belong in a larger subject.
+
+#### Q1013–1014 · Phase in internal headings on existing designs
+
+Use the single new layout throughout. With `legacy-records = true`
+allow design subjects to lack internal headings. Continue asking
+authors to provide them in new work. List the remaining sites in the
+migration inventory so contributors can improve existing outlines as
+they revisit each question. Apply every other structural check to
+these registers. Grounding and custom subject registers require
+internal headings from the outset.
+
+The recursive reader returns missing design heading sites separately
+from the result of structural validation. Repeating the baseline trial
+without probe headings under this project's manifest preserved all
+643 subject identities in reading order. Its inventory matched all
+598 sites reported by the strict reader. Wire these sites into the
+migration command when switching design over to the recursive reader.
+
+#### Comparing definition sites before switching readers
+
+The recursive reader retains definition sites even when it rejects
+a hierarchy. On the same frozen trial it found all 643 subjects, all
+153 area paths derived independently from the files and four embedded
+declarations. Three of these declarations also have a standalone home
+in the current project. Compare the accounts before switching their
+authority. Indexing both versions as definitions would make the
+principles about preservation and recovering problems and the assumption
+about prior context ambiguous. The embedded principle about an additional
+local choice already illustrates what would be missed by reading the
+standalone homes alone.
+
 ### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to

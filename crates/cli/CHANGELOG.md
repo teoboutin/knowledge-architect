@@ -11,7 +11,10 @@ Versions with no category and no class: 0.1.0.
 - Migration, minor: Move heading definitions out of raw HTML and metadata
   blocks. Review affected records for missing entries and references
   that now resolve differently. A line must open a Markdown section
-  to define a heading entry.
+  to define a heading entry. At the start of a file, paired dash or
+  plus delimiters can open metadata. Within the body, a dash underline
+  can now expose an unsupported heading. Insert a blank line before a
+  thematic break or use a hash-prefixed heading.
 
 - Migration, major: Remove `--rust` from `klarch init` commands. Rust is
   now the default. Add `--docs-only` to keep creating just the handbook
@@ -55,6 +58,7 @@ Versions with no category and no class: 0.1.0.
   Set `[project] legacy-records = true` to write the headings over time.
   Use `klarch migration` to find outstanding work. Remove the flag and
   run `klarch check` to verify completion.
+- New features, minor: Declare a custom `subject` register for nested areas with checked citations, shared introductions and supporting files.
 - New features, minor: Use `klarch show register@<component>@design` for the
   outline. Open an area with `design-area@<component>@<relative-name>` or a
   group with `design-group@<component>@<slug>`. Design lookups include
