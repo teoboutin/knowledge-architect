@@ -17,7 +17,7 @@ follow the book's reading here and in the check.
 - `design@check@changelog-bump-check` applies the same reading to every project that declares
   `[changelog]`: a release whose highest class is minor must follow its predecessor `0.y.z` as
   `0.(y+1).0`, and `0.y.(z+1)` with a minor entry is a finding.
-- The Cargo book's semver chapter, as `path@check@docs/grounding/cargo-semver.md` quotes it:
+- The Cargo book's semver chapter, as `grounding@check@version-compatibility` quotes it:
   releases starting with "0.y.z" "can treat changes in "y" as a major release, and "z" as a minor
   release". Under that reading a minor change gives `0.y.(z+1)`.
 - The owner reported, at the ruling on D14 of the milestone on per-crate changelogs, having

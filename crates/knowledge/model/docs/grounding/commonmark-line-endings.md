@@ -5,7 +5,9 @@ section 2.1, "Characters and lines". It grounds the refusal of a line break in a
 of a changelog writes, `design@model@preamble-values-hold-no-line-break`. It is read again at that
 source, or at the version the specification has reached.
 
-## What a line ending is
+## Which bytes separate lines in CommonMark `subject:line-boundaries`
+
+### What a line ending is
 
 The specification: "A line ending is a line feed (U+000A), a carriage return (U+000D) not followed
 by a line feed, or a carriage return and a following line feed."

@@ -304,15 +304,15 @@ anchor and area path, and `grounding` with an anchor and subject slug.
 For example, the following destinations would belong to a solver.
 
 ```text
-`grounding-area@solver@interpolation/validation`
-`grounding@solver@interpolation-error-measurements`
+`grounding-area@<solver>@interpolation/validation`
+`grounding@<solver>@interpolation-error-measurements`
 ```
 
 Create docs/grounding/README.md by default. Accept an absent grounding
 directory as an empty register. Keep it discoverable through the
 model and project map. Distinguish an absent directory from a failed
 read or a populated register with no map. The design register still
-requires its map. These agreements await implementation.
+requires its map.
 
 #### Q980–984 · What an investigator leaves behind
 
@@ -583,8 +583,19 @@ visible in upgrade guidance.
 The recursive reader described in `design@model@establish-subject-structure`
 is available on supplied documents. Custom subject registers now use
 it through the manifest, checker, individual lookup and partitions.
-Design and grounding still await the built-in switch. The CLI README
-has a worked example. A scratch project exercised the live and commit
+Grounding uses this reader. Design still awaits the switch. The CLI README has a worked example.
+
+Our eight populated grounding registers now have maps and 40 subjects
+across the 19 existing documents. An ordered comparison against the
+previous files checked the preservation of the prose. Check the context
+readers receive too, especially when following one of several findings
+from the same survey. Review found that a missing space after the hashes
+could hide a subject inside the preceding explanation. The reader now
+flags attempted declarations on those lines. Map openings end before
+navigation, so place shared qualifications before any further heading
+or navigation bullet.
+
+A scratch project exercised the live and commit
 checks with a citation to a supporting file containing a deliberately
 broken reference. A broken reference in the subject itself failed the
 check while the subject remained readable. A missing subject identifier

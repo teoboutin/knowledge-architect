@@ -85,7 +85,7 @@ pub struct ChangelogRequest {
 /// never one of a package enclosing it, per `design@query@changelog-reads-the-root-s-graph`; it
 /// writes nothing of the project, `Cargo.lock` included, and reaches no network, per
 /// `design@query@changelog-runs-cargo-locked-and-offline`, as
-/// `path@cargo-reader@docs/grounding/cargo-metadata.md` measures the flags. Of the resolved graph
+/// `grounding@cargo-reader@metadata-resolution` measures the flags. Of the resolved graph
 /// it selects, per `design@query@changelog-selects-by-repository`, each package in its newest
 /// version where the graph holds several: with `request.packages` empty, every package
 /// whose `repository` equals the named package's, or the named package alone where it sets none;

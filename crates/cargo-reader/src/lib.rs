@@ -3,7 +3,7 @@
 //! Group facts by Cargo format. Manifest fields belong in manifest, package
 //! patterns in include and command output in metadata. Give a new format its
 //! own module and record the Cargo book passage or command measurement in
-//! `path@cargo-reader@docs/grounding/`.
+//! `register@cargo-reader@grounding`.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! outside knowledge-architect. Its API, except an item a crate in the consumer interface

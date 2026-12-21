@@ -6,13 +6,15 @@ at <https://specifications.freedesktop.org/basedir/latest/>. They ground the loc
 again at that address. Which of the readings below the redaction takes, and why, is
 `design@transcript@user-level-redaction-file`.
 
-## The base directory of user configuration
+## Where to look for configuration when the environment varies `subject:configuration-root`
+
+### The base directory of user configuration
 
 - **What it names, and its default**: "$XDG_CONFIG_HOME defines the base directory relative to
   which user-specific configuration files should be stored. If $XDG_CONFIG_HOME is either not set
   or empty, a default equal to $HOME/.config should be used."
 
-## A relative value
+### A relative value
 
 - **It is ignored**: "All paths set in these environment variables must be absolute. If an
   implementation encounters a relative path in any of these variables it should consider the path

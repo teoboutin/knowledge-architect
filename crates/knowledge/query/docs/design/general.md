@@ -269,20 +269,21 @@ nothing of its section is printed.
 The command runs `cargo metadata --format-version 1 --locked --offline`, and Cargo's failure is a
 could-not-run, with Cargo's message and a repair naming `cargo fetch` after the pin's edit, since
 Cargo's own help names `--offline` alone, under which the run writes the lock. Measured, as
-`path@cargo-reader@docs/grounding/cargo-metadata.md` records with the commands that take it again:
+`grounding@cargo-reader@metadata-resolution` records with the commands that take it again:
 without `--locked`, the run writes `Cargo.lock` where it is missing or stale; without `--offline`,
 it updates the index and downloads crates; with both, a lock the pin's edit left stale fails, and a
 run after `cargo fetch` passes and writes nothing of the project. A command that reads the
 changelogs of a pin move so stays a read, which a run in a sandbox that reaches the registry and no
 other host can make. Where the binary is built by Cargo first, as the alias of a project's
 maintenance crate builds it with `cargo run`, that build resolves the edited pin and writes the
-lock before the command runs, so the command's own run passes.
+lock before the command runs, so the command's own run passes. See
+`grounding@cargo-reader@pin-change`.
 
 ### `changelog` reads the graph of the `Cargo.toml` at the project's root, and refuses a root with none `##changelog-reads-the-root-s-graph`
 
 The run names the root's `Cargo.toml` by `--manifest-path`, and a root with no `Cargo.toml` is a
 could-not-run, per `design@cli@exit-code-ladder`. Measured, as
-`path@cargo-reader@docs/grounding/cargo-metadata.md` records: run in a directory with no
+`grounding@cargo-reader@manifest-selection` records: run in a directory with no
 `Cargo.toml` inside a package, `cargo metadata` reads the enclosing package's graph, which would
 print the changelogs of another project's dependencies with exit 0.
 

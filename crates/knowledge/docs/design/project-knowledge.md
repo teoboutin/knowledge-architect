@@ -311,6 +311,40 @@ it denotes. Short names can orient a reader even when they would say
 too little about an individual problem. A typed reference distinguishes
 a request for a collection from a request for one explanation.
 
+### What makes the evidence reusable outside the argument? `##grounding-subjects`
+
+Someone investigating how to recover a missing conversation can use
+`grounding@transcript@codex-history-discovery` even if the implementation
+that prompted the comparison has gone. Searching for the original
+decision would require knowing who used the finding and why. Give
+reusable evidence an address under the component that studies the
+question. An observation needed only to understand one choice can stay
+with that argument.
+
+#### Let the reader find the relevant part of a survey
+
+The same survey can establish several things independently. Which
+runs can share a cache and which checks permit a merge both concern
+GitHub Actions. They send readers to different evidence. Give each
+question a subject. Supply the survey's shared sources and circumstances
+in its area opening, so either route brings them to the reader.
+
+A component carries a grounding register even before anyone has
+written an account. Create its map during setup to make the destination
+obvious. An absent directory also describes an empty register. Once
+material exists, require a map so that following it cannot silently
+miss an area.
+
+#### Warn a reader about extending a finding
+
+A local result can be accurate yet insufficient for the next use.
+An applicability heading lets a reader spot which condition might
+matter before pursuing the evidence. In the transcript comparison
+the installation and version matter. In a cleanup survey the missing
+Windows trial limits the comparison. A date alone would reveal
+neither distinction. Leave the wording to the author and keep the
+evidence and its limits together.
+
 ### Where should a new contributor start looking? `##project-map`
 
 A contributor familiar with the project can usually name the part that
@@ -611,7 +645,7 @@ The model's reading of the current form is in `design@model@relies-on-list`.
 | Contextual delivery | What additional knowledge should accompany the explanation I am reading? | Draw attention to conditions on the findings the argument uses directly. |
 | Impact analysis | What other knowledge might need reconsideration if this finding changes? | Start with the finding and examine the arguments that rely on it. |
 
-Consider the comparison in `path@transcript@docs/grounding/codex-history.md`.
+Consider the comparison in `grounding@transcript@codex-history-discovery`.
 In the installation examined, listing threads missed children that
 could be read by identifier. Someone choosing how to discover children
 needs to know which installation and queries the comparison covered.

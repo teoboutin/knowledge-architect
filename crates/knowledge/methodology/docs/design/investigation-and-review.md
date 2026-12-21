@@ -84,7 +84,7 @@ it. This project also expresses it in
 
 #### What a reader needs to judge applicability
 
-The measurements in `path@transcript@docs/grounding/codex-history.md`
+The measurements in `grounding@transcript@codex-history-discovery`
 distinguish listing child conversations from reading them by known
 identifier. A failed listing did not establish that direct access would
 fail. The installation, versions and comparison explain both the value
@@ -298,7 +298,7 @@ The absence of a prohibition elsewhere is weak evidence that the author
 intended discretion. In the first workflow audit, four of six findings
 that such a criterion would have set aside had an intended reading
 recorded only in a temporary plan. See the pass 5 account in
-`path@methodology@docs/grounding/workflow-experience.md`. This is a
+`grounding@methodology@audit-findings`. This is a
 reason to look for lost intent before dismissing a disagreement. The
 counts cannot tell us whether prescribing a single action would have
 improved the work. See `design@knowledge@value-of-guidance` for the

@@ -20,6 +20,10 @@ Versions with no category and no class: 0.1.0.
   handbook maintenance reference for an example. Projects merging on a
   host should replace local integration before adopting this edition.
 
+- Workflow, minor: The project introduction points to component grounding
+  registers. Recording shows how to organise findings and mark limits
+  on applying them elsewhere.
+
 - Workflow, minor: Investigation and recording explain how to judge
   whether a finding still applies and what to preserve for later use.
 

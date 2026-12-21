@@ -110,6 +110,59 @@ make a claim about the new reader meaningful. If you discover that
 the timer omitted part of the original operation, correct the account
 and revisit conclusions that depended on the measurement.
 
+### Give a finding an address
+
+%% See `design@knowledge@grounding-subjects`.
+Choose the component whose contributors will need the evidence.
+Look in its docs/grounding/README.md or run
+`{{command}} show register@<component>@grounding` with its anchor.
+If the directory is absent, create it with a README.md.
+
+Suppose the component studies measurements. To add an area in
+instruments.md, put a bullet like this in the README after its
+level-one title and any shared introduction. Substitute the anchor.
+
+```markdown
+- `grounding-area@<component>@instruments` covers sampling and calibration.
+```
+
+Give instruments.md its own title, then introduce the findings.
+For example, here is a hypothetical trial.
+
+```markdown
+# Instruments
+
+## How the logger represents a missed sample `subject:missing-samples`
+
+### Disconnecting the probe
+
+We disconnected the probe for one sampling interval. The logger
+wrote the time with an empty value field. On reconnection the next
+row held a number.
+
+### Only the live export was tested `tag:applicability`
+
+We have yet to check what the archive export does with the gap.
+```
+
+Give each subject a unique identifier within the component's grounding
+register, using at least two hyphenated words. Include at least one
+internal heading. The optional applicability tag draws attention to a
+condition someone reusing the finding should examine.
+
+To subdivide an area, replace its file with a directory of the same
+name and a README.md listing its children in reading order. Start
+each bullet with the complete area citation, for example
+`grounding-area@<component>@instruments/loggers`. Put shared context
+before any navigation bullet or second heading so readers inherit it.
+Keep supporting files under material/ alongside the map. A path
+citation can lead readers to a raw capture without treating it as
+part of the checked prose.
+
+Try `{{command}} show grounding@<component>@missing-samples`.
+Would someone opening that subject alone know the limits of the
+observation? Add any missing qualifications there.
+
 ## Explain an engineering problem and its resolution
 
 A **design subject** is an explanation a reader can find and cite

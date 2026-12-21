@@ -95,7 +95,7 @@ pub fn is_shallow(root: &Path) -> io::Result<bool> {
 /// ignore file it pins among them, as the crate documentation says.
 ///
 /// `--no-optional-locks`, since a plain `git status` rewrites the index when its cached stat data
-/// is stale, as `path@git@docs/grounding/git.md` reads git's documentation, and a question writes
+/// is stale, as `grounding@git@status-writes` reads git's documentation, and a question writes
 /// nothing. `--ignore-submodules=untracked`, so a submodule counts
 /// where its commit or its tracked files differ, whatever the configuration says, and an untracked
 /// file inside it does not.

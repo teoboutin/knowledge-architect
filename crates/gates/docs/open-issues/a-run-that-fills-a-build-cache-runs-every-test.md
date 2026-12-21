@@ -15,7 +15,7 @@ it runs only to fill a cache, each gate deciding what it skips.
 `cargo --locked x gates --locked --fail-fast --full --ci`, per
 `design@knowledge-architect@weekly-cache-fill-on-main`. The cache that `Swatinem/rust-cache` saves
 holds `~/.cargo` and the dependencies' build artifacts alone, per
-`path@knowledge-architect@docs/grounding/github-actions.md`, so of a gates run only its builds
+`grounding@knowledge-architect@cache-reuse`, so of a gates run only its builds
 fill it: the build of `cargo x` itself, clippy, clippy for the Windows target, the documentation
 build and the build of the tests. The test run fills nothing more, unless a build a test starts
 compiles a dependency the build of the tests does not, which is not established below; it is the

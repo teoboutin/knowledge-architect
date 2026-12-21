@@ -7,7 +7,9 @@ measured with that Cargo in this repository and in scratch consumers. They groun
 reader of `path@cargo-reader@src/metadata.rs`. Each is read again at the source it names, or
 measured again with the command given.
 
-## The format
+## Which packages and paths the metadata describes `subject:metadata-output`
+
+### The format
 
 - **The format is versioned, and grows within a version**: "It is recommended to include the
   --format-version flag to future-proof your code"; "Currently 1 is the only possible value"; and
@@ -28,7 +30,7 @@ measured again with the command given.
 - **A Package ID's form is opaque**: "fields related to “Source ID” are treated as opaque
   identifiers"; the reader compares IDs and never parses one.
 
-## Measured in this repository
+### Measured in this repository
 
 - **`packages` and the nodes of `resolve` name the same set**, measured by comparing the `id`s of
   both, with `cargo metadata --format-version 1 --locked --offline` and with
@@ -44,7 +46,9 @@ measured again with the command given.
   is `b`'s ID; run at the virtual root with `--manifest-path a/Cargo.toml`, it is `a`'s, where the
   same run without the flag gives `null`.
 
-## The flags `--locked` and `--offline`, measured in scratch consumers
+## What happens when dependencies cannot be fetched or updated `subject:metadata-resolution`
+
+### The flags `--locked` and `--offline`, measured in scratch consumers
 
 Measured with that Cargo, outside this repository, in two scratch consumers, each a package with a
 `[workspace]` table of its own and an empty library source file: `c`, whose one dependency is a path
@@ -83,7 +87,9 @@ taken with `sha1sum Cargo.lock` before and after.
   `index.crates.io-1949cf8c6b5b557f/itoa-1.0.9/Cargo.toml`. `d` reports its `repository` as its
   manifest sets it.
 
-## `--manifest-path` and an enclosing package, measured in scratch packages
+## Which package the manifest path selects `subject:manifest-selection`
+
+### `--manifest-path` and an enclosing package, measured in scratch packages
 
 Measured with that Cargo, outside this repository, in a package `outer` with a path dependency
 `d`, holding a directory `noproj` with no `Cargo.toml` and a package `inner` of its own
@@ -99,7 +105,9 @@ workspace. They ground the run of the command `changelog` of the crate `query` w
   graph alone**: in `outer/inner`, with `--manifest-path <dir>/outer/inner/Cargo.toml`, `root` is
   `inner`'s ID and `packages` holds `inner` alone.
 
-## A binary built by `cargo run` after the pin's edit, measured in a scratch workspace
+## Which binary runs after a pin changes `subject:pin-change`
+
+### A binary built by `cargo run` after the pin's edit, measured in a scratch workspace
 
 - **The build resolves the edited pin, writes the lock, and the run of the binary then passes under
   `--locked --offline`**: in a workspace of a member `xtask`, a binary that runs

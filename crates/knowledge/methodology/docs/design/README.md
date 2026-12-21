@@ -6,7 +6,7 @@ see `register@knowledge@design`.
 The handbook tells contributors how to approach a task. This record
 explains choices a maintainer might reconsider when improving it.
 For observations from earlier projects and iterations see
-`path@methodology@docs/grounding/workflow-experience.md`. The older
+`grounding-area@methodology@workflow-experience`. The older
 methods and their costs are context for these decisions. Their results
 do not establish how often a new method will work.
 

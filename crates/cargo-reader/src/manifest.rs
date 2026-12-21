@@ -1,7 +1,7 @@
 //! The read of a `Cargo.toml`'s text: the facts of `[package]` the tools of knowledge-architect
 //! use, and the keys of `[workspace.package]` a package inherits them from.
 //!
-//! Cargo's manifest format is read as `path@cargo-reader@docs/grounding/cargo-manifest.md` records
+//! Cargo's manifest format is read as `grounding@cargo-reader@package-fields` records
 //! it. This module is the one reader of that format in the library code of the published crates,
 //! per `design@knowledge-architect@tools-read-cargo-through-the-crate`.
 
@@ -163,7 +163,7 @@ pub fn read_manifest(text: &str) -> Result<Manifest, ManifestError> {
         .parse()
         .map_err(|error: toml::de::Error| ManifestError::new(error.message().to_string()))?;
     // Cargo reads the `[project]` table, the older name of `[package]`, where the manifest holds no
-    // `[package]`, as `path@cargo-reader@docs/grounding/cargo-manifest.md` records measured, per
+    // `[package]`, as `grounding@cargo-reader@package-fields` records measured, per
     // `design@cargo-reader@project-table-read-as-the-package`.
     let package = match table.get("package").or_else(|| table.get("project")) {
         None => None,
@@ -255,7 +255,7 @@ fn field<T>(
     };
     if let Some(inline) = value.as_table() {
         // Cargo reads the table by its `workspace` key and ignores any other key beside it, as
-        // `path@cargo-reader@docs/grounding/cargo-manifest.md` records measured.
+        // `grounding@cargo-reader@package-fields` records measured.
         return match inline.get("workspace") {
             Some(toml::Value::Boolean(true)) => Ok(Field::Workspace),
             Some(toml::Value::Boolean(false)) => Err(ManifestError::new(format!(

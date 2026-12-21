@@ -50,7 +50,7 @@ empty query. Refuse when neither source can be read.
 
 ### Read local Codex events for action evidence and child discovery `##codex-history-source`
 
-The comparison in `path@transcript@docs/grounding/codex-history.md` found the
+The comparison in `grounding@transcript@codex-history-discovery` found the
 app-server projection useful for checking the conversation. Even with
 all source kinds selected the listing missed children, and the item
 projection did not preserve the request ids of the outer tool calls.
@@ -694,7 +694,7 @@ from a private one is a knowledge the tool does not have, and replacing one cost
 The file is `$XDG_CONFIG_HOME/knowledge-architect/redact.toml`, where `XDG_CONFIG_HOME` is set to an
 absolute path, else `~/.config/knowledge-architect/redact.toml`, on Linux and macOS; and
 `%APPDATA%\knowledge-architect\redact.toml` on Windows. The location reads the XDG Base Directory
-specification, as `path@transcript@docs/grounding/xdg-base-directory.md` quotes it: where
+specification, as `grounding@transcript@configuration-root` quotes it: where
 `XDG_CONFIG_HOME` is unset or empty, `$HOME/.config` stands in its place, and a relative value is
 invalid and ignored, which also keeps a project's tree, the working directory, from supplying the
 file. It is read only under `--redact`, before anything is printed, and a missing file is no terms

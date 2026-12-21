@@ -1,7 +1,7 @@
 //! The match of a package's `include` and `exclude` patterns against a file of the package, as
 //! `cargo package` reads them.
 //!
-//! The patterns are gitignore-style, as `path@cargo-reader@docs/grounding/cargo-manifest.md`
+//! The patterns are gitignore-style, as `grounding@cargo-reader@file-patterns`
 //! records them read in the Cargo book and measured with `cargo package --list`. A module of its
 //! own beside the reader of the manifest's text: the patterns are a grammar of their own, which
 //! Cargo can change without a change of the manifest's tables, and the manifest's reader holds the
@@ -474,7 +474,7 @@ mod tests {
 
     /// The claim, the `include` patterns as `cargo package --list` lists the file `CHANGELOG.md` at
     /// a package's root and the one in its directory `docs` under each, every verdict measured, as
-    /// `path@cargo-reader@docs/grounding/cargo-manifest.md` records them: the grammar of a
+    /// `grounding@cargo-reader@file-patterns` records them: the grammar of a
     /// segment, the anchoring, a pattern of a directory, the root read as a directory with an
     /// empty name, a trailing `/**`, the escapes and the trailing whitespace, the comments, the
     /// groups, the brackets and the empty list. Mutations checked, each caught: in `class_end`,
