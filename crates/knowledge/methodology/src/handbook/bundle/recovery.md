@@ -21,6 +21,7 @@ reveal the input someone took trouble to protect while leaving their
 reason unknown. You can decide the case still matters without knowing
 who first asked for it.
 
+%% See `design@methodology@delegating-investigations`.
 ## Give a substantial search to an investigator
 
 Following an idea across several revisions can take many reads.

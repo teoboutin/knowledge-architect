@@ -128,6 +128,8 @@ be worth preserving even when the evidence cannot establish what
 someone intended. Teach readers to distinguish events, motives,
 the underlying problem and their own judgement of what still matters.
 
+### When does delegating investigation help? `##delegating-investigations`
+
 #### What makes the cost of a separate investigator worthwhile?
 
 Following old vocabulary through deleted plans, issues, review repairs
@@ -150,6 +152,24 @@ checking reports remain uncertain. See `grounding@methodology@intake-reliability
 A quick lookup rarely repays briefing someone else. Where each finding
 could redirect discussion with the owner, separate out a narrower
 question or work directly. See `design@methodology@session-carries-its-own-work`.
+
+#### What the report has to carry
+
+A list of source locations can let the caller check every claim while
+still leaving them to repeat the reasoning. A conclusion alone can
+settle the immediate choice while leaving a future contributor unable
+to judge whether the result applies elsewhere. Teach usability and
+verifiability together in the role. Give the caller a way to ask for
+the balance they need. The same instrument example calls for conditions
+and observations when preserving grounding, and the consequences of
+a particular input when judging whether a design fits.
+
+The v0.12.0 primer required independent verification of each returned
+conclusion before use. Repeating sound work consumes the attention
+delegation was meant to save. Judge the claim against the evidence
+and its scope. Target further checks at consequential uncertainties.
+A separate reader can still be worthwhile when an independent
+judgement is itself the purpose of the assignment.
 
 ### Learning from other systems `##learning-from-other-systems`
 

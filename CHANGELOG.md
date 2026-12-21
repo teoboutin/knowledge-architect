@@ -333,6 +333,8 @@
 
 #### knowledge-architect-methodology
 
+- patch: Investigation explains when to delegate a search
+  and how to tailor reports for reuse or a design decision.
 - patch: Investigation and the investigator role now point
   to a reference on recovering reasoning from project history.
 - patch: Recording points to worked references on grounding,

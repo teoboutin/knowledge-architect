@@ -342,11 +342,43 @@ requested scope, assigned material and reported coverage. Receiving
 a report alone establishes little about what a reader understood. An
 inventory can help readers navigate without prescribing a verdict per item.
 
-When independent perspectives would help, give each [investigator](handbook:roles/searcher.md)
-a question, the decision it informs and useful starting points. For example,
-ask one to trace callers and another to find upgrade hazards. A partition
-gives a reader somewhere to start. Say explicitly when every entry needs
-attention. Allow the reader to follow leads outside it in either case.
+%% See `design@methodology@delegating-investigations`.
+### When should the main session delegate?
+
+Prefer delegating a substantial search when you can give someone
+the context they need and use their findings without following every
+step. A survey, tracing an unfamiliar subsystem, exploring an alternative
+design or recovering earlier reasoning can involve many reads that
+would displace the discussion you need to keep in mind.
+
+Try describing what you will do with the answer. If you need to reason
+about the same details throughout the next step, investigating directly
+may save a second reading. You could still delegate a narrower question
+or seek an independent perspective on a doubtful premise.
+
+### What would make the answer useful?
+
+Give the [investigator](handbook:roles/searcher.md) the question, what
+depends on it and relevant circumstances. Make the proposal available
+if it differs from the assigned revision. Distinguish promising leads
+from limits on what they may examine. A partition gives a reader
+somewhere to start. Say explicitly when every entry needs attention.
+
+Explain what you will use later. For example, two investigators might
+examine the same instrument export.
+
+- To preserve evidence about the format, ask for a finding someone
+  can reuse. Which version, settings, samples and observations support
+  it? Where can another reader check them?
+- To judge a proposed importer, ask which existing assumptions the
+  export would break. What input exposes the problem? What choices
+  remain open?
+
+Give the investigator a place to leave detailed material when useful.
+For parallel searches, try complementary questions. One investigator
+could trace current callers while another looks for upgrade hazards.
+Decide whether sharing early findings would
+help discovery or undermine an independent reading.
 
 On Linux, preview a distribution with `{{command}} operation start --help`
 and a start command without `--launch`. Check the subject revision, tasks,
@@ -359,8 +391,14 @@ origin of any material supplied alongside the checkout.
 Extend the search when the answer could change, an error could silently
 affect other uses, or a small further check would settle a costly question.
 Otherwise explain the conclusion, the evidence that supports it and what
-remains uncertain. Combine worker reports in the
-main session. Challenge their interpretations and follow up on gaps.
+remains uncertain.
+
+When using a report, compare its actual scope with the conclusion
+you need. Ask what could make a consequential finding misleading.
+If the report only covers live exports, check the archive format
+before relying on the finding for both. If a disagreement turns on
+one test input, examine that case. Use the report directly where
+its evidence and limits already settle the question.
 
 [Record](handbook:methods/record.md) useful discoveries while the reasons
 are available, including costly findings beyond the original question.

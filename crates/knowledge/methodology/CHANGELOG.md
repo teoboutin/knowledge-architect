@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: Investigation explains when to delegate a search
+  and how to tailor reports for reuse or a design decision.
+
 - Workflow, patch: Investigation and the investigator role now point
   to a reference on recovering reasoning from project history.
 

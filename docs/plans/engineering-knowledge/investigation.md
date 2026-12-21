@@ -861,6 +861,25 @@ The investigator’s locations let the caller check the distinction
 directly. Revisit how to teach it for other investigations with the
 standing role and caller instructions.
 
+#### Q1048–1050 · What investigators and callers need from each other
+
+Recommend delegation for substantial investigations when a brief can
+carry the relevant context and the caller can reason from a report.
+Teach usability and verifiability in the role. The owner emphasised
+the distinction between preserving external grounding and judging a
+design against a project. Use one instrument example for both. The
+caller should judge what the evidence establishes and follow up on
+consequential gaps. Retire the earlier universal verification step.
+
+The current launcher treats all material read as evidence. The
+standing role needs to identify the governing methods deliberately
+if we expect a worker to use them. Compare the technique shared with
+the main session, the authority of the assignment and the caller's
+power to commission more work. A starting point and a limit on the
+search can look alike to someone receiving a list without context.
+See the preview trial below. No incident caused by this wording has
+been established.
+
 ### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to
