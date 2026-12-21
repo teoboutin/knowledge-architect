@@ -4,8 +4,8 @@ Q1139–1142 settled the purposes of a plan and how the work can
 change what the document needs to explain. Sections 2 onward contain
 working proposals alongside earlier agreements identified by question
 number. Q1143–1146 cover trust in the working document. Q1147–1150
-distinguish reasons for dividing work. Next consider temporary states,
-handoff and retirement.
+distinguish reasons for dividing work. Q1151–1154 cover temporary
+behaviour. Next consider handoff and retirement.
 
 ## 1. What could someone lose without a plan?
 
@@ -198,7 +198,7 @@ comprehension and integration. Establish the useful divisions first.
 Then choose commits, branches and integration points. Put reasons
 that affect execution in the plan itself. See
 `design@methodology@execution-boundaries`. The cases below illustrate
-the reasoning. Temporary behaviour remains open for discussion.
+the reasoning. See Q1151–1154 below for temporary behaviour.
 
 An [independent reading of the first draft](material/planning/boundaries.md)
 compared the published chapter with the previous instructions, then
@@ -342,8 +342,18 @@ Python implementation and checking tool claims locally. Recover the
 owner's scope before translating old procedural requirements. A retired
 goal cited in the rationale does not by itself cancel an owner ruling.
 Compare `design@history@a-rewrite-refuses-a-commit-it-empties` with the
-older open question about an emptied commit. The tree has answers the
-old plan lacks.
+older open question about where to record the refusal. The old
+chapter already settled the behaviour in claim C6. The current record
+and replay implementation distinguish a commit emptied by the rewrite
+from one that was already empty.
+
+In the preserved transcript, owner exchanges L993, L1014 and L1021
+explain the value of the original tests, the limits of using one
+project's history to judge another and the scope of the porting rules.
+These are transcript labels. The active README gives the commands and
+behaviour but leaves these constraints in historical material alongside
+retired execution instructions. We examined the handoff only. The
+port itself and its assumptions about external tools remain unverified.
 
 At handoff say which consequential parts were last checked against
 which revision if otherwise unclear. A file's last modification might
@@ -353,18 +363,19 @@ the handoff first.
 
 ### Q1104 · Does an intermediate result have to stand alone?
 
-Return to this during design and planning work. The owner observed
+The owner observed
 that tying review to integration encouraged creating more mergeable
 slices to get earlier feedback. This could dictate an order with little
 engineering justification. Ask which problem a proposed boundary solves
 and what temporary work it would create. Compare the table above.
 
+### Q1151–1154 · What can someone rely on today?
+
 The development skill at v0.12.0, under “Incompleteness is recorded,
 never encoded”, argued that adding a refusal merely to signal unfinished
 work could create the appearance of a permanent guarantee. Commit
-7ec5d40b9 explicitly retained that teaching from thaum. The current
-implementation chapter drops the general prohibition. Preserve the
-risk when discussing how a later contributor recognises temporary work.
+7ec5d40b9 explicitly retained that teaching from thaum. We retained
+the warning and dropped the general prohibition.
 
 A useful contrast is thaum's stubs-over-deferral principle in
 docs/principles.md at that project's revision 53656088. A named empty
@@ -372,8 +383,23 @@ stage makes required execution order observable to tests before its
 behaviour exists. Exposing it as a player-visible event would suggest
 something happened when nothing did. Ask what is already meaningful
 to which reader, which state could reach a user, and how someone
-finishing the work will know what can safely disappear. Leave the
-choice of guidance open until we examine planning and implementation.
+finishing the work will know what can safely disappear. See
+`design@methodology@unfinished-behaviour`.
+
+We kept the distinction between an unimplemented intention,
+established structure, transitional mechanism and protective behaviour.
+Planning explains consequential intermediate states and when to revisit
+them. Implementation checks what each observer can conclude and
+explains restrictions near code when they could be mistaken for policy.
+A temporary restriction can be explained without opening an issue
+for it. No separate inventory of placeholders is needed.
+
+An [independent review of the draft](material/planning/unfinished.md)
+read the published methods before checking the rationale. We restored
+the check on promises in documentation, gave the contributor inheriting
+a refusal a way to investigate it and chose a log example that remains
+valid after implementation. We also clarified the issue option and
+kept the limits of the sequence example in the design record.
 
 ### When a plan depends on another
 
@@ -400,7 +426,6 @@ reasons to try this. They did not measure comparative savings.
 
 ### Discussion groups
 
-- P1. When does temporary behaviour help or mislead?
 - P2. Try the handoff passage on the remaining history commands. What
   should the implementer verify, and what should the author make explicit?
 - P3. On a long branch, which discrepancies and review boundaries need

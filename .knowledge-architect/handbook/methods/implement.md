@@ -90,6 +90,50 @@ choice on a result whose meaning is easy to mistake.
 
 See [recording](../methods/record.md) for choosing what to cite.
 
+## What does unfinished code do today?
+
+When considering a placeholder or temporary restriction, follow it
+to someone who can observe it. What can they already do or establish?
+What might they mistakenly believe?
+
+| Situation | What to try |
+| --- | --- |
+| Unimplemented intention | If nobody needs a proposed command yet, keep the idea in a plan or [issue](../methods/record.md) if worth pursuing. What would registering a command that always refuses accomplish today? |
+| Established structure | If stage order already matters, make it observable and check the order. |
+| Transitional mechanism | Try the adapter with the consumer that still needs it. Check what would allow removal. |
+| Protective behaviour | If a scan skips unreadable files, let callers distinguish a partial inventory from a complete one. Refuse an operation that needs a complete inventory when you cannot supply it. |
+
+Check the promises in API documentation, command help and examples.
+If a converter skips tables, correct a claim that it converts every
+document. Explain what happens to tables today.
+
+### What can a test establish?
+
+Suppose a game engine must run three stages in a fixed order.
+The middle stage has no effects yet. An internal trace can show
+that the engine reached it between the other two. Try swapping
+two stages. Would the order test catch the mistake?
+
+Now look at the same run through the player's event log. Reporting
+that an effect expired just because the engine reached the expiry
+stage would describe something that never happened. Try a turn with
+nothing due to expire. The log should stay silent about expiry in
+that case even after the stage gains behaviour.
+
+### What might the next editor preserve by mistake?
+
+A refusal added solely to mark unfinished work can look like a
+guarantee. A later editor may keep it even after implementing the
+missing behaviour. For a necessary guard, explain the risk it prevents.
+If someone editing the code could mistake a temporary restriction for
+a lasting rule, leave a nearby comment explaining when to revisit it.
+
+If you inherit an unexplained refusal, look at callers, the design
+record and the change that introduced it. Was it protecting someone
+or simply marking unfinished work? Try the case it refused. If the
+guard addressed a real risk, check that the replacement handles it
+before removing the guard.
+
 ## Choose verification for a purpose
 
 Ask what could go wrong under supported conditions and what would
