@@ -88,6 +88,56 @@ cannot establish that a particular range is safe.
 
 - `design@knowledge-architect@ask-by-reliance`
 
+### How can tools agree across different projects? `##agreement-across-tools`
+
+Our checkout exercises one combination of conventions. A command
+that assumes every project uses our Cargo alias could agree with
+the handbook here even if it never consulted the manifest. Two tools
+that both read the manifest can still interpret the same declaration
+differently. Varying the project exposes the first problem. Following
+a fact through several operations can expose the second.
+
+#### Derive project-specific answers from declared inputs `principle:declared-project-inputs`
+
+Identify which facts vary between adopting projects. Trace each
+to a declaration, an observation of the project or a documented
+default. Try an adopter whose layout or command differs from ours.
+Does the answer follow that project's inputs?
+
+For generated material, identify the inputs needed to reproduce it.
+A contributor using a different checkout should be able to tell why
+their result differs. Check for incidental dependencies on the working
+directory, local configuration or files outside the selected revision.
+
+#### Give each answer one authoritative computation `principle:one-computation-per-answer`
+
+When two operations appear to answer the same question, compare
+their inputs, scope and the meaning of the answer. Where these agree,
+share the logic that determines it. Independent implementations can
+drift each time one gains support for another case.
+
+Where the questions differ, identify the facts both callers need.
+A checker and an exploration tool should agree on which declarations
+they found in the same tree. A missing identity can warrant a finding
+while the exploration tool still shows the passage for repair.
+
+Try changing one input that both use. Would each caller see the
+change? Follow the result through selection and presentation. A
+correctly resolved citation can still disappear from a reverse lookup.
+
+#### Where can the answers legitimately differ?
+
+A contributor checking whether generated instructions are current
+and one deciding whether to repair them need the same comparison.
+Writing the exact bytes into Git's index poses a different question.
+See `design@check@generated-text-compared-without-line-endings`.
+
+Several interfaces can offer the same comparison. Whether another
+interface would help depends on where contributors need it and what
+they can already do there. The cost of maintaining two interpretations
+arises even behind a single interface if different paths compute
+the answer independently.
+
 ### The base of a project's branches is one manifest key, `[project] base`, which every tool that needs it reads `##the-branch-base-is-one-project-key`
 
 The revision a project's branches are cut from and merge into is one key of the manifest,

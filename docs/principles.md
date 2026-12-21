@@ -693,6 +693,10 @@ Identify who owns the affected material and how it can be recovered.
 Validate the intended destinations and inputs before writing. Recheck
 mutable facts at the point where a stale observation could cause loss.
 
+Where generation can replace files, keep handwritten content
+distinguishable. Identify which destinations the generator owns
+before treating their contents as reproducible.
+
 If the tool cannot establish what is safe, preserve what it found and
 return the uncertainty for investigation. Keep irreversible decisions
 with the owner. A verified slot can contain disposable scratch work after
@@ -719,14 +723,15 @@ another worker even on a machine where both are fully trusted.
 
 ### Derive project-specific answers from declared inputs `##declared-project-inputs`
 
-Look for facts that vary between adopting projects. Establish where each
-comes from. A convention that happens to hold in our checkout can hide
-a dependency on its layout. Vary that convention and check whether the
-answer follows the adopter's declarations.
+Identify which facts vary between adopting projects. Trace each
+to a declaration, an observation of the project or a documented
+default. Try an adopter whose layout or command differs from ours.
+Does the answer follow that project's inputs?
 
-For generated material, identify the inputs needed to reproduce it. Keep
-handwritten content distinguishable so that regeneration can safely replace
-what the generator owns.
+For generated material, identify the inputs needed to reproduce it.
+A contributor using a different checkout should be able to tell why
+their result differs. Check for incidental dependencies on the working
+directory, local configuration or files outside the selected revision.
 
 **Applies to:**
 
@@ -734,15 +739,19 @@ what the generator owns.
 
 ### Give each answer one authoritative computation `##one-computation-per-answer`
 
-When two interfaces appear to answer the same question, compare the inputs,
-scope and meaning of the result. Where they agree, share the logic that
-determines the answer. Independent implementations can drift as each gains
-support for new cases.
+When two operations appear to answer the same question, compare
+their inputs, scope and the meaning of the answer. Where these agree,
+share the logic that determines it. Independent implementations can
+drift each time one gains support for another case.
 
-For example, the CLI and an MCP tool can parse different requests and
-present the results differently while consulting the same computation
-to identify the decisions a change affects. If one interface limits the
-search to a component, make that difference in scope explicit.
+Where the questions differ, identify the facts both callers need.
+A checker and an exploration tool should agree on which declarations
+they found in the same tree. A missing identity can warrant a finding
+while the exploration tool still shows the passage for repair.
+
+Try changing one input that both use. Would each caller see the
+change? Follow the result through selection and presentation. A
+correctly resolved citation can still disappear from a reverse lookup.
 
 **Applies to:**
 

@@ -42,11 +42,12 @@ file `klarch init` lists as `wrote` apart from the manifest is written by hand
 before the first check passes.
 
 The rival, `check --fix` creating the missing documents, is out on
-`design@check@safe-fix-definition`: a README is hand-written. The
-list of required documents and heading homes follows the manifest, so a
-change of what a Component carries reaches `init` with no edit to it, per
-`principle@one-computation-per-answer`. What each document starts with is
-`design@model@nothing-of-a-project-is-compiled-in`'s.
+`design@check@safe-fix-definition`: a README is hand-written. Derive the required
+documents and register homes from the same declarations the checker
+uses. A separate inventory could let a project start with a missing
+document as soon as the requirements change. The initial text of a
+document is a separate choice. See
+`design@model@nothing-of-a-project-is-compiled-in`.
 
 **Relies on:**
 

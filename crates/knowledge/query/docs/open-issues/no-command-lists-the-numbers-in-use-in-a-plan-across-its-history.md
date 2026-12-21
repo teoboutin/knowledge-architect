@@ -3,21 +3,12 @@ kind: opportunity
 ---
 # No command lists the item and label numbers in use in a plan
 
-A plan's items and its labels take the next number of their prefix and never reuse one, across a
-milestone's documents, its harvested slices included. A session finds the next free number by
-searching the plan's files by hand. No command lists the highest number in use per prefix.
+Numbered questions help a contributor find the exchange behind a
+choice. Reusing a number can make that search ambiguous. The older
+workflow also required sequences for plan items and labels.
 
-## Context
+## Earlier observations
 
-- session guidance: an item under a label "takes the next number of its prefix in the record
-  the label reaches, from 1, and that number is never reused there. That record is a plan document,
-  a milestone's documents counting as one".
-- planning guidance numbers arguments "in one sequence across a milestone's README
-  and its slice specs".
-- The checker's duplicate check, `design@model@plan-items-by-section`, sees the documents in the
-  tree, a harvested slice's frozen files included, per `design@model@a-harvested-slice-is-frozen`:
-  a milestone keeps every slice's directory until it leaves, so an item number reused across its
-  slices is reported. No check reads a label's number.
 - The instance, from before slices were kept under harvested/: a session in rootpoint found the
   next argument number, the next criterion id and the next numbers of five label prefixes by
   searching `git log -p` over the milestone's directory.
@@ -43,10 +34,10 @@ reader can attribute the owner's answer to the wrong one. Looking only
 at the active plan can miss a number used in material since removed.
 A list of earlier uses would help a contributor choose a fresh number.
 
-## Possible resolution
+## Leads
 
-A command, shaped under `principle@one-computation-per-answer`, that prints per prefix the highest
-number in use in a plan, tested over a mock milestone whose harvested slice holds the highest
-number; or `check` reporting a label number reused in a plan,
-a rival that reports a reused number where the command lets a session avoid it; or the owner's
-ruling that the search by hand stays.
+Compare searching by hand with listing the highest number used for
+each prefix. A check for duplicates in the current plan answers a
+different question. Neither operation over the current files can see
+questions that exist only in the conversation. Establish which record
+would need to be available before deciding whether a tool would help.

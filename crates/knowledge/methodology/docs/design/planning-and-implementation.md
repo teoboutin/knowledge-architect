@@ -475,6 +475,16 @@ an attempt, result from interpreting its events and supply a later
 decision. A distinct type earns its cost when it protects a distinction
 or invariant that a shared representation would lose.
 
+#### What do two callers need in common?
+
+Two callers can present the same answer differently. They can also
+make different decisions from the same observation. A status display
+can report that delivery remains uncertain while a retry policy uses
+that uncertainty to withhold another attempt. Giving each caller
+its own way of inferring delivery risks contradictory answers. Sharing
+the retry policy with the display would make presentation depend on
+a choice it never needs to make.
+
 #### How much machinery does an effect need?
 
 A direct read and write can leave the decision independently testable.

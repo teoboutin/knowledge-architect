@@ -477,3 +477,23 @@ can lead to opposite choices. A fixed plans path gives every contributor
 a known starting point. A register citation lets readers follow one
 instruction across different physical layouts. Preserve those reasons
 at the uses.
+
+### Consistency across tools · Q1270–1273
+
+Keep the two declarations in `design@knowledge-architect@agreement-across-tools`.
+Distinguish choosing the right project inputs from interpreting them
+consistently. Keep ownership of generated destinations with
+`principle@protect-project-work`. Design now tries a second caller
+when separating responsibilities.
+
+We followed the existing uses in Create, Model, Check and Query.
+The set of required homes, the inventory of declarations and the
+comparison for generated file currency are shared facts. A second
+interface to a comparison need not introduce a second computation.
+Choosing which command should expose it needs a separate reason.
+
+Trials in a fresh project distinguished a lost reverse lookup from
+two commands agreeing about an absent home with different exit codes.
+See `issue@query@show-answers-otherwise-than-the-check-on-some-references`
+for the observations and the separate issue with dates. These are
+investigation results. No query behaviour changed.

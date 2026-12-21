@@ -422,6 +422,12 @@ whether to retry. Try representing uncertainty explicitly. Use types
 to exclude inconsistent states where practical and check remaining
 invariants at runtime.
 
+Try a second caller. Would it ask the same question about the same
+inputs and scope? If so, share the logic that determines the answer.
+If the callers make different decisions, identify the facts both
+need. For instance, a status display and a retry policy can use the
+same evidence of delivery. Only the policy decides whether to retry.
+
 Which facts can we learn only by interacting with the outside world?
 A function that reads the observations may suffice. When the next
 decision depends on what happens during an interaction, try describing
