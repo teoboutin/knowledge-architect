@@ -125,6 +125,27 @@ inventing weak options and makes the chosen shape look better without testing it
 A fixed round limit can close an unresolved question just as new evidence appears.
 The owner can stop the discussion or redirect the effort.
 
+#### Why can a consistent proposal still need reconsideration?
+
+A working document helps participants recover earlier choices
+(continuity). Following a changed premise to the conclusions that
+depend on it helps keep the proposal consistent. Neither operation
+asks whether the whole solution still earns its complexity.
+
+For example, once contributors can choose their own chapter, a
+command can accept a chapter name instead of selecting instructions
+from the state of the work. Every local decision can make sense
+while the team overlooks the possibility of reading a committed
+handbook without a working build.
+
+For convergence, return to the need with today's knowledge. A changed
+premise, repeated exceptions or an approaching investment can make a
+fresh comparison worth the attention. A fixed interval could interrupt
+a productive exchange and still miss the moment an alternative becomes
+viable. An inventory of every answer would have the same blind spot.
+Keep the fuller account by subject and use short conversational
+summaries where a misunderstanding would redirect the work.
+
 #### What can a change of vocabulary lose?
 
 The owner described a Ventus design discussion that replaced familiar
