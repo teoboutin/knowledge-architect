@@ -39,13 +39,33 @@ pub fn direct_reliances(
 ) -> DirectReliances {
     let docs: BTreeMap<_, _> = model.documents().iter().map(|d| (&d.rel, d)).collect();
     let mut result = DirectReliances::default();
-    let mut seen = BTreeSet::new();
     for area in &register.areas {
         let Some(doc) = docs.get(&area.site.file) else {
             continue;
         };
         let lines: Vec<_> = doc.text.lines().collect();
         let subjects: Vec<_> = area.subjects().collect();
+        result.observe(doc, anchors, &lines, |line| {
+            let owner = subjects.partition_point(|s| s.site.line <= line);
+            subjects[..owner]
+                .last()
+                .and_then(|s| source_at(s, line, &register.component, anchors))
+        });
+    }
+    result
+}
+
+impl DirectReliances {
+    /// Each source has one definition in a single document. Other sites
+    /// defining the same identity are a separate structural problem.
+    pub(crate) fn observe(
+        &mut self,
+        doc: &crate::Document,
+        anchors: &Anchors,
+        lines: &[&str],
+        source_at: impl Fn(u32) -> Option<EntryKey>,
+    ) {
+        let mut seen = BTreeSet::new();
         for &line in &doc.parsed.list_items {
             let text = lines[line as usize - 1];
             let Some(target) = read_target(text, anchors) else {
@@ -55,10 +75,7 @@ pub fn direct_reliances(
                 file: doc.rel.clone(),
                 line,
             };
-            let owner = subjects.partition_point(|s| s.site.line <= line);
-            let source = subjects[..owner]
-                .last()
-                .and_then(|s| source_at(s, line, &register.component, anchors));
+            let source = source_at(line);
             let claim = target.and_then(|target| {
                 let source = source.ok_or(RelianceReason::Elsewhere)?;
                 if source == target {
@@ -70,17 +87,16 @@ pub fn direct_reliances(
                 Ok((source, target))
             });
             match claim {
-                Ok((source, target)) => result.items.push(DirectReliance {
+                Ok((source, target)) => self.items.push(DirectReliance {
                     source,
                     target,
                     site,
                     explanation: explanation(&lines[line as usize..]),
                 }),
-                Err(reason) => result.problems.push(RelianceProblem { site, reason }),
+                Err(reason) => self.problems.push(RelianceProblem { site, reason }),
             }
         }
     }
-    result
 }
 
 fn source_at(
@@ -119,7 +135,7 @@ fn read_target(text: &str, anchors: &Anchors) -> Option<Result<EntryKey, Relianc
         return Some(Err(RelianceReason::NearLabel(text.into())));
     };
     Some(match reference(span, anchors) {
-        Some(key) if permitted(&key.0) => Ok(key),
+        Some(key) if permitted(&key.0) || key.0.name() == "grounding" => Ok(key),
         Some(_) => Err(RelianceReason::WrongKind(span.into())),
         None => Err(RelianceReason::NotAReference(span.into())),
     })

@@ -291,3 +291,75 @@ fn an_unrecognised_boundary_cannot_extend_the_previous_subject_silently() {
     }
     check("Mention `subject:second-one`\n\n```\n##Two `subject:second-one`\n```\n\n    ##Two `subject:second-one`\n\n<!--\n##Two `subject:second-one`\n-->").unwrap();
 }
+
+#[test]
+fn the_nearest_identity_owns_the_premise_even_under_a_deeper_landmark() {
+    let inspection = inspect(
+        "design",
+        &[
+            ("README.md", "# Map\n- `design-area@solver@a`"),
+            (
+                "a.md",
+                "# A
+## Clock `subject:clock-choice`
+### Conditions `assumption:shared-clock`
+#### Across sensors
+- `relies-on` `grounding@solver@clock-trial`
+  Within one device.
+### Other considerations
+- `relies-on` `grounding@solver@clock-trial`",
+            ),
+        ],
+        false,
+    );
+    inspection.register.unwrap();
+    let items = inspection.dependencies.items;
+    assert_eq!(items.len(), 2);
+    assert_eq!(
+        items[0].source,
+        (
+            crate::table::Kind::new("assumption"),
+            "project".into(),
+            "shared-clock".into()
+        )
+    );
+    assert_eq!(
+        items[1].source,
+        (
+            crate::table::Kind::new("design"),
+            "solver".into(),
+            "clock-choice".into()
+        )
+    );
+    assert_eq!(items[0].explanation.as_deref(), Some("Within one device."));
+    assert_eq!(items[0].target, items[1].target);
+}
+
+#[test]
+fn grounding_structure_can_be_judged_before_the_premise_is_available() {
+    let check = |claim: &str| {
+        inspect(
+            "grounding",
+            &[
+                ("README.md", "# Map\n- `grounding-area@solver@a`"),
+                (
+                    "a.md",
+                    &format!("# A\n## Trial `subject:clock-trial`\n### Method\n{claim}"),
+                ),
+            ],
+            false,
+        )
+    };
+    let valid = check("- `relies-on` `grounding@remote@clock-model`");
+    valid.register.unwrap();
+    assert_eq!(valid.dependencies.items[0].source.2, "clock-trial");
+    for invalid in [
+        "- `relies-on` `grounding@solver@clock-trial`",
+        "- `relies-on` `goal@review`",
+        "- `relies-on` `design@solver@clock-choice`\n- `relies-on` `design@solver@clock-choice`",
+    ] {
+        let invalid = check(invalid);
+        assert!(invalid.register.is_err());
+        assert_eq!(invalid.dependencies.problems.len(), 1);
+    }
+}

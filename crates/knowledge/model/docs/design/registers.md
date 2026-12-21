@@ -40,6 +40,27 @@ resolution across registers. Readers may need the explanation itself
 to repair the reference. Keep that question separate from establishing
 local structure and from judging the argument on its merits.
 
+#### Which explanation makes a claim about a premise?
+
+A contributor can cite a trial in an assumption inside a design subject.
+If we assign every claim to the subject, someone reading just the
+assumption will miss the reason to check that trial. If we use the
+closest heading, a heading such as “Measurements” can take the claim
+despite having no identity readers can follow.
+
+In the recursive reader, record the extent of each subject and each
+declaration within it. Attribute a `relies-on` bullet to the innermost
+identity enclosing its line. A new sibling heading can end an embedded
+declaration and return ownership to the subject. Reject a repeated
+premise from the same source but allow the two identities to rely on
+the same finding separately. See `design@knowledge@direct-reliance`.
+
+For a grounding subject the whole account makes the claim. An
+applicability heading draws attention to a condition without giving
+that condition a separate identity. Keep the claim visible when the
+target is missing. Resolving it requires other registers and can
+fail even though the source is readable.
+
 #### What happens halfway through splitting an area?
 
 If a contributor copies a leaf into a child document before removing

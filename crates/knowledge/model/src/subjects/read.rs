@@ -4,10 +4,11 @@ use super::{
     Subject, SubjectInspection, SubjectRegister,
 };
 use crate::design::{marker, sections, DesignHeading, DesignTag, Section};
-use crate::entity::{is_entity_id, is_entry_id, Kind, Site};
+use crate::entity::{is_entity_id, is_entry_id, Anchors, Kind, Site};
 use crate::finding::slashed;
 use crate::model::Document;
 use crate::records::EntryKey;
+use crate::reliance::{DirectReliances, RelianceReason};
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -20,7 +21,10 @@ struct Observed<'a> {
 }
 
 struct Validation<'a> {
-    root: &'a str,
+    anchors: &'a Anchors,
+    dependencies: DirectReliances,
+    // Source ranges for the leaf currently being read, outermost first.
+    owners: Vec<(std::ops::RangeInclusive<u32>, EntryKey)>,
     anchor: &'a str,
     kind: &'a str,
     problems: Vec<StructureProblem>,
@@ -66,6 +70,17 @@ impl Validation<'_> {
             });
         }
         sites.push(site);
+    }
+
+    fn read_dependencies(&mut self, doc: &Document, lines: &[&str]) {
+        let owners = std::mem::take(&mut self.owners);
+        self.dependencies.observe(doc, self.anchors, lines, |line| {
+            owners
+                .iter()
+                .rev()
+                .find(|(range, _)| range.contains(&line))
+                .map(|(_, key)| key.clone())
+        });
     }
 
     fn report(&mut self, file: &Path, line: u32, reason: impl Into<String>) {
@@ -146,6 +161,7 @@ impl Validation<'_> {
         children: &BTreeMap<String, Observed<'_>>,
     ) -> Vec<String> {
         let lines: Vec<_> = doc.text.lines().collect();
+        self.read_dependencies(doc, &lines);
         let mut seen = BTreeSet::new();
         let mut order = Vec::new();
         for (line, id) in navigation(doc, &lines, prefix) {
@@ -198,7 +214,7 @@ impl Explanations {
         documents: impl IntoIterator<Item = &'a Document>,
     ) -> SubjectInspection {
         Self::inspect(
-            (manifest.root_name(), manifest.legacy_records()),
+            &Anchors::of(manifest, &[] as &[std::path::PathBuf]),
             directory,
             anchor,
             kind,
@@ -208,7 +224,7 @@ impl Explanations {
     }
 
     pub(crate) fn inspect<'a>(
-        (project, legacy): (&str, bool),
+        anchors: &Anchors,
         directory: &Path,
         anchor: &str,
         kind: &str,
@@ -216,7 +232,9 @@ impl Explanations {
         documents: impl IntoIterator<Item = &'a Document>,
     ) -> SubjectInspection {
         let mut validation = Validation {
-            root: project,
+            anchors,
+            dependencies: DirectReliances::default(),
+            owners: Vec::new(),
             anchor,
             kind,
             problems: Vec::new(),
@@ -262,7 +280,7 @@ impl Explanations {
         };
         let missing = validation.missing_headings;
         let design = matches!(register, Self::Design(_));
-        if !design || !legacy {
+        if !design || !anchors.registers().legacy_records() {
             validation
                 .problems
                 .extend(missing.iter().cloned().map(|site| StructureProblem {
@@ -270,7 +288,21 @@ impl Explanations {
                     reason: "give this subject an internal heading".into(),
                 }));
         }
+        for problem in &validation.dependencies.problems {
+            let reason = match &problem.reason {
+                RelianceReason::Elsewhere => "declare reliance only inside a design or grounding subject",
+                RelianceReason::WrongKind(_) => "rely on a design or grounding subject, principle or assumption",
+                RelianceReason::NamesItself => "remove the entry’s reliance on itself",
+                RelianceReason::NamedTwice(_) => "combine the reasons for this reliance in one declaration",
+                _ => "start the line with - `relies-on` and one complete citation in backticks. Indent any explanation on following lines by two spaces",
+            };
+            validation.problems.push(StructureProblem {
+                site: problem.site.clone(),
+                reason: reason.into(),
+            });
+        }
         SubjectInspection {
+            dependencies: validation.dependencies,
             register: if validation.problems.is_empty() {
                 Ok(register)
             } else {
@@ -382,10 +414,16 @@ impl<H> Reader<'_, H> {
         for (i, h) in headings.iter().enumerate().filter(|(_, h)| h.level == 2) {
             let Some((title, id)) = marker(h.text, "subject:").filter(|(_, id)| is_entry_id(id))
             else {
-                v.report(&doc.rel, h.line, "end this heading with a subject identifier in backticks, e.g. `subject:clock-offset`");
+                v.report(&doc.rel, h.line, "end this heading with a subject identifier of at least two hyphen-separated words in backticks, e.g. `subject:clock-offset`");
                 continue;
             };
             v.define(v.kind, v.anchor, id, site(h.line));
+            if matches!(v.kind, "design" | "grounding") {
+                v.owners.push((
+                    h.line..=h.last,
+                    (Kind::new(v.kind), v.anchor.into(), id.into()),
+                ));
+            }
             v.title(&doc.rel, h.line, title);
             let landmarks: Vec<_> = headings[i + 1..]
                 .iter()
@@ -403,6 +441,7 @@ impl<H> Reader<'_, H> {
                 headings: landmarks,
             });
         }
+        v.read_dependencies(doc, &lines);
         subjects
     }
 }
@@ -494,7 +533,12 @@ fn design_heading(
     }
     if let Some(d) = &heading.declaration {
         if is_entry_id(&d.id) {
-            v.define(d.kind.name(), v.root, &d.id, heading.site.clone());
+            let root = v.anchors.root_name();
+            v.define(d.kind.name(), root, &d.id, heading.site.clone());
+            v.owners.push((
+                h.line..=h.last,
+                (Kind::new(d.kind.name()), root.into(), d.id.clone()),
+            ));
         } else {
             v.report(
                 file,

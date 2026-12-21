@@ -17,7 +17,9 @@ Versions with no category and no class: 0.1.0.
 
 - Migration, major: Include `last` on `DesignSubject` and `list_items` on
   `Parsed`. Read explicit dependencies and their explanations with
-  `table::direct_reliances` before resolving their targets.
+  `table::direct_reliances` before resolving their targets. For recursive
+  registers use `SubjectInspection::dependencies` and check the register
+  result for structural problems.
 - Migration, major: Include `declaration` when constructing a
   `table::DesignHeading`. Use `DesignSubject::declaration_at` to identify
   the principle or assumption enclosing a line of the subject.

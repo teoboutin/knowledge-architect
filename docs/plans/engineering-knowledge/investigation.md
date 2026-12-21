@@ -647,6 +647,16 @@ without probe headings under this project's manifest preserved all
 598 sites reported by the strict reader. Wire these sites into the
 migration command when switching design over to the recursive reader.
 
+#### Which reader knows the source of a reliance?
+
+The recursive inspection now records direct claims and diagnoses
+structural mistakes. A test assigns a reliance under an assumption's
+own subsection to the assumption, then the same premise under its
+sibling to the design subject. A grounding subject can name a premise
+in a different register before its target resolves. The current design
+home still uses its final lists. Connecting the new edges to lookup,
+partitions and the migration of design remains ahead.
+
 #### Comparing definition sites before switching readers
 
 The recursive reader retains definition sites even when it rejects

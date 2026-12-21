@@ -16,6 +16,8 @@ Versions with no category and no class: 0.1.0.
   `subject:missing-samples` and an internal heading each. Move raw
   material under material/. See the recording method for an example.
   Absent directories count as empty. Setup creates the map.
+  Reserve bullets starting with `relies-on` for declared premises.
+  Use them in grounding subjects, outside custom registers and maps.
 
 - Migration, minor: Move heading definitions out of raw HTML and metadata
   blocks. Review affected records for missing entries and references
