@@ -114,10 +114,16 @@ a nonexistent command, first recover what the reader needs. Try an
 existing route, check for a broken promise and separate any proposal
 for a new capability. An example alone grants no authority to create it.
 
-The authoring chapter already discusses realistic examples. Recording
-already asks the contributor to try the example. Consider teaching
-the decision after a failed trial in Authoring. A new review obligation
-would duplicate the main session's responsibility for the remedy.
+Q1228–1229. Authoring now helps the contributor choose a response
+after trying the example. An existing route can help the reader even
+while a broken promise still needs attention. Keep review focused on
+what the instructions let someone do. No additional review is required.
+
+The distinction between working, maintained and historical material in
+`design@knowledge@preserving-understanding` tells readers where to
+start. It leaves open which details within a single passage or test
+carry a commitment. We added that question there, including the risk
+of erasing a real promise by correcting the example alone.
 
 The same investigator found that a direct edit to a generated chapter
 can disappear. We reproduced the overwrite in a disposable project.

@@ -458,6 +458,20 @@ inconsistent. Give the relevant premise where it matters or keep
 the explanation together.
 
 %% See `design@knowledge@presentation-and-meaning`.
+%% See `design@knowledge@preserving-understanding`. A failed trial alone cannot tell the author which side to change.
+### What if the example fails?
+
+Try the example from the reader's starting point. If it fails, recover
+what the reader needs to accomplish and what the project promised.
+Check whether users were told they could rely on the example itself.
+
+| What you find | How to respond |
+| --- | --- |
+| An existing route serves the reader. | Try that route and correct the example. |
+| A promised capability fails. | Investigate the defect. A workaround in the instructions can still leave the promise broken. |
+| Meeting the need would require a new capability. | Bring the opportunity to [design](handbook:methods/design.md) before extending the product. |
+| The reader can apply the lesson without the example. | Consider removing it. |
+
 ## Which instructions belong together?
 
 If two directions seem related, try a case where only one applies. Would
