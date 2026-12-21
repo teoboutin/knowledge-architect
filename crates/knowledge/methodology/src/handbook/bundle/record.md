@@ -132,6 +132,9 @@ For example, here is a hypothetical trial.
 ```markdown
 # Instruments
 
+We captured the live CSV export from a Model L logger running
+firmware 2.4 at one sample per second during a bench test.
+
 ## How the logger represents a missed sample `subject:missing-samples`
 
 ### Disconnecting the probe
@@ -162,6 +165,11 @@ part of the checked prose.
 Try `{{command}} show grounding@<component>@missing-samples`.
 Would someone opening that subject alone know the limits of the
 observation? Add any missing qualifications there.
+
+When splitting a survey, follow a citation to each new account.
+If it says “the same version”, can you see which one? Check the
+passages that used to cite the survey too. A paragraph might draw
+on several findings even if it named the file only once.
 
 ## Explain an engineering problem and its resolution
 

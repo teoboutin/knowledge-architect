@@ -340,8 +340,8 @@ miss an area.
 A local result can be accurate yet insufficient for the next use.
 An applicability heading lets a reader spot which condition might
 matter before pursuing the evidence. In the transcript comparison
-the installation and version matter. In a cleanup survey the missing
-Windows trial limits the comparison. A date alone would reveal
+the installation and version matter. A source comparison of cleanup
+strategies supplies no evidence of a successful run on Windows. A date alone would reveal
 neither distinction. Leave the wording to the author and keep the
 evidence and its limits together.
 

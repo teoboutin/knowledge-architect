@@ -1,8 +1,9 @@
 # The goal standard: how other fields state and review high-level goals
 
-The rule numbers and comparisons with our own goal standard describe
-the standard at the time of this survey. Use the current handbook for
-today's instructions.
+The rule numbers refer to a historical standard. To read the numbered
+rules alongside this survey, run
+`git show 418abc00c:crates/agent-skills/fragments/goal-standard.md`.
+Use the current handbook for today's instructions.
 
 Findings established outside this project on how other fields state and review high-level goals,
 which the design of the goal standard leans on. Each finding names its source and how it was read:

@@ -433,7 +433,8 @@ it directly can save each reviewer a lookup. See
 `design@methodology@independent-judgement`.
 
 The reports of missed consultations and partial copies in
-`grounding-area@methodology@workflow-experience` leave
+`grounding@methodology@nested-activities` and
+`grounding@methodology@shared-wording` leave
 open how often an explicit pointer would work. Sharing a source keeps its
 copies together but cannot reach a missing reader or correct a
 contradictory paraphrase elsewhere.

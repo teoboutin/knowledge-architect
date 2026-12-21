@@ -587,9 +587,19 @@ Grounding uses this reader. Design still awaits the switch. The CLI README has a
 
 Our eight populated grounding registers now have maps and 40 subjects
 across the 19 existing documents. An ordered comparison against the
-previous files checked the preservation of the prose. Check the context
-readers receive too, especially when following one of several findings
-from the same survey. Review found that a missing space after the hashes
+previous files checked the initial rearrangement. For every subject,
+both direct lookup and a partition with bodies reproduced the subject
+and its area introduction. Neither comparison could establish that
+the chosen boundaries preserved meaning.
+
+An independent reading exposed two findings referring to the “same”
+revision that only their sibling named. Five uses of several findings
+from one file retained pointers to only one. The review also caught a
+source verification instruction lost during subsequent editing. Restore
+these qualifications where readers enter. Judge migration by following
+an argument from each use as well as comparing the texts.
+
+Review found that a missing space after the hashes
 could hide a subject inside the preceding explanation. The reader now
 flags attempted declarations on those lines. Map openings end before
 navigation, so place shared qualifications before any further heading
