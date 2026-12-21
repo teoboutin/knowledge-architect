@@ -96,7 +96,7 @@ fn prepare(
         .map(|_| journal_helper(&environment, prefix))
         .transpose()?;
     if let Some(at) = brief.journal_through {
-        scope.push_str(&format!("\nFrom scratch, use ./journal list --kind worker for earlier assignments, reports and gaps through observation {at}. This view can be empty. It excludes this batch and late publications. Use ./journal show ID for an original. Add --latest to include later evidence."));
+        scope.push_str(&format!("\nFrom scratch, use ./journal list --kind worker for earlier assignments, reports and gaps through observation {at}. An empty view cannot rule out other discussions. Use --manual for sessionless notes or --family ID for a known session. Another session's transcript also needs --latest. The default cutoff excludes this batch and late publications. Use ./journal show ID for an original. Add --latest to include later evidence."));
         scope.push_str(if brief.native_through.is_some(){
             "\nUse ./journal transcript --conversation --from 1 --to 100 for owner and agent messages through dispatch. Advance the inclusive native line range as needed. Omit --conversation for surrounding events. Check for truncation."
         }else{

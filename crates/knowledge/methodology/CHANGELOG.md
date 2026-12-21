@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: Investigation shows how to preview a search and
+  choose between a selected document and journal access.
+
 - Workflow, patch: Assigned investigators use the shared investigation
   method. Worker instructions distinguish assigned methods from
   evidence. The caller considers access needs and handles follow-up.

@@ -44,8 +44,8 @@ pub struct Claude {
 #[cfg(test)]
 type Sink<'a> = dyn FnMut(Event) -> Result<(), String> + 'a;
 
-/// File, search, edit and shell tools, both offered and allowed.
-const TOOLS: &str = "Read,Glob,Grep,Bash,Edit,Write";
+/// Local investigation and web research tools, both offered and allowed.
+const TOOLS: &str = "Read,Glob,Grep,Bash,Edit,Write,WebSearch,WebFetch";
 
 fn command(backend: &Claude, request: &WorkerRequest, id: &str) -> Command {
     let mut command = Command::new(&backend.executable);

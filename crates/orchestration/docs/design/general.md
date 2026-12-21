@@ -84,8 +84,9 @@ error stranded queued assignments and left the checkout leased.
 The attempt timeout includes waiting for serial preparation and the
 preparation itself. Allow for both when sizing a batch.
 
-A reviewer may have no build of the assigned revision. Give it a
-`./journal` helper in scratch that runs read commands from the launch
+A worker may have no build of the assigned revision. For reviews and
+searches requesting journal access, give the worker a `./journal`
+helper in scratch that runs read commands from the launch
 directory with the embedding arguments. On this project the binary
 refuses to run from another checkout. The installed Codex sandbox also
 hid the supervisor's process directory in a shell probe. Copy the

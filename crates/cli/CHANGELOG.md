@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, minor: Give searches the review journal helper with
+  `operation start --journal` or `journal: true` on MCP operation_start.
+  Previews describe worker resources and bind the journal choice.
+
 - Migration, major: Replace custom `shape = "directory"` declarations
   and their `carries` lists by hand. For a collection of explanations,
   declare one `shape = "subject"` register and turn the entry directories

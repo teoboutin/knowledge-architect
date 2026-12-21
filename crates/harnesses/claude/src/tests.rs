@@ -97,7 +97,7 @@ fn explicit_inputs_only() {
     assert!(!envs.iter().any(|(key, _)| *key == "CARGO_BUILD_JOBS"));
     let args = args(&cmd);
     assert!(args.windows(2).any(|p| p == ["--session-id", "session"]));
-    let tools = "Read,Glob,Grep,Bash,Edit,Write";
+    let tools = "Read,Glob,Grep,Bash,Edit,Write,WebSearch,WebFetch";
     assert!(args.windows(2).any(|p| p == ["--tools", tools]));
     assert!(args.windows(2).any(|p| p == ["--allowedTools", tools]));
     let checkout = env.checkout.to_str().unwrap();

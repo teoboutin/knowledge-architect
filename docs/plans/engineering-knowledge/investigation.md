@@ -895,15 +895,10 @@ deliver the common method to a worker (Q1051) is still open.
 | What if the search needs more? | Weigh cost, discuss expansion and arrange further work. | Identify the gap, what could settle it and why that matters to the caller. |
 | What becomes of the result? | Reconcile findings, advise the owner, decide how to proceed and preserve useful knowledge. | Report findings and implications with the grounds the caller needs. Flag discoveries worth preserving. |
 
-In crates/agents/src/lib.rs, WorkerRequest::prompt treats material
-read as evidence. It gives the worker a checkout and separate scratch
-directory. The method is a file in that checkout. Resolve the status
-of explicitly designated methodology before relying on its delivery.
-The Claude adapter names Read, Glob, Grep, Bash, Edit and Write. Native
-web search is absent. Shell access alone establishes neither network
-access nor permission. The Codex adapter suppresses project startup
-documents. In crates/cli/src/cli/operation.rs the journal helper is
-prepared for review. A searcher cannot count on receiving it. Consider
+Before Q1055–1061, crates/agents/src/lib.rs WorkerRequest::prompt treated material
+read as evidence. The Claude adapter omitted native web tools and only
+reviews received the journal helper. Shell access alone establishes
+neither network access nor permission. Consider
 what the caller must supply for a survey, a draft outside the assigned
 revision or an earlier exchange. Keep variable capabilities out of
 the general method where possible.
@@ -919,19 +914,31 @@ the search cannot expand authority. Try another authorised route
 before treating missing access as a blocker. Pursue independent parts.
 
 For external evidence see `grounding@harnesses@worker-web-access`.
-Consider offering both web tools to Claude workers by default under
+Q1059–1061. Offer both web tools to Claude workers by default under
 the same assignment limits as other lookups. Leave the Codex default
 unchanged. A request to examine local material alone gives no reason
 to send a search outside the project.
 
 For optional access to earlier work, the review launcher already adds
 a scratch helper for list, show, search and transcript, with dispatch
-boundaries and an explicit later view. A search could request the
-same helper. Make the selection visible in CLI and MCP previews and
+boundaries and an explicit later view. A search can request the
+same helper with --journal or the journal boolean in MCP.
+Review caught an important limit. Searching the launching session
+cannot establish that an earlier discussion never happened.
+Make the selection visible in CLI and MCP previews and
 part of the expected assignment. The observations themselves can
 advance between preview and launch. The helper is an evidence route,
 not an isolation boundary. Consider the effect on independence before
 choosing the default.
+
+In a temporary docs-only project, a live Claude investigator retrieved
+a random sessionless note through the helper. The native transcript
+showed the explicit manual selection, WebSearch and WebFetch. Search
+missed the English reference page. The task also supplied its URL,
+so the worker could fetch it directly. This checks delivery and use of
+the tools on this host. It tells us little about an unaided search.
+The first attempt stopped before worker launch because the fixture
+did not ignore target/. A docs-only project can need this setup too.
 
 ### Candidate investigator brief
 

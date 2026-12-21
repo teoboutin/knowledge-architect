@@ -445,11 +445,32 @@ could trace current callers while another looks for upgrade hazards.
 Decide whether sharing early findings would
 help discovery or undermine an independent reading.
 
-On Linux, preview a distribution with `{{command}} operation start --help`
-and a start command without `--launch`. Check the subject revision, tasks,
-worker count and size of any partitions before spending quota. A concurrency
-limit bounds simultaneous work, not the total number of calls. Check the
-origin of any material supplied alongside the checkout.
+%% See `design@cli@launching-routes-say-so`.
+### Which resources should a managed search receive?
+
+On Linux, consult `{{command}} operation start --help`. For example,
+to preview a search through this session, choose an available
+worker and adapt this assignment.
+
+    {{command}} operation start --purpose search --worker claude --role searcher \
+      --summary 'Check our export discussion' --journal \
+      --task 'Which examples did the owner give for archived readings? Check later corrections.'
+
+Choose `--journal` at launch if the investigator needs earlier reports
+or exchanges. Follow-ups and replacements keep the same choice. The
+helper defaults to the launching session through initial dispatch.
+Check that the exchange you need is available. Without an identified
+session the default view starts empty.
+
+For earlier work, start with history and saved exchanges. If one file
+matters, check its origin and supply it with `--material PATH`. For an
+independent reading, consider withholding previous conclusions.
+
+Check the preview for resources, subject revision, selected filenames,
+tasks, worker count and size of any partitions.
+A concurrency limit bounds simultaneous work. Each launch spends quota.
+Add `--launch` to dispatch and use the preview's `--expect` value to
+refuse a changed assignment. The journal itself can advance until launch.
 
 ### What can you rely on?
 

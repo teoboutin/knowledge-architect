@@ -265,6 +265,9 @@
 
 #### knowledge-architect
 
+- minor: Give searches the review journal helper with
+  `operation start --journal` or `journal: true` on MCP operation_start.
+  Previews describe worker resources and bind the journal choice.
 - minor: Add a discovery table to a custom register declaration
   to include its question and lookup in the generated AGENTS.md.
 - minor: Declare a custom `subject` register for nested areas with checked citations, shared introductions and supporting files.
@@ -318,6 +321,11 @@
   Give readers following a design citation its local introductions and
   the map location.
 
+#### knowledge-architect-claude
+
+- minor: Claude workers can use WebSearch and WebFetch
+  for external evidence within the assignment.
+
 #### knowledge-architect-methodology
 
 - minor: Reference ids can group handbook pages in
@@ -333,6 +341,8 @@
 
 #### knowledge-architect-methodology
 
+- patch: Investigation shows how to preview a search and
+  choose between a selected document and journal access.
 - patch: Assigned investigators use the shared investigation
   method. Worker instructions distinguish assigned methods from
   evidence. The caller considers access needs and handles follow-up.
