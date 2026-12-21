@@ -1,0 +1,33 @@
+---
+kind: task
+---
+# Establish a valid project record before exploration
+
+Apply `principle@validate-before-exploration` to current readers,
+including the selections handed to workers. The reasoning and
+limits are in `design@knowledge@validity-for-exploration`.
+
+## Where the current boundary falls short
+
+- `issue@query@unreadable-input-disappears-from-lookup` demonstrates
+  silent loss with both empty and nonempty results.
+- The existing structural gate used for identifier lookup rejects
+  a missing subject identifier but admits a reliance on a missing
+  subject. The checker diagnoses that reference later.
+- `design@query@register-partitions` describes local checks of the
+  selected hierarchies. Exercise a broken register in an unselected
+  component and verify refusal before any worker starts.
+
+## Work on a separate branch
+
+Identify the invariants a caller needs to interpret the record.
+Have Model establish them once, keeping observations available for
+diagnostics. Review which checks belong there. Preserve the checker’s
+ability to explain the repair. Keep policies over an intelligible record
+in Check. Try a readable record with stale generated output to detect
+accidental dependence on unrelated checks.
+
+Revisit `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`,
+`design@query@reverse-lookup` and the expectations in partition tests.
+Inspect both command and programmatic callers. Check guidance that
+describes current limitations when the behaviour changes.

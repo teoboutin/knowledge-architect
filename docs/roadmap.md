@@ -12,6 +12,18 @@ methodology work. Projects choosing a register during the upgrade need
 to know which warnings, dependencies and project-specific distinctions
 they can preserve before moving their explanations.
 
+Assess two ways exploration can silently lose a caller before release.
+
+- `issue@query@show-answers-otherwise-than-the-check-on-some-references`
+  includes a generic path citation missing from the concrete path's
+  incoming references even on a passing tree. Stronger input checks
+  cannot address this. Treat the unrelated issue dates separately.
+- `issue@knowledge@validate-record-for-exploration` concerns broken
+  inputs. Check the exposure during adoption and migration, when a
+  contributor may consult a temporarily broken record. Decide what
+  protection must ship before undertaking the wider move of checks
+  into Model.
+
 ## Priorities and experiments
 
 1. Check `issue@create@init-accepts-a-destination-git-ignores` before
@@ -39,7 +51,6 @@ they can preserve before moving their explanations.
 - `issue@check@the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker`
 - `issue@model@the-scanner-s-reading-of-spans-and-headings-on-one-branch`
 - `issue@model@the-ignore-questions-of-the-walk-on-one-branch`
-- `issue@query@show-answers-otherwise-than-the-check-on-some-references`
 - `issue@knowledge-architect@the-publish-order-is-spelled-by-hand`
 - `issue@methodology@a-head-s-measurement-says-nothing-of-its-magnitude`
 - `issue@check@manifest-table-exposes-the-toml-crate`
