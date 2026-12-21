@@ -14,6 +14,10 @@ Versions with no category and no class: 0.1.0.
   role to `searcher` or a handbook target to `roles/searcher`.
   Regenerate the handbook.
 
+- Workflow, patch: Investigation distinguishes using documented tools
+  from verifying results, coverage and correctness. Follow consequential
+  properties through to the point of use.
+
 - Workflow, patch: Investigation shows how to preview a search and
   choose between a selected document and journal access.
 

@@ -173,17 +173,46 @@ Follow callers and search for the behaviour in other words. When
 adding something new, look at comparable operations. There may be
 no local comment yet to tell you what matters.
 
+%% See `design@methodology@testing-an-answer`.
 ### What would settle the question?
 
-Test a consequential premise before relying on it. A design entry describes
-an intent, a test shows a particular expectation and a run establishes what
-happened under particular conditions. If they disagree, identify what
-would distinguish an implementation defect from a stale explanation.
-Try an input on which competing explanations predict different results.
+Test a consequential premise before relying on it. Start by stating
+what you need to know about the tool or system.
+
+- **Documented intent.** What does the project promise? For ordinary
+  use, follow the instructions for your version. You can usually try
+  the documented operation without reading its implementation.
+- **Observed behaviour.** What happened with these inputs and settings?
+  Try a case where competing explanations predict different results.
+- **Implementation knowledge.** What explains the result? Trace the
+  relevant path when a result surprises you or you need to rely on
+  a property beyond what the documentation or an example establishes.
+
+| Question | How to check |
+| --- | --- |
+| How do I write a citation? | Follow the documented syntax and examples. |
+| Did the scanner recognise this particular citation? | Run `{{command}} show` on the target. Look for this use among its incoming references. If the use is missing, check the revision and scan boundaries. A passing check alone can miss ignored text. |
+| Have I found every use? | Establish which files and forms the scanner covers. Search outside that scope and look for earlier spellings and uncited uses. |
+| Is the scanner correct? | Compare its recognition logic with the documented rules. Test cases where plausible interpretations differ. |
+
+**Follow the property to the point where it matters.** If the caller
+needs to retrieve a worker's report after cleanup, seeing the worker
+write the file settles only the first step. Try a disposable example.
+Once the report has been collected and the temporary directory is
+gone, can the caller retrieve the expected contents through the usual
+interface? Releasing a checkout can leave files in place until reuse.
+Reading a leftover file there could give false confidence.
+
+When a test, a design entry and a run disagree, ask which evidence
+would distinguish a defect from an outdated expectation. The code
+itself can be the source of the error.
+
 When only the owner can establish intended uses or operating conditions,
 identify the question for them. An assigned investigator passes it to
-the caller. For an external dependency, check the
-relevant version and preserve the source or a reproducible observation.
+the caller.
+
+For an external dependency, check the relevant version and preserve
+the source or a reproducible observation.
 
 %% See `design@methodology@reuse-investigations`.
 %% See `design@methodology@testing-an-answer`.
