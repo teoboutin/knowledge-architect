@@ -399,3 +399,25 @@ The root principle guides how to design and communicate such promises.
 A change of verdict when a Git setting changes raises a question about
 which inputs should govern the verdict. The difference alone does
 not establish that a run was incomplete.
+
+### Authoring methodology and operating costs · Q1255–1258
+
+At the register switch retire `principle@responsibilities-and-techniques`,
+`principle@actionable-guidance` and `principle@economy-of-delivery`.
+Author now teaches these choices to extension authors too. Preserve
+their reasons in `design@knowledge@experience-into-guidance` and
+`design@knowledge@value-of-guidance`. Separating the cost of following
+a direction from the value of keeping the knowledge gives four questions
+in Author. A shorter instruction can make the task much more expensive.
+
+Keep `principle@lifetime-cost-of-work` in
+`design@knowledge-architect@recurring-work`. Decisions about reusing
+worker context or paying for an independent reading arise even when
+the instructions remain unchanged.
+
+We removed a declared reliance on actionable guidance in
+`design@cli@the-commands-are-a-library-module`. A fresh documentation
+project received `klarch show register@goal`. Setting the project command
+to `cargo my-project` and regenerating gave
+`cargo my-project show register@goal`. This checks how shared instructions
+use the prefix. It does not test the behaviour of an extension binary.

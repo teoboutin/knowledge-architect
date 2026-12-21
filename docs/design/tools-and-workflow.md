@@ -293,6 +293,38 @@ Changes to the intended audience and conditions of support need the owner's
 direction. A new means of meeting an existing requirement can be decided on
 technical grounds.
 
+### Who pays for work our product repeats? `##recurring-work`
+
+A single command can launch several paid workers. Giving each one
+a narrow assignment can still make every worker reconstruct the
+same project context. Conversely, asking an owner to prepare that
+context by hand can make the operation look cheap while adding work
+to every use. The interface alone reveals little about the cost.
+
+#### Account for the recurring cost of our tools and workflow `principle:lifetime-cost-of-work`
+
+Follow a task across sessions, workers and owners. Look for paid
+launches, investigations each session repeats and work
+someone has to do to prepare or interpret a result. When a change
+saves one participant effort, check where that work went.
+
+Try a maintained operation for predictable steps. For a follow-up
+question, compare continuing an investigation, reusing an earlier
+result after checking its applicability and commissioning a fresh
+reading. Which choice preserves the evidence the next person needs?
+
+Keep independent scrutiny where a second reader could challenge
+the first reader's assumptions. Check whether a saving today would
+make a failure harder to diagnose or a decision harder to revisit.
+
+#### When does repetition buy something?
+
+A reviewer clarifying a finding can use the investigation already
+undertaken. A reader assessing whether a plan stands on its own
+needs to encounter it without the discussion that produced it.
+Providing that reader the author's conclusions could save time
+by concealing exactly the gap the review should reveal.
+
 ### What can a caller conclude from a result? `##limits-of-an-answer`
 
 A search can finish successfully over the wrong revision. A reviewer

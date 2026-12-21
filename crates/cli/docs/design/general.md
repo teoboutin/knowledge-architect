@@ -13,11 +13,17 @@ registered. Pass `mcp` its launch inventory per `design@cli@server-binding`. How
 `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
 
 A binary crate cannot be depended on, so a command set held in `klarch`'s binary would be copied into every binary that
-registers an extension, and the copies would drift. The root introduction names the
-project's binary by `design@check@declared-command`, and `principle@actionable-guidance` asks
-that a reader can act on what guidance names: a command named after that binary must take the
-same spelling, arguments and exit codes as under `klarch`. A project-specific argument spelling
-would break that contract. The helpers an extension's own commands need from a run, such as
+registers an extension, and the copies would drift.
+
+Handbook generation substitutes the project's declared invocation into
+shared instructions. For instance, a project can invoke `show register@goal`
+through a Cargo alias. The generator changes the command prefix and
+leaves the subcommand and arguments in place. If an extension binary
+changed their spelling, the generated instructions would fail in that
+project. Likewise, a caller interpreting an exit code needs the same
+meaning whichever binary supplied it. See `design@check@declared-command`.
+
+The helpers an extension's own commands need from a run, such as
 assembling a complete working tree, are public in the same module for the same reason.
 
 Keep the dispatch rules in `cli::Embedding::dispatch`. A standalone
@@ -31,7 +37,6 @@ used to invoke Cargo need not be available to a running binary.
 **Relies on:**
 
 - `design@check@declared-command`
-- `principle@actionable-guidance`
 
 ### A binary hands `init` to `cli::init` before it locates a project `##init-is-handed-over-before-a-project-is-located`
 

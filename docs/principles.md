@@ -486,16 +486,21 @@ on a fact the reader lacks, supply the fact or a way to obtain it.
 
 - `*`
 
-### Economize the work over its lifetime `##lifetime-cost-of-work`
+### Account for the recurring cost of our tools and workflow `##lifetime-cost-of-work`
 
-Trace where time and inference are spent. Look for repeated investigations,
-paid launches to perform mechanical steps and administrative work transferred
-to owners. Try removing a step, reusing an existing result whose premises
-still hold or continuing the original investigation.
+Follow a task across sessions, workers and owners. Look for paid
+launches, investigations each session repeats and work
+someone has to do to prepare or interpret a result. When a change
+saves one participant effort, check where that work went.
 
-Check the consequences for independent scrutiny, quality and future recovery.
-A second investigation can be worthwhile precisely because the first
-investigator's assumptions should be challenged.
+Try a maintained operation for predictable steps. For a follow-up
+question, compare continuing an investigation, reusing an earlier
+result after checking its applicability and commissioning a fresh
+reading. Which choice preserves the evidence the next person needs?
+
+Keep independent scrutiny where a second reader could challenge
+the first reader's assumptions. Check whether a saving today would
+make a failure harder to diagnose or a decision harder to revisit.
 
 **Applies to:**
 
