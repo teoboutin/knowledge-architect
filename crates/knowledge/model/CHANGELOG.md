@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, minor: Use `Manifest::discovery_rows` for the custom register routes in the handbook.
+
 - Migration, major: Handle `Shape::Subject` in exhaustive register matches
   and the new subject layout and area collision findings in diagnostic matches.
 

@@ -529,6 +529,60 @@ The groupings do not prescribe a count of replacement declarations.
 Check for shared problems before retaining two local principles about
 closely related choices.
 
+### Second trial · What does a mechanical operation buy us?
+
+Editorial proposal for discussion. Try the questions on one case.
+An author knows that a count of missed readings depends on a particular
+instrument convention. Which parts should we ask the author to supply?
+What can we then do reliably for the next investigator?
+
+| Choice | How to decide | Example |
+| --- | --- | --- |
+| What should a tool do? | Separate a judgement from the predictable work around it. Compare the cost and consequences of repeating that work with providing a reusable operation. | The author identifies the dependency. A reader can then receive the conditions on the evidence without tracing the same link manually each time. |
+| Which meaning should the model carry? | Try using the information later. Compare what each participant must notice and decide both with and without the proposed structure. | A list of premises lets us retrieve relevant findings. A declaration that the author considered the evidence gives us no such route. |
+| How tightly should we constrain its expression? | Try a plausible alternative spelling. Would it convey a useful distinction? Could a reader believe a declaration worked when tools silently missed it? | Give a reliance one recognisable spelling. Leave authors free to explain how the measurement depends on the convention. |
+| How should readers reach it? | Start from each end. Which identity and qualifications must survive on the way? What does success actually establish? | Look up the comparison and see which export was tested. Start at the finding and find the comparison. Neither lookup establishes whether the comparison is sound. |
+
+The first choice spans all tools. Consider a root principle near
+`design@knowledge-architect@shared-product-scope`. For the second,
+try combining `principle@structure-for-judgement` with the question
+about requiring a field from `principle@purpose-of-structure-and-citations`
+in `design@knowledge@explicit-knowledge`. Preserve the effect of an
+empty home on what contributors think to record and the cumulative
+cost of small judgement calls. Keep the third choice independently
+discoverable for anyone designing a syntax. For the last, compare
+`design@knowledge@citation-purpose` with the shared recording method.
+The latter already asks authors to try both directions. The former
+explains what lookup tools must preserve.
+
+#### A citation can keep its destination and lose its authority
+
+In “Adopt the revised foundations and reconnect dependent decisions”,
+look at the diff of the root issue about renaming an entry or component.
+The citation changed from an owner goal to `principle@tools-and-judgement`.
+The surrounding words still say that the project owes a command once
+the owner accepts the generic task. Read the parent revision's
+docs/goals/built-on-the-model.md. Its goal made a conditional promise
+about recurring tasks. Today's principle helps separate predictable work
+from judgement. The difference matters even if the operation is useful.
+
+The issue describes scripts that changed quotations and unrelated code.
+That is evidence for improving how contributors identify and edit uses.
+It cannot establish that the project promised a command. The issue
+flags its historical setting. The live xtask design in general.md also
+attributes the earlier promise to the principle, without that warning.
+Revisit the affected uses when settling the principle. Search outside
+knowledge too. Preserve actual commitments where there is independent
+evidence for them. Replacing the citation again by rote could repeat
+the mistake.
+
+For historical review, recover the proposition a passage used to rely
+on. Inspect a revision where the citation and target still coexisted,
+then compare what a reader would conclude under each version. A
+substitution can preserve the topic while changing who is bound, the
+conditions or the force of the claim. Try this even when every current
+citation resolves.
+
 ### Authoring methods is itself an activity we support
 
 Adopters can extend the handbook. The current handbook reference

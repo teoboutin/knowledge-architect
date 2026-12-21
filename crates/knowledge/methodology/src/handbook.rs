@@ -223,6 +223,7 @@ pub fn assemble(
     project: &Sources,
     command: &str,
     map: &str,
+    discovery_rows: &str,
 ) -> Result<Edition, String> {
     let mut assembly = Assembly::default();
     let introduction = assembly
@@ -243,6 +244,7 @@ pub fn assemble(
         page.body
             .push_str(&format!("\n\n## Project addition · {id}\n\n{body}"));
     }
+    let shared = shared.replace("{{discovery-rows}}\n", discovery_rows);
     let mut root = if introduction.trim().is_empty() {
         shared
     } else {

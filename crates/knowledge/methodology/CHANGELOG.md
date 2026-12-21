@@ -8,8 +8,11 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
-- Migration, major: Pass the project map as the fourth argument of
-  `handbook::assemble`. The project supplies component and location
+- Workflow, patch: Recording and handbook maintenance now show when to
+  introduce a custom subject register and how to help readers find it.
+
+- Migration, major: Pass the project map and custom discovery rows as the
+  fourth and fifth arguments of `handbook::assemble`. The project supplies component and location
   purposes. The generated introduction shows where to look for shared
   knowledge.
 

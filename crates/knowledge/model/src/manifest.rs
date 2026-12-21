@@ -10,8 +10,8 @@
 //! rather than two: a directory either declares itself a project or it does not, and the tool
 //! refuses to run outside one instead of guessing a root from its own location.
 //!
-//! **Thirteen registers are compiled in and the rest are declared.** `design`, `tripwire`,
-//! `rejected` and `issue` are what the word component means here, and `goal`, `principle` and `assumption` are
+//! **Built-in and project registers.** Every component carries `design`, `grounding`
+//! and `issue`, and `goal`, `principle` and `assumption` are
 //! the root's alone, so a project neither adds nor removes them; `plan` and `item` describe plans and named headings, carried by the plan anchors,
 //! which the tool constructs at [`PLANS_DIR`]. `[registers.<name>]` declares further ones, and
 //! `[locations.<name>]` names a directory that carries a subset of them. The argument is
@@ -669,6 +669,7 @@ impl Manifest {
             &mut complaints,
         );
         resolve_registers(&mut registers, &mut complaints);
+        resolve_discovery(&mut declared, &mut complaints);
         normalise_paths(&mut declared, &mut complaints)?;
         resolve_components(&declared, &mut registers, &mut complaints);
         let plans = resolve_anchors(&mut declared, &registers, &mut complaints);
@@ -870,6 +871,49 @@ impl Manifest {
         &self.declared.locations
     }
 
+    /// Extra rows for the handbook's knowledge table, one per advertised
+    /// register. Derive routes from the declarations even before the first entry.
+    pub fn discovery_rows(&self) -> String {
+        let mut rows = String::new();
+        for register in self.registers().all().iter().filter(|r| !r.built_in) {
+            let name = &register.name;
+            let Some(row) = self
+                .declared
+                .registers
+                .get(name)
+                .and_then(|d| d.discovery.as_ref())
+            else {
+                continue;
+            };
+            let destination = if register.scope == Scope::Component {
+                format!("Every component · `register@*@{name}`")
+            } else {
+                let routes = register
+                    .components
+                    .iter()
+                    .chain(
+                        self.locations()
+                            .iter()
+                            .filter_map(|(anchor, l)| l.registers.contains(name).then_some(anchor)),
+                    )
+                    .map(|anchor| format!("`register@{anchor}@{name}`"))
+                    .collect::<Vec<_>>();
+                if routes.is_empty() {
+                    continue;
+                }
+                routes.join(", ")
+            };
+            rows.push_str(&format!(
+                "| {} | {} | {} | {} |\n",
+                row.question.trim(),
+                row.name.trim(),
+                destination,
+                row.revisit.as_deref().unwrap_or("—").trim()
+            ));
+        }
+        rows
+    }
+
     /// Entries needing a one-line purpose, with whether each is a component.
     /// Older declarations remain readable for history and diagnosis.
     pub fn missing_descriptions(&self) -> impl Iterator<Item = (bool, &str)> {
@@ -1001,6 +1045,39 @@ fn component_names(declared: &Declared) -> Vec<String> {
                 .unwrap_or_default()
         }))
         .collect()
+}
+
+// Keep the register usable if a discovery row would break the Markdown table.
+fn resolve_discovery(declared: &mut Declared, complaints: &mut Vec<ModelFinding>) {
+    for (name, decl) in &mut declared.registers {
+        if let Some(row) = &decl.discovery {
+            let mut valid = true;
+            for (field, value) in [
+                ("question", Some(&row.question)),
+                ("name", Some(&row.name)),
+                ("revisit", row.revisit.as_ref()),
+            ] {
+                let Some(value) = value else { continue };
+                if value.trim().is_empty()
+                    || value.contains(['|', '`', '\n', '\r'])
+                    || value.contains("{{")
+                    || value.contains("](handbook:")
+                {
+                    complaints.push(
+                        ManifestFinding::DiscoveryCell {
+                            register: name.clone(),
+                            field,
+                        }
+                        .on_manifest(),
+                    );
+                    valid = false;
+                }
+            }
+            if !valid {
+                decl.discovery = None;
+            }
+        }
+    }
 }
 
 /// The Components an `opt-in` register names carry it, each under its own `docs/`, per

@@ -79,6 +79,7 @@ fn files(
         &sources,
         manifest.command(),
         &manifest.project_map(),
+        &manifest.discovery_rows(),
     )?;
     crate::model::handbook::navigation(&edition, |path| {
         planned(path)

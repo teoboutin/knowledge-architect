@@ -62,6 +62,29 @@ important or make an incidental choice look binding.
 These are examples. A routine search command might add little. Unusual
 flags needed to reproduce a measurement can be essential.
 
+### Would readers use this knowledge as a collection of its own?
+
+Imagine replacing the implementation. What would people still read,
+discuss and maintain together? Who would come for that account even
+if they never worked on the software?
+
+| Collection | What its readers share | What to keep distinct |
+| --- | --- | --- |
+| Numerical methods | A scientist choosing a method and a developer implementing it can use the same equations, assumptions and limits. | Explain a practical approximation in the solver design. Keep the conditions and results of a convergence study in grounding. |
+| Game design | Writers, artists and developers can describe the game's identity, systems, visual direction and intended player experience while implementation catches up. | Distinguish the experience you want from observations during playtesting and from what players can do in the current release. |
+
+A concern shared by several components can still be an engineering
+problem that belongs in a parent's design area. Try explaining the
+purpose to a reader. If they would expect a reference work with its
+own topics and audience, consider a custom subject register. Cite it
+where it informs the implementation so that readers can find the
+shared explanation without having to reconcile two versions.
+
+Use the same arrangement of maps, area files and subjects as for
+grounding. Choose where to keep the collection and
+[help newcomers discover it](../references/handbook.md)
+before they know its name.
+
 ## Preserve an investigation someone else can build on
 
 Someone may need a finding long after the proposal that prompted

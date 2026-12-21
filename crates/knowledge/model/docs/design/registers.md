@@ -131,13 +131,13 @@ have upgraded. See `issue@model@retiring-legacy-records`.
 `design@model@declarable-directory-register`, for an `opt-in` register the `components` that
 carry it, per `design@model@a-component-carries-what-a-project-attaches`.
 `[locations.<name>]` declares a directory and the registers it carries.
-The built-in registers include `design` and `issue` for every component, `goal`, carried by the project's root alone, per
+The built-in registers include `design`, `grounding` and `issue` for every component, `goal`, carried by the project's root alone, per
 `design@model@goal-register-carried-by-the-root-alone`; `principle`, carried by the root alone too,
 per `design@model@design-principles`; `assumption`, the root's alone as well, per
 `design@model@assumption-register`; and `plan` and `item`, carried by the plans
 directory and each plan respectively, per `design@model@plan-register`. A
 declaration for a built-in register accepts `kinds` on `issue` and nothing else, because the
-storage of the first two is what the word component means, and the goals, principles and
+storage of the first three is what the word component means, and the goals, principles and
 assumptions homes are what the root holds for the whole project. A table for a plan register or an
 item register is refused whole, and so is any of their names in a location's `registers` list, as
 are `goal`, `principle` and `assumption` there, and a
@@ -366,13 +366,26 @@ of its own under the entry would put a directory level between a subject and its
 carried home is shaped is `design@model@entry-anchor-carries`, and what names an entry's files is
 `design@model@entry-anchor-path-kind`.
 
-**It is declared because a project can hold records whose subjects are directories**, as a game's
-design split by subject: one subject per directory, several files each, every entry cited
-`<kind>@<subject>@<id>`, supported under `goal@project-specific-capabilities`. Adding a subject is creating a directory,
-not a manifest edit, and moving the home is one manifest edit, the property
-`design@check@deepest-anchor-wins` buys for every anchor. A location declared per subject costs a manifest row
-per subject. The rival that makes each subdirectory of a location an anchor, with no Directory
-register, gives a subject no reference of its own and no generated listing of the subjects.
+**When does a directory need to be an anchor?** Imagine one directory
+per instrument, each with a file register of calibration records. Two
+instruments can use the same local record name. The instrument name
+in the citation distinguishes them. Adding an instrument introduces
+its own namespace without a manifest change. A separate location per
+instrument would need such a change. This illustrates the capability.
+The motivating game design case at a7f7f1b39 asked for several files
+per topic without a manifest change per topic. That need alone does
+not establish a use for independent namespaces.
+
+When directories organise explanations, a subject register can give
+each area an address while keeping subjects identifiable across moves.
+A game's movement rules can move between areas without changing the
+references to them. Creating an anchor for every topic would make the
+topic part of each reference and restrict subdivision.
+
+The manifest currently also accepts a subject register in `carries`.
+The entry layout rejects subdirectories, including nested areas and
+material/. A flat example can pass and then fail on the first split.
+Use a subject register directly for recursive explanations.
 
 **Relies on:**
 
