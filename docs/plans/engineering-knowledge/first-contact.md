@@ -804,3 +804,23 @@ For the entry review, compare the draft findings with “Show component
 purposes and containment on arrival”. The contribution review concerns
 the changes leading to “Let projects replace checkout and integration
 procedures independently”.
+
+### Follow-up from the first review trial
+
+The [two readings](review.md) raise outstanding questions for
+Contribute and the replacement reference. Both reports concern
+the historical change. Check each against the current tree before
+acting on it.
+
+- Replacing integration alone leaves the default worktree procedure
+  starting from local main. Explain how a hosted adopter keeps the
+  starting revision and gates base aligned with what landed. The
+  project's own refresh instruction did not reach that example.
+- Q937 included checking for unfinished integration. The default
+  tells people to integrate one at a time. If a local fast-forward
+  succeeded and publication failed, a second session could push the
+  first contribution before discovering the interruption. Explain
+  what to establish about the earlier integration before proceeding.
+- Check the reports' other leads when revisiting Contribute, including
+  discovery before review, cleanup, authority and the assumptions
+  made by command examples about remotes.

@@ -1,6 +1,7 @@
 # Examine proposed commitments
 
-Recover the owner's intended outcomes and limits from the discussion.
+Start from the discussion as primary evidence of the owner's intended
+outcomes and limits.
 Compare the proposed commitments with those statements and each other.
 Look for missing purposes, accidental exclusions, implementation choices
 elevated to requirements and obligations no one can meet.
@@ -12,3 +13,5 @@ navigation may leave rendering open while still requiring publication.
 Report the affected wording and evidence. Distinguish a faithful edit,
 a design choice to reconsider and a change of purpose for the owner.
 Identify any part of the relevant exchange you could not examine.
+
+{{fragment:findings}}
