@@ -1,10 +1,26 @@
 # Plan around the work
 
-Ask who needs to understand, coordinate, continue or evaluate this work.
-A short explanation in the discussion can be enough for a repair. If a
-decision must survive an interruption, several people need to act on it
-or a change is hard to evaluate as a whole, start a working document
-during [design](handbook:methods/design.md).
+%% See `design@methodology@plan-lifetime`.
+## What would someone lose without a plan?
+
+A short explanation in the discussion can be enough for a repair.
+Start a working document during [design](handbook:methods/design.md)
+when a decision needs to survive an interruption, several people
+will act on it or a change is hard to evaluate as a whole. Ask who
+will use it and what they would otherwise have to guess.
+
+| Purpose | What the plan provides |
+| --- | --- |
+| Communication | A shared picture of the proposal while participants can still change it. |
+| Continuity | A way to recover settled choices, outstanding questions and the reasons behind them. |
+| Coordination | Dependencies, responsibilities and opportunities for independent work. |
+| Execution | Enough understanding to carry out the intended work autonomously. |
+| Evaluation | A basis for judging whether the work achieves what was intended. |
+
+One document can serve several purposes. Use these purposes to
+choose what to explain. A record of an experiment might help the
+owner decide what to try next and later help a reviewer understand
+why the team chose a particular approach.
 
 Revise the explanation as choices settle. Group related subjects and put
 corrections where the reader will need them. Keep alternatives and reasons
@@ -19,6 +35,75 @@ the exchange if a qualification matters later. Group the explanation
 by subject even when the discussion returned to it several times.
 If numbers repeat across sessions, mention which conversation to
 look in. No particular notation or check of every number is needed.
+
+## What do we need to learn by doing the work?
+
+%% See `design@methodology@plan-lifetime`.
+### Try an idea with the owner
+
+A game designer wants movement to feel responsive while keeping a
+sense of weight. Writing down a final acceleration curve now could
+turn a guess into a constraint. What would let the owner judge it?
+
+Try a short route with a stop, a reversal and a landing. Keep the
+original movement available for comparison. Change when braking
+starts and ask the owner to play both versions. This game promises
+deterministic replay. Check that separately. The owner can feel a
+better reversal without noticing that a replay diverges.
+
+After a trial the working document might say the following.
+
+> The owner wants to keep the easier reversal from earlier braking.
+> Landing still feels too light. We tried only a keyboard.
+>
+> The prototype replayed the same recorded inputs twice and landed
+> in different places. The original version reproduced its landing.
+> We suspect input sampling. Compare the inputs consumed at each
+> simulation step before relying on this implementation.
+
+The owner has settled the desired response. The prototype still
+fails a requirement. A contributor can investigate replay while
+the owner tries landing changes on the original version. Before
+adopting the new braking code, resolve the divergence and check
+replay again. Try the reversal with a controller before choosing
+a curve for both devices.
+
+### Prepare for work while the owner is away
+
+A project is migrating its documentation to a new format. The owner
+will be away during implementation. Give the next contributor an old
+record and try following the plan through the first conversion.
+An old link names two possible targets. Should the converter choose
+one, report the ambiguity or leave the link alone?
+
+Settle the policy before handing over work that depends on it.
+Explain which forms readers must support during the transition,
+who will repair ambiguous records and how to check that each link
+still leads to the intended explanation. A sample parser can silently
+choose the first match. Make the agreement explicit.
+
+Suppose the implementer finds forty ambiguous links.
+
+- If the agreement was to report ambiguity for manual repair, try the
+  diagnostic on those links and check that a reader can locate them.
+- If the plan assumed every link had a unique target, that premise
+  has failed. Show how the possible interpretations affect a reader.
+  Return to [design](handbook:methods/design.md) for the missing choice.
+  Suppose readers need the whole collection in one format. Pause
+  the conversion, including records that mix both kinds of link.
+  Continue testing unambiguous cases on copies.
+
+### Change the plan where the work changes
+
+When a trial settles a question, replace the tentative proposal with
+the decision, its reasons and what someone can now do. When a discovery
+undermines a decision, identify what can still proceed and what would
+settle the question again. Revise the passages people will rely on.
+
+A project can settle a file format and keep trying ways to display it.
+Before handing either part over, read the same document from the next
+contributor's perspective. Could they tell which choices they can make
+and when to bring the owner back in?
 
 ## Give the next contributor a way in
 
