@@ -187,6 +187,12 @@ The rendered title alone loses the distinction between text and
 an identifier in backticks. A slug on a heading-shaped line outside
 a section opening cannot define a heading entry.
 
+Recognise metadata only at the document opening. The Markdown
+extensions for plus and dash delimiters also accept blocks farther
+down. Letting them do so can swallow a real heading between thematic
+breaks, including the boundary of an issue supplement. Mask the
+opening block without moving the byte offsets of the text that follows.
+
 A file entry can start in frontmatter. Its body includes the sections
 that follow the preamble. A heading entry takes its extent from its
 section, including nested headings. Use that same boundary for checks
