@@ -912,32 +912,19 @@ forms; the changes the goals predict, a mode of the run or a way to restore, sta
 
 ### This repository's maintenance commands are a crate of their own, never published, apart from the published program `##xtask-crate`
 
-tools/xtask is this repository's maintenance tool, run as `cargo x <command>`. It runs as commands
-the tasks this repository's own instructions require, or whose procedure they fix, per
-`design@xtask@a-local-task-is-the-maintenance-tool-s`: today `transcript-kinds`, `gates` and `mutate`, whose list, and the flags
-CI passes, are this repository's, while the published library defines its own flags and runs the
-gates, per `design@knowledge-architect@gates-crate`; cargo's own `--locked`, which CI passes ahead of
-the `x` alias, is cargo's.
-It also hosts `mutate`, whose logic a published crate ships, per
-`design@knowledge-architect@mutation-command-host`. It is this repository’s own instance of the
-maintenance crate required at setup. It
-depends on `cli`, `gates` and `mutate` by path alone, and is never published, so it carries none of
-the files a published crate ships, per `design@knowledge-architect@package-include-whitelist`. It
-serves `design@knowledge-architect@shared-product-scope`, under which what is
-particular to one project stays in that project: a task local to this repository is kept out of
-what knowledge-architect ships.
+Use `cargo x <command>` for this repository's maintenance commands.
+The crate stays unpublished so changes to our procedures can stay
+local. See `design@xtask@a-local-task-is-the-maintenance-tool-s`.
 
-The nearest rival puts these commands in the published program, as commands of `klarch`. Two
-facts defeat it. The command line of `klarch` is offered by every adopting project's binary, and a
-task local to this repository either finds nothing to work on in another project or ships this
-repository's sources in every binary, as a source view of the shipped text would. And `gates` and `mutate` run the project's build or its tests, which no command of
-`klarch` does, per `design@knowledge-architect@mutation-command-host`.
+- `transcript-kinds` inventories formats for the maintainers of our readers.
+- `gates` supplies this workspace's list to the published runner, per
+  `design@knowledge-architect@gates-crate`.
+- `mutate` hosts a shared operation here because it runs the project's
+  build or tests, per `design@knowledge-architect@mutation-command-host`.
 
-Against the default Component criteria: its one purpose, this repository's maintenance
-tasks, holds several commands, which the procedure admits for commands that share one purpose and one
-design: each is a task this repository's instructions require or fix, per
-`design@xtask@a-local-task-is-the-maintenance-tool-s`, in a module of its own, per
-`design@xtask@one-module-per-subcommand`. Its interface, the command line of `cargo x`, changes on
+Keep the commands together around the maintenance of this repository,
+each in its own module per `design@xtask@one-module-per-subcommand`.
+Its interface, the command line of `cargo x`, changes on
 its own when this repository's procedure changes, and stays as it is when the published program's
 command line changes. Its own tests are those of its `tests/`, which pays because a task is judged
 by running `cargo x` as this repository runs it, apart from the published program's tests. It takes

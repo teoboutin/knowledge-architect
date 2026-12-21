@@ -38,9 +38,10 @@ searching the plan's files by hand. No command lists the highest number in use p
 
 ## Why it matters
 
-A label number reused in a plan makes two items put to the owner share a name, which no check
-sees, against `principle@incomplete-verification`: finding the numbers in use is a task with no judgement the installed text asks. The search by hand over the plan's files is a task of the kind
-`principle@incomplete-verification` gives the published checker.
+When a discussion reuses the same label for two questions, a later
+reader can attribute the owner's answer to the wrong one. Looking only
+at the active plan can miss a number used in material since removed.
+A list of earlier uses would help a contributor choose a fresh number.
 
 ## Possible resolution
 

@@ -37,10 +37,12 @@ forty-seven files, and reports having plans for it.
 
 ## Why it matters
 
-Comparing the other engines with a partial account of the system can
-hide a missing concept. The boundary inventory above exposed three.
-A shared method could help contributors recognise when a comparison
-would be valuable and how to explain the limits of what they examined.
+A contributor comparing implementations needs to know which parts
+of each engine the investigator examined. A separate example from
+ventus illustrates the risk of incomplete coverage. An inventory of
+the predecessor system's boundary exposed three concepts missing
+from a proposed design. Whether a similar technique would help
+compare independent engines remains open.
 
 ## Possible resolution
 

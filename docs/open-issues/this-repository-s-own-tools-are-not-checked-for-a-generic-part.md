@@ -21,8 +21,9 @@ ships it, as the retrospective's question asks of a tool set up in a session.
 
 ## Why it matters
 
-A tool set up before the question existed reaches the owner only when the owner remembers it, so the
-goal's purpose, one toolchain for every target project, stays unmet for those.
+An adopter may be rebuilding a tool we already maintain here.
+A retrospective limited to newly created tools can miss an older
+candidate even when its use has become routine.
 
 ## Possible resolution
 
