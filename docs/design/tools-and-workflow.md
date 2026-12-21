@@ -667,6 +667,20 @@ In particular the owner must authorize publication separately. See
 reservation before acting. Access to a machine or service cannot establish
 who can decide.
 
+#### When does an unanswered question delay integration?
+
+Asking for advice on a delegated choice can help the owner shape the
+result. If asking alone suspended delegation, a contributor could
+avoid a delay by withholding a useful question. Keep the distinction
+in `design@methodology@fork-choice-in-weak-form`. The agent can settle
+the choice and explain its reasons while the owner's view remains
+unknown.
+
+A reserved decision still needs the owner's answer. A request to see
+the result before integration also stands independently of who made
+the decision. Merging first would take away the opportunity to
+intervene that the owner explicitly requested.
+
 ### State what an adopter must supply where the dependency arises `##ask-by-reliance`
 
 Distinguish two sources of requirements. The owner chooses the supported

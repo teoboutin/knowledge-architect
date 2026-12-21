@@ -655,9 +655,15 @@ Keep `principle@test-scratch-lifetime` for the workspace's concrete
 conventions and the limits of its lint. Reassess the need for a
 separate principle after trying the shared guidance.
 
+### Unanswered proposals and integration · Q1292
+
+Clarified the local integration procedure under
+`design@knowledge-architect@owner-reservations`. Asking for advice
+preserves delegated discretion. Wait for a reserved decision or a
+requested examination of the result.
+
 ### Still open
 
-Clarify when an unanswered suggestion keeps integration here waiting.
 Revisit chapter boundaries in Author and Design
 if direct reads prove unreliable. A shell preview already truncates
 both. Keep the guidance to check that the full chapter arrived.
