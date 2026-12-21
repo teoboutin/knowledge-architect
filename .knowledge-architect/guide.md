@@ -63,7 +63,9 @@ Before editing Rust read development guidance and `path@agent-config@development
 When testing agent behaviour follow `design@methodology@evidence-scope`.
 Distinguish harness mechanics and observable actions from judgements about the
 quality of synthetic work.
-- Before diagnosing anything as a problem, run also:
+
+Before diagnosing a problem here, check the selected retrospective reports
+alongside the issue search described in the investigation method.
 
 ```sh
 ls docs/retrospective-reports/    # selected historical reports

@@ -3,8 +3,9 @@ kind: observation
 ---
 # The whole issue listing is too large for one tool result, and half of it is column padding
 
-Issues guidance has a session run `issues` across every anchor before a diagnosis. In this repository
-the table is about 100 kB, so an agent harness can hand the session a preview of it.
+A project-wide `issues` listing can exceed a tool result. Investigation
+suggests narrower searches for diagnosis, but someone surveying all
+issues can still receive only a preview.
 
 ## Context
 
@@ -19,13 +20,11 @@ listings are not, and nothing in them says how many rows there should be.
 
 ## Why it matters
 
-The session is told to read complete results without filtering, and cannot for the one listing it is
-told to run first. A session that takes the preview for the whole misses a recorded issue and
-investigates again, as `issue@orchestration@a-searcher-takes-a-truncated-shell-read-for-its-whole-work-list`
+A session that takes the preview for the whole can miss a recorded issue and
+investigate again, as `issue@orchestration@a-searcher-takes-a-truncated-shell-read-for-its-whole-work-list`
 records for a searcher.
 
 ## Possible resolution
 
 A listing whose size grows with its rows and not with its longest title, and a way for the reader to
-know it holds every row, such as a closing count or the page markers. Or guidance that asks for a
-narrower first query, with the argument that it misses nothing.
+know it holds every row, such as a closing count or the page markers. A narrower query can help with diagnosis but cannot establish full coverage.

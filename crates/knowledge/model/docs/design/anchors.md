@@ -178,9 +178,11 @@ invents no anchor name, and cites what the register holds under the Component's 
 Component's register list fixed by the word _component_, would need such a location, a manifest
 row and an invented anchor name for each placement.
 
-**The list is the register's**, beside its `scope`, because a Component is declared by its path in
-`[project] components` and has no table of its own: a table per Component would declare the
-Components twice.
+Keep the list of components beside the register's `scope`. A reader
+checking where that register applies can see its placement in one
+declaration. Component declarations in `[project] components` have their
+own tables for paths and purposes. Putting attachments there would
+scatter a register's scope across those tables.
 
 ### A name the tree places as an anchor reads as no kind's name, no declared anchor's and no other placed anchor's `##a-placed-name-reads-as-nothing-else`
 
