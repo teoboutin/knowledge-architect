@@ -11,7 +11,7 @@ the number that can run at once.
 
 ### Starting partway through a design
 
-Apply `design@knowledge@design-navigation` to each portion.
+Apply `design@knowledge@reading-in-context` to each portion.
 Follow the authored area order and give each reader the register and enclosing area introductions
 once where applicable. Include the map location for further exploration.
 Keep the assignment identifiers and balancing weights about the subjects

@@ -170,8 +170,10 @@ To see what the owners want the project to achieve, run
 their titles, citations and source locations. A new project may have
 no goals recorded yet.
 
-To read an entry, pass its citation to `cargo klarch show`. You can
-also open the source file directly.
+To read an entry, pass its citation to `cargo klarch show`. For a subject,
+this includes the register opening and the introductions to enclosing
+areas. If you open the source file directly, check the parent README
+files for qualifications that apply throughout the collection.
 
 | Citation form | How to read it |
 | --- | --- |

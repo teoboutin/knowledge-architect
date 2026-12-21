@@ -879,17 +879,19 @@ impl Manifest {
         let mut rows = String::new();
         for register in self.registers().all().iter().filter(|r| !r.built_in) {
             let name = &register.name;
-            let Some(row) = self
+            let row = self
                 .declared
                 .registers
                 .get(name)
-                .and_then(|d| d.discovery.as_ref())
-            else {
-                continue;
-            };
+                .and_then(|d| d.discovery.as_ref());
             let destination = if register.scope == Scope::Component {
                 format!("Every component · `register@*@{name}`")
             } else {
+                // Location-only collections already appear in the map. Once
+                // we give a route here, readers need every attachment.
+                if row.is_none() && register.components.is_empty() {
+                    continue;
+                }
                 let routes = register
                     .components
                     .iter()
@@ -905,13 +907,17 @@ impl Manifest {
                 }
                 routes.join(", ")
             };
-            rows.push_str(&format!(
-                "| {} | {} | {} | {} |\n",
-                row.question.trim(),
-                row.name.trim(),
-                destination,
-                row.revisit.as_deref().unwrap_or("—").trim()
-            ));
+            if let Some(row) = row {
+                rows.push_str(&format!(
+                    "| {} | {} | {} | {} |\n",
+                    row.question.trim(),
+                    row.name.trim(),
+                    destination,
+                    row.revisit.as_deref().unwrap_or("—").trim()
+                ));
+            } else {
+                rows.push_str(&format!("| — | `{name}` | {destination} | — |\n"));
+            }
         }
         rows
     }
