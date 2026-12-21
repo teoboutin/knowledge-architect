@@ -332,16 +332,31 @@ consumer. No automatic expiry or schedule for repeating investigations.
 Check applicability before relying on an earlier finding. Seek stronger
 evidence when the remaining uncertainty or consequences warrant it.
 
-The owner sees a condition for revisiting grounding as close to an
-operating condition. Distinguish the circumstances actually examined,
-the conditions thought to matter, and a project choosing to rely on
-those conditions. Consider a marked heading or last verification date
-only against a specific use for mechanical selection. A subject can
-combine observations made at different times.
+#### Q985–989 · Applicability and custom registers
 
-Make this organisation available to custom registers and recommend it
-as the usual starting point. Establish how a project declares it and
-which facilities follow from its shape. Existing directory registers
+A grounding account can explain what was actually observed, which
+conditions seem to matter and why a result might extend to another
+case. An operating assumption identifies conditions the project
+chooses to rely on. The observation can inform several assumptions
+without dictating any of them.
+
+Allow an optional applicability tag on a grounding heading. A reader
+opening a design subject that declares reliance on the grounding
+could discover the qualifications at the point of use. For example,
+compare the Codex transcript source choice with the circumstances
+of the comparison that informed it. Settle the precise lookup and
+relationship behaviour before implementation. Missing tags give no
+assurance of universal applicability.
+
+Keep relevant dates, versions and revisions in the explanation.
+A single last verification date could mislead when parts of a subject
+were examined separately. No required freshness metadata.
+
+Expose the common organisation as a custom register shape named
+`subject`. Recommend it as the starting point for explanatory knowledge.
+Give it the shared structure, navigation, supporting files, checked
+identities and exploration capabilities. Keep specialised semantic
+declarations specific to built-in registers. Existing directory registers
 give each entry an anchor carrying further registers. A nested area
 has a different purpose and stays within the register's original anchor.
 
