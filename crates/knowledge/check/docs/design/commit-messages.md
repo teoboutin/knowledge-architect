@@ -218,11 +218,19 @@ A commit whose tree stops at phase 2 or 3 is scanned too, since the scan needs n
 no verdict. One whose tree stops at phase 1 is not: its manifest did not resolve, so the option is
 not read from it, and no document of it was read. Only lowercase counts, since git prints a SHA in
 lowercase, and `_` bounds a word as a letter or a digit does, since it joins the parts of an
-identifier. A project whose branch commits keep their SHAs until they reach the main branch has
-nothing to refuse; a rebase onto main before a fast-forward rewrites them as surely as a rebase
-merge does, so the check is off unless the manifest turns it on. It serves
-`goal@documentation-stays-consistent`: a rule against such citations is kept by running
-`commits`, not by a reviewer remembering it.
+identifier. Whether a commit identifier survives integration depends on how
+the project incorporates a branch. A fast-forward preserves the commits
+it incorporates. A preceding rebase can still have replaced an earlier
+revision. Projects choose whether to enable the check.
+
+### Why check an identifier that resolves today?
+
+A reviewer can follow a citation to a branch commit and find exactly
+the evidence the author intended. That successful lookup gives no warning
+that integration will replace the commit. Git can identify which commits
+belong to the branch while those identities are still available. Run
+the check before integration. A reader starting with a fresh clone
+afterwards may have no way to recover the original evidence.
 
 The check lives in `commits` because it already holds every input: the judged commits, each
 message byte for byte, and each commit's tree assembled into a model. A gate of its own would

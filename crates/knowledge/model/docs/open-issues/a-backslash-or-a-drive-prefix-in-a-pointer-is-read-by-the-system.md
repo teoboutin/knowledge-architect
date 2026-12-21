@@ -30,8 +30,7 @@ of `\` in a row removes it; and it makes the check of past commits stricter.
 
 ## Why it matters
 
-Two systems disagree about one tree, so a check that passes where a document is written fails in CI, against
-`goal@documentation-stays-consistent` read as one rule for every machine. It strains
+Two systems disagree about one tree, so a check that passes where a document is written fails in CI. It strains
 `design@model@unportable-names-refused`, which refuses a name that one system cannot hold and says nothing
 of a pointer to one.
 

@@ -71,7 +71,7 @@ changes what `index --staged` writes, or earlier on the owner's word.
 
 It strains `design@check@index-staged-write`: the repair the primer names for a partial commit
 leaves the working tree failing the next `check`, a stale generated file that a reviewer, not the
-session, found in one instance, against `goal@documentation-stays-consistent`.
+session, found in one instance.
 
 ## Possible resolution
 

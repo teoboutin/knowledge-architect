@@ -84,6 +84,13 @@ For diagnostics, keep the observations needed for repair, such as
 both sites of a duplicate definition. Contributors can use the
 checker and inspect the files directly while the record is broken.
 
+#### What can callers rely on today?
+
+Apply this principle when changing existing tools too. Some lookups
+and partitions still operate on incomplete inputs. Until
+`issue@knowledge@validate-record-for-exploration` is resolved, check
+the record before relying on those operations for a complete answer.
+
 ### Which questions can a model settle?
 
 | Validity | Question | Who can establish it? |
@@ -113,12 +120,6 @@ correct declaration can be lost by a query that interprets the target
 differently from the checker. Try following a known use in both
 directions through the actual operation. See
 `principle@incomplete-verification` and `design@knowledge@explicit-knowledge`.
-
-### Adoption
-
-This principle guides changes to existing tools too. Some lookups
-and partitions still operate on incomplete inputs. See
-`issue@knowledge@validate-record-for-exploration` for the outstanding work.
 
 ## What can a reader infer from the absence of a match? `subject:explicit-knowledge`
 

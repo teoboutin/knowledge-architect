@@ -276,10 +276,12 @@ kept beside that attachment rather than replaced by it, for the homes the attach
 
 ## A declaration that is wrong is a phase-1 finding, and absent from the configuration `subject:a-wrong-declaration-is-a-finding`
 
-A declaration that is wrong is a finding rather than a load failure, and it is absent from the
-configuration. A manifest that will not load reports nothing at all, and nothing at all is what a
-session reads as conformance, against `design@check@meaning-of-a-pass`: a tree that passes the
-checker conforms to what its manifest states. So `Manifest::parse` resolves the declaration into a
+Silently ignoring an invalid declaration could leave a contributor
+believing the checker had applied a rule it never loaded. An error on
+the first declaration alone would also conceal independent mistakes.
+See `design@check@meaning-of-a-pass`.
+
+So `Manifest::parse` resolves the declaration into a
 configuration and a list of complaints, each in the shape a finding takes, and every complaint is
 the first phase of a run, per `design@knowledge-architect@phases-gate-the-report`. What a complaint is about is not
 in the configuration: a refused register is no register, a refused anchor is no anchor, a refused

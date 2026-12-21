@@ -293,10 +293,10 @@ binds every command of `cli::Command`, a later one included, in every binary tha
 `design@cli@the-commands-are-a-library-module`. A command a project adds beside them is the project's, and so is what a
 project's own program does with a refusal.
 
-It serves `goal@documentation-stays-consistent`, which asks that contributors detect obsolete,
-unsupported or contradictory claims, where a project detects them through gates: a gate that reads an exit code as the verdict must be able to tell an invocation that did not run from a
-check that passed. The caller of a refused invocation also knows that the tree is as it was, so it repairs the
-invocation and runs it again over the same tree.
+A gate must distinguish an invocation that never ran from a check that
+passed. When the caller corrects an argument and retries, it also needs
+to know whether the first attempt could already have changed the tree.
+See `principle@incomplete-verification`.
 
 The nearest rival is a value or a combination checked where the command uses it, after the command began to write. It
 leaves a caller that runs blind, per `design@cli@arguments-parse-through-clap`, with a changed tree behind a code that

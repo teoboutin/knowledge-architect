@@ -286,9 +286,8 @@ backticks removed, which `design@knowledge-architect@plain-text-is-no-repair` re
 
 The nearest rival, each finding naming in a citation-free file the repair it names elsewhere,
 sends the reader to a form the level reports, so its repair trades the old finding for the level's
-own. It serves `design@check@meaning-of-a-pass`: conformance is established by running the
-checker and following its findings, not by a reader who knows the level's rules, so each repair a
-finding names clears that finding rather than raising another.
+own. A useful repair has to respect the restrictions on that particular
+file. See `design@check@finding-names-the-repair`.
 
 - `relies-on` `design@check@citation-free-paths`
 - `relies-on` `design@knowledge-architect@plain-text-is-no-repair`

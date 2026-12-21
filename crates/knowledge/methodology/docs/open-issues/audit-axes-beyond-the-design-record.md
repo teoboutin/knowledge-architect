@@ -147,18 +147,15 @@ drafts; it stays open for every axis that has not adopted it.
 
 ## Why it matters
 
-`goal@documentation-stays-consistent` gives reviews and audits the judging of
-what the documents mean, whether the code departs from what they state and whether two documents
-agree, and every review reads only what a diff touches. The design-record axis reads the
-decision record as a whole against the rules on its entries, and the agentic-workflow axis reads
-every instruction the harness delivers as one whole; a drift between two heads that no branch
-touches, between the code and a head no branch cites, or between an issue and the tree as it
-stands, is still read by no step of the workflow.
-`goal@coherence-across-contributions` depends on the whole record, since agents
-ground on all of it.
+A review can follow a change beyond its diff. It still needs a reason
+to look there. Two untouched explanations can disagree for months
+without either appearing relevant to a contribution. An issue may also
+remain open long after changes elsewhere have resolved it.
 
-The design record's self-consistency axis may reuse the design-record axis's preflight, which lists
-every entry of every Component in order, per decision “design-record-axis-dispatch”.
+An audit can start from the relationship in question, independently of
+recent edits. The earlier proposals below describe a workflow that used
+separate review axes. Reconsider which discrepancies still need a search
+of their own when redesigning the audit.
 
 ## Possible resolution
 

@@ -104,10 +104,9 @@ the project supply a working link under its own hosting arrangements.
 Where one changelog crate is read, nothing is assembled, per
 `design@model@assembled-changelog-from-two-crates`, and a walked file at the path
 `[changelog] assembled` names, its default included, that opens with the generated header is a finding whose repair is
-its deletion. Such a file is generated text that no writer renews and that no other check holds to
-the tree, against `design@check@meaning-of-a-pass`: a tree that passes conforms to every rule
-the checker holds, a generated file's rule, that it holds what the tree renders, among them. The
-nearest rival, the file walked with no finding, leaves that stale text standing in a passing tree.
-A file at the path without the header is the project's, and is judged as any walked file.
+its deletion. Readers can mistake the orphan for a current account of
+the release even though no writer updates it. A file at that path
+without the generated header belongs to the project and receives
+the ordinary checks for a walked file.
 
 - `relies-on` `design@model@assembled-changelog-from-two-crates`

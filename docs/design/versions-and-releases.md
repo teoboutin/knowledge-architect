@@ -270,10 +270,10 @@ span of `Next release` names, and loses on that outward reading, where a span sh
 is read as a name or as a syntax example. Revisit checking unreleased entries if stale pointers repeatedly
 survive release review.
 
-The cost: a span of `Next release` that names, in words, an entry later renamed or removed is
-reported by no check, against `goal@documentation-stays-consistent` for this project's own
-changelogs; the release's review reads each entry, per
-`design@knowledge-architect@changelog-reviewed-at-the-release`.
+A release note can still name an entry that was renamed or removed.
+The checker cannot follow a name in ordinary prose. When reviewing
+each entry under `design@knowledge-architect@changelog-reviewed-at-the-release`,
+verify that readers can still identify what it describes.
 
 - `relies-on` `design@check@citation-free-paths`
 - `relies-on` `design@knowledge-architect@changelog-section-fixed-at-release`
