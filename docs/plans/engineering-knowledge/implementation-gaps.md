@@ -7,6 +7,9 @@ through Q1357. This page settles the scope for a separate implementation
 branch. The earlier combined tags in [the outline trial](recording-navigation.md)
 are historical examples. Keep the parent plan open.
 
+The implementation is on its branch, awaiting independent review and
+integration. See [what it settled](#what-the-implementation-settled).
+
 A contributor may need an agreed direction to design a new operation
 while another contributor needs to know what an existing operation
 actually does. Requiring design to wait for implementation deprives the
@@ -116,3 +119,43 @@ copies as well as the selection logic. Run relevant project checks.
 Commit coherent steps on the assigned branch. Report evidence, remaining
 uncertainty and any conflict requiring a design decision. Independent
 review and integration are coordinated by the parent session.
+
+## What the implementation settled
+
+The maintained accounts are now `design@knowledge@heading-meanings`,
+`design@knowledge@design-ahead-of-implementation`,
+`design@query@selection-by-tag` and `design@query@register-partitions`.
+These choices were left to the implementer. Challenge them in review.
+
+| Choice | Reason |
+| --- | --- |
+| A refused heading keeps its sound declarations among the recognised definitions. | One heading with two markers would otherwise make every citation of its principle look broken. |
+| An outline includes the headings around each match. | A gap inside a principle limits the principle. The same title beside it may not. |
+| No match exits with 1. | `issues` and `tripwires` already answer an empty listing this way. |
+| A selected register needing repair stops the whole selection. | A shorter list would look complete. Partitions already refuse this. |
+| A design premise that cannot be read appears as unavailable. | Silence would suggest it has no known gap. |
+| Opening a leaf area names the premises of its subjects. | It delivers complete subjects. This also adds the grounding conditions an area lookup used to leave out. |
+| Lookups and partitions share one rendering of premises, and the tag outline has its own. | The first two present the same data to a reader of whole subjects. |
+
+`show principles` and the generated copies list applications and leave
+out the premises of each declaration, as before. The agreement covers
+a declaration opened alone.
+
+### The real case
+
+On a disposable copy we damaged the record in three ways and ran the
+existing operations before marking anything.
+
+| Damage | `show` and partitions | `id` | `show --tag` |
+| --- | --- | --- | --- |
+| An unreadable issue holding a citation | Answer. `show` lost one reference without notice. | Refuses | Answers |
+| A broken design register in another component | Answer | Refuses | Refuses only when the scope includes it |
+| Reliance on a missing subject | Answer. The bodies name the premise as unavailable. | Answers | Answers |
+
+The gap is marked inside `principle@validate-before-exploration` and in
+the five query subjects whose behaviour falls short. The work remains in
+`issue@knowledge@validate-record-for-exploration`.
+
+No fresh reader has tried the new guidance. The recording method
+grew past the size at which the authoring method suggests looking for
+a split. We kept the gap guidance with the design account it qualifies.
