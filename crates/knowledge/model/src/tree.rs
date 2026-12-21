@@ -117,10 +117,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
                 && anchor.constructed.is_none()
                 && !anchor.registers.is_empty()
                 && anchor.registers.iter().all(|name| {
-                    anchors
-                        .registers()
-                        .by_name(name)
-                        .is_some_and(|r| matches!(r.shape, Shape::File | Shape::Directory))
+                    anchors.registers().by_name(name).is_some_and(|r| {
+                        matches!(r.shape, Shape::Subject | Shape::File | Shape::Directory)
+                    })
                 })
             {
                 continue;
@@ -186,7 +185,9 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
             outside_the_walk(&mut out, manifest, anchor, register, &home);
             match register.shape {
                 Shape::Heading => heading_home(&mut out, anchor, register, &home, inputs),
-                Shape::File => file_home(&mut out, anchor, register, &home, inputs),
+                Shape::Subject | Shape::File => {
+                    file_home(&mut out, anchor, register, &home, inputs)
+                }
                 Shape::Directory => directory_home(&mut out, anchor, register, &home, inputs),
                 // An item register's home is the plan's own documents, which exist when the
                 // plan anchor does; the plan register's home is the plans directory, whose absence

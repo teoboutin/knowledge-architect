@@ -58,7 +58,7 @@ impl RegisterInventory {
         });
         match register.shape {
             Shape::File => Self::files(documents, register, home.clone()),
-            Shape::Heading => Self::headings(documents, register, home.clone()),
+            Shape::Subject | Shape::Heading => Self::headings(documents, register, home.clone()),
             Shape::Directory | Shape::Plan => {
                 let mut inventory = Self::empty(home);
                 for entry in anchors.all() {
@@ -153,6 +153,12 @@ impl RegisterInventory {
     ) -> Self {
         let mut inventory = Self::empty(home);
         for doc in documents {
+            if register.shape == Shape::Subject
+                && (doc.rel.file_name().is_some_and(|s| s == "README.md")
+                    || !doc.rel.starts_with(&inventory.home.dir))
+            {
+                continue;
+            }
             if doc.is_markdown() && doc.rel != inventory.home.readme {
                 inventory.add_headings(doc, register);
             }
@@ -180,12 +186,18 @@ impl RegisterInventory {
             let Observation::Heading { level, text } = &obs.what else {
                 continue;
             };
-            if Some(*level) != register.level {
+            let (title, id) = if register.shape == Shape::Subject && *level == 2 {
+                crate::design::marker(text, "subject:").map_or_else(
+                    || (text.clone(), None),
+                    |(title, id)| (title.to_owned(), Some(id.to_owned())),
+                )
+            } else if Some(*level) == register.level {
+                (strip_slug(text), slugs.get(&obs.line).copied().cloned())
+            } else {
                 continue;
-            }
-            let title = strip_slug(text);
+            };
             self.entries.push(InventoryEntry {
-                id: slugs.get(&obs.line).copied().cloned(),
+                id,
                 site: Site {
                     file: doc.rel.clone(),
                     line: obs.line,

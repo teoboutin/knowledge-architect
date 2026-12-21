@@ -188,6 +188,7 @@ pub(crate) fn is_kind_name(word: &str, registers: &Registers) -> bool {
         || word == REGISTER_KIND
         || HARNESS_KINDS.contains(&word)
         || Registers::is_legacy(word)
+        || registers.area_register(word).is_some()
         || registers.by_name(word).is_some()
 }
 
@@ -444,6 +445,9 @@ impl Anchor {
 #[derive(Clone, Debug)]
 pub struct Anchors {
     list: Vec<Anchor>,
+    // History and live walks both supply their listing here. A home can
+    // contain only unscanned material, so documents alone cannot decide.
+    present_subjects: std::collections::HashSet<PathBuf>,
     registers: Registers,
     /// Historical definitions, historical silence, or actionable migration findings.
     sections: SectionPolicy,
@@ -520,9 +524,19 @@ impl Anchors {
                 }
             }
         }
+        let mut present_subjects = std::collections::HashSet::new();
+        for r in registers.all().iter().filter(|r| r.shape == Shape::Subject) {
+            for a in list.iter().filter(|a| a.registers.contains(&r.name)) {
+                let dir = a.home_of(r).dir;
+                if paths.iter().any(|p| p.starts_with(&dir)) {
+                    present_subjects.insert(dir);
+                }
+            }
+        }
         Self {
             list,
             registers,
+            present_subjects,
             handbook: manifest.handbook(),
             sections: if manifest.shared_entry() && manifest.legacy_records() {
                 SectionPolicy::Migration
@@ -549,6 +563,7 @@ impl Anchors {
         Self {
             list,
             registers,
+            present_subjects: Default::default(),
             handbook: false,
             sections: SectionPolicy::Absent,
         }
@@ -576,7 +591,7 @@ impl Anchors {
     /// span whose head is no kind and no anchor: the project has no agent configuration for it to
     /// point into.
     pub fn kind(&self, word: &str) -> Option<Kind> {
-        if matches!(word, AREA | GROUP) {
+        if matches!(word, AREA | GROUP) || self.registers.area_register(word).is_some() {
             return Some(Kind::new(word));
         }
         if word == PATH_KIND {
@@ -603,6 +618,14 @@ impl Anchors {
             .filter(|r| !Registers::is_legacy(&r.name))
             .map(|r| r.name.as_str())
             .collect();
+        let areas: Vec<_> = self
+            .registers
+            .all()
+            .iter()
+            .filter(|r| r.shape == Shape::Subject)
+            .map(|r| format!("{}-area", r.name))
+            .collect();
+        names.extend(areas.iter().map(String::as_str));
         names.extend([AREA, GROUP]);
         names.push(PATH_KIND);
         names.push(PLANNED_KIND);
@@ -723,6 +746,30 @@ impl Anchors {
         COMPONENT_DOCUMENTS.contains(&path).then_some(false)
     }
 
+    /// Listed files supplied as evidence alongside explanations. Keep these
+    /// available for path resolution without reading their contents as records.
+    pub fn subject_material(&self, files: &[PathBuf]) -> Vec<PathBuf> {
+        let homes: Vec<_> = self
+            .instances()
+            .into_iter()
+            .filter(|(_, r, _)| r.shape == Shape::Subject)
+            .map(|(a, _, home)| (a, home.dir))
+            .collect();
+        files
+            .iter()
+            .filter(|file| {
+                homes.iter().any(|(a, dir)| {
+                    file.strip_prefix(dir)
+                        .ok()
+                        .and_then(Path::parent)
+                        .is_some_and(|p| p.iter().any(|name| name == "material"))
+                        && self.owns_entry(a, file)
+                })
+            })
+            .cloned()
+            .collect()
+    }
+
     /// The anchor and the register whose home a project-relative target is, or `None`: a heading
     /// register's file, its directory or that directory's README, which is the home's head; a file
     /// or directory register's directory. A plan anchor's registers are cited by the plan
@@ -738,6 +785,7 @@ impl Anchors {
                 Shape::Heading => {
                     target == home.file || target == home.dir || target == home.readme
                 }
+                Shape::Subject => target == home.dir || target == home.readme,
                 _ => target == home.dir,
             })
             .map(|(a, r, _)| (a, r))
@@ -757,6 +805,7 @@ impl Anchors {
             .find(|r| {
                 let dir = &r.dir;
                 path == format!("docs/{dir}")
+                    || (r.shape == Shape::Subject && path == format!("docs/{dir}/README.md"))
                     || (r.shape == Shape::Heading
                         && (path == format!("docs/{dir}.md")
                             || path == format!("docs/{dir}/README.md")))
@@ -1221,6 +1270,7 @@ pub enum Resolution {
 #[derive(Debug, Default)]
 pub struct Entities {
     defined: BTreeMap<(Kind, String, String), Vec<Site>>,
+    subjects: BTreeMap<(String, String), crate::subjects::SubjectInspection>,
     /// Misplaced, malformed and duplicate definitions, found while building.
     findings: Vec<ModelFinding>,
     /// The misplaced slugs among `findings`, whose repair names the reference forms of what the
@@ -1255,6 +1305,7 @@ impl Entities {
         let mut out = Self::default();
         out.heading_definitions(model, anchors);
         out.design_collections(model, anchors);
+        out.subject_definitions(model, anchors);
         out.file_definitions(model, anchors);
         if anchors.serves_harness() {
             out.harness_definitions(model);
@@ -1262,6 +1313,55 @@ impl Entities {
         out.name_pointer_forms(anchors);
         out.report_duplicates(model);
         out
+    }
+
+    /// The inspected hierarchy and repair sites for a subject register instance.
+    pub fn subjects(
+        &self,
+        anchor: &str,
+        register: &str,
+    ) -> Option<&crate::subjects::SubjectInspection> {
+        self.subjects.get(&(anchor.into(), register.into()))
+    }
+
+    fn subject_definitions(&mut self, model: &Model, anchors: &Anchors) {
+        for (anchor, register, home) in anchors.instances() {
+            if register.shape != Shape::Subject {
+                continue;
+            }
+            let inspection = crate::subjects::Explanations::inspect(
+                (anchors.root_name(), anchors.registers().legacy_records()),
+                &home.dir,
+                &anchor.name,
+                &register.name,
+                anchors.present_subjects.contains(&home.dir),
+                model.documents().iter().filter(|doc| {
+                    doc.rel.starts_with(&home.dir) && anchors.owns_entry(anchor, &doc.rel)
+                }),
+            );
+            if let Err(problems) = &inspection.register {
+                for problem in problems {
+                    self.findings.push(
+                        Found::at(
+                            EntityFinding::SubjectStructure {
+                                reason: problem.reason.clone(),
+                            },
+                            &problem.site.file,
+                            problem.site.line,
+                        )
+                        .into(),
+                    );
+                }
+            }
+            for (key, sites) in &inspection.definitions {
+                self.defined
+                    .entry(key.clone())
+                    .or_default()
+                    .extend_from_slice(sites);
+            }
+            self.subjects
+                .insert((anchor.name.clone(), register.name.clone()), inspection);
+        }
     }
 
     fn heading_definitions(&mut self, model: &Model, anchors: &Anchors) {
@@ -1652,12 +1752,17 @@ impl Entities {
         let Some(a) = anchors.by_name(anchor) else {
             return Resolution::UnknownAnchor;
         };
-        if !a.carries(kind) {
+        let carried = anchors
+            .registers()
+            .area_register(kind.name())
+            .map(|r| Kind::new(&r.name));
+        let required = carried.as_ref().unwrap_or(kind);
+        if !a.carries(required) {
             return Resolution::AnchorLacksRegister {
                 carriers: anchors
                     .all()
                     .iter()
-                    .filter(|a| a.carries(kind))
+                    .filter(|a| a.carries(required))
                     .map(|a| a.name.clone())
                     .collect(),
             };

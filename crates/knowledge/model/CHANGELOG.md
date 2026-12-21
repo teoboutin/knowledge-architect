@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Handle `Shape::Subject` in exhaustive register matches
+  and the new subject layout and area collision findings in diagnostic matches.
+
 - Migration, major: Include a description when constructing a
   `Component` or `LocationDecl`. The implicit root has an empty
   description. Use `Components::outline` for containment order.
@@ -31,6 +34,8 @@ Versions with no category and no class: 0.1.0.
   `SharedDesignName`, `UnknownTag` and `RepeatedTag` in exhaustive matches.
 - Migration, major: Include the map opening in the new `introduction`
   field when constructing a `DesignRegister`.
+- New features, minor: Use `table::Explanations::read` to validate and
+  explore a supplied set of documents organised into recursive areas.
 - New features, minor: Read the design outline with `table::DesignRegister`,
   including introductions, incomplete subjects and tagged subsections.
 

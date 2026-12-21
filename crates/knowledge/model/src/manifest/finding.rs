@@ -179,6 +179,16 @@ pub enum ManifestFinding {
         /// The register.
         name: String,
     },
+    /// A register competes with the area kind generated for another register.
+    AreaKindCollision {
+        /// The conflicting name.
+        name: String,
+    },
+    /// A subject register has a fixed heading layout.
+    SubjectFields {
+        /// The register.
+        register: String,
+    },
     /// A declared register's name cannot be spelled in a reference's kind segment.
     UnspellableRegisterName {
         /// The register.
@@ -1028,14 +1038,22 @@ impl ManifestFinding {
                  by the components it names and the locations that name it"
                     .into(),
             ),
+            ManifestFinding::AreaKindCollision { name } => (
+                format!("`{name}` already names the areas of a subject register"),
+                "choose a different register name".into(),
+            ),
+            ManifestFinding::SubjectFields { register } => (
+                format!("{} declares fields outside the subject layout", registers(register)),
+                "remove level, metadata and sections. Use level-two subjects and freely titled internal headings".into(),
+            ),
             ManifestFinding::BadShape { register, shape } => (
                 format!(
-                    "{} declares shape {}; a declared register takes `heading`, `file` or \
+                    "{} declares shape {}; a declared register takes `subject`, `heading`, `file` or \
                      `directory`",
                     registers(register),
                     shape.as_deref().unwrap_or("nothing")
                 ),
-                "set shape to `heading`, `file` or `directory`".into(),
+                "set shape to `subject`, `heading`, `file` or `directory`".into(),
             ),
             ManifestFinding::SectionsOnHeading { register } => (
                 format!(
@@ -1065,7 +1083,7 @@ impl ManifestFinding {
                     "{} declares carries on a {} register; only a directory register's entries \
                      carry registers",
                     registers(register),
-                    if *shape == Shape::Heading {
+                    if *shape == Shape::Subject { "subject" } else if *shape == Shape::Heading {
                         "heading"
                     } else {
                         "file"

@@ -200,7 +200,34 @@ fn select(
     }
     let kind = Kind::new(register);
     let entities = Entities::build(model, anchors);
-    let items = if register == "design" {
+    let items = if anchors
+        .registers()
+        .by_name(register)
+        .is_some_and(|r| r.shape == crate::model::declared::Shape::Subject)
+    {
+        let mut items = Vec::new();
+        for a in anchors
+            .all()
+            .iter()
+            .filter(|a| component.is_none_or(|c| c == a.name))
+        {
+            for row in crate::subjects::rows(&entities, &a.name, register)? {
+                let Some(body) = row.body else { continue };
+                if subject.is_some_and(|s| s != row.area) {
+                    continue;
+                }
+                items.push(Item {
+                    reference: spelled(register, &a.name, row.id),
+                    title: row.title.into(),
+                    subject: Some(row.area.into()),
+                    site: row.site.clone(),
+                    body: body.into(),
+                    context: row.context,
+                });
+            }
+        }
+        items
+    } else if register == "design" {
         design_items(model, anchors, &entities, component, subject)?
     } else {
         let twice: Vec<String> = entities
@@ -422,9 +449,36 @@ mod tests {
         assert!(loads.iter().all(|l| (8..=24).contains(l)), "{loads:?}");
     }
 
+    #[test]
+    fn nested_explanations_keep_their_context_in_each_assignment() {
+        let docs = [
+            ("docs/surveys/README.md", "# Notes\nPremise\n- `surveys-area@a-project@part`"),
+            ("docs/surveys/part/README.md", "# Part\nUnits\n- `surveys-area@a-project@part/z`\n- `surveys-area@a-project@part/a`"),
+            ("docs/surveys/part/a.md", "# A\n## Last `subject:last-one`\n### Conclusion"),
+            ("docs/surveys/part/z.md", "# Z\n## First `subject:first-one`\n### Claim\nSee `surveys@a-project@unknown-one`"),
+            ("other/docs/surveys/malformed.md", "# No map"),
+        ];
+        let read = |component| select_over(&docs, "surveys", component, None);
+        let items = read(Some("a-project")).unwrap();
+        assert_eq!(
+            refs(&items),
+            ["surveys@a-project@first-one", "surveys@a-project@last-one"]
+        );
+        for slice in [&items[..], &items[1..]] {
+            let text = render(slice, 1, 1).collection;
+            assert_eq!(text.matches("Premise").count(), 1);
+            assert_eq!(text.matches("Units").count(), 1);
+            assert!(!text.contains("surveys-area@"));
+        }
+        assert!(read(None)
+            .unwrap_err()
+            .contains("other/docs/surveys/README.md"));
+    }
+
     const MANIFEST: &str = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
         components = [\"other\"]\n\n\
         [locations.notes]\npath = \"notes\"\nregisters = [\"rule\"]\n\n\
+        [registers.surveys]\nscope = \"component\"\nshape = \"subject\"\n\n\
         [registers.rule]\nscope = \"opt-in\"\nshape = \"heading\"\ndir = \"rules\"\nlevel = 2\n\n\
         [agents]\nharness = []\n\n\
         [walk]\nskip-dirs = []\nskip-files = []\n\n";

@@ -2,6 +2,76 @@
 
 ## Registers and their homes `group:registers-and-their-homes`
 
+### What can a reader trust about an area hierarchy? `##establish-subject-structure`
+
+Suppose a contributor adds a document and forgets to mention it
+in the parent map. Traversing the map alone would hide the document.
+Reading the files alphabetically could present a specialised case
+before the explanation it uses.
+
+#### Discover files first and take reading order from maps
+
+The subject reader in `path@model@src/subjects/read.rs` collects files
+by register-relative path. It checks each map against the immediate
+children it found. It visits an unlisted child too, so a missing
+navigation line cannot hide a duplicate subject identifier. A parent
+map and its children can replace a leaf at the same path. Seeing both
+at once leaves that area's identity ambiguous.
+
+A successful read gives callers one hierarchy. Each area contains
+either subareas or subjects. Specialise the type of the internal
+headings so a caller examining grounding can find applicability
+conditions without having to interpret design declarations.
+Keep the original explanation alongside those landmarks.
+
+#### What this establishes
+
+A malformed register can still supply locations and reasons for repair.
+Withhold the hierarchy if its structure fails validation. Another
+register can remain usable. A reference to a missing premise requires
+resolution across registers. Readers may need the explanation itself
+to repair the reference. Keep that question separate from establishing
+local structure and from judging the argument on its merits.
+
+#### What happens halfway through splitting an area?
+
+If a contributor copies a leaf into a child document before removing
+the original, choosing either layout can conceal duplicate subjects.
+Inspect both and retain all recognised definition sites separately
+from the validated hierarchy. This lets a diagnostic identify the
+competing sources even when consultation must wait for repair.
+
+Key subjects and areas by their owning anchor. A principle declared
+inside a component belongs to the project. Index it under the root
+so the same name used in another component can be recognised as a
+collision when the project combines the registers.
+
+#### What establishes that a register exists?
+
+The files of a subject register can all be supporting material.
+The scanned documents alone would then make a populated register
+look absent and excuse a missing map. Use the same listing that
+establishes anchors in the working tree or a Git revision. Retain
+the files for path lookup even when excluding their contents from
+the scan. Limit that exclusion to material belonging to the anchor
+so a nested component can still be checked in its own right.
+
+#### What can wait for an editorial visit?
+
+A missing internal heading makes the outline less useful. It leaves
+the identity, text and boundaries of a design subject intact. Many
+short explanations need reconsideration alongside related subjects.
+Forcing a heading during a layout change can encourage repeating the
+title just to pass the check.
+
+The recursive reader collects those sites even if another problem
+prevents consultation. The selected manifest's `legacy-records` flag
+lets design defer that repair. The reader still requires the same
+map, subject identities and section boundaries. Grounding needs
+editorial work to identify its subjects in the first place, and a
+project choosing the custom subject shape starts with that convention.
+Both require internal headings immediately.
+
 ### A tree opts into old record forms independently of its instruction layout `##record-migration-window`
 
 A project may replace its harness setup before revisiting hundreds of old arguments.

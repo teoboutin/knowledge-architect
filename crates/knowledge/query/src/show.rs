@@ -183,6 +183,8 @@ pub fn show(
             .collect();
         outln!("{reference}  the {id} register, shape {:?}", register.shape);
         outln!();
+        let subjects = (register.shape == crate::model::declared::Shape::Subject)
+            .then(|| Entities::build(&model, &anchors));
         for a in homes {
             let home = a.home_of(register);
             let file = home.file.clone();
@@ -192,7 +194,8 @@ pub fn show(
             } else if holds_dir(&home.dir)
                 || (matches!(
                     register.shape,
-                    crate::model::declared::Shape::File
+                    crate::model::declared::Shape::Subject
+                        | crate::model::declared::Shape::File
                         | crate::model::declared::Shape::Directory
                         | crate::model::declared::Shape::Plan
                 ) && !listed(&home.dir))
@@ -208,6 +211,34 @@ pub fn show(
                     outln!("  Incomplete listing. Cannot read {}", slashed(file));
                 }
             };
+            if let Some(entities) = &subjects {
+                let rows = crate::subjects::rows(entities, &a.name, id)?;
+                summary(rows.iter().filter(|r| r.body.is_some()).count(), &[]);
+                if anchor != EVERY_ANCHOR {
+                    if let Some(opening) = entities
+                        .subjects(&a.name, id)
+                        .and_then(|i| i.register.as_ref().ok())
+                        .and_then(crate::model::table::Explanations::opening)
+                    {
+                        outln!("{} — {}", opening.title, opening.site);
+                        if !opening.introduction.is_empty() {
+                            outln!("{}", opening.introduction);
+                        }
+                    }
+                    let area_kind = format!("{id}-area");
+                    for row in rows {
+                        let kind = if row.body.is_some() { id } else { &area_kind };
+                        outln!(
+                            "{}- {} — `{}` — {}",
+                            "  ".repeat(row.context.len()),
+                            row.title,
+                            spelled(kind, &a.name, row.id),
+                            row.site
+                        );
+                    }
+                }
+                continue;
+            }
             if anchor != EVERY_ANCHOR && id == "design" {
                 if let Some(design) = DesignRegister::read(&model, &anchors, a) {
                     summary(design.subjects().count(), &design.unreadable);
@@ -222,29 +253,40 @@ pub fn show(
             }
         }
         found = true;
-    } else if let Some(record) =
-        crate::model::table::records(&model, &anchors, &Entities::build(&model, &anchors), &kind)
+    } else {
+        let entities = Entities::build(&model, &anchors);
+        let register = anchors
+            .registers()
+            .area_register(kind.name())
+            .map_or(kind.name(), |r| r.name.as_str());
+        let rows = crate::subjects::rows(&entities, anchor, register)?;
+        if let Some(record) = crate::model::table::records(&model, &anchors, &entities, &kind)
             .into_iter()
             .find(|r| r.anchor == anchor && r.id == id)
-    {
-        let body = if without_supplement {
-            body_without_supplement(reference, &record, manifest.command())
-        } else {
-            record.body.trim_end().to_string()
-        };
-        let body = if kind.name() == "design" || kind.is_design_collection() {
-            let mut parts = anchors
-                .by_name(anchor)
-                .and_then(|a| DesignRegister::read(&model, &anchors, a))
-                .map(|design| crate::design::enclosing(&design, &record.site, kind.name()))
-                .unwrap_or_default();
-            parts.push(body);
-            parts.join("\n\n")
-        } else {
-            body
-        };
-        outln!("{}", entry_text(reference, &record.site, &body));
-        found = true;
+        {
+            let body = if without_supplement {
+                body_without_supplement(reference, &record, manifest.command())
+            } else {
+                record.body.trim_end().to_string()
+            };
+            let body = if let Some(row) = rows.iter().find(|r| r.site == &record.site) {
+                let mut parts: Vec<_> = row.context.iter().map(|s| s.as_ref()).collect();
+                parts.push(&body);
+                parts.join("\n\n")
+            } else if kind.name() == "design" || kind.is_design_collection() {
+                let mut parts = anchors
+                    .by_name(anchor)
+                    .and_then(|a| DesignRegister::read(&model, &anchors, a))
+                    .map(|design| crate::design::enclosing(&design, &record.site, kind.name()))
+                    .unwrap_or_default();
+                parts.push(body);
+                parts.join("\n\n")
+            } else {
+                body
+            };
+            outln!("{}", entry_text(reference, &record.site, &body));
+            found = true;
+        }
     }
     if !found {
         outln!("{reference} resolves to nothing");

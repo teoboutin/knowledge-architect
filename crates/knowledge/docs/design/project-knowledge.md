@@ -231,6 +231,28 @@ An introduction can state a conclusion needed throughout and lead to
 a subject where readers can challenge its grounds. See
 `design@knowledge@shared-premises` for what connects the local uses.
 
+#### When a topic outgrows its file
+
+Consider a scientific project explaining numerical methods to its
+contributors. Different solvers may each need a section on validation.
+A global name for every such area would force writers to repeat the
+solver name. Let an area in a custom subject register take its identity
+from its full path within the register. Use a distinct citation kind
+for areas so a reader can tell whether a reference points to an
+explanation or to a collection.
+
+When a file grows, turn it into a directory of the same name. Keep
+the common context in its map and give the narrower topics their
+own files. The citation to the area still leads to the same topic.
+Keep each subject's identifier independent of the path. Review the
+premises a relocated explanation now inherits even if every citation
+still resolves.
+
+Reserve a material directory for supporting data at each level.
+A raw survey can contain examples of invalid citations or claims we
+have since corrected. Readers need to verify where that evidence lives
+without interpreting its contents as part of the maintained record.
+
 #### What a reader needs when entering partway through
 
 Someone following a citation already has a reason to read one explanation.
