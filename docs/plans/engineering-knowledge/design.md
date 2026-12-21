@@ -1,9 +1,8 @@
 # Design through an argued exchange
 
-Working proposals for discussion. Start with **what an owner should be
-able to influence**. Try the dialogue below before deciding how much
-structure to keep. The second discussion can test the technical case.
-The last concerns what to leave behind and when to move on.
+Through Q1131 we have worked through participation, technical design
+and keeping a discussion coherent. Next consider when imagining a
+failure helps and how to recognise readiness for the next undertaking.
 
 ## 1. What did we lose even when the owner agreed?
 
@@ -242,6 +241,14 @@ a handoff with the choice of how to work.
 
 ## 3. How can we keep a long discussion coherent?
 
+### Q1129–1131 · Continuity, consistency and convergence
+
+Agreed to distinguish recovering the discussion, following a changed
+premise and reconsidering the whole solution. Use a changed premise,
+accumulating exceptions or impending substantial work as occasions
+for a fresh comparison. No fixed cadence or written assessment.
+See `design@methodology@structure-the-flow`.
+
 Keep one live explanation for substantial work. Give a reader an entry
 point, current direction and reasons, important unresolved questions
 and a way to find the evidence. Organise around the problems now visible.
@@ -264,7 +271,11 @@ At a natural pause reread the emerging solution as a whole. Once
 dynamic selection of guidance disappeared, exclusive runtime delivery
 lost much of its justification. Revisiting individual answers alone
 would have missed the opportunity to publish the handbook. Ask what
-could now be removed. Imagine that a faithful implementation disappoints.
+could now be removed.
+
+### Still to discuss · Failure and readiness
+
+Imagine that a faithful implementation disappoints.
 A wrong need calls for owner discussion, an implementation mistake for
 verification, a doubtful premise for investigation and a later observable
 failure for a warning or follow-up if it will help someone act.
