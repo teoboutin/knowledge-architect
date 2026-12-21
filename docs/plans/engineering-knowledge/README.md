@@ -14,9 +14,61 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-### Current assignment and recovery after compaction
+### Five discussion drafts ready for the owner
 
-The owner is away. Prepare an extensive investigation and design
+The investigation and the first round of independent challenge are
+complete. These proposals leave the handbook unchanged. Start with
+one discussion group. The letters locate topics within these drafts.
+Continue the conversation's numbering from Q945 when discussion resumes.
+
+| Start here | Try this question first | Later discussion |
+| --- | --- | --- |
+| [Investigation and searchers](investigation.md) G1 | How did resolving one finding make a previously irrelevant constraint decisive? | Independent selection, worker context and how far to check a documented tool |
+| [Review and reviewer briefs](review.md) R1 | Can a cold reader and a transcript reader share a standard and still start with different evidence? | Specialist techniques, instruction review and reassessing repairs |
+| [Design](design.md) D1 | How would an owner change the comparison before being asked to choose? | Naming technical concepts, architecture and keeping a discussion coherent |
+| [Planning](planning.md) P1 | Which choices improve when we try something, and which must be settled before a handoff? | Detecting stale premises, boundaries for review and retirement |
+| [Implementation](implementation.md) I1 | After the work changes, which conclusions survive? | Testing a meaningful mistake, preparation and migration |
+
+G1, I1 and R3 share a case worth testing across chapters. A reviewer
+finds a misplaced command. The repair adds an export. Who recognises
+that this introduces a new interface decision? What does the old
+investigation still tell us? Which judgement would we take back to
+the original reader? Try following that one change before asking for
+three separate reminders. The order here is for discussion. It leaves
+the sequence of handbook edits open.
+
+### How to reopen the evidence
+
+The **study revision** is the commit titled “Let projects replace
+checkout and integration procedures independently”. From this branch
+locate it with the following command.
+
+    study=$(git log -1 --format=%H --fixed-strings --grep='Let projects replace checkout and integration procedures independently')
+
+Compare the installed skills and roles at v0.12.0, executable guidance
+at 0f0fe26db, the retired foundations plan just before 3cf8078f3 and
+the assembled handbook at the study revision. For example, try
+`git show v0.12.0:crates/agent-skills/content/skills/design/SKILL.md`.
+Follow individual changes where an obligation survived one transition
+and disappeared later. These snapshots alone cannot establish cause.
+
+Six Claude sessions investigated history, separating review practice
+from the actual reviewer roles. A managed search examined worker delivery.
+Five fresh sessions challenged the drafts, one per activity. They were
+asked to try cases before comparing history and the original exchanges.
+Their corrections are incorporated in the drafts. These were targeted
+readings, with different access to evidence from a blind trial. They
+are neither final review of this branch nor measurements of method quality.
+
+The numbered exchanges refer to the working conversation. Read a reply
+with the preceding proposal and later qualifications. The local text
+extraction used for this study leaves out progress reports and tool
+events. The drafts carry the reasoning needed for discussion without
+requiring access to that extraction.
+
+### Assignment and recovery after compaction
+
+The owner asked us to prepare an extensive investigation and design
 proposals for discussion on return. Continue independently through
 investigation, independent challenge and revision. Keep the results
 on the current feature branch. Leave the handbook and shipped
@@ -53,12 +105,11 @@ investigation and design. Recording now teaches how to explain a
 design through worked examples. It also shows how to try subject
 boundaries against readers’ questions and distinguish common ground
 from reliance on another solution. The first citation pass now follows
-connections through code, tests and instructions. Bring the design of first contact
-forward alongside the technical reference. See [the entry point and
-local guide discussion](first-contact.md) for the owner's annotations,
-the earlier primer and what remains open. After introductory guidance,
-design shared branch work, verification and integration under
-`goal@common-development-workflow`. Recheck the combined result
+connections through code, tests and instructions. The first contact work proceeded
+alongside the technical reference. See [the entry point and local
+guide discussion](first-contact.md) through Q941–944 for introductory
+guidance and the initial shared checkout and integration procedures
+under `goal@common-development-workflow`. Recheck the combined result
 after changes to the other methods. See [the recording discussion](recording.md)
 for the assessment of the existing principles and the model changes.
 The provisional introduction and catalogue in AGENTS.md now explain

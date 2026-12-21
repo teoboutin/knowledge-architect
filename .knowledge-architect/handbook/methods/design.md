@@ -70,6 +70,17 @@ breaks. Generating guidance before consultation, for instance, lets a
 contributor read it while the build is broken. Explain what favours the
 strongest alternative and what would change your recommendation.
 
+If the alternatives share a difficult constraint, ask who else has
+had to handle it. A [survey](../methods/investigate.md) can reveal
+a different way of framing the problem. When replacing a system, try
+a task its users already perform. Which distinctions must survive
+even if the mechanism changes completely?
+
+When an alternative gains a new feature or becomes the preferred
+solution, ask which earlier conclusions depended on choosing differently.
+For example, sharing a cache across runs can introduce a question of
+freshness even while the discussion is still about speed.
+
 Try the reason for a choice on another decision. Look for a case where
 it would mislead. If the reasoning transfers, propose a principle now,
 with a method for applying it and limits. [Preserve](../methods/record.md)

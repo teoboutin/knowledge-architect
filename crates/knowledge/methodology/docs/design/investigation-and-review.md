@@ -10,10 +10,46 @@ across contributions.
 
 ### Revisit the question as the work changes `##record-searched-before-the-work`
 
-An initial question cannot reveal every alternative a later design
-revives. Recheck a changed premise even if the record is unchanged.
+#### A sound finding can change which constraints matter
+
+A search identified a command in the wrong place. Moving it to the
+maintenance tool introduced a library function exported for one caller.
+The original search had set aside a rejection of that very approach.
+A later reviewer caught the conflict and the export was reversed.
+See the November 12 transcript-reader-gaps account in
+`issue@orchestration@a-record-search-misses-what-is-added-after-it`.
+
+The subject of discussion stayed the same. Even perfect coverage of
+the original question could have left the new choice unexamined.
+Waiting for a new discussion topic or a change of activity misses
+that case. The session making the new choice can recognise it even
+after the investigator has finished.
+
+Investigating consequential choices remains essential throughout the
+work. Put the responsibility at entry and help readers recognise the
+occasion when choosing an alternative, adapting it to real code or
+responding to a finding. Reuse earlier knowledge where it suffices.
+Repeating a whole search or requiring evidence of each reconsideration
+would consume attention without establishing that the reader noticed
+the new consequence.
+
+#### An entry can be read and its consequence missed
+
+In the Ventus example in
+`issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`,
+a proposal already added a command to the maintenance crate. A reader
+identified the entry governing that crate but missed how the new command
+widened its responsibilities. The report suggests that the reader
+considered the entry's topic without applying the change to it.
+
+Try using the explanation as if the proposal had shipped. A misleading
+statement can reveal a problem with the proposal or with the explanation.
+This is one way to exercise judgement. Requiring a verdict per entry
+would recreate a procedure under which these misses already occurred.
 The owner once approved a proposal contradicting an unread decision.
 Whole-register assignments also missed entries present before the search.
+
+#### How far to search
 
 Give an investigator the actual question and a useful starting set.
 A partition divides effort. It cannot certify relevance or completeness.
@@ -21,6 +57,46 @@ Use independent exploration to challenge what selection missed. A
 complete reading remains useful for changing a classification across
 the entire record. Split very large subjects along reader questions
 and check interactions across the split.
+
+### Learning from other systems `##learning-from-other-systems`
+
+#### A survey can change the question
+
+The v0.12.0 design skill asked for an inspectable solution to the
+same problem and owner assent before a survey. It guarded against
+spending a round on adjacent literature when the answer depended on
+local contracts. It also recognised that a survey could displace both
+proposals. Requiring a prediction of which one would win would exclude
+that use.
+
+Teach contributors to identify a shared engineering difficulty within
+different applications. A build system can suggest a way to discover
+affected documents. Completeness depends on knowing the dependencies,
+a condition that may fail for prose. Separating a mechanism from its
+conditions makes the comparison useful even then.
+
+Give designers a reason to consider a survey while alternatives are
+open. Teach the investigation itself alongside the other techniques.
+The source and the question determine what the evidence can support.
+Reading an implementation to understand a specification differs from
+checking what a particular dependency actually does.
+
+Consulting an outside source alone calls for no special approval.
+A substantial expansion of the work or cost deserves discussion.
+Authority over paid dispatch remains separate. Limit the investigation
+without discarding useful incidental discoveries.
+
+#### A predecessor can reveal a requirement
+
+The Ventus experience reported in
+`issue@methodology@no-installed-procedure-runs-a-survey-of-prior-art`
+describes three missing concepts found by following what crossed
+the old system's boundary. An earlier partial reading had left those
+gaps. Tracing a familiar task gives a contributor a way to find such
+distinctions without assuming every feature must survive. Apply the
+same technique to replacements inside a project. A commissioned port
+and a search for ideas can examine identical code with different
+questions about what must be preserved.
 
 ### Find the knowledge behind a proposed repair `##code-change-reads-its-record`
 
