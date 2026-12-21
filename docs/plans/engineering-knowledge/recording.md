@@ -555,6 +555,30 @@ discoverable for anyone designing a syntax. For the last, compare
 The latter already asks authors to try both directions. The former
 explains what lookup tools must preserve.
 
+#### Who would otherwise have to reconstruct this operation?
+
+Q1021–1023. A maintained operation preserves engineering knowledge.
+Successive sessions can each write a script that works for their own
+examples. Unless they share it, a defect found and fixed by one session
+can recur in the next. Keep the tests and make the operation discoverable
+where the next contributor would recognise the need.
+
+This applies to adopting projects too. Automate routine project work
+locally. The Rust scaffold provides xtask for that purpose. Also look
+outward when designing a product. Which operations would its users
+routinely have to devise independently? Consider supplying the common
+part. Knowledge-architect has a particular audience for development,
+knowledge preservation and working with our own tools. Our owner decides
+which capabilities we undertake to ship. Recurrence alone creates no
+publication commitment.
+
+Open for discussion. Separate the question of what warrants preserving
+as a reusable operation from the question of where judgement belongs
+within it. Reconsider local delivery once the shared design and
+implementation guidance reaches both audiences. The setup reference
+explains adopting xtask, but a contributor discovering repeated work
+after setup has little reason to consult it.
+
 #### A citation can keep its destination and lose its authority
 
 In “Adopt the revised foundations and reconnect dependent decisions”,
