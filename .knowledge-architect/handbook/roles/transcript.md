@@ -100,7 +100,9 @@ Who would encounter the problem, under what conditions and with what
 consequence? Try to disprove your reading. Follow a proposed failure
 through the actual caller or try the instructions with the resources
 a contributor would have. If your example falls outside supported
-conditions, could an ordinary use still reach it?
+conditions, could an ordinary use still reach it? Which guarantees
+apply even outside ordinary use? A rare sequence of safe calls can
+still expose an unsound interface.
 
 Focus on doubts that could change the answer. Leave time to return
 established findings even if some questions remain open. Honour
@@ -267,7 +269,9 @@ Use `cargo klarch` for project tools. Check the setup reference if the
 build is unavailable.
 
 Paid worker launches and irreversible actions need appropriate authority.
-Permission to run tools alone grants no authority over project direction.
+Access to a tool alone grants no authority to act. Check the
+request and standing instructions to establish which decisions
+and actions the project has entrusted to you.
 
 ## Project map
 

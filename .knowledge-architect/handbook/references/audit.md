@@ -30,4 +30,4 @@ Preserve unresolved gaps and worthwhile leads for later.
 
 ## Project addition · checker-rules
 
-For the workflow audit include the checker's design register and root principles constraining check alongside its README in the material for readers judging checker rules. Handle methodology findings locally.
+For the workflow audit include the checker's design register and applicable principles from across the project alongside its README in the material for readers judging checker rules. Handle methodology findings locally.

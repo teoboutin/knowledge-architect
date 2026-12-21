@@ -409,6 +409,24 @@ it directly. If construction already guarantees validity, check the
 conversions responsible for that guarantee. A passing command test
 alone cannot tell you which boundary needs protection.
 
+### Could this test affect another run?
+
+Imagine two copies of the test running at once. Could one read the
+other's output or remove a file the other still needs? Give each run
+its own temporary resources where possible. If tests must share a
+resource, work out who coordinates access and restores its state.
+
+Follow a failed assertion through cleanup. A final line that removes
+a directory may never run. Use the test framework's teardown or a
+guard that stays alive until the last user has finished. Include
+child processes and open files when identifying that last use.
+
+What could remain if the process is killed before cleanup runs?
+Check whether a later run could mistake leftovers for fresh results
+or repeated failures could exhaust shared space. Before removing
+leftovers, establish that they belong to the test and nobody still
+needs them.
+
 ## Which adverse conditions deserve support?
 
 Suppose an import fails on a malformed configuration. Before adding
@@ -424,6 +442,11 @@ a recovery path or dismissing the problem, separate three questions.
 
 Separate how often a case arises from what the project owes the caller.
 Several guarantees can apply to the same input.
+
+When the boundary is unclear, start with ordinary use, including
+interruptions, mistakes and unusual valid inputs. Trace a credible
+route to the failure or identify a guarantee that always applies.
+A hypothetical alone leaves the case for changing the code open.
 
 | Situation | How to judge it |
 | --- | --- |

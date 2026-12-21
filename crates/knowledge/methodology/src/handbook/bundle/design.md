@@ -439,6 +439,8 @@ invariants at runtime.
 
 Try a second caller. Would it ask the same question about the same
 inputs and scope? If so, share the logic that determines the answer.
+Keep an independent basis for a check intended to catch errors in
+that logic.
 If the callers make different decisions, identify the facts both
 need. For instance, a status display and a retry policy can use the
 same evidence of delivery. Only the policy decides whether to retry.

@@ -17,6 +17,13 @@ result as it becomes available, preserving selection order for the
 combined report. A complete group still calls for judgement about
 what the reports establish.
 
+For example, one reviewer can show that a change violates an agreed
+requirement while another questions whether that requirement serves
+users. Both can be right. Preserve the argument and the criterion
+each used. A count of unresolved findings cannot decide readiness
+because it loses the distinction between repairing a defect and
+reopening the requirement.
+
 Give workers their own checkout and tools. One smoke test exhausted
 attempts requesting evidence and a consistency reviewer lacked Git access.
 Making the main session relay each lookup spends its attention and delays
@@ -60,6 +67,10 @@ comparison, and identify changed role text. The original reviewer can
 examine a repair against the reason for the finding. Choose an independent
 reading when the original interpretation itself is in doubt. A fresh
 replacement needs a self-contained request and selected earlier material.
+
+**Relies on:**
+
+- `assumption@cooperative-participants`
 
 ### Examine existing work without requiring a change `##audit-scope`
 

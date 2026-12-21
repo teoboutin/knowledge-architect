@@ -92,8 +92,8 @@ commit of the range, each stash taken on such a commit, and no remote-tracking r
 loss: the other ref keeps the old commits, unmoved, so neither shape loses content, per
 `design@knowledge-architect@no-operation-loses-content`. It is that the old commits come back, with
 their old messages, when a branch stacked on the range is rebased onto the rewritten branch.
-This matters here because we preserve individual commits through
-`design@knowledge-architect@rebase-merge-alone`. A squash merge brings back no old message.
+This matters wherever a project integrates those commits individually,
+as we do under `design@knowledge-architect@rebase-merge-alone`. A squash merge brings back no old message.
 `git rebase` drops each old commit that changes a file,
 since `reword` keeps every tree, and keeps each old commit that changes none, with its old message.
 The rival's check counts only a ref whose tip is a commit of the range: a branch already stacked on
@@ -270,10 +270,9 @@ The rewrite of `design@history@a-tree-changing-rewrite-replays-by-merge-tree` re
 working tree that `git`'s `worktree_clean` finds not clean, untracked files included, naming each
 path, since the update after the move overwrites what it holds, per
 `design@knowledge-architect@history-edited-only-with-a-clean-tree`.
-The update writes over the index and the working tree, a departure from
-`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` that it argues: every byte it
-overwrites in a tracked file is held by the old tip, which the backup ref reaches, and the clean
-tree it requires leaves nothing uncommitted there. An ignored file is no part of an unclean tree, and the update would
+Updating the index and working tree is part of the requested rewrite.
+The backup ref reaches the old tip and the clean tree check establishes
+that no uncommitted tracked edits would be lost. An ignored file is no part of an unclean tree, and the update would
 overwrite one at a path the new tip tracks: measured with git 2.53.0, `git status --porcelain`
 prints nothing over it and `git read-tree -u -m` exits 0 having written the tracked content, which
 `an_ignored_file_the_new_tip_would_overwrite_is_refused` of `path@history@tests/replay.rs` takes

@@ -222,8 +222,8 @@ or in its take's scratch before it returns. Durable work belongs on a branch, in
 feature worktree, per `design@worktree-pool@feature-worktree-verb`. A transcript
 can help rebuild a file an agent wrote, but it cannot guarantee a result that
 depended on external inputs or a nondeterministic command, so the release is the
-boundary, not a recovery path. What the release relinquishes is the third kind of
-`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`: no byte the project wrote.
+boundary, not a recovery path. The holder agrees to disposal of the checkout contents under
+`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 
 The owner chose this contract for managed and manual slots alike and applied it
 to the existing slots, with no migration flag or grace lease: those slots had served
@@ -349,8 +349,7 @@ removed for it. The library then lists what remains untracked or ignored, and th
 slot where anything but the target directory is left, per `design@worktree-pool@take-resets-slot`.
 
 The bytes it deletes are those a release relinquished, per
-`design@worktree-pool@release-relinquishes-the-slot`, which
-`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` counts as no byte the project wrote: a
+`design@worktree-pool@release-relinquishes-the-slot`. A
 slot is a directory the pool keeps for its own reuse across takes, apart from the project's
 working copy, and the next take resets it. The project's work stays out of it by contract. Durable
 work is done on a branch in a feature worktree, per session guidance, and an agent keeps its

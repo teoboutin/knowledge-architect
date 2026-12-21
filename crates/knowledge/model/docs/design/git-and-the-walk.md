@@ -50,6 +50,10 @@ can expose a discrepancy even when neither checkout reports a finding.
 Check each clone's exclude file as well. See
 `issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes`.
 
+**Relies on:**
+
+- `assumption@git-development`
+
 ### Every path the manifest declares is checkable: a generated path leaves the walk by construction, never by a declared row `##every-declared-path-is-checkable`
 
 No generated path is declared by a `[walk]` row: `target` and /.knowledge-architect/worktrees/ are
