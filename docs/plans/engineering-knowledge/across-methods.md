@@ -131,6 +131,12 @@ See `issue@check@handbook-edit-before-regeneration`. A contributor
 who knows they edited a chapter may have no idea it has a separate
 source. A catalogue trigger mentioning only source edits misses them.
 
+Q1230–1232. Name the generated entry point and pages in the catalogue.
+Give the recovery steps before recommending regeneration, including
+staging source changes when appropriate. Keep the mechanical protection
+question open. A diagnostic helps a reader who runs the check first.
+It cannot protect someone invoking a writer directly.
+
 ### Handoff · What has already changed?
 
 The [importer investigation](material/across/handoff.md) examined a

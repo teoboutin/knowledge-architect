@@ -73,26 +73,45 @@ and maps a path between the repository's top level and a project below it. Why t
 - `design@model@assembled-file-not-overwritten`
 - `design@history@generated-files-regenerated-through-a-hook`
 
-### `generate` takes no dry-run flag, since writing a generated file destroys nothing `##index-takes-no-dry-run`
+### What can regeneration replace? `##index-takes-no-dry-run`
 
-**Writing a generated file destroys nothing**, since its content is a function of the walked tree,
-per `design@check@generated-files-are-pure`, so `cargo klarch generate` takes no dry-run flag. Its one
-flag, `--staged`, chooses the tree and the destination, per `design@check@index-staged-write`. The
-dry run a write command normally owes exists because a write can lose something, and here it
-cannot: the worst a run can do is replace a file with what the tree says that file is. It writes
-only where the bytes differ, so running it to look moves not even an mtime, and it names each file
-it rewrote.
+#### What the generator can reproduce
 
-**That last claim is held by a refusal, not by the paths being generated.** `fs::write` follows
+The walked tree determines the expected edition under
+`design@check@generated-files-are-pure`. The generated check already
+reports differences without writing, so `generate` has no separate
+dry run. It writes only where bytes differ and names the files it
+rewrites. The staged option selects the inputs and destination under
+`design@check@index-staged-write`.
+
+A contributor can edit a published page directly. Those words may
+exist only in the output. A difference alone cannot tell us whether
+the source advanced or the contributor edited the page. A successful
+automatic fix can therefore discard work.
+
+#### Where the contributor can still act
+
+Name the generated pages in the handbook catalogue. Someone who wants
+to change a chapter may have no reason to look for source-editing
+guidance until they know there is a separate source.
+
+When the checker recommends replacing or removing a handbook file,
+tell the reader to transfer direct edits to the project sources first.
+For a staged repair, the source changes must also be staged. A missing
+file has no contents to preserve. Keep the ordinary generation path
+available while the practical need for a refusal remains open in
+`issue@check@handbook-edit-before-regeneration`.
+
+#### What prevents writes outside the intended destinations
+
+The writer refuses symlinks. Otherwise `fs::write` follows
 a symlink and writes through it, so a generated path that is one would replace content this
-command never produced: the symlink refusal holds the claim, and removing it makes the paragraph
-above false. A second refusal keeps a known cause of failure out of the writes: a destination
+command never produced. A second refusal keeps a known cause of failure out of the writes: a destination
 directory the manifest declares but the tree does not have is a manifest defect rather than
 something to create, and nothing creates it, so a write there would fail, losing nothing, possibly
 after other writes. Where the assembled changelog is generated, two more refusals apply, per
 `design@model@assembled-file-not-overwritten`: no write over a file at its path without the
-generated header, which holds the claim at a path the manifest names, where the project may have
-written a file of its own, and no write while the file would omit what a changelog crate holds. All are checked over **every** destination before any is written, so a refusal
+generated header, since the project may have written a file of its own there, and no write while the file would omit what a changelog crate holds. All are checked over **every** destination before any is written, so a refusal
 comes before the first write, exit 2. A write that fails for another reason exits 2 when nothing
 was written before it, and 1 once something was, naming what it wrote.
 
@@ -144,7 +163,7 @@ hand edit of a generated file or moving the unstaged file away.
 It writes into git, where `design@check@safe-fix-definition` refuses a fix that touches git. That
 test is the one `--fix` applies before a fix, and `--fix` never applies this one, per
 `design@check@fix-refusal-mixed-state`. What it writes is the staged entry of a generated file,
-whose bytes the staged tree determines, so no bytes a writer meant are lost. The rival, writing
+whose expected bytes the staged tree determines. A direct edit staged only in the output can be lost. The rival, writing
 the staged rows into the working-tree file, lost: after it, plain `check` fails, since that file no
 longer matches the working tree, and `check --staged` fails until the file is staged.
 

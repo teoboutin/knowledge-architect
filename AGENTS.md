@@ -272,7 +272,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 - [architecture](.knowledge-architect/handbook/references/architecture.md) — Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose.
 - [audit](.knowledge-architect/handbook/references/audit.md) — Use when accumulated changes may have hidden a constraint, left misleading explanations or caused a recurring problem.
 - [foundations](.knowledge-architect/handbook/references/foundations.md) — Use when starting a project, changing direction or questioning a goal, principle or operating assumption.
-- [handbook](.knowledge-architect/handbook/references/handbook.md) — Use when deciding what a newcomer needs in AGENTS.md, editing handbook sources, configuring additions or publishing an edition.
+- [handbook](.knowledge-architect/handbook/references/handbook.md) — Use before editing AGENTS.md or any handbook page. Both are generated. Find the editable sources, decide what newcomers need, configure additions or publish an edition.
 - [knowledge/design-examples](.knowledge-architect/handbook/references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - [knowledge/grounding](.knowledge-architect/handbook/references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.
 - [knowledge/organisation](.knowledge-architect/handbook/references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.

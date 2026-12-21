@@ -5,8 +5,10 @@ to teach and where readers need it. Use [review](handbook:methods/review.md)
 to prepare or carry out a review of the result.
 
 The generator owns the root AGENTS.md and everything in the handbook directory.
-Regeneration removes obsolete files there. Keep editable sources in the sibling
-handbook-src directory.
+Regeneration overwrites direct edits and removes obsolete files there.
+Keep project instructions in the sibling handbook-src directory. If you
+already edited a generated page, transfer the change to its source or
+a project addition before running `{{command}} generate` or `{{command}} check --fix`.
 
 ## What should someone know on arrival?
 

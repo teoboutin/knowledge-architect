@@ -96,7 +96,7 @@ source = "prose.md"
 
 [[reference]]
 id = "handbook"
-description = "Use when deciding what a newcomer needs in AGENTS.md, editing handbook sources, configuring additions or publishing an edition."
+description = "Use before editing AGENTS.md or any handbook page. Both are generated. Find the editable sources, decide what newcomers need, configure additions or publish an edition."
 source = "authoring.md"
 
 [[role]]
