@@ -257,16 +257,39 @@ stem. Keep its title, shared introduction and navigation in README.md.
 Only leaves hold subjects. A general explanation that readers might
 want independently can have a leaf alongside the specialised ones.
 
-Q968 remains open. The owner now leans towards retaining the enclosing
-path in an area reference. A unique final name keeps citations short
-and survives moves, but can force authors to repeat the context the
-hierarchy already supplies. Compare a shared account of validation
-with the distinct ways two methods are validated. A shared area can
-explain the common criteria while each method has its own validation
-subarea. Moving a subject may also change the premises delivered with
-it, even if its citation still resolves. Check those separately.
+#### Q970–974 · What a reader can learn from a citation
 
-### Candidate investigator brief
+Use meaningful words for markers a contributor will read. A heading
+declares `subject:<id>`. A citation names the kind of target, the
+component and the identity needed to retrieve it. Keep the distinction
+between a local declaration and a complete lookup clear in the examples.
+
+Q971 settles Q968. An area is identified by its register-relative path
+without an extension. Require uniqueness among siblings, including
+between a leaf and a directory with the same stem. The enclosing path
+distinguishes validation of two different numerical methods. Requiring
+a unique final name would make authors repeat those qualifiers. Turning
+a leaf into a directory preserves its area citation. Moving the area
+requires revisiting that citation. Subjects retain identifiers unique
+in their component's register independent of location. When moving a
+subject reconsider the premises it inherits even if its citation resolves.
+
+Require a README for the register and each intermediate area. List
+immediate children in reading order with complete typed citations.
+Someone can copy a citation directly into `klarch show` anywhere in
+the project. A shorthand would force every reader to reconstruct the
+context the generator or author already knows. Allow introductions
+and descriptions. Deliver the register introduction and applicable
+ancestor introductions with an individual subject. Keep navigation
+out of that inherited prose.
+
+Reserve `material/` at any directory level in both registers. Keep its
+contents outside the documentation scan. Check references to the files
+and allow reuse from multiple subjects. Location alone confers no
+exclusive ownership. Decide reference spelling and what a lookup
+should deliver next. These agreements await implementation.
+
+### Candidate investigator brief### Candidate investigator brief
 
 > Investigate the assigned question so the caller can decide what to
 > rely on. Use the named checkout's AGENTS.md for the introduction and

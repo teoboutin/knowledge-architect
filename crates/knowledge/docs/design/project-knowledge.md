@@ -479,6 +479,28 @@ even when the assertion already tells its reader what to expect.
 Either direction can justify the link. Explain what connects the two
 when the surrounding text leaves that unclear.
 
+#### What can a reader understand before following a reference?
+
+An agent can first encounter a passage in an investigator's report
+or a search result, away from the file that supplied its context.
+Even a cheap lookup becomes recurring work if every new reader must
+first infer what the notation means or reconstruct the argument to
+give the tool.
+
+Try reading a marker or citation in isolation. Prefer a word that
+names the distinction over a symbol whose meaning depends on remembering
+a convention. For example, the word in `principle:recover-the-problem`
+tells an editor what the heading declares. A reader following
+`principle@recover-the-problem` can use that citation directly with
+`klarch show`.
+
+For a citation, ask which parts of the target's identity and provenance
+would otherwise be left to guesswork. A component name distinguishes
+two local accounts of the same problem. Keep the complete lookup
+usable when copied elsewhere. Repeating the storage path of a subject
+whose identity survives a move could instead mislead readers after
+the next reorganisation.
+
 #### What can the model recover?
 
 Index occurrences so a reader can start at the target. An incoming
