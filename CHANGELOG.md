@@ -28,7 +28,9 @@
   description. Use `Components::outline` for containment order.
 - major: Include `last` on `DesignSubject` and `list_items` on
   `Parsed`. Read explicit dependencies and their explanations with
-  `table::direct_reliances` before resolving their targets.
+  `table::direct_reliances` before resolving their targets. For recursive
+  registers use `SubjectInspection::dependencies` and check the register
+  result for structural problems.
 - major: Include `declaration` when constructing a
   `table::DesignHeading`. Use `DesignSubject::declaration_at` to identify
   the principle or assumption enclosing a line of the subject.
@@ -56,6 +58,8 @@
   `subject:missing-samples` and an internal heading each. Move raw
   material under material/. See the recording method for an example.
   Absent directories count as empty. Setup creates the map.
+  Reserve bullets starting with `relies-on` for declared premises.
+  Use them in grounding subjects, outside custom registers and maps.
 - minor: Move heading definitions out of raw HTML and metadata
   blocks. Review affected records for missing entries and references
   that now resolve differently. A line must open a Markdown section
@@ -284,6 +288,9 @@
 
 #### knowledge-architect-query
 
+- minor: Individual grounding lookups and partitions with
+  bodies include direct grounding premises and the titles of their
+  applicability sections. Missing evidence is identified at the use.
 - minor: Show design areas, groups and subjects in authored
   order after the register opening. Include areas without subjects.
   Give readers following a design citation its local introductions and
@@ -304,7 +311,8 @@
 
 - minor: The project introduction points to component grounding
   registers. Recording shows how to organise findings and mark limits
-  on applying them elsewhere.
+  on applying them elsewhere. It illustrates how a comparison can
+  declare its reliance on a measurement.
 - minor: Investigation and recording explain how to judge
   whether a finding still applies and what to preserve for later use.
 - minor: Investigation now covers external surveys and

@@ -7,7 +7,7 @@ measured with that Cargo in this repository and in scratch consumers. They groun
 reader of `path@cargo-reader@src/metadata.rs`. Each is read again at the source it names, or
 measured again with the command given.
 
-## Which packages and paths the metadata describes `subject:metadata-output`
+## How metadata describes the workspace and resolved graph `subject:metadata-output`
 
 ### The format
 
@@ -46,7 +46,7 @@ measured again with the command given.
   is `b`'s ID; run at the virtual root with `--manifest-path a/Cargo.toml`, it is `a`'s, where the
   same run without the flag gives `null`.
 
-## What happens when dependencies cannot be fetched or updated `subject:metadata-resolution`
+## Locking, offline resolution and local dependency paths `subject:metadata-resolution`
 
 ### The flags `--locked` and `--offline`, measured in scratch consumers
 
@@ -88,6 +88,9 @@ taken with `sha1sum Cargo.lock` before and after.
   manifest sets it.
 
 ## Which package the manifest path selects `subject:manifest-selection`
+
+For the choice between members and a virtual workspace root see
+`grounding@cargo-reader@metadata-output`.
 
 ### `--manifest-path` and an enclosing package, measured in scratch packages
 

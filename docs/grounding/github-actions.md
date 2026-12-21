@@ -1,7 +1,9 @@
 # GitHub Actions and rulesets: what this repository's CI decisions lean on
 
 Findings established outside this project, in GitHub's documentation, on how a workflow is started,
-how a job's check is reported, and which checks a branch ruleset counts. The source is the repository github/docs, read with
+how a job's check is reported, and which checks a branch ruleset counts.
+Recheck each finding at the source it names before a decision relies on it.
+The source is the repository github/docs, read with
 `gh api repos/github/docs/contents/<path>?ref=<commit>` at the commit 25e3666845c5 of its main
 branch, on 2026-12-02. A page is named by its path in that repository, under the name `docs`.
 

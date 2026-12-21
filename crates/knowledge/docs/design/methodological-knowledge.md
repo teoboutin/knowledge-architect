@@ -98,8 +98,12 @@ Imagine a contributor who follows our shipped methodology perfectly.
 What further guidance would change how they design knowledge-architect?
 Preserve that reasoning locally. If the difficulty would face an adopter
 using the method, examine whether the shared instructions should address
-it. A local reminder can conceal a gap in the product we are trying to
-evaluate.
+it.
+
+We develop the very methodology we use. We can repair a gap for every
+adopter, and our own use helps us discover where a repair is needed.
+If a local reminder supplies a missing instruction, success here can
+give us false confidence about what an adopter receives.
 
 Apply the shared instructions here with their full force. When moving
 guidance, check who will encounter it, when, what they will understand
@@ -433,7 +437,8 @@ it directly can save each reviewer a lookup. See
 `design@methodology@independent-judgement`.
 
 The reports of missed consultations and partial copies in
-`grounding-area@methodology@workflow-experience` leave
+`grounding@methodology@nested-activities` and
+`grounding@methodology@shared-wording` leave
 open how often an explicit pointer would work. Sharing a source keeps its
 copies together but cannot reach a missing reader or correct a
 contradictory paraphrase elsewhere.

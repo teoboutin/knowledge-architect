@@ -202,6 +202,20 @@ delegate. A relevant fact may have no incoming citation and a citation
 may give only background. Neither the scope nor the reading obligation
 can be inferred reliably from a fixed number of citation hops.
 
+#### When several explanations use the same finding
+
+A partition can put two uses of a trial in one assignment or give
+them to different readers. Collect direct grounding premises from the
+source sections that actually travel together. Group them by complete
+citation after partitioning so each reader gets the title and any
+applicability headings once, with the identities of the uses. The same
+rendering serves a reader opening an individual subject.
+
+If the target cannot be read, say so alongside its citation. Hiding
+the source would prevent a reader from judging how to repair the
+reference. Following further links automatically would imply a
+dependence the source never asserted. See `design@knowledge@direct-reliance`.
+
 ## The changelogs of a project's dependencies `group:the-changelogs-of-a-project-s-dependencies`
 
 ### `changelog` reads every package of the consumer's resolved graph that shares the named package's `repository`, or the named set alone `##changelog-selects-by-repository`

@@ -44,6 +44,7 @@ also open the source file directly.
 | --- | --- |
 | `goal@<id>` | The goal with this identifier. Goals belong to the whole project. |
 | `design@<component>@<id>` | The design subject with this identifier in the named component. Look up the component in the project map below. |
+| `grounding@<component>@<id>` | The finding with this identifier in the named component, including the conditions under which it was established. |
 
 A component groups work with its own design, grounding and issues. The component
 name in a citation is an **anchor**. Other named locations can also
