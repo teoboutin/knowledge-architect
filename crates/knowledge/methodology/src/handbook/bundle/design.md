@@ -1,25 +1,51 @@
 # Design with the owner
 
-Help the owner shape the result and understand how it will work. Someone
-returning to the project should be able to explain why the design fits,
-where it could fail and how we expect to know. [Investigate](handbook:methods/investigate.md)
-what the decision depends on. Keep exploring as new questions arise.
+%% See `design@methodology@fork-choice-in-weak-form`.
+An owner may know who depends on an obscure behaviour without realising
+it matters to today's choice. You may know an alternative that changes
+what the owner thought possible. Work through the consequences together
+while both of you can still change the proposal. The exchange can reveal
+a solution neither of you started with.
+
+Participation also helps owners understand what they are building.
+They should be able to explain how the important parts fit together,
+where the design could fail and how they will know whether it works.
+An explanation after the work can make a choice visible. It cannot
+give back the chance to shape it.
+
+## Essential responsibilities
+
+- Investigate the problem and its consequences before judging how much
+  discussion it needs. An ordinary correction can need none.
+- Involve the owner while they can still shape consequential behaviour
+  and implementation architecture. Respect their decisions, reservations
+  and delegation.
+- Bring your own engineering judgement. Develop and challenge proposals
+  from either participant. Explain the consequences and the reasons
+  for your recommendation.
+
+## Which methods belong alongside design?
+
+[Investigate](handbook:methods/investigate.md) what the decision depends
+on. Keep exploring as new questions arise.
 Read [recording](handbook:methods/record.md) alongside this method
 to find where to keep what you learn and how to revise existing accounts.
 
-Use [planning](handbook:methods/plan.md)
-when the work needs coordination or a lasting account of how to proceed.
+Use [planning](handbook:methods/plan.md) when the work needs
+coordination or a lasting account of how to proceed.
 When designing agent instructions, use [authoring](handbook:methods/author.md)
 while the choice of whether to add instructions is still open.
 
 ## Decide what needs discussion
 
-| Situation | How to proceed |
-| --- | --- |
-| The choice belongs to the owner | Obtain a ruling or explicit delegation where appropriate. Preserve current commitments until the owner changes them. |
-| Participation could materially improve understanding or direction | Discuss while the alternatives are still open, even if you could make the choice yourself. |
-| You have discretion and the choice affects the owner's understanding | Decide, then explain the reasons and consequences to the owner. |
-| Routine implementation detail | Exercise judgement and proceed. |
+Several considerations can apply to the same decision.
+
+| What is at stake? | How to proceed | What can go wrong |
+| --- | --- | --- |
+| Authority | Obtain a decision or explicit delegation for choices reserved to the owner. Preserve existing commitments until the owner changes them. | A suggestion is taken as an instruction to implement it. |
+| Participation | Discuss consequential choices while alternatives are open, even when you could decide for yourself. | The owner gets to approve an answer without shaping the question. |
+| Visibility | Explain consequential uses of discretion, the reasons, effects and remaining doubts. | The owner hears about an edit and misses the guarantee it weakens. |
+| Discretion | Resolve ordinary engineering details and keep independent work moving. | Routine choices turn into a queue of approvals. |
 
 Check authority for irreversible actions separately. Permission to
 choose a solution need not include permission to publish it or
@@ -43,6 +69,36 @@ Use [project foundations](handbook:references/foundations.md) for a new
 project or broad redirection. For a single disputed commitment use the
 same authority tests and ruling process within this discussion.
 
+%% See `design@methodology@structure-the-flow`.
+## What can a discussion uncover?
+
+Suppose an owner asks to simplify a measurement export by rounding
+small values to zero.
+
+> **Designer:** Rounding would let the plotting program show a flat
+> baseline. We could round only in the plot, which preserves the
+> measurements but means other users still see the noise. Who uses
+> the export besides the person looking at this plot?
+>
+> **Owner:** The laboratory imports it to count periods of inactivity.
+> Zero means the instrument confirmed there was no flow. A reading can
+> also be below the detection limit. I hadn't thought of the export
+> as the input to that calculation.
+>
+> **Designer:** Then a flat line could mislead someone reading the
+> plot too. Could we mark below-limit readings separately? I'd first
+> check whether the exporter already writes a zero for them. If so,
+> leaving it alone preserves a counting error.
+>
+> **Owner:** Find out first. If it does, show me how many published
+> analyses might depend on that convention before changing the file.
+
+The comparison prompted the owner to identify another consumer.
+Preserving what zero means now matters alongside making the plot legible.
+The owner reserved a decision about the file. The designer can investigate
+the exporter while that choice remains open. How to display the
+readings also remains open.
+
 ## Develop the alternatives
 
 Walk through an ordinary use or failure. Who notices, what do they lose
@@ -50,6 +106,44 @@ and what have they tried? Invite corrections. Separate the **intention**
 (what to accomplish), **preference** (what someone values independently)
 and **premise** (what they expect to be true). Ask what would still matter
 if the proposed solution were unnecessary. Check technical premises.
+
+### Agree on what would make a solution good
+
+Make the criteria visible early. Which uses must work, under what
+conditions, and what would be worth sacrificing for an improvement?
+Ask the owner about users, plans and priorities only they can supply.
+Reconsider the criteria when a new use appears. In the export example,
+judging proposals solely by the plot would miss the counting error.
+
+### Give each proposal a fair hearing
+
+When the owner has ruled, apply that decision within its scope.
+Bring back a new technical objection if it changes what the owner
+could reasonably expect. If a reserved choice arises during autonomous
+work, pause what depends on it and continue independent work.
+
+For an open choice, develop the strongest realistic version of the owner's idea. Supply
+missing details and try the adaptations you would offer your own idea.
+Bring alternatives of your own when they could serve the purpose better.
+Compare them with each other and with leaving things as they are,
+using the same cases and criteria.
+
+| Question worth exploring | What it helps establish |
+| --- | --- |
+| How would this work in practice? | A shared picture of the proposal. Try a concrete example, diagram or pseudocode. |
+| Why would it address the problem? | The link between the proposed mechanism and the intended result. |
+| What does it depend on? | Premises to investigate or challenge. |
+| What becomes harder or more expensive? | The trade-off and who bears it. |
+| What would this allow or prevent later? | Consequences outside today's task. |
+| What would change our judgement? | An observation, experiment or priority that could settle a disagreement. |
+
+Use the questions that illuminate the choice. If you agree, explain
+what convinced you. There is no need to manufacture an objection. If an objection still matters, show where it
+applies. When your recommendation changes, identify what changed your
+mind. A newly stated preference can settle a trade-off while leaving
+the technical comparison intact.
+
+### Find another way to frame the problem
 
 When a word needs repeated qualifications, compare two cases where the
 same argument leads to different answers. Name the distinction and test
@@ -241,6 +335,20 @@ in the [plan](handbook:methods/plan.md).
 
 ## Keep the discussion coherent
 
+%% See `design@methodology@structure-the-flow` and `design@methodology@plan-lifetime`.
+Discuss a small group of related questions at a time in ordinary
+conversation. Explain the reasoning before asking for a choice.
+Offer a recommendation where you have one and invite answers outside
+the alternatives you proposed. If an answer changes the problem,
+follow it. Drop questions that no longer matter.
+
+Give questions stable numbers when they help participants reply or
+return to a point. In a long discussion, note the relevant numbers
+beside each subject in the working document. A reader with the
+transcript can search for the question and recover the proposal,
+answer and later qualifications. A short range such as “Q12–15”
+can be enough. Keep the conclusion understandable on the page.
+
 For substantial work update a shared working document along the way.
 Integrate corrections where readers will use them. Keep the current
 proposal, reasons, alternatives, dependencies and unresolved questions
@@ -251,6 +359,27 @@ When the stakes warrant it, imagine a faithful implementation that still
 disappoints. Test a doubtful premise, revisit a misunderstood need with the
 owner or identify an observation that would justify reconsideration.
 An outlying failure can call for clarifying the supported conditions.
+
+### Choose how to carry the design into the work
+
+What will you learn by trying the proposal? How long will implementation
+take compared with the time the owner can spend together with you?
+
+- **Iterate together** when seeing the result can change the next
+  choice. For example, try a plot with real data and discuss what it
+  reveals. Update the design and preserve useful knowledge along the
+  way. For a trial, settle what to learn and how far to go. During
+  sustained iteration, occasionally compare the discussion, working
+  document and actual result. Has a promising improvement displaced
+  the owner's original concern?
+- **Prepare for autonomous implementation** when substantial work can
+  proceed once the design is settled. Work through the behaviour and
+  architecture together. Leave a [plan](handbook:methods/plan.md)
+  explaining the reasons, how to verify the result, what the implementer
+  can decide and what discoveries would require returning to the owner.
+
+A short trial can settle a premise for a much longer autonomous effort.
+Choose how to proceed for the work ahead.
 
 Imagine two competent implementers working independently. Where could
 their results differ in ways that matter? Settle those choices before

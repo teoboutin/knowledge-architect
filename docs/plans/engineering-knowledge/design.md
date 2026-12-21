@@ -76,21 +76,31 @@ A request to change published data would exceed what was agreed.
 The example shows where to pause for experience only the owner has
 and how an answer can displace the comparison we brought.
 
-### Proposed change to the chapter
+### Q1112–1116 · How to develop a proposal together
 
-Put an example like this before the repertoire in *Develop the
-alternatives*. Give the session a positive way to respond to an owner's
-proposal. Develop its strongest realistic version, including adaptations
-you would offer your own. Compare it with the most promising alternative
-and the current behaviour under the same conditions. Say what would
-change your recommendation. Show a consequence before requesting a
-choice. If the owner has already ruled on the trade, apply that ruling
-within its scope. A new technical objection can deserve discussion.
+Design now names authority, participation, visibility and discretion.
+Explain the criteria and let the owner question them. Develop the best
+realistic version of a proposal from either side. The measurement
+dialogue and the questions for examining a proposal show how to bring
+consequences into the conversation before asking the owner to choose.
+Prefer ordinary discussion in small groups. Question numbers make
+responses easier to follow without forcing a choice from a menu.
 
-Use numbered questions in ordinary conversation and leave room for
-an answer outside the choices. A form can collect a practical detail
-such as which checkout to examine. Even a well explained menu can
-close off a correction like the one about inactivity.
+The owner added that numbers in the working document help recover
+the exact context in the transcript. Group related numbers by subject
+where useful. A reference can lead to a correction or qualification.
+It carries no authority by itself and warrants no prescribed syntax
+or special review. The exchange following Q1116 also explains why
+iterating on a live result and handing off a settled design for
+autonomous implementation both matter. Follow this into
+[planning](planning.md).
+
+The [independent reading of the revised exchange](material/design/participation.md)
+caught a missing action for reserved decisions. We restored the request
+for a ruling or delegation and distinguished it from developing an open
+proposal. The example now tests the meaning of zero on the plot too.
+Where numbers repeat across sessions, a conversation name can help.
+We also added a way to notice drift during sustained iteration.
 
 ## 2. Can a useful concept change a technical design?
 
@@ -252,10 +262,11 @@ At 0f0fe26db, crates/methodology/src/guidance/design.txt still demands
 an argued exchange, equal development of proposals and evidence. It
 also requires an elaborate classification, search and thread closure.
 Someone could comply visibly with all three while doing little to improve
-either proposal. Today's *Design with the owner* improves on both in
+either proposal. Before Q1112, *Design with the owner* improved on both in
 architecture, authority, identifying valuable knowledge and reading a
-partial answer. It offers strong questions but much less help in
-conducting the next two turns of an actual disagreement.
+partial answer. It offered strong questions but much less help in
+conducting the next two turns of an actual disagreement. The dialogue
+and comparison above address that gap.
 
 | When the discussion falters | What to recover | What can go |
 | --- | --- | --- |

@@ -54,6 +54,24 @@ uncertainty would change the decision.
 
 ### Decide which choices to discuss `##fork-choice-in-weak-form`
 
+#### How can approval leave the owner out?
+
+While redesigning reviewer instructions here, the agent offered four
+short choices. The owner accepted all four and immediately pointed out
+that no discussion had taken place. The answers expressed preferences.
+They gave the owner little chance to examine the assumptions, change
+the comparison or discover what the design would mean in use.
+
+Distinguish authority, participation, visibility and discretion. An
+owner can delegate authority and still value understanding the design
+through working on it. A later account makes a decision visible but
+cannot restore that opportunity. Requiring a ruling on routine details
+would consume the time that makes participation in consequential
+choices possible. See `goal@owner-participation-in-design` and
+`goal@extensive-agent-assistance`.
+
+#### Which part of the choice belongs to the owner?
+
 Distinguish a fact the agent can investigate, a choice the owner
 reserved and an opportunity for participation. Reviewers in thaum
 found a question that asked the owner to choose between a behaviour
@@ -71,6 +89,36 @@ a new ruling where the owner's intent or a reservation is at stake.
 Timing alone changes neither discretion nor authority.
 
 ### Let the investigation determine how many alternatives to consider `##structure-the-flow`
+
+#### Give proposals the same opportunity to improve
+
+The owner might bring an observation and a tentative solution while
+the agent has already explored several refinements of its own proposal.
+Comparing those versions directly rewards the attention given to one
+side. Develop a workable version of each, including adaptations that
+would answer objections. Treat an explicit ruling as a decision within
+its scope. Agreement needs no invented disagreement.
+
+Discuss the criteria as well as the solutions. For example, asking
+which procedure ensures every review step happened would have hidden
+a better question for this project. Which important aspects of the
+work have independent readers actually examined? Changing the criterion
+changed the design of the method.
+
+A technical observation can change the comparison. A preference can
+change what the owner wants even when the comparison still holds.
+Explain which happened so a later reader knows what could reopen the
+choice. The dialogue in Design shows how explaining a proposal can
+also prompt the owner to supply knowledge neither participant realised
+was relevant.
+
+#### Keep the exchange open
+
+A menu makes a practical selection easy. Used for substantive choices
+it can suggest that the useful answers are already known. Prefer
+ordinary conversation and bring a few related questions together
+with their reasoning. Follow an answer that changes the problem even
+when this makes the remaining questions obsolete.
 
 Test even the claim that there is no plausible rival. An alternatives quota rewards
 inventing weak options and makes the chosen shape look better without testing it.
