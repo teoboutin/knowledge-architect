@@ -269,6 +269,10 @@ For example, show how a test can repeat the error in the calculation
 it checks. Someone looking for an independent comparison for a numerical
 result now has a reason to consult [test oracles](handbook:references/oracles.md).
 
+Around 30 KB of published text, look for a useful split. A project
+addition can push a chapter past a tool's limit. The limit varies
+with the tool and the text, so treat size as a prompt to investigate.
+
 Try opening the assembled chapter through the tools readers use.
 Check for missing ranges, including in the middle. If a normal read
 loses part of it, look for a distinct question readers can pursue

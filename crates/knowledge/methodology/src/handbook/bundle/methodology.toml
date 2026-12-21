@@ -55,6 +55,21 @@ description = "Design representations, pure operations, effects and consumer int
 source = "architecture.md"
 
 [[reference]]
+id = "knowledge/grounding"
+description = "Use when documenting evidence, organising a survey or relying on another finding with limits."
+source = "grounding.md"
+
+[[reference]]
+id = "knowledge/design-examples"
+description = "Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent."
+source = "design-examples.md"
+
+[[reference]]
+id = "knowledge/organisation"
+description = "Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations."
+source = "organisation.md"
+
+[[reference]]
 id = "oracles"
 description = "Choose comparisons, test the checks and investigate surviving mutations"
 source = "oracles.md"

@@ -150,6 +150,11 @@ Reuse complete, current methods already in context as you switch
 activities. If you have only part of a method or its instructions
 have changed, read it again before continuing that work.
 
+Prefer a direct file reader when available. Check the returned range
+and any truncation notices. Some tools show both ends and omit the
+middle. If you get a preview or a partial result, read the missing
+ranges before relying on the chapter.
+
 After context compaction, identify the activities you are continuing.
 Restore the applicable methods unless their full text is still present.
 A summary may preserve a decision while omitting the conditions under

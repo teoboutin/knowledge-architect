@@ -649,6 +649,16 @@ full but Claude Bash returned a preview. See
 `grounding@methodology@handbook-file-reads`. Leave margin for project
 additions where practical. The earlier size estimate is no target.
 
+Q1041–1043. Use 30 KB as a prompt to examine the published chapter.
+The introduction advises direct reads and recovery of missing ranges.
+The first split keeps the tables and the load comparison example in
+recording. Follow knowledge/grounding to give findings an address,
+knowledge/design-examples to compare the two Git explanations and
+knowledge/organisation for competing ways of dividing an account,
+shared premises and introductions. Keep the concrete steps for an
+ordinary citation and incidental issue in the method. Check whether
+readers recognise these occasions as we use the new arrangement.
+
 #### A citation can keep its destination and lose its authority
 
 In “Adopt the revised foundations and reconnect dependent decisions”,

@@ -333,6 +333,9 @@
 
 #### knowledge-architect-methodology
 
+- patch: Recording points to worked references on grounding,
+  design examples and organising subjects. The introduction explains
+  how to recognise an incomplete read.
 - patch: Authoring distinguishes what readers need to recognise,
   what a method should teach directly and when to offer a reference.
 - patch: Recording opens with the responsibilities of authors,

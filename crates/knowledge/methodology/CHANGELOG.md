@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: Recording points to worked references on grounding,
+  design examples and organising subjects. The introduction explains
+  how to recognise an incomplete read.
+
 - New features, minor: Reference ids can group handbook pages in
   subdirectories, including project references.
 - Workflow, patch: Authoring distinguishes what readers need to recognise,

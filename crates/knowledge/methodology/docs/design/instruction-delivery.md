@@ -74,7 +74,12 @@ qualification that makes an instruction safe to apply. Even the last
 line can survive a cut in the middle. The examples in
 `grounding@methodology@handbook-file-reads` depend on the tool,
 edition and text. A single size rule would both reject readable
-chapters and give false confidence about others.
+chapters and give false confidence about others. Use 30 KB of published
+text as an occasion to look for a useful split. At that size even a
+single chapter approaches the observed Claude Bash preview threshold,
+although it can still fit comfortably in a direct read. Teach readers
+to check the ranges they received and recover missing text. This also
+covers additions an author of a shared method could never anticipate.
 
 Keep the occasion visible before the reader needs to choose a method.
 Teach enough in the method to handle an ordinary case, including a

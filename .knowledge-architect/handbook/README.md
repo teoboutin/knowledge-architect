@@ -17,6 +17,9 @@
 - [audit](references/audit.md) — Examine existing knowledge and recurring problems across changes
 - [foundations](references/foundations.md) — Establish or reconsider goals, principles and operating assumptions
 - [handbook](references/handbook.md) — Use when deciding what a newcomer needs in AGENTS.md, editing handbook sources, configuring additions or publishing an edition.
+- [knowledge/design-examples](references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
+- [knowledge/grounding](references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.
+- [knowledge/organisation](references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
 - [oracles](references/oracles.md) — Choose comparisons, test the checks and investigate surviving mutations
 - [prose](references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
 - [retrospective](references/retrospective.md) — Learn from real work and assess earlier reports
