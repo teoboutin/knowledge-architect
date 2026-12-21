@@ -201,6 +201,35 @@ session's introduction. A direction to read a method before editing
 code can otherwise sound like permission to undertake the edit.
 A worker's assignment still determines what the worker may change.
 
+### How can one task improve the next? `##improvement-opportunities`
+
+#### A successful task can hide the cost of repeating it
+
+A contributor moving documentation may work out how to update
+citations without altering quoted material. The result can be correct
+while the next contributor still has to discover the same traps.
+Instructions about maintaining a tool in Implementation miss readers
+who can complete the migration entirely as a documentation edit.
+
+Success can also depend on a technique nobody else knows to try.
+Waiting for someone to report a problem misses that opportunity.
+Ask the main session to identify improvements across activities while
+it can still explain what made a difference.
+
+#### How far should the contributor take the idea?
+
+Give the main session a way to recognise repeated work, missing
+knowledge and useful techniques in the shared introduction. Leave
+the comparison of maintenance costs and reuse to Implementation.
+A retrospective can explore why a method helped or hindered the work.
+
+The contributor can raise an opportunity without deciding its priority,
+building a tool or writing a retrospective. Otherwise a responsibility
+to learn from experience can expand every assignment or produce a
+report even when the work revealed nothing worth pursuing.
+See `design@methodology@incidental-repairs` when a discovery also
+calls the current result into question.
+
 ### Let the investigation determine how many alternatives to consider `##structure-the-flow`
 
 #### Give proposals the same opportunity to improve

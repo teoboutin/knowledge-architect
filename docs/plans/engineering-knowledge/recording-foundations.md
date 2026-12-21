@@ -637,7 +637,11 @@ recreate the same script and repeat the same mistakes. This is one
 instance of a wider question about noticing opportunities during any
 activity.
 
-Discuss a cue in the shared introduction beside incidental discoveries.
+### Identify opportunities for improvement · Q1290
+
+Make this an active responsibility in the shared introduction.
+A contributor who waits to notice a problem can miss an opportunity
+even after repeated effort. See `design@methodology@improvement-opportunities`.
 Keep the choice of whether to maintain a tool in Implementation. When
 revisiting retrospective, distinguish recognising something worth
 improving during work from examining a pattern across experiences.

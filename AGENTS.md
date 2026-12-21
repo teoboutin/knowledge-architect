@@ -189,6 +189,25 @@ If a worthwhile discovery remains unresolved, [record it](.knowledge-architect/h
 where someone can pursue it. An observation issue can preserve what
 you found while the cause and remedy are still open.
 
+## What would help the next contributor?
+
+Look back at how you reached the result. What would someone doing
+similar work have to figure out all over again? What helped you
+catch a mistake or find a better approach?
+
+- If you devised a script or a sequence of commands, consider whether
+  a [maintained tool](.knowledge-architect/handbook/methods/implement.md#will-someone-have-to-devise-this-operation-again)
+  would spare others the same work or prevent a recurring mistake.
+- If you reconstructed a missing explanation, ask where the next
+  reader would have looked for it.
+- If a method got in the way or a technique worked particularly well,
+  a [retrospective](.knowledge-architect/handbook/references/retrospective.md) can help
+  explain which circumstances made the difference.
+
+Raise worthwhile opportunities with the owner or preserve them for
+[later consideration](.knowledge-architect/handbook/methods/record.md#track-unfinished-work).
+Decide separately whether to pursue one in this assignment.
+
 ## Before editing
 
 Keep the principal checkout available for other sessions. Each task
@@ -233,6 +252,8 @@ the work. One reading can cover several choices.
   that nothing needs discussion.
 - Preserve what future contributors will need to understand, use or
   reconsider the work.
+- Identify opportunities for improvement as you work. Ask what
+  would make similar work easier or more reliable next time.
 - Verify the result against its intended use. Choose checks that can
   expose the failures that matter here.
 - Before integrating each contribution, ensure independent review covers
