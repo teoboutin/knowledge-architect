@@ -17,6 +17,12 @@ limits are in `design@knowledge@validity-for-exploration`.
 - `design@query@register-partitions` describes local checks of the
   selected hierarchies. Exercise a broken register in an unselected
   component and verify refusal before any worker starts.
+- `design@query@selection-by-tag` refuses a broken register within the
+  requested scope alone.
+
+`klarch show 'register@*@design' --tag implementation-gap` lists the
+passages describing what callers get meanwhile. Narrow or retire each
+as the behaviour changes.
 
 ## Work on a separate branch
 

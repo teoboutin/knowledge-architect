@@ -98,8 +98,11 @@ entry the expected README is the place to supply a missing title.
 Keep missing metadata distinguishable from a value supplied by an
 author. See `design@model@index-rows-from-walked-entries`.
 
-The current inventory offers some of this help during repairs.
-Keep the observations available to diagnostics when applying
+### Opening a register still doubles as a repair aid `tag:implementation-gap`
+
+Today the inventory answers over a broken record and marks the entries
+it cannot name. The agreed direction is to leave this help to diagnostics.
+Keep the observations available to them when applying
 `principle@validate-before-exploration` to register lookup.
 
 ### How much to open
@@ -138,7 +141,7 @@ A subject can also cite the same target in a comparison. Account
 for the declaration at its exact site and keep the other references
 available.
 
-### Current limitations on broken records
+### A lookup still answers over a broken record `tag:implementation-gap`
 
 If a broken hierarchy prevents collecting declarations, the current
 subject lookup reports the limitation and lists the citation sites it
@@ -193,7 +196,10 @@ needs both the tripwire and the decisions it guards to judge whether it still se
 inventory supplies the guarded references with locations and marks missing or unresolved guards
 explicitly. Dropping such rows would hide candidates for retirement.
 
-A structural check alone falls short of
+### The inventory accepts a relation to a missing subject `tag:implementation-gap`
+
+Today the inventory needs only a sound structure, so it proceeds when
+a declared premise is missing. This falls short of
 `principle@validate-before-exploration`. A missing target should
 reach the contributor repairing the record before the inventory
 becomes a worker assignment. See

@@ -24,17 +24,23 @@ that component. Inspect the observed subjects before relying on
 their identities. Otherwise a missing slug silently shrinks the assigned
 scope. Return the repair to the dispatcher before launching workers.
 A duplicate elsewhere matters if it makes a selected reference ambiguous.
-The current selection can still proceed when an unselected
-component has a broken hierarchy. This falls short of
-`principle@validate-before-exploration`. The dispatcher can otherwise
-give a worker an apparently reliable selection with no way to detect
-an omitted source.
 
 Expose the same partitioning without a worker. Someone exploring a large
 record can examine the proposed selection and decide what to read or
 delegate. A relevant fact may have no incoming citation and a citation
 may give only background. Neither the scope nor the reading obligation
 can be inferred reliably from a fixed number of citation hops.
+
+### A partition ignores damage outside the selection `tag:implementation-gap`
+
+- `relies-on` `principle@validate-before-exploration`
+  The whole record should be sound before anyone divides it.
+
+Today a selection proceeds when another component has a broken hierarchy
+or a source is unreadable. A premise that cannot be found appears as
+unavailable in the bodies alone. The dispatcher can give a worker
+an apparently reliable selection with no way to detect an omitted
+source. Run the checker before dispatching.
 
 ### When several explanations use the same finding
 
@@ -111,3 +117,10 @@ A subject whose heading has two markers cannot be classified. Leaving
 it out would give a shorter list that looks complete. Report every
 selected register that needs repair, as a partition does, and answer
 nothing.
+
+### A tag selection ignores damage elsewhere `tag:implementation-gap`
+
+A broken register outside the requested scope goes unmentioned today,
+and so does an unreadable source of another kind. The matching headings
+are still right for the registers examined. With `--bodies` a premise
+from a broken register appears as unavailable.
