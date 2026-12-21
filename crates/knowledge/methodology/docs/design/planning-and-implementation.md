@@ -104,6 +104,47 @@ their target in a history edit. A separate retirement after review
 avoids that dependency. Check for unresolved commitments, reasons
 and observations that would otherwise leave with the plan.
 
+### What can disappear with a plan? `##retiring-plans`
+
+#### The proposal can outlive the evidence against it
+
+Two ventus retrospectives (protocol slice 1, December 1, 2026, W4
+and backend protocol slice 3, December 4, 2026, W3) reported that
+contributors followed
+instructions prepared during planning and recorded behaviour that
+the work had yet to deliver. Review caught both cases before merge.
+A list of entries to produce can make agreement on an intention
+look like evidence of implementation.
+
+Preserve useful knowledge as it emerges. At retirement compare what
+was settled, what the work established and what remains open with
+the accounts people will use afterwards. This also covers a survey
+that rules out the proposed work. Losing its grounds could lead a
+future contributor to repeat the investigation. The plan can
+explain the change of direction without editing old proposals to
+look as though everyone knew the answer from the start. The
+maintained design needs the reasons that still justify the solution.
+When the direction changes, the occasion for removing a temporary
+mechanism may never come. Reassess its purpose while the people
+retiring the plan can still explain why it exists.
+
+#### A repaired citation can conceal an invalid premise
+
+Earlier execution instructions opened a question for each plan citing
+one that retired. The owner had observed plans invalidating each
+other when designed in advance. The risk extends to any explanation
+or priority that assumes the promised result. A working link to a
+narrower capability can even make that assumption more convincing.
+
+Examine what the dependent work needs and compare it with the
+outcome, including when another undertaking superseded the plan.
+The old issue rule also protected the owner from having to redesign
+one plan whenever another landed. Correcting a false premise can
+leave the replacement decision open for the people responsible for
+that work. Opening a separate issue helps
+when a consequential question remains, while routine issue creation
+would leave someone else to rediscover an answer already in hand.
+
 ### What can a contributor trust at handoff? `##plan-handoff`
 
 #### A plan can be faithful and usable yet lead to a mistake
