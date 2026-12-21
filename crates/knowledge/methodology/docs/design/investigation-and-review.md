@@ -452,6 +452,28 @@ state any limits on what can be checked. Routine gates belong with
 the implementer. Reviewers choose focused experiments. An expensive
 workspace run or paid delegation needs justification and authority.
 
+#### When can scrutiny still change the direction?
+
+The owner observed that prescribing review at integration encouraged
+treating it as the only occasion for scrutiny. Wanting earlier feedback
+then encouraged separately mergeable slices, sometimes with little
+justification for their order. This experience suggests a risk when
+teaching other projects how to plan. It does not establish how often
+it occurs elsewhere.
+
+If review waits until integration, a poor premise may already have
+shaped the whole implementation. Point to review during design so
+a contributor without a plan can recognise the opportunity.
+A reviewer can already challenge the model of the
+data while the first caller is taking shape.
+
+Teach dispatchers to identify a consequential choice, the evidence
+a reader would need to challenge it and when the answer could still
+change the work. Leave timing to the circumstances. An early reading
+can examine a premise without assessing the resulting implementation.
+Before integration, check coverage of the actual result and interactions
+that no intermediate reader could see.
+
 #### How can a reviewer get beyond initial agreement?
 
 An author and a reviewer can share a blind spot even if they work
@@ -494,12 +516,28 @@ ceased to shed light on a consequential risk.
 | Correctness | Tests cover the documented path. | Find another writer, earlier refusal or adjacent fault. Check wider coverage before attributing a gap to the suite. |
 | Knowledge | Every edited statement is accurate. | Make the next decision from an untouched consumer of a changed premise. Recover the need behind a surprising removal. |
 | Instructions | The source states the right responsibility. | Reconstruct the actual delivery. Try the next choice with only the information available at that point. |
+| Fitness | The proposal handles every use the author named. | Walk a real use and seek an omitted commitment independently of the author's selection. |
+| Architecture | A split makes each unit easier to describe. | Trace a shared invariant across the proposed boundary and ask what a maintainer must now understand together. |
+| Specification | Implementation and project interpretation agree. | Derive the permitted outcomes directly from the applicable source first. |
 
 A second path can defeat both a code claim and its tests. Keep these
 techniques together in correctness review. A knowledge reviewer can
 also discover a false code claim while pursuing a different question.
 Neither needs to drop a consequential lead because the other could
 pursue it.
+
+Fitness needs both the intended use and the existing record. A proposal
+can overlook a constraint missing from its own brief. Treating every
+departure as a defect would give precedent authority even when its
+premises no longer hold. Recover the problem behind the old choice
+and compare how each solution serves it. Leave changes to goals to
+the owner.
+
+Architectural advice is easy to justify with hypothetical requirements.
+Ground a change experiment in actual variation, project direction or
+history. Look for both needless coupling and the cost of scattering one
+responsibility. A better direction may warrant an opportunity issue even
+when undertaking it now would disrupt unrelated work.
 
 Choosing a technique and assigning another person are separate
 decisions. Split the work when one reader needs information the other
@@ -531,6 +569,15 @@ without giving away the solution. Readers can also choose this technique
 within their assignment while the opportunity remains.
 A reader who already knows the answer
 can still test it, but cannot demonstrate unaided discovery.
+
+A project can claim conformance to a standard or fidelity to a
+scientific algorithm. Establish the claimed relationship first so
+the reader knows which part of the source applies. Derive expectations
+before reading the project's detailed interpretation, then account for
+authorised departures. This comparison can expose a mistranslation.
+It cannot establish the mathematical soundness of the source itself.
+That question calls for relevant expertise and a separate assessment
+which a project can teach in its own reviewer role.
 
 ### What should an independent reviewer know at the start? `##independent-judgement`
 

@@ -1,10 +1,29 @@
 # Obtain independent scrutiny
 
-Ask what a reader with a different starting point could catch. The
-implementer should run normal checks first. Give reviewers the freedom
-to inspect files, history, tests and relevant evidence, try examples
-and challenge the author's interpretation. A reviewer can investigate
+Ask what a reader with a different starting point could catch. Give
+reviewers the freedom to inspect files, history, tests and relevant
+evidence, try examples and challenge the author's interpretation.
+A reviewer can investigate
 a suspected weakness in a test without repeating the routine gate run.
+
+## When could an independent reading change the work?
+
+Ask which choice would be expensive to reconsider later. Seek scrutiny
+when a reader has enough to challenge it and the answer can still
+shape what follows.
+
+For example, before building several importers on one representation,
+ask a reader to try describing the measurements users need to preserve.
+After the first importer works, another reader can test whether that
+representation actually makes verification easier. Both examinations
+can happen on the same branch. Neither requires a separately mergeable
+contribution.
+
+For implementation review, run the applicable checks first. If asking
+about an unfinished design or experiment, explain what can already be
+judged and which conclusions must wait. Before integration, check that
+independent review covers the resulting contribution, including how
+the pieces work together. See [Contribute](../methods/contribute.md).
 
 ## Choose useful perspectives
 
@@ -35,8 +54,13 @@ combine or separate responsibilities.
 - For a substantial plan, let a [cold reader](../roles/cold.md)
   try to act on it without the discussion while a transcript reader
   checks what the plan preserved.
-- For a specification, ask a [specification-first reader](../roles/specification.md)
-  to derive expected cases before seeing the implementation.
+- When the project claims to implement a specification or technical
+  description, give a [specification-first reader](../roles/specification.md)
+  the source, version and scope of the claim. Where possible, leave
+  the project's detailed interpretation for comparison after the
+  reader derives expectations. For the mathematical soundness of a
+  method itself, seek a separate scientific assessment from a qualified
+  reader in the project.
 - For a large refactor, split difficult technical questions, examine
   interactions across boundaries and give the knowledge and the owner
   conversation independent attention. For accumulated problems beyond

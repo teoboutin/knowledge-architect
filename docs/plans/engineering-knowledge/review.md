@@ -484,6 +484,25 @@ explanation of the reviewer's purpose. That establishes a mechanism
 for losing context. It cannot tell us how often reviewers then
 misunderstood their assignment.
 
+### Q1100–1104 · Challenge the direction while it can change
+
+Fitness examines an intended use and seeks commitments the author
+could have missed. Evaluate departures against the problems the
+previous choices addressed. Architecture follows an operation and
+tries changes grounded in likely work. Keep worthwhile improvements
+visible as potential opportunity issues even when they can wait.
+
+Specification-first review extends to technical descriptions and
+scientific papers. Establish what the project claims to implement,
+derive expectations independently, then examine interpretations and
+departures. A project may want a local scientific reviewer to challenge
+the mathematics itself. Agreement with the paper cannot answer that
+question.
+
+Explain in Review how to choose a moment when independent judgement
+can still change the result. Return to the interaction with mergeable
+steps and intermediate code in [planning](planning.md).
+
 Leave recurring project-wide audits to the audit reference. The design
 record, tripwire and workflow auditors examined accumulated material
 beyond one contribution. A reviewer can flag a recurring problem without
@@ -629,3 +648,11 @@ reasons for offering techniques selectively, shipping a role beyond
 this project and separating readers when useful. A reviewer can choose
 independent derivation within the assignment while the opportunity
 remains. The dispatcher can protect it before sending the brief.
+
+The [review of the three roles](material/review/design-challenges.md)
+found that the timing advice could arrive too late for someone designing
+without a plan. Design now points to Review at a consequential choice.
+The dispatcher can supply the scope of a specification without disclosing
+the interpretation. Where they cannot be separated, explain the limits
+of the reading. Retain the general route for specifications alongside
+examples such as published algorithms and local protocols.

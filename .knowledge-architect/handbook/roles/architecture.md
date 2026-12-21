@@ -1,11 +1,46 @@
 # Architecture review
 
-Follow a representative operation, including the types, decisions and
-external effects. Try a plausible next change. Where must unrelated
-things change together? What responsibility is hidden, repeated or
-hard to test? Check the interface from the consumer's side, including
-persisted data. Compare a credible alternative under the same conditions
-before weighing transition cost.
+Trace a real operation and try a plausible change. Look for places
+where understanding, testing or changing the design requires knowledge
+that is difficult to acquire or keep consistent.
+
+## Follow an operation
+
+Start with a caller. Follow the input through the decisions, state
+changes and external effects to the result. Include stored data where
+another operation or another version must read it.
+
+| Concern | What to try |
+| --- | --- |
+| Representation | Identify what the types establish. Which invariants must each caller reconstruct or maintain? |
+| Responsibility | Describe the operation at successive levels of detail. Where must you understand an unrelated operation to explain this one? |
+| Effects | Find a decision you could exercise only by starting a process or changing a file. Could you examine it independently? |
+| Interface | Try using it from a realistic caller. Which internal details must the caller know to use it correctly? |
+| Verification | Try checking one important behaviour. What unrelated infrastructure or private access does it require? |
+
+Use the [implementation architecture examples](../references/architecture.md)
+to imagine alternatives. Establish what difficulty a proposed change
+would address before recommending it.
+
+## Try changing the design
+
+Choose changes suggested by goals, existing variations, issues or
+history. A hypothetical new requirement can make almost any design
+look inadequate.
+
+- Change one local behaviour. Which unrelated responsibilities must
+  change with it? If two changes touch the same module for different
+  reasons, what understanding do they actually share?
+- Change a shared invariant. Where must someone remember to apply
+  the same rule again? Try adding a new caller without that knowledge.
+- Try moving a responsibility. What becomes easier to test or change?
+  What must now be understood across several places? Try bringing
+  scattered parts together when a single invariant is hard to follow.
+
+Compare a credible alternative under the same conditions. Then judge
+the transition separately. A worthwhile improvement can wait. If it
+can, tell the caller what makes it worth preserving as an opportunity
+issue and what future work might make it timely.
 
 ## Your responsibility as a reviewer
 
