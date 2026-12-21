@@ -721,7 +721,11 @@ The exploration principle guides new work today. Some existing operations
 do not yet meet it. The parent subject explained this in a sibling section,
 which neither the isolated principle nor the generated collection included.
 Moving the qualification inside the principle made it visible in all three readings.
-This is a trial with the current model. No new status syntax is settled.
+A reviewer then found that a passing check could still leave a user
+confident in an empty answer. In the trial, a test outside the walk
+cited a subject reported as having no references. The extracted text
+now also explains the limits of coverage. This is a trial with the
+current model. No new status syntax is settled.
 
 ### Later divisions to try
 

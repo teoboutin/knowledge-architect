@@ -358,10 +358,13 @@ checker and inspect the files directly while the record is broken.
 
 #### What can callers rely on today?
 
-Apply this principle when changing existing tools too. Some lookups
-and partitions still operate on incomplete inputs. Until
-`issue@knowledge@validate-record-for-exploration` is resolved, check
-the record before relying on those operations for a complete answer.
+Some lookups and partitions still operate on incomplete inputs.
+See `issue@knowledge@validate-record-for-exploration`. Run the checker
+first to detect problems those operations can miss.
+
+Even after a pass, an empty result cannot establish that nothing depends
+on a subject. Before removing it, examine what the lookup covers. Search
+relevant excluded sources directly and consider uses nobody declared.
 
 ### Define simple conventions for the knowledge tools must recognise `principle@conventions-for-modelled-knowledge`
 

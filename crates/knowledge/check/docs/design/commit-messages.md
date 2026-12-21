@@ -227,10 +227,12 @@ revision. Projects choose whether to enable the check.
 
 A reviewer can follow a citation to a branch commit and find exactly
 the evidence the author intended. That successful lookup gives no warning
-that integration will replace the commit. Git can identify which commits
-belong to the branch while those identities are still available. Run
-the check before integration. A reader starting with a fresh clone
-afterwards may have no way to recover the original evidence.
+that integration will replace the commit. This is a case of
+`goal@documentation-stays-consistent` where we can predict the loss of
+support for a claim before it occurs. Git can identify which commits
+belong to the branch while those identities are still available.
+A reader starting with a fresh clone afterwards may have no way to
+recover the original evidence.
 
 The check lives in `commits` because it already holds every input: the judged commits, each
 message byte for byte, and each commit's tree assembled into a model. A gate of its own would

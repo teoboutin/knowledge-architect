@@ -145,7 +145,7 @@ it, not whether it is right. The agentic-workflow axis adopted it as the session
 drafts, read after the run, and the design-record axis as its samples of refuted and of conforming
 drafts; it stays open for every axis that has not adopted it.
 
-## Why it matters
+## Why this still matters today
 
 A review can follow a change beyond its diff. It still needs a reason
 to look there. Two untouched explanations can disagree for months
@@ -153,11 +153,15 @@ without either appearing relevant to a contribution. An issue may also
 remain open long after changes elsewhere have resolved it.
 
 An audit can start from the relationship in question, independently of
-recent edits. The earlier proposals below describe a workflow that used
-separate review axes. Reconsider which discrepancies still need a search
-of their own when redesigning the audit.
+recent edits. The earlier proposals above describe audit
+axes. Reconsider which discrepancies still need a search of their own
+when redesigning the audit.
 
-## Possible resolution
+## Earlier ideas for resolution
+
+One proposal was to reuse the design record audit's inventory for
+self-consistency checks. If both questions need the same selection,
+preparing it once could still save work.
 
 For each axis above, a design discussion under skill “knowledge-architect-design”, the axis on
 whether the goals are met taken up on the owner's word, that decides
