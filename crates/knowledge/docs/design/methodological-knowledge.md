@@ -95,7 +95,7 @@ whether the investigation method alone made that choice clear.
 | What should a contributor recognise and do when that problem arises? | The shared instructions readers encounter on that occasion |
 | What further judgement must someone exercise when developing knowledge-architect? | A local principle if that judgement recurs across choices here |
 
-#### Look for the additional local choice `principle:additional-local-choice`
+#### Distinguish local guidance from what our shared methods should teach `principle:additional-local-choice`
 
 Imagine a contributor who follows our shipped methodology perfectly.
 What further guidance would change how they design knowledge-architect?

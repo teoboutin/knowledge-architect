@@ -100,7 +100,17 @@ agent's reasoning, reject its proposals, change priorities, forget a
 constraint or end a discussion without warning. An owner can also decide
 that a question is no longer worth pursuing.
 
-This lets us rely on ordinary discussion to clarify intent and correct
+We also expect agents to pursue the work in good faith. We can
+give reviewers the instructions from the revision under review.
+They can still misunderstand a brief or overlook a defect. We need
+independent judgement and safeguards against accidental interference.
+
+The owner recalls early methods accumulating instructions about
+how to proceed if an owner refused or changed direction. Designing
+for an adversarial owner drew attention away from understanding
+what the owner wanted.
+
+Good faith lets us rely on ordinary discussion to clarify intent and correct
 misunderstandings. It leaves no basis for treating silence as agreement
 or assuming that an owner catches every mistake.
 

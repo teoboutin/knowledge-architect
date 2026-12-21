@@ -124,4 +124,6 @@ Use `{{command}}` for project tools. Check the setup reference if the
 build is unavailable.
 
 Paid worker launches and irreversible actions need appropriate authority.
-Permission to run tools alone grants no authority over project direction.
+Access to a tool alone grants no authority to act. Check the
+request and standing instructions to establish which decisions
+and actions the project has entrusted to you.

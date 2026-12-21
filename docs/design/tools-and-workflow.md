@@ -116,6 +116,10 @@ their inputs, scope and the meaning of the answer. Where these agree,
 share the logic that determines it. Independent implementations can
 drift each time one gains support for another case.
 
+An independent check needs a different basis for its answer. An
+oracle that repeats the production computation can reproduce the
+same error and leave it undetected.
+
 Where the questions differ, identify the facts both callers need.
 A checker and an exploration tool should agree on which declarations
 they found in the same tree. A missing identity can warrant a finding
@@ -255,7 +259,9 @@ someone can still move a direct edit into the sources.
 Validate the destination and inputs before writing. Recheck mutable
 facts where a stale observation could cause loss. If ownership or the
 scope of replacement is unclear, preserve the material and surface
-the uncertainty. Respect decisions reserved to the owner.
+the uncertainty. Only the owner can authorise irreversible loss of
+project work. Check what the owner has already authorised before
+asking again.
 
 A verified slot can be reset after release. Its holder agreed to give
 up the checkout contents. That agreement says nothing about a similar
@@ -268,6 +274,10 @@ project's own content outside the intended edit. If it would overwrite
 or remove that content, it refuses before its first write or keeps what
 stands and reports it. See
 `design@knowledge-architect@shipped-tool-operating-condition-is-an-ask`.
+
+An untracked file can hold the only copy of someone's work. An ignore
+rule changes what Git lists. It gives a tool no permission to discard
+the file. Look for an agreement covering that particular destination.
 
 Three cases call for different evidence.
 
@@ -364,8 +374,10 @@ Our development workflow relies on Git to identify revisions, compare
 changes, provide independent checkouts and recover earlier material.
 A project without Git would need other means of supplying those capabilities.
 
-If we take on such a project, revisit the parts of planning, review,
-worker isolation and historical investigation that use those facilities.
+File discovery also depends on Git. The checker needs to know which
+files the project tracks even when an ignore rule matches them.
+If we take on a project without Git, revisit that selection alongside
+planning, review, worker isolation and historical investigation.
 An independently useful tool can have narrower requirements.
 
 #### The ordinary development history is linear `assumption:linear-development-history`
@@ -610,6 +622,12 @@ encounter them now?
 If a step can disappear, keep the benefit of the simplification.
 Where a judgement remains, make the occasion to exercise it clear
 and give the agent access to the relevant evidence at that point.
+
+Before adding a gate, refusal or mandatory step, identify what
+would go wrong if the operation remained available without it. Could
+the tool expose the risk when it arises and leave the choice open?
+Demand stronger reasons as the recurring cost grows or the requirement
+rules out more legitimate uses.
 
 When a precaution applies rarely, ask which tool first knows enough
 to recognise the situation. Can it explain the risk and how to proceed
