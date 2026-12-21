@@ -5,12 +5,12 @@ and what its policy allows a name to be used for. Each is read again at the sour
 numbers are those of the source at the revision named, and are the claim: a reader re-reads them
 there before relying on them.
 
+Read in the repository rust-lang/crates.io, at the commit 07a026ab6cb3 of its main branch, on
+2026-11-12.
+
 ## When a publication may be throttled `subject:publish-limits`
 
 ### The rate limits, read in crates.io's source
-
-Read in the repository rust-lang/crates.io, at the commit 07a026ab6cb3 of its main branch, on
-2026-11-12.
 
 - **A new crate, one whose name crates.io does not hold yet: a burst of 5, then 1 every 10
   minutes.** In `path@elsewhere@crates.io/src/rate_limiter.rs`, `default_burst` holds
@@ -47,7 +47,7 @@ Read in the repository rust-lang/crates.io, at the commit 07a026ab6cb3 of its ma
 
 ### How a version and a crate leave crates.io
 
-The same repository and commit. No handler of `path@elsewhere@crates.io/src/controllers/version/`
+No handler of `path@elsewhere@crates.io/src/controllers/version/`
 deletes a version: `yank.rs` yanks one, and the others read or update it. A whole crate is deleted
 by its owner, per the doc comment of `path@elsewhere@crates.io/src/controllers/krate/delete.rs`:
 "only if the crate has been published for less than 72 hours, or if the crate has a single owner,
@@ -58,8 +58,8 @@ upon by any other crate on crates.io."
 
 ### The usage policy on a crate's name
 
-Read in `path@elsewhere@crates.io/svelte/src/routes/policies/+page.svelte` of the same repository,
-at the same commit, the source of https://crates.io/policies.
+Read in `path@elsewhere@crates.io/svelte/src/routes/policies/+page.svelte` in this revision,
+the source of https://crates.io/policies.
 
 - **Names are first come, first served.** "crates.io has a first-come, first-serve policy on crate
   names."

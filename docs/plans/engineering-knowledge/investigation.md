@@ -587,9 +587,19 @@ Grounding uses this reader. Design still awaits the switch. The CLI README has a
 
 Our eight populated grounding registers now have maps and 40 subjects
 across the 19 existing documents. An ordered comparison against the
-previous files checked the preservation of the prose. Check the context
-readers receive too, especially when following one of several findings
-from the same survey. Review found that a missing space after the hashes
+previous files checked the initial rearrangement. For every subject,
+both direct lookup and a partition with bodies reproduced the subject
+and its area introduction. Neither comparison could establish that
+the chosen boundaries preserved meaning.
+
+An independent reading exposed two findings referring to the “same”
+revision that only their sibling named. Five uses of several findings
+from one file retained pointers to only one. The review also caught a
+source verification instruction lost during subsequent editing. Restore
+these qualifications where readers enter. Judge migration by following
+an argument from each use as well as comparing the texts.
+
+Review found that a missing space after the hashes
 could hide a subject inside the preceding explanation. The reader now
 flags attempted declarations on those lines. Map openings end before
 navigation, so place shared qualifications before any further heading
@@ -637,6 +647,17 @@ without probe headings under this project's manifest preserved all
 598 sites reported by the strict reader. Wire these sites into the
 migration command when switching design over to the recursive reader.
 
+#### Which reader knows the source of a reliance?
+
+The recursive inspection now records direct claims and diagnoses
+structural mistakes. A test assigns a reliance under an assumption's
+own subsection to the assumption, then the same premise under its
+sibling to the design subject. A grounding subject can name a premise
+in a different register before its target resolves. Individual lookup and partitions with bodies now include the direct
+grounding premises of grounding subjects. Design still uses final
+lists. Switch its sources and the remaining cross-register queries
+when migrating the design homes.
+
 #### Comparing definition sites before switching readers
 
 The recursive reader retains definition sites even when it rejects
@@ -649,6 +670,55 @@ principles about preservation and recovering problems and the assumption
 about prior context ambiguous. The embedded principle about an additional
 local choice already illustrates what would be missed by reading the
 standalone homes alone.
+
+### Recover reasoning from project history during migration
+
+Use the knowledge component and its children as real cases. Ask a
+reviewer to reconstruct the problem and grounds of a bounded set of
+older explanations independently of our proposed rewrite. Compare what
+each account would lead a contributor to preserve, challenge or discard.
+Earlier recording rules could encourage plausible arguments and links
+simply to fill required places. Seek evidence for them before carrying
+them forward. Separate a documented motive, a plausible reconstruction
+and a reason we have today. Leave gaps visible.
+
+**Establish how that revision kept knowledge.** Inspect its tree,
+instructions and examples before judging an apparent absence. Names,
+component boundaries, citation syntax, document shapes and even the
+places people recorded reasons can change. Try searching all paths
+for a distinctive term, inspect both sides of a move and follow the
+earlier vocabulary. A current register inventory cannot establish what
+the project recorded then.
+
+#### First lead from our own history
+
+Searching commit messages for “custom register” found only the recent
+subject implementation. Following “carrier”, `dir = "."` and “directory
+register” led to a7f7f1b39. Its message names a game's design split by
+subject as the motivating case. Try reading it alongside the revision.
+
+```sh
+git show -s --format=%B a7f7f1b39
+git show a7f7f1b39:crates/core/docs/design.md
+```
+
+The account lived under core in a single document. Compare today's
+`design@model@declarable-directory-register` and
+`design@model@home-at-the-carrier-path`. The current account retains
+the game example. Which needs concerned organising explanations, and
+which required each directory to establish a separate citation anchor?
+Try that distinction against the new recursive subject register before
+deciding which mechanisms still earn their cost.
+
+#### What to learn for other projects
+
+As we work, note which leads recovered missing reasons, exposed a
+later correction or failed because the organisation changed. Keep
+examples where the present record already sufficed too. Try the
+techniques beyond migration, for instance when a puzzling check
+blocks a simplification. Give the investigation method cues for when
+to dig deeper. Consider a separate reference for how to do it, using
+the trials to judge what would transfer to adopters such as thaum.
 
 ### Candidate investigator brief
 

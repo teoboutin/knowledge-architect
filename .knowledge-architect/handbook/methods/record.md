@@ -128,6 +128,9 @@ For example, here is a hypothetical trial.
 ```markdown
 # Instruments
 
+We captured the live CSV export from a Model L logger running
+firmware 2.4 at one sample per second during a bench test.
+
 ## How the logger represents a missed sample `subject:missing-samples`
 
 ### Disconnecting the probe
@@ -158,6 +161,33 @@ part of the checked prose.
 Try `cargo klarch show grounding@<component>@missing-samples`.
 Would someone opening that subject alone know the limits of the
 observation? Add any missing qualifications there.
+
+If a finding depends on another finding, say which one. Suppose you
+compare two stations by counting missing samples. The comparison
+depends on how the logger represents a gap. In the comparison subject
+you can write a bullet at the left margin, substituting the component
+anchor in the citation.
+
+```markdown
+- `relies-on` `grounding@<component>@missing-samples`
+  We counted empty fields as missed samples in both live exports.
+```
+
+Keep the marker and citation alone on the first line. An optional
+explanation continues on lines indented by two spaces until a blank
+or unindented line. If you have several reasons for relying on the
+same finding, explain them together.
+
+Open the comparison with `cargo klarch show`. It should bring the
+live-export qualification to your attention. Readers see the titles
+of applicability sections of direct grounding premises. Open the
+evidence itself to judge the limits. An ordinary citation can point
+to a useful comparison without declaring such a dependency.
+
+When splitting a survey, follow a citation to each new account.
+If it says “the same version”, can you see which one? Check the
+passages that used to cite the survey too. A paragraph might draw
+on several findings even if it named the file only once.
 
 ## Explain an engineering problem and its resolution
 

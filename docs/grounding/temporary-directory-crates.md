@@ -6,7 +6,7 @@ cites. Each is read again at the source it names: `https://static.crates.io/crat
 
 ## What can clean up after an interrupted run? `subject:cleanup-guarantees`
 
-### Windows cleanup was not tested `tag:applicability`
+### Source comparison with no Windows trial `tag:applicability`
 
 None was run on Windows.
 

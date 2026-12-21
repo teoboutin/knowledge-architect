@@ -178,7 +178,7 @@ short time, per `grounding@knowledge-architect@publish-limits`. On HTTP 429 the 
 
 After the merge of a branch that removes a crate whose only version on crates.io is its placeholder,
 the owner deletes that crate on crates.io, which crates.io allows while the crate has one owner, few
-downloads and no dependents, per the same file.
+downloads and no dependents, per `grounding@knowledge-architect@crate-removal`.
 
 ## When the publish fails
 

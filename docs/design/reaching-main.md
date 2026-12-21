@@ -181,7 +181,8 @@ as GitHub's guide on managing caches advises against the eviction of the default
 per the same file. Without a run on main, every pull request saves its own copy of one key on each
 system, which fills the repository's 10 GB, as `gh api repos/{owner}/{repo}/actions/caches` lists. A
 run whose gates fail saves nothing, the action's `cache-on-failure` being false, and a failure of a
-scheduled run notifies the user who last modified its cron line, per the same file.
+scheduled run notifies the user who last modified its cron line, per
+`grounding@knowledge-architect@workflow-triggers`.
 
 The cache holds the dependencies alone, `cache-workspace-crates` staying false, and its key changes
 only with `Cargo.lock`, a manifest, the Cargo configuration, a compiler variable or a toolchain
@@ -229,7 +230,8 @@ xtask] A spec: CI runs on a pull request opened when the work is ready, Linux al
 and a release waits for the three systems" re-takes. Another starts CI when a pull request is
 marked ready, and otherwise by hand with `workflow_dispatch`, to save a run on each push: the checks
 of a run started by `workflow_dispatch` on a pull request's head branch satisfy no required status
-check of a branch ruleset, even where they pass on its head commit, per the same file, so a pull
+check of a branch ruleset, even where they pass on its head commit, per
+`grounding@knowledge-architect@required-checks`, so a pull
 request pushed to after it was marked ready could not merge; and what it saves is small once Linux
 alone is required, the wait of a run on Linux, which `design@knowledge-architect@blocking-jobs`
 measures.

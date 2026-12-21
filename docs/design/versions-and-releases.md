@@ -602,17 +602,18 @@ its purpose and points to its crate's code on main has a purpose and development
 repository, so it is not such a package; and the README's statement holds by construction, since a
 crate on main is published by the next release, per `design@knowledge-architect@version-lockstep`.
 A crate removed from main would leave its placeholder with neither, so its crate is deleted, which
-crates.io allows while it has one owner, few downloads and no dependents, per the same file. The
+crates.io allows while it has one owner, few downloads and no dependents, per
+`grounding@knowledge-architect@crate-removal`. The
 merge, not the start of the crate's work, is the moment: the review fixes the crate's name, so no
 placeholder is left by a rename, and the README points to a directory main holds. The placeholder
 also comes after the review, as `design@knowledge-architect@publish-after-merge` orders what cannot
 be undone: crates.io deletes no version alone, and undoes a placeholder only by deleting its crate,
-within 72 hours of its publication or while it is barely used, per the same file. It pins nothing,
+under the conditions in `grounding@knowledge-architect@crate-removal`. It pins nothing,
 so it can come before any tag.
 
 The rival, a placeholder published only in the release that publishes the crate's real version,
 keeps the placeholder clear of any reading of the policy, and leaves the name open to another
-publisher, under crates.io's first-come rule read in the same file, until that release. A
+publisher, under crates.io's first-come rule in `grounding@knowledge-architect@name-policy`, until that release. A
 placeholder taken once the crate's work is under way over it: the owner ranked the name left open to
 another publisher until that release above a placeholder that rests on a reading of the policy,
 which no goal ranks; a README naming the crate's development shows that development under way. The

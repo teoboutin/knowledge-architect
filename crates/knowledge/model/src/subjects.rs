@@ -77,6 +77,9 @@ pub struct SubjectInspection {
     /// competing definitions even when the hierarchy cannot be used.
     /// Project-wide uniqueness still needs checking across registers.
     pub definitions: BTreeMap<EntryKey, Vec<Site>>,
+    /// Observed direct premises, before checking their destinations.
+    /// Use the register result to determine structural completeness.
+    pub dependencies: crate::reliance::DirectReliances,
     /// Design subjects still needing an internal heading. Migration can
     /// list these even if another error prevents using the hierarchy.
     pub missing_design_headings: Vec<Site>,
@@ -98,6 +101,8 @@ pub struct Subject<H> {
     pub id: String,
     /// Heading location.
     pub site: Site,
+    /// Inclusive section boundary in the original document.
+    pub last: u32,
     /// Display title without the subject marker.
     pub title: String,
     /// Complete authored section, including the heading.

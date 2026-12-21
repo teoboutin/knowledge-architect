@@ -1330,7 +1330,7 @@ impl Entities {
                 continue;
             }
             let inspection = crate::subjects::Explanations::inspect(
-                (anchors.root_name(), anchors.registers().legacy_records()),
+                anchors,
                 &home.dir,
                 &anchor.name,
                 &register.name,

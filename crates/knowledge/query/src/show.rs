@@ -279,7 +279,10 @@ pub fn show(
             let body = if let Some(row) = rows.iter().find(|r| r.site == &record.site) {
                 let mut parts: Vec<_> = row.context.iter().map(|s| s.as_ref()).collect();
                 parts.push(&body);
-                parts.join("\n\n")
+                let mut text = parts.join("\n\n");
+                let uses = crate::subjects::grounding(&entities, anchor, register, row);
+                crate::subjects::append_grounding(&mut text, uses.iter());
+                text
             } else if kind.name() == "design" || kind.is_design_collection() {
                 let mut parts = anchors
                     .by_name(anchor)
