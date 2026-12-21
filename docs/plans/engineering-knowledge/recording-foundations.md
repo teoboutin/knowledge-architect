@@ -365,15 +365,18 @@ For assumptions distinguish a necessary condition from a common case
 that influenced a design. Preserve these distinctions when reading a
 collection without opening the whole handbook.
 
-### Leads for the verification family
+### Evidence and verification · Q1251–1254
 
 Investigate distinguishes ordinary documented use, checking a
 consequential claim, reusing an earlier result and independent scrutiny.
 Record distinguishes testimony from inference and present reasons from
-original ones. Compare these with the use of reports and the design of
-tools returning incomplete answers before deciding the whole family.
+original ones. Review asks the caller to distinguish execution, coverage and
+validity. At the switch retire the local declarations on preserving
+uncertainty and verifying claims before reliance. Keep the reasons in
+`design@methodology@testing-an-answer` and
+`design@methodology@reuse-investigations`.
 
-One incoming use needs particular care. In
+One incoming use illustrates why the distinction matters. In
 `design@knowledge-architect@owner-confirms-the-trusted-publisher`,
 the account describes a public field indicating whether a crate requires
 trusted publishing. It cannot confirm which publisher was configured.
@@ -383,3 +386,16 @@ lookup can directly answer whether the tag is listed. Simply replacing
 both appeals to `principle@verify-claims-before-reliance` with a pointer
 to Investigate would hide the difference. This reads the recorded
 argument. Recheck external behaviour when revisiting release practice.
+
+Keep `principle@incomplete-verification` with its existing identity.
+The draft in `design@knowledge-architect@limits-of-an-answer` applies
+to exploration as well as verification. The register carries the same
+wording until the switch. Try an interrupted review, a failed query
+and an unread input when comparing the generated reading with the draft.
+
+We revisited the incoming uses outside the plans. In particular,
+`design@check@meaning-of-a-pass` specifies what this checker promises.
+The root principle guides how to design and communicate such promises.
+A change of verdict when a Git setting changes raises a question about
+which inputs should govern the verdict. The difference alone does
+not establish that a run was incomplete.

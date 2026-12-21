@@ -293,6 +293,54 @@ Changes to the intended audience and conditions of support need the owner's
 direction. A new means of meeting an existing requirement can be decided on
 technical grounds.
 
+### What can a caller conclude from a result? `##limits-of-an-answer`
+
+A search can finish successfully over the wrong revision. A reviewer
+can stop early after producing a decisive counterexample. A caller
+who sees only success or failure can accept a misleading answer in
+the first case and discard useful evidence in the second.
+
+This problem crosses interfaces. A library may distinguish an empty
+selection from a failed read while a command renders both as an empty
+list. Follow the answer to the person or agent making the decision.
+
+#### Make the limits of an answer visible to its caller `principle:incomplete-verification`
+
+Start with the conclusion a caller might draw. Work backwards to the
+observations needed to support it. Distinguish three questions when
+designing the result and the way each caller presents it.
+
+| Question | What the caller needs to know |
+| --- | --- |
+| Execution | Did the operation finish? If it stopped, what happened and what could the caller do about it? |
+| Coverage | Which inputs, revisions and cases did it actually examine? What did it skip or fail to read? |
+| Validity | Which conclusions does the evidence support? What remains uncertain even with complete coverage? |
+
+Try removing a necessary observation. Make the gap visible wherever
+someone might rely on the answer. Withhold conclusions that need the
+missing evidence. When practical, preserve findings that still stand
+on their own and explain what supports them.
+
+| Observation | What remains established | What remains open |
+| --- | --- | --- |
+| A reviewer reproduces a defect before being interrupted. | The reproducer demonstrates the defect under the tested conditions. | What else the unfinished review might have found. |
+| A Git query for changes fails before returning any paths. | The query failed. Its diagnostic can help the caller choose a repair. | Whether the change set is empty. |
+| A checker reads only part of the promised input. | A violation provable from one file alone can still be reported. | Whether the whole tree passes. An unread file might also define a seemingly missing target. |
+
+#### When is it worth recovering a partial answer?
+
+Try identifying what the missing input could change. If an unread
+document could define a target, reporting a broken citation could
+send someone to repair a correct reference. Establishing which
+findings survive may require tracking dependencies across an entire
+tree. Compare the value of those findings with the cost of making
+that distinction reliably. A run can stop at the affected phase and
+tell the caller which checks remain, as in
+`design@knowledge-architect@phases-gate-the-report`.
+
+A deliberate limit also matters after a successful run. For the scope
+of the checker's verdict see `design@check@meaning-of-a-pass`.
+
 ### What can an agent overlook when using a tool or method? `##attention-after-automation`
 
 #### A tool can do exactly what it promises

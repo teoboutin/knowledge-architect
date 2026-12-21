@@ -24,9 +24,10 @@ conforming step is not owed there.
 
 ## Why it matters
 
-A title that states a wider rule than the body is read as the rule by a session that reads titles
-alone, as the record search's seed review does; and a premise with no source cannot be checked
-again when git for Windows changes, against `principle@preserve-uncertainty`.
+A reader scanning titles could apply the rule to pathspec arguments
+despite the exception in the body. Without a source or version, a
+reader investigating a change in Git for Windows must first rediscover
+which behaviour the argument relied on.
 
 ## Possible resolution
 
