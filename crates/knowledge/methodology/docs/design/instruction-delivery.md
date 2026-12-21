@@ -41,6 +41,20 @@ the whole document if the markers disappeared. After adoption the entire
 generated directory belongs to the publisher so it can retire obsolete
 paths.
 
+#### Which revision should a review example name?
+
+A new repository can have a local main and no remote. A preview
+against origin/main then fails before the contributor sees the
+assignment. Generate the comparison argument from the manifest base
+alongside the project command. Where the declaration is absent, use
+main in the example because setup creates that branch. Keep the
+choice of an earlier checkpoint visible for intermediate reviews.
+
+A comparison revision can name a remote-tracking ref. Procedures for
+starting work and advancing a local branch have their own reasons
+to name a local ref. Stripping a prefix would also misinterpret a
+local branch whose name contains a slash.
+
 #### Which parts should reach an assigned reader?
 
 A reviewer needs the intended use and standards of the project. An

@@ -157,6 +157,15 @@ fragment reference on its own line. Fenced examples remain literal.
 [Measurement](handbook:methods/project/measurement.md)
 ```
 
+Outside fences the generator fills in the project command and the
+comparison revision. In a shell example, give the revision its own
+argument. The generator quotes it when needed. It uses the project
+base from the manifest or main if the project omits it.
+
+```markdown
+{{command}} operation start --purpose review --base {{base}} …
+```
+
 Run `cargo klarch generate` and inspect the differences. For a partial commit,
 stage the source changes and run `cargo klarch generate --staged`. If generation
 fails, fix the named source before relying on the published edition.

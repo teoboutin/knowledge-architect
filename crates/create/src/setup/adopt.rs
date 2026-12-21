@@ -78,6 +78,7 @@ fn files(
         &bundled(),
         &sources,
         manifest.command(),
+        manifest.base(),
         &manifest.project_map(),
         &manifest.discovery_rows(),
     )?;

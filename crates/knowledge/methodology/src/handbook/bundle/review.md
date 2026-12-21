@@ -147,13 +147,14 @@ preview. Staged and unstaged edits stay outside that checkout.
 A review checkpoint can later be reorganised for contribution. Keep
 the versions needed to recover working documents and review evidence.
 
-On Linux preview the assignments first. For example,
-replace the comparison with the branch's actual base and choose a configured
-worker. Read `{{command}} operation start --help` for preparation and limits.
+On Linux preview the assignments first. Choose a configured worker.
+The example compares the branch with `{{base}}`. For an intermediate
+review, choose the earlier revision that bounds the work you want
+examined. Read `{{command}} operation start --help` for preparation and limits.
 
     {{command}} operation start --purpose review --worker claude \
       --role correctness --summary 'Check the reader migration' \
-      --subject HEAD --base origin/main \
+      --subject HEAD --base {{base}} \
       --task 'Can a reader still open documents written before the upgrade?'
 
 Adding `--launch` spends quota. The reviewed commit supplies the role,

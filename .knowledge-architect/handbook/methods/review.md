@@ -144,9 +144,10 @@ preview. Staged and unstaged edits stay outside that checkout.
 A review checkpoint can later be reorganised for contribution. Keep
 the versions needed to recover working documents and review evidence.
 
-On Linux preview the assignments first. For example,
-replace the comparison with the branch's actual base and choose a configured
-worker. Read `cargo klarch operation start --help` for preparation and limits.
+On Linux preview the assignments first. Choose a configured worker.
+The example compares the branch with `origin/main`. For an intermediate
+review, choose the earlier revision that bounds the work you want
+examined. Read `cargo klarch operation start --help` for preparation and limits.
 
     cargo klarch operation start --purpose review --worker claude \
       --role correctness --summary 'Check the reader migration' \
