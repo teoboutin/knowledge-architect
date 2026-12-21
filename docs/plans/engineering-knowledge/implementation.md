@@ -200,6 +200,37 @@ original example. The historical account in 7ec5d40b9 describes
 independent reviewers finding survivors after author checks. That report covers two units of work elsewhere. A second reader
 may imagine a fault outside the author's assumptions.
 
+### Trial of the published mutation example · Q1181
+
+In a disposable Git repository create a Rust library called simulation.
+Declare a view module. Give it a hide function that passes a mutable
+boolean to revoke, which sets it to false. In the module's tests start
+with true, call hide and assert that the value is false. Name the test
+loses_visibility. Commit the source before the experiment.
+
+We tried the oracle reference command using the branch's release binary
+directly. Both versions built, with unused code warnings after mutation.
+The full name selected one passing test on the original. The same test
+failed on the visibility assertion after removing the call, giving
+a caught verdict. Changing only the exact filter to the short name
+selected zero tests twice and yielded SURVIVED. In each trial the
+source matched the committed file afterwards.
+
+This confirms the selection hazard with an actual mutation. The tiny
+example says nothing about the reliability of a real projection oracle.
+
+### Independent reading of the verification guidance
+
+The [Instructions reviewer](material/review/testing-sensitivity.md)
+tried “Choose verification by the mistakes a future change could
+introduce” in an adopter project and a test crate. Widening only
+the test command let a build error masquerade as detection. We now
+explain how to match the probe to the command. The reviewer also
+identified a lost question about escaped defects and the missing
+historical basis for examining guards. We restored both, clarified
+the scope of the Rust example and updated the open mutation issue.
+The tool still judges command status alone.
+
 ### Try an allegedly unreachable state
 
 First ask which uses need the guarantee and whether the boundary

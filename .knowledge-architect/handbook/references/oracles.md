@@ -61,8 +61,7 @@ it with a deliberate violation and a nearby legitimate case.
 Try the client comparison above with three ways to lose sight of
 an entity. Move behind a wall, let a light expire and load a saved
 game that takes a visible entity out of sight. Use the same driver
-to replay each sequence and
-the same oracle to compare views after each step.
+to replay each sequence and the same oracle to compare views after each step.
 
 Omitting a shared revocation can break all three tests. A defect in
 restoring the lighting state might affect only the saved game. If
@@ -97,13 +96,16 @@ separately. After interruption inspect the record and use
 ### Did the experiment run?
 
 For a Rust library test, try the selection on the original code first.
-Adapt the package and test names to the project.
+Adapt the package, file path and test name. In a workspace the file
+might be crates/simulation/src/view.rs. For an integration test replace
+`--lib` with `--test <target>` in both the build and test commands.
 
     cargo test -p simulation --lib -- --list
     cargo test -p simulation --lib view::tests::loses_visibility -- --exact
 
 Copy the full test name from the list. Look for that name beside
-`ok` in the second run. With `--exact`, using just `loses_visibility`
+`ok` in the second run. You can use the mutation tool's baseline
+output for this check. With `--exact`, using just `loses_visibility`
 can select zero tests and still exit successfully. In a workspace,
 check the result for the binary containing the test.
 
@@ -117,6 +119,14 @@ survivor with no tests selected tells you nothing about sensitivity.
 Try the wider suite when another test could already protect this
 behaviour. Distinguish what the selected test detects from what
 the suite as a whole detects.
+
+Widen the build probe along with the test command. For example,
+pair `--build 'cargo test --no-run'` with `-- cargo test` from the
+same directory. Match features and target options too. A library
+unit test can compile while the ordinary library needed by an
+integration test fails to build. With a narrow probe that failure
+can read as `caught`. Identify the test and the assertion that
+actually failed before concluding that another test caught the fault.
 
 For a survivor, did the execution reach the change? Did it affect an
 observable result? Could the oracle distinguish it? Does the distinction

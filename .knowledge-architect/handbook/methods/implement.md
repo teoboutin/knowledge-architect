@@ -209,6 +209,11 @@ Could another program still misread the file?
 | Oracle | How do we recognise a mistake? | Expect hexadecimal bytes 01 then 02, as required by the format. |
 | Independence | Which error could affect both answers? | A writer and reader using the same wrong byte order can agree. Derive the expected bytes directly from the specification. |
 
+When a reported defect escaped a passing suite, use the same questions
+in reverse. Did any test exercise the failing situation? If so, why
+did it accept the result? Adding the reported input alone can leave
+the original blind spot intact.
+
 When adding a test, check that it reaches the relevant path and
 would fail for the intended reason. Try a known bad result if you
 can supply one directly. When you doubt whether the test would

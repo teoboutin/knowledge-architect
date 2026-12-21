@@ -511,6 +511,21 @@ missed an empty test selection despite a warning. See
 Give readers a way to confirm selection and investigate which boundary
 owns the guarantee before deciding a check needs another test.
 
+#### A guard can hide a second boundary
+
+The retrospective on value checks while parsing (12 November 2026,
+preserved before a973e5cb5) reports that rejecting bad names in the
+command parser stopped a binary test reaching the tool's own check.
+Removing the latter survived the suite. Two reviewers spotted the
+gap. The repair exercised a name derived from PATH and a call in
+process.
+
+A test through a different caller can expose an obligation hidden
+by the first guard. Automatically pinning the inner guard with a
+private test would assume that obligation exists. It could also be
+redundant. Teach readers to locate the promise and examine ways of
+constructing the input before deciding what to protect.
+
 #### Faults and scenarios overlap in both directions
 
 One realistic input can expose several faults. Several scenarios
