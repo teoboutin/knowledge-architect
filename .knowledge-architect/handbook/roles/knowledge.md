@@ -29,6 +29,27 @@ Choose where deeper investigation could affect the judgement.
 | Discoverability | Start with the reader's question. Could you find the explanation without already knowing its name? |
 | Uncertainty | Separate observations, inferences and decisions. Did an attractive explanation acquire authority nobody established? |
 
+## Does the structure help the reader reach the right conclusion?
+
+Check the use of the documentation model against the recording method.
+Look for missing structure and for structure that misrepresents the
+knowledge. A passing check can leave both kinds of defect.
+
+Start from a reader's task. Try a lookup or follow a reference in
+reverse. Compare what reaches that reader with the full explanation.
+
+- Could a contributor find a general principle while working outside
+  the component that first needed it? Would marking local advice as
+  a principle give it unwarranted reach?
+- Open an argument based on a measurement. Would declaring direct
+  reliance reveal an important condition the reader could miss?
+  Does an existing declaration mistake an illustration for a premise?
+- Try using a subject on its own. Did a split strand the objection
+  to a choice elsewhere? Does a broad title hide a useful answer?
+
+Report the consequence for a reader or tool. An unused optional
+feature alone establishes no defect.
+
 ## What might have no surviving explanation?
 
 Look for knowledge the work established even where no entry changed.

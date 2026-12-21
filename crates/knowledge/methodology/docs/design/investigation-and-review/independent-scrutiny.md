@@ -106,6 +106,23 @@ also discover a false code claim while pursuing a different question.
 Neither needs to drop a consequential lead because the other could
 pursue it.
 
+Ask the knowledge reviewer explicitly to examine how the record uses
+the model. A reader who follows every reference by hand can recover
+the whole argument while missing what an ordinary lookup leaves out.
+In the first grounding migration, the Transcript argument for reading
+local Codex events cited the comparison. A reader opening the argument
+could miss that it concerned one installation. Declaring reliance makes
+that qualification visible through `design@query@register-partitions`.
+
+The same comparison illustrates `design@knowledge@grounding-subjects`.
+Declaring reliance there would make a change in one installation look
+like grounds to reconsider why we give evidence an address. Review
+both omissions and overstatement against what the recording method
+teaches. The earlier decision reviewer explicitly examined placement
+and splits. Requiring a finding for every unused feature could recreate
+the disputes over divisions described in `design@knowledge@design-subjects`.
+Judge what a reader could miss or infer incorrectly.
+
 Fitness needs both the intended use and the existing record. A proposal
 can overlook a constraint missing from its own brief. Treating every
 departure as a defect would give precedent authority even when its

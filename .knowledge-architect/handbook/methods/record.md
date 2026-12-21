@@ -132,7 +132,7 @@ that account if the current implementation plan were abandoned.
 
 | Collection | What its readers share | What to keep distinct |
 | --- | --- | --- |
-| Numerical methods | A scientist choosing a method and a developer implementing it can use the same equations, assumptions and limits. | Explain a practical approximation in the solver design. Keep the conditions and results of a convergence study in grounding. |
+| Numerical methods | A scientist choosing a method and a developer implementing it can use the same equations, assumptions and limits. | Tell users where a release departs from the ideal method and how to interpret the results. Explain why the solver makes that tradeoff in design. Keep the convergence study in grounding. |
 | Game design | Writers, artists and developers can describe the game's identity, systems, visual direction and intended player experience while implementation catches up. | Distinguish the experience you want from observations during playtesting and from what players can do in the current release. |
 
 A concern shared by several components can still be an engineering
@@ -492,6 +492,13 @@ You can mark direct reliance where the dependence matters.
 Inside a principle or assumption the bullet speaks for that declaration.
 Elsewhere it speaks for the enclosing subject. Add an explanation on
 following lines indented by two spaces when readers would need one.
+
+For a grounding premise, try opening the argument with `cargo klarch show`.
+A direct declaration brings the finding and the titles of any marked
+applicability sections to the reader's attention. Would someone miss a
+limit on the argument without that help? If the finding only illustrates
+a point, declaring reliance could suggest a dependency that does not
+exist. An ordinary citation can lead readers to the illustration.
 
 Explain an unclear connection in prose. If A relies on B and B on C,
 declare A's reliance on C when it also matters independently. Silence

@@ -49,6 +49,8 @@ as a control during investigation. Combining both streams would count
 some events twice. Reconsider the direct reader when the interface
 recovers these relationships and outcomes.
 
+- `relies-on` `grounding@transcript@codex-history-discovery`
+
 Keep file identity from the opening metadata. In a child history the
 next line can be the parent's metadata followed by inherited events.
 Do not attribute that prefix to the child. Keep unknown records and
@@ -159,8 +161,10 @@ In a Claude Code transcript examined after a move by `cd`, the recorded
 branch was `HEAD` until the first push even though `cwd` already named
 the feature worktree. This explains why a branch-only search can miss
 older sessions. The observation establishes no general rule about when
-the field changes. For the comparison with `EnterWorktree`, run
-`git show v0.12.0:crates/agent-skills/docs/grounding/claude-code-worktrees.md`.
+the field changes. For the comparison with `EnterWorktree`, see
+`grounding@harnesses@claude-worktree-transcript`.
+
+- `relies-on` `grounding@harnesses@claude-worktree-transcript`
 
 The caller supplies both the current path under the principal checkout and the older
 path under the common Git directory. A session can outlive its worktree and the switch

@@ -14,8 +14,10 @@ outside the checkout also risks repeated permission prompts. In a
 Claude Code 2.1.337 trial a directory change outside the session's
 working directories lasted only one call. Adding the directory with
 `--add-dir` made it persist. For the documentation reading and the
-separate trials, run
-`git show v0.12.0:crates/agent-skills/docs/grounding/claude-code-worktrees.md`.
+separate trials, see `grounding@harnesses@claude-worktree-entry`.
+
+- `relies-on` `grounding@harnesses@claude-worktree-entry`
+  The cost of other locations depends on the harness's directory handling.
 
 A transcript can outlive the worktree. Give the caller both possible paths,
 including `<common>/klarch/features/<name>`, even after removal. A directory name
