@@ -12,6 +12,6 @@ one, and whose page says how to install and run them.
 ## Documentation
 
 - The rules a project's documents are checked by: the
-  [repository README of this crate](https://github.com/teoboutin/knowledge-architect/blob/main/crates/check/README.md).
+  [repository README of this crate](https://github.com/teoboutin/knowledge-architect/blob/main/crates/knowledge/check/README.md).
 - The library API: [docs.rs](https://docs.rs/knowledge-architect-check).
 - The project, its goals and its design: [the repository](https://github.com/teoboutin/knowledge-architect).

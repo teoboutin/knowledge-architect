@@ -122,9 +122,9 @@ the knowledge design register already gives a useful contrast.
 | Component | Directory | What belongs here |
 | --- | --- | --- |
 | knowledge | crates/knowledge | What a reference means and what a reader should be able to recover from it |
-| model | crates/model | How project files become a representation, including unresolved and ambiguous references |
-| check | crates/check | Which violations to report and what repairs to offer |
-| query | crates/query | Which parts of the representation to select and show in answer to a question |
+| model | crates/knowledge/model | How project files become a representation, including unresolved and ambiguous references |
+| check | crates/knowledge/check | Which violations to report and what repairs to offer |
+| query | crates/knowledge/query | Which parts of the representation to select and show in answer to a question |
 
 These examples exercise the distinction. Before using them in the project
 map, broaden each to cover the component beyond references. A useful
@@ -134,7 +134,7 @@ helps with that choice.
 
 The earlier manifest accepted only path strings under project components.
 Use one inline table per declaration, for example
-`{ path = "crates/query", description = "Select and present answers from project records and dependency changelogs" }`.
+`{ path = "crates/knowledge/query", description = "Select and present answers from project records and dependency changelogs" }`.
 A purpose added when declaring a component would also reach new projects
 and components created by the CLI. Keep declaration order. The root
 is implicit and already has a place for a project introduction.
@@ -178,8 +178,12 @@ sibling handles it. For example, before changing how Claude resumes a
 worker, find out what continuity a caller expects across harnesses.
 A repair to a Claude-specific parsing error may need no such comparison.
 Containment gives a lead. Rust dependencies are a separate question.
-The proposed future knowledge grouping illustrates the limit. Today
-model and query are siblings of knowledge.
+The owner subsequently requested nesting model, check, query and
+methodology under knowledge in a separate commit. The resulting map
+shows their shared design home. Package identities and dependencies
+stay the same. Before integration, account for the older trees in
+`issue@check@moved-checker-sources-in-history`. The current checkout
+and a build at the preceding commit both pass their own checks.
 
 ### Carrying the map through the tools
 

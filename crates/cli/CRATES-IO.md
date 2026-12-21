@@ -31,7 +31,7 @@ Inside the project read AGENTS.md. For an older installation, preview
 - The commands, the smallest manifest and the exit codes: the
   [repository README of this crate](https://github.com/teoboutin/knowledge-architect/blob/main/crates/cli/README.md).
 - What a manifest declares and the rules it is checked by: the
-  [README of the checks](https://github.com/teoboutin/knowledge-architect/blob/main/crates/check/README.md).
+  [README of the checks](https://github.com/teoboutin/knowledge-architect/blob/main/crates/knowledge/check/README.md).
 - The library API, for a binary that registers extensions:
   [docs.rs](https://docs.rs/knowledge-architect).
 - The project, its goals and its design: [the repository](https://github.com/teoboutin/knowledge-architect).

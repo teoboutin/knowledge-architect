@@ -43,7 +43,7 @@ guidance for any code repair.
    disposable project without this repository's additions.
 
    ```sh
-   git grep -nE '@|knowledge-architect-|klarch ' -- crates/methodology/src crates/orchestration/src crates/agents/src crates/create/src/scaffold
+   git grep -nE '@|knowledge-architect-|klarch ' -- crates/knowledge/methodology/src crates/orchestration/src crates/agents/src crates/create/src/scaffold
    ```
 
    Review each reference candidate under `design@model@at-span-candidate-rule`.

@@ -176,7 +176,7 @@ writes to stderr one line per public name of each role module, its file first, a
 two of them, of which it prints none:
 
 ```sh
-for f in crates/check/src/{commands/mod,document,extension,run}.rs; do perl -0ne 'while(/^pub (?:use [^{;]*\{([^}]*)\}|use [^;]*::(\w+);|(?:fn|enum|struct|trait|mod|const|type) (\w+))/mg){print "$_\n" for grep length, map {s/\s//gr} split /,/, ($1//$2//$3)}' "$f" | sed "s|^|$f |"; done | tee /dev/stderr | awk '{print $2}' | sort | uniq -d
+for f in crates/knowledge/check/src/{commands/mod,document,extension,run}.rs; do perl -0ne 'while(/^pub (?:use [^{;]*\{([^}]*)\}|use [^;]*::(\w+);|(?:fn|enum|struct|trait|mod|const|type) (\w+))/mg){print "$_\n" for grep length, map {s/\s//gr} split /,/, ($1//$2//$3)}' "$f" | sed "s|^|$f |"; done | tee /dev/stderr | awk '{print $2}' | sort | uniq -d
 ```
 
 The ranking reopens if a name comes to sit in two role modules, or if `extension` comes to hold most of the names of

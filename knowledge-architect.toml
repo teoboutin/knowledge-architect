@@ -28,17 +28,18 @@ command = "cargo klarch"
 # `design@history@range-and-base` and `design@check@branch-shas-are-refused`.
 base = "origin/main"
 components = [
-    { path = "crates/check", description = "Check records, report violations and offer repairs" },
+    { path = "crates/knowledge", description = "Design how projects organise, preserve and explore knowledge" },
+    { path = "crates/knowledge/check", description = "Check records, report violations and offer repairs" },
     { path = "crates/gates", description = "Run a project's verification suites through one command" },
     { path = "crates/mutate", description = "Apply targeted mutations and check which tests catch them" },
     { path = "tools/xtask", description = "Run this workspace's maintenance commands through cargo x" },
     { path = "crates/git", description = "Provide shared Git operations to the tools" },
     { path = "crates/cargo-reader", description = "Read Cargo manifests and workspace metadata" },
-    { path = "crates/model", description = "Parse project files, represent knowledge and resolve citations" },
+    { path = "crates/knowledge/model", description = "Parse project files, represent knowledge and resolve citations" },
     { path = "crates/cli", description = "Expose commands through klarch, MCP and extension binaries" },
     { path = "crates/transcript", description = "Read and interpret harness session transcripts" },
     { path = "crates/worktree-pool", description = "Manage feature worktrees and reusable slots for workers" },
-    { path = "crates/query", description = "Select and present answers from project records and dependency changelogs" },
+    { path = "crates/knowledge/query", description = "Select and present answers from project records and dependency changelogs" },
     { path = "crates/create", description = "Set up projects, components and the handbook" },
     { path = "crates/testing", description = "Build test projects and exercise the checker and its extensions" },
     { path = "crates/history", description = "Inspect and rewrite branch history" },
@@ -49,9 +50,8 @@ components = [
     { path = "crates/harnesses", description = "Define shared expectations for harness integration" },
     { path = "crates/harnesses/claude", description = "Run workers through Claude Code" },
     { path = "crates/harnesses/codex", description = "Run workers through Codex" },
-    { path = "crates/methodology", description = "Write and assemble the methods, references and worker briefs" },
+    { path = "crates/knowledge/methodology", description = "Write and assemble the methods, references and worker briefs" },
     { path = "crates/orchestration", description = "Coordinate workers and evidence for project activities" },
-    { path = "crates/knowledge", description = "Design how projects organise, preserve and explore knowledge" },
 ]
 handbook = "v1"
 
@@ -91,7 +91,7 @@ exclude = [
 # reference, per `design@knowledge-architect@changelogs-hold-no-citation`, so a span there is
 # rewritten in words or as a placeholder.
 [walk.citation-free]
-all = ["crates/*/CRATES-IO.md", "crates/*/CHANGELOG.md"]
+all = ["crates/**/CRATES-IO.md", "crates/**/CHANGELOG.md"]
 
 # The changelogs: one per published crate, every Component whose `Cargo.toml` Cargo would publish,
 # per `design@model@changelog-crates-are-listed-or-published`, and the assembled file of the whole

@@ -11,11 +11,11 @@
 resolver = "2"
 members = [
     "crates/cli",
-    "crates/check",
+    "crates/knowledge/check",
     "crates/git",
     "crates/cargo-reader",
-    "crates/model",
-    "crates/query",
+    "crates/knowledge/model",
+    "crates/knowledge/query",
     "crates/create",
     "crates/transcript",
     "crates/worktree-pool",
@@ -23,7 +23,7 @@ members = [
     "crates/execution",
     "crates/journal",
     "crates/agents",
-    "crates/methodology",
+    "crates/knowledge/methodology",
     "crates/orchestration",
     "crates/harnesses/claude",
     "crates/harnesses/codex",

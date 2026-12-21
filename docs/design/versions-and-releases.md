@@ -29,7 +29,7 @@ The costs accepted:
 - at each release, crates.io receives a version with identical code of every crate the release did
   not change, which is contrary to good practice toward a shared registry: a registry where every
   publisher did so would hold mostly versions with nothing new. This cost grows as the crates
-  stabilize; `grep -n '^## ' crates/*/CHANGELOG.md` takes it again over every version.
+  stabilize; `git grep -n '^## ' -- 'crates/**/CHANGELOG.md'` takes it again over every version.
   `path@agent-config@release.md` shows, at each release, the crates with no section for the version being
   released; growth of that list is the evidence that reopens this head.
 
