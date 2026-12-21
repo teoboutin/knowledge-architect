@@ -13,7 +13,7 @@ without changing that evidence.
 | Working history | Contributors preserving progress, sharing a checkpoint, trying a change or returning to a reviewed state. |
 | Contribution history | Reviewers and future investigators trying to understand what changed together, why and how to verify it. |
 
-The owner favours teaching this distinction to adopters too. Discuss
+We teach this distinction to adopters too. Discuss
 the procedure when we return to Contribute. A useful working checkpoint
 may interrupt the explanation someone needs later. Reordering or
 combining commits can help. Keep useful boundaries that already work.
@@ -127,8 +127,10 @@ independent transcript review after design discussion, including
 knowledge-only outcomes. An ordinary clarification can need none.
 
 Keep the initial reading scope. The owner accepts the cost because
-a reader cannot reliably identify small changes in advance. Revisit
-delivery after Implementation. In this session some reads were
+a reader cannot reliably identify small changes in advance. The owner
+left open a preliminary method for identifying safe shortcuts, while
+doubting we could teach that judgement safely. Looking at cumulative
+cost after Implementation was the agent's suggestion. In this session some reads were
 truncated and the main session proceeded without restoring all the
 missing passages. Full results in a transcript alone cannot establish
 what reached the reader.
@@ -163,3 +165,31 @@ for the contribution discussion.
 The reference to an observation cutoff in the report concerns a local
 journal at launch. The worker's ability to remember a previous finding
 and another reader's ability to discover it are distinct.
+
+## Follow-up on Q1172–1178
+
+The [transcript reader](material/review/working-history.md) examined
+“Distinguish working checkpoints from contribution history and require
+transcript review” and the preceding exchange. We restored the reason
+to choose transcript review outside design and clarified that grouping
+commits is optional. The reader demonstrated that identical final
+trees can conceal a lost plan. We corrected the local Git guide and
+its rationale as well as keeping the shared retrieval guidance.
+
+The owner considers the reading cost reasonable and reports losing
+important knowledge in the first two refactors. A future author may
+be able to derive a plausible reason and never discover the actual
+one. Teach how to recognise that danger while the choices are open.
+
+At v0.12.0 the fifteen installed knowledge-architect skills totalled
+572,003 bytes. At the reviewed revision the generated methods and
+references totalled 250,900 bytes, excluding roles and AGENTS.md.
+Sum Git tree blob sizes for the installed SKILL.md files and the
+two generated directories respectively. The comparison supports the
+owner's impression about volume. It cannot establish typical session
+usage or how well a reader could work with all the material at once.
+See `grounding@methodology@handbook-file-reads` for actual input costs.
+
+The reader could not see the original test logs. The focused run
+combined 19 methodology library tests with five handbook integration
+tests. The assessment predates these repairs.

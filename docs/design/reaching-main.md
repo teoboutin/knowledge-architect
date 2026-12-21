@@ -321,8 +321,12 @@ moves and refuse a tree that is not clean, untracked files included, per
 `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`.
 
 The rule has two reasons. A history edit that checks out trees writes over working-tree content no
-commit holds. And with a clean tree, `git diff <old-head> HEAD` verifies that a rewrite lost
-nothing, which `path@agent-config@guide.md` point 2 checks after each history edit. The rival, a
+commit holds. A clean start also separates existing edits from the result of the rewrite.
+For an unchanged base, `git diff <old-head> HEAD` verifies equality of final trees.
+Point 2 in `path@agent-config@guide.md` checks historical material separately.
+A backup can protect the original commits locally while leaving a future contributor
+unable to recover a retired plan from the submitted history. See
+`design@methodology@execution-boundaries`. The rival, a
 dirty tree admitted for every history edit, loses to the first reason. A rewrite that checks out
 no tree meets neither reason: it writes over nothing, and the check of the second is made by the
 rewrite itself, which verifies that the tree at HEAD is unchanged before it moves the branch. So

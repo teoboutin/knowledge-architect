@@ -112,6 +112,28 @@ numbering and call overhead make input growth a poor basis for
 comparing model tokenizers. Use the relevant tool's own estimate
 when asking whether a read will fit.
 
+### What does the required reading for a methodology edit cost?
+
+On 21 December 2026 the four generated chapters at “Distinguish
+working checkpoints from contribution history and require transcript
+review” totalled 119,962 bytes. Using the same Codex input growth
+method, we observed the following increases during ordinary work.
+We opened the first three just before the change, which left them
+unchanged, and Design afterwards.
+
+| Chapter | Input increase in tokens |
+| --- | ---: |
+| Investigation | 6,215 |
+| Recording | 5,507 |
+| Authoring | 6,191 |
+| Design | 6,023 |
+
+Together these reads added about 24,000 tokens including call overhead.
+The session reported a context window of 258,400 tokens, so one reading
+used about 9.3% of that window. This excludes the project introduction,
+local standards, any other methods and the work itself. The window size
+does not tell us when automatic compaction will occur.
+
 ### The route, version and content can change the result `tag:applicability`
 
 These are observations of returned text on one installation. They
