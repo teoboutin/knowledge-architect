@@ -2,8 +2,8 @@
 //! and assignments. A new assignment must be readable on its own.
 
 use crate::model::table::{
-    spelled, Area, AreaContents, DesignHeading, Entities, Explanations, GroundingAnnotation,
-    GroundingSubject, HeadingMeaning, Opening, Site, Subject, SubjectRegister,
+    Area, AreaContents, DesignHeading, Entities, Explanations, HeadingMeaning, Opening, Site,
+    Subject, SubjectRegister,
 };
 use std::rc::Rc;
 
@@ -14,28 +14,21 @@ pub(crate) struct Row<'a> {
     pub context: Vec<Rc<str>>,
     /// Areas introduce their children. Only subjects supply an assignment body.
     pub body: Option<&'a str>,
-    last: Option<u32>,
+    pub last: Option<u32>,
     pub area: &'a str,
     /// Internal headings that help a reader choose a design subject.
-    pub landmarks: Vec<OutlineHeading<'a>>,
+    pub landmarks: Vec<&'a DesignHeading>,
 }
 
-/// A part of a subject worth recognising before opening the whole account.
-pub(crate) struct OutlineHeading<'a> {
-    pub title: &'a str,
-    pub site: &'a Site,
-    pub level: u8,
-    /// The declared meaning as authored. A nested heading inherits none.
-    pub mark: Option<String>,
-}
-
-fn design_landmark(heading: &DesignHeading) -> Option<OutlineHeading<'_>> {
-    Some(OutlineHeading {
-        title: &heading.title,
-        site: &heading.site,
-        level: heading.level,
-        mark: (heading.meaning != HeadingMeaning::Ordinary).then(|| heading.meaning.to_string()),
-    })
+/// One line of an outline, indented under the subject at `depth`.
+pub(crate) fn heading_line(heading: &DesignHeading, depth: usize) -> String {
+    // Subjects are level two, so their immediate headings sit one step in.
+    let indent = "  ".repeat(depth + usize::from(heading.level.saturating_sub(2)));
+    let mark = match &heading.meaning {
+        HeadingMeaning::Ordinary => String::new(),
+        meaning => format!(" `{meaning}`"),
+    };
+    format!("{indent}- {}{mark} — {}", heading.title, heading.site)
 }
 
 pub(crate) fn rows<'a>(
@@ -55,7 +48,7 @@ pub(crate) fn rows<'a>(
         format!("Repair {name} under {anchor} before reading subjects.\n{repairs}")
     })?;
     Ok(match register {
-        Explanations::Design(reg) => collect(reg, design_landmark),
+        Explanations::Design(reg) => collect(reg, |heading| Some(heading)),
         Explanations::Grounding(reg) => collect(reg, |_| None),
         Explanations::Custom(reg) => collect(reg, |_| None),
     })
@@ -72,7 +65,7 @@ fn context(opening: &Opening) -> Rc<str> {
 
 fn collect<H>(
     register: &SubjectRegister<Subject<H>>,
-    landmark: fn(&H) -> Option<OutlineHeading<'_>>,
+    landmark: fn(&H) -> Option<&DesignHeading>,
 ) -> Vec<Row<'_>> {
     let mut rows = vec![];
     let mut inherited = register.opening().map(context).into_iter().collect();
@@ -82,7 +75,7 @@ fn collect<H>(
 
 fn visit<'a, H>(
     areas: &'a [Area<Subject<H>>],
-    landmark: fn(&H) -> Option<OutlineHeading<'_>>,
+    landmark: fn(&H) -> Option<&DesignHeading>,
     inherited: &mut Vec<Rc<str>>,
     rows: &mut Vec<Row<'a>>,
 ) {
@@ -112,118 +105,5 @@ fn visit<'a, H>(
             })),
         }
         inherited.pop();
-    }
-}
-
-/// Keep source identity even for a declaration nested inside another
-/// subject. Only explicit, direct premises travel with the explanation.
-/// See `design@knowledge@direct-reliance`.
-#[derive(Clone, Debug)]
-pub(crate) struct GroundingUse {
-    source: String,
-    target: String,
-    title: Option<String>,
-    conditions: Vec<String>,
-}
-
-fn find<'a>(areas: &'a [Area<GroundingSubject>], id: &str) -> Option<&'a GroundingSubject> {
-    areas.iter().find_map(|area| match area.contents() {
-        AreaContents::Subareas(children) => find(children, id),
-        AreaContents::Subjects(subjects) => subjects.iter().find(|s| s.id == id),
-    })
-}
-
-pub(crate) fn grounding(
-    entities: &Entities,
-    anchor: &str,
-    register: &str,
-    row: &Row<'_>,
-) -> Vec<GroundingUse> {
-    let Some(last) = row.last else { return vec![] };
-    premises(entities, anchor, register, |claim| {
-        claim.site.file == row.site.file && (row.site.line..=last).contains(&claim.site.line)
-    })
-}
-
-/// A declaration selected by itself inherits only its own premises.
-pub(crate) fn declaration_grounding(
-    entities: &Entities,
-    component: &str,
-    kind: &str,
-    id: &str,
-) -> Vec<GroundingUse> {
-    premises(entities, component, "design", |claim| {
-        claim.source.0.name() == kind && claim.source.2 == id
-    })
-}
-
-fn premises(
-    entities: &Entities,
-    anchor: &str,
-    register: &str,
-    selected: impl Fn(&crate::model::table::DirectReliance) -> bool,
-) -> Vec<GroundingUse> {
-    let Some(inspection) = entities.subjects(anchor, register) else {
-        return vec![];
-    };
-    inspection
-        .dependencies
-        .items
-        .iter()
-        .filter(|claim| claim.target.0.name() == "grounding" && selected(claim))
-        .map(|claim| {
-            let (kind, owner, id) = &claim.source;
-            let source = spelled(kind.name(), owner, id);
-            let (_, component, finding) = &claim.target;
-            let target = spelled("grounding", component, finding);
-            let subject = entities
-                .subjects(component, "grounding")
-                .and_then(|i| i.register.as_ref().ok())
-                .and_then(|r| match r {
-                    Explanations::Grounding(g) => find(g.areas(), finding),
-                    _ => None,
-                });
-            GroundingUse {
-                source,
-                target,
-                title: subject.map(|s| s.title.clone()),
-                conditions: subject
-                    .into_iter()
-                    .flat_map(|s| &s.headings)
-                    .filter(|h| h.annotation == GroundingAnnotation::Applicability)
-                    .map(|h| h.title.clone())
-                    .collect(),
-            }
-        })
-        .collect()
-}
-
-pub(crate) fn append_grounding<'a>(
-    text: &mut String,
-    uses: impl Iterator<Item = &'a GroundingUse>,
-) {
-    let mut groups = std::collections::BTreeMap::new();
-    for usage in uses {
-        let (_, sources) = groups
-            .entry(&usage.target)
-            .or_insert_with(|| (usage, Vec::new()));
-        sources.push(format!("`{}`", usage.source));
-    }
-    if groups.is_empty() {
-        return;
-    }
-    text.push_str("\n\nDirect grounding premises\n");
-    for (target, (usage, sources)) in groups {
-        let title = usage
-            .title
-            .as_deref()
-            .unwrap_or("Unavailable. Check the citation and the target register.");
-        text.push_str(&format!(
-            "\n- {title} — `{target}`\n  Used by {}\n",
-            sources.join(", ")
-        ));
-        for condition in &usage.conditions {
-            text.push_str(&format!("  - Applicability — {condition}\n"));
-        }
     }
 }

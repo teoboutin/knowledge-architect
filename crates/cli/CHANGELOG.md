@@ -205,8 +205,12 @@ Versions with no category and no class: 0.1.0.
   level two or one is a finding of `check`. Rename any unrelated heading of that name
   written before this version, such as to `## Supplement notes`, so the entry reads as it did.
 
-- Migration, major: `cli::ShowArgs` gains the field `without_supplement`: a binary that builds it
-  by a literal adds `without_supplement: false`.
+- New features, minor: `show` with `--tag warning` or `--tag implementation-gap` lists the marked
+  headings of a design register, of every component's with `*`, or of a design area. Add
+  `--bodies` to read each matching subject whole.
+
+- Migration, major: `cli::ShowArgs` gains the fields `without_supplement`, `tag` and `bodies`:
+  a binary that builds it by a literal adds `without_supplement: false, tag: None, bodies: false`.
 
 ## 0.12.0
 

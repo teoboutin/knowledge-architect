@@ -1206,6 +1206,87 @@ fn a_design_map_lists_each_child_once() {
     );
 }
 
+/// The claim: one marked limitation inside a principle reaches a reader who selects by tag, opens
+/// the principle, reads its generated copy, or opens or is assigned an argument relying on it. A
+/// subject that only relies on it stays out of the inventory.
+#[test]
+fn an_implementation_gap_reaches_each_reader_of_its_principle() {
+    let area = "# Premises\n\nShared premise.\n\n\
+                ## Refuse bad input `subject:refuse-input`\n\n\
+                ### Check first `principle:check-first`\n\nIt.\n\n\
+                #### The old reader still accepts it `tag:implementation-gap`\n\nUse the new one.\n\n\
+                ### Beside the rule `tag:implementation-gap`\n\nIt.\n\n\
+                ## A new reader `subject:new-reader`\n\n### Why\n\nIt.\n\n\
+                - `relies-on` `principle@check-first`\n";
+    let project = sandbox("implementation-gap", area, &[]);
+    run(&project, &["generate"], 0);
+    run(&project, &["check"], 0);
+    let inside = "The old reader still accepts it";
+    let carried = format!("Implementation gap — {inside}");
+
+    let every = ["show", "register@*@design", "--tag", "implementation-gap"];
+    let outline = run(&project, &every, 0);
+    for expected in [
+        "`design@core-mock@refuse-input`",
+        "Check first `principle:check-first`",
+        inside,
+        "Beside the rule",
+        ": 2, in 1 of",
+    ] {
+        assert!(outline.contains(expected), "{expected}\n{outline}");
+    }
+    assert!(!outline.contains("new-reader") && !outline.contains("Use the new one."));
+
+    let nested = "design-area@core-mock@premises";
+    let bodies = run(
+        &project,
+        &["show", nested, "--tag", "implementation-gap", "--bodies"],
+        0,
+    );
+    for once in ["Use the new one.", "Shared premise."] {
+        assert_eq!(bodies.matches(once).count(), 1, "{once}\n{bodies}");
+    }
+
+    let alone = run(&project, &["show", "principle@check-first"], 0);
+    let copy = std::fs::read_to_string(project.path("docs/principles.md")).unwrap();
+    for reading in [&alone, &copy] {
+        assert!(reading.contains(inside), "{reading}");
+        assert!(!reading.contains("Beside the rule"), "{reading}");
+    }
+
+    for args in [
+        &["show", "design@core-mock@new-reader"][..],
+        &["show", nested],
+        &["partition", "design", "--bodies"],
+    ] {
+        let reading = run(&project, args, 0);
+        assert_eq!(reading.matches(&carried).count(), 1, "{args:?}\n{reading}");
+        assert!(
+            reading.contains("Used by `design@core-mock@new-reader`"),
+            "{reading}"
+        );
+        assert!(
+            !reading.contains("Implementation gap — Beside"),
+            "{reading}"
+        );
+    }
+
+    // An empty selection is a negative answer. An unsupported or unreadable one is refused.
+    run(&project, &["show", nested, "--tag", "warning"], 1);
+    for reference in [
+        "register@core-mock@issue",
+        "design@core-mock@new-reader",
+        "principles",
+    ] {
+        run(&project, &["show", reference, "--tag", "warning"], 2);
+    }
+    project.write(
+        PREMISES,
+        &area.replace("gap`\n\nIt.", "gap` `tag:warning`\n\nIt."),
+    );
+    run(&project, &every, 2);
+}
+
 /// The claim: inside a design area each heading that reads as a declaration and is none is a
 /// finding at its line. The markers of the earlier layout are among them, and a heading shown in a
 /// fence is not.

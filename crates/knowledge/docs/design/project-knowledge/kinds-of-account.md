@@ -55,6 +55,63 @@ look for it. Keep the course of the investigation separately when it
 helps explain how a conclusion arose. A finding can also enter the
 record directly without a plan or a separate archive.
 
+## What can a reader rely on when a design runs ahead of the software? `subject:design-ahead-of-implementation`
+
+A team agrees that every query should refuse a broken record. Someone
+designing a new query needs that agreement today. Someone calling an
+existing query needs to know that it still accepts one. If the design
+waits for the implementation, the first reader copies the old behaviour.
+If the design states only the agreement, the second trusts a check that
+nobody has written.
+
+### Three questions with independent answers
+
+| Question | What the answer establishes |
+| --- | --- |
+| What did the project decide? | The direction new work should respect. Keep a proposal still under discussion in a plan. |
+| What can a caller use now? | Which behaviour exists and where the agreed change has yet to take effect. |
+| Has anyone undertaken the rest? | An issue or a plan, if there is one. |
+
+An agreed design can enter the record before the software follows it,
+even when none of it is built. Explain present behaviour next to what remains
+and mark that passage with `tag:implementation-gap`. The mark states
+an accepted difference. It gives no priority or deadline and does not
+promise that anyone will do the work.
+
+We used to keep such a design in a plan until its implementation.
+Three branches had recorded unbuilt behaviour as though it existed,
+and review caught each one. Waiting has costs of its own. Reasons fade,
+an abandoned plan takes findings with it, and a contributor elsewhere
+has no reason to open the plan. Marking only the exceptions answers
+the first concern without the others. The remaining risk is a mark
+someone forgets to add or to remove, which no check can detect.
+
+### A gap differs from a defect
+
+Ask what the software was expected to do when the difference arose.
+If it already had to meet the expectation and someone finds that it
+does not, investigate a defect. Agreeing on the repair does not turn
+the failure into a deliberate difference. A new rule that leaves
+earlier work acceptable creates no gap in that work either.
+
+### Why the mark does not spread
+
+An argument relying on a marked design may use only the part that
+works. Marking the argument too would misdescribe it, and following
+further premises would bring limits with less and less to say to the
+reader. Show the marked headings of a direct premise beside the
+argument and let the reader judge. See `design@knowledge@direct-reliance`
+for what a declared premise asserts.
+
+### What removing a mark should tell us
+
+The work may be complete, the project may have changed its mind, or
+an edit may have lost the only account of a limitation. The disappearing
+mark looks the same in each case. If only part of the work lands, narrow
+the passage to what remains. If the direction is dropped, reconsider the
+design and the arguments that use it. Removing the mark alone would
+turn an abandoned intention into a claim about the software.
+
 ## Keep an engineering problem recognisable when its solution changes `subject:design-subjects`
 
 A decision can cease to apply while the problem that motivated it

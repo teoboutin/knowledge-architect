@@ -15,6 +15,7 @@ use std::rc::Rc;
 use crate::model::document::Observation;
 use crate::model::table::{records, spelled, Anchors, Entities, Kind, Site};
 use crate::model::{Document, Model};
+use crate::premises::PremiseUse;
 
 /// One worker's share of a register.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -70,7 +71,7 @@ pub fn partitions(
 
 /// One selected entry.
 #[derive(Clone, Debug)]
-struct Item {
+pub(crate) struct Item {
     reference: String,
     title: String,
     subject: Option<String>,
@@ -78,7 +79,27 @@ struct Item {
     body: String,
     /// Shared introductions from register through leaf area, in nesting order.
     context: Vec<Rc<str>>,
-    grounding: Vec<crate::subjects::GroundingUse>,
+    premises: Vec<PremiseUse>,
+}
+
+impl Item {
+    /// A subject with everything that travels with it, or nothing for an area.
+    pub(crate) fn subject(
+        entities: &Entities,
+        anchor: &str,
+        register: &str,
+        row: crate::subjects::Row<'_>,
+    ) -> Option<Self> {
+        Some(Self {
+            reference: spelled(register, anchor, row.id),
+            title: row.title.into(),
+            subject: Some(row.area.into()),
+            site: row.site.clone(),
+            body: row.body?.into(),
+            premises: crate::premises::of_subject(entities, anchor, register, &row),
+            context: row.context,
+        })
+    }
 }
 
 /// The selected entries in register reading order.
@@ -124,19 +145,9 @@ fn select(
                 }
             };
             for row in rows {
-                let Some(body) = row.body else { continue };
-                if subject.is_some_and(|s| s != row.area) {
-                    continue;
+                if subject.is_none_or(|s| s == row.area) {
+                    items.extend(Item::subject(&entities, &a.name, register, row));
                 }
-                items.push(Item {
-                    reference: spelled(register, &a.name, row.id),
-                    title: row.title.into(),
-                    subject: Some(row.area.into()),
-                    site: row.site.clone(),
-                    body: body.into(),
-                    grounding: crate::subjects::grounding(&entities, &a.name, register, &row),
-                    context: row.context,
-                });
             }
         }
         if !problems.is_empty() {
@@ -172,7 +183,7 @@ fn select(
                     site: r.site,
                     body: r.body,
                     context: vec![],
-                    grounding: vec![],
+                    premises: vec![],
                 }
             })
             .filter(|i| subject.is_none_or(|s| i.subject.as_deref() == Some(s)))
@@ -240,21 +251,12 @@ fn split(weights: &[u64], workers: NonZeroU32) -> Vec<Range<usize>> {
     out
 }
 
-/// One partition's texts over its items.
-fn render(items: &[Item], number: usize, count: usize) -> Partition {
-    let bytes: usize = items.iter().map(|i| i.body.len()).sum();
-    let mut rows = String::new();
+/// Whole entries for one reader, each shared introduction once, followed by
+/// the limits on the premises these entries use directly.
+pub(crate) fn collection(items: &[Item]) -> String {
     let mut collection = String::new();
     let mut previous: &[Rc<str>] = &[];
     for item in items {
-        let subject = item
-            .subject
-            .as_ref()
-            .map_or(String::new(), |s| format!(" — under: {s}"));
-        rows.push_str(&format!(
-            "- {} — `{}`{subject} — {}\n",
-            item.title, item.reference, item.site
-        ));
         if !collection.is_empty() {
             collection.push('\n');
         }
@@ -280,7 +282,25 @@ fn render(items: &[Item], number: usize, count: usize) -> Partition {
             collection.push('\n');
         }
     }
-    crate::subjects::append_grounding(&mut collection, items.iter().flat_map(|i| &i.grounding));
+    crate::premises::append(&mut collection, items.iter().flat_map(|i| &i.premises));
+    collection
+}
+
+/// One partition's texts over its items.
+fn render(items: &[Item], number: usize, count: usize) -> Partition {
+    let bytes: usize = items.iter().map(|i| i.body.len()).sum();
+    let mut rows = String::new();
+    for item in items {
+        let subject = item
+            .subject
+            .as_ref()
+            .map_or(String::new(), |s| format!(" — under: {s}"));
+        rows.push_str(&format!(
+            "- {} — `{}`{subject} — {}\n",
+            item.title, item.reference, item.site
+        ));
+    }
+    let collection = collection(items);
     let noun = if items.len() == 1 { "entry" } else { "entries" };
     let inventory = format!(
         "Partition {number} of {count}: {} {noun}, {bytes} bytes in entries, {} bytes in collection\n\n{rows}",

@@ -53,3 +53,61 @@ citation. This helps locate the break but cannot make the selection
 reliable. Use the checker to diagnose the reference. Following
 further links automatically would imply a
 dependence the source never asserted. See `design@knowledge@direct-reliance`.
+
+### When a premise runs ahead of the implementation
+
+A new query can rely on an agreed principle that some existing queries
+do not meet yet. Another argument can rely on the same principle while
+building on one of those queries. The declarations look alike, and only
+the second reader is in danger. Neither may think to open the premise.
+
+Bring the citation of each direct premise that carries an implementation
+gap, with the titles of the headings marked as gaps. Use the whole subject when
+it is the premise. For a principle or an assumption use its own section
+only, because a sibling can concern another part of the solution. The
+reader judges whether the missing behaviour matters to their argument.
+A mention, a warning or a premise of a premise brings nothing, for the
+reasons in `design@knowledge@design-ahead-of-implementation`.
+
+The same rule serves a subject or a leaf area opened by citation,
+a portion of a register and the subjects a tag selects. The selection
+returns the source, the target and the limits as data. Its callers
+render them. A premise that could not be read appears as unavailable,
+since saying nothing would suggest it has no known gap.
+
+## Find the passages authors marked `subject:selection-by-tag`
+
+Someone planning a release wants the agreed changes that callers cannot
+use yet. Opening every subject to look for them would take longer than
+the planning. `show --tag` lists the marked headings of a design
+register, of every component's register or of an area with the areas
+nested in it.
+
+### A heading is the lead and the subject is the answer
+
+A title can tell a reader that a passage may matter. Judging it takes
+the problem, the premises and the other choices around it. List each
+heading under the complete citation of its subject. Include the
+headings enclosing it, since a gap within a principle reads differently
+from a gap beside it. With `--bodies`, follow the outline with each
+matching subject once, in authored order, with the introductions and
+direct premises a partition would supply.
+
+Leave a subject out when only its premises carry the mark. Otherwise
+a widely used principle would fill the list with subjects whose own
+behaviour is complete.
+
+### An empty answer
+
+Say how many subjects the scope holds and exit with 1, as a listing
+without a row does. An author may have left a limitation unmarked,
+so the answer cannot establish that nothing is missing.
+
+### Why refuse a register that needs repair
+
+- `relies-on` `principle@validate-before-exploration`
+
+A subject whose heading has two markers cannot be classified. Leaving
+it out would give a shorter list that looks complete. Report every
+selected register that needs repair, as a partition does, and answer
+nothing.

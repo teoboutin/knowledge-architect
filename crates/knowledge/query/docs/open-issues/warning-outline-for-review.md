@@ -3,9 +3,9 @@ kind: opportunity
 ---
 # Help reviewers find warnings that a change may have removed
 
-The design inventory shows marked headings today. A reviewer looking
-only at the changed revision can miss a warning removed with the old
-solution. See `design@knowledge@explicit-knowledge` for the purpose
+`show --tag` lists the marked headings of one tree. A reviewer looking
+only at the changed revision can miss a warning or an implementation
+gap removed with the old solution. See `design@knowledge@explicit-knowledge` for the purpose
 and limits of a comparison. Take this up on a later branch.
 
 ## Direction to try
@@ -20,7 +20,8 @@ and readable records, group by subject identity and compare heading
 titles. Show unchanged titles once and identify the revision of each
 difference. A rename can appear as a removal and addition. A missing
 title alone cannot tell us whether the risk was resolved or the
-explanation moved. An unchanged title can hide a changed premise.
+explanation moved. For an implementation gap the work may also have
+landed. An unchanged title can hide a changed premise.
 
 If pins differ or cannot be compared, leave the base to manual
 investigation. Even equal pins can span incompatible checkers in

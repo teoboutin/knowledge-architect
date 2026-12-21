@@ -198,8 +198,8 @@
 - minor: an issue entry whose level-two `## Supplement` is followed by a heading of
   level two or one is a finding of `check`. Rename any unrelated heading of that name
   written before this version, such as to `## Supplement notes`, so the entry reads as it did.
-- major: `cli::ShowArgs` gains the field `without_supplement`: a binary that builds it
-  by a literal adds `without_supplement: false`.
+- major: `cli::ShowArgs` gains the fields `without_supplement`, `tag` and `bodies`:
+  a binary that builds it by a literal adds `without_supplement: false, tag: None, bodies: false`.
 
 #### knowledge-architect-query
 
@@ -236,6 +236,9 @@
 - minor: `show --without-supplement <ref>` prints an issue entry up to its
   `## Supplement`, then one line giving the words it omits, every reference they hold and the
   command that prints the entry whole.
+- minor: `show` with `--tag warning` or `--tag implementation-gap` lists the marked
+  headings of a design register, of every component's with `*`, or of a design area. Add
+  `--bodies` to read each matching subject whole.
 
 ### Workflow
 

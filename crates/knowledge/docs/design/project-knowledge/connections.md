@@ -238,7 +238,7 @@ The model's reading of the current form is in `design@model@relies-on-list`.
 | Use | Reader’s question | How reliance helps |
 | --- | --- | --- |
 | Discovery | What knowledge exists that could matter to this work? | Start with a familiar application and follow its premises to other uses. |
-| Contextual delivery | What additional knowledge should accompany the explanation I am reading? | Draw attention to conditions on the findings the argument uses directly. |
+| Contextual delivery | What additional knowledge should accompany the explanation I am reading? | Draw attention to conditions on the findings the argument uses directly, and to the parts of a design it uses that callers cannot rely on yet. |
 | Impact analysis | What other knowledge might need reconsideration if this finding changes? | Start with the finding and examine the arguments that rely on it. |
 
 Consider the comparison in `grounding@transcript@codex-history-discovery`.
