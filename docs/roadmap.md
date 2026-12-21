@@ -5,6 +5,13 @@ and why it belongs ahead of another when the order affects the choice.
 Update it as priorities emerge. Propose changes to explicit owner
 priorities for discussion.
 
+## Before the next release
+
+Address `issue@knowledge@custom-subject-registers` after the current
+methodology work. Projects choosing a register during the upgrade need
+to know which warnings, dependencies and project-specific distinctions
+they can preserve before moving their explanations.
+
 ## Priorities and experiments
 
 1. Check `issue@create@init-accepts-a-destination-git-ignores` before

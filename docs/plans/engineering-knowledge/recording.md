@@ -482,6 +482,9 @@ a document, judging it relevant and acting on it.
 
 #### Custom register evolution
 
+Q1315–1317 settled the direction in `issue@knowledge@custom-subject-registers`.
+Take it up separately after this branch and before the next release.
+
 Prefer subject registers for new explanations. Consider phasing out
 older shapes for design-like collections. Keep the case for individual
 files such as issues separate. No support removed here.
