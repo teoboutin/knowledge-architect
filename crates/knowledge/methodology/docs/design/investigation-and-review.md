@@ -104,6 +104,28 @@ a decisive source is inaccessible, an equally long search might still
 leave the decision open. Explain the missing evidence and how to get
 it so the caller can decide whether to pursue it.
 
+#### When does using a tool warrant investigating the tool itself?
+
+An instruction to verify every reliance can send each new contributor
+back into a scanner to rediscover how to write a citation. Worse,
+inferring the convention from the scanner can turn a defect into the
+apparent rule. The owner has seen repeated source inspections. Whether
+the instruction caused them and what they caught remain open in
+`issue@methodology@verification-and-use-of-documented-tools`.
+
+Teach the distinction through several questions about the same tool.
+Documentation can establish how to use it. A claim about a particular
+result needs evidence of that result. A claim of completeness needs
+an account of what the tool can miss. This lets the contributor choose
+a check that could actually expose the mistake.
+
+A cheap check can also stop one step too early. In the thaum account
+in `issue@methodology@verify-before-relying-lapses-recur-beyond-the-claim-check`,
+a search for a function name missed a check reached through a harness.
+Follow the property through intervening layers to where someone relies
+on it. A trial at that point can settle the question even when tracing
+each implementation step would be costly.
+
 ### When can a contributor reuse an earlier investigation? `##reuse-investigations`
 
 #### Repeating the work can still leave the wrong question open

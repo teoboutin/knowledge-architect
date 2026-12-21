@@ -346,6 +346,9 @@
 
 #### knowledge-architect-methodology
 
+- patch: Investigation distinguishes using documented tools
+  from verifying results, coverage and correctness. Follow consequential
+  properties through to the point of use.
 - patch: Investigation shows how to preview a search and
   choose between a selected document and journal access.
 - patch: Assigned investigators use the shared investigation
