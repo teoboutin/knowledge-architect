@@ -58,6 +58,46 @@ complete reading remains useful for changing a classification across
 the entire record. Split very large subjects along reader questions
 and check interactions across the split.
 
+### Learning from other systems `##learning-from-other-systems`
+
+#### A survey can change the question
+
+The v0.12.0 design skill asked for an inspectable solution to the
+same problem and owner assent before a survey. It guarded against
+spending a round on adjacent literature when the answer depended on
+local contracts. It also recognised that a survey could displace both
+proposals. Requiring a prediction of which one would win would exclude
+that use.
+
+Teach contributors to identify a shared engineering difficulty within
+different applications. A build system can suggest a way to discover
+affected documents. Completeness depends on knowing the dependencies,
+a condition that may fail for prose. Separating a mechanism from its
+conditions makes the comparison useful even then.
+
+Give designers a reason to consider a survey while alternatives are
+open. Teach the investigation itself alongside the other techniques.
+The source and the question determine what the evidence can support.
+Reading an implementation to understand a specification differs from
+checking what a particular dependency actually does.
+
+Consulting an outside source alone calls for no special approval.
+A substantial expansion of the work or cost deserves discussion.
+Authority over paid dispatch remains separate. Limit the investigation
+without discarding useful incidental discoveries.
+
+#### A predecessor can reveal a requirement
+
+The Ventus experience reported in
+`issue@methodology@no-installed-procedure-runs-a-survey-of-prior-art`
+describes three missing concepts found by following what crossed
+the old system's boundary. An earlier partial reading had left those
+gaps. Tracing a familiar task gives a contributor a way to find such
+distinctions without assuming every feature must survive. Apply the
+same technique to replacements inside a project. A commissioned port
+and a search for ideas can examine identical code with different
+questions about what must be preserved.
+
 ### Find the knowledge behind a proposed repair `##code-change-reads-its-record`
 
 #### Where diagnosis stops helping

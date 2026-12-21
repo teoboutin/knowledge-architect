@@ -152,7 +152,7 @@ surveys, including where a worker can get sources outside its checkout.
 
 ### What can we learn elsewhere?
 
-Q951 onward. The initial draft underplayed this subject. Compare
+Q951–955 agreed. The initial draft underplayed this subject. Compare
 `issue@methodology@no-installed-procedure-runs-a-survey-of-prior-art`
 with v0.12.0 design/SKILL.md lines 680–700. That version taught when
 to propose a survey and required the owner's word. Today's chapter
@@ -164,6 +164,14 @@ on the root temporary directory survey, the comparison of other engines
 reported in the issue, and the Ventus account of missing concepts.
 For each, identify what the source can settle, which circumstances
 must match and who can decide what the project should do.
+
+Teach the six illustrative purposes, comparison across domains and
+the predecessor technique in investigation. Prompt designers while
+the alternatives are open. Give ordinary research discretion and
+discuss substantial expansions. The first handbook pass is in place.
+Next distinguish internal and external investigation and design the
+grounding register now. A detailed survey reference and the worker
+brief still need examination.
 
 Q31 separated bounding the investigation from preserving what it found.
 Q921 left the register shape for later. Establish what an investigator

@@ -282,6 +282,8 @@
 
 #### knowledge-architect-methodology
 
+- minor: Investigation now covers external surveys and
+  recovering what users relied on in a system being replaced.
 - minor: Investigate consequential choices as they arise,
   including during repairs. The investigation method shows how to
   reconsider earlier findings when a solution changes.

@@ -20,6 +20,9 @@ Versions with no category and no class: 0.1.0.
   handbook maintenance reference for an example. Projects merging on a
   host should replace local integration before adopting this edition.
 
+- Workflow, minor: Investigation now covers external surveys and
+  recovering what users relied on in a system being replaced.
+
 - Workflow, minor: Investigate consequential choices as they arise,
   including during repairs. The investigation method shows how to
   reconsider earlier findings when a solution changes.
