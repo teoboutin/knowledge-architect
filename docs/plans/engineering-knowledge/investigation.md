@@ -5,6 +5,15 @@ consider the worker's actual starting point and the cost of verification.
 The last section reports what we tried in this investigation. The examples
 are teaching proposals, not new requirements for adopters.
 
+### G1 agreed at Q945–947
+
+Reassess what matters when the solution introduces a consequential
+choice. The investigation responsibility continues throughout the work.
+Existing knowledge may answer the new question. Imagining the change
+already shipped is a technique to offer, with no report or repeated
+search required. Applied at entry and in investigation, design,
+implementation and the response to review. G2 and G3 remain proposals.
+
 ## 1. More reading will not catch both mistakes
 
 A search found a conflict about where a command belonged. To fix

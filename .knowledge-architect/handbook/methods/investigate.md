@@ -140,6 +140,42 @@ Ask the owner about intended applications or operating conditions that
 local evidence cannot establish. For an external dependency, check the
 relevant version and preserve the source or a reproducible observation.
 
+## What has become relevant since you started?
+
+Suppose a command reads the same file many times. You trace the delay
+to parsing and propose keeping the parsed data in memory. Someone
+suggests saving it for the next run too.
+
+The problem is still slow loading. The second proposal introduces a
+choice about trusting data from a previous run. Can someone edit the
+file between runs? Could a different version of the program interpret
+the same bytes differently? Look at the ways people use and update
+the file, even if none of them mention performance.
+
+Try describing the new choice without naming the proposed mechanism.
+A search for “cache” could miss a promise that an edit made outside
+the program takes effect on the next run.
+
+### Try reading the record as if the change had shipped
+
+Pick an explanation that someone might rely on. Walk through its
+example with the proposed change in place.
+
+- Which statement would now mislead the reader or need a qualification?
+- Who would now be relying on a rule written for someone else?
+- Which argument would lose a premise? What problem could return?
+
+If the program reuses stale data, the promise about outside edits
+gives you a reason to challenge the proposal. If the change honours
+the promise but replaces the mechanism, someone maintaining the
+command may still need a new explanation of how it works.
+
+Keep the findings that still apply. A known freshness guarantee may
+settle the question immediately. If you discover that several programs
+share the file, follow the consequences into their uses too. Widen
+the investigation when the new choice calls earlier boundaries into
+question.
+
 ## Notice discoveries while the question is open
 
 Once you know why something happened, it can be hard to remember

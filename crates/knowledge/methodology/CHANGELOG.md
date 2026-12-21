@@ -20,6 +20,10 @@ Versions with no category and no class: 0.1.0.
   handbook maintenance reference for an example. Projects merging on a
   host should replace local integration before adopting this edition.
 
+- Workflow, minor: Investigate consequential choices as they arise,
+  including during repairs. The investigation method shows how to
+  reconsider earlier findings when a solution changes.
+
 - Workflow, minor: The introduction and setup reference explain when
   local integration is safe. Concurrent contributors need one principal
   checkout with linked worktrees or a shared integration point agreed

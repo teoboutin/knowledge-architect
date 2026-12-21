@@ -10,10 +10,46 @@ across contributions.
 
 ### Revisit the question as the work changes `##record-searched-before-the-work`
 
-An initial question cannot reveal every alternative a later design
-revives. Recheck a changed premise even if the record is unchanged.
+#### A sound finding can change which constraints matter
+
+A search identified a command in the wrong place. Moving it to the
+maintenance tool introduced a library function exported for one caller.
+The original search had set aside a rejection of that very approach.
+A later reviewer caught the conflict and the export was reversed.
+See the November 12 transcript-reader-gaps account in
+`issue@orchestration@a-record-search-misses-what-is-added-after-it`.
+
+The subject of discussion stayed the same. Even perfect coverage of
+the original question could have left the new choice unexamined.
+Waiting for a new discussion topic or a change of activity misses
+that case. The session making the new choice can recognise it even
+after the investigator has finished.
+
+Investigating consequential choices remains essential throughout the
+work. Put the responsibility at entry and help readers recognise the
+occasion when choosing an alternative, adapting it to real code or
+responding to a finding. Reuse earlier knowledge where it suffices.
+Repeating a whole search or requiring evidence of each reconsideration
+would consume attention without establishing that the reader noticed
+the new consequence.
+
+#### An entry can be read and its consequence missed
+
+In the Ventus example in
+`issue@methodology@a-searcher-misjudges-an-entry-the-work-contradicts`,
+a proposal already added a command to the maintenance crate. A reader
+identified the entry governing that crate but missed how the new command
+widened its responsibilities. The report suggests that the reader
+considered the entry's topic without applying the change to it.
+
+Try using the explanation as if the proposal had shipped. A misleading
+statement can reveal a problem with the proposal or with the explanation.
+This is one way to exercise judgement. Requiring a verdict per entry
+would recreate a procedure under which these misses already occurred.
 The owner once approved a proposal contradicting an unread decision.
 Whole-register assignments also missed entries present before the search.
+
+#### How far to search
 
 Give an investigator the actual question and a useful starting set.
 A partition divides effort. It cannot certify relevance or completeness.

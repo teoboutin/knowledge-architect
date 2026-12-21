@@ -140,6 +140,8 @@ starting concurrent development across clones.
   including project additions. At the start of an activity, read any
   applicable method you do not already have in full.
 - Investigate before judging the scope of a change or deciding how to act.
+  As the work evolves, investigate consequential new choices before
+  relying on them. Knowledge already in context can be sufficient.
 - Involve the owner in consequential design choices while they can
   still shape and understand the result. Sometimes investigation shows
   that nothing needs discussion.

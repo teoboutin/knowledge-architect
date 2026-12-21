@@ -14,6 +14,11 @@ Adapt a mistaken example while preserving intent. If a premise fails or
 materially different solutions emerge, return to [design](../methods/design.md)
 for the affected choice. Keep independent work moving.
 
+When adapting an example or resolving a conflict, look for a choice
+the design never had to address. For instance, using a library default
+might silently decide what happens to malformed input. Check what
+callers expect before adopting it.
+
 When implementation leaves you a consequential choice, check the
 reason for your preference against evidence and a plausible alternative.
 [Preserve](../methods/record.md) what actually informed the choice
