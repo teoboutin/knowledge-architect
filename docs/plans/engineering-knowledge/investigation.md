@@ -125,7 +125,51 @@ where it is still changing and what a different answer would affect.
 When seeking an independent alternative, consider withholding the current
 solution for the first pass. Do not hide the decision criteria.
 
-### Candidate investigator brief
+### G2 direction agreed at Q948–950
+
+Give investigators and reviewers common project orientation assembled
+from the sources of AGENTS.md. A worker needs the purpose, map and
+routes to knowledge even when the harness omits the entry page.
+Separate those from duties of a contributor who owns the change.
+Decide the exact assembly alongside the review briefs.
+
+Give a dedicated investigator the full investigation method and a
+role focused on delegation. The investigator can apply shared techniques.
+The main session controls dispatch. When another search would help,
+recommend a direction, what remains uncertain and how a second reader
+could resolve it. Leave the launch to the caller. A recommendation is
+useful when the new perspective matters or the remaining scope exceeds
+the assignment. Follow ordinary leads yourself.
+
+Teach the caller how to ask for independent exploration of a problem
+and how to provide an actual proposal for examination. One can lead
+to the other. The difference concerns what the worker needs to see.
+It requires no new operation mode.
+
+These changes still await delivery. The candidate below predates the
+choice of full method access. Revisit it after considering external
+surveys, including where a worker can get sources outside its checkout.
+
+### What can we learn elsewhere?
+
+Q951 onward. The initial draft underplayed this subject. Compare
+`issue@methodology@no-installed-procedure-runs-a-survey-of-prior-art`
+with v0.12.0 design/SKILL.md lines 680–700. That version taught when
+to propose a survey and required the owner's word. Today's chapter
+mentions checking a dependency but lacks even that survey trigger.
+
+Distinguish establishing an external fact, studying alternative
+mechanisms, and recovering needs from a predecessor. Try the differences
+on the root temporary directory survey, the comparison of other engines
+reported in the issue, and the Ventus account of missing concepts.
+For each, identify what the source can settle, which circumstances
+must match and who can decide what the project should do.
+
+Q31 separated bounding the investigation from preserving what it found.
+Q921 left the register shape for later. Establish what an investigator
+should bring back before deciding how a future reader can find it.
+
+
 
 > Investigate the assigned question so the caller can decide what to
 > rely on. Use the named checkout's AGENTS.md for the introduction and
