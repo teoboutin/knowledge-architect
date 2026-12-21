@@ -84,15 +84,19 @@ For diagnostics, keep the observations needed for repair, such as
 both sites of a duplicate definition. Contributors can use the
 checker and inspect the files directly while the record is broken.
 
-#### What can callers rely on today?
+#### Some operations still answer from a broken record `tag:implementation-gap`
 
-Some lookups and partitions still operate on incomplete inputs.
-See `issue@knowledge@validate-record-for-exploration`. Run the checker
-first to detect problems those operations can miss.
+Lookups, partitions and selections by tag can still answer while
+a source elsewhere is unreadable. Others refuse that and still accept
+a declared reliance on a missing subject. Run the checker first to
+detect what an operation can miss. The remaining work is in
+`issue@knowledge@validate-record-for-exploration`.
 
-Even after a pass, an empty result cannot establish that nothing depends
-on a subject. Before removing it, examine what the lookup covers. Search
-relevant excluded sources directly and consider uses nobody declared.
+#### What an empty result leaves open
+
+Even in a sound record an empty result cannot establish that nothing
+depends on a subject. Before removing it, examine what the lookup covers.
+Search relevant excluded sources directly and consider uses nobody declared.
 
 ### Which questions can a model settle?
 
