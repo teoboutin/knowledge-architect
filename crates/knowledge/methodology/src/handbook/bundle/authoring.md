@@ -18,8 +18,10 @@ constraint because it never occurred to the reader to look for it.
 
 Pick a recent change. Read the generated AGENTS.md as someone who
 knows the field but has never worked here. Where would they have to
-guess? Use the questions below to identify gaps. The introduction can
-stay empty if the assembled page already gives readers what they need.
+guess? Use the questions below to identify gaps. The map gives
+the root a name and a path. Supply the purpose here. If the project is
+just beginning, describe the use you have in mind and say what remains
+open. Leave uncertain details for discussion.
 
 | Familiarity | What might a newcomer miss? | Where to supply it |
 | --- | --- | --- |

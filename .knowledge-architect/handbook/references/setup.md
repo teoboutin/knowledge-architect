@@ -19,8 +19,12 @@ with `cargo klarch migration registers`. Update links and repeat with
 changes. Use `cargo klarch show register@plans@plan` to list plans and
 `cargo klarch issues` to find issues.
 
-When adopting the workflow, use [the handbook author’s guide](../references/handbook.md)
-to decide which local knowledge a newcomer needs in AGENTS.md.
+When adopting the workflow, introduce the project in
+.knowledge-architect/handbook-src/introduction.md. Who uses it, what
+do they want to accomplish and under what conditions? Use
+[the handbook author’s guide](../references/handbook.md) to
+choose further local knowledge. Run `cargo klarch generate` and check
+the opening of AGENTS.md as a newcomer would read it.
 
 ## Describe the project layout
 

@@ -654,7 +654,7 @@ days lets a run with no age delete reports no one chose to delete.
 
 Place new feature worktrees at `<pool>/features/<name>`, beside the slots, per
 `design@worktree-pool@pool-location`. A session enters its feature worktree by
-changing directory, per session guidance. A pool query
+changing to the directory printed by `klarch worktree feature`. A pool query
 from there must reach exactly the same slots as one from the principal checkout.
 
 Using the harness's .claude/worktrees/ would require a separate

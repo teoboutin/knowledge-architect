@@ -396,7 +396,7 @@ to an orchestration defect. Offer the project-wide route at entry and
 the narrower search at diagnosis. The full listing can exceed a tool
 result. A title search alone cannot exclude earlier work.
 
-Questions for discussion before continuing the introduction:
+Questions raised by the review, with dispositions below.
 
 - The primer separated sessions before the first edit. Two sessions
   started from one checkout can otherwise share an index and change
@@ -415,3 +415,45 @@ Questions for discussion before continuing the introduction:
 - Revisit the tree indentation of register paths in anchors. Also try
   giving more explanation to practices newcomers have less reason to
   expect. The latter is a lead from Q907.
+
+### Which practices should contributors be able to count on across projects?
+
+Q917 starts from a positive capability. Keep a checkout available to
+start concurrent sessions. This project now tells contributors how to
+enter the feature worktree for their task before editing. A new branch
+alone leaves sessions sharing an index, working files and HEAD.
+
+The owner wants a common way of working across adopting projects. If
+every project supplies its own Git, verification and integration
+procedures, the owner has to design and maintain them repeatedly.
+A contributor cannot carry even the ordinary commands from project
+to project, and the handbook cannot rely on them. See
+`issue@methodology@the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow`
+and `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing`.
+The Rust scaffold already supplies cargo x gates. The issue suggests
+one merge-ready invocation for both local fast-forward integration and
+pull requests with CI. Neither route grants permission to push or merge.
+
+Discuss whether `goal@usable-development-methods` should explicitly
+cover the common experience. `goal@common-verification-gates` concerns
+a separately usable tool. Distinguish what contributors can rely on,
+what our default implementation provides and what a project must
+supply. Keep `assumption@linear-development-history` in view. A manifest
+choice is a lead if another supported procedure needs it. No change
+to the supported history or shared integration rules decided yet.
+
+Q918 puts the six shared responsibilities together at entry. Q919
+leaves the status of precedents and unresolved discrepancies for
+investigation and design. Q920 keeps the opening editable and prompts
+for purpose and users during adoption and reconsideration of goals.
+
+For future simplification, apply `principle@recover-the-problem` to
+the responsibilities, reasoning and capabilities a procedure carried.
+Teach the same examination to contributors editing their own methods.
+
+Q921 reopens the scope of grounding toward the end of this undertaking.
+The long-term intention is a required built-in register. Before adopting
+a shape, try finding a survey without knowing any design that cites it.
+Compare an observation used once in a subject, a reusable external
+investigation, and raw evidence in a plan. Revisit discovery, recording,
+review and adoption together. No new layout is fixed yet.

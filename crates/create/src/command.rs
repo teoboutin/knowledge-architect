@@ -336,7 +336,15 @@ pub fn init(
         );
     }
     match written.and_then(|()| Manifest::load(&root)) {
-        Ok(manifest) => finish(manifest, checker, extensions),
+        Ok(manifest) => {
+            outln!(
+                "Next, describe who uses this project and what it helps them do in \
+                 .knowledge-architect/handbook-src/introduction.md. Once the project is in Git, run `{} generate` \
+                 from the project root and read the opening of AGENTS.md.",
+                manifest.command()
+            );
+            finish(manifest, checker, extensions)
+        }
         Err(e) => {
             let _ = writeln!(std::io::stderr(), "error: {e}");
             Ok(ExitCode::FAILURE)
