@@ -249,6 +249,23 @@ make sure [independent review](../methods/review.md) covers
 it. When the writer joins the reader, include their interaction.
 Decide separately when to release the result.
 
+### Who will rely on an intermediate state?
+
+Imagine handing the work to someone who sees the reader accepting
+both formats and the writer still producing the old one. Would they
+switch the writer immediately? If that would strand users, explain
+the transition in the working document. For example,
+
+> Some teams install the reader separately. Keep writing the old
+> format until those teams confirm they can open a new sample. Then
+> try the new writer with their installed readers before switching.
+
+Where a temporary arrangement affects someone else's choices, say
+who needs it, what they can rely on and what would let it change or
+disappear. A release can fall in the middle of the transition. If the
+plan will retire first, leave the remaining work and its conditions
+where the next contributor can find them. See [recording](../methods/record.md).
+
 ### Which parts of an example can change?
 
 When an example carries an agreed choice, spell out what the implementer

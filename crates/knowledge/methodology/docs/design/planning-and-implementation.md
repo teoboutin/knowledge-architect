@@ -145,6 +145,52 @@ already accepts a new format. Explain who needs the interval and
 what would make the switch safe. Otherwise even a contributor who
 preserves the discrepancy can miss when it stops serving its purpose.
 
+### What can someone rely on while work is incomplete? `##unfinished-behaviour`
+
+#### A marker can acquire the authority of a decision
+
+The old development skill advised recording incompleteness without
+encoding it. A refusal introduced to signal work still to come can
+look like a deliberate guarantee. Removing it then seems to require
+justifying a change of policy, even to someone finishing the work
+in the same session. This is a risk identified in the earlier
+reasoning. We have no established incident here showing its frequency.
+
+A blanket prohibition would also discourage protecting users from an
+answer they could mistake for complete. Ask what the behaviour achieves
+today. An intention alone can stay in a plan. A check that stops a
+caller acting on an incomplete inventory serves a present need.
+
+#### The same stage tells different observers different things
+
+In a consumer's game engine, an empty stage can establish where a
+rule belongs in the execution order. Omitting it leaves that part
+of the order untested. An internal trace can already demonstrate
+that the engine reached the stage. Reporting an effect to a player
+on that evidence alone would be false. The structure can endure
+after the missing effects arrive. A test of the order remains useful
+where a test requiring the stage to stay empty could obstruct progress.
+
+This example draws on thaum's stubs-over-deferral principle in
+docs/principles.md at that project's revision 53656088. A step
+whose position is already observable need not emit a second marker
+for an internal read. Adding a category to an enumeration can even
+change which rules apply. Look for the specific property the new
+structure would establish.
+
+#### Give the next contributor a reason to reconsider
+
+An adapter can remain necessary across releases while consumers
+move independently. The point at which those consumers can switch
+matters more than the chosen integration boundary. See
+`design@methodology@execution-boundaries`. Planning explains
+consequential transitions to people coordinating the work.
+Implementation follows the behaviour to each observer and leaves
+a local explanation where an editor could mistake a temporary
+restriction for policy. Requiring a separate tracking entry for
+every intermediate state would make ordinary unfinished work compete
+for attention with the transitions someone actually needs to manage.
+
 ### Keep responsibility with the main session `##session-carries-its-own-work`
 
 A worker starting without context can pay much of the original
