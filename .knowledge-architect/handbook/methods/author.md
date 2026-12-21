@@ -1,11 +1,14 @@
 # Author instructions for agents
 
-Use this method while deciding what an agent should do, when writing
-the instructions and when judging proposed changes to them. It applies
-to a project's own additions and worker briefs as well as shared methods.
+Use this method when designing, writing or evaluating standing
+instructions, including project additions and reusable worker briefs.
+For a single assignment, use the method for the work you are
+commissioning. See [Investigation](../methods/investigate.md) for a
+search, [Review](../methods/review.md) for independent scrutiny and
+[Planning](../methods/plan.md) for an implementation handoff.
 
 - To edit sources or publish an addition, see [maintaining the handbook](../references/handbook.md).
-- Use [review](../methods/review.md) to prepare an assignment. Use the [instructions role](../roles/instructions.md) to examine the delivered text against the criteria here.
+- Use the [instructions role](../roles/instructions.md) to examine the delivered text against the criteria here.
 
 ## Essential responsibilities
 

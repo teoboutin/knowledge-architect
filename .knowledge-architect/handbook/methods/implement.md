@@ -6,6 +6,11 @@ Read the relevant decisions, callers and tests. [Investigate](../methods/investi
 disagreements before forcing one to match another. These questions help
 choose the work. They need no written answer for every edit.
 
+When changing code, keep the documentation a caller relies on
+accurate. See “Leave a route from the code to its reasons” below
+for comments and citations. For a documentation-only edit, use
+[Recording](../methods/record.md).
+
 ## Adapt the design to the real code
 
 Distinguish owner intent, the chosen design and its reasons, suggested

@@ -165,7 +165,8 @@ what you have learned.
 When the work changes, check which methods and project standards
 now apply. For example, while correcting a page of documentation,
 you might find a defect in the project's generator. Before editing
-that code, check the project's development standards too.
+that code, read [Implementation](.knowledge-architect/handbook/methods/implement.md)
+and the project's development standards.
 Look for specialised project methods in the list below. Reuse
 complete, current instructions already in context.
 
@@ -251,29 +252,29 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 
 ## Methods
 
-- [author](.knowledge-architect/handbook/methods/author.md) — Use when proposing, writing or reviewing agent instructions, including additions, worker briefs and changes arising from audits or retrospectives.
-- [contribute](.knowledge-architect/handbook/methods/contribute.md) — Use when preparing a contribution for independent review or integration.
+- [author](.knowledge-architect/handbook/methods/author.md) — Use when proposing, writing or evaluating standing instructions, including project additions and reusable worker briefs.
+- [contribute](.knowledge-architect/handbook/methods/contribute.md) — Use when preparing to integrate a contribution, resolving integration failures, merging or cleaning up branches and worktrees afterwards.
 - [design](.knowledge-architect/handbook/methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
-- [implement](.knowledge-architect/handbook/methods/implement.md) — Use when changing or verifying code or documentation, including repairs prompted by review, failed checks or integration conflicts.
+- [implement](.knowledge-architect/handbook/methods/implement.md) — Use when developing or repairing code, tests, build systems, automation or configuration that affects how software runs.
 - [investigate](.knowledge-architect/handbook/methods/investigate.md) — Use before any change and when explaining behaviour, diagnosing a problem, tracing dependencies or investigating an external source.
 - [plan](.knowledge-architect/handbook/methods/plan.md) — Use when work needs coordination, checkpoints or a lasting explanation of how to proceed, and when following, revising or retiring a plan.
-- [record](.knowledge-architect/handbook/methods/record.md) — Use before any change, alongside design and when an investigation uncovers a surprise, discrepancy or costly finding.
-- [review](.knowledge-architect/handbook/methods/review.md) — Use when deciding what needs independent scrutiny, arranging or conducting review, reporting findings or acting on them.
+- [record](.knowledge-architect/handbook/methods/record.md) — Use before any change, alongside design, when opening or maintaining issues and when investigation reveals a surprise, discrepancy or costly finding.
+- [review](.knowledge-architect/handbook/methods/review.md) — Use when deciding what needs independent scrutiny, arranging or conducting review, reporting or addressing findings, and concluding a design discussion with the owner.
 
 ## References
 
-- [architecture](.knowledge-architect/handbook/references/architecture.md) — Design representations, pure operations, effects and consumer interfaces
-- [audit](.knowledge-architect/handbook/references/audit.md) — Examine existing knowledge and recurring problems across changes
-- [foundations](.knowledge-architect/handbook/references/foundations.md) — Establish or reconsider goals, principles and operating assumptions
+- [architecture](.knowledge-architect/handbook/references/architecture.md) — Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose.
+- [audit](.knowledge-architect/handbook/references/audit.md) — Use when accumulated changes may have hidden a constraint, left misleading explanations or caused a recurring problem.
+- [foundations](.knowledge-architect/handbook/references/foundations.md) — Use when starting a project, changing direction or questioning a goal, principle or operating assumption.
 - [handbook](.knowledge-architect/handbook/references/handbook.md) — Use when deciding what a newcomer needs in AGENTS.md, editing handbook sources, configuring additions or publishing an edition.
 - [knowledge/design-examples](.knowledge-architect/handbook/references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - [knowledge/grounding](.knowledge-architect/handbook/references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.
 - [knowledge/organisation](.knowledge-architect/handbook/references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
 - [knowledge/recovery](.knowledge-architect/handbook/references/knowledge/recovery.md) — Use when a missing reason could change what you preserve or when tracing a choice through earlier records and corrections.
-- [oracles](.knowledge-architect/handbook/references/oracles.md) — Choose comparisons, test the checks and investigate surviving mutations
+- [oracles](.knowledge-architect/handbook/references/oracles.md) — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
 - [prose](.knowledge-architect/handbook/references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.
-- [retrospective](.knowledge-architect/handbook/references/retrospective.md) — Learn from real work and assess earlier reports
-- [setup](.knowledge-architect/handbook/references/setup.md) — Adopt or upgrade, recover a broken build and configure workers
+- [retrospective](.knowledge-architect/handbook/references/retrospective.md) — Use when a working experience suggests an improvement, gathering feedback on a new method or interpreting earlier reports.
+- [setup](.knowledge-architect/handbook/references/setup.md) — Use when adopting or upgrading knowledge-architect, configuring workers or diagnosing a project command that fails to start.
 
 ## Local tools
 
