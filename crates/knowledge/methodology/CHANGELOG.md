@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Workflow, patch: Recording opens with the responsibilities of authors,
+  including checking the consequences of an edit even when references
+  still resolve.
+
 - Workflow, patch: Recording and handbook maintenance now show when to
   introduce a custom subject register and how to help readers find it.
 

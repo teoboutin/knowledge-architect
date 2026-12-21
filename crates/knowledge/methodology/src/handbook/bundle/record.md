@@ -1,6 +1,30 @@
 # Preserve knowledge as it emerges
 
+## Essential responsibilities
+
 %% See `design@methodology@recognise-valuable-knowledge`.
+- **Preserve what future contributors will need.** As you work, look
+  for problems, constraints and reasoning someone could miss or have
+  to establish again. Keep the explanation where a reader facing that
+  question can find it.
+%% See `design@methodology@grounds-for-a-choice`.
+- **Represent what you know faithfully.** Distinguish observations
+  from inferences and state the limits of each claim. Preserve the
+  reasons that actually informed a choice. If you cannot establish
+  them, say what remains uncertain.
+- **Keep the current account accurate.** Separate intended changes from
+  what the project does today. When the record and the implementation
+  disagree, investigate which needs correction. Make unresolved
+  discrepancies visible.
+%% See `design@methodology@maintaining-affected-knowledge`.
+- **Check what depends on an edit.** Before changing or removing an
+  account, identify what readers and implementations rely on it for.
+  Revisit affected conclusions and repair misleading uses, even when
+  every citation still resolves. A tool that updates links can leave
+  the arguments around them unchanged.
+
+## What will another contributor need?
+
 Imagine the next person changing this part of the project. What
 could they break or have to rediscover if they had only the result?
 Would they even suspect that they needed to check? Use
@@ -655,7 +679,16 @@ Explain an unclear connection in prose. If A relies on B and B on C,
 declare A's reliance on C when it also matters independently. Silence
 leaves the question open.
 
-### When the meaning changes
+%% See `design@methodology@maintaining-affected-knowledge`.
+### What depends on the passage you are editing?
+
+Compare what a reader could conclude before and after the edit. A
+spelling correction may leave every conclusion intact. Replacing
+“the exporter always includes a timestamp” with “the exporter can
+include a timestamp” changes what an importer may assume. Look for
+the code that reads the field and the explanation of why it is safe
+to require it. A citation to the exporter can still lead to the
+right place while the importer now relies on a promise nobody makes.
 
 Use `{{command}} show` with the old citation while it still resolves.
 Inspect incoming references and ask which passages draw a conclusion
