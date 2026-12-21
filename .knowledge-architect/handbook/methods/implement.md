@@ -246,16 +246,67 @@ it directly. If construction already guarantees validity, check the
 conversions responsible for that guarantee. A passing command test
 alone cannot tell you which boundary needs protection.
 
-### Which adverse conditions matter?
+## Which adverse conditions deserve support?
 
-For adverse conditions consider supporting, recovering, refusing, accepting
-a limitation or removing the capability. Which promises still apply and
-what could the user lose? Distinguish disposable state from entrusted work. Check what
-the underlying tool itself guarantees. Public visibility alone establishes
-no security promise. When fixes accumulate at a boundary, ask whether
-the disputed condition arises in intended use and whether the capability
-earns the cost. For instance, accepting arbitrary snapshots might require
-reconstructing a history that callers could have supplied directly. Bring a doubtful goal to the owner.
+Suppose an import fails on a malformed configuration. Before adding
+a recovery path or dismissing the problem, separate three questions.
+
+| Question | What to investigate |
+| --- | --- |
+| Can this happen? | Trace where the file comes from. Could an interrupted save leave a partial file during ordinary use? |
+| What must still hold? | Check the project's promises and applicable standards. Who could lose what? Follow the failure through cleanup and the next attempt. |
+| Is the capability worth providing on these terms? | Find out who needs automatic recovery. Could someone choose a known good copy instead? What would they lose? |
+
+A project may decline to read a malformed file and still owe the user
+preservation of the last valid configuration. Try the failing import
+with existing work present. Distinguish disposable state from data
+entrusted to the program. Check what any underlying tools guarantee
+and what the project promises beyond that.
+
+### Choose a response
+
+Several responses can apply to the same failure.
+
+| Response | When it helps | Example |
+| --- | --- | --- |
+| Support | The situation belongs to intended use. | Read a documented older format. |
+| Recover | You can establish a trustworthy way forward. | Offer to restore a verified backup and explain which edits would be lost. |
+| Refuse | Continuing would put a guarantee at risk. | Reject an incomplete import before replacing the active configuration. |
+| Accept a limitation | The project accepts the consequences under the stated conditions. | Let an interrupted preview lose its disposable cache. |
+| Remove the capability | Another route serves the actual need at a more acceptable cost. | Drop automatic repair if users can reliably regenerate the file from its source. |
+
+Public visibility alone tells you little about the threats a project
+must address. Check who can supply inputs and what authority the
+operation exercises. Bring a consequential tradeoff or a doubtful
+commitment back to [design](../methods/design.md) with the owner.
+Keep existing commitments in force until they change.
+
+### When each repair uncovers another exception
+
+Suppose a game promises to reject invalid saved games. A reviewer
+finds a position that passes every check but could never arise in
+play. What would it take to fulfil the promise?
+
+| Guarantee | What would establish it? |
+| --- | --- |
+| Parseability | The loader can decode the file. |
+| Internal consistency | The decoded fields satisfy the required relationships, such as no two pieces sharing a square in a game that forbids stacking. |
+| Reachability | Some sequence of legal moves from a permitted starting position produces this state. |
+
+Checking another relationship can rule out the reported position
+while leaving the reachability question open. Ask what the next
+check would establish and how much of the game it would have to
+reconstruct. Would every new rule require changes to both play and
+validation?
+
+Find out who needs to load arbitrary positions. If players only need
+to resume their own games, replaying recorded moves could establish
+reachability by construction. Check whether the project can reproduce
+random outcomes and whether users need to import positions without
+a move history. Show the owner which uses each alternative preserves
+before proposing a narrower promise.
+
+## Before requesting review
 
 Run applicable project checks before [independent review](../methods/review.md).
 Explain residual uncertainty, including what could not run, and verify

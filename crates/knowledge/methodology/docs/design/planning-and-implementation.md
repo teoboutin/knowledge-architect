@@ -471,13 +471,47 @@ A specific threat or unsafe boundary may need specialist scrutiny. Here
 we forbid unsafe code. A project that allows it can require explanations
 at each block, but no lint proves the explanation correct.
 
-Distinguish a meaningful counterexample from a change that merely
-breaks the build. Testing the presence of a line in a list rarely
-adds to inspecting the generated result. A mutation helps when it
-reveals whether a test distinguishes a plausible wrong result. Escalate
-a requirement whose verification appears to require solving a much
-harder problem, such as reconstructing a legal play history from an
-arbitrary game state.
+For the choice of which failures deserve support see
+`design@methodology@adverse-conditions`. For interpreting a mutation
+see `design@methodology@testing-sensitivity`.
+
+### When does another defensive check solve the wrong problem? `##adverse-conditions`
+
+#### A valid counterexample can lead to the wrong repair
+
+The owner describes a game project where loading a position required
+rejecting invalid games. As the rules grew, reviewers found positions
+the loader accepted that play could never produce. Each additional
+check could exclude a real counterexample. Together they risked
+reimplementing the game backwards, without establishing that every
+accepted position had a legal history. For the uses the owner had
+in mind, driving the game forward sufficed.
+
+The example separates decoding a representation, checking relationships
+within it and establishing reachability. It gives no general reason
+to abandon snapshot import. A position editor may depend on constructing
+positions without a history. A replay system may lack the information
+to reproduce a particular game.
+
+#### Who bears the cost of failure?
+
+An implementer can overextend the contract by treating every possible
+input as a use to support. Dismissing an unsupported input outright
+can overlook damage to work entrusted to the program. Teach contributors
+to establish how a failure arises, what must survive it and whether
+the capability justifies the cost of those guarantees. Recovery can
+itself destroy information. The choice depends on the affected users,
+applicable obligations and what losses the project accepts.
+
+#### Give independent readers different ways to challenge the choice
+
+A correctness reviewer can find a counterexample that separates two
+guarantees. An architecture reviewer can trace why every change to
+one operation forces another to reconstruct the same rules. Both
+can reveal that the cost belongs to a promise few callers need.
+Separating a demonstrated defect from a proposal to change the promise
+lets the owner consider the latter without losing sight of the former.
+This applies the independent perspectives of `design@methodology@review-axes`.
 
 ### What does a passing test tell a maintainer? `##testing-sensitivity`
 
@@ -503,6 +537,10 @@ observation hides it or the oracle accepts it. A shared error can
 also make two computations agree. The distinction tells a developer
 where to intervene. More inputs alone cannot fix a round trip whose
 two sides share a wrong convention.
+
+A change that merely breaks the build supplies no evidence that a
+test can detect a plausible wrong result. The build probe must cover
+the targets the test run will compile.
 
 Teach targeted mutation when sensitivity is uncertain. A surviving
 mutation may expose an issue with the experiment itself. Two sessions

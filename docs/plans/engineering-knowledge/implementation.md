@@ -1,8 +1,8 @@
 # Implementation when the evidence changes
 
 Q1163–1166 settled how to recognise new choices during repairs.
-Q1179–1182 cover test selection and sensitivity. Next examine adverse
-conditions, followed by interfaces and code
+Q1179–1182 cover test selection and sensitivity. Q1183–1186 cover adverse
+conditions. Next examine interfaces and code
 organisation. Keep review responsibilities in view when judging what
 should be taught to the implementer.
 
@@ -130,7 +130,7 @@ through byte order. The reference uses several inputs with one client
 comparison. The owner emphasised that each scenario need not expose
 a unique fault. The author of the mutations can simply have missed an
 important difference. Keep the Cargo exercise with the mutation technique.
-The question of which guarantees deserve support remains open below.
+See Q1183–1186 below for deciding which guarantees deserve support.
 
 ### Why deleting mandatory mutation was only part of the change
 
@@ -255,6 +255,15 @@ deliberate second boundary. Adding a private test automatically would
 prejudge which explanation holds. Prefer observing the interface a real
 consumer has. If no caller needs the observation, consider a focused
 internal test before expanding the public surface.
+
+### Q1183–1186 · When a guarantee deserves reconsideration
+
+Implementation uses a configuration import to separate occurrence,
+obligations and value, then compares five possible responses. The
+game example shows how individually sound fixes can leave the central
+question unanswered. Correctness examines the promise still in force.
+Architecture traces the cost of maintaining it as the system evolves.
+See `design@methodology@adverse-conditions`.
 
 ### Sometimes the property is wrong
 
