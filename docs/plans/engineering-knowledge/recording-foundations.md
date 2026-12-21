@@ -13,7 +13,8 @@ The agreed direction is to author principles and operating assumptions
 inside the design subjects that explain them. Provide a way to read
 the collected declarations across the project with a route back to
 each source. Goals remain independently authored owner commitments.
-The existing registers still serve readers while we design the change.
+The historical trials below predate the switch. Read the current
+collections with `cargo klarch show principles` and `cargo klarch show assumptions`.
 
 Keep the distinction between what kinds of knowledge
 mean, where an author maintains the explanation and what a reader can
@@ -72,9 +73,9 @@ should be able to recover the relevant guidance and decide whether the
 full argument is needed. A reviewer can independently ask whether the
 change fits the reason for the guidance, including grounds to depart.
 
-In this checkout, `klarch show register@principle` gives an inventory.
+Before the switch, `klarch show register@principle` gave an inventory.
 `klarch partition principle --bodies` and the corresponding assumption
-command give entry texts, with an inventory and locations but without
+command gave entry texts, with an inventory and locations but without
 the introductory explanations of the registers. Together the two
 partition outputs occupied 45,207 bytes in the trial. Reading both
 authored files took 38,265 bytes. These sizes describe this material,
@@ -199,9 +200,9 @@ retiring the old source.
 
 The first trial placed three passages in
 `design@knowledge@preserving-understanding` and
-`design@knowledge@design-subjects`. The current registers still supply
+`design@knowledge@design-subjects`. The old registers supplied
 `assumption@no-prior-context`, the former principle *preserve-knowledge-for-future-decisions*
-and the former principle *recover-the-problem* until the reader changes.
+and the former principle *recover-the-problem* until the reader changed.
 Preserve the distinction between loss and repeated acquisition in the
 first subject, together with the issue tracker example, version context
 and separate use of historical evidence. The second already explains
@@ -246,8 +247,8 @@ verification guidance may hide what the local check actually establishes.
 Use `design@knowledge@learning-from-our-own-use` before moving a
 declaration. The first relocation trial preserved the reasoning, but
 assumed both principles would still need separate local delivery.
-Q1015–1017 settled the first trial. Keep the standalone registers active
-until the reader switches.
+Q1015–1017 settled the first trial. The standalone registers stayed active
+until the reader switched.
 
 - Keep the assumption about prior context. Understanding a commitment
   must be possible without a private exchange. Recovering how people
@@ -582,7 +583,7 @@ Keep both cases in view when selecting evidence for review.
 
 All eight assumptions and fifteen principles now have proposed homes.
 Review the explanations, their authority and what reaches an adopter
-before switching readers. The existing registers still govern meanwhile.
+before switching readers. The existing registers governed that review.
 
 ## Independent review before switching readers · Q1289
 

@@ -92,8 +92,15 @@ pub fn show(
     let mut found = false;
     if let Some(declaration) = DeclarationKind::named(kind.name()) {
         let entities = Entities::build(&model, &anchors);
-        if let Some(reading) = Foundations::read(&anchors, &entities)?.render(declaration, Some(id))
+        if let Some(mut reading) =
+            Foundations::read(&anchors, &entities)?.render(declaration, Some(id))
         {
+            if let Some(site) = entities.sites(&kind, anchor, id).first() {
+                let owner = anchors.owning(&site.file);
+                let uses =
+                    crate::subjects::declaration_grounding(&entities, &owner.name, kind.name(), id);
+                crate::subjects::append_grounding(&mut reading, uses.iter());
+            }
             outln!("{}", reading.trim_end());
             found = true;
         }

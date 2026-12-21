@@ -233,3 +233,20 @@ fn applicability_is_prose_and_a_retired_list_is_a_finding() {
     assert_eq!(out.matches("in its own text").count(), 4, "{out}");
     assert!(out.contains("FAILED: 4 findings above"), "{out}");
 }
+
+#[test]
+fn old_directory_entries_lead_back_to_design() {
+    for kind in ["principle", "assumption"] {
+        let project = Sandbox::new("former-declaration", "core");
+        project.write(
+            &format!("docs/{kind}s/rules.md"),
+            "# Guidance\n\n### When needed `##check-first`\n",
+        );
+        project.stage();
+        let out = run(&project, &["check"], 1);
+        assert!(
+            out.contains(&format!("`{kind}:check-first`")) && out.contains("design subject"),
+            "{out}"
+        );
+    }
+}

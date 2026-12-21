@@ -27,12 +27,45 @@ skip-files = []
 #[test]
 fn applications_name_the_declaration_that_depends_on_a_premise() {
     let anchors = project();
-    let model=Model::from_documents(vec![
-        ("docs/design/README.md".into(),"# Design\n- `design-area@sample@changes`".into()),
-        ("docs/design/changes.md".into(),"# Changes\n## Update `subject:update-copies`\n### When `assumption:single-writer`\nOne writer.".into()),
-        ("parts/engine/docs/design/README.md".into(),"# Design\n- `design-area@engine@storage`".into()),
-        ("parts/engine/docs/design/storage/README.md".into(),"# Storage\n- `design-area@engine@storage/cache`".into()),
-        ("parts/engine/docs/design/storage/cache.md".into(),"# Cache\n## Reuse `subject:reuse-copies`\n### Check `principle:compare-first`\nCompare.\n\n- `relies-on` `assumption@single-writer`\n  A second writer could invalidate the comparison.\n### Another section\nSeparate prose.".into()),
+    let model = Model::from_documents(vec![
+        (
+            "docs/design/README.md".into(),
+            "# Design\n\
+             - `design-area@sample@changes`"
+                .into(),
+        ),
+        (
+            "docs/design/changes.md".into(),
+            "# Changes\n\
+             ## Update `subject:update-copies`\n\
+             ### When `assumption:single-writer`\n\
+             One writer."
+                .into(),
+        ),
+        (
+            "parts/engine/docs/design/README.md".into(),
+            "# Design\n\
+             - `design-area@engine@storage`"
+                .into(),
+        ),
+        (
+            "parts/engine/docs/design/storage/README.md".into(),
+            "# Storage\n\
+             - `design-area@engine@storage/cache`"
+                .into(),
+        ),
+        (
+            "parts/engine/docs/design/storage/cache.md".into(),
+            "# Cache\n\
+             ## Reuse `subject:reuse-copies`\n\
+             ### Check `principle:compare-first`\n\
+             Compare.\n\n\
+             - `relies-on` `assumption@single-writer`\n\
+             \x20\x20A second writer could invalidate the comparison.\n\
+             ### Another section\n\
+             Separate prose."
+                .into(),
+        ),
     ]);
     let entities = Entities::build(&model, &anchors);
     let readings = Foundations::read(&anchors, &entities).unwrap();

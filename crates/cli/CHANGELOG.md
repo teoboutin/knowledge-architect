@@ -69,7 +69,8 @@ Versions with no category and no class: 0.1.0.
   before dispatch. Preview the selected subjects and their shared introductions
   with `klarch partition design --bodies`.
 
-- Migration, major: Move design into docs/design/ with a README.md map
+- Migration, major: Move design in the same commit as the version pin.
+  Use docs/design/ with a README.md map
   at every level. Give subjects level-two headings ending in `subject:<id>`.
   See the worked migration in the checker README. Only missing internal
   design headings can wait under `legacy-records = true`. Locate these
@@ -79,8 +80,9 @@ Versions with no category and no class: 0.1.0.
   subjects that explain them. Use level-three headings ending in
   `principle:<id>` or `assumption:<id>`. Reserve both kind names.
   Describe applicability in prose. Replace final reliance lists with
-  direct reliance bullets at their point of use. Preserve authored
-  originals and move them aside before generating docs/principles.md
+  direct reliance bullets at their point of use. In that same upgrade commit, inspect both single files and
+  any docs/principles/ or docs/assumptions/ directories, including their
+  introductions. Move originals aside before generating docs/principles.md
   and docs/assumptions.md. Check both readings and incoming citations.
 
 - Migration, major: migrate plans in the first upgrade commit even with

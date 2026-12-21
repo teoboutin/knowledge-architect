@@ -34,8 +34,7 @@ printed or rewritten.
 
 ## Each heading register declares the one heading level its entries sit at, and every heading at that level in its home carries a slug `subject:an-entry-is-a-heading-at-the-register-level`
 
-**The level is part of the register.** `design`, `goal`, `principle` and `assumption` sit at
-level three. This leaves level two available for grouping related goals so an owner
+**The level is part of the register.** Goals sit at level three. This leaves level two available for grouping related goals so an owner
 can read the whole set in one document. In legacy homes, `tripwire` uses level two and `rejected` level three.
 A declared heading register states its level with the `level` key of its
 `[registers.<name>]` table, from 2 to 6, and a file register takes none. Level one is the
@@ -46,28 +45,24 @@ and reported by nothing.
 
 ### What else a design heading can name
 
-A design area can group level-three subjects under level-two headings.
-The group identifier gives the collection its own address. Internal
-headings outline the subject and remain part of its explanation.
-See `design@knowledge@design-navigation` for the distinction.
+An area file contains level-two subjects. Require a subject identifier
+at that level even when a missing marker could otherwise make the text
+look like part of the previous subject. Level-three sections can declare
+principles and assumptions. Use deeper headings for landmarks within
+those declarations. See `design@knowledge@design-navigation`.
 
 ### When a marker would disappear
 
-Reserve group and tag spans in design headings. Consume the trailing
-markers appropriate to that heading and report any left over. A tag
-needs an enclosing subject even if its heading level looks right. An
-additional title can close an explanation and leave following subjects
-under a stale group. Report the interruption where it occurs. See
-`design@knowledge@explicit-knowledge` for what readers
-rely on when selecting by a declaration.
+Reserve subject, declaration and tag markers in design headings.
+Report a misplaced marker where the author can repair it. A reader
+looking for a warning through the model could otherwise miss the very
+passage its author tried to mark. See `design@knowledge@explicit-knowledge`.
 
 ### Where a heading can define an entry
 
 Read entries in the register file or the subdocuments of its directory.
-Design requires a directory outside the compatibility window under
-`design@check@heading-register-two-shapes`.
-The directory's `README.md` is the head: it defines nothing and owes no slug, for every register
-and not only design. A plan item may be defined by an explicit slug on any heading in an authored plan document. Which anchor owns a definition is where its document sits, per
+The README of a directory introduces the collection and defines no entries.
+A plan item may be defined by an explicit slug on any heading in an authored plan document. Which anchor owns a definition is where its document sits, per
 `design@model@an-entity-belongs-to-its-anchor`.
 
 **The historical section homes of the harness keep the same rule at level two**, a skill's, an agent's, the
@@ -94,10 +89,10 @@ names and their directories can use one segment.
 
 ### When a single word can name a collection
 
-Area and group names can use a single segment. Check their explicit
-references without treating every use of a word like “execution” as
-a potential bare identifier. Area and group names share one namespace
-per component under `design@knowledge@design-navigation`.
+Each segment of an area path can use a single word. Check explicit
+citations without treating every use of a word like “execution” as
+a potential bare identifier. The complete path distinguishes areas
+with the same final name under `design@knowledge@design-navigation`.
 
 ### Why distinguish an entry from an ordinary word?
 

@@ -151,6 +151,35 @@ fn a_reading_copy_never_replaces_authored_text() {
     }
 }
 
+/// An existing original can fail to decode. Treating that as a missing
+/// reading copy would silently replace the author's only text.
+#[test]
+fn generation_preserves_an_undecodable_original() {
+    let project = Sandbox::new("undecodable-copy", "core");
+    let path = project.path("docs/principles.md");
+    let original = b"# R\xe8gles\n";
+    std::fs::write(&path, original).unwrap();
+    project.stage();
+    for args in [
+        &["generate"][..],
+        &["check", "--fix"],
+        &["generate", "--staged"],
+    ] {
+        let (out, err, code) = project.run(args);
+        assert_ne!(code, 0, "{args:?}\n{out}{err}");
+        assert!(
+            format!("{out}{err}").contains("docs/principles.md"),
+            "{out}{err}"
+        );
+        assert_eq!(std::fs::read(&path).unwrap(), original);
+        let staged = project
+            .git_command(&["show", ":docs/principles.md"])
+            .output()
+            .unwrap();
+        assert_eq!(staged.stdout, original);
+    }
+}
+
 /// The claim: a reading copy defines nothing. A declaration added to one is out of date, resolves
 /// no citation, and goes when the copy is generated again.
 #[test]
@@ -271,7 +300,7 @@ fn every_ordered_pair_of_kinds_may_rely() {
          ### Assumption source `assumption:assumption-source`\n\n{reliances}"
     );
     let grounding = format!(
-        "# Runs\n\n## Grounding base `subject:grounding-base`\n\n### Seen\n\nIt.\n\n\
+        "# Runs\n\n## Grounding base `subject:grounding-base`\n\n### During calibration `tag:applicability`\n\nIt.\n\n\
          ## Grounding source `subject:grounding-source`\n\n### Seen\n\n{reliances}"
     );
     let project = sandbox(
@@ -287,6 +316,21 @@ fn every_ordered_pair_of_kinds_may_rely() {
     );
     run(&project, &["generate"], 0);
     run(&project, &["check"], 0);
+    for source in ["principle@principle-source", "assumption@assumption-source"] {
+        let reading = run(&project, &["show", source], 0);
+        let (_, details) = reading
+            .split_once("Direct grounding premises")
+            .expect("direct context");
+        assert!(
+            details.contains("Applicability — During calibration"),
+            "{details}"
+        );
+        assert!(
+            details.contains(&format!("Used by `{source}`\n")),
+            "{details}"
+        );
+        assert!(!details.contains("Used by `design@"), "{details}");
+    }
     for target in targets {
         let out = run(&project, &["show", target], 0);
         let bullet = format!("- `relies-on` `{target}`");

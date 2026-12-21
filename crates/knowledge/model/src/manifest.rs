@@ -85,10 +85,10 @@ pub const ISSUE_REGISTER: &str = "issue";
 /// and cited with no anchor, per `design@model@goal-register-carried-by-the-root-alone`.
 pub const GOAL_REGISTER: &str = "goal";
 
-/// The built-in heading register of design guidance, carried by the project's root alone and cited with no anchor, as [`GOAL_REGISTER`] is.
+/// Reserved citation kind for principles embedded in design subjects.
 pub const PRINCIPLE_REGISTER: &str = "principle";
 
-/// Root register of operating premises shared across decisions.
+/// Reserved citation kind for operating assumptions embedded in design subjects.
 pub const ASSUMPTION_REGISTER: &str = "assumption";
 
 /// The built-in heading register of evidence that would flip a decision, by the name a
