@@ -56,8 +56,8 @@ them in, with the distiller each one is named with, from the closed set of
 Where two gates' costs do not separate, the reason for their order is a comment at the gate.
 
 A recommendation gives a project a starting point for its own list.
-The owner chose to include the documentation build and the clean tree
-check. Sharing a gate leaves a separate decision about recommending it
+The owner decides which gates to recommend and chose to include
+the documentation build and the clean tree check. Sharing a gate leaves a separate decision about recommending it
 by default. For example, `design@gates@cross-clippy-gate` describes an
 opt-in gate. Offering only individual gates would leave every project
 to assemble a starting list and work out which ones to run together.

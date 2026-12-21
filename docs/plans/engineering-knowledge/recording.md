@@ -610,7 +610,7 @@ Revisit the remaining local declaration when shared guidance is ready.
 In “Adopt the revised foundations and reconnect dependent decisions”,
 look at the diff of the root issue about renaming an entry or component.
 The citation changed from an owner goal to `principle@tools-and-judgement`.
-The surrounding words still say that the project owes a command once
+The surrounding words still said that the project owes a command once
 the owner accepts the generic task. Read the parent revision's
 docs/goals/built-on-the-model.md. Its goal made a conditional promise
 about recurring tasks. Today's principle helps separate predictable work
@@ -619,8 +619,8 @@ from judgement. The difference matters even if the operation is useful.
 The issue describes scripts that changed quotations and unrelated code.
 That is evidence for improving how contributors identify and edit uses.
 It cannot establish that the project promised a command. The issue
-flags its historical setting. The live xtask design in general.md also
-attributes the earlier promise to the principle, without that warning.
+flagged its historical setting. The xtask design in general.md also
+attributed the earlier promise to the principle, without that warning.
 The repair reached beyond knowledge. Searching for the old promise
 also exposed passages attributing it to the root product scope subject.
 For example, the recommended Rust gates and the optional cross-system
@@ -629,6 +629,15 @@ and availability for adoption are different commitments. Retain the
 specific choice where the passage supplies it. Do not deduce one from
 the general policy or assume a product commitment never existed just
 because its citation was wrong.
+
+An independent reader caught a third destination in the issue about
+plan label numbers. The old citation had been replaced by a principle
+on incomplete verification. Searching the two known replacements missed
+it. Start at the earlier revision too. Inspect its incoming references
+and follow the changes forward. For the gates example, also read the
+goal generic-tools-and-procedures-are-shipped in docs/goals/together.md
+in the parent of the foundations change. It governed sharing a generic
+part, separately from deciding when a task deserved a tool.
 
 For historical review, recover the proposition a passage used to rely
 on. Inspect a revision where the citation and target still coexisted,

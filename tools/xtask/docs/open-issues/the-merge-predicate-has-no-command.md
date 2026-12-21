@@ -3,11 +3,11 @@ kind: opportunity
 ---
 # The merge predicate has no command of the tool
 
-The merge predicate of the root `CLAUDE.md`, section `## Git`, needs no judgement, takes several
-steps and comes at a recurring moment, and has no command: a session runs it by hand, step by step.
-It is a procedure this repository's own instructions fix, so its command is this tool's, per
-`design@xtask@a-local-task-is-the-maintenance-tool-s`. The reword of an older commit is
-`klarch history reword`, and the fold of a repair is `klarch history squash-scattered --fixups`.
+Our integration procedure combines checks of the local branch with
+queries about the pull request and CI. A command tied to this
+repository's branch and required GitHub checks would belong in xtask
+under `design@xtask@a-local-task-is-the-maintenance-tool-s`. The
+decision whether the work is ready still depends on review.
 
 ## Context
 
@@ -19,8 +19,8 @@ state as well as the tree. Right after a push, the head's run does not exist yet
 so the predicate owes a wait: the pull request watch, a sequence of commands with no command of its
 own, then the `success` test.
 
-`path@xtask@src/` holds the commands `gates`, `skill`, `mutate` and `transcript-kinds`, and none of
-these.
+The commands in `path@xtask@src/` cover gates, mutation testing and
+transcript inventories. None coordinates those integration checks.
 
 **A lead for the wait on CI**, under `design@knowledge-architect@watch-the-head-run`, which has a
 session watch the run of `ci.yml` on the head commit rather than the latest run: a command
