@@ -520,3 +520,57 @@ where authority to integrate comes from separately.
 
 Keep CI setup advice independent of the procedure a contributor follows.
 See `issue@methodology@explain-ci-setup-and-tradeoffs`.
+
+### Two procedures to try before implementing replacement
+
+Q930–931 settle explicit declarations in the bundled and project
+methodology catalogs. Only names the bundle exposes may be replaced.
+A project source can use its own comments, fragments and handbook
+links. Q933 calls for working through both procedures before building
+the mechanism. The table comparing responsibilities and techniques
+described dimensions of one replacement. No per-step switches proposed.
+
+| Procedure | Where the reader needs it | What a replacement must leave true |
+| --- | --- | --- |
+| Concurrent work | At entry, before the first edit | Other sessions can start here. Each task can edit, stage and commit independently. |
+| Integration | When preparing to land a reviewed contribution | The authorised contribution reaches the intended branch under the project's conditions. Establish the outcome before retiring working material. |
+
+**Concurrent work.** The v0.12.0 primer gave the main checkout a stable
+purpose. A session updating it by fast-forward could start its own
+branch there. For new work, try updating the clean main checkout by
+fast-forward if it tracks a remote, then running the project's worktree
+feature command. Use the printed directory for edits, commits, checks
+and dispatch. Confirm where commands run even when the harness starts
+each call in the same directory. Reuse an existing checkout assigned to
+this task. Two branches alone cannot give simultaneous sessions separate
+working files and indexes.
+
+**Integration.** The owner's Thaum example (CLAUDE.md, Git steps 3–5)
+fetches origin/main, checks ancestry before review, runs cargo --locked
+x gates --merge-ready in the feature worktree and fast-forwards main
+locally before pushing. The same commit reaches main. A concurrent
+change to main can invalidate readiness. Reassess the changed basis
+and the coverage of checks and review. A failed push can leave main
+advanced locally. Determine what reached the remote before retrying or
+retiring anything. Thaum deletes published feature branches as part of
+its convention for recognising ongoing work. Decide separately whether
+that belongs in a default.
+
+Keep shared readiness, independent scrutiny and owner authority outside
+the replacement. A procedure can establish readiness in different ways.
+The implementation used here checks the reviewed head through a pull
+request and can produce different commit identities on main. Keep the
+host-specific verification and cleanup together. Do not copy this
+repository's standing permission into a default.
+
+The Rust scaffold names origin/main as the base for its gates. A new
+local repository may have neither a remote nor its first commit. Resolve
+how setup establishes the base before assuming the default works there.
+
+**Teaching replacement.** The handbook maintenance reference should
+identify each replaceable procedure, its trigger, inputs, obligations,
+result and assumptions made by surrounding text. Show the manifest and
+a worked replacement. Explain how to inspect the assembled result and
+compare with upstream improvements on upgrades. A replacement takes over
+maintenance of the procedure. A local addition that supplies a further
+check can keep receiving the shared procedure's improvements.
