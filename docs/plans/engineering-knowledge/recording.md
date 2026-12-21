@@ -597,7 +597,7 @@ answer independently of terminal wording.
 
 ### What tools can establish
 
-#### How far does an answer reach? Q1322–1325, open
+#### How far does an answer reach? Q1322–1325
 
 The old rationale for allowing exploration over an incomplete model
 says the things printed still exist. At b939f50f4 the same command
@@ -631,30 +631,26 @@ The proposal to support partial exploration wherever an observation
 survives now looks expensive for its likely use. A caller could have
 to interpret several independent qualifications to one lookup.
 
-Consider requiring a structurally complete model for ordinary
-exploration, even for an apparently local question. Keep diagnostic
-access through the checker. A command that cannot establish its input
-should direct the contributor to the repair. Keep deliberate exclusions
-distinct from lost inputs. Consider separately what the reader may
-infer when nobody declared a dependence.
+Q1322–1325 settled the direction in
+`design@knowledge@validity-for-exploration`. Keep the distinction
+between structural, relational and semantic validity from Q1003–1005.
+Replace the earlier allowance for exploration of independent registers.
+The owner expects contributors to use checker diagnostics and ordinary
+shell tools for repairs. Require project-wide structural and relational
+validity for exploration and worker selections. Model owns both
+guarantees. Check retains policy over the resulting representation.
 
-Q1003–1005 distinguished structural, relational and semantic validity.
-The distinction affects the scope of a gate. In the trial, remove
-the subject identifier and `id` refuses at phase 3. Restore it and
-change a reliance to a nonexistent subject. The identifier query
-can answer again while the checker reports a dangling citation.
-The owner clarified that structural repair uses the checker and
-ordinary shell tools. There is no need to make exploration double
-as a repair interface. Running the entire checker would also couple exploration to generated copies and
-potentially to extension preparation, including external resources.
+In the trial, remove the subject identifier and `id` refuses at phase 3.
+Restore it and change a reliance to a nonexistent subject. The identifier
+query can answer again while the checker reports a dangling citation.
+Reusing today's structural gate alone would miss this difference.
 
-Consider requiring relational integrity for exploration too. The
-model already knows how to resolve targets. The checker currently
-applies that logic alongside policies such as requiring a citation
-to each rejected entry. Separate the ability to interpret the
-relations from rules about which relations authors should supply.
-Keep a single implementation of the former for all callers.
-A checked tree can still contain an incorrect explanation.
+Carry the implementation on a later branch under
+`issue@knowledge@validate-record-for-exploration`. A separate trial
+on a passing tree confirmed the generic path problem in
+`issue@query@show-answers-otherwise-than-the-check-on-some-references`.
+A valid input can still be interpreted inconsistently. Assess that
+loss independently of the move into Model.
 
 #### Leads from recovery
 

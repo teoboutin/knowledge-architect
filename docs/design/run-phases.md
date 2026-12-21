@@ -52,8 +52,13 @@ of a commit that `klarch history` writes again through its hook are refused the 
 phase named, as a refusal of the rewrite, exit 1, no ref moved, per
 `design@check@check-publishes-the-generated-files-of-a-commit`. `id`, which writes
 nothing, refuses the same way, since its `free` is a finding computed over the table, false where
-an unread file defines the id; `show`, `issues` and `tripwires` answer ungated, since what they
-print exists whatever else the model misses. `init` writes where
+an unread file defines the id. The current `show`, `issues` and `tripwires`
+commands lack this common gate. The original justification was that
+each reported site exists whatever else the model misses. That overlooks
+what a reader infers from the list as a whole. See
+`design@knowledge@validity-for-exploration` for the revised requirement.
+
+`init` writes where
 no model exists yet: its guarantee is that it judges every destination before its first write, per
 `design@create@init-asks-no-confirmation`, and it writes the indexes, as `check --fix` does, only
 once the three phases find nothing over what it wrote. `check --fix` writes

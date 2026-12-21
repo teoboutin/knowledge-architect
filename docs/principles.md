@@ -318,6 +318,27 @@ can help a newcomer recognise a kind of knowledge worth preserving
 and see where to put it. Leave authors room to organise an explanation
 around the problem their readers need to understand.
 
+### Establish structural and relational validity before exploration `principle@validate-before-exploration`
+
+From When can exploration trust the record? `design@knowledge@validity-for-exploration`
+
+When designing a way to explore the record, try leaving a source
+unreadable, duplicating an identity in another component or removing
+the target of a relationship. Could someone act on the resulting
+selection as though it came from a sound record?
+
+Before answering even a local query, require the model to establish
+that it could read the declared record across the project, identify
+its parts unambiguously and resolve the declared relationships to
+permitted targets. A caller in another component can otherwise
+disappear from an apparently complete list of references. Apply
+the same requirement before dividing a selection among investigators.
+Direct the caller to the checker for repairs when this fails.
+
+For diagnostics, keep the observations needed for repair, such as
+both sites of a duplicate definition. Contributors can use the
+checker and inspect the files directly while the record is broken.
+
 ### Define simple conventions for the knowledge tools must recognise `principle@conventions-for-modelled-knowledge`
 
 From What can a reader infer from the absence of a match? `design@knowledge@explicit-knowledge`

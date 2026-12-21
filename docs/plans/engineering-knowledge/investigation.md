@@ -472,6 +472,9 @@ the boundary for commands before implementing it.
 
 #### Q1003–1006 · What a caller can rely on
 
+The distinctions below stand. [Q1322–1325](recording.md#what-tools-can-establish)
+supersede the proposal to allow partial exploration during repair.
+
 | Validity | What it establishes | Who establishes it |
 | --- | --- | --- |
 | Structural | A register has a coherent organisation, unambiguous local identities and well-formed declarations. | Model construction |
