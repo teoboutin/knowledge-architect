@@ -797,7 +797,7 @@ discovers it does not, investigate a possible defect. Agreeing on a fix
 does not turn that defect into a deliberate gap. A rule for future work
 alone creates no gap in earlier work that remains acceptable as it is.
 
-Provide selection by design heading tag. Reconsider alternatives below.
+Provide selection by design heading tag for warnings and implementation gaps.
 The tag and the selection are agreed changes awaiting implementation.
 
 #### Finding and reviewing gaps · Q1342–1345
@@ -883,7 +883,9 @@ No live design heading in this project uses the tag. The historical
 search figures in `design@methodology@rejected-citation-direction`
 concern routinely grading nearby alternatives. They cannot establish
 the value of a deliberate lookup. Keep useful comparisons with the
-argument whatever we decide about selection.
+argument. At Q1356–1357 we settled on removing the alternative tag.
+Require independent discovery or another concrete mechanical use
+before adding a classification. See [the assignment](implementation-gaps.md).
 
 #### Trying the inventory
 
