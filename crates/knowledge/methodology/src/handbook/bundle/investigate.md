@@ -51,7 +51,7 @@ the result holds. An earlier exchange can explain why the team first
 suspected that cause.
 
 %% See `design@knowledge@project-map`.
-Use the project map in AGENTS.md to choose a starting component.
+Use the project map in your role or AGENTS.md to choose a starting component.
 Run `{{command}} anchors` to locate its registers and see which
 other locations carry records. If a choice could reflect a shared
 requirement, look in the enclosing component for the problem that
@@ -71,7 +71,7 @@ about what the owner needs.
 
 ### Where else can I find the answer?
 
-The registers in AGENTS.md give you starting points. Follow the
+The “Where knowledge goes” table gives you starting points. Follow the
 question into the places where people use that knowledge too.
 
 | Question | Where to look | What to check |

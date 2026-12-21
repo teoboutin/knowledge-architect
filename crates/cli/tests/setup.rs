@@ -432,6 +432,9 @@ fn handbook_adoption() {
             entry.contains(prose.replace("\r\n", "\n").trim()),
             "{entry}"
         );
+        let role = fs::read_to_string(root.join(".knowledge-architect/handbook/roles/searcher.md"))
+            .unwrap();
+        assert!(!role.contains("Δ prose"));
         assert!(handbook(root, true, 0).contains("Already current."));
         assert_eq!(fs::read_to_string(root.join(INTRO)).unwrap(), intro);
         assert_eq!(fs::read_to_string(root.join("AGENTS.md")).unwrap(), entry);

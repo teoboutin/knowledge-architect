@@ -10,14 +10,27 @@ handbook-src directory.
 
 ## What should someone know on arrival?
 
-Edit .knowledge-architect/handbook-src/introduction.md to supply the
-experience a regular contributor would bring to a new task. A new
-session may know how to do the work and still miss an important
-constraint because it never occurred to the reader to look for it.
+A newcomer may know the field and still miss a project constraint
+because it never occurred to them to look for it. In
+.knowledge-architect/handbook-src/ give them the experience a regular
+contributor would bring to the task. Keep both files even when empty.
 
-Pick a recent change. Read the generated AGENTS.md as someone who
-knows the field but has never worked here. Where would they have to
-guess? Use the questions below to identify gaps. The map gives
+| Source | Who receives it? | What belongs here? |
+| --- | --- | --- |
+| project.md | Everyone, in AGENTS.md and every published worker role | Purpose, users, operating conditions and pointers to project standards. |
+| introduction.md | The main session, in AGENTS.md | Directions such as how to refresh the principal checkout before starting a task. |
+
+A reviewer needs to know which standards a proposed release must
+meet. Telling every reviewer to prepare a release could lead them
+outside their assignment. Put the path to the standards in project.md
+and the occasion to start release work in introduction.md.
+
+For shared text use `handbook:` links to handbook pages. Give other
+paths as text relative to the project root. A Markdown link relative
+to AGENTS.md would start in a different directory in a worker role.
+
+Pick a recent change. Read the generated AGENTS.md as someone
+new to this project. Where would they have to guess? Use the questions below to identify gaps. The map gives
 the root a name and a path. Supply the purpose here. If the project is
 just beginning, describe the use you have in mind and say what remains
 open. Leave uncertain details for discussion.
@@ -36,7 +49,7 @@ reader. If the project has a compatibility policy, tell the contributor
 where to find it before changing a format. Keep the list of supported
 versions with the policy so the introduction stays useful as it evolves.
 
-Regenerate the page and try the same change again. Can the reader now
+Regenerate and try the change from both AGENTS.md and a worker role. Can the reader now
 recognise the concern and find the policy before deciding what to do?
 
 ## Help readers find a custom register
@@ -67,7 +80,7 @@ revisit = "A change to controls affects how players master a manoeuvre."
 ```
 
 The optional discovery table adds one row to “Where knowledge goes”
-in AGENTS.md. Give a question and a name. Omit `revisit` when there
+in AGENTS.md and each role. Give a question and a name. Omit `revisit` when there
 is no useful occasion to suggest. Write each value on one line without
 vertical bars, backticks or handbook directives.
 
@@ -99,13 +112,18 @@ target = "methods/project/measurement"
 source = "calibrate.md"
 ```
 
-The generator lists method and reference descriptions in AGENTS.md.
+The generator lists methods and references in AGENTS.md and all roles.
 Describe an occasion someone can recognise before they know the method
 by name. The handbook index also lists roles.
 
 A reference or role uses the same fields as a method. Use the path below
 the handbook directory without the file extension as the target of an
 addition. Project documents have a project/ segment under their kind.
+
+Begin a role with what the reader should examine and how to start.
+The generator appends the shared project context, map and catalogues
+after the role and its additions. Check the published role before
+adding background or directing a worker to the main session's instructions.
 
 Group related references by subject as the collection grows. For
 example, give a project reference the id `testing/calibration` to

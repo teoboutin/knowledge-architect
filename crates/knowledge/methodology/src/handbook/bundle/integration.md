@@ -22,7 +22,8 @@ the standard Rust setup, run the following command.
 cargo --locked x gates --merge-ready
 ```
 
-Resolve failures before requesting [final review](handbook:methods/review.md).
+Resolve failures and check what [independent scrutiny](handbook:methods/review.md)
+the result still needs.
 Run the checks again if the candidate changes.
 
 ## Integrate one contribution at a time

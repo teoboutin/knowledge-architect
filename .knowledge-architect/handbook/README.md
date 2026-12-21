@@ -9,7 +9,7 @@
 - [investigate](methods/investigate.md) — Use when explaining behaviour, diagnosing a problem or exploring dependencies, and before any change.
 - [plan](methods/plan.md) — Use when work needs a lasting explanation of how to proceed, coordination or checkpoints.
 - [record](methods/record.md) — Use before any change, alongside design and when an investigation uncovers a surprise, discrepancy or costly finding.
-- [review](methods/review.md) — Use when arranging or carrying out an independent review, writing a review report or resolving findings.
+- [review](methods/review.md) — Use when deciding what needs independent scrutiny, arranging or conducting review, reporting findings or acting on them.
 
 ## References
 
@@ -34,6 +34,7 @@
 - [fitness](roles/fitness.md) — Judge the result against intended use
 - [foundations](roles/foundations.md) — Examine commitments against owner intent and their interactions
 - [general](roles/general.md) — Check a change from the perspectives that matter
+- [instructions](roles/instructions.md) — Try agent instructions as delivered and examine the decisions they enable
 - [knowledge](roles/knowledge.md) — Check the reasoning and discoverability of project knowledge
 - [searcher](roles/searcher.md) — Investigate a question, challenge a selection independently or examine a collection
 - [specification](roles/specification.md) — Derive expectations before looking at the implementation

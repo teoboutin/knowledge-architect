@@ -21,6 +21,7 @@ fn fixture() -> Sandbox {
             .unwrap()
             .replace("[project]", "[project]\nhandbook = \"v1\""),
     );
+    repo.write(".knowledge-architect/handbook-src/project.md", "");
     repo.write(INTRO, "%% local notes\nInspect the apparatus.\n");
     repo.write(
         ".knowledge-architect/handbook-src/procedure.md",

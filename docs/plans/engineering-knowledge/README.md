@@ -17,7 +17,13 @@ Use this undertaking to try that approach on the methodology itself.
 ### Investigation and the organisation of explanations
 
 We have worked through investigation and the investigator brief.
-The next discussion concerns [review](review.md). Q956–1009 establish the
+[Review](review.md) through Q1111 now covers role delivery, specialist
+investigations and judging scrutiny throughout the work. Return to
+[design](design.md) with the distinction between owner participation
+and approval. Revisit intermediate states and mergeable steps in
+[planning](planning.md).
+
+Q956–1009 establish the
 direction for grounding, recursive areas, shared Markdown structure
 and migration. Custom subject registers and grounding now use the
 recursive reader. We migrated our grounding and checked delivery of
@@ -304,8 +310,8 @@ unresolved leads before retiring this document.
 A dispatcher can read the entire review method while the worker gets
 only a role and an assignment. The normal operation start path selects
 the role from the subject commit. It also supplies a short reporting
-instruction. Neither step delivers the investigative techniques now in
-the review method. Asking the dispatcher to remember to forward them
+instruction. Before the split, neither step delivered the investigative techniques
+then in the review method. Asking the dispatcher to remember to forward them
 on every assignment makes their availability depend on that handoff.
 
 Separate the following concerns when recovering review.
@@ -317,7 +323,7 @@ Separate the following concerns when recovering review.
 | Reviewer investigating and reporting | Explain how to challenge the result, test interpretations, weigh evidence and communicate findings and limits. | Complete standing role, including shared guidance and techniques for that perspective |
 | Main session receiving reports | Verify findings, weigh consequences, decide what to do and when to seek reassessment or an owner decision. | Review method |
 
-Try this split on the current section about reviewing agent instructions.
+We tried this split on the section about reviewing agent instructions.
 Preparing the materials belongs with the dispatcher. Constructing another
 reading and distinguishing a missing decision from a legitimate choice
 are techniques for the reviewer. During the transition keep them available

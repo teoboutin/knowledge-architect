@@ -41,7 +41,7 @@ source = "record.md"
 
 [[method]]
 id = "review"
-description = "Use when arranging or carrying out an independent review, writing a review report or resolving findings."
+description = "Use when deciding what needs independent scrutiny, arranging or conducting review, reporting findings or acting on them."
 source = "review.md"
 
 [[reference]]
@@ -118,6 +118,11 @@ source = "fitness.md"
 id = "correctness"
 description = "Look for consequential failures and verification gaps"
 source = "correctness.md"
+
+[[role]]
+id = "instructions"
+description = "Try agent instructions as delivered and examine the decisions they enable"
+source = "instructions.md"
 
 [[role]]
 id = "architecture"

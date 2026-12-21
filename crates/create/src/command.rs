@@ -340,7 +340,9 @@ pub fn init(
         Ok(manifest) => {
             outln!(
                 "Next, describe who uses this project and what it helps them do in \
-                 .knowledge-architect/handbook-src/introduction.md. Once the project is in Git, run `{} generate` \
+                 .knowledge-architect/handbook-src/project.md. If introduction.md beside it contains \
+                 imported directions, move any context workers need to project.md. \
+                 Once the project is in Git, run `{} generate` \
                  from the project root and read the opening of AGENTS.md.",
                 manifest.command()
             );
