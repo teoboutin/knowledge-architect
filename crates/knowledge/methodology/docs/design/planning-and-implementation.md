@@ -9,12 +9,37 @@ implementation begins.
 
 ### Maintain a working design until its knowledge has transferred `##plan-lifetime`
 
+#### Keep a way back to the exchange
+
 The working document lets participants check their understanding while
 they can still change direction. Give a new reader a short path to what
 is settled, why, what remains open and how to proceed. Long deliberations
 once overwhelmed the readers assigned to inspect a plan. Keep detailed
 surveys and supporting material reachable without making them the route
 to the decision.
+
+Question numbers let participants refer to one choice in a long
+conversation. Putting the relevant numbers beside the subject in
+the working document also helps someone find the exact exchange
+when a qualification matters. A subject can emerge across several
+rounds. Nearby answers can qualify or replace an earlier agreement.
+Treat the numbers as search aids and keep the result understandable
+when the transcript is unavailable. Checking a numbering scheme
+could establish neither the scope of consent nor the meaning of the
+answer. There is no prescribed syntax or separate audit of the numbers.
+
+#### How much to settle before implementation
+
+In this handbook redesign the owner found that seeing changes as
+we discussed them deepened their understanding and informed the next
+choice. Requiring that rhythm for a long implementation could tie up
+the owner for days even after the consequential questions were settled.
+Design can instead end with a reviewed plan that gives an agent the
+reasons, limits, verification approach and discretion to proceed
+independently. A trial can help establish just enough to prepare that
+handoff. Choose according to what can still be learned together.
+
+#### When can others rely on the result?
 
 Choose how to land the work while planning it. A reviewed plan can
 coordinate several independently useful changes. Requiring each stage
