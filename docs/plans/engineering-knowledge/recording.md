@@ -388,6 +388,70 @@ including what a reader would learn from the titles alone. No count
 of tags measures this. When examining Finding an explanation, try
 reaching an uncited custom reading from an implementation task.
 
+### Finding an explanation
+
+Compare the [history investigation](material/recording/recovery/navigation-history.md)
+and [conversation investigation](material/recording/recovery/navigation-transcript.md).
+Both recovered the difference between knowing a collection exists and
+knowing when to examine it. The history report also traces old misses
+through titles and citations. Its shell preview is a new observation
+about one reading route. Keep the older measurements dated.
+
+| Reader's question | What can help | Where it falls short |
+| --- | --- | --- |
+| What does this project keep? | The project map and register names | The project's name for something may be unfamiliar. |
+| When could it change my work? | A question the reader recognises, plus project guidance about the consequences of missing an answer | A component can contain work on both sides of that distinction. |
+| How far should I look? | Follow citations and scan an outline for other answers. Widen the search when the consequences warrant it. | A title can name the right subject without revealing a relevant premise. No route recovers an interpretation nobody recorded. |
+| What qualifies the answer? | Carry register and area openings with the selected text. | Reading a single file can lose conditions from its ancestors. |
+
+The old scoped search discussion asked for whole-register consideration
+for externally visible engine behaviour in Thaum. Work confined to
+fixture machinery usually did not need that. The old selection by
+component approximated the distinction. We have no evidence here
+that Thaum used that setting. The reported life-total case illustrates
+the earlier problem of noticing a reading worth recording. It cannot
+test whether a reader would find a recorded one.
+
+#### Trial before any incoming citations
+
+In a documentation-only project with solver and output components,
+a named science location appeared in the generated map. Adding a
+component-wide conventions register without a discovery question
+changed neither AGENTS.md nor the searcher brief. The anchors command
+showed the homes throughout. Adding discovery rows delivered routes
+in both documents. This tests availability, not reader behaviour.
+
+The wildcard still counted zero subjects in Solver after adding a
+register opening and a Mesh area containing only introductory text.
+Opening the specific register showed Mesh. Opening Mesh delivered both
+qualifications. Partitioning the register by subject gave no Solver
+assignment. The old Query issue about missing empty areas is resolved
+for the specific lookup that motivated it.
+
+Both a direct subject lookup and two separate assignments with bodies
+carried the science register opening and both enclosing introductions.
+Moving a qualification after the first area row left it visible on the
+map but absent from both routes. Corrected the description of those
+routes and the advice on where to put shared qualifications.
+
+#### Proposals for discussion, Q1310–1314
+
+- Split the area by reader question. Keep project orientation and
+  layout identities separately addressable. Give recognising relevance
+  and delivering context their own explanations. Check and Model need
+  identity rules where Query needs the delivery contract.
+- Try a compact fallback route for custom registers absent from the
+  generated introduction. Keep discovery questions optional.
+- Teach projects to pair a discovery row with an investigation
+  addition when missing an entry could change the work. Include an
+  occasion when the wider reading can be skipped. Keep the choice of
+  coverage independent of the mechanism that delivers the clue.
+- Teach the difference between surveying subjects and covering a whole
+  collection. A zero count cannot establish absence of context.
+- Test the discovery guidance on fresh readers using a relevant
+  uncited interpretation and a fixture-only control before considering
+  mechanical selection again.
+
 ### Later divisions to try
 
 For methodological knowledge, try following a lesson from experience

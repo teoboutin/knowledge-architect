@@ -62,7 +62,8 @@ those once to a different investigator cannot help this one.
 | Starting point | Context to recover |
 | --- | --- |
 | Discover a register | Its opening, map location and organised inventory, including areas with no subjects yet |
-| Follow a subject citation | The enclosing area titles and introductions, with a route to the map |
+| Open an area | The register opening and introductions to its ancestors, then the area's own text |
+| Follow a subject citation | The register opening and enclosing area titles and introductions, with a route to the map |
 | Receive a portion of the design | The register opening and all applicable area introductions once per reader, with a route to the map |
 
 The surroundings qualify the selected explanation. Receiving an area

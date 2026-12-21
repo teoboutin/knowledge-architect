@@ -32,7 +32,7 @@ priorities for discussion.
 - `issue@check@the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker`
 - `issue@model@the-scanner-s-reading-of-spans-and-headings-on-one-branch`
 - `issue@model@the-ignore-questions-of-the-walk-on-one-branch`
-- `issue@query@show-s-answers-on-one-branch`
+- `issue@query@show-answers-otherwise-than-the-check-on-some-references`
 - `issue@knowledge-architect@the-publish-order-is-spelled-by-hand`
 - `issue@methodology@a-head-s-measurement-says-nothing-of-its-magnitude`
 - `issue@check@manifest-table-exposes-the-toml-crate`

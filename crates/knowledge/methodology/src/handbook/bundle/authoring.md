@@ -83,15 +83,20 @@ name = "Game design"
 revisit = "A change to controls affects how players master a manoeuvre."
 ```
 
-The optional discovery table adds one row to “Where knowledge goes”
-in AGENTS.md and each role. Give a question and a name. Omit `revisit` when there
+If a newcomer might never suspect that the project keeps this kind
+of knowledge, add the optional discovery table. It puts a row in
+“Where knowledge goes” in AGENTS.md and each role. Give a question
+a newcomer would recognise and a name for the collection. Omit `revisit` when there
 is no useful occasion to suggest. Write each value on one line without
 vertical bars, backticks or handbook directives.
 
 Regenerate with `{{command}} generate`. Try the suggested route with
 `{{command}} show register@gdd@game-design`. The collection can still
 be empty. For a register shared across components, look for a single
-row leading to the inventory. An opt-in register gets a route for
+row leading to a count of entries per component. Replace the `*` in
+that citation with a component anchor to see its inventory. Even a
+component with zero subjects can have introductory material.
+An opt-in register gets a route for
 each attached component or location once it has at least one.
 
 ## Add to the handbook

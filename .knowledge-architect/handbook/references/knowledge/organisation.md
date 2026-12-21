@@ -96,10 +96,11 @@ the difference between preserving a file tree and preserving the history
 that produced it before discussing operations that promise one or both.
 
 Try entering halfway through the collection. Give `cargo klarch show`
-a subject citation. It includes the enclosing area introductions and
-a pointer to the design map. To divide a register among readers,
-`cargo klarch partition design --bodies` includes the register opening
-too. Keep essential qualifications within reach on either route.
+a design subject citation. Both this lookup and
+`cargo klarch partition design --bodies` give readers the register
+opening and the introductions to enclosing areas. In a map, put shared
+qualifications before the first area row or level-two heading. Later
+remarks may only reach someone who opens the map itself.
 
 If the reasoning behind an introductory statement answers a question
 readers would pursue independently, consider giving it its own subject.
