@@ -171,7 +171,14 @@ Follow these consequences through the remaining migration.
 
 ### What survives when the proposal goes away?
 
-For discussion, Q1300–1303. Compare the [history investigation](material/recording/recovery/accounts-history.md)
+Q1300–1303 settled the comparison in `design@knowledge@kinds-of-account`
+and the reasons for preserving understanding in
+`design@knowledge@preserving-understanding`. The two areas now have
+separate entries in the project knowledge overview. The existing subjects
+on engineering explanations, grounding and custom registers moved with
+the comparison. Their arguments still need examination.
+
+Compare the [history investigation](material/recording/recovery/accounts-history.md)
 with the [transcript investigation](material/recording/recovery/accounts-transcript.md).
 Both sampled evidence. Check their leads before promoting them to current
 explanations. In particular, losing a route to evidence differs from
@@ -206,7 +213,7 @@ explanations can hide important ones and drift. Ask what a reader would
 use and how to reach it. A reviewer who knows to look for an answer can
 succeed at reconstructing it in all three cases.
 
-Try moving the comparison of uses into Kinds of account. Q510 and
+Keep the comparison of uses in Kinds of account. Q510 and
 Q518–520 distinguish the question that brings someone to an account
 from how much they can rely on a statement there. An issue may establish
 a failure and merely suggest its cause. A plan may settle an interface

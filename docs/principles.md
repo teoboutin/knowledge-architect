@@ -274,7 +274,7 @@ For example, a tool could update every citation after a rename. Show
 how to find the passages that relied on the original claim while
 the author can still compare them with it.
 
-## `design-area@knowledge@project-knowledge/reading-explanations`
+## `design-area@knowledge@project-knowledge/preserving-understanding`
 
 ### Trace where relevant knowledge was lost `principle@trace-knowledge-loss`
 
@@ -296,6 +296,8 @@ we teach. Establish where the evidence runs out before choosing a repair.
 When designing a selection tool, identify what it cannot see. Give
 readers a route beyond its results. An author and an independent
 reviewer starting from the same selection can share the same omission.
+
+## `design-area@knowledge@project-knowledge/reading-explanations`
 
 ### Structure knowledge where it helps people exercise judgement `principle@structure-for-judgement`
 
