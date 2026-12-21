@@ -609,7 +609,9 @@ establishes no reliance. An entry referring to itself is a separate case.
 Represent containment, citations and semantic relationships distinctly
 in Rust. A reliance contributes a citation to its target. Further
 citations in its explanation remain ordinary citations. Accept design
-subjects, principles and assumptions on either end. Diagnose malformed
+subjects, grounding subjects, principles and assumptions on either
+end. See [investigation](investigation.md) for the shared subject
+layout and delivery of grounding qualifications. Diagnose malformed
 declarations, unresolved targets, direct self-reliance and duplicate
 declarations of the same relationship from the same source to the same
 target. Bring multiple reasons together. Two declarations in one

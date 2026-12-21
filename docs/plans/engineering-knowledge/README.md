@@ -14,12 +14,18 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-### Five discussion drafts ready for the owner
+### Investigation and the organisation of explanations
 
-The investigation and the first round of independent challenge are
-complete. These proposals leave the handbook unchanged. Start with
-one discussion group. The letters locate topics within these drafts.
-Continue the conversation's numbering from Q945 when discussion resumes.
+We are discussing [investigation](investigation.md) with the owner.
+The handbook now covers discoveries, external surveys and reuse of
+earlier findings. Q956–1009 establish the direction for grounding,
+recursive areas, shared Markdown structure and migration. Implementation
+of the new register model is still ahead. See the baseline in that
+working document before changing the reader. Return to the investigator
+brief and remaining discussion groups as the tools take shape.
+
+The five drafts below include the first independent challenges.
+Use the questions to reopen a topic with the owner.
 
 | Start here | Try this question first | Later discussion |
 | --- | --- | --- |

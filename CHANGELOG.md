@@ -282,6 +282,8 @@
 
 #### knowledge-architect-methodology
 
+- minor: Investigation and recording explain how to judge
+  whether a finding still applies and what to preserve for later use.
 - minor: Investigation now covers external surveys and
   recovering what users relied on in a system being replaced.
 - minor: Investigate consequential choices as they arise,
