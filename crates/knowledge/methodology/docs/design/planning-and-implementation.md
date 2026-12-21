@@ -209,6 +209,20 @@ Plan how to divide that reading and examine interactions while
 the range is still manageable. The trial gives no general estimate
 of the cost saved.
 
+#### Which history serves the reader?
+
+A reviewer needs a stable object while the author keeps working.
+A committed checkpoint gives a managed worker that object and lets
+another reader recover what was examined. Waiting for a polished
+sequence before committing delays both recovery and early scrutiny.
+
+For contribution, a reader may benefit from seeing a change alongside
+its correction. Preserve the work documents that explain the path to
+the result. A rewrite can leave the final tree unchanged and erase
+every version of a retired plan. Retrieving the documents checks
+preservation. Following the handoff separately checks whether the next
+reader could still find them.
+
 #### Let the plan explain which results unlock further work
 
 Learning, dependencies, coordination, review, comprehension and
