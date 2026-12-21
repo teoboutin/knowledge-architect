@@ -98,11 +98,11 @@ per `design@model@components-carry-the-same-documents`.
 
 **An exemption, where an extension offers one, names files rather than rules.** `check` offers
 none. A file named is one that is leaving the tree, so the exemption expires with its subject; a
-rule held back would have applied to every file and expired with nothing. The files of a
-harvested slice, which no rule of `check` reads once the slice is frozen, leave the tree with their
-milestone, so the same asymmetry holds of them. That asymmetry is the
-whole of it: exempting a document that is about to be deleted costs the guarantee nothing, and
-exempting a rule costs it everywhere at once.
+rule held back would have applied to every file and expired with nothing. A plan's supporting
+material illustrates a different reason to exclude a file. A historical
+report may need to preserve the very error under investigation. Rewriting
+the report to pass today's rules could destroy that evidence. The plan's
+own account of the finding remains subject to checks.
 
 ## A finding names a cause only where the repair depends on which cause holds `subject:finding-names-the-repair`
 

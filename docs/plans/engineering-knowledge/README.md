@@ -14,14 +14,16 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-### Current direction · after Q1242
+### Recover the shared design · Q1294–1295
 
-We examined [work across methods](across-methods.md) and
-[examples in the eight methods](examples.md). Resume the
-[knowledge migration](recording.md). Compare [the first trial](recording-foundations.md)
-and [the choices about automation](recording-tools.md) with what
-a fresh project receives. Agree on destinations before switching readers.
-The standalone registers still govern.
+The [structural migration](recording.md) is complete. Principles and
+operating assumptions live in design subjects. The two generated
+collections give readers a way to consult them together.
+
+Start with the [proposed areas and first historical case](recording.md#which-questions-bring-readers-to-knowledge).
+Work through project knowledge, then methodological knowledge. Follow
+the consequences into Methodology, Model, Check and Query. Reconsider
+the divisions as we recover the problems behind each choice.
 
 Once the knowledge component and its children have enough of their
 record migrated to guide further work, return to Setup and Audit,
@@ -56,15 +58,12 @@ and migration. Custom subject registers and grounding now use the
 recursive reader. We migrated our grounding and checked delivery of
 direct applicability conditions.
 
-For the remaining migration, start with the [migration summary](recording.md) before switching
-design and the project-wide declarations together. Use the migration
-of knowledge and its children to try [recovering reasoning from
-history](investigation.md).
-
+Use this migration to try [recovering reasoning from history](investigation.md).
 The activity documents link their first independent challenges.
-The first pass through Implementation now includes the relocation of
-local Rust guidance following Q1200. For the register work, include
-`principle@test-scratch-lifetime` in the migration inventory.
+The first pass through Implementation includes the relocation of
+local Rust guidance following Q1200. See the [declaration trials](recording-foundations.md)
+and [choices about automation](recording-tools.md).
+
 The investigation and review questions below
 are earlier examples to revisit if a change affects those chapters.
 
