@@ -269,8 +269,8 @@ paragraph can present the problem directly. A single heading can
 then introduce the distinction that matters. The three rows illustrate
 possibilities, with no expectation that all three appear. Include the
 internal titles in an outline without making them citation targets.
-See [the recording discussion](recording.md) for the decision.
-The transition for older entries still needs design.
+See [the outline trial](recording-navigation.md) and Q1013–1014 in
+[Investigation](investigation.md) for the transition on older entries.
 
 ### How would a warning reach the person who could recognise it?
 
@@ -365,5 +365,5 @@ boundaries” corrected the advice about citing the register root and
 explained the limit on checking migrations across versions. After the
 goal review, “Follow the old promise to its other destinations and
 correct the survey examples” repaired further uses of the old goal,
-including in issues. See [the recording trial](recording.md) for what
+including in issues. See [the authority trial](recording-tools.md) for what
 made those uses difficult to find.

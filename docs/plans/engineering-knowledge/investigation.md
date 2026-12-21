@@ -359,7 +359,7 @@ has a different purpose and stays within the register's original anchor.
 
 #### Q990–994 · Bring the limits of a finding to its uses
 
-Extend the `relies-on` declaration in [recording](recording.md) to
+Extend the `relies-on` declaration in [the reliance examples](recording-reliance.md) to
 grounding subjects at either end. A finding can supply a premise
 for another finding. If a comparison assumes that two instruments
 use the same clock, correcting the clock evidence can invalidate
@@ -670,6 +670,13 @@ principles about preservation and recovering problems and the assumption
 about prior context ambiguous. The embedded principle about an additional
 local choice already illustrates what would be missed by reading the
 standalone homes alone.
+
+That count describes the frozen trial. The later relocation decision
+removed two principle markers while preserving their explanations.
+At the Q1143–1146 comparison the Knowledge drafts carried one assumption
+about prior context and one principle about the additional local choice.
+Only the assumption duplicated a standalone identity. Start with
+[the current migration account](recording.md) and check again at the switch.
 
 ### Recover reasoning from project history during migration
 

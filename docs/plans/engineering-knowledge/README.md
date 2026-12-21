@@ -24,7 +24,9 @@ together, iteration or handoff, vocabulary and connecting intended
 behaviour to architecture, including separating responsibilities.
 We have also covered coherence, convergence, premortems and readiness.
 [Planning](planning.md) through Q1142 covers the purposes of a plan,
-trials and handoffs. Next consider what a reader can trust in a living plan.
+trials and handoffs. Q1143–1146 covered trust in a living plan.
+We tried consolidation on the [record migration](recording.md). Next
+examine how to organise execution and hand work over.
 Revisit intermediate states and mergeable steps there.
 
 Q956–1009 establish the
@@ -33,7 +35,7 @@ and migration. Custom subject registers and grounding now use the
 recursive reader. We migrated our grounding and checked delivery of
 direct applicability conditions.
 
-For the remaining migration, continue the [relocation trials](recording.md) before switching
+For the remaining migration, start with the [migration summary](recording.md) before switching
 design and the project-wide declarations together. Use the migration
 of knowledge and its children to try [recovering reasoning from
 history](investigation.md).
@@ -46,7 +48,7 @@ are earlier examples to revisit if a change affects those chapters.
 | --- | --- | --- |
 | [Investigation and searchers](investigation.md) G1 | How did resolving one finding make a previously irrelevant constraint decisive? | Independent selection, worker context and how far to check a documented tool |
 | [Review and reviewer briefs](review.md) R1 | Can a cold reader and a transcript reader share a standard and still start with different evidence? | Specialist techniques, instruction review and reassessing repairs |
-| [Planning](planning.md) P1 | What can a reader trust in an evolving plan? | Detecting stale premises, boundaries for review and retirement |
+| [Planning](planning.md) P1 | Which choices and dependencies govern the order of work? | Detecting stale premises, boundaries for review and retirement |
 | [Implementation](implementation.md) I1 | After the work changes, which conclusions survive? | Testing a meaningful mistake, preparation and migration |
 
 G1, I1 and R3 share a case worth testing across chapters. A reviewer
@@ -131,7 +133,10 @@ The collection is selective. A missing file tells us little about
 which investigations took place. Keep reports available in Git when
 retiring the plan. Consult the current record for maintained conclusions.
 
-### Assignment and recovery after compaction
+### Earlier investigation assignment
+
+The following assignment applied to the investigation before the
+owner returned. We now revise the handbook as choices settle.
 
 The owner asked us to prepare an extensive investigation and design
 proposals for discussion on return. Continue independently through
@@ -175,8 +180,8 @@ alongside the technical reference. See [the entry point and local
 guide discussion](first-contact.md) through Q941–944 for introductory
 guidance and the initial shared checkout and integration procedures
 under `goal@common-development-workflow`. Recheck the combined result
-after changes to the other methods. See [the recording discussion](recording.md)
-for the assessment of the existing principles and the model changes.
+after changes to the other methods. See [the principle assessment](recording-foundations.md)
+and [the model changes](recording.md).
 The provisional introduction and catalogue in AGENTS.md now explain
 when to consult each method. Use the published methods as they stand
 while we revise them. Read the first two worked subjects in
@@ -191,13 +196,13 @@ investigation. The new design format requires freely named internal
 headings for reading and selection. Reviewers can use outlines from
 both revisions at a common pin, with manual investigation across
 upgrades. Navigation within plans and the handbook stays relative.
-Steps 1 and 2 of the [implementation sequence](recording.md) supply
+Steps 1 and 2 of the [intermediate implementation sequence](recording-conversion.md) supply
 on-demand inventories and retire committed listings. Independent review
 identified a location that can disappear with its last entry. The fix
 covers that case too. Steps 3 and 4 now read and convert the hierarchy.
 Independent review confirmed the move here. The reader and checker now
 distinguish map entries from incidental citations and report misplaced
-markers. See [the review notes](recording.md) for the conversion limits.
+markers. See [the review notes](recording-conversion.md) for the conversion limits.
 
 ### Recover the architecture of project knowledge in Stage I
 
@@ -213,7 +218,7 @@ one of those solutions could recognise the problem from the new record.
 
 | Stage | What we need to understand | What the next stage can use |
 | --- | --- | --- |
-| I. Recording | Which engineering knowledge should survive a change of solution? How does investigating an issue reveal it? | Guidance on preserving knowledge in design and investigation, with a shared maintenance reference, tried on its own rationale and on actual project subjects. |
+| I. Recording | Which engineering knowledge should survive a change of solution? How does investigating an issue reveal it? | Guidance on preserving knowledge in design and investigation, with a recording method and specialist references, tried on its own rationale and on actual project subjects. |
 | II. Independent review | How can reviewers investigate thoroughly and share the author's criteria while retaining independent judgement? | Standing briefs a contributor can read and reviewers can act on. |
 | III. Investigation and design | How does an agent recognise a problem, develop alternatives with an owner and design the implementation? | Methods that help both participants understand the result and notice knowledge worth preserving. |
 | IV. First contact | What would an experienced contributor know before starting here? | A generated project map, project vocabulary, reading conventions and ways to recognise applicable methods. |
@@ -257,7 +262,7 @@ reaches the intended reader with the intended authority.
 
 Include the design of guidance for projects authoring their own methods
 and extensions. Use that design in revising our own handbook. See the
-discussion of authoring in [the recording notes](recording.md).
+discussion of authoring in [the recording notes](recording-tools.md).
 
 Defer substantive migration of unrelated components and further mechanical
 relationship kinds. The design directory migration elsewhere can preserve

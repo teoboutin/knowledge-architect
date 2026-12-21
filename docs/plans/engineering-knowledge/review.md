@@ -18,7 +18,7 @@ In the repair of claims about a tool obligation, a reviewer found a
 third replacement citation by recovering uses of the old goal. The
 reviewer also followed the revised placement rule for xtask into
 the component description, where the repair itself had created a
-disagreement. See the second trial in recording.md. Compare this
+disagreement. See [the second trial](recording-tools.md). Compare this
 technique with reviewing each edited passage for accuracy in isolation.
 
 ## 1. What should the reader actually receive?
