@@ -233,7 +233,7 @@ standing decision that would have to change.
 | Language and presentation | Revisit making useful advice shared. The old primer covered working prose. For an owner judging wording show the actual words. For code, an example or snippet can reveal more than a description. Compare the prose reference and discussion guidance. |
 | Always stating consequences and durable writing rules | The owner sees overlap with checking premises and explaining choices. Reassess the blanket preference for lists and the prohibition on historical context. An observation can be useful precisely because its circumstances are known. |
 | Mechanical validation | The explanation of the self pin looks like design knowledge. Keep any action a contributor really needs when using the active checkout. |
-| Where knowledge goes | Compare the old destination table with generated layout and shared guidance. Retain project-specific distinctions, such as the two knowledge areas, guidance for adopters and issues about our own configuration, where a writer could choose the wrong home. |
+| Where knowledge goes | Replace the local retirement column. Compare the old destination table with generated layout and shared guidance. Retain project-specific distinctions, such as the two knowledge areas, guidance for adopters and issues about our own configuration, where a writer could choose the wrong home. |
 | Verification before reliance | Question the duplicate Rust directions and the instruction to list retrospective reports before every diagnosis. Preserve the distinction between harness mechanics, observable actions and judgements of synthetic task quality where it is used. |
 | Mechanical checks | Replace obscure wording with the ordinary gates command, what it verifies and how to find a failure. Investigate standardising the cargo x gates convention for adopters. Keep local exceptions visible. Separate CI and release details from what a contributor needs before editing. |
 | Developing this workflow | Check what remains specific to using our own tools, including generated output, reconnecting after a binary change and routing findings here. |
@@ -288,20 +288,11 @@ occasion and cost of each separately before changing either.
 
 ## What belongs before the first method?
 
-The earlier primer introduced the system of records before using its
-vocabulary. The current page asks someone to use the record before
-explaining what counts as one, and puts the project's introduction
-after shared rules. The new map gives a place to start but still says
-to use a name in citations without showing one.
-
-Try opening with the project's own purpose, then giving the reader two
-questions. Where can I find out how we work? Where can I find out what
-we know about this project? Show how working on a change connects the
-two. Explain the obligation to investigate before judging scope and
-how to involve the owner. Try following a concrete citation from a
-comment through the map to a subject before assuming the reader knows
-the vocabulary. Compare what a reader asking just for an explanation
-needs with what a contributor proposing a change needs.
+The page opens with project prose when supplied. It explains the
+record, gives a lookup, distinguishes kinds of knowledge and points
+to methods. Steps 1 to 3 of the trial order are in place, with the
+map after the shared responsibilities. The placement of local rules
+and the treatment of references and method combinations remain open.
 
 For later grouping ideas see
 `issue@knowledge-architect@shared-knowledge-of-git-and-agent-operations`.
@@ -351,12 +342,6 @@ required register. Keep discovery distinct from instructions for editing
 a generated view. Some project records remain useful after their proposed
 solution becomes obsolete.
 
-Try the file example again. A compatibility commitment, a policy for
-retiring old formats, an estimate of which versions remain in use and
-the explanation of a conversion may concern the same file. A search
-for the conversion alone could miss the promise. Keep the table useful
-without encouraging a separate entry for every row.
-
 ### What readers might infer from a table or a recurring example
 
 Q909–910 keep the occasion for reconsideration and both routes to a
@@ -395,3 +380,38 @@ investigation in the architecture reference. Teach the least natural
 case in authoring. The reasons are in `design@knowledge@contributor-familiarity`
 and `design@knowledge@presentation-and-meaning`. The table in AGENTS.md
 now pairs the questions with register queries and usual paths.
+
+### Intermediate review after Q916
+
+Three independent readings examined newcomer routes, losses since the
+v0.12.0 primer and fidelity to the discussion from Q894. The first
+lookup worked in an empty project too. The trigger for investigation
+before judging scope survived. Whether an agent will actually follow
+the guidance remains unmeasured.
+
+The issue search illustrates a discovery failure. A reader who already
+knows the component can open its issues. A symptom alone may suggest
+the wrong component. Searching for “truncated” here leads outside query
+to an orchestration defect. Offer the project-wide route at entry and
+the narrower search at diagnosis. The full listing can exceed a tool
+result. A title search alone cannot exclude earlier work.
+
+Questions for discussion before continuing the introduction:
+
+- The primer separated sessions before the first edit. Two sessions
+  started from one checkout can otherwise share an index and change
+  each other's branch. Recover the local trigger and decide what
+  responsibility adopters share, including sessions already isolated.
+- Make the common duties in `design@methodology@configured-workflow`
+  recognisable as duties. Reading a method and fulfilling the
+  responsibility it teaches are different.
+- When code and design disagree, what can a contributor assume pending
+  resolution? An implementation can be accidental. A neighbouring
+  example might preserve an outdated form. Check the reason for the
+  precedent before treating it as a standard.
+- The root relies on an optional project introduction for its purpose.
+  Decide how to prompt for it without eliciting filler. Explain how
+  readers can find uncited surveys when there is no grounding register.
+- Revisit the tree indentation of register paths in anchors. Also try
+  giving more explanation to practices newcomers have less reason to
+  expect. The latter is a lead from Q907.

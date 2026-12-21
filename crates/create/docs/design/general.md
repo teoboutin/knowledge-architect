@@ -131,8 +131,11 @@ first area should require no relocation. See
 `design@check@heading-register-two-shapes`. Leave conversion of an
 existing single design file to the dedicated migration command.
 
-Keep existing READMEs and register homes byte for byte. Preserve project
-prose after the managed introduction. Where a heading register's home directory already exists,
+Keep existing READMEs and register homes byte for byte. Keep project
+prose in the editable introduction. It opens the generated page before
+the shared instructions, per `design@methodology@root-introduction`.
+
+Where a heading register's home directory already exists,
 complete it as the directory shape, writing its `README.md` where missing and never the single
 file, which would make a second home beside it. This lets an existing project start the
 assumptions home in either shape. Never install, rewrite or remove

@@ -61,6 +61,7 @@ Start with the question you need to answer. Open the usual path below
 or pass the register citation to `{{command}} show`. For design and
 issues, start from the component or location in the project map.
 Use `{{command}} anchors` for exact register paths and custom locations.
+Issue and plan directories can be absent while empty.
 
 | Reader's question | Knowledge | Where to start | When to revisit it |
 | --- | --- | --- | --- |
@@ -69,10 +70,10 @@ Use `{{command}} anchors` for exact register paths and custom locations.
 | Under what conditions can we rely on this approach? | Operating assumption | docs/assumptions.md · `register@assumption` | Experience calls a premise into question. Check which designs depend on it. |
 | What did someone observe, measure or report? | Grounding | The explanation using the evidence or a survey it cites | The source changes or conditions differ. [Investigate](handbook:methods/investigate.md) whether the result still applies. |
 | Why do we handle this problem this way? | Design subject | Component's docs/design/README.md · `register@<component>@design` | A premise, use or solution changes. Reopen the [design](handbook:methods/design.md) to see what the old solution protected. |
-| What still needs attention? | Issue | Usually docs/open-issues/ · `register@<anchor>@issue` | New evidence changes the diagnosis or the concern is resolved. [Update the record](handbook:methods/record.md). |
+| What still needs attention? | Issue | `{{command}} issues` across the project · usually docs/open-issues/ or `register@<anchor>@issue` for one location | New evidence changes the diagnosis or the concern is resolved. [Update the record](handbook:methods/record.md). |
 | What are we trying to do and how far have we got? | Working document | docs/plans/ · `register@plans@plan` | A choice settles or the approach changes. Update the [plan](handbook:methods/plan.md). |
 
-For the importer, a survey might establish what the instrument writes.
+In the importer example, a survey might establish what the instrument writes.
 The design can explain why a scientist needs to distinguish gaps from
 corruption. A nearby comment can lead the next editor to that explanation.
 
