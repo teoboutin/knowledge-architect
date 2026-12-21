@@ -1,9 +1,41 @@
-# Working in this project
+# Knowledge-architect
 
-A new contributor can read the code and still miss a promise made to a
-user or the reason an attractive alternative failed. Even the owner may
-forget these details between visits. Use the project record to recover
-that knowledge and preserve what future contributors will need.
+We develop methods and Rust tools for maintaining substantial software
+projects with agents. We use them here too. Treat defects in the checker,
+handbook or workflow as project findings.
+
+Read [the repository guide](.knowledge-architect/guide.md) for Git,
+verification and where project knowledge lives. Use `cargo klarch` from
+the active feature checkout. For Rust changes also read
+[development](.knowledge-architect/development.md).
+
+Before working on a release, a new published crate or a placeholder
+removal, read [release instructions](.knowledge-architect/release.md).
+Publication requires separate authorization from the owner.
+
+# Working with knowledge-architect
+
+The developers of knowledge-architect have observed a recurring problem
+in projects developed over many agent sessions. Each change can make
+sense in isolation, yet over time the project stops meeting needs that
+earlier contributors took care to satisfy.
+
+Imagine finding a conversion that looks redundant. Every current writer
+already produces the new format. Removing the conversion simplifies
+the reader and all the tests pass. Then a user tries to open a file
+saved ten years ago.
+
+The team may have promised that those files would remain readable.
+The agent starting today's session wasn't there for that discussion.
+Even the owner may have forgotten which part of the code keeps the
+promise.
+
+This project uses knowledge-architect to carry that understanding from
+one contribution to the next. The **project record** is where contributors
+explain commitments like this one and how the software meets them.
+The **handbook** teaches ways to find those commitments, question
+whether they still apply and preserve what you learn for the next
+contributor.
 
 ## Reading the project record
 
@@ -76,21 +108,6 @@ build is unavailable.
 
 Paid worker launches and irreversible actions need appropriate authority.
 Permission to run tools alone grants no authority over project direction.
-
-## Knowledge-architect
-
-We develop methods and Rust tools for maintaining substantial software
-projects with agents. We use them here too. Treat defects in the checker,
-handbook or workflow as project findings.
-
-Read [the repository guide](.knowledge-architect/guide.md) for Git,
-verification and where project knowledge lives. Use `cargo klarch` from
-the active feature checkout. For Rust changes also read
-[development](.knowledge-architect/development.md).
-
-Before working on a release, a new published crate or a placeholder
-removal, read [release instructions](.knowledge-architect/release.md).
-Publication requires separate authorization from the owner.
 
 ## Project map
 

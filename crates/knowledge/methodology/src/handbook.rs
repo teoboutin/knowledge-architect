@@ -208,11 +208,11 @@ pub fn assemble(
         page.body
             .push_str(&format!("\n\n## Project addition · {id}\n\n{body}"));
     }
-    let mut root = shared;
-    if !introduction.trim().is_empty() {
-        root.push_str("\n\n");
-        root.push_str(&introduction);
-    }
+    let mut root = if introduction.trim().is_empty() {
+        shared
+    } else {
+        format!("{introduction}\n\n{shared}")
+    };
     root.push_str("\n\n## Project map\n\nEach component has its own design and issues. Use the name before the path in citations.\nWhen a choice may be shared, look for its rationale in the enclosing component.\n\n```text\n");
     root.push_str(map);
     root.push_str("```\n");

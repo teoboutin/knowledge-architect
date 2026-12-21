@@ -103,6 +103,15 @@ fn one_edition_from_independent_sources() {
 }
 
 #[test]
+fn the_project_introduces_itself_before_shared_guidance() {
+    let mut local = project();
+    local.insert(INTRO.into(), "Local purpose".into());
+    let edition = assemble(&bundle(), &local, "k", "sample  .\n").unwrap();
+    let entry = &edition[&PathBuf::from("AGENTS.md")];
+    assert!(entry.starts_with("Local purpose\n\nStart here."), "{entry}");
+}
+
+#[test]
 fn examples_survive_expansion() {
     let mut local = project();
     let example = "~~~\n%% literal\n{{fragment:missing}}\n[units](handbook:missing.md)\n~~~";
