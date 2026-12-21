@@ -28,6 +28,25 @@ when the transcript is unavailable. Checking a numbering scheme
 could establish neither the scope of consent nor the meaning of the
 answer. There is no prescribed syntax or separate audit of the numbers.
 
+#### Why can different parts of a plan need different treatment?
+
+A document that helps participants compare proposals can still leave
+an implementer guessing which proposal won. Conversely, specifying
+the result of a trial in advance can give an untested guess the force
+of an agreement. Ask which uses the document must support now. Helping
+participants communicate, recover earlier reasoning, coordinate work,
+act independently and evaluate the result can require different detail.
+
+A trial may settle one interaction while leaving another open.
+Agreement on the desired behaviour can coexist with evidence that
+the prototype violates a requirement. Someone taking over needs
+to know both before deciding what can safely build on the trial. A failed
+premise can reopen a choice even during autonomous implementation.
+Revise the affected explanation when its use changes. A single status
+for the whole plan would hide these differences. Copying decisions
+into a second execution document would give readers two accounts to
+reconcile whenever the investigation changes direction.
+
 #### How much to settle before implementation
 
 In this handbook redesign the owner found that seeing changes as

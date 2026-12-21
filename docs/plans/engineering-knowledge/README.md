@@ -23,7 +23,8 @@ investigations and judging scrutiny throughout the work.
 together, iteration or handoff, vocabulary and connecting intended
 behaviour to architecture, including separating responsibilities.
 We have also covered coherence, convergence, premortems and readiness.
-Continue with [Planning](planning.md) P1 on trials and handoffs.
+[Planning](planning.md) through Q1142 covers the purposes of a plan,
+trials and handoffs. Next consider what a reader can trust in a living plan.
 Revisit intermediate states and mergeable steps there.
 
 Q956–1009 establish the
@@ -37,14 +38,15 @@ design and the project-wide declarations together. Use the migration
 of knowledge and its children to try [recovering reasoning from
 history](investigation.md).
 
-The five drafts below include the first independent challenges.
-Use the questions to reopen a topic with the owner.
+The activity documents link their first independent challenges.
+Start with Planning. The investigation and review questions below
+are earlier examples to revisit if a change affects those chapters.
 
 | Start here | Try this question first | Later discussion |
 | --- | --- | --- |
 | [Investigation and searchers](investigation.md) G1 | How did resolving one finding make a previously irrelevant constraint decisive? | Independent selection, worker context and how far to check a documented tool |
 | [Review and reviewer briefs](review.md) R1 | Can a cold reader and a transcript reader share a standard and still start with different evidence? | Specialist techniques, instruction review and reassessing repairs |
-| [Planning](planning.md) P1 | Which choices improve when we try something, and which must be settled before a handoff? | Detecting stale premises, boundaries for review and retirement |
+| [Planning](planning.md) P1 | What can a reader trust in an evolving plan? | Detecting stale premises, boundaries for review and retirement |
 | [Implementation](implementation.md) I1 | After the work changes, which conclusions survive? | Testing a meaningful mistake, preparation and migration |
 
 G1, I1 and R3 share a case worth testing across chapters. A reviewer

@@ -1,20 +1,21 @@
 # Planning for the next person who must act
 
-Working proposals. Discuss the two examples first. Then decide how the
-working document changes hands, and finally what should survive it.
-A project can already do much of this under *Plan around the work*.
-The opportunity is to teach how to choose and change an approach.
-
-I would add three things to today's chapter. Show how to choose between
-a trial and a handoff, teach the person resuming a plan how to challenge
-its premises, and correct the final account before retirement. The
-examples below also test existing advice on review and coordination.
+Q1139–1142 settled the purposes of a plan and how the work can
+change what the document needs to explain. Sections 2 onward contain
+working proposals alongside earlier agreements identified by question
+number. Next consider what a reader can trust during a discussion.
 
 ## 1. What could someone lose without a plan?
 
-Q1135–1138 settled how [Design](design.md) judges readiness. Here
-try explaining how to proceed from that point. What would let someone
-recognise when the work has become ready for a different undertaking?
+Q1135–1138 settled how [Design](design.md) judges readiness. Planning explains how to proceed from there.
+
+### Q1139–1142 · What changes with the use of the document?
+
+Keep communication, continuity, coordination, execution and evaluation
+as reasons to plan. Teach both examples below in Planning. A trial can
+settle one question while another remains open. Change the account
+where a commitment emerges or a premise fails. See
+`design@methodology@plan-lifetime`.
 
 Q281–285 and Q414–431 identified communication, coordination,
 continuity and evaluation. A directory can be unnecessary for a repair
@@ -45,17 +46,14 @@ for comparison, and vary one mechanism while observing the others.
 Ask the owner to play. A change that feels better can break deterministic
 replay. Check that expectation independently before extending the trial.
 
-One useful note after a hypothetical trial might read as follows.
-
-> Earlier braking made the reversal easier to control. The owner still
-> wants weight on landing. We have tried this only with a keyboard.
-> Keep the replay invariant. Before choosing the curve, compare controller
-> input and check whether replay divergence comes from sampling.
-
-The current proposal changed. The scope of the observation matters more
-than a list of completed experiments. If the owner decides to keep the
-braking behaviour, revise the explanation where it will be used. Leave
-out abandoned numerical guesses unless the reason to avoid them matters.
+The [independent review of the two examples](material/planning/purposes.md)
+found that the first draft left readers guessing whether replay had
+actually failed. The published example now separates the owner's
+preference from the observed divergence and the suspected cause.
+It identifies what can proceed on the original version. In the
+migration example, a collection that must use one format lets the
+implementer test copies while conversion waits for a decision.
+The chapter also keeps the concrete occasions for starting a plan.
 
 Our own method recovery follows a similar pattern. Work through one
 problem, try actual prose in context when authorised, examine what
@@ -110,14 +108,12 @@ possible interpretations affect readers. Continue independent work
 such as testing unambiguous cases. A cheap fallback that silently
 chooses the first target would decide the missing policy by accident.
 
-### Where to put the choice
+### What changes in the plan?
 
-In *Decide how to carry it out*, ask which later choices depend on seeing
-a result and which must be made before anyone starts. Use the examples
-as ends of a range. A team can settle storage and let interaction design
-evolve. If a trial settles the previously uncertain question, revise the
-plan for execution. If implementation invalidates the premise, stop
-depending on that part, recover the decision and return to design.
+Planning introduces the examples before the file layout. Readers can
+use them to decide what will help before organising the work. The
+same document can carry a settled storage design and an experiment
+with the display. Revise the part affected by a discovery.
 
 A full plan before implementation is valuable where interfaces, delegation
 or costly dependencies require it. As a standing demand it buys false
@@ -351,8 +347,7 @@ reasons to try this. They did not measure comparative savings.
 
 ### Discussion groups
 
-- P1. Try both examples. Should we teach a change of planning approach
-  at the moment an uncertainty becomes a commitment or vice versa?
+- P1. What can another reader trust while the account is changing?
 - P2. Try the handoff passage on the remaining history commands. What
   should the implementer verify, and what should the author make explicit?
 - P3. On a long branch, which discrepancies and review boundaries need
