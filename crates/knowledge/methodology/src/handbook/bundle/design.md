@@ -391,23 +391,37 @@ the owner what a scientist should learn from the reported value.
 
 ### Try separating responsibilities
 
-| Perspective | Question |
+%% See `design@methodology@separating-responsibilities`.
+Pick a decision in the operation you just traced. Try making it on
+paper with the files, processes and user interface out of reach.
+What would you have to bring with you?
+
+| Perspective | Question to try |
 | --- | --- |
-| Model | What data do we operate on and what keeps it consistent? |
-| Input | What operation is requested, independently of how the request arrived? |
-| Logic | How can small pure operations compose to determine the outcome? |
-| Render | How will we communicate or materialize that outcome? |
+| Model | What facts would let us decide? Which combinations make sense? |
+| Input | What request could a command, a button or another operation express in common? |
+| Logic | Given those facts and that request, how could we compute the answer in small, pure operations? |
+| Outcome | What result would let the caller act without reconstructing the decision? |
+| Render | How could we present or write that result in each required form? |
 
-Try to exclude inconsistent states through types. Choose runtime checks
-where necessary and represent unknown outcomes explicitly. Ask what
-each component needs to know and what should change independently.
+These words describe roles relative to an operation. The same value
+can play several. For instance, the outcome of examining an attempt
+can be a model of its delivery status and an input to deciding
+whether to retry. Try representing uncertainty explicitly. Use types
+to exclude inconsistent states where practical and check remaining
+invariants at runtime.
 
-These perspectives can coexist in one component. For effects, try
-representing state and requested actions as data. A backend performs an
-action and returns an event. Exercise the transition with constructed
-events, then test the real effect separately. See [architecture](handbook:references/architecture.md)
-for worked cases and [test oracles](handbook:references/oracles.md) for
-ways to distinguish a correct result from a plausible mistake.
+Which facts can we learn only by interacting with the outside world?
+A function that reads the observations may suffice. When the next
+decision depends on what happens during an interaction, try describing
+the request as an Action, giving it to a Backend and returning the
+observation as an Event. Test the decision with constructed events
+and check the real interaction separately.
+
+See [architecture](handbook:references/architecture.md) to work from a
+routine that mixes reporting and decisions to a design you can test
+without opening a file. See [test oracles](handbook:references/oracles.md)
+for ways to distinguish a correct result from a plausible mistake.
 
 Trace a representative change through the existing code. Would unrelated
 concerns need to change together? Decide now whether to separate them.
@@ -442,10 +456,21 @@ disappoints. Test a doubtful premise, revisit a misunderstood need with the
 owner or identify an observation that would justify reconsideration.
 An outlying failure can call for clarifying the supported conditions.
 
-### Choose how to carry the design into the work
+## When can the discussion end?
+
+Ask what would happen if you stopped here. A correction, a deferred
+idea or a decision to leave things alone can answer the original
+question. If work will continue, can the next contributor tell what
+they can safely do and which choices still depend on an answer?
+Reopen affected choices if a premise changes. Independent work can
+continue.
+
+## Choose how to carry the design into the work
 
 What will you learn by trying the proposal? How long will implementation
 take compared with the time the owner can spend together with you?
+Choose for the work immediately ahead. A short trial together can
+settle a premise for a much longer autonomous effort.
 
 - **Iterate together** when seeing the result can change the next
   choice. For example, try a plot with real data and discuss what it
@@ -459,11 +484,3 @@ take compared with the time the owner can spend together with you?
   architecture together. Leave a [plan](handbook:methods/plan.md)
   explaining the reasons, how to verify the result, what the implementer
   can decide and what discoveries would require returning to the owner.
-
-A short trial can settle a premise for a much longer autonomous effort.
-Choose how to proceed for the work ahead.
-
-Stop when the next undertaking can proceed responsibly and
-its dependencies are clear. A discussion can also end in a correction,
-a deferred idea or a decision to leave things alone. If a premise changes,
-revisit affected choices and keep independent work moving.

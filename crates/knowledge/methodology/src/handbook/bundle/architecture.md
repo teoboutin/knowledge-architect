@@ -6,20 +6,95 @@ one meaningful decision testable without running the surrounding system.
 The following perspectives help locate responsibilities within and across
 components. They imply no particular crate or directory structure.
 
+%% See `design@methodology@separating-responsibilities`.
 ## Example · reconstruct a report from stored observations
 
-| Perspective | Application |
-| --- | --- |
-| Model | Represent observations, identities and ordering. Distinguish an unknown outcome from a confirmed failure. |
-| Input | Name the subject and interval. A button, command parser or another operation can construct the same request. |
-| Logic | Select observations, reconcile their order and determine which conclusions they support. Return a typed outcome including gaps. |
-| Render | Present the outcome as text, JSON or a graphical timeline, or write a file. Decide how to display a gap here. Decide whether one exists in Logic. |
+Suppose a command reports on one worker attempt. It reads a saved
+log, prints the replies it finds and prints “success” if the worker
+exited cleanly. Now a second caller wants to use the answer in an
+automated comparison. Can it rely on that success message?
 
-Try composing small pure operations. For example, determine coverage for
-one interval, then combine those outcomes to decide which parts of the
-report are trustworthy. Keep the higher operation focused on combining
-evidence. Move decoding a record into the reader that constructs the
-model. An outcome from one operation can be input to another.
+### Find the decision hidden in the output
+
+Try two complete logs. In both, the worker starts and exits cleanly. In one
+it sends an answer. In the other it only reports progress. The
+comparison needs to know whether it received an answer. The exit
+code alone cannot tell it that.
+
+Choose a delivery rule for this example. Expect one start, one
+nonempty final reply and a clean exit in that order. Allow progress
+messages between start and exit. A complete log with a clean exit
+and only progress after start establishes that no reply arrived.
+If the log can lose messages, the same lines leave delivery unresolved.
+Ask what establishes completeness, such as a final count and consecutive
+sequence numbers from the producer. Treat conflicting or incomplete
+evidence as unresolved. Keep the observations for diagnosis. A caller
+can still read a reply received just before a crash.
+
+### What would let us decide on paper?
+
+Give yourself the observations for one attempt in delivery order.
+Can you associate each observation with that attempt? Can you tell
+progress from a final reply? If the log flattens both into lines of
+text, change what the writer preserves or reconsider the promise.
+
+A reader can decode the log into a **Model** that preserves the
+distinctions. The requested attempt is **Input**. A command parser
+and the comparison tool can supply the same identifier.
+
+### Give the decision a result of its own
+
+Try writing what the caller does in terms of the decisions it needs.
+Here is one sketch in pseudocode.
+
+    observations = read_log(path)
+    delivery = assess_delivery(observations, requested_attempt)
+    display(delivery)
+
+Inside the pure operation, stay at the level of the question.
+
+    assess_delivery(observations, attempt)
+        events = select_attempt(observations, attempt)
+        return interpret_sequence(events)
+
+Selecting the events and interpreting their order can be tested
+without opening a file. The **Logic** decides whether the evidence
+establishes delivery. Give both callers the same **Outcome**.
+
+| Outcome | What the command can show | What the comparison can do |
+| --- | --- | --- |
+| Delivered with reply | Display the answer | Check whether the answer fits the comparison |
+| Finished without a reply | Report that the worker exited cleanly but sent no answer | Mark the answer missing |
+| Unresolved with reason and observations | Explain the gap and show available evidence | Defer this comparison |
+
+The command can **Render** the outcome as text or JSON. Neither
+format has to decide whether progress counts as an answer. Delivery
+alone says nothing about whether the answer is correct.
+
+Now change viewpoint. The very same delivery value is a model of
+what we know about the attempt and an input to the comparison. A
+new type or conversion for each name would add work without preserving
+another distinction.
+
+### Where should we stop?
+
+Try the two logs again. Then give the interpreter two final replies.
+Can you tell from the result why the comparison cannot proceed?
+If it returns only the events, each caller may have to detect the
+conflict again. Return the reason alongside the evidence so the
+command can explain “two final replies” without repeating the logic.
+Check separately with a real log that the reader preserves the order
+and distinguishes message kinds. If selecting an attempt is already
+a simple lookup, that expression can stay beside the interpretation.
+A separate function earns its place when it expresses a useful
+operation, such as reconciling identities across files.
+
+Try composing decisions at a larger scale too. For a report covering
+many intervals, determine coverage for one interval, then combine
+those outcomes to identify gaps. Let each renderer choose how to
+show a gap. Keep the decision about whether one exists in the logic.
+
+### What can the representation guarantee?
 
 Look for combinations with no sensible meaning. If only a finished attempt
 can have a confirmed exit code, put the code on the appropriate enum
@@ -31,8 +106,15 @@ succeeded.
 
 ## Example · effects as data
 
-A coordinator deciding whether to pay for a worker can model the decision
-separately from creating the process.
+The sketch above separates the delivery decision from reading the
+log and writing the report. Now suppose the caller can request a new paid
+attempt. A decision to launch changes the world only when someone
+acts on it. What can we decide before that happens, and what must
+wait for a further observation?
+
+Knowing that no answer arrived does not establish that the worker
+performed no external action. Check what repeating that action would
+cost and who can authorise it.
 
 | Concept | Example |
 | --- | --- |

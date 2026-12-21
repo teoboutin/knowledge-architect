@@ -19,10 +19,10 @@ Use this undertaking to try that approach on the methodology itself.
 We have worked through investigation and the investigator brief.
 [Review](review.md) through Q1111 now covers role delivery, specialist
 investigations and judging scrutiny throughout the work.
-[Design](design.md) through Q1124 covers owner participation, reasoning
+[Design](design.md) through Q1128 covers owner participation, reasoning
 together, iteration or handoff, vocabulary and connecting intended
-behaviour to architecture. Next try the techniques for separating
-responsibilities. Revisit
+behaviour to architecture, including separating responsibilities.
+Next consider coherence and convergence. Revisit
 intermediate states and mergeable steps in [planning](planning.md).
 
 Q956–1009 establish the
@@ -43,7 +43,7 @@ Use the questions to reopen a topic with the owner.
 | --- | --- | --- |
 | [Investigation and searchers](investigation.md) G1 | How did resolving one finding make a previously irrelevant constraint decisive? | Independent selection, worker context and how far to check a documented tool |
 | [Review and reviewer briefs](review.md) R1 | Can a cold reader and a transcript reader share a standard and still start with different evidence? | Specialist techniques, instruction review and reassessing repairs |
-| [Design](design.md) D2 | How can we separate the decision from the effect without losing information the caller needs? | Applying architectural techniques and keeping a discussion coherent |
+| [Design](design.md) D3 | When should we reconsider the design as a whole? | Judging readiness and responding to a changed premise |
 | [Planning](planning.md) P1 | Which choices improve when we try something, and which must be settled before a handoff? | Detecting stale premises, boundaries for review and retirement |
 | [Implementation](implementation.md) I1 | After the work changes, which conclusions survive? | Testing a meaningful mistake, preparation and migration |
 
