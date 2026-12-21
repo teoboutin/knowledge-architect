@@ -479,7 +479,7 @@ see `design@methodology@testing-sensitivity`.
 
 #### A valid counterexample can lead to the wrong repair
 
-The owner describes a game project where loading a position required
+The owner describes work on thaum where loading a position required
 rejecting invalid games. As the rules grew, reviewers found positions
 the loader accepted that play could never produce. Each additional
 check could exclude a real counterexample. Together they risked
@@ -487,11 +487,20 @@ reimplementing the game backwards, without establishing that every
 accepted position had a legal history. For the uses the owner had
 in mind, driving the game forward sufficed.
 
+The owner cautions that this account may exaggerate the scale and
+would have favoured removing the feature even without the validation
+problem. They suspect both the wording of the goal and repeated
+challenges from adversarial reviewers encouraged further checks.
+This is a reason to teach reviewers to question the guarantee itself.
+It does not establish how much either factor contributed.
+
 The example separates decoding a representation, checking relationships
 within it and establishing reachability. It gives no general reason
 to abandon snapshot import. A position editor may depend on constructing
 positions without a history. A replay system may lack the information
-to reproduce a particular game.
+to reproduce a particular game. Rules can also change between
+saving and loading. A response to one failure can break a separate
+commitment to keep older files usable.
 
 #### Who bears the cost of failure?
 

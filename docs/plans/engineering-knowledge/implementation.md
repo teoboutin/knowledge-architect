@@ -265,6 +265,19 @@ question unanswered. Correctness examines the promise still in force.
 Architecture traces the cost of maintaining it as the system evolves.
 See `design@methodology@adverse-conditions`.
 
+The [Instructions reviewer](material/review/adverse-conditions.md)
+examined “Question costly guarantees while protecting existing
+commitments”. The original process stopped without a report. The
+resumed reviewer repeated the interrupted experiment on a fresh
+clone. The report describes a guard that passed two suites yet
+prevented opening an older presentation. The worker's experimental
+patch and probe remain local to the operation, outside this archive.
+
+We restored detectability as a condition for refusal. Check the
+response against other promises, including older saves after rule
+changes. We also kept the owner's qualifications in the rationale
+and made the Architecture reviewer's route back to the owner explicit.
+
 ### Sometimes the property is wrong
 
 In the owner's game-state example, parseability, consistency of related

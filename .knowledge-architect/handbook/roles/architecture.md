@@ -53,7 +53,10 @@ Recover the use that requires this work. Try satisfying it through
 another interface, such as replaying moves. Which real callers would
 lose an operation they need? Explain whether the cost follows from
 the guarantee itself or from the chosen representation. A long list
-of checks alone gives little reason to weaken a promise.
+of checks alone gives little reason to weaken a promise. If maintaining
+the capability threatens another important use or its costs seem to
+outweigh its benefits, explain the tradeoff to the caller for discussion with
+the owner.
 
 ## Your responsibility as a reviewer
 

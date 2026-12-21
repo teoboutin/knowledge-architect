@@ -275,13 +275,15 @@ and what the project promises beyond that.
 
 ### Choose a response
 
-Several responses can apply to the same failure.
+Several responses can apply to the same failure. Try each promising
+response against other commitments. For example, would a stricter
+check reject files the project promises users they can still open?
 
 | Response | When it helps | Example |
 | --- | --- | --- |
 | Support | The situation belongs to intended use. | Read a documented older format. |
 | Recover | You can establish a trustworthy way forward. | Offer to restore a verified backup and explain which edits would be lost. |
-| Refuse | Continuing would put a guarantee at risk. | Reject an incomplete import before replacing the active configuration. |
+| Refuse | You can recognise the condition and continuing would put a guarantee at risk. | Reject an incomplete import before replacing the active configuration. |
 | Accept a limitation | The project accepts the consequences under the stated conditions. | Let an interrupted preview lose its disposable cache. |
 | Remove the capability | Another route serves the actual need at a more acceptable cost. | Drop automatic repair if users can reliably regenerate the file from its source. |
 
@@ -311,10 +313,13 @@ validation?
 
 Find out who needs to load arbitrary positions. If players only need
 to resume their own games, replaying recorded moves could establish
-reachability by construction. Check whether the project can reproduce
-random outcomes and whether users need to import positions without
-a move history. Show the owner which uses each alternative preserves
-before proposing a narrower promise.
+reachability by construction. Can you reproduce the same game?
+Consider recording random outcomes. A rules update could make an
+old move illegal or change its result. Must earlier saves still work?
+
+Check whether anyone needs to import positions without a move history.
+Show the owner which uses each alternative preserves before proposing
+a narrower promise.
 
 ## Before requesting review
 
