@@ -98,6 +98,10 @@ entry the expected README is the place to supply a missing title.
 Keep missing metadata distinguishable from a value supplied by an
 author. See `design@model@index-rows-from-walked-entries`.
 
+The current inventory offers some of this help during repairs.
+Keep the observations available to diagnostics when applying
+`principle@validate-before-exploration` to register lookup.
+
 ### How much to open
 
 Opening a specific register is a request to see what it holds.
@@ -132,16 +136,21 @@ gave. Readers can then locate the argument and judge what it uses.
 
 A subject can also cite the same target in a comparison. Account
 for the declaration at its exact site and keep the other references
-available. If a broken hierarchy prevents collecting declarations
-for an otherwise readable subject, report that limitation and retain
-the citation sites. Silence would look like a successful search
-that found no declarations.
+available.
 
-Looking up an individual principle or assumption requires the
-collection itself to establish its identity across components.
-When that fails, keep the command failure and give the available
-citation sites for manual investigation. They can lead to uses
-without establishing which definition is authoritative.
+### Current limitations on broken records
+
+If a broken hierarchy prevents collecting declarations, the current
+subject lookup reports the limitation and lists the citation sites it
+found. A principle or assumption needs the collection to establish
+its identity across components. Its lookup fails in this case and
+still supplies sites for manual investigation.
+
+Both behaviours were intended to help with repair. They can draw
+attention to one break while another source is missing silently.
+Under `principle@validate-before-exploration`, direct callers to
+diagnostics before offering either answer. See
+`issue@knowledge@validate-record-for-exploration` for the pending change.
 
 ### Keep the answer usable outside the terminal
 
@@ -183,6 +192,12 @@ including the rule in `design@query@tripwire-guards-no-rejected-entry`. A worker
 needs both the tripwire and the decisions it guards to judge whether it still serves them. The
 inventory supplies the guarded references with locations and marks missing or unresolved guards
 explicitly. Dropping such rows would hide candidates for retirement.
+
+A structural check alone falls short of
+`principle@validate-before-exploration`. A missing target should
+reach the contributor repairing the record before the inventory
+becomes a worker assignment. See
+`issue@knowledge@validate-record-for-exploration`.
 
 - `relies-on` `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
 - `relies-on` `design@query@tripwire-guards-no-rejected-entry`
