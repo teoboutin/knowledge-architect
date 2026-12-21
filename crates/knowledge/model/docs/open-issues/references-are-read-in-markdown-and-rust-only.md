@@ -3,12 +3,10 @@ kind: opportunity
 ---
 # References are read in Markdown and Rust files only
 
-The walk parses two file kinds, Markdown and Rust source. A reference written in a comment of any
-other language is never read: it is not checked, `show` does not list it, and a deleted or renamed
-entry leaves it dangling with no finding. A target project's files in another language, the
-installed saved workflows and the code in another language that a platform it is built for
-requires, get the document checks and none of the
-code-comment checks.
+The built-in scan reads Markdown and Rust subject to exclusions.
+A citation in a configuration comment can guide a reader who finds
+it directly. Reverse lookup misses the comment, and a rename can
+leave it pointing nowhere without a finding.
 
 ## Context
 
@@ -52,15 +50,14 @@ audit found one such pointer already broken, a prompt naming a point the section
 
 ## Why it matters
 
-Every target project's code is Rust, per `goal@rust-projects`, but
-it holds files in other languages that a reference can sit in: the installed saved workflows, which
-are JavaScript in every target project that installs the workflow, and the code in another
-language that a platform it is built for requires, such as the JavaScript and the HTML of a web
-target. The installed skills tell an agent to name an
-issue in the comment at the code that exists because of it, so that closing the issue dangles the
-comment. In such a file that instruction produces references nothing reads, and the skills have to
-tell the agent to grep instead. A project in another language is no target project, so it is no
-case of this entry.
+Even projects focused on Rust under `goal@rust-projects` use other
+languages and configuration files. In this repository a lookup on
+`design@knowledge-architect@blocking-jobs` misses the CI workflow
+comment pointing to it. A release workflow comment used the project
+root for a path owned by agent-config. A lookup could open the file
+even though a checked citation would need the narrower anchor.
+Distinguish finding a possible use from validating the citation and
+from judging whether the comment is still accurate.
 
 ## Possible resolution
 

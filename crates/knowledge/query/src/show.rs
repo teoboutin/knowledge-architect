@@ -87,14 +87,19 @@ pub fn show(
         }
     };
 
-    // The body first, then what points at it. A reader asking for an entry wants the entry; the
-    // inbound list is what tells them what closing it would break.
+    let key = (kind.clone(), anchor.to_owned(), id.to_owned());
+    let entities = Entities::build(&model, &anchors);
+    let index = crate::ReverseIndex::build(&model, &anchors, &entities);
     let mut found = false;
     if let Some(declaration) = DeclarationKind::named(kind.name()) {
-        let entities = Entities::build(&model, &anchors);
-        if let Some(mut reading) =
-            Foundations::read(&anchors, &entities)?.render(declaration, Some(id))
-        {
+        let readings = index.foundations().map_err(|_| {
+            let incoming = index.lookup(&key);
+            format!(
+                "Cannot read {reference}. {}",
+                crate::reverse::render(&incoming)
+            )
+        })?;
+        if let Some(mut reading) = readings.passage(declaration, id) {
             if let Some(site) = entities.sites(&kind, anchor, id).first() {
                 let owner = anchors.owning(&site.file);
                 let uses =
@@ -107,7 +112,6 @@ pub fn show(
     } else if kind.is_harness() {
         // A skill or an agent prints whole, a section from its heading to the next heading of
         // its level or above, out of the walked document or the installed copy that defines it.
-        let entities = Entities::build(&model, &anchors);
         if let Some(site) = entities.sites(&kind, anchor, id).first() {
             let doc = model
                 .documents()
@@ -213,8 +217,8 @@ pub fn show(
             .collect();
         outln!("{reference}  the {id} register, shape {:?}", register.shape);
         outln!();
-        let subjects = (register.shape == crate::model::declared::Shape::Subject)
-            .then(|| Entities::build(&model, &anchors));
+        let subjects =
+            (register.shape == crate::model::declared::Shape::Subject).then_some(&entities);
         for a in homes {
             let home = a.home_of(register);
             let file = home.file.clone();
@@ -240,7 +244,7 @@ pub fn show(
                     outln!("  Incomplete listing. Cannot read {}", slashed(file));
                 }
             };
-            if let Some(entities) = &subjects {
+            if let Some(entities) = subjects {
                 let rows = match crate::subjects::rows(entities, &a.name, id) {
                     Ok(rows) => rows,
                     Err(problem) if anchor == EVERY_ANCHOR => {
@@ -275,7 +279,6 @@ pub fn show(
         }
         found = true;
     } else {
-        let entities = Entities::build(&model, &anchors);
         let register = anchors
             .registers()
             .area_register(kind.name())
@@ -309,12 +312,8 @@ pub fn show(
         return Ok(ExitCode::FAILURE);
     }
 
-    let index = crate::model::table::Inbound::build(&model, &anchors);
-    outln!();
-    outln!(
-        "{}",
-        inbound_text(&cited_at(&index, &anchors, &kind, anchor, id))
-    );
+    let incoming = index.lookup(&key);
+    outln!("\n{}", crate::reverse::render(&incoming));
     Ok(ExitCode::SUCCESS)
 }
 
@@ -427,38 +426,6 @@ pub(crate) fn supplement_line(
          whole)",
         crate::model::table::SUPPLEMENT_SECTION
     ))
-}
-
-/// What points at an entity, as `show` prints it: `referenced by nothing`, or `referenced at:`
-/// with one indented site per line.
-pub(crate) fn inbound_text(sites: &[crate::model::table::Site]) -> String {
-    if sites.is_empty() {
-        return "referenced by nothing".to_string();
-    }
-    let mut out = "referenced at:".to_string();
-    for site in sites {
-        out.push_str(&format!("\n  {site}"));
-    }
-    out
-}
-
-/// Every site that cites an entity, as `show` lists them.
-///
-/// A component's home of a register is cited through `*` too, and a change of that home's shape
-/// concerns every such citation, so the list holds them with the named ones.
-pub(crate) fn cited_at(
-    index: &crate::model::table::Inbound,
-    anchors: &Anchors,
-    kind: &crate::model::table::Kind,
-    anchor: &str,
-    id: &str,
-) -> Vec<crate::model::table::Site> {
-    let mut sites = index.of(kind, anchor, id);
-    if kind.is_register() && anchors.by_name(anchor).is_some_and(|a| a.is_component) {
-        sites.extend(index.of(kind, crate::model::table::EVERY_ANCHOR, id));
-        sites.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));
-    }
-    sites
 }
 
 /// Preserve the original Markdown within the section found by the parser.

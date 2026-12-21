@@ -157,7 +157,9 @@ pub mod table {
         Anchors, Candidate, Constructed, Entities, Home, Kind, Resolution, Site, EVERY_ANCHOR,
         INSTRUCTIONS_KIND, REGISTER_KIND,
     };
-    pub use crate::foundations::{Foundations, NOTICE as FOUNDATIONS_NOTICE};
+    pub use crate::foundations::{
+        append_applications, Application, Foundations, Host, NOTICE as FOUNDATIONS_NOTICE,
+    };
     pub use crate::inventory::{InventoryEntry, RegisterInventory};
     pub use crate::model::DumpRow;
     pub use crate::records::{

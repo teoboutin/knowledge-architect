@@ -32,6 +32,30 @@ even when the assertion already tells its reader what to expect.
 Either direction can justify the link. Explain what connects the two
 when the surrounding text leaves that unclear.
 
+Try explaining what the cited knowledge contributes here. The owner
+observed decisions in this project pointing to a goal about owner
+authority when the owner chose between alternatives. The goal could
+explain why the methodology asks the owner to decide. It could not
+explain why the owner preferred one alternative or which consequences
+they accepted. The missing knowledge was the reason for the choice.
+
+### What survives when the destination disappears?
+
+A broken reference forces an edit. Deleting the pointer satisfies the
+check even when its premise still matters. When we retired agent-skills
+in 25ec38900, the version numbering argument kept the exact pin but
+lost its route to the reason Cargo would respect it. An earlier review
+in f9180c5be had needed that very premise to correct an argument about
+automatic upgrades.
+
+For each use, ask what the reader still needs from the retired account.
+Follow a surviving premise to its current home. For instance, the
+numbering comparison in
+`design@knowledge-architect@zero-x-minor-takes-the-second-number`
+needs the dependency requirement in the Rust scaffold. Refusing to
+run an incompatible binary is a different protection. When a premise
+has gone away, reconsider the argument that used it.
+
 ### What can a reader understand before following a reference?
 
 An agent can first encounter a passage in an investigator's report
@@ -77,6 +101,67 @@ the testing component's tests. See
 When judging coverage, distinguish references that resolve, occurrences
 the reader actually indexed and applications nobody cited.
 
+## What connects explanations that use the same premise? `subject:shared-premises`
+
+A contributor replacing one solution may remove the only account of
+a fact still needed elsewhere. This can happen when we ask the first
+subject to mention the fact to maintain it for everyone. It also makes
+a search for consequences of changing that solution lead to apparently
+dependent choices that never relied on it.
+
+### What would make the reasoning fail?
+
+Suppose two tools with independent policies both account for the
+expiry of reflog entries. Replacing the recovery mechanism can leave
+the cleanup argument intact. Discovering that we misunderstood expiry
+can undermine both. Distinguish a dependency on a project's chosen
+solution from separate uses of the same evidence. If cleanup also
+promises to honour a recovery policy, that promise supplies a real
+dependency even if the two explanations use entirely different words.
+
+Our own case illustrates that second arrangement.
+`design@history@no-reflog-entry-holds-a-backup-ref-s-commits`
+explicitly relies on `design@history@old-head-kept`. Recovery solely
+through a reflog counts as loss under the project's policy. The owner
+also reported difficulty recovering commits that way. Expiry alone
+would give an incomplete account of our reasons.
+
+Preserve a shared investigation when its evidence, scope or cost of
+rediscovery warrants it. Give readers a route to those grounds from
+the applications. A second mention alone establishes neither the need
+for a separate account nor a direction of reliance between applications.
+
+### How can repeated explanations remain reliable?
+
+A project maintaining one evolving standard in several places can
+quietly start asking authors and reviewers for different things.
+In an earlier comparison here, the recording instructions asked for
+a measurement while review also expected a way to reproduce it. See
+`grounding@methodology@shared-wording` for what the comparison found
+and what it could not establish.
+
+The risk is forgetting a repair. Saving the effort of updating several
+passages matters less than avoiding false guidance. But making the
+first application the sole home of a shared fact introduces a false
+dependency. A reader may also need to reconstruct the local reasoning
+every time they follow the pointer.
+
+Ask what would bring an editor back to each use if the premise changed.
+If the local conclusion would already need rechecking, explaining the
+premise there in terms familiar to those readers can save work. If the
+only reason to return would be to refresh a copy of a changing standard,
+keep the rule in one place and explain how it bears on the local choice.
+Even an inexpensive fact can deserve a shared account if it helps
+editors locate consequential uses.
+
+A reference helps locate a use when a premise changes. It can still
+resolve after an exception has invalidated the inference beside it.
+Even if we added a check for verbatim quotations, it could match
+unchanged words while missing a new qualification elsewhere. On revision
+follow the uses and examine their conclusions. Look for implications in other words and for
+uncited uses as well. See `design@knowledge@direct-reliance`
+for what an incoming reference can establish.
+
 ## Which arguments depend on a premise? `subject:direct-reliance`
 
 A contributor who changes a premise needs to know which arguments to
@@ -90,6 +175,15 @@ and 50% of 50 in Thaum as expressing reliance. The investigators judged
 only 35% and 34% respectively to be firm cases. These judgements about
 older records illustrate the ambiguity a reader faces when inferring
 a relationship from prose.
+
+When we tried recovering those declarations from existing prose,
+two independent passes proposed 262 additions in common and 175
+between them that only one proposed (5e4b50272). A third judgement
+retained 49 of the disputed additions (7518385be). Both passes started
+from citations already present. Even complete agreement could have
+missed an uncited dependence. See
+`issue@query@the-selection-could-follow-the-relies-on-lists-alone`
+for the open question of using these declarations to narrow a search.
 
 ### What the author can tell the reader
 
@@ -129,6 +223,11 @@ have applied it and which conclusions may need revision. A new use can
 fall within the same reasoning even if no previous application resembles
 it. A missing declaration cannot establish independence.
 
+The direction of a citation can even oppose that of reliance.
+An account of a general policy can point to a particular application
+as an example. The application may rely on the policy. Changing the
+example need not affect the policy at all.
+
 A declaration is already a citation. Requiring a second mention in prose
 can repeat the pointer without explaining the reasoning. Check whether
 the reader can recognise the connection and explain it where needed.
@@ -156,6 +255,15 @@ investigating impact may need to pursue several steps, examining at
 each step whether the affected conclusion supplies the next premise.
 Presenting every reachable condition alongside an explanation would
 suggest that the author relied on all of them.
+
+### Where a change stops
+
+Two arguments can establish the same promise from different evidence.
+Replacing one argument may matter to someone relying on the evidence
+directly while changing nothing for a reader who needs only the
+promise. Follow each route until the conclusion used at the next
+step is established again. Reachability alone can neither require
+a revision nor rule one out along a different route.
 
 ### When the route leads back to the starting point
 

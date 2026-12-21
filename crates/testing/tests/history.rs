@@ -537,7 +537,7 @@ fn with_no_merge_base_the_run_names_both_causes_and_the_unshallow() {
 }
 
 /// The claim: `history`, whose crate holds the fifth copy of the writer, ends with exit 2 and
-/// reports nothing on stderr when its stdout is closed, per `principle@exit-code-ladder`. Mutation
+/// reports nothing on stderr when its stdout is closed, per `design@cli@exit-code-ladder`. Mutation
 /// checked, in `path@history@src/output.rs`: `std::process::exit(2)` made
 /// `std::process::exit(0)`; caught.
 #[test]

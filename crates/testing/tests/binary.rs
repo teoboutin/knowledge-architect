@@ -541,7 +541,7 @@ fn anchors_prints_both_shapes_of_a_heading_home() {
 }
 
 /// A heading home the tree does not hold is printed `missing`, and the run is a negative answer,
-/// exit 1, per `principle@exit-code-ladder`. `unsound` plants a location whose issue directory is
+/// exit 1, per `design@cli@exit-code-ladder`. `unsound` plants a location whose issue directory is
 /// not there: an empty file register may lack its directory, so its line names the destination the
 /// first entry creates.
 #[test]
@@ -1540,7 +1540,7 @@ fn a_closed_stdout_ends_the_run_quietly_with_exit_2() {
 }
 
 /// The claim: `check`, whose renderer prints a failing report, ends with exit 2 on a closed stdout
-/// and not with the report's 1, per `principle@exit-code-ladder`: the renderer's writer ends the
+/// and not with the report's 1, per `design@cli@exit-code-ladder`: the renderer's writer ends the
 /// run before it returns a verdict. Mutation checked: `std::process::exit(2)` made
 /// `std::process::exit(1)` on a broken pipe in `path@check@src/commands/output.rs`; caught.
 #[test]
@@ -1563,7 +1563,7 @@ fn a_closed_stdout_ends_a_failing_check_with_exit_2() {
 }
 
 /// The claim: a command of `query`, which holds a copy of the writer, ends the same way, per
-/// `principle@exit-code-ladder`. Mutation checked: exit 0 in that copy.
+/// `design@cli@exit-code-ladder`. Mutation checked: exit 0 in that copy.
 #[test]
 fn a_closed_stdout_ends_a_command_over_the_record_with_exit_2() {
     let project = project("planted");
@@ -2511,7 +2511,7 @@ fn leaves(command: &clap::Command, path: Vec<String>, out: &mut Vec<Vec<String>>
     }
 }
 
-/// The claim of `principle@a-refusal-by-arguments-writes-nothing`, over every command the declaration
+/// The claim of `design@cli@a-refusal-by-arguments-writes-nothing`, over every command the declaration
 /// holds, a future one included: an argument the command does not declare is exit 2, and the
 /// project is left as it was.
 #[test]
