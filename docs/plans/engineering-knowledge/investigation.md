@@ -757,6 +757,21 @@ and an area's place in the hierarchy is itself part of the meaning.
 Qualifying subjects would still leave file paths relative to their
 location and would not create separate file registers per instrument.
 
+#### What belongs in the first explanation?
+
+Teach readers how to name a collection. When a path to its root
+README would bypass that identity, let the checker supply the exact
+repair at the point of use. Keep the reason in the design. Listing
+every such case up front makes the common operation harder to find.
+Check that a mistaken attempt actually receives a useful repair before
+relying on this division.
+
+For adopting projects assume a version bump starts its branch. The
+new checker need not support a range of preceding old-format commits.
+Even then the first message can refer to removed entries that only
+its parent defines. If the checker cannot read that parent, the
+migration note should explain how to write that message.
+
 #### Check the repairs after the apparent decision
 
 The independent reviewer found a useful sequence. Read the

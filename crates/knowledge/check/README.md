@@ -444,9 +444,7 @@ refused like one named `path`.
 **A register's home is cited `register@<anchor>@<register>`**, as `register@check@design` or
 `register@*@issue`, and names the home in whichever shape the tree holds, so a home that outgrows
 one file breaks no reference. The anchor is a component, a declared location or `plans`, or `*`
-for a component-scoped register. A `path` reference to a home, a heading register's file, its
-directory or that directory's `README.md`, a file or subject register's
-directory, is a finding whose repair names this form. A register named `register` is refused like one named `path`.
+for a component-scoped register.
 
 Choose a plan identifier of at least two lowercase words separated by
 hyphens. Check for collisions with other anchors and register names.

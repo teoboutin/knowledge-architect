@@ -144,7 +144,15 @@ pub fn navigation(
             if !valid || !(in_edition || !path.starts_with(OUTPUT) && present(&path)) {
                 let line = text[..span.start].lines().count()
                     + usize::from(text[..span.start].ends_with('\n') || span.start == 0);
-                return Err(format!("{}:{line} has an unresolved link to {dest_url}. Check the source relative to the generated page.",page.display()));
+                let hint = if page == Path::new("AGENTS.md") {
+                    " For custom register rows, edit the discovery table in knowledge-architect.toml."
+                } else {
+                    ""
+                };
+                return Err(format!(
+                    "{}:{line} has an unresolved link to {dest_url}. Check the source relative to the generated page.{hint}",
+                    page.display()
+                ));
             }
         }
     }
