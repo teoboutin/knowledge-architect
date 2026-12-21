@@ -83,6 +83,37 @@ explain the equivalence to check.
 Check reachability and caller paths because a widened interface can
 leave a build green.
 
+### How can a designer find a useful separation of responsibilities? `##separating-responsibilities`
+
+#### Work backwards from a decision
+
+A designer can recognise that a routine mixes decisions and effects
+yet have no idea where to separate them. Try making one decision
+on paper. Missing facts reveal what the representation must preserve.
+A second caller reveals which parts of the answer belong to the
+decision even when the presentation changes. For example, a comparison
+tool and a person reading a log both need to distinguish a delivered
+reply from a clean exit without one.
+
+Model, Input, Logic, Outcome and Render name perspectives on an
+operation. Treating the names as implementation boundaries would
+encourage copying the same information into successive wrappers.
+One delivery judgement can simultaneously represent knowledge about
+an attempt, result from interpreting its events and supply a later
+decision. A distinct type earns its cost when it protects a distinction
+or invariant that a shared representation would lose.
+
+#### How much machinery does an effect need?
+
+A direct read and write can leave the decision independently testable.
+When another decision depends on an external response, describing an
+action and the event observed by a backend lets tests vary the response
+without incurring the effect. For a paid launch, a proposed action and
+a confirmed launch differ in precisely the way that matters after an
+interruption. An explicit interaction protocol adds concepts to follow
+and cannot establish which events a real backend can supply. Teach
+the choice through both cases and keep real boundary checks visible.
+
 ## Components and consumer interfaces `group:components-and-consumer-interfaces`
 
 ### Give a component an independent purpose `##component-cut-grounds`

@@ -149,8 +149,7 @@ checks broad goal wording against the interface.
 Agreed to distinguish behaviour, public interfaces, architecture,
 implementation details and illustrations. Teach the operation and
 failure walkthrough and keep the table on owner understanding in the
-method. See `design@methodology@technical-understanding`. Next examine
-how a reader can actually arrive at a useful separation of responsibilities.
+method. See `design@methodology@technical-understanding`. The next discussion applies this to individual operations.
 
 The worktree-pool-spec retrospective of 5 December 2026, W2, gives
 a reason to qualify the example advice in planning too. The cold
@@ -195,9 +194,9 @@ If a backend cannot tell us enough to resume safely, reconsider any
 promise of automatic recovery. A design of the public interface in
 isolation could miss that constraint.
 
-Use Model, Input, Logic and Render to ask what state distinguishes these
+Use Model, Input, Logic, Outcome and Render to ask what state distinguishes these
 paths, what operation the user requested, which decision can be tested
-from values and what the user sees. An action can describe a request to
+from values, what result another operation can use and what the user sees. An action can describe a request to
 a backend and an event can carry the observation back. A test can feed
 an interrupted state and inspect the proposed action without running a
 second process. A separate integration test must establish that a real
@@ -217,6 +216,29 @@ would a reported zero be acceptable? The owner may need a distinct
 indication of uncertainty, just as in the export example. Consult the architecture and oracle references
 when the walk exposes a choice. Schedule useful restructuring here,
 before an implementer has good reason to defer it as unrelated.
+
+### Q1125–1128 · Finding a separation
+
+Use questions to derive the roles and give Outcome equal prominence.
+The owner clarified that one value can play several roles. The architecture reference works
+from a command whose success message hides a delivery decision to
+two callers sharing one result. Add explicit actions and events
+when further decisions depend on an interaction. See
+`design@methodology@separating-responsibilities`. Whether the extra
+boundary pays in real use remains open in
+`issue@methodology@designing-pure-operations-around-typed-values`.
+
+The [independent review of the draft](material/design/separation.md)
+distinguished a complete record showing no reply from a log that
+might have lost it. The example now contrasts both and returns the
+reason for uncertainty alongside the observations. It uses saved logs
+throughout. Neither absence of a reply nor clean exit establishes
+that repeating a paid action is safe. The rationale belongs with
+implementation architecture. The reader tried the draft on paper.
+
+The owner also identified a scope problem in the closing paragraphs.
+Give ending a discussion its own heading. Keep combining a trial and
+a handoff with the choice of how to work.
 
 ## 3. How can we keep a long discussion coherent?
 
@@ -355,8 +377,6 @@ Keep the technique without creating a register entry for every cause.
 - D2. When does naming a distinction improve technical work? Try
   the variance case beside the existing terms in the Ventus account.
   Is the lesson different when recovering a user's vocabulary?
-- D2 continued. How can we separate the decision from the effect
-  without losing information the caller needs?
 - D3. What needs a recurring summary? I would surface changes affecting
   the present question and revisit the whole at dependency changes.
   The live document should let the owner find the rest on demand.
