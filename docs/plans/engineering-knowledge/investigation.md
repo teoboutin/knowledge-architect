@@ -434,7 +434,7 @@ A heading inside a raw HTML block can look like a definition to a
 line scanner while the Markdown parser sees no section. If the
 scanner opens a subject there, even a genuine reliance farther down
 can acquire the wrong owner. See
-`issue@model@a-heading-line-markdown-renders-as-no-heading-defines-an-entry`
+`design@model@headings-open-with-hash-marks`
 and `issue@model@markdown-structure-in-the-model`.
 
 | Question | Authority |
@@ -554,6 +554,21 @@ uses. Investigate losses and changes of scope. An uncited explanation
 can disappear entirely without making the resulting tree inconsistent.
 When a subject is deliberately split or retired, check what a reader
 following each earlier use now learns.
+
+#### Q1010–1012 · Implementation and review order
+
+Start with shared Markdown boundaries. Build typed registers and
+structural validation, then identity and relationship resolution.
+Begin converting our record once reading and checking work, even
+while developing consultation and partitioning. Use the actual
+accounts to judge the results. Keep intermediate inconsistencies on
+the feature branch. Update scaffolding, diagnostics, release guidance
+and handbook examples alongside the affected capabilities.
+
+Seek independent scrutiny of Markdown interpretation, the invariants
+promised to callers and the preservation and delivery of knowledge
+after migration. Return to investigator briefs and remaining questions
+about investigation once the model is available.
 
 ### Candidate investigator brief
 

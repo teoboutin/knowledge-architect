@@ -338,6 +338,17 @@ pub(crate) const NO_BLOB_REPAIR: &str = "restore the missing object, which `git 
      from a remote or another clone that holds it";
 
 impl Parsed {
+    /// Markdown sections appear in source order. Rust scopes follow item
+    /// ownership instead, and never describe document headings.
+    pub(crate) fn section_starting_at(&self, line: u32) -> Option<&Scope> {
+        let i = self
+            .scopes
+            .binary_search_by_key(&line, |scope| scope.first)
+            .ok()?;
+        let scope = &self.scopes[i];
+        matches!(scope.kind, ScopeKind::Section(_)).then_some(scope)
+    }
+
     /// The innermost scope holding a line.
     pub fn scope_at(&self, line: u32) -> Option<&Scope> {
         self.scopes

@@ -328,27 +328,21 @@ struct Section<'a> {
     text: &'a str,
 }
 
-fn sections(doc: &Document, end: u32) -> Vec<Section<'_>> {
-    let mut headings: Vec<_> = doc
-        .observations_of(|what| match what {
-            Observation::Heading { level, text } => Some((*level, text.as_str())),
-            _ => None,
-        })
-        .map(|(line, (level, text))| Section {
+fn sections(doc: &Document) -> Vec<Section<'_>> {
+    doc.observations_of(|what| match what {
+        Observation::Heading { level, text } => Some((*level, text.as_str())),
+        _ => None,
+    })
+    .filter_map(|(line, (level, text))| {
+        let scope = doc.parsed.section_starting_at(line)?;
+        Some(Section {
             line,
-            last: end,
+            last: scope.last,
             level,
             text,
         })
-        .collect();
-    headings.sort_by_key(|h| h.line);
-    // Each heading closes all preceding sections of its level or deeper.
-    let mut last = [end; 7];
-    for h in headings.iter_mut().rev() {
-        h.last = last[h.level as usize];
-        last[h.level as usize..].fill(h.line - 1);
-    }
-    headings
+    })
+    .collect()
 }
 
 pub(crate) fn marker<'a>(text: &'a str, prefix: &str) -> Option<(&'a str, &'a str)> {
@@ -370,7 +364,7 @@ impl DesignArea {
     fn read(doc: &Document, id: Option<String>) -> Self {
         let lines: Vec<_> = doc.text.lines().collect();
         let end = lines.len() as u32;
-        let headings = sections(doc, end);
+        let headings = sections(doc);
         let site = |line| Site {
             file: doc.rel.clone(),
             line,
