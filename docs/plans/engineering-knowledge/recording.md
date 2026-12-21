@@ -2093,3 +2093,16 @@ right file. Try adding a contradictory exception while preserving the
 sentence in place. The owner emphasised how little protection a test
 offers when changing the expected text is so easy. The exception is
 an illustration of a separate limit on what such a test establishes.
+
+## Reports from this work
+
+Early comparisons covered [what earned a record](material/recording/early-selection.md),
+[splitting and grouping](material/recording/early-boundaries.md) and [closing issues and transferring knowledge](material/recording/early-closure.md).
+The later reports challenge successive drafts from different perspectives.
+
+| Question | Earlier practice | Reader experience | Record review |
+| --- | --- | --- | --- |
+| What should survive? | [Discovery](material/recording/discovery-history.md) | [Newcomer](material/recording/discovery-reader.md) | [Preservation](material/recording/discovery-record.md) |
+| How should we explain it? | [Exposition](material/recording/exposition-history.md) | [Reading the method](material/recording/exposition-reader.md) | [Reasons](material/recording/exposition-record.md) |
+| What belongs together? | [Boundaries](material/recording/exposition-boundary-history.md) | [Shared premises](material/recording/exposition-boundary-cold.md) | [Reasons](material/recording/exposition-boundary-record.md) |
+| What should a citation convey? | [Routes](material/recording/exposition-routes-history.md) | [Following citations](material/recording/exposition-routes-cold.md) | [Reasons](material/recording/exposition-routes-record.md) |

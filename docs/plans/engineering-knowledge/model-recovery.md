@@ -327,3 +327,43 @@ in their outlines. Read each subject whole to interpret the warning.
 This leaves open how to bring it to the right reader. Revisit
 `design@methodology@tripwire-admission-test` with both the measured
 cost and the recovered evidence of benefit when revising the method.
+
+## Reports from this work
+
+The initial bounded investigations above left reports on
+[homes](material/model-recovery/early-homes.md), [references](material/model-recovery/early-routes.md), [discovery](material/model-recovery/early-discovery.md)
+and [maintenance](material/model-recovery/early-changes.md). The broader historical searches
+examined the revision named “Recover what readers could find through
+older record conventions”.
+
+| Investigation | What survived |
+| --- | --- |
+| [Reference language and identity](material/model-recovery/identity.md) | Written report |
+| [Structure and reading](material/model-recovery/structure.md) | Report and the [counting script](material/model-recovery/subjects.py) used with the earlier layout |
+| [Implementation and documentation](material/model-recovery/implementation.md) | The worker timed out after writing this file. No final answer confirmed completeness. |
+| [Search and selection](material/model-recovery/search.md) | Written report |
+| [Maintenance across changes](material/model-recovery/maintenance.md) | Report from a follow-up after timeout |
+| [Checker diagnostics and repairs](material/model-recovery/checker.md) | Report from a follow-up after timeout |
+
+The [review of subject changes](material/model-recovery/subjects.md) and [layout trial](material/model-recovery/layout.md)
+examined early drafts. The [register migration review](material/model-recovery/registers.md) and
+[typed reader review](material/model-recovery/design-34-review.md) examined implementation steps.
+
+Later evidence includes the [Markdown boundary finding](material/model-recovery/markdown.md) and its
+[reassessment](material/model-recovery/markdown-repair.md), reviews of the [recursive reader](material/model-recovery/recursive-reader.md)
+and [grounding migration](material/model-recovery/grounding.md), and the [history of custom registers](material/model-recovery/carriers.md).
+Compare that history with the [retirement review](material/model-recovery/directory-retirement.md)
+and the [review of reasoning after a goal changed](material/model-recovery/goal-repairs.md).
+
+The layout review concerns the reorganisation in “Organize the
+methodology register into six design areas”. The register migration
+review concerns the draft leading to “Retire generated register listings
+and allow empty homes”. Use the reports for the cases they uncovered.
+
+After the directory review, “Guide repairs at the register and version
+boundaries” corrected the advice about citing the register root and
+explained the limit on checking migrations across versions. After the
+goal review, “Follow the old promise to its other destinations and
+correct the survey examples” repaired further uses of the old goal,
+including in issues. See [the recording trial](recording.md) for what
+made those uses difficult to find.

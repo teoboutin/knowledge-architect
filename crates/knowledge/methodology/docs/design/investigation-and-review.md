@@ -388,12 +388,47 @@ and behaviour too when the consequences could extend beyond these sites.
 
 ### Keep the useful result of a search `##search-record-kept-per-occasion`
 
-One earlier search produced over eight megabytes of output. Requiring
-a second account of everything read would make the investigator a
-recorder of process and still leave a reviewer to judge the result.
-Preserve useful leads and evidence selectively. A transcript or journal
-can help reconstruct what happened. Seeing what was returned cannot
-establish what the reader understood.
+#### What is cheap to keep now and expensive to recover later?
+
+A report is already available when the investigator returns. Reducing
+it to the conclusion that mattered today can discard a worked example
+needed during implementation, evidence for a later record or the only
+account of an alternative someone ruled out. Recovering it can require
+repeating the investigation against a project that has since changed.
+An inconclusive search can explain why a question remains open.
+A critique can explain a change of direction even after every finding
+has been repaired.
+
+Teach the caller to keep substantive reports with a plan as they arrive.
+This is also where someone pursues an implementation question or looks
+for the objection that changed a proposal. Keeping the original separate
+from later interpretation preserves what the reader actually reported.
+A report provides evidence of the inquiry and its stated limits. Its
+presence cannot establish completeness or that a finding was correct.
+
+#### Why leave the files outside the checked record?
+
+An investigator can quote obsolete syntax or challenge a statement
+that later disappears. Requiring those citations to keep resolving
+would force the project to rewrite historical evidence. Check the
+plan's links into its material. Let the plan explain which draft the
+report addresses and how the work responded. Retire the files with
+the plan while preserving the revision that holds them.
+
+Give the knowledge people repeatedly need during development a
+maintained home where it can be found, checked and revised. Saving
+the original can happen immediately, even while interpretation is open.
+
+A reader searching the tree can encounter an obsolete claim alongside
+the current answer. Group reports under the plan so readers can
+exclude them when looking for current guidance. Reconsider how much
+we retain if historical matches routinely obscure current knowledge
+or the cost of storing the material becomes significant.
+
+One earlier search produced over eight megabytes of output. Asking
+for an account of every read would turn preservation into an extra
+assignment. Keep the report the work produced. A transcript or journal
+can help reconstruct particular actions if a question arises later.
 
 ## Independent scrutiny `group:independent-scrutiny`
 

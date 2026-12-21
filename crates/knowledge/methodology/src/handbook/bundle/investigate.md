@@ -499,7 +499,9 @@ examine the same instrument export.
   export would break. What input exposes the problem? What choices
   remain open?
 
-Give the investigator a place to leave detailed material when useful.
+Give the investigator a place to leave a detailed report. Collect it
+before temporary files disappear.
+
 For parallel searches, try complementary questions. One investigator
 could trace current callers while another looks for upgrade hazards.
 Decide whether sharing early findings would
@@ -531,6 +533,22 @@ tasks, worker count and size of any partitions.
 A concurrency limit bounds simultaneous work. Each launch spends quota.
 Add `--launch` to dispatch and use the preview's `--expect` value to
 refuse a changed assignment. The journal itself can advance until launch.
+
+%% See `design@methodology@search-record-kept-per-occasion`.
+### Keep useful reports with the work
+
+When working from a [plan](handbook:methods/plan.md), normally save
+substantive investigation reports in its `material/` directory as
+they arrive. This includes a search that ruled something out or
+left an important question open. A later implementer may need the
+examples the summary left out. A future investigator may need to
+know which possibilities someone actually examined.
+
+Keep the report substantially as received, subject to project
+publication rules. Link it from the plan where the question arises.
+Give enough context to identify the question, what the investigator
+examined and which revision or draft they saw. Keep later corrections
+distinct. A report can be useful before anyone has validated its claims.
 
 ### What can you rely on?
 

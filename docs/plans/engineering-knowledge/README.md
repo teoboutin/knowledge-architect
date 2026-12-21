@@ -16,18 +16,17 @@ Use this undertaking to try that approach on the methodology itself.
 
 ### Investigation and the organisation of explanations
 
-We are discussing [investigation](investigation.md) with the owner.
-The handbook now covers discoveries, external surveys and reuse of
-earlier findings. Q956–1009 establish the direction for grounding,
-recursive areas, shared Markdown structure and migration. Custom subject
-registers and grounding now use the recursive reader. We migrated our
-grounding and checked delivery of direct applicability conditions.
+We have worked through investigation and the investigator brief.
+The next discussion concerns [review](review.md). Q956–1009 establish the
+direction for grounding, recursive areas, shared Markdown structure
+and migration. Custom subject registers and grounding now use the
+recursive reader. We migrated our grounding and checked delivery of
+direct applicability conditions.
 
-Next, continue the [relocation trials](recording.md) before switching
+For the remaining migration, continue the [relocation trials](recording.md) before switching
 design and the project-wide declarations together. Use the migration
 of knowledge and its children to try [recovering reasoning from
-history](investigation.md). Return to investigator briefs and the
-remaining investigation questions as the tools take shape.
+history](investigation.md).
 
 The five drafts below include the first independent challenges.
 Use the questions to reopen a topic with the owner.
@@ -76,6 +75,51 @@ with the preceding proposal and later qualifications. The local text
 extraction used for this study leaves out progress reports and tool
 events. The drafts carry the reasoning needed for discussion without
 requiring access to that extraction.
+
+### How to read the saved reports
+
+Each working document links related investigations and critiques under
+“Reports from this work”. Read these as accounts from the time. A
+review may describe an uncommitted draft that changed before the next
+commit. Earlier instructions, claims and proposed fixes in the reports
+carry no current authority. Read the surrounding working document for
+later qualifications. Some local evidence, including scratch paths
+and message numbers, may only be available to the original investigator.
+
+In the early comparisons linked from first contact and recording,
+the local snapshot names meant the following. We matched the saved
+files by path and contents against these revisions. The investigators
+had selections from each tree.
+
+| Name in the report | Revision with matching files |
+| --- | --- |
+| old/ | v0.12.0 |
+| middle/ | “Link the integrated trial and test context across the goal transition” |
+| now/ | “Compare the refused worker output with its native destination path” |
+
+The reports retain original revision names. If a branch hash stops
+resolving after integration, look up its prefix in the
+[revision list](material/revisions.txt) and search Git history for
+the commit subject. A matching subject alone cannot establish that
+a rewritten tree has identical contents.
+
+In the early model comparisons, HEAD/ refers to the selection at
+“Recover how a repair leads back to its design”. Drafts reviewed
+between commits may no longer be recoverable in their exact form.
+The resulting commits below are landmarks for checking what changed.
+
+In Q1068–1071 the owner agreed to normally save substantive investigations,
+critiques and reviews with the plan, preserving them substantially as
+received. Retaining an existing account is cheap while the evidence is
+at hand. Making knowledge reliable and accessible for routine use is
+a separate investment. The owner asked us to try this on our own work.
+The selection of individual files and the revision list are our trial.
+
+We recovered written reports from the build directory, local worker
+storage and saved replies. These include critiques and reassessments.
+The collection is selective. A missing file tells us little about
+which investigations took place. Keep reports available in Git when
+retiring the plan. Consult the current record for maintained conclusions.
 
 ### Assignment and recovery after compaction
 
