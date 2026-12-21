@@ -268,7 +268,8 @@
 
 #### knowledge-architect-methodology
 
-- minor: The project introduction shows how to look up
+- minor: Project prose now opens AGENTS.md. Check headings and
+  references to earlier text after regeneration. The introduction shows how to look up
   records and when to revisit them. Investigation also covers sources
   outside registers. The handbook reference helps projects
   decide which local knowledge to supply on arrival.

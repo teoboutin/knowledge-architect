@@ -8,7 +8,7 @@ reproduction or a clear explanation is the whole task.
 | --- | --- |
 | Understanding | How does this input become a result? |
 | Diagnosis | Why did this accepted input fail today? |
-| Grounding | Which commitments and earlier choices constrain a repair? |
+| Identifying constraints | Which commitments and earlier choices constrain a repair? |
 | Impact analysis | Who else uses the representation we might change? |
 | Verification | Does the documented limitation still hold? |
 | Exploration | What alternatives might remove the limitation? |
@@ -82,7 +82,18 @@ can govern several implementations without appearing beside each one.
 Follow the relevant behaviour across component boundaries. Search for
 names from both sides of an interface, earlier names in history, and terms
 a user would use to describe the effect. Read the relevant design subjects
-for the reasons behind choices and alternatives set aside. Check issues for known limits.
+for the reasons behind choices and alternatives set aside.
+
+### Has someone already investigated this symptom?
+
+Before treating a problem as new, look for earlier measurements,
+causes already ruled out and reasons a repair might have to wait.
+The symptom and its cause can belong to different components.
+
+Try `cargo klarch issues missing` to look for “missing” in issue
+titles and identifiers across the project. A first argument that names
+an anchor selects that anchor. Try other terms or search issue bodies
+if a title search misses the symptom.
 
 ### Follow a connection in either direction
 

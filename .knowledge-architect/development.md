@@ -49,8 +49,9 @@ Trace a sibling with the same role first. `git grep -n -e knowledge-architect-hi
 -e crates/history` is a starting point for a library the binary links. Also search by
 the sibling's purpose. Several inventories describe a crate without naming its package.
 
-1. Run `cargo klarch new-component crates/<name>`. Check the generated register homes,
-   the manifest, the Component table in the project guide, the repository README and
+1. Run `cargo klarch new-component crates/<name> --description "<purpose>"`.
+   Check that the generated map in AGENTS.md distinguishes the new component
+   from its neighbours. Check the register homes, manifest, repository README and
    `path@knowledge-architect@docs/design/components.md`. Record the dependency direction
    and whether a consumer names this package. Check
    `design@knowledge-architect@this-repository-s-consumer-interface`.

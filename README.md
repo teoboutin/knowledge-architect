@@ -100,7 +100,7 @@ isolation on the host. Launching workers can spend provider quota.
   and [principles](docs/principles.md) explain the intended uses,
   conditions and tradeoffs.
 - The [design record](docs/design/README.md) explains shared choices.
-  Each [component](.knowledge-architect/guide.md) keeps its own design and
+  Each [component](AGENTS.md#project-map) keeps its own design and
   issues. See [the checker](crates/knowledge/check/README.md) for the document model.
 - [Open issues](docs/open-issues/), [plans](docs/plans/)
   and the [roadmap](docs/roadmap.md) describe prospective work.

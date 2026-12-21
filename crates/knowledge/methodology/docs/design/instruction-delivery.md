@@ -18,6 +18,21 @@ someone needs setup instructions. A contributor also needs to see what
 another session could read at a particular revision. A transcript alone
 may show only fragments.
 
+Let the project speak first. A newcomer needs to know whose work
+the page describes before reading examples shared by unrelated projects.
+Introduce the vocabulary of the record before the methods use it.
+Demonstrate the first lookup with the goal register. Choosing a particular
+goal would make the introduction change as goals move and leave a new
+project with no example until it has a goal. A register lookup also
+teaches the reader how to get an actual citation from this project.
+
+Give readers a way to start without knowing the responsible component.
+For example, someone investigating a truncated listing may suspect
+the query tool while an existing issue explains how an agent read
+the result. Offer the project-wide issue search at entry. Teach
+filtering and its limits at diagnosis, where it can save a reader
+from losing part of a long listing to a tool's output limit.
+
 Publish one edition with navigation in AGENTS.md. Keep editable project
 sources separate from generated files. Conversion from a partly managed
 introduction requires recognizing the exact block we supplied. Markers
