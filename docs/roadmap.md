@@ -12,17 +12,19 @@ methodology work. Projects choosing a register during the upgrade need
 to know which warnings, dependencies and project-specific distinctions
 they can preserve before moving their explanations.
 
-Assess two ways exploration can silently lose a caller before release.
+### Proposed release priorities for exploration
 
-- `issue@query@show-answers-otherwise-than-the-check-on-some-references`
-  includes a generic path citation missing from the concrete path's
-  incoming references even on a passing tree. Stronger input checks
-  cannot address this. Treat the unrelated issue dates separately.
-- `issue@knowledge@validate-record-for-exploration` concerns broken
-  inputs. Check the exposure during adoption and migration, when a
-  contributor may consult a temporarily broken record. Decide what
-  protection must ship before undertaking the wider move of checks
-  into Model.
+- Fix the generic path lookup in
+  `issue@query@show-answers-otherwise-than-the-check-on-some-references`
+  before release. A concrete file can appear uncited on a passing tree.
+  Contributors following the recommended checks still miss a caller.
+  The unrelated issue dates can wait.
+- Schedule `issue@knowledge@validate-record-for-exploration` separately.
+  The reproduced unreadable input already fails the checker. A project
+  repairing a migration can use diagnostics and ordinary file tools
+  until the check passes. The wider validation change need not hold up
+  release on that evidence. Reassess if a supported migration needs
+  semantic exploration before the record can be repaired.
 
 ## Priorities and experiments
 

@@ -1,3 +1,44 @@
+6ef75346ebff59e3c8303c55bbcab3df87c7cb6b [query, model, testing] Let every renderer use the same classification of incoming references
+4d52c485b1392a4dbc4e01a9dd4a6e6136b87c2c [knowledge] Schedule custom subject register improvements before the next release
+9734d16bfd6c7b8c58cd2b91b234be7cbb70fcd8 [knowledge, methodology, harnesses, transcript, worktree-pool] Qualify recovered evidence and check what readers can infer from structure
+27299c5d8060dbc288cee73f74f3c2300028fe24 [knowledge] Explain what survives an undertaking and what each account establishes
+b304d0a06c9cba451ad77dbb1118ed8af3244c60 [knowledge] Explain who can revise a commitment and how readers discover shared guidance
+2c19d2c3104c81bdad2ebba65e9e3f35c2fc0327 [knowledge] Map the editorial migration and recover the reasons for collecting foundations
+773a24376a82d07734a59dda6738b8f853d49abb [check] Clarify migration scope and protect undecodable originals in generation tests
+f2b6d257c3d795040377ccb98fec7d0aa8a4dfa2 [knowledge] Read design through nested areas and collect project-wide declarations
+e62b7a4862995fd0e5d97fe04e6b6f600f30cbbf [agent-config] Preserve delegated discretion when asking for advice before integration
+2d84916a6ad18106acbb9b40a7930ddbcb70a62d [knowledge-architect] Separate session coordination and Git assumptions from local guarantees
+174c2e07e7a928baf5b48be1c416d4491a86ab53 [knowledge-architect] Make the limits of an answer visible to its caller
+64a2423b98f0a39e084319f7dc6ea3619f908c7b [knowledge] Separate choosing a distinction from recognising its spelling
+6f00a7d4f64a3252d70a27b329ad47ac0fcc7903 [methodology] Distinguish incidental repairs from expanding an assignment
+83884528724ec429dd065cbc0a9d0f48150ebc63 [methodology, plans] Choose examples for difficult distinctions and check values separately from rules
+a39ecde7d169e0ab8f1b12730a61072e3aeaa1d3 [methodology, plans] Distinguish testing a configuration file from testing effective settings
+d6ff5101bd7127d39af43834a7fafa1993176e87 [methodology, plans] Retire the separate Rust guide and deliver its precautions at the point of use
+c9312615d605a5161158aecc406f628c33f796c8 [methodology, plans] Weigh module splits and verify behaviour, reach and interfaces through moves
+695981fbb0f5df2486f5c73b3687ea64ca8c6344 [methodology, gates, plans] Reach release note authors and distinguish shared lint settings from coverage
+0849eb50123f37c980f63df8a281ee4a7dd080b4 [methodology, plans] Preserve review judgement outside design and check retained history
+df918d6ef42f6b5327e40cd49565541ac865a208 [methodology, plans] Distinguish working checkpoints from contribution history and require transcript review
+7bcc9dafb73ff331bfbb1440626fc1094daafedf [plans] Preserve managed review reports, delivery observations and reassessment
+8923585a9aa4897e940febdfaeecde752f6067b3 [methodology, plans] Match handbook triggers to the work readers are undertaking
+724c07024561bf11c3f6a233f9ef946bd2200fcc [methodology, plans] Recognise new engineering choices during repairs and consult applicable methods
+1e3b7fb554d18c6dcd34af3597c173596da96db4 [methodology, plans] Reconcile agreements, results and dependent work before retiring a plan
+76cca40da5c068cc94acfc6f392093a2b6cde820 [methodology, plans] Check what a plan depends on at handoff and when resuming work
+a5fd64fe2a54c671797e0d00ab9cd81bbc8a4514 [methodology, plans] Explain what contributors can rely on during unfinished work
+7b146bb571f1f0890685b0434d2cf540ecac801f [methodology, plans] Separate reasons for dividing work from commit and branch boundaries
+7e3548eb8995d8cf26ed3ce827bea5a0e019137d [methodology, plans] Teach how to consolidate a living plan and reconcile the record migration trials
+6c7be307b9442cfd0e761ddcc34aca3877bd202f [methodology, plans] Judge design readiness by what the next contributor needs to do
+5ab281c02ad4c66455e38fc03c514b7a3cf85f48 [methodology, plans] Use premortems to challenge a promising design and its accepted risks
+84ac835c8656d365081f9b370eba33eeebe96b1a [methodology, plans] Reconsider the whole design when its premises change
+cb252175c4ac418ad951727af71540b667d304cd [methodology, plans] Derive responsibilities from a decision and its callers
+d633111e9160851ac43bffbf1153fba4487f2fbb [methodology, plans] Distinguish technical commitments from illustrations during design
+23f0dbcb832eb619396f833b9ce87a3fc5a68c21 [methodology, plans] Develop design proposals with owners and prepare for iteration or autonomous implementation
+908e494ee7dff9ad462467f77daac1848ee1c08f [methodology, agent-config, plans] Judge independent scrutiny throughout the work without requiring a coverage record
+d9997b0048f8fc6b67bc4d108d57ebebc8ec96ba [methodology, plans] Teach reviewers to form independent expectations and challenge convincing results
+003ba462f0b52db16c4b5d82e0761c2341c9e77c [knowledge, cli, create] Lead readers from their questions to custom register homes
+00b2222c73d25eb1c99dec50400b2a8d26131822 [plans] Include internal findings in grounding and examine nested areas
+52ca4229ab0a219c8ba743fc17d3701e989b15d3 [knowledge-architect, plans] Explain what readers can infer from a selection and why declarations need checking
+172f0e760503150970619232991d5b7de86a6d95 [model, plans] Read the design outline without losing incomplete subjects
+9c49eff235a0b4157e05342430a9bd6333e84814 [knowledge-architect, methodology, create, plans] Preserve understanding that later contributors can build on
 9dc623a9bff8bdb57fd302e5f0cdb470e86ad58a [methodology, plans] Keep substantive reports with the plan and recover the evidence behind the handbook
 e8bc47a42b87a1fa078f2cbad845f131fdc22842 [methodology, plans] Match verification of a documented tool to the claim at stake
 2fd0d5b86d315938df1046348959ed5771962b30 [methodology, plans] Teach investigators to challenge the selection behind a design or plan

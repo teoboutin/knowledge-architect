@@ -657,19 +657,44 @@ loss independently of the move into Model.
 The [historical investigation](material/recording/recovery/answers-history.md)
 and the transcript investigation examined the revision introducing
 the shared reverse index before the owner's clarification about repair.
-Revisit the following as we migrate these subjects.
 
-- Distinguish recognising a relation authors already intend from
-  asking authors to declare a new one. Recover the attention cost of
-  optional identities and the temptation to invent an easier route.
-- Separate a tag's meaning from what a command currently retrieves.
-  Compare warnings with the applicability headings already delivered
-  for grounding premises. Revisit the proposed review of lost warnings.
+Q1326–1328 restored two parts of `principle@structure-for-judgement`.
+Try making the first citation from outside the component before
+leaving identities optional. Distinguish recognising a connection
+authors already intend from introducing a new distinction that must
+earn its place. In `principle@conventions-for-modelled-knowledge`,
+compare what each spelling preserves once the author has chosen
+the meaning. A file and an explanation in it can each be the right
+destination for a different purpose.
+
+Q1329–1331 preserved the use of a controlled vocabulary in
+`design@knowledge@explicit-knowledge`. Applicability headings already
+travel with direct grounding premises. A [comparison of warnings](recording-navigation.md#a-warning-outline-for-review)
+is future work under `issue@query@warning-outline-for-review`.
+
+Still to examine
+
 - Trace surviving uses of `goal@documentation-stays-consistent`
   against its earlier wording. For instance the argument for the
   commit citation check still attributes the division of labour
   between reviewers and tools to that goal. Re-examine the open
   opt-out question against today's checker promise.
+
+#### Can an agreed design precede implementation? Open after Q1331
+
+The owner suggested marking a subject or an internal section whose
+content the code does not yet implement. A contributor could preserve
+a settled answer while the reasoning is fresh. Someone working on
+an unrelated part could discover the intended direction before the
+work lands. This might absorb some reasons to open an issue and
+change when design, recording and implementation hand work over.
+
+Try a subject where current behaviour remains important alongside
+an agreed replacement. Can a reader tell what to rely on today when
+entering via a citation, generated principle, premise or assignment?
+What happens when only part ships or the direction is abandoned?
+Distinguish a proposal still under discussion from an agreed direction.
+Keep the existing recording guidance until we settle this.
 
 ### Later divisions to try
 

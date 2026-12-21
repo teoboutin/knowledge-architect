@@ -6,20 +6,18 @@ kind: question
 The owner reported believing that the structural findings of phases 2 and 3, such as a slug defined
 twice, make more sense checked at scan time. They run today after the scan, in a separate call.
 
-## Context
+## What remains open
 
-`Model::build` reads a project and `foundation` judges what was read, so a tool can read a model it never
-asks about, and `show` does. The owner stated the preference as a belief, on the question of where these
-findings belong, without asking for a change at this slice.
+`design@knowledge@validity-for-exploration` settles who establishes
+the guarantees and when readers need them. The assumption that a
+lookup can always use partial observations failed in
+`issue@query@unreadable-input-disappears-from-lookup`.
 
-## Why it matters
-
-It bears on `design@knowledge-architect@phases-gate-the-report` and on `design@model@what-the-model-represents`: with these
-findings at scan time, a tool has no way to read a model that is wrong, which `show` relies on today, since what it
-prints exists whatever else the model misses.
-
-## Possible resolution
-
-A design discussion on whether to run these findings as part of the build, at the
-first design of a tool over the model that reads its findings, or on the owner's asking. Running them in the build gates
-`show`, `issues` and `tripwires`, which `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model` has answer ungated.
+Decide where validation runs when carrying out
+`issue@knowledge@validate-record-for-exploration`. Currently
+`Model::build` collects observations and a separate call to
+`foundation` judges them. Consider how a caller could accidentally
+bypass validation with each design. Keep enough information to
+explain the repair, including both sites of a duplicate identity.
+Preserve the reasons for withholding misleading downstream findings
+in `design@knowledge-architect@phases-gate-the-report`.
