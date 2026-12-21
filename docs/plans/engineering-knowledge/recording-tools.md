@@ -247,11 +247,20 @@ its checks long before it knows whether the runner would serve another
 project. Keep the owner's decision about product scope in
 `design@knowledge-architect@shared-product-scope`.
 
-### Next comparison for the model
+### Which meaning warrants structure? · Q1247–1250
 
-The three uses of `principle@purpose-of-structure-and-citations` found
-in Check's design and issues concern a bare identifier, a plain hash
-and numbered points inside a section. Compare them separately.
-An unrecognised spelling of an existing identity and a request for
-a finer identity raise different design questions. The cost of losing
-a pointer alone cannot settle which things should be identifiable.
+Keep two principles inside the project knowledge area. The tagged
+drafts are in `design@knowledge@choosing-structure` and
+`design@knowledge@explicit-knowledge`. At the switch retire
+`principle@purpose-of-structure-and-citations`. Recording teaches the
+author how to judge a citation from both ends. The product still needs
+to decide which meanings to represent and how to recognise them.
+
+| Incoming use in Check | What the existing evidence supports |
+| --- | --- |
+| Bare identifier | A reader may see a reference invisible to reverse lookup. The census includes collisions. A match alone cannot establish intent. |
+| Plan item named with a hash | The old advice has changed. Plan now gives the checked spelling. In a fresh project both hash spellings together passed checks with zero references. Adding the checked form yielded one incoming location. The experiment leaves open whether a new diagnostic would help. |
+| Numbered instructions | A stale number can send someone to an equally plausible rule. Compare keeping the necessary conditions together before giving each point an identity. |
+
+The three passages now give their reasons directly. No new lint or
+citation syntax follows from this trial.

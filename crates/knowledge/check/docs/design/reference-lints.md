@@ -115,9 +115,13 @@ judged as every lint is, per `design@check@message-references-resolve-in-either-
 entry the commit deletes is reported against its first parent's tree, and the candidates of both
 trees are listed in one finding.
 
-**A bare id is a pointer written with no kind.** Silent, it dangles unseen when the entry is renamed
-or deleted. The reference costs the kind and its anchor, and `show` then lists the text among what
-cites the entry, per `principle@purpose-of-structure-and-citations`. The nearest rival, no finding and a
+**A bare id can look like a reference.** Readers may recognise the
+intended entry while a reverse lookup misses the use. Renaming or
+deleting the entry can then leave a stale pointer. A checked citation
+identifies the kind and anchor and makes the use discoverable from
+the target. See `design@knowledge@citation-purpose`.
+
+The nearest rival, no finding and a
 listing of such spans in `show`, leaves every such pointer silent until a reviewer reads it: the
 census found the bare ids to be pointers, one here and about 11 in thaum, against 3 in thaum that
 were not.

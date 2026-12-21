@@ -512,6 +512,44 @@ follow the uses and examine their conclusions. Look for implications in other wo
 uncited uses as well. See `design@knowledge@direct-reliance`
 for what an incoming reference can establish.
 
+### Which distinctions should the model carry? `##choosing-structure`
+
+A contributor who has identified a dependency can name it once.
+That lets later readers retrieve the affected arguments together.
+A declaration that the contributor examined all dependencies would
+also be easy to collect. It would leave each reader to rediscover
+which dependencies mattered and give them little help finding omissions.
+
+#### Structure knowledge where it helps people exercise judgement `principle:structure-for-judgement`
+
+Before requiring a field, classification or relationship, try using
+it. What could a reader discover, compare or check? What could they
+miss without it? What would a mistaken declaration lead them to believe?
+For a relationship, try starting from each end.
+
+Count the choices each contributor and reviewer must remember to make
+across a whole task. Even easy judgements compete for attention. Where
+a convention can prevent a mistake or make it detectable, weigh the
+saving across later uses against the work of maintaining the structure.
+
+Include the effect on what people think to record. An empty register
+can help a newcomer recognise a kind of knowledge worth preserving
+and see where to put it. Leave authors room to organise an explanation
+around the problem their readers need to understand.
+
+#### Does a reader need to address this part independently?
+
+A reference to a numbered instruction can silently change meaning
+when someone inserts a step. Giving every step a stable identity would
+let a reference survive renumbering. Authors would have to maintain
+those identities through edits, splits and combinations. Try reading the step apart from the method.
+If the reader needs the surrounding conditions anyway, keeping the
+instructions together can remove the need for the reference.
+
+A warning illustrates another possibility. A tool can select the
+subject by a marked passage while readers cite the whole explanation.
+See `design@knowledge@explicit-knowledge`.
+
 ### What can a reader infer from the absence of a match? `##explicit-knowledge`
 
 A reader looking for a warning might find a heading about a migration
@@ -560,6 +598,25 @@ match. This keeps the premises and qualifications available and lets
 authors reorganise the explanation without breaking citations. An empty
 selection can establish at most that no matching declaration was found
 in the material examined. A design may still carry an unrecognised risk.
+
+#### Define simple conventions for the knowledge tools must recognise `principle:conventions-for-modelled-knowledge`
+
+Start with what the author needs to express. For a distinction the
+model already carries, choose a spelling that tells a reader what
+was declared and lets a tool recover it reliably. Try reading a
+citation away from its source. Can someone identify the target and
+its provenance and use the citation directly for lookup?
+
+We can require a single spelling when alternatives express the same
+thing. Each additional form needs consistent interpretation wherever
+we check, retrieve or present that knowledge. Reconsider a restriction
+when it prevents useful expression or makes ordinary work needlessly
+difficult. Leave unrelated presentation choices to the author.
+
+Where a plausible spelling would silently lose the relationship,
+check whether we can recognise the attempt reliably and suggest
+the accepted form. Try the same spelling in ordinary prose and in
+examples of another project's notation before deciding to report it.
 
 #### Why check the declaration?
 

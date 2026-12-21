@@ -43,9 +43,11 @@ necessary rules together or a project record has no adequate target.
 
 ## Why it matters
 
-A citation of a numbered point is a pointer `cargo klarch show` does not list and `check` does not
-judge, so renumbering a list or moving a test silently falsifies every citation of it, against
-`principle@purpose-of-structure-and-citations`.
+Renumbering a list can leave a reference pointing at a different,
+equally plausible instruction. A reader may then apply the wrong
+rule without noticing the change. Before introducing identities for
+individual points, try keeping the relevant conditions and instructions
+together. See `design@knowledge@choosing-structure`.
 
 ## Possible resolution
 
