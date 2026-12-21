@@ -244,7 +244,8 @@ the whole example as illustrative can leave two implementers free
 to produce incompatible commands.
 
 For example, in the worktree pool planning retrospective of 5 December
-2026 (W2), the session reported that a reader trying to implement the
+2026 (W2, analysed under docs/retrospective-reports at 1c59b37d8^),
+the session reported that a reader trying to implement the
 plan identified eleven gaps. The command properties had been discussed
 but the flags and output remained illustrations. The owner endorsed
 stating agreed interfaces explicitly in the design.

@@ -147,6 +147,27 @@ producing a flag, and even a full search can dismiss a relevant entry.
   audit took 44 search agents where the spec alone needed about 15, and seven of its first 27 reports
   said the reader could not finish the document (rejected.md, deliberation-in-the-searched-document).
 
+## Mistaken premises caught by plan audits `subject:plan-audit-results`
+
+### What could go wrong before implementation?
+
+The audit accounts describe two distinct reasons to check a plan.
+
+- The proposed change could already be wrong. In thaum's 500bcb3a,
+  a set could have lost the order in which players passed. The
+  implementation read the last player to determine priority. The audit
+  called for preserving insertion order.
+- A once-complete account could have aged. Here 13bbd7041 reports that
+  two functions added to git.rs were missing from the planned split.
+  The audit placed both with the other listing functions.
+
+The history command audit in 7c1002ab0 also revisited proposed
+interfaces, including a proposed public path formatting function.
+Its inputs included 25 searchers across 456 entries and examination
+of the actual code. The reports establish problems worth detecting.
+They cannot tell us which checks would have found them independently,
+or how often a full audit would repay its cost.
+
 ## What repeated scrutiny exposed `subject:audit-findings`
 
 ### First agentic-workflow audit

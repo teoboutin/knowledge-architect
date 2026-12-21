@@ -18,8 +18,8 @@ tools/triocfd-cli at that revision. The tests preserve cases found
 through adversarial review. Account for which mechanisms and tests
 you keep, adapt or drop and why. Keep the Python source in triocfd.
 
-The owner scoped these rules to this port. Justify supported cases on
-their merits. Counts from either repository cannot tell us which Git
+The owner scoped these rules to this port. If triocfd excludes a case based on a count, decide here
+whether to support it or refuse it with a reason. Counts from either repository cannot tell us which Git
 features other projects will use. Recheck tool behaviour locally before
 relying on a measurement from triocfd. Preserve findings with their
 conditions and use plausible workloads for performance comparisons.

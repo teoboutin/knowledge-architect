@@ -54,7 +54,9 @@ directory of design areas remained easy to find after the owner
 chose manual migration for recursive areas. The original trial still
 explained what a move could lose. Deleting it would discard useful
 evidence. Following it as a current instruction would keep a tool
-the project had decided to retire.
+the project had decided to retire. Compare the recording documents
+across “Teach how to consolidate a living plan and reconcile the
+record migration trials” in Git history.
 
 Separate currency, authority and applicability. An accurate account
 of a proposal can be current without conferring authority. A settled
@@ -110,9 +112,10 @@ and observations that would otherwise leave with the plan.
 
 Two ventus retrospectives (protocol slice 1, December 1, 2026, W4
 and backend protocol slice 3, December 4, 2026, W3) reported that
-contributors followed
-instructions prepared during planning and recorded behaviour that
+contributors followed instructions prepared during planning and
+recorded behaviour that
 the work had yet to deliver. Review caught both cases before merge.
+See the archived analyses under docs/retrospective-reports at 1c59b37d8^.
 A list of entries to produce can make agreement on an intention
 look like evidence of implementation.
 
@@ -167,10 +170,13 @@ available to resolve doubts.
 
 #### A premise can fail before the next session
 
-Earlier execution guidance called for an audit per slice. The division
+Earlier execution guidance (crates/methodology/src/guidance/execution.txt
+at 0f0fe26db) called for an audit per slice. Audits caught both mistakes
+in the proposal and later changes that invalidated it. See
+`grounding@methodology@plan-audit-results`. The division
 of work tells us little about when a consumer appears or a trial
-disproves an assumption. Repeating an audit at each division wastes
-effort on settled questions and can delay scrutiny of a new doubt.
+disproves an assumption. Repeating an audit at each division risks
+spending effort on settled questions while a new doubt waits.
 Use the next action to identify what must hold and challenge doubtful
 premises where an error would change the work.
 
@@ -197,7 +203,11 @@ available while developing its successor. A live search exposed report
 formatting problems before integration. See the observations in
 `issue@knowledge-architect@when-should-a-refactor-share-one-branch`.
 The trial shows that early scrutiny and a shared branch can coexist.
-It gives no general estimate of the cost saved.
+It also left over 7.5 million bytes of changes for integration,
+with stale references still surfacing during the final reading.
+Plan how to divide that reading and examine interactions while
+the range is still manageable. The trial gives no general estimate
+of the cost saved.
 
 #### Let the plan explain which results unlock further work
 
@@ -225,7 +235,8 @@ preserves the discrepancy can miss when it stops serving its purpose.
 
 #### A marker can acquire the authority of a decision
 
-The old development skill advised recording incompleteness without
+The old development skill (v0.12.0, crates/agent-skills/content/skills/development/SKILL.md,
+“Incompleteness is recorded, never encoded”) advised recording incompleteness without
 encoding it. A refusal introduced to signal work still to come can
 look like a deliberate guarantee. Removing it then seems to require
 justifying a change of policy, even to someone finishing the work
@@ -277,8 +288,11 @@ without further code review. The November 27, 2026 changelog checks
 retrospective (W1) reports that a fresh reading of repaired or moved
 code caught a writer silently dropping a crate's entries. The changelog
 command retrospective (W1) reports five failures on accepted inputs
-after a repair addressing eleven findings. Both reports are archived
-under docs/retrospective-reports at 1c59b37d8^ in this repository.
+after a repair. See the changelog checks intake analysis under
+docs/retrospective-reports at 1c59b37d8^ in this repository. The
+v0.12.0 issue a-review-repair-that-changes-code-is-read-by-no-code-axis-again.md
+under crates/agent-skills/docs/open-issues identifies eleven findings
+addressed by that repair.
 These reports establish
 the possibility of consequential gaps. They give no failure rate.
 

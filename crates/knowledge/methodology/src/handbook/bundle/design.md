@@ -444,7 +444,9 @@ Distinguish three difficulties.
 ### Help participants follow the discussion
 
 Discuss a small group of related questions at a time in ordinary
-conversation. Explain the reasoning before asking for a choice.
+conversation. A form listing alternatives can suggest that you
+already know all the choices. Explain the reasoning before asking
+for a choice.
 Offer a recommendation where you have one and invite answers outside
 the alternatives you proposed. If an answer changes the problem,
 follow it. Drop questions that no longer matter.
