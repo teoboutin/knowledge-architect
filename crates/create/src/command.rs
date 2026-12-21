@@ -810,8 +810,8 @@ fn ignore_file_text(
 /// - the working directory cannot be read;
 /// - `dir` is the root, lies outside it, in a `.git` directory, or in private project storage;
 /// - `description` is blank or spans lines;
-/// - the manifest cannot be read, needs an inline array under [project] for new-component. Write components = [{{ path = \"...\", description = \"...\" }}] instead of separate tables, or with `dir` added does
-///   not parse or is refused;
+/// - the manifest cannot be read, lacks an inline array for `[project] components`,
+///   or fails validation after adding the component;
 /// - the destination of a document the new Component owes is a symlink, a directory where a file
 ///   is due, or under a file.
 ///
@@ -878,7 +878,9 @@ pub fn new_component(
 /// written where the array's text held one.
 fn with_component(text: &str, rel: &str, description: &str) -> Result<String, String> {
     let does_not_parse = |e: toml_edit::TomlError| format!("{MANIFEST_NAME} does not parse: {e}");
-    let no_array = || format!("{MANIFEST_NAME} holds no `[project] components` array");
+    let no_array = || {
+        format!("{MANIFEST_NAME} needs an inline array under [project] for new-component. Write components = [{{ path = 'io', description = 'Read measurements' }}] instead of separate tables")
+    };
     let span = toml_edit::Document::parse(text)
         .map_err(does_not_parse)?
         .get("project")
