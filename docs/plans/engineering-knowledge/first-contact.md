@@ -434,13 +434,30 @@ The Rust scaffold already supplies cargo x gates. The issue suggests
 one merge-ready invocation for both local fast-forward integration and
 pull requests with CI. Neither route grants permission to push or merge.
 
-Discuss whether `goal@usable-development-methods` should explicitly
-cover the common experience. `goal@common-verification-gates` concerns
-a separately usable tool. Distinguish what contributors can rely on,
-what our default implementation provides and what a project must
-supply. Keep `assumption@linear-development-history` in view. A manifest
-choice is a lead if another supported procedure needs it. No change
-to the supported history or shared integration rules decided yet.
+Q922 adopts `goal@common-development-workflow`. Individually useful
+methods could still leave every adopter maintaining its own procedures.
+The new goal covers the common experience. `goal@common-verification-gates`
+also serves projects using the gates tool independently.
+
+Q923 keeps `assumption@linear-development-history` as the ordinary
+operating condition. Design one complete procedure around it. Local
+fast-forward integration and a pull request can both produce linear
+history. Defer a manifest choice until another supported procedure
+needs it.
+
+Q924 brings shared branch work, verification and integration into this
+undertaking after introductory guidance. Trace a contribution from a
+shared checkout to integration. Distinguish what contributors can
+count on, what the default tools supply and what the project must
+decide. Revisit the local guide as we go. Release and publication
+procedures remain separate.
+
+The independent goal review highlighted two cases to try in that design.
+An institution may require a named approver. Where will contributors see
+that condition if the project adds it to the common procedure? Also try
+a project where the gates pass and the owner reserves every merge.
+Distinguish verification, readiness and permission. The standing
+permission to merge in this repository belongs to its owner.
 
 Q918 puts the six shared responsibilities together at entry. Q919
 leaves the status of precedents and unresolved discrepancies for
@@ -457,3 +474,33 @@ a shape, try finding a survey without knowing any design that cites it.
 Compare an observation used once in a subject, a reusable external
 investigation, and raw evidence in a plan. Revisit discovery, recording,
 review and adoption together. No new layout is fixed yet.
+
+### What should an adopter get by default?
+
+The original init specification treated optional Rust support as a
+consequence of the earlier goal that installed guidance work anywhere.
+Reassess that choice under `goal@rust-projects`. A Rust project still
+has two starting points. Creating a workspace is useful for a new
+project. Integrating xtask, pins and aliases into an existing workspace
+needs project-specific decisions. See `design@create@rust-scaffold`.
+
+In a scratch Git repository with an existing workspace manifest,
+the Rust option refused without writing. Plain init installed the
+documentation layout and passed its checks. That success says nothing
+about whether the project has the shared gates command yet.
+Consider a default Rust scaffold with an explicit records and handbook
+mode. Explain the next steps for existing projects at refusal.
+
+### When does a method need another reading?
+
+The owner proposes carrying out each activity with its full governing
+methods in context. Try switching from investigation to design while
+continuing to investigate, returning from review to repair a defect,
+and resuming after compaction with only a summary of earlier work.
+Compare a requirement to reread on every switch with restoring only
+the applicable methods that are missing, incomplete or have changed.
+A summary can preserve what a contributor decided while omitting the
+condition under which the method calls for another action. Consider
+project additions at the end of the chapter and the cost of repeatedly
+reading unchanged chapters. Keep references available for the questions
+that need them.

@@ -34,9 +34,9 @@ gates command itself is one, per decision “one-gates-command-ask”.
 
 ## Why it matters
 
-While the procedures are each project's own, each target project merges on an invocation of its
-own, and a procedure that one project refines reaches no other, against
-`design@knowledge-architect@shared-product-scope`.
+Under `goal@common-development-workflow`, contributors should be able
+to carry familiar practices between projects. When each project writes
+its own procedures, an improvement in one reaches none of the others.
 
 ## Possible resolution
 
