@@ -4,6 +4,7 @@
 //!
 //! The selection is plain: one register, a custom one included, narrowed by an exact anchor and,
 //! for a level-three heading entry, by the exact text of the level-two heading that contains it.
+//! For subject registers select a leaf by its full area path.
 //! It follows no citation and gives no verdict.
 
 use std::num::NonZeroU32;
@@ -39,8 +40,8 @@ impl Partition {
 
 /// The entries of `register` in the invoking working tree, narrowed by `component`, an exact
 /// anchor name, and `subject`, the exact text of the level-two heading containing a level-three
-/// heading entry, split into at most `workers` non-empty contiguous groups of roughly even byte
-/// load. Design follows authored area order, other registers follow source path and line.
+/// heading entry or the full leaf area path for subject registers, split into at most `workers` non-empty contiguous groups of roughly even byte
+/// load. Design and subject registers follow authored area order, other registers follow source path and line.
 ///
 /// # Errors
 ///

@@ -1,7 +1,7 @@
 //! The run of `cargo metadata --format-version 1`, and the read of its output: the resolved
 //! dependency graph, and each of its packages' name, version, manifest path and `repository`.
 //!
-//! The output is read as `path@cargo-reader@docs/grounding/cargo-metadata.md` records it. This
+//! The output is read as `grounding@cargo-reader@metadata-output` records it. This
 //! module is the one place of the library code of the published crates that runs
 //! `cargo metadata` or reads its output, per
 //! `design@knowledge-architect@tools-read-cargo-through-the-crate`, which leaves out of that rule

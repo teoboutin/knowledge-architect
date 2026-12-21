@@ -1947,7 +1947,19 @@ fn nested_subjects_share_context_but_leave_supporting_files_outside_the_scan() {
         assert_eq!(status, expected, "{args:?}\n{out}\n{err}");
         format!("{out}{err}")
     };
-    run(&["init", "--docs-only", "--name", "solver"], 0);
+    run(
+        &[
+            "init",
+            ".",
+            "--docs-only",
+            "--name",
+            "solver",
+            "--component",
+            "sub",
+            "Subcomponent",
+        ],
+        0,
+    );
     let manifest = "knowledge-architect.toml";
     let mut text = std::fs::read_to_string(project.path(manifest)).unwrap();
     text.push_str("\n[registers.numerics]\nscope = 'component'\nshape = 'subject'\n");
@@ -1995,5 +2007,10 @@ fn nested_subjects_share_context_but_leave_supporting_files_outside_the_scan() {
     assert!(run(&lookup, 0).contains("unknown-name"));
     project.write(leaf, &format!("{account}\n## Missing"));
     assert!(run(&lookup, 2).contains("time.md:6"));
+    let overview = run(&["show", "register@*@numerics"], 0);
+    assert!(
+        overview.contains("time.md:6") && overview.contains("sub: sub/docs/numerics/  (0 entries)"),
+        "{overview}"
+    );
     run(&["show", "register@goal"], 0);
 }

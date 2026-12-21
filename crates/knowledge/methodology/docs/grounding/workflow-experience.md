@@ -7,7 +7,9 @@ the original commands and commit messages. Items are counts from files, history 
 unless marked judged, meaning an agent's or session's reading, or reported, meaning the owner's
 account. No item estimates a success rate or shows that a later design caused a change.
 
-## Earlier probes
+## Following a format and tracking decisions `subject:workflow-probes`
+
+### Earlier probes
 
 - In the August 2026 four-turn probe, the Haiku 4.5 run reproduced the
   requested table, introduced states outside the declared set and dropped
@@ -22,7 +24,7 @@ account. No item estimates a success rate or shows that a later design caused a 
   used a provisional 14,800-byte content allowance from a separate trial.
   Recheck current versions before drawing conclusions about their limits.
 
-## Writing decisions
+### Writing decisions
 
 - The former rule separating individual decisions led to seven disputes
   across pull requests 106, 114, 117 and 118, three about the exception
@@ -34,9 +36,11 @@ account. No item estimates a success rate or shows that a later design caused a 
   A broad reading admitted almost everything, a narrow one almost
   nothing (rejected.md, entry-test-for-unbuilt-work).
 
-## Record search
+## What searchers could find and how much they read `subject:record-search-coverage`
 
-### Report form incidents
+### Record search
+
+#### Report form incidents
 
 The Query issue beginning “A searcher's report skeleton” at 2295bd4d1
 reports three searches in this project and thaum. Of 45 searchers,
@@ -61,7 +65,7 @@ and using scripts to repair them. The account cites punctuation and
 short quotations. It illustrates the cost of a different field.
 These observations cannot isolate the effect of listing the choices.
 
-### Search coverage and cost
+#### Search coverage and cost
 
 - Of 49 searches from 2026-11-10 to 2026-12-02, the size measurement covers 45 and sets three aside
   as abnormal without naming a fourth. They averaged 1,127 entries and about 298,000 words, and one
@@ -85,7 +89,7 @@ These observations cannot isolate the effect of listing the choices.
 - One search's whole output held 8,193,395 bytes against 22,581 for its generated lines
   (rejected.md, search-output-committed-whole).
 
-### What selection could reach
+#### What selection could reach
 
 The first transcript of the scoped-record-search plan at df9ea6de2
 (lines 359–371, 785–817 and 1033–1041) compared ways of selecting
@@ -119,7 +123,7 @@ outside the initial seeds that the full search flagged for action
 judgement of relevance. Reading an argument can inform a choice without
 producing a flag, and even a full search can dismiss a relevant entry.
 
-## Reading load
+### Reading load
 
 - At the forty-file intake of 2026-11-07, bears.md held 333 entries in 133,010 words and may-bear.md
   249 in 78,434. Six of seven slice design audits from 2026-11-02 to 2026-11-07 split graded files
@@ -141,7 +145,9 @@ producing a flag, and even a full search can dismiss a relevant entry.
   audit took 44 search agents where the spec alone needed about 15, and seven of its first 27 reports
   said the reader could not finish the document (rejected.md, deliberation-in-the-searched-document).
 
-## First agentic-workflow audit
+## What repeated scrutiny exposed `subject:audit-findings`
+
+### First agentic-workflow audit
 
 - Passes 1 and 2 repaired at sites, applying 63 findings with 57 ruled by the owner. Auditors'
   returns at pass 3 placed about 25 findings in interactions among those repairs, a figure from
@@ -159,7 +165,7 @@ producing a flag, and even a full search can dismiss a relevant entry.
   Requiring a separate prohibition would have excused 6 of 14 confirmed cases (rejected.md,
   narrower-two-readings-lens and two-readings-left-to-judgement).
 
-### What did the six disputed cases show?
+#### What did the six disputed cases show?
 
 The agentic-workflow-axis plan at 3cc5a7905 reports a second reading
 of the fifteen findings against the instructions, design and goals at
@@ -184,7 +190,7 @@ the session. The repair covered any change on disk since session
 start, including installation. The wording affected which edition
 of the standard a reviewer might apply.
 
-## Other audits and reviews
+### Other audits and reviews
 
 - On the first design-record audit, each recheck found violations missed or introduced, and two
   samples showed one entry read two ways. That first audit put 72 items to the owner over three
@@ -206,7 +212,7 @@ of the standard a reviewer might apply.
   deleted before 741f655e found about 49 completeness checks and 3 measuring the built result in use
   (rejected.md, criteria-as-they-stand and criteria-removed).
 
-### When a warning changed the judgement
+#### When a warning changed the judgement
 
 The census of standing warnings above and the usefulness of warnings
 that actually fired answer different questions. The tripwire-standard
@@ -224,7 +230,9 @@ are judgements about what someone would have missed in the absence
 of the warning. They concern the practice before that specification,
 not the effectiveness of the later admission criteria.
 
-## Consistency and attribution
+## Disagreements between instructions and what reports establish `subject:workflow-consistency`
+
+### Consistency and attribution
 
 - At eee5176f about ten texts restated parts of the decision-recording skill with nine
   inconsistencies (rejected.md, directive-hand-copied-wherever-delivered).
@@ -235,14 +243,16 @@ not the effectiveness of the later admission criteria.
   five of them quotations in three files (rejected.md, owner-words-quoted-in-head and
   owner-words-verbatim-in-plan-items).
 
-## Path classification
+### Path classification
 
 - On 2026-10-29, two rootpoint commits said "as bounded work" and none here, while 60 here and 7 in
   rootpoint named the in-change path. A zero cannot separate absent bounded work from work done
   without the skill. Of three bounded uses one retrospective file counts, two were classed on a false
   condition and caught only at merge review (rejected.md, bounded-by-three-conditions).
 
-## Prior intake
+## What earlier reports could establish `subject:intake-reliability`
+
+### Prior intake
 
 - The first intake read five files holding 40 findings. 14 would have been recorded or applied
   wrongly, being 4 already repaired, 3 already recorded, 2 on a false premise, 2 crediting a repair
@@ -254,7 +264,7 @@ not the effectiveness of the later admission criteria.
 - The commit-message claim check was reported in 21 of 23 workflow files of one intake (rejected.md,
   caught-slip-kept-as-finding-by-its-cause).
 
-## Owner reports
+### Owner reports
 
 These are accounts without counts.
 
@@ -278,7 +288,9 @@ These are accounts without counts.
   it can preserve quality while allowing greater discretion concerns
   future use.
 
-## When another activity arises inside a task
+## How instructions reached contributors moving between activities `subject:nested-activities`
+
+### When another activity arises inside a task
 
 The following sources count reported incidents or compare texts.
 They give no denominator for how often a nested activity arose.
@@ -301,7 +313,9 @@ These reports establish missed consultations. Forgetting an earlier
 instruction is one suspected explanation. Whether each edit would have
 benefited from the entire skill is a separate question.
 
-## Partial explanations and shared wording
+## What readers still had to infer from repeated advice `subject:shared-wording`
+
+### Partial explanations and shared wording
 
 The inventory reported in `path@elsewhere@knowledge-architect/crates/agent-skills/docs/design/project-configuration.md`
 at v0.12.0 compared restatements of recording rules at eee5176f. It
@@ -322,7 +336,7 @@ discussed under tripwire-standard-home and cited in argument 26.
 The owner then favoured fragments for delivering whole standards
 at multiple locations.
 
-### What sharing left to the author
+#### What sharing left to the author
 
 These are retrospective judgements from the owner's archived workflow
 reports for this project. The incidents illustrate different limits.
@@ -338,7 +352,7 @@ reports for this project. The incidents illustrate different limits.
   file size in shared splitting guidance that drifted from its design.
   All copies of the passage could agree and still teach the wrong thing.
 
-### Two ways of anticipating the next activity
+#### Two ways of anticipating the next activity
 
 The owner described the difficulty of spelling out every return to an
 earlier activity in the second executable-methodology transcript at

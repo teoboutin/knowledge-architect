@@ -9,7 +9,9 @@ named. They ground the reader of `path@cargo-reader@src/manifest.rs` and the mat
 in `path@cargo-reader@src/include.rs`. Each is read again at the source it names, or measured again
 with the command and manifest given.
 
-## `[package]`
+## How Cargo obtains package fields `subject:package-fields`
+
+### `[package]`
 
 - **`name` is the one field Cargo requires**: "The only field required by Cargo is name." A
   `[package]` without it is refused, measured: "missing field `package.name`".
@@ -31,7 +33,7 @@ with the command and manifest given.
   Cargo.toml file of the package itself is always included, it does not need to be listed in
   include", "If a license-file is specified, it is always included", and "setting include will
   override an exclude". The book's list of the files always included does not name the `readme`;
-  Cargo packages it all the same, measured below.
+  Cargo packages it all the same, measured in `grounding@cargo-reader@file-patterns`.
 - **`readme`** "should be the path to a file in the package root (relative to this Cargo.toml)"; a
   boolean is accepted too, measured: `readme = true` and `readme = false` are read.
 - **`license-file`** "contains the path to a file containing the text of the license (relative to
@@ -46,7 +48,7 @@ with the command and manifest given.
   `edition = "2024"`, written or inherited: "`[project]` is not supported as of the 2024 Edition,
   please use `[package]`".
 
-## Inheritance from `[workspace.package]`
+### Inheritance from `[workspace.package]`
 
 - **A member inherits a key with `{key}.workspace = true`**: "The workspace.package table is where
   you define keys that can be inherited by members of a workspace. These keys can be inherited by
@@ -73,7 +75,9 @@ with the command and manifest given.
   package.workspace manifest key can be used in member crates to point at a workspace's root to
   override this automatic search."
 
-## The `include` and `exclude` patterns, as `cargo package` lists the files
+## Which files Cargo includes in a package `subject:file-patterns`
+
+### The `include` and `exclude` patterns, as `cargo package` lists the files
 
 The book's passage under "The `exclude` and `include` fields": "The patterns should be
 gitignore-style patterns": `foo` "matches any file or directory with the name foo anywhere in the

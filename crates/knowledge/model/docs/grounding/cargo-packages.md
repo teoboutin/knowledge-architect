@@ -6,10 +6,12 @@ Findings read in the Cargo book shipped with the toolchain 1.98.0, `cargo 1.98.0
 <https://doc.rust-lang.org/cargo/reference/manifest.html>; and measured with that Cargo. They ground
 the read of the changelog crates in `path@model@src/changelogs/crates.rs`, which reads each
 `Cargo.toml` through `cargo-reader`; how Cargo's manifest format is read is
-`path@cargo-reader@docs/grounding/cargo-manifest.md`. Each is read again at the source it names, or
+`grounding@cargo-reader@package-fields`. Each is read again at the source it names, or
 measured again with the command and the layout given.
 
-## Which package Cargo would publish
+## How to identify a publishable package `subject:publication-eligibility`
+
+### Which package Cargo would publish
 
 Read from the passages of `[package]`: `version` "is required for publishing packages", and
 omitting it keeps a package from being published; `publish = false` disables publishing; and
@@ -19,7 +21,9 @@ registry. **An empty list names no registry, and is read as `false`**: the refer
 in words, and `cargo metadata --format-version 1 --no-deps --offline` was measured to report `false`
 and `[]` alike, as `[]`.
 
-## Which workspace a package inherits from
+## Where inherited fields and paths originate `subject:workspace-inheritance`
+
+### Which workspace a package inherits from
 
 The book: "The workspace field can be used to configure the workspace that this package will be a
 member of. If not specified this will be inferred as the first Cargo.toml with [workspace] upwards
@@ -52,7 +56,7 @@ package in `inner/a`.
   package reports `2.0.0` beside an `inner` that lists it; `workspace = ".."` takes `inner` even
   where `inner` excludes the package, and is refused as above.
 
-## An inherited `readme` or `license-file`
+### An inherited `readme` or `license-file`
 
 The book: "license-file and readme are relative to the workspace root; include and exclude are
 relative to your package root". Measured with `cargo package --allow-dirty --offline --no-verify`

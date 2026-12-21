@@ -7,7 +7,7 @@
 //! defects the output cannot hold. The tests of slice 4 of the per-crate changelogs.
 //!
 //! A path dependency's package is reported by `cargo metadata` as a registry one is, a
-//! `manifest_path` at its source, per `path@cargo-reader@docs/grounding/cargo-metadata.md`, and
+//! `manifest_path` at its source, per `grounding@cargo-reader@metadata-resolution`, and
 //! needs no network.
 
 mod support;

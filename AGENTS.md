@@ -65,7 +65,7 @@ also open the source file directly.
 | `goal@<id>` | The goal with this identifier. Goals belong to the whole project. |
 | `design@<component>@<id>` | The design subject with this identifier in the named component. Look up the component in the project map below. |
 
-A component groups work with its own design and issues. The component
+A component groups work with its own design, grounding and issues. The component
 name in a citation is an **anchor**. Other named locations can also
 serve as anchors for the registers they carry.
 
@@ -78,17 +78,17 @@ explanation covers. A second instrument might use a different convention.
 ## Where knowledge goes
 
 Start with the question you need to answer. Open the usual path below
-or pass the register citation to `cargo klarch show`. For design and
+or pass the register citation to `cargo klarch show`. For design, grounding and
 issues, start from the component or location in the project map.
 Use `cargo klarch anchors` for exact register paths and custom locations.
-Issue and plan directories can be absent while empty.
+Grounding, issue and plan directories can be absent while empty.
 
 | Reader's question | Knowledge | Where to start | When to revisit it |
 | --- | --- | --- | --- |
 | What must the project achieve, and for whom? | Goal | docs/goals.md · `register@goal` | A proposal puts a commitment at risk. Use [foundations](.knowledge-architect/handbook/references/foundations.md) to bring the conflict to the owner. |
 | How should we reason about a recurring choice? | Principle | docs/principles.md · `register@principle` | An exception exposes a limit or suggests a better way of deciding. |
 | Under what conditions can we rely on this approach? | Operating assumption | docs/assumptions.md · `register@assumption` | Experience calls a premise into question. Check which designs depend on it. |
-| What did someone observe, measure or report? | Grounding | The explanation using the evidence or a survey it cites | The source changes or conditions differ. [Investigate](.knowledge-architect/handbook/methods/investigate.md) whether the result still applies. |
+| What did someone observe, measure or report? | Grounding | Component's docs/grounding/README.md · `register@<component>@grounding` | The source changes or conditions differ. [Investigate](.knowledge-architect/handbook/methods/investigate.md) whether the result still applies. |
 | Why do we handle this problem this way? | Design subject | Component's docs/design/README.md · `register@<component>@design` | A premise, use or solution changes. Reopen the [design](.knowledge-architect/handbook/methods/design.md) to see what the old solution protected. |
 | What still needs attention? | Issue | `cargo klarch issues` across the project · usually docs/open-issues/ or `register@<anchor>@issue` for one location | New evidence changes the diagnosis or the concern is resolved. [Update the record](.knowledge-architect/handbook/methods/record.md). |
 | What are we trying to do and how far have we got? | Working document | docs/plans/ · `register@plans@plan` | A choice settles or the approach changes. Update the [plan](.knowledge-architect/handbook/methods/plan.md). |
@@ -187,7 +187,7 @@ Permission to run tools alone grants no authority over project direction.
 
 ## Project map
 
-Each component has its own design and issues. Use the name before the path in citations.
+Each component has its own design, grounding and issues. Use the name before the path in citations.
 When a choice may be shared, look for its rationale in the enclosing component.
 
 ```text

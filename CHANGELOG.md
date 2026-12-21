@@ -48,6 +48,14 @@
 
 #### knowledge-architect
 
+- major: Grounding is now built in. Rename conflicting custom
+  registers or citation kinds (`grounding` and `grounding-area`). For
+  existing docs/grounding/ directories, add a README.md with a title
+  and a bullet naming each immediate area in reading order. Give area
+  files level-two subjects with trailing identifiers such as
+  `subject:missing-samples` and an internal heading each. Move raw
+  material under material/. See the recording method for an example.
+  Absent directories count as empty. Setup creates the map.
 - minor: Move heading definitions out of raw HTML and metadata
   blocks. Review affected records for missing entries and references
   that now resolve differently. A line must open a Markdown section
@@ -294,6 +302,9 @@
 
 #### knowledge-architect-methodology
 
+- minor: The project introduction points to component grounding
+  registers. Recording shows how to organise findings and mark limits
+  on applying them elsewhere.
 - minor: Investigation and recording explain how to judge
   whether a finding still applies and what to preserve for later use.
 - minor: Investigation now covers external surveys and

@@ -218,7 +218,7 @@ A failed assertion unwinds the test, which drops the guard and skips every state
 assertion, so a removal written at the end of the test, the nearest rival, is not run by the test
 that fails. A guard in a `static` is never dropped, so a copy that the tests of one process share
 through one stays after them, and a `static` holds computed results alone. The crate testdir, read
-in `path@knowledge-architect@docs/grounding/temporary-directory-crates.md`, holds no guard and keeps
+in `grounding@knowledge-architect@cleanup-guarantees`, holds no guard and keeps
 the directories of the last runs, eight by default and at least one by the type of its count, so a
 run that passes leaves its files; its default place is the target directory, and it brings
 `cargo_metadata` and `sysinfo` into each package's tests. A killed process drops nothing: what it leaves is
@@ -315,7 +315,7 @@ No fact defeats mod-tempdir or the sweep by a lock file. `tempfile` alone over m
 ranked that crate's youth and low use above a killed run's files left, which no goal ranks. `tempfile`
 alone over a sweep by a lock file: the owner ranked the hassle of implementing it above the files a killed
 run leaves, which no goal ranks. The readings of the two crates are in
-`path@knowledge-architect@docs/grounding/temporary-directory-crates.md`.
+`grounding@knowledge-architect@cleanup-guarantees`.
 
 **Relies on:**
 

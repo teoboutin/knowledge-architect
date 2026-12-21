@@ -23,7 +23,7 @@ an empty answer on a failure.
 ### A field of a manifest is refused by the type of its value alone, never by a combination of fields or of values `##a-field-is-refused-by-its-type`
 
 `read_manifest` refuses a field it reads whose value has a type Cargo refuses for it, each type as
-`path@cargo-reader@docs/grounding/cargo-manifest.md` records it, and reads a table whose `workspace`
+`grounding@cargo-reader@package-fields` records it, and reads a table whose `workspace`
 is `true` as inheriting whatever other key it holds, as Cargo 1.98 reads it, measured there
 over `version = { workspace = true, other = 1 }`, whose package Cargo reports with the workspace's
 version: a reader that refused such a table would declare no package for a manifest Cargo builds.
@@ -49,7 +49,7 @@ the value the manifest writes, or `Workspace` for a table whose `workspace` is `
 Cargo's is applied, and `Package::inherit` replaces each `Workspace` with the value of the
 `[workspace.package]` its caller hands it. These items are named in prose, per
 `issue@model@a-rust-item-named-in-prose-has-no-checked-form`. The reading of Cargo's fields is the
-one `path@cargo-reader@docs/grounding/cargo-manifest.md` records. Cargo's defaults are a property of a
+one `grounding@cargo-reader@package-fields` records. Cargo's defaults are a property of a
 Cargo version, as that file reads in the `version` field,
 optional since Cargo 1.75: a reader that applied them would answer for one Cargo, whatever Cargo
 its caller runs: reading an absent `version` as `0.0.0`, or an absent `publish` as published or
@@ -62,7 +62,7 @@ grounding file.
 
 `read_manifest` reads a `[project]` table, the older name of `[package]`, as the package of a
 manifest that holds no `[package]`, and reads `[package]` where both are written, as Cargo 1.98
-reads them, measured in `path@cargo-reader@docs/grounding/cargo-manifest.md`; the item is named in
+reads them, measured in `grounding@cargo-reader@package-fields`; the item is named in
 prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`. Cargo reports the package
 of such a manifest where it sets no `edition`, as measured there, so a read of it as a manifest with
 no package would be an empty answer about a package Cargo reads, against

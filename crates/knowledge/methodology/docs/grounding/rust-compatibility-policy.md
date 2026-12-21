@@ -6,7 +6,9 @@ of its nearest rival: semver for every public item, with documented exceptions. 
 implements neither RFC. Each finding was read in the primary text at the URL it names, on
 2026-12-06.
 
-## RFC 1105, "API evolution"
+## Which public items users can rely on `subject:compatibility-exceptions`
+
+### RFC 1105, "API evolution"
 
 https://rust-lang.github.io/rfcs/1105-api-evolution.html
 
@@ -20,7 +22,7 @@ https://rust-lang.github.io/rfcs/1105-api-evolution.html
   be able to run against different minor revisions", and "Minor changes should require at most minor
   amounts of work upon upgrade."
 
-## RFC 1122, "Language semver"
+### RFC 1122, "Language semver"
 
 https://rust-lang.github.io/rfcs/1122-language-semver.html
 
@@ -32,7 +34,7 @@ https://rust-lang.github.io/rfcs/1122-language-semver.html
   that is not a soundness problem or compiler bug, but rather correcting a defect in design." "Such
   cases should be rare."
 
-## The README of `find-msvc-tools`, a published crate marked internal
+### The README of `find-msvc-tools`, a published crate marked internal
 
 Read in the local cargo registry, version 0.1.17 of the crate, on 2026-12-06; it grounds the
 clause of an internal crate's status line on its changes, in development guidance:
@@ -42,7 +44,7 @@ clause of an internal crate's status line on its changes, in development guidanc
 > This crate may make major changes to its APIs or be deprecated without
 > warning.
 
-## What the findings show
+### What the findings show
 
 Rust keeps every public item under semver and lists, in these RFCs, the classes of breaking change
 a minor release may still make. Neither RFC admits a change made because a public item serves no

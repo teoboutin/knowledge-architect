@@ -4,7 +4,9 @@ Findings read in thaum, a project of the owner's that installs the workflow, on 
 lines for a module split and its cut of modules by scope of review. Each was read at thaum's commit
 66df2201, and is read again at the source it names.
 
-## The threshold has no recorded basis
+## What motivated splitting large modules in the surveyed project `subject:review-scope`
+
+### The threshold has no recorded basis
 
 - **thaum splits a module at a threshold of lines.** Its development skill,
   `path@elsewhere@thaum/.claude/skills/thaum-development/SKILL.md`, section "The review axes for
@@ -21,7 +23,7 @@ lines for a module split and its cut of modules by scope of review. Each was rea
   vocabulary type and the mechanism one design head states. The criterion of the module guidelines
   is that head's axis stated with no term of thaum's domain.
 
-## A size that no move fixes
+### A size that no move fixes
 
 - **One item holds a module above the threshold.** thaum's issue
   `path@elsewhere@thaum/crates/thaum-engine/docs/open-issues/event-vocabulary-items-grow-per-variant.md`

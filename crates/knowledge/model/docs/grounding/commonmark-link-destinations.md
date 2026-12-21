@@ -7,7 +7,9 @@ section 6.3, "Links". It grounds the reading of a bare link target by `MD_LINK` 
 `issue@model@a-link-target-s-escapes-and-a-title-s-parentheses-are-read-unlike-commonmark` records.
 It is read again at that source, or at the version the specification has reached.
 
-## What a bare destination holds
+## What can appear in an unbracketed destination `subject:bare-links`
+
+### What a bare destination holds
 
 The specification: a link destination is either a sequence between `<` and `>`, or "a nonempty
 sequence of characters that does not start with `<`, does not include ASCII control characters or

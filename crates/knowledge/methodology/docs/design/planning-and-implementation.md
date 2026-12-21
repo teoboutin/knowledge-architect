@@ -46,7 +46,7 @@ or effect. A second subject can obscure what a reviewer must read.
 Failure to read the whole file even when explicitly requested is another
 signal. Default read limits vary. A line count cannot tell which code
 needs to be considered together. See
-`path@methodology@docs/grounding/module-split.md`.
+`grounding@methodology@review-scope`.
 
 Investigate the boundary in design. Once implementation has started,
 a worthwhile restructuring can look unrelated to the immediate fix.
@@ -104,7 +104,7 @@ An independently consumed capability or a dependency direction Cargo
 should enforce can warrant a crate even when maintainers need the same
 knowledge. Test the proposed interface with an actual caller. A cycle
 calls the cut into question. See
-`path@methodology@docs/grounding/crate-boundaries.md`.
+`grounding@methodology@workspace-examples`.
 
 ### Identify the consumer interface by use `##consumer-interface-argued-from-goals`
 
@@ -115,7 +115,7 @@ enlarge the consumer contract. The owner observed agents keeping
 compatibility shims for unused items. Check what consumers actually
 use, including re-export paths. Revisit the boundary at adoption or
 a pin change when the intended use is unclear. See
-`path@methodology@docs/grounding/rust-compatibility-policy.md`.
+`grounding@methodology@compatibility-exceptions`.
 
 ## Verification and builds `group:verification-and-builds`
 

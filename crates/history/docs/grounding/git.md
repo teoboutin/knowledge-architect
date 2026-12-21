@@ -4,7 +4,9 @@ Findings read in the documentation git ships, on a machine with `git version 2.5
 package. What git does there, measured, is in the design head each measurement serves, with the
 command that takes it again, in `register@history@design`.
 
-## `git rebase --autosquash` without `-i`
+## When rebase honours autosquash `subject:automatic-squash`
+
+### `git rebase --autosquash` without `-i`
 
 It grounds the second of the four points of `design@history@fold-and-rebase-are-modes`.
 

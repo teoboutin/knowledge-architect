@@ -100,6 +100,7 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
         names(&m),
         vec![
             "design",
+            "grounding",
             "goal",
             "principle",
             "assumption",
@@ -115,6 +116,7 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
         names(&legacy),
         vec![
             "design",
+            "grounding",
             "goal",
             "principle",
             "assumption",

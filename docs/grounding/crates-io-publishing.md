@@ -5,7 +5,9 @@ and what its policy allows a name to be used for. Each is read again at the sour
 numbers are those of the source at the revision named, and are the claim: a reader re-reads them
 there before relying on them.
 
-## The rate limits, read in crates.io's source
+## When a publication may be throttled `subject:publish-limits`
+
+### The rate limits, read in crates.io's source
 
 Read in the repository rust-lang/crates.io, at the commit 07a026ab6cb3 of its main branch, on
 2026-11-12.
@@ -41,7 +43,9 @@ Read in the repository rust-lang/crates.io, at the commit 07a026ab6cb3 of its ma
 - **The numbers are defaults.** The deployment may replace each through the configuration that
   `path@elsewhere@crates.io/src/config/rate_limits.rs` reads.
 
-## How a version and a crate leave crates.io
+## What authors can withdraw `subject:crate-removal`
+
+### How a version and a crate leave crates.io
 
 The same repository and commit. No handler of `path@elsewhere@crates.io/src/controllers/version/`
 deletes a version: `yank.rs` yanks one, and the others read or update it. A whole crate is deleted
@@ -50,7 +54,9 @@ by its owner, per the doc comment of `path@elsewhere@crates.io/src/controllers/k
 has been downloaded less than 1000 times for each month it has been published, and is not depended
 upon by any other crate on crates.io."
 
-## The usage policy on a crate's name
+## What justifies reserving a crate name `subject:name-policy`
+
+### The usage policy on a crate's name
 
 Read in `path@elsewhere@crates.io/svelte/src/routes/policies/+page.svelte` of the same repository,
 at the same commit, the source of https://crates.io/policies.

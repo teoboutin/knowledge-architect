@@ -24,7 +24,7 @@ An observable test often settles how the project currently judges
 progress. Making that test part of the goal can exclude a better
 solution that meets the same need differently. Ask whether the owner
 would still require the property in that case. For the evidence behind
-the distinction see `path@methodology@docs/grounding/goal-standard.md`.
+the distinction see `grounding@methodology@goal-evaluation`.
 
 ### Review purposes as a set `##review-goals-as-a-set`
 
@@ -101,7 +101,7 @@ It discriminates poorly as an admission rule. In a historical exercise,
 almost any decision could govern future work under a broad reading.
 The narrow reading left almost nothing to admit because designs awaiting
 implementation already belonged in plans. See the writing decisions
-in `path@methodology@docs/grounding/workflow-experience.md`.
+in `grounding@methodology@workflow-probes`.
 
 Recognition and orientation can matter even before a reader knows
 which choice to question. Understanding and judgement can help them
@@ -314,7 +314,7 @@ An inventory at eee5176f reported nine inconsistencies across about
 ten texts. An author could supply a measurement and still fail review
 because only the reviewer expected the reproducing command. See
 “Partial explanations and shared wording” in
-`path@methodology@docs/grounding/workflow-experience.md`. This was a
+`grounding@methodology@shared-wording`. This was a
 judgement about earlier instructions. It illustrates how a disagreement
 can arise even when each participant reads just one version.
 

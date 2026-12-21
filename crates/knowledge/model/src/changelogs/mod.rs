@@ -45,7 +45,7 @@ pub const NEXT_RELEASE: &str = "Next release";
 /// A released version, as a version heading writes it: three numbers joined by `.`, each with no
 /// leading zero, and no pre-release and no build part, per
 /// `design@model@changelog-version-is-a-release-version`, as
-/// `path@check@docs/grounding/cargo-semver.md` reads Cargo's versions.
+/// `grounding@check@version-compatibility` reads Cargo's versions.
 ///
 /// Each number is at most `u64::MAX`: [`Version::parse`] refuses a larger one, and
 /// [`Version::successors`] gives none where the number it would bump is already that.
@@ -86,7 +86,7 @@ impl Version {
 
     /// The versions a release of the class `class` may take after this one, as Cargo's semver
     /// reads the three numbers, per `design@check@changelog-bump-check` and
-    /// `path@check@docs/grounding/cargo-semver.md`:
+    /// `grounding@check@version-compatibility`:
     ///
     /// - at `1.0.0` and above, a major change bumps the first number, a minor one the second and a
     ///   patch the third;

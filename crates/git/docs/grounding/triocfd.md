@@ -3,7 +3,9 @@
 Findings read in the source of the triocfd tool's `history` subcommand, which the history commands
 port, at revision 40a08434ea9a5ebc1af93627f734e6ff3dce1d34 of the triocfd repository.
 
-## How its rebase driver leaves a rewrite
+## Where triocfd leaves a stopped rewrite `subject:rebase-interruption`
+
+### How its rebase driver leaves a rewrite
 
 It grounds `design@git@replay-and-fold-answer-one-commit-at-a-time`, on the one advantage a rebase has
 over a merge per commit: a run that resumes after a stop.

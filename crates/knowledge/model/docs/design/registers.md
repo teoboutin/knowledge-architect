@@ -24,6 +24,13 @@ headings so a caller examining grounding can find applicability
 conditions without having to interpret design declarations.
 Keep the original explanation alongside those landmarks.
 
+An intended heading can fail to open a Markdown section. For example,
+omitting the space after the hashes leaves the text inside the previous
+subject, so an inventory can appear complete even with a missing
+explanation. Report a trailing declaration on a hash-prefixed line
+that opens no section. Leave examples in code blocks and ordinary
+mentions of the marker in prose available to authors.
+
 #### What this establishes
 
 A malformed register can still supply locations and reasons for repair.

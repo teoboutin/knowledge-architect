@@ -39,7 +39,7 @@ the instructions makes the next author start from intuition again.
 For example, searchers filled a relation field even when the grade
 they had chosen admitted no relation. Others supplied free text where
 a prescribed value was needed. See the report form incidents in
-`path@methodology@docs/grounding/workflow-experience.md`. A free-form
+`grounding@methodology@record-search-coverage`. A free-form
 investigation has no relation field to repair. Someone proposing
 structured answers can still ask whether readers will recognise
 the available choices at each use. Showing the choices locally may
@@ -298,7 +298,7 @@ A method can keep implementation aligned with the agreed design yet
 give little help when a discovery undermines that design. The owner
 reported both strengths and difficulties of this kind in the earlier
 workflow. See the owner reports in
-`path@methodology@docs/grounding/workflow-experience.md`. The two
+`grounding@methodology@intake-reliability`. The two
 concerns can arise in the same piece of work. Imagine an optimisation
 that preserves an existing defect precisely because the plan called
 for equivalence.
@@ -315,7 +315,7 @@ This distinction applies both to deciding when a responsibility arises
 and to choosing a technique once it does. An instruction can specify
 exact occasions or entrust the assessment of risk to a contributor.
 Either can leave the technique open. The discussion of breadth and
-ambiguity in `path@methodology@docs/grounding/goal-standard.md` makes
+ambiguity in `grounding@methodology@stable-goals` makes
 a related distinction for goals. A clear commitment can admit several
 designs.
 
@@ -433,7 +433,7 @@ it directly can save each reviewer a lookup. See
 `design@methodology@independent-judgement`.
 
 The reports of missed consultations and partial copies in
-`path@methodology@docs/grounding/workflow-experience.md` leave
+`grounding-area@methodology@workflow-experience` leave
 open how often an explicit pointer would work. Sharing a source keeps its
 copies together but cannot reach a missing reader or correct a
 contradictory paraphrase elsewhere.

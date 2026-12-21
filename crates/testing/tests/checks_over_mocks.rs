@@ -329,7 +329,7 @@ mod planted {
 
     /// Every current kind name, as a finding of an anchor in the kind's position lists them.
     const KINDS: &str =
-        "design, goal, principle, assumption, issue, plan, item, design-area, design-group, path, planned, register";
+        "design, grounding, goal, principle, assumption, issue, plan, item, grounding-area, design-area, design-group, path, planned, register";
 
     fn anchor_in_kind(span: &str, head: &str, path: &str, at: u32, repair: LevelRepair) -> Finding {
         references(

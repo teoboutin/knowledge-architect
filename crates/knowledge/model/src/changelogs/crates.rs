@@ -313,7 +313,7 @@ pub fn read(
 
 /// Whether Cargo would publish the package, per
 /// `design@model@changelog-crates-are-listed-or-published`, as
-/// `path@model@docs/grounding/cargo-packages.md` reads `version` and `publish`: a `version`
+/// `grounding@model@publication-eligibility` reads `version` and `publish`: a `version`
 /// set, and `publish` absent, `true`, or a list naming a registry. An empty list names none and is
 /// read as `false`, a reading that grounding file records.
 fn published(package: &Package) -> bool {
@@ -329,7 +329,7 @@ fn published(package: &Package) -> bool {
 /// the workspace Cargo uses, per `design@model@changelog-crates-are-listed-or-published` and
 /// `design@cargo-reader@the-caller-finds-the-workspace-manifest`, as
 /// `cargo metadata` was measured to find it, per
-/// `path@model@docs/grounding/cargo-packages.md`: the directory `package.workspace` names
+/// `grounding@model@workspace-inheritance`: the directory `package.workspace` names
 /// where it is set; otherwise the nearest at or above the Component's directory, within the
 /// project, whose `Cargo.toml` holds a `[workspace]` table that does not exclude the package. An
 /// inherited `readme` or `license-file` is a path from that workspace's root, and is rebased to

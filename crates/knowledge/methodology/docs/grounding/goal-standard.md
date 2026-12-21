@@ -1,5 +1,9 @@
 # The goal standard: how other fields state and review high-level goals
 
+The rule numbers and comparisons with our own goal standard describe
+the standard at the time of this survey. Use the current handbook for
+today's instructions.
+
 Findings established outside this project on how other fields state and review high-level goals,
 which the design of the goal standard leans on. Each finding names its source and how it was read:
 
@@ -16,7 +20,7 @@ heads on the goal standard. On the owner's word, the proposals of the discussion
 revision weighed more than these findings, and a finding changed one of them only by an argument
 the owner weighed.
 
-## The questions
+**The questions**
 
 1. How is a goal stated so that it stays stable while the work moves toward it?
 2. How does a goal stay unambiguous without being narrowed?
@@ -24,7 +28,9 @@ the owner weighed.
 4. When do two goals conflict?
 5. How does a review of a set of goals stop?
 
-## A goal is stable because it names no way of achieving it
+## Can a goal stay precise while leaving solutions open? `subject:stable-goals`
+
+### A goal is stable because it names no way of achieving it
 
 - **KAOS: the higher a goal, the more stable it is.** A. van Lamsweerde, "Goal-Oriented Requirements
   Engineering: A Guided Tour", RE'01, 2001, https://webperso.info.ucl.ac.be/~avl/files/RE01.pdf
@@ -67,7 +73,7 @@ may be necessary to say how to make the what precise enough". This is weak evide
 no worked case. Rule 2 of the standard admits a kind of interface as an outcome where it passes the
 purpose test of rule 1.
 
-## Unambiguous is not narrow
+### Unambiguous is not narrow
 
 - **ISO/IEC/IEEE 29148:2018 keeps two characteristics apart** (secondary, as summarised in Table I of
   S. Lubos et al., "Leveraging LLMs for the Quality Assurance of Software Requirements", arXiv
@@ -95,7 +101,9 @@ an obstacle (RE'01, read): first sketches of goals "are often too ideal". The fi
 the resolution of an identified obstacle, a condition the domain makes possible, never as a default
 repair of wording.
 
-## A goal judged in use is shown met by what learns from use
+## What can establish that a goal is met? `subject:goal-evaluation`
+
+### A goal judged in use is shown met by what learns from use
 
 - **KAOS sorts goals by who can enforce them.** A. van Lamsweerde and E. Letier, "From Object
   Orientation to Goal Orientation", Monterey'02, LNCS, 2003,
@@ -138,14 +146,16 @@ the stable statement and its measure in two texts with two lifetimes, the measur
 changing the goal. The standard keeps the measure in a design head that cites the goal, by its
 rule 7.
 
-## A goal is expected to be unmet
+### A goal is expected to be unmet
 
 re:Work (read): "success means achieving 70% of the objectives", and a team that always reaches 1.0
 has objectives that "aren't ambitious enough". It warns against "business-as-usual" objectives built
 on what a team already does. This supports the reading that a new or reworded goal is drafted to
 move what the project builds, never shaped so that the tree as it stands meets it.
 
-## When two goals conflict
+## How to judge conflicts and decide when to stop reviewing `subject:goal-review-methods`
+
+### When two goals conflict
 
 - **Logical conflict.** RE'01 (read): goals conflict when no behaviour meets them all under the domain.
   A behaviour a goal does not constrain is unconstrained. So a goal that rules out what another goal
@@ -171,7 +181,7 @@ move what the project builds, never shaped so that the tree as it stands meets i
 weighs. The
   standard needs no fourth layer for it.
 
-## How a review of a goal set stops
+### How a review of a goal set stops
 
 Gilb's Specification Quality Control (secondary, articles on methodsandtools.com and
 modernanalyst.com) checks a sample page of 300 words and counts only major defects. A specification

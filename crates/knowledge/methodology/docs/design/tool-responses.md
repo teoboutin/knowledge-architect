@@ -33,7 +33,7 @@ A harness may limit bytes independently of model context. Count the
 entire rendered page against both limits. Default to 14,800 UTF-8 bytes
 and 5,000 estimated tokens. The byte allowance follows an earlier
 transport trial in
-`path@methodology@docs/grounding/workflow-experience.md`.
+`grounding@methodology@workflow-probes`.
 The token estimate is a separate precaution. Both budgets apply to the text
 within the response. A transport may add its own framing.
 Charge one token per three ASCII bytes rounded up and one per non-ASCII
