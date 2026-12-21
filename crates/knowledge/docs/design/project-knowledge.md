@@ -370,6 +370,22 @@ component so later readers need not reconstruct it. The checker can
 detect an omission. Only a reader can judge whether the distinction
 helps. Let the project introduction explain the implicit root.
 
+#### How can a newcomer recognise an unfamiliar kind of knowledge?
+
+A project can maintain a body of knowledge independently of any
+implementation. An artist and a developer can agree how a game should
+feel even before the movement code exists. The map can tell someone
+where the game design lives, but the reader comparing two control
+schemes may never have thought to look for that collection.
+
+Let a project supply the question its readers would recognise beside
+the register declaration. An occasion to reconsider the answer can
+help too. Requiring one invites an invented rule for collections that
+have no common trigger. Derive routes from the declared attachments.
+Keep one row per kind so a new component cannot multiply every shared
+question. Give a direct route even before the first entry exists.
+For an unattached register there is no destination to advertise.
+
 #### What containment tells the reader
 
 Show each component beneath the nearest component enclosing its path.

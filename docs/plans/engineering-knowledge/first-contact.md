@@ -343,8 +343,8 @@ solution becomes obsolete.
 
 #### How would a newcomer suspect a custom register exists?
 
-The owner suggested allowing a project to add a row to “Where knowledge
-goes”. A location in the project map answers where to find a known
+Q1019–1020 allow a project to add one row per custom register kind
+to “Where knowledge goes”. A location in the project map answers where to find a known
 register. A reader deciding how a game should feel may have no reason
 to look for that location. Compare the examples in [recording](recording.md).
 
@@ -355,7 +355,7 @@ location called game-vision.
 | --- | --- | --- | --- |
 | How should movement feel to the player? | Game design | game/README.md · `register@<location>@game` | A control change makes a manoeuvre easier but takes away the satisfaction of mastering it. |
 
-Try an optional declaration beside the register in the project manifest.
+Use an optional discovery table beside the register in the project manifest.
 Let the project supply the question, familiar name and occasion to
 revisit it. Derive a usable destination from what the project declares.
 Avoid requiring a particular kind of advice for every register.
@@ -364,8 +364,8 @@ usable citation in the generated introduction.
 
 In a scratch project, `klarch show register@game-vision@game` listed
 the game design while the wildcard lookup failed. It only works for a
-register carried by every component. Try one location, all components,
-and a selection of components before choosing how to render a destination.
+register carried by every component. Use the wildcard for component scope. List actual routes together for
+selected components and locations. Omit an unattached register.
 A row per instance would swamp the table on large projects. Keep the
 row useful when a directory is absent but the register is declared.
 

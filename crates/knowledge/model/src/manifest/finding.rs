@@ -184,6 +184,13 @@ pub enum ManifestFinding {
         /// The conflicting name.
         name: String,
     },
+    /// The project supplied an unusable cell for its introduction.
+    DiscoveryCell {
+        /// The register.
+        register: String,
+        /// Which field needs repair.
+        field: &'static str,
+    },
     /// A subject register has a fixed heading layout.
     SubjectFields {
         /// The register.
@@ -1041,6 +1048,10 @@ impl ManifestFinding {
             ManifestFinding::AreaKindCollision { name } => (
                 format!("`{name}` already names the areas of a subject register"),
                 "choose a different register name".into(),
+            ),
+            ManifestFinding::DiscoveryCell { register, field } => (
+                format!("{}.discovery.{field} needs a nonempty line of text", registers(register)),
+                "supply one line without vertical bars, backticks or handbook directives".into(),
             ),
             ManifestFinding::SubjectFields { register } => (
                 format!("{} declares fields outside the subject layout", registers(register)),

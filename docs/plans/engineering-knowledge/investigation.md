@@ -740,9 +740,13 @@ The flat example passed. The manifest accepts the combination, but
 the tree check rejects movement/ as a subdirectory of the entry even
 though show reads the nested subject. This also affects the ability
 to keep supplementary material. Resolve the combination before shipping.
-Consider retiring the directory shape before adding support for mixing
-the two. Ordinary directories, named locations, opt-in and file registers
+Q1018 retires the declared directory shape. Ordinary directories, named locations, opt-in and file registers
 serve separate purposes.
+
+If a project needs repeated subject identifiers, consider an optional
+mode requiring the full area path in every subject citation for that
+custom register. Moving a subject would then require changing its
+citations. Wait for a real need before introducing this tradeoff.
 
 #### Check the repairs after the apparent decision
 

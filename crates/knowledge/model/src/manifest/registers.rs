@@ -270,6 +270,16 @@ pub(crate) struct RegisterDecl {
     pub kinds: Option<Vec<String>>,
     pub carries: Option<Vec<String>>,
     pub components: Option<Vec<String>>,
+    pub discovery: Option<Discovery>,
+}
+
+/// Reader-facing information for one custom register kind.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Discovery {
+    pub question: String,
+    pub name: String,
+    pub revisit: Option<String>,
 }
 
 /// One frontmatter key an entry must carry, and the values it accepts.
@@ -488,6 +498,9 @@ pub(super) fn build_registers(
             }
             if decl.carries.is_some() {
                 wrong.push("carries");
+            }
+            if decl.discovery.is_some() {
+                wrong.push("discovery");
             }
             if decl.components.is_some() {
                 wrong.push("components");

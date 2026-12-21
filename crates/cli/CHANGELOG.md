@@ -8,6 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, minor: Add a discovery table to a custom register declaration
+  to include its question and lookup in the generated AGENTS.md.
+
 - Migration, major: Grounding is now built in. Rename conflicting custom
   registers or citation kinds (`grounding` and `grounding-area`). For
   existing docs/grounding/ directories, add a README.md with a title

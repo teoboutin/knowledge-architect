@@ -229,8 +229,8 @@
 
 #### knowledge-architect-methodology
 
-- major: Pass the project map as the fourth argument of
-  `handbook::assemble`. The project supplies component and location
+- major: Pass the project map and custom discovery rows as the
+  fourth and fifth arguments of `handbook::assemble`. The project supplies component and location
   purposes. The generated introduction shows where to look for shared
   knowledge.
 
@@ -238,6 +238,7 @@
 
 #### knowledge-architect-model
 
+- minor: Use `Manifest::discovery_rows` for the custom register routes in the handbook.
 - minor: Use `table::Explanations::read` to validate and
   explore a supplied set of documents organised into recursive areas.
 - minor: Read the design outline with `table::DesignRegister`,
@@ -245,6 +246,8 @@
 
 #### knowledge-architect
 
+- minor: Add a discovery table to a custom register declaration
+  to include its question and lookup in the generated AGENTS.md.
 - minor: Declare a custom `subject` register for nested areas with checked citations, shared introductions and supporting files.
 - minor: Use `klarch show register@<component>@design` for the
   outline. Open an area with `design-area@<component>@<relative-name>` or a
@@ -309,6 +312,8 @@
 
 #### knowledge-architect-methodology
 
+- patch: Recording and handbook maintenance now show when to
+  introduce a custom subject register and how to help readers find it.
 - minor: The project introduction points to component grounding
   registers. Recording shows how to organise findings and mark limits
   on applying them elsewhere. It illustrates how a comparison can
