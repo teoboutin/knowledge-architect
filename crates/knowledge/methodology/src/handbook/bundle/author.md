@@ -254,6 +254,24 @@ Try this with your own chapters. Follow the same example far enough
 to see where the reader's question changes. Give each chapter the
 part of the explanation that helps answer its reader's question.
 
+%% See `design@methodology@guidance-selection`.
+### What needs to stay in context together?
+
+Try reading the complete methods that a contributor will use together,
+including project additions. Which parts help with the choices at hand?
+Which parts explain a specialised technique that only some readers need?
+
+For example, someone designing a change needs to think about how to
+establish correctness. Keep that question and a way to recognise a weak
+check in the method. A reader who needs an independent comparison for a
+numerical result can then consult [test oracles](handbook:references/oracles.md)
+for techniques.
+
+Give readers a reason to open the reference where they encounter the
+question. If they would need the reference to recognise the question
+in the first place, bring that explanation into the method. Preserve
+examples and qualifications that make the method usable on its own.
+
 ### How will the explanation reach each reader?
 
 Read the chapter straight through. Can someone explain when to use the

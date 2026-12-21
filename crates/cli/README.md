@@ -62,7 +62,7 @@ cargo klarch changelog <package> --from <version> [--to <version>] [--package <n
 cargo klarch commits [<range>] [--base <rev>]
                                        judge every commit in the range, or HEAD alone, message and tree, against its own tree
 cargo klarch setup [--handbook] [--migrate] [--apply]  preview adoption or apply it explicitly
-klarch init [PATH] [--name n] [--component DIR DESCRIPTION]… [--rust] [--vcs git|none] [--command c]
+klarch init [PATH] [--name n] [--component DIR DESCRIPTION]… [--docs-only] [--vcs git|none] [--command c]
                                        create a project, overwriting no hand-written file
 cargo klarch new-component DIR --description TEXT
                                        add a Component: its manifest line, its documents and homes
@@ -287,9 +287,8 @@ it pins in the new manifest. Like `cargo init`, per `design@create@init-follows-
 names the project after its basename unless `--name` is given, and asks nothing:
 
 ```sh
-klarch init my-project              # the manifest, root introduction and record homes
-klarch init . --component crates/check "Check records" --component tools/xtask "Run maintenance commands"
-klarch init my-project --rust       # also the maintenance crate, its workspace and aliases
+klarch init my-project              # new Rust workspace with maintenance tools
+klarch init . --docs-only --component crates/check "Check records" --component tools/xtask "Run maintenance commands"
 ```
 
 Supply PATH explicitly with `--component`, even for the current
@@ -300,7 +299,7 @@ from silently consuming that path as a description.
   The generator moves existing AGENTS.md prose to the project introduction
   source. Inspect it alongside the generated root page.
   Ambiguous markers require reconciliation before a retry. Harness files
-  and existing record homes stay intact. A manifest above PATH does not refuse
+  and existing record homes stay intact. A knowledge-architect manifest above PATH does not refuse
   it: a project nested in another is legal, and the run notes that the outer project walks it
   unless its `[walk] exclude` names it. A run stopped after its first write, such as by a stdout
   closed early, which exits 2 as every command does, is completed by `check --fix`.
@@ -330,9 +329,14 @@ from silently consuming that path as a description.
   If Claude loads a separate CLAUDE.md, import AGENTS.md from it. Check for
   AGENTS.override.md in Codex and verify that the introduction fits the
   configured project instruction budget.
-- **`--rust`** adds a virtual workspace, the maintenance crate
+- **New repositories** start on `main`. Inspect the files and make the
+  first commit before creating a feature worktree. Existing repositories
+  keep their branch names.
+- **`--docs-only`** omits the Rust scaffold. Use it when a Cargo.toml
+  exists at or above PATH. Integrate the maintenance tools separately.
+- **The default Rust scaffold** adds a virtual workspace, the maintenance crate
   `xtask/`, pinned to this version, and the cargo aliases, declares `cargo klarch` as the command,
-  and makes `.gitignore` ignore `/target` the same way, a line `/target`, `/target/`, `target` or
+  uses local `main` as the gates base, and makes `.gitignore` ignore `/target` the same way, a line `/target`, `/target/`, `target` or
   `target/` deciding outside a repository. It writes no CI workflow, per `design@create@init-writes-no-ci-workflow`. Its refusals
   and their reasons are `design@create@rust-scaffold`, and a Component at or under `target`, which
   that rule would keep out of the walk, is refused as an ignored Component is, per

@@ -8,6 +8,12 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Remove `--rust` from `klarch init` commands. Rust is
+  now the default. Add `--docs-only` to keep creating just the handbook
+  and records, including inside existing Cargo projects. New repositories
+  start on `main` without a commit. Newly generated gates use local
+  `main` as their base. Existing maintenance crates stay unchanged.
+
 - Migration, major: Give each component a one-line purpose. In
   `[project] components` replace each path string with an inline table
   such as `{ path = "io", description = "Read and write measurements" }`.

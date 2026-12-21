@@ -265,14 +265,17 @@ pub fn version(root: &Path) -> io::Result<GitVersion> {
     })
 }
 
-/// Create a repository at `dir`, an existing directory, as `init` does where its git rule asks.
+/// Create a repository on the unborn branch `main` in the existing directory `dir`.
 ///
 /// # Errors
 ///
 /// An `Err` carrying git's reason where `git init` cannot start or fails, as
 /// [`Invocation::output`] says.
 pub fn init_repository(dir: &Path) -> io::Result<()> {
-    git(dir).args(["init", "-q"]).output().map(|_| ())
+    git(dir)
+        .args(["init", "-q", "--initial-branch=main"])
+        .output()
+        .map(|_| ())
 }
 
 /// The full object name of the one commit `revision` names, any revision git reads as one object,

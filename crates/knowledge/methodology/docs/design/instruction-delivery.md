@@ -52,6 +52,22 @@ places that raise the question. Use references for deeper techniques
 that only some work needs. Keep enough in the method to recognize the
 problem before the reader knows the technique by name.
 
+#### When does a contributor need the method again?
+
+A summary can preserve the result of an investigation and lose the
+conditions for involving the owner, or omit a project addition at the
+end of a chapter. Ask contributors to work with the full applicable
+methods in context. After compaction, recover what is missing for the
+activities that continue. Elapsed time alone tells us little about
+what the harness has retained. Resuming with the same full context
+requires no restoration.
+
+A switch of activity can add a method without displacing another.
+Requiring a fresh read on every switch would repeatedly deliver the
+same chapters during iterative design. Teach authors to consider the
+combined burden. Keep the means of recognising a question close to the
+choice and let readers retrieve specialised help when they need it.
+
 ### Recognise when to investigate a design before judging its scope `##recognise-design-work`
 
 A request can look settled because the owner suggested a solution.
