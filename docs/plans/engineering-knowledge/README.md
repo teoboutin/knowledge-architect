@@ -25,9 +25,9 @@ behaviour to architecture, including separating responsibilities.
 We have also covered coherence, convergence, premortems and readiness.
 [Planning](planning.md) through Q1142 covers the purposes of a plan,
 trials and handoffs. Q1143–1146 covered trust in a living plan.
-We tried consolidation on the [record migration](recording.md). Next
-examine how to organise execution and hand work over.
-Revisit intermediate states and mergeable steps there.
+We tried consolidation on the [record migration](recording.md).
+Q1147–1150 separate the reasons for dividing work from the choice
+of commits and branches. Next examine temporary behaviour and handoff.
 
 Q956–1009 establish the
 direction for grounding, recursive areas, shared Markdown structure
@@ -48,7 +48,7 @@ are earlier examples to revisit if a change affects those chapters.
 | --- | --- | --- |
 | [Investigation and searchers](investigation.md) G1 | How did resolving one finding make a previously irrelevant constraint decisive? | Independent selection, worker context and how far to check a documented tool |
 | [Review and reviewer briefs](review.md) R1 | Can a cold reader and a transcript reader share a standard and still start with different evidence? | Specialist techniques, instruction review and reassessing repairs |
-| [Planning](planning.md) P1 | Which choices and dependencies govern the order of work? | Detecting stale premises, boundaries for review and retirement |
+| [Planning](planning.md) P1 | When does temporary behaviour help or mislead? | Detecting stale premises, boundaries for review and retirement |
 | [Implementation](implementation.md) I1 | After the work changes, which conclusions survive? | Testing a meaningful mistake, preparation and migration |
 
 G1, I1 and R3 share a case worth testing across chapters. A reviewer
