@@ -109,9 +109,19 @@ Disabling the flag here leaves the released checker available to adopters
 still migrating. Revisit retirement after both this project and Thaum
 have upgraded. See `issue@model@retiring-legacy-records`.
 
+### What can still pass during the transition?
+
+The reader has no test of whether a particular entry predates the
+upgrade. The same allowances cover new entries until the project
+closes the window.
+
 - Allow missing internal headings in design subjects. Require the same
   area layout and declarations throughout the transition under
   `design@check@design-layout-migration`.
+- Accept historical issue kinds and the earlier summary and details
+  layout during migration.
+- Tolerate a leftover index at the root of a file or plan register.
+  The name stays reserved so a listing cannot become an entry.
 - Keep old rejected alternatives and tripwires addressable where their homes still
   exist, including explicit locations. Discover each from the observed paths so a
   component can retire its last entry without leaving an empty home behind.
@@ -276,9 +286,9 @@ kept beside that attachment rather than replaced by it, for the homes the attach
 
 ## A declaration that is wrong is a phase-1 finding, and absent from the configuration `subject:a-wrong-declaration-is-a-finding`
 
-Silently ignoring an invalid declaration could leave a contributor
-believing the checker had applied a rule it never loaded. An error on
-the first declaration alone would also conceal independent mistakes.
+A declaration error must reach the caller as a finding. If loading
+stopped without reporting the problem, a reader looking at the list
+of findings could mistake silence for successful validation.
 See `design@check@meaning-of-a-pass`.
 
 So `Manifest::parse` resolves the declaration into a

@@ -8,8 +8,10 @@ prints a listing or carries out a command, never by a check, per `design@check@m
 ask git is the crate's public functions, each an `Invocation` run by `Invocation::run`, per
 `design@git@git-is-asked-through-invocation`, and the environment the crate sets there,
 `design@git@repository-variables-dropped` and `design@git@index-file-variable-kept`, reaches every
-question the checker's verdict depends on. Otherwise a command could
-read the index of another checkout while reporting on this tree.
+question the checker's verdict depends on. For example, an inherited
+`GIT_DIR` could send a walk to another repository. Keep the choice
+of index separate. A commit hook may need the temporary index that
+`GIT_INDEX_FILE` identifies to check what the commit will contain.
 `transcript`'s one question, the operations of `worktree-pool` and the reads and writes of `history` move no verdict: they hold to
 the same crate, which `design@knowledge-architect@git-crate` makes the wrapper of git for these crates, so the same environment
 reaches them, a worktree the pool resets is cleaned under the same rules of ignore as the walk reads, and a commit `history`

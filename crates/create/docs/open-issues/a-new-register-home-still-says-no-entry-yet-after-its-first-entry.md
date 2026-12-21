@@ -18,5 +18,7 @@ Try adding the first goal after initialisation instead.
 
 ## Lead
 
+Revisit the description of starting text in
+`design@model@nothing-of-a-project-is-compiled-in` alongside the writer.
 Describe what belongs in the register. A description that remains
 accurate after an addition needs no special update or check.

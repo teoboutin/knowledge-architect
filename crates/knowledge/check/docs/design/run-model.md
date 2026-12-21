@@ -72,11 +72,17 @@ expects when the same kind of record appears elsewhere.
 
 The manifest determines the walk and the kinds of records to read.
 The checker has no general facility to suppress a finding in an included
-document. Choosing a supported format changes which rules apply.
-For example, the temporary legacy mode accepts historical instruction
-pointers without resolving them and defers the internal heading requirement
-for design subjects. The selected tree must declare the mode.
-See `design@check@meaning-of-a-pass`.
+document.
+
+### Why allow a temporary exception across the tree?
+
+The migration window lets a project adopt the new tools before it has
+reworked every explanation. The price is the very gap described above.
+For example, the checker also accepts **new** design subjects without
+internal headings while the window is open. It cannot tell their age
+from their shape. The inspected tree must explicitly declare this mode.
+See `design@model@record-migration-window` for the scope, inventory and
+conditions for retiring it.
 
 ### What lies outside the check?
 
@@ -181,9 +187,10 @@ A file outside the walk may still contain a broken citation.
 
 ### What changes during migration?
 
-With `legacy-records = true`, a design subject can pass without an
-internal heading. The model still collects the missing headings.
-Accepted historical instruction pointers can also remain unresolved.
+With `legacy-records = true`, a pass allows missing internal headings
+even on new design subjects, older issue forms and registers, instruction
+pointers that no longer resolve and leftover register indexes.
+See `design@model@record-migration-window` for the exact conditions.
 Use `klarch migration` to locate deferred work. Remove the setting
 and rerun the checker to establish readiness.
 A passing check alone cannot show that the transition is complete.
