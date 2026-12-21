@@ -1,12 +1,28 @@
-# Working in this project
+# Working with knowledge-architect
 
-%% See `design@methodology@recognise-valuable-knowledge` for what prior work can hide.
-A new contributor can read the code and still miss a promise made to a
-user or the reason an attractive alternative failed. Even the owner may
-forget these details between visits. Use the project record to recover
-that knowledge and preserve what future contributors will need.
+%% See `design@knowledge@contributor-familiarity` and `design@methodology@recognise-valuable-knowledge`.
+The developers of knowledge-architect have observed a recurring problem
+in projects developed over many agent sessions. Each change can make
+sense in isolation, yet over time the project stops meeting needs that
+earlier contributors took care to satisfy.
 
-%% See `design@knowledge@contributor-familiarity`.
+Imagine finding a conversion that looks redundant. Every current writer
+already produces the new format. Removing the conversion simplifies
+the reader and all the tests pass. Then a user tries to open a file
+saved ten years ago.
+
+The team may have promised that those files would remain readable.
+The agent starting today's session wasn't there for that discussion.
+Even the owner may have forgotten which part of the code keeps the
+promise.
+
+This project uses knowledge-architect to carry that understanding from
+one contribution to the next. The **project record** is where contributors
+explain commitments like this one and how the software meets them.
+The **handbook** teaches ways to find those commitments, question
+whether they still apply and preserve what you learn for the next
+contributor.
+
 ## Reading the project record
 
 A **register** collects one kind of knowledge. A **citation** gives you

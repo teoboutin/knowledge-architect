@@ -1,4 +1,4 @@
-## Knowledge-architect
+# Knowledge-architect
 
 We develop methods and Rust tools for maintaining substantial software
 projects with agents. We use them here too. Treat defects in the checker,

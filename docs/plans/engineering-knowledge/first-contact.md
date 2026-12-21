@@ -310,38 +310,15 @@ For later grouping ideas see
 
 Q902–905 settle the five aspects of familiarity, the separate local and
 shared introductions, early vocabulary and citation reading, and the
-limits of mechanical checking. See `design@knowledge@contributor-familiarity`. Try
-the following shared passage after the project's own introduction.
-
-> **Why this project uses knowledge-architect**
->
-> The developers of knowledge-architect have observed a recurring
-> problem in projects developed over many agent sessions.
-> Each change can make sense in isolation,
-> yet over time the project stops meeting needs that earlier contributors
-> took care to satisfy.
->
-> Imagine finding a conversion that looks redundant. Every current
-> writer already produces the new format. Removing the conversion
-> simplifies the reader and all the tests pass. Then a user tries to
-> open a file saved ten years ago.
->
-> The team may have promised that those files would remain readable.
-> The agent starting today's session wasn't there for that discussion.
-> Even the owner may have forgotten which part of the code keeps the
-> promise.
->
-> This project uses knowledge-architect to carry that understanding
-> from one contribution to the next. The **project record** is where
-> contributors explain commitments like this one and how the software
-> meets them. The **handbook** teaches ways to find those commitments,
-> question whether they still apply and preserve what you learn for
-> the next contributor.
-
-Attribute the observation to the developers of knowledge-architect so
-that the introduction makes no claim about the history of the adopting
-project. Try carrying this example through the explanation of what a
-citation and a check can establish. The format promise is illustrative.
+limits of mechanical checking. See `design@knowledge@contributor-familiarity`. Q906 accepts
+the example of the old file. The project introduces itself first and
+the shared opening now follows it. Keep the rationale focused on
+what successive contributors can lose and how the project record
+helps them. The owner sees independent review as familiar to agents
+and maintaining a thorough record as less familiar. The explanation
+in terms of training experience is a hypothesis. Q907 leaves open
+whether a sentence on review helps the reader see what the record
+enables.
 
 Use `klarch show register@goal` for a real lookup. It displays the
 project’s current goal citations and has a stable invocation. Selecting
@@ -349,3 +326,33 @@ the first goal during generation would change the example when goals
 move and require a fallback when a project has no goals yet.
 A goal has a shorter citation than a component's design subject.
 Show both shapes before relying on a reader to recognise the difference.
+
+### Where knowledge goes
+
+Q908 accepts designing the table for discovery and preservation together.
+Try this in the introduction. A reader should be able to recognise a
+question without first knowing the project's name for the answer.
+
+| Reader's question | Knowledge | Where to start | When to revisit it |
+| --- | --- | --- | --- |
+| What must the project achieve, and for whom? | Goal | Project goals | A proposed change would compromise a commitment. Bring the conflict to the owner. |
+| How should we reason about a recurring choice? | Principle | Project principles, then the problem behind the guidance | An exception exposes a limit or a better way of deciding. |
+| Under what conditions can we rely on this approach? | Operating assumption | Project assumptions and the designs that rely on them | The environment changes or experience calls the premise into question. |
+| What did someone observe, measure or report? | Grounding | The explanation using the evidence or a survey it cites | The source changes, the result is disputed or the conditions differ. |
+| Why do we handle this problem this way? | Design subject | The responsible component's design map | A premise, solution or use changes. Check what the old solution protected. |
+| What still needs attention? | Issue | Open issues of the component or location concerned | New evidence changes the diagnosis or the concern is resolved. |
+| What are we trying to do and how far have we got? | Working document | Plans under docs/plans/ | A choice settles or the approach changes. Preserve lasting knowledge before retirement. |
+
+Try pairing the first column with the actual lookup rather than teaching
+another inventory to memorise. The root register queries for goals,
+principles and assumptions and the plans inventory work here. A component
+design map and a location's issues need the anchor. Grounding has no
+required register. Keep discovery distinct from instructions for editing
+a generated view. Some project records remain useful after their proposed
+solution becomes obsolete.
+
+Try the file example again. A compatibility commitment, a policy for
+retiring old formats, an estimate of which versions remain in use and
+the explanation of a conversion may concern the same file. A search
+for the conversion alone could miss the promise. Keep the table useful
+without encouraging a separate entry for every row.
