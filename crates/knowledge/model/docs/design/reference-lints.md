@@ -172,10 +172,10 @@ count alone, so a declared register, a component-scoped one and every other kind
   before an `@`, as a login `root@<host>`, would be a finding in every project, and a Component or a
   project named by the word would be refused; a reserved word for a root path alone stays open in
   `issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`.
-- **The plan registers keep their anchor**, over dropping it for `milestone` alone and over
-  `spec@<id>` beside `spec@<milestone>@<slice>`, at a fork no goal ranks: the owner's ranking. `spec`
-  has two carriers, `plans` and each milestone, so a spec cited by its id alone would read the
-  anchor from the segment count within one kind, the special case the form with no anchor refuses.
+- **Plans and items keep their anchors.** The plans anchor identifies the
+  project collection. Each plan supplies the namespace for its items, so
+  different plans can use the same heading identifier. See
+  `design@model@plan-document-kinds` and `design@model@plan-item-scope`.
 
 It serves `design@model@what-the-model-represents`: a reference is written the same in
 every project, with one reading, and a goal named by its id alone is written so in every project

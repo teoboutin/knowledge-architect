@@ -83,7 +83,7 @@ Revisit coordination, handoff and journal discovery if several main sessions
 regularly have to direct the same change together, or if recovering earlier
 work becomes a routine obstacle.
 
-## `design-area@knowledge@project-knowledge/reading-explanations`
+## `design-area@knowledge@project-knowledge/preserving-understanding`
 
 ### A contributor may start without any knowledge of earlier sessions `assumption@no-prior-context`
 

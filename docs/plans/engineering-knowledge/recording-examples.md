@@ -60,7 +60,7 @@ fragment. Keep the example coherent when revisiting either chapter.
 
 The six contributions help a writer find what a future reader could
 gain. We have no useful mechanical selection by those contributions.
-See `design@knowledge@preserving-understanding` for the different uses of
+See `design@knowledge@kinds-of-account` for the different uses of
 working documents, maintained accounts and historical material. Read
 the investigation and recording tables together. One helps a reader
 choose where to search, the other helps a writer choose where to leave

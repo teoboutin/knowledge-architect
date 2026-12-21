@@ -15,7 +15,7 @@ implementation.
 - `design-area@check@extensions-and-api` — Extensions and the library API: how an extension plugs into the checker, and the crate's public surface and command line
 - `design-area@check@git-and-the-walk` — Git and the walk: the staged tree a run reads, and how `check` differs from `commits`
 - `design-area@check@registers` — Registers and their homes: which registers exist, how each shape of home holds its entries, and the built-in registers' own rules
-- `design-area@check@plan-documents` — Plan documents: the sections a plan document owes
+- `design-area@check@plan-documents` — What the plan listing and references need from each document
 - `design-area@check@generated-files-and-fixes` — Generated files and fixes: the generated files, the commands that write them, and what `check --fix` repairs
 - `design-area@check@entities-and-headings` — Entities, ids and headings: which goals a goals home may cite, and what a check says of a citation's direction
 - `design-area@check@reference-lints` — Reference spans and their lints: the lints on reference shapes and on an id written outside its reference
