@@ -69,7 +69,7 @@ source = "more.md"
 fn one_edition_from_independent_sources() {
     let mut shared = bundle();
     let mut local = project();
-    let edition = assemble(&shared, &local, "cargo k", "sample  .\n").unwrap();
+    let edition = assemble(&shared, &local, "cargo k", "sample  .\n", "").unwrap();
     let read = |path: &str| edition[&PathBuf::from(path)].as_str();
     assert_eq!(edition.len(), 6);
     let entry = read("AGENTS.md");
@@ -97,7 +97,7 @@ fn one_edition_from_independent_sources() {
     );
     local.insert(INTRO.into(), "".into());
     assert_eq!(
-        assemble(&shared, &local, "cargo k", "sample  .\n").unwrap(),
+        assemble(&shared, &local, "cargo k", "sample  .\n", "").unwrap(),
         edition
     );
 }
@@ -106,7 +106,7 @@ fn one_edition_from_independent_sources() {
 fn the_project_introduces_itself_before_shared_guidance() {
     let mut local = project();
     local.insert(INTRO.into(), "Local purpose".into());
-    let edition = assemble(&bundle(), &local, "k", "sample  .\n").unwrap();
+    let edition = assemble(&bundle(), &local, "k", "sample  .\n", "").unwrap();
     let entry = &edition[&PathBuf::from("AGENTS.md")];
     assert!(entry.starts_with("Local purpose\n\nStart here."), "{entry}");
 }
@@ -116,7 +116,7 @@ fn examples_survive_expansion() {
     let mut local = project();
     let example = "~~~\n%% literal\n{{fragment:missing}}\n[units](handbook:missing.md)\n~~~";
     local.insert("units.md".into(), example.into());
-    let edition = assemble(&bundle(), &local, "k", "sample  .\n").unwrap();
+    let edition = assemble(&bundle(), &local, "k", "sample  .\n", "").unwrap();
     assert_eq!(
         edition[&PathBuf::from(format!("{ROOT}/references/project/units.md"))].trim(),
         example
@@ -134,7 +134,7 @@ fn invalid_inputs_never_yield_a_partial_edition() {
     ] {
         let mut local = project();
         local.insert(path.into(), bad.into());
-        let err = assemble(&bundle(), &local, "k", "sample  .\n").unwrap_err();
+        let err = assemble(&bundle(), &local, "k", "sample  .\n", "").unwrap_err();
         assert!(err.contains(reason), "{err}");
     }
     for (old, new) in [
@@ -144,7 +144,7 @@ fn invalid_inputs_never_yield_a_partial_edition() {
     ] {
         let mut local = project();
         local.insert(CONFIG.into(), local[CONFIG].replace(old, new));
-        assert!(assemble(&bundle(), &local, "k", "sample  .\n").is_err());
+        assert!(assemble(&bundle(), &local, "k", "sample  .\n", "").is_err());
     }
 }
 
@@ -163,8 +163,9 @@ fn only_explicit_procedures_cross_fragment_scopes() {
     );
     let mut local = project();
     let plan = PathBuf::from(format!("{ROOT}/methods/plan.md"));
-    let render =
-        |sources: &Sources| assemble(&shared, sources, "k", "").map(|pages| pages[&plan].clone());
+    let render = |sources: &Sources| {
+        assemble(&shared, sources, "k", "", "").map(|pages| pages[&plan].clone())
+    };
     assert!(render(&local).unwrap().contains("Local merge"));
     local
         .get_mut(CONFIG)

@@ -69,6 +69,7 @@ pub(crate) fn edition(
         &files.sources,
         manifest.command(),
         &manifest.project_map(),
+        &manifest.discovery_rows(),
     )?;
     crate::model::handbook::navigation(&edition, |p| inputs.present.contains(p))?;
     for path in edition.keys() {

@@ -337,10 +337,37 @@ question without first knowing the project's name for the answer.
 Try pairing the first column with the actual lookup rather than teaching
 another inventory to memorise. The root register queries for goals,
 principles and assumptions and the plans inventory work here. A component
-design map and a location's issues need the anchor. Grounding has no
-required register. Keep discovery distinct from instructions for editing
+design map and a location's issues need the anchor. A grounding register can have no directory while empty. Keep discovery distinct from instructions for editing
 a generated view. Some project records remain useful after their proposed
 solution becomes obsolete.
+
+#### How would a newcomer suspect a custom register exists?
+
+Q1019–1020 allow a project to add one row per custom register kind
+to “Where knowledge goes”. A location in the project map answers where to find a known
+register. A reader deciding how a game should feel may have no reason
+to look for that location. Compare the examples in [recording](recording.md).
+
+Proposed example for a project that registered its game design under a
+location called game-vision.
+
+| Reader's question | Knowledge | Where to start | When to revisit it |
+| --- | --- | --- | --- |
+| How should movement feel to the player? | Game design | game/README.md · `register@<location>@game` | A control change makes a manoeuvre easier but takes away the satisfaction of mastering it. |
+
+Use an optional discovery table beside the register in the project manifest.
+Let the project supply the question, familiar name and occasion to
+revisit it. Derive a usable destination from what the project declares.
+Avoid requiring a particular kind of advice for every register.
+The example uses a placeholder in this plan. Give readers a complete
+usable citation in the generated introduction.
+
+In a scratch project, `klarch show register@game-vision@game` listed
+the game design while the wildcard lookup failed. It only works for a
+register carried by every component. Use the wildcard for component scope. List actual routes together for
+selected components and locations. Omit an unattached register.
+A row per instance would swamp the table on large projects. Keep the
+row useful when a directory is absent but the register is declared.
 
 ### What readers might infer from a table or a recurring example
 

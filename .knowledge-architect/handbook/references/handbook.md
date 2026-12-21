@@ -39,6 +39,44 @@ versions with the policy so the introduction stays useful as it evolves.
 Regenerate the page and try the same change again. Can the reader now
 recognise the concern and find the policy before deciding what to do?
 
+## Help readers find a custom register
+
+A newcomer might look for a movement rule in the physics code and
+never suspect that the designers have described how it should feel.
+When [choosing a home](../methods/record.md) for a collection,
+try writing a question that would bring the reader to it.
+
+For example, add these tables to knowledge-architect.toml to keep
+a game's design in game-design/ alongside the code.
+
+```toml
+[locations.gdd]
+path = "game-design"
+description = "Describe the game and intended player experience"
+registers = ["game-design"]
+
+[registers.game-design]
+scope = "opt-in"
+shape = "subject"
+dir = "."
+
+[registers.game-design.discovery]
+question = "What experience should the player have?"
+name = "Game design"
+revisit = "A change to controls affects how players master a manoeuvre."
+```
+
+The optional discovery table adds one row to “Where knowledge goes”
+in AGENTS.md. Give a question and a name. Omit `revisit` when there
+is no useful occasion to suggest. Write each value on one line without
+vertical bars, backticks or handbook directives.
+
+Regenerate with `cargo klarch generate`. Try the suggested route with
+`cargo klarch show register@gdd@game-design`. The collection can still
+be empty. For a register shared across components, look for a single
+row leading to the inventory. An opt-in register gets a route for
+each attached component or location once it has at least one.
+
 ## Add to the handbook
 
 Declare methods, references, roles and additions in methodology.toml.

@@ -2014,3 +2014,84 @@ fn nested_subjects_share_context_but_leave_supporting_files_outside_the_scan() {
     );
     run(&["show", "register@goal"], 0);
 }
+
+#[test]
+fn discovery_rows_follow_the_declared_homes_even_before_the_first_subject() {
+    let project = Scratch::new("discovery");
+    let run = |args: &[&str], expected: i32| {
+        let (out, err, status) = klarch(project.dir(), args);
+        assert_eq!(status, expected, "{args:?}\n{out}\n{err}");
+        format!("{out}{err}")
+    };
+    run(
+        &[
+            "init",
+            ".",
+            "--docs-only",
+            "--name",
+            "solver",
+            "--component",
+            "sub",
+            "Subcomponent",
+        ],
+        0,
+    );
+    let manifest = "knowledge-architect.toml";
+    let mut text = std::fs::read_to_string(project.path(manifest)).unwrap();
+    text.push_str(
+        r#"
+[registers.numerics]
+scope = "component"
+shape = "subject"
+[registers.numerics.discovery]
+name = "Methods"
+question = "Which scheme applies?"
+revisit = "The boundary conditions change."
+[locations.lab]
+path = "laboratory"
+description = "Instrument calibration"
+registers = ["calibration"]
+[registers.calibration]
+scope = "opt-in"
+components = ["solver"]
+shape = "file"
+[registers.calibration.discovery]
+name = "Calibration"
+question = "How accurate is this reading?"
+"#,
+    );
+    project.write(manifest, &text);
+    run(&["generate"], 0);
+    run(&["check"], 0);
+    let intro = || std::fs::read_to_string(project.path("AGENTS.md")).unwrap();
+    let page = intro();
+    let table = page
+        .split_once("| Reader's question |")
+        .unwrap()
+        .1
+        .split_once("\n\n")
+        .unwrap()
+        .0;
+    assert_eq!(table.matches("Which scheme applies?").count(), 1);
+    assert!(
+        table.contains("`register@*@numerics` | The boundary conditions change."),
+        "{table}"
+    );
+    assert!(
+        table.contains("`register@solver@calibration`, `register@lab@calibration` | — |"),
+        "{table}"
+    );
+    for target in [
+        "register@*@numerics",
+        "register@solver@calibration",
+        "register@lab@calibration",
+    ] {
+        run(&["show", target], 0);
+    }
+    text = text.replace("components = [\"solver\"]", "components = []");
+    project.write(manifest, &text);
+    run(&["generate"], 0);
+    assert!(!intro().contains("register@solver@calibration"));
+    project.write(manifest, &text.replace("Calibration", "Broken | row"));
+    assert!(run(&["check"], 1).contains("discovery.name"));
+}
