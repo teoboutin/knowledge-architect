@@ -998,6 +998,13 @@ coverage justifies demanding a disposition for every item.
 
 ## 3. What deserves verification?
 
+Q1065–1067. Keep the general responsibility in AGENTS.md. Teach the
+distinction between documented intent, observations and implementation
+in investigation, with the citation example and a check at the receiving
+end of a transfer. See `design@methodology@testing-an-answer`.
+Keep the question about excessive verification open for observations
+of real use. The examples below explain the choice.
+
 The exchange immediately before Q701
 (`issue@methodology@verification-and-use-of-documented-tools`) includes both the suspicion that agents
 distrust their tools and the owner's observation that verification can
