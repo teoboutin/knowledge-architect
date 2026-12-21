@@ -144,8 +144,29 @@ Ask the owner about intended applications or operating conditions that
 local evidence cannot establish. For an external dependency, check the
 relevant version and preserve the source or a reproducible observation.
 
-%% See `design@methodology@recognise-valuable-knowledge`.
-%% See `design@methodology@record-searched-before-the-work`.
+%% See `design@methodology@reuse-investigations`.
+### Can you use an earlier investigation?
+
+Start with the claim you need. What did the earlier investigation
+actually establish? Compare the conditions that could change the
+answer, such as the version, inputs and way the operation was invoked.
+If the evidence supports the claim under your conditions, use it.
+
+Suppose someone showed that a command omits files ignored by Git.
+You want to use its inventory to count all the files in an experiment.
+Could the instrument write samples to an ignored directory? Check the
+destination. Repeating the original experiment with the command alone
+would leave the important question unanswered.
+
+If a consequential gap remains, look for a check that could settle it.
+A new release might have replaced the file discovery mechanism. Try
+the new command with a sample in an ignored directory. If you need to
+establish completeness across all input locations, compare with an
+independent inventory or trace how each location enters the result.
+
+For an independent assessment, consider how the original method could
+have missed a case even if the conditions have stayed the same.
+
 %% See `design@methodology@learning-from-other-systems`.
 ## When the answer depends on knowledge outside the project
 
@@ -208,6 +229,7 @@ Bound the search by its purpose. If it also establishes a costly fact
 useful elsewhere, consider preserving it with its source and limits.
 That discovery need not extend the investigation.
 
+%% See `design@methodology@record-searched-before-the-work`.
 ## What has become relevant since you started?
 
 Suppose a command reads the same file many times. You trace the delay
@@ -244,6 +266,7 @@ share the file, follow the consequences into their uses too. Widen
 the investigation when the new choice calls earlier boundaries into
 question.
 
+%% See `design@methodology@recognise-valuable-knowledge`.
 ## Notice discoveries while the question is open
 
 Once you know why something happened, it can be hard to remember

@@ -64,6 +64,52 @@ These are examples. A routine search command might add little. Unusual
 flags needed to reproduce a measurement can be essential.
 
 %% See `design@knowledge@design-subjects` and `design@methodology@explaining-design`.
+%% See `design@methodology@reuse-investigations`.
+## Preserve an investigation someone else can build on
+
+Someone may need a finding long after the proposal that prompted
+the investigation has been dropped. Give it a grounding account a
+reader can find independently when that would save significant work
+or help them recognise a consequential fact. A short observation
+needed to understand one argument can stay with that argument.
+
+Try explaining the finding to someone about to use it on different
+inputs or extend it to a new case. Use these questions to find what
+they would have to guess.
+
+| Concept | Question for the writer |
+| --- | --- |
+| Question | What were you trying to establish? |
+| Source | Where did the information come from? Which passage, revision or witness could a reader consult? |
+| Circumstances | Under what conditions did you obtain it? |
+| Method | How did you examine the source or produce the observation? |
+| Observation | What did you find? |
+| Interpretation | What does the evidence suggest and why? |
+| Limitations | Which cases or competing explanations remain open? |
+| Reproduction | How could someone obtain comparable evidence? |
+| Applicability | Which differences could change the answer for another use? |
+
+Choose headings that help readers find their way through the account.
+Several questions may take only one sentence to answer.
+
+**Reading a specification.** Identify the edition, passage and relevant
+exceptions. Distinguish the stated requirement from your interpretation
+of how it applies to a particular input. If you read a summary, give
+the source you actually consulted.
+
+**Reporting an observation.** Suppose an operator says imports sometimes
+stall after a restart. Preserve which runs they remember and how they
+recognised the stall. If you suspect a stale lock, say what suggests it
+and what evidence would distinguish it from a slow recovery. A reader
+can use the report while the cause remains open.
+
+**Extending a measurement.** Keep the workload, method and result
+together. If the next version uses a different reader, the original
+timing still describes the earlier run. Explain which comparison would
+make a claim about the new reader meaningful. If you discover that
+the timer omitted part of the original operation, correct the account
+and revisit conclusions that depended on the measurement.
+
 ## Explain an engineering problem and its resolution
 
 A **design subject** is an explanation a reader can find and cite

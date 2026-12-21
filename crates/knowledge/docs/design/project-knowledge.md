@@ -479,6 +479,28 @@ even when the assertion already tells its reader what to expect.
 Either direction can justify the link. Explain what connects the two
 when the surrounding text leaves that unclear.
 
+#### What can a reader understand before following a reference?
+
+An agent can first encounter a passage in an investigator's report
+or a search result, away from the file that supplied its context.
+Even a cheap lookup becomes recurring work if every new reader must
+first infer what the notation means or reconstruct the argument to
+give the tool.
+
+Try reading a marker or citation in isolation. Prefer a word that
+names the distinction over a symbol whose meaning depends on remembering
+a convention. For example, the word in `principle:recover-the-problem`
+tells an editor what the heading declares. A reader following
+`principle@recover-the-problem` can use that citation directly with
+`klarch show`.
+
+For a citation, ask which parts of the target's identity and provenance
+would otherwise be left to guesswork. A component name distinguishes
+two local accounts of the same problem. Keep the complete lookup
+usable when copied elsewhere. Repeating the storage path of a subject
+whose identity survives a move could instead mislead readers after
+the next reorganisation.
+
 #### What can the model recover?
 
 Index occurrences so a reader can start at the target. An incoming
@@ -558,6 +580,29 @@ A declaration is already a citation. Requiring a second mention in prose
 can repeat the pointer without explaining the reasoning. Check whether
 the reader can recognise the connection and explain it where needed.
 The model's reading of the current form is in `design@model@relies-on-list`.
+
+#### How the reader’s question changes what to follow
+
+| Use | Reader’s question | How reliance helps |
+| --- | --- | --- |
+| Discovery | What knowledge exists that could matter to this work? | Start with a familiar application and follow its premises to other uses. |
+| Contextual delivery | What additional knowledge should accompany the explanation I am reading? | Draw attention to conditions on the findings the argument uses directly. |
+| Impact analysis | What other knowledge might need reconsideration if this finding changes? | Start with the finding and examine the arguments that rely on it. |
+
+Consider the comparison in `path@transcript@docs/grounding/codex-history.md`.
+In the installation examined, listing threads missed children that
+could be read by identifier. Someone choosing how to discover children
+needs to know which installation and queries the comparison covered.
+Someone discovering a new listing capability needs to find the
+arguments for other ways of locating children. The original observation
+can remain accurate even when those arguments deserve another look.
+
+A declaration should express the dependence the author understands.
+Which links to follow depends on the reader's question. A reader
+investigating impact may need to pursue several steps, examining at
+each step whether the affected conclusion supplies the next premise.
+Presenting every reachable condition alongside an explanation would
+suggest that the author relied on all of them.
 
 #### When the route leads back to the starting point
 

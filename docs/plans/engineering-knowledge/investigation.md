@@ -197,15 +197,11 @@ when the immediate application disappears. Preserve costly findings
 that would otherwise have to be established again. A small observation
 that serves one argument may be clearest in that argument.
 
-#### Open layout questions
+#### Layout questions raised by Q956–959
 
 The owner suggested subdirectories for grounding and possibly design,
-with an area per directory, a file per group and deeper subareas where
-useful. Keep supporting material reachable from grounding. Compare the
-model's current use of a relative path as one area identity with a
-hierarchy that gives enclosing areas their own introductions. Preserve
-the ability to cite a group after moving it. Examine how to represent
-an ungrouped subject and where readers get the area introduction.
+initially with an area per directory and a file per group. The trials
+and the subsequent proposal below supersede that first distinction.
 
 Try both a small survey with a reproduction script and the much larger
 workflow experience collection. Decide what should have an independent
@@ -213,6 +209,351 @@ address before prescribing how many files to create. The six survey
 purposes concern what to look for. They need no corresponding storage
 categories. The current guide still describes a narrower home for
 external readings. Reconcile it when the register design settles.
+
+#### Q961–964 and the single-area proposal
+
+Use a common organisation for design and grounding with distinct
+subject meanings and typed representations. Support supplementary
+material in both. The owner leans towards recursive areas and proposes
+removing the separate group concept. A leaf is a file of subjects.
+On subdivision it becomes a directory with a README and child areas.
+Aim for a single current format. The layout trial below examined how
+much a mechanical move could preserve. See the migration discussion
+below before deciding what tooling to ship.
+
+A layout trial on the tree of “Include internal findings in grounding
+and examine nested areas” took the tracked Markdown area files under
+docs/design in every component, excluding README files. For an explicit
+group it wrote a child file named by the group slug, using the group
+title and body. It promoted subject and internal headings one level
+outside fenced examples. The earlier area opening went into the parent
+README with a list of children. Files without groups stayed leaves.
+
+The trial compared the ordered subject slug sequences per input file.
+All 648 matched across 65 inputs. Six inputs had no groups. The other
+59 produced 91 leaf files and 59 parent maps. Of 45 parents with a
+single child, 40 contained only a title and one navigation line.
+These counts illustrate the cost of literal conversion on this tree.
+The trial did not validate citation resolution, wording, inherited
+introductions or migration of other projects. A single child alone
+does not establish that the parent and child mean the same thing.
+
+The following decisions describe the intended layout. Implementation
+and migration are still ahead.
+
+#### Recursive areas agreed at Q966–967 and Q969–970
+
+Remove groups as a separate concept. A leaf is a Markdown file with
+a level-one area title, introduction and level-two subjects. Use
+`subject:<id>` in backticks on the subject heading. Internal headings
+start at level three. Move the existing level-four design declarations
+to level three too. The change concerns design and grounding. Other
+registers retain their own syntax.
+
+To subdivide an area, replace its file with a directory of the same
+stem. Keep its title, shared introduction and navigation in README.md.
+Only leaves hold subjects. A general explanation that readers might
+want independently can have a leaf alongside the specialised ones.
+
+#### Q970–974 · What a reader can learn from a citation
+
+Use meaningful words for markers a contributor will read. A heading
+declares `subject:<id>`. A citation names the kind of target, the
+component and the identity needed to retrieve it. Keep the distinction
+between a local declaration and a complete lookup clear in the examples.
+
+Q971 settles Q968. An area is identified by its register-relative path
+without an extension. Require uniqueness among siblings, including
+between a leaf and a directory with the same stem. The enclosing path
+distinguishes validation of two different numerical methods. Requiring
+a unique final name would make authors repeat those qualifiers. Turning
+a leaf into a directory preserves its area citation. Moving the area
+requires revisiting that citation. Subjects retain identifiers unique
+in their component's register independent of location. When moving a
+subject reconsider the premises it inherits even if its citation resolves.
+
+Require a README for the register and each intermediate area. List
+immediate children in reading order with complete typed citations.
+Someone can copy a citation directly into `klarch show` anywhere in
+the project. A shorthand would force every reader to reconstruct the
+context the generator or author already knows. Allow introductions
+and descriptions. Deliver the register introduction and applicable
+ancestor introductions with an individual subject. Keep navigation
+out of that inherited prose.
+
+Reserve `material/` at any directory level in both registers. Keep its
+contents outside the documentation scan. Check references to the files
+and allow reuse from multiple subjects. Location alone confers no
+exclusive ownership.
+
+#### Q975–979 · Supporting files and register discovery
+
+Use ordinary typed path citations to supporting files in design and
+grounding. The model recognises supplementary material, the checker
+verifies the target and a lookup reports the actual location, its
+status outside the documentation scan and incoming references. A
+reader can examine the file with tools appropriate to its format.
+Do not interpret the contents as project records or inject them
+automatically with the subject.
+
+Every component, including an intermediate component, has a grounding
+register. Use the same organisation as design. The register
+citation follows the existing three-part form with component anchor
+and register name grounding. Use the kind `grounding-area` with an
+anchor and area path, and `grounding` with an anchor and subject slug.
+For example, the following destinations would belong to a solver.
+
+```text
+`grounding-area@solver@interpolation/validation`
+`grounding@solver@interpolation-error-measurements`
+```
+
+Create docs/grounding/README.md by default. Accept an absent grounding
+directory as an empty register. Keep it discoverable through the
+model and project map. Distinguish an absent directory from a failed
+read or a populated register with no map. The design register still
+requires its map. These agreements await implementation.
+
+#### Q980–984 · What an investigator leaves behind
+
+A grounding subject enables another contributor to use, question or
+extend established knowledge without reconstructing the investigation.
+Give it the same freely titled internal heading requirement as a design
+subject. Teach question, source, circumstances, method, observation,
+interpretation, limitations, reproduction and applicability. Preserve
+distinctions in prose. No classification of every piece of evidence.
+
+Correct errors and revisit uses that depended on them. A finding can
+remain true of the observed circumstances after it ceases to apply
+elsewhere. Keep useful knowledge even in the absence of a current
+consumer. No automatic expiry or schedule for repeating investigations.
+Check applicability before relying on an earlier finding. Seek stronger
+evidence when the remaining uncertainty or consequences warrant it.
+
+#### Q985–989 · Applicability and custom registers
+
+A grounding account can explain what was actually observed, which
+conditions seem to matter and why a result might extend to another
+case. An operating assumption identifies conditions the project
+chooses to rely on. The observation can inform several assumptions
+without dictating any of them.
+
+Allow an optional applicability tag on a grounding heading. A reader
+opening a design subject that declares reliance on the grounding
+could discover the qualifications at the point of use. For example,
+compare the Codex transcript source choice with the circumstances
+of the comparison that informed it. Missing tags give no assurance
+of universal applicability.
+
+Keep relevant dates, versions and revisions in the explanation.
+A single last verification date could mislead when parts of a subject
+were examined separately. No required freshness metadata.
+
+Expose the common organisation as a custom register shape named
+`subject`. Recommend it as the starting point for explanatory knowledge.
+Give it the shared structure, navigation, supporting files, checked
+identities and exploration capabilities. Keep specialised semantic
+declarations specific to built-in registers. Existing directory registers
+give each entry an anchor carrying further registers. A nested area
+has a different purpose and stays within the register's original anchor.
+
+#### Q990–994 · Bring the limits of a finding to its uses
+
+Extend the `relies-on` declaration in [recording](recording.md) to
+grounding subjects at either end. A finding can supply a premise
+for another finding. If a comparison assumes that two instruments
+use the same clock, correcting the clock evidence can invalidate
+the comparison while leaving the original readings intact.
+
+For individual consultation include the title and full citation of
+each directly relied-upon grounding subject. Beneath it show the titles
+of its `tag:applicability` headings, if any. Choose titles that help
+readers recognise a relevant difference. Open the complete subject to
+learn what that difference implies.
+
+Give investigators the same context in partitions containing the
+accounts. Within an assignment present shared grounding details once
+and preserve which entries declared each reliance. A reader assigned
+just one of the uses still needs the context in that assignment.
+
+Stop automatic delivery at direct reliance. A second link might
+explain a different part of the intermediate subject. Following every
+path can overwhelm readers and suggest dependencies nobody asserted.
+During migration of our design and grounding registers look for cases
+where a reader would miss a consequential qualification or receive
+too much unrelated context. Use real examples before extending reach.
+See `design@knowledge@direct-reliance` for the different questions
+a reader can ask of the same declaration.
+
+#### Q995–998 · A custom register of explanations
+
+A scientific project might teach numerical methods separately from
+the design of its solver and the experiments supporting its claims.
+
+```toml
+[registers.numerical-methods]
+scope = "component"
+shape = "subject"
+```
+
+Within the solver component, an area at
+docs/numerical-methods/interpolation/validation.md could have the
+citation `numerical-methods-area@solver@interpolation/validation`.
+One explanation within it could be cited independently as
+`numerical-methods@solver@stability-of-cubic-interpolation`.
+
+| Capability | Registers using it |
+| --- | --- |
+| Recursive areas, ordered maps, introductions, stable identities and supplementary material | All subject registers |
+| At least one freely titled internal heading per subject | All subject registers |
+| Checked citations, incoming references, individual and partitioned consultation | All subject registers |
+| Principles, assumptions, warnings and alternatives | Design |
+| Applicability headings | Grounding |
+| Direct reliance as source or target | Design and grounding, including principles and assumptions |
+
+Keep custom subjects free of manifest-defined sections and metadata.
+File registers already serve entries with prescribed fields. Require
+a concrete use before generalising the meaning of built-in declarations
+to arbitrary knowledge.
+
+Derive the area citation kind from each subject register name. Reject
+actual collisions in the project vocabulary, including anchor conflicts.
+For example, declaring a subject register named research makes
+research-area unavailable as another register name, regardless of
+declaration order. Leave that name available otherwise.
+
+A declaration makes a custom subject register discoverable at each
+applicable anchor even when its directory is absent. Treat absence as
+empty. Require a valid map once the directory exists, even if it has
+no areas yet. This lets a project introduce the kind of knowledge across
+components before each has an explanation to contribute.
+
+#### Q999–1002 · From Markdown to a knowledge model
+
+A heading inside a raw HTML block can look like a definition to a
+line scanner while the Markdown parser sees no section. If the
+scanner opens a subject there, even a genuine reliance farther down
+can acquire the wrong owner. See
+`issue@model@a-heading-line-markdown-renders-as-no-heading-defines-an-entry`
+and `issue@model@markdown-structure-in-the-model`.
+
+| Question | Authority |
+| --- | --- |
+| Is this a heading, list item, code block or link? | Markdown parse |
+| Where does the section end and what encloses it? | Shared structure derived from that parse |
+| Is the spelling supported here? | Knowledge-architect syntax rules |
+| What does this heading introduce? | Interpretation for the register |
+| Is the definition or relationship valid? | Mechanical checks |
+| Does the reasoning justify the claim? | Contributor or reviewer |
+
+Build the shared structure needed by consumers from pulldown-cmark
+events and offsets. Preserve access to original source ranges. A
+rendered title alone loses the distinction between prose and an
+identifier in a final code span. A parser-recognised heading in an
+unsupported form still deserves a diagnostic. Avoid reconstructing
+sections independently in each reader. A complete Markdown tree
+can wait for operations that need arbitrary traversal.
+
+Share the recursive organisation across design, grounding and custom
+registers. In a well-formed register an area contains either subareas
+or subjects. Model that choice explicitly. Keep the subject type
+specific to the kind of knowledge. For example, a grounding heading
+can carry applicability while a design heading can declare a principle.
+A generic area over a concrete subject type leaves room for further
+specialisation at the leaves without introducing a framework of traits.
+
+Distinguish observations needed to explain mistakes from knowledge
+whose structural invariants callers can rely on. Preserve both sites
+of a duplicate definition for diagnosis. Never let a first match
+silently settle its identity. Limit support for exploring imperfect
+records. Repair is usually cheap and the normal preparation for
+investigation. Keep independent answers where straightforward. Settle
+the boundary for commands before implementing it.
+
+#### Q1003–1006 · What a caller can rely on
+
+| Validity | What it establishes | Who establishes it |
+| --- | --- | --- |
+| Structural | A register has a coherent organisation, unambiguous local identities and well-formed declarations. | Model construction |
+| Relational | The named destinations exist, resolve uniquely and are permitted for the relationship. | Resolution across the project |
+| Semantic | The explanation holds and its connections express true claims. | Contributors and reviewers |
+
+Let the model establish the invariants of its representations and
+provide structural findings for the checker. Keep observations for
+diagnosis and basic orientation. Use a register as the ordinary unit
+of structural validity for consultation and partitioning. Ask for
+repair before exploring a malformed register. Leave independent
+registers available.
+
+A missing grounding destination can be exactly why someone wants to
+read its uses. Allow consultation of a structurally sound argument,
+identify the missing premise and make clear when an operation depending
+on resolution cannot give a complete answer.
+
+Unify Markdown heading recognition and section boundaries across
+readers first. Extend shared parsing to the other structures required
+by subject registers. Migrate overlapping uses where independent
+readings would contradict each other. Leave unrelated work on links
+and other Markdown features for separate consideration.
+
+#### Migration discussion · What the checker cannot infer
+
+The owner favours leaving layout changes to contributors. The cost
+of moving text is small beside deciding what should remain together,
+what a name should convey and which premises each subject inherits.
+Apply `principle@migration-by-hand` when deciding what to ship.
+
+In Thaum at 53656088, tools/rules-corpus/docs/design.md opens with
+three level-three subjects before the first level-two group, “1. What
+a rule quote owes”. The layout trial above assumed no such subjects.
+Making those three part of the first group changes their context.
+Creating a separate leaf preserves order but choosing a useful home
+requires reading them.
+
+In this project the CommonMark line endings note explains one
+distinction. The workflow measurements collect many investigations
+under shared qualifications about how to interpret the evidence.
+File boundaries alone cannot decide the subjects of the new grounding
+register. A path citation that survives a move can still fail to
+identify the particular finding a reader needs.
+
+#### Q1007–1009 · Ship one format and help contributors repair the record
+
+Ship the new format, diagnostics for mistakes that undermine exploration
+and upgrade guidance with a worked example. Retire `migration design`
+and its recommendations in findings, release notes and help. Provide
+neither a converter nor a compatibility reader for the old design layout.
+Keep other migration operations separate.
+
+Migrate our own registers component by component. Preserve the existing
+explanations and correct what a reader would misunderstand in the new
+organisation. Reconsider the problems, reasoning and boundaries in
+depth for the shared knowledge architecture and the methodology and
+other subjects we redesign here. Leave a general audit of unrelated
+domains for later. Temporary scripts can help with repetitive edits.
+
+#### Baseline for comparing the result
+
+Use the tree of “Bound exploration by register validity and examine
+manual migration”. Run `cargo klarch partition design` there and
+repeat with `--bodies` to recover identities, order, locations and
+what readers received. The feature checkout has an ignored snapshot
+in target/method-recovery/before-subjects/ including subjects.tsv,
+anchors, tracked file identities and leads for grounding uses.
+
+All 643 distinct subject citations in the partition matched their
+source headings. The earlier layout trial counted six more matches
+in test projects, including a deliberately misplaced slug. One new
+project subject about reusing investigations appeared between the
+two snapshots. Compare fixtures separately. The baseline also has
+19 grounding documents across eight components. Inspect their contents
+and callers since these files have no checked subject inventory yet.
+
+Compare identities and their explanations, introductions, order and
+uses. Investigate losses and changes of scope. An uncited explanation
+can disappear entirely without making the resulting tree inconsistent.
+When a subject is deliberately split or retired, check what a reader
+following each earlier use now learns.
 
 ### Candidate investigator brief
 
