@@ -32,8 +32,8 @@ receive. The release procedure already requires the comparison from
 the previous release tag to the candidate, including a reading of
 the net effect. See `design@knowledge-architect@changelog-reviewed-at-the-release`.
 
-Proposal for discussion. Retire the duplicate addition. At the point
-of arranging the release review, have the dispatcher give the reader
+Q1203. We removed the duplicate addition. When revisiting release
+work, consider how the dispatcher should give the reader
 the changelog standard, exact comparison and scope in the assignment.
 The release procedure still asks for fields of the retired review
 system, as the earlier review study noticed. Keep the substantive
@@ -52,6 +52,10 @@ by whether it prompts the handoff in time.
 ## What the four readings established
 
 ### Verification · What must agree?
+
+Q1204. Begin the discussion with how authors can reveal the difference
+between apparently similar cases. Try the lesson on verification before
+deciding which changes to ship.
 
 The [catalogue investigation](material/across/verification.md) found
 no requirement for a mutation. An older convention survives in test
