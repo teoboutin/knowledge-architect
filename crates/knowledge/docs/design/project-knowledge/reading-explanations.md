@@ -13,12 +13,29 @@ which dependencies mattered and give them little help finding omissions.
 Before requiring a field, classification or relationship, try using
 it. What could a reader discover, compare or check? What could they
 miss without it? What would a mistaken declaration lead them to believe?
-For a relationship, try starting from each end.
 
-Count the choices each contributor and reviewer must remember to make
-across a whole task. Even easy judgements compete for attention. Where
-a convention can prevent a mistake or make it detectable, weigh the
-saving across later uses against the work of maintaining the structure.
+For a relationship, try starting from each end. Are authors already
+expressing the connection? If so, see whether a stricter convention
+would let tools recognise it consistently. If authors would have to
+make a new distinction, show what a reader could learn or do with
+it beyond what the existing record already supports.
+
+Count the choices contributors and reviewers must remember across
+a whole task. Even easy judgements compete for attention. Checking
+each convention by hand can leave a reviewer less able to notice
+a missing premise elsewhere. Try a convention that prevents the
+mistake or lets a tool detect it. Weigh the attention saved across
+later uses against the work of maintaining the structure. Even a
+small mistake can justify a check when the choice recurs often.
+
+When readers need to cite an item independently, try making the
+first citation from another component. An author with no immediate
+use for an optional identifier may well have omitted it. If adding
+it now requires editing a second document, a contributor may judge that
+edit out of scope and point to a whole file instead. Reviewers then
+have to spot such workarounds. Weigh that recurring burden against
+the cost of requiring an identity when the item is written and
+maintaining it through later changes.
 
 Include the effect on what people think to record. An empty register
 can help a newcomer recognise a kind of knowledge worth preserving
@@ -30,7 +47,8 @@ around the problem their readers need to understand.
 A reference to a numbered instruction can silently change meaning
 when someone inserts a step. Giving every step a stable identity would
 let a reference survive renumbering. Authors would have to maintain
-those identities through edits, splits and combinations. Try reading the step apart from the method.
+those identities through edits, splits and combinations. Try reading
+the step apart from the method.
 If the reader needs the surrounding conditions anyway, keeping the
 instructions together can remove the need for the reference.
 
@@ -123,12 +141,27 @@ Require an unambiguous identity before using it to assign work. See
 
 ### When authors choose what to signal
 
-An author can mark an internal heading as a warning or an alternative.
-A warning calls attention to a sign that could undermine the design even
-when ordinary checks succeed. An alternative helps someone reopening a
-choice find a competing approach and the grounds for deciding between
-them. A reader can use either distinction without requiring every subject
-to contain both kinds of reasoning.
+A reader opening `design@methodology@guidance-selection` can see
+that the route, version and content can change how much text reaches
+an agent. The author of the underlying investigation marked that
+condition with `tag:applicability`. The design declares reliance on
+the finding. Together those two declarations bring the qualification
+to a reader who might never have thought to ask about it. The reader
+still has to decide whether the evidence applies to a particular
+harness. See `design@knowledge@grounding-subjects`.
+
+A controlled vocabulary lets the handbook teach authors what readers
+will use each distinction for. A freely chosen label may tell a reader
+little more than the heading already says. Agreed spellings also let
+the checker catch an unknown tag that would silently disappear from
+a selection. Each heading carries its own declarations. A parent can
+give a match context without classifying every child the same way.
+
+| Mark a passage about | What a reader might need | Where the signal reaches readers today |
+| --- | --- | --- |
+| Applicability in grounding | Which difference could invalidate my use of the finding? | The heading travels with a direct grounding premise in a lookup or investigation partition. |
+| A warning in design | What might reveal a failing premise even while ordinary checks pass? | The design register outline shows the marked heading. |
+| An alternative in design | Which competing solution should I reconsider and why? | The design register outline shows the marked heading. |
 
 Before introducing a classification, identify what a reader could ask
 a tool to recover or check with it. For instance, a maintainer questioning
@@ -139,25 +172,55 @@ purposes depends on the reader and task. We have no corresponding use
 for classifying passages by those benefits. Asking writers to do so
 would add work and suggest a precision the labels cannot support.
 
-Use a controlled vocabulary so authors and tools can agree on the
-question a tag answers. An unrecognised spelling would otherwise look
-like an absence. Each heading carries its own declarations. A parent can
-give a match context without classifying every child the same way.
+### What a selection by tag should mean
 
-Select by the marked heading, read and cite by subject. Show which
-headings matched and return the explanation once even when several
-match. This keeps the premises and qualifications available and lets
-authors reorganise the explanation without breaking citations. An empty
-selection can establish at most that no matching declaration was found
-in the material examined. A design may still carry an unrecognised risk.
+The design outline exposes the tags. A dedicated selection by tag
+remains future work. Select by heading, read and cite by subject.
+Show which headings matched and return the explanation once even
+when several match. This keeps premises and qualifications available
+and lets authors reorganise the explanation without breaking citations.
+
+An empty selection could establish at most that no matching declaration
+was found in the material examined. A design may still carry an
+unrecognised risk. A contributor may also have recognised it and left
+the warning in ordinary prose.
+
+### How could a reviewer discover a warning that a change removes?
+
+Preserving the warning beside the argument helps someone who knows
+to open it. A reviewer trying to discover an unexpected failure mode
+needs a way in. In earlier work on Thaum a retrospective attributed
+several useful discoveries to reviewers reading the standing list.
+That judgement about what readers might otherwise have missed gives
+us a reason to try making warnings visible again. It cannot predict
+how often a new outline would help. See
+`grounding@methodology@audit-findings`.
+
+A reviewer starting from the proposed tree alone could miss the only
+account of a hazard precisely when a refactor removes its protection.
+Offer a compact outline from both revisions when the records support
+comparison. Let the reviewer choose what to pursue. Requiring a verdict
+on every heading would make review cost grow with the accumulated list.
+Keep the outline separate when even the title could give away the
+answer a cold reader is meant to discover. Implementation remains
+open in `issue@query@warning-outline-for-review`.
 
 ### Define simple conventions for the knowledge tools must recognise `principle:conventions-for-modelled-knowledge`
 
-Start with what the author needs to express. For a distinction the
-model already carries, choose a spelling that tells a reader what
-was declared and lets a tool recover it reliably. Try reading a
-citation away from its source. Can someone identify the target and
-its provenance and use the citation directly for lookup?
+Eliminate ambiguity about the declared meaning while preserving
+judgement about which meaning applies.
+
+For a distinction the model already carries, try two ways of
+expressing the same intention. What could a reader or tool recover
+from each? If one loses a distinction the author intended, consider
+requiring the more informative form.
+
+For example, a link to a file can keep working after a subject has
+been removed. A citation to the subject lets the checker report
+the missing target. Keep a way to cite the file when the whole file matters.
+
+Try reading a citation away from its source. Can someone identify
+the target and its provenance and use the citation directly for lookup?
 
 We can require a single spelling when alternatives express the same
 thing. Each additional form needs consistent interpretation wherever

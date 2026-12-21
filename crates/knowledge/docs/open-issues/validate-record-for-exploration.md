@@ -27,6 +27,10 @@ ability to explain the repair. Keep policies over an intelligible record
 in Check. Try a readable record with stale generated output to detect
 accidental dependence on unrelated checks.
 
+Consider `issue@model@the-structural-findings-might-be-checked-at-scan-time`
+when choosing the validation boundary. Include the audit assignments
+in `design@query@audit-inventory` alongside ordinary partitions.
+
 Revisit `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`,
 `design@query@reverse-lookup` and the expectations in partition tests.
 Inspect both command and programmatic callers. Check guidance that
