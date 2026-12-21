@@ -4,8 +4,9 @@
 
 `reword` takes each message byte for byte from a file, `--message-for <commit> <file>`, repeatable,
 or `<commit> --message-file <file>`. The messages it refuses are a message equal to the commit's
-current one, `design@history@reword-refuses-an-empty-message` and
-`design@history@reword-refuses-a-commit-whose-encoding-is-not-utf-8`. The triocfd tool's literal
+current one, `design@history@reword-refuses-an-empty-message`,
+`design@history@reword-refuses-a-commit-whose-encoding-is-not-utf-8` and
+`design@history@reword-refuses-a-message-that-is-not-utf-8`. The triocfd tool's literal
 edits of a message, `-m`, `--subject`, `--append`, `--replace`, `--all` and `--replace-re`, and its
 `--filter`, which runs a command the caller names, are not built, and wait for triage in
 `issue@history@the-dropped-options-of-reword-wait-for-triage`. Messages from files over the literal
@@ -31,6 +32,49 @@ message file's bytes: it takes no encoding with the file and reads the bytes wit
 a header naming another encoding than UTF-8, the rival's commit would assert an encoding that
 nothing checked. The rival that re-encodes the bytes needs a converter for every encoding the
 header can name, which no command here needs otherwise.
+
+## `reword` refuses a new message that is not valid UTF-8 `subject:reword-refuses-a-message-that-is-not-utf-8`
+
+Someone whose editor saves in Latin-1 writes `caf\xe9` in a message file. A commit with no
+`encoding` header, or with UTF-8's, says its message is UTF-8, so every reader of the new commit
+would decode that byte wrongly. `reword` refuses the message, exit 1 in the plan run, and names the
+first byte that is not UTF-8. The caller converts the file and runs the command again.
+
+### Git's warning comes with a conversion `reword` does not make
+
+`git commit` and `git commit-tree` accept such a message with a warning. They also convert it: each
+byte that is not UTF-8 is taken as Latin-1, so the commit written is valid UTF-8, and is wrong where
+the file was in another encoding. That is git with `i18n.commitEncoding` unset: set to another
+encoding, git writes the bytes as they are under an `encoding` header naming it. `git hash-object`, by which `reword` writes, stores the bytes as
+they are and says nothing. Measured with git 2.53.0 by this script, run in a new empty directory:
+
+```sh
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@e GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@e
+git init -q -b main r; cd r; git commit -q --allow-empty -m a; T=$(git rev-parse HEAD^{tree})
+printf 'caf\xe9\n' > ../m; C=$(git commit-tree $T -F ../m)     # Warning: commit message did not conform to UTF-8.
+git cat-file commit $C | tail -1 | od -An -tx1                 # 63 61 66 c3 a9 0a
+printf 'tree %s\nauthor t <t@e> 1 +0000\ncommitter t <t@e> 1 +0000\n\ncaf\xe9\n' $T > ../o
+O=$(git hash-object -t commit -w ../o)                         # no warning
+git cat-file commit $O | tail -1 | od -An -tx1                 # 63 61 66 e9 0a
+```
+
+### Why neither rival serves
+
+- A warning with the bytes written as they are leaves the commit git's porcelain avoids, for a
+  caller who may never read the warning. An agent that runs the plan goes by its exit code.
+- Git's conversion guesses the encoding, and breaks the promise of
+  `design@history@reword-takes-each-message-from-a-file` that the message is the file's bytes.
+
+The refusal takes from a caller the reword of a commit to a message in another encoding with no
+header saying so, a message git's porcelain does not write either. A commit the caller does not name
+keeps its message whatever its bytes, so old messages in another encoding stop no reword.
+
+### What the check does not establish
+
+Valid UTF-8 is no proof that the author wrote UTF-8: text in an encoding made of ASCII bytes, such
+as ISO-2022-JP, passes. The check is Rust's `std::str::from_utf8`. Git's own check also refuses
+noncharacters such as U+FFFE, which are valid in UTF-8, so `reword` accepts them where git warns.
 
 ## `reword` refuses no range into which another ref points `subject:reword-refuses-no-range-another-ref-points-into`
 
