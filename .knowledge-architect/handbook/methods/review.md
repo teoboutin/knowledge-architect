@@ -187,9 +187,16 @@ examining ambiguous responsibilities and conflicting requirements.
 ## Protect what the owner understands
 
 Did you and the owner weigh alternatives or settle what the project
-should do? A decision to keep the current behaviour can settle a
+should do? If so, arrange independent transcript review. A decision
+to keep the current behaviour can settle a
 design question too. One transcript review can cover several related
 choices. You need no separate reading after each reply.
+
+Outside design discussions, ask what someone inspecting the result
+alone could miss. During autonomous work, for example, the owner
+might have heard that every reviewer examined the final revision.
+Only a comparison with the reports and messages can expose an
+overstatement like that.
 
 Clarifying where to find a sample file alone leaves transcript review
 to your judgement. If discussing the sample led to deciding which

@@ -193,6 +193,10 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   for a rewrite that keeps the base, `git diff <old-head> HEAD` is empty. For a rebase onto a
   moved base, compare the branch's own delta instead:
   `git range-diff <old-base>..<old-head> <new-base>..HEAD` reports every commit carried over.
+  These comparisons alone cannot establish that historical documents survived.
+  Follow Contribute to retrieve retired plans and reports from the proposed
+  history and check the pointers people received. Keep the original commits
+  reachable under the no-loss rule above.
 - **To reword the message of a commit of the branch**, other than by an amend of the newest commit
   with a clean tree: write each new message to a file, run
   `cargo klarch history reword --message-for <commit> <file>`, the option
