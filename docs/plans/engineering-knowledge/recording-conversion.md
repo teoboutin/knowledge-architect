@@ -81,9 +81,9 @@ During the trial, regeneration preserved all 26 live indexes byte
 for byte. A separate comparison checked the counts and the sources
 and titles of 225 entries against their files, including the issue
 kinds. The custom register test exercises two metadata keys, duplicate
-identifiers and absent fields independently of the renderer. Step 3
-still needs to expose the area map even where a document holds no
-entries. See `issue@query@show-lists-no-subdocument-of-a-directory-home`.
+identifiers and absent fields independently of the renderer. The later
+Finding an explanation trial confirmed that opening a specific
+subject register exposes even an area without entries.
 
 ### Step 2 — Retiring register indexes
 

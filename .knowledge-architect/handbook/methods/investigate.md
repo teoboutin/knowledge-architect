@@ -55,6 +55,17 @@ requirement, look in the enclosing component for the problem that
 led to it. Compare a sibling when that would distinguish a common
 constraint from a local workaround.
 
+A new use can depend on knowledge nobody has cited from this component.
+Compare the questions and register names in “Where knowledge goes”
+with the behaviour at stake. Scan the design outline for internal
+headings that reveal concerns hidden by a subject's title. Grounding
+and custom subject inventories show only titles within each area.
+Open plausible subjects before ruling them out.
+
+For conventions shared across a collection, check its introductions.
+An area with no subjects contributes nothing to an entry count or
+a division of subjects among investigators.
+
 One matching implementation shows that an approach is possible.
 Before treating it as a convention, look for a use with different
 constraints or a deliberate exception.

@@ -388,6 +388,128 @@ including what a reader would learn from the titles alone. No count
 of tags measures this. When examining Finding an explanation, try
 reaching an uncited custom reading from an implementation task.
 
+### Finding an explanation
+
+Compare the [history investigation](material/recording/recovery/navigation-history.md)
+and [conversation investigation](material/recording/recovery/navigation-transcript.md).
+Both recovered the difference between knowing a collection exists and
+knowing when to examine it. The history report also traces old misses
+through titles and citations. Its shell preview is a new observation
+about one reading route. Keep the older measurements dated.
+
+| Reader's question | What can help | Where it falls short |
+| --- | --- | --- |
+| What does this project keep? | The project map and register names | The project's name for something may be unfamiliar. |
+| When could it change my work? | A question the reader recognises, plus project guidance about the consequences of missing an answer | A component can contain work on both sides of that distinction. |
+| How far should I look? | Follow citations and scan an outline for other answers. Widen the search when the consequences warrant it. | A title can name the right subject without revealing a relevant premise. No route recovers an interpretation nobody recorded. |
+| What qualifies the answer? | Carry register and area openings with the selected text. | Reading a single file can lose conditions from its ancestors. |
+
+The old scoped search discussion asked for whole-register consideration
+for externally visible engine behaviour in Thaum. Work confined to
+fixture machinery usually did not need that. The old selection by
+component approximated the distinction. We have no evidence here
+that Thaum used that setting. The reported life-total case illustrates
+the earlier problem of noticing a reading worth recording. It cannot
+test whether a reader would find a recorded one.
+
+#### Trial before any incoming citations
+
+In a documentation-only project with solver and output components,
+a named science location appeared in the generated map. Adding a
+component-wide conventions register without a discovery question
+changed neither AGENTS.md nor the searcher brief. The anchors command
+showed the homes throughout. Adding discovery rows delivered routes
+in both documents. This tests availability, not reader behaviour.
+
+The wildcard still counted zero subjects in Solver after adding a
+register opening and a Mesh area containing only introductory text.
+Opening the specific register showed Mesh. Opening Mesh delivered both
+qualifications. Partitioning the register by subject gave no Solver
+assignment. The old Query issue about missing empty areas is resolved
+for the specific lookup that motivated it.
+
+Both a direct subject lookup and two separate assignments with bodies
+carried the science register opening and both enclosing introductions.
+Moving a qualification after the first area row left it visible on the
+map but absent from both routes. Corrected the description of those
+routes and the advice on where to put shared qualifications.
+
+#### Agreed direction, Q1310–1314
+
+- Split the area by reader question. Keep project orientation and
+  layout identities separately addressable. Give recognising relevance
+  and delivering context their own explanations. Check and Model need
+  identity rules where Query needs the delivery contract.
+- Try a compact fallback route for custom registers absent from the
+  generated introduction. Keep discovery questions optional.
+- Teach projects to pair a discovery row with an investigation
+  addition when missing an entry could change the work. Include an
+  occasion when the wider reading can be skipped. Keep the choice of
+  coverage independent of the mechanism that delivers the clue.
+- Teach the difference between surveying subjects and covering a whole
+  collection. A zero count cannot establish absence of context.
+- Test the discovery guidance on fresh readers using a relevant
+  uncited interpretation and a fixture-only control before considering
+  mechanical selection again.
+
+The owner clarified that investigators should choose how far to
+look. A reviewer can pursue overlooked connections independently.
+Keep the reason for broader consultation available without teaching
+a separate procedure for whole-register searches.
+
+#### Trial with fresh readers
+
+In two small auction projects the same introduction asked how to
+resolve ambiguities in auction rules. Only one project added advice
+to the investigation method about looking for interpretations when
+the winner might change. The advice also explained why fixture
+storage would usually be independent. No code cited the interpretation.
+
+Four fresh Claude Opus 5.5 sessions received the generated investigator
+brief, one per combination of project and question. Both investigators
+asked about input ordering found the uncited time priority rule and
+the implementation's dependence on input order. Both asked about
+creating parent directories for test fixtures also encountered the
+rule in broader reads. Both distinguished it from the file question
+and reported the discrepancy separately. The extra advice reached
+both intended readers. We saw no difference in the main conclusions.
+
+One attempt per case in a project small enough to read almost in full
+cannot measure the benefit of the advice. Some shell calls required
+approval and the readers took other routes. There was no comparison
+without an introduction. Retain the distinction between encountering
+a document, judging it relevant and acting on it.
+
+#### Custom register evolution
+
+Q1315–1317 settled the direction in `issue@knowledge@custom-subject-registers`.
+Take it up separately after this branch and before the next release.
+
+Prefer subject registers for new explanations. Consider phasing out
+older shapes for design-like collections. Keep the case for individual
+files such as issues separate. No support removed here.
+
+Thaum's interpretation register currently uses files with checked
+sections and a status vocabulary. A trial with a custom subject found
+that the checker refuses both a warning within it and a design reliance
+on it. Consider both uses before recommending a move. Decide what
+should happen to the information now carried by fields, and check
+what readers and tools use it for. A change to this project need
+not prescribe an upgrade for Thaum.
+
+The intermediate general reviewer reproduced a mixed attachment
+where the only entry belonged to a location and the fallback row
+led to an empty component. Include all routes when giving any.
+The reviewer also tried the same heading under three register kinds.
+Only design exposed it in the inventory. Keep the question of
+extending that capability separate from today's guidance.
+
+In Thaum the interpretation recording skill says `ambiguous` means
+that no reading was chosen and code must avoid depending on either.
+The manifest checks vocabulary. That cannot establish which reading
+a design actually uses. Preserve this distinction when discussing
+warning tags and declared reliance.
+
 ### Later divisions to try
 
 For methodological knowledge, try following a lesson from experience

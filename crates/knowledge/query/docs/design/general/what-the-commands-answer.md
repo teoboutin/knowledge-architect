@@ -111,7 +111,7 @@ subjects. Report incomplete maps so editing the map cannot silently hide an area
 
 ### What a reader already knows
 
-Use the entry points in `design@knowledge@design-navigation`
+Use the entry points in `design@knowledge@reading-in-context`
 to determine which introductions to include. Opening an area
 already gives its own introduction in the body. Add only the enclosing
 context and map location. For the register itself, preserve the authored

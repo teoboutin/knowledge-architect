@@ -288,8 +288,9 @@ name = "Game design"
 revisit = "When changing a game system or its intended feel."
 ```
 
-The optional discovery table adds a row to the generated AGENTS.md
-when the register has a home. Supply a question and a name. Omit
+The generated introduction lists custom registers by component
+attachment or named location. The optional discovery table gives
+readers a question leading to all the attached homes. Supply a question and a name. Omit
 `revisit` if there is no useful general occasion to suggest.
 
 Start game-design/README.md with a title. Introduce the game, then

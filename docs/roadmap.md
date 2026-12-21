@@ -5,6 +5,13 @@ and why it belongs ahead of another when the order affects the choice.
 Update it as priorities emerge. Propose changes to explicit owner
 priorities for discussion.
 
+## Before the next release
+
+Address `issue@knowledge@custom-subject-registers` after the current
+methodology work. Projects choosing a register during the upgrade need
+to know which warnings, dependencies and project-specific distinctions
+they can preserve before moving their explanations.
+
 ## Priorities and experiments
 
 1. Check `issue@create@init-accepts-a-destination-git-ignores` before
@@ -32,7 +39,7 @@ priorities for discussion.
 - `issue@check@the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker`
 - `issue@model@the-scanner-s-reading-of-spans-and-headings-on-one-branch`
 - `issue@model@the-ignore-questions-of-the-walk-on-one-branch`
-- `issue@query@show-s-answers-on-one-branch`
+- `issue@query@show-answers-otherwise-than-the-check-on-some-references`
 - `issue@knowledge-architect@the-publish-order-is-spelled-by-hand`
 - `issue@methodology@a-head-s-measurement-says-nothing-of-its-magnitude`
 - `issue@check@manifest-table-exposes-the-toml-crate`

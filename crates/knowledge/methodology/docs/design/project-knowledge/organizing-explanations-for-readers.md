@@ -111,10 +111,11 @@ another address would help anyone use them.
 The recording method invites authors to try a citation in a sentence.
 That gives the reader a purpose against which to judge completeness.
 Try a different caller before settling on a broad subject. For example,
-the model and query records cite `design@knowledge@design-navigation`
-for different reasons. Someone implementing name checks can use the
-reason for a shared namespace independently of how search presents
-surrounding context. These examples illustrate choices an author can
+the model and query records once cited the same explanation for
+different reasons. Someone implementing name checks needs the rules
+of identity in `design@knowledge@design-navigation`. Someone presenting
+a search result needs `design@knowledge@reading-in-context` even if
+the rules of identity stay unchanged. These examples illustrate choices an author can
 make even before a first citation exists.
 
 ### Why allow different accounts of the same premise?
