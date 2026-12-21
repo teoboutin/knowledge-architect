@@ -8,6 +8,12 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: Use the searcher role to challenge an investigation's
+  selection. Update assignments and any additions targeting seed-reviewer.
+  Qualify instructions specific to that task before changing a legacy
+  role to `searcher` or a handbook target to `roles/searcher`.
+  Regenerate the handbook.
+
 - Workflow, patch: Investigation shows how to preview a search and
   choose between a selected document and journal access.
 

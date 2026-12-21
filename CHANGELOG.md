@@ -248,6 +248,11 @@
 
 #### knowledge-architect-methodology
 
+- major: Use the searcher role to challenge an investigation's
+  selection. Update assignments and any additions targeting seed-reviewer.
+  Qualify instructions specific to that task before changing a legacy
+  role to `searcher` or a handbook target to `roles/searcher`.
+  Regenerate the handbook.
 - major: Pass the project map and custom discovery rows as the
   fourth and fifth arguments of `handbook::assemble`. The project supplies component and location
   purposes. The generated introduction shows where to look for shared

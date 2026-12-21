@@ -371,6 +371,7 @@ and the suspected consequence distinct when describing the risk.
 | Approach | Use it to | Watch for |
 | --- | --- | --- |
 | Exploratory search | Follow promising leads and look for contrary evidence. | A distant dependency or a different vocabulary can hide an important connection. |
+| Independent challenge | Find what the original choice of evidence could have hidden. | Starting from the same list can reproduce the same omissions. |
 | Systematic examination | Answer a question across a stated corpus, such as every goal during a change of direction. | An exhaustive pass over a poor selection can miss the issue entirely. |
 
 Start with exploration for ordinary investigations. If coverage matters,
@@ -378,6 +379,36 @@ define the corpus, including which project registers it spans. Separate the
 requested scope, assigned material and reported coverage. Receiving
 a report alone establishes little about what a reader understood. An
 inventory can help readers navigate without prescribing a verdict per item.
+
+%% See `design@methodology@record-searched-before-the-work`.
+### What could the selection have hidden?
+
+Consider an independent challenge when a consequential choice depends
+on finding no other users, constraints or contrary evidence. Even a
+careful reading of every selected file can miss the same thing.
+
+For example, the team plans to drop an export column. Nobody using
+the importer reads it. What else might depend on that column?
+
+- **Give a second reader a fresh starting point.** Share the question,
+  proposed change and relevant operating conditions. Let the reader
+  form a view before showing them the first search or its conclusions.
+  For a managed investigation, use the `searcher` role.
+- **As that reader, try another way in.** Who receives the export?
+  Browse the project map and record titles, follow a sample file into
+  a plotting script or look for the quantity under its scientific
+  name. Open promising sources. A script that reads column seven
+  by position may never mention its name.
+- **Compare what the searches reached.** Explain which connection
+  changes the choice and why. A script reading the wrong quantity
+  after the change demonstrates an effect. A reference to an external
+  analysis is a lead. Say what would settle it. Identify any leads
+  you can now set aside and explain why.
+
+If a plan lists the affected consumers, ask the reader to look for
+consumers before opening the plan. Someone who has already read it
+can still find omissions. Their search may follow the same assumptions
+about where to look.
 
 ## Decide when you know enough
 
