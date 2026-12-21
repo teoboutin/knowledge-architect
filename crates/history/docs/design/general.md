@@ -42,10 +42,10 @@ to the owner's word that took the whole table in. Each command's outcomes and co
 
 ### A history command is a generic tool, and shapes no branch by itself `##a-history-command-shapes-no-branch`
 
-Each command of the history crate is judged by what it does to a history: it shapes no branch by
-itself, since what to shape for review needs a judgement no command has, and
-`principle@tools-and-judgement` reaches updating a project's history only where the
-judgement stays the agent's.
+The contributor decides how to present the branch for review. The
+commands carry out the chosen edits. For instance, deciding which
+changes belong together requires understanding their purpose even when
+the mechanics of folding the commits are predictable.
 
 ## `reword` `group:reword`
 

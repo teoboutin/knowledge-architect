@@ -281,8 +281,7 @@ declares `cargo klarch` as the command unless `--command` gives one. It makes `.
 repository git decides whether the repository's `.gitignore` files cover `target/`, a negation or a
 leading space included, as `design@create@init-command` asks it of the local instruction file;
 outside one, under `--vcs none`, a line `target`, `target/`, `/target` or `/target/` does. This gives a new project the gates of the list
-`design@gates@recommended-gate-list` recommends, a gate being a tool whose generic part
-`design@knowledge-architect@shared-product-scope` has shipped so that it serves each target project that carries out its activity.
+`design@gates@recommended-gate-list` recommends. The project can customise the list in xtask.
 
 Keep the templates in `path@create@src/scaffold/` with the writer. Both
 CLI and MCP use the same pinned binary. Dispatch the server before ordinary

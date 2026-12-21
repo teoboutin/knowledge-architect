@@ -19,8 +19,8 @@ linked worktree reads it, and whether git ignores it.
 
 A term the owner lists for one project, such as the name of another project's directory, is also
 written `<redacted>` in the committed transcripts of every other project, where it may be a word of
-the owner's discussion. While no such case is reported, the user-level file alone serves
-`principle@tools-and-judgement` at the lower cost of one file.
+the owner's discussion. Until such a case is reported, the benefit of maintaining two sources
+of terms and deciding how they combine remains uncertain.
 
 ## When to revisit
 

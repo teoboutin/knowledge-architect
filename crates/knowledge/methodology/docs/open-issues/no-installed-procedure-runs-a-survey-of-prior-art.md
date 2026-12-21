@@ -37,9 +37,10 @@ forty-seven files, and reports having plans for it.
 
 ## Why it matters
 
-A survey read by each session in its own way leaves each step to the session, which
-`principle@tools-and-judgement` and
-`design@knowledge-architect@shared-product-scope` take from it once the owner takes the procedure in.
+Comparing the other engines with a partial account of the system can
+hide a missing concept. The boundary inventory above exposed three.
+A shared method could help contributors recognise when a comparison
+would be valuable and how to explain the limits of what they examined.
 
 ## Possible resolution
 

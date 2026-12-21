@@ -33,9 +33,10 @@ records the lists an audit axis builds before its agents judge, not the counts a
 
 ## Why it matters
 
-The counts and slug lists follow from two trees with no judgement, a task
-`principle@tools-and-judgement` gives the published checker, and a
-script written for one pass gave a wrong list with no error.
+One audit script produced a wrong list without an error. Repeating the
+comparison through the model could give readers the same definitions
+of an entry and its title across passes. Establish which comparisons
+still serve an audit before designing a command.
 
 ## Possible resolution
 

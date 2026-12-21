@@ -71,9 +71,9 @@ issues on it".
 
 ## Why it matters
 
-The respellings follow from the finding with no judgement, a task
-`principle@tools-and-judgement` gives the published checker, and each loop
-of script, amend and run repeats per message. A repair mode for a message rewrites the sentence of
+Each message can require another script, amend and check. A tool could
+apply an unambiguous change of spelling while leaving the choice of
+what the author meant to the author. A repair mode for a message rewrites the sentence of
 `design@check@check-fix-flag` that "`commits` judges history and takes no `--fix`".
 
 ## Possible resolution

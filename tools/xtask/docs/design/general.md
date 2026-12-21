@@ -1,7 +1,6 @@
 # xtask — design
 
-Workflow automation for this repository. One subcommand per workflow: `skill`, which prints the
-source of one shipped text with its fragments and snippets inlined and its comments kept; `mutate`, which
+Workflow automation for this repository. One subcommand per workflow. `mutate`
 runs the published hand mutation, per `design@knowledge-architect@mutation-command-host`;
 `transcript-kinds`, which counts the line kinds of Claude Code and Codex transcripts before a value of their
 format is classed; and `gates`, which runs this repository's gate list through the published gates
@@ -11,30 +10,23 @@ library, `register@gates@design`. Which workflows belong here is
 How its arguments parse is not a decision of this tool's: it parses through clap and tests its
 declaration, as `design@cli@arguments-parse-through-clap` argues for the checker's binaries.
 
-### A task this repository's own instructions require, or whose procedure they fix, is a command of this tool, until a published crate ships its generic part `##a-local-task-is-the-maintenance-tool-s`
+### Which commands belong in xtask? `##a-local-task-is-the-maintenance-tool-s`
 
-A task is local to this repository when its own instructions require it, or when they fix the
-procedure of a task the installed text requires. A local task that becomes a command is a command
-of this tool, however rarely it recurs: a command for a task done once is admitted. A task the
-installed text asks of every project, with no procedure of this repository's own, is no local task,
-and this head places none: which program holds it is the root's to decide, per
-`design@knowledge-architect@one-program-for-the-tools`. The line moves with what is shipped: the part of a task's procedure that
-knowledge-architect's owner takes in as generic stops being local once a published crate ships it,
-per `design@knowledge-architect@shared-product-scope`, which has that part
-shipped so that it serves each target project that carries out the task. Until then the local
-command stays.
+Keep a command here when it performs work specific to maintaining this
+repository. A task performed once can still justify a command. Conversely,
+repeating a task here says little about who else would benefit.
 
-`principle@tools-and-judgement` has knowledge-architect provide
-a tool for a task that recurs and that a tool does at a lower cost or better, once
-knowledge-architect's owner has taken the task in, so that each session of a target project gets the same result: a tool for a
-task of the installed text that the owner has taken in is therefore published, and this tool is
-published to nobody. The rival, a local task as a command of `klarch`,
-puts in the command line of every adopting project's checker a command that serves this repository
-alone, as the inventory of the transcripts' line kinds, which only this repository's
-instructions ask for, in `design@transcript@format-classed-on-the-inventory`, takes against a verb of `klarch transcript`.
-The line stops where a task is the installed text's: as
-a command of this tool it would leave a project that adopts the workflow, such as thaum, with no
-copy, as `design@transcript@transcript-command-reads-any-project` argues of the transcripts.
+The distinction can run through a single command. Our gate list belongs
+here because it describes this workspace. The runner is shared so other
+projects can supply their own lists. See
+`design@knowledge-architect@shared-product-scope` for who decides
+whether to offer a common operation to adopters.
+
+For example, the inventory in `design@transcript@format-classed-on-the-inventory`
+helps us maintain transcript readers. Shipping it in the CLI would give
+every adopter a maintenance command for our readers. Keeping transcript
+consultation here would leave adopters without the tool their reviewers
+need. See `design@transcript@transcript-command-reads-any-project`.
 
 ### One module per subcommand, sharing only what every subcommand needs `##one-module-per-subcommand`
 

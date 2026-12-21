@@ -53,7 +53,7 @@ options and about twenty tests.
 ## Why it matters
 
 A caller that would fix one word across the messages of a range writes one file per commit
-instead, a cost each such use pays, under `principle@tools-and-judgement`. Without
+instead. Without
 the list, a later session does not know which of tcfd's options were weighed and dropped, and
 which were never read.
 

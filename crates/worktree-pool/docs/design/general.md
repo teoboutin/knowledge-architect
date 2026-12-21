@@ -29,8 +29,8 @@ its worktree and the take has written its state: a worktree git made before it f
 another commit, detaches it there and builds over the target directory the earlier lease left, so
 cargo recompiles what the change reaches, and every slot path stays fixed, which keeps the value
 `design@knowledge-architect@a-build-is-tied-to-its-checkout` ties a build to constant for the slot.
-It serves `principle@tools-and-judgement`, by which a tool makes and reuses the
-worktrees of a batch of agents.
+Reusing these directories across batches lets the next reviewer benefit
+from an earlier build without having to locate a suitable checkout by hand.
 
 The nearest rival, a worktree made at each review and removed at its end, builds cold for every
 agent of every review: the issue that recorded the review's worktrees, `path@elsewhere@docs/open-issues/the-review-s-worktrees-and-scratch-directories-are-made-by-hand.md`, which the commit "[plans, knowledge-architect, agent-skills] The spec of permanent worktree slots: `klarch worktree` keeps a pool of detached worktrees per clone" deleted, on main, counted 0.7 to 2.3 GB of build output per reviewer in one of its ten
@@ -705,8 +705,7 @@ path alone on the first line for the session to use, then
 `design@knowledge-architect@printed-output-internal-unless-named`. A feature worktree
 holds no lease, slot state or take record.
 
-The tool takes on this task at the owner's request, per
-`design@knowledge-architect@shared-product-scope`. Instructions that compute the location
+The owner requested this capability. Instructions that compute the location
 and run `git worktree add -b <branch>` would duplicate the path policy in every
 project. A change to `design@worktree-pool@pool-location` could then leave those
 instructions pointing to the wrong directory without a check reporting it.

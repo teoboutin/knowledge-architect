@@ -26,10 +26,10 @@ for. One mutation per run over a recorded list of
 mutations, the sweep generalised, which no goal ranks: the owner's ranking; the list waits for a
 second real use.
 
-It serves `goal@targeted-mutation-testing`: the generic part of
-thaum's tool, which its owner took in, and `principle@tools-and-judgement`,
-since a mutation check performed by hand, as a scratch worktree with each step written out, leaves
-each step to a session.
+The owner chose to share the generic part of thaum's tool. Under
+`goal@targeted-mutation-testing`, the caller selects a plausible defect.
+Sharing the operation lets callers rely on the same baseline, application
+and restoration procedure without repeating those steps by hand.
 
 ### A run mutates one file, and refuses a patch that names another `##one-file-per-run`
 
