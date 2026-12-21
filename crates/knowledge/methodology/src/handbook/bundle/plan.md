@@ -198,8 +198,10 @@ logic buried in a large parser before adding a second input format.
 %% See `design@methodology@module-split-guidelines`.
 Give a reviewer a way to examine the preparation separately. For
 example, run the existing input samples before and after extracting
-the parser, then introduce the second format. A small refactor can
-belong in that preparation. Say what should remain equivalent.
+the parser. Check who can call it afterwards and try the paths that
+existing callers use. Then introduce the second format. A small
+refactor can belong in that preparation. Say what should remain
+equivalent. See [Implementation](handbook:methods/implement.md).
 
 For each important dependency ask what would let someone proceed safely.
 

@@ -428,8 +428,10 @@ the scope of each one.
 | Readers struggle to examine the whole file, even when they request it in full. | One large item would remain just as hard to understand after moving it. |
 
 Try a change on each side of the proposed boundary. Who would own
-each effect, such as writing the file? A line count alone cannot
-answer that question. If a reader lost text, check for a preview
+each effect, such as writing the file?
+
+A line count alone cannot tell you whether to split a module.
+If a reader lost text, check for a preview
 limit before attributing the difficulty to the organisation of the code.
 
 See the [architecture example](../references/architecture.md)

@@ -224,7 +224,7 @@ comparison would improve the test.
 > This project develops Rust tools and a handbook for maintaining
 > substantial projects with agents. Its own contributors use both.
 > From the subject checkout see .knowledge-architect/guide.md for
-> project standards and .knowledge-architect/development.md for Rust.
+> project standards.
 >
 > You are independently examining a contribution for defects. Establish
 > what a person using or maintaining the result is entitled to expect.

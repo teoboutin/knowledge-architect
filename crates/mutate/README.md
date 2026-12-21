@@ -19,7 +19,9 @@ cargo x mutate restore --discard    # drop the record, writing no file
 ```
 
 **The verdict is the exit code of the command after `--`**, run from the project's root: nonzero is
-`caught`, zero is `SURVIVED`, no test distinguished the mutation. It is never the exit code of
+`caught`, zero is `SURVIVED`. Check the output to establish which tests ran
+and why the command failed. A filter can select zero tests, and an unrelated
+build failure can produce `caught`. It is never the exit code of
 `cargo x mutate run`, whose table is the crate-level documentation of `path@mutate@src/lib.rs`, with
 "no project" added by the maintenance crate:
 
@@ -46,6 +48,22 @@ running: cargo test -p knowledge-architect-mutate --quiet
 crates/mutate/src/harness.rs restored
 crates/mutate/src/harness.rs: caught
 ```
+
+## Could the mutation change the experiment itself?
+
+**Cargo configuration.** Suppose you remove a setting from .cargo/config.toml
+in a worktree nested inside another checkout. Cargo also reads configuration
+from ancestor directories. The outer checkout can supply the very setting
+you removed. Run this experiment outside the other checkout and check what
+the build actually receives, including settings from the user's environment.
+
+**The command running the experiment.** Check whether the project builds
+the mutation runner from code you intend to change. The running process
+keeps its original code. A second Cargo invocation during the mutation
+can rebuild the tool with the change, including when you need to run
+`restore` after an interruption. If the change could prevent rebuilding,
+keep a working copy of the runner outside the build directory and check
+how to invoke it from the project root before starting.
 
 ## What to respect
 

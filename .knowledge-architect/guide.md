@@ -59,7 +59,6 @@ use the cold-reader standard in issues guidance.
 
 ## Verify before relying on anything
 
-Before editing Rust read development guidance and `path@agent-config@development.md`.
 When testing agent behaviour follow `design@methodology@evidence-scope`.
 Distinguish harness mechanics and observable actions from judgements about the
 quality of synthetic work.
@@ -72,6 +71,12 @@ ls docs/retrospective-reports/    # selected historical reports
 ```
 
 ## Verify mechanically
+
+When creating a temporary directory in a test, follow
+`principle@test-scratch-lifetime`.
+
+For mutations of Cargo configuration or code built into xtask, see
+`path@xtask@README.md` before choosing a checkout.
 
 The project's one gates command is:
 
@@ -95,7 +100,7 @@ complete output under `path@knowledge-architect@target/gates/`, and prints one v
 gate plus a distilled extract per failure; when the extract is not enough, the named log holds
 every byte, per `design@gates@distill-over-full-logs`.
 
-`cargo x gates` refuses a pipe on stdout outside GitHub Actions, per
+On Unix, `cargo x gates` refuses a pipe on stdout outside GitHub Actions, per
 `design@gates@gates-refuse-a-pipe`. When the text is wanted, redirect it to a
 file under the ignored `target/` or outside the tree, as `path@xtask@README.md` shows: the gate `clean` counts
 any other file no ignore rule covers, per `design@gates@the-clean-gate`.
@@ -120,11 +125,25 @@ register entry owes `cargo klarch check`. Any change to the Rust source owes fmt
 Windows, the documentation build and the test suite. A branch about to merge owes all of them: one
 `cargo --locked x gates --merge-ready`.
 
+Never run the gates over this repository from a test. The test gate
+would run the same suite recursively.
+
+Check changes to CI or delivered instructions directly. Passing the Rust
+suite alone cannot establish what a workflow runs or a reader receives.
+
+When a checker change could reject earlier commits, prepare the tree first.
+Combine mutually dependent changes in a passing commit and check the whole
+branch with the checker at its tip.
+
 ## Working on the workflow
 
 Use the feature checkout's Cargo alias. Reconnect MCP after changes to the binary,
 branch or configuration. Read the source and its rationale, then inspect the actual
 output for every affected role, including project additions and continuations.
+
+For checked citations in the checker's own Rust sources, use comments.
+See `design@check@checker-source-literals-are-data` for the scope of the
+exception for string literals.
 
 Follow `design@knowledge-architect@workflow-findings-stay-here`. This repository owns
 the methodology and checker. Route their defects as project findings even when met

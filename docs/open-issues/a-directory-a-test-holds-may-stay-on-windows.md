@@ -3,7 +3,7 @@ kind: observation
 ---
 # Whether a test's scratch directory is removed on Windows is not established
 
-A test's scratch directory is removed when its guard is dropped. Windows can refuse to remove a directory
+A test's scratch directory is scheduled for removal when its guard drops. Windows can refuse to remove a directory
 while a file in it is open, and the guard says nothing of a removal that fails, so a run that passes there
 may leave directories behind.
 
@@ -17,8 +17,8 @@ read-only, and the standard library's removal on Windows ignores that attribute.
 
 ## Why it matters
 
-`design@knowledge-architect@scratch-removed-by-a-guard` says that a run that ends leaves nothing in the
-temporary directory, and an entry left by any test reopens it.
+`design@knowledge-architect@scratch-removed-by-a-guard` calls for reopening the design
+if any test leaves a directory after a completed run.
 
 ## Possible resolution
 

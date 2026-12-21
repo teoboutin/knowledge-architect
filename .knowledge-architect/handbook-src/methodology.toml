@@ -3,10 +3,10 @@ version = 2
 [replace]
 integration = "integration.md"
 
-[[addition]]
-id = "rust"
-target = "methods/implement"
-source = "additions/rust.md"
+[[reference]]
+id = "published-crate"
+description = "Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks."
+source = "references/published-crate.md"
 
 [[addition]]
 id = "standards"

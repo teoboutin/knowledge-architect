@@ -94,6 +94,33 @@ many intervals, determine coverage for one interval, then combine
 those outcomes to identify gaps. Let each renderer choose how to
 show a gap. Keep the decision about whether one exists in the logic.
 
+%% See `design@methodology@function-boundaries`.
+### At what level should the caller describe the work?
+
+Imagine the report routine grew to read like this, in pseudocode.
+
+    observations = read_log(path)
+    events = []
+    for event in observations:
+        if event.attempt == requested_attempt:
+            events.append(event)
+    delivery = interpret_sequence(events)
+    display(delivery)
+
+While following the report, readers now have to infer that the loop
+selects one attempt and keeps its events in order. Try replacing the
+loop and interpretation with the call to `assess_delivery` above.
+The caller now explains the report in three steps. Someone verifying
+the decision can give the assessment events from interleaved attempts
+without reading a file.
+
+Now try extracting `event.attempt == requested_attempt` into a helper
+called `attempt_equals`. What does the name tell you that the comparison
+didn't? If attempt numbers can repeat across sessions, however,
+deciding whether an event belongs to this attempt needs a rule about
+identity. A named operation that applies that rule can help even if
+only this loop calls it. Test it with two sessions using the same number.
+
 ### What can the representation guarantee?
 
 Look for combinations with no sensible meaning. If only a finished attempt
@@ -158,9 +185,14 @@ Try moving the first decoder in two ways. Assume `import` and
 | Private child module `import::format` with `pub(super) fn decode` | `format::decode` | No. The parent and its descendants retain access. |
 | Crate root module `format` with `pub(crate) fn decode` | `crate::format::decode` | Yes. A report could now use measurements without checking units. |
 
-In each layout `report` can still use `crate::import::read`. Try compiling
-a direct call to the decoder from `report` too. A successful build
-of the original callers would miss the difference.
+In each layout `report` can still use `crate::import::read`. Try
+compiling a direct call from `report` to the decoder at its current
+path. In order, try `crate::import::decode`, `crate::import::format::decode`
+and `crate::format::decode` in the corresponding layouts.
+
+Expect privacy errors for the first two. A missing name can mean
+you tried an old path. Even a privacy error establishes only that
+one route is closed. Look for re-exports and try those paths too.
 
 The child layout fits if each decoder can change independently and
 the importer can check units for both. If decoding a quantity requires
