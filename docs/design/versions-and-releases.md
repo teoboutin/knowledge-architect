@@ -451,11 +451,11 @@ itself where the owner asks it to in the conversation. A pushed tag that is dele
 the same way, `git push origin :refs/tags/v<version>`. Once a push has run, the session reads
 `git ls-remote origin refs/tags/v<version>` before it goes on: the tag must
 be listed after its push, and absent after its deletion, and the session deletes the local tag,
-`git tag -d v<version>`, only once it is absent. The command exits 0 in both cases, and prints one
-line for a tag origin holds and nothing for one it does not, as it does for `v0.10.0`, which origin
-holds, and for `v99.99.99`, which it does not. That check serves
-`principle@verify-claims-before-reliance`: the session checks what it can read of a fact the owner
-reports. The push is not the owner's word to publish, which stays the approval of the deployment,
+`git tag -d v<version>`, only once it is absent. In the recorded trial the command exited
+successfully for both `v0.10.0` (one matching line) and `v99.99.99`
+(no matching line). Check the listing after a successful query. A failed
+lookup leaves the remote state unknown. The listing establishes whether
+the remote advertises the tag. Publication still needs approval of the deployment,
 per `design@knowledge-architect@owner-word-mechanism`.
 
 It stands on a behaviour of the harness: **its auto mode refused the tag push to the session**, in
@@ -497,28 +497,26 @@ ranks.
 
 - `design@knowledge-architect@owner-word-mechanism`
 
-### A new crate's trusted publisher is confirmed by the owner, and checked by the session against the crate's `trustpub_only` `##owner-confirms-the-trusted-publisher`
+### Who can establish a new crate’s publisher configuration and enforcement policy? `##owner-confirms-the-trusted-publisher`
 
-At the tag of a release, `path@agent-config@release.md` has the owner confirm the trusted publisher of each
-crate the release adds, and has the session check that confirmation, before the tag, against the
-crate's `trustpub_only` field at `https://crates.io/api/v1/crates/<crate>`, which must be `true`.
-The field verifies that the crate requires trusted publishing, so that a publish with no configured
-publisher fails; it does not verify the configuration itself. It serves
-`principle@verify-claims-before-reliance`: the session checks what it can read of a fact the owner
-reports.
+Before tagging a release, `path@agent-config@release.md` asks for two
+checks on each new crate. Either can reveal a problem the other misses.
 
-It stands on a behaviour of crates.io: **it serves a crate's trusted-publisher configuration only
-to a logged-in request**.
-`https://crates.io/api/v1/trusted_publishing/github_configs?crate=<crate>` answers 403, "this
-action requires authentication", without login, while `trustpub_only` answers, on the crate
-`knowledge-architect`, with
-`curl -s -o /dev/null -w '%{http_code}' -A 'knowledge-architect release check' '<address>'`. So the
-session reads whether a crate requires trusted publishing, and not which publisher it names.
+| Question | Evidence used for the release |
+| --- | --- |
+| Which publisher is configured? | The owner confirms the repository, workflow and environment in the crate's settings. |
+| Does the crate require trusted publishing? | The session checks that `trustpub_only` is true in the crate response at `https://crates.io/api/v1/crates/<crate>`. |
 
-The nearest rival, the session reading the publisher's configuration itself, loses on that answer.
-The other rival, the
-session tagging on the owner's confirmation alone, loses to `principle@verify-claims-before-reliance`,
-since `trustpub_only` is readable without login.
+A true flag alone leaves the identity of the publisher open. Conversely,
+confirming the expected configuration alone leaves open whether the
+crate requires that publication mechanism.
+
+The investigation behind this procedure received HTTP 403 with
+“this action requires authentication” from
+`https://crates.io/api/v1/trusted_publishing/github_configs?crate=<crate>`
+without login. The public crate response exposed the enforcement field
+for `knowledge-architect`. This explains why the procedure relies on
+the owner's access for the configuration.
 
 ### Every version after a crate's first is published by the release workflow, with a token crates.io issues to its run `##publish-credential`
 

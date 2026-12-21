@@ -618,27 +618,28 @@ that would break a more important use.
 
 - `*`
 
-### Make incomplete verification distinguishable from success `##incomplete-verification`
+### Make the limits of an answer visible to its caller `##incomplete-verification`
 
-Work backwards from the conclusion a caller will draw. Identify the inputs
-and observations needed to justify it. If a necessary observation fails,
-make the missing coverage and its consequences visible to that caller.
+Start with the conclusion a caller might draw. Work backwards to the
+observations needed to support it. Distinguish three questions when
+designing the result and the way each caller presents it.
 
-Distinguish execution success from validity. Check the grounds for a
-conclusion even when the process succeeded. If it failed, ask which
-observations still support a conclusion independently of the failure.
+| Question | What the caller needs to know |
+| --- | --- |
+| Execution | Did the operation finish? If it stopped, what happened and what could the caller do about it? |
+| Coverage | Which inputs, revisions and cases did it actually examine? What did it skip or fail to read? |
+| Validity | Which conclusions does the evidence support? What remains uncertain even with complete coverage? |
 
-Report findings and coverage separately. Judge completion against the
-stated scope and method. Even a completed review can miss a defect.
+Try removing a necessary observation. Make the gap visible wherever
+someone might rely on the answer. Withhold conclusions that need the
+missing evidence. When practical, preserve findings that still stand
+on their own and explain what supports them.
 
-| Coverage | Substantiated finding | No finding |
+| Observation | What remains established | What remains open |
 | --- | --- | --- |
-| Examination completed | Report the defect and its supporting evidence. | No defect was detected within the stated scope. |
-| Examination incomplete | Report what still holds independently of the gap and identify what remains open. | Say what was examined and which conclusions remain unavailable. |
-
-A failed Git query cannot establish an empty change set. When several
-causes need different repairs, give enough information to choose the right
-one. Preserve partial findings that remain useful on their own.
+| A reviewer reproduces a defect before being interrupted. | The reproducer demonstrates the defect under the tested conditions. | What else the unfinished review might have found. |
+| A Git query for changes fails before returning any paths. | The query failed. Its diagnostic can help the caller choose a repair. | Whether the change set is empty. |
+| A checker reads only part of the promised input. | A violation provable from one file alone can still be reported. | Whether the whole tree passes. An unread file might also define a seemingly missing target. |
 
 **Applies to:**
 

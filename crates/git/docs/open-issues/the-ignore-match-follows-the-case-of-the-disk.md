@@ -24,9 +24,10 @@ case fails on every machine.
 
 ## Why it matters
 
-One tree passes on the machine that writes it and fails in CI on Linux, against
-`principle@incomplete-verification` and what `design@model@git-supplies-the-walk` supplies: one answer for
-one tree.
+Changing the local Git configuration changed the verdict for the
+same tree in the Linux trial. Compare the intended dependence on
+the project tree in `design@model@git-supplies-the-walk`. The trial
+leaves behaviour on a case-insensitive filesystem open.
 
 ## Possible resolution
 

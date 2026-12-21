@@ -32,8 +32,9 @@ The v0.12.0 primer on verification treated prose as a lead and explicitly
 included tools. It also specified reference syntax under the checker
 model and the account of where knowledge goes. An agent could reasonably
 read the first instruction as applying to the second. The same primer
-allowed verification by observing a run. The current investigation
-method speaks of consequential premises. Compare `principle@verify-claims-before-reliance` and the
+allowed verification by observing a run. Investigate now distinguishes using a
+documented operation from establishing its behaviour or completeness.
+Compare `design@methodology@testing-an-answer` with the
 earlier failures reported in
 `issue@methodology@verify-before-relying-lapses-recur-beyond-the-claim-check`.
 There is a real cost to trusting an unsupported inference too.
