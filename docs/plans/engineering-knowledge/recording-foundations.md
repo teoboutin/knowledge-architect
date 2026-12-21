@@ -455,3 +455,25 @@ in `design@knowledge-architect@no-root-operating-condition`. A single
 assumption about concurrent edits could exclude situations a tool
 specifically exists to handle. The three former uses of the general
 principle in the root design now stand on the actual tool conditions.
+
+### Designing for adopters · Q1266–1269
+
+Keep all three principles with the product choices they guide.
+
+| Question | Destination |
+| --- | --- |
+| Who else would encounter a difficulty we see in developing klarch? | `design@knowledge-architect@shared-product-scope` |
+| Which uses depend on a released behaviour, should we keep it and would a break justify a converter? | `design@knowledge-architect@capability-cost-before-migration` |
+| Which capabilities need support in a given environment? | `design@knowledge-architect@platforms-served` |
+
+The compatibility comparison includes actual deployments and commitments
+before release. The ranking of migration cost during 0.x still leaves
+the decision at stability open. Implement already teaches the release
+comparison to adopters.
+
+Two Model passages attributed their choice of path convention to
+`principle@start-from-adopter-needs`. The same concern for adopters
+can lead to opposite choices. A fixed plans path gives every contributor
+a known starting point. A register citation lets readers follow one
+instruction across different physical layouts. Preserve those reasons
+at the uses.

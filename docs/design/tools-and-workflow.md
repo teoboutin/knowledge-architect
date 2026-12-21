@@ -293,6 +293,21 @@ Changes to the intended audience and conditions of support need the owner's
 direction. A new means of meeting an existing requirement can be decided on
 technical grounds.
 
+#### Design for adopting projects and account separately for developing klarch itself `principle:start-from-adopter-needs`
+
+When our own development exposes a problem, ask which adopting projects
+would encounter it, under what conditions and how often. Compare the cost
+of changing the shared product with adapting our own development practices.
+Check the converse too. Could an adopter achieve the result without our
+access to internal tools, source code and knowledge of the implementation?
+
+For example, we might change the format of local execution state while
+another worktree is still using the previous format. Where adopters can
+schedule upgrades between undertakings, the two versions need never
+operate on the same unfinished work. Coordinating our own work on
+incompatible changes can spare every adopter the cost of machinery for
+migrating unfinished operations.
+
 ### Who pays for work our product repeats? `##recurring-work`
 
 A single command can launch several paid workers. Giving each one

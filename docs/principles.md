@@ -42,8 +42,9 @@ Check the converse too. Could an adopter achieve the result without our
 access to internal tools, source code and knowledge of the implementation?
 
 For example, we might change the format of local execution state while
-another worktree is still using the previous format. Most adopters can
-schedule an upgrade between undertakings. Coordinating our own work on
+another worktree is still using the previous format. Where adopters can
+schedule upgrades between undertakings, the two versions need never
+operate on the same unfinished work. Coordinating our own work on
 incompatible changes can spare every adopter the cost of machinery for
 migrating unfinished operations.
 
@@ -64,21 +65,30 @@ interactions can make failures harder to anticipate and diagnose. When
 ordinary reads must distinguish successive formats, even projects that
 have upgraded can pay in performance and reliability.
 
-#### What would an adopter actually lose?
+#### What do adopters depend on?
 
-Identify the commitment or use at risk and estimate the work of adapting
-a real project. During experimental 0.x releases the record changes
-frequently and the owner accepts breaking changes. Apply
-`design@knowledge-architect@capability-cost-before-migration` for that
-period. Revisit the tradeoff as the project approaches stability.
+Compare the proposal with the last release and any earlier versions
+we still support. Check actual deployments and commitments, including
+any made before release. A format introduced and replaced on a branch
+may never have reached an adopter. Writing upgrade instructions from
+the last development change alone could also miss the format adopters
+still use.
+
+#### Is compatibility worth maintaining?
+
+Identify what someone would lose and estimate the work of adapting
+a real project. Compare that with the recurring cost of supporting
+both behaviours. During experimental 0.x releases the owner accepts
+breaking changes and gives preserving useful capabilities priority
+over avoiding migration. Revisit that ranking as stability approaches.
+
+#### Would an accepted break justify a converter?
 
 Expect an adopting project's agents to handle ordinary repairs. Describe
 the changes in the release notes. Where an old form could silently hide
 knowledge, misdirect a reference or make exploration unreliable, give
 the contributor a finding that locates the problem and explains the
 repair. Leave lesser editorial improvements for the next visit.
-
-#### What can a successful conversion establish?
 
 Our records combine checked structure with prose. A converter can produce
 a valid record while losing the very distinction the author meant to

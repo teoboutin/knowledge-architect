@@ -127,9 +127,10 @@ stays silent under `design@check@backticked-bare-id`.
 
 **The kind exists because a home has two shapes**, per `design@check@heading-register-two-shapes`.
 A `path` names one of them, so a home that outgrows one file dangles every `path` to it, each then
-respelled by hand. Shared guidance would have to name both shapes to
-meet `principle@start-from-adopter-needs`.
-A register reference lets the manifest and the tree determine the shape.
+respelled by hand. A register reference lets the manifest and tree determine
+the shape. A contributor can follow the same citation from the shared
+handbook whether the project keeps that register in a file or has
+already split it across a directory.
 The nearest rival is a `path` that resolves to either shape; it loses on
 `design@model@trailing-slash-claims-directory`, since a path claims its target's kind, and a path
 that matches either shape asserts no claim and puts a special case into path resolution.
