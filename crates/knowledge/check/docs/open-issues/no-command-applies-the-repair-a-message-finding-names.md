@@ -10,10 +10,9 @@ writes generated files only, and `commits` takes no `--fix`.
 
 ## Context
 
-What the commands do today: `commits --help` takes a range and no option;
-`path@check@docs/design/generated-files-and-fixes.md` states that "`commits` judges history and
-takes no `--fix`"; `design@check@fix-scope` admits two kinds of fix, the generated files and the
-installed agent files.
+The distinction matters for repairs. Under `design@check@fix-scope`
+the checker can regenerate known output. Even a unique candidate for
+a reference in a handwritten message may need the author's judgement.
 
 Instances seen, from retrospective files:
 

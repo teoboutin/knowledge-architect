@@ -120,9 +120,9 @@ while a broken promise still needs attention. Keep review focused on
 what the instructions let someone do. No additional review is required.
 
 The distinction between working, maintained and historical material in
-`design@knowledge@preserving-understanding` tells readers where to
+`design@knowledge@kinds-of-account` tells readers where to
 start. It leaves open which details within a single passage or test
-carry a commitment. We added that question there, including the risk
+carry a commitment. See `design@knowledge@preserving-understanding` for that question, including the risk
 of erasing a real promise by correcting the example alone.
 
 The same investigator found that a direct edit to a generated chapter

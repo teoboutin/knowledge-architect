@@ -239,8 +239,7 @@ not resolved, so it meets none of these ways: it is that level's finding, whose 
 in words, per `design@check@citation-free-paths`; at the level `all` the level refuses every span
 that parses as a reference.
 The third way is reached by any anchor that does not carry the register: a location that does not
-declare it, or a component naming an opt-in register, as the `spec` register only the anchor
-`plans` and the milestones carry. A kind resolved outside the table has ways of its own, each reported as the repair it
+declare it, or a component where an opt-in register is absent. A kind resolved outside the table has ways of its own, each reported as the repair it
 needs: `path` and `planned` against the tree, per `design@model@every-path-names-its-anchor` and
 `design@model@planned-path-form`, and `register` against the anchors, per
 `design@model@register-home-reference`.

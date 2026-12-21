@@ -36,7 +36,7 @@ preserving even when the request was just for an explanation.
 
 ## Find the knowledge behind the answer
 
-%% See `design@knowledge@preserving-understanding`.
+%% See `design@knowledge@kinds-of-account`.
 Choose a starting point by the question you need to answer.
 
 | Where to look | What it can tell you | What to check |

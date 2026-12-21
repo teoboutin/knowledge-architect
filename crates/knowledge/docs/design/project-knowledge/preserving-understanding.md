@@ -1,0 +1,162 @@
+# Preserving understanding
+
+## What understanding should survive a change of contributor? `subject:preserving-understanding`
+
+A contributor can inherit working software without inheriting the
+experience that went into it. Consider what happens when the next
+contributor faces a related choice.
+
+| Difficulty | What the contributor experiences |
+| --- | --- |
+| Recognition | They never suspect that a constraint exists, so they never look for it. |
+| Reconstruction | They infer a different reason for the same solution. The difference becomes visible only when circumstances change. |
+| Repeated acquisition | They reach the right conclusion after repeating the investigation. The next reader will have to do it again. |
+
+For example, someone might infer that we keep issues in the repository
+because we lack a suitable issue tracker. Finding a better tracker would
+settle that concern. It would leave us with another service to manage
+and could make the record harder to search alongside the code or consult
+offline. Looking at the files cannot establish which considerations
+mattered to the owner. Compare the reasons in
+`design@knowledge-architect@the-record-lives-in-the-repository`.
+
+### A contributor may start without any knowledge of earlier sessions `assumption:no-prior-context`
+
+A new agent can arrive with no prior conversation. Even an owner
+returning to one of several large projects can forget circumstances
+they once took for granted.
+
+If understanding a standing commitment requires finding a previous
+participant or a private exchange, examine what the project record
+lacks or makes difficult to find. Account for this when deciding what
+to give a newcomer, what a plan must explain and what to preserve
+after the work. An earlier exchange can still help investigate how
+a commitment came about.
+
+### Preserve what helps a future contributor decide
+
+Start with a judgement a future contributor will face. What would help
+them notice a constraint, distinguish alternatives or avoid repeating
+an investigation? Weigh what they could miss and the effort of
+rediscovery, even if they could reliably reach the same conclusion.
+
+Preserve what determined a consequential choice and why. Try explaining
+the same result from a different premise. Would the two explanations
+lead to different choices if circumstances changed? Make clear what
+actually mattered and what remains open so readers can challenge the
+choice without inheriting an unintended constraint.
+
+For an implementation fact, ask what would lead a reader to check it
+and where they could do so. Sometimes the most useful knowledge to
+preserve is why the fact matters and how to verify it.
+
+### Why recoverability makes a poor test
+
+A reviewer asked to recover a particular reason already knows to look
+for it. Even a successful reconstruction tells us little about whether
+another contributor would recognise the problem unaided. Giving the
+reader an established result with its grounds can turn an open-ended
+investigation into a much smaller check of whether those grounds hold.
+
+There is a cost to keeping explanations too. Incidental choices compete
+with consequential ones in searches. An explanation that nobody thinks
+to revisit can keep directing work long after its premise has changed.
+
+We tried admitting only knowledge a developer needed and could not
+cheaply derive. In our pruning passes readers interpreted the tests
+differently. Much of the material moved elsewhere. Review recovered
+reasons lost in those moves. A shorter register can leave a reader
+with more to reconstruct and more places to search.
+
+Ask what judgement the explanation would help someone make and how
+they would find it when facing that choice. If several useful answers
+obscure one another, examine their organisation before discarding one.
+See `design@knowledge@where-knowledge-was-lost` for ways to locate
+the difficulty.
+
+### What survives when work stops?
+
+An obsolete example can still point to a live defect. Try to reproduce
+the problem under current conditions before closing the issue. When
+the defect really has gone, ask what someone replacing the solution
+would need to understand to avoid bringing it back.
+
+The same question arises when a proposal is abandoned. While considering
+automatic repairs we found the same spelling with one matching directory
+used for two things. Some authors meant this project's directory. Others
+meant a layout common to all adopting projects. Finding one candidate
+could not establish which meaning the author intended. That observation
+still matters to someone proposing a similar inference, even though we
+never built the proposed repair.
+
+Decide separately what reasoning still informs work, which measurements
+remain applicable and what someone investigating the original exchange
+might want to recover. See `design@knowledge@kinds-of-account`.
+
+### Which details carry a commitment?
+
+A failing test, an unusable example in a guide or a plan sketch that
+cannot work exposes a discrepancy. Making the software match the text
+can turn an incidental choice into a public interface. Changing the
+text to match the software can hide the loss of a promise.
+
+Recover what the example was meant to establish. Which details did
+the project ask people to rely on? A plan may settle the identity of
+the result while illustrating one possible command spelling. A published
+guide may have given users good reason to rely on that exact spelling.
+A test can pin either detail. Its failure shows which expectation the
+change violated. Whether that expectation should govern the repair
+depends on the commitment and what people rely on in practice.
+
+### What should remain available with a revision?
+
+Keep the explanation recoverable with the version it describes. A
+reader investigating an older release needs the premises that applied
+then. Preserve evidence of how the discussion unfolded separately when
+it has continuing investigative value. A transcript can help explain
+how a misunderstanding arose even after the maintained account has
+been corrected.
+
+For ways to notice what has become obvious to the person who did the
+work, see `design@methodology@recognise-valuable-knowledge`.
+
+## Why did a contributor miss something the project knew? `subject:where-knowledge-was-lost`
+
+Suppose an implementation overlooks an operating limit. Adding the
+limit to a second document could help a reader who never encountered
+the first one. It also creates another place to keep current. If the
+reader saw the limit and misunderstood its scope, the same words in
+a second place could reinforce the mistake.
+
+### Trace where relevant knowledge was lost `principle:trace-knowledge-loss`
+
+When a contributor overlooks a constraint, follow it from its source
+to the decision. Try this for both project knowledge and the methods
+we teach. Establish where the evidence runs out before choosing a repair.
+
+| Possible gap | What to investigate |
+| --- | --- |
+| Recording | Where could someone have learnt the constraint at the time? Did anyone write it down? |
+| Representation | Could the model recognise the passage as the kind of knowledge the reader sought? |
+| Discovery | Would the search or handbook pointer lead someone who knew only the problem to that passage? |
+| Delivery | What reached this contributor before the choice? Compare the actual brief or exchange with the available material. |
+| Interpretation | What did the reader understand the passage to mean in this situation? |
+| Application | If the reader understood it, what competing demands or practical obstacles affected their choice? Was departing from it justified? |
+
+When designing a selection tool, identify what it cannot see. Give
+readers a route beyond its results. An author and an independent
+reviewer starting from the same selection can share the same omission.
+
+### How can we distinguish possible causes?
+
+Find a point where two explanations predict different observations.
+If a worker missed a warning, inspect the source at the revision it
+used. Can a query recover the warning? Did the actual assignment
+include the result or a way to discover it? A successful lookup now
+can demonstrate a route without establishing who took it then.
+
+Several gaps can coexist. Repairing a missing declaration can make
+the warning discoverable while leaving the reader without a reason
+to look. Try the route again from the problem alone. When the evidence
+cannot distinguish competing explanations, preserve that uncertainty.
+See `design@methodology@evidence-scope` for what a trial can establish.

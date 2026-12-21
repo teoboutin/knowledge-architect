@@ -131,8 +131,8 @@ repetition or speculation about a solution before investigation.
 During migration only, a leading Summary heading identifies an old entry whose Details
 and kind-specific subsections still need checking. An empty introduction followed by
 an arbitrary section remains an error.
-The rule holds for `issue` and for each register a project declares of the File shape; a plan type
-takes no File shape, its specs/ holding one directory per spec, per `design@model@plans-split-dirs`.
+A plan has its own layout. See `design@model@plans-split-dirs` for
+why its directory identifies an undertaking.
 An entry of the `issue` register alone may end with a `## Supplement`, which is then its last
 level-two section: a heading of level two or one after it is a finding, since
 `show --without-supplement` gives the entry up to that heading alone, per
@@ -163,20 +163,25 @@ separate responsibility and remains required. During migration tolerate
 an old listing only with legacy records enabled. Its reserved path and
 retirement are described in `design@model@a-file-register-index-is-rows`.
 
-## The groups of a file register and of specs/ are subdirectories, declared beside the instance `subject:groups-are-subdirectories`
+## How can contributors regroup files without changing citations? `subject:groups-are-subdirectories`
 
-A subdirectory is visible to `ls` and to a listing without parsing anything, and the group is not
-part of an entry's id, so regrouping is a `git mv` that breaks no reference. The declared list is what keeps the naming from
-drifting, and it is checked in both directions. An entry may sit ungrouped at the top level, so a
-two-entry instance owes no directory.
+A reader browsing a file register can use a directory name to narrow
+the search. Someone citing an issue needs its identity to survive a
+change in how the team groups work. Give each group a subdirectory
+one level below the register. Keep the entry's basename unique across
+the register at this anchor. Entries can also sit directly in the home.
 
-specs/ keeps its groups though a spec is a directory: a subdirectory of specs/, or of one of its
-groups, that holds a `README.md` is a spec, and any other is a group, so a `README.md` alone tells
-the two apart. Dropping the groups would take from an adopting project a capability that the plan
-documents' move into directories does not ask to take, which
-`design@knowledge-architect@capability-cost-before-migration` counts before any migration.
+### Check the groups against the files
 
-- `relies-on` `design@knowledge-architect@capability-cost-before-migration`
+A misspelled directory could otherwise create a second group without
+anyone noticing. Compare the immediate subdirectories with the groups
+declared for this instance. Report both unexpected directories and
+declared groups with no directory.
+
+Grouping documents inside a plan serves a different purpose. A directory
+under the plans home identifies a plan. The author can subdivide its
+documents without declaring groups or establishing new item namespaces.
+See `design@model@slice-directory-is-no-anchor`.
 
 ## The issue register's kind list is closed `subject:issue-kind-list-closed`
 
