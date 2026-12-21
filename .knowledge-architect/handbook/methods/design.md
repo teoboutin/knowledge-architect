@@ -81,6 +81,11 @@ solution, ask which earlier conclusions depended on choosing differently.
 For example, sharing a cache across runs can introduce a question of
 freshness even while the discussion is still about speed.
 
+While alternatives are still open, notice arguments like “all callers
+can tolerate stale results”. How did we identify those callers?
+An [independent challenge](../methods/investigate.md) can uncover
+a use the original search missed while it can still change the design.
+
 Try the reason for a choice on another decision. Look for a case where
 it would mislead. If the reasoning transfers, propose a principle now,
 with a method for applying it and limits. [Preserve](../methods/record.md)

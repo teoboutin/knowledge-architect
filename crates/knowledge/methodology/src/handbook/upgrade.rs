@@ -89,7 +89,9 @@ pub fn upgrade(command: &str, existing: &str, legacy: Option<&str>) -> Result<So
                 body = format!("Apply when {conditions}.\n\n{body}");
             }
             let target = match addition.role {
-                Role::SeedReviewer => "roles/seed-reviewer",
+                Role::SeedReviewer => return Err(format!(
+                    "addition {id} targets the retired seed-reviewer. In .knowledge-architect/methodology.toml, scope its text to independent selection challenges before changing the role to searcher. Otherwise it will reach every investigator."
+                )),
                 Role::Searcher => "roles/searcher",
                 Role::Main => match addition.activity {
                     Activity::Session => {
@@ -125,6 +127,26 @@ pub fn upgrade(command: &str, existing: &str, legacy: Option<&str>) -> Result<So
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn upgrading_preserves_the_scope_of_a_selection_challenge() {
+        let config = r#"version = 1
+[[addition]]
+id = "check-archives"
+activity = "ground"
+role = "seed-reviewer"
+text = "Investigate missing archived formats."
+"#;
+        let error = upgrade("klarch", "", Some(config)).unwrap_err();
+        assert!(error.contains("check-archives"), "{error}");
+        let revised = config.replace("seed-reviewer", "searcher").replace(
+            "Investigate missing",
+            "When challenging a selection, investigate missing",
+        );
+        let files = upgrade("klarch", "", Some(&revised)).unwrap();
+        assert!(files[super::super::CONFIG].contains(r#"target = "roles/searcher""#));
+        assert!(files["additions/check-archives.md"].starts_with("When challenging a selection,"));
+    }
+
     #[test]
     fn recognize_only_one_known_block_with_the_pinned_command() {
         let block = include_str!("previous.txt")

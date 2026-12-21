@@ -101,13 +101,8 @@ source = "authoring.md"
 
 [[role]]
 id = "searcher"
-description = "Investigate a question or examine a collection"
+description = "Investigate a question, challenge a selection independently or examine a collection"
 source = "searcher.md"
-
-[[role]]
-id = "seed-reviewer"
-description = "Challenge the selection for an investigation"
-source = "seed-reviewer.md"
 
 [[role]]
 id = "general"

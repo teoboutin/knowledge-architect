@@ -35,7 +35,6 @@
 - [foundations](roles/foundations.md) — Examine commitments against owner intent and their interactions
 - [general](roles/general.md) — Check a change from the perspectives that matter
 - [knowledge](roles/knowledge.md) — Check the reasoning and discoverability of project knowledge
-- [searcher](roles/searcher.md) — Investigate a question or examine a collection
-- [seed-reviewer](roles/seed-reviewer.md) — Challenge the selection for an investigation
+- [searcher](roles/searcher.md) — Investigate a question, challenge a selection independently or examine a collection
 - [specification](roles/specification.md) — Derive expectations before looking at the implementation
 - [transcript](roles/transcript.md) — Compare what the owner heard with the work and evidence

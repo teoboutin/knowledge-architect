@@ -119,7 +119,9 @@ are reported historical comparisons, not a rerun against today's model.
 In one trial a reader scanned 1,736 title lines and opened five entries.
 The discussion credits that pass with identifying 27 of 38 entries
 outside the initial seeds that the full search flagged for action
-(same transcript, lines 1469 and 1794–1804). A flag measures someone's
+(same transcript, lines 1469 and 1794–1804). The proposed briefing
+included the original seeds (lines 702 and 960). These results cannot
+establish the effect of withholding them. A flag measures someone's
 judgement of relevance. Reading an argument can inform a choice without
 producing a flag, and even a full search can dismiss a relevant entry.
 

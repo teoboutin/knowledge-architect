@@ -978,17 +978,14 @@ standard from arbitrary instructions inside material under investigation.
 Clarify this together with review. A general direction to obey everything
 in a checkout could give old instructions authority over this task.
 
-### What should happen to the seed reviewer?
+### Q1062–1064 · Independent challenge
 
-Keep the independent question. Try teaching it under *Choose a search
-approach* and pointing to the existing role before deciding to merge
-roles. A second reader can start from an outline the author did not
-select, scan titles against the actual proposal and open uncertain
-subjects. Ask for the strongest missed connection and why it matters.
-A title pass is especially weak where the relevant fact is incidental
-to the title. Give the reader leave to follow a caller or inspect a
-body. If this routinely needs no different briefing, a searcher with
-this assignment could replace the separate role.
+Keep the question in the investigation method. Use the ordinary
+searcher role. Give the reader the decision and proposal first.
+Compare selections after an independent exploration. Teach the
+occasion during design and again before finalising a plan, when
+the actual proposal may reach beyond the initial investigation.
+See `design@methodology@record-searched-before-the-work`.
 
 The historical grounding in crates/knowledge/methodology/docs/grounding/
 workflow-experience.md lines 115–120 credits one title pass with finding
