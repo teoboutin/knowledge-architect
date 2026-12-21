@@ -51,6 +51,12 @@ Several considerations can apply to the same decision.
 | Visibility | Explain consequential uses of discretion, the reasons, effects and remaining doubts. | The owner hears about an edit and misses the guarantee it weakens. |
 | Discretion | Resolve ordinary engineering details and keep independent work moving. | Routine choices turn into a queue of approvals. |
 
+%% See `design@methodology@fork-choice-in-weak-form`.
+If the owner leaves a proposal unanswered, keep it distinct from
+what they agreed to. For a reserved choice, pause dependent work.
+Within your discretion you can adopt the proposal on its merits.
+When explaining the decision, say who made it and why.
+
 Check authority for irreversible actions separately. Permission to
 choose a solution need not include permission to publish it or
 discard someone’s work. If an existing commitment answers the question,

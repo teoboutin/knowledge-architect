@@ -41,6 +41,16 @@ what remains unknown about the rest.
 %% See `design@methodology@adverse-conditions`.
 ## Does the requirement serve the use?
 
+Identify the guarantee your counterexample tests. For a rare but
+supported input, show where the behaviour breaks the promise. For
+an excluded case, try reaching it through ordinary use and examine
+the consequences of failure. Explain why the exclusion deserves
+reconsideration if you find the boundary itself questionable.
+
+Check separately for guarantees that hold even outside intended use.
+For example, try an unexpected sequence of safe Rust calls when
+examining the soundness of an abstraction over unsafe code.
+
 When a repair adds another guard, try a nearby case that passes
 all the guards. Which guarantee does the caller still lack? For a
 game loader, a consistent position might still be unreachable through

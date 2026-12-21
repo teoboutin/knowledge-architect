@@ -438,3 +438,20 @@ real work. Compare possible explanations, identify which evidence
 could distinguish them and ask what would count as improvement after
 an intervention. Look for changes in the work and who reported it
 before inferring a trend from report counts.
+
+### Exercising design judgement · Q1262–1265
+
+Retire the three declarations about design merit and timing, the scope
+of a decision and judging failures in context at the switch. Keep the
+owner's observation about resistance to reversing a recorded choice
+in `design@methodology@fork-choice-in-weak-form`. Design now separates
+adopting an unanswered proposal under delegation from attributing it
+to the owner.
+
+Implement and the correctness role distinguish rare supported inputs,
+unsupported conditions and guarantees that hold across both. See
+`design@methodology@adverse-conditions`. Preserve the product choice
+in `design@knowledge-architect@no-root-operating-condition`. A single
+assumption about concurrent edits could exclude situations a tool
+specifically exists to handle. The three former uses of the general
+principle in the root design now stand on the actual tool conditions.

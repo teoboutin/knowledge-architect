@@ -88,6 +88,27 @@ approval. Pause dependent work and reopen the affected choice. Obtain
 a new ruling where the owner's intent or a reservation is at stake.
 Timing alone changes neither discretion nor authority.
 
+An unanswered proposal leaves the owner's position open. Attributing
+it to the owner could turn an ordinary exercise of discretion into a
+constraint on later work. Waiting for an answer on every proposal
+would surrender the discretion the owner delegated. Teach the agent
+to identify who can decide and to preserve the actual grounds.
+
+#### What weight should an earlier decision carry?
+
+The owner has seen agents count reversing a recorded choice as a cost
+in itself, especially during implementation. A better alternative can
+then disappear before anyone discusses it. An explicit promise to a
+user or a reason discovered in use deserves weight even if the earlier
+approval adds none.
+
+Compare the designs under the same conditions first. Then ask what
+a transition would disrupt and when it would be worth undertaking.
+Even a large documentation rewrite can be staged. If the work must
+wait, preserve the opportunity and the circumstances that would make
+it worth pursuing. Otherwise the cost of updating the record can
+keep the project committed to the solution it happened to record.
+
 ### What can a contributor repair along the way? `##incidental-repairs`
 
 #### Small discoveries can disappear between tasks

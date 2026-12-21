@@ -632,6 +632,14 @@ the capability justifies the cost of those guarantees. Recovery can
 itself destroy information. The choice depends on the affected users,
 applicable obligations and what losses the project accepts.
 
+A rare input can be explicitly supported. A common mistake can lie
+outside supported use and still expose a mistaken assumption about
+what users do. Some guarantees apply to both. For instance, excluding
+an input from a Rust library's promised results cannot make it sound
+for safe callers to trigger undefined behaviour with that input.
+Give implementers and correctness reviewers the same distinctions so
+they can challenge each other's interpretation of the boundary.
+
 #### Give independent readers different ways to challenge the choice
 
 A correctness reviewer can find a counterexample that separates two

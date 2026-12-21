@@ -53,7 +53,7 @@ unseen, which no goal ranks.
 - `design@knowledge-architect@ask-checked-where-cheaper`
 - `design@knowledge-architect@changelog-the-pin-reads`
 
-### No head of the root states an operating condition shared by every tool `##no-root-operating-condition`
+### Why do operating conditions differ between tools? `##no-root-operating-condition`
 
 State a tool's conditions where the tool relies on them. If review finds an
 exclusion that ordinary use actually encounters, revisit both the implementation
@@ -62,19 +62,19 @@ Referring every hypothetical exclusion for approval would spend the owner's
 time on cases the record and evidence already settle, repeat that investigation, and still miss
 exclusions nobody thought to question.
 
-The nearest rival, a root head with the condition "while a
-command runs, no other process writes the refs, the index or the files it reads or writes", does not
-hold for every tool as written: the worktree pool exists for concurrent agents of one clone, per
-`design@worktree-pool@slot-lease`; `mutate` keeps an edit made to a file while a run is under way,
-per `design@mutate@restore-by-comparison`, and a later run safe against a command a killed run left,
-per `design@mutate@hard-kill-leaves-the-command`; and several agents may share one tree on disjoint
-files, which `issue@methodology@how-parallel-work-is-partitioned-among-agents` records as safe. A
-shared condition with one exception per tool is the per-Component statement written in one place,
-and it states bounds for Components that no design or triage needed.
+Consider a blanket assumption that no other process changes refs,
+the index or the files a command uses. The worktree pool deliberately
+supports several agents sharing a clone. Its lease protects one slot.
+See `design@worktree-pool@slot-lease`. A mutation run has to account
+for edits made to the file while the run is in progress. Even a
+command left running after an interruption can change a file claimed
+by a later run. See `design@mutate@hard-kill-leaves-the-command`
+and `design@mutate@restore-by-comparison`.
 
-**Relies on:**
-
-- `principle@judge-failures-in-context`
+A blanket assumption could dismiss precisely the interference a tool
+exists to handle. Listing every exception at the root would still
+require reasoning about each operation, far from the design that
+explains which interference matters.
 
 ### State the operating conditions of each tool where it relies on them `##shipped-tool-operating-condition-is-an-ask`
 
@@ -87,7 +87,6 @@ cannot establish that a particular range is safe.
 **Relies on:**
 
 - `design@knowledge-architect@ask-by-reliance`
-- `principle@judge-failures-in-context`
 
 ### The base of a project's branches is one manifest key, `[project] base`, which every tool that needs it reads `##the-branch-base-is-one-project-key`
 
@@ -186,9 +185,10 @@ the code move after the fact.
 
 ### A tool of knowledge-architect that writes into a project loses nothing the project wrote `##a-tool-s-writes-lose-nothing-the-project-wrote`
 
-A command of knowledge-architect that writes into a project neither overwrites nor removes content
-the project wrote. The rule holds within the operating conditions the writing Component states,
-per `principle@judge-failures-in-context`. Where a write would do either, the command refuses before its first write, or
+Within its declared operating conditions, a command must preserve
+the project's own content. See
+`design@knowledge-architect@shipped-tool-operating-condition-is-an-ask`.
+If a command would overwrite or remove that content, it refuses before its first write or
 keeps what stands and reports it. Treat each byte as the project's except for three kinds.
 
 1. Generated files identified under `design@check@safe-fix-definition`.

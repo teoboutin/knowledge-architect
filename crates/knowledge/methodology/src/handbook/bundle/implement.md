@@ -418,6 +418,17 @@ a recovery path or dismissing the problem, separate three questions.
 | What must still hold? | Check the project's promises and applicable standards. Who could lose what? Follow the failure through cleanup and the next attempt. |
 | Is the capability worth providing on these terms? | Find out who needs automatic recovery. Could someone choose a known good copy instead? What would they lose? |
 
+### Which guarantees apply here?
+
+Separate how often a case arises from what the project owes the caller.
+Several guarantees can apply to the same input.
+
+| Situation | How to judge it |
+| --- | --- |
+| Unusual but supported input | Trace it through the operation. Does the promised behaviour hold even at the edge of the supported range? |
+| Unsupported condition | Check the consequences of failure. Could ordinary use reach this condition? If so, reconsider the boundary. |
+| Guarantee independent of intended use | Try to violate it through an unexpected sequence of calls. For instance, safe callers of a Rust API must be unable to trigger undefined behaviour through that API. |
+
 A project may decline to read a malformed file and still owe the user
 preservation of the last valid configuration. Try the failing import
 with existing work present. Distinguish disposable state from data
