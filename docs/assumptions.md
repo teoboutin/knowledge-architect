@@ -109,9 +109,9 @@ or assuming that an owner catches every mistake.
 
 The methods need a useful response when cooperation pauses. They need
 not extract an answer or keep a process moving against the owner’s wishes.
-An unanswered question remains open regardless of why the answer is missing. If work repeatedly stalls
-even with willing participants, examine what the method asks them to do
-and whether progress really depends on an answer.
+If work repeatedly stalls even with willing participants, examine what
+the method asks them to do and whether progress really depends on an
+answer.
 
 **Applies to:**
 

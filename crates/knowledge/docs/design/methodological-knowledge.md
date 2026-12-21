@@ -380,9 +380,25 @@ Correctness still matters. Another oracle may be available. The project
 may also owe users a way to reproduce the earlier result. Authority to
 choose a test settles nothing about that commitment.
 
+#### The main agent can exercise independent engineering judgement `assumption:independent-engineering-judgement`
+
+We rely on the main agent to sustain complex work, follow instructions,
+investigate unfamiliar subjects and weigh competing designs. In particular,
+it can recognize when an instruction leaves a choice open, seek the facts
+that distinguish the alternatives and explain what remains uncertain.
+
+It can delegate narrower tasks to less capable agents and judge whether
+their findings warrant reliance. For example, it can check a reviewer's
+claim against the code and decide whether the proposed repair fits the
+project's actual operating conditions.
+
+These capabilities let us leave room for judgement in the methods we
+provide. If agents otherwise suited to the work repeatedly miss clear
+instructions or accept unsupported findings, revisit what the methods
+leave to them and how we divide work between agents and tools.
+
 #### How would we know whether the balance improved?
 
-This approach relies on `assumption@independent-engineering-judgement`.
 When a worker lacks the context or ability to make a particular
 choice, the main session can settle it before dispatch. A list of compulsory
 steps can save effort under stable conditions. It can also hide the

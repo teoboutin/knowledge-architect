@@ -9,21 +9,21 @@ it and bringing consequential choices to the owner.
 
 ### Choose the main session for judgement `##main-session-model`
 
-Under `assumption@independent-engineering-judgement`, repeating a
-direction everywhere is rarely the first remedy for an omission.
-Check what reached the reader and whether they could recognize when
-to act. Following a response format says little about the ability to
-challenge a premise. Delegate bounded work within the worker's abilities
-and verify the conclusions that matter.
+Choose the main agent for its ability to investigate an unfamiliar
+problem and challenge a premise. Following a response format tells
+us little about either ability. Delegate bounded work within the
+worker's abilities and verify the conclusions that matter. See
+`assumption@independent-engineering-judgement` for what the methods
+entrust to the main agent.
 
 ### Routine operations can proceed without continuous approval `##routine-tool-permissions`
 
-The owner assumes that adopting projects entrust routine work to agents
-or arrange an environment where it can proceed independently. Requiring
-a person to stay through every edit and test defeats the reduction in
-supervision sought by `goal@extensive-agent-assistance`. See `assumption@routine-agent-access`. Leave tool permissions
-and isolation to the project and harness. Permission to run a command
-settles none of the decisions reserved by `goal@owner-direction-and-authority`.
+Requiring a person to stay through every edit and test defeats the
+reduction in supervision sought by `goal@extensive-agent-assistance`.
+Under `assumption@routine-agent-access`, a method can suggest an
+unattended investigation. The environment can permit a publish
+command even when the owner has reserved the decision to release.
+Teach contributors to check the authority for the action separately.
 
 ### Reconcile a worker before releasing its checkout `##worker-lifetime-delivery`
 
@@ -69,6 +69,46 @@ cannot restore that opportunity. Requiring a ruling on routine details
 would consume the time that makes participation in consequential
 choices possible. See `goal@owner-participation-in-design` and
 `goal@extensive-agent-assistance`.
+
+#### What does the discussion rely on?
+
+A willing team may disagree about who can approve a release. Someone
+with clear authority can also leave a question unanswered. The first
+case calls for clarifying who decides. In the second, asking more
+people for an answer could bypass the person who reserved the choice.
+
+#### The project can identify who decides a reserved question `assumption:identifiable-authority`
+
+We expect a project to have a person or group able to establish its
+direction and settle the choices it reserves. Authority can vary with the
+question. The person in a conversation may need to consult someone else.
+
+Design, setup and decisions about irreversible actions rely on being able
+to reach the appropriate owner when a decision is needed. An answer can
+take time. A question may remain open indefinitely if the owner sets the
+work aside. Work that depends on the answer can wait while independent
+work continues.
+
+If contributors repeatedly cannot identify who can decide, or owners give
+incompatible directions, examine how the project assigns authority and
+communicates decisions.
+
+#### Owners and agents cooperate in pursuing the project's purposes `assumption:cooperative-participants`
+
+We design for owners who engage in good faith. They can challenge an
+agent's reasoning, reject its proposals, change priorities, forget a
+constraint or end a discussion without warning. An owner can also decide
+that a question is no longer worth pursuing.
+
+This lets us rely on ordinary discussion to clarify intent and correct
+misunderstandings. It leaves no basis for treating silence as agreement
+or assuming that an owner catches every mistake.
+
+The methods need a useful response when cooperation pauses. They need
+not extract an answer or keep a process moving against the owner’s wishes.
+If work repeatedly stalls even with willing participants, examine what
+the method asks them to do and whether progress really depends on an
+answer.
 
 #### Which part of the choice belongs to the owner?
 

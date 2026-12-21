@@ -546,3 +546,24 @@ use in the local guide's issue register. Include hidden directories
 when looking for uses. Recheck the plans themselves at the switch.
 Historical descriptions of retiring identities still have to be
 understandable when those identities no longer resolve.
+
+## Relocating the operating assumptions
+
+### Judgement, access and participation · Q1282–1285
+
+Keep the five identities below. Read each passage with its surrounding
+problem as well as by itself.
+
+| Assumption | Subject | What would warrant another look? |
+| --- | --- | --- |
+| `assumption@independent-engineering-judgement` | `design@knowledge@precision-and-discretion` | Agents repeatedly accept unsupported claims even when the evidence and criteria reach them. |
+| `assumption@no-prior-context` | `design@knowledge@preserving-understanding` | A standing commitment can only be understood through a private exchange. |
+| `assumption@routine-agent-access` | `design@knowledge-architect@development-scope` | Ordinary delegated investigations regularly stop for intervention. Check what access they actually need. |
+| `assumption@identifiable-authority` | `design@methodology@fork-choice-in-weak-form` | Willing participants cannot tell who can settle a reserved choice. |
+| `assumption@cooperative-participants` | `design@methodology@fork-choice-in-weak-form` | Work repeatedly stalls despite willing participants. Examine what the method asks them to decide. |
+
+Keep `issue@methodology@the-workflow-assumes-one-unnamed-owner` open
+for the owner's proposal. Who may decide now, who made an earlier
+decision and how to refer to a contributor in prose are distinct
+questions. The operating assumption alone settles none of them for
+a particular project.

@@ -361,6 +361,26 @@ The gates and mutation libraries have independent consumers. The CLI
 also offers history operations without a knowledge-architect manifest.
 Check each operation's requirements before relying on it.
 
+#### Routine agent operations can proceed independently `assumption:routine-agent-access`
+
+We expect adopters to provide working conditions in which agents can
+investigate, edit and verify software without waiting for a person to
+authorize every routine operation. Owners choose the permissions and
+isolation appropriate to their environment.
+
+Delegated investigations and unattended mechanical steps rely on this
+condition. If routine operations regularly stop for intervention, examine
+the environment and the access the operation actually requires. Consider
+whether the operation asks for more access than its purpose warrants.
+
+#### What remains our responsibility?
+
+A project can permit routine operations and still expect us to prevent
+two workers from using a checkout at once. Conversely, making a worker
+reliable cannot grant it access to a private dependency. Diagnose the
+missing permission separately from a failure to release resources.
+See `design@knowledge-architect@resource-handoff`.
+
 ### The owner sets supported scope and decides which capabilities to share `##shared-product-scope`
 
 Look for recurring work that we can do better once across projects.
