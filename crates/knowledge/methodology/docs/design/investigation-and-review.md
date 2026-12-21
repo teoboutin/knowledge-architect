@@ -158,9 +158,12 @@ The owner also recalls agents examining checker internals to write
 documented syntax. Whether distrust, missing instructions or warranted
 caution prompted that work remains open in
 `issue@methodology@verification-and-use-of-documented-tools`.
-Teach the judgement in investigation where consumer projects receive
-it. This project also expresses it in
-`principle@verify-claims-before-reliance`.
+Teach this choice in Investigate. A contributor deciding how to
+use an earlier result needs it even when the author supplied a
+careful account. Teach Record to preserve attribution and limits
+as the result changes hands. If a reader can no longer tell an
+observation from a proposed explanation, they may check whether
+the observation still holds and silently accept the explanation.
 
 #### What a reader needs to judge applicability
 

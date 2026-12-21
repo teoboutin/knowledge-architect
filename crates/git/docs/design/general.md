@@ -156,9 +156,9 @@ assume every call runs inside a pre-commit hook, which
 **A path is bytes, not text.** The `-z` output is split on NUL and turned into paths byte for
 byte. A name holding a byte no UTF-8 decoding accepts is legal here, and decoding it lossily
 produces a path nothing on disk answers to — so the file leaves every check, and where nothing
-reports the failed read the run stays green, against `principle@incomplete-verification`: a tree
-that passes the checker conforms, in the texts the checker reads, to every rule it holds. That is
-the failure `design@model@git-supplies-the-walk` exists against.
+reports the failed read the run stays green. A reader relying on
+`design@check@meaning-of-a-pass` could reasonably believe the check
+covered the listed file. See `design@model@git-supplies-the-walk`.
 
 Outside Unix the code diverges: `as_path` of `path@git@src/invocation.rs` decodes a listed name, and
 `issue@git@paths-are-decoded-outside-the-listings` holds the defect.
