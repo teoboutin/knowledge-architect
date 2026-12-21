@@ -26,7 +26,7 @@ source = "design.md"
 
 [[method]]
 id = "plan"
-description = "Use when work needs a lasting explanation of how to proceed, coordination or checkpoints."
+description = "Use when starting or continuing work from a plan, or when work needs coordination, checkpoints or a lasting explanation of how to proceed."
 source = "plan.md"
 
 [[method]]

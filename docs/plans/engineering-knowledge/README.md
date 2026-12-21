@@ -28,7 +28,8 @@ trials and handoffs. Q1143–1146 covered trust in a living plan.
 We tried consolidation on the [record migration](recording.md).
 Q1147–1150 separate the reasons for dividing work from the choice
 of commits and branches. Q1151–1154 cover temporary
-behaviour in Planning and Implementation. Next try the handoff guidance.
+behaviour in Planning and Implementation. Q1155–1158 cover handoff
+and resuming planned work. Next consider retirement.
 
 Q956–1009 establish the
 direction for grounding, recursive areas, shared Markdown structure
@@ -49,7 +50,7 @@ are earlier examples to revisit if a change affects those chapters.
 | --- | --- | --- |
 | [Investigation and searchers](investigation.md) G1 | How did resolving one finding make a previously irrelevant constraint decisive? | Independent selection, worker context and how far to check a documented tool |
 | [Review and reviewer briefs](review.md) R1 | Can a cold reader and a transcript reader share a standard and still start with different evidence? | Specialist techniques, instruction review and reassessing repairs |
-| [Planning](planning.md) P2 | What must a contributor establish before resuming a plan? | Detecting stale premises, boundaries for review and retirement |
+| [Planning](planning.md) P3 | What must survive retirement? | Remaining dependencies, historical evidence and unresolved work |
 | [Implementation](implementation.md) I1 | After the work changes, which conclusions survive? | Testing a meaningful mistake, preparation and migration |
 
 G1, I1 and R3 share a case worth testing across chapters. A reviewer

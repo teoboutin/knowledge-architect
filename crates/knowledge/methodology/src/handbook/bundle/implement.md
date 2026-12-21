@@ -16,9 +16,18 @@ an example is the only place a flag appears, check the discussion and
 caller expectations before changing its spelling. If the distinction
 matters and the agreement remains unclear, ask the owner.
 
-If a premise fails or
-materially different solutions emerge, return to [design](handbook:methods/design.md)
-for the affected choice. Keep independent work moving.
+%% See `design@methodology@plan-handoff`.
+When working from a [plan](handbook:methods/plan.md), compare the next
+step with the interfaces and callers you actually find. A renamed
+function may be easy to follow. A lookup that now returns several
+matches can invalidate a conversion that assumes a unique target.
+
+Trace the consequences before choosing a workaround. Which other
+conversions share the assumption?
+
+With or without a plan, revisit the affected choice in
+[design](handbook:methods/design.md) if a premise fails or materially
+different solutions emerge. Keep independent work moving.
 
 %% See `design@methodology@record-searched-before-the-work`.
 When adapting an example or resolving a conflict, look for a choice

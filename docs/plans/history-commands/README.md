@@ -8,6 +8,26 @@ rewrites. Inspect `path@history@src/replay.rs` for replay and the TreeFixer
 hook for regenerating files on each new tree. Reuse the branch checks and
 commit handling in `path@history@src/rewrite.rs` where applicable.
 
+## Reference for the remaining port
+
+Use the triocfd repository at revision
+40a08434ea9a5ebc1af93627f734e6ff3dce1d34. Locate the checkout through
+.knowledge-architect/local.md in the principal checkout or ask the owner.
+Read the history commands, their tests and the history design note under
+tools/triocfd-cli at that revision. The tests preserve cases found
+through adversarial review. Account for which mechanisms and tests
+you keep, adapt or drop and why. Keep the Python source in triocfd.
+
+The owner scoped these rules to this port. Justify supported cases on
+their merits. Counts from either repository cannot tell us which Git
+features other projects will use. Recheck tool behaviour locally before
+relying on a measurement from triocfd. Preserve findings with their
+conditions and use plausible workloads for performance comparisons.
+
+See the [original seven rules](material/previous/README.md) for details.
+Use the current handbook for workflow and recording. The handoff
+update did not validate the reference implementation or its measurements.
+
 ## Remaining work
 
 - Split commits into groups of paths while preserving the tip tree and
