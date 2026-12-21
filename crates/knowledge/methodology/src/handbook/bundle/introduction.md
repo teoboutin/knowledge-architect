@@ -12,6 +12,14 @@ Several activities can be in progress together. For example, while
 designing a change you may continue investigating and start recording
 what you have learned.
 
+%% See `design@knowledge@methods-together` and `design@methodology@repair-decisions`.
+When the work changes, check which methods and project standards
+now apply. For example, while correcting a page of documentation,
+you might find a defect in the project's generator. Before editing
+that code, check the project's development standards too.
+Look for specialised project methods in the list below. Reuse
+complete, current instructions already in context.
+
 ## Before editing
 
 Keep the principal checkout available for other sessions. Each task

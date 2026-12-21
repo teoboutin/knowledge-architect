@@ -1,7 +1,7 @@
 # Implementation when the evidence changes
 
-Working proposals. Discuss the moment a change surprises its author
-first. Then try the testing example, followed by interfaces and code
+Q1163–1166 settled how to recognise new choices during repairs.
+Next try the testing example, followed by interfaces and code
 organisation. Keep review responsibilities in view when judging what
 should be taught to the implementer.
 
@@ -39,7 +39,28 @@ retain reassessment. Make the risk recognisable where the repair starts.
 A project-local check in our hosted integration procedure cannot teach
 an adopting project how to notice the change of activity.
 
-### Proposed passage at the transition into a repair
+### Q1163–1166 · A repair can introduce an engineering decision
+
+Separate the observation, explanation and proposed repair. Keep the
+installer example and distinguish outcomes according to what the
+investigation reveals. Point to applicable methods and standards
+when the activity changes, including while acting on a finding.
+See `design@methodology@repair-decisions`.
+
+The [independent review](material/implementation/repairs.md) examined
+all eight method descriptions and the published repair guidance.
+We added a control with identical files, included intentionally
+different behaviour and clarified how to recognise an unsettled
+policy even when working alone. The examples are reasoning exercises.
+
+### Method selection after Q1166
+
+The catalogue now names external investigation, repairs and plan
+retirement. Discuss whether every documentation edit needs Implementation,
+which assignments need Author, whether intermediate readings need
+Contribute and where to cue transcript review after design.
+
+### Earlier draft of the transition into a repair
 
 > A finding tells you where to look. Recover the intended behaviour and
 > try the example before adopting the suggested fix. What else can the
@@ -262,8 +283,7 @@ every message.
 
 ### Suggested discussion order
 
-- I1. Try the installer repair. Which changes call for a fresh judgement
-  and how should a reviewer direct a session back into implementation?
+- I1. Check the method triggers against the work they actually guide.
 - I2. Try the selection example and the hidden guard. How much reasoning
   should be in the method before consulting the oracle reference?
 - I3. Try a change used by another crate but never released. Which
