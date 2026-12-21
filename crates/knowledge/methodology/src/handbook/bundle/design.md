@@ -490,10 +490,58 @@ now be one? Reconsider alternatives ruled out on grounds that no
 longer hold. Check what else the existing solution does for its users
 before removing it.
 
-When the stakes warrant it, imagine a faithful implementation that still
-disappoints. Test a doubtful premise, revisit a misunderstood need with the
-owner or identify an observation that would justify reconsideration.
-An outlying failure can call for clarifying the supported conditions.
+## Premortem · How could a sound implementation disappoint?
+
+%% See `design@methodology@design-premortem`.
+When the stakes warrant it, try this thought experiment while a
+promising direction can still change. It can help with a new capability,
+a replacement or several assumptions that have to hold together.
+
+> Suppose we implemented the design faithfully, verified that it
+> behaves as intended and put it into ordinary use. Some time later,
+> the owner considers it a failure. What happened?
+
+Start with someone trying to do something they care about. Describe
+what they encounter and trace how the proposed design could produce
+that result.
+
+Suppose a team divides an investigation among several readers. Each
+returns a thorough report. One person has to compare them all before
+a decision. As the team adds readers, the decision takes longer.
+Every assignment succeeded. The team overlooked how much work it
+was concentrating on the person making the comparison.
+
+Try combining two sample reports. Where does the time go? If most
+of it goes into reconciling overlapping accounts, dividing the questions
+differently could help more than shortening each report.
+
+| What the failure exposes | What to reconsider |
+| --- | --- |
+| A misunderstood need | Return to the owner and examine the intended use. |
+| A false technical premise | Investigate what actually holds. |
+| An interaction between individually sound choices | Reconsider the architecture as a whole. |
+| An unacceptable cost in ordinary use | Compare alternatives under representative conditions. |
+| A possible implementation mistake | Design a way to detect or prevent it. Then ask what could still go wrong if the code were correct. |
+| A failure outside expected conditions | Examine whether those conditions deserve support. |
+
+An imagined failure gives you a lead. Decide whether it warrants
+action by examining how it could arise, who would bear the cost and
+what a precaution could itself compromise. There is no need to prevent,
+record or monitor every possibility.
+
+If the proposal rests on accepting a consequential risk, consider
+an [independent review](handbook:methods/review.md) of that judgement.
+Give the reader the situation and what is at stake. Ask them to
+assess the consequences before hearing why you would accept them.
+Someone can spot a failure and still underestimate what it would cost.
+
+Involve the owner in consequential tradeoffs. A reviewer's agreement
+gives you no additional authority to accept a risk. If the owner
+accepts an occasional delay, what would change that judgement?
+Perhaps the comparison starts missing a publication deadline.
+Where a failure could go unnoticed and someone could act on the
+signal, consider [preserving a warning](handbook:methods/record.md)
+with the affected choice.
 
 ## When can the discussion end?
 
