@@ -373,10 +373,10 @@ simply by leaving an obvious gap. Try a row where the distinction
 is least natural before choosing a common column. A relevant source
 may have no standard path or query either.
 
-Q911 remains open. The old primer also located user instructions,
+Q911 and Q913 place the companion table in investigation. The old primer also located user instructions,
 caller obligations, nearby explanations and directory navigation.
 The current implementation method already helps place several of
-these. Try a short companion table for cases in which looking in
+these. Use a short companion table for cases in which looking in
 design alone could miss the answer. A test demonstrates a particular
 expectation. A change to that test can require reconsidering the
 underlying promise. A command in a commit message can explain how an
@@ -389,9 +389,9 @@ even between edits before release. See `principle@migration-by-hand`
 for the local experience. We have no evidence yet of the effect of this
 particular example.
 
-Try following the distinction between an absent measurement and
-corrupt input already used in the implementation method. Compare it
-with keeping compatibility as the recurring example and showing two
-opposite outcomes. A released interchange format may carry an explicit
-promise. A temporary file made by an unpublished experiment may have
-no remaining users. Establish the use and commitment in either case.
+Q914–916 settle on the missing measurement throughout the introduction,
+investigation and implementation. Use both outcomes of a compatibility
+investigation in the architecture reference. Teach the least natural
+case in authoring. The reasons are in `design@knowledge@contributor-familiarity`
+and `design@knowledge@presentation-and-meaning`. The table in AGENTS.md
+now pairs the questions with register queries and usual paths.

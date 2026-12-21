@@ -171,6 +171,20 @@ to infer why one event follows another. Use the relationship a reader
 needs to recover to choose the form. This applies to reports and owner
 discussions as well as standing instructions.
 
+#### What claims does a form invite?
+
+The owner recalls contributors giving goals a retirement condition
+because a table asked when each kind of knowledge leaves the record.
+For issues and plans that question helped explain a real transition.
+“When the goal is achieved” would have withdrawn commitments just as
+the project began meeting them.
+
+A blank cell can suggest that a rule exists and the writer should
+supply it. Teach authors to try a question on the least natural case.
+For finding knowledge, asking when to reconsider it gives readers a
+reason to return even to a goal the project already meets. Keep the
+specific conditions for closing issues with issue guidance.
+
 #### What can we afford to shorten?
 
 Extra procedure and explanation have different costs. Removing an
@@ -468,3 +482,19 @@ change could cause trouble elsewhere and how preserving the reason
 for an earlier choice could prevent that. Listing memory limitations
 and then directing someone to read documentation leaves that inference
 to each newcomer. See `design@knowledge@presentation-and-meaning`.
+
+#### Which lesson might a repeated example teach?
+
+Following a missing measurement through the introduction, investigation
+and implementation lets readers connect a domain distinction to the
+code that preserves it. The same example can teach the limits of a
+citation. The convention for one instrument might fail for another.
+
+A repeated example of breaking a compatibility promise could also
+suggest a default duty to preserve every intermediate format. The
+owner reports seeing agents assume such duties even between edits
+within a release. We have no measure of the effect of this example.
+Where compatibility itself is the question, show how investigating
+actual use, loss and commitments can justify either keeping a reader
+or dropping it. See `principle@migration-by-hand` for the considerations
+specific to this project's consumers.

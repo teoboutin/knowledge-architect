@@ -42,16 +42,34 @@ requirement, look in the enclosing component for the problem that
 led to it. Compare a sibling when that would distinguish a common
 constraint from a local workaround.
 
-For example, two file readers might both skip unknown fields. Before
-changing one, look for a common promise about reading future versions.
-If the defect is in how one reader decodes a number, investigating
-that format alone may suffice.
+For example, two importers might both treat empty fields as gaps.
+Look for a shared requirement about how to report missing readings.
+Check each instrument's convention before assuming that both importers
+can recognise a missing reading the same way.
 
 For a project decision, read the goals, principles and operating assumptions
 together. Look for intended uses, priorities and conditions that change how
 you would judge an alternative. Check local guidance for knowledge specific
 to this project, including custom registers. Empty homes tell you little
 about what the owner needs.
+
+### Where else can I find the answer?
+
+The registers in AGENTS.md give you starting points. Follow the
+question into the places where people use that knowledge too.
+
+| Question | Where to look | What to check |
+| --- | --- | --- |
+| What have users been told they can rely on? | README, user guides, command help | Look for a promise the implementation may have stopped fulfilling. |
+| What must callers establish? | API documentation, types and signatures | Consider callers outside the repository too. |
+| Why does this detail matter? | Nearby comments and their citations | Try removing it in thought. Which cases would become indistinguishable? |
+| Why phrase an instruction this way? | Comments in the authored source | Look for an explanation deliberately omitted from the delivered text. |
+| Which behaviours have been examined? | Tests and fixtures | Ask whether the expectation protects an intended outcome or an incidental choice. |
+| How did this situation arise? | Git history, earlier plans and saved discussions | Look for later corrections and check what still holds. |
+
+For the measurement importer, a fixture containing an empty field may
+show what the program accepts. A scientist's guide to the output may
+explain why counting that field as corrupt would invalidate a report.
 
 To recover how an earlier choice arose, try
 `git log --diff-filter=A -- .knowledge-architect/history/` and read a
