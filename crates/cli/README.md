@@ -798,7 +798,9 @@ first, each keeping its order in the range; `move-commits --onto <rev>` takes no
 onto `<rev>`, the rebase onto a moved main branch. `squash-scattered` gathers the commits named into one, which sits where
 `--anchor` sat, the oldest of them by default, its message the named messages oldest first joined by one blank line,
 `--message-file` or the anchor's own with `--keep-anchor-message`; `squash-scattered --fixups` folds each `fixup!`,
-`amend!` and `squash!` commit of the range into its target, by git's autosquash convention. Both refuse a dirty tree,
+`amend!` and `squash!` commit of the range into its target, by git's autosquash convention. It refuses, exit 1, a
+message file as `reword` does, and text that is not plain ASCII taken from a commit whose `encoding` header names another encoding
+than the commit it goes into. Both refuse a dirty tree,
 untracked files included, naming each path. Where a manifest of the repository is found, the generated files of each new
 commit, the register indexes, the assembled changelog and every file an extension generates, are written again from the
 rest of its tree, so a conflict confined to the files that commit's regeneration writes is resolved; any other conflict

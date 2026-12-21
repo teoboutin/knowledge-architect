@@ -587,10 +587,9 @@ fn a_message_holding_a_nul_byte_is_refused() {
 /// plan run, naming the commit, and `--apply` then writes nothing; a target whose header says
 /// UTF-8 in another case, or under the name `utf8`, is reworded. Mutations checked, in `plan` of
 /// `path@history@src/reword.rs`: `} else if message.iter().all(u8::is_ascii_whitespace) {` made
-/// `} else if false {`; `} else if message == object.message() {` made `} else if false {`; and
-/// `object.header("encoding").filter(|e| {` made
-/// `object.header("encoding").filter(|_| false).filter(|e| {`; and (R5 of the adversarial review of
-/// `reword`) `const UTF8_NAMES: [&str; 2] = ["utf-8", "utf8"];` made
+/// `} else if false {`; `} else if message == object.message() {` made `} else if false {`; and in
+/// `path@history@src/encoding.rs`, `match object.header("encoding") {` made
+/// `match None::<Vec<u8>> {`; and (R5 of the adversarial review of `reword`) `const UTF8_NAMES: [&str; 2] = ["utf-8", "utf8"];` made
 /// `const UTF8_NAMES: [&str; 2] = ["utf-8", "utf-8"];`; each caught.
 #[test]
 fn an_equal_message_an_empty_one_and_a_foreign_encoding_are_refused() {
@@ -636,9 +635,9 @@ fn an_equal_message_an_empty_one_and_a_foreign_encoding_are_refused() {
 /// The claim, `design@history@reword-refuses-a-message-that-is-not-utf-8`: a new message whose
 /// bytes are not valid UTF-8 is refused, exit 1 in the plan run, naming the commit and the byte,
 /// and `--apply` then writes nothing; the same text in UTF-8 is written byte for byte, and so is a
-/// noncharacter, which git's own check refuses and UTF-8 admits. Mutation checked, in `plan` of
-/// `path@history@src/reword.rs`: `} else if let Err(error) = std::str::from_utf8(message) {` made
-/// `} else if let (false, Err(error)) = (true, std::str::from_utf8(message)) {`; caught.
+/// noncharacter, which git's own check refuses and UTF-8 admits. Mutation checked, in
+/// `file_refusal` of `path@history@src/encoding.rs`: `std::str::from_utf8(message).err().map(` made
+/// `std::str::from_utf8(message).err().filter(|_| false).map(`; caught.
 #[test]
 fn a_message_that_is_not_utf_8_is_refused() {
     let (repo, [.., three]) = three_commits("reword-not-utf8");

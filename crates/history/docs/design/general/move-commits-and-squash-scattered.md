@@ -57,3 +57,47 @@ touches the same lines meets the merge replay's conflict and its check of the tr
 any other rewrite that keeps the tree. `oldest` over `newest` by default, which would keep the
 gathered commit where the last change landed: the choice weighs the reader of the gathered commit
 against the length of its command line, which no goal ranks, and the ranking is the session's.
+
+## A fold refuses a message its target's `encoding` header would misread `subject:a-fold-writes-no-message-its-header-misreads`
+
+A range can hold commits whose messages are in different encodings: one author's git sets
+`i18n.commitEncoding` to ISO-8859-1, another's leaves it unset. A fold keeps the header of its
+target, the anchor of a gather or the commit a fixup names. Joining `thé` in UTF-8 under a header
+that says ISO-8859-1 writes a commit that every reader shows as `thÃ©`, and nothing in the commit
+says which part is wrong. `squash-scattered` refuses such a fold in its plan, exit 1.
+
+### What is judged depends on where the text comes from
+
+| Source of the new message | What is refused |
+| --- | --- |
+| `--message-file` | what `reword` refuses, by the same check, for the anchor: `design@history@reword-refuses-a-commit-whose-encoding-is-not-utf-8` and `design@history@reword-refuses-a-message-that-is-not-utf-8` |
+| the messages of the commits named, joined, and the body of a `squash!` or an `amend!` | text of a commit that declares another encoding than the target does, naming both |
+| `fixup!` and `--keep-anchor-message` | nothing: the target's message stays under its own header |
+
+A file declares no encoding, so its bytes are all there is to judge. A commit declares one, so the
+two declarations are compared, and text in the target's own encoding passes whatever that encoding
+is. Text in plain ASCII passes between any two, since a commit with no accent in its message is
+common beside one with a header, and the two read it alike. ASCII holding an escape does not pass:
+ISO-2022-JP writes other characters so.
+
+### Why it refuses, and does not convert
+
+Converting each piece to the target's encoding needs a converter for every encoding a header can
+name, and ends in a refusal anyway where the target's encoding lacks a character. The caller has a
+way out where one of the commits declares UTF-8: name them, with `--anchor` at that commit and
+`--message-file`. It serves a fixup `--fixups` refuses too, and the commit written then sits at the
+anchor's place, not at the target's. Where none declares UTF-8, `--keep-anchor-message` alone is
+left, and another message is written by hand.
+
+### Limits
+
+- The declarations are believed. A commit with no header that holds bytes invalid in UTF-8 is
+  joined to another with no header: the fold adds no mismatch, and refusing it would make a gather
+  answer for a fault it did not make.
+- Two names of one encoding, `latin1` and `ISO-8859-1`, count as two, so text beyond ASCII is
+  refused between them. Git resolves such names by the system's converter, whose list we do not hold.
+- An encoding that gives plain ASCII bytes another meaning with no escape, such as UTF-7, is not
+  recognised.
+
+- `relies-on` `design@history@reword-refuses-a-message-that-is-not-utf-8`
+- `relies-on` `design@history@reword-refuses-a-commit-whose-encoding-is-not-utf-8`

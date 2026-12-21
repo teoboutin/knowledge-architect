@@ -62,7 +62,8 @@ returns its exit code.
   holds `Selection::Named`, two commits or more gathered at an `Anchor`, `Oldest` by default in the binary, with a
   `GatherMessage`: the named messages oldest first joined by one blank line, a file's bytes or the anchor's own; or
   `Selection::Fixups`, each `fixup!`, `amend!` and `squash!` commit of the range folded into its target by git's
-  autosquash convention. Both refuse, exit 1, a dirty tree, untracked files included, naming each path. Each step's merged
+  autosquash convention. `SquashScattered` refuses, exit 1, a new message its target's `encoding` header would misread: a
+  file's as `Reword` refuses it, or text that is not plain ASCII taken from a commit that declares another encoding than the target. Both refuse, exit 1, a dirty tree, untracked files included, naming each path. Each step's merged
   tree is written as a commit no ref reaches, and the `TreeFixer` given to `run` writes that commit's generated files
   again: `TreeFixer::regenerate` answers a `Regenerated`, the new tree and the path of each generated file it wrote, or
   `FixError::Refused`, a refusal of the plan, exit 1, or `FixError::Failed`, an `Err`. A conflict whose every path is
