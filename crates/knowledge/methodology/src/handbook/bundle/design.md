@@ -374,9 +374,25 @@ The interface might need separate operations for retrieving a result
 and authorising another attempt. Try the revised interface on both
 the ordinary request and the interruption.
 
+### What will callers have to build for themselves?
+
+%% See `design@knowledge-architect@attention-after-automation`.
+Follow the caller one step further. What did they have to prepare
+before making the request? What must they do with the result before
+they can act? If several callers would have to devise the same
+operation, compare maintaining it once with leaving it to each caller.
+Which mistakes would each have to discover independently? How much
+of the operation depends on choices specific to one caller?
+
+Try separating predictable work from the judgement it supports.
+In the interrupted request above, the coordinator could collect
+the worker's status and any saved report. The caller still has to
+judge whether the report answers their question. What evidence
+would help them decide, and when will they see it?
+
 ### What would help the owner judge the design?
 
-Use the example to decide where to go deeper together.
+Use the operation you traced to decide where to go deeper together.
 
 | Subject | Understanding worth developing together |
 | --- | --- |

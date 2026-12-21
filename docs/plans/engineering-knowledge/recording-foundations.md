@@ -286,6 +286,10 @@ actually implements. Choose where to anchor the register separately.
 
 #### Teach through the shared methodology
 
+Q1243–1246 moved `principle@tools-and-judgement` into this group.
+See [the second trial](recording-tools.md) for what Design and
+Implement teach and which additional local principle remains.
+
 | Existing principle | What to keep or repair before retiring the local instruction |
 | --- | --- |
 | `principle@judge-design-and-timing-separately` | Design already separates merit from timing. Keep prior commitments distinct from the mere fact of earlier approval. |
@@ -308,7 +312,6 @@ actually implements. Choose where to anchor the register separately.
 | `principle@consider-portability` | Which capabilities can rely on a narrower environment without excluding users of the others? |
 | `principle@structure-for-judgement` | Which distinctions should our model or checker carry so that reviewers can spend their attention elsewhere? |
 | `principle@conventions-for-modelled-knowledge` | How much freedom of spelling should the model accept while reliably recognising knowledge? |
-| `principle@tools-and-judgement` | Which parts of the work should our tools perform and which questions should reach an agent? |
 | `principle@responsibilities-and-techniques` | Which outcomes and actions should the product require across different projects? |
 | `principle@actionable-guidance` | How can we tell whether an unfamiliar reader could apply the method we ship? |
 | `principle@lifetime-cost-of-work` | Where does our design repeatedly spend owners' time and paid inference across tasks? |

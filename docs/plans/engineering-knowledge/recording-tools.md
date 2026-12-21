@@ -223,7 +223,7 @@ forces a new choice. Neither takes the reader from discovering a
 repeated workaround to deciding whether someone should maintain it.
 The earlier discussion of this need is still ahead of the delivery.
 
-### Three choices to try separately
+### Three choices to try separately · Q1243–1246
 
 | Question | Proposed place to ask it | What a reader might otherwise miss |
 | --- | --- | --- |
@@ -231,13 +231,14 @@ The earlier discussion of this need is still ahead of the delivery.
 | What part can a tool establish? | Design the operation alongside the judgement left to its user. | Finding incoming references can be predictable. An author may have relied on a promise without citing it. Even complete retrieval of citations cannot establish all the consequences. |
 | What will still prompt the agent to exercise that judgement? | Keep the local principle with `design@knowledge-architect@attention-after-automation`. | Removing the need to inspect every edit can also remove the only occasion to notice that an argument lost its premise. |
 
-Try retiring `principle@tools-and-judgement` once the first two
-questions reach adopters. Keep the product reasoning about what
+At the register switch retire `principle@tools-and-judgement`.
+Design now follows the caller beyond the operation and separates
+predictable work from judgement. Implement takes the contributor
+from a local workaround to a possible tool or issue. Keep the product reasoning about what
 we can reliably collect and what we ask agents to judge in the
-surrounding design. Test this on a new operation as well as an edit
-to an existing one. The local principle currently starts from a
-previous procedure. For a new operation, start with the conclusion
-an agent might draw from its success.
+surrounding design. We extended the local principle to new
+operations. Start with the conclusion an agent might draw from success
+even when there is no previous procedure to compare.
 
 Decide who should maintain the operation independently.
 `design@xtask@a-local-task-is-the-maintenance-tool-s` distinguishes
