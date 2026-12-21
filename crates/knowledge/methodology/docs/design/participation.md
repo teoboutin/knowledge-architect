@@ -173,6 +173,43 @@ useful concept can improve a discussion without becoming a type.
 Naming every topic obscures the difference between open questions,
 settled choices and different approaches to the same problem.
 
+### What can a premortem reveal while the design can still change? `##design-premortem`
+
+#### Give the design every chance to work
+
+Asking what might fail can produce a list of coding mistakes and
+leave the proposal itself unexamined. Assume faithful implementation
+and follow an ordinary use through to the disappointment. In the
+record search design here, examining the combined volume of individually
+reasonable reports exposed how much one reader would have to handle.
+The arrangement of the work was open to change even if every reader
+did an excellent job. See the record-search-workflow deliberation,
+argument 35, at the parent of 8c994ace2.
+
+A proposal needs enough detail to trace a consequence. Waiting until
+all choices are settled can make the insight expensive to use. Offer
+the technique when a direction becomes plausible and let the question
+determine whether to investigate a premise, revisit the need or change
+the design. A plausible failure alone establishes neither its frequency
+nor the value of preventing it. See `design@methodology@tripwire-admission-test`
+for when a warning would help a future reader.
+
+#### Recognition and acceptance are different judgements
+
+A proposal to omit corrected mistakes from retrospective reports here
+identified a risk of hiding recurring problems in instruction delivery.
+Independent plan review prompted a change to preserve the recurrence.
+See the slips-are-no-findings specification, premortem row 2, at the
+parent of 9f2abcf47. The designer had already foreseen the failure.
+Another reader could
+still challenge how much the lost information mattered.
+
+When accepting a risk carries the design, give an independent reader
+room to assess its consequences. Asking only whether the designer
+considered the risk would miss the very judgement worth questioning.
+These cases show what the technique can uncover. They give no estimate
+of how often it pays to repeat it.
+
 ### How far should a technical discussion reach? `##technical-understanding`
 
 #### An interface can promise more than the implementation can know

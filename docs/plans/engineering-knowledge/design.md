@@ -1,8 +1,8 @@
 # Design through an argued exchange
 
-Through Q1131 we have worked through participation, technical design
-and keeping a discussion coherent. Next consider when imagining a
-failure helps and how to recognise readiness for the next undertaking.
+Through Q1134 we have covered participation, technical design,
+coherence and premortems. Next consider how to recognise readiness
+for the next undertaking.
 
 ## 1. What did we lose even when the owner agreed?
 
@@ -273,12 +273,25 @@ lost much of its justification. Revisiting individual answers alone
 would have missed the opportunity to publish the handbook. Ask what
 could now be removed.
 
-### Still to discuss · Failure and readiness
+### Q1132–1134 · Premortem
 
-Imagine that a faithful implementation disappoints.
-A wrong need calls for owner discussion, an implementation mistake for
-verification, a doubtful premise for investigation and a later observable
-failure for a warning or follow-up if it will help someone act.
+Keep the named technique, the faithful implementation question and
+the table of interpretations. Try it while a direction can still
+change. The record search and retrospective cases below explain
+why we distinguish spotting a failure from judging its consequences.
+An independent reader can challenge acceptance. An imagined failure
+alone requires no separate record or watch. See
+`design@methodology@design-premortem`.
+
+The [independent review of coherence and premortems](material/design/premortem.md)
+tried a changed consumer need and a costly retry against the combined
+draft. Restored the proportionality cue and the question of what
+would reopen an accepted risk. Review can challenge the judgement
+without conferring authority. Keep an actionable warning with a
+choice if the failure might otherwise go unnoticed. The example
+now compares two reports to expose overlap.
+
+### Still to discuss · Readiness
 
 Judge readiness against the next undertaking. Could two competent
 implementers diverge in ways that matter? For a trial they may need
