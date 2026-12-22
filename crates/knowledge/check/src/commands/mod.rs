@@ -461,10 +461,9 @@ fn working_tree(manifest: &Manifest) -> crate::model::RenderContext {
 /// before its first write; then the full check again, whose report and exit code are the run's.
 ///
 /// Each file written is in the outcome, in order, which the renderer lists before the
-/// report, so a session sees what to commit. A refusal comes before the first write and exits 2,
-/// which promises a caller that the tree is as they left it; a write that fails after another
-/// exits 1, as `generate` does. `worklist --out` makes no such promise, per
-/// `path@cli@README.md`.
+/// report, so a session sees what to commit. A refusal before the first write exits 2.
+/// A write that fails after another exits 1, as `generate` does. Output errors have
+/// separate semantics. See `design@check@fix-exit-code-after-a-write`.
 fn fix_then_check(
     manifest: &Manifest,
     checker: &[&Path],

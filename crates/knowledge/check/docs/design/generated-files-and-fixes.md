@@ -379,15 +379,20 @@ record is complete.
 
 ## Can the caller assume nothing changed? `subject:fix-exit-code-after-a-write`
 
-A script that receives exit code 2 may try again or carry on, because
-`design@cli@exit-code-ladder` promises that the command could not run and
-left the tree alone. A disk can fill up after three files have been written.
-Returning 2 then would hide three changes that somebody needs to review.
+A disk can fill up after three handbook pages have been written.
+If the command reports the same refusal as for a bad argument, a caller
+might retry without inspecting those three changes.
+
+### Distinguish an operation failure from a failure to print its result
+
+When `generate` or `check --fix` reports an interrupted operation,
+the renderer uses exit 1 if the outcome records completed changes
+and 2 otherwise. Retiring a page counts as a change. If the check
+after a repair cannot run, the files already repaired still matter.
+Look for the list of completed changes before the diagnostic.
+
+A failure to write standard output can itself produce exit 2, even
+after all the changes succeeded. Inspect the destination before retrying.
+See `design@cli@exit-code-ladder`.
 
 - `relies-on` `design@cli@exit-code-ladder`
-
-`generate` and `check --fix` return 2 while they have written nothing and 1
-as soon as they have. Removing a page counts as a write. They list the files
-they completed before the failure, so that a contributor can commit or undo
-them. The second check of a fix can fail to run too, and by then the same
-reasoning gives 1.

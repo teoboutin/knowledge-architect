@@ -196,11 +196,13 @@ but the last one is still in the repository. It keeps its header saying that it 
 generated and should not be edited. A reader would take it for current, and a
 contributor would wait for a command that never updates it.
 
+### Recognise a retired output before asking for deletion
+
 The checker reports a file with that header at the configured path and asks for its
 deletion. The header is what tells our leftover from a file the project wrote. A
 file without it is treated like any other document.
 
-Deletion is safe because every entry came from a crate's own changelog. Entries of
+The assembly originally copied each entry from a crate’s own changelog. Entries of
 the crate that was dropped may now exist only in Git history and in the packages
 already published. Before deleting the file, consider whether readers still need
 them somewhere.

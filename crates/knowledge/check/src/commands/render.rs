@@ -1,7 +1,7 @@
 //! The one place the checker's commands print: [`render`] writes an [`Outcome`] to stdout and
 //! stderr, and returns the run's exit code, in the meaning `design@cli@exit-code-ladder` gives each:
-//! 0 ran-and-clean, 1 ran-and-negative, 2 could-not-run, which for a command that writes means it
-//! wrote nothing. A closed stdout ends the process with exit 2, as `output::write` says.
+//! 0 for success, 1 for a negative result and 2 for an invocation, input or output failure.
+//! A closed stdout can end the process with exit 2 even after a successful write.
 
 use std::io::Write as _;
 use std::path::PathBuf;
@@ -51,8 +51,9 @@ fn error(message: &str) {
     let _ = writeln!(std::io::stderr(), "error: {message}");
 }
 
-/// Exit 1 where the run wrote something before it failed, and 2, which promises a caller the tree
-/// as they left it, where it wrote nothing.
+/// Report a failed operation according to whether it recorded any completed changes.
+/// A separate failure printing the outcome can exit 2 after a write. See
+/// `design@check@fix-exit-code-after-a-write`.
 fn failed_after(wrote: bool) -> ExitCode {
     if wrote {
         ExitCode::FAILURE
@@ -635,8 +636,8 @@ mod tests {
         );
     }
 
-    /// The claim: `index` that fails after it wrote a file exits 1, since 2 promises an untouched
-    /// tree, and one that fails before any write exits 2. Mutation checked: in `index`,
+    /// An interrupted generation reports 1 after a completed write and 2 before any.
+    /// Mutation checked: in `index`,
     /// `return failed_after(outcome.wrote());` made `return ExitCode::from(2);`.
     #[test]
     fn an_index_failing_after_a_write_exits_one_and_before_any_exits_two() {
