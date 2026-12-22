@@ -14,8 +14,81 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-Follow the [current report](migration-report.md) for the ongoing work,
-including the [Claude smoke test](smoke-test.md).
+The plan is open. Examine the migration with the owner and integrate
+it before discussing the [Claude smoke study](smoke-test.md) in depth.
+Keep the working documents and reports through integration. After the
+smoke discussion, return to Setup, then Audit with the owner's proposals
+and the smaller methods. The stages below preserve how the work evolved.
+Use this checkpoint and the [migration report](migration-report.md) for
+current status.
+
+### What changed on knowledge-migration?
+
+- **Design ahead of implementation.** The [gap discussion](implementation-gaps.md)
+  led to a single meaning per marked heading, an inventory by tag and
+  delivery of limitations on direct premises. Model, Check, Query, the
+  CLI and the handbook changed together. A gap identifies deliberately
+  pending behaviour. A defect still calls for investigation. Neither
+  mark schedules a repair.
+- **Recovery of design reasoning.** The five homes went from 318 to
+  284 subjects. Knowledge now carries shared arguments about project
+  knowledge and methodological knowledge. Model explains representation,
+  Check explains judgements and repair, Query explains what a reader
+  actually receives and Methodology explains how guidance works.
+  The [report](migration-report.md#where-to-resume) gives the inventory
+  and the [independent readings](migration-report.md#what-the-independent-readings-changed)
+  describe corrections and limits. Connections into root guidance,
+  issues, source comments and generated collections were examined too.
+- **Current limitations.** A single Model verdict before exploration
+  is agreed and unimplemented. Current readers can still omit information
+  on broken records. See `issue@knowledge@validate-record-for-exploration`.
+  Custom register improvements remain due before release. The archive
+  below preserves the discussion of both.
+- **Checks.** All eight local gates and all 42 commit checks passed at
+  “Separate open validation choices from gaps and summarise the reviewed
+  migration”. Preserve the two subsequent archive commits when preparing
+  the contribution. Verify the resulting range and the integrated tree.
+  The independent gap review did not finish its extra mutation trials.
+
+### What to examine before integration
+
+Try following one design choice from the problem to what a contributor
+can discover today. Start with `design@knowledge@validity-for-exploration`
+and `design@query@register-partitions`. Check whether each account
+distinguishes an agreement from an open proposal and a current limitation.
+
+Then compare `design@methodology@check-the-account-the-owner-received`
+with the delivered Review method. Can a maintainer recover why the
+owner's understanding matters even when code and record agree?
+
+A lost commitment, misleading claim of agreement or unsupported change
+of responsibility warrants repair here. Save decisions about new
+behaviour for their own work. The report's questions are leads for
+that work. They need no blanket approval for this merge.
+
+### Where to recover the discussion
+
+The archive through the owner's integration request covers 15–22 December
+2026. Earlier retired plans held parts of the exchange with gaps between
+them. This selection keeps a continuous sequence of owner and agent text,
+including progress updates. It excludes tool events. Use the original
+reports and tests for claims about what a command established.
+
+```sh
+archive=$(git log -1 --format=%H --fixed-strings --grep='Archive the engineering knowledge discussion through the migration checkpoint')
+git show "$archive:.knowledge-architect/history/engineering-knowledge/README.md"
+```
+
+Read numbered replies with their proposals and later qualifications.
+Use L103269 as the cutoff if saving a continuation from the same
+native log. The file is deliberately absent from the next tree.
+
+### After integration · what belongs beside a test?
+
+Discuss [sanitising code comments](implementation.md#sanitising-code-comments)
+with the smoke study. The value of keeping verification evidence beside
+code remains open. Do not infer a duty to verify every claim from
+examples of old verification work.
 
 ### Integration checkpoint while this plan remains active
 
@@ -42,12 +115,10 @@ operating assumptions live in design subjects. The two generated
 collections give readers a way to consult them together.
 
 Start with the [initial areas and first historical case](recording.md#which-questions-bring-readers-to-knowledge).
-Foundations now covers authority and discovery. Check how contributors
-and reviewers return to the declarations during the Methodology pass.
+Foundations now covers authority and discovery.
 Preserving understanding and Kinds of account now cover what survives a
 change and how readers can use it. See [the reliance trial](recording.md#which-question-does-each-explanation-answer).
-As we migrate each area, examine the evidence and its limits as well
-as uses that could benefit from declaring reliance. Finding an explanation
+The migration examined where declaring reliance helps reveal the limits of a premise. Finding an explanation
 now covers discovery before any application cites a register. [Connections](recording.md#connections)
 now covers the consequences of correcting a shared premise and
 the lookup of declared applications. The [checker promise](recording.md#what-a-passing-check-establishes)
@@ -56,7 +127,7 @@ have led to [the implementation gap assignment](implementation-gaps.md).
 The [recovery method](migration-method.md) explains how the investigations
 and independent readings informed the migration.
 
-After discussing the open choices, return to Setup and Audit,
+After integration and the smoke discussion, return to Setup and Audit,
 then the smaller methods. Discuss the owner's ideas for Audit before
 designing it. Other components need not finish migration first.
 For Retrospective, revisit [evaluating methods in real work](recording-foundations.md)
@@ -221,7 +292,7 @@ history editing in Contribute remain a later subject.
 
 ### Earlier work
 
-Stage I is open. We have applied the first pass of
+At the first Stage I checkpoint we had applied the first pass of
 [authoring methods](authoring.md) to discovery and preservation in
 investigation and design. Recording now teaches how to explain a
 design through worked examples. It also shows how to try subject
@@ -277,10 +348,11 @@ one of those solutions could recognise the problem from the new record.
 
 ## Migrate the methodology design alongside the methods
 
-Cover the whole of `register@methodology@design` during this undertaking.
 The directory conversion preserved 42 subjects. That comparison checked
-the move only. The first two worked subjects above illustrate the deeper
-revision now under way.
+the move only. The later recovery pass covered `register@methodology@design`,
+including subjects beyond the four stages. Its 73 current subjects include
+19 whose text survived that pass unchanged. The following approach remains
+useful as Setup, Audit and other methods change.
 
 An instruction tells readers what to do. It rarely tells a maintainer
 which earlier attempts failed, what a project owner observed or why
@@ -347,7 +419,7 @@ At each integration checkpoint examine the combined experience, including whethe
 newcomer can find and use the methods. Transfer durable knowledge and
 unresolved leads before retiring this document.
 
-## Problems already identified for later stages
+## Earlier problems that shaped the stages
 
 - A plausible explanation can discourage a reviewer from looking for
   defects. Give each role a complete standing brief with shared duties and
