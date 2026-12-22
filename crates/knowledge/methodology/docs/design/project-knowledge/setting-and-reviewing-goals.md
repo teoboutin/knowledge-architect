@@ -13,16 +13,18 @@ In a November retrospective the owner reported forming an intention
 while examining what a proposed rule would mean for each crate.
 Applying it across the project exposed a default that ran the wrong
 way. See the cli-on-top analysis of 6 November, W1, in the parent
-of 2295bd4d1. The project set aside an extra discussion before drafting
-when component goals disappeared. A short draft could itself show
-the consequences. See the goals-at-the-root milestone at 82b493a51,
-arguments 61 and 64.
+of 2295bd4d1 and the issue added there about discovering an intent
+the owner does not hold yet. The issue records the reversed default.
+The owner set aside an extra discussion before drafting when component
+goals disappeared. A short draft could itself show the consequences.
+See the goals-at-the-root milestone at 82b493a51, thread
+goal-discussion-before-the-draft and arguments 61 and 64.
 
-The same difficulty can arise for the whole project. After finding
-nothing missing in our proposed goals, the owner imagined agents
-building every requested feature while the owner understood almost
-nothing of the implementation. That prompted them to reconsider
-why they wanted to participate in design.
+After finding nothing missing in our proposed goals, the owner
+returned with a deeper reason for participating in design. They
+illustrated it by imagining agents building every requested feature
+while the owner understood almost nothing of the implementation.
+We do not know what brought the purpose to mind.
 
 We then imagined that excellent explanations afterwards gave the
 owner just as much understanding. They still wanted to participate.
@@ -249,9 +251,9 @@ the case that separates the readings.
 
 Reviewing the old goals one by one lets their authors decide which
 questions we ask today. In our own revision we found no omissions
-in the proposed inventory before the owner imagined successful
-development without understanding the software. That question
-revealed the importance of participation itself. See
+in the proposed inventory before the owner explained the importance
+of participation through a case of successful development without
+understanding the software. See
 `design@methodology@forming-a-purpose`. Even a complete inventory
 of features would miss who took part, who understood the result
 and what it cost them.
@@ -296,20 +298,27 @@ that comparison into a separate outcome would obscure when it
 applies. Keep it with the collection and read it when weighing a
 compromise. An individual goal lookup can omit that context.
 
-An independent purpose can also hide in an introduction. We explained
-the two kinds of knowledge together in a table. We could have kept
-the table accurate, offered good methods and provided good documentation
-tools, yet left contributors to work out how to use them together.
-The owner wants each to make the other more useful. We gave that
-outcome its own entry, `goal@methods-and-project-knowledge`, so a
-designer can discover and cite it directly. This commits us to
-offering the combination. It leaves open which parts an adopter
-chooses to use.
+An independent purpose can also hide in an introduction. Ours
+explained two kinds of knowledge in a table and described how
+each helps contributors use the other in the following paragraph.
+The inventory omitted that purpose. A designer reading the goals
+for methods and documentation tools separately could conclude that
+providing both suffices even if they work poorly together. We gave
+the relationship its own entry, `goal@methods-and-project-knowledge`.
+The separate commitments to independently usable tools still apply.
+
+### Who sees what the proposal leaves out?
 
 Small groups of questions let the owner work through each choice.
 After regrouping, the relationships may look different even to the
 people who agreed to every part. Give the owner the chance to judge
 the resulting collection, including its omissions and priorities.
+
+The new text and the latest exchange can agree while both omit
+a standing commitment. A goal rewritten as a principle can even
+retain its words while changing who may revise it. Compare against
+the earlier commitments independently and show the owner what
+would disappear or change authority before asking for a ruling.
 
 ### When to stop
 

@@ -5,6 +5,15 @@ we can still discuss that experience together. The early exchange
 survives in [the first discussion archive](README.md#where-to-recover-the-discussion).
 Use the L numbers on messages. Question numbering started more than once.
 
+## Where we stand
+
+The Foundations discussion through Q1417 has an implementation and
+two independent readings. Give the owner the complete docs/goals.md
+and published Foundations page together. Still open are the reach of
+the new goal for partial adoption and whether to restore the explicit
+mention of questioning earlier choices in that entry. Discuss Audit
+with the owner next. Preserve the recent exchange before integration.
+
 ## Agreed direction · Q1395–1396
 
 On foundations-and-audit we agreed to teach owners and agents how
@@ -23,7 +32,7 @@ owner's words and explain its consequences.
 A trial draft may be incomplete or deliberately extreme. The
 Rootpoint example below informed the published illustration.
 Keep an exploratory reaction distinct from approval of the text
-the project would maintain. Our goals remain unchanged.
+the project would maintain.
 
 ### Distilling intent and testing reach · Q1400–1402
 
@@ -106,6 +115,30 @@ keep generating disputes, revisit the original case and the review
 standard. Judge remaining uncertainty and the decisions it affects
 without requiring a round free of findings.
 
+## Independent review of the proposed Foundations revision
+
+Two Claude reviewers examined changes since fac1c2216 through “Judge
+remaining uncertainty when concluding a foundations discussion” before the repairs
+below. Their reports describe that revision.
+
+- [Instructions](material/foundations-review/instructions-recovery.md)
+  found that a draft and the latest exchange could both omit a standing
+  commitment. Authors now show withdrawals and changes of authority
+  to the owner. Reviewers compare with the earlier goals. Try shorter
+  wording against later rulings too. The catalogue points here for
+  ordinary edits, the reference illustrates the first slug and shared
+  instructions direct readers to source files for context.
+- [Discussion and goals](material/foundations-review/discussion-recovery.md)
+  compared the owner exchange with the result. We corrected the
+  unsupported inference about how the owner realised participation
+  mattered and located the earlier default and ruling more precisely.
+  Q1409 confirmed the combination matters even though the owner had
+  previously accepted a collection without a separate entry. The
+  old explanatory paragraph moved into the goal with changed wording.
+  The two questions above remain for the owner.
+  `issue@orchestration@orchestration-ownership` preserves the deferred
+  question independently of plan retirement.
+
 ## What prompted the work
 
 At L27209 the owner was responding to a proposed classification of
@@ -148,14 +181,15 @@ draft implied. A table applied the criterion to every crate and exposed
 a reversed default. A list of exclusions invited correction.
 
 Read W1 in the 6 November cli-on-top workflow analysis in
-docs/retrospective-reports at the parent of 2295bd4d1. The resulting
-issue considered showing consequences while asking about intent,
+docs/retrospective-reports at the parent of 2295bd4d1. The issue about discovering an intent the owner does
+not hold yet, added in that commit, records the reversed default and considered showing consequences while asking about intent,
 adding an earlier discussion, or letting review bring it out later.
 
 The owner eventually agreed to omit the extra discussion. Component
 goals had gone away, drafts would be thinner and the owner would
 still see the reach of a draft. See the goals-at-the-root milestone
-at the parent of 0701be4dd, especially arguments 61 and 64. In
+at 82b493a51, thread goal-discussion-before-the-draft and arguments
+61 and 64. In
 v0.12.0 the goal-setting skill still showed what a draft required,
 allowed and ruled out, after independent review.
 
@@ -179,8 +213,9 @@ gave exactly the same understanding. Would the owner still want to
 participate? Yes. Q102 explored what understanding should cover,
 and Q226 separated participation from authority and visibility.
 
-This gives us two different things to teach. Someone can develop
-a purpose by imagining what success would feel like. Once a purpose
+The owner used the scenario to explain a realisation. We do not know
+what prompted it. We propose trying that comparison to help someone
+develop a purpose too. Once a purpose
 appears, a comparison can distinguish it from its usual benefits.
 A list of known purposes alone gives little help with the first.
 Neither case establishes that an extra mandatory round would help.
