@@ -603,10 +603,10 @@ fn declarations(
     let generated =
         crate::index::generated_paths(manifest, model.changelog_crates(), inputs.present);
 
-    // **The assembled changelog takes no other generated file's path**: two texts generated at one
-    // path are both written, each over the other, and the comparison of one fails whichever wins,
-    // so no run of `index` clears it, per `design@model@assembled-changelog-location`. A
-    // register index's path is known from the listing, which places the plan anchors, so this is
+    // Keep the assembled changelog away from other generators and reserved legacy
+    // listings. Migration can remove an old listing even though nothing writes it
+    // today. See `design@model@assembled-changelog-location`. The listing
+    // determines the plan anchors and hence the reserved paths, so this is
     // judged here rather than where the table is parsed.
     if let Some(assembled) = model.changelog_crates().assembled(manifest) {
         let index = crate::index::register_index_paths(manifest, inputs.present);

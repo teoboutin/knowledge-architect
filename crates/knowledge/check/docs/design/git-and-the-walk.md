@@ -29,13 +29,14 @@ expected to hold today's text, as
 `design@check@only-check-compares-installed-files` explains. Using them here would pass a commit that the next
 check then refuses.
 
-Three answers still come from outside the staged tree.
+Some answers still come from outside the staged tree.
 
 | Question | Where the answer comes from | What can differ |
 | --- | --- | --- |
 | May this running tool judge the project at all? | The version pin of the manifest on disk | A staged change of the pin is not compared. |
 | Is the missing target of a path citation ignored? | The ignore rules on disk | A staged change to `.gitignore` is not seen. |
 | Are private files and the worker directory ignored? | The ignore rules on disk | The same. |
+| Does a tracked path also match an ignore rule? | Git compares the index with the ignore rules on disk | An unstaged rule can cause a finding or hide one. |
 
 Someone committing part of a change to the ignore rules or the pin should also
 check the commit from a clean checkout.
@@ -96,8 +97,10 @@ the rest. Consider one if equal counts ever hide a difference.
 
 ## Which command checks one particular commit? `subject:check-judges-no-given-commit`
 
-Run `cargo klarch commits <rev>~1..<rev>`. For the first commit of a repository,
-which has no parent, run `cargo klarch commits <rev>`.
+Run `cargo klarch commits` for HEAD. For another revision use
+`cargo klarch commits '<rev>^!'`. Git excludes all parents, including
+both sides of a merge. Subtracting just the first parent would also
+select commits brought in by the merge.
 
 ### The rules come from today's tool
 

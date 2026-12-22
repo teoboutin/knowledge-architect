@@ -9,6 +9,11 @@ checks as the current reason for needing extensions. Could built-in checks
 and manifest customization cover that use while letting projects select
 a locally installed executable independently of their own builds?
 
+The owner would prefer to retire Rust extensions eventually if manifest
+options can meet those needs. This would also let users keep the same
+executable across edits to their workspace. The replacement and the
+decision to retire extensions remain open.
+
 ## Context
 
 Compare the existing Cargo integration with a version-specific installation
