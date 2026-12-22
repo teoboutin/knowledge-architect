@@ -172,3 +172,17 @@ place it under a released heading, and changing today's ignore rules
 can mask a missing path in yesterday's message. The latter corrects
 an assurance in both the design and a source comment. Keep the former
 in view for the release-method discussion.
+
+## Extension boundaries
+
+The [API trials](material/migration/api.md) distinguish a path absent
+from a staged snapshot from a binary file the reader omits. They also
+confirm that a finding raised without a source over a commit tree loses
+its commit. I updated the defect and closed the question about why an
+extension should use the existing snapshot. See
+`design@check@an-extension-reads-a-snapshot`.
+
+The proposed exploration verdict needs the configured model. A common
+call to today's structural checks would catch duplicate principles but
+still accept a missing target. Decide how to ensure configuration when
+implementing that function. No extension mechanism was changed.

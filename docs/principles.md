@@ -109,6 +109,10 @@ A contributor using a different checkout should be able to tell why
 their result differs. Check for incidental dependencies on the working
 directory, local configuration or files outside the selected revision.
 
+**Declared applications**
+
+- Take what varies between projects from the project itself `design@model@nothing-of-a-project-is-compiled-in`
+
 ### Give each answer one authoritative computation `principle@one-computation-per-answer`
 
 From How can tools agree across different projects? `design@knowledge-architect@agreement-across-tools`
@@ -386,6 +390,7 @@ Search relevant excluded sources directly and consider uses nobody declared.
 **Declared applications**
 
 - Why give readers a common model outside the checker? `design@knowledge-architect@model-crate`
+- Represent what the sources establish and preserve gaps `design@model@what-the-model-represents`
 - Divide a declared scope into readable portions `design@query@register-partitions`
   The whole record should be sound before anyone divides it.
 - Find the passages authors marked `design@query@selection-by-tag`

@@ -1,12 +1,13 @@
 ---
-kind: observation
+kind: defect
 ---
-# A finding with no place, raised over a commit's tree by `commits`, may name no commit
+# A finding without a file loses its commit when an extension judges a tree
 
-`commits` names the commit of each finding of a commit's tree by setting the commit of the
-finding's `Source`, and a finding with no `Source` keeps none. An extension's `Custom` built with no
-source, over a commit's tree, would then reach the outcome and the printed text with nothing that
-says which commit it belongs to. No `Source` shape names a commit alone. Read in the code, not run.
+An investigator reproduced this with the public library on Linux.
+Have an extension return `Custom::new(.., None, ..)` from its tree
+check and run `commits` over two commits. Both findings lack the
+commit they concern. The per-commit verdicts identify failing commits
+but cannot tell a reader which finding to repair in each one.
 
 ## Context
 
@@ -23,21 +24,10 @@ repaired the message side: `relabelled` gives such a finding `Source::Message` w
 no region, the whole message. The tree side has no such repair, since `Source::File` needs a path
 and `Source::Message` would say the finding is about the message.
 
-Not established: whether an extension's finding with no source over a commit's tree reaches this
-loop. A test would show it: an extension whose tree check returns `Custom::new(.., None, ..)`,
-run by `commits` over two commits, then the outcome's findings read for their commit.
+## Lead
 
-## Why it matters
-
-A reader of the output of `commits` over a range sees a failing finding it cannot assign to a
-commit, so it cannot tell which commit to repair. The per-commit verdicts still say which commits failed. Where such a finding reaches the
-loop, the code diverges from `design@model@finding-source-is-data`, under which `commits` sets the
-commit of every finding of a commit's tree, an extension's included: the head stands, so the code is
-the defect.
-
-## Possible resolution
-
-The test above, run: where it shows no commit, a `Source` shape that names a commit alone, such as
-a `File` whose path is optional or a variant of its own, which `commits` sets for such a finding,
-and the test then passing; where it shows the finding cannot reach the loop, the reason recorded
-at the loop and the entry closed.
+Keep the commit identity even when no path can be supplied, as
+`design@model@finding-source-is-data` requires for tracing findings.
+Try a source variant for the commit alone. Check both the returned
+findings and their rendered diagnostics, including message findings
+to avoid misattributing a problem with the tree to the message.
