@@ -47,8 +47,22 @@ took up the first item. The rest awaits discussion.
    the others.
 7. **Retrospective**, then the closing pass before this plan retires.
 
-Comment cleanup, Retrospective and the shape of the goal register have
-no issue of their own. Give them a home before retiring this plan. The
+The generic path lookup and an obsolete step in the release instructions
+can be repaired without discussion. The single validity check before
+exploration is agreed and waits for someone to build it. See
+`issue@knowledge@validate-record-for-exploration`.
+
+These have no issue of their own. Give them a home before retiring this
+plan.
+
+- comment cleanup
+- the redesign of Retrospective
+- the shape of the goal register
+- the Git precautions to remove
+- the obsolete step 9 in .knowledge-architect/release.md
+- essential responsibilities missing from Implementation and Planning
+
+The
 two reports on this plan, linked at the end of `plan@plans@native-delegation`,
 list the remaining items and the passages here that describe finished
 work as pending.
