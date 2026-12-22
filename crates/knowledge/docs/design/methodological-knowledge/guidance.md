@@ -249,3 +249,25 @@ admits other explanations, such as competing demands for attention
 or treating illustrative plan details as requirements. Whether giving
 the premise and purpose of a step helps preserve both gains remains
 an open empirical question.
+
+## What can a reader outside this project know? `subject:adopter-context`
+
+An author can supply a missing reason from memory without noticing
+that the published instruction depends on it. A citation that works
+in our checkout may name nothing in an adopting project. Removing the
+citation fixes the visible error while leaving the reader unable to
+decide when the direction applies.
+
+### Read the delivered text with the recipient's materials
+
+What would let this reader recognise the occasion, understand the
+consequence and find the next step? Supply the missing reason where
+they decide, or point to material that reaches them too. For example,
+a new adopter can look for the goals register even before writing a
+goal. They cannot follow a citation to one of our goals.
+
+A source comment can still point a maintainer to our design. Keep it
+out of the delivered page. Check the same boundary for a crate page or
+a changelog that travels without the project record. A mechanical check
+can catch a forbidden citation. Recognising a missing premise requires
+reading the text as the recipient would.

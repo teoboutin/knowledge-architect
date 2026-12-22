@@ -51,7 +51,8 @@ use Implementation and the repository guide.
    ```
 
    Review each reference candidate under `design@model@at-span-candidate-rule`.
-   Shipped instructions must cite no project entry. Allow placeholders such as
+   Shipped instructions must cite no project entry. Check for missing
+   reasons too, as explained in `design@knowledge@adopter-context`. Allow placeholders such as
    `design@<anchor>@<id>` or `goal@<id>`, or paths and register homes every
    conforming project has, such as `register@goal`. Distinguish source comments,
    tests and migration input from delivered instructions.

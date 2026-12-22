@@ -392,6 +392,13 @@ Review judges how much earlier independent scrutiny still applies.
 
 ## Keep responsibility with the main session `subject:session-carries-its-own-work`
 
+### What guidance reaches an adopter?
+
+The old primer recommended keeping implementation with the main session.
+The handbook discusses delegating investigation but gives no corresponding
+direction for implementation. Whether to restore that advice remains open
+in `issue@methodology@cost-of-implementation-delegation`.
+
 ### Dividing the work can cost more than it saves
 
 For a while our methods handed much of the work to agents so that the

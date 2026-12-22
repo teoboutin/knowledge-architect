@@ -166,8 +166,9 @@ rested on a false premise. See
 
 ### Let the claim suggest the check
 
-We used to require a separate session to verify every returned conclusion
-before anyone acted on it. The owner agreed to drop that requirement as
+We used to require one independent check of each returned conclusion
+before acting on it. The main session could do that check itself or
+rely on another reader's verification. The owner agreed to drop that requirement as
 excessively costly and procedural. Repeating sound work gives up much of
 what delegation saves. Look instead at what the decision depends on and
 how the report supports it.

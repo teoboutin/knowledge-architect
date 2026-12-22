@@ -76,7 +76,9 @@ something missing. The people best placed to notice are using another
 project, on a harness version we may never have run.
 
 The reader therefore reports what it did not recognise and ends that header
-with a request to report it as a finding on the checker. The request sits
+with a request to report it in the retrospective. That route can fail
+when no retrospective is planned. The observation can still reach the
+owner or be recorded as an issue. The request sits
 with the diagnostic because that is when somebody has the evidence in front
 of them. The reviewer accounts for what the gap could hide in the present
 review. The report serves the repair of the tool.
