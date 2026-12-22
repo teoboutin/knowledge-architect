@@ -5,7 +5,8 @@
 The common verdict covers ordinary checked citations, paths and
 declared relations, including those in living plans. The [draft
 trials](recording.md#validity-during-design) support keeping outlines
-free and checked item citations available for now.
+free. The owner doubts the value of citations between plans. Keep
+them provisionally and reconsider during planning work.
 
 Both `id` and `anchors` are exploration. Require the same verdict for
 generated interpretations such as collections of principles. Diagnosis
@@ -130,7 +131,23 @@ An adopter could instead use review discussions and commit messages.
   considering a new responsibility. A short design discussion still calls
   for transcript review under today's instructions.
 
+## Closing reviews
+
+The [transcript review](material/migration/finalintent.md) covers the
+owner examination through Q1394. We restored the owner's qualifications
+about mutation testing, cleanup and citations between plans.
+
+The [knowledge review](material/migration/finalrecord.md) identified two
+recovery risks for the future verdict. Regeneration can encounter a
+citation to an old name during a rebase or a link to the missing output
+itself. The implementation issue now includes both trials and the open
+boundary cases. Neither failure was observed with the proposed verdict,
+which is still to be implemented.
+
 ## Verification
+
+See the [plan checkpoint](README.md) for the later branch checks and
+both pairs of discussion archive commits.
 
 All eight merge gates passed on “Recover the adopter perspective and distinguish agreements from current delivery” with disk-backed scratch
 outside the repository and a 5 GiB peak for the gate job. An earlier
@@ -252,7 +269,7 @@ with valid examples such as package names. See
 
 The checker report and refusal rules now live in
 `design-area@check@run-phases`. The phase that produces a finding
-determines what the checker has to withhold. The proposed exploration
+determines what the checker has to withhold. The agreed exploration
 verdict belongs to each model. It can reuse a cached boolean on that
 model. A single run over several commits can build several models.
 The existing checked structure borrows the model and manifest and
@@ -328,7 +345,7 @@ its commit. I updated the defect and closed the question about why an
 extension should use the existing snapshot. See
 `design@check@an-extension-reads-a-snapshot`.
 
-The proposed exploration verdict needs the configured model. A common
+The agreed exploration verdict needs the configured model. A common
 call to today's structural checks would catch duplicate principles but
 still accept a missing target. Decide how to ensure configuration when
 implementing that function. No extension mechanism was changed.

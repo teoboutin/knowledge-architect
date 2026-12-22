@@ -80,6 +80,31 @@ Keep diagnosis available. Check the preconditions of each repair.
 Distinguish a bad request from a failed verdict in the diagnostic even
 when both return 2.
 
+## Boundary trials before implementation
+
+Check path ownership, existence and ignore rules. Try a planned path
+after someone creates the file. Would the prompt to update the plan
+also interrupt exploration during development? Compare a path through
+a forbidden anchor that still reaches the right file with a citation
+missing its backticks that disappears from reverse lookup.
+
+Decide which ordinary Markdown links contribute to the represented
+connections. A checked path and a fragment inside the current document
+make different assertions.
+
+Exercise recovery before changing the generator. These are risks
+inferred from how the current outputs are assembled.
+
+- Replay a commit with an outdated citation after a rename on main.
+  Can the contributor recover an unrelated changelog conflict if the
+  collections must be withheld? Try both manual generation and history
+  replay. See `issue@check@a-generated-index-at-a-rebase-stop-cannot-always-be-regenerated`
+  for a related failure under the earlier checks.
+- Delete a generated collection that a README links to. Try a checked
+  path to that collection too. If the missing output invalidates the
+  input, requiring the verdict before recreating it can prevent repair.
+  Investigate whether checking the prospective tree avoids that cycle.
+
 ## Work on a separate branch
 
 Provide a single Model function establishing fitness for exploration

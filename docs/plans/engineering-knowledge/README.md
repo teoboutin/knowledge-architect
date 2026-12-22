@@ -44,11 +44,11 @@ current status.
   on broken records. See `issue@knowledge@validate-record-for-exploration`.
   Custom register improvements remain due before release. The archive
   below preserves the discussion of both.
-- **Checks.** All eight local gates and all 42 commit checks passed at
-  “Separate open validation choices from gaps and summarise the reviewed
-  migration”. Preserve the two subsequent archive commits when preparing
-  the contribution. Verify the resulting range and the integrated tree.
-  The independent gap review did not finish its extra mutation trials.
+- **Checks.** All eight local gates and the 51-commit range passed at
+  “Keep the engineering plan open and locate both archived exchanges”.
+  Preserve both pairs of archive commits, four commits in total.
+  After integration check both retrieval commands against main. The
+  independent gap review did not finish its extra mutation trials.
 
 ### What the owner and agent examined before integration
 
@@ -87,8 +87,8 @@ Each selection is deliberately absent from the next tree.
 
 ### After integration · what belongs beside a test?
 
-Discuss [sanitising code comments](implementation.md#sanitising-code-comments)
-with the smoke study. The value of keeping verification evidence beside
+The owner considers [sanitising code comments](implementation.md#sanitising-code-comments)
+important. Discuss its scope and timing with the smoke study. The value of keeping verification evidence beside
 code remains open. Do not infer a duty to verify every claim from
 examples of old verification work.
 
