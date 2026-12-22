@@ -652,6 +652,25 @@ on a passing tree confirmed the generic path problem in
 A valid input can still be interpreted inconsistently. Assess that
 loss independently of the move into Model.
 
+#### Validity during design
+
+Q1375–1378 distinguish structural validity, relational validity,
+compliance with project rules and semantic validity. The first two
+govern exploration. Include checked citations in prose and comments
+and checked path references. The scope follows what the model represents,
+even where no current reader uses the connection.
+
+The owner raised the case of a living plan. Mechanical exploration is
+especially useful while investigating and designing. A plan is edited
+at precisely that time. During implementation contributors often know
+enough of the layout to keep working through files and scripts.
+
+Consider a proposal for a subject that has no identity yet, a citation
+to an existing subject that gets renamed and an item another plan uses.
+Which changes actually damage the represented knowledge? See
+`design@model@plan-document-kinds` and `design@model@planned-path-form`.
+Keep the handling of drafts open pending discussion.
+
 #### Leads from recovery
 
 The [historical investigation](material/recording/recovery/answers-history.md)

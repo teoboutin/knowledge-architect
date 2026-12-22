@@ -204,9 +204,9 @@ A missing reliance target escapes these phases. Today even a reference
 written before its target allows an identifier lookup. If identifier
 lookup counts as exploration, the common verdict described in
 `design@knowledge@validity-for-exploration` would catch broken reliance.
-Whether to include this operation and whether a broken ordinary citation
-alone should prevent exploration remain open in
-`issue@knowledge@validate-record-for-exploration`.
+It would also catch a broken ordinary citation, including one in a
+source comment. Whether identifier lookup belongs to exploration
+remains open in `issue@knowledge@validate-record-for-exploration`.
 
 ### A malformed name is one answer among several
 

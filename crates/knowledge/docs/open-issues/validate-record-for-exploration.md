@@ -49,11 +49,14 @@ set of files represented by the model. See
 
 ## Settle the boundary once for all readers
 
-Should a broken ordinary citation, such as a comment naming a renamed
-subject, invalidate the record alongside broken reliance declarations?
-Apply the answer uniformly across exploration. Decide whether `id`
-belongs there or supplies a diagnostic during repair. Losing the ability to check
-a name after writing a forward citation is one cost of including it.
+Include ordinary checked citations in prose and comments and checked
+paths. Try renaming a subject while leaving an old citation in Rust.
+The missing connection matters even if today's commands never follow it.
+
+Decide whether `id` belongs to exploration or supplies a diagnostic
+during repair. Including it could prevent checking a name after writing
+a forward citation. Examine work on a living plan while its author is
+still using exploration to inform the design.
 
 Decide whether `anchors` is exploration or a diagnostic for finding
 missing homes. Today it can identify a missing directory and exit 1.

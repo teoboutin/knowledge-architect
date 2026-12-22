@@ -2,12 +2,12 @@
 
 ## Decisions still open
 
-I would start with the first two questions. They determine which answers
-a contributor can trust during an edit. Neither blocks this migration.
+Q1375–1378 settled that ordinary checked citations and path references
+belong in the common verdict. The [working discussion](recording.md#validity-during-design)
+continues with the case of editing a plan during investigation.
 
 | Question | Evidence and recommendation | Consequence |
 | --- | --- | --- |
-| Should a stale ordinary citation block exploration? | A broken reliance can hide a constraint. A stale mention in a comment can also make an incoming reference list misleading. I favour requiring resolution of recognised citations in the common verdict. The discussion settled the single verdict and declared relations. The breadth of that last term still needs confirmation. | Writing a forward citation before choosing the target identifier could temporarily stop exploration. Repair remains possible through the checker and files. |
 | Which tools are for diagnosis? | I would include `id` in exploration because someone may rely on a claim that a name is free. Keep `anchors` available for diagnosis if it identifies missing homes explicitly. Keep changelog category mistakes outside the verdict while they cannot hide identities or uses. | Determine the scope of readers once. Every exploration operation should then use the same answer for a given model. See `issue@knowledge@validate-record-for-exploration` for contrasting cases. |
 | What should a paged reply expose? | The agreement at Q363–366 puts a continuation or completion indication at the end. Transport trials also lost entire replies, endings or middles. I would keep identities in cursors and test a short opening cue against an ending alone before changing MCP. | A surviving ending can suggest false completeness. Repeating byte counts cannot establish what a reader received. See `design@methodology@bounded-answer`. |
 | What does the old Claude reader still protect? | The legacy fixture uses a modern design layout. Old trees from this project failed before citation resolution. Test the first migrated commit's message and ask about partially migrated adopters before deciding on removal. | Removing the reader could strand a hybrid project. Retaining it alone cannot make historical ranges checkable. See `issue@model@retiring-legacy-records`. |
@@ -344,7 +344,7 @@ maintainer of the selector need to find it.
 
 The current `id` lookup checks structure and accepts a missing reliance
 target. Its classification under the future verdict is proposed above.
-A broken ordinary citation alone is a separate choice. See the
+The scope now includes ordinary checked citations. See the
 [review of that distinction](material/migration/auditquery.md).
 
 The existing audit function has only test callers. Before building

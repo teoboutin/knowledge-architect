@@ -80,6 +80,16 @@ disappear from an apparently complete list of references. Apply
 the same requirement before dividing a selection among investigators.
 Direct the caller to the checker for repairs when this fails.
 
+Judge the integrity of what the model represents even when no current
+command uses a particular connection. Otherwise adding a reader could
+expose records that had silently lost information for years.
+
+Include every recognised checked citation. A comparison in prose or a
+Rust comment can be the only lead from an implementation to the subject
+that explains it. Renaming that subject can break the lead even though
+the author declared no reliance. Check path references too, according
+to what their form asserts about the target.
+
 Use one Model function to decide whether the project's documentation
 is fit for exploration. Give it the whole record, independently of
 the operation or selection the caller has in mind. Every exploration
@@ -125,6 +135,7 @@ readers still differ in what they establish before answering.
 | --- | --- | --- |
 | Structural | Could we read the required inputs and identify each part unambiguously? | The model checks the declared scope, organisation and identities. |
 | Relational | Do the declared relations resolve to permitted targets with the intended cardinality? | The model resolves them across the project. |
+| Compliance with project rules | Does the intelligible record satisfy additional requirements, such as keeping generated copies current? | Check and project extensions enforce those policies. |
 | Semantic | Does the evidence support the explanation and the dependence it claims? | Contributors and reviewers examine the grounds and their application. |
 
 A reference to a nonexistent subject prevents interpreting the relation.
@@ -144,6 +155,13 @@ the relation means specifying its validity once. A successful narrow
 lookup then carries the same assurance about the record as a project-wide
 inventory. We expect contributors to restore a passing record before committing. For the brief period of
 repair, checker diagnostics and ordinary file tools suffice.
+
+The owner expects mechanical exploration to be particularly valuable
+during investigation and design, before substantial edits. Once a
+contributor knows the layout, direct reading and scripted searches
+remain useful throughout editing. A living plan can change during
+investigation itself, so consider that case when deciding what a draft
+must declare.
 
 The scope still matters. An intentionally excluded file contributes
 no citations. A valid record can omit a dependence entirely. Even a
