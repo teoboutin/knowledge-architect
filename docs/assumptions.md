@@ -100,7 +100,7 @@ to give a newcomer, what a plan must explain and what to preserve
 after the work. An earlier exchange can still help investigate how
 a commitment came about.
 
-## `design-area@knowledge@methodological-knowledge`
+## `design-area@knowledge@methodological-knowledge/guidance`
 
 ### The main agent can exercise independent engineering judgement `assumption@independent-engineering-judgement`
 

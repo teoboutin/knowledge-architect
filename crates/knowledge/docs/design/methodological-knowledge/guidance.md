@@ -1,0 +1,251 @@
+# Designing guidance
+
+## What relationships will a reader infer from the presentation? `subject:presentation-and-meaning`
+
+A reader can reasonably treat the opening of a paragraph as the condition
+for everything that follows. In our authoring method a paragraph opened
+with directions for resolving a conflict with the owner. It then told
+authors what to supply to a reviewer. Someone with no conflict to resolve
+could easily skip the review directions. The owner found it difficult to
+identify what the paragraph asked them to do. We do not know how often
+agents would misread it.
+
+### When do instructions belong together?
+
+Ask when a reader would use each direction. If one applies on its own,
+give that reader a way to find it without first recognising the other
+occasion. Separate bullets can suffice. A change of actor or activity can
+justify moving the passage to another method.
+
+Try the opposite question too. Which pieces must someone combine to make
+one decision? A distant exception can arrive too late. In the case of
+discarding a worker checkout the opportunity to recover its contents
+can be gone before the reader reaches the qualification.
+
+Short sentences can still imply a connection that was never intended.
+Conversely, splitting a causal argument into a list can leave the reader
+to infer why one event follows another. Use the relationship a reader
+needs to recover to choose the form. This applies to reports and owner
+discussions as well as standing instructions.
+
+### What claims does a form invite?
+
+The owner recalls contributors giving goals a retirement condition
+because a table asked when each kind of knowledge leaves the record.
+For issues and plans that question helped explain a real transition.
+“When the goal is achieved” would have withdrawn commitments just as
+the project began meeting them.
+
+A blank cell can suggest that a rule exists and the writer should
+supply it. Teach authors to try a question on the least natural case.
+For finding knowledge, asking when to reconsider it gives readers a
+reason to return even to a goal the project already meets. Keep the
+specific conditions for closing issues with issue guidance.
+
+### What can we afford to shorten?
+
+Extra procedure and explanation have different costs. Removing an
+unnecessary step can also remove the exceptions and coordination that
+made it workable. Cutting the example that explains the remaining
+choice can force every reader to work it out again. Test shortening
+against what the reader will still recognise, distinguish and be able
+to do. A useful comparison can justify a longer passage even when a
+short summary contains every conclusion.
+
+A delivery limit matters when it prevents readers from receiving
+something they need. Check the actual route and the material available
+through it. A presumed capacity of one harness makes a poor target for
+writing guidance that must work in many settings.
+
+## What makes guidance worth providing? `subject:value-of-guidance`
+
+Information about an upstream issue can become obsolete without a
+single change here. Why should every session read about it? Asking
+what an agent would do differently can expose a genuine problem with
+putting that information in the project introduction.
+
+### Which choice are we making?
+
+| Question | Unit of judgement | What the upstream example leaves open |
+| --- | --- | --- |
+| Need | A situation someone faces or an opportunity to improve their work | A maintainer may need to know why a workaround exists. |
+| Contribution | What a passage adds in its reading context | A report that someone filed an issue may add little. Knowing which behaviour makes the workaround necessary can prevent an unsafe removal. |
+| Delivery | The route by which a particular reader encounters it | A design account accessible from the workaround could serve that maintainer without occupying every session. |
+
+A project map can save each contributor the same investigation even
+if everyone would eventually find the correct file. A worked example
+can give someone the confidence to recognise an exception. Readers who
+can choose a technique have particular reason to understand why it
+works. They may need to decide when to decline it.
+
+### How can a rule meant to limit procedure encourage more of it?
+
+Read the need test used by the agent-configuration skill with
+`git show v0.12.0:crates/agent-skills/fragments/admission-need-test.md`.
+It asked what act would change without each sentence or clause.
+A duty supplies a ready answer. An optional technique may leave a
+competent reader free to do exactly what they would have done anyway.
+Turning the technique into a duty makes its inclusion easier to defend
+while increasing the burden on every future reader.
+
+The owner also identified a pressure on the form of the test itself.
+How would an author justify offering these questions as optional help
+if they had to name an action that would change? A compulsory test with
+a specified outcome would readily satisfy its own criterion. That is
+one reason to teach a way to think through a choice and leave room for
+different conclusions.
+
+There are limits to this explanation. A different choice in one
+situation could justify an optional technique. The standard expressly
+admitted examples of application, definitions in use and reasons
+explaining a mechanism. But it discounted introductory sentences
+where the following material already carried every action. The commit
+message at 97b133860 reports deleting such a sentence because it
+changed no act. This establishes that the criterion affected editing.
+It tells us neither whether that deletion harmed a reader nor how often
+the standard led authors to impose duties. See
+`design@knowledge@presentation-and-meaning` for the risk to meaning.
+
+### How can offering advice come to narrow the reader's choices?
+
+Three pressures can reinforce one another. Each addresses a real
+problem in isolation.
+
+| Problem | Response in the v0.12.0 workflow | Pressure on the author |
+| --- | --- | --- |
+| A reader might disregard an instruction as a matter of judgement. | The primer's “Room to judge” explicitly left judgement where the text was silent. | Writing down a suggestion could make it look binding. Leaving it out deprives readers of help with the choice. |
+| Material accumulates without helping anyone. | Ask what action would change without each statement. | A compulsory step is particularly easy to justify. |
+| A reviewer might read a duty differently from the contributor. | Repair a confirmed pair of readings even where both actions would be acceptable. | Prescribing one action can settle the disagreement at the expense of a useful choice. |
+
+Together these pressures can make it easier to prescribe a technique
+than to teach someone when to choose it. They do not establish why any
+particular instruction became compulsory. In particular, repairing
+ambiguity can also restore freedom by making clear that a technique is
+optional. The distinction between responsibilities, guidance and
+capabilities in `design@methodology@configured-workflow` lets authors
+help with a choice while keeping it open.
+
+### How much justification does a change deserve?
+
+The owner reported seeing a mutation applied to Cargo.toml and
+questioned its purpose. The general concern is that requiring a mutation
+for each edit can encourage people to invent claims to test. Each step
+can have a clear purpose even when the procedure wastes effort. This
+mechanism does not establish why a contributor chose that mutation.
+
+The stronger the restrictions on judgement and the greater the recurring
+burden, the stronger the case for imposing them needs to be.
+See `design@knowledge@experience-into-guidance` for the risk of
+generalising from one use.
+
+### Which cost would the proposed edit reduce?
+
+An author looking for a shorter handbook can accidentally make the
+work more expensive. A single sentence can require every contributor
+to repeat an investigation. Removing a few words can make a precaution
+for a rare case look mandatory on every occasion.
+
+Separate four questions in Author. Which knowledge is worth keeping?
+What does following the advice cost? Who needs to receive it and when?
+How economically can we express it? Preserving a worked example and
+delivering it selectively can help with all four. That depends on a
+reader recognising the need for it before making the choice.
+
+Try shortening last because the editor knows the omitted context.
+Someone reading the result may never realise a condition is missing.
+Test the new version on its own and compare what the reader believes
+they owe. See `design@knowledge@presentation-and-meaning`.
+
+## How can a method be precise while leaving room for judgement? `subject:precision-and-discretion`
+
+A method can keep implementation aligned with the agreed design yet
+give little help when a discovery undermines that design. The owner
+reported both strengths and difficulties of this kind in the earlier
+workflow. See the owner reports in
+`grounding@methodology@intake-reliability`. The two
+concerns can arise in the same piece of work. Imagine an optimisation
+that preserves an existing defect precisely because the plan called
+for equivalence.
+
+### Two independent choices for the author
+
+Precision concerns how clearly readers can tell what the instruction
+means. Discretion concerns the range of choices entrusted to them.
+Restricting that range does not guarantee clarity. Removing detail
+can leave the same duty in force while taking away the knowledge needed
+to fulfil it.
+
+This distinction applies both to deciding when a responsibility arises
+and to choosing a technique once it does. An instruction can specify
+exact occasions or entrust the assessment of risk to a contributor.
+Either can leave the technique open. The discussion of breadth and
+ambiguity in `grounding@methodology@stable-goals` makes
+a related distinction for goals. A clear commitment can admit several
+designs.
+
+| | Technique prescribed | Technique left to the reader |
+| --- | --- | --- |
+| Unclear | Require an independent calculation without saying what it must be independent of. | Tell the reader to choose an appropriate check without explaining the risk. |
+| Precise | Require a calculation from measured inputs without using the intermediate value under examination. | Identify the suspect intermediate value. Explain which checks share its failure modes and let the reader choose how to obtain independent evidence. |
+
+A precise explanation can expand the reader's practical options.
+A contributor who knows only how to compare with the current output
+may gain a way to reason from a small case with a known answer.
+Teaching that technique need not require it on every change.
+Conversely a shared interface or an owner's need to understand an
+algorithm may make a particular action important in its own right.
+See `design@knowledge@value-of-guidance` for why the ease of specifying
+an action is weak grounds for requiring it.
+
+### What survives a surprise?
+
+Readers need to distinguish three things that can coexist even in a
+thorough design.
+
+| Status | What future work needs to recover |
+| --- | --- |
+| Settled | The purpose and commitments to preserve, including the conditions on which they depend |
+| Entrusted to judgement | Which choices remain open to the contributor and what consequences should inform them |
+| Unresolved | What is unknown, which work depends on it and how to obtain the missing fact or decision |
+
+A review can reveal that an old result used as a test oracle is wrong.
+Correctness still matters. Another oracle may be available. The project
+may also owe users a way to reproduce the earlier result. Authority to
+choose a test settles nothing about that commitment.
+
+### The main agent can exercise independent engineering judgement `assumption:independent-engineering-judgement`
+
+We rely on the main agent to sustain complex work, follow instructions,
+investigate unfamiliar subjects and weigh competing designs. In particular,
+it can recognize when an instruction leaves a choice open, seek the facts
+that distinguish the alternatives and explain what remains uncertain.
+
+It can delegate narrower tasks to less capable agents and judge whether
+their findings warrant reliance. For example, it can check a reviewer's
+claim against the code and decide whether the proposed repair fits the
+project's actual operating conditions.
+
+These capabilities let us leave room for judgement in the methods we
+provide. If agents otherwise suited to the work repeatedly miss clear
+instructions or accept unsupported findings, revisit what the methods
+leave to them and how we divide work between agents and tools.
+
+### How would we know whether the balance improved?
+
+When a worker lacks the context or ability to make a particular
+choice, the main session can settle it before dispatch. A list of compulsory
+steps can save effort under stable conditions. It can also hide the
+premise that would tell a reader when to stop following a step.
+
+Look for both effects in real work. When a reviewer uncovers a defect,
+can the contributor revise the affected approach and preserve the
+remaining commitments? Across several days of work, does design still
+cover the behaviour that matters to users and does implementation
+still follow the choices the owner understood and endorsed?
+
+Greater adaptability at the expense of that coverage or alignment
+would lose a reason to use the workflow. The owner's experience also
+admits other explanations, such as competing demands for attention
+or treating illustrative plan details as requirements. Whether giving
+the premise and purpose of a step helps preserve both gains remains
+an open empirical question.

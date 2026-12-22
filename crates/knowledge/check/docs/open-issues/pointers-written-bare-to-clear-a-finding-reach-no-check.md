@@ -6,7 +6,7 @@ kind: question
 The examples below concern the old installation. References in excerpts are paraphrased.
 For exact wording see this filename in the former agent-skills issue register before migration.
 
-`design@knowledge-architect@plain-text-is-no-repair` refuses plain text as the repair of a finding. Its
+`design@knowledge@plain-text-is-no-repair` refuses plain text as the repair of a finding. Its
 tripwire fired at its second instance, so the decision is reopened, with a mechanical check for
 plain-text pointers among the candidates. Ten instances are known, and the re-entry point has
 been met seven times with no discussion. Of the first three, the finding on a reference-shaped token outside backticks, `design@check@reference-shape-outside-span`, reports the
@@ -54,7 +54,7 @@ anchored at this repository's root names this repository's directory only. The i
 the same directory and docs/audit-reports/ in plain text too, in the primer's knowledge table and
 closing paragraph, the intake skill and the design-record auditor's definition; it cannot cite this
 entry, per decision “shipped-text-cites-no-entry”, and a mention of a directory the reader
-is not asked to follow is outside `design@knowledge-architect@plain-text-is-no-repair`. Two more sites:
+is not asked to follow is outside `design@knowledge@plain-text-is-no-repair`. Two more sites:
 decision “committed-audit-report” writes the audit directory as a span with a
 placeholder, which the checker reads as no reference, and this repository's own intake skill,
 skill “klarch-retrospective-intake”, names the analyses' directory bare in its description, and
@@ -138,6 +138,6 @@ of twenty files, whose checked form already existed, while the fourth met a form
 ## Possible resolution
 
 A design discussion under skill “knowledge-architect-design” that keeps
-`design@knowledge-architect@plain-text-is-no-repair` with its reasons, or changes it: at least, whether a
+`design@knowledge@plain-text-is-no-repair` with its reasons, or changes it: at least, whether a
 check reports a path-shaped or a skill-name-shaped token outside backticks, beside class A, with a
 census of its false positives over this tree and thaum's.

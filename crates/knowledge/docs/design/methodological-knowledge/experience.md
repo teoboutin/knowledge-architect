@@ -1,0 +1,159 @@
+# Learning from experience
+
+## How project experience can teach a way of working `subject:experience-into-guidance`
+
+A principle can serve two purposes. It records something a particular
+project has learnt, and it helps a contributor decide how to act in a
+new situation. Someone trying to apply it needs to recognise the
+occasion and understand enough of the reason to judge an exception.
+Someone questioning it may need the original problem, evidence and
+alternatives.
+
+### How far does the lesson travel?
+
+| What we have | What to establish before taking it further |
+| --- | --- |
+| An observation in one piece of work | What happened, under what conditions and which explanations remain plausible? |
+| An explanation of an engineering problem | Which part of the reasoning would change another choice? Where would it mislead? |
+| A principle guiding work here | What would a contributor need to recognise and do, and why? |
+| A candidate for a shared method or reference | Which premises hold in other projects and which parts require local knowledge? |
+
+These are possible uses of experience. A useful explanation may never
+warrant a general recommendation. Seeing the same choice repeatedly
+can suggest a question without establishing why anyone should repeat it.
+
+### What is left when we retire the activity?
+
+A prescribed form creates opportunities for mistakes that disappear
+when we remove the form. It can also reveal which help a reader needs
+when making repeated judgements. Losing the observation along with
+the instructions makes the next author start from intuition again.
+
+For example, searchers filled a relation field even when the grade
+they had chosen admitted no relation. Others supplied free text where
+a prescribed value was needed. See the report form incidents in
+`grounding@methodology@record-search-coverage`. A free-form
+investigation has no relation field to repair. Someone proposing
+structured answers can still ask whether readers will recognise
+the available choices at each use. Showing the choices locally may
+help. Combining the two fields into a single choice can eliminate
+invalid combinations altogether. Letting authors check their own
+answers can save a round trip while still leaving them to do costly
+mechanical repairs.
+
+Ask what a repair would decide. Dropping an inapplicable field can
+be mechanical. Choosing which obligation a finding should trigger
+can change the investigator's judgement. Give that question back
+to the person responsible for the judgement. The incidents leave
+open which help would work best in a new setting.
+
+### When a useful technique turns into a burden
+
+An author can mistake success in one situation for a reason to require
+the technique everywhere. Subsequent exceptions can make it hard to
+recognise where the original technique helped. Try another way to
+achieve the purpose and a case outside the original circumstances.
+Preserve what makes the method useful and explain how to choose it.
+
+A project extending the handbook faces this choice too. Teach its
+authors to try the instruction from the intended reader's position.
+Can someone recognise the occasion, find a way to act and interpret
+the result? For a command, that can mean showing how to invoke it
+and what its answer establishes. For a design choice, readers need
+a way to generate alternatives and see what would favour one.
+Demanding a single prescribed action would rule out useful guidance
+for that second reader.
+
+## Can our own use reveal what the handbook fails to teach? `subject:learning-from-our-own-use`
+
+We develop knowledge-architect using the methodology we ship. A
+contributor here can receive the same advice twice, once in the
+handbook and once as a local design principle. That costs attention
+even when the two agree. Where the handbook leaves something out,
+the local passage can supply exactly what was missing. A good result
+here can then hide a difficulty every adopter would face.
+
+For example, our investigation method tells readers to test a
+consequential premise. Our local guidance also distinguishes establishing
+a fact, checking whether an earlier result still applies and obtaining
+independent scrutiny. Those distinctions can change how much work a
+reader repeats. A contributor who learnt them locally cannot tell us
+whether the investigation method alone made that choice clear.
+
+| What we are deciding | Where the answer belongs |
+| --- | --- |
+| What problem do adopters face, why does it arise and how should the product address it? | A design subject explaining the response and its limits |
+| What should a contributor recognise and do when that problem arises? | The shared instructions readers encounter on that occasion |
+| What further judgement must someone exercise when developing knowledge-architect? | A local principle if that judgement recurs across choices here |
+
+### Distinguish local guidance from what our shared methods should teach `principle:additional-local-choice`
+
+Imagine a contributor who follows our shipped methodology perfectly.
+What further guidance would change how they design knowledge-architect?
+Preserve that reasoning locally. If the difficulty would face an adopter
+using the method, examine whether the shared instructions should address
+it.
+
+We develop the very methodology we use. We can repair a gap for every
+adopter, and our own use helps us discover where a repair is needed.
+If a local reminder supplies a missing instruction, success here can
+give us false confidence about what an adopter receives.
+
+Apply the shared instructions here with their full force. When moving
+guidance, check who will encounter it, when, what they will understand
+they must do and where judgement remains. A recommendation hidden in
+an optional reference can lose the effect of a principle everyone read.
+Keep the reason for requiring something clear without turning every
+useful technique into a requirement.
+
+### What can be lost when guidance moves?
+
+Compare what a reader would do before and after the move. Even a
+verbatim copy can change the effect of an instruction.
+
+| Dimension | What to try |
+| --- | --- |
+| Discovery | Start with the problem in the reader's words. Would they know where to look? |
+| Timing | Follow an actual task. Has the relevant choice already been made by the time the reader gets the guidance? |
+| Authority | Try a different technique. Can the reader tell which responsibilities still bind and which advice they can set aside? |
+| Applicability | Compare a case inside the intended scope with a nearby case outside it. Can the reader tell them apart? |
+| Understanding | Change a premise. Does the reader know enough of the reason to adapt their response? |
+
+For instance, a reviewer may read a role brief without ever consulting
+the method that dispatched them. Moving a responsibility into that
+method can leave the person doing the work unaware of it. If the
+responsibility itself deserves reconsideration, decide that explicitly
+and explain why. Moving the words alone should not settle the question.
+
+### A clear instruction can quietly change who decides
+
+An instruction allowed contributors to fix unrelated mistakes when
+the diff established the correction and no behaviour, decision or
+test outcome changed. A shorter account kept only the test of whether
+the diff showed the fix was right. A behaviour change can pass that
+test. Review caught the wider permission. The incident establishes
+the difference between the texts. We have no evidence that anyone
+used the extra discretion.
+
+Reading the replacement alone can establish that it is intelligible
+while missing a transfer of authority. Compare the same action under
+both editions, then try the other side of the original boundary.
+Losing an exception can also take discretion away. Give authors and
+independent reviewers both questions. Whether the old limit still
+serves the project is a separate design choice.
+
+### When both uses survive
+
+A reviewer needs to distinguish an actual defect from a challenge to
+the criterion used to judge it. Teach that distinction to reviewers.
+A contributor designing our review tools faces a further choice. Can
+the tool present a reviewer's challenge without treating it as a failed
+check? That question can recur in report formats, aggregation and
+automated decisions about readiness. Preserve the reasoning behind
+those product choices where their designers can find it.
+
+Our own work can expose shortcomings in the shared method. When
+judging what that experience establishes, account for local additions,
+our familiarity with the implementation and help from the owner.
+Removing duplicate instructions eliminates one source of confusion.
+It cannot make us representative of every adopting project.
