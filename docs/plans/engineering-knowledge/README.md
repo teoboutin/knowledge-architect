@@ -51,7 +51,8 @@ now covers the consequences of correcting a shared premise and
 the lookup of declared applications. The [checker promise](recording.md#what-a-passing-check-establishes)
 and the [trial on agreed design](recording.md#can-an-agreed-design-precede-implementation-open-after-q1331)
 have led to [the implementation gap assignment](implementation-gaps.md).
-Continue with methodological knowledge. Follow
+See the [proposed recovery method](migration-method.md) for the smoke study,
+remaining migration and report. Continue with methodological knowledge. Follow
 the consequences into Methodology, Model, Check and Query. Reconsider
 the divisions as we recover the problems behind each choice.
 
