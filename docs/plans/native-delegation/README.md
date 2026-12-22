@@ -11,8 +11,9 @@ agreed, proposed or open. No code or guidance has changed yet.
 
 ## Where we are
 
-The direction is settled. The next step is to design the generated
-definitions and try them on both harnesses before removing anything.
+The direction is settled. The plan goes through independent review
+before anyone implements it. Then come the generated definitions and
+a trial on both harnesses. Nothing is removed before that trial succeeds.
 
 | Subject | Status |
 | --- | --- |
@@ -20,12 +21,13 @@ definitions and try them on both harnesses before removing anything.
 | [Two goals to remove](#two-goals-to-remove) | Agreed |
 | [How reviewers start](#how-reviewers-start) | Agreed as a principle, wording to discuss |
 | [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, design open |
+| [The reviewers](#the-reviewers) | All kept. Names and conditions for use proposed. |
 | [Short replies and full reports](#short-replies-and-full-reports) | Agreed, wording to discuss |
 | [Transcript tools](#transcript-tools) | Agreed, interface open |
 | [Record queries through MCP](#record-queries-through-mcp) | Favoured by the owner, separate design |
 
-Questions Q1448 to Q1454 come from the Claude Code session of 22
-December 2026 that opened this plan. Lower numbers belong to the
+Questions from Q1448 on come from the Claude Code session of 22
+December 2026 that opened this plan, c751a0e2 in `klarch transcript list`. Lower numbers belong to the
 conversation behind `plan@plans@engineering-knowledge`.
 
 ## Why the reasons for our own manager no longer hold
@@ -129,8 +131,14 @@ can still reveal the expected answer to a reader judging a design afresh.
 | Claude Code 2.1.354 | Its definition, AGENTS.md, the brief and sometimes the owner's messages. A fork sees everything. | Never review from a fork. |
 | Codex 0.179.0 | The whole parent conversation | `fork_turns: none` on each launch. A definition cannot set it. |
 
-Proposed safeguard: each review role asks the reviewer to stop and say
-so if they can see the implementer's conversation.
+**A reviewer who can see the implementer's conversation at the start
+stops and says so** (Q1457). Each review role carries this instruction.
+The transcript reviewer reads that conversation as assigned evidence.
+For them the test is whether they started as a fork of it.
+
+Reviewers can still consult transcripts, plans and history while they
+investigate. `design@methodology@independent-judgement` explains why
+closing those routes would give false confidence.
 
 ## Generated definitions
 
@@ -175,24 +183,32 @@ and the difference between documentation and local probes.
   each role. The parts specific to a role take 3 to 12 KB.
 - Set no tool or permission limits. The owner prefers agents with every
   permission and would sandbox from outside the harness.
-- Tell agents to report a missing tool or unreachable evidence. An agent
-  without shell access has investigated poorly and reported nothing amiss.
+- Tell agents to report a missing tool or unreachable evidence. The owner
+  has seen agents without the access they needed investigate poorly and
+  report nothing amiss.
+- Publish one text for every route. .knowledge-architect/handbook/roles/
+  holds the same slim role that the definitions carry. A reader on another
+  harness combines it with AGENTS.md (Q1455).
+- Prefix the names and make them clearer (Q1456). See [the reviewers](#the-reviewers).
 
 ### To design
 
-- **The published role.** Should .knowledge-architect/handbook/roles/
-  hold the same slim text? A reader on another harness would then combine
-  it with AGENTS.md. Proposed: yes, one text for every route.
-- **Names.** `cold` and `general` could collide with other agents. Choose
-  a prefix.
 - **Descriptions.** A main session chooses an agent by its description.
-  Ours were written for a catalogue.
-- **Ownership.** Decide how generation, checks and removal of obsolete
-  files treat these two directories, which also hold a project's own agents.
-- **Project roles.** Adopters can add roles. They need definitions too.
+  Ours were written for a catalogue. Start from [the conditions for use](#when-to-use-each-one).
+- **Ownership.** These directories also hold a project's own agents. In
+  v0.12.0 the prefix alone decided ownership. The install deleted every
+  file under it that the version did not ship and touched nothing else.
+  Proposed: return to that rule. It also clears the old agents out of a
+  project that upgrades. The argument is in crates/check/docs/design/agent-configuration.md
+  at that tag, under `owned-namespace-check`.
+- **Project roles.** Adopters can add roles. They need definitions too,
+  under a prefix of their own. Thaum has `thaum-rules-reviewer`. Decide who
+  removes one when the project retires it, since our prefix does not cover it.
 - **Branches that change a role.** Claude would review them with the
-  edition from its starting directory. Say so in the review method, or
-  start the session in the worktree.
+  edition from its starting directory. Under v0.12 the dispatcher usually
+  asked the reviewer to read the branch's edition first, as the owner
+  recalled at Q551. Decide whether to keep that or start the session in
+  the worktree.
 - **Working conditions.** Move them from Rust into the text. Check each
   one still applies when the harness owns the agent.
 
@@ -207,6 +223,94 @@ Ask before launching. The runs are paid.
    custom agent there.
 3. Does a reviewer that can see the implementer's conversation stop?
 4. Does the agent write its full report and return a short reply?
+
+## The reviewers
+
+### Keep every role
+
+The owner considers all of them valuable and asks that nobody change
+them on a whim (Q1458). Their existence and independence were discussed
+at length. Read `design@methodology@review-axes` and
+`design@methodology@independent-judgement` before proposing a change.
+
+- Slimming removes the shared project introduction that AGENTS.md supplies.
+  It leaves the guidance shared by reviewers and each role's techniques alone.
+- A merge may prove useful. Propose one to the owner with evidence from
+  real reviews. Show what each reader found and which question the merged
+  role would stop asking.
+- Few reviews have used the specialists so far. They are recent, and the
+  guidance on when to use each is imprecise. Low use says nothing against them.
+
+### Names
+
+v0.12.0 named its agents `knowledge-architect-<subject>-reviewer`. Return
+to that. These names are proposed.
+
+| Current role | Name after `knowledge-architect-` | Nearest agent in v0.12.0 |
+| --- | --- | --- |
+| general | `general-reviewer` | None |
+| fitness | `fitness-for-purpose-reviewer` | `design-conformance-reviewer` |
+| correctness | `correctness-reviewer` | `adversarial-reviewer`, `code-claims-reviewer` |
+| architecture | `architecture-reviewer` | `code-shape-reviewer` |
+| knowledge | `project-record-reviewer` | `decision-record-reviewer`, `routing-reviewer` |
+| instructions | `agent-instructions-reviewer` | `agent-text-reviewer` |
+| cold | `cold-reader-reviewer` | `cold-implementer-reviewer` |
+| specification | `spec-first-reviewer` | Same name |
+| transcript | `transcript-reviewer` | Same name |
+| foundations | `foundations-reviewer` | `goal-reviewer` |
+| searcher | `investigator` | `record-searcher` |
+
+“Nearest” indicates a related question. Most current roles ask something
+wider, so the old text is no substitute.
+
+### When to use each one
+
+The owner finds the present requirements for review too light after the
+recent refactors. The review method gives each perspective a central
+question. It rarely says what in a contribution should make someone
+choose it. The review skill in v0.12.0 stated a condition beside each
+reviewer, and a main session could check the condition against its diff.
+
+Bring back conditions a dispatcher can observe. This is a first draft.
+
+| Reviewer | Use when | What the others would miss |
+| --- | --- | --- |
+| `correctness-reviewer` | The contribution changes how code, tests or automation behave | A fault that the author's own tests share |
+| `architecture-reviewer` | It adds or moves a responsibility, an interface or a representation others will build on | A design that works today and is costly to change |
+| `fitness-for-purpose-reviewer` | A proposal or a feature settles what users or contributors can do | A sound solution to the wrong need, or one that breaks an existing commitment |
+| `project-record-reviewer` | It adds, moves, rewrites or removes a goal, design, grounding or issue | A conclusion elsewhere that no longer holds |
+| `agent-instructions-reviewer` | It changes text an agent receives as instructions | A reader who cannot act on what actually reaches them |
+| `cold-reader-reviewer` | Someone will act on a plan or guide without having seen the discussion | A premise that only the participants know |
+| `transcript-reviewer` | A design discussion with the owner concludes, or autonomous work ends with an account to the owner | A decision, condition or discovery lost on the way |
+| `spec-first-reviewer` | The project claims to follow an external specification and the change touches how | An interpretation that code and author share |
+| `foundations-reviewer` | It adds, changes or removes a goal, principle or operating assumption | A conflict between commitments that each look sound |
+| `general-reviewer` | One reader can hold a small contribution and its consequences in mind | Nothing in particular. It saves dispatching several readers. |
+
+### How binding should the conditions be?
+
+This needs the owner. Their statements pull in two directions.
+
+- At Q532 they found it important to offer illustrative arrangements
+  and leave the number and distribution of reviewers to the session.
+- At Q1104 they called enforcing review at specific times a bad idea. It
+  had encouraged splitting work into parts only to have them reviewed.
+- They now find the requirements too light. They also think it is usually
+  good to avoid asking one reviewer to cover every role.
+
+Proposed (Q1459)
+
+- When a condition holds, that perspective is owed before integration.
+  Tell the owner which one was skipped and why.
+- The session keeps the choice of timing, scope and number of readers. An
+  earlier reading counts while its conclusions still hold.
+- One agent takes one role. The general reviewer is the only one that
+  combines questions, and only for a small contribution. It never replaces
+  the transcript, cold or spec-first reviewer, whose starting information
+  has to differ.
+
+The cost is more reviews for ordinary contributions. A change to a method
+could owe three or four. Try the table on a few recent contributions and
+count before adopting it.
 
 ## Short replies and full reports
 
@@ -228,7 +332,8 @@ Proposed text for every role
 
 Points to settle
 
-- The dispatcher has to name a separate directory for each agent. Put
+- The dispatcher has to name a separate directory for each agent.
+  `cargo klarch worktree take` already prints one beside each slot. Put
   this in the review and investigation methods. Say what the agent does
   when none is named.
 - Scratch directories disappear. Tell the main session to collect the
@@ -275,13 +380,15 @@ query before the next release.
 
 Keep a working route to an independent review at every step.
 
-1. Settle the questions under [To design](#to-design). Record the
-   principle and remove the two goals.
+1. Have this plan reviewed independently and resolve the findings.
+   Settle the questions under [To design](#to-design) and how binding the
+   conditions for review are. Record the principle and remove the two goals.
 2. Slim the roles, add the working and reporting conditions and generate
    the definitions.
 3. Run the trial on both harnesses. Return to the design if it fails.
 4. Move transcript export and repair discovery of tool calls.
 5. Rewrite the guidance that names managed operations or the journal.
+   Add the reviewers and their conditions to the review method.
    The [inventory](material/inventory.md) lists the passages.
 6. Remove the crates, their commands, tests and records. Revisit each
    issue about them. Some describe native agents and still matter.
