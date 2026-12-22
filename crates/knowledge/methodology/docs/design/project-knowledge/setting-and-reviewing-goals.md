@@ -1,5 +1,51 @@
 # Setting and reviewing goals
 
+## How can a discussion help an owner form a purpose? `subject:forming-a-purpose`
+
+Asking what the owner wants presumes they already know. An owner
+can describe a difficulty in detail and still have no view on what
+the project should promise to do about it. A draft based on existing
+software can quietly give today's solution the authority of a goal.
+
+### What changes when someone sees a consequence?
+
+In a November retrospective the owner reported forming an intention
+while examining what a proposed rule would mean for each crate.
+Applying it across the project exposed a default that ran the wrong
+way. See the cli-on-top analysis of 6 November, W1, in the parent
+of 2295bd4d1. The project set aside an extra discussion before drafting
+when component goals disappeared. A short draft could itself show
+the consequences. See the goals-at-the-root milestone at 82b493a51,
+arguments 61 and 64.
+
+The same difficulty can arise for the whole project. After finding
+nothing missing in our proposed goals, the owner imagined agents
+building every requested feature while the owner understood almost
+nothing of the implementation. That prompted them to reconsider
+why they wanted to participate in design.
+
+We then imagined that excellent explanations afterwards gave the
+owner just as much understanding. They still wanted to participate.
+The comparison clarified a purpose the owner had brought back to
+the discussion. It did not elicit that realisation in the first
+place. See `goal@owner-participation-in-design`.
+
+### The occasion can arise during ordinary design
+
+Someone who sees a disagreement about an interface may have no
+reason to open advice on setting goals. Help them recognise when
+the disagreement raises a question about what the project is for.
+The Foundations reference can then help the participants develop
+an intention together, alongside discovering wishes the owner can
+already express and examining what a draft would commit them to.
+
+### The handbook largely starts from a known intention `tag:implementation-gap`
+
+Design already explores uses and asks what the owner values.
+Foundations asks about successful use and possible disappointments.
+We still need to help a designer recognise when the owner has yet
+to form a purpose and show how to explore it together.
+
 ## Keep goals open to better ways of reaching them `subject:goal-one-meaning-any-breadth`
 
 ### A goal can be clear and still admit many designs
