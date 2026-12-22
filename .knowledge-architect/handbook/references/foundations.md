@@ -216,32 +216,59 @@ An individual lookup can omit that context.
 
 ### Read the commitments together
 
-Give the owner a coherent reading of the whole goal home. Use a short
-purpose, optional level-two groups and level-three goal headings ending
-in stable slugs. Let a list expose several outcomes where a compressed
-sentence could hide one. Include explanations that clarify intent.
-Keep separate technical claims traceable to their sources.
+Use a short opening, optional level-two groups and level-three goal
+headings ending in stable slugs. Let a list expose several outcomes
+where a compressed sentence could hide one. Include explanations that
+clarify intent. Keep separate technical claims traceable to their sources.
+
+Discuss related choices in small groups. Give the owner a chance to
+read the complete resulting account together, including the opening
+and group introductions. What would someone pursuing these goals
+prioritise? Has a purpose fallen between two groups? Would the owner
+recognise the project they want?
 
 Seek [independent examination](../roles/foundations.md) against the
-owner's original statements and their context, sibling commitments and
-what downstream readers might conclude. For an individual change, focus
-on the affected meaning and its interactions. For a redirection, look
-across the whole set for lost purposes.
+discussion, the other commitments and what downstream readers might
+conclude. For an individual change, focus on the affected meaning and
+its interactions. For a redirection, look across the whole set for
+lost purposes.
 
-When two readings seem possible, show how they affect what the project
-promises or how a contributor would judge a concrete case. Two designs
-can both fulfil the same commitment. Try recovering expressed intent, separating
-a mechanism or recognizing deliberate discretion. When a real conflict
-remains, explain the consequences and ask the owner which commitment to
-retain or reopen. Do the same when a binding goal seems harmful or
-unachievable. Keep it in force pending a ruling. Work on independent
-questions while waiting.
+### What should change after a finding?
 
-Show the resulting text and its consequential implications together.
-Establish what the owner accepts. Faithful editorial improvements can
-proceed without another ruling on each phrase. Recheck substantive changes
-and interactions. Bring material disagreement or a stalled decision back
-to the owner.
+Ask for a case where the disputed reading would change a decision.
+What would the project owe, allow or exclude under each reading?
+
+| What the case reveals | What to try |
+| --- | --- |
+| Both designs serve the same purpose | Leave the choice open. Explain the discretion if readers are likely to miss it. |
+| A reader missed a qualification already present | Trace how they reached the goal. Would moving the qualification or changing how they find it help? |
+| An example has become a requirement | Recover what the owner wanted to protect. If the example offers a useful solution, take it into design. |
+| Readers disagree about the outcome owed | Check the exchange and related commitments. Show the owner any remaining difference and ask which outcome to preserve. |
+
+If a binding goal seems harmful, unachievable or in conflict with
+another, explain the consequences and ask the owner what to reopen.
+Keep existing commitments in force pending a ruling. Continue work
+that leaves the disputed choice open.
+
+### When have we settled enough?
+
+If successive reviews keep finding problems in the last repair,
+return to the original concern. Are we trying to settle every possible
+design in the goal? Would the reviewer's standard reject a decision
+the owner wants to leave open? Try removing the added qualifications
+and checking the original case again.
+
+A finding can help the owner confirm that the words leave exactly
+the freedom they intended. Keep the wording when it still serves.
+A round without findings cannot settle a known conflict.
+
+Show the owner the resulting text and its consequential implications
+together. Establish what they accept. Faithful editorial improvements
+can proceed without another ruling on each phrase. Recheck substantive
+changes and interactions. If a question remains, identify what depends
+on it. Bring material disagreement or a stalled decision back to the
+owner. Use [Review](../methods/review.md) to judge whether
+further scrutiny is needed.
 
 Whenever you revisit goals, reread the opening of AGENTS.md. Would
 a newcomer form the right idea of the project's purpose, users and
