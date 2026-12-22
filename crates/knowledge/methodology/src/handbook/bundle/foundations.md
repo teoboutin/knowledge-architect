@@ -197,6 +197,25 @@ in the goal. The trial you run to check it can change.
 
 ## Examine the proposed commitments
 
+%% See `design@methodology@review-goals-as-a-set`.
+### What belongs in the introduction?
+
+Use the introduction to explain the project and how its commitments
+fit together. Include priorities the owner wants contributors to
+respect when purposes compete. Say when each priority applies and
+which tradeoffs remain open. A choice made in one design can depend
+on circumstances that will change.
+
+Try satisfying every individual goal while losing something the
+introduction promises. If the owner would still require that outcome,
+give it a goal of its own. Keep the explanation that helps readers
+understand the collection.
+
+When judging a proposal against one goal, read the introduction too.
+A priority there can change which compromise the owner would accept.
+
+### Read the commitments together
+
 Give the owner a coherent reading of the whole goal home. Use a short
 purpose, optional level-two groups and level-three goal headings ending
 in stable slugs. Let a list expose several outcomes where a compressed

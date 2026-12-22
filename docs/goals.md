@@ -19,10 +19,6 @@ We bring two kinds of knowledge together to address this problem.
 | Who supplies it? | We share methods across projects. Each project can adapt them. | The project's owners, contributors and agents establish it through their work. |
 | What do we provide? | Guidance and tools for doing the work and learning from experience. | A documentation model and tools for recording, checking and exploring that knowledge. |
 
-The methods help contributors recognize what future work will need. The
-knowledge they preserve gives the next contributor better grounds for deciding
-what to change, what to keep and what to question.
-
 These goals state what we want to achieve. Some capabilities are still to be built.
 An owner is the person or group responsible for a project's direction.
 
@@ -33,6 +29,13 @@ shorter-lived work, give the former priority. Weigh other trade-offs in the
 design at hand.
 
 ## Sustained development
+
+### Make development methods and project knowledge strengthen each other `##methods-and-project-knowledge`
+
+Provide development methods that help contributors recognize, establish
+and preserve the knowledge future work will need. Help contributors use
+that accumulated knowledge when applying the methods, so that each new
+investigation, design and review can build on what the project has learned.
 
 ### Keep a project coherent across successive contributions `##coherence-across-contributions`
 
