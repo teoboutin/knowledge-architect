@@ -15,9 +15,13 @@ conditions handle that themselves. See `design@knowledge-architect@development-s
 
 The [Assessment review](audit.md) noted that the goal edit replaced
 the explicit clause about building on what the project learned.
-Show both readings to the owner. The outcome of a reading of the whole
-goal collection alongside Foundations remains open.
-Preserve the recent exchange before
+After comparing both readings, the owner agreed at Q1441 to make
+the benefit explicit without limiting it to a list of activities.
+Someone assessing the existing project can draw on earlier learning
+just as someone designing a change can.
+
+The outcome of a reading of the whole goal collection alongside
+Foundations remains open. Preserve the recent exchange before
 integration. The reports below cover the revision before repairs.
 
 ## Agreed direction · Q1395–1396

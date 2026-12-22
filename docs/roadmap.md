@@ -7,6 +7,10 @@ priorities for discussion.
 
 ## Before the next release
 
+Take up `issue@knowledge@working-documents` separately from the
+Assessment method. Settle the directory and citation forms together
+so projects can follow one set of migration instructions.
+
 Address `issue@knowledge@custom-subject-registers` after the current
 methodology work. Projects choosing a register during the upgrade need
 to know which warnings, dependencies and project-specific distinctions
