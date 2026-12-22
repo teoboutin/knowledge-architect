@@ -58,6 +58,10 @@ condition. If routine operations regularly stop for intervention, examine
 the environment and the access the operation actually requires. Consider
 whether the operation asks for more access than its purpose warrants.
 
+**Declared applications**
+
+- Routine operations can proceed without continuous approval `design@methodology@routine-tool-permissions`
+
 ### One main session usually coordinates a piece of work `assumption@main-session-coordination`
 
 From Who brings the work together across a handoff? `design@knowledge-architect@work-coordination`
@@ -120,6 +124,10 @@ These capabilities let us leave room for judgement in the methods we
 provide. If agents otherwise suited to the work repeatedly miss clear
 instructions or accept unsupported findings, revisit what the methods
 leave to them and how we divide work between agents and tools.
+
+**Declared applications**
+
+- Choose the main session for judgement `design@methodology@main-session-model`
 
 ## `design-area@methodology@participation/design-discussion-with-the-owner`
 

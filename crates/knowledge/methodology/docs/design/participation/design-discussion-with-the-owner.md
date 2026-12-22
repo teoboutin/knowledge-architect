@@ -102,6 +102,15 @@ approval. Pause dependent work and reopen the affected choice. Obtain
 a new ruling where the owner's intent or a reservation is at stake.
 Timing alone changes neither discretion nor authority.
 
+The correction can also leave the agreement standing. While preparing
+fecf832ea the author proposed refusing certain operations and told the
+owner that affected users would have to repair the result by hand.
+The owner agreed. A reviewer then found a supported way to do it.
+The reasons for refusing were unaffected, so correcting the advice and
+telling the owner was enough. Had the owner accepted the refusal only
+because no other route existed, the choice itself would have been open
+again.
+
 An unanswered proposal leaves the owner's position open. Attributing
 it to the owner could turn an ordinary exercise of discretion into a
 constraint on later work. Waiting for an answer on every proposal
@@ -122,6 +131,13 @@ Even a large documentation rewrite can be staged. If the work must
 wait, preserve the opportunity and the circumstances that would make
 it worth pursuing. Otherwise the cost of updating the record can
 keep the project committed to the solution it happened to record.
+
+If the owner and the agent do settle on the better design, the agreement
+can enter the record before anyone has time to build it. Someone
+designing a neighbouring operation can then follow it, provided the
+account says what callers get today. See
+`design@knowledge@design-ahead-of-implementation`. A promising
+alternative that nobody has agreed to still needs to look like one.
 
 ## What can a contributor repair along the way? `subject:incidental-repairs`
 
@@ -357,7 +373,8 @@ but the flags and output remained illustrations. The owner endorsed
 stating agreed interfaces explicitly in the design.
 
 State the consequential properties beside the example while participants
-can clarify them. Carry that distinction into the plan. A reader can
+can clarify them. Carry that distinction into the plan, and into the
+record if the design is recorded before anyone implements it. A reader can
 then correct incidental details and recognise when a discovery instead
 calls the agreement into question. An unmarked example alone cannot
 settle the matter. Recover the agreement and check caller expectations.

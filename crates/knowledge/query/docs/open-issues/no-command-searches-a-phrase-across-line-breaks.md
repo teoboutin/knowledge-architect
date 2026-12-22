@@ -3,10 +3,11 @@ kind: opportunity
 ---
 # No command searches a phrase across a line break and inline markup
 
-`design@methodology@at-least-one-independent-verification` has a claim that a search returns nothing, or that a hit is the only
-one in the tree, checked by a search that matches across a line break and across emphasis marks.
-No command of knowledge-architect runs such a search, so each session writes its own, and a plain
-`grep`, which matches within one line, passes vacuously on a wrapped phrase.
+A contributor checking whether a phrase occurs elsewhere can miss
+a match split across lines or emphasis marks. See
+`design@methodology@weighing-investigation-results` for when a negative
+result needs another check. A reusable search could save contributors
+from devising their own treatment of wrapping and markup.
 
 ## Context
 

@@ -63,3 +63,23 @@ change could take an existing authored document out of checking.
 For an agreed design that anticipates a new file, I would keep
 planned paths in the undertaking and identify the intended behaviour
 in design. A file name often changes while that agreement holds.
+
+## Participation and knowledge in the handbook
+
+The [participation investigation](material/migration/method1.md)
+found an old rule surviving in an identifier and two issues. Verifying
+a consequential premise and paying for a second reading of every
+conclusion have different costs. See
+`design@methodology@weighing-investigation-results`.
+
+For the next discussion, should a short exchange that settles a
+design question always warrant transcript review? I would keep the
+test about the choice made, even when both messages fit on a screen.
+Use the same reader for compatible concerns. A request to apply a
+bounded repair with no discussion of alternatives is different.
+
+The smoke study prompted small advice on examples that outlive a
+requirement and on what to keep from a mutation experiment. The rule
+about current reality in the local guide now permits historical
+evidence explaining a live decision. A wider change to how we learn
+from retrospective reports can wait for that discussion.

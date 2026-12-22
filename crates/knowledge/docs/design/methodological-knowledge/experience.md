@@ -64,6 +64,22 @@ a way to generate alternatives and see what would favour one.
 Demanding a single prescribed action would rule out useful guidance
 for that second reader.
 
+### When the instruction disappears but its examples remain
+
+A procedure can keep spreading through examples after its requirement
+has gone. In a trial on Git history, new tests recorded precise source
+edits used to probe them, as nearby tests did. Moving a check in the
+next change required editing a recipe even though the assertions still
+worked. We know the contributor inspected neighbouring tests. We cannot
+tell whether precedent determined the choice.
+
+Reconsider what made the example worth following. A maintainer can
+benefit from knowing which two values must differ to expose a mistake.
+The exact expression deleted during one experiment may help only
+someone repeating that experiment. When retiring a requirement, try
+the guidance beside an example that once met it. Can the reader tell
+which part still serves a purpose?
+
 ## Can our own use reveal what the handbook fails to teach? `subject:learning-from-our-own-use`
 
 We develop knowledge-architect using the methodology we ship. A
@@ -74,9 +90,9 @@ the local passage can supply exactly what was missing. A good result
 here can then hide a difficulty every adopter would face.
 
 For example, our investigation method tells readers to test a
-consequential premise. Our local guidance also distinguishes establishing
-a fact, checking whether an earlier result still applies and obtaining
-independent scrutiny. Those distinctions can change how much work a
+consequential premise. Suppose a local instruction alone taught how to distinguish
+establishing a fact, checking whether an earlier result still applies
+and obtaining independent scrutiny. Those distinctions can change how much work a
 reader repeats. A contributor who learnt them locally cannot tell us
 whether the investigation method alone made that choice clear.
 

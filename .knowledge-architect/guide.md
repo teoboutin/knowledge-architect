@@ -23,8 +23,9 @@ State the consequences of a request explicitly. Never assume the user has consid
 ### When writing into durable files in the project
 
 - Prefer lists and tables over long prose paragraphs when listing different items.
-- **Current reality only**: no history of changes outside a crate's CHANGELOG.md, no "formerly
-  known as".
+- Make clear what holds today. Keep release history in changelogs.
+  Preserve an earlier failure, comparison or measurement with its
+  circumstances when it explains a choice a reader might reconsider.
 
 ## Mechanical validation of documents
 
@@ -35,19 +36,18 @@ is built from, per `design@check@checked-sentinel-values`, so no version is pinn
 
 Use these project homes alongside recording guidance.
 
-| the statement is about | home | it leaves when |
-| --- | --- | --- |
-| context, review and owner rulings behind a substantial goal change | branch history, for example the commit adopting the change | keep the approved direction in the goal home |
-| what project records can express and what readers can recover | `design-area@knowledge@project-knowledge` | the shared design changes |
-| what makes methods discoverable, applicable and transferable | `design-area@knowledge@methodological-knowledge` | the shared design changes |
-| decisions governing instructions delivered to adopting projects | `register@methodology@design` | the decision changes |
-| what is outstanding about the agent configuration itself | the agent-config location's issue directory, `register@agent-config@issue` | the issue closes |
-| how a user can use a published crate, beyond the general README | its `path@*@README.md`; its crates.io page is a short `CRATES-IO.md` in the crate, named by `readme` in its Cargo.toml, which points to the README and to docs.rs, per `design@knowledge-architect@crates-io-page-file` | the contract changes |
-| the description of a crate's library API | the crate-level documentation of its lib.rs, which docs.rs renders | its contract changes |
-| what a consumer must change, can start using, or will see agents do differently, per release | the CHANGELOG.md of each crate whose interface a consumer meets the change through, per `design@knowledge-architect@entry-owning-component`, for a change of the consumer interface that `design@knowledge-architect@this-repository-s-consumer-interface` lists: one section per version with an entry in that crate, and the `Next release` section; the CHANGELOG.md at the root is generated from them | a released section's content never changes; its structure may, and the `Next release` section may change at any time, per `design@knowledge-architect@changelog-section-fixed-at-release` |
-| Reusable findings from surveys, measurements or reports | The relevant component’s grounding register under docs/grounding/ | Revisit the limits when sources or conditions change. A measurement can remain useful for comparison. |
-| a Component that maintains the repository rather than shipping in it | `tools/<name>/`, one directory per tool | the tool is retired |
-| selected retrospective reports | `path@knowledge-architect@docs/retrospective-reports/`, following `path@agent-config@intake.md` | preserve as received |
+| Question | Where to look |
+| --- | --- |
+| context, review and owner rulings behind a substantial goal change | branch history, for example the commit adopting the change |
+| what project records can express and what readers can recover | `design-area@knowledge@project-knowledge` |
+| what makes methods discoverable, applicable and transferable | `design-area@knowledge@methodological-knowledge` |
+| decisions governing instructions delivered to adopting projects | `register@methodology@design` |
+| what is outstanding about the agent configuration itself | the agent-config location's issue directory, `register@agent-config@issue` |
+| how a user can use a published crate, beyond the general README | its `path@*@README.md`; its crates.io page is a short `CRATES-IO.md` in the crate, named by `readme` in its Cargo.toml, which points to the README and to docs.rs, per `design@knowledge-architect@crates-io-page-file` |
+| the description of a crate's library API | the crate-level documentation of its lib.rs, which docs.rs renders |
+| what a consumer must change, can start using, or will see agents do differently, per release | the CHANGELOG.md of each crate whose interface a consumer meets the change through, per `design@knowledge-architect@entry-owning-component`, for a change of the consumer interface that `design@knowledge-architect@this-repository-s-consumer-interface` lists: one section per version with an entry in that crate, and the `Next release` section; the CHANGELOG.md at the root is generated from them |
+| a Component that maintains the repository rather than shipping in it | `tools/<name>/`, one directory per tool |
+| selected retrospective reports | `path@knowledge-architect@docs/retrospective-reports/`, following `path@agent-config@intake.md` |
 
 **Never record a number that will go stale, unless staleness is the point.** A figure carries the
 claim it supports, the command that re-takes it, and the direction that would reopen the argument.

@@ -372,6 +372,10 @@ If you still doubt whether the test would notice a mistake inside
 the implementation, try introducing that mistake temporarily.
 This is **targeted mutation**.
 
+If nearby tests describe exact mutations, ask what the next maintainer
+would need after a refactor. Explain any subtle reason the test exposes
+the fault. Keep a recipe when someone will need to repeat the experiment.
+
 Before mutating a build input, ask whether the experiment can
 change the tool running it or leave the original setting in effect.
 
