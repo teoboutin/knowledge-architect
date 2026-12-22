@@ -83,6 +83,20 @@ work for before release. The register inventory, direct reading advice
 at entry and a generated title list remain open alternatives that
 could also complement one another.
 
+### Longer-term question · Is the goal register the right shape?
+
+The owner suggested revisiting the structure itself later. Keep that
+separate from the pre-release work on delivering existing context.
+Try a priority involving goals in different groups. Can a reader
+discover it from either commitment and tell when it applies? Can an
+editor reorganise the document for readability without silently
+changing which goals it qualifies?
+
+Look for real cases where the current structure makes an intended
+relationship difficult to express, discover or maintain. Compare with
+what better delivery alone could solve. Preserve the ease of reading
+the whole collection together. No replacement shape is settled.
+
 ## What prompted the work
 
 At L27209 the owner was responding to a proposed classification of
