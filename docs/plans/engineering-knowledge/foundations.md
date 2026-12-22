@@ -48,8 +48,19 @@ in its own right remains a commitment.
 The reviewer can choose a fresh case and challenge a proposed test in
 both directions. Report material consequences without a case inventory.
 
-Next examine how to recover purposes from existing commitments and
-how to review the resulting set with the owner.
+### Recover and reconcile purposes · Q1406–1408
+
+For substantial reconsideration, work from both the owner's purposes
+and the existing project, in either order. Include restrictions,
+priorities, costs and ways of working. The participation and linked-site
+cases below illustrate what each approach could miss.
+
+The handbook now follows the linked-site example into individual uses.
+An optional temporary table can track where purposes went. Reconcile
+each citation by the argument it supports.
+
+Next examine what the whole goal home tells readers beyond individual
+entries, including the status of our introduction and priorities.
 
 ## What prompted the work
 

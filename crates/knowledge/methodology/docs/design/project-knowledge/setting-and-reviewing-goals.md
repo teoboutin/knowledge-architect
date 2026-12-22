@@ -142,6 +142,14 @@ A project could still do the first through an editor and give up the
 second. We keep `goal@human-exploration` and
 `goal@publish-documentation` apart so the owner can revise either one.
 
+The prior goals table in the project-foundations plan at b587c252d
+traces the old linked-site goal to both purposes. A table like that
+helps us notice a loss during revision. It cannot tell us which
+purpose a particular caller depended on. Replacing every citation
+with the same pair would imply that every use needs both. Follow
+the argument at each use while the old destination is still available.
+Once the uses are reconciled, the table can stay in history.
+
 ## Separate the commitment from its test `subject:what-shows-a-goal-met-is-design`
 
 ### A better solution can fail the old test
@@ -236,6 +244,29 @@ intended to restrict the choice. The answer may already be in the
 discussion or a neighbouring goal, and a clearer arrangement may bring
 it out. If a real question about the owner's intent remains, bring them
 the case that separates the readings.
+
+### Two ways to recover the purposes of an existing project
+
+Reviewing the old goals one by one lets their authors decide which
+questions we ask today. In our own revision we found no omissions
+in the proposed inventory before the owner imagined successful
+development without understanding the software. That question
+revealed the importance of participation itself. See
+`design@methodology@forming-a-purpose`. Even a complete inventory
+of features would miss who took part, who understood the result
+and what it cost them.
+
+Starting with what the owner wants today risks losing a purpose
+they no longer think to mention. The old linked-site requirement
+in `design@methodology@goal-one-meaning-any-breadth` gave us reason
+to ask separately about publication. Recovering a reason to build
+a capability or impose a restriction still leaves open whether
+that reason holds today.
+
+Use both approaches during substantial reconsideration. Reorganising
+the discussion around the owner's uses remains possible after reading
+the record. Requiring a fresh reader for that exercise would put it
+out of reach of the participants who know the project best.
 
 ### What only the whole set can show
 
