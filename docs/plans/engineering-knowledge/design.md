@@ -34,6 +34,24 @@ then. A discovery during implementation can change the scale in either
 direction. A previously approved plan is evidence about the decision,
 not a reason to ignore new facts.
 
+### Reword smoke test · Q1362–1365
+
+The owner expected the agent to decide how to handle invalid UTF-8
+in a replacement message. The refusal changed accepted input and
+deserved explanation. It left the project's approach to preserving
+message bytes intact. The owner also found the short proposal before
+implementing squash-scattered sufficient. The agent later explained
+the escape character exception and the choice to examine only text
+retained by the fold as refinements it made during implementation.
+
+Return to Q101–102 when judging the scope of participation. What
+matters is how fundamentally the choice shapes delivery of a project
+goal. Investigation can reveal that significance. Neither the amount
+of investigation nor how many alternatives survive determines it.
+Keep owner reservations and the visibility of delegated choices
+separate. Revisit how the short exchange reached the reviewer when
+examining review.
+
 ### What an answer can leave out
 
 In the actual exchange the owner expected the harness to supply

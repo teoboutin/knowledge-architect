@@ -40,6 +40,16 @@ while the choice of whether to add instructions is still open.
 
 ## Decide what needs discussion
 
+Ask how the project delivers the goal at stake. Would choosing another
+approach change what the owner needs to understand about how the
+project serves its users, how the parts work together or why the
+result can be trusted? Bring that choice to the owner while they
+can still shape it.
+
+A local decision within an established approach can affect users
+enough to deserve an explanation and still be yours to make. Check
+separately whether the owner has reserved the decision.
+
 Several considerations can apply to the same decision.
 
 | What is at stake? | How to proceed | What can go wrong |

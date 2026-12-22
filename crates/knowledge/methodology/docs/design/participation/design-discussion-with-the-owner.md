@@ -18,6 +18,22 @@ would consume the time that makes participation in consequential
 choices possible. See `goal@owner-participation-in-design` and
 `goal@extensive-agent-assistance`.
 
+### What makes a choice worth developing together?
+
+Nearly every repair can be traced to a project goal. Asking whether
+the goal is relevant would bring routine repairs to the owner. Ask
+instead what would change in the owner's account of how the project
+achieves that goal. A change to the algorithm behind a scientific
+result can leave the public interface untouched while changing the
+basis for trusting the result. A new diagnostic can affect every
+caller while leaving the underlying approach intact.
+
+The owner may want to help shape the first choice even after giving
+an agent authority to decide. For the second, an explanation of the
+effect on callers can be enough. Investigation helps establish the
+consequences. The number of credible solutions left after investigation
+says little about how important participation is.
+
 ### What does the discussion rely on?
 
 A willing team may disagree about who can approve a release. Someone
