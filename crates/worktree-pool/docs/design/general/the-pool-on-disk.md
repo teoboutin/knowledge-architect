@@ -2,29 +2,43 @@
 
 ## A slot outlives its lease, with its build, so its next take builds incrementally `subject:slot-persistence`
 
-A slot is a linked worktree that no verb but `prune` removes: `release` ends its lease and leaves
-the slot, its `target/` and the scratch directories of its take. The release relinquishes every
-other byte of the slot, per `design@worktree-pool@release-relinquishes-the-slot`, and the slot keeps
-its assigned target directory as a cache alone. A slot exists once git has added
-its worktree and the take has written its state: a worktree git made before it failed, as a
-`post-checkout` hook that fails makes it, holds no state, no lease and no build, and is no slot. The next take of the slot, at
-another commit, detaches it there and builds over the target directory the earlier lease left, so
-cargo recompiles what the change reaches, and every slot path stays fixed, which keeps the value
-`design@knowledge-architect@a-build-is-tied-to-its-checkout` ties a build to constant for the slot.
-Reusing these directories across batches lets the next reviewer benefit
-from an earlier build without having to locate a suitable checkout by hand.
+Several reviewers may need independent builds of the same revision.
+A fresh checkout per reviewer isolates edits, but repeating the review
+means paying for every clean build again. The owner identified memory
+pressure as a reason for keeping slots even where waiting for builds
+would be acceptable. A slowdown costs time. Exhausting memory can
+interrupt every session on the machine.
 
-The nearest rival, a worktree made at each review and removed at its end, builds cold for every
-agent of every review: the issue that recorded the review's worktrees, `path@elsewhere@docs/open-issues/the-review-s-worktrees-and-scratch-directories-are-made-by-hand.md`, which the commit "[plans, knowledge-architect, agent-skills] The spec of permanent worktree slots: `klarch worktree` keeps a pool of detached worktrees per clone" deleted, on main, counted 0.7 to 2.3 GB of build output per reviewer in one of its ten
-sessions, from 2026-10-31 to 2026-11-25, and 32 GB of builds left in one session's scratch
-directory. It spends the same disk at the peak of a review as a pool does, since every agent of a
-batch holds a worktree while it runs. A test whose result depends on the Cargo configuration still
-takes a worktree made for it outside the principal checkout, since a slot inherits that
-configuration and gives it a wrong result, per session guidance and
-`design@worktree-pool@pool-location`: for that class, the cold build is the lesser cost. One target
-directory shared by
-every worktree, in place of a slot's own, costs a rebuild at each switch between checkouts and a
-wait on the build lock, where every target is tied to its checkout.
+### Three costs that call for different precautions
+
+| Cost | What helps | What remains |
+| --- | --- | --- |
+| Recompilation | Reuse a fixed checkout and its target directory. Cargo can reuse compatible outputs. | A new slot or a change to a common dependency can still require a large build. |
+| Peak memory in live processes | Stagger expensive preparation or limit concurrent compilation. See `design@worktree-pool@build-jobs-bound`. | A job count based on CPUs cannot guarantee enough memory for compilation, linking and other applications together. |
+| Storage of build products | Keep the pool on disk with the principal checkout. | On a RAM-backed temporary filesystem even a finished build can compete for memory and swap until its files are removed. Check where the checkout and any redirected outputs actually live. |
+
+An earlier review investigation counted 0.7 to 2.3 GB of build output
+per reviewer and found 32 GB of builds left in one session's scratch
+directory. Each simultaneous reviewer can still need that much space
+per build. Reuse trades persistent disk space for fewer repeated builds.
+A shared target directory would make reviewers wait on one build lock
+and switching checkouts would invalidate checkout-specific products.
+
+### Keep the cache while relinquishing the work
+
+A slot is a linked worktree with recorded pool state. A failing
+`post-checkout` hook can leave a worktree without that state. Its
+presence alone establishes neither a slot nor a lease.
+
+Release ends the lease and leaves the checkout, its target directory
+and the take's scratch directories in place. The next take can discard
+the work under `design@worktree-pool@release-relinquishes-the-slot`,
+detach at a different commit and build over the cached target at the
+same path. Use prune to reclaim disk space.
+
+A test that must escape the principal checkout's Cargo configuration
+needs a worktree outside it. See `design@worktree-pool@pool-location`.
+Choose disk-backed storage there too.
 
 - `relies-on` `design@knowledge-architect@a-build-is-tied-to-its-checkout`
 
