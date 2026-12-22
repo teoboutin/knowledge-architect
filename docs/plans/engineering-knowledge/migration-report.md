@@ -147,3 +147,13 @@ by staging and a commit attempt in the feature checkout. The checkout
 was clean and the reflog confirms no additional commit. Subsequent
 readers have an explicit brief to avoid Git writes even for trials.
 Use a checked working directory and stop on a failed change of directory.
+
+## Following a register across boundaries
+
+The register maps now separate declaring a home and interpreting
+subjects from reading a conversion in progress. Follow
+`design-area@model@registers` into `design-area@check@registers`
+for what a failed check means. File and issue checks have a route
+of their own. A reviewer of today's subject structure need not start
+with the history of the tripwire register. The original area citations
+and individual subject identities still work.

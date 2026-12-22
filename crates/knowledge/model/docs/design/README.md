@@ -14,11 +14,11 @@ alternatives that explain it.
 - `design-area@model@anchors` — Anchors and Components: what an anchor is, what a Component carries, and how anchors stay apart
 - `design-area@model@git-and-the-walk` — The walk: how git supplies the tree a run reads
 - `design-area@model@entities-and-headings` — Entities, ids and headings: what an entity is, where a slug defines one, and how an unresolved reference is reported
-- `design-area@model@run-model` — Reading a file: what a parse failure is
-- `design-area@model@prose` — What is prose: which bytes of each kind of file are prose
-- `design-area@model@registers` — Registers and their homes: how a register is declared and how an entry is read
+- `design-area@model@run-model` — What remains knowable when reading a file fails
+- `design-area@model@prose` — Which text counts as prose and which Rust names are declarations
+- `design-area@model@registers` — Where registers live, what their entries mean and how to read a transition
 - `design-area@model@plan-documents` — How plans, their documents, named items and supporting material fit together
-- `design-area@model@agent-configuration` — The agent configuration as entities: reserved kinds and definitions in historical trees
+- `design-area@model@agent-configuration` — How historical references to installed instructions keep their identity
 - `design-area@model@reference-lints` — Reference spans: which spans are references
-- `design-area@model@generated-files-and-fixes` — Generated files: register inventories and retirement of generated listings
+- `design-area@model@generated-files-and-fixes` — How a reader discovers register contents after generated listings retire
 - `design-area@model@changelogs` — The changelogs: which Components hold a changelog, a crate's changelog's grammar, and the assembled changelog
