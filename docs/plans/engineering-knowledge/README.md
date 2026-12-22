@@ -14,8 +14,8 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-The plan is open. Examine the migration with the owner and integrate
-it before discussing the [Claude smoke study](smoke-test.md) in depth.
+The plan is open. The owner and agent examined the three migration cases.
+Integrate the migration before discussing the [Claude smoke study](smoke-test.md) in depth.
 Keep the working documents and reports through integration. After the
 smoke discussion, return to Setup, then Audit with the owner's proposals
 and the smaller methods. The stages below preserve how the work evolved.
@@ -31,7 +31,7 @@ current status.
   pending behaviour. A defect still calls for investigation. Neither
   mark schedules a repair.
 - **Recovery of design reasoning.** The five homes went from 318 to
-  284 subjects. Knowledge now carries shared arguments about project
+  287 subjects. Knowledge now carries shared arguments about project
   knowledge and methodological knowledge. Model explains representation,
   Check explains judgements and repair, Query explains what a reader
   actually receives and Methodology explains how guidance works.
@@ -50,21 +50,16 @@ current status.
   the contribution. Verify the resulting range and the integrated tree.
   The independent gap review did not finish its extra mutation trials.
 
-### What to examine before integration
+### What the owner and agent examined before integration
 
-Try following one design choice from the problem to what a contributor
-can discover today. Start with `design@knowledge@validity-for-exploration`
-and `design@query@register-partitions`. Check whether each account
-distinguishes an agreement from an open proposal and a current limitation.
-
-Then compare `design@methodology@check-the-account-the-owner-received`
-with the delivered Review method. Can a maintainer recover why the
-owner's understanding matters even when code and record agree?
-
-A lost commitment, misleading claim of agreement or unsupported change
-of responsibility warrants repair here. Save decisions about new
-behaviour for their own work. The report's questions are leads for
-that work. They need no blanket approval for this merge.
+The [migration report](migration-report.md) records the conclusions
+of Q1375–1394. We traced validity from the model to readers and
+generated answers, compared the purpose of transcript review with the
+instructions delivered to each participant, and separated choosing
+verification from test sensitivity and preserving test rationale.
+The common verdict remains implementation work for another branch.
+Keep this plan active through integration and return to the smoke study
+afterwards.
 
 ### Where to recover the discussion
 
@@ -80,8 +75,15 @@ git show "$archive:.knowledge-architect/history/engineering-knowledge/README.md"
 ```
 
 Read numbered replies with their proposals and later qualifications.
-Use L103269 as the cutoff if saving a continuation from the same
-native log. The file is deliberately absent from the next tree.
+The follow-up discussion through Q1394 starts after L103269 and ends
+with the owner's reply at L103726. Retrieve it in the same way.
+
+```sh
+review=$(git log -1 --format=%H --fixed-strings --grep='Archive the owner examination of the three migration cases')
+git show "$review:.knowledge-architect/history/migration-examination/README.md"
+```
+
+Each selection is deliberately absent from the next tree.
 
 ### After integration · what belongs beside a test?
 
@@ -350,8 +352,8 @@ one of those solutions could recognise the problem from the new record.
 
 The directory conversion preserved 42 subjects. That comparison checked
 the move only. The later recovery pass covered `register@methodology@design`,
-including subjects beyond the four stages. Its 73 current subjects include
-19 whose text survived that pass unchanged. The following approach remains
+including subjects beyond the four stages. Its 75 current subjects include
+18 whose text survived that pass unchanged. The following approach remains
 useful as Setup, Audit and other methods change.
 
 An instruction tells readers what to do. It rarely tells a maintainer
