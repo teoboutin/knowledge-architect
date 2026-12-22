@@ -86,7 +86,7 @@ convention. Both require internal headings from the start.
 ### What a valid hierarchy leaves open
 
 A malformed register still supplies locations and reasons for a repair,
-and other registers can be examined meanwhile. A sound hierarchy says
+and other registers remain available for diagnostics. A sound hierarchy says
 that the parts were read and identified. It cannot say that references
 into other registers resolve or that the explanations are right. See
 `design@knowledge@validity-for-exploration` for what a caller needs

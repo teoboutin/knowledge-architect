@@ -228,7 +228,7 @@ what you need to know about the tool or system.
 | Question | How to check |
 | --- | --- |
 | How do I write a citation? | Follow the documented syntax and examples. |
-| Did the scanner recognise this particular citation? | Run `{{command}} show` on the target. Look for this use among its incoming references. If the use is missing, check the revision and scan boundaries. A passing check alone can miss ignored text. |
+| Did the scanner recognise this particular citation? | Run `{{command}} show` on the target. Look for this use among its incoming references. If the use is missing, check the revision, scan boundaries and any unreadable files reported by `{{command}} check`. A passing check alone can miss ignored text. |
 | Have I found every use? | Establish which files and forms the scanner covers. Search outside that scope and look for earlier spellings and uncited uses. |
 | Is the scanner correct? | Compare its recognition logic with the documented rules. Test cases where plausible interpretations differ. |
 
@@ -571,6 +571,10 @@ session the default view starts empty.
 For earlier work, start with history and saved exchanges. If one file
 matters, check its origin and supply it with `--material PATH`. For an
 independent reading, consider withholding previous conclusions.
+
+Before relying on a partition for coverage, check the record with
+`{{command}} check`. A goal with no identifier can disappear from a
+partition even when the preview looks complete.
 
 Check the preview for resources, subject revision, selected filenames,
 tasks, worker count and size of any partitions.

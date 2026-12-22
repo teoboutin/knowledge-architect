@@ -41,6 +41,24 @@ set of files represented by the model. See
 - Give an opportunity issue unreadable contents. Listing by kind
   can omit it silently while the register inventory still includes
   a row with a missing title.
+- Remove the slug from a goal. The inventory flags it but a partition
+  omits it. Try an unreadable heading file and an unreadable issue too.
+- With a duplicate principle compare the silent partition with an
+  unrelated subject lookup that cannot distinguish declared uses and
+  an unrelated principle lookup that fails.
+
+## Settle the boundary once for all readers
+
+Should a broken ordinary citation, such as a comment naming a renamed
+subject, invalidate the record alongside broken reliance declarations?
+Apply the answer uniformly, including to `id`. Losing the ability to check
+a name after writing a forward citation is one cost of including it.
+
+Decide whether `anchors` is exploration or a diagnostic for finding
+missing homes. Today it can identify a missing directory and exit 1.
+Preserve a way to diagnose that failure if exploration refuses earlier.
+Distinguish a bad request from a failed verdict in the diagnostic even
+when both return 2.
 
 ## Work on a separate branch
 
