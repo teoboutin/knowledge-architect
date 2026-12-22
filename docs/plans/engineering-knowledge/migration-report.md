@@ -1,5 +1,115 @@
 # Knowledge migration discussion report
 
+## Decisions still open
+
+I would start with the first two questions. They determine which answers
+a contributor can trust during an edit. Neither blocks this migration.
+
+| Question | Evidence and recommendation | Consequence |
+| --- | --- | --- |
+| Should a stale ordinary citation block exploration? | A broken reliance can hide a constraint. A stale mention in a comment can also make an incoming reference list misleading. I favour requiring resolution of recognised citations in the common verdict. The discussion settled the single verdict and declared relations. The breadth of that last term still needs confirmation. | Writing a forward citation before choosing the target identifier could temporarily stop exploration. Repair remains possible through the checker and files. |
+| Which tools are for diagnosis? | I would include `id` in exploration because someone may rely on a claim that a name is free. Keep `anchors` available for diagnosis if it identifies missing homes explicitly. Keep changelog category mistakes outside the verdict while they cannot hide identities or uses. | Determine the scope of readers once. Every exploration operation should then use the same answer for a given model. See `issue@knowledge@validate-record-for-exploration` for contrasting cases. |
+| What should a paged reply expose? | The agreement at Q363–366 puts a continuation or completion indication at the end. Transport trials also lost entire replies, endings or middles. I would keep identities in cursors and test a short opening cue against an ending alone before changing MCP. | A surviving ending can suggest false completeness. Repeating byte counts cannot establish what a reader received. See `design@methodology@bounded-answer`. |
+| What does the old Claude reader still protect? | The legacy fixture uses a modern design layout. Old trees from this project failed before citation resolution. Test the first migrated commit's message and ask about partially migrated adopters before deciding on removal. | Removing the reader could strand a hybrid project. Retaining it alone cannot make historical ranges checkable. See `issue@model@retiring-legacy-records`. |
+
+## Where to resume
+
+The five design homes have had their migration pass. The working plan
+remains active. Take the decisions above in small groups, then return to
+Setup and the owner's proposals for Audit. The outstanding custom subject
+work belongs before release. See `issue@knowledge@custom-subject-registers`.
+
+| Design home | Subjects before | After | What changed |
+| --- | ---: | ---: | --- |
+| Knowledge | 27 | 31 | Separated project knowledge from the design of methods. Restored why a reader outside this project can miss an implicit premise. |
+| Model | 111 | 83 | Consolidated explanations of parsing, registers and what a tree can establish. |
+| Check | 92 | 79 | Separated run phases, record structure, adoption and limits on repairs. |
+| Query | 17 | 18 | Gave lookup, selection, audit, interfaces and upgrades their own areas. |
+| Methodology | 71 | 73 | Recovered the reasons for guidance on participation, investigation, planning, testing and scrutiny. |
+
+Compared with “Record what the implementation of gaps settled and leave it to review”, 19 subjects in Knowledge and 19 in Methodology
+retain their text. They include recent work on shared premises, recognising
+relevance and design discussion. The migration followed questions across
+areas and kept existing explanations where no repair emerged. The
+historical and intent reviews sampled claims. They cannot establish that
+every earlier rationale survived. Each current subject has internal
+headings. A text search outside archived material found no citations
+using the 46 retired subject identities.
+
+## What belonged outside the root?
+
+The [root study](material/migration/roots.md) found shared lessons
+embedded in local instructions. Run phases now live in Check. Knowledge
+explains why the record travels with the repository, why removing citation
+syntax cannot repair a misleading reference and how earlier reports can
+mislead after a change of policy. The local guide now permits dated evidence
+that explains a live choice. Release instructions lead to
+`design@knowledge@adopter-context`. Methodology now asks whether a test
+that cannot observe an effect exposes a missing result for callers.
+
+I left the wider reclassification of ten root issues and the root's
+appeals to old component criteria for a separate pass. Section 7 of the
+study lists the issues. Trace the actual dependency and cost arguments
+before retaining any old criterion as a rule. The owner would like to
+retire compiled extensions if manifests can cover real uses. Keep that
+option open in `issue@knowledge-architect@distribution-without-rust-extensions`.
+
+## What the independent readings changed
+
+| Reading and starting revision | Response |
+| --- | --- |
+| [Delivery](material/migration/auditdelivery.md), “Explain what generators may replace and what historical editions retain” | Restored three distinct slot incidents, checked what remained true after a rule changed and repaired guidance on historical editions and measurements. |
+| [Record](material/migration/auditrecord.md), “Explain what generators may replace and what historical editions retain”, and [technical](material/migration/audittech.md), “Trace a verdict back to the files, parser and binary that produced it” | Corrected legacy reach, layout exclusions, extension limits, ignore sources and commit selection. A local trial reproduced `issue@model@unstaged-link`. Source inspection identified `issue@check@partial-output`. Neither defect was repaired here. |
+| [Methods](material/migration/auditmethods.md), “Recover how contributors use guidance, evidence and independent judgement” | Restored the priority of checking what the owner was told, the authority needed for departures and what the old independent verification rule actually required. Identified undelivered advice about delegation and a gap in tool responses. |
+| [Query](material/migration/auditquery.md), “Separate lookup, selection and the limits carried from direct premises” | Distinguished subject partitions from silently incomplete heading selections. Added a pre-dispatch caution and corrected the possible causes of an unavailable premise. |
+| [Transcript](material/migration/auditintent.md), through “Restore the evidence behind operational limits and historical examples” | Compared the results with the assignment. Recovered open decisions, clarified custom register retirement, repaired plan links and reorganised this report. |
+
+These reports describe earlier revisions. I checked the resulting
+repairs. The independent readings did not each repeat their review on
+the final tree. A useful recovery technique was to follow the *argument*
+at a citing site after redirecting it. Several citations still resolved
+when the conclusion they once supported had been reversed. Another was
+to try a genuine historical tree alongside a modern compatibility fixture.
+Our question numbers and local session extracts helped locate decisions.
+An adopter could instead use review discussions and commit messages.
+
+## Smaller questions to take with the relevant work
+
+- **Plans.** I would show sibling documents when opening a plan but allow
+  unlinked drafts. A working directory can hold useful unfinished analysis.
+  See the [plan study](material/migration/plans.md).
+- **Links and layout.** Q732 supports relative README navigation within
+  the repository. Check actual uses before dropping link titles or angle
+  brackets. Reopen the ban on a component inside a location when reviewing
+  anchor ownership. The old reason alone no longer supports it.
+- **Scanner and API.** Find a real consumer of the citation-free entries
+  level before retaining it. Repeat measurements before adopting a ten
+  percent lint threshold. I would restrict construction of Check's report
+  only if a caller can otherwise manufacture an invalid result. See the
+  [language](material/migration/language.md) and [API](material/migration/api.md) studies.
+- **Delegation and feedback.** Restore guidance on who carries implementation
+  only after comparing the cost of briefing and checking against the time
+  saved. Teach warning signs of method failure through Retrospective before
+  considering a new responsibility. A short design discussion still calls
+  for transcript review under today's instructions.
+
+## Verification
+
+All eight merge gates passed on “Recover the adopter perspective and distinguish agreements from current delivery” with disk-backed scratch
+outside the repository and a 5 GiB peak for the gate job. An earlier
+run at “Distinguish an interrupted repair from failure to print its result” put scratch inside the worktree. Some fixtures found
+the enclosing Cargo workspace or inherited ignore rules. A documentation
+test also reported multiple builds of a crate. I did not isolate every
+failure. The external scratch run at “Recover how contributors use guidance, evidence and independent judgement” passed before the final
+reviews, and the later run included the resulting code comments and
+handbook changes.
+
+I exercised inventories of all five homes, cross-project selection by
+implementation gap and retrieval of the reliance and premise subjects.
+The closing documentation edits leave the classification of `id` open
+and remove the gap marking for that undecided case. No pull request
+or integration into main is part of this assignment.
+
 ## Starting points
 
 - [Smoke study](smoke-test.md) covers the two changes to Git history.
@@ -9,7 +119,7 @@
 - [Working agreement](migration-method.md) explains the scope, including
   following misplaced knowledge outside the five components.
 - [Implementation gaps](implementation-gaps.md) records the assignment
-  and implementer's choices. Independent review precedes integration.
+  and implementer's choices. Independent readers examined it before incorporation.
 
 ## Progress
 
@@ -33,13 +143,13 @@ validity boundary with separate crates first. Which clients would actually
 benefit from depending on the remaining policy checks?
 
 The [plan investigation](material/migration/plans.md) traces a question
-across the reader, checker and handbook. Child component drafts are in
-progress. The reports preserve earlier readings, including superseded
+across the reader, checker and handbook. The reports preserve earlier readings, including superseded
 paths and recommendations. Treat them as evidence of what was examined.
 
 ## Reviewer resources
 
-The owner identified memory pressure as a reason to keep permanent
+The [later owner messages](material/migration/later-owner-input.md)
+identify memory pressure as a reason to keep permanent
 reviewer slots. See `design@worktree-pool@slot-persistence` for the
 distinction between cache reuse, running processes and storage.
 During recovery we moved inactive scratch off tmpfs and limited
@@ -232,13 +342,10 @@ on a direct premise has its own explanation under
 `design@query@limits-of-direct-premises`. Both a reviewer and the
 maintainer of the selector need to find it.
 
-I treated `id` as exploration. It asks about the record's definitions
-and a caller can act on its answer. The common verdict would prevent
-a contributor looking for a new name after adding a citation to it.
-Choose the name first or finish the edit from the source files.
-The checker still has to support repair. The distinction between
-exploring a record and locating the declared homes of a project
-deserves a look when implementing the common verdict.
+The current `id` lookup checks structure and accepts a missing reliance
+target. Its classification under the future verdict is proposed above.
+A broken ordinary citation alone is a separate choice. See the
+[review of that distinction](material/migration/auditquery.md).
 
 The existing audit function has only test callers. Before building
 on it, decide during Audit whether ordinary partitions plus validation

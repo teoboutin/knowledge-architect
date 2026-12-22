@@ -51,7 +51,8 @@ set of files represented by the model. See
 
 Should a broken ordinary citation, such as a comment naming a renamed
 subject, invalidate the record alongside broken reliance declarations?
-Apply the answer uniformly, including to `id`. Losing the ability to check
+Apply the answer uniformly across exploration. Decide whether `id`
+belongs there or supplies a diagnostic during repair. Losing the ability to check
 a name after writing a forward citation is one cost of including it.
 
 Decide whether `anchors` is exploration or a diagnostic for finding

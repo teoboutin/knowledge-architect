@@ -20,9 +20,8 @@ including the [Claude smoke test](smoke-test.md).
 ### Integration checkpoint while this plan remains active
 
 [PR 172](https://github.com/teoboutin/knowledge-architect/pull/172)
-landed the handbook and record model. The plan remains active. Continue
-the knowledge migration on a fresh branch while the owner tries a bounded
-engineering task independently. Setup, Audit and smaller methods follow.
+landed the handbook and record model. The plan remains active.
+The migration covers the five design homes under Knowledge.
 
 The integration review traced a new contributor’s route from the
 introduction through a bounded history issue. Recheck rewritten messages
@@ -54,13 +53,10 @@ now covers the consequences of correcting a shared premise and
 the lookup of declared applications. The [checker promise](recording.md#what-a-passing-check-establishes)
 and the [trial on agreed design](recording.md#can-an-agreed-design-precede-implementation-settled-after-q1331)
 have led to [the implementation gap assignment](implementation-gaps.md).
-See the [recovery method](migration-method.md) for the smoke study,
-remaining migration and report. Continue with methodological knowledge. Follow
-the consequences into Methodology, Model, Check and Query. Reconsider
-the divisions as we recover the problems behind each choice.
+The [recovery method](migration-method.md) explains how the investigations
+and independent readings informed the migration.
 
-Once the knowledge component and its children have enough of their
-record migrated to guide further work, return to Setup and Audit,
+After discussing the open choices, return to Setup and Audit,
 then the smaller methods. Discuss the owner's ideas for Audit before
 designing it. Other components need not finish migration first.
 For Retrospective, revisit [evaluating methods in real work](recording-foundations.md)
