@@ -17,10 +17,22 @@ interrupt every session on the machine.
 | Peak memory in live processes | Stagger expensive preparation or limit concurrent compilation. See `design@worktree-pool@build-jobs-bound`. | A job count based on CPUs cannot guarantee enough memory for compilation, linking and other applications together. |
 | Storage of build products | Keep the pool on disk with the principal checkout. | On a RAM-backed temporary filesystem even a finished build can compete for memory and swap until its files are removed. Check where the checkout and any redirected outputs actually live. |
 
-An earlier review investigation counted 0.7 to 2.3 GB of build output
-per reviewer and found 32 GB of builds left in one session's scratch
-directory. Each simultaneous reviewer can still need that much space
-per build. Reuse trades persistent disk space for fewer repeated builds.
+### What happened on shared machines
+
+The issue `the-review-s-worktrees-and-scratch-directories-are-made-by-hand.md`
+in the root open issues directory recorded separate incidents. Read it
+in the parent of the commit titled “The spec of permanent worktree slots:
+`klarch worktree` keeps a pool of detached worktrees per clone”.
+
+- On 7 November 2026 eleven reviewers built on a shared tmpfs. With
+  0.7 to 2.3 GB per reviewer it reached its quota. Three builds failed.
+- On 16 November eleven concurrent builds were interrupted when the
+  machine ran out of memory and restarted. Other processes were running
+  too. That session does not establish a safe number of concurrent jobs.
+- On 25 November a different session left 32 GB of builds in scratch.
+
+These observations illustrate the separate risks. They do not predict
+what a particular project will need. Reuse trades persistent disk space for fewer repeated builds.
 A shared target directory would make reviewers wait on one build lock
 and switching checkouts would invalidate checkout-specific products.
 

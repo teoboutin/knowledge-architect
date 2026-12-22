@@ -291,6 +291,7 @@ Where the grammar cannot express a necessary pointer, keep a checked
 reference to the tracking issue beside the plain wording. Preserve exact
 spelling where it is evidence under `design@methodology@plain-text-exceptions`.
 Material outside the walk supplies no checked connection.
+
 ### When the remedy would weaken the check
 
 An unchecked spelling can silence the current finding and every future

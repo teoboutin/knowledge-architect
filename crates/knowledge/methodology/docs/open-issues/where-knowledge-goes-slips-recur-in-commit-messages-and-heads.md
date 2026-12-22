@@ -9,7 +9,9 @@ dependency or leave an unsupported claim in the record. Check which of
 the earlier forms still need to be written and whether contributors
 can find the current forms when composing a message.
 
-The examples below concern the old installation. The counts explain
+The examples below concern the old installation. References in excerpts
+are paraphrased. For exact wording find this filename in the former
+agent-skills issue register before migration. The reports explain
 why people looked into this question. They cannot establish that the
 problem persists or that moving the instruction would solve it.
 See `design@knowledge@interpreting-reports`.

@@ -45,8 +45,9 @@ of what a reader must establish before answering a query.
 ## What must wait for an intelligible tree? `subject:a-writer-refuses-over-an-incomplete-model`
 
 A generated collection based on a partial reading can turn an omitted
-input into a lasting deletion. A history rewrite could then repeat
-the omission across multiple commits. Before generating from a tree,
+input into a lasting deletion. Duplicate definitions can also add
+misleading rows to a collection that promises one per identity.
+A history rewrite could repeat either mistake across multiple commits. Before generating from a tree,
 require the first three phases to succeed. The regeneration hook can
 refuse a rewrite without moving the branch. See
 `design@check@check-publishes-the-generated-files-of-a-commit`.

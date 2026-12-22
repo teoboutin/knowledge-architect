@@ -9,7 +9,9 @@ and relying on a property beyond what the documentation promises.
 Look for a surviving case where the reader lacks a cue to check that
 property before acting. See `design@methodology@weighing-investigation-results`.
 
-The examples below concern the old installation. The counts explain
+The examples below concern the old installation. References in excerpts
+are paraphrased. For exact wording find this filename in the former
+agent-skills issue register before migration. The reports explain
 why people looked into this question. They cannot establish that the
 problem persists or that moving the instruction would solve it.
 See `design@knowledge@interpreting-reports`.

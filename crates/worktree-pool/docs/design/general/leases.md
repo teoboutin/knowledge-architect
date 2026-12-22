@@ -79,8 +79,9 @@ run by the owner or on the owner's word, per `goal@owner-direction-and-authority
 run and the next take discards the slot's contents under it, which cannot be undone.
 
 24 hours is longer than any review or audit pass the issue named in
-`design@worktree-pool@slot-persistence` described, each held within one session, so a lease printed is one no running batch holds; a bound
-of one working day, 8 hours, is passed by a long audit pass while its leases are live.
+`design@worktree-pool@slot-persistence` described, each held within one session.
+An eight-hour warning could interrupt a long audit. Even after 24 hours,
+confirm whether a job still holds the lease before recovering it.
 
 The nearest rival, a lease stolen after a timeout, takes a slow agent's live lease, and the next
 take discards the slot's contents under it; a stale lease costs one slot's disk, which `list` and the warning
