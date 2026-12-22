@@ -83,3 +83,21 @@ requirement and on what to keep from a mutation experiment. The rule
 about current reality in the local guide now permits historical
 evidence explaining a live decision. A wider change to how we learn
 from retrospective reports can wait for that discussion.
+
+## Reading references
+
+The [path investigation](material/migration/links.md) and
+[language investigation](material/migration/language.md) cover the
+merged explanations and where to follow them. Text search found a
+test comment the checker missed during a redirect. Check both the
+meaning and the scan boundary before treating an empty result as
+evidence that a subject has no users.
+
+The agreed scope in [navigation](recording-navigation.md) lets a
+README point across the project. Today the checker can refuse that
+link while interpreting reference definitions beyond the intended
+scope. Before narrowing it, establish what split heading registers
+use for their maps. See `design@check@links-are-navigation-rows`.
+For scanner collisions I would first compare actual missed mistakes
+with valid examples such as package names. See
+`issue@model@a-span-with-an-empty-head-is-malformed-against-its-head`.

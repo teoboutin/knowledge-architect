@@ -601,7 +601,7 @@ mod unsound {
             ),
             // The plans layout, each phase 2 because its anchors and entries are read off the
             // tree: a directory with no README, four files written beside the plans rather than
-            // in one, and three names `design@model@a-placed-name-reads-as-nothing-else`
+            // in one, and three names `design@model@anchor-names-unique`
             // refuses. A markdown document anywhere in a plan is an authored document of it, so
             // a-defective-plan's slice file and its search/verdicts.md are no finding.
             (

@@ -1,113 +1,186 @@
 # Check design: Paths, homes and links
 
-## A backticked path-shaped span with no `@` is a finding only when its first segment names something this tree's listing holds `subject:unanchored-path-first-segment-here`
+Readers of a project meet file names in citations, in Markdown links and in
+ordinary text. This area explains which of them the checker questions and
+what a finding asks the writer to do. The meaning of the citations themselves
+is explained in `design@model@every-path-names-its-anchor` and the subjects
+around it.
 
-A backticked span with no `@` that is path-shaped, per `design@model@path-shaped-span`, is a
-finding naming the grammar of `design@model@every-path-names-its-anchor` when its first segment
-names a file or a directory this tree's listing holds. In a file a glob of `[walk.citation-free]`
-matches, at either level, the finding's repair is a rewrite in words, per
-`design@check@citation-free-repairs-name-admitted-forms`.
+## When does text in backticks count as a forgotten citation? `subject:unanchored-path-first-segment-here`
 
-**A span whose first segment names nothing here is another tool's notation, and is silent**: a
-media type `application/json`, a unit `km/h`, a git ref `origin/main`, the fixture path of a test,
-a path on another machine. The first segment is read from the root, from every anchor that is a
-directory, and from the document's own directory, a `..` climbing from each; a leading slash is
-read from the root alone. Exclude a plan's directory and its descendants as bases for
-this search. A plan anchor cannot supply the path citation the repair
-would suggest. Within a plan, authors can use relative links to reach
-nearby documents and supporting material.
-Only the first segment is asked, so a pointer whose first segment is here and whose rest is not is
-still a finding, and the anchored form it is rewritten in reports it dangling. A commit message is
-judged against two trees, per `design@check@message-references-resolve-in-either-tree`.
+A writer puts a file name in backticks and forgets the anchor. The pointer
+looks right and will never be checked. Ideally the checker would notice every
+such case.
 
-**The listing alone answers; the ignore rules are not asked.** A pointer into an ignored directory,
-such as a build output, is silent. Asking git costs one spelling per span and per place it is read
-from, makes every root name a pointer under a whitelist `.gitignore`, and fails the run outright
-for a spelling through a symlink, which git refuses.
+Backticks also hold media types, units, Git references and paths on other
+machines. Text such as `application/json` has the shape of a path and is
+nothing of the kind. A project trying the tools for the first time would meet
+these first, and would have to rewrite sound prose before seeing a useful
+result. This conflicts with `goal@accessible-adoption`.
 
-Review of the proposed change reproduced those costs. A
-spelling through a tracked symlink made `check` and `commits` exit 2 instead of giving a verdict.
-Under a whitelist `.gitignore`, `/*` then its exceptions, `application/json` and `origin/main`
-were findings again. A synthetic tree of 60 components and 20 000 distinct spans took about
-nine seconds, against half a second when the listing alone answers.
+### The first segment decides
 
-**What it costs**: a pointer written after its first segment left the tree is silent, and so is
-one whose first segment carries a typo or names an ignored directory; one written while its first
-segment stood was reported then. **What it buys** is the silence of another tool's notation, which
-is nearly every path-shaped span of a project new to the tool. Re-take it with `cargo klarch check`
-over a foreign project carrying the required structure, counting the findings under each rule; a
-census in which the silence hides a real pointer of this tree reopens it. The census that decided
-it is in the message of the commit "Report an unanchored path or a retired slug form only where it
-names something of this project". Reporting every path-shaped span
-would let no backticked pointer pass unregistered, one written after its target's directory left
-the tree included, with no read of the tree; in that census nearly all its findings were another
-tool's notation, fixture paths of tests, paths on the user's machine and example paths in a
-changelog, each to be rewritten or anchored at `elsewhere` before the project passed, and its one
-real pointer, a stale one, is reported under this rule too. This serves `goal@accessible-adoption`.
+The checker asks whether the first segment names a file or directory of this
+project. If it does, the text is probably a pointer and the finding shows how
+to cite it. The rest of the path is not consulted, so a stale path in an
+existing directory is still noticed.
 
-Outside a file a glob of `[walk.citation-free]` matches, the repair of a span that carries a line
-suffix or a fragment names the file and drops the suffix:
-a reference is to a file, and a line number goes stale at the next edit.
+Writers shorten paths in different ways. The first segment is therefore tried
+from the root, from the directory of each anchor and from the directory of the
+document. The directories of plans are left out as starting points because
+plan files cannot be cited by path. A relative link serves inside a plan.
+
+When a file is configured to contain no citations, the finding asks for a
+rewrite in words. A line number or a fragment is dropped in the suggested
+citation, because the citation names a whole file.
+
+### What remains silent
+
+- A path whose first directory has been deleted looks like foreign text.
+- A typing mistake in the first segment has the same effect.
+- A path into an ignored directory is not questioned.
+
+An existing citation of a deleted file is still reported, since its
+form says that it is a citation. The gap concerns text that was never written
+as one. `issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`
+examines a related problem, where writers remove the marks from a citation to
+silence a finding.
+
+### Why the checker does not report every path
+
+This was the stricter alternative. It would leave no backticked pointer
+unnoticed. When the two rules were compared on a project that had not been
+written for these tools, almost everything the stricter rule added was
+another tool's notation. The one real stale pointer was found by both.
+
+That comparison covers one project. To repeat it elsewhere, run
+`cargo klarch check` on a project with the required structure and examine what
+stays silent. A real pointer of that project among the silent texts would be a
+reason to revisit the choice.
+
+### Why ignored files are not looked up
+
+Asking Git about ignored paths would recognise pointers to build outputs. It
+was tried and brought three problems. A project that ignores everything except
+a list of exceptions made `application/json` a finding again. A path through a
+symbolic link made Git refuse the question, and the whole run stopped without
+a verdict. On a large synthetic project, the extra questions took most of the
+running time. The list of the project's files answers without any of these.
+
+- `relies-on` `design@model@every-path-names-its-anchor`
+- `relies-on` `design@model@path-shaped-span`
+
+## A path is cited through the closest anchor above it `subject:deepest-anchor-wins`
+
+Components can be nested, so a file may lie below several anchors. The library
+root of the model could be described from the project root, from the
+`knowledge` component or from `model` itself. The checker accepts
+`path@model@src/lib.rs` and refuses the longer forms, naming the accepted one.
+
+### What a single owner makes possible
+
+The citation tells the reader whose implementation is under discussion. The
+longer forms would lead to the same file while presenting it as the
+project's.
+
+It also gives each file one spelling. A search for that citation finds the
+uses that name the file, whatever words surround them. If the longer forms
+were allowed, a contributor about to change the file would have to guess all
+of them.
+
+The same holds when a component moves. Citations through its name follow its
+declaration. A path through the root contains its old directory and breaks.
+`design@model@every-path-names-its-anchor` describes what a move still costs.
+
+### The directory of the component itself
+
+Closest means an anchor strictly above the target. A component's directory has
+no path below itself, so it is cited from the anchor that contains it. Such a
+citation speaks about where the component is, and moving the component breaks
+it.
+`issue@model@a-reference-to-an-anchor-s-own-directory-breaks-when-the-anchor-moves`
+considers whether readers need another way to name the place.
+
+### Targets with a more specific citation
+
+A plan file or the home of a register may also be below another anchor.
+Correcting the owner of the path would lead the writer to a second refusal. The
+finding goes directly to the plan or the register form, as
+`design@model@plan-document-path-citation-refused` and
+`design@model@path-to-a-home-is-reported` explain.
 
 - `relies-on` `design@model@every-path-names-its-anchor`
 
-## A path reference names the deepest anchor that holds its target, inside meaning a proper descendant `subject:deepest-anchor-wins`
-
-**The deepest anchor wins, and inside means a proper descendant.** A reference whose target
-sits inside another anchor is refused with the right anchor named. What this buys is the
-same property as `design@model@an-entity-belongs-to-its-anchor`. A contributor
-moving a component can update its declared path while keeping citations
-to files inside it. Searching for the anchor name can find these uses
-even if the file names also occur in another component. An anchor's own directory is the one target with no
-spelling under its own name, so it is named from an ancestor — a reference that names a
-location, which a move is expected to break. A path reaching a plan or its contents gets a more
-specific diagnostic first. A plan has its own form of citation and
-cannot serve as a path anchor. See `design@model@plan-document-path-citation-refused`.
-
 ## Where can readers follow a relative Markdown link? `subject:links-are-navigation-rows`
 
-A reader browsing a directory can follow links from its README.md or
-index.md. Authored plan documents also support navigation. Elsewhere in
-checked Markdown prose, a relative file link draws a finding. Check
-navigation links against the linking file's directory.
-For a heading register with a directory home, also check the reverse
-question. Does the README link to every subdocument?
+Someone browsing a repository on a forge expects to click from one page to the
+next. They may have none of our tools. A README.md or an index.md serves this
+reader, and so do the authored documents of a plan. Relative links are welcome
+there and the checker verifies that their target exists.
+
+In other checked Markdown documents, a relative link to a file is a finding.
+Those documents hold explanations that are moved, quoted and searched, and a
+link hides which component it depends on.
+`design@model@every-path-names-its-anchor` gives that argument in full.
+
+Links to web addresses are not followed. Links in Rust comments are left to
+rustdoc, which resolves them against the names of the crate.
+
+### Two forms have a cost
+
+The owner has noted that keeping both links and citations takes engineering
+and has to be explained to each newcomer, while they rarely follow Markdown
+links in the record themselves. The separation is worthwhile as long as the
+two serve different needs. Links help a visitor move through pages. Citations
+identify knowledge independently of the page. If citations became easy to follow
+in the places where people read, part of the reason for links in the
+record would go.
 
 ### Navigation within a plan
 
-An author can divide a plan among several documents. A design sketch
-may need to link directly to the measurements that inspired it.
-Allow relative links from any authored document in the plan, including
-a climb to the plan's own directory to reach another document or
-supporting material. Check the target against the listing even though
-the contents of supporting material stay outside the walk.
+A plan may put its measurements beside its proposal. Its documents move and
+retire together, so a relative link remains correct throughout their life. Any
+authored document of the plan can link to another, or to supporting material,
+climbing no higher than the plan's own directory. The target must exist even
+when its contents are not checked.
 
-A link to a file checks the path, leaving any fragment unverified.
-A fragment alone stays on the page. A citation of the undertaking
-from elsewhere uses the plan's identity. See
+From elsewhere, the plan is cited by its identity. See
 `design@model@plan-document-path-citation-refused`.
 
-### Which forms should a navigation check recognise?
+### A register's introduction must lead to its parts
 
-The scanner recognises the inline form `[text](target)`, with an angle-bracketed target that may hold a space, and
-with a title in double quotes, single quotes or parentheses after the target. It also reads the definition `[label]: target`
-at the head of a line, which is the target a reference-style link `[text][label]` resolves
-through; a label opening with `^` is a footnote, whose definition holds text. An image,
-`![alt](target)`, is a link to its target.
+When a register such as the goals is divided among several documents, its
+README has to link to all of them. A missing link would leave part of the
+collection unknown to a reader who starts there. Checking that existing links
+work cannot reveal an omission.
 
-**An HTML link, `<a href="…">`, is not read.** Markdown is where a row is written, and the
-census of walked markdown finds no HTML link outside this paragraph:
-`git grep -n -i --untracked '<a href' -- '*.md'`. One written as a row reopens this clause.
+Design and grounding collections present their areas with typed citations
+instead. `design@knowledge@design-navigation` explains how readers move
+through them.
 
-**Markdown documents only.** In Rust prose a markdown link is rustdoc's mechanism, resolved by
-rustdoc against the crate namespace, and reading those as index rows would report every
-intra-doc link.
+### A README link cannot climb above its own directory yet `tag:implementation-gap`
 
-One link shape alone, the plain inline form with a spaceless target, would keep the scanner one
-pattern, but a row written in another shape was not silent: an angle-bracketed target was read
-with its brackets and an existing file reported as missing, which a test in a navigation README
-showed, and a README written with link definitions would have been reported as linking none of
-its subdocuments.
+A component's README may need to send a visitor to the project's introduction
+or to a sibling component. The owner agreed that ordinary links and images may
+climb to parent directories within the repository. Today the checker refuses a
+climb out of the README's directory and suggests a path citation, which a
+visitor on a forge cannot click. Links downwards work.
 
-That the backticked reference is the primary form of a pointer, and the link a second form for
-navigation alone, is a design decision and no goal's: one primary form is easier to work with.
+### The scanner also checks reference definitions outside the intended scope `tag:implementation-gap`
+
+The agreed scope is the ordinary inline link and image. Fragments, HTML links
+and external addresses stay outside it. A link to a heading can therefore
+survive the removal of the heading. Verifying fragments would mean reproducing
+how each renderer builds its heading identifiers.
+
+The checker currently also reads reference-style definitions, angle brackets
+around a target and titles after it. Reference-style definitions go beyond the
+agreed scope. They were included because a README written with them would
+otherwise appear to leave out all its parts. Whoever narrows the scanner should
+consider that case first.
+
+An HTML link to a missing file produces no finding. Handbook pages are
+assembled from sources, so their links are checked where the pages are
+published.
+
+- `relies-on` `design@model@every-path-names-its-anchor`

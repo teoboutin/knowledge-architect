@@ -176,7 +176,7 @@ pub fn is_reserved_anchor(word: &str) -> bool {
 /// No anchor may wear one. The head of a reference is asked for a kind before an anchor, so an
 /// anchor named like a kind would be shadowed there, so every such name is refused for anything
 /// that can be an anchor, a Component, a location or a plan, per
-/// `design@model@kind-names-refused-as-anchors`.
+/// `design@model@anchor-names-unique`.
 pub(crate) fn is_kind_name(word: &str, registers: &Registers) -> bool {
     word == PATH_KIND
         || word == GROUP
@@ -796,7 +796,7 @@ pub(crate) fn directory_entries<'a>(
 
 /// A plan name serves as both an entry id and the anchor for its items.
 /// A collision would leave the intended meaning of the name ambiguous.
-/// See `design@model@a-placed-name-reads-as-nothing-else`.
+/// See `design@model@anchor-names-unique`.
 pub(crate) fn entry_refusal(name: &str, manifest: &Manifest) -> Option<EntryRefusal> {
     // The grammar comes first, and it refuses every one-word name, `index` among them, which
     // would read as the home's retired listing beside the entry's `<id>.md`.
@@ -914,8 +914,7 @@ pub fn spelled(kind: &str, anchor: &str, id: &str) -> String {
 /// An empty segment is malformed in either shape. A register the project's root alone carries,
 /// and its home under `register`, take two segments and name no anchor: the reference is read at
 /// the root's anchor, and the same reference written with an anchor is malformed, its repair the
-/// form with none, per `design@model@root-register-reference-has-no-anchor` and
-/// `design@model@anchored-root-register-reference-is-malformed`. The
+/// form with none, per `design@model@root-register-reference-has-no-anchor`. The
 /// arity is read from the kind and the register, never from the segment count alone.
 pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
     let Some((head, rest)) = span.split_once('@') else {

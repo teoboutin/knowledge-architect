@@ -1,215 +1,295 @@
 # Model design: Reference spans
 
-## A backticked span with an at sign is tested against the project vocabulary and reserved forms `subject:at-span-candidate-rule`
+Technical prose is full of text that resembles a citation. This area
+explains which spans the model reads as pointers and which it leaves alone.
+Both mistakes matter. Missing a real pointer lets it go stale unnoticed,
+and claiming ordinary notation makes authors rewrite sentences that were
+fine. What a recognised citation may name is explained in
+`design-area@model@entities-and-headings`.
 
-The scanner records every backticked span that holds an `@` and no whitespace, backtick or
-angle bracket, as written; it has no manifest, so it cannot tell a kind from an email address.
-The resolver first rejects an empty head before a slash-containing
-tail. Otherwise an annotation like `@word` is silent. In a tree with the
-shared entry a head reserved for a retired harness kind is malformed
-whatever follows it, per `design@model@harness-kinds`. A known kind is
-segmented and resolved, or, in a file a glob of `[walk.citation-free]` matches, where the file's
-level refuses it, at either level, segmented and refused unresolved, per
-`design@check@citation-free-paths`; a declared anchor or a reserved anchor in that position is the old form
-and is reported with the repair "prefix the kind", a rewrite in words in a file a glob of
-`[walk.citation-free]` matches; anything else is not a reference and reports
-nothing, so an email address or a git remote in backticks is silent unless the word before its
-first `@` is a kind or an anchor. Every kind but `path`, `planned`, the harness kinds and a register the
-root alone carries takes exactly three non-empty segments; `path` and `planned` take an anchor and
-then everything after the second `@`; a harness kind takes the arities of
-`design@model@harness-kinds-cited-without-anchor`; and a register the root alone carries, with its
-home under `register`, takes two, per `design@model@root-register-reference-has-no-anchor`.
+## Recognise a citation by the word before its first at sign `subject:at-span-candidate-rule`
 
-**The silence is bounded and named.** A typo inside the kind, `desing@<anchor>@<id>`, is silent under this
-rule, because widening it to "any span with two `@`" would report every email address with a
-plus tag. The gap is watched for good, since a span the scanner leaves silent is
-reported by no later run: a review, or a session reading a document, that finds a backticked span
-meant as a reference for which `cargo klarch check` reported nothing — a typo inside the kind, an
-unmigrated span whose head is neither a kind nor an anchor, or a shape the tokenizer does not
-record — reopens this rule on the shape found, widened to it under a false-positive census over the
-tree for the widened class, or, where the change does not reopen it, opens a `defect` naming the
-span. `cargo klarch model` filtered on the file shows whether the span was recorded as a `span`
-observation at all. The review of the migration that follows a grammar change looks for such spans.
-A slug with one hash sign is no such case: its silence is decided by
-`design@check@hash-slug-span-read-by-no-lint`, which names the event that reopens it.
+Authors put email addresses, Git remotes and package versions in backticks
+as readily as citations, and all of them contain an at sign. The model needs
+a way to tell which ones make a claim about this project's record.
 
-**A fullwidth at sign is not an `@`.** A span written with `＠` is no candidate, and nothing
-reports it. Reading lookalike characters as the grammar's would put every script's
-punctuation inside the tokenizer, and a census of walked markdown finds no such span outside this
-paragraph; re-take it with `git grep -n --untracked '＠' -- '*.md'`, and a span meant as a
-reference reopens the silence.
+The word before the first at sign usually settles it. If it is a kind the
+project knows, the author has started a citation, and anything wrong with
+the rest deserves a finding. If it names an anchor, the author probably left
+out the kind, which is how paths were written before kinds were required.
+Otherwise the span is generally left alone, so a package version such as
+`serde@1.0` or an email address needs no special treatment.
 
-**A span with no `@` is read by two lints and as a definition, and by nothing else**: a
-path-shaped span, per `design@model@path-shaped-span`, and a defined id written
-alone, per `design@check@backticked-bare-id`; and a slug, `##<id>`, which defines an entry at its
-register's heading and is reported as a misplaced definition anywhere else, per
-`design@model@a-slug-elsewhere-defines-nothing`. A slug with one hash sign, `#<id>` or
-`<word>#<id>`, is read by none of them, per `design@check@hash-slug-span-read-by-no-lint`.
+The scanner records every span that contains an at sign and no space,
+backtick or angle bracket. It cannot judge them because it doesn't know the
+project's registers and components. The resolver has that knowledge and
+applies the rule. Keeping the undecided spans in the model also lets someone
+investigating a suspected miss use `cargo klarch model` to see whether the
+scanner noticed the text at all.
 
-## A backticked span with no `@` is path-shaped when it holds two segments or more of path characters and no space, no angle bracket and no colon outside a line suffix, and keeps a line suffix, or a fragment opening with a letter, only after a file with an extension `subject:path-shaped-span`
+### Why does the number of segments depend on the kind?
 
-A backticked span with no `@` is path-shaped when it holds two segments or more of path
-characters. One segment is a name rather than a path. A defined id used alone
-is still reported, per `design@check@backticked-bare-id`, and a span holding a space, an angle bracket,
-or a colon anywhere but in a line suffix is not path-shaped, which is what lets documentation of the
-syntax show a placeholder with no carve-out.
+A citation usually has three segments, the kind, the anchor and the id. Two
+exceptions follow from what the kinds mean. A path may itself contain an at
+sign, so everything after its anchor belongs to the path. An entry of a
+register that belongs to the whole project has no anchor to name, under
+`design@model@root-register-reference-has-no-anchor`.
 
-**A line suffix or a fragment keeps a span path-shaped, after a file with an extension.** A
-path followed by `:12`, the location an editor prints, and a path followed by a `#` and a
-heading fragment opening with a letter each point into a file, so each is path-shaped. Without an
-extension, or with a number after the `#`, the suffix is an image tag or an issue number, and
-the span is not path-shaped.
+The arity comes from the kind and never from counting the segments first.
+Counting would let a forgotten anchor turn one valid form into another. With
+the kind known, `design@<id>` is a design citation with a segment missing,
+and the finding can say so.
 
-**Four shapes are not path-shaped, on purpose**, so each is silent:
+### What happens to words that used to be kinds?
 
-- a path in plain prose, with no backticks. The backticks are what mark a pointer, and plain
-  text stays free prose.
-- a span holding a space, such as a path with a space in a name. It is prose as much as a
-  path.
-- a span opening with `~/` or `$VAR/`. It names a path outside every tree this tool checks.
-- a span written with a backslash separator. No project this tool checks writes one, and the
-  census finds none.
+A project upgraded from an older release may still cite retired registers or
+the old kinds of plan entry. If those words became unknown, every such
+citation would fall silent on the day of the upgrade. The rule keeps
+recognising them so that the finding can ask what the citation was for.
+`design@model@harness-kinds` reserves the retired instruction kinds for the
+same purpose.
 
-Each widening would be measured the way the two-segment clause was: a census of what the widened
-shape would report in a tree that is conformant. The census that kept these four outside is in the
-message of the commit "Polish before the split: four open issues handled, and the core's documents
-point only inside it", which states its method and its counts and holds no command. The command
-that takes it again is in the message of the commit "[model] The census of the four shapes kept
-outside a path-shaped span is taken again by a command": over the walked files that hold an
-observation, in a Rust file its comment lines alone, fences and frontmatter excluded, it lists the candidates of each shape, and a reader
-tells each a pointer from another notation, as the first census did.
+### Which citations escape because their kind is misspelled? `tag:warning`
 
-## A backticked span that opens on one line and closes on the next is a finding where its halves join into a pointer `subject:a-span-is-one-line`
+A typo in the kind makes the whole citation invisible. A span such as
+`desing@<anchor>@<id>` with real names in it passes the check and is absent
+from the target's list of citations. Thirty citations in one plan were
+written with a shortened kind and were found only by a reviewer reading the
+text.
 
-A backticked span that opens on one line and closes on the next is a finding when its two halves,
-joined, would be a reference candidate or a path, and the half before the break holds an `@` or a
-`/`: read line by line, neither half is a closed span, so the pointer would be resolved by nothing,
-and a renderer shows the line break as a space inside it. A wrapped span that is no pointer, such as
-a command or a clause in backticks, is prose and reports nothing. The backtick runs are read as
-CommonMark reads them: a span closes on a run of the length that opened it, a backslash escapes a
-backtick outside a span, and a blank line ends an open span. **This reading only adds findings.**
-Every other pattern reads each line as written, so a line whose backticks are misread can gain a
-wrong finding and cannot lose a reference or a path it held.
+An earlier explanation held that reporting every span with two at signs
+would catch email addresses with a plus tag. Such an address has only one,
+so that reason doesn't support the present boundary. Nobody has measured
+what a wider rule would wrongly report.
 
-## A reference is live wherever it is prose, fenced blocks included, for every kind `subject:a-reference-is-live-in-every-prose`
+If you meet a span that was plainly meant as a citation and drew no finding,
+add the case to
+`issue@model@a-span-whose-head-shortens-a-kind-passes-the-check-silent`.
+Look for such spans deliberately after a change to the grammar, because no
+later run will point to them.
 
-In every file the walk reads: a sketch names what it names on purpose, and an illustration writes a placeholder in angle
-brackets, which the tokenizer does not record. A file the manifest declares citation-free reads its
-spans at its level, per `design@check@citation-free-paths`: at the level `all` no span is resolved,
-since every span that parses as a reference is a finding there; at the level `entries` a span is
-refused where it names an entry or an anchor of the project, and takes the level's finding alone,
-and a span the level admits is resolved as anywhere else. Plan material lies outside
-the walk. See `design@model@a-harvested-slice-is-frozen`. A string literal bound to a name in Rust yields no
-reference, per `design@model@grammars-not-prefixes`.
+### Where does the rule claim too much?
 
-## A historical harness kind is cited with no anchor `subject:harness-kinds-cited-without-anchor`
+The first word can be an anchor by coincidence. This repository has a
+component called git, and the usual address of a GitHub remote starts with
+that word and an at sign. Writing such an address in backticks here gives a
+finding about a missing kind, while the same text passes in most projects.
+A placeholder for part of the address avoids it.
 
-A historical harness kind takes no anchor, covering a skill, an agent, the primer and the root CLAUDE.md. A skill or an agent is cited by its name, two segments, and one of
-its sections by its name and the section's slug, three: `skill@<name>`, `skill@<name>@<slug>`,
-`agent@<name>`, `agent@<name>@<slug>`. The primer and the root CLAUDE.md are one document each, so
-a section of either is cited by its slug alone: `primer@<slug>`, `instructions@<slug>`. Any other
-arity, and an empty segment, is malformed, with the kind's forms as its repair. The third segment
-narrows within the kind, as a path's last segment does, so the kind keeps the information that a
-section belongs to a skill or to an agent.
+A span with nothing before its at sign and a slash after it is reported as a
+citation with an empty kind. The form was once an escape for paths, and it
+is also what remains when an author forgets the kind. Other tools use the
+same shape. Scoped packages of the JavaScript ecosystem are written
+`@<scope>/<package>`, and a project that documents one with its real name
+receives a finding about a citation it never wrote. An import line in agent
+instructions met the same finding. Whether the case still earns its place is
+open in `issue@model@a-span-with-an-empty-head-is-malformed-against-its-head`.
 
-- **No anchor, because the harness fixes one namespace per kind**: a skill or an agent is a
-  directory or a file of the harness's layout, unique by name, and a project has one primer and
-  one root CLAUDE.md. An anchor would carry no information, the argument
-  `design@model@plans-is-a-reserved-anchor` makes for `plans`. A reference to a harness kind loses nothing of what
-  `design@check@deepest-anchor-wins` buys, a relocation that edits one line of the manifest
-  and no document: nothing a harness kind names moves with a manifest edit.
-- **A register reference with no anchor, `<kind>@<id>`, for a register a project declares or
-  carries in every Component**, loses on two reasons. Its first, that the tool cannot
-  know which register is single-instance in a project, does not hold here: the tool fixes the four
-  kinds and their layout, and no project declares one. Its second, one grammar with no special case
-  in the resolver, is the cost of this form.
-- **The kind is read first**, so a word that is both a kind and an anchor would read as the kind;
-  no anchor may wear a kind's name, per `design@model@kind-names-refused-as-anchors`.
-- **`instructions` names the historical root document's role**.
-  It never names a section of AGENTS.md. A migration must identify the
-  project decision needed for a justification or give the activity
-  that supplies the procedure.
+Characters that merely look like an at sign are not treated as one. The
+fullwidth sign used in East Asian typography is an example. Accepting
+lookalikes would add every script's punctuation to the grammar for a mistake
+nobody has reported.
 
-The nearest rival, an anchor the tool constructs for the agent configuration with three segments
-everywhere, lost: every name for it stutters or names a provider, and it carries nothing. Serves `goal@accessible-adoption`:
-one grammar, the same in every project, with a global namespace naming no anchor.
+## Recognise an unanchored path by its shape `subject:path-shaped-span`
 
-The rival, a kind of its own for a section, as `section@<skill>@<slug>`, would keep one meaning per
-kind, and loses because its reference would no longer say whether the section belongs to a skill or
-to an agent, which the owner reported as important.
+An author who writes `docs/<file>.md` in backticks with a real name is
+probably pointing at a file. Without an anchor, the reader has to guess
+which component is meant, and the pointer goes stale when the file moves.
+The model needs to notice such spans even though nothing in them announces a
+citation.
 
-- `relies-on` `design@model@kind-names-refused-as-anchors`
+It looks for at least two segments of path characters. A single segment is
+more often the name of a crate, a command or a file being discussed, and
+would report far more names than pointers. The checker then decides which
+path-shaped spans concern this project under
+`design@check@unanchored-path-first-segment-here`.
 
-## A register that the project's root alone carries is cited with no anchor `subject:root-register-reference-has-no-anchor`
+### When is a colon or a hash part of a path?
 
-A register the project's root alone carries, by a rule compiled into the tool that no declaration
-changes, is cited `<kind>@<id>` for an entry and `register@<register>` for its home: this applies to
-`goal@<id>` and `register@goal`, per
-`design@model@goal-register-carried-by-the-root-alone`. The same project-wide
-identity lets `principle@<id>` and `assumption@<id>` survive a change of host.
-The model indexes them at the root while retaining the actual definition site
-under `design@model@design-principles`.
-The candidate rule reads the arity from the kind and the register, never from the segment
-count alone, so a declared register, a component-scoped one and every other kind keep
-`<kind>@<anchor>@<id>`. What becomes of the same reference written with an anchor is
-`design@model@anchored-root-register-reference-is-malformed`.
+Editors print a location as a path followed by a line number such as `:12`.
+A web address can end in the name of a heading. Both still point into a
+file, and ignoring them would let an author escape the check by being more
+precise.
 
-- **No anchor, because the tool fixes the register's one carrier**: a register reference with no
-  anchor, for a register a project declares or carries in every Component, loses on two reasons.
-  Its first, that the tool cannot know which register has one instance in a project, fails here, since the tool gives the
-  register to the root and no declaration moves it. Its second, one grammar with no special case in
-  the resolver, is the cost this form accepts, as `design@model@harness-kinds-cited-without-anchor`
-  accepts it for the harness kinds. A declared register keeps its anchor because a manifest edit
-  changes its carriers, not because the tool cannot read them.
-- **The choice is the owner's at a fork**: this form over `*` read as every anchor that carries the
-  register, a new reserved anchor word for the root, and the root's goals home named in words with
-  no reference, which no goal ranks: the owner's ranking. `*` so read keeps the form the shipped
-  text wrote resolving and adds no reserved word, but it would read as every Component under `path`
-  and as every carrier under `register`, two readings of one word, and a goal would still be cited
-  with an anchor each project spells with its own name. A reserved word would name the root in
-  every project and give a root path a checked form too, but `is_anchor_word` of
-  `path@model@src/entity.rs` covers every reserved word, so every backticked span of that word
-  before an `@`, as a login `root@<host>`, would be a finding in every project, and a Component or a
-  project named by the word would be refused; a reserved word for a root path alone stays open in
-  `issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`.
-- **Plans and items keep their anchors.** The plans anchor identifies the
-  project collection. Each plan supplies the namespace for its items, so
-  different plans can use the same heading identifier. See
-  `design@model@plan-document-kinds` and `design@model@plan-item-scope`.
+The same characters mean something else in container images and issue
+trackers, where a version or a number follows a name with a slash in it. A
+file extension separates the cases well. The ending is read as a location
+only after a name with an extension, and a fragment must open with a letter.
 
-It serves `design@model@what-the-model-represents`: a reference is written the same in
-every project, with one reading, and a goal named by its id alone is written so in every project
-that uses the workflow.
+### What is left alone?
 
-## Each anchored form of a reference to a register the root alone carries is malformed, never a second spelling `subject:anchored-root-register-reference-is-malformed`
+- Plain prose may mention a path. The backticks are what presents text as an
+  exact name.
+- A span with a space may be a command or a phrase. A path containing a
+  space is missed along with them.
+- A span starting with `~/` or an environment variable names a place on
+  someone's machine, outside anything the checker can see.
+- A path written with backslashes is missed. No checked project was found to
+  use them.
+- An angle bracket marks a placeholder, so documentation can show the shape
+  of a path without needing an exemption.
 
-A reference to a register the root alone carries, per
-`design@model@root-register-reference-has-no-anchor`, written with an anchor,
-`<kind>@<anchor>@<id>`, `register@<anchor>@<register>` or `register@*@<register>`, is malformed,
-its one repair the form with no anchor.
+A survey of the projects then using the checker supported leaving out the
+first four. If one of them turns out to hide real pointers, count what the
+wider shape would report in a project whose citations are already sound.
+That count estimates the false findings authors would have to live with.
 
-- **One shape per meaning**: two spellings of one entry would put two shapes on one meaning, so the
-  anchored form is not kept resolving beside the form with no anchor as a second spelling.
-- **Installed text could not write the anchored form**: the root's name differs in each project.
+## Report a pointer broken across two lines `subject:a-span-is-one-line`
 
-It serves `design@model@what-the-model-represents`: each entry has one reference, with one
-reading.
+Wrapping a paragraph can split a long citation in the middle. A renderer
+joins the halves with a space, so the reader sees a damaged name. The model
+reads spans line by line and sees no complete span on either line. The
+citation would leave both the check and the list of uses while the text
+still looked deliberate.
 
-- `relies-on` `design@model@root-register-reference-has-no-anchor`
+The scanner joins the two halves and reports them when the result would be a
+citation or a path. The author puts it back on one line. A wrapped command
+or phrase loses nothing by the line break and stays silent.
 
-## Every level-two heading of a section home of the harness is a section, and owes a slug `subject:section-homes-carry-slugs`
+### Why not simply accept the joined text?
 
-Only a historical installed Claude tree has section homes. Read the
-root CLAUDE.md, primer, skills and agents at level two per
-`design@model@harness-kinds`. Each heading outside fences and frontmatter
-owes a slug unique within its document. A slug elsewhere defines nothing,
-per `design@model@a-slug-elsewhere-defines-nothing`. The slug keeps a
-reference stable across reordering. A rename exposes a dangling pointer.
+Accepting it would let the check pass over a citation that readers see
+broken. Search has the same difficulty, since a fixed-string search for the
+target finds neither half.
 
-Installed copies supply definitions without findings on the sections
-themselves. The judged consumer cannot repair the producer's headings.
-Still check project-authored sections. For copies, preserve
+### What if the backticks are misread?
+
+Finding a wrapped span requires tracking which backtick opens and which
+closes, across lines. A stray backtick can confuse that. This reading
+therefore only ever adds findings. Citations complete on one line are
+recognised separately, so an error here can produce a mistaken report and
+can't hide a pointer.
+
+## Check citations inside code blocks `subject:a-reference-is-live-in-every-prose`
+
+A code block looks like an obvious place to stop checking. In design records
+it often holds a sketch of real code whose comments name the decisions
+behind it. Treating fenced text as data was tried during the parser's
+development and lost 34 citations from design sketches. They would have gone
+stale while the sentences around them were kept current.
+
+A citation is therefore checked wherever the text is prose, fences included,
+and for every kind. The meaning of a name doesn't change with the frame
+around it.
+
+### How can documentation show a form without using it?
+
+Put a placeholder in angle brackets, as in `design@<component>@<id>`. The
+scanner skips it, and a reader can see that a value has to be supplied. An
+invented name that looks real would be checked and might one day exist.
+
+### Which text is not prose?
+
+Program data is not. A Rust string bound to a name is read as data under
+`design@model@grammars-not-prefixes`, while other strings are currently read
+as prose. The files that a plan preserves as supporting material lie outside
+the check, as `design@model@a-harvested-slice-is-frozen` explains. A project
+can also declare that a file's readers cannot follow citations. Its spans
+are then judged under `design@check@citation-free-paths`.
+
+## Cite project-wide knowledge without an anchor `subject:root-register-reference-has-no-anchor`
+
+A goal belongs to the project as a whole. Requiring an anchor would make
+every author write the project's name in each citation of a goal, and the
+name would tell the reader nothing. It would also defeat text shared between
+projects. Our methods tell contributors to read `register@goal`, and that
+instruction works in every project because no project's name appears in it.
+
+A goal is cited `goal@<id>` and the collection `register@goal`. Principles
+and assumptions are cited the same way, although they are written inside the
+design of a particular component. They can move to another subject when the
+reasoning is reorganised, and their citations survive the move. The model
+keeps the place where each is defined, as
+`design@model@design-principles` explains.
+
+### Why can the anchor be omitted here and nowhere else?
+
+The tool itself gives these kinds a single namespace, and no project setting
+changes that. A register declared by a project may have one carrier today
+and gain another with an edit to the manifest. If its citations had omitted
+the anchor, they would all become ambiguous at that moment.
+
+Plans and their items keep an anchor for a related reason. Many plans can
+each have a heading with the same name, so the plan is part of what is being
+said. See `design@model@plan-item-scope`.
+
+### Why is the anchored spelling refused?
+
+Accepting `<kind>@<anchor>@<id>` for a goal as well would seem harmless. A
+search for the uses of a goal would then need both spellings, and a rename
+could miss one. The finding gives the shorter form as its repair, so there is
+only one way to name each entry.
+
+### What else was considered?
+
+The owner chose this form among several that would have worked.
+
+- The generic `*` could have stood for the root. Under `path` it means every
+  component's own copy, so one sign would have carried two readings.
+- A reserved word could have named the root in every project and given files
+  at the root a shared spelling too. Whatever word is reserved is lost to
+  component names, and an ordinary login such as `root@<host>` would have
+  become a finding.
+- The goals could have been mentioned in words. Nothing would then have
+  shown which text depended on a goal.
+
+A shared spelling for files at the root of any project is still missing. It
+is one of the needs collected in
+`issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`.
+
+## Name historical Claude instructions by kind alone `subject:harness-kinds-cited-without-anchor`
+
+This concerns trees made when knowledge-architect installed skills, agents
+and a primer for Claude. Their history can still be checked, so their
+citations need a stable reading. Current projects cite a decision of their
+own or refer to a method by its activity, as `design@model@harness-kinds`
+explains.
+
+Claude gave each kind of instruction one place in a project. A skill was
+unique by name, and there was one primer. An anchor would have repeated
+what the kind said.
+
+| Cited passage | Form |
+| --- | --- |
+| A skill or an agent | `skill@<name>` or `agent@<name>` |
+| One of its sections | `skill@<name>@<slug>` or `agent@<name>@<slug>` |
+| A section of the primer | `primer@<slug>` |
+| A section of the root CLAUDE.md | `instructions@<slug>` |
+
+### Why does a section carry its owner's kind?
+
+A separate kind for sections would have given every kind a single meaning.
+The citation would no longer have said whether the section belonged to a
+skill or an agent, a distinction the owner considered important. The kind is
+read first, so no anchor may take one of these names, under
+`design@model@anchor-names-unique`.
+
+The `instructions` kind describes the role of the old CLAUDE.md. It never
+names a section of AGENTS.md. Someone converting such a citation has to find
+the decision or the activity that the passage supported, because no
+mechanical replacement preserves that meaning.
+
+- `relies-on` `design@model@anchor-names-unique`
+
+## Give sections of historical instructions stable names `subject:section-homes-carry-slugs`
+
+In the same historical trees, project records cited individual sections of
+the installed instructions. Section titles were edited and reordered often.
+A slug on each level-two heading let those citations survive, and a renamed
+slug showed which records had depended on the section.
+
+The root CLAUDE.md, the primer, the skills and the agents are read this way
+in such a tree. Every level-two heading outside fences and metadata needs a
+slug that is unique in its document.
+
+### Who has to repair a missing name?
+
+Projects received copies of our instructions that they couldn't usefully
+edit, since the next upgrade would restore them. A finding on a section of a
+copy would have asked them to repair our text. The copies therefore define
+sections without being judged for missing names, while sections written by
+the project are. What is still checked in a copy is described in
 `design@check@installed-copies-read-at-the-level-entries`.
 
-The current entry, project additions and generated guidance supply
-no section homes. Route to the activity or cite a project decision.
+The shared introduction, the generated handbook and a project's additions to
+it define no sections that can be cited.

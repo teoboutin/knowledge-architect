@@ -160,7 +160,7 @@ fn a_planned_path_s_unknown_anchor_repair_lists_no_plan_anchor() {
 
 // The claim: the repair of a path at an unknown anchor lists the declared anchors and no plan
 // anchor, and names the form of a file of another project, per
-// `design@model@foreign-file-names-its-project`: a writer who puts that project's name in the
+// `design@model@escape-anchor-elsewhere`: a writer who puts that project's name in the
 // anchor slot meets this finding. The listed set is a value of the text, read between its two
 // fragments, the plan anchor `a-plan` a value it must not carry, and the foreign form a
 // fragment, per `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutations checked: in `anchored_target` of

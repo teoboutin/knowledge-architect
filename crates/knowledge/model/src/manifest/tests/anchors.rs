@@ -89,7 +89,7 @@ fn the_refused_anchor_is_the_deeper_one_whatever_the_declaration_order() {
 
 /// The claim: every kind name is refused as the name of a Component, a location or the
 /// project, and a harness kind's name as a register's, per
-/// `design@model@kind-names-refused-as-anchors`. Mutation checked: deleting the anchor
+/// `design@model@anchor-names-unique`. Mutation checked: deleting the anchor
 /// refusal accepts the component `parts/design`.
 #[test]
 fn a_kind_name_is_refused_for_every_anchor_and_a_harness_kind_for_a_register() {
@@ -156,7 +156,7 @@ fn a_kind_name_is_refused_under_no_harness_too() {
 
 #[test]
 fn a_location_named_register_is_refused_as_a_kind_name() {
-    // The claim, per `design@model@kind-names-refused-as-anchors`: `register` is a kind's
+    // The claim, per `design@model@anchor-names-unique`: `register` is a kind's
     // name, so an anchor of that name would be shadowed in a reference's head.
     let m = declaring_full(
         "",

@@ -385,7 +385,7 @@ fn an_unanchored_path_shape_s_repair_offers_no_unchecked_form() {
     // The whole repair line is pinned, so an unchecked form offered in any words fails,
     // on the plain span and on both located ones, as `design@knowledge-architect@cause-text-by-fragment-unless-absence`
     // says of a claim that a text holds nothing of a kind. It names the form of a file of another
-    // project, per `design@model@foreign-file-names-its-project`: a writer of a foreign path
+    // project, per `design@model@escape-anchor-elsewhere`: a writer of a foreign path
     // meets this finding first.
     let forms = "write `path@<anchor>@<path>`, a path of this project its ignore rules cover \
                      included, a directory with its trailing slash, which resolves whether or not \

@@ -1,293 +1,363 @@
 # Check design: Reference spans and their lints
 
-**The assembled CHANGELOG.md at the root is read by none of the lints**: it is a generated file,
-outside the walk. Each crate's CHANGELOG.md is in the walk, at the citation-free level `all`, per
-`design@knowledge-architect@changelogs-hold-no-citation`, where every span shaped as a reference is
-a finding, per `design@check@citation-free-paths`.
+A broken citation is easy to report once it has been recognised. This area
+deals with pointers that never reach that point because the author wrote
+them in some other way, and with files whose readers can't follow any
+citation. The rule that recognises a well-formed span is
+`design@model@at-span-candidate-rule`.
 
-## A slug written with a hash sign in backticks, `#<id>` or `<word>#<id>`, is read by no lint `subject:hash-slug-span-read-by-no-lint`
+The assembled changelog at the root of this repository is generated and is
+not examined here. Findings about its text arise in the changelogs of the
+crates it is built from.
 
-A backticked `#<id>` or `<word>#<id>` is text. It holds no `@`, so it is no reference, and no lint
-reads it, whatever its id and its word name: an entry of this project, an anchor, a kind, or
-another tool's notation such as an issue number `#123`. A pointer written in that form is checked by
-nothing, and goes stale unseen when its entry moves or leaves.
+## Report a citation written without its backticks `subject:reference-shape-outside-span`
 
-It was the slug reference before the `<kind>@<anchor>@<id>` grammar, and no released checker read it
-as a reference: the grammar landed in the commit "[knowledge] The entity table and the
-`<kind>@<anchor>@<id>` grammar: one resolver over design, goal, tripwire and path; slugs and paths
-become the references family", which the tag `v0.1.0` contains, as `git tag --contains 5d2ae499`
-lists. So no project that adopts a released checker ever wrote the form as a pointer, and the
-histories that hold it are this repository's, before that commit, and thaum's, at least 500 commits
-back on the owner's report. A target project that never used the form loses nothing by the silence, so
-`design@knowledge-architect@development-scope`, which forbids removing coverage because a current target project
-does not need it, does not rule against it: the reading taken is that the histories holding the form
-are a closed set, fixed before the first release, rather than a need of the projects that exist
-today.
+An author meets a finding on a citation and removes the backticks. The
+finding goes away and the sentence still sends readers to the same place.
+From then on nobody is told when that place disappears. Contributors have
+done this repeatedly, usually because no form they knew expressed what they
+wanted to say.
 
-The owner reported a span copied from that far back as unlikely, and a slip of the same shape, such
-as a thread's name written as a backticked `#<slug>` in a plan document, as very likely caught by
-review. The form read by no lint over a lint that reports it, which no goal ranks: the owner's
-ranking. The lint not kept reported the span wherever its id was an entry some register defines or its word
-an anchor or a kind, so that a slug reference the migration to the `@` grammar missed, or one copied
-out of a history that holds the form, would be checked. thaum's history holds the form in 63 of
-the 500 messages before its commit e95c4210, "[knowledge] Record the core and family split: three
-new heads, five rewritten in place", as this command counts, run in thaum:
-`git rev-list -500 e95c4210^ | while read c; do git log -1 --format=%B $c | grep -qP '\x60(\.?[A-Za-z0-9][A-Za-z0-9._-]*)?#[a-z0-9][a-z0-9-]{2,}\x60' && echo; done | wc -l`.
-One reporting every such span, another tool's notation included, found a single finding in the
-census of the commit "Report an unanchored path or a retired slug form only where it names
-something of this project", an issue number. Another tool's
-notation stays silent so that a project that never used the form does not rewrite its own notation
-to pass, which serves `goal@accessible-adoption`. A span of this form that reaches the
-main branch past a review, naming a live entry, defeats the owner's premise and reopens the choice.
+The checker therefore reports text outside backticks that has the complete
+shape of a citation. It must start with a known kind and have the right
+number of segments, each spelled as the grammar requires. This keeps email
+addresses, web addresses and Git remotes out, since they fail on the first
+word or the last. The repair is to restore the backticks, or to rewrite the
+sentence if it names nothing in this project.
 
-## The interpretation register's old entry numbers are read by no lint `subject:interpretation-numbers-read-by-no-lint`
+The finding concerns the spelling alone and doesn't wait to see whether the
+target exists. Once the backticks are back, the ordinary check judges the
+target.
 
-A bare `R` followed by digits, the entry number of an interpretation register, is text. The numbers
-were thaum's own, and a lint naming them would belong to thaum's extension rather than to `check`.
+### Where does it look?
 
-## A reference-shaped token outside backticks is a finding in every prose region the checker reads, unless a backticked reference to an issue entry stands in the same paragraph `subject:reference-shape-outside-span`
+Everywhere the scanner finds prose, including fenced blocks, Rust comments
+and commit messages. A narrower version would have covered only the
+comments in our shipped instructions, where the problem was first noticed.
+A citation without backticks goes stale just as quietly in a design, so the
+location gave no reason to stop there.
 
-A token outside every backtick span and every quotation, in a document, a Rust comment, an unbound
-string literal outside the checker's own source or a commit message, fenced blocks included, is a
-reference written without its backticks when it starts with a kind the entity table knows and has
-the segments a reference of that kind takes, as `design@model@at-span-candidate-rule` segments a
-backticked span, each in its grammar: an anchor name or `*`, and an id of two segments or more, per
-`design@model@two-segment-ids`, a register's name for the `register` kind. So an email address, a
-URL or a git remote never matches: its head is no kind, or its last segment is no id. The token
-starts after a character that is no letter, digit, `@`, `/`, `.` or backtick, and ends at
-whitespace, at a `]`, which closes a link's text, or at an apostrophe, which opens a possessive,
-less the punctuation that ends a sentence or a clause and the markdown that closes an emphasis or a
-quotation around it. A token holding an angle
-bracket is a placeholder, and is silent. The finding names its repair, the token in backticks, and,
-where the token names nothing of this project, a rewrite of the sentence; in a file a glob of
-`[walk.citation-free]` matches, it names the rewrite in words alone at the level `all`, and at the
-level `entries` where the level refuses the token's span, while a token whose span the level
-admits keeps the token in backticks, per
-`design@check@citation-free-repairs-name-admitted-forms`; `check --fix` writes
-nothing for it, as for the other lints on ids, per `design@check@id-lints-write-no-fix`.
+Quotations are left out under `design@check@quotation-read-by-no-id-lint`,
+and placeholders in angle brackets are never read as citations.
 
-**Beside a backticked reference to an issue entry, in the same paragraph, the token is silent.** It
-is then the first exception of recording guidance: text in the checker's
-syntax that no checked form expresses, written beside the issue that records the missing form. The
-check reads the exception mechanically rather than leaving it to review, so the escape stays
-available and nothing else clears the finding. **A quotation is read by none of the lints on ids**,
-per `design@check@quotation-read-by-no-id-lint`.
+### What if no checked form exists?
 
-The token is the same defect in any prose, so the check reads every region the scanner reads,
-fenced blocks included, as `design@model@a-reference-is-live-in-every-prose` reads a fence. The lints
-leave a plan's supporting material alone. See `design@model@a-harvested-slice-is-frozen`.
-The
-nearest rival, the check limited to the `%%` comment lines of the shipped text, adds a rule with no
-reason behind it: a token written without its backticks in a design home dangles as silently as one in a comment line. The census taken in the design
-discussion, kept in its spec, `path@elsewhere@docs/plans/specs/defined-ids-outside-references.md`,
-found such tokens in this repository, every one a pointer, and none in thaum. Re-take it with
-`cargo klarch check` over a tree that has not rewritten such tokens, such as another project's at
-its upgrade, counting this lint's findings: a finding on a token that is not meant as a pointer
-reopens the regions the lint reads. The lint reports a token a writer stripped of its backticks,
-which is the evasion
-`design@knowledge@plain-text-is-no-repair` refuses, and serves
-`design@check@meaning-of-a-pass`.
+Sometimes the grammar really has no way to name the target. The author can
+then write the plain text and cite, in the same paragraph, the issue that
+records what is missing. The checker stays silent there. Its silence is tied
+to a trace that others can find, and closing the issue leads back to the
+sentence. `design@knowledge@plain-text-is-no-repair` explains why
+plain text needs such a trace.
+
+### What still escapes?
+
+A citation that is both unquoted and malformed doesn't have the complete
+shape. For example, a goal written with an unnecessary anchor is reported in
+backticks and passes without them. Plain file paths and the names of things
+that don't exist yet also pass. The known cases are gathered in
+`issue@check@pointers-written-bare-to-clear-a-finding-reach-no-check`.
 
 - `relies-on` `design@knowledge@plain-text-is-no-repair`
 - `relies-on` `design@model@a-reference-is-live-in-every-prose`
 
-## A backticked span that is exactly a defined id is a finding, whose repair names every reference the id can take `subject:backticked-bare-id`
+## Report an entry's id used alone in backticks `subject:backticked-bare-id`
 
-The scanner records every backticked span that is one word in the grammar of one segment or more,
-a span wrapped across a line break at one of its hyphens joined, outside a quotation, per
-`design@check@quotation-read-by-no-id-lint`. A lint of the last phase
-reports such a span when the document could cite a matching entity.
-For example, one plan can cite an item of another plan under
-`design@model@plan-item-scope`. A heading in an archived survey cannot
-make the same word in a current document a bare identifier. The survey
-supplies no definitions. See `design@model@a-harvested-slice-is-frozen`.
-The lint leaves area names out because short names commonly occur in prose.
-Its repair is the entry's reference, or, in a file a
-glob of `[walk.citation-free]` matches, at either level, a rewrite in words, per
-`design@check@citation-free-repairs-name-admitted-forms`. A section slug is in scope as a
-register's id is: the census of the design discussion, kept in its spec,
-`path@elsewhere@docs/plans/specs/defined-ids-outside-references.md`, found 34 plain hits on 10
-section slugs in this repository, most of them pointers written in words. Under `harness = []` the table defines no harness
-kind, per `design@model@harness-kinds`, so their names and slugs are silent. A commit message is
-judged as every lint is, per `design@check@message-references-resolve-in-either-tree`, so a span naming an
-entry the commit deletes is reported against its first parent's tree, and the candidates of both
-trees are listed in one finding.
+A sentence says that a parser follows a certain rule and gives the rule's id
+in backticks. Readers who know the record recognise it. Everyone else has to
+guess whether it names a design, an issue or a function. The list of the
+entry's uses omits the sentence, so whoever deletes the entry has no reason
+to look at it. Reviewers found several such leftovers after deletions, which
+is what prompted the lint.
 
-**A bare id can look like a reference.** Readers may recognise the
-intended entry while a reverse lookup misses the use. Renaming or
-deleting the entry can then leave a stale pointer. A checked citation
-identifies the kind and anchor and makes the use discoverable from
-the target. See `design@knowledge@citation-purpose`.
+A backticked word that is exactly the id of an entry is reported, and the
+repair gives the citations it could stand for. An id broken across lines at
+one of its hyphens is joined first. The benefits of the complete citation
+are explained in `design@knowledge@citation-purpose`.
 
-The nearest rival, no finding and a
-listing of such spans in `show`, leaves every such pointer silent until a reviewer reads it: the
-census found the bare ids to be pointers, one here and about 11 in thaum, against 3 in thaum that
-were not.
+### Why should an exact match be enough?
 
-**The match is exact against the table.** A crate's name, an id of another project and an id whose
-entry has left are silent, so the lint reports no span that names nothing here. Every id has two
-segments or more, per `design@model@two-segment-ids`, so no ordinary word in backticks is a
-defined id. Rename a hyphenated term that collides with one, per
-`design@check@plain-word-lint`. A project skill can collide only in an
-installed snapshot, per `design@model@harness-kinds`. The census of the design discussion found few spans that
-were no pointer, in thaum thread names backticked in a plan table against a rule of design
-guidance. Re-take the false positives with `cargo klarch check` over a tree that has not
-rewritten its bare ids, such as another project's at its upgrade, counting this lint's findings: a
-finding on a span that is not meant as a pointer reopens the exact match.
+The lint reports only names that the project defines and that a citation in
+this document could reach. A plan item is a candidate inside the plans and
+nowhere else. The names of functions, crates and entries of other projects
+stay silent. Ids of at least two segments, required by
+`design@model@two-segment-ids`, make an accidental match unlikely. Names of
+areas are left out, because an area may be called by an ordinary word.
 
-**An id that several entries define gets one finding, which lists every reference it can take and
-chooses none.** A skill and an agent of one name, and an agent's section slug shared by three agents,
-are among the cases the census found, 18 such ids here and 41 in thaum, in the spec named above. Choosing the nearest definition would make the checker supply a meaning the writer did not
-write, so the writer chooses. The same holds for the plain-word lint.
+The survey made before the lint was built found about twelve bare ids that
+were pointers across two projects, and three that were not. All three were
+names of discussion topics in a table. The other possibility was to list
+such spans in `klarch show` without a finding. That would have left each one
+in place until somebody thought to look.
 
-- `relies-on` `design@model@two-segment-ids`
+### Why list several candidates?
 
-## A plain word that is exactly a defined id is a finding `subject:plain-word-lint`
+A design and an issue can share an id. Choosing the nearest would attribute
+a meaning to the author on the strength of file layout. One finding lists
+every candidate and the author chooses. The plain-word lint does the same.
 
-A word outside every backtick span and every quotation, per
-`design@check@quotation-read-by-no-id-lint`, in every prose region the checker reads, that is
-exactly a defined id, as `design@check@backticked-bare-id` defines one, is a finding. A word is bounded as
-an id is: no letter, digit, hyphen, `/`, `@`, `#` or brace on either side, and no `.` followed by a
-letter or a digit after it, so a file name, a path, a reference, a slug with its hashes and a
-template's placeholder holding an id are no word, and an id that ends a sentence is one. A URL and
-an HTML comment inside a line hold no word. The value of a frontmatter `name` line is the name a
-skill or an agent is defined by, not a mention, and is not read. Its repair names the reference, and
-adds what to do where the word is meant as an ordinary term: the entry, a design entry as any other,
-is renamed so that its slug is not an ordinary word, since a slug that is an ordinary word collides
-with the prose that uses the word; a goal is renamed by the owner, through its project's
-goal-setting, since a goal changes only through the owner, per `goal@owner-direction-and-authority`. A slug has
-no reason to be used as an ordinary word, and that is the only way the lint reports a wrong use
-reliably. In a file a glob of `[walk.citation-free]` matches, at either level, the repair names a
-rewrite in words in place of the reference, and adds the same rename, per
-`design@check@citation-free-repairs-name-admitted-forms`. For historical installations the
-table also contains the installed section slugs. A reference can
-dangle there just as in a project document. Under the shared
-entry, those slugs supply no identifiers.
+### When is the suggested citation wrong?
 
-A word meant as an ordinary term probably shows a slug wrongly chosen and not specific enough. The
-census of the design discussion, kept in its spec,
-`path@elsewhere@docs/plans/specs/defined-ids-outside-references.md`, bore it out in thaum, where it
-sorted the hits: every plain hit that was no pointer came from a subject slug, and every other hit
-was a pointer written in words. Its scripts are in no tree, and the built lint is the instrument:
-re-take it with `cargo klarch check` over a tree that has not rewritten its plain ids, such as
-another project's at its upgrade, sorting this lint's findings; a finding on a word that is no
-pointer and whose slug names no subject reopens the repair that renames the entry. The rival, a
-listing of such words in `show`, rested on the noise of a first census, 713 plain hits in thaum
-and none meant as a pointer in the sample, and would leave those pointers unchecked; it is the
-first candidate where the owner rules a finding of this lint to be on a word that is neither a
-pointer nor a subject slug. A slug kept as a concept index,
-so that a term's mentions read as its pointers, buys little: a pointer should be a
-reference, and `show` lists every citation of an entry. Its cost is bounded by
-`design@check@id-lints-cost-bound`.
+The checker sees which entry has the name now. The sentence may be about one
+that has gone. In one project a removed design had shared its id with a
+discussion topic that was still open. A contributor followed the repair and
+pointed fifteen sentences and a quotation at the topic. Every citation
+resolved, and reviewers had to discover that the sentences had become false.
 
-## A quotation is read by none of the lints on ids `subject:quotation-read-by-no-id-lint`
+Read the sentence before accepting the suggestion. When it concerns a
+removed entry, say so in words and cite what replaced it, if anything did.
+Whether the finding itself should offer that repair is open in
+`issue@check@a-bare-id-repair-retargets-a-span-that-names-a-removed-entry`.
 
-A quotation is text between `"` and `"`, or `“` and `”`, within one paragraph, or a blockquote
-line. None of the three lints on ids, `design@check@reference-shape-outside-span`,
-`design@check@backticked-bare-id` and `design@check@plain-word-lint`, reads one. A quotation is
-someone else's words, such as the owner's ruling on a thread named by its slug, or the rules text of
-a specification, which its writer may not respell, so a finding there would have no repair the
-writer may make. A quotation left open ends at its paragraph, which ends at a blank line, a heading,
-a fence's edge, a list item or a table row, the blocks a renderer shows apart, so it cannot silence
-the rest of a file. A pointer someone writes inside a quotation goes unchecked, which is what the
-exemption costs. The nearest rival, no exemption, would report words the writer may not change.
-This exemption applies the exception that recording guidance makes for quoted text.
+A commit message has two relevant trees, since a commit can remove the entry
+it talks about. The candidates of both are considered, as explained in
+`design@check@message-references-resolve-in-either-tree`.
 
-## `check --fix` writes nothing for the lints on ids `subject:id-lints-write-no-fix`
+## Report an entry's id used as a plain word `subject:plain-word-lint`
 
-The three lints on ids, `design@check@reference-shape-outside-span`,
-`design@check@backticked-bare-id` and `design@check@plain-word-lint`, report, and none has a fix:
-no respelling of a hand-written file is among the fixes `design@check@fix-scope` admits, per
-`design@check@safe-fix-definition`. No recorded decision admits respelling a span into its
-reference.
+The same pointer can be written with no backticks at all. The sentence then
+gives no typographic hint that it depends on an entry, and it goes stale in
+the same way when the entry changes.
+
+A word that is exactly an entry's id is reported wherever the checker reads
+prose. The repair offers the citation. If the author meant the ordinary
+term, it advises renaming the entry, because a name that people use without
+thinking of the entry will keep causing the confusion.
+
+### How can a prose word be evidence of a bad name?
+
+A first survey seemed to rule the lint out. It found 713 matches in one
+project and no pointer among those sampled. Most fell on ids of one word,
+which led to the grammar of `design@model@two-segment-ids`. Among the longer
+ids a second survey found two groups. Some matches were pointers written in
+words. The rest came from entries named after a subject, such as the
+structure of a turn in a game, where the name described the topic and not
+what the entry said about it.
+
+The owner drew the conclusion that shaped the repair. An id has little
+reason to be used as an ordinary word, so frequent accidental use suggests
+that the id is too general.
+
+A goal is renamed only with its owner, under
+`goal@owner-direction-and-authority`. The finding says so, since an agent
+would otherwise be invited to edit the owner's text to satisfy a lint.
+
+### What counts as a word here?
+
+A match has to stand alone. It isn't reported inside a file name, a path, a
+longer hyphenated word or a citation, nor directly after a hash sign. Web
+addresses and HTML comments are skipped, as is the `name` field that
+identifies a skill or an agent in its metadata.
+
+### When does the reasoning fail? `tag:warning`
+
+It assumes that the matching text is prose. Strings in Rust code are often
+read as prose too, and there an exact name can be entirely proper. In one
+project a test used a backend's display name and a supervisor used a label,
+and each equalled an entry's id. The contributors changed the code, although
+the finding proposed renaming the entry.
+
+If you are about to change working code to satisfy this lint, stop and
+record the case in
+`issue@model@string-literals-in-code-may-not-need-reading-at-all`. Matches in
+real prose that are neither pointers nor signs of a general name would also
+undermine the lint. Listing the words in `klarch show` without a finding
+would then deserve another look.
+
+## Leave quoted words to their author `subject:quotation-read-by-no-id-lint`
+
+An owner says in a discussion that they want to keep a certain rule, and
+names it by its id. The record quotes them. Asking for a complete citation
+inside the quotation would ask the writer to put words in the owner's mouth.
+The rules text of an external specification raises the same difficulty.
+
+The three lints on ids therefore skip text in double quotation marks,
+straight or curly, and blockquotes. The three are
+`design@check@reference-shape-outside-span`,
+`design@check@backticked-bare-id` and `design@check@plain-word-lint`. The
+writer can add a citation next to the quotation when readers need one.
+
+### How far can a quotation reach?
+
+A forgotten closing mark must not silence the rest of a file. A quotation
+ends at the latest with its paragraph, and a list item, a table row, a
+heading or the edge of a code block ends it too. Single quotation marks are
+not recognised, because they are also apostrophes.
+
+### What does the exemption leave open?
+
+A pointer the writer places inside quotation marks goes unchecked. That is
+the price of not altering anyone's words.
+
+The exemption covers only these three lints. A complete citation in
+backticks is still resolved inside a quotation, so quoting an old message
+that cites a removed entry produces a finding. Exact spellings kept as
+evidence are discussed in `design@methodology@plain-text-exceptions`.
+
+## Leave a name with one hash sign to other tools `subject:hash-slug-span-read-by-no-lint`
+
+In most projects `#123` is an issue in a tracker, and a word after a hash
+sign may be a channel, a colour or a heading. The checker reads a backticked
+`` `#<id>` `` or `` `<word>#<id>` `` as text, even if the id happens to be
+one of the project's entries. A pointer written this way is checked by
+nothing.
+
+### Why give up the check?
+
+This was how entries were cited before the at sign was adopted. The form was
+replaced before the first release, so no project using a released checker
+ever wrote it as a citation. A lint for leftovers would have served two
+known histories and asked every other project to explain its own notation.
+In a survey that reported all such spans, the only finding was an ordinary
+issue number.
+
+The owner chose silence for those reasons, expecting a leftover to be
+unlikely and a slip to be caught in review.
+
+### What strains that expectation? `tag:warning`
+
+The old citations are nearly gone, but people still reach for the hash sign
+when they name a heading of a plan. One wrong name of this kind passed every
+check before a reviewer noticed it. The documents of the same plan named one
+of its items this way about 35 times, and the tools reported that nothing
+referred to it. The slips on record were caught in review, as the owner
+expected, though they took reviewers' attention that a check could have
+spared.
+
+The choice about old citations says little about this newer habit. A lint
+limited to a plan's own headings inside that plan would not touch other
+tools' notation. The question is open in
+`issue@check@a-plain-hash-item-name-is-read-by-nothing`. A name in this form
+that survives review and misleads someone is evidence to add there.
+
+## Let the author replace a misspelled pointer `subject:id-lints-write-no-fix`
+
+The lints on ids often know a citation that would fit, so `check --fix`
+could write it. It leaves these findings to the author.
+
+### What does the match fail to establish?
+
+The match shows that a word equals an id. It can't show that the author
+meant that entry. Several entries may share the name, the sentence may
+concern one that was removed, or the word may be an ordinary term. In each
+case an automatic replacement would produce a citation that resolves and
+says something false. The passage would then look more reliable than before,
+and the finding that could have prompted someone to read it would be gone.
+
+`design@check@safe-fix-definition` reserves automatic repair for generated
+files whose bytes the tool can determine. These sentences are written by
+hand and their meaning is what needs repair.
 
 - `relies-on` `design@check@fix-scope`
 - `relies-on` `design@check@safe-fix-definition`
 
-## The lints on ids make a check over this repository no more than 10% slower than one without them `subject:id-lints-cost-bound`
+## Keep the lints on ids cheap enough to run every time `subject:id-lints-cost-bound`
 
-The lints on ids are `design@check@reference-shape-outside-span`, `design@check@backticked-bare-id`
-and `design@check@plain-word-lint`. **They cost little time.** The bound is re-taken with
-`klarch check` over this repository, release build, median of five runs on one machine, against the
-same commit built with the lints' arms and the scanner's reading for them removed: a run that takes
-more than 10% longer than that one reopens the scan. That baseline is the second of the two that
-the commit "[core] A defined id written outside its reference form is a finding, every id has two
-segments, and the spec's design audit" took, the one it marks as outside its acceptance criterion's
-observable, which removed the arms alone. No tree holds its patch; it removes, in `judge_part` in
-`path@check@src/check/references.rs`, the arm on `Observation::BareName`, `Observation::PlainWord`
-and `Observation::UnquotedReference`, and, in `scan` in `path@model@src/scan.rs`, the call to
-`outside_backticks`, its result replaced by an empty list. The bound of 10% over another, which no
-goal ranks: the session's ranking.
+Looking for ids in prose means examining nearly every word of the project.
+Contributors run the check many times a day and the gates run it for every
+commit of a branch. A lint that made this noticeably slower would weigh
+against its own usefulness.
 
-## A file the manifest declares citation-free holds no reference at the level `all`, and none naming the project's own entries or anchors at the level `entries` `subject:citation-free-paths`
+The first implementation was measured before it was accepted. Lines without
+a quotation mark, an at sign or a hyphen cannot contribute anything, and
+skipping them early removed most of the added time. A change to the scanner
+should preserve such shortcuts or show that it no longer needs them.
 
-Which files a project declares, at which level, by which globs, is
-`design@model@citation-free-globs`. The rule over each level is this head's, written in
-`path@check@src/check/citation_free.rs`.
+### When should the cost be reconsidered?
 
-**At the level `all`, every span that parses as a reference is a finding, whether or not it
-resolves, and no span of the file is resolved.** Such a file faces a reader that no reference
-reaches, as a crate's crates.io page does, per `design@knowledge-architect@crates-io-page-file`: a
-reference that resolves in the tree names nothing where the file is read, so whether it resolves
-tells that reader nothing.
+The owner accepted 10% as the point at which to reopen the scan, comparing
+a check of this repository with and without the lints. Later measurements
+fell on both sides of that figure, and the difference between runs was as
+large as the distance to it. They establish neither that the limit is met
+nor that it is exceeded.
 
-**At the level `entries`, a span's kind and its anchor give its verdict. A span the level admits is
-resolved as anywhere else in a walked file; one it refuses takes the level's finding alone; in an
-installed copy no span is resolved:**
+`issue@check@the-lints-on-ids-may-cost-as-much-as-their-bound` keeps the
+method, the figures and a doubt about whether the comparison isolates the
+lints. Take a proportion as a prompt to investigate. Time that people
+notice while working would be stronger evidence than a small ratio of a
+fast command.
 
-| span | verdict |
+## Keep citations out of files whose readers cannot follow them `subject:citation-free-paths`
+
+A crate's page on crates.io and its changelog are read by people who don't
+have the repository open. A citation of a design may resolve perfectly in
+our tree and appear to them as a strange piece of code. An ordinary check
+would pass, since it asks whether the target exists. Here the difficulty lies
+with the reader.
+
+A project can declare such files in its manifest, under the globs described
+in `design@model@citation-free-globs`. The declaration adds an obligation.
+The other checks still apply, as `design@check@the-regime-has-no-opt-out`
+requires, so declaring a file can't be a way to quiet it.
+
+### Files read away from any project
+
+At the level `all`, every span that parses as a citation is reported and
+none is resolved. Whether the target exists makes no difference to someone
+who can't look it up. This is the level used here for
+`design@knowledge-architect@crates-io-page-file` and
+`design@knowledge-architect@changelogs-hold-no-citation`. A released
+changelog has a further reason. It describes a past version and shouldn't be
+edited each time an entry it cited is renamed.
+
+The cost is that such a file can't print an existing path of the repository
+in backticks. The sentence has to describe the file or link to it with a web
+address.
+
+### Text that will be read inside another project
+
+A template copied into other projects needs a finer distinction. A citation
+of our own design would mean nothing there. A citation of `register@goal`
+means something in every project, and forbidding it would take away a
+useful direction.
+
+The level `entries` admits what keeps its meaning elsewhere.
+
+| Citation | At `entries` |
 | --- | --- |
-| `skill@<name>`, `agent@<name>`, `primer@<slug>`, with a section where the kind takes one | admitted |
-| `instructions@<slug>` | a finding: it names a section of the project's own root CLAUDE.md |
-| a `path` or `register` reference under a reserved anchor, `*`, `plans` or `elsewhere` or `register@goal` | admitted |
-| a `path` or `register` reference under any other anchor, one the project declares or the checker constructs: a Component's, a location's, a plan document's, a directory entry's | a finding |
-| `planned@<anchor>@<path>` | a finding: the form is legal only in a plan document |
-| a reference to an entry of any register, a plan item included | a finding |
+| `register@goal` | admitted |
+| A path or register under `*`, `plans` or `elsewhere` | admitted |
+| A path or register under any anchor belonging to this project | refused |
+| An entry of any register, including a goal or a plan item | refused |
+| A planned path | refused, since only a plan can use one |
 
-The anchor `plans` is reserved, though the checker constructs it, so a reference under it takes the
-row of the reserved anchors.
+An admitted citation is resolved like any other. A refused one is not, since
+correcting its target would only lead to the refusal.
 
-The level distinguishes portable references from targets specific
-to one project. The installed kinds in this table apply only to
-historical installations per `design@model@harness-kinds`. A refused
-span needs rewriting, so resolving it would give a second finding
-whose repair the first undoes. Resolve admitted spans in walked files.
-For historical copies apply `design@check@installed-copies-read-at-the-level-entries`.
+The level was introduced for the instructions we used to install, whose
+parts usefully cited one another. In their historical copies, the citations
+of skills, agents and the primer are admitted and those of the root
+CLAUDE.md are refused, under
+`design@check@installed-copies-read-at-the-level-entries`.
 
-**At both levels a placeholder passes**: a span holding an angle bracket is an illustration, which
-the scanner does not read as a reference. A commit message is matched by no glob.
+### How can such a file explain a citation?
 
-The cost accepted: a file at the level `all` cannot print an existing path of the tree in
-backticks, and one at the level `entries` only in a form the level admits. How the findings of
-other checks name their repair in such a file is
-`design@check@citation-free-repairs-name-admitted-forms`.
+It can use a placeholder in angle brackets. The scanner doesn't read one as
+a citation, and it shows the reader the form without sending them anywhere.
 
-**The declaration adds obligations and removes none**, so it is a member of
-`design@check@the-regime-has-no-opt-out`: a matched file that passes would pass unmatched. This serves `design@check@meaning-of-a-pass`: a file a project
-holds free of citations is held so by the check, not by a reading. One level refusing every reference would also reject
-portable references such as the goals home and, in historical snapshots,
-citations between the installed copies.
+## Offer only repairs that the file accepts `subject:citation-free-repairs-name-admitted-forms`
 
-## A finding raised in a citation-free file names no repair that the file's level refuses `subject:citation-free-repairs-name-admitted-forms`
+A changelog mentions a file by its bare path. The usual advice is to write
+a citation with an anchor. The author follows it and is told that citations
+aren't allowed in a changelog. Two findings contradict each other, and the
+quickest way out is to remove the backticks, which hides the pointer.
 
-The lints on ids and the unanchored-path lint keep reading a citation-free file, and no repair a
-finding names there is a form the file's level, per `design@check@citation-free-paths`, refuses,
-since following it would raise the level's own finding in place of the old one. In a file at the
-level `all`, every finding a span or a link raises names a rewrite in words, or a placeholder
-where the sentence illustrates a form, since that level refuses every reference. In a file at the
-level `entries`, so does every finding of a lint, of a malformed span, of an anchor in the kind's
-position and of a link, and that of an admitted `path` or `register` reference that resolves to
-nothing, each of whose repairs elsewhere names a form of the project's entries or anchors; the
-repair may also name a form the level admits. Three findings keep their repair there, since it
-names only admitted forms: a harness reference's that resolves to nothing, and a wrapped span's
-and a reference's outside backticks whose span the level admits. No repair is the span with its
-backticks removed, which `design@knowledge@plain-text-is-no-repair` refuses and
-`design@check@reference-shape-outside-span` would report.
+Every finding in a citation-free file therefore respects the restrictions of
+that file. At the level `all`, the repairs ask for words, or for a
+placeholder where a form is being illustrated. At the level `entries` they
+may also offer the forms admitted there. None of them suggests keeping the
+text and dropping its backticks.
 
-The nearest rival, each finding naming in a citation-free file the repair it names elsewhere,
-sends the reader to a form the level reports, so its repair trades the old finding for the level's
-own. A useful repair has to respect the restrictions on that particular
-file. See `design@check@finding-names-the-repair`.
+### When does the usual advice still fit?
+
+At the level `entries`, a citation such as `register@goal` can be written
+without backticks or broken across two lines. The complete form is allowed,
+so the ordinary repair leads somewhere acceptable and is kept. The same is
+true of the instruction citations in historical copies.
+
+The test for a new finding is to follow its advice in such a file and check
+again. `design@check@finding-names-the-repair` asks each finding to be useful
+to the person who receives it, and that person sees only the file in front
+of them.
 
 - `relies-on` `design@check@citation-free-paths`
 - `relies-on` `design@knowledge@plain-text-is-no-repair`
