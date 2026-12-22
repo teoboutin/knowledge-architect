@@ -34,8 +34,8 @@ design at hand.
 
 Provide development methods that help contributors recognize, establish
 and preserve the knowledge future work will need. Help contributors use
-that accumulated knowledge in investigation, design and review to decide
-what to change, what to keep and what to question.
+what the project has already learned to decide what to change, what to
+keep and what to question.
 
 ### Keep a project coherent across successive contributions `##coherence-across-contributions`
 

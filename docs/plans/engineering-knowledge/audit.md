@@ -108,8 +108,13 @@ seeking a fresh perspective before comparing results.
 The owner suggested `work` or `work-in-progress` because the directory
 now holds temporary working documents that remain useful in history.
 Assessment adds a reason to consider the change. Exploration may precede
-any proposal. Decide whether to revisit the path, reserved anchor and
-citation together before the next release.
+any proposal.
+
+At Q1439–1440 we chose docs/work/ for a separate change. A plan and
+an assessment can differ only in how they began. An assessment can
+lead directly into planning in the same document. Keep the internal
+organisation free. Revisit the citation forms with the directory.
+See `issue@knowledge@working-documents`.
 
 ## Independent readings and next steps
 
@@ -140,6 +145,5 @@ assessment carried out under these instructions.
 - No new inventory is needed to start. For a coverage claim, revisit
   `design@query@audit-inventory` before extending the tools.
 
-Next discuss the name of the working directory and the change to
-the [goal wording](foundations.md). Preserve the recent discussion
-before integration. Keep the larger undertaking open.
+Q1441 settled the [goal wording](foundations.md). Preserve the recent
+discussion before integration. Keep the larger undertaking open.
