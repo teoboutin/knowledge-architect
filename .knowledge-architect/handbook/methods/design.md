@@ -211,6 +211,13 @@ a different way of framing the problem. When replacing a system, try
 a task its users already perform. Which distinctions must survive
 even if the mechanism changes completely?
 
+If every proposal starts from the same assumption, consider asking
+an [investigator](../roles/searcher.md) how else to approach
+the problem. Give them the intended use and settled constraints.
+Let them form a view before showing your preferred solution. Compare
+what each approach takes for granted and bring any consequential
+new choice into the discussion.
+
 When an alternative gains a new feature or becomes the preferred
 solution, ask which earlier conclusions depended on choosing differently.
 For example, sharing a cache across runs can introduce a question of

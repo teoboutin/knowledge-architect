@@ -78,8 +78,17 @@ The catalogue, Review, Investigation and local checker addition now
 point to the method. Migrating a version-one Audit addition targets
 the new method. The former reference itself was unreleased.
 
-Next discuss how to pursue discoveries with other readers and how
-to develop an opportunity before deciding whether to act on it.
+## Independent perspectives and opportunity issues · Q1428–1431
+
+Use the investigator role with complementary questions. Start with
+one or a small batch and let the results redirect the search. Divide
+large collections where that helps. Preserve enough evidence, potential
+benefit and uncertainty to judge whether a lead deserves attention.
+Completing the proposed design is a separate undertaking.
+
+The owner also suggested using independent perspectives during design.
+We added a short cue under reframing a problem when alternatives share
+an assumption. Broader design delegation remains open.
 
 ## Earlier experience to examine
 

@@ -45,6 +45,21 @@ and establish actual coverage. A tool such as the inventory discussed
 in `design@query@audit-inventory` addresses that narrower need.
 
 
+### How far to develop an opportunity
+
+A resemblance between two pieces of code alone leaves a maintainer
+to rediscover whether sharing them would help. Demanding a complete
+solution before raising the possibility spends design effort before
+anyone has decided the opportunity merits it. Explain what prompted
+the idea, the benefit at stake and what could undermine it. A useful
+issue can outlive the proposed solution.
+
+Investigators can pursue complementary questions about the same
+subject, as in `design@methodology@delegating-investigations`.
+The main session considers their evidence and decides what to
+pursue with the owner. An assignment to discover opportunities
+does not transfer authority to choose a design.
+
 ## Is an audit finding old problems or making new ones? `subject:convergence-count-scope`
 
 - `relies-on` `grounding@methodology@audit-findings`
