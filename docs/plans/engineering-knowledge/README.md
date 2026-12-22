@@ -21,8 +21,9 @@ integration and both archive retrievals below returned the original text.
 The macOS job was cancelled after it failed to acquire a runner.
 
 The owner brought [Foundations and Audit](foundations.md) forward to
-recover how we worked through the earlier redesign together. Continue
-with the [Assessment discussion](audit.md) after Foundations. The [smoke study](smoke-test.md), comment cleanup, Setup
+recover how we worked through the earlier redesign together. Both
+methods of inquiry have now had independent readings. See the
+[Assessment discussion](audit.md) for repairs and remaining questions. The [smoke study](smoke-test.md), comment cleanup, Setup
 and smaller methods can wait. Earlier sequences below describe how the
 work developed.
 
@@ -131,7 +132,7 @@ have led to [the implementation gap assignment](implementation-gaps.md).
 The [recovery method](migration-method.md) explains how the investigations
 and independent readings informed the migration.
 
-Discuss the owner’s ideas for Audit before designing it. Other components need not finish migration first.
+The owner’s proposal for Audit led to Assessment at Q1420–1438.
 For Retrospective, revisit [evaluating methods in real work](recording-foundations.md)
 at Q1261.
 
@@ -354,7 +355,7 @@ The directory conversion preserved 42 subjects. That comparison checked
 the move only. The later recovery pass covered `register@methodology@design`,
 including subjects beyond the four stages. Its 75 current subjects include
 18 whose text survived that pass unchanged. The following approach remains
-useful as Setup, Audit and other methods change.
+useful as Setup and other methods change.
 
 An instruction tells readers what to do. It rarely tells a maintainer
 which earlier attempts failed, what a project owner observed or why

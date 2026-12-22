@@ -13,7 +13,11 @@ choices. The shared methods assume the documentation structure and
 klarch tools are available. Projects adapting them outside those
 conditions handle that themselves. See `design@knowledge-architect@development-scope`.
 
-Continue with [Assessment](audit.md). Preserve the recent exchange before
+The [Assessment review](audit.md) noted that the goal edit replaced
+the explicit clause about building on what the project learned.
+Show both readings to the owner. The outcome of a reading of the whole
+goal collection alongside Foundations remains open.
+Preserve the recent exchange before
 integration. The reports below cover the revision before repairs.
 
 ## Agreed direction · Q1395–1396

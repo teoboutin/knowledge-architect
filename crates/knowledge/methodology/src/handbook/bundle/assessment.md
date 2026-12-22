@@ -127,6 +127,10 @@ while the owner can still shape them. Follow the methods for any change
 you undertake, including verification and independent review before
 integration.
 
+After an agreed improvement, try the original use again. Did it become
+easier or did the difficulty move to another step? Let the answer guide
+your next question.
+
 ### When is an opportunity worth passing on?
 
 Could someone decide whether to pursue the idea from what you have
@@ -161,7 +165,9 @@ premise invalidates conclusions elsewhere.
 
 When assessing the record, ask what can safely disappear, what still
 serves a purpose but misleads, and which constraints a reader could
-miss. Try pruning obscuring material before detailed examination.
+miss. To make a first reading manageable, set aside material that seems
+obsolete. Before proposing removal, check what a reader would lose
+and [what depends on it](handbook:methods/record.md#what-depends-on-the-passage-you-are-editing).
 Check which [implementation gaps](handbook:methods/investigate.md#find-the-knowledge-behind-the-answer)
 still describe the software.
 
@@ -182,10 +188,13 @@ project.
 ## When should you stop?
 
 Ask what another pass could establish that would change what you
-do next. You may have answered the question, run out of promising
-leads or reached a choice that calls for design. Explain which
-conclusion the evidence supports. If you ran out of time or resources,
-say what remains unanswered and where you would pick up the search.
+do next. You can finish when you have answered the question or
+when the next useful step belongs to another activity, such as design.
+Even with promising leads left, would the next hour be better spent
+elsewhere? There may always be another opportunity to discover.
+
+If time or resources run out, say what remains unanswered and where
+you would pick up the search.
 
 ### When would working notes help?
 
@@ -207,4 +216,7 @@ now shows up elsewhere.
 
 If you suspect the earlier question itself hid something, try asking
 a fresh reader to examine the concern before seeing the old findings.
-Compare what each approach brought to light and what each missed.
+Point out which reports, issues or working notes to leave until they
+have formed an initial view. If they encountered earlier conclusions
+anyway, take that into account when judging their agreement. Compare
+what each approach brought to light and what each missed.
