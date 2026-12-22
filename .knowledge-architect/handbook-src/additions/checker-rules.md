@@ -1,1 +1,3 @@
-For the workflow audit include the checker's design register and applicable principles from across the project alongside its README in the material for readers judging checker rules. Handle methodology findings locally.
+When assessing checker rules, give readers the checker's design
+register and applicable project principles alongside its README.
+Handle findings about our methodology in this repository.

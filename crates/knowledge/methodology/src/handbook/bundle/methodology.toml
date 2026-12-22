@@ -10,6 +10,11 @@ concurrent-work = "concurrent-work.md"
 integration = "integration.md"
 
 [[method]]
+id = "assessment"
+description = "Use when examining an existing project or part of it to discover defects, worthwhile improvements or alternatives without starting from a proposed change."
+source = "assessment.md"
+
+[[method]]
 id = "author"
 description = "Use when proposing, writing or evaluating standing instructions, including project additions and reusable worker briefs."
 source = "author.md"
@@ -73,11 +78,6 @@ source = "organisation.md"
 id = "oracles"
 description = "Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation."
 source = "oracles.md"
-
-[[reference]]
-id = "audit"
-description = "Use when accumulated changes may have hidden a constraint, left misleading explanations or caused a recurring problem."
-source = "audit.md"
 
 [[reference]]
 id = "retrospective"

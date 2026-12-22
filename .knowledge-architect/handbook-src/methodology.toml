@@ -10,7 +10,7 @@ source = "references/published-crate.md"
 
 [[addition]]
 id = "checker-rules"
-target = "references/audit"
+target = "methods/assessment"
 source = "additions/checker-rules.md"
 
 [[addition]]

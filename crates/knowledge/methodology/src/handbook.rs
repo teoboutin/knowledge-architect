@@ -399,7 +399,7 @@ pub fn bundled() -> Sources {
     files!(
         "architecture-role.md",
         "architecture.md",
-        "audit.md",
+        "assessment.md",
         "author.md",
         "authoring.md",
         "cold.md",

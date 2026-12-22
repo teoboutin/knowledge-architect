@@ -1,0 +1,112 @@
+# Assess a project for opportunities to improve it
+
+Use assessment when you want to discover what would be worth changing
+in the existing project. Even a series of sound contributions can leave
+an awkward interface, an expensive operation or a restriction nobody
+needs any more.
+
+If you already have a proposal to examine, [review](handbook:methods/review.md)
+can help you challenge it. If you need to understand how something
+works, [investigate](handbook:methods/investigate.md). You can draw
+on both activities during an assessment.
+
+## Essential responsibilities
+
+- Establish what supports a finding and who would benefit from acting
+  on it. Distinguish an observed problem from a promising idea.
+- Keep conclusions within the scope of what you examined. Make
+  consequential limits clear to anyone relying on the result.
+- Respect the scope of the assignment. Discovering an opportunity
+  gives you no additional authority to change the project.
+
+%% See `design@methodology@assessing-existing-work`.
+## Choose a question you can learn from
+
+An **axis** is the quality or concern you want to examine. A **subject**
+is the part of the project or use you choose to start with. Vary either
+to find a question worth pursuing.
+
+| Axis | Subject | Question |
+| --- | --- | --- |
+| Simplicity | Importing measurements | Which conversions do users still need? |
+| Performance | Importing measurements | What work repeats when importing a directory of files? |
+| Performance | Displaying results | What does the program recompute when only the view changes? |
+| User documentation | Displaying results | Could a first-time user tell a missing reading from a zero? |
+
+Try replacing “simplify the importer” with a question that leaves room
+to discover why a complication matters. Start where an answer could
+change what you would examine next. A single conversion with an
+unexpected result can give you a better lead than a catalogue of
+every conversion.
+
+### Look in two directions
+
+**Challenge what exists.** Follow a real use. Where do people have
+to repeat work, guess at a meaning or compensate for a limitation?
+[Recover the reason](handbook:references/knowledge/recovery.md) for a
+surprising restriction before concluding it can go. Finding that it
+still protects an important use can settle the question.
+
+**Explore alternatives.** Given what you know today, how else could
+you serve the same purpose? Try moving a choice to another participant
+or starting from what a user wants to accomplish. An importer might
+convert every measurement correctly. Could a user compare two series
+in different units without first choosing a common unit for all the
+stored data? Consider what the change would cost and what it could
+lose before recommending it.
+
+%% See `design@methodology@convergence-count-scope`.
+## Let a discovery change the next question
+
+Suppose the importer converts the same readings several times. Trace
+one file. Are different consumers asking for different units? Are they
+repeating identical work? Would avoiding it make a noticeable difference?
+
+| What you could do next | When it helps |
+| --- | --- |
+| Investigate further | Measure a representative import if you cannot yet tell whether the cost matters. |
+| Explore an alternative | If each consumer needs a different unit, consider where the choice should belong. |
+| Try a change | If authorised, compare a small trial with the original on the same files. Check the results as well as the time. |
+| Preserve a finding | An [issue](handbook:methods/record.md#track-unfinished-work) can carry the observation and a promising lead while the remedy remains open. |
+| Redirect or stop | If conversion costs little and waiting for files dominates, decide whether to pursue that delay within the assignment. |
+
+You can combine these responses. A useful issue can be the whole result.
+Bring consequential choices into [design](handbook:methods/design.md)
+while the owner can still shape them. Follow the methods for any change
+you undertake, including verification and independent review before
+integration.
+
+### When does the question need wider coverage?
+
+One public operation with an undocumented failure is enough to show
+that users can be left guessing. To establish that **every** public
+operation documents its failure conditions, identify the full set of
+operations and check what readers actually examined. Look for entry
+points the inventory could miss. See [search approaches](handbook:methods/investigate.md#choose-a-search-approach).
+
+## What keeps producing the problem?
+
+If several findings look alike, follow one back to its cause.
+After removing a misleading citation, would following the current
+writing guidance put it back? Check whether a repair to a shared
+premise invalidates conclusions elsewhere.
+
+When assessing the record, ask what can safely disappear, what still
+serves a purpose but misleads, and which constraints a reader could
+miss. Try pruning obscuring material before detailed examination.
+Check which [implementation gaps](handbook:methods/investigate.md#find-the-knowledge-behind-the-answer)
+still describe the software.
+
+For agent instructions, use [authoring](handbook:methods/author.md)
+to weigh existing obligations as you would a proposal to introduce
+them. Check what readers would lose if the instructions disappeared.
+
+When readers disagree about a rule, compare their interpretations
+on a few shared examples if the difference matters. Combine overlapping
+reports without losing separate evidence. Verify uncertain claims
+before committing to expensive changes.
+
+Check repairs together where their effects meet. A new finding about
+a repair may tell you more about the repair than about the original
+project. Ask what another pass could establish that would change
+what you do next.

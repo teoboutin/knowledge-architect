@@ -66,10 +66,20 @@ small first inquiry, follow a lead, judge what to preserve or try
 and decide whether to continue? Which techniques belong in one common
 method and which need a reference for a particular axis?
 
-The handbook still ships Audit as a reference. When replacing it,
-revisit the catalogue, Review's pointer, the Investigation example
-and the project addition for checker rules. Keep the distinction
-between a request for complete coverage and an open inquiry.
+## First published draft · Q1424–1427
+
+Assessment replaces the Audit reference. Begin with a question that
+can evolve. Let discoveries suggest further investigation, alternatives,
+a trial, preservation, redirection or stopping. Systematic examination
+serves questions whose answers depend on coverage. A large subject
+alone gives no reason for a complete sweep.
+
+The catalogue, Review, Investigation and local checker addition now
+point to the method. Migrating a version-one Audit addition targets
+the new method. The former reference itself was unreleased.
+
+Next discuss how to pursue discoveries with other readers and how
+to develop an opportunity before deciding whether to act on it.
 
 ## Earlier experience to examine
 

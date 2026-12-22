@@ -110,7 +110,7 @@ pub fn upgrade(command: &str, existing: &str, legacy: Option<&str>) -> Result<So
                     Activity::Review => "methods/review",
                     Activity::Setup => "references/setup",
                     Activity::Configuration => "references/handbook",
-                    Activity::Audit => "references/audit",
+                    Activity::Audit => "methods/assessment",
                     Activity::Intake | Activity::Retrospective => "references/retrospective",
                 },
             };
@@ -133,6 +133,23 @@ pub fn upgrade(command: &str, existing: &str, legacy: Option<&str>) -> Result<So
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn legacy_audit_guidance_reaches_the_assessment_method() {
+        let config = r#"version = 1
+[[addition]]
+id = "client-docs"
+activity = "audit"
+role = "main"
+text = "Compare the examples with the client manual."
+"#;
+        let sources = upgrade("klarch", "", Some(config)).unwrap();
+        let pages =
+            super::super::assemble(&super::super::bundled(), &sources, "klarch", None, "", "")
+                .unwrap();
+        let path = std::path::Path::new(super::super::ROOT).join("methods/assessment.md");
+        assert!(pages[&path].contains("Compare the examples with the client manual."));
+    }
+
     #[test]
     fn upgrading_preserves_the_scope_of_a_selection_challenge() {
         let config = r#"version = 1
