@@ -86,9 +86,11 @@ checker and inspect the files directly while the record is broken.
 
 #### Some operations still answer from a broken record `tag:implementation-gap`
 
-Lookups, partitions and selections by tag can still answer while
-a source elsewhere is unreadable. Others refuse that and still accept
-a declared reliance on a missing subject. Run the checker first to
+Subject lookups, partitions and selections by tag can still answer
+with an unreadable source or a reliance on a missing subject.
+Even two individually readable registers can declare the same
+project-wide principle. A partition or tag selection can include both
+registers without reporting the conflict. Run the checker first to
 detect what an operation can miss. The remaining work is in
 `issue@knowledge@validate-record-for-exploration`.
 
@@ -99,6 +101,9 @@ depends on a subject. Before removing it, examine what the lookup covers.
 Search relevant excluded sources directly and consider uses nobody declared.
 
 ### Which questions can a model settle?
+
+These are the responsibilities we want across operations. Individual
+readers still differ in what they establish before answering.
 
 | Validity | Question | Who can establish it? |
 | --- | --- | --- |

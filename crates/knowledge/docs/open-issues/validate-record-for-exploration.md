@@ -24,6 +24,17 @@ limits are in `design@knowledge@validity-for-exploration`.
 passages describing what callers get meanwhile. Narrow or retire each
 as the behaviour changes.
 
+## Cases a per-register check can miss
+
+- Declare the same principle in two components. Include both in a
+  partition and a tag selection. Both can answer without reporting
+  the conflict even though the checker identifies both declarations.
+- Point a reliance at a missing subject. Try a tag selection without
+  a matching tag too. An ordinary empty result conceals the damage.
+- Give an opportunity issue unreadable contents. Listing by kind
+  can omit it silently while the register inventory still includes
+  a row with a missing title.
+
 ## Work on a separate branch
 
 Identify the invariants a caller needs to interpret the record.

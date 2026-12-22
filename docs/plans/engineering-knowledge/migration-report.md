@@ -13,10 +13,27 @@
 
 ## Progress
 
-The study and independent evidence checks are in progress. The earlier
-decisions on file reading, observing effects and owner participation
-are in the shipped sources on this branch. Current work is testing
-whether useful engineering practice can survive retiring its paperwork.
+The [smoke study](smoke-test.md) has had an independent evidence check.
+The five gap commits are now on this branch. Their combined tree matched
+an independent Git merge calculation. The [code review](material/migration/gapcode.md)
+and [record review](material/migration/gaprecord.md) examined the gap
+branch before incorporation. The extra mutation runs did not complete.
+The reviews established cases where even damage inside a selection
+can pass unnoticed. See `issue@knowledge@validate-record-for-exploration`.
+
+The [discussion recovery](material/migration/transcript.md) and
+[root investigation](material/migration/roots.md) exposed conflicting
+accounts of Model's role. Readers need to resolve relationships before
+relying on them even while the implementation permits weaker checks.
+The root now distinguishes that direction from the current phase boundary.
+Whether to combine Check and Model remains open. I would test the shared
+validity boundary with separate crates first. Which clients would actually
+benefit from depending on the remaining policy checks?
+
+The [plan investigation](material/migration/plans.md) traces a question
+across the reader, checker and handbook. Child component drafts are in
+progress. The reports preserve earlier readings, including superseded
+paths and recommendations. Treat them as evidence of what was examined.
 
 ## Reviewer resources
 

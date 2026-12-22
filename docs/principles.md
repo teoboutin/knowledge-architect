@@ -362,9 +362,11 @@ checker and inspect the files directly while the record is broken.
 
 #### Some operations still answer from a broken record `tag:implementation-gap`
 
-Lookups, partitions and selections by tag can still answer while
-a source elsewhere is unreadable. Others refuse that and still accept
-a declared reliance on a missing subject. Run the checker first to
+Subject lookups, partitions and selections by tag can still answer
+with an unreadable source or a reliance on a missing subject.
+Even two individually readable registers can declare the same
+project-wide principle. A partition or tag selection can include both
+registers without reporting the conflict. Run the checker first to
 detect what an operation can miss. The remaining work is in
 `issue@knowledge@validate-record-for-exploration`.
 
@@ -376,6 +378,7 @@ Search relevant excluded sources directly and consider uses nobody declared.
 
 **Declared applications**
 
+- Why give readers a common model outside the checker? `design@knowledge-architect@model-crate`
 - Divide a declared scope into readable portions `design@query@register-partitions`
   The whole record should be sound before anyone divides it.
 - Find the passages authors marked `design@query@selection-by-tag`

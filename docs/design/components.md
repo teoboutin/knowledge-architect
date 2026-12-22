@@ -24,66 +24,38 @@ its fixture.
 - `relies-on` `design@git@git-is-asked-through-invocation`
 - `relies-on` `design@knowledge-architect@git-crate`
 
-## What a run reads of a project is a crate of its own, which the checks depend on `subject:model-crate`
+## Why give readers a common model outside the checker? `subject:model-crate`
 
-`knowledge-architect-model`, in crates/knowledge/model, holds the manifest, the walk, the parse, the entity table,
-phases 1 to 3 and the resolver, and `check` depends on it by path and by exact version, per
-`design@knowledge-architect@version-lockstep`. A tool over the record needs the model and at most
-phases 1 to 3, never the last phase: `id` requires all three. `show` and `partition`
-read the available model without that guarantee. A writer's gate is these phases; `create`, which also ends as `check --fix` does, sits above `check`, per
-`design@knowledge-architect@create-crate`. Phases 1 to 3 say whether the model can be trusted, not whether the content
-conforms. Every check can be argued to bear on the
-answers a tool reads, and the line between them is how far: a slug defined twice makes the entity table
-wrong, so it is the model's, where a reference to something missing or a bare id has little effect on
-them, so it is a check.
+Query and Check both need to know what a contributor wrote and which
+definition a reference identifies. A query should be able to answer
+from the same interpretation without having to run every project
+policy, load checker extensions or check generated copies.
 
-The boundary is crossed by some changes and not by all: of the commits that changed the checker's
-source while it was one crate, crates/core/src, some touched the model's files alone and some the
-checks alone, as this command counts on any revision whose history holds that directory, printing the
-commits that touched the model alone, the checks alone, both, and neither:
+### Share what makes an answer intelligible
 
-```sh
-git log --format=%H <revision> -- crates/core/src | while read h; do
-  f=$(git show --name-only --format= "$h" -- crates/core/src)
-  m=$(echo "$f" | grep -cE 'src/(manifest|walk|survey|scan|document|entity|records|model|index|finding|git)\.rs|src/source/')
-  c=$(echo "$f" | grep -c 'src/check/')
-  echo "$m $c"
-done | awk '{ if ($1 && $2) b++; else if ($1) m++; else if ($2) c++; else n++ } END { print m, c, b, n }'
-```
+Model reads the manifest, walks inputs, parses documents and builds
+the entity table and resolver. A change to what identifies a subject
+must reach both clients. A new policy over those subjects can change
+Check alone. Keeping the reader in its own crate lets Query build
+without Check. Test reading and resolution at the boundary described
+in `design@model@model-facade`, then test each client's use of it.
 
-**A changelog is read by the model and judged by the checks.** Where the manifest declares
-`[changelog]`, `model` reads which Components hold a changelog, through `cargo-reader`, parses each
-crate's changelog, per `design@model@changelog-entry-categories`, and renders the preamble, per
-`design@check@category-order-in-preamble`, and the assembled changelog, per
-`design@model@assembled-changelog-layout`, and raises no finding over any of it: a line its parse
-cannot read, and a `Cargo.toml` it cannot use, refused by `cargo-reader` or kept out by a `[walk]`
-row, are recorded with their reason, never a failure of the model's build, so a parent tree of
-`commits` assembles over them, where a parent that fails to assemble serves as no parent, per
-`issue@check@a-parent-tree-that-cannot-be-assembled-serves-as-no-parent`. Nothing else in the model
-depends on a changelog's content, so every changelog finding is a check of `check`'s last phase,
-except a declaration of the table that the model refuses, where the manifest is resolved or where
-it lists the generated paths, as for any declaration, per
-`design@model@assembled-path-taken-by-no-other-file`. The nearest rival, a changelog's structural findings
-raised in phases 1 to 3, would stop `id` of `query`, which needs those phases to pass,
-over one misspelt category.
+### A readable model can still have unresolved relations `tag:implementation-gap`
 
-Keeping the observations and gaps of `design@model@what-the-model-represents`
-available independently lets queries and project tools explore the record
-under `goal@discover-and-use-project-knowledge`. The nearest rival, the model left inside the checker, has every tool
-over the record link every check.
+The first three phases alone cannot establish that the premises of an
+argument resolve. Some readers use even less of the available checks.
+The checker can diagnose a missing destination later while a query
+has already given a plausible answer. Move the structural and
+relational guarantees needed by readers into Model, retaining the
+observations that let Check explain a repair. See
+`issue@knowledge@validate-record-for-exploration`.
 
-Against the default Component criteria: its one purpose, what a run reads of a project,
-pays because every tool over the record needs it and none of them needs the checks. Its interface,
-the facade of `design@model@model-facade`, changes on its own when the manifest, the walk or the
-entity table changes, and stays as it is when a check is added or reworded, as the command above
-counts. Its own tests are the unit tests beside the parse, the walk and the resolver, which pays because a
-change of how a form is read is judged with no check built. It takes the
-decisions of one domain, what a document of the record is and how it is read, in
-`register@model@design`, which pays because every tool over the record reads one definition of a
-document there, and a tool that wants a form read otherwise meets the decision it would change. Of the signals for a split: it depends on `git` and `cargo-reader`; `check`, `query`,
-`create` and `cli` depend on it; and `testing` dev-depends on it, with no cycle; a change that crosses its boundary, a form the model
-reads and a check judges, is one of the four classes the command counts, and the commits that
-touched one side alone are the reason the boundary is there.
+The distinction would matter even if the crates shared a build.
+The present split buys a smaller dependency for readers. Reconsider
+the boundary if maintaining it forces several tools to reconstruct
+the same judgement independently.
+
+- `relies-on` `principle@validate-before-exploration`
 
 ## The checks, and the commands that run the checker, are a crate of their own, between the model and the binary `subject:check-crate`
 
