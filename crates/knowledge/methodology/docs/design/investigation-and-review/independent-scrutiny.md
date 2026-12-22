@@ -472,6 +472,29 @@ design discussion.
 The transcript shows what was sent. It cannot show what the owner read or
 which consequences they understood.
 
+### What authority will the next contributor infer?
+
+The owner saw agents turn ordinary approvals into binding rulings.
+Later agents treated those records as reasons to stop exercising
+engineering judgement. The owner suspects that agents tend to give
+unusual weight to an owner's words. We can observe the attribution
+error without knowing what in the agents' training might explain it.
+
+An earlier audit found that about two in five citations to the owner
+in its sample recorded approval of an agent's position. See
+`grounding@methodology@workflow-consistency`. The sample tells us
+neither how many approvals became constraints nor how often agents
+do this today.
+
+A transcript reader can catch a change of authority even when every
+word quoted is accurate. Compare what the owner was asked to settle
+with what a later contributor would think they needed permission to
+change. The implementation and the record can agree perfectly while
+the record gives an ordinary choice lasting authority. Conversely,
+a genuine limit can disappear when a record preserves the solution
+but omits what the owner required. See
+`design@methodology@fork-choice-in-weak-form`.
+
 ### Which differences matter?
 
 The owner reported that when they accept a proposal they are rarely
