@@ -1,16 +1,22 @@
 # Knowledge migration discussion report
 
-## Decisions still open
+## Validity before exploration · Q1375–1386
 
-Q1375–1378 settled that ordinary checked citations and path references
-belong in the common verdict. Q1379–1382 apply the same
-requirements to declarations in living plans and leave the discussion
-itself free to evolve. The [draft trials](recording.md#validity-during-design)
-include the open question about the value of cross-plan items.
+The common verdict covers ordinary checked citations, paths and
+declared relations, including those in living plans. The [draft
+trials](recording.md#validity-during-design) support keeping outlines
+free and checked item citations available for now.
+
+Both `id` and `anchors` are exploration. Require the same verdict for
+generated interpretations such as collections of principles. Diagnosis
+remains available. Repairs and other forms of generation depend on
+what they read and write. The work to align the software is separate
+under `issue@knowledge@validate-record-for-exploration`.
+
+## Decisions still open
 
 | Question | Evidence and recommendation | Consequence |
 | --- | --- | --- |
-| Which tools are for diagnosis? | I would include `id` in exploration because someone may rely on a claim that a name is free. Keep `anchors` available for diagnosis if it identifies missing homes explicitly. Keep changelog category mistakes outside the verdict while they cannot hide identities or uses. | Determine the scope of readers once. Every exploration operation should then use the same answer for a given model. See `issue@knowledge@validate-record-for-exploration` for contrasting cases. |
 | What should a paged reply expose? | The agreement at Q363–366 puts a continuation or completion indication at the end. Transport trials also lost entire replies, endings or middles. I would keep identities in cursors and test a short opening cue against an ending alone before changing MCP. | A surviving ending can suggest false completeness. Repeating byte counts cannot establish what a reader received. See `design@methodology@bounded-answer`. |
 | What does the old Claude reader still protect? | The legacy fixture uses a modern design layout. Old trees from this project failed before citation resolution. Test the first migrated commit's message and ask about partially migrated adopters before deciding on removal. | Removing the reader could strand a hybrid project. Retaining it alone cannot make historical ranges checkable. See `issue@model@retiring-legacy-records`. |
 
@@ -108,9 +114,8 @@ handbook changes.
 
 I exercised inventories of all five homes, cross-project selection by
 implementation gap and retrieval of the reliance and premise subjects.
-The closing documentation edits leave the classification of `id` open
-and remove the gap marking for that undecided case. No pull request
-or integration into main is part of this assignment.
+The [integration checkpoint](README.md) records the later discussion,
+archive and next steps. Keep the plan open through integration.
 
 ## Starting points
 
@@ -345,7 +350,7 @@ on a direct premise has its own explanation under
 maintainer of the selector need to find it.
 
 The current `id` lookup checks structure and accepts a missing reliance
-target. Its classification under the future verdict is proposed above.
+target. Q1383 confirmed that the shared verdict should apply.
 The scope now includes ordinary checked citations. See the
 [review of that distinction](material/migration/auditquery.md).
 

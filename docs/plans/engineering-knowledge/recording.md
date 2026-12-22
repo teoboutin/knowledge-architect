@@ -696,7 +696,16 @@ work. The two plans retired together. That example shows a need to
 describe dependencies precisely. It leaves open how much checked
 identities added over ordinary prose and links, particularly where
 the plans retire separately. Reconsider during planning work if the
-maintenance cost becomes material. No change to syntax here.
+maintenance cost becomes material. Q1386 retains item citations for now.
+
+Q1383–1385 settled the boundary by what someone relies on. Both `id`
+and `anchors` answer questions about the record. The common verdict
+applies even when a caller wants help during repair. Diagnostics still
+need to explain the defect. Repairs require evidence adequate for
+their particular writes. Apply the exploration verdict to generated
+interpretations of the record, including the collections. Examine
+handbook assembly by its actual inputs and outputs. No change to
+software behaviour in this pass.
 
 #### Leads from recovery
 

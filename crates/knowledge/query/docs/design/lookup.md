@@ -198,15 +198,15 @@ the first three phases of the check to succeed and exits with 2 otherwise.
 It looks in the same table of entries as the checker, so a name reported
 free is not one the checker already knows.
 
-### Which references should prevent an answer?
+### A name can still appear free in a broken record `tag:implementation-gap`
 
-A missing reliance target escapes these phases. Today even a reference
-written before its target allows an identifier lookup. If identifier
-lookup counts as exploration, the common verdict described in
-`design@knowledge@validity-for-exploration` would catch broken reliance.
-It would also catch a broken ordinary citation, including one in a
-source comment. Whether identifier lookup belongs to exploration
-remains open in `issue@knowledge@validate-record-for-exploration`.
+A contributor can choose a name on the strength of this answer.
+Apply `principle@validate-before-exploration` even when the caller
+is repairing the record. Today a missing reliance target or a broken
+ordinary citation can pass the first three phases. Under the common
+verdict a contributor writing a forward citation would have to complete
+the definition or remove the citation before checking names again.
+See `issue@knowledge@validate-record-for-exploration`.
 
 ### A malformed name is one answer among several
 
@@ -243,10 +243,15 @@ must already exist is absent, such as a component's design, it prints
 A plan has no line for its named items. They are spread over the plan's
 documents and have no home of their own to point to.
 
-### Finding a home says little about its contents
+### A listing can still include a broken home `tag:implementation-gap`
 
 The command asks whether the home is there. A design directory without the
 README that maps it counts as present, and the checker reports the README.
-Use the listing to find your way and `check` to judge the result. The
-printed form may change between versions, as
+Today use `check` to judge the result. The listing tells a contributor
+which names and destinations to use, so it too should require
+`principle@validate-before-exploration`. Preserve the missing home's
+expected path in checker diagnostics. See
+`issue@knowledge@validate-record-for-exploration`.
+
+The printed form may change between versions, as
 `design@knowledge-architect@printed-output-internal-unless-named` explains.

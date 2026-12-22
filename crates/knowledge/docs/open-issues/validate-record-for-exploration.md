@@ -31,6 +31,14 @@ Check the extension configuration first. An extension can change the
 set of files represented by the model. See
 `issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`.
 
+In a fresh docs-only project, a plan README cited a nonexistent
+design subject. The checker reported it. On that same tree `id`
+reported an unused name free and `anchors` listed the homes. Both
+exited successfully. After removing the generated principles file,
+`generate` recreated it and exited successfully despite the broken
+citation. This demonstrates that the verdict is missing even when
+the particular answer may be correct.
+
 ## Cases a per-register check can miss
 
 - Declare the same principle in two components. Include both in a
@@ -53,16 +61,22 @@ Include ordinary checked citations in prose and comments and checked
 paths. Try renaming a subject while leaving an old citation in Rust.
 The missing connection matters even if today's commands never follow it.
 
-Decide whether `id` belongs to exploration or supplies a diagnostic
-during repair. Including it could prevent checking a name after writing
-a forward citation. Exercise a plan containing unanswered questions and a proposed
-name. It should remain explorable. Replace the proposed name with a
-checked citation to a missing subject. That should prevent exploration
-just as it would in a maintained design.
+Apply the common verdict to `id` and `anchors`. Try a forward citation
+before asking whether a name is free. Remove a required design home and
+confirm that the checker still identifies its expected path when the
+listing refuses. Also try an absent optional issue directory on a sound
+record. A contributor still needs to know where the first issue belongs.
 
-Decide whether `anchors` is exploration or a diagnostic for finding
-missing homes. Today it can identify a missing directory and exit 1.
-Preserve a way to diagnose that failure if exploration refuses earlier.
+Exercise a plan containing unanswered questions and a proposed name.
+It should remain explorable. Replace the proposed name with a checked
+citation to a missing subject. That should prevent exploration just as
+it would in a maintained design.
+
+Compare direct lookup with generation of the corresponding collections.
+Do both withhold an answer over broken relations? Trace the inputs to
+other generated files before extending this requirement to them.
+Keep diagnosis available. Check the preconditions of each repair.
+
 Distinguish a bad request from a failed verdict in the diagnostic even
 when both return 2.
 
