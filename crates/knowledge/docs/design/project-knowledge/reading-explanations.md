@@ -88,7 +88,9 @@ Include every recognised checked citation. A comparison in prose or a
 Rust comment can be the only lead from an implementation to the subject
 that explains it. Renaming that subject can break the lead even though
 the author declared no reliance. Check path references too, according
-to what their form asserts about the target.
+to what their form asserts about the target. Establish which paths
+belong to the project and apply the relevant existence and ignore
+rules before returning a verdict.
 
 Use one Model function to decide whether the project's documentation
 is fit for exploration. Give it the whole record, independently of
@@ -107,7 +109,9 @@ Subject lookups, partitions and selections by tag can still answer
 with an unreadable source or a reliance on a missing subject.
 Even two individually readable registers can declare the same
 project-wide principle. A partition or tag selection can include both
-registers without reporting the conflict. Run the checker first to
+registers without reporting the conflict. A broken ordinary citation
+can still leave `id` and `anchors` answering and the principles
+collection available for regeneration. Run the checker first to
 detect what an operation can miss. The remaining work is in
 `issue@knowledge@validate-record-for-exploration`.
 
@@ -154,7 +158,7 @@ readers still differ in what they establish before answering.
 | Validity | Question | Who can establish it? |
 | --- | --- | --- |
 | Structural | Could we read the required inputs and identify each part unambiguously? | The model checks the declared scope, organisation and identities. |
-| Relational | Do the declared relations resolve to permitted targets with the intended cardinality? | The model resolves them across the project. |
+| Relational | Do checked citations, paths and declared relationships satisfy their target and cardinality rules? | The model resolves them across the project. |
 | Compliance with project rules | Does the intelligible record satisfy additional requirements, such as keeping generated copies current? | Check and project extensions enforce those policies. |
 | Semantic | Does the evidence support the explanation and the dependence it claims? | Contributors and reviewers examine the grounds and their application. |
 
@@ -190,7 +194,12 @@ A living plan changes during investigation itself. Let its author
 leave questions unanswered, try a name and revise the outline without
 having to declare an identity for each idea. Once a plan contributes
 a definition or citation, apply the same validity requirements as
-elsewhere. A contributor looking for uses of a design can miss planned
+elsewhere. Prose can already name a proposed subject. A special form
+for future citations would add syntax and require updating the reference
+when the subject appears. Revisit the structure of plans if it repeatedly
+gets in the way of investigation.
+
+A contributor looking for uses of a design can miss planned
 work just as easily as an existing caller. See
 `design@model@plan-item-scope` for the cost when a cited plan retires.
 

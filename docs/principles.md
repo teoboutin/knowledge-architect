@@ -368,7 +368,9 @@ Include every recognised checked citation. A comparison in prose or a
 Rust comment can be the only lead from an implementation to the subject
 that explains it. Renaming that subject can break the lead even though
 the author declared no reliance. Check path references too, according
-to what their form asserts about the target.
+to what their form asserts about the target. Establish which paths
+belong to the project and apply the relevant existence and ignore
+rules before returning a verdict.
 
 Use one Model function to decide whether the project's documentation
 is fit for exploration. Give it the whole record, independently of
@@ -387,7 +389,9 @@ Subject lookups, partitions and selections by tag can still answer
 with an unreadable source or a reliance on a missing subject.
 Even two individually readable registers can declare the same
 project-wide principle. A partition or tag selection can include both
-registers without reporting the conflict. Run the checker first to
+registers without reporting the conflict. A broken ordinary citation
+can still leave `id` and `anchors` answering and the principles
+collection available for regeneration. Run the checker first to
 detect what an operation can miss. The remaining work is in
 `issue@knowledge@validate-record-for-exploration`.
 

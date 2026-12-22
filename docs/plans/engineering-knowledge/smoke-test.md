@@ -168,8 +168,9 @@ The old primer at v0.12.0, section “Precedent is not authority”, already
 distinguished matching local idiom from spreading obsolete rules.
 The interesting case today is that copying the pattern violates no
 explicit prohibition. Removing a demand for paperwork leaves the examples
-that once satisfied it. The owner found the experiments valuable and
-would drop the detailed mutation recipes from these comments. A future
+that once satisfied it. At Q1366 the owner leaned towards finding the amount
+of mutation testing appropriate in this case. At Q1367 they opposed
+keeping the detailed mutation recipes in these comments. A future
 reader needs to know why two targets must differ. A description of an
 assignment expression once removed can go stale after a sound refactor.
 Keep reproduction detail where a specific experiment is worth repeating.

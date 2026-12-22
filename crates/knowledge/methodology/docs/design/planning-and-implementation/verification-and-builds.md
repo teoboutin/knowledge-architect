@@ -274,7 +274,7 @@ why they must differ where the next editor might collapse them. See
 ### How an accurate recipe becomes misleading
 
 Tests here often carry the exact source edit once used to probe them.
-Moving an encoding check into another module meant that two recipes in
+In fecf832ea, moving an encoding check meant that two recipes in
 a neighbouring test file had to be rewritten to name the new location
 and expression, while the assertions stayed as they were. Some quoted
 expressions also matched their own comment, so the mutation tool found
@@ -284,8 +284,9 @@ left the source, and a reviewer has found stale ones. See
 
 ### Who needs to repeat the experiment?
 
-The owner saw value in the experiments and would omit the detailed
-recipes from those comments. A record of a particular run can help a
+For these history changes, the owner leaned towards finding the amount
+of mutation testing appropriate. They opposed keeping the detailed
+recipes in those test comments. A record of a particular run can help a
 reviewer judge what was actually tested. When someone needs to repeat
 it, keep enough detail to reproduce it. Neither use warrants requiring
 a separate experiment for every claim about a change.

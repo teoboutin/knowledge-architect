@@ -124,7 +124,8 @@ invoking an operating assumption.
 
 ### Q1179–1182 · Which mistakes would we notice?
 
-Use `design@methodology@testing-sensitivity` for the reasoning.
+See `design@methodology@choosing-verification` for the old requirement
+and `design@methodology@testing-sensitivity` for interpreting experiments.
 Implementation teaches driver, observation, oracle and independence
 through byte order. The reference uses several inputs with one client
 comparison. The owner emphasised that each scenario need not expose
@@ -540,7 +541,8 @@ Reopen this with the owner after integrating the migration. Compare
 `design@methodology@reasoning-behind-tests`, the delivered Implementation
 advice and the [smoke experiments](smoke-test.md#what-did-the-tests-distinguish).
 The existing suggestion to revise recipes as tests are touched is one
-approach. The owner has asked to discuss the scope of cleanup.
+approach. The owner considers cleanup important. Discuss its extent and
+timing, including when evidence of verification belongs beside code.
 
 A reason for choosing an unusual fixture can keep the next editor from
 destroying the distinction a test observes. A record of which source
