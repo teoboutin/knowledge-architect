@@ -14,13 +14,16 @@ Use this undertaking to try that approach on the methodology itself.
 
 ## Where we are
 
-The plan is open. The owner and agent examined the three migration cases.
-Integrate the migration before discussing the [Claude smoke study](smoke-test.md) in depth.
-Keep the working documents and reports through integration. After the
-smoke discussion, return to Setup, then Audit with the owner's proposals
-and the smaller methods. The stages below preserve how the work evolved.
-Use this checkpoint and the [migration report](migration-report.md) for
-current status.
+The plan is open. [PR 175](https://github.com/teoboutin/knowledge-architect/pull/175)
+integrated the [Knowledge migration](migration-report.md). The eight
+local gates and all 52 commit checks passed. All 52 trees matched after
+integration and both archive retrievals below returned the original text.
+
+The owner brought [Foundations and Audit](foundations.md) forward to
+recover how we worked through the earlier redesign together. Start with
+Foundations. The [smoke study](smoke-test.md), comment cleanup, Setup
+and smaller methods can wait. Earlier sequences below describe how the
+work developed.
 
 ### What changed on knowledge-migration?
 
@@ -44,11 +47,9 @@ current status.
   on broken records. See `issue@knowledge@validate-record-for-exploration`.
   Custom register improvements remain due before release. The archive
   below preserves the discussion of both.
-- **Checks.** All eight local gates and the 51-commit range passed at
-  “Keep the engineering plan open and locate both archived exchanges”.
-  Preserve both pairs of archive commits, four commits in total.
-  After integration check both retrieval commands against main. The
-  independent gap review did not finish its extra mutation trials.
+- **Checks.** The independent gap review did not finish its extra
+  mutation trials. The two archive additions and their removals
+  survived as four separate commits.
 
 ### What the owner and agent examined before integration
 
@@ -129,9 +130,7 @@ have led to [the implementation gap assignment](implementation-gaps.md).
 The [recovery method](migration-method.md) explains how the investigations
 and independent readings informed the migration.
 
-After integration and the smoke discussion, return to Setup and Audit,
-then the smaller methods. Discuss the owner's ideas for Audit before
-designing it. Other components need not finish migration first.
+Discuss the owner’s ideas for Audit before designing it. Other components need not finish migration first.
 For Retrospective, revisit [evaluating methods in real work](recording-foundations.md)
 at Q1261.
 
