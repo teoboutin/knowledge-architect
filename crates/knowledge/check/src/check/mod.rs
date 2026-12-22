@@ -228,7 +228,7 @@ pub(crate) fn run(
 ) -> Report {
     let mut findings = Vec::new();
     let mut structure = Structure::default();
-    // First, per `design@knowledge-architect@findings-ordered-where-collected`.
+    // First, per `design@check@findings-ordered-where-collected`.
     findings.extend(family(agents::check(model, manifest, inputs)));
     findings.extend(family(generated::check(
         model,
@@ -277,7 +277,7 @@ pub(crate) fn run(
 }
 
 /// One family's findings, sorted by source, in the order a run prints them, per
-/// `design@knowledge-architect@findings-ordered-where-collected`.
+/// `design@check@findings-ordered-where-collected`.
 fn family(mut findings: Vec<Finding>) -> Vec<Finding> {
     crate::model::sort_by_source(&mut findings, Finding::source);
     findings

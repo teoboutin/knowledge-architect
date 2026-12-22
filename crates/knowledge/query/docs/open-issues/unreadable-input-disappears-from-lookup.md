@@ -4,9 +4,9 @@ kind: defect
 # An unreadable source can make a partial reference list look complete
 
 A contributor examining the impact of retiring a subject may miss a
-caller even when the caller uses the correct citation. The argument
-in `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
-assumes that every answer from `show` survives missing inputs. Compare
+caller even when the caller uses the correct citation. Even when every listed site exists, the
+whole answer can mislead. See
+`design@check@a-writer-refuses-over-an-incomplete-model`. Compare
 `design@query@reverse-lookup`. A readable hierarchy can supply all
 declared applications while other references are missing.
 

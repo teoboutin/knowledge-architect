@@ -20,4 +20,4 @@ Decide where validation runs when carrying out
 bypass validation with each design. Keep enough information to
 explain the repair, including both sites of a duplicate identity.
 Preserve the reasons for withholding misleading downstream findings
-in `design@knowledge-architect@phases-gate-the-report`.
+in `design@check@phases-gate-the-report`.

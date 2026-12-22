@@ -53,7 +53,7 @@ argument is outside the grammar of `design@model@two-segment-ids`. It reads the 
 every argument is free and 1 otherwise, a malformed argument being a negative answer about the
 candidate, per `design@cli@exit-code-ladder`, since the run answers every other argument; and 2
 over an incomplete model, since a `free` there is the finding computed over an incomplete model that
-`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model` refuses.
+`design@check@a-writer-refuses-over-an-incomplete-model` refuses.
 
 This view serves a distinct query. In contrast, `show`
 takes a whole reference, and the lints compute the set only to report a span. Checking a candidate across kinds by calling `show` would require
@@ -68,10 +68,10 @@ an id of every kind.
 
 An inventory and a lint can use the same definitions while applying
 different filters. `id` answers over the same tree and entity table as `check`, per
-`design@knowledge-architect@phases-gate-the-report`. An id belongs to its anchor.
+`design@check@phases-gate-the-report`. An id belongs to its anchor.
 The executable's shared instructions never reserve an id in a project.
 
-- `relies-on` `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
+- `relies-on` `design@check@a-writer-refuses-over-an-incomplete-model`
 - `relies-on` `principle@one-computation-per-answer`
 
 ## `show` prints an entry whole, and prints an issue up to its `## Supplement` only under `--without-supplement` `subject:show-prints-whole-unless-asked-without-supplement`
@@ -178,7 +178,7 @@ rival, counting it like a declared register's entry, would list a design not kep
 
 An assignment list can silently lose a decision if a malformed heading never entered the entity
 table. So `audit_inventory` in `path@query@src/audit.rs` requires a complete working tree model
-through phase 3, as a writer does per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`.
+through phase 3, as a writer does per `design@check@a-writer-refuses-over-an-incomplete-model`.
 It runs no checks. It returns each subject's reference and
 checkout-relative reading location before the caller applies any exclusions.
 
@@ -205,5 +205,5 @@ reach the contributor repairing the record before the inventory
 becomes a worker assignment. See
 `issue@knowledge@validate-record-for-exploration`.
 
-- `relies-on` `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
+- `relies-on` `design@check@a-writer-refuses-over-an-incomplete-model`
 - `relies-on` `design@query@tripwire-guards-no-rejected-entry`

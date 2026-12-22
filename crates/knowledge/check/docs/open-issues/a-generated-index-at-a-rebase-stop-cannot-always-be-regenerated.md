@@ -5,7 +5,7 @@ kind: question
 
 The project procedure in `path@agent-config@guide.md`, resolves a rebase's conflict in a
 generated file by regenerating it with `cargo klarch index`. Where the rebased commit's model is
-incomplete, `index` writes nothing, per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, so the procedure
+incomplete, `index` writes nothing, per `design@check@a-writer-refuses-over-an-incomplete-model`, so the procedure
 cannot run and the conflict is resolved by hand. Where it can run, a session still regenerates and
 amends at each stop by a script of its own.
 
@@ -42,10 +42,10 @@ The shapes the files propose, each with what it changes:
 
 - `index` writes each generated file whose inputs are complete once phases 1 and 2 pass, and refuses
   only those that read resolution: it reverses
-  `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model` for `index`, and, for the generated files of a `--fix` run,
+  `design@check@a-writer-refuses-over-an-incomplete-model` for `index`, and, for the generated files of a `--fix` run,
   the statement of `design@check@fixes-after-a-full-check` that a stopped run writes nothing; it must meet the first head's argument, that an index generated over such a
   model "lists rows nobody asked for", such as for an id defined twice; it keeps phase 2 as a whole
-  gate, so the per-document gate, the rival `design@knowledge-architect@phases-gate-the-report`
+  gate, so the per-document gate, the rival `design@check@phases-gate-the-report`
   states, stays out;
 - a form usable as a rebase step or a merge driver, such as an `index` that regenerates, stages and
   amends where the file changed, named in one sentence of the primer: a new printed form and
@@ -62,7 +62,7 @@ word, for a design discussion.
 
 A conflict whose resolution follows from the tree is resolved by hand, and a hand resolution took a
 wrong count that only the per-commit gate found, after the rebase. A repair still needs to respect
-`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`.
+`design@check@a-writer-refuses-over-an-incomplete-model`.
 
 ## Possible resolution
 

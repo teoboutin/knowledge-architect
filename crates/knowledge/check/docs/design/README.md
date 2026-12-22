@@ -11,7 +11,8 @@ implementation.
 
 ## Where to start
 
-- `design-area@check@run-model` — The model, the phases and the findings: how a run is built from the manifest and a model, and which rules over documents it enforces; how its findings are classified by phase is `register@knowledge-architect@design`'s
+- `design-area@check@run-model` — Which checks apply and what a pass can establish
+- `design-area@check@run-phases` — When to stop, which output to withhold and how to order the findings
 - `design-area@check@extensions-and-api` — Extensions and the library API: how an extension plugs into the checker, and the crate's public surface and command line
 - `design-area@check@git-and-the-walk` — Git and the walk: the staged tree a run reads, and how `check` differs from `commits`
 - `design-area@check@registers` — Registers and their homes: which registers exist, how each shape of home holds its entries, and the built-in registers' own rules

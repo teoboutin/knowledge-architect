@@ -107,6 +107,15 @@ Even in a sound record an empty result cannot establish that nothing
 depends on a subject. Before removing it, examine what the lookup covers.
 Search relevant excluded sources directly and consider uses nobody declared.
 
+### How long does the verdict hold?
+
+A single exploration can ask several questions of the same model.
+The verdict belongs to that model and can be cached as a boolean for
+its lifetime. Finish collecting the inputs first. In particular,
+include the configuration and observations that determine what belongs
+to the record. A different tree examined in the same process needs
+its own model and verdict.
+
 ### Which questions can a model settle?
 
 These are the responsibilities we want across operations. Individual

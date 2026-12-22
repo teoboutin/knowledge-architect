@@ -21,4 +21,3 @@ guidance belongs in `register@methodology@design`.
 - `design-area@knowledge-architect@build-and-tests` — How the workspace builds and is tested: the systems, the toolchain, the lints, the line endings, and the tests' scratch directories
 - `design-area@knowledge-architect@agent-configuration` — This repository's agent configuration: where the findings on the workflow that this repository's own use produces go
 - `design-area@knowledge-architect@tools-and-workflow` — Shared tool and workflow decisions, including project inputs, protection of work, resource lifetimes, Git and session coordination, adoption costs and the limits of tool results
-- `design-area@knowledge-architect@run-phases` — The phases of a run: how the phases of a run gate a check's report, and which commands refuse over an incomplete model

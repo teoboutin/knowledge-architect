@@ -212,7 +212,7 @@ overwrite, not by refusing the place.
 
 `klarch new-component DIR --description TEXT` runs inside a located project and behind the writer gate, so over a
 model phases 1 to 3 find incomplete it refuses, exit 2, writing nothing, per
-`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`. DIR is relative to the working directory, inside the root,
+`design@check@a-writer-refuses-over-an-incomplete-model`. DIR is relative to the working directory, inside the root,
 and is written relative to the root with `/` separators. A DIR in a `.git` directory, which no walk
 reads, in the ignored pool, local state or machine file at the project root, is refused by `new-component`
 and `init --component` alike. Compare these reserved paths without regard
@@ -227,7 +227,7 @@ principles and assumptions in its own design subjects.
 What a Component owes
 beyond its files, its purpose and the record a split moves into it, belongs to the main session following Component guidance.
 
-- `relies-on` `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
+- `relies-on` `design@check@a-writer-refuses-over-an-incomplete-model`
 
 ## The manifest is edited with a format-preserving editor, and parsed before it is written `subject:component-manifest-edit`
 

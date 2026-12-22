@@ -218,7 +218,7 @@ findings survive may require tracking dependencies across an entire
 tree. Compare the value of those findings with the cost of making
 that distinction reliably. A run can stop at the affected phase and
 tell the caller which checks remain, as in
-`design@knowledge-architect@phases-gate-the-report`.
+`design@check@phases-gate-the-report`.
 
 A deliberate limit also matters after a successful run. For the scope
 of the checker's verdict see `design@check@meaning-of-a-pass`.

@@ -101,3 +101,14 @@ use for their maps. See `design@check@links-are-navigation-rows`.
 For scanner collisions I would first compare actual missed mistakes
 with valid examples such as package names. See
 `issue@model@a-span-with-an-empty-head-is-malformed-against-its-head`.
+
+## One model, one verdict
+
+The checker report and refusal rules now live in
+`design-area@check@run-phases`. The phase that produces a finding
+determines what the checker has to withhold. The proposed exploration
+verdict belongs to each model. It can reuse a cached boolean on that
+model. A single run over several commits can build several models.
+The existing checked structure borrows the model and manifest and
+does not yet establish relational validity. Keep that distinction
+visible when deciding what to expose from Model.

@@ -95,7 +95,7 @@ Some errors leave nothing to resolve. A file that is no TOML, or that
 omits a required field, fails to load and the caller receives that
 error directly.
 
-- `relies-on` `design@knowledge-architect@phases-gate-the-report`
+- `relies-on` `design@check@phases-gate-the-report`
 
 ## When can a register occupy a location's own directory? `subject:home-at-the-carrier-path`
 

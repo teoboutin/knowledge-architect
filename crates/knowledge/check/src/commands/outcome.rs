@@ -156,7 +156,7 @@ pub struct CommitsOutcome {
     /// Every finding of every commit, by family, in the order a run calls them, each extension's
     /// in registration order; inside a family, a finding with no source first, then by commit,
     /// oldest first, and inside one commit its message's before its files', files by path, then
-    /// by line, per `design@knowledge-architect@findings-ordered-where-collected`.
+    /// by line, per `design@check@findings-ordered-where-collected`.
     pub findings: Vec<Finding>,
     /// What the findings' texts are rendered against: the project's declared command and one
     /// commit's tree.

@@ -648,7 +648,7 @@ fn a_commit_holding_no_manifest_names_the_range_or_the_first_commit_as_its_repai
 /// The tip checker judges every commit of the branch, so a tree that fails at any commit is a
 /// finding of the branch. Its message is judged too, since the tree reached the last phase and
 /// its table is complete: a dangling reference in it is reported beside the tree's own, the message
-/// first inside one commit, per `design@knowledge-architect@findings-ordered-where-collected`.
+/// first inside one commit, per `design@check@findings-ordered-where-collected`.
 #[test]
 fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
     let history = History::new("commit-middle-fails");
