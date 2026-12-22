@@ -13,6 +13,20 @@ remains available. Repairs and other forms of generation depend on
 what they read and write. The work to align the software is separate
 under `issue@knowledge@validate-record-for-exploration`.
 
+## Transcript review · Q1387–1390
+
+The owner confirmed the priority in
+`design@methodology@check-the-account-the-owner-received`. Compare
+the account the owner received with the work first. Look for lost
+knowledge second. Reports and earlier drafts can reveal a discovery
+without establishing that anyone told the owner.
+
+The design preserves why this matters. Review tells the main session
+when to arrange scrutiny and which exchanges to supply. The transcript
+brief tells the reader how to reconstruct and challenge that account.
+Keep the existing requirement for concluded design discussions. Return
+to short exchanges with the smoke study after integration.
+
 ## Decisions still open
 
 | Question | Evidence and recommendation | Consequence |
@@ -23,8 +37,10 @@ under `issue@knowledge@validate-record-for-exploration`.
 ## Where to resume
 
 The five design homes have had their migration pass. The working plan
-remains active. Take the decisions above in small groups, then return to
-Setup and the owner's proposals for Audit. The outstanding custom subject
+remains active. Examine testing sensitivity next, then prepare for
+integration. The open questions above can wait. Discuss the smoke study
+after integration before returning to Setup and the owner's proposals
+for Audit. The outstanding custom subject
 work belongs before release. See `issue@knowledge@custom-subject-registers`.
 
 | Design home | Subjects before | After | What changed |
