@@ -221,6 +221,8 @@ this machine. Running that check for each commit of a branch would examine the s
 directory every time. The answers would say nothing about the commits, and an old
 commit could fail because of a file deleted this morning.
 
+### Separate facts about the revision from facts about this machine
+
 An extension is told why a tree is being examined. For a commit it should leave out any
 check whose answer comes from the state of the machine, and keep those that depend on
 the recorded files or the message. An archive that could be read from every commit
@@ -240,6 +242,8 @@ Someone runs `check`, commits and runs it again. The files are the same, so the 
 should be too. If `check` also judged the last message or the branch, amending a message
 could change the verdict on the project. Two people with identical files could get
 different answers because their branches began in different places.
+
+### Ask explicitly about the range
 
 `check` therefore judges files. With `--staged` it judges the files Git is about to
 record, as `design@check@staged-tree-source` explains. Questions about history have to be
