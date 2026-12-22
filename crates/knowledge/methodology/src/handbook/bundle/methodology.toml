@@ -46,7 +46,7 @@ source = "review.md"
 
 [[reference]]
 id = "foundations"
-description = "Use when starting a project, changing direction or questioning a goal, principle or operating assumption."
+description = "Use when starting a project, changing direction, editing the goal register or questioning a goal, principle or operating assumption."
 source = "foundations.md"
 
 [[reference]]

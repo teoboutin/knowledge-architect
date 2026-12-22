@@ -1,7 +1,7 @@
 # Establish or reconsider project foundations
 
-Use this when starting a project, changing direction or examining the
-foundations as a whole. An ordinary [design discussion](../methods/design.md)
+Use this when writing or revising goals, starting a project, changing
+direction or examining the foundations as a whole. An ordinary [design discussion](../methods/design.md)
 can also reveal a missing purpose or put one commitment in doubt.
 Explore it here and bring the result back to the choice at hand.
 An incomplete record is a starting point. Establish enough for the
@@ -64,8 +64,8 @@ answer as a commitment.
 
 ## Reconsider an existing project
 
-For a substantial change of direction, try both approaches in either
-order. You can set the current organisation of the goals aside even
+When first documenting an existing project or substantially revisiting
+its direction, try both approaches in either order. You can set the current organisation of the goals aside even
 if you have already read them.
 
 | Starting point | What to try | What you could miss |
@@ -217,7 +217,14 @@ An individual lookup can omit that context.
 ### Read the commitments together
 
 Use a short opening, optional level-two groups and level-three goal
-headings ending in stable slugs. Let a list expose several outcomes
+headings ending in stable slugs. For example, the heading below
+gives the goal the identifier `offline-use`.
+
+```markdown
+### Keep field notes accessible offline `##offline-use`
+```
+
+Let a list expose several outcomes
 where a compressed sentence could hide one. Include explanations that
 clarify intent. Keep separate technical claims traceable to their sources.
 
@@ -240,7 +247,7 @@ What would the project owe, allow or exclude under each reading?
 
 | What the case reveals | What to try |
 | --- | --- |
-| Both designs serve the same purpose | Leave the choice open. Explain the discretion if readers are likely to miss it. |
+| Both designs honour all the commitments and the owner leaves the choice open | Leave the choice open. Explain the discretion if readers are likely to miss it. |
 | A reader missed a qualification already present | Trace how they reached the goal. Would moving the qualification or changing how they find it help? |
 | An example has become a requirement | Recover what the owner wanted to protect. If the example offers a useful solution, take it into design. |
 | Readers disagree about the outcome owed | Check the exchange and related commitments. Show the owner any remaining difference and ask which outcome to preserve. |
@@ -255,15 +262,19 @@ that leaves the disputed choice open.
 If successive reviews keep finding problems in the last repair,
 return to the original concern. Are we trying to settle every possible
 design in the goal? Would the reviewer's standard reject a decision
-the owner wants to leave open? Try removing the added qualifications
-and checking the original case again.
+the owner wants to leave open? Try the shorter wording on the original
+case and on the cases that prompted each consequential change.
+Check which qualifications protect a ruling the owner still wants.
 
 A finding can help the owner confirm that the words leave exactly
 the freedom they intended. Keep the wording when it still serves.
 A round without findings cannot settle a known conflict.
 
 Show the owner the resulting text and its consequential implications
-together. Establish what they accept. Faithful editorial improvements
+together. Point out any commitment the proposal would drop or weaken. Moving
+a goal into a principle or assumption can change who may revise it
+even if the wording stays the same. Obtain the owner's ruling on
+those changes. Faithful editorial improvements
 can proceed without another ruling on each phrase. Recheck substantive
 changes and interactions. If a question remains, identify what depends
 on it. Bring material disagreement or a stalled decision back to the

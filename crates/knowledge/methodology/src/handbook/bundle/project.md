@@ -32,10 +32,15 @@ contributor.
 A **register** collects one kind of knowledge. A **citation** gives you
 a way to find an entry or a whole register.
 
-To see what the owners want the project to achieve, run
+%% See `design@knowledge@reading-in-context` and `issue@knowledge@goal-context`.
+To find a goal, run
 `{{command}} show register@goal`. This lists the recorded goals with
 their titles, citations and source locations. A new project may have
 no goals recorded yet.
+
+To understand what the project promises, read docs/goals.md or the
+files in docs/goals/ directly. A goal lookup can omit priorities in
+the opening and conditions shared by a group.
 
 To read an entry, pass its citation to `{{command}} show`. For a subject,
 this includes the register opening and the introductions to enclosing

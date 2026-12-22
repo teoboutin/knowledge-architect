@@ -18,6 +18,7 @@ The plan is open. [PR 175](https://github.com/teoboutin/knowledge-architect/pull
 integrated the [Knowledge migration](migration-report.md). The eight
 local gates and all 52 commit checks passed. All 52 trees matched after
 integration and both archive retrievals below returned the original text.
+The macOS job was cancelled after it failed to acquire a runner.
 
 The owner brought [Foundations and Audit](foundations.md) forward to
 recover how we worked through the earlier redesign together. Start with

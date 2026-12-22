@@ -15,7 +15,7 @@
 
 - [architecture](references/architecture.md) — Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose.
 - [audit](references/audit.md) — Use when accumulated changes may have hidden a constraint, left misleading explanations or caused a recurring problem.
-- [foundations](references/foundations.md) — Use when starting a project, changing direction or questioning a goal, principle or operating assumption.
+- [foundations](references/foundations.md) — Use when starting a project, changing direction, editing the goal register or questioning a goal, principle or operating assumption.
 - [handbook](references/handbook.md) — Use before editing AGENTS.md or any handbook page. Both are generated. Find the editable sources, decide what newcomers need, configure additions or publish an edition.
 - [knowledge/design-examples](references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - [knowledge/grounding](references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.

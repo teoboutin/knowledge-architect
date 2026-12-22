@@ -8,6 +8,11 @@ elevated to requirements and obligations no one can meet.
 
 %% See `design@methodology@review-goals-as-a-set`.
 %% See `design@knowledge@reading-in-context`.
+Compare the previous commitments with the proposal even when
+the discussion never mentions them. Look for an outcome that
+disappeared or became optional. Did the owner see and accept that
+change, including any change in who can revise it?
+
 Read the register and group introductions in the source files.
 If a shared qualification changes, check the consequences for every
 goal it governs, including entries whose words stayed the same.
