@@ -1,13 +1,13 @@
 ---
 kind: question
 ---
-# A generated index that conflicts at a rebase stop cannot always be regenerated
+# How should contributors resolve a generated conflict when the model is incomplete?
 
-The project procedure in `path@agent-config@guide.md`, resolves a rebase's conflict in a
-generated file by regenerating it with `cargo klarch index`. Where the rebased commit's model is
-incomplete, `index` writes nothing, per `design@check@a-writer-refuses-over-an-incomplete-model`, so the procedure
-cannot run and the conflict is resolved by hand. Where it can run, a session still regenerates and
-amends at each stop by a script of its own.
+`path@agent-config@guide.md` now distinguishes replay from hand
+resolution. The old register indexes have retired. The remaining
+risk is that `generate` can refuse a conflicted revision and a manual
+choice can silently lose content. See
+`design@check@a-writer-refuses-over-an-incomplete-model`.
 
 ## Context
 
@@ -28,45 +28,12 @@ The instances, from the retrospective files received at the intake of seventy-ni
   `git rebase --exec 'cargo klarch index …; git add …; git commit --amend --no-edit'`, so every
   commit carried a current index, and checked each result with `git range-diff`.
 
-The rebase onto a moved main is now `klarch history move-commits --onto <base>`, which writes the
-generated files of each replayed commit again and resolves a conflict confined to them, per
-`design@history@generated-files-regenerated-through-a-hook`. Its hook still refuses a commit whose
-model is incomplete, so the first instance would still stop, as a refusal of the plan with no ref
-moved; the second would run with no stop. A hand rebase still meets both.
+## What remains open
 
-The suspected mechanism, in one sentence: an index is a function of the tree a commit holds, while
-`index` refuses over any model phase 3 finds incomplete, and nothing runs it at each commit a rebase
-replays.
-
-The shapes the files propose, each with what it changes:
-
-- `index` writes each generated file whose inputs are complete once phases 1 and 2 pass, and refuses
-  only those that read resolution: it reverses
-  `design@check@a-writer-refuses-over-an-incomplete-model` for `index`, and, for the generated files of a `--fix` run,
-  the statement of `design@check@fixes-after-a-full-check` that a stopped run writes nothing; it must meet the first head's argument, that an index generated over such a
-  model "lists rows nobody asked for", such as for an id defined twice; it keeps phase 2 as a whole
-  gate, so the per-document gate, the rival `design@check@phases-gate-the-report`
-  states, stays out;
-- a form usable as a rebase step or a merge driver, such as an `index` that regenerates, stages and
-  amends where the file changed, named in one sentence of the primer: a new printed form and
-  instruction; it still refuses over the model the history branch met, and it must keep the stopped
-  commit's message, per `design@knowledge-architect@a-stopped-rebase-keeps-its-message`;
-- a fallback in point 3 of the root instructions, taking a side and then running
-  `cargo klarch commits` over the branch, one instruction for a case the per-commit gate already
-  catches.
-
-Re-entry point: the next rebase that stops on a generated file whose `index` refuses, or the owner's
-word, for a design discussion.
-
-## Why it matters
-
-A conflict whose resolution follows from the tree is resolved by hand, and a hand resolution took a
-wrong count that only the per-commit gate found, after the rebase. A repair still needs to respect
-`design@check@a-writer-refuses-over-an-incomplete-model`.
-
-## Possible resolution
-
-A design discussion that picks a shape above, or keeps the refusal
-with a stated answer to the two instances, built under development guidances with a test that
-rebases a branch over a commit that renames an entry its commits cite; and point 3 of the root
-instructions brought to the outcome.
+`design@history@generated-files-regenerated-through-a-hook` explains
+which outputs a replay handles today. Before weakening the refusal,
+try a current conflict and establish which inputs can be trusted.
+A partial model can omit intended rows or include conflicting ones.
+Historical handbooks need separate treatment because replay keeps
+the edition a contributor saw. See
+`design@check@check-publishes-the-generated-files-of-a-commit`.

@@ -49,13 +49,12 @@ Use these project homes alongside recording guidance.
 | a Component that maintains the repository rather than shipping in it | `tools/<name>/`, one directory per tool |
 | selected retrospective reports | `path@knowledge-architect@docs/retrospective-reports/`, following `path@agent-config@intake.md` |
 
-**Never record a number that will go stale, unless staleness is the point.** A figure carries the
-claim it supports, the command that re-takes it, and the direction that would reopen the argument.
-It does not carry the magnitude, which goes in the commit and cannot go stale there. A threshold, a
-count over a frozen corpus, which names the corpus and the state it was counted in, and a zero keep
-their digits, because in those the value _is_ the claim.
-This rule does not bind an issue entry, whose numbers
-use the cold-reader standard in issues guidance.
+**Distinguish a measurement from a changing inventory.** When a past
+measurement explains a choice, give its date or revision, conditions
+and source. Explain how to repeat it and what would reopen the choice.
+For a changing quantity such as the number of open issues, give the
+command that answers the question today. Preserve the observed value
+when the observation itself matters, including in an issue.
 
 ## Verify before relying on anything
 
@@ -268,10 +267,16 @@ moving nothing, as it does on any other conflict, the rebase is a hand rebase, `
 During a hand rebase, resolve the authored inputs first. For example,
 merge a crate's changelog by hand before regenerating the root changelog.
 A history replay preserves historical handbook editions. For a conflict
-in AGENTS.md or the handbook, check that the generator and sources at
-the stopped revision reproduce the intended edition before running
-`cargo klarch generate`. Inspect the result and stage the resolved
-files. See `design@check@check-publishes-the-generated-files-of-a-commit`.
+in AGENTS.md or the handbook, inspect the two sides with
+`git show :2:AGENTS.md` and `git show :3:AGENTS.md` or the corresponding
+page path. A deletion can leave only one side. Look for independent
+edits and untracked pages with `git status --untracked-files=all`.
+Save any work that exists only in generated output before continuing.
+
+If the stopped revision has the intended generator and source changes,
+run `cargo klarch generate`. Compare the result with both sides before
+staging. If regeneration refuses or loses an intended change, resolve
+the discrepancy before continuing the rebase. See `design@check@check-publishes-the-generated-files-of-a-commit`.
 
 **A stopped commit is finished with its own message, kept verbatim**: once the tree resolves the
 conflict and is staged, `git commit -q --cleanup=verbatim -C REBASE_HEAD`, then

@@ -8,7 +8,9 @@ a hand-written path may disappear. A mistaken premise in the task text
 can still steer a reader away from the important case. Compare what
 a reviewer actually receives with the evidence they can inspect.
 
-The examples below concern the old installation. The counts explain
+The examples below concern the old installation. References in excerpts
+are paraphrased. For exact wording find this filename in the former
+agent-skills issue register before migration. The reports explain
 why people looked into this question. They cannot establish that the
 problem persists or that moving the instruction would solve it.
 See `design@knowledge@interpreting-reports`.

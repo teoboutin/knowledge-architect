@@ -60,7 +60,8 @@ a full inventory and a partition. They should all reject that record
 on the same grounds, even when the answer locally looks unambiguous.
 Also exercise a valid record with an invalid request to distinguish
 a caller error from a failure of the common check.
- Review which checks belong there. Preserve the checker’s
+
+Review which checks belong in the common verdict. Preserve the checker’s
 ability to explain the repair. Keep policies over an intelligible record
 in Check. Try a readable record with stale generated output to detect
 accidental dependence on unrelated checks.

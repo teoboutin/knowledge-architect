@@ -5,7 +5,7 @@
 //! **Every parse and every rendering is here, and no finding is.** Nothing else in the model
 //! depends on a changelog's content, so the parse records what it could not read rather than
 //! raising a finding of phases 1 to 3, which say whether the model can be trusted, per
-//! `design@knowledge-architect@model-crate`; every changelog finding is a check of `check`'s last
+//! `design@model@changelog-entry-categories`; every changelog finding is a check of `check`'s last
 //! phase, per `design@check@changelog-opt-in`, so a tool that asks for a complete model answers
 //! over a malformed entry. The manifest's
 //! own table is the exception, as any table is: a declaration it refuses is a complaint of
