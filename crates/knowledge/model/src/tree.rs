@@ -443,27 +443,15 @@ fn outside_the_walk(
     }
 }
 
-/// The globs of `[walk.citation-free]` against the files each is matched against.
+/// Match each level against its eligible files. An unused glob can silently cover an
+/// unrelated file added later. See `design@model@citation-free-globs`.
 ///
-/// **A glob that matches no file is a finding, as a `skip-files` row that names no file is**: it
-/// declares nothing, and silently covers whatever is created at a matching path next, per
-/// `design@model@citation-free-glob-matches-nothing`. A glob of `all` is matched against the files the walk reads, and one of `entries` against those and the
-/// installed markdown copies git lists, which the walk leaves out, per
-/// `design@model@citation-free-globs`. A generated file is in neither,
-/// so no glob matches it: its findings are its sources'.
+/// Count installed Markdown copies by the paths Git lists. A missing or unreadable copy
+/// can still be the intended target. Reporting its glob as unused would suggest removing
+/// the declaration and stop the run before the installed bytes could be compared.
 ///
-/// **An installed copy is matched as git lists it, not as the model could read it**: a copy that
-/// is not text, or that the working tree no longer holds, is still the file the glob names; under
-/// `check` and `check --staged` the comparison of the installed bytes reports what is wrong with
-/// it, and `commits` compares no installed file. A finding here would send the writer to delete a
-/// correct glob, and stop the run before that comparison. An installed file
-/// that is not markdown, a saved workflow, is read by no level, so a glob that matches only such
-/// files is a finding of its own, which says so.
-///
-/// **A walked file a glob of each level matches is a finding**: the two levels admit different
-/// spans, so the declaration says two things of one file. `CitationFree::level` answers `all` for
-/// it, the stricter level, so a caller that reads the file past this finding reports every span
-/// either level reports, per `design@model@citation-free-levels-overlap`.
+/// A walked file matched at both levels earns a finding. Readers continuing past the
+/// conflict get the stricter level so they can still report everything either forbids.
 fn citation_free(
     out: &mut Vec<ModelFinding>,
     model: &Model,

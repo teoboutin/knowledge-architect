@@ -186,3 +186,17 @@ The proposed exploration verdict needs the configured model. A common
 call to today's structural checks would catch duplicate principles but
 still accept a missing target. Decide how to ensure configuration when
 implementing that function. No extension mechanism was changed.
+
+## Which tree did we actually read?
+
+The [walk trials](material/migration/walk.md) cover staged files,
+omissions, unreadable sources and the checker's own source. The
+historical foreign-build experiment changed a message in only one
+checkout. Its appearance in the other established that recognising
+the right source directories at runtime would still run the wrong
+code. Which commands need protection remains open in
+`issue@check@where-to-refuse-foreign-builds`.
+
+A failure to start the Rust parser could produce silence where a
+syntax error produces a finding. See `issue@model@parser-startup`.
+We have yet to establish whether a supported build can reach that path.

@@ -24,7 +24,7 @@ An independently useful tool can have narrower requirements.
 
 **Declared applications**
 
-- The walk is git's listing, from which no ignore rule can take a tracked file `design@model@git-supplies-the-walk`
+- Which files does a run read? `design@model@git-supplies-the-walk`
 
 ### The ordinary development history is linear `assumption@linear-development-history`
 

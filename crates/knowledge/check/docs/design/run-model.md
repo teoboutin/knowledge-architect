@@ -1,211 +1,287 @@
-# Check design: The model, the phases and the findings
+# What a run checks and what its verdict means
 
-## The model is built once, and every check is a pure function over it `subject:model-then-checks`
+A run first builds a model of the project's record and then applies a set of
+checks to it. This area explains how those parts are separated, which rules a
+project can set aside, what a finding should tell its reader and what a pass
+allows someone to conclude. The order of the phases and the point at which a
+report stops are explained in `design-area@check@run-phases`.
 
-`model` builds the model and gathers from the working tree what a phase and the resolver read, and
-`check` gathers what the last phase alone reads and runs the checks, per `design@knowledge-architect@model-crate`.
-A check never reads a file, spawns a process, or knows how the walk works. Anything a check cannot
-fetch for itself is resolved by the caller and handed in: the generated files as committed, the
-per-instance `register.toml` files, the shipped text, one listing of what exists and which of those paths are
-directories, the files the walk does not cover, and git's answer for every path spelling a
-reference in the run could ask about. An extension's checks read, besides these, what the extension's
-own preparation read for the tree, per `design@check@an-extension-plugs-in-through-phased-hooks`.
-The phases that precede the checks are pure over the same inputs, per
-`design@check@phases-gate-the-report`, and an extension prepares only once the last phase is
-reached, per `design@check@an-extension-prepares-once-the-first-three-phases-pass`.
+## How do we keep every check looking at the same project? `subject:model-then-checks`
 
-Three things follow, and the rival in which each check reads the tree for itself pays for each of
-them; the paragraph after them states the one exception.
+Suppose each check opened the files it needed. One might read a document
+before an editor saves it and another afterwards. One might skip an unreadable
+file that another reports. Their findings would describe slightly different
+projects, and no test of a single check would show it.
 
-**The single walk is a property of the design rather than of anyone's care.** One run reads each
-live document once and parses it once. `model` scans each line once; an extension scans the same
-parse again, as often as its checks need, per `design@check@an-extension-builds-its-own-model`.
+### Read once, then compute
 
-**A check is tested against a model assembled in memory**, so most tests need no fixture on disk at
-all, which keeps a planted-defect corpus cheap to build.
+One step gathers everything the checks will need from the tree. It reads the
+documents, lists what exists and asks Git about ignored paths. A check receives
+that material and returns findings. It opens no file and starts no process.
 
-**No check writes to the tree; `check --fix` writes between two full checks, each over a model
-built from the tree as it stands then**, per `design@check@fixes-after-a-full-check`. Every generated file is rendered into a `String` and
-compared. A check that regenerates by writing the file, comparing,
-and writing the old bytes back mutates the tree it is checking, and a history replay over it
-needs a discarding checkout between commits.
+The same check can then judge the working tree, the staged tree or an old commit
+without knowing which. A test can also hand it a small project assembled in
+memory. If a new check needs a fact the model lacks, add the fact to what is
+gathered.
 
-**A check whose subject is filesystem state is the one exception, and it says so where it
-lives.** Whether a vendored corpus matches its pin, whether an archive has provenance, whether a
-needed release is present: there is no model to hand such a check, so an extension reads that
-state while it prepares a checkout, per `design@check@an-extension-plugs-in-through-phased-hooks`.
-That is a different thing from a check over documents, which stays pure. A check over a
-document the model does not read is pure too: the extension that reads it hands it the text.
+### A check never repairs what it judges
 
-## An extension prepares its tree only once the first three phases find nothing `subject:an-extension-prepares-once-the-first-three-phases-pass`
+A generated file could be verified by regenerating it in place and looking for a
+difference. An interrupted run would leave the project changed, and replaying a
+branch would need a clean-up after each commit. We render the expected text in
+memory and compare. When `check --fix` writes, it does so between two complete
+runs, per `design@check@fixes-after-a-full-check`.
 
-An extension prepares its tree when the last phase of `design@check@phases-gate-the-report` is
-reached, so a run that stops earlier resolves no release and fetches nothing, whatever it would
-have judged. The rival, preparing before
-the gate, would resolve and fetch for a run whose report the gate then stops.
+### Extensions may depend on more than documents
+
+A project's extension might verify that a downloaded corpus matches the version
+it declares. No model of the documents contains that. The extension gathers such
+state in a preparation step of its own, once per tree, and its checks then work
+from what was gathered. See
+`design@check@an-extension-plugs-in-through-phased-hooks`.
+
+Preparation can be slow or need the network. It starts only once the first three
+phases have found nothing. If a document cannot be read, the report stops there
+in any case, and fetching a release first would delay the message without
+changing it.
 
 - `relies-on` `design@check@phases-gate-the-report`
 
-## Nothing selects a subset of the checks `subject:no-check-selected`
+## Why can't I run a single check? `subject:no-check-selected`
 
-The checks cross the phases — what `registers`
-asserts sits in phases 2 and 4, what `references` asserts in 3 and 4 — so a selection could be
-honoured only with a second bookkeeping saying which part of a check a stop withheld. The
-selection by `--only`, one family per check, let a reviewer run the checks of its own axis and a
-run that read no rule text resolve no release. Every consumer was a reviewer on a tree the gate
-already passes, where the selected and the full run print one verdict, and resolving releases at
-the last phase, per `design@check@an-extension-prepares-once-the-first-three-phases-pass`, gives
-every early stop the no-network property the selection gave one run. What it bought was measured,
-a full run over thaum's tree against a references-only one with the GNU time command, in the
-message of the change that removed it; a full run over thaum's tree growing past a few seconds
-reopens it.
+Someone repairing links may want to run only the link check. We offered this
+once through an option named `--only` and removed it.
 
-## Enforce every rule applicable to the selected document `subject:the-regime-has-no-opt-out`
+### A selection had to explain what it left out
 
-A contributor blocked by a finding can often make it disappear cheaply
-if a rule has a switch. Disabling a rule to admit one file also suppresses
-the next failure in an unrelated file. Removing the original file gives
-nobody a reason to remember the switch. Preserve the coverage a reader
-expects when the same kind of record appears elsewhere.
+A check is not confined to one phase. References, for instance, contribute
+findings to two of them. A partial run that stopped early would have needed a
+second account of which part of the selected check had been reached. Its pass
+would also look like an ordinary pass to someone reading only the last line.
 
-### Which rules apply?
+The people using the option were reviewers, on trees that had already passed.
+The full run gave them the same answer. In Thaum it took 0.85 seconds, against
+0.45 for references alone.
 
-The manifest determines the walk and the kinds of records to read.
-The checker has no general facility to suppress a finding in an included
-document.
+### The other benefit survived
 
-### Why allow a temporary exception across the tree?
+Selecting a check that needed no external release avoided the network. Runs that
+stop early now avoid it too, since extensions prepare late under
+`design@check@model-then-checks`.
 
-The migration window lets a project adopt the new tools before it has
-reworked every explanation. The price is the very gap described above.
-For example, the checker also accepts **new** design subjects without
-internal headings while the window is open. It cannot tell their age
-from their shape. The inspected tree must explicitly declare this mode.
-See `design@model@record-migration-window` for the scope, inventory and
-conditions for retiring it.
+### What would bring it back
 
-### What lies outside the check?
+A full run that takes long enough to interrupt editing would reopen the
+question. Measure first, since most of the time may go into building the model,
+which a selection does not avoid.
 
-The historical installer namespace is outside the walk per
-`design@check@installed-files-outside-the-walk`. Supporting material in
-a plan also lies outside it under `design@model@a-harvested-slice-is-frozen`.
-The assembled changelog, where two changelog crates or more are read, per `design@model@assembled-changelog-from-two-crates`, is a generated file, held to the bytes rendered from the crates' changelogs, which are walked, per `design@model@assembled-changelog-location`.
+## Why can't a project turn off a rule? `subject:the-regime-has-no-opt-out`
 
-### What changes when a project opts in?
+A contributor blocked by a finding can often make it disappear cheaply if the
+rule has a switch. They have one file in mind. The switch also silences the next
+failure in an unrelated file. When the original file is deleted, nothing reminds
+anyone to turn the rule back on.
 
-**A declared register adds obligations and removes none.** See
-`design@model@registers-are-declared`. Declaring one
-gives a project a kind, a shape and a home to be checked against; it cannot loosen the built-in
-ones, and it cannot exempt a document from anything. A manifest that declares no register is checked
-exactly as under the default.
+### Leaving out a file differs from leaving out a rule
 
-**A file declared free of citations adds obligations and removes none.** `[walk.citation-free]`
-holds each file it matches to a rule over its spans that no other file meets, per
-`design@check@citation-free-paths`, so a matched file that passes would pass unmatched; a manifest
-that declares no such file is checked exactly as under the default.
+A manifest can exclude a file or a directory. The row says what is not checked,
+and removing the file makes the row a finding under
+`design@model@every-declared-path-is-checkable`. Setting aside a rule reaches
+files that do not exist yet and never expires. A directory row reaches future
+files too, which is a reason to keep it narrow.
 
-**A declared changelog adds obligations and removes none.** `[changelog]` holds each changelog
-crate's `CHANGELOG.md` and `Cargo.toml` to rules no other file meets, per
-`design@check@changelog-opt-in`, and its categories and the Components each admits are
-restrictions on the entries, per `design@model@changelog-entry-categories`, so a file that passes
-under the table would pass without it; a manifest that declares no `[changelog]` is checked exactly
-as under the default.
+There is therefore no general way to suppress a finding in a document that the
+run reads. If a rule is wrong for a whole kind of document, change the rule or
+the way that kind is recognised.
 
-**Worker selection cannot weaken a check.** Even an empty list
-requires the shared introduction, per `design@check@shared-entry`.
-Only a historical snapshot can owe a different set of documents,
-per `design@model@components-carry-the-same-documents`.
+| What a project declares | Effect on the checks |
+| --- | --- |
+| An exclusion under `[walk]` | The files are not read, and the manifest shows it. |
+| A register, a changelog table or a citation-free glob | New obligations. Everything else still applies. |
+| A list of worker harnesses, even an empty one | No check is relaxed. The shared introduction is still required under `design@check@shared-entry`. |
 
-**An exemption, where an extension offers one, names files rather than rules.** `check` offers
-none. A file named is one that is leaving the tree, so the exemption expires with its subject; a
-rule held back would have applied to every file and expired with nothing. A plan's supporting
-material illustrates a different reason to exclude a file. A historical
-report may need to preserve the very error under investigation. Rewriting
-the report to pass today's rules could destroy that evidence. The plan's
-own account of the finding remains subject to checks.
+### Some exclusions belong to the layout
 
-## A finding names a cause only where the repair depends on which cause holds `subject:finding-names-the-repair`
+Nobody has to declare that plan material is excluded. A survey may preserve the
+very mistake it reports, and correcting it would destroy the evidence. The plan
+that uses the survey is checked. See `design@model@a-harvested-slice-is-frozen`.
 
-A finding's action names the repair. It names a cause only when several causes can produce the
-finding and each needs a different repair; the finding then tells them apart by naming each case
-with its repair, as a dangling reference does for an unknown kind, an unknown anchor and an
-undefined id. Where one repair is correct for every cause, the finding names that repair and no
-cause. A cause adds nothing the reader needs to act, and it can be wrong: a stale generated file
-is left by a hand edit, by an upgrade of the checker that changes the generator's bytes, and by a
-branch that changes the generator, and a finding that names one of them misleads the reader in the
-other two cases. The test is checkable per finding: list the causes that can produce it, and ask
-whether one repair is correct for all of them. The rival condition, that a finding names no cause
-where its repair is a safe fix under `design@check@safe-fix-definition`, lost: the repair of a
-generated file that fails in every earlier commit of a branch is a history edit, which is no safe
-fix, and it is the same repair whatever left the file out of date. How a repair is
-carried out safely is the project's rule for that operation, not the finding's text. This serves
-`goal@accessible-adoption`: the finding is what a consumer reads first.
+An exclusion can still remove more than its author intended. A row naming the
+manifest or a component's README passes today, which
+`issue@model@the-walk-may-exclude-a-file-the-model-requires` examines.
+
+### One temporary exception, declared by the project
+
+A project adopting the tools may have hundreds of records in older forms. The
+setting `legacy-records` relaxes a few rules over the whole tree while it reworks
+them. It has the very cost described above, since a new record can use an old
+form without being noticed. We accept that for a transition with an end, and
+`design@model@record-migration-window` describes its scope and how to leave it.
+
+## What should a finding tell its reader? `subject:finding-names-the-repair`
+
+A generated file is out of date. Someone may have edited it by hand. The checker
+may have been upgraded, or a branch may have changed the generator. A finding
+that says “this file was edited by hand” is wrong in two of these cases. It also
+adds nothing, since the reader would run the same command in all three.
+
+### Name the action
+
+A finding exists so that someone can act on it. Say what to do. The owner asked
+that a cause be named only when the right repair depends on it. A citation that
+does not resolve is such a case. The kind may be misspelled, the component may be
+unknown or the component may hold no such subject. Each calls for a different edit,
+so the finding tells them apart.
+
+To test a message, list the situations that can produce it and ask whether the
+advice is right in every one.
+
+### Warn where the action can destroy something
+
+The three stale files above share a command, and the first could lose its only
+copy of an edit. The advice for a handbook page therefore says to move direct
+edits into the sources first. That warning holds whatever the cause, so it
+needs no guess about what happened. See
+`design@check@index-takes-no-dry-run`.
+
+### A safe automatic repair is not the test
+
+One could omit the cause only when `--fix` can do the repair. A file that is
+stale in every commit of a branch shows why that is too narrow. The repair is an
+edit of history, which `--fix` never performs, and it is the same whatever made
+the file stale. How to rewrite history safely belongs to the project's own
+instructions.
+
+A finding is often the first thing a project adopting these tools reads from them,
+which is why the wording matters for `goal@accessible-adoption`.
 
 ## Which changes can the checker determine without a judgement call? `subject:safe-fix-definition`
 
-A finding can identify the mistaken text yet leave the intended remedy
-open. Automatically picking a different destination for a broken link
-could produce a document that passes while saying something false.
+A citation points to a subject that no longer exists. The checker could replace
+it with the closest name and the project would pass. The sentence might then
+rest on an argument its author never read. Knowing that a text is wrong does not
+settle what it should say.
 
-### Both authority and outcome must be clear
+### Both the place and the text must be settled
 
-The declaration of generated output determines where a tool may act.
-The judged sources determine what it should write. An entire directory
-given to the handbook generator also lets it identify obsolete output
-by absence from the new edition. A plausible filename alone establishes
-neither ownership nor intent. See `design@check@fix-scope` for what
-the checker actually admits and `design@create@setup-ownership` for
-the separate adoption decision.
+A repair is safe to make unasked when two questions have an answer already. May
+the tool write there, and what exactly should it write? The declaration of a
+generated file answers the first. The project's sources and the version of the
+tool answer the second, down to the byte.
 
-A deterministic repair can still destroy an uncommitted edit. See
-`issue@check@handbook-edit-before-regeneration`.
+Giving a whole directory to the handbook generator also settles which pages to
+remove, namely those that the current edition does not contain. A plausible file
+name settles neither question, and an extension's request does not either.
+`design@check@fix-scope` lists the repairs that are admitted and how a request
+is compared with them.
 
-## A failure of git or of Cargo that a verdict on a project's documents depends on is an error carrying the reason, never an empty answer `subject:failed-git-or-cargo-is-an-error`
+Outside generated destinations a finding leaves the edit to the contributor,
+however obvious the repair. Git's index and history are left alone too, since a fix cannot
+know what someone means to commit. The separate command described in
+`design@check@index-staged-write` writes to the index because its caller asked.
+Doing the mechanical part for people serves
+`goal@coherence-across-contributions` only while it stays mechanical.
 
-A failed invocation of git or of Cargo, and a text or an output of either that its reader cannot
-read, is an error that carries the tool's reason wherever a verdict on a project's documents
-depends on it, never an empty answer. An empty answer reads as a project that holds nothing: a walk reported as holding no
-document is a run that checked nothing and said so as a clean verdict, and a manifest read as one
-stating nothing, or a failed `cargo metadata` read as a graph with no dependency, is a verdict on a
-project Cargo itself refuses. A verdict about that empty project cannot answer the
-caller’s question. See `design@check@meaning-of-a-pass`.
+### Safe does not mean that nothing can be lost
 
-The invocations of git this covers are `design@git@failed-git-is-an-error`, and the reads of Cargo
+A contributor can edit a generated page directly, and those words may exist
+nowhere else. Its replacement is fully determined and still destroys them. See
+`design@check@index-takes-no-dry-run` for the warning given beforehand and
+`issue@check@handbook-edit-before-regeneration` for the open question.
+
+Taking over a file that a project already wrote, such as its introduction, needs
+a decision about who owns the text. Adoption handles that separately under
+`design@create@setup-ownership`.
+
+- `relies-on` `design@check@generated-files-are-pure`
+
+## What if Git or Cargo fails during a check? `subject:failed-git-or-cargo-is-an-error`
+
+A check asks Git which files the project contains. Git fails, perhaps because
+the directory belongs to another user, and prints nothing on its standard
+output. Read as a list, that output says that the project is empty. An empty
+project has no broken citation, so the check would pass.
+
+### Stop with the tool's own reason
+
+A failed call stops the run whenever the verdict depends on its answer. So does
+output that we cannot interpret. The message carries what Git or Cargo said,
+which is usually what the reader needs to repair the cause. This is a different
+outcome from a finding, since nothing has been learnt about the documents.
+
+Cargo raises the same question. If a workspace cannot be read, its crates are
+unknown. Treating them as absent would skip the changelog checks without a word.
+
+### A caller may tolerate failure where no verdict rests on it
+
+A command could use Git to improve a message and manage without it. Each reader
+decides by asking what someone would conclude from the missing answer. The
+calls concerned are in `design@git@failed-git-is-an-error` and
 `design@cargo-reader@failed-cargo-is-an-error`.
 
-## A generated file's content is a function of the walked tree `subject:generated-files-are-pure`
+- `relies-on` `design@check@meaning-of-a-pass`
 
-Edit the sources of a generated file. Each is what its generator returns over the model, which is what lets the
-check verify one by regenerating it and comparing, as `path@check@src/check/generated.rs` does,
-rather than by writing the file and reading it back.
+## What may the content of a generated file depend on? `subject:generated-files-are-pure`
 
-**The purity is a property to preserve, not one to observe.** A generator that embedded a
-timestamp, a hostname, or anything the walk does not see would break both consequences at once: the
-check would report a file stale that nobody had changed, and `generate` would rewrite on every run.
+A colleague clones the project and runs the checker. It recomputes each generated
+file and compares. If the generator had included today's date or the name of the
+machine, the file would be out of date for everyone but its author, and every
+regeneration would create a change to commit.
 
-## A pass establishes conformance to the applicable mechanical checks `subject:meaning-of-a-pass`
+### The project's files and the version of the tool
 
-### What was examined?
+The same tree and the same version of the tool must give the same text on any
+machine. The version matters because the tool carries part of the content. A
+handbook page combines the project's additions with methods shipped in the
+binary, so an upgrade can change it while the project's own sources stay the
+same. Everyone working on a commit has to use the version that the project pins,
+per `design@check@installed-binary-version-check`.
 
-A pass concerns the inspected tree, the declared walk and the rules
-applicable under that configuration. For instance, the checker resolves
-recognised references against the declared homes wherever the rules
-require resolution. An unreadable input required for
-a verdict must stop that verdict. A deliberate exclusion limits its scope.
-A file outside the walk may still contain a broken citation.
+This also explains a puzzling result during development of the tool itself. Two
+builds can declare one version and carry different methods. A page generated by
+the first is then stale for the second.
 
-### What changes during migration?
+### What this lets others rely on
 
-With `legacy-records = true`, a pass allows missing internal headings
-even on new design subjects, older issue forms and registers, instruction
-pointers that no longer resolve and leftover register indexes.
-See `design@model@record-migration-window` for the exact conditions.
-Use `klarch migration` to locate deferred work. Remove the setting
-and rerun the checker to establish readiness.
-A passing check alone cannot show that the transition is complete.
+The check can verify a file without writing it. A history rewrite can compute the
+assembled changelog and the collections of principles for each new commit instead
+of merging them. It leaves handbook pages as they were, because regenerating them
+would put today's methods into an old commit, per
+`design@check@check-publishes-the-generated-files-of-a-commit`. Before adding an input to a
+generator, ask whether both would still find it. A value taken from the clock,
+the environment or the network would not be there.
 
-### What remains a matter of judgement?
+Line endings are the one difference the comparison forgives, per
+`design@check@generated-text-compared-without-line-endings`.
 
-Contributors still have to judge whether a decision holds, whether its
-grounds are sound and whether relevant knowledge is absent. A well-formed
-link alone answers none of those questions.
+## What does a pass tell me? `subject:meaning-of-a-pass`
+
+It tells you that the files the run read satisfy the rules that apply to them.
+Before relying on a pass, ask which files and which rules.
+
+### Which files?
+
+The run read the tree you selected, minus the exclusions. A file outside the walk
+can still contain a broken citation, and an unusual suffix is enough to put it
+there. If a file that belongs to the walk cannot be read, the run does not
+pass, per `design@model@a-failed-parse-is-loud`. The summary gives the number of
+files, and `design@model@git-supplies-the-walk` explains how they are selected.
+
+### Which rules?
+
+Those of the version you ran, with the options of the manifest. The summary
+names the checks. Changelog rules apply only if the project declares its
+changelogs, and an extension adds its own.
+
+With `legacy-records = true` a pass also permits older forms, even in records
+written today. `klarch migration` lists what remains. To show that the transition
+is complete, remove the setting and run the checker again.
+`design@model@record-migration-window` gives the conditions.
+
+### What the checker cannot judge
+
+A citation can resolve and support a false conclusion. A subject can have every
+required heading and miss the reason a reader came for. A contributor may never
+have written down the dependence that matters most. These need a reader who
+examines the explanation and its evidence. A passing check clears away the
+mechanical problems so that a reviewer can give attention to the others.

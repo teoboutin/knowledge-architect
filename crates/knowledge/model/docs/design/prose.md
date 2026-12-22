@@ -1,65 +1,124 @@
-# Model design: What is prose
+# Which text counts as written for a reader
 
-## The grammar for a file's kind decides which of its bytes are prose `subject:grammars-not-prefixes`
+A Rust file mixes explanations with data. A comment may cite a design and
+expect the citation to be checked. A string may contain the same characters
+because a test needs them. This area explains how the reader separates the two.
 
-A markdown document is prose entire. A Rust file is prose only where its grammar says so — its
-comments, and the string literals that are not bound to a name. Nothing is decided by a line's
-prefix. The one file set whose literals are never prose is the checker's own source, per
-`design@check@checker-source-literals-are-data`.
+## How do we recognise prose in a source file? `subject:grammars-not-prefixes`
 
-**A doc comment's content is markdown**, so the markdown analysis runs over a document and over
-every Rust comment alike, and a heading, a fence or a blockquote means the same in both.
+An early checker decided line by line. A line starting with `//` was a comment
+and one starting with `>` was a quotation. In Thaum, a project that uses these
+tools, a return type happened to begin a line with `>` and was read as a
+quotation. A number in the code was read as the number of a rule. A rule quoted
+in a block comment was missed because of the `*` that opened the line. Each case
+could be patched, and nothing in the approach would have revealed the next.
 
-**Prefixes were the single cause of four defects in thaum's tree**, each found by a checker or a
-review rather than by reasoning: a formatted return type opening a line with an angle bracket read as a
-blockquote; a float literal read as a rule number; a test fixture's string literal read as live
-content; and a rule quoted inside a block comment lost because the `*` continuation was left in
-front of it.
+### Let the language's grammar answer
 
-**Three readings of "data" were too broad, and the measurement over thaum's tree, in the message
-of the commit "rework how the knowledge tool parses documents and enforces rule citations", caught
-each.** A fenced block is not data — a sketch in a design document comments
-its rules on purpose, and reading fences as data lost 34 citations. A string literal is data only when BOUND to a name — an assertion's
-message cites rules for a human to read on failure, and reading every literal as data lost 32
-of them. A macro body is not an argument list, so a binding still applies inside one. **Reading
-every literal as prose lost on a measurement.** It was proposed to remove the three special cases
-the binding rule costs the extractor, on a measurement that found no bound literal outside the
-checker carrying rule-shaped content. The measurement was wrong: built, the checker reported six in
-three crates, an address, formatted figures a display test expects and a line of tool output a
-parser is fed, and the class recurs wherever a test displays a three-digit float. The binding rule does not serve the checker's own
-fixtures, which `design@check@checker-source-literals-are-data` answers.
+A Rust parser says where each comment and string begins and ends. The text of
+every comment is then read as Markdown, exactly as a document is, so a heading
+or a code fence means the same in both places. A Markdown document is prose
+throughout, except for its HTML comments, which a reader of the page never
+sees.
 
-**A hand-rolled indentation scanner, leaning on the formatter gate to normalise indentation**,
-would need no dependency, and loses because a mis-scope would be silent, which is the failure class
-this tool exists to prevent: the line-prefix scanner it would resemble was the single cause of the
-four defects above.
+A scanner that tracked indentation would save the dependency. It would also
+fail in silence whenever it misjudged where something ended, which is how the
+line-based version failed.
 
-## Rust source is parsed by one parser that keeps every comment and is released on its own cadence, `tree-sitter-rust` `subject:rust-parser-keeps-every-comment`
+### Example code is still prose
 
-`model` reads Rust source with `tree-sitter-rust`, through the `tree-sitter` crate, both declared in
-`path@model@Cargo.toml`. Its syntax tree keeps every comment, doc comments and ordinary `//` and
-`/* */` comments alike, with their byte ranges, so one pass tells which bytes of a Rust file are
-prose, as `design@model@grammars-not-prefixes` requires, and `pulldown-cmark` reads those ranges as
-it reads a markdown file.
+It is tempting to treat a fenced block as data. In Thaum the comments inside
+such blocks cited rules on purpose, and skipping them lost 34 citations. Fences,
+indented blocks and quotations are all read. A citation given purely as an
+illustration needs a placeholder, as explained in
+`design@model@at-span-candidate-rule`.
 
-The argument depends on two external tools whose behaviour cannot be read from this repository alone. The
-nearest rival, `syn`, drops ordinary comments while lexing, as its prototype in thaum showed: it parsed all 68 of thaum's Rust files without error,
-but kept doc comments only as attributes, so a reference in a `//` comment inside a function
-body would need a second pass over the raw text: two readers that each answer half of the question.
-Rust-analyzer's syntax crate keeps comments, but it is a crate of compiler internals released with
-the rust-analyzer releases, whose interface changes from one release to the next; this cadence is an
-assumption, which no measurement or documentation in this tree checks.
-An upgrade of `tree-sitter-rust` that renames a node kind or a field the extractor asks for fails
-the test `every_rust_extractor_node_kind_is_one_the_grammar_defines`, and a Rust file of the tree
-that yields no prose region while it holds a comment, or no item scope while it holds a top-level
-function, fails `every_tracked_rust_file_yields_prose`. An upgrade of `pulldown-cmark` that renames
-an event fails to compile, since the extractor matches its events as Rust enum variants.
+### A string is data when it is bound to a name
+
+A failing assertion can tell its reader which rule was broken. Skipping every
+string lost 32 such citations in Thaum. Reading every string went wrong in the
+other direction. A figure expected by a display test looked like a rule number.
+
+| String in Rust code | Read as prose? |
+| --- | --- |
+| The message of an assertion | Yes |
+| An argument of a function, even inside a `let` | Yes |
+| The value of a `let`, `const` or `static` | No |
+| A string in a macro call that forms such a value, such as `format!` | No |
+| Any string in the checker's own source | No, per `design@check@checker-source-literals-are-data` |
+
+The binding is a convention that a contributor can use. Give a value a name and
+the checker leaves it alone.
+
+We once dropped the distinction after a search found no bound string that
+looked like a rule. The search had skipped strings spanning several lines, and
+two of its matches were dismissed unread. The checker then reported six strings
+in three crates, among them an address and a line of tool output. Before
+simplifying the rule again, run the changed checker over a project that uses it
+and look at what it reports.
+
+### Do strings need reading at all?
+
+The figures above come from one project, whose strings cite an external
+specification through an extension. This repository has found no string outside
+the checker's own source that cites an entry of the record. The owner doubts
+that anyone would write one. Projects have meanwhile renamed ordinary code
+because a string matched an identifier. The question is open in
+`issue@model@string-literals-in-code-may-not-need-reading-at-all`. A change has
+to say what happens to the assertion messages that an extension checks today.
+
+## Why read Rust with `tree-sitter`? `subject:rust-parser-keeps-every-comment`
+
+Most Rust parsers serve a compiler, for which an ordinary comment means
+nothing. Here the comments are what we came for.
+
+### Every comment comes with its position
+
+`tree-sitter-rust` keeps documentation comments, line comments and block
+comments in one tree with their positions in the file. A single pass can then
+find the prose, relate a comment to the item it documents and report the right
+line.
+
+| Alternative | What we would give up |
+| --- | --- |
+| `syn` | It parsed all 68 Rust files of Thaum when we tried it, and it discards ordinary comments. A second reader would have to find those in the raw text and agree with the first. |
+| The syntax crate of rust-analyzer | It keeps comments. We expected frequent interface changes, since it is published as part of that tool. We have not measured how often they occur. |
+
+A stable parser that preserves comments would reopen the choice.
+
+### What to check when upgrading
+
+The reader asks the grammar for node kinds by name, and Rust's compiler cannot
+notice when one is renamed. A renamed kind would make comments vanish quietly.
+One test compares every name we use with those the grammar defines. Another
+expects each Rust file of this repository that contains a comment to yield
+prose. The Markdown parser needs neither, because its events are Rust types and
+a renamed one fails to compile.
+
+Those tests protect this workspace, where the versions are built together.
+Where the parser cannot be started at all, the current code returns an empty
+result and attaches no trouble to it. We found this by reading the code and
+know of no build where it happens. An upgrade is the moment to look.
 
 - `relies-on` `design@model@grammars-not-prefixes`
 
-## A Rust name is collected where it is declared, never where it is used `subject:names-collected-where-declared`
+## Where does a Rust name count as a claim? `subject:names-collected-where-declared`
 
-**A name is the one thing prose cannot reach**, and the identifier form of a rule marker exists
-for names. Names are collected where they are DECLARED. Collecting every occurrence would make a call
-site and a `use` import citations owing the rule's whole body in the caller's scope, where there
-is nowhere to put it.
+An extension may let a test state the rule it covers in its own name, such as
+`rule_042_rejects_empty_input`. The name is code, so reading prose never finds
+it. The model collects names separately for such an extension.
+
+### Collect the declaration and leave its uses
+
+The author of a function chooses its name once. Every import and call then
+repeats it because the language requires that. If each repetition counted as a
+citation, a caller would owe an explanation of a rule it may know nothing
+about, in a place with no room for one. Only the declaration is collected.
+
+### Nothing in the built-in checks reads these names
+
+The model offers them for extensions, and Thaum's rules were the case that
+called for them. Before removing the collection as unused, look at the
+extensions that build on this crate. Prose that mentions a Rust item raises a
+different question, discussed in
+`issue@model@a-rust-item-named-in-prose-has-no-checked-form`.
