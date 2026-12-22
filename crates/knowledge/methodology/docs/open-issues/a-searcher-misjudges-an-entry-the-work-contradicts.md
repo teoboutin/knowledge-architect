@@ -30,7 +30,7 @@ The instances, from this repository's retrospective workflow files:
   are repaired", on main, names `former principle plain-text-is-no-repair` as the reason of those
   tests, and the test `an_unanchored_path_shape_s_repair_offers_no_unchecked_form` in
   `path@check@src/check/references/tests/paths.rs` now cites
-  `design@knowledge-architect@plain-text-is-no-repair` beside a whole comparison.
+  `design@knowledge@plain-text-is-no-repair` beside a whole comparison.
   Which entry the searcher graded remains uncertain because an `unrelated`
   verdict left no generated line.
 - the branch that built the record search's saved workflow, 2026-11-16, its standing answer on

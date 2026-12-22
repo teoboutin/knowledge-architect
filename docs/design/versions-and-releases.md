@@ -252,7 +252,7 @@ changelog model that `[changelog]` declares in knowledge-architect.toml, and a c
 finding whether or not it resolves, and no span resolves, per `design@check@citation-free-paths`. A
 span that names something of the project is written in words, or as a placeholder in angle brackets
 where it illustrates the grammar, never with its backticks removed, per
-`design@knowledge-architect@plain-text-is-no-repair`. The assembled file at the root is a generated file,
+`design@knowledge@plain-text-is-no-repair`. The assembled file at the root is a generated file,
 outside the walk, per `design@model@every-declared-path-is-checkable`, so its spans, the crates' own, are
 judged once, in the crates' files.
 

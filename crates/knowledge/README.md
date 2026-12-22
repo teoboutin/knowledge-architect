@@ -6,7 +6,7 @@ design and has no Rust crate.
 
 - [Project knowledge](docs/design/project-knowledge/README.md) covers the structure
   of the record and the understanding a reader can recover.
-- [Methodological knowledge](docs/design/methodological-knowledge.md) covers
+- [Methodological knowledge](docs/design/methodological-knowledge/README.md) covers
   how contributors recognise a useful method, learn it and carry experience
   into future work.
 

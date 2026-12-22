@@ -73,10 +73,10 @@ prefix the assertion of `design@model@escape-anchor-elsewhere` refuses it. A rep
 of a foreign pointer no checked form, and prose follows. The prefix is no cheap silence: it is false of
 every file in this tree, so writing it before a local path is a deliberate misstatement, which costs
 what removing the backticks costs, and that move is refused as a repair by
-`design@knowledge-architect@plain-text-is-no-repair`.
+`design@knowledge@plain-text-is-no-repair`.
 
 - `relies-on` `design@model@escape-anchor-elsewhere`
-- `relies-on` `design@knowledge-architect@plain-text-is-no-repair`
+- `relies-on` `design@knowledge@plain-text-is-no-repair`
 
 ## The generic anchor `*` names every component's own copy, of a path under `path` and of a register's home under `register` `subject:generic-anchor-names-every-component-copy`
 
@@ -242,14 +242,14 @@ the material is outside the walk. Elsewhere it is a finding that asks for
 the plan that creates the file. An issue entry states what is missing rather than the shape of its
 fix, and a hypothetical file there is `path@elsewhere@<path>`.
 
-It is the checked form for a pointer that `design@knowledge-architect@plain-text-is-no-repair`
+It is the checked form for a pointer that `design@knowledge@plain-text-is-no-repair`
 would otherwise send to plain text: the escape anchor is refused once the work creates the file.
 The escape anchor as the planned form lost on the anchor: it names none, so the deepest-anchor rule goes unchecked until the file
 exists and the conversion cannot be done by the kind word alone. `planned` is a reserved kind, and
 the manifest refuses a register of that name, as it refuses `path`.
 
 - `relies-on` `design@model@plan-register`
-- `relies-on` `design@knowledge-architect@plain-text-is-no-repair`
+- `relies-on` `design@knowledge@plain-text-is-no-repair`
 
 ## A trailing slash claims a directory, and its absence claims a file `subject:trailing-slash-claims-directory`
 

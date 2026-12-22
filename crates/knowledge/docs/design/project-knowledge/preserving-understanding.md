@@ -18,7 +18,7 @@ settle that concern. It would leave us with another service to manage
 and could make the record harder to search alongside the code or consult
 offline. Looking at the files cannot establish which considerations
 mattered to the owner. Compare the reasons in
-`design@knowledge-architect@the-record-lives-in-the-repository`.
+`design@knowledge@the-record-lives-in-the-repository`.
 
 ### A contributor may start without any knowledge of earlier sessions `assumption:no-prior-context`
 
@@ -175,3 +175,25 @@ the warning discoverable while leaving the reader without a reason
 to look. Try the route again from the problem alone. When the evidence
 cannot distinguish competing explanations, preserve that uncertainty.
 See `design@methodology@evidence-scope` for what a trial can establish.
+
+## Keep durable knowledge with the project `subject:the-record-lives-in-the-repository`
+
+Keep the maintained record, including open issues and active plans, in
+versioned files. Commit history can retain useful context after a plan
+leaves. A contributor can search one checkout offline, check citations,
+read the record that accompanied an older revision and move the project
+without managing a second service. Opening an issue can therefore require
+a branch and review. We accept that cost. Reconsider storage if important
+material becomes too large for this arrangement.
+
+Discussion can take place elsewhere. Keep the outcome and the reasoning
+future contributors need in the project. Temporary operational evidence
+can remain local.
+
+### Why even an issue lives in the tree
+
+A reader of an older checkout can follow the intent and outstanding
+work together. The checker resolves references against one tree.
+An external tracker cannot tell it whether a particular issue existed
+at that revision or which explanation it qualified. Even if a URL
+still opens today, its contents may now describe a different problem.

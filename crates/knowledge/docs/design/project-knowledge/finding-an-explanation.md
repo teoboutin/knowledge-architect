@@ -45,6 +45,21 @@ anchor inventory alongside the actual register homes. Keep changing
 inventories such as open plans in the command. Otherwise opening a
 plan would require refreshing instructions for every contributor.
 
+### Which derivable information should travel with the checkout?
+
+Ask what brings the information to a reader when they need it.
+Generating the project map into AGENTS.md spares each new session
+the need to discover a command and decide to run it. A committed
+collection of principles or assumptions lets a human browse the whole
+set in an editor. The command can still be preferable when the reader
+needs current relationships from edited sources.
+
+By contrast a list of files beside the files often contributes little
+beyond a directory listing. Each generated copy can drift until refreshed
+and can conflict when two branches add entries. Keep a second route
+when it buys a specific reading experience. Reassess it when the two
+routes start to convey different answers.
+
 ## What could matter before anyone has cited it? `subject:recognising-relevance`
 
 Even a perfect index of incoming citations starts too late for a

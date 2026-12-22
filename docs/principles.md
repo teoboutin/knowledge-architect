@@ -417,7 +417,7 @@ examples of another project's notation before deciding to report it.
 
 - What can one heading declare? `design@knowledge@heading-meanings`
 
-## `design-area@knowledge@methodological-knowledge`
+## `design-area@knowledge@methodological-knowledge/experience`
 
 ### Distinguish local guidance from what our shared methods should teach `principle@additional-local-choice`
 

@@ -7,7 +7,7 @@ repair shared instructions at their source. A finding already fixed or
 recorded needs no second copy. Sending a report back to ourselves would
 duplicate evidence and divide the backlog.
 
-- `relies-on` `design@knowledge-architect@the-record-lives-in-the-repository`
+- `relies-on` `design@knowledge@the-record-lives-in-the-repository`
 
 ## Preserve selected reports and investigate by subject `subject:committed-findings-analysis`
 

@@ -85,10 +85,10 @@ found such tokens in this repository, every one a pointer, and none in thaum. Re
 its upgrade, counting this lint's findings: a finding on a token that is not meant as a pointer
 reopens the regions the lint reads. The lint reports a token a writer stripped of its backticks,
 which is the evasion
-`design@knowledge-architect@plain-text-is-no-repair` refuses, and serves
+`design@knowledge@plain-text-is-no-repair` refuses, and serves
 `design@check@meaning-of-a-pass`.
 
-- `relies-on` `design@knowledge-architect@plain-text-is-no-repair`
+- `relies-on` `design@knowledge@plain-text-is-no-repair`
 - `relies-on` `design@model@a-reference-is-live-in-every-prose`
 
 ## A backticked span that is exactly a defined id is a finding, whose repair names every reference the id can take `subject:backticked-bare-id`
@@ -281,7 +281,7 @@ nothing, each of whose repairs elsewhere names a form of the project's entries o
 repair may also name a form the level admits. Three findings keep their repair there, since it
 names only admitted forms: a harness reference's that resolves to nothing, and a wrapped span's
 and a reference's outside backticks whose span the level admits. No repair is the span with its
-backticks removed, which `design@knowledge-architect@plain-text-is-no-repair` refuses and
+backticks removed, which `design@knowledge@plain-text-is-no-repair` refuses and
 `design@check@reference-shape-outside-span` would report.
 
 The nearest rival, each finding naming in a citation-free file the repair it names elsewhere,
@@ -290,4 +290,4 @@ own. A useful repair has to respect the restrictions on that particular
 file. See `design@check@finding-names-the-repair`.
 
 - `relies-on` `design@check@citation-free-paths`
-- `relies-on` `design@knowledge-architect@plain-text-is-no-repair`
+- `relies-on` `design@knowledge@plain-text-is-no-repair`

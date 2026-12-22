@@ -278,3 +278,23 @@ point to an application of the other.
 A cycle alone cannot decide this. Two independently useful arrangements
 can each need reconsideration if the other changes. The author still
 owes the reader grounds for the arrangements beyond their mutual fit.
+
+## Repair an intended reference with a checked form `subject:plain-text-is-no-repair`
+
+When a finding identifies an intended pointer, use the appropriate reference,
+repair its target or remove the unsupported claim. Removing the backticks
+alone can hide the problem forever. Use a placeholder in an illustration,
+a planned path in a plan for future work, or an external path for material
+outside the tree. Ordinary explanatory prose needs no artificial reference.
+
+Where the grammar cannot express a necessary pointer, keep a checked
+reference to the tracking issue beside the plain wording. Preserve exact
+spelling where it is evidence under `design@methodology@plain-text-exceptions`.
+Material outside the walk supplies no checked connection.
+### When the remedy would weaken the check
+
+An unchecked spelling can silence the current finding and every future
+finding about the same dependency. Repeating that repair across a
+project would leave the check passing as its coverage disappeared.
+When a new exception seems necessary, examine which uses would escape
+checking and whether those readers still need to follow a reference.

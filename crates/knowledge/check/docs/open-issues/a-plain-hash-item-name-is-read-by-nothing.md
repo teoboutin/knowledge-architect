@@ -39,7 +39,7 @@ The following describes the earlier guidance and checks at the time of the repor
 
 - planning guidance: "From anywhere else, a commit message and a
   design head included, the plan is cited whole, and an item is named in plain text with a hash
-  sign". `design@knowledge-architect@plain-text-is-no-repair` admits it.
+  sign". `design@knowledge@plain-text-is-no-repair` admits it.
 - Inside its plan, an item is cited by its checked form, `<kind>@<plan>@<id>`, per
   `design@model@plan-item-scope`, which refuses that form from outside the plan.
 - A backticked `#<id>` is read by no lint, whatever it names, per

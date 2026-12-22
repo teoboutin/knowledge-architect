@@ -347,30 +347,3 @@ Otherwise explain what remains for a contributor to examine. A command
 with an expected name may do something else. Its presence alone cannot
 establish which tests the project runs. Some checks belong at the point
 of use because their answer can change after setup.
-
-## Keep durable knowledge with the project `subject:the-record-lives-in-the-repository`
-
-Keep the maintained record, including open issues and active plans, in
-versioned files. Commit history can retain useful context after a plan
-leaves. A contributor can search one checkout offline, check citations,
-read the record that accompanied an older revision and move the project
-without managing a second service. Opening an issue can therefore require
-a branch and review. We accept that cost. Reconsider storage if important
-material becomes too large for this arrangement.
-
-Discussion can take place elsewhere. Keep the outcome and the reasoning
-future contributors need in the project. Temporary operational evidence
-can remain local.
-
-## Repair an intended reference with a checked form `subject:plain-text-is-no-repair`
-
-When a finding identifies an intended pointer, use the appropriate reference,
-repair its target or remove the unsupported claim. Removing the backticks
-alone can hide the problem forever. Use a placeholder in an illustration,
-a planned path in a plan for future work, or an external path for material
-outside the tree. Ordinary explanatory prose needs no artificial reference.
-
-Where the grammar cannot express a necessary pointer, keep a checked
-reference to the tracking issue beside the plain wording. Preserve exact
-spelling where it is evidence under `design@methodology@plain-text-exceptions`.
-Material outside the walk supplies no checked connection.

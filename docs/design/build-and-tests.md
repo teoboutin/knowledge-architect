@@ -178,7 +178,7 @@ told by the value, the variant with its bricks and its source or the `Cause`, no
 A test whose claim is that a text holds nothing of a kind, in any words, compares the text whole,
 and its comment names the head that constrains the text, such as a repair that names no cause, per
 `design@check@finding-names-the-repair`, one that offers no unchecked form, per
-`design@knowledge-architect@plain-text-is-no-repair`, or one that names the path form and nothing else, per
+`design@knowledge@plain-text-is-no-repair`, or one that names the path form and nothing else, per
 `design@model@planned-path-form`. A fragment test passes on a text that keeps its
 fragment and adds what the claim excludes, and only a whole comparison fails on every such wording.
 
