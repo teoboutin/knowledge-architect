@@ -276,6 +276,26 @@ without leaving a mistake in either. Read the complete proposal against
 the owner's account and the work it would guide. For a change to one
 goal, look at that goal and those it interacts with.
 
+### Which parts of the introduction govern a choice?
+
+An introduction can explain the relationships among goals, including
+which purpose takes precedence in a conflict. The owner settled a
+limited set of priorities for this project. For instance, savings
+must preserve the quality and continuity of development. Turning
+that comparison into a separate outcome would obscure when it
+applies. Keep it with the collection and read it when weighing a
+compromise. An individual goal lookup can omit that context.
+
+An independent purpose can also hide in an introduction. We explained
+the two kinds of knowledge together in a table. We could have kept
+the table accurate, offered good methods and provided good documentation
+tools, yet left contributors to work out how to use them together.
+The owner wants each to make the other more useful. We gave that
+outcome its own entry, `goal@methods-and-project-knowledge`, so a
+designer can discover and cite it directly. This commits us to
+offering the combination. It leaves open which parts an adopter
+chooses to use.
+
 ### When to stop
 
 Let the owner judge the whole set. A quota of clean rounds would claim

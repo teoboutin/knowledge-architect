@@ -59,8 +59,19 @@ The handbook now follows the linked-site example into individual uses.
 An optional temporary table can track where purposes went. Reconcile
 each citation by the argument it supports.
 
-Next examine what the whole goal home tells readers beyond individual
-entries, including the status of our introduction and priorities.
+### What the introduction commits us to · Q1409–1411
+
+The owner confirmed the purpose first discussed at Q17. The opening
+table still explains the two kinds of knowledge. The first goal under
+Sustained development now names the benefit of combining them,
+`goal@methods-and-project-knowledge`. This concerns what we offer
+and leaves the standalone tools available.
+
+Keep the priorities agreed at Q61 in the introduction. Foundations
+now asks readers to apply those priorities when judging a proposal
+and to look for independent outcomes hidden in introductory prose.
+See the [alignment investigation](material/foundations-investigation/alignment.md)
+for the uncertainty that prompted this discussion.
 
 ## What prompted the work
 
