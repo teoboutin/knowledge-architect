@@ -55,6 +55,34 @@ in different units without first choosing a common unit for all the
 stored data? Consider what the change would cost and what it could
 lose before recommending it.
 
+%% See `design@methodology@delegating-investigations`.
+## What could another reader see differently?
+
+When [delegating an investigation](handbook:methods/investigate.md#when-should-the-main-session-delegate),
+usually divide the questions first. Give each [investigator](handbook:roles/searcher.md)
+the concern, the relevant constraints and freedom to challenge your
+starting assumptions.
+
+Suppose several importers convert measurements to a common unit.
+You suspect this complicates the software. Consider these assignments.
+
+| Starting point | Question for an investigator |
+| --- | --- |
+| Cost | When we add a unit, which parts of the software have to change together and why? |
+| Value | Who relies on every input already being in the same unit? What could go wrong if that changed? |
+| Another approach | Starting from the comparisons users want to make, where else could we handle differences in units? |
+
+Two readers might examine the same calculation and notice different
+things. If you want a fresh approach, let the investigator form one
+before showing your preferred solution. Share any decisions that
+actually constrain the answer.
+
+Start with one question or a small batch. Compare the evidence before
+commissioning more. Learning that a shared library already handles the
+conversions could redirect all three inquiries. Divide the material too
+when its volume warrants it. Give readers room to follow a connection
+into another part of the project.
+
 %% See `design@methodology@convergence-count-scope`.
 ## Let a discovery change the next question
 
@@ -75,6 +103,23 @@ Bring consequential choices into [design](handbook:methods/design.md)
 while the owner can still shape them. Follow the methods for any change
 you undertake, including verification and independent review before
 integration.
+
+### When is an opportunity worth passing on?
+
+Could someone decide whether to pursue the idea from what you have
+learned? Explain what makes it promising, who could gain what and
+which uncertainties could defeat it. For example, an opportunity
+issue might say the following.
+
+> Adding a pressure unit required the same change in three importers.
+> Sharing the conversion could spare maintainers two edits and reduce
+> the risk of inconsistent results. Before combining them, check
+> whether the instruments require different rounding near zero.
+
+The next contributor has a reason to look and a question that could
+change the answer. They can still discover that sharing just the
+test cases would serve better. Leave the choice and detailed design
+to the work that takes up the opportunity.
 
 ### When does the question need wider coverage?
 

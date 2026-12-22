@@ -288,6 +288,30 @@ A quick lookup rarely repays briefing someone else. Where each finding
 could redirect discussion with the owner, separate out a narrower
 question or work directly. See `design@methodology@session-carries-its-own-work`.
 
+### A different starting point can matter more than dividing the reading
+
+When everyone starts from a proposal to simplify one subsystem,
+even an independent search for defects can take the subsystem's
+responsibilities for granted. Someone starting from the user's task
+may see a way to dispense with it. Give them the commitments that
+constrain the work. Describing a favoured solution as a constraint
+can rule out the very possibility we want them to discover.
+
+This helps during design when all the alternatives share a doubtful
+premise. During assessment we can also ask complementary questions
+about cost, value and alternatives before any proposal exists.
+Overlapping reading can be worth the cost when the questions lead
+readers to notice different things. Start with few assignments because
+one answer can change which other searches would be worth doing.
+Dividing a large collection still helps when coverage matters.
+
+The investigator can explain why an idea deserves consideration
+without settling its design. The caller needs evidence, expected
+benefits and doubts, just as in other investigations. The question
+changes, so we use the existing role and vary the assignment.
+See `design@methodology@assessing-existing-work` for how the caller
+uses the result.
+
 ### Which instructions reach the person doing the investigation?
 
 A delegated investigator can face the same doubts as the caller.
