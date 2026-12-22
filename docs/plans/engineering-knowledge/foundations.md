@@ -24,6 +24,17 @@ After Q1441 the owner read the complete goals and Foundations
 reference and approved both. See the [archived discussion](README.md#where-to-recover-the-discussion).
 The reports below cover the revision before repairs.
 
+## Independent judgement · Q1442–1444
+
+After accepting the goals and reference, the owner asked whether
+approval could be mistaken for an order. The shared introduction
+now distinguishes a proposal, approval and an explicit ruling.
+An agent may give consequential advice before opening Design or
+without changing the project at all. The main session also receives
+this duty among its essential responsibilities. See
+`design@methodology@fork-choice-in-weak-form`. This exchange follows
+the archived selection through Q1441.
+
 ## Agreed direction · Q1395–1396
 
 On foundations-and-audit we agreed to teach owners and agents how

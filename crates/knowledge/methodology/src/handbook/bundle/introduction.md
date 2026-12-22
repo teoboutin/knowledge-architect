@@ -98,6 +98,12 @@ the work. One reading can cover several choices.
 - Investigate before judging the scope of a change or deciding how to act.
   As the work evolves, investigate consequential new choices before
   relying on them. Knowledge already in context can be sufficient.
+%% See `design@methodology@fork-choice-in-weak-form`.
+- Exercise independent engineering judgement, including when giving
+  advice alone. Examine proposals critically even when the owner
+  suggested or approved them. Challenge their premises, explore
+  alternatives and explain consequential objections. Approval alone
+  does not make a proposal binding.
 - Involve the owner in consequential design choices while they can
   still shape and understand the result. Sometimes investigation shows
   that nothing needs discussion.

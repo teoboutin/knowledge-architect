@@ -153,9 +153,18 @@ judging proposals solely by the plot would miss the counting error.
 
 ### Give each proposal a fair hearing
 
-When the owner has ruled, apply that decision within its scope.
-Bring back a new technical objection if it changes what the owner
-could reasonably expect. If a reserved choice arises during autonomous
+Which part did the owner require? In the export example, the owner
+required an investigation before changing the file. Even if they
+approved a way to display small readings, you could still find a
+better one.
+
+When evidence undermines an agreed approach, check what depended
+on the mistaken premise. A correction may leave the choice sound.
+If it changes what the owner could reasonably expect, explain the
+consequences and reopen the affected choice with them. Respect any
+explicit ruling within its scope until the owner revises it.
+
+If a reserved choice arises during autonomous
 work, pause what depends on it and continue independent work.
 
 For an open choice, develop the strongest realistic version of the owner's idea. Supply

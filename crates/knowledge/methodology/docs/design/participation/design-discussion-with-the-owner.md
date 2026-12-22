@@ -117,6 +117,21 @@ constraint on later work. Waiting for an answer on every proposal
 would surrender the discretion the owner delegated. Teach the agent
 to identify who can decide and to preserve the actual grounds.
 
+### Why teach the distinction on arrival?
+
+An owner can ask for advice on an idea they already favour. If the
+agent takes agreement as an instruction to defend the idea, it may
+never investigate the premise most likely to change the answer.
+The owner can act on that advice even if the agent changes no files.
+A reviewer can make the same mistake on encountering an approval
+in a saved exchange.
+
+Give the main session and workers the distinction between proposal,
+approval and explicit ruling before they choose a method. The question
+that elicited a short answer often establishes its scope. Requiring
+a particular formula for a ruling would miss ordinary exchanges.
+See `goal@design-with-agents-as-counterparts`.
+
 ### What weight should an earlier decision carry?
 
 The owner has seen agents count reversing a recorded choice as a cost
