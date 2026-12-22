@@ -426,10 +426,17 @@ for the distinction between helping someone choose and choosing for them.
 
 ### What disappears without leaving a trace in the diff
 
-A review of the code can find defects in what an agent produced. A finding
-that the agent noticed and dropped appears nowhere in the result. Neither
-does a condition the owner attached to an approval and the record left
-out. The conversation is the only place where a reader can discover them.
+A reviewer can read the entire change and still miss a condition the
+owner attached to an approval. To establish what the owner was told,
+read the exchange, including progress messages and later corrections.
+An author's summary can omit the very qualification under review.
+
+A discovery dropped from the work can leave other traces. An
+investigator's report may describe a defect that nobody mentioned to
+the owner. An earlier plan revision may explain a constraint that
+disappeared during editing. Follow those sources to establish what
+was known. Check the exchange separately before concluding that the
+owner heard about it.
 
 First establish whether the work matches the account the owner received.
 They will direct future work from that understanding. The implementation
