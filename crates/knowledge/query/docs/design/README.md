@@ -1,6 +1,15 @@
-# Design of query
+# Reading a project through Query
 
-For what a reader must recover from a selection,
-see `register@knowledge@design`.
+Query helps a reader find an explanation, see what it rests on
+and discover who uses it. For the shared guarantees we want from
+the model and the limits of an empty answer, see
+`design@knowledge@validity-for-exploration`.
 
-- `design-area@query@general`
+The upgrade command reads a different collection. It follows Cargo's
+resolved dependencies into the changelogs that their authors published.
+
+- `design-area@query@lookup` — Open registers, find homes and names, read entries and trace their uses
+- `design-area@query@selection` — Share a search, select marked passages and carry the limits of premises
+- `design-area@query@audit` — Understand what an audit list covers and how to interpret older records
+- `design-area@query@interface` — Decide what Query can ask of Model and what callers must supply
+- `design-area@query@upgrades` — Find which changes an upgrade crosses and recognise incomplete results

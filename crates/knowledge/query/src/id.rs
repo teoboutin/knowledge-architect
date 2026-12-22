@@ -10,11 +10,9 @@ use crate::Manifest;
 /// takes, or `free`, or that it is no id, with, for an argument holding `@`, the repair of giving
 /// the id alone.
 ///
-/// **A `free` is an answer over the whole table**, so it is given only over a complete model: the
-/// run asks the first three phases as a writer does, per
-/// `design@check@a-writer-refuses-over-an-incomplete-model`, where an entity an
-/// unread file defines would make the answer false. `show` needs no such gate, since what it
-/// prints exists whatever else the model misses.
+/// An unread source could define the name. Require the first three phases to succeed.
+/// This still permits unresolved references. See `design@query@id-lookup-command` for
+/// the difference between this check and the shared verdict planned for exploration.
 ///
 /// **The exit codes**, per `design@cli@exit-code-ladder`: 0 when every argument is an id nothing
 /// defines; 1 otherwise, an argument outside the grammar included, since that is a negative
