@@ -396,6 +396,10 @@ and 2 otherwise. Retiring a page counts as a change. If the check
 after a repair cannot run, the files already repaired still matter.
 Look for the list of completed changes before the diagnostic.
 
+A first write can truncate a file before failing. The list records
+only completed changes, so even exit 2 with an empty list leaves the
+failed destination in doubt. See `issue@check@partial-output`.
+
 A failure to write standard output can itself produce exit 2, even
 after all the changes succeeded. Inspect the destination before retrying.
 See `design@cli@exit-code-ladder`.

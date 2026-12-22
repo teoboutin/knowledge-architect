@@ -272,9 +272,9 @@ a stricter rule does.
 ## Read files we once installed without holding the project to their prose `subject:installed-files-outside-the-walk`
 
 This concerns commits from projects that installed instructions for Claude,
-up to version 0.12.0. Current projects have no such files. The rules remain
-because `commits` can examine a branch that began before its project
-migrated.
+up to version 0.12.0. A project that kept those files while converting its design
+layout can still reach these checks. A retired design file stops the
+run before citation resolution. See `design@model@installed-entities-from-the-tree`.
 
 ### The project could not repair what it did not write
 

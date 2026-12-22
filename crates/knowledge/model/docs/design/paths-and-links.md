@@ -403,8 +403,9 @@ protect only those who already knew about it.
 ### What counts as the home
 
 The rule covers the directory of a register, the single file of a register
-kept in one file and the README.md that introduces a design or grounding
-collection as a whole. An individual area inside the collection is an
+kept in one file and the root README.md of a subject register or a
+split heading register. This includes project-defined subject registers.
+An individual area inside the collection is an
 ordinary file. Cite it by path when the file itself matters, and prefer the
 subject when the argument matters.
 

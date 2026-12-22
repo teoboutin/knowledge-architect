@@ -240,8 +240,9 @@ is one of the needs collected in
 ## Name historical Claude instructions by kind alone `subject:harness-kinds-cited-without-anchor`
 
 This concerns trees made when knowledge-architect installed skills, agents
-and a primer for Claude. Their history can still be checked, so their
-citations need a stable reading. Current projects cite a decision of their
+and a primer for Claude. Where the rest of the layout passes today's early checks,
+these citations still need a stable reading. See
+`design@model@installed-entities-from-the-tree`. Current projects cite a decision of their
 own or refer to a method by its activity, as `design@model@harness-kinds`
 explains.
 
@@ -273,7 +274,7 @@ mechanical replacement preserves that meaning.
 
 ## Give sections of historical instructions stable names `subject:section-homes-carry-slugs`
 
-In the same historical trees, project records cited individual sections of
+In projects with those instructions, records cited individual sections of
 the installed instructions. Section titles were edited and reordered often.
 A slug on each level-two heading let those citations survive, and a renamed
 slug showed which records had depended on the section.
