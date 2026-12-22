@@ -14,15 +14,16 @@ agreed, proposed or open. No code or guidance has changed yet.
 The direction is settled. Five independent readers examined the plan at
 “Keep every reviewer, propose clearer names and say when to use each”.
 They found it unready to implement, and this version answers them. See
-[what the reviews changed](#what-the-reviews-changed). Several questions
-below need the owner before the first code change.
+[what the reviews changed](#what-the-reviews-changed). The owner has since
+answered Q1460 to Q1463. How binding the conditions for review are
+remains open.
 
 | Subject | Status |
 | --- | --- |
 | [What leaves and what stays](#what-leaves-and-what-stays) | Agreed, except where a row says otherwise |
-| [Two goals to remove](#two-goals-to-remove) | Removal agreed. The owner has yet to confirm what goes with the second. |
-| [How reviewers start](#how-reviewers-start) | Rule agreed. New wording and scope proposed. |
-| [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex. Several design questions open. |
+| [Two goals to remove](#two-goals-to-remove) | Agreed |
+| [How reviewers start](#how-reviewers-start) | Agreed |
+| [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, in directories of their own. Some design questions open. |
 | [The reviewers](#the-reviewers) | All kept. Names and conditions for use proposed. |
 | [Short replies and full reports](#short-replies-and-full-reports) | Agreed, wording to discuss |
 | [Transcript tools](#transcript-tools) | Capability agreed, interface proposed |
@@ -30,13 +31,11 @@ below need the owner before the first code change.
 
 ### Questions for the owner
 
-| Question | Where |
-| --- | --- |
-| Q1459. When does a condition for review oblige the session? | [How binding](#how-binding-should-the-conditions-be) |
-| Q1460. Do availability, concurrent work and continuation leave the goals too? | [Two goals](#two-goals-to-remove) |
-| Q1461. Does the rule on fresh reviewers cover every review, whoever wrote the work? | [How reviewers start](#how-reviewers-start) |
-| Q1462. Should our definitions live in a directory of their own? | [Ownership](#which-files-belong-to-us) |
-| Q1463. Which sandbox setting must Codex reviewers work under? | [Codex and its sandbox](#can-a-codex-reviewer-write-anything) |
+- Q1459. [How binding should the conditions for review be?](#how-binding-should-the-conditions-be)
+- Three proposals the owner has not commented on. Slim published roles
+  despite the earlier choice of complete ones (Q1455), keeping the
+  worktree pool, and keeping `goal@supported-agent-harnesses` with its
+  narrower reading.
 
 Questions from Q1448 on come from the Claude Code session of 22
 December 2026 that opened this plan, c751a0e2 in `klarch transcript list`.
@@ -144,8 +143,9 @@ matching the harnesses' own delegation. It also commits us to a main
 agent that stays available, to concurrent work and to continuing an
 exchange without repeating the investigation. The owner once called
 proper resumption a first class capability. Native delegation offers all
-three today. Proposed (Q1460): let the promise go and teach these as good
-practice in the methods.
+three today. With this put to them, the owner let the promise go (Q1460).
+The goal only made sense while we provided the mechanism that produced the
+agents. Teach these as good practice in using what a harness offers.
 
 Once both goals are gone, no goal mentions independent review of agents'
 work. The rule below becomes ordinary design, which a later session may
@@ -171,8 +171,9 @@ They agreed to this wording as a principle standing on its own merit (Q1452).
 > complete role, on every supported harness.
 
 The reviews found three statements in it, each with a different home.
+The owner agreed to separate them (Q1461).
 
-| Statement | Proposed treatment |
+| Statement | Treatment |
 | --- | --- |
 | A reviewer forms a judgement before the author's reasoning can shape it. | A principle, declared inside `design@methodology@independent-judgement`, which already owns the question. It also guides briefs and reassessment. |
 | An agent has its complete role in context. | A requirement on delivery, for investigators too. Explain it with the [definitions](#generated-definitions). |
@@ -180,7 +181,8 @@ The reviews found three statements in it, each with a different home.
 
 **“Implementer” is too narrow** (Q1461). A plan, a goal or a design record
 can be reviewed before anyone implements it. A fork of the design
-discussion would satisfy the wording. Proposed principle:
+discussion would satisfy the wording. The owner agreed that the rule
+covers every review. The principle now reads
 
 > A reviewer starts without the conversation that produced the work.
 
@@ -308,10 +310,15 @@ with approvals on request and automatic review. We have not tried whether
 that review would let a child through.
 
 Without a way through, a Codex reviewer cannot leave its report or build.
-Possible answers (Q1463) are writable directories in the user's or the
-project's Codex configuration, starting the session from the principal
-checkout, or full access inside a sandbox outside the harness, which
-matches the owner's stated preference. Setup would have to teach the choice.
+We cannot control this. We expect a project to provide an environment in
+which the workflow can function, and setup teaches what that takes (Q1463).
+The owner prefers this to covering every configuration in the methods.
+
+Setup states the requirement once. An agent has to be able to write to
+its scratch directory and to the checkout it was assigned. On Codex that
+depends on the sandbox of the session that launches it. Leave the choice
+of configuration to the project. The trial runs in an environment that
+meets the requirement.
 
 ### Which files belong to us?
 
@@ -322,7 +329,7 @@ old agents or added its own under a similar name, and tests protect such
 files. Two of the proposed names also match files that `setup --migrate`
 examines. A new file there makes it refuse to run.
 
-Proposed (Q1462): own one directory in each harness, .claude/agents/knowledge-architect/
+Own one directory in each harness (Q1462), .claude/agents/knowledge-architect/
 and .codex/agents/knowledge-architect/. Everything in them is generated.
 One rule then covers renamed and retired roles, including a project's own,
 and nothing outside is touched. The agent name keeps its prefix, since
@@ -341,7 +348,7 @@ Claude Code identifies an agent by name.
   link paths differ. The shared reviewer text also mentions the catalogue
   “below”, which will no longer be there.
 - **Descriptions.** A main session chooses an agent by its description.
-  Start from [the conditions for use](#when-to-use-each-one).
+  Start from [the conditions for use](#proposed-text-for-the-review-method).
 - **Project roles.** A role added by a project gets a definition in the
   same directory, under a name the project chooses.
 - **Ignored output.** If a project ignores the directory, generation says
@@ -427,24 +434,12 @@ question. It rarely says what in a contribution should make someone
 choose it. The review skill in v0.12.0 stated a condition beside each
 reviewer, and a main session could check the condition against its diff.
 
-Bring back conditions a dispatcher can observe. This is a first draft.
-
-| Reviewer | Use when | What the others would miss |
-| --- | --- | --- |
-| `correctness-reviewer` | The contribution changes how code, tests or automation behave | A fault that the author's own tests share |
-| `architecture-reviewer` | It adds or moves a responsibility, an interface or a representation others will build on | A design that works today and is costly to change |
-| `fitness-for-purpose-reviewer` | A proposal or a feature settles what users or contributors can do | A sound solution to the wrong need, or one that breaks an existing commitment |
-| `project-record-reviewer` | It adds, moves, rewrites or removes a goal, design, grounding or issue | A conclusion elsewhere that no longer holds |
-| `agent-instructions-reviewer` | It changes text an agent receives as instructions | A reader who cannot act on what actually reaches them |
-| `cold-reader-reviewer` | Someone will act on a plan or guide without having seen the discussion | A premise that only the participants know |
-| `transcript-reviewer` | A design discussion with the owner concludes, or autonomous work ends with an account to the owner | A decision, condition or discovery lost on the way |
-| `spec-first-reviewer` | The project claims to follow an external specification and the change touches how | An interpretation that code and author share |
-| `foundations-reviewer` | It adds, changes or removes a goal, principle or operating assumption | A conflict between commitments that each look sound |
-| `general-reviewer` | One reader can hold a small contribution and its consequences in mind | Nothing in particular. It saves dispatching several readers. |
+The section below proposes conditions of that kind and says what they
+oblige a session to do.
 
 ### How binding should the conditions be?
 
-This needs the owner. Their statements pull in several directions.
+The owner decides (Q1459). Their statements pull in several directions.
 
 - At Q532 they found it important to offer illustrative arrangements
   and leave the number and distribution of reviewers to the session.
@@ -454,27 +449,84 @@ This needs the owner. Their statements pull in several directions.
 - They now find the requirements too light. They also think it is usually
   good to avoid asking one reviewer to cover every role.
 
-An earlier proposal made every matching perspective “owed before
-integration”. That is nearly the rule of v0.12.0, which the owner had
-criticised. Proposed instead (Q1459)
+An earlier proposal made every matching reviewer owed before integration.
+That is nearly the rule of v0.12.0. The present proposal binds the session
+to answering questions and leaves the arrangement to its judgement.
 
-- **A condition raises a question that someone independent has to answer.**
-  Leaving it unanswered is a gap. The session tells the owner which
-  question it left open and why.
-- **Seek the answer when it can still change the work.** For a plan that
-  means before implementation. A reading during design counts for as long
-  as its conclusions hold.
-- **The session chooses how many readers.** The general reviewer can answer
-  several questions about a small contribution. A small code fix needs no
-  separate correctness reviewer.
-- **A specialist takes one role.** Transcript, cold and spec-first readings
-  always go to separate agents, because each must start with different
-  information.
+| | v0.12.0 | Today | Proposed |
+| --- | --- | --- | --- |
+| What is owed | Every reviewer whose condition holds | Independent scrutiny, and transcript review after a design discussion | An independent answer to each question the work raises |
+| Who chooses the readers | The table | The session | The session, except for three readings that need a separate agent |
+| When | Before a merge, and at moments set by each skill | When it helps, and before integration | While the answer can still change the work, and before integration at the latest |
+| What the owner hears | Which reviewers were skipped | Residual risks and incomplete checks | Which questions stayed open, and why |
 
-This follows `design@methodology@review-axes`, which warns against letting
-a list decide the number of readers. The remaining risk is that a session
-calls everything small. Try the table on three recent contributions before
-adopting it, and compare the questions it raises with the reviews they had.
+#### Proposed text for the review method
+
+An essential responsibility
+
+> Have someone independent answer each question your work raises in the
+> table below. Tell the owner which ones remain open and why.
+
+The table
+
+> | If the work changes | Someone independent has to ask | Reviewer |
+> | --- | --- | --- |
+> | How code, tests or automation behave | Does it work, and would the tests notice if it stopped? | correctness |
+> | What users can do or were told to rely on | Does it serve the need without breaking an existing promise? | fitness for purpose |
+> | A responsibility, interface or representation other parts rely on | Can someone change this later without having to understand everything around it? | architecture |
+> | What a design, finding or issue tells its reader | Which conclusions elsewhere no longer hold? | project record |
+> | A goal, principle or operating assumption | Do the commitments still fit together and say what the owner wants? | foundations |
+> | Instructions an agent receives | Can the reader act on what actually reaches them? | agent instructions |
+>
+> | In these circumstances | Someone independent has to ask | Reviewer |
+> | --- | --- | --- |
+> | Someone will act on a plan or guide without having seen the discussion | Could they start with only this? | cold reader |
+> | You settled something with the owner, or worked without them | Does the result, and what they were told, match what happened? | transcript |
+> | The project claims to follow an external specification here | What does the source require, before seeing our reading of it? | spec-first |
+>
+> Correcting a typo changes none of these things.
+
+Choosing readers
+
+> - **Let one general reviewer answer several questions** when they can
+>   examine the whole change and what it affects closely. Name the
+>   questions in the assignment.
+> - **Send a specialist** when a mistake there would be costly or hard to
+>   notice, or when one reader would have to skim. Give each specialist
+>   one role.
+> - **Always use a separate agent** for the cold, transcript and spec-first
+>   readings. Each has to start without something the others know.
+
+Choosing the moment
+
+> Ask while the answer can still change what follows. Have a plan examined
+> before building on it. An answer counts until a later change affects it.
+> Before integration, look back at the table with the finished work in
+> front of you.
+
+#### What it would have asked of recent work
+
+| Contribution | Questions raised | Reviews it had | Difference |
+| --- | --- | --- | --- |
+| PR 173. `history reword` refuses invalid text. 9 files. | Correctness, users, record | One general agent given the correctness and knowledge roles, asked to judge the decision too | None. One general reviewer suffices. |
+| PR 174. `squash-scattered` refuses a mixed encoding. 12 files, a new shared module and a behaviour agreed with the owner. | Correctness, users, record, architecture, transcript | The same arrangement | Two questions open. Nobody was asked about the new module. The transcript reading was already required and was missed without a word. |
+| PR 176. Foundations guidance, Assessment and a goal. 75 files. | Instructions, foundations, record, transcript, and correctness for a small generator change | Instructions twice, and four comparisons with the discussion, one of them under the foundations role too. All during the work. | Nobody was asked about the record as a whole, although design subjects and issues changed. |
+| The issue recorded at 5e0b63a21. One file. | Record | None that we found | One general reviewer, briefly. |
+
+We applied the table ourselves, from the diffs and the saved reports. The
+reviews of PR 174 did find real defects. The table would have added a
+transcript reader and one question.
+
+#### What could go wrong
+
+- **A session calls everything small.** It then sends one general reviewer
+  with nine questions, which the owner wants to avoid. The test is whether
+  that reader can look closely. Reports that touch each question lightly
+  would show the test failing.
+- **The table becomes a form to fill in.** Require no written answer per
+  row. Only open questions reach the owner.
+- **Small records get reviewed too much.** An independent look at every
+  issue may cost more than it finds. Watch this one first.
 
 ## Short replies and full reports
 
@@ -557,9 +609,9 @@ roles stay whole until the trial passes, because managed workers run with
 AGENTS.md disabled and read only the role. Nothing is removed before then,
 including the goals.
 
-1. **Settle.** Answer the questions for the owner. Settle the role names,
+1. **Settle** the questions left for the owner, the role names,
    the opening of each definition, the reporting text and the wording of
-   the principle. Try the conditions for review on recent contributions.
+   the principle.
 2. **Generate.** Make one place decide which files are generated. Four
    places in crates/knowledge/check/src/commands/apply.rs repeat that
    test today. Add rendering for
