@@ -92,7 +92,7 @@ fn invalid_source_blocks_publication_and_retirement() {
     assert!(!repo.path(OLD).exists() && !repo.path(extra).exists() && repo.path(NEW).exists());
 }
 
-/// A replay may recompute register indexes. It cannot replace a historical
+/// A replay may recompute the assembled changelog. It cannot replace a historical
 /// edition with today's prose, even if it would now generate different files.
 #[test]
 fn historical_editions_are_not_rewritten() {

@@ -141,15 +141,24 @@ fix, and it is the same repair whatever left the file out of date. How a repair 
 carried out safely is the project's rule for that operation, not the finding's text. This serves
 `goal@accessible-adoption`: the finding is what a consumer reads first.
 
-## A safe fix writes only a generated file with the exact bytes computed for this tree `subject:safe-fix-definition`
+## Which changes can the checker determine without a judgement call? `subject:safe-fix-definition`
 
-Automatic repair serves `goal@coherence-across-contributions` when the declared
-generator and judged inputs determine every byte. Reject the entire set
-before applying any fix that changes another path, requests deletion or
-disagrees with the generator. Names alone cannot distinguish supplied
-material from a local edit. Even restoring an exact introduction can
-displace project prose. Use a separate preview and explicit adoption for
-that operation, per `design@create@setup-ownership`.
+A finding can identify the mistaken text yet leave the intended remedy
+open. Automatically picking a different destination for a broken link
+could produce a document that passes while saying something false.
+
+### Both authority and outcome must be clear
+
+The declaration of generated output determines where a tool may act.
+The judged sources determine what it should write. An entire directory
+given to the handbook generator also lets it identify obsolete output
+by absence from the new edition. A plausible filename alone establishes
+neither ownership nor intent. See `design@check@fix-scope` for what
+the checker actually admits and `design@create@setup-ownership` for
+the separate adoption decision.
+
+A deterministic repair can still destroy an uncommitted edit. See
+`issue@check@handbook-edit-before-regeneration`.
 
 ## A failure of git or of Cargo that a verdict on a project's documents depends on is an error carrying the reason, never an empty answer `subject:failed-git-or-cargo-is-an-error`
 

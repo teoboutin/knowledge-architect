@@ -1,45 +1,78 @@
-# Model design: Generated files
+# Model design: Register listings
 
-## Register inventories on demand `subject:a-file-register-index-is-rows`
+## What should a list of entries cost the people who edit them? `subject:a-file-register-index-is-rows`
 
-### The cost of a second copy
+A contributor looking for an existing issue wants to scan titles and kinds.
+Filenames alone give little of that. We used to commit a generated table in
+every such register, so that anyone could browse it without running a tool.
 
-A contributor looking for an existing issue needs to see the titles,
-groups and declared metadata together. A directory listing gives only
-filenames. We used to commit a generated table so a reader could browse
-those details without running the tool.
+### Unrelated work met in the same file
 
-That made unrelated work edit the same file. In the hundred commits
-ending at “Limit automatic warning comparison to revisions with matching
-pins”, 18 changed at least one issue or plan listing outside fixtures and
-archived material. That counts edits. A separate replay test demonstrated
-conflicts when reordering two changes to the same issue register.
+Two branches that each opened an issue both changed the table. Reordering
+two such commits conflicted at each of them, as a test of the history
+commands showed. In a sample of a hundred commits, 18 had touched at least
+one of these listings. That counts edits and says nothing about how many
+conflicts people met.
 
-### Discovery without a committed table
+The benefit was small beside this. The entries sit in the same directory,
+and anyone able to work on the project can run the tool. `show` now derives
+the list from the entries when someone asks, with paths, titles and the
+metadata the register declares.
 
-Derive the inventory on demand from the model. Include paths and titles,
-each declared metadata field, and the identifier for a plan or directory
-entry. A plan's own README supplies its row regardless of how much
-supporting material sits under it. A reader browsing without the tool
-can still open the files directly.
+### Why keep other generated files?
 
-### Retiring the old paths
+The same argument does not retire every copy. An agent receives AGENTS.md
+before it has built anything. The collections of principles and assumptions
+let a person read a whole set in an editor.
+`design@knowledge@project-map` compares what each of these brings to its
+reader. A register whose readers had no access to the tool could
+justify a committed list again.
 
-Reserve index.md at the root of each such register. Otherwise yesterday's
-listing can become today's issue. Keep these paths outside the walk and
-outside the set of writable generated files. Derive them from the declared
-instances so an archived file of the same name stays ordinary material.
+### The old filename stays reserved
 
-The migration command removes clean committed listings on request. Git
-retains those contents even when the listing is stale. Comparing against
-a reconstructed table would require maintaining a second implementation
-of yesterday's format and would strand stale listings. Leave local changes
-and files whose status Git hides for inspection.
+A listing left behind by an upgrade is a Markdown file in a directory where
+every Markdown file is an entry. Without a reservation, yesterday's table
+becomes an issue called “index”. The path index.md at the root of a file or
+plan register therefore never holds an entry. The checker reports a file
+there, except during the window of `design@model@record-migration-window`,
+and nothing regenerates it. The reservation follows the declared
+registers, so an index.md elsewhere is an ordinary document.
 
-## Inventory rows follow the entries on disk `subject:index-rows-from-walked-entries`
+### Remove a listing only when Git still has it
 
-A group is the subdirectory an entry sits in, so an undeclared group still lists its entries and a
-declared group holding none prints no heading; an entry whose id, title or metadata the shape check refuses is
-still listed, under its basename and an empty cell. A listing that hid what the directory holds
-because a declaration disagreed would be a listing that stops listing, and the declaration is
-`check::registers`' to report.
+`migration registers --apply` removes listings that are committed and
+unchanged. It ignores whether the table was up to date, since Git keeps it
+either way. Checking it against a rebuilt table would have preserved the
+old generator just to recognise its output, and refused exactly the stale
+listings nobody wants. A file with local changes, or one whose state Git has
+been told to hide, may hold the only copy of something. Leave that for
+a person to inspect.
+
+## List what contributors wrote, even when it is not yet valid `subject:index-rows-from-walked-entries`
+
+A contributor repairing a register needs to see the entry that is broken.
+Two issues can claim one identifier, a heading can lack its slug and a
+file can sit in a group nobody declared. Building the list from resolved
+identifiers would drop or merge precisely these.
+
+### Start from the files
+
+Take each entry from the document that holds it. Keep both halves of
+a duplicate. Show a missing title or a missing value as missing, because
+an empty cell could be read as something the author chose. A group is the
+directory an entry sits in, whether or not the register declares it, and
+a declared group with no entries contributes nothing. Report a document
+whose headings could not be read, since its entries are absent from
+the count.
+
+A list like this describes what is there. Whether the entries are acceptable
+is the checker's question, and the two should agree on what they found.
+
+### What these observations are for
+
+A list that includes broken entries helps someone repair them. It is a poor
+basis for exploring the project, since a reader cannot tell what else
+the damage hides. `principle@validate-before-exploration` asks for a sound
+record before that use, and `design@query@inventory-before-validation` says
+where `show` still differs. The model should keep supplying the complete
+observations to diagnostics when that changes.

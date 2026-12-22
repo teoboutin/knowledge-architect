@@ -1,94 +1,116 @@
-# Model design: The agent configuration as entities
+# Model design: Instructions in the project record
 
-## Shared instructions leave the historical kinds reserved `subject:harness-kinds`
+Methods used to be part of the record a project could cite. Through version
+0.12.0 we installed skills, agents and a primer for Claude, and a design
+could point to a section of any of them. The handbook replaced those files
+and supplies nothing to cite. These subjects explain how the model treats
+the old citations and the commits that contain them. For the instructions
+themselves, see `design-area@check@agent-configuration`.
 
-Under the shared root entry the worker selection controls dispatch only.
-It grants no ownership of project skills, agents or workflows. Treat a
-citation headed by any of the four retired kinds as a migration finding.
-Do not guess a new target even when an existing decision has the same
-slug. An activity routes work. Only a project record can supply a local
-justification. Keep the four kind names reserved so that a new register
-cannot silently capture an old citation.
+## An old pointer must not find a new meaning `subject:harness-kinds`
 
-For historical trees using installed instructions, preserve the old
-declaration and lookup rules below. The four harness kinds, `skill`, `agent`, `primer` and `instructions`, exist under the `claude`
-harness alone, per `design@check@agents-table`. They are kinds, not registers: a register is what
-an anchor carries, and no anchor carries them and no project declares them, since the harness fixes
-where each lives. So they sit beside `path`, `planned` and `register`, the kinds already no
-register. The
-rival, built-in registers of a new shape carried by no anchor, would make every reader of a
-register handle a register with no carrier: the manifest's refusals, the index, the extension view.
+Suppose an old passage cites a skill called “release steps” and the project
+now has a design subject with the same name. Reading the citation as the design would
+make it resolve and hide the fact that its reader arrives somewhere else.
+Ignoring it would be just as quiet. The words `skill`, `agent`, `primer` and
+`instructions` therefore remain reserved at the start of a citation, and no
+register or component can take one as its name.
 
-| kind | an entity | named by |
-| --- | --- | --- |
-| `skill` | a directory directly under `.claude/skills/<name>/` holding `SKILL.md` | the directory, per `design@model@harness-entity-names` |
-| `agent` | a Markdown file at any depth under the agents directory whose frontmatter sets `name` | the file, its `.md` removed once, per `design@model@harness-entity-names` |
-| `primer` | the installed primer; its sections alone are entities | none |
-| `instructions` | the root CLAUDE.md; its sections alone are entities | none |
+### What a citation of an instruction could have been for
 
-The layout is the harness's, read in its documentation of skills,
-https://code.claude.com/docs/en/skills.md, and of subagents,
-https://code.claude.com/docs/en/sub-agents.md: a skill in a `<subdirectory>/.claude/skills/`
-directory is loaded only when a session reads a file there, and is no entity here; the agents
-directory is scanned "recursively"; a file there with no `name` is treated "as documentation kept
-beside your agents", so it is no agent, and no README or index is owed there.
+A handbook page tells a contributor how to work. It can change for every
+project at the next upgrade, so it cannot justify a decision made in one of
+them. When one of these pointers turns up, ask what it did for its reader.
 
-In a historical tree without the shared introduction, `harness = []`
-leaves those kinds inactive. An otherwise unrecognised span headed
-by one stays silent. The files are ordinary documents and a section
-slug in one can be a misplaced definition. With the installed suite
-enabled, the model checks references against the historical definitions,
-which serves `goal@discover-and-use-project-knowledge`. The current `show` command
-has no installed sections to list.
+| What the pointer did | What serves it now |
+| --- | --- |
+| Gave the reason for a local choice | A record of this project that makes the argument |
+| Sent someone to a procedure | The name of the activity, or a link where the project writes navigation |
+| Repeated advice the reader already has | Nothing |
 
-- `relies-on` `design@check@agents-table`
+The checker reports the pointer and leaves the choice to a contributor. An
+entry with a matching name is no evidence that it makes the same argument.
 
-## Only the root CLAUDE.md defines instruction sections in an installed historical tree `subject:root-instructions-alone-modelled`
+### Where the old kinds still work
 
-Preserve the root section definitions for citations in installed
-Claude snapshots. A walk exclusion or generated declaration hiding
-that root file prevents a complete entity table and fails phase 2.
-Scoped files in these trees are Component documents
-without a section namespace. The owner reported unreliable delivery
-of scoped instructions. The shared entry has no such requirement
-or section namespace, per `design@check@shared-entry`.
+| Tree | What a citation headed by one of them does |
+| --- | --- |
+| Any tree with the shared instructions | It is reported. |
+| The same, with `legacy-records` on | `migration` lists it as work to do, provided its form is valid. |
+| An old commit with the Claude files installed | It resolves against that commit's files. |
+| An old commit that declared no agents | It is ordinary text. |
 
-## In historical Claude snapshots a project skill is named by its directory and an agent by its file, and a frontmatter `name`, where one is set, equals that name `subject:harness-entity-names`
+The choice of workers has no part in this. A project that launches Claude
+today still has no skills to cite. The migration case is explained in
+`design@model@record-migration-window`.
 
-"The directory name also invokes the skill", in the harness's documentation of skills, even where a
-frontmatter `name` sets a second command. An agent's "identity comes only from the `name`
-frontmatter field", in its documentation of subagents. A frontmatter `name` that differs from the
-directory's or the file's name is a finding, so the name a reference cites and the name the harness
-uses are one. The match is kept over the frontmatter `name` alone as an agent's id: a stricter check
-keeps the workflow simpler, and the owner reported doubting that the installed workflow would work
-properly without the match. Its cost: the harness documents a skill whose `name` differs from its
-directory as a second command for it, which is a finding here, so a project that wants a short alias
-renames the directory. Read only the unindented `name:` lines of the opening frontmatter
-block. Other fields, including multiline descriptions, supply no names
-and cause no finding under this rule.
+### Why these were never registers
 
-## Reject unspellable skill and agent names and reserved skill names in installed Claude snapshots `subject:unusable-harness-name-is-a-finding`
+A component or a location carries a register, and a project decides where.
+Claude fixed the places of these files, and a skill had one name across the
+whole project. Treating them as registers would have required a register
+that nobody carries, and every reader of registers would have had to handle
+that exception. They were kinds of their own beside `path` and `register`,
+and their citations named no component. See
+`design@model@harness-kinds-cited-without-anchor`.
 
-A skill or an agent named outside the id grammar of `design@model@two-segment-ids` could not be
-cited. The harness's documentation of skills says a skill folder is not named "`synced`, in any
-capitalization", and that one named `anthropic-skills` or beginning `anthropic-skills:` does not
-load. So a skill whose directory begins `anthropic-skills` is a finding, and one named `synced` is
-one under the grammar, which refuses a name of one segment. The rival, recording the
-documentation with no check, would pass a skill no session can use. This check enforces the historical name rules above.
-It cannot establish that an agent loads or that a current client
-accepts a given name.
+## Read an old commit with the instructions it contained `subject:installed-entities-from-the-tree`
 
-- `relies-on` `design@model@two-segment-ids`
+A branch renames a section of an installed skill and corrects the citations
+in the same commit. Both the earlier commit and the later one were sound
+when written. A checker that looked up both in the newest copy would fail
+the first, and nobody could repair it without rewriting history.
 
-## The installed skills, agents and primer are defined from the installed copies of the tree being judged `subject:installed-entities-from-the-tree`
+### The commit supplies its own definitions
 
-For an installed historical tree, `commits` hands the model the
-commit's own installed blobs even when walk rows skip their directory.
-Resolve each citation against that set. Looking up the tip's headings
-would fail earlier commits on a branch that renames a section and
-migrates its citations, per `design@check@every-commit-judged-by-the-tip-checker`.
-Read these copies for definitions and only the declared portability
-check of `design@check@installed-copies-read-at-the-level-entries`.
-A tree using the shared introduction has no installed definitions.
+`commits` runs today's checker over every commit in a range, as explained in
+`design@check@every-commit-judged-by-the-tip-checker`. For a commit that had
+the Claude files installed, give the model that commit's copies and resolve
+citations against them. Do this even if its manifest kept their directory
+out of the walk. The copies define names and raise no findings of their own,
+for the reason given in `design@check@installed-files-outside-the-walk`.
 
 - `relies-on` `design@check@every-commit-judged-by-the-tip-checker`
+
+Rebuilding the old instructions from the tool would have needed every
+version we ever shipped. The project had committed exactly what its
+contributors could read, so the evidence was already in the tree.
+
+### Which files defined something
+
+| Citation | Definition |
+| --- | --- |
+| `skill` | A directory under .claude/skills/ holding a SKILL.md, named after the directory |
+| `agent` | A Markdown file at any depth under .claude/agents/ that sets a `name`, named after the file |
+| `primer` | Sections of the installed primer |
+| `instructions` | Sections of the CLAUDE.md at the project root |
+
+An agent file without a `name` was documentation to Claude, so it defines
+nothing here. A CLAUDE.md inside a component is an ordinary document. The
+owner had seen Claude deliver those unreliably, and a citation would have
+suggested that the text could be counted on.
+
+The root CLAUDE.md had to be readable for this to work. A commit whose
+manifest kept it out of the walk stops early, since the list of definitions
+would be incomplete.
+
+### One name for the citation and for Claude
+
+Claude could invoke a skill by its directory while its frontmatter offered
+another name, and it identified an agent by the frontmatter alone. A reader
+following a citation could then ask for a name the client did not know.
+Projects had to keep the two equal, at the price of an extra short name for
+a skill.
+
+A project's own skill was also reported when its name could not be written in
+a citation or began with `anthropic-skills`, which the documentation of Claude
+Code said it would not load. We still apply these rules to old commits. They
+describe Claude as it was documented then and say nothing about what a client
+accepts today.
+
+### When can this reading disappear?
+
+It serves projects that check a range reaching back before their migration.
+Once no supported project needs that, the installed definitions can go.
+The reserved words should outlast them, because an old citation copied into
+a new document would still be misread.

@@ -1681,7 +1681,7 @@ fn an_unslugged_heading_names_its_file() {
 }
 
 /// The claim: a skill the harness does not load, `synced` or a name beginning
-/// `anthropic-skills`, is a finding, per `design@model@unusable-harness-name-is-a-finding`.
+/// `anthropic-skills`, is a finding, per `design@model@installed-entities-from-the-tree`.
 /// Mutation checked: testing only `synced` passes the second.
 #[test]
 fn a_skill_name_the_harness_reserves_is_a_finding() {

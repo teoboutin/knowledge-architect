@@ -50,7 +50,7 @@ pub use gathered::Gathered;
 pub use crate::build_origin::{refuse_a_foreign_build, Library};
 
 /// What `check` judges, and whether it writes first. One value, so that fixing the working tree and
-/// judging the staged tree cannot be asked together, per `design@check@fix-with-staged`.
+/// judging the staged tree cannot be asked together, per `design@check@check-fix-flag`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CheckMode {
     /// Judge the working tree.
@@ -103,11 +103,11 @@ pub fn check(
 
 /// Regenerate every generated file, and say what it did with each.
 ///
-/// **It writes only where the bytes differ**, per `design@check@index-takes-no-dry-run`: what a
-/// generated file holds is a function of the walked tree, so rewriting an already current one
-/// moves nothing but its mtime, and running this to look must cost nothing. It takes no dry-run
-/// flag for the same reason: nothing here can lose content, so there is nothing for a dry run
-/// to protect. `IndexMode::Staged` writes into git's index instead.
+/// Unchanged files keep their timestamps. Direct edits to generated
+/// files can be lost, including files outside the new edition in the
+/// handbook directory. Use the check to inspect differences first.
+/// See `design@check@index-takes-no-dry-run`. `IndexMode::Staged` targets
+/// the index instead of the checkout.
 ///
 /// **Whether a generated file is current is not this command's question.**
 /// The `generated` check of `cargo klarch check` is the gate, and it names the first line at which
@@ -721,10 +721,8 @@ fn differing_paths(working: &[(PathBuf, String)], staged: &[(PathBuf, String)]) 
 /// Every destination is checked before any is written, so a run that wrote one index cannot then
 /// fail on the next and exit 2 having changed the tree, per `design@cli@exit-code-ladder`.
 ///
-/// **The missing-directory arm is reached only by an extension's generated file** whose
-/// directory the tree does not hold: the extension names the path before the walk, and nothing
-/// creates its directory. A file-register index cannot reach it, since one is generated only for
-/// an instance whose directory the survey found.
+/// An extension can name a file in a missing directory. The generator
+/// creates the handbook's directories, but an extension must arrange its own.
 fn check_destinations(
     manifest: &Manifest,
     generated: &[(PathBuf, String)],

@@ -295,7 +295,7 @@ pub(crate) fn repairs_at(
 /// The findings of the level `entries` over the installed copies a glob of it matches.
 ///
 /// **An installed copy is read for its backticked spans here, and for no other rule of the
-/// walk**, per `design@check@installed-copies-read-at-the-level-entries`: the walk leaves it out,
+/// walk**, per `design@check@installed-files-outside-the-walk`: the walk leaves it out,
 /// per `design@check@installed-files-outside-the-walk`, so no lint reads it, a wrapped span and a
 /// reference outside backticks included, and its bytes are judged apart, by the comparison with
 /// the shipped set. A span the level admits is not resolved, since its resolution within the

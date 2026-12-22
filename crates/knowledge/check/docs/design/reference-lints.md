@@ -327,7 +327,7 @@ The level was introduced for the instructions we used to install, whose
 parts usefully cited one another. In their historical copies, the citations
 of skills, agents and the primer are admitted and those of the root
 CLAUDE.md are refused, under
-`design@check@installed-copies-read-at-the-level-entries`.
+`design@check@installed-files-outside-the-walk`.
 
 ### How can such a file explain a citation?
 

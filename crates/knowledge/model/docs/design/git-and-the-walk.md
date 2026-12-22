@@ -104,13 +104,13 @@ files the walk reads. In historical trees guidances can cite one another, so a c
 that level would hold findings that no edit of the project's own text removes. A glob of `entries`
 is matched against the walked files and against the installed markdown copies git lists, which the
 walk leaves out, per `design@check@installed-files-outside-the-walk`, since the level `entries`
-reads the installed copies, per `design@check@installed-copies-read-at-the-level-entries`, and not
+reads the installed copies, per `design@check@installed-files-outside-the-walk`, and not
 their source. A generated file is in
 neither set, so no glob matches it: its findings are its sources'. The resolved table is
 `Manifest::citation_free`, and the library's `declared` module names `CitationFree`, `Glob` and
 `Level`.
 
-- `relies-on` `design@check@installed-copies-read-at-the-level-entries`
+- `relies-on` `design@check@installed-files-outside-the-walk`
 
 ## A glob of `[walk.citation-free]` that matches nothing a level reads is a phase-2 finding at the manifest `subject:citation-free-glob-matches-nothing`
 

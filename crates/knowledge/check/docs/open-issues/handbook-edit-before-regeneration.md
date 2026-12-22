@@ -13,6 +13,14 @@ advice.
 The generator can reproduce its edition. An uncommitted edit to that
 edition may have no other copy. See `design@check@index-takes-no-dry-run`.
 
+## A new file can disappear too
+
+In a disposable project, an investigator added an untracked note
+and a JSON file to the generated handbook. The checker identified
+them as outside the edition and `check --fix` removed both. Git
+could not restore either. Compare that with a tracked page retired
+by an upgrade before deciding whether extra protection is worthwhile.
+
 ## Open question
 
 How often do contributors lose edits despite the catalogue and repair

@@ -34,8 +34,8 @@ Each line: the head, the head it stands on, and the sentence of its body that sh
 - `design@check@deepest-anchor-wins` on `design@model@every-path-names-its-anchor`: "A reference
   whose target sits inside another anchor is refused with the right anchor named" presupposes that
   every path names its anchor.
-- `design@create@init-refuses-the-installer-s-prefix` on `design@check@owned-namespace-check`: "the
-  installer's namespace, whose files every install deletes" is that head's decision.
+- The installation prefix example no longer applies. The installer
+  that held a namespace has gone. See `design@create@init-refuses-the-installer-s-prefix`.
 - `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head` on
   `design@knowledge-architect@main-is-guarded-by-a-ruleset`: the check it reads is "the context the
   ruleset requires".

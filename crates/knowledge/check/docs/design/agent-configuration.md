@@ -1,186 +1,307 @@
 # Check design: The agent configuration
 
-## The `[agents]` table selects worker harnesses `subject:agents-table`
+A project keeps some material that exists for the agents working on it.
+It publishes instructions, chooses which workers it can launch and
+reserves places for files that belong to one machine. These subjects
+explain what the checker asks of that material.
 
-`[agents] harness` selects which workers a project enables. The recognised
-names are `claude` and `codex`. Either can be enabled alone or both together.
-Membership is independent of list order. An absent table preserves the
-Claude default of existing projects. An explicit empty list disables all
-workers. An unknown value leaves the list and produces a phase 1 finding.
-Reading prior sessions stays independent of this choice, per
+The layout has changed, and `commits` can meet the older ones.
+
+| Layout | How a tree shows it |
+| --- | --- |
+| Handbook | The manifest declares `[project] handbook`. AGENTS.md and the handbook directory are generated. |
+| Managed block | A block of ours opens an AGENTS.md the project wrote. Development builds after 0.12.0 made these. |
+| Installed for Claude | Skills, agents and a primer sit under .claude/. Version 0.12.0 and earlier installed them. |
+
+Setup only offers the first. Unless a subject says otherwise, it
+describes a project using the handbook.
+
+## Choose workers without changing what the project tells its readers `subject:agents-table`
+
+A project may want its record checked long before anyone launches a worker
+from it. Another may use Claude and Codex together. The `[agents] harness`
+list names the providers it enables, currently `claude` and `codex`, in any
+order. An empty list enables none.
+
+### An empty list still leaves people reading the instructions
+
+Someone opening the project needs its purpose, its map and its methods
+whether or not they can dispatch a reviewer. The shared introduction and
+the handbook are therefore required under every selection, the empty one
+included. Reading past sessions is independent too, as explained in
 `design@transcript@transcript-runs-whatever-the-declared-harness`.
 
-The shared root entry applies to every selection, including an empty
-list. It lets the main session discover commands even when dispatch is
-disabled. For a commit without the managed opening line, the Claude
-selection identifies historical copies for reading and activates the
-four section kinds per `design@model@harness-kinds`.
+Before the instructions were shared, an empty list meant that the project
+had no agent files at all and nothing about them was checked. A reader of
+older history can still meet that meaning. See
+`design@model@harness-kinds`.
 
-An empty selection lets a project run checks independently of worker
-execution. It does not remove any current documentation requirement,
-per `design@knowledge-architect@development-scope`.
+### A missing table means Claude
 
-A CLAUDE.md required in every Component, whatever the project declares, would give each
-Component a place for its contracts but split the authority for them. Implementation
-constraints stay with the code, and rationale with the records that grounding selects,
-including on bounded work. A local constraint that escapes both paths reopens it.
+Projects created before the table existed used Claude and declared nothing.
+Keeping that default lets them upgrade without editing the manifest.
+An unknown name is reported and dropped from the list, so a misspelling
+cannot enable a provider nobody supports.
 
-## Judge a shared root entry and its project additions in the last phase `subject:shared-entry`
+### Components need no instruction file of their own
 
-The entry and additions do not supply documentation entities. Their
-absence or invalidity leaves the model usable. Check the managed block
-with `design@methodology@root-introduction` on disk and in the index.
-For a commit the exact first line `<!-- knowledge-architect:begin -->`
-in its own AGENTS.md identifies adoption. The filename alone can describe pre-existing project
-prose. Preserve installed definitions in that case. An absent marker
-cannot establish adoption from that snapshot alone. Never compare the
-historical prose with the current template. Parse the optional project source from the
-same tree, including for a staged check. Never load a working copy as
-a substitute for a missing or invalid blob.
+A CLAUDE.md in every component once gave each a place for its rules.
+It also gave each rule two possible homes. A constraint on an implementation
+belongs beside the code, and its reason belongs in the record, where
+someone investigating the component will look. Reconsider this if
+contributors keep missing a local constraint that has both.
 
-Require literal /.knowledge-architect/local.md, /.knowledge-architect/state/
-and /.knowledge-architect/worktrees/ rules in the judged tree’s root
-.gitignore. Also ask Git for effective coverage on disk and verify that
-.knowledge-architect/methodology.toml remains visible even if absent. As for other
-path checks, Git answers effective coverage from the working tree.
-Refuse listed private paths even in historical trees with no index.
-Repairs need judgements about ownership. Keep them out of automatic
-fixes and direct the main session to `design@create@setup-ownership`.
-No session-start hook delivers the introduction. A project can configure
-its own, but a hook needs client-specific configuration and startup
-behaviour for each harness, and one on a single client cannot deliver a
-shared obligation reliably; the same tracked introduction reached Claude
-Code and Codex without a hook. A session that cannot discover the
-required workflow reopens this.
+## Can a newcomer rely on the instructions in this checkout? `subject:shared-entry`
 
-Only the exact first line identifies adoption, and no line below it is
-read as an active instruction. A line below the first counts only where
-the harness evaluates it, outside every fence, indented code block and
-comment, so the check would have to read the file as the harness's
-parser does, which is not documented as CommonMark. A hand-written
-scanner of fences and comments passed three shapes the harness does not
-evaluate: a four-backtick fence holding a three-backtick line, a
-three-backtick line with an info string read as a close, and a comment
-opened mid-line. A CommonMark parser is right only as far as it matches
-the harness's, and the last line is no exception, since an unclosed
-fence runs to the end of the document.
+An agent starting work reads AGENTS.md and the pages it links to. If those
+pages belong to another version of the methods, or somebody changed a page
+by hand, the reader has no way to tell. The checker can.
 
-## Every project declares and ignores the pool directory `subject:worktree-pool-ignored`
+### Compare every page with the edition the project should publish
 
-The last phase reports a finding on the project's `.gitignore` unless that regular file
-contains the exact line /.knowledge-architect/worktrees/ and Git confirms that the
-repository's ignore files cover the directory. This holds even with `harness = []`.
-A project can run `worktree` without installing any harness files. The pool keeps
-checkouts of the project and scratch files below the principal checkout, per
-`design@worktree-pool@pool-location`. A walk into those files can take a second copy
-of the record for project documents.
+Assemble the handbook from the project's sources and the methods bundled
+with the running binary. Report a page that differs, a page that is missing
+and a file in the handbook directory that belongs to no page. The sources
+come from the tree under inspection. A staged check with a missing
+or unreadable source must fail, because borrowing the working copy would
+approve a commit that cannot produce its own handbook.
 
-The literal line makes the project carry its own rule when copied out of a larger
-repository. An ancestor's rules or a clone's excludes alone would leave the copy
-unprotected. Checking the line alone would miss a later negation. The two questions
-are joined in `path@git@src/listing.rs`. As for
-`design@check@local-file-asked-of-gitignore-files`, the rules on disk answer even
-for a staged tree or a commit. A project under a subdirectory cannot decide coverage
-at the principal checkout root. Allocation checks that destination separately.
+The bundled methods come from the binary in every case. In our own
+repository that binary may have been built with unstaged edits to a method.
+We accepted this. Rebuilding the bundle from the index would still miss
+unstaged changes to the code that assembles it. A clean build settles
+the question for the integrated tree.
 
-`init` writes the line, per `design@create@init-command`. The repair for an existing
-project is to append the rule by hand. The order of patterns can change what a project
-tracks, so `check --fix` leaves the file alone, per `design@check@safe-fix-definition`.
+### Ownership is declared, so losing the files cannot cancel it
 
-- `relies-on` `design@worktree-pool@pool-location`
-- `relies-on` `design@check@safe-fix-definition`
+The declaration in the manifest gives the generator AGENTS.md and the whole
+handbook directory. If someone deletes AGENTS.md and its source together,
+the project still says it publishes a handbook and the check still fails.
+Recognising adoption from the files would have treated the same
+accident as a project that never adopted one.
 
-## Require coverage before local facts exist `subject:local-file-ignored`
+The directory also spares each page a notice that it was generated. These
+pages are read by agents all day, and the owner preferred to leave the notice
+out. The handbook's catalogue tells a contributor where to edit instead.
+See `design@check@index-takes-no-dry-run` for what happens to someone who
+edits the published page.
 
-Require the local ignore rule of `design@check@shared-entry` even on
-a machine with no local instructions. For an installed Claude snapshot
-ask Git about CLAUDE.local.md at the root. One machine's facts belong
-to that machine. The owner has needed to write such a file without
-a branch in progress and seen agents commit every file without a
-second look. A reminder when someone creates the file can come too late.
-Checking one path is cheaper than asking a session to check it, per
-`design@knowledge-architect@ask-checked-where-cheaper`. A missing rule leaves the model
-usable, so it belongs in the last phase. Only setup or the project
-writes these rules, per `design@check@safe-fix-definition`.
+### An older tree is recognised by its first line alone
+
+A project may have written an AGENTS.md of its own before it met this tool.
+The file's presence proves nothing. In an old commit with no handbook
+declaration, the exact line `<!-- knowledge-architect:begin -->` at the very
+top identifies the managed block.
+
+Accepting that line further down looks harmless. It would require deciding
+whether the client actually sees it there, since a code fence or a comment
+can enclose anything below the first line. We tried a small scanner for
+fences and comments, and it accepted three texts that the client did not
+read as instructions. A full Markdown parser would help only as far as it
+agrees with the client's, which is not documented as CommonMark. Nothing can
+enclose the first line.
+
+### Why not deliver the instructions from a hook?
+
+A hook at session start would reach an agent that never opens the file.
+Each client configures and runs hooks in its own way, so the project would
+depend on a separate mechanism for each one. In trials with Claude Code
+and Codex, both received the tracked file without any hook. A project remains
+free to add one for itself.
+
+This depends on clients loading AGENTS.md. When we chose this layout, the
+documentation of Claude Code said that a CLAUDE.md or CLAUDE.local.md
+beside it turns that loading off by default. A session that starts without
+the project's instructions is the sign to look again, first at such a file
+and then at this choice.
+
+### Problems here never stop the rest of the report
+
+The generated pages define no part of the record. A stale handbook leaves
+every citation as readable as before, so these findings belong to the last
+phase and appear beside the others. Setup handles adoption and migration
+under `design@create@setup-ownership`, because those involve text the
+project wrote.
+
+## Keep one machine's files out of every clone `subject:local-file-ignored`
+
+Three places under .knowledge-architect/ belong to a single clone.
+
+| Path | What a commit would carry to everyone |
+| --- | --- |
+| local.md | Facts about one contributor's machine |
+| state/ | Saved sessions, reports and other working evidence |
+| worktrees/ | Checkouts and scratch files made for workers |
+
+The owner has needed to write machine notes with no branch in progress, and
+has often seen agents commit every file without a second look. A reminder
+when the file is created comes too late for them. Ask for the ignore rules
+in advance, even while the files do not exist. Git can answer cheaply, which
+is the case for a check under
+`design@knowledge-architect@ask-checked-where-cheaper`.
 
 - `relies-on` `design@knowledge-architect@ask-checked-where-cheaper`
-- `relies-on` `design@check@safe-fix-definition`
 
-## Reject a local file in any judged commit `subject:local-file-committed-is-a-finding`
+### The pool causes trouble before anyone commits it
 
-Apply `design@check@shared-entry` to each adopted tree. For a historical
-Claude installation check for CLAUDE.local.md in the commit even when
-Git ignores it. A commit has no index for
-`design@model@tracked-and-ignored-is-a-finding`. A file forced into one
-commit and removed in the next would pass at the tip and still reach
-every clone through history.
+Without its rule the walk meets the pool at once. Git lists a checkout there
+as a nested repository, and the checker stops because it cannot read inside.
+Loose scratch files beside the checkouts are read as project documents,
+so a worker's draft report can fail the project's own check.
+`design@worktree-pool@pool-location` explains why the pool lives inside the
+project.
 
-## Whether the `.gitignore` files cover the machine-local instruction file is asked of those files alone, whatever the index, the clone or the disk says `subject:local-file-asked-of-gitignore-files`
+- `relies-on` `design@worktree-pool@pool-location`
 
-Git is asked with `check-ignore --no-index --verbose`, under `core.ignorecase=false` and the per-user
-excludes file pinned away, per `design@git@per-user-ignore-file-pinned`, and a match counts only
-where its source is a `.gitignore` file and its pattern no negation: the clone's exclude file, one
-developer's global file, a rule that matches only on a disk that folds case and the content of the
-index each decide nothing, so the verdict is the same on every clone of the same files.
-The check and `init` ask it alike, `init` of the rules it writes. The nearest rival, git's whole
-ignore answer, loses on git's behaviour: a path the index holds is answered not ignored without `--no-index`, a line of the clone's
-`.git/info/exclude` covers the file on that clone alone, and `core.ignorecase=true`, which `git init`
-and `git clone` set on a disk that folds case, matches a line in another case, so the verdict varied
-with the index, the clone and the disk, as the measurements in the message of the commit "Repair of
-the review of the local instruction file: the question is asked of the `.gitignore` files alone,
-`commits` refuses a commit that holds the file, and `init` asks the same question" show.
+### The project must carry the rule itself
+
+A clone can look protected for reasons that do not travel. The rule may sit
+in the clone's own exclude file, in one developer's global settings or in
+a parent directory that a copy of the project leaves behind. Require the
+literal line in the .gitignore at the project's root.
+
+The line alone is not enough either, because a later negation can cancel it.
+Ask Git whether the ignore files cover the path. A broad rule such as
+`/.knowledge-architect/` fails in the other direction by hiding the handbook
+and its sources, so those must stay visible.
+
+### Ask a question every clone answers alike
+
+Git's ordinary answer depends on more than the committed rules. A path
+already in the index counts as not ignored. A clone's exclude file can cover
+it. On a disk that folds case, a rule in the wrong case matches. We ask with
+`--no-index` and `core.ignorecase=false`, set the personal excludes file aside
+as in `design@git@per-user-ignore-file-pinned`, and accept only a match that
+comes from a .gitignore file. The exact invocation is in
+`path@git@src/listing.rs`.
 
 - `relies-on` `design@git@per-user-ignore-file-pinned`
 
-## A project declares the command it runs the checker by `subject:declared-command`
+Git reads ignore files from the disk. A staged tree or an old commit is
+therefore judged with the coverage of the working tree, while the literal
+lines come from the tree itself. A project in a subdirectory cannot speak
+for the root of the main checkout, where the pool is placed. Allocation
+checks that destination separately.
 
-`[project] command` names the command a project runs the checker by; when it is absent the command
-is `klarch`, the binary's name. The checker prints it in its messages, in the header of every
-generated file, and in the managed root introduction. No fixed name serves every project: a project with an extension runs its own binary,
-as thaum runs its rules extension through a cargo alias, and `klarch` refuses a manifest
-holding a table only an extension claims. An extension project therefore declares a command that
-runs its own binary, preferably a cargo alias such as `cargo klarch`, and does not install its
-binary under the plain name. A command that cannot be printed on one line in a code span, empty or
-holding a line break or a backtick, is refused in phase 1, and the default stands. This serves
-`goal@project-specific-capabilities`. Every project reads
-instructions naming the command it actually runs.
+### A file removed in the next commit has still been published
 
-## Historical installed files are outside the walk `subject:installed-files-outside-the-walk`
+Someone can force a private file into one commit and untrack it in the next.
+The tip looks clean, and every clone receives the file with the history.
+`commits` therefore looks for these paths in each tree it judges, whatever
+the ignore rules say. The rule for tracked files that are also ignored,
+`design@model@tracked-and-ignored-is-a-finding`, needs an index and cannot
+see this case.
 
-An installed snapshot excludes the shipped files by construction.
-Their illustrations could refer to paths absent from the consuming
-project and cause findings in text the consumer cannot repair.
-Preserve definitions for historical citations under
-`design@model@installed-entities-from-the-tree`. Current guidance
-introduces no such paths into the walk. The root entry itself is a
-project document.
+### The repair belongs to a person
 
-## Apply a historical declaration of the level `entries` to its copies `subject:installed-copies-read-at-the-level-entries`
+The order of ignore patterns can change what a project tracks. `init` and
+setup write the rules as part of adoption, where a contributor can review
+them. `check --fix` leaves the file alone, under
+`design@check@safe-fix-definition`.
 
-Under `design@check@installed-files-outside-the-walk`, a glob in an installed snapshot can select a shipped Markdown copy to
-check its citations for portability. Read that copy's spans in
-`path@check@src/check/citation_free.rs` under
-`design@check@citation-free-paths`. Never resolve them or apply
-other prose checks. A source comparison would need the producer's
-fragments, substitutions and comment rules, absent in a consumer.
-The level `all` reaches only walked documents.
+- `relies-on` `design@check@safe-fix-definition`
 
-- `relies-on` `design@check@installed-files-outside-the-walk`
+### Files a client keeps for itself are outside this check
 
-## A historical namespace classifies files for reading alone `subject:owned-namespace-check`
+Claude Code can load a CLAUDE.local.md from the project root. We used it for
+machine notes until local.md replaced it with a file no particular client
+owns. The checker still asks about it in trees that had the installed Claude
+layout. In a project using the handbook it does not, so a contributor who
+keeps one has to ignore it themselves.
 
-Use the reserved prefix and directory of an installed Claude tree to
-distinguish the copies excluded from its walk from its own definitions.
-A filename supplies no proof of ownership for changing that file.
-Migration separately requires `design@create@setup-ownership`.
+## Print a command this project can actually run `subject:declared-command`
 
-## Compare current instructions only on disk and in the index `subject:only-check-compares-installed-files`
+A finding tells the reader to run something, and so does the handbook.
+Thaum builds its own binary with an extension for its rules and runs it
+through a Cargo alias. Telling its contributors to run `klarch` would send
+them to a program that refuses their manifest, because it does not know the
+extension's table. This repository runs the checker it builds, through
+`cargo klarch`.
 
-Apply the introduction comparison of `design@check@shared-entry` to
-the working and staged trees. Under
-`design@check@every-commit-judged-by-the-tip-checker`, a historical commit carries its own
-evidence of the instructions and headings in force. Comparing it to
-current text would fail a valid branch at every earlier revision
-whenever the instructions change.
+### The project declares the name once
+
+`[project] command` supplies the name printed in findings, generated headers
+and the handbook. Without it we print `klarch`, the name of the ordinary
+binary. The setting serves `goal@project-specific-capabilities`. A project
+with an extension does best to declare an alias and avoid installing its
+binary under the ordinary name, where it could be mistaken for the original.
+
+Nothing establishes that the declared command works. A project whose
+command differs and who declares nothing gets the wrong name everywhere,
+without a finding.
+
+### It has to survive being printed
+
+The name appears inside a code span on one line. An empty value, a line
+break or a backtick would break the sentence around it, so it is refused
+and the default stands.
+
+## Why does an old commit keep its own handbook? `subject:only-check-compares-installed-files`
+
+The handbook depends on two things, the project's sources and the methods
+bundled with the tool. Upgrading the tool changes pages in a project
+that has edited nothing. If `commits` compared old trees with today's edition,
+every commit before the upgrade would fail, and no change to the current
+tree could repair them.
+
+### Compare only what is still being written
+
+`check` and `check --staged` compare the pages with the current edition,
+since the contributor can still regenerate them. For a commit, `commits`
+checks that the entry page, the handbook's index and the three required
+sources exist, and that the links in its pages lead somewhere in that tree.
+It accepts older wording. This keeps the instructions people could read at
+that revision, which is part of the reason for committing them.
+
+The judge of the commit is still today's checker, as explained in
+`design@check@every-commit-judged-by-the-tip-checker`.
 
 - `relies-on` `design@check@every-commit-judged-by-the-tip-checker`
+
+### A wrong page inside a branch can go unnoticed
+
+An edit made directly to a published page passes `commits`. The next
+`check` on a tree that still contains it reports the difference. If a later
+commit regenerated the page, only a reader of the history will see it.
+
+Collections such as docs/principles.md are different. Their content comes
+from the record in the same commit, so `commits` compares them. A change to
+the way the tool renders them would still fail older commits, just as
+a stricter rule does.
+
+## Read files we once installed without holding the project to their prose `subject:installed-files-outside-the-walk`
+
+This concerns commits from projects that installed instructions for Claude,
+up to version 0.12.0. Current projects have no such files. The rules remain
+because `commits` can examine a branch that began before its project
+migrated.
+
+### The project could not repair what it did not write
+
+The installed copies contained examples, including paths that existed in
+no real project. Checking them as documents would have reported those paths
+in every project that installed them. Leave the copies out of the walk
+and use them only to resolve citations, as described in
+`design@model@installed-entities-from-the-tree`.
+
+### A name can classify a file and still not prove who wrote it
+
+The installer owned the prefix `knowledge-architect-` among skills, agents
+and saved workflows, and the directory .claude/knowledge-architect/. For
+reading, that is enough to tell its copies from the project's own files.
+
+The old installer went further and deleted anything under those names that
+it no longer shipped. A project could have adapted a file there or added one.
+Migration now compares contents before it moves anything, under
+`design@create@setup-ownership`. The handbook directory rests on a stronger
+basis, because the project declares it.
+
+### One check reached inside the copies by request
+
+A project could declare that certain files must contain no citations of its
+own entries, so that others could read them without its record. It could
+point that rule at the installed copies. When an old manifest did so, read
+the citations of the matching copies under `design@check@citation-free-paths`
+and apply nothing else to them. Read the copies themselves. They were
+assembled from fragments that only this repository holds, so a consumer
+has nothing else to inspect. The stricter level `all` never reaches them.

@@ -14,7 +14,7 @@ Commit 830a8e2f2 separated this choice from
 `design@cli@command-parsing-home`. Its message explains why parser
 checks alone are insufficient and explicitly reports finding no recorded
 comparison with rejection by a domain function. The review tracked that
-gap in 2e2167907. For an example, `design@check@fix-with-staged` discusses
+gap in 2e2167907. For an example, `design@check@check-fix-flag` discusses
 why combining two modes is problematic. The same concern could motivate
 either representation.
 

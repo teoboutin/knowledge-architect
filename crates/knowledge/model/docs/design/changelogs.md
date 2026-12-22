@@ -98,7 +98,7 @@ The path `[changelog] assembled` names, its default included, per
 `design@model@assembled-changelog-location`, is refused where the writers could not act on it:
 
 - an assembled path that is empty or `.`, which names no file; in an installed historical tree,
-  a path in the reserved namespace, per `design@check@owned-namespace-check`; or
+  a path in the reserved namespace, per `design@check@installed-files-outside-the-walk`; or
   another generated path, a register's index or an extension's generated file, where each write of
   one of the two files would overwrite the other, so `--fix` would rewrite the file at every run and
   the finding over it would never clear. Each is a finding of the model, raised where the manifest
@@ -111,7 +111,7 @@ The nearest rival, a path accepted as declared, leaves a declaration that no wri
 a run that loops, two owners for one path, or a hand-written changelog overwritten.
 
 - `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
-- `relies-on` `design@check@owned-namespace-check`
+- `relies-on` `design@check@installed-files-outside-the-walk`
 
 ## Every `[changelog]` value a preamble writes is refused where it holds a line break `subject:preamble-values-hold-no-line-break`
 
