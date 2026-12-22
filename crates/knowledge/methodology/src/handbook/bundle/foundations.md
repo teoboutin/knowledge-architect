@@ -64,6 +64,28 @@ keep and the consequences a future contributor could draw from it.
 Check what the owner wants future work held to before treating an
 answer as a commitment.
 
+%% See `design@methodology@review-goals-as-a-set`. These are two
+%% starting points for reasoning, even after reading the whole record.
+## Reconsider an existing project
+
+For a substantial change of direction, try both approaches in either
+order. You can set the current organisation of the goals aside even
+if you have already read them.
+
+| Starting point | What to try | What you could miss |
+| --- | --- | --- |
+| The owner's purposes | Describe who should benefit and what they should be able to do. Which needs have no place in the current goals? | A commitment the owner took for granted or forgot. |
+| The existing project | Pick a significant capability or recurring restriction. What gave someone a reason to introduce it? Who would miss it today? | Explaining why today's solution exists can make it seem essential even when the need has changed. |
+
+Imagine the same software developed another way. Who chose the
+direction? Who understands the result? What did it cost them?
+A priority can change which tradeoffs the owner accepts even when
+the list of features stays the same.
+
+If an old restriction seems unnecessary, [recover its purpose](handbook:references/knowledge/recovery.md)
+before proposing to drop it. Ask which circumstances still hold and
+what else now protects the people who depended on it.
+
 ## What kind of knowledge emerged?
 
 Classify claims by what a reader can do with them. A single explanation
@@ -88,11 +110,6 @@ extending support without burdening intended uses? Distinguish required
 support, cases outside the support promise and cases the owner positively
 excludes. Depending on Git today need imply no objection to another
 version control system tomorrow.
-
-**Try a different implementation.** A website might help readers navigate
-project documentation. Would an interactive viewer serve them better?
-Ask whether publication also matters. Preserve both purposes if it does.
-Leave rendering open unless the owner independently requires a form.
 
 **Try the reasoning elsewhere.** A principle should tell a reader when
 to act, how and why. Test a second application and a counterexample.
@@ -213,9 +230,33 @@ conditions of use? If that understanding has changed, revise the
 [project introduction](handbook:references/handbook.md) and check the
 regenerated page. Keep the full commitments in the goal home.
 
-Follow incoming references and search for the underlying concept beyond
-explicit citations. Reconcile displaced knowledge, affected decisions and
-instructions. A newly approved goal can precede its implementation. Make
-the gaps visible in issues or a plan. For substantial reconsideration,
-retain a short account of context, examination, rulings and where displaced
+%% See `design@methodology@goal-one-meaning-any-breadth`.
+## What did the earlier wording protect?
+
+Suppose an old goal calls for a linked documentation website. An
+interactive viewer inside the editor could make navigation easier.
+What would someone outside the project lose? If the owner also wants
+to publish documentation for independent readers, preserve both
+purposes. Leave the format open unless it matters in its own right.
+
+Follow [incoming references](handbook:methods/record.md#what-depends-on-the-passage-you-are-editing)
+while the old goal still resolves. Search for uses in other words too.
+Ask what each argument needs from it.
+
+- An editor command that follows a link might depend only on navigation.
+- A release procedure that makes the manual available to users might
+  depend only on publication.
+- A choice of hosting service may still need a design explanation.
+  Neither new goal by itself requires that service.
+
+For a large revision, a temporary table in the [working document](handbook:methods/plan.md)
+can help. Put the earlier wording beside the purposes it served and
+where each belongs now. A former requirement could become a principle
+or an operating assumption. If the owner retires it, check what still
+relies on it. Revise affected decisions and instructions even when
+their citations still resolve.
+
+A newly approved goal can precede its implementation. Make the gaps
+visible in issues or a plan. For substantial reconsideration, retain
+a short account of context, examination, rulings and where displaced
 knowledge went in the branch history.
