@@ -389,7 +389,7 @@ fn a_plan_with_nested_documents_and_material_is_no_finding() {
 }
 
 /// The claim: a plan named after a kind is no anchor, reported by its name, per
-/// `design@model@a-placed-name-reads-as-nothing-else`; and a plan sharing its name with a file
+/// `design@model@anchor-names-unique`; and a plan sharing its name with a file
 /// entry is an anchor, since that entry places none.
 #[test]
 fn a_plan_name_reads_as_nothing_else() {

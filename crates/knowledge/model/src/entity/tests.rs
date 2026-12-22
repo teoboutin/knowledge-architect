@@ -1497,7 +1497,7 @@ fn a_harness_kind_takes_its_arities_and_no_other() {
 }
 
 /// The claim: every kind name is refused as a plan's name, per
-/// `design@model@a-placed-name-reads-as-nothing-else`. A built-in kind's name is one segment,
+/// `design@model@anchor-names-unique`. A built-in kind's name is one segment,
 /// so the id grammar refuses it first; a declared register's name of two segments reaches the
 /// kind test. Mutation checked: deleting the kind test passes `work-item`.
 #[test]

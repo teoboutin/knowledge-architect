@@ -1,179 +1,267 @@
 # Model design: Anchors and Components
 
-## Every Component carries a common minimum `subject:components-carry-the-same-documents`
+A citation such as `design@model@anchor-names-unique` contains the name of a
+place, here `model`. That name is an **anchor**. It tells the reader whose
+knowledge is meant and tells the tools where to look for it.
 
-The components are the manifest's `[project]` list, per
-`design@model@nothing-of-a-project-is-compiled-in`: the project root, named by `project.name`, and
-every other project-relative directory, named by the basename of its path. Nothing is discovered by filename, so a document in a
-directory that is not a component is not that kind of document: nothing counts it and nothing
-reports it. A component carries `README.md` and the home of every
-`component`-scoped register. Only an installed historical Claude tree
-also requires CLAUDE.md per Component. The built-in Component registers are
-`design`, `grounding` and `issue`. Add any the manifest declares at that scope and
-check older homes under `design@model@record-migration-window`. No document of the compiled list lies under `docs/`, where those homes are. The root
-also carries the goals under `design@model@goal-register-carried-by-the-root-alone`.
-It holds the plans directory, which is not a component's document but the anchor `plans`, per
-`design@model@plan-register`. A component that does not carry one it owes is a finding, raised by
-`path@model@src/tree.rs`.
+A **component** is a part of the project with its own design, grounding and
+issues. The project root is one, and the others are directories listed in the
+manifest. A **location** is a directory that needs to hold some records without
+being such a part. Working documents have anchors of their own.
 
-**Which components exist is declared, and what every component carries at least is compiled in.**
-That is not an exception to `design@model@nothing-of-a-project-is-compiled-in`: the document list and
-the required component registers and the root's `goal` register in `manifest.rs` belong to
-no project, they are what the word
-_component_ means here. A project adds to that set, per
-`design@model@a-component-carries-what-a-project-attaches`, and, by declaring `[changelog]`, a
-`CHANGELOG.md` in each changelog crate, per `design@check@changelog-opt-in`.
-The common minimum is independent of worker selection. A project
-free to remove required documents could always conform by declaring
-only what it already carries, against `design@check@meaning-of-a-pass`.
-The shared introduction belongs at the root and is checked separately
-under `design@check@shared-entry`. Component contracts remain available
-through source documentation and the governing records even when
-no worker is enabled.
+These subjects explain which directories get a name, what each must then carry
+and why some arrangements are refused. Where to draw the boundary of a
+component is a question for `design@methodology@component-cut-grounds`.
 
-**A directory that carries outstanding state without being a component is a location**, per
-`design@model@anchors-are-components-and-locations`.
+## What can a contributor expect to find in any component? `subject:components-carry-the-same-documents`
+
+A contributor who has worked in one component should be able to start in
+another. Each has a README.md that introduces it and a place for its design,
+its grounding and its issues. Shared instructions can then say where to look
+without knowing the project.
+
+Projects divide their work differently, so the manifest declares which
+directories are components. What the word component means is the same for all
+of them and is built into the tools.
+
+### A component is a subject of work, not a package
+
+The manifest lists directories. A component needs no Cargo package of its own,
+and one that groups others can hold the design they share. This project's
+`knowledge` component does so for the checker, the model, the queries and the
+methodology. A reader looking for a shared reason goes up to the enclosing
+component.
+
+A directory that happens to contain a README.md does not become a component.
+Guessing from file names would create obligations nobody chose, and would make
+a component vanish without a finding when its README was deleted.
+
+### Why a project cannot remove part of the minimum
+
+If a project could drop a register from the common set, every incomplete
+component could be made to pass by declaring what it already had. A passing
+check would no longer tell a newcomer what to expect. The owner treats
+these registers as what the workflow needs in every component.
+
+The minimum does not depend on workers being configured. The owner expected
+that most projects without an agent harness would still have people following
+the workflow, and they look for the same knowledge.
+
+A project can add to the set. A register declared for every component extends
+it everywhere, and `design@model@a-component-carries-what-a-project-attaches`
+describes adding one to chosen components. Enabling changelog checks asks for
+a CHANGELOG.md in the crates concerned, as `design@check@changelog-opt-in`
+explains.
+
+### What is owed only in some places
+
+The goals belong to the whole project and are kept at the root. So is the
+introduction that agents read first, checked under
+`design@check@shared-entry`. Installations of the older Claude layout still
+expect a CLAUDE.md in each component. New ones do not.
+
+An empty design register is still introduced by its README. Grounding and
+issues can have no directory until the first entry is written.
+`design@model@record-migration-window` states what is tolerated while a
+project adopts the current record.
 
 - `relies-on` `design@model@nothing-of-a-project-is-compiled-in`
 
-## An anchor is a component or a location, and a location carries the registers it declares or the tool gives it `subject:anchors-are-components-and-locations`
+## Why can a directory have records without being a component? `subject:anchors-are-components-and-locations`
 
-Both carry registers. Every anchor is a named directory and a path anchor under
-`design@model@every-path-names-its-anchor`, except the plan anchors the tool constructs, below,
-none of which carries the `path` kind. What separates them is what they owe. A **component**
-owes the compiled documents, every `component`-scoped register and every `opt-in` register the
-project attaches to it, with its homes under `<component>/docs/`, and the root also owes the goals home. A **location** owes the homes of the registers its `[locations.<name>]`
-row declares and nothing else, with its homes directly under its own path, or at it for a register
-declared there, per `design@model@home-at-the-carrier-path` — a location's directory is already
-documentation, where a component's is source code.
+Some knowledge belongs to no part of the software. This project keeps issues
+about its own agent configuration beside that configuration. Making the
+directory a component would oblige it to introduce itself, explain a design
+and gather grounding that nobody needs. Listing its issue file as an extra
+tracker would let the checker read it, but no citation could name what it
+held.
 
-A location carrying only file or subject registers may disappear
-from Git when its last entry closes. Its declaration still places
-the next entry, even for a register at the location's own path.
-A file blocking that path remains an error. A component or location
-owing an authored document cannot disappear this way.
+A declared location gives the directory a name and only the registers it
+asks for. Its issues are cited like any others, as in
+`register@agent-config@issue`.
 
-**A location exists so that a directory outside every component can be cited.** Naming the
-directory gives every entry in it a reference, since a reference names the entry's anchor, per
-`design@model@an-entity-belongs-to-its-anchor`, and makes relocating it one manifest edit, the property
-`design@check@deepest-anchor-wins` buys everywhere else. A list of files outside every component,
-the rival, gives a file in it no anchor, so nothing in the project could cite what it holds.
+| | Component | Location |
+| --- | --- | --- |
+| What it stands for | A part of the project that people work on | A place where certain records are kept |
+| What it owes | An introduction and all the common registers | The registers named in its declaration |
+| Where the registers live | Below its docs/ directory | Directly below its own directory, or at that directory |
 
-**A location declares no register the tool gives an anchor**: a plan register is the plan
-anchors', per `design@model@registers-are-declared`, and the goals belong to the root,
-so a location naming any of them is refused that register.
+A location's directory is already documentation, so a further docs/ level
+would only lengthen the path. `design@model@home-at-the-carrier-path` covers a
+register kept at the directory itself.
 
-**A location's own registers are the only ones it carries.** Historical
-harness kinds have no anchor even under a declared location, per
-`design@model@harness-kinds`.
+### Records closest to their subject win
 
-**Two kinds of location are constructed by the tool rather than declared**, and each is a location
-in every respect but the one its layout fixes:
+A location can sit inside a component. An issue in that location then belongs
+to it and is cited under its name. The same rule makes a component inside
+another own its files. It is applied to paths by
+`design@check@deepest-anchor-wins`.
 
-- **`plans`**, at docs/plans/ of the root, carrying `plan`, per
-  `design@model@plan-register`. It is judged against the declared anchors like a location, first
-  among the anchors of its depth, so a declaration that collides with it is the one refused and
-  its complaint names a declaration the project can change. The introduction is optional.
-- **One anchor per plan directory** supplies a shared namespace for all its
-  documents and named headings. See `design@model@plan-document-kinds`.
+### Which directories may be absent
 
-**Plan anchors are read off the tree, so every builder of the anchors is handed the
-tree's paths**: a check the survey's listing, a command git's listing, `commits` each commit's own
-listing. A plan is a directory a session creates, not a declaration, so asking the manifest
-alone would give a commit the working tree's plans and judge its message against anchors it
-never held. `manifest::collides` does not judge them, because a register's home places them; the
-name check is their collision check, and it is a phase-2 finding.
+Git keeps no empty directory. A location that holds only issues disappears
+from a clone when the last issue closes, and its declaration still says where
+the next one goes. An absent directory of this kind is accepted. A component,
+or a location that keeps a register in one authored file, has something to
+show at all times, so its absence is a finding.
+
+### Working documents bring their own anchors
+
+The tools provide the anchor `plans` for docs/plans/ and one anchor for each
+plan directory. The second lets items in several documents of a plan share
+one namespace, as `design@model@plan-document-kinds` explains. Neither has to be
+declared, because the layout fixes the first and contributors create the
+others by starting a plan.
+
+The set of plans therefore depends on the revision. When the tools examine a
+commit message, they take the names of plans from that commit. Taking them
+from the working tree would accept citations of plans that did not exist yet
+or reject those that did.
+
+A location cannot claim the project goals or a plan register, whose places
+are already fixed.
 
 - `relies-on` `design@model@an-entity-belongs-to-its-anchor`
 
-## No two anchors give one path two meanings: an anchor sits inside another's directory, never at its path or comparable with one of its register homes `subject:anchor-collisions-refused`
+## Which arrangements of anchors would misplace a record? `subject:anchor-collisions-refused`
 
-A location inside a component is the ordinary case, and the deepest anchor wins, so a document
-under a location belongs to it and not to the component holding it. Four declarations take that rule away. Each is a complaint of the manifest's
-resolution, and **the refused anchor is no anchor**: it owns nothing, carries nothing and is
-asserted against nothing, per `design@model@a-wrong-declaration-is-a-finding`. Candidates are taken
-shallowest first, a component before a location at equal depth, then components in declaration
-order and locations in name order, so of two that collide the deeper or the later one in that
-order is the one refused:
+Nesting is ordinary. A component can contain another, or a location, and the
+deepest one owns the file. Some declarations leave no such answer, or give an
+answer that surprises everyone who reads it. They are refused when the
+manifest is read, before the records are judged.
 
-- **a component inside a location.** It nests one full register set inside a partial one and
-  gives a document two candidate homes.
-- **an anchor inside, or at, another anchor's register home.** Every file under it would be read
-  as an entry or a subdocument of the outer register, and reported against that register and its
-  anchor rather than against the declaration that caused it.
-- **an anchor whose directory holds another anchor's register home** — a location at a
-  component's `docs/`. Being deeper, it would own every document in that home, and each slug
-  defined there would be misplaced against an anchor carrying no such register.
-- **two anchors at one path.** Neither is deeper, so nothing decides which owns the documents
-  under it.
+### A mistake in the manifest that looked like broken records
 
-The principle behind the four is that no two declarations give one path two meanings. No
-compiled document lies under `docs/`, where the component registers keep their homes, so no
-register's home can be a compiled document. Outside those shapes two anchors' homes cannot overlap: a home sits under its anchor's directory, so two
-overlapping homes put one anchor's directory on the path to the other's home, which is one of the
-shapes above.
+A location was once declared inside the issue directory of a component. The
+checker read the location's files as malformed issues of the component and
+reported each of them. None of the messages mentioned the declaration that had
+caused them all. A contributor following the messages would have edited sound
+documents.
 
-## No anchor wears a kind's name `subject:kind-names-refused-as-anchors`
+The checker now reports the declaration alone. The refused anchor is left out
+of the configuration, so it owns nothing and produces no further findings. See
+`design@model@a-wrong-declaration-is-a-finding`.
 
-A reference's head is read as a kind before it is read as an anchor, so an anchor named `design`, `path` or `skill` would be shadowed there, and the old form
-written with it would be misread. Every kind's name, the harness kinds' whatever the harness and
-every declared register's included, is refused for a Component, a location, the project, a
-plan. See `design@model@a-placed-name-reads-as-nothing-else` for plans.
-The decision stands on that shadowing, which reaches every kind.
+### Arrangements that create this confusion
 
-## No two anchors the manifest resolves share a name `subject:anchor-names-unique`
+| Declaration | What would become ambiguous |
+| --- | --- |
+| Two anchors for the same directory | Neither is deeper, so nothing says which owns a file there |
+| An anchor in, or at, the home of another's register | Each file could be an entry of the outer register or belong to the inner anchor |
+| An anchor above another's register home, such as a location at a component's docs/ | Being deeper than the component, it would take ownership of the component's own records |
 
-A reference names its anchor by one word, so two anchors of one name would make every reference to
-either name both, and `design@check@meaning-of-a-pass` asks that each resolve. The resolution of
-the manifest, `resolve_anchors` in `path@model@src/manifest.rs`, refuses the later, in the order of
-`design@model@anchor-collisions-refused`, of two candidates that share a name, whatever their
-kinds: the project, a Component or a location. A declared anchor named `plans` is refused before
-this check, per `design@model@plans-is-a-reserved-anchor`. The refused anchor is no anchor, per `design@model@a-wrong-declaration-is-a-finding`, and the
-finding's repair is to rename one where its name is declared. Supporting two of one name, by
-qualifying the word with a path, is refused: two Components of one basename are either one Component
-or not named specifically enough, which is bad practice; the session concludes that the support
-would serve no project the workflow leads to. Plan anchors are read
-off the tree later, and this head says nothing of them.
+When two declarations conflict, the one closer to the root is kept and the
+other is reported. At equal depth a component is kept before a location, and
+`plans` before either, since a project cannot change where plans live.
 
-## A Component carries every register the workflow needs, and any register the project attaches to it `subject:a-component-carries-what-a-project-attaches`
+### Components inside locations
 
-Every Component carries the component registers, the built-in ones and those declared with
-`scope = "component"`, which the workflow needs in every Component, per
-`design@model@components-carry-the-same-documents`. An `opt-in` register names the Components that
-carry it besides, in its own table, `components = [<component>, …]`, the root's name included, and
-each keeps its home under its own `docs/`, as `<component>/docs/<dir>/`. A name that is no
-Component, and a home that would give a directory of the Component two meanings, its `docs/` itself
-with `dir = "."`, the root's plans directory, or the directory of another register it carries, is a
-phase-1 finding, and that Component does not carry it.
+This arrangement is also refused. The reason once recorded was that a document
+would have two candidate homes. That reason is incomplete, because the deepest
+anchor would own the document, as it does when the nesting is reversed. A
+project with a real need for it should prompt a fresh look at what the
+refusal prevents.
 
-**The rule**: a Component is always required to carry the registers the workflow needs to function,
-and a project may add any kind of register to any Component, the root included. Under
-`design@model@what-the-model-represents` a project declares kinds of entries of its own, to
-record the knowledge of its domain, which the workflow's registers do not hold; where such a
-register's home sits is argued below, on cost. The floor holds even for a project with
-no enabled workers. The owner expected most projects without an agent harness
-to have people following the workflow. Which
-registers can be attached is an argued limit within that rule: a register the project declares,
-since a built-in component register is carried by every Component already, the goals belong to the root,
-and a plan register belongs to the plans layout, per
-`design@model@plan-register`. A register attached adds obligations and removes none, per
-`design@check@the-regime-has-no-opt-out`. Against a location carrying the register at its own path,
-per `design@model@home-at-the-carrier-path`, attaching a register to a Component costs one key,
-invents no anchor name, and cites what the register holds under the Component's name. The rival, a
-Component's register list fixed by the word _component_, would need such a location, a manifest
-row and an invented anchor name for each placement.
+### Attached registers follow the same reasoning
 
-Keep the list of components beside the register's `scope`. A reader
-checking where that register applies can see its placement in one
-declaration. Component declarations in `[project] components` have their
-own tables for paths and purposes. Putting attachments there would
-scatter a register's scope across those tables.
+A register attached to a component must have a directory that no other register
+of that component uses. The conflict is reported under
+`design@model@a-component-carries-what-a-project-attaches`.
 
-## A name the tree places as an anchor reads as no kind's name, no declared anchor's and no other placed anchor's `subject:a-placed-name-reads-as-nothing-else`
+- `relies-on` `design@check@deepest-anchor-wins`
 
-A plan name appears both as the identifier in a plan citation and as
-the anchor of its named items. Reject a name that already identifies
-a kind, a declared anchor or a reserved word. Otherwise the meaning
-of an item reference could depend on the order in which the anchors
-were discovered. Check the names against the paths of the revision
-under examination, even when the working tree has different plans.
+## What else could an anchor's name be taken to mean? `subject:anchor-names-unique`
+
+A citation gives one word for the owner. The reader should not have to know
+the order in which the tools try its possible meanings. A name is refused when
+that word would already mean something else.
+
+### Two places with one name
+
+Components are named by the last segment of their directory. Two directories
+called `parser` in different parts of a project would both be `parser`, and a
+citation could mean either. One of them has to be renamed.
+
+Qualifying the name with part of its path would allow both. It would lengthen
+citations and make them depend on where the component sits, for the benefit of
+projects whose names say too little. Two components called `parser` probably
+need more specific names for human readers as well. A project unable to choose
+its directory names could challenge this judgement.
+
+### Names of kinds
+
+Citations begin with a kind, such as `design` or `path`. Earlier records also
+used a short form that began with the anchor. With a component named `design`,
+the first word of such a text could be read either way, and the diagnosis
+of an old or mistaken citation would be misleading. Names of kinds are
+therefore refused for anchors, including registers declared by the project and
+kinds kept from older harness support.
+
+This means that adding a register can conflict with an existing component. The
+finding appears in the manifest, where both names can be seen.
+
+### Names of plans
+
+A plan's directory supplies its name, and that name is used twice. It
+identifies the plan in `plan@plans@<id>` and serves as the anchor of the items
+within the plan. In a project with a component called `worktree-pool`, a plan
+of the same name would give the word two owners, and the reader of an item
+citation could not tell which was meant. Plan names have at least two words
+joined by hyphens, which already separates them from most components. They
+are also compared with kinds, reserved words and declared anchors.
+
+These names come from the tree rather than the manifest. They are checked
+against the revision under examination, and the conflict is reported on the
+plan. The contributor who created the directory can rename it, while the
+component keeps its established name.
+
+### Which one has to change
+
+For declared anchors, the first in the order given by
+`design@model@anchor-collisions-refused` keeps the name. The order makes the
+report predictable and says nothing about which name is better. The project
+can rename either.
+
+- `relies-on` `design@model@reserved-anchors`
+
+## When should a project add a register to a component? `subject:a-component-carries-what-a-project-attaches`
+
+The common registers cannot anticipate every domain. A game might record the
+design of its world, separately from the design of its code. A project declares such a register itself, as
+`design@model@what-the-model-represents` allows, and then has to say where it
+lives.
+
+The owner set the general rule. Every component carries the registers that
+the workflow needs, and a project may add any kind of register to any
+component, including the root. An addition brings obligations and removes none.
+
+### Attach it or give it a location
+
+Attach the register when its entries are about the component. The declaration
+lists the component, the entries live under its docs/ directory and their
+citations carry its name. A reader of the component's work can then find them
+under a name they already know.
+
+Use a location when the directory has a meaning of its own, or when it has to
+remain outside docs/. A location for each component that needed the register
+would add a second name for something already named.
+
+### Why the placement is written with the register
+
+The register's own table carries `components = ["game"]`. Someone asking
+where this kind of knowledge can appear finds the whole answer beside its
+scope and directory. Listing registers under each component would answer a
+different question and would divide the register's description among them.
+
+### What cannot be attached
+
+Attachment applies to registers the project declares for this purpose. The
+common ones are already present everywhere, the goals belong to the project as a
+whole, and plans have a fixed place.
+
+An unknown component name is reported. So is a directory that another register
+of the component occupies, or that would make the whole docs/ directory one
+register, since a document there could then belong to two collections.
+
+- `relies-on` `design@model@components-carry-the-same-documents`
+- `relies-on` `design@model@registers-are-declared`

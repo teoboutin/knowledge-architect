@@ -153,7 +153,7 @@ of its own, moving a heading would change its citation, and the
 subdirectories of two plans could compete for one name.
 
 The name has to be free of other meanings for this to work. See
-`design@model@a-placed-name-reads-as-nothing-else`.
+`design@model@anchor-names-unique`.
 
 ### Where a plan can be cited
 

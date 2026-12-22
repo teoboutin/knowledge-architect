@@ -168,7 +168,7 @@ pub struct HeadingHome {
 }
 
 /// Why an entry directory's name makes it no anchor, per
-/// `design@model@a-placed-name-reads-as-nothing-else`.
+/// `design@model@anchor-names-unique`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum EntryRefusal {
     /// It is no entry id of two segments or more.
