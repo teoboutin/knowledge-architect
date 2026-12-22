@@ -480,6 +480,12 @@ engineering judgement. The owner suspects that agents tend to give
 unusual weight to an owner's words. We can observe the attribution
 error without knowing what in the agents' training might explain it.
 
+The owner recalled needing extensive instructions to prevent this.
+We now teach the distinction on arrival, when recording a choice
+and when comparing it with the exchange. If the error recurs, check
+which part readers missed. We have yet to establish whether the
+shorter guidance suffices.
+
 An earlier audit found that about two in five citations to the owner
 in its sample recorded approval of an agent's position. See
 `grounding@methodology@workflow-consistency`. The sample tells us

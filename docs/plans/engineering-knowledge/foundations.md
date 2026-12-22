@@ -37,8 +37,8 @@ this duty among its essential responsibilities. See
 `design@methodology@fork-choice-in-weak-form`. This exchange follows
 the archived selection through Q1441.
 
-The owner recalled that preventing agents from turning approvals
-into permanent rulings was a central purpose of transcript review.
+The owner explained that transcript review was intended in good
+part to prevent agents from turning approvals into permanent rulings.
 The v0.12.0 transcript reviewer explicitly checked attribution.
 See `design@methodology@check-the-account-the-owner-received`.
 Q1445–1447 led to directions in Recording and the transcript brief.
@@ -54,6 +54,12 @@ owner participation even if the original proposal remains sound.
 We made this explicit in the shared table and the Design example.
 The review also prompted the attribution correction above and
 preserving the continuation.
+
+The [follow-up reading](material/assessment/authority.md) found that
+Recording had become less clear about conditional agreement. We
+restored the instruction to preserve conditions even when the owner
+leaves the choice of solution open. We also clarified the attribution
+above and recorded the owner's experience with earlier instructions.
 
 ## Agreed direction · Q1395–1396
 
