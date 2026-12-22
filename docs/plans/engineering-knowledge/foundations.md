@@ -7,12 +7,14 @@ Use the L numbers on messages. Question numbering started more than once.
 
 ## Where we stand
 
-The Foundations discussion through Q1417 has an implementation and
-two independent readings. Give the owner the complete docs/goals.md
-and published Foundations page together. Still open are the reach of
-the new goal for partial adoption and whether to restore the explicit
-mention of questioning earlier choices in that entry. Discuss Audit
-with the owner next. Preserve the recent exchange before integration.
+The owner resolved the two questions from independent review at
+Q1418–1419. The goal now explicitly includes questioning earlier
+choices. The shared methods assume the documentation structure and
+klarch tools are available. Projects adapting them outside those
+conditions handle that themselves. See `design@knowledge-architect@development-scope`.
+
+Continue with [Audit](audit.md). Preserve the recent exchange before
+integration. The reports below cover the revision before repairs.
 
 ## Agreed direction · Q1395–1396
 
@@ -135,7 +137,7 @@ below. Their reports describe that revision.
   Q1409 confirmed the combination matters even though the owner had
   previously accepted a collection without a separate entry. The
   old explanatory paragraph moved into the goal with changed wording.
-  The two questions above remain for the owner.
+  Q1418–1419 settled the remaining questions above.
   `issue@orchestration@orchestration-ownership` preserves the deferred
   question independently of plan retirement.
 
@@ -411,9 +413,5 @@ Foundations is settled above. The specific cues remain open.
 
 ## Audit follows separately
 
-The owner has further ideas to discuss before design. Earlier leads
-include the roadmap immediately after Q102, the cost of starting a
-large audit, pruning before deeper examination and iterating over small
-batches. Compare the actual [migration method](migration-method.md)
-and the existing audit reference. The migration can supply evidence
-without prescribing a process for every audit.
+See [Audit](audit.md) for the owner's proposal and earlier leads.
+The migration can supply evidence without prescribing a process for every audit.

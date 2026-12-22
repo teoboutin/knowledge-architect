@@ -13,6 +13,20 @@ at a required path can make adoption work necessary. Explain how to migrate
 it and preserve the adopter's bytes. A hypothetical collision alone cannot
 veto a useful convention.
 
+### What can the shared methods rely on?
+
+Design the methods for projects using our documentation structure
+and klarch tools. Under `goal@methods-and-project-knowledge` we want
+contributors to use what earlier work established and leave the next
+contributor better informed. A method can therefore direct readers to
+a particular register or use a lookup to find affected decisions.
+A project still building its record may find the register empty.
+
+Projects can copy and adapt the methods for use without that structure.
+They take responsibility for making the adaptations work. We do not
+support that configuration or ask method authors to provide a parallel
+way to carry out every activity without the model and tools.
+
 The gates and mutation libraries have independent consumers. The CLI
 also offers history operations without a knowledge-architect manifest.
 Check each operation's requirements before relying on it.
