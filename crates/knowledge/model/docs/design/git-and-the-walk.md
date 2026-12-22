@@ -235,8 +235,9 @@ commit have three different texts.
 
 Git records what kind of entry each path is, in the index and in every commit.
 We classify an entry from that record, or from the entry itself when it is
-untracked, before reading any bytes. A symbolic link is a finding in the working
-tree and in a commit alike.
+untracked, before reading any bytes. A link recorded in the index or commit is a finding.
+If a regular file in the index has become a link only on disk, the
+checkout walk can follow it. See `issue@model@unstaged-link`.
 
 A submodule raises another concern. Git lists one entry for the whole
 repository beneath it and never descends. Passing over it in silence would
@@ -306,7 +307,8 @@ later findings could rest on a file that is about to leave the project.
 ### Commits are not asked
 
 The question concerns the index, so `check` and `check --staged` ask it and
-`commits` does not. The contradiction therefore has to be found before the
+`commits` does not. Both checks use the ignore rules on disk, even
+when the staged rules differ. The contradiction therefore has to be found before the
 commit or in a checkout of it.
 
 - `relies-on` `design@check@phases-gate-the-report`

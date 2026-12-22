@@ -33,7 +33,12 @@ have one (`design@model@assembled-changelog-from-two-crates`).
 ### One destination has one owner
 
 Two generators writing the same path would undo each other on every run.
-Refuse a path that two of them claim. The collections of principles and
+The tool checks for collisions with its own outputs. Two extensions
+can still declare the same path. Different texts then fail the write
+check against the first generator's bytes. Authors of extensions must
+coordinate their destinations.
+
+The collections of principles and
 assumptions sit at paths where projects used to keep registers they wrote
 by hand. Write there only over a file that opens with our notice. This
 matters most when history is replayed, since an old commit can still hold
@@ -328,7 +333,7 @@ passes through it as well.
 
 An extension also names its own outputs, so a wrong declaration could
 present the project's manifest as a generated file. The manifest and the
-ignore rules decide what the run does. Handbook sources, saved discussions
+root .gitignore decide what the run does. Handbook sources, saved discussions
 and private files hold what people wrote. Refuse all of them, Git's own files
 and AGENTS.md, except where the handbook itself writes AGENTS.md. Compare
 names without regard to case, since on many disks `Agents.MD` is the

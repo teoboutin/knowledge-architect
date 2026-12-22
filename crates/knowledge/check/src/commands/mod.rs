@@ -157,14 +157,12 @@ pub fn complete_working_tree(
 /// Refuse to run over a project whose `[project] checker-version` this binary does not satisfy,
 /// per `design@check@installed-binary-version-check` and `design@check@checked-sentinel-values`.
 ///
-/// **Each binary that dispatches a command of the checker calls it in its `main`**, right after
-/// [`refuse_a_foreign_build`] and before it dispatches any command but `init`, its own included,
-/// with the directories of its own source: the same list it hands each command as `checker`. `init`
-/// goes to `init` of `knowledge-architect-create` before a project is located, since no manifest exists to read a pin from,
-/// and the manifest it writes pins this library's version. `history` is not refused where no
-/// manifest is found, since no pin exists there to read, and is refused like any command where
-/// one is. No command calls it, so a test driving a command
-/// in-process over a mock project needs no confirmed pin; the parse still requires the key.
+/// Shared CLI dispatch calls this after [`refuse_a_foreign_build`] for commands
+/// that go through project lookup. Earlier routes such as `mutate` bypass this
+/// pin check. `history` also runs without a manifest when none is found.
+/// Tests calling a checker command directly still need a parseable manifest,
+/// but dispatch has not compared its pin.
+///
 ///
 /// A version is accepted when it equals the version of this library, the checker every binary
 /// links; `"fixture"` when the project lies strictly inside this library's directory or one of

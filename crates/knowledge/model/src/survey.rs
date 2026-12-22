@@ -240,7 +240,7 @@ mod tests {
 
     #[test]
     fn a_refused_name_is_present_and_neither_outside_nor_silent() {
-        // Outside the walk it would be read by `check::uncovered`, whose finding would print
+        // Outside the walk it would be read by the survey of uncovered files, whose finding would print
         // the name raw; in the model it would be a document. It is a third thing, listed for
         // one finding, and it still exists for every question about what is there.
         let manifest = Manifest::parse(

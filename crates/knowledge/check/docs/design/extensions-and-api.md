@@ -135,7 +135,7 @@ generating files.
 | `check` | Checkout | `Check` |
 | `check --staged` | Snapshot of the index | `Check` |
 | `commits` | Snapshot of a commit | `Commit` |
-| `generate` | Checkout | `Index` |
+| `generate`, output preparation for `check --fix` and the working copy comparison for `generate --staged` | Checkout | `Index` |
 | `generate --staged`, and the staged comparison of `check --fix` | Snapshot of the index | `Index` |
 | Generated files of a rewritten commit | Snapshot of a commit | `Index` |
 

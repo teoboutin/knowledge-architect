@@ -360,9 +360,8 @@ impl Parsed {
 
 /// Parse a file by its suffix.
 ///
-/// A suffix the walk does not cover yields nothing rather than a guess. `walk::LIVE_SUFFIXES`
-/// is what decides which those are, and `check::uncovered` asserts that a file outside it may
-/// not name a rule — so an empty parse here is never a silent gap.
+/// A suffix outside `walk::LIVE_SUFFIXES` yields no parse. The survey of
+/// uncovered files looks separately for references the walk would miss.
 pub(crate) fn parse(path: &Path, text: &str, literals: Literals) -> Parsed {
     match path.extension().and_then(|e| e.to_str()) {
         Some("md") => md::parse(text),
