@@ -75,7 +75,7 @@ in every respect but the one its layout fixes:
   among the anchors of its depth, so a declaration that collides with it is the one refused and
   its complaint names a declaration the project can change. The introduction is optional.
 - **One anchor per plan directory** supplies a shared namespace for all its
-  documents and named headings. See `design@model@spec-directory-is-an-anchor`.
+  documents and named headings. See `design@model@plan-document-kinds`.
 
 **Plan anchors are read off the tree, so every builder of the anchors is handed the
 tree's paths**: a check the survey's listing, a command git's listing, `commits` each commit's own

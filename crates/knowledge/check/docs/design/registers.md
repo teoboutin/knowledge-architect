@@ -1,211 +1,295 @@
 # Check design: Registers and their homes
 
-## Existing alternatives remain readable during migration `subject:rejected-register`
+These subjects explain what the checker asks of a register once its
+declaration is sound. The **home** of a register at a component or location
+is the file or directory holding its entries there. For how a register
+is declared and read see `design-area@model@registers`.
 
-During the window described in `design@model@record-migration-window`, a component can still
-carry the register `rejected`. Its home is a file
-`rejected.md` or a directory `rejected/` with a README under the component's docs/, per
-`design@check@heading-register-two-shapes`. An entry is a level-three
-heading that names the design not kept, its slug last, and its body opens with a marker, `live` or
-`void`, then the reason it was not kept. It is cited `rejected@<anchor>@<id>`, so `show` prints it
-whole with every text that cites it, and a plan item, a review finding, a commit message or a head
-can name one design.
+## Why does an issue get a file of its own? `subject:a-file-register-is-a-directory-of-entries`
 
-Separate files once helped distinguish an alternative from the active
-choice in a grep result. They also made it harder to find the tradeoff
-when reading the choice. Keep the distinction explicit in the subject
-itself as entries migrate.
+Closing an issue should prompt someone to revisit the workaround it
+explained. If issues shared one document, removing a passage would leave
+that document in place and a link to it would still work. With one file
+per entry, closing the issue deletes the file and every reference to it
+becomes a finding. Each entry also has a history of its own.
 
-## Leave historical watch horizons unchecked `subject:tripwire-horizon-unchecked`
+Shared trackers had another cost. We have reports of sessions replacing
+text across a whole tracker when they meant to change one entry. Separate
+files confine that mistake.
 
-The checker does not inspect the Watches until line of a legacy tripwire.
-Its presence would tell us little about whether the event occurred. The
-owner saw no need for a line check. References remain checkable during
-migration. Preserve useful warning signs with the choice they qualify.
+### Any stray file is reported
 
-## Report alternatives orphaned during migration `subject:orphan-rejected-entry`
+A Markdown file in the home is an entry named after the file. The
+README.md at its root is an optional introduction. A file of another type,
+a directory that is no declared group or a mistyped metadata key is
+a finding. Left alone, each would look like part of the register while
+the listing left it out. An entry owes a title, its declared
+metadata and any declared sections in order.
 
-For each legacy rejected entry the last phase looks for a citation
-inside a design entry, principle or assumption, across all anchors.
-Report a missing citation at the definition. A mention in an issue,
-goal or commit message alone cannot show where the reasoning belongs.
-Several subjects can depend on the same explanation. Check the other
-callers before moving it.
+### An issue starts with enough to judge it
 
-This preserves the old reachability check during conversion. When a
-decision changes, integrate any reasoning worth keeping at the subject
-and retire the separate entry. Creating a decision solely to satisfy
-this check would defeat the purpose of migration.
+Someone choosing what to investigate needs to learn quickly why an issue
+might matter. Require prose directly below its title, before any other
+heading. For a small observation that can be the whole issue.
 
-## A register instance's own options sit beside it, in `register.toml` `subject:instance-options-beside-the-instance`
+Issues used to owe a summary, details and a section on what would close
+them. Short issues said everything twice. The owner also saw agents read
+the closing section as the exact shape of the fix, when it held an idea
+nobody had examined. Further sections are now free, and a writer can
+describe a lead without prescribing the remedy.
 
-Per-instance options go in `docs/<dir>/register.toml`. They cannot sit in
-the manifest without a table keyed by anchor, and the shape that avoids the table — a single list
-at the root — would put one component's groups in another's directory. Today the only such option
-is `groups`. A key other than `groups` is a finding, a file with no `groups` is a finding, and a
-`register.toml` beside a heading register is one too.
+An issue may end with a `## Supplement` for reproduction logs and
+measurements. `show --without-supplement` stops at that heading, so
+a later section would disappear with it. Report any heading of level one
+or two that follows. See
+`design@query@show-prints-whole-unless-asked-without-supplement`.
 
-## Preserve the scope of a design during conversion `subject:design-layout-migration`
+### An empty register still has an address
 
-### What can safely change together?
+Closing the last issue removes the directory from a fresh checkout.
+The declaration still says where the next one belongs. Show that
+destination with zero entries, because people seldom record something
+that has nowhere to go. A file standing at that path blocks it and needs
+repair. Unlike a design home, the directory costs nothing to add later,
+since creating it moves no existing text.
 
-A relative link inside a moving source can acquire a different base.
-A link to a heading can lose its destination even when the file still
-exists. Moving a subject under a different introduction can change its
-meaning while every link resolves. A converter can preserve the words
-and still leave a reader with the wrong conclusion.
+Keep a README when it helps a reader choose the right register. Ours
+in Check sends parsing issues to the model. A copy of the recording method
+in every component would only give obsolete advice more places
+to survive.
 
-Choose areas and preserve the applicable context by hand under
-`principle@migration-by-hand`. Keep subject identifiers where the same
-explanation survives. Check incoming links and any saved selections
-that used the former grouping. A project can start with one general
-area and split it as the reasons become clearer.
-
-### What can wait?
-
-Readers need the area maps, subject boundaries and identities from
-the first revision using this reader. Writing useful internal headings
-can require recovering the original argument. Allow projects to do
-that progressively. Expose outstanding subjects in the migration
-inventory using the same observation as the strict check.
-
-## A heading register's home is `<dir>.md` or a `<dir>/` directory, never both `subject:heading-register-two-shapes`
-
-The single file serves an anchor whose register fits one document. The directory serves one whose
-register has outgrown it. In the directory shape, `README.md` introduces the
-register and maps its subdocuments. Ordinary heading registers use
-relative Markdown links for that map.
-The entries and their slug anchors live in the subdocuments.
-
-### Why design always has a directory
-
-A design register is a collection of subjects under
-`design@knowledge@design-navigation`. Check the map against the immediate
-areas at every level. Even a project deferring the internal headings
-must have one coherent hierarchy. The checker can establish the presence
-of a heading. How well it explains the argument remains a reading
-question under `design@knowledge@design-subjects`. See
-`design@check@design-layout-migration` for the transition.
-
-### Which checks establish coverage?
-
-For registers using Markdown map links, five assertions carry the shape. Phase 2 asserts exactly one
-home per anchor and register and that a directory home carries its `README.md`;
-`check::registers` asserts that the README links every markdown subdocument the walk covers — a gitignored scratch file owes nothing. That
-each relative link resolves is the references family's assertion, made for every navigation file
-alike per `design@check@links-are-navigation-rows`. The entity table of `design@model@one-entity-table`
-accepts a slug definition only in the file home or in a subdocument, matched against the owning
-anchor's own paths rather than against a filename suffix — a suffix match would accept a slug
-in any file whose name ends in `design.md`, a plan document included.
-
-**Exactly one home, because two give a decision two candidate places to land.** That is the
-one-home failure, and the reader who finds one half acts on half the design.
-
-**The README must link every subdocument, because a subdocument nobody links is a home nobody
-finds.** A markdown link is the index's row because a reader can follow it where a renderer
-shows the page, and a bullet list is its conventional shape — a table grows painful to edit as
-soon as a row outgrows a short sentence. Both directions are asserted over the same links: an
-existing subdocument no link names is reported, and a link that resolves to nothing is reported.
-A fenced link is an illustration and discharges nothing, the stance a fenced definition takes
-per `design@model@a-slug-elsewhere-defines-nothing`, and a link inside a code span is typography showing the
-shape. **A row is any link shape `design@check@links-are-navigation-rows` reads**, a link
-definition included, so a README written with reference-style links indexes its subdocuments
-like one written with inline links.
-A backticked path in the README stays what it is everywhere: a checked pointer in prose, not a
-row of the index.
-
-**The README defines no slugs.** It is the head and the index. A decision recorded there competes
-with the subdocuments as a home, which is what the split exists to end.
-
-## A file register is a directory of one file per entry, with an optional introduction `subject:a-file-register-is-a-directory-of-entries`
-
-Its home is `<dir>/`. Every `.md` file under it is an entry named by its basename, except
-`README.md` and `index.md` at the instance's own top level; a subdirectory is a declared group
-and nothing else, groups nest one level, and a file of another suffix is a finding. An entry
-carries frontmatter with each declared metadata key, a level-one title, the declared level-two
-sections in order. Issues require introductory prose before the next heading or the end of
-the file. Readers deciding whether to investigate need a quick explanation. For a small
-observation this may be everything worth saying. Requiring further sections invites
-repetition or speculation about a solution before investigation.
-
-During migration only, a leading Summary heading identifies an old entry whose Details
-and kind-specific subsections still need checking. An empty introduction followed by
-an arbitrary section remains an error.
-A plan has its own layout. See `design@model@plans-split-dirs` for
-why its directory identifies an undertaking.
-An entry of the `issue` register alone may end with a `## Supplement`, which is then its last
-level-two section: a heading of level two or one after it is a finding, since
-`show --without-supplement` gives the entry up to that heading alone, per
-`design@query@show-prints-whole-unless-asked-without-supplement`, and a section after it would be cut
-with it.
-
-**One file per entry, because a tool that edits a tracker edits the whole file.** Sessions editing
-a shared tracker with `sed` and a string replacement have replaced every occurrence in the file
-more than once. One file per entry makes that failure unreachable across entries, gives each entry
-its own history, and turns closing an entry into a dangling-reference work list: the file is
-deleted, and every reference to it becomes a finding.
-
-### Empty registers and optional introductions
-
-A declaration and its carrier locate the register before its first
-entry. Closing the last issue can remove the directory from a fresh
-checkout. Show the expected destination and zero entries in that case.
-A file blocking that destination still needs repair.
-
-Keep a README when it helps a reader choose where to record something.
-For example, the checker points readers with parsing issues to the model.
-Scaffolding a copy of the recording method in every component adds little
-and creates many places for obsolete advice to survive.
-
-A README that defines an entry still has to exist, even if it also
-introduces a carried register. A design directory's reading map has a
-separate responsibility and remains required. During migration tolerate
-an old listing only with legacy records enabled. Its reserved path and
-retirement are described in `design@model@a-file-register-index-is-rows`.
+The former index.md stays a reserved path, as explained in
+`design@model@a-file-register-index-is-rows`. A plan has a layout of its
+own. See `design@model@plan-document-directory`.
 
 ## How can contributors regroup files without changing citations? `subject:groups-are-subdirectories`
 
-A reader browsing a file register can use a directory name to narrow
-the search. Someone citing an issue needs its identity to survive a
-change in how the team groups work. Give each group a subdirectory
-one level below the register. Keep the entry's basename unique across
-the register at this anchor. Entries can also sit directly in the home.
+A component with forty issues may want those about Windows together.
+Someone citing one of them needs its identity to survive the change.
+Give a group a directory one level below the register. The entry keeps
+its name, which is unique across the register at that component, so
+a move between groups breaks no reference. A reader sees the groups in
+any file browser. Entries can also stay at the top.
 
-### Check the groups against the files
+### Declare the groups and compare in both directions
 
-A misspelled directory could otherwise create a second group without
-anyone noticing. Compare the immediate subdirectories with the groups
-declared for this instance. Report both unexpected directories and
-declared groups with no directory.
+A misspelled directory would quietly start a second group. List the
+groups in a `register.toml` beside the entries. Report a directory the list
+omits and a listed group with no directory. The file accepts nothing else,
+so an unknown key or a file without `groups` is reported too.
 
-Grouping documents inside a plan serves a different purpose. A directory
-under the plans home identifies a plan. The author can subdivide its
-documents without declaring groups or establishing new item namespaces.
-See `design@model@slice-directory-is-no-anchor`.
+### Keep the list beside the entries it describes
 
-## The issue register's kind list is closed `subject:issue-kind-list-closed`
+Groups belong to one register in one component. Someone adding a group
+then edits a single directory. The manifest could hold the lists in
+a table for each component. That would put a local editorial
+choice in a file the whole project shares. A single list for all
+components would offer the groups of one to the others.
 
-An unknown kind is a finding naming the list, and adding one is a reviewed manifest diff. A closed
-vocabulary lets people use a kind filter to find intended work without losing entries
-to spelling variants. Keep old names distinct during migration. A todo might express
-either a possibility or a commitment, so the checker cannot choose its replacement.
+### Other registers group in other ways
+
+Subject registers have areas, and a plan can hold directories without
+declaring them. The checker reports a `register.toml` beside a heading
+register, since it would look like configuration that took effect.
+It does not look beside a design, grounding or custom subject register,
+so the same file passes there unread.
+
+## Why must an issue use a declared kind? `subject:issue-kind-list-closed`
+
+A maintainer lists the defects before a release. An issue filed as
+`bug` or `defects` would be missing from that list, and nobody would know
+to look for it. Report a kind outside the list where it is written. The
+query gives less help. A misspelled filter returns an empty list without
+naming the accepted kinds.
+
+### A new kind should change what someone looks for
+
+Adding one is a reviewed change to the manifest. The defaults follow the
+reason for keeping an issue. An opportunity is separate from a task so
+that contributors can record improvements without committing the owner
+to them. A list that gains an entry for every new situation stops
+helping anyone choose. Before adding a kind, ask who would filter on it
+and what they would do with the result. Timing, for instance, can apply
+to any issue and is explained in its text.
+
+### Old kinds need a person to translate them
+
+A `todo` could express an idea or a commitment. During migration keep the
+retired kinds distinct on issues in the older form, since the checker
+cannot choose the replacement. See
+`design@model@record-migration-window`.
+
+## When should a heading register become a directory? `subject:heading-register-two-shapes`
+
+A heading register keeps its entries as identified headings. Goals use
+this shape, and so does a custom register declared with it. A short
+collection reads best as one file. A long one can move to a directory
+of the same name, whose README.md introduces the documents holding the
+entries. A citation of the register names it in either shape, as
+explained in `design@model@register-home-reference`.
+
+### Two homes let a reader act on half the register
+
+If goals.md survived beside goals/, a contributor finding one of them
+would have no reason to look for the other. A new goal could land in
+either. Require exactly one form for each component or location, and a README
+in the directory form.
+
+### An unlisted document is one nobody finds
+
+The README links every document of the collection in reading order.
+Report one it omits as well as a link that leads nowhere. Check the
+documents in the walk, so an ignored scratch file needs no link. A link
+inside a code example illustrates the syntax and lists nothing. A path
+in backticks is a reference in prose and does not count as a row either.
+For the accepted link forms see `design@check@links-are-navigation-rows`.
+
+The README itself defines no entry. An entry recorded there would
+compete with the documents it introduces, which is the confusion
+splitting was meant to end.
+
+### Recognise the home by its owner
+
+A definition counts when it sits in the home belonging to that anchor.
+Matching file names by their ending would accept an identifier in any
+document that happened to end in goals.md, including one inside a plan.
+
+### Design and grounding use another arrangement
+
+Their entries are subjects organised in nested areas, under
+`design@knowledge@design-navigation`, which also explains why a design
+register starts as a directory. Their maps list areas by citation. See
+`design@model@establish-subject-structure` for how a map is read.
 
 ## What if a reader sees a declaration the tools silently ignore? `subject:labelled-lists-checked`
 
-A contributor could leave a dependency in an old final list, see the
-reference resolve and assume that a reverse lookup will include the
-application. Ordinary citation and declared reliance answer different
-questions. Report the retired reliance and scope labels so the author
-can decide which relationships still hold and explain scope in prose.
+A contributor leaves a dependency in an old list under a bold “Relies on”
+label. The reference resolves, so everything looks in order. A reverse
+lookup never mentions it, because declared reliance is now written as
+a bullet where the argument uses the premise. The next person to change that
+premise trusts an incomplete answer.
+
+### Report the retired labels wherever they survive
+
+Look for the old labels for reliance and scope in every Markdown
+document. A list can outlive the entry it described. Report a near
+spelling too when it introduces a list. The same words in an ordinary
+sentence declare nothing and pass. The author decides which relationships
+still hold and explains scope in prose.
 
 ### Check the same observations readers receive
 
-Use the model's reading of direct reliance. Report a malformed item,
-a repeated target or a claim that names its own source. The reference
-check separately establishes whether the named target exists. A pass
-cannot establish that the dependency is real or that every premise
-has been recorded.
+Judge current claims from the model's own reading. Report a malformed
+bullet, a premise the same source names twice and a claim that names its
+own source. The reference check separately establishes whether
+the target exists.
 
 - `relies-on` `design@model@relies-on-list`
   Two declarations can use the same premise. Detecting a duplicate
   requires knowing which declaration each bullet belongs to.
+
+### What a pass leaves unanswered
+
+A well-formed claim can still be mistaken, and a premise can go
+undeclared. The check also reads claims only in subject registers.
+A bullet copied into an issue looks the same to a person and counts there
+as an ordinary citation.
+
+## What can go wrong while a design register is converted? `subject:design-layout-migration`
+
+A converter can preserve every word and still leave a reader with the
+wrong conclusion. A subject moved under another area inherits a different
+introduction. A relative link inside it now starts from another directory,
+and a link to a heading can lose its destination while the file still
+exists. Some of these changes pass every check.
+
+### Decide the areas by reading
+
+Choose where each subject belongs and what context it needs by hand, under
+`principle@migration-by-hand`. A project can start with a single general
+area and split it as the reasons become clearer. Keep an identifier where
+the same explanation survives. Check incoming links and any saved
+selection that used the former grouping.
+
+### What must be right from the first revision
+
+Readers need the maps, the boundaries of subjects and their identities
+at once. Without them a citation has no reliable destination. An old
+single-file design home, or entries left at the old heading level, fail
+even with `legacy-records` enabled.
+
+Writing useful internal headings can require recovering the original
+argument, and a project can do that progressively. `migration` lists the
+outstanding subjects from the observation the strict check uses.
+Turning the setting off therefore asks for nothing the inventory
+had failed to show.
+
+## Why were rejected alternatives a register of their own? `subject:rejected-register`
+
+During the window described in `design@model@record-migration-window`,
+a component can still hold `rejected.md` or a rejected/ directory. Each
+entry names a design the project decided against and explains why. While
+the home exists its entries can be opened and cited as
+`rejected@<component>@<id>`, so an old citation keeps leading somewhere.
+
+### What the separation protected
+
+An agent reading search results could take a rejected design for the
+one in place. Keeping alternatives in other files made the difference
+visible in the path. It also hid the comparison from someone reading the
+choice, who had to follow a citation to learn what had been weighed.
+
+That someone once rejected an idea says little about where its lesson
+belongs. It can explain a tradeoff, reveal a constraint or justify
+leaving a capability out. Put the reasoning where a reader facing that
+question will look, and state plainly that the alternative is not
+in use.
+
+### Shared alternatives need a home of their own
+
+When we retired the register here, 206 of its 218 entries were cited by
+one design or principle and could join it. Twelve were shared. Look
+at each citing explanation before moving one. If several depend on
+the same comparison, give it a subject they can all reach.
+
+## Which old alternatives has nobody claimed? `subject:orphan-rejected-entry`
+
+An alternative that no design cites is hard to find from the choice it
+explains. During migration it is also easy to delete with its file. Report
+each legacy `rejected` entry that no design subject cites, at its
+definition. A citation from a principle or an assumption counts, because
+those are part of a subject.
+
+### Mentions elsewhere leave it unclaimed
+
+An issue, a goal or a commit message can mention an alternative without
+showing where its reasoning belongs. Report the entry even then.
+
+### Resolve the finding by recovering the reason
+
+Integrate anything worth keeping into the subject that needs it and retire
+the entry. A subject written only to hold a citation would clear the
+finding and leave the reader where they started. If the reason has
+expired, removing the entry is enough. Look first at what else cites it.
+
+## Why is the expiry line of a tripwire left alone? `subject:tripwire-horizon-unchecked`
+
+A legacy tripwire describes an event that would reveal a failing premise.
+Its `**Watches until:**` line says when to stop looking. The checker
+follows the references in such an entry and ignores that line.
+
+### Finding the line says nothing about the event
+
+Whether a horizon has passed depends on what happened in the project.
+A check could establish that somebody wrote a horizon, which would tell a
+reader little about whether it was reached. The owner saw no need
+for that check.
+
+### Keep the sign and drop the schedule
+
+Watching by count became a procedure of its own. One entry
+expired after fifteen commits of a certain kind and an audit. What
+remains useful is recognising the sign, especially when the failure would
+otherwise be silent. Move it beside the choice it calls into question
+and mark the passage with `tag:warning` if a reader should be able to find
+it before suspecting the problem.

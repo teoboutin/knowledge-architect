@@ -23,9 +23,8 @@ pub fn label(doc: &Document) -> String {
 /// The path is joined with the system's separator, so a caller that prints it, or writes it into a
 /// generated file, spells it with [`slashed`].
 ///
-/// The upward segments this produces are legal here and nowhere else: both generated
-/// indexes sit outside the walk, and generated text cannot go stale, which is what the
-/// upward ban in hand-written links exists against.
+/// The result may include upward segments. The caller decides which
+/// destinations are permitted in the document it is producing.
 pub fn rel_from(dir: &std::path::Path, target: &std::path::Path) -> std::path::PathBuf {
     let dir_parts: Vec<_> = dir.components().collect();
     let target_parts: Vec<_> = target.components().collect();

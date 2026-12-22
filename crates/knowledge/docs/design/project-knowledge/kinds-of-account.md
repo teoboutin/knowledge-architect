@@ -161,6 +161,16 @@ A commit message can explain how to interpret one transition. A reader
 who needs the reason to work on the present design should be able to
 find it without identifying that commit.
 
+### How should a rejected alternative survive?
+
+Keeping rejected approaches apart can prevent someone from confusing
+them with the current solution. It also hides a comparison from the
+very reader reconsidering that solution. Keep the comparison beside
+the choice and explain which conditions ruled the alternative out.
+When several arguments depend on the comparison, give the shared
+question its own subject. See `design@check@rejected-register` for
+the transition from separate collections.
+
 ### Recover the problem before retiring its solution
 
 A successful solution can hide the difficulty that made it necessary.

@@ -1,14 +1,8 @@
 //! Every anchor carries the registers it owes, in the shape that register has.
 //!
-//! An anchor is a component or a location. A **component** carries its README, its scoped
-//! `CLAUDE.md` while the project serves the `claude` harness, and every component-scoped
-//! register, `rejected` among them; a
-//! **location** carries the registers it declares and nothing else. What that buys is one home
-//! per anchor for each kind of statement, and one place to look for it.
-//!
-//! **A missing home is a finding rather than an absence.** A component with no design home has
-//! its design recorded wherever the last session happened to put it, and a component with no
-//! issue directory has what is open about it in no report.
+//! A component has a required design home. Its issue and grounding
+//! directories can wait for the first entry. A named location carries
+//! the registers the project declares there.
 //!
 //! **Heading, file and plan checks.** A heading register has the two homes
 //! of `design@check@heading-register-two-shapes`: the single file, or the directory whose `README.md`

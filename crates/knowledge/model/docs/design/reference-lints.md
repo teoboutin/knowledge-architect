@@ -148,7 +148,7 @@ changes, is cited `<kind>@<id>` for an entry and `register@<register>` for its h
 `design@model@goal-register-carried-by-the-root-alone`. The same project-wide
 identity lets `principle@<id>` and `assumption@<id>` survive a change of host.
 The model indexes them at the root while retaining the actual definition site
-under `design@model@design-principles` and `design@model@assumption-register`.
+under `design@model@design-principles`.
 The candidate rule reads the arity from the kind and the register, never from the segment
 count alone, so a declared register, a component-scoped one and every other kind keep
 `<kind>@<anchor>@<id>`. What becomes of the same reference written with an anchor is
