@@ -617,7 +617,7 @@ fn declarations(
 
     // **The assembled changelog takes no other generated file's path**: two texts generated at one
     // path are both written, each over the other, and the comparison of one fails whichever wins,
-    // so no run of `index` clears it, per `design@model@assembled-path-taken-by-no-other-file`. A
+    // so no run of `index` clears it, per `design@model@assembled-changelog-location`. A
     // register index's path is known from the listing, which places the plan anchors, so this is
     // judged here rather than where the table is parsed.
     if let Some(assembled) = model.changelog_crates().assembled(manifest) {

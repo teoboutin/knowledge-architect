@@ -157,3 +157,18 @@ for what a failed check means. File and issue checks have a route
 of their own. A reviewer of today's subject structure need not start
 with the history of the tripwire register. The original area citations
 and individual subject identities still work.
+
+## Release history can lose information
+
+The [release investigation](material/migration/release.md) reproduces
+a skipped version that makes the next correct bump fail. See
+`issue@check@release-without-entries`. I would settle whether the tool
+can assume every release has an entry before altering the check.
+Weakening the comparison would also hide mistakes. Comparing Cargo's
+version to the latest heading would answer a different question.
+
+The trials also showed that rebasing an unreleased entry can silently
+place it under a released heading, and changing today's ignore rules
+can mask a missing path in yesterday's message. The latter corrects
+an assurance in both the design and a source comment. Keep the former
+in view for the release-method discussion.

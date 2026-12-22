@@ -309,7 +309,7 @@ entries under one heading. Which crates it reads, which versions it prints and h
 are `query`'s, from `design@query@changelog-selects-by-repository`. People read the assembled file
 at its path in the repository, which each crate's preamble names in words, per
 `design@check@category-order-in-preamble`, and links only by a URL the manifest declares, per
-`design@check@preamble-links-only-the-declared-url`.
+`design@check@category-order-in-preamble`.
 
 The constraint derives from `design@knowledge-architect@adopter-upgrades`: each target project moves to a
 new version when it chooses, and the Migration entries of every version crossed say what it must

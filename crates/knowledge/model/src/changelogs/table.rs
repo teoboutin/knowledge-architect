@@ -135,7 +135,7 @@ pub(crate) fn resolve(
         };
     // In the manifest's order of the Components, whatever order the list writes them in: that is
     // the order of the assembled file's crates, per
-    // `design@model@assembled-crates-in-the-manifest-s-order`.
+    // `design@model@assembled-changelog-layout`.
     let listed: Vec<&String> = declared
         .components
         .iter()
@@ -230,7 +230,7 @@ pub(crate) fn resolve(
         .as_ref()
         .is_none_or(|path| one_line(PreambleKey::Assembled, &path.to_string_lossy()));
 
-    // A path refused here, per `design@model@assembled-path-taken-by-no-other-file`, is a
+    // A path refused here, per `design@model@assembled-changelog-location`, is a
     // complaint of phase 1, which stops every run before a check or a writer reads the table, so
     // the default it falls back to is never acted on.
     let mut assembled = declared
