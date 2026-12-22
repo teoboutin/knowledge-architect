@@ -15,26 +15,26 @@ The landed commits are 102e30b5b and fecf832ea. The owner discussed
 the results with us at Q1358–1369. The observations below use the local
 Claude exchange on 22 December 2026, its tool responses, both reviewer
 assignments and reports and the repository. Numbers in the evidence
-table locate records in that exchange, including queued owner messages.
+table are one-based line numbers in that exchange, including queued owner messages.
 Local transcripts can disappear. The experiments and the changes
 themselves provide independent ways to examine the engineering claims.
 
 | Records | What to compare |
 | --- | --- |
-| 6, 42–47, 80–116 | Initial request, previews, full reads and first experiment |
-| 133–195, 213 | Public commitments, foundations, adjacent code and actual writes |
+| 6, 42–47, 80–117 | Initial request, previews, full reads and first experiment |
+| 133–195, 213–223 | Public commitments, foundations, adjacent code and actual writes |
 | 249–328 | Gate command, reported success, correction, mutation and dispatch |
 | 334–425, 458–491 | Review method question, findings, changed tests and explanation |
 | 495–530, 626–669 | Second request, proposal, agreement and implementation refinements |
-| 688–713, 735–769 | Mutation repair, dispatch and examination of reviewer context |
-| 803–914 | Second report, repairs, integration and remaining platform checks |
+| 672–713, 735–769 | Mutation repair, dispatch and examination of reviewer context |
+| 784–975 | Second report, repairs, integration and remaining platform checks |
 
 ## Was the reader equipped to start?
 
 The first shell calls printed the repository guide with Investigation,
 and Design and Recording separately. The harness delivered previews.
 Claude recognised the cuts. After removing the reader's line numbers,
-the subsequent file reads matched the complete guide, all six methods
+the subsequent file reads matched the complete guide, the six methods opened
 including Implementation, Contribute and Review, the reword design
 file and its Rust source at the starting revision. This distinguishes
 an initial delivery failure from a decision made with missing methods.
@@ -83,7 +83,9 @@ experiment.
 The search also followed the representation into squash-scattered.
 Replaying an existing message and assembling pieces from different
 commits create different risks. The first contribution preserved the
-new defect separately, with evidence. The second took it up at the
+new defect separately, with evidence. The first reviewer found the
+automatic fixup route affected too. The author reproduced the corruption
+and added that observation to the issue before landing. The second took it up at the
 owner's request. The history of the issue between these two commits
 preserves the discovery even though the issue has since closed.
 
@@ -100,7 +102,7 @@ A file would use the first command's checks. For joined messages the
 command would compare declarations and allow plain ASCII. Retaining
 the original message under its own header needed no check. The proposal
 explained the costs of conversion, aliases and what happens to existing
-bad messages. The owner agreed. Waiting for the first PR gave them time
+bad messages. Claude offered to proceed unless the owner objected. The owner agreed explicitly. Waiting for the first PR gave them time
 to respond. This does not show what the same agent would have done
 without that pause.
 
@@ -126,8 +128,12 @@ resulting text ends up under another commit's header.
 The first implementer check disabled UTF-8 refusal and looked for the
 intended test failures. During the second change the script listed
 15 experiments, including exercising the same omission through different
-suites. An attempted change to file checking failed to compile. Claude
-repaired the experiment and checked the failing test. Counting every
+suites. Only nine ran at first. The tool refused five ambiguous replacements.
+The wrapper called them uncaught. A sixth stopped the script. Its
+background task still reported success. After repairing the selections,
+one replacement failed to compile. A further repair produced the intended
+test failure. Distinguish an experiment that never ran, one that could
+not build, a fault the test missed and a fault the test exposed. Counting every
 nonzero result as evidence of sensitivity would have missed that error.
 
 | What an independent reader changed | What the first tests allowed | What disambiguated the cases |
@@ -140,7 +146,7 @@ The second reviewer reported three surviving experiments representing
 two mistakes. One reproduced the original corruption through a real
 command with a deliberately broken implementation. This was a hole in
 the tests. The unmodified implementation refused the example. The
-author added distinguishing inputs and reported rerunning both faults.
+author added distinguishing inputs. Record 827 shows both now caught.
 The useful insight is to vary identities that coincide in the fixture.
 A larger number of mutations that preserve the coincidence gives little
 additional confidence.
@@ -150,7 +156,10 @@ additional confidence.
 Five new tests across the two changes use claim-style comments with
 design citations and accounts of exact source edits. The neighbouring
 history_reword test file already had nine occurrences of “Mutation
-checked” before the task. Claude examined nearby tests. The available
+checked” and eleven of the plural form before the task. Some quoted
+source patterns also matched their own comments during mutation. Moving
+the new check into encoding.rs in the very next contribution required
+rewriting the recipe in the reword test without changing its assertions. Claude examined nearby tests. The available
 Implementation chapter allowed reasoning about sensitivity and taught
 targeted mutation without requiring such an inventory. We cannot
 establish why Claude chose the old presentation.
@@ -173,13 +182,14 @@ read the general, correctness and knowledge roles. Both could build and
 investigate in pool slots. The first was asked to judge the decision
 itself. The second received the agreed behaviours and was asked to
 derive discriminating cases before opening code and tests. Its brief
-also asked about preservation of earlier reword behaviour. Both found
-actionable omissions. We have no comparison against separate specialists.
+also asked about preservation of earlier reword behaviour. The second reader reported deriving cases first.
+The first visible list follows the code reads, so the sequence cannot
+be established independently. Both found actionable omissions. We have no comparison against separate specialists.
 
 The main agent first told the owner that fresh agents received none
-of the conversation. After the owner questioned this it inspected
+of the conversation. The owner had seen their own messages in the reviewer transcript. Claude then inspected
 the native records and corrected the explanation. Both reviewer
-request records contain earlier owner messages as background. The
+request records contain earlier owner messages as background, alongside standing instructions. The
 second includes the agreement. That could influence a reader judging
 the decision itself. It gives little away about how to uncover an
 indexing error. The presence of those messages establishes neither
@@ -191,7 +201,9 @@ given a summary of agreed behaviour. The assignment did not ask for
 an independent comparison of the actual exchange with the result.
 Receipt of the owner's “agreed” without the proposal does not supply
 that comparison. Review asks for one when a design discussion settles
-behaviour. Here the owner judged the opportunity to participate
+behaviour. This applied and was missed without explanation. The brief
+omitted the mistaken workaround, which the reader found in the design
+account anyway. Here the owner judged the opportunity to participate
 sufficient. Whether a combined review should take on the comparison
 for such a short exchange is a distinct question.
 
@@ -200,7 +212,7 @@ for such a short exchange is a distinct question.
 The second proposal said a refused automatic fixup would require
 manual folding. The reviewer tried naming the commits and supplying
 a file at a UTF-8 anchor. It worked. The author verified the route
-and corrected the record. It can change the position of the gathered
+and corrected the record and the advice given to the owner. It can change the position of the gathered
 commit and needs an eligible anchor. Advice on recovering from refusal
 is part of the command's usefulness. Merely confirming the refusal
 would have missed this mistake.
@@ -216,14 +228,23 @@ reported passing gates. The notification alone could not establish it.
 
 The independent readers examined earlier versions. The author folded
 repairs into the contributions and reran checks without a fresh full
-review. The first repairs included a multiline sample and the encoding
+review. The author explained that choice to the owner both times. The first repairs included a multiline sample and the encoding
 qualification. The second changed test cases and documentation, including
 the workaround. They did not change production logic. Local comparison
 of Git trees confirms that the two final branch revisions 134813dfa
-and 14943dd97 match the respective landed commits. The owner was told
-that the second change's platform checks were still pending at the
-final update. This account does not infer a result from their being
-nonblocking.
+and 14943dd97 match the respective landed commits. A wait command finished successfully even though the second macOS job
+was cancelled. The owner first heard that checks were pending. Claude
+examined the job, reported the missing coverage and retried it. Record
+964 shows both platform jobs passing and 975 reports that to the owner.
+
+Three success notifications concealed different outcomes during the
+session. A wrapper completed after failed tests, another outlived its
+failed script and a successful wait observed a cancelled check. Ask
+which operation a status describes and inspect the outcome that matters.
+
+The [independent reconstruction](material/migration/smoke-evidence.md)
+and [review of the first draft](material/migration/smoke-review.md)
+preserve the evidence behind these corrections.
 
 ## What to try next
 
