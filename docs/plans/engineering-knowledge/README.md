@@ -27,6 +27,32 @@ methods of inquiry have now had independent readings. See the
 and smaller methods can wait. Earlier sequences below describe how the
 work developed.
 
+### What comes next?
+
+[PR 176](https://github.com/teoboutin/knowledge-architect/pull/176)
+integrated Foundations and Assessment. On 22 December 2026 we compared
+this plan with the project and proposed the following order. The owner
+took up the first item. The rest awaits discussion.
+
+1. **Orchestration.** `plan@plans@native-delegation` carries the decision
+   to leave delegation to the harnesses.
+2. **How knowledge reaches readers.** Goal context, listing and showing,
+   and record queries through MCP. See `issue@knowledge@goal-context`.
+3. **Formats adopters migrate to.** `issue@knowledge@working-documents`,
+   then `issue@knowledge@custom-subject-registers`.
+4. **Contribute.** Preparing branches, editing history and which Git
+   precautions to remove. The owner favours substantial removal.
+5. **Setup** as a method. It has to teach what the earlier items settle.
+6. **Comment cleanup** and the rest of the smoke study. Independent of
+   the others.
+7. **Retrospective**, then the closing pass before this plan retires.
+
+Comment cleanup, Retrospective and the shape of the goal register have
+no issue of their own. Give them a home before retiring this plan. The
+two reports on this plan, linked at the end of `plan@plans@native-delegation`,
+list the remaining items and the passages here that describe finished
+work as pending.
+
 ### What changed on knowledge-migration?
 
 - **Design ahead of implementation.** The [gap discussion](implementation-gaps.md)
