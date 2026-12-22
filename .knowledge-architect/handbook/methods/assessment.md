@@ -172,8 +172,37 @@ before committing to expensive changes.
 
 Check repairs together where their effects meet. A new finding about
 a repair may tell you more about the repair than about the original
-project. Ask what another pass could establish that would change
-what you do next.
+project.
+
+## When should you stop?
+
+Ask what another pass could establish that would change what you
+do next. You may have answered the question, run out of promising
+leads or reached a choice that calls for design. Explain which
+conclusion the evidence supports. If you ran out of time or resources,
+say what remains unanswered and where you would pick up the search.
+
+### When would working notes help?
+
+If resuming would mean repeating substantial exploration, use a
+[working document](../methods/plan.md#give-the-next-contributor-a-way-in)
+under docs/plans/. Explain how the question changed, what you
+established and which lead you would follow next. Link useful reports
+in `material/`. You can start before you have any proposal to carry out.
+
+When you finish, leave worthwhile open questions in issues and
+[record](../methods/record.md) what future contributors will
+need. A separate assessment report is optional.
+
+### Returning to the same concern
+
+Earlier findings can show where a problem keeps returning. Look at
+what changed after the last assessment and whether the same cause
+now shows up elsewhere.
+
+If you suspect the earlier question itself hid something, try asking
+a fresh reader to examine the concern before seeing the old findings.
+Compare what each approach brought to light and what each missed.
 
 ## Project addition · checker-rules
 

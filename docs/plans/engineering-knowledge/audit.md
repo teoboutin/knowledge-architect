@@ -101,6 +101,20 @@ with the advice to follow a citation after a change of meaning.
 The [Foundations reviews](foundations.md) informed the example of
 an earlier promise missing from the discussion.
 
+## Stopping and returning · Q1436–1438
+
+An answer, diminishing prospects or a handoff to another activity
+can conclude an assessment. Exhausting the available time can simply
+interrupt it. Keep enough to resume substantial work here, including
+reports in `material/`. No special register or report is required.
+For recurring questions, choose between tracing earlier findings and
+seeking a fresh perspective before comparing results.
+
+The owner suggested `work` or `work-in-progress` for the plans directory.
+This assessment illustrates why. Working documents can precede any
+proposal. Reconsider how the location and citations describe that use
+separately from deciding how to organise a particular plan.
+
 ## Earlier experience to examine
 
 Compare the roadmap after Q102, the [migration method](migration-method.md),
