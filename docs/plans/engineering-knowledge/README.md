@@ -22,7 +22,7 @@ The macOS job was cancelled after it failed to acquire a runner.
 
 The owner brought [Foundations and Audit](foundations.md) forward to
 recover how we worked through the earlier redesign together. Continue
-with the [Audit discussion](audit.md) after Foundations. The [smoke study](smoke-test.md), comment cleanup, Setup
+with the [Assessment discussion](audit.md) after Foundations. The [smoke study](smoke-test.md), comment cleanup, Setup
 and smaller methods can wait. Earlier sequences below describe how the
 work developed.
 

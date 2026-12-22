@@ -1,18 +1,48 @@
-# Examining the project without a proposed change
+# Assessment · Discover worthwhile changes to an existing project
 
-## Starting point after Q1419
+## Purpose and name · Q1420–1421
 
 The owner wants a way to ask where the project could be better even
-when nobody has proposed a change or identified a defect. The name
-Audit is provisional. It can suggest that we already know the standard
-and merely need to check compliance.
+when nobody has proposed a change or identified a defect. Examining
+a suspected complication and finding a good reason to keep it can
+also settle where further effort would be worthwhile.
 
-Choose an **axis**, the quality or concern worth examining, and a
-**subject**, the part of the project or use to start from. A recurring
-concern can warrant another look even after sound individual changes.
-Illustrative axes include completeness and correctness of the record,
-simplicity of code, performance, methodology and user documentation.
-These are examples, not an inventory to work through.
+| Activity | Starting point | What someone wants to learn |
+| --- | --- | --- |
+| Investigation | An uncertainty | What can we establish and rely on? |
+| Design | A problem or opportunity | What should we do about it and why? |
+| Review | A contribution or proposal | What might be wrong with it? |
+| Assessment | A concern about the existing project | Where would change be worthwhile? |
+
+These activities can overlap. An investigation can stand alone.
+Assessment gives someone the task of discovering opportunities even
+when existing work satisfies all its requirements.
+
+We favour Assessment. Audit can suggest a fixed standard and encourage
+successive maintainers to add compliance procedures. A project working
+against an external specification might want that name for a separate
+activity. Improve could suggest a duty to implement what we discover.
+
+## Choosing a question · Q1422–1423
+
+An **axis** is the quality or concern worth examining. A **subject**
+is the part of the project or use to start from. Vary either one.
+
+| Axis | Subject | Question |
+| --- | --- | --- |
+| Simplicity | Worker orchestration | Which responsibilities could we return to the harness? |
+| Performance | Documentation lookup | What work could we avoid repeating? |
+| Knowledge integrity | Worker orchestration | Could someone replacing the implementation discover what it must preserve? |
+| Methodology | Documentation lookup | Would contributors recognise when a lookup could help them? |
+
+Try either direction or combine them.
+
+- **Challenge the existing approach.** Look for failures, unnecessary
+  costs and doubtful premises under actual conditions of use.
+- **Explore alternatives.** Given what we know today, how else could
+  we serve the purpose? Starting from the existing solution alone can
+  hide opportunities that use different concepts or divide the work
+  differently. A useful alternative need not expose a defect.
 
 ## How the owner proposes to work
 
@@ -31,11 +61,15 @@ These are examples, not an inventory to work through.
 
 ## Questions to settle together
 
-How should someone recognise this activity alongside an investigation
-that explains existing behaviour or a review that challenges a proposal?
-What name invites both finding defects and exploring alternatives?
-Which techniques belong in one common method and which need a reference
-for a particular axis? No change to the published Audit page yet.
+What should lead someone to open the method? How do we choose a
+small first inquiry, follow a lead, judge what to preserve or try
+and decide whether to continue? Which techniques belong in one common
+method and which need a reference for a particular axis?
+
+The handbook still ships Audit as a reference. When replacing it,
+revisit the catalogue, Review's pointer, the Investigation example
+and the project addition for checker rules. Keep the distinction
+between a request for complete coverage and an open inquiry.
 
 ## Earlier experience to examine
 
