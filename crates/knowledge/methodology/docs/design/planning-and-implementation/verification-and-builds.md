@@ -125,7 +125,7 @@ Separating a demonstrated defect from a proposal to change the promise
 lets the owner consider the latter without losing sight of the former.
 This applies the independent perspectives of `design@methodology@review-axes`.
 
-## What does a passing test tell a maintainer? `subject:testing-sensitivity`
+## Which mistakes deserve verification? `subject:choosing-verification`
 
 ### The choice of question shapes the evidence
 
@@ -144,13 +144,20 @@ asking what the answer was worth. Some of those had a purpose, such as
 checking that test fixtures could not ship in a package. We have no
 measure of how often the others happened. When a tool lowers the cost
 of answering a question, look again at who decides that the question
-matters.
+matters. See `design@knowledge@automation-and-judgement`.
+
+### What will the evidence be used for?
 
 Contributors therefore start with a consequential mistake. Separate
 the evidence that settles a particular edit from the protection a
 future maintainer needs. Inspecting the assembled page can settle
 today's addition. Exercising the assembly mechanism with a recognisable
 addition can protect later changes without fixing the wording in place.
+
+Once a test is worth maintaining, examine how it could pass despite
+the mistake. See `design@methodology@testing-sensitivity`.
+
+## Could a test pass with the mistake present? `subject:testing-sensitivity`
 
 ### Which boundary can reveal the mistake?
 
@@ -164,6 +171,14 @@ An internal invariant may deserve a direct test even when the interface
 conceals the distinction. Asking who else needs the information helps
 authors decide whether to test inside the component or expose a useful
 operation. Projects differ in what support they owe public callers.
+
+### Who else needs to observe the result?
+
+If a test through the public interface cannot distinguish success
+from a consequential failure, ask how a caller could tell them apart.
+When a caller also needs that information, the awkward test may be
+evidence of a missing result or diagnostic. An internal invariant
+that callers never need to observe can instead justify a closer test.
 
 ### When a passing suite deserves another look
 
@@ -244,10 +259,22 @@ explanations separate. A reviewer who starts from the behaviour, before
 reading which faults the author tried, has a better chance of noticing
 the coincidence.
 
-### What should outlive the experiment?
+For what a maintainer changing that fixture needs to know, see
+`design@methodology@reasoning-behind-tests`.
+
+## What should outlive a verification experiment? `subject:reasoning-behind-tests`
+
+A maintainer simplifying a test needs to know which distinctions the
+fixture preserves. When squashing commits, the commit named by a fixup
+and the final target can differ. Making them coincide lets a test pass
+even if the implementation takes text from the wrong commit. Explain
+why they must differ where the next editor might collapse them. See
+`design@methodology@testing-sensitivity` for how the fault escaped.
+
+### How an accurate recipe becomes misleading
 
 Tests here often carry the exact source edit once used to probe them.
-The change above moved a check into another module. Two such recipes in
+Moving an encoding check into another module meant that two recipes in
 a neighbouring test file had to be rewritten to name the new location
 and expression, while the assertions stayed as they were. Some quoted
 expressions also matched their own comment, so the mutation tool found
@@ -255,28 +282,21 @@ two places to edit and refused. No command reports a quotation that has
 left the source, and a reviewer has found stale ones. See
 `issue@knowledge-architect@no-command-finds-a-recorded-mutation-whose-code-left-the-source`.
 
-The next maintainer needs the reason the test can tell right from wrong.
-For the case above, one sentence saying that the named commit and the
-final target must differ survives a refactor and protects the fixture
-from a well-meant simplification. The owner leaned towards finding this amount of experimentation
-worthwhile and agreed that the detailed recipes do not belong in the
-comments. Keep a recipe where someone will need to repeat that very
-experiment.
+### Who needs to repeat the experiment?
 
-The existing recipes meet a requirement we have withdrawn, and new
-tests written beside them have taken the same form. See
+The owner saw value in the experiments and would omit the detailed
+recipes from those comments. A record of a particular run can help a
+reviewer judge what was actually tested. When someone needs to repeat
+it, keep enough detail to reproduce it. Neither use warrants requiring
+a separate experiment for every claim about a change.
+
+The existing recipes met a requirement we have withdrawn. New tests
+beside them have taken the same form. See
 `design@knowledge@experience-into-guidance` for examples that outlive
-an instruction. Rewriting them all at once would cost a careful reading
-of each test for little gain. Extract the reason when a change brings
-someone to the test anyway.
-
-### Who else needs to observe the result?
-
-If a test through the public interface cannot distinguish success
-from a consequential failure, ask how a caller could tell them apart.
-When a caller also needs that information, the awkward test may be
-evidence of a missing result or diagnostic. An internal invariant
-that callers never need to observe can instead justify a closer test.
+an instruction. Revising comments when a test changes lets the editor
+use knowledge already in hand. A wider cleanup could prevent imitation
+sooner but requires understanding fixtures outside the current work.
+The appropriate scope and timing remain open.
 
 ## How can a test undermine another run? `subject:test-resources`
 

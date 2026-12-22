@@ -27,6 +27,19 @@ brief tells the reader how to reconstruct and challenge that account.
 Keep the existing requirement for concluded design discussions. Return
 to short exchanges with the smoke study after integration.
 
+## Testing sensitivity · Q1391–1394
+
+The third examination separated three questions that an editor can
+reopen independently. See `design@methodology@choosing-verification`,
+`design@methodology@testing-sensitivity` and
+`design@methodology@reasoning-behind-tests`. The historical account of
+compulsory mutation informed `design@knowledge@automation-and-judgement`.
+Making a check cheap can change which questions people choose to ask.
+
+The [comment discussion](implementation.md#sanitising-code-comments)
+remains open for the smoke study. No change to the verification duties
+or wholesale rewrite of test comments was agreed.
+
 ## Decisions still open
 
 | Question | Evidence and recommendation | Consequence |
@@ -37,21 +50,21 @@ to short exchanges with the smoke study after integration.
 ## Where to resume
 
 The five design homes have had their migration pass. The working plan
-remains active. Examine testing sensitivity next, then prepare for
-integration. The open questions above can wait. Discuss the smoke study
+remains active. All three representative examinations are complete.
+Prepare for integration. The open questions above can wait. Discuss the smoke study
 after integration before returning to Setup and the owner's proposals
 for Audit. The outstanding custom subject
 work belongs before release. See `issue@knowledge@custom-subject-registers`.
 
 | Design home | Subjects before | After | What changed |
 | --- | ---: | ---: | --- |
-| Knowledge | 27 | 31 | Separated project knowledge from the design of methods. Restored why a reader outside this project can miss an implicit premise. |
+| Knowledge | 27 | 32 | Separated project knowledge from the design of methods. Restored why a reader outside this project can miss an implicit premise. |
 | Model | 111 | 83 | Consolidated explanations of parsing, registers and what a tree can establish. |
 | Check | 92 | 79 | Separated run phases, record structure, adoption and limits on repairs. |
 | Query | 17 | 18 | Gave lookup, selection, audit, interfaces and upgrades their own areas. |
-| Methodology | 71 | 73 | Recovered the reasons for guidance on participation, investigation, planning, testing and scrutiny. |
+| Methodology | 71 | 75 | Recovered the reasons for guidance on participation, investigation, planning, testing and scrutiny. |
 
-Compared with “Record what the implementation of gaps settled and leave it to review”, 19 subjects in Knowledge and 19 in Methodology
+Compared with “Record what the implementation of gaps settled and leave it to review”, 19 subjects in Knowledge and 18 in Methodology
 retain their text. They include recent work on shared premises, recognising
 relevance and design discussion. The migration followed questions across
 areas and kept existing explanations where no repair emerged. The
