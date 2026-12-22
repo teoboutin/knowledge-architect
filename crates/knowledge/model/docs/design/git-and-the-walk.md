@@ -1,220 +1,312 @@
-# Model design: The walk
+# What a run reads
 
-## The walk is git's listing, from which no ignore rule can take a tracked file `subject:git-supplies-the-walk`
+Every answer the tools give is an answer about some set of files. This area
+explains how that set is chosen and what a project can do to change it.
 
-The walked set is git's listing from the manifest's directory, `git ls-files --cached --others
---exclude-standard`, with `[walk] skip-dirs`, `skip-files` and `exclude` applied after it, and the
-generated files, supporting material and archived discussion excerpts excluded.
-For generated paths see `design@model@every-declared-path-is-checkable`.
-For the distinction between listing a file and interpreting its contents see
-`design@model@a-harvested-slice-is-frozen`. Of what remains, the walk keeps the files whose suffix
-the tool reads, `LIVE_SUFFIXES` in `path@model@src/walk.rs`, and no name the tool refuses, per
-`design@model@unportable-names-refused`.
+Two sets matter. The **listing** is every path Git reports for the tree, and it
+settles whether a cited file exists. The **walk** is the smaller set whose text
+is read for definitions and citations. A file can be in the listing and outside
+the walk. A link to it is then checked, and nothing it says is.
 
-`--cached` is unaffected by the ignore rules, so no ignore line, however written, can take a live
-document out of every check. A tracked document can still leave the walk through an explicit
-selection in the manifest or a convention of the layout. For instance, a survey
-under a plan's material directory can contain examples of invalid references.
-Its place in the archive tells us how to treat it. An ignore pattern cannot
-make that distinction for a tracked document.
+## Which files does a run read? `subject:git-supplies-the-walk`
 
-**The rival, a hand-rolled gitignore matcher reading the root file alone, with the walk pruning
-what it covered**, needed no `git` on the path and no process per run, and its supported subset was
-chosen against thaum's own file. It lost on three counts, each measured against the tree rather than
-argued: a tracked live document left the walk and the inverse assertion when one root ignore line
-matched its bare name at any depth, reproduced with a one-line `.gitignore` over a copy of
-`path@testing@tests/projects/minimal/`; a nested `.gitignore` was not honoured at all, so a project
-needing one had to declare the path in the manifest; and every pattern the matcher could not
-honour — a negation, `**`, `?`, a character class — had to be refused by name, because dropping an
-ignore rule makes the walk read more than it should and dropping a negation makes it read less, and
-both are silent. Git answers all three by construction, and the walked-file count over thaum's tree
-was identical under the two.
+Someone adds a line to `.gitignore` to hide a build output. The pattern happens
+to match the name of a design document too. If the checker followed ignore rules
+for every file, that document would leave the check along with any broken
+citation in it, and the next run would pass. An earlier version did exactly
+that. It matched ignore patterns itself, and one line in the root file was
+enough to make a dangling citation disappear.
 
-A tracked path the working tree does not hold, a deletion nobody has staged, stays in the walk and
-is reported, for the same property: dropping it would take a live document out of every check on
-the strength of a working-tree state.
+### A tracked file cannot be ignored out of the check
 
-**This is the working tree's walk, the one plain `check` reads.** `check --staged` and `commits`
-read a snapshot instead, from git objects alone, per `design@check@staged-tree-source` and
-`design@check@a-commit-message-is-a-document`. Only the historical
-reader has an additional exclusion for an installed suite, per
+Git already distinguishes a file the project tracks from a file it has never
+seen. Ignore rules apply only to the second kind. We ask Git for both lists,
+starting from the directory that holds the manifest. A tracked file is
+included whatever the patterns say. An untracked file is included unless they
+cover it, so a new document is checked before anyone stages it.
+
+A tracked file that is missing from the working tree stays in the set and is
+reported. Its deletion may be intended, but until it is staged nothing
+distinguishes that from an accident. The finding asks for one or the other.
+
+### Why ask Git rather than match the patterns ourselves?
+
+Our own matcher needed neither Git nor a child process. It read only the root
+ignore file and supported a subset of the syntax chosen for one project. A
+nested ignore file had no effect. A negation or a `**` had to be refused, since
+skipping an unsupported pattern would change the walk without telling anyone.
+Each gap could be filled, and the result would still be a second reading of
+rules whose meaning Git defines.
+
+Git costs a dependency in return. A project outside a repository cannot be
+checked, and a failed call stops the run under
+`design@git@failed-git-is-an-error`. See `assumption@git-development` for the
+wider premise.
+
+### What is left out on purpose
+
+The remaining exclusions say something about the file that an ignore pattern
+could not.
+
+| Left out | Why |
+| --- | --- |
+| Paths under a `[walk]` row of the manifest | The project says so, in a file that reviewers read. |
+| Generated files | Their text is judged where it was written. See `design@model@every-declared-path-is-checkable`. |
+| Plan material and archived excerpts | They preserve what someone observed, mistakes included. See `design@model@a-harvested-slice-is-frozen`. |
+| Files other than `.md` and `.rs` | The tool has no grammar for them. |
+| Names the tool refuses | They are reported instead. See `design@model@unportable-names-refused`. |
+
+The two suffixes are compiled in. A project that could declare its own list
+could also declare an empty one and pass every check. The match is exact, so a
+file named `NOTES.MD` or `notes.markdown` is not read and nothing says so.
+
+A `[walk]` row can also name a file the project depends on, such as the
+manifest or a component's README. Some of these cases are reported and others
+pass. See `issue@model@the-walk-may-exclude-a-file-the-model-requires`.
+
+### The same selection over other trees
+
+`check --staged` and `commits` apply these exclusions to a tree held in Git's
+objects. See `design@check@staged-tree-source` and
+`design@check@a-commit-message-is-a-document`. An older commit can also hold
+instruction files that the tool installed at the time. They are left out under
 `design@check@installed-files-outside-the-walk`.
 
-**The cost is a walk that depends on the git installed and on the per-clone configuration it
-reads.** The two loud cases are answered: no binary and no worktree are exit 2, per
-`design@git@failed-git-is-an-error`, and the per-user ignore file is pinned away, per
-`design@git@per-user-ignore-file-pinned`. The quiet case remains: two machines running one commit
-and reading a different set of files, with both runs green. If counts differ, compare Git versions and
-the two file lists. The count in `design@check@summary-prints-the-walked-file-count`
-can expose a discrepancy even when neither checkout reports a finding.
-Check each clone's exclude file as well. See
+### Two clean runs can disagree about what they read `tag:warning`
+
+Each clone has a private exclude file, `.git/info/exclude`. Git applies it and
+offers no option to turn it off. A line there can hide a new document on one
+machine while another machine reads it, and both runs can pass. A
+different version of Git could conceivably list files differently too.
+
+Compare the file counts described in
+`design@check@summary-prints-the-walked-file-count`. If they differ for one
+commit, compare the two lists, then the exclude files and the Git versions.
+The per-user ignore file is not a suspect, since
+`design@git@per-user-ignore-file-pinned` disables it. Reporting the hidden files
+directly is proposed in
 `issue@model@the-walk-does-not-report-what-the-per-clone-exclude-file-removes`.
 
 - `relies-on` `assumption@git-development`
 
-## Every path the manifest declares is checkable: a generated path leaves the walk by construction, never by a declared row `subject:every-declared-path-is-checkable`
+## Why must a path in the manifest name something that exists? `subject:every-declared-path-is-checkable`
 
-No generated path is declared by a `[walk]` row: `target` and /.knowledge-architect/worktrees/ are
-covered by the ignore rules, which the walk of `design@model@git-supplies-the-walk` reads, so no row
-names them. A path reference whose target the ignore rules cover is exempt from assertion the same
-way, per `design@model@ignored-targets-are-not-asserted`.
+A manifest excludes a directory of imported notes. Months later someone deletes
+the directory and leaves the row. It does no harm until another contributor
+creates a directory with the same name for new documents. They are now excluded
+by a decision nobody made about them.
 
-Keep retired register listings outside the walk and the inverse assertion
-per `design@model@a-file-register-index-is-rows`. Also exclude generated
-files such as an extension's rule index and the assembled changelog.
-A generated row can repeat identifiers that only the underlying entries
-define. Reading those rows as authored claims could create duplicates.
+### Report a row as soon as it names nothing
 
-A generated path cannot be asserted to exist: a fresh clone may have none of them. A manifest
-naming one as a row holds a row no check can ask about: nobody is told the row is dead, and a file
-later created at that path inherits what the row granted. One generated path is declared, the
-assembled changelog's, `[changelog] assembled`, per `design@model@assembled-changelog-location`, and
-no file at it escapes a check: the generated-files check holds the file to the bytes it generates
-and reports it missing or out of date, as it reports an index, so `tree` does not assert that it
-exists. With one changelog crate the key generates nothing, per
-`design@model@assembled-changelog-from-two-crates`: the path is then walked as any other, so a file
-at it inherits nothing from the key, and one that opens with the generated header is a finding, per
-`design@check@generated-header-at-an-unassembled-path`. Every other path in the manifest is one git
-lists, and `tree` asserts each one exists.
+Every path the manifest declares is looked up in the listing, and one that is
+missing is a finding. The project then removes the row while someone still
+remembers what it was for. Citation-free globs are held to the same test, per
+`design@model@citation-free-globs`.
+
+### A generated path cannot be held to that test
+
+A fresh clone has no build output. A row naming one would fail there and
+pass on the machine that built it, so the test would have to be dropped and the
+stale row would go unnoticed again. Generated paths therefore stay out of the
+manifest's exclusions and leave the walk by other means.
+
+Build directories are untracked and covered by the ignore rules. The checker
+relies on the same rules when a citation points into one, per
+`design@model@ignored-targets-are-not-asserted`. Files that the tool or an
+extension writes are known to the writer, which supplies their paths. The
+listings that registers used to keep are recognised in the same way, per
+`design@model@a-file-register-index-is-rows`.
+
+Reading any of these as authored text would also be wrong. A listing repeats
+the identifiers its sources define, so each would appear to be defined twice.
+
+### The assembled changelog is declared all the same
+
+A project has to say where it wants its assembled changelog, so the manifest
+holds that generated path under
+`design@model@assembled-changelog-location`. No gap opens, because another check
+covers it. The file must match what the generator produces, and an absent one is
+reported too.
+
+With a single changelog crate there is nothing to assemble, per
+`design@model@assembled-changelog-from-two-crates`. The key then has no effect
+on the walk and a file at that path is read as any other. One that still
+carries the generated header is reported under
+`design@check@generated-header-at-an-unassembled-path`.
 
 - `relies-on` `design@model@git-supplies-the-walk`
 
-## A declared path is spelled the way git lists it: a `.` and an empty segment are dropped, a `..` segment and a leading `/` refused `subject:declared-path-spelled-as-git-lists-it`
+## How should a manifest spell a path? `subject:declared-path-spelled-as-git-lists-it`
 
-A path the manifest declares holds no `.` segment, no empty segment, no `..` segment and no leading
-`/`, the way git lists a path in the walk of `design@model@git-supplies-the-walk`. A `.` segment and
-an empty segment, as in `a//b`, are dropped when the manifest loads, so two spellings of one
-directory are one declaration, where the rival, each spelling a declaration of its own, would hold
-two declarations of one directory, one of which names no path git lists. The nearer rival, a `.`
-and an empty segment refused as a glob's are, per `design@model@citation-free-glob-spelling`, loses
-too: a `[walk]` path names one path, which the drop leaves the same, so a refusal would ask the
-writer for a respelling that changes nothing the row names. A row holding `..` or an
-absolute path is refused as a finding and acted on by nothing, because what it names depends on
-where the manifest sits rather than on the tree.
+A row is compared with the paths Git lists. Git writes `imports/raw` and never
+`./imports/raw`, `imports//raw` or `/imports/raw`. A row in another spelling could
+name a directory that exists and still match nothing.
+
+### Correct what has one meaning and refuse the rest
+
+`./imports//raw` can only mean `imports/raw`. The loader drops the dot and the
+empty segment, and two spellings of one directory become one declaration.
+Refusing them would make someone retype a path whose meaning was never in doubt.
+
+A leading `/` or a `..` is different. What it names depends on where the project
+was cloned or on what lies above it, which no other checkout has to share. Such
+a row is reported and has no other effect. Where a row holds a glob, even a dot
+or an empty segment is refused, for the reason given in
+`design@model@citation-free-globs`.
 
 - `relies-on` `design@model@git-supplies-the-walk`
 
-## A glob of `[walk.citation-free]` at the level `all` is matched against the walked files, and one at the level `entries` also against historical installed copies `subject:citation-free-globs`
+## How does a project name the files that must stay free of citations? `subject:citation-free-globs`
 
-The table holds two lists of globs, `all` and `entries`; what a file at each level may hold, and
-the findings on what it holds, are `design@check@citation-free-paths`, the rules a glob is
-written in are `design@model@citation-free-glob-dialect`, and the spellings a glob refuses are
-`design@model@citation-free-glob-spelling`. A glob of `all` is matched against the
-files the walk reads. In historical trees guidances can cite one another, so a copy at
-that level would hold findings that no edit of the project's own text removes. A glob of `entries`
-is matched against the walked files and against the installed markdown copies git lists, which the
-walk leaves out, per `design@check@installed-files-outside-the-walk`, since the level `entries`
-reads the installed copies, per `design@check@installed-files-outside-the-walk`, and not
-their source. A generated file is in
-neither set, so no glob matches it: its findings are its sources'. The resolved table is
-`Manifest::citation_free`, and the library's `declared` module names `CitationFree`, `Glob` and
-`Level`.
+A workspace with twenty published crates has twenty changelogs that readers
+will open away from the repository. Listing them by path would leave out the
+twenty-first. The table `[walk.citation-free]` takes globs so that a new crate
+is covered when it appears. It holds two lists, `all` and `entries`. What each
+forbids and why is explained in `design@check@citation-free-paths`.
 
-- `relies-on` `design@check@installed-files-outside-the-walk`
+### A small dialect of our own
 
-## A glob of `[walk.citation-free]` that matches nothing a level reads is a phase-2 finding at the manifest `subject:citation-free-glob-matches-nothing`
+| In a glob | Meaning |
+| --- | --- |
+| `*` | Any run of characters within one segment of the path |
+| `**` as a whole segment | Any number of segments, including none |
+| A final `/` | Every file under each matching directory |
+| Anything else | Itself, including `?` and `[` |
 
-**A glob is checkable, as every other declaration of the walk is**, per
-`design@model@every-declared-path-is-checkable`. A glob of `all` that matches no walked file, and one of
-`entries` that matches no walked file and no installed copy, is a phase-2 finding at the manifest:
-it declares nothing, and silently covers whatever file is next created at a matching path, the case
-of a `skip-files` row that names no file. A glob of `entries` that matches only installed files that
-are not markdown, the saved workflows, is a phase-2 finding of its own, which says that no level
-reads them: it matches files, so the finding of a glob that matches nothing would be false of it.
-Each finding is phase 2's, since `Manifest::parse` reads no file, and the tree's phase alone holds
-the walked paths and the installed copies.
+We could have used a library. Its character classes, alternatives and escapes
+would then become part of our manifest format, and a later version would have
+to keep accepting them under `design@knowledge-architect@versioning-policy`.
+Three rules were enough for the files we needed to name. A project that cannot
+express its case with them would be a reason to reconsider.
 
-A copy is matched whether or not the checker can read it, since a glob that names a copy is no glob
-that matches nothing: a finding at the glob would send the writer to delete a correct glob. Historical copies get no comparison with current templates, per
-`design@check@only-check-compares-installed-files`.
-The rival, a glob that matches nothing passing in silence, is the dead row that
-`design@model@every-declared-path-is-checkable` refuses for every declared path.
+A dialect of our own means a matcher of our own. A first recursive version took
+over a minute on a pattern of ten stars against a path of forty characters.
+Any replacement should be tried on such a pattern.
+
+### Refuse a spelling Git would never list
+
+A plain path with a stray dot or empty segment is corrected, as
+`design@model@declared-path-spelled-as-git-lists-it` explains. In a glob the
+correction could change the meaning. In `a/*//b` we cannot tell whether the
+writer forgot a segment that the star was meant to cover. Such a glob is
+refused, together with one that holds `.`, `..` or a leading `/`.
+
+The argument covers the empty segment. A dot is unambiguous even in a glob and
+is refused only to keep one rule for all of them. That was the implementer's
+preference, and accepting a dot would cost little.
+
+### Each glob has to match something its level reads
+
+A glob that matches nothing is reported like any dead row of the manifest.
+Generated files do not count as matches, because their findings belong to their
+sources.
+
+At the level `entries` a historical tree needs more care. The instruction files
+once installed in projects are outside the walk, yet a glob at this level
+applies to the Markdown ones, per
+`design@check@installed-files-outside-the-walk`. A glob that reaches
+only such a copy is correct even when the copy cannot be read. Reporting it as
+dead would send someone to delete it. A glob that reaches only installed files
+of another kind gets a message of its own, since it matches files that no level
+reads. The level `all` leaves those copies out. They cite one another, and
+nothing the project could edit would remove the findings.
+
+### One file, one level
+
+A file matched at both levels is reported. The two lists permit different
+things, and choosing the stricter one in silence would hide the contradiction
+from whoever wrote the manifest. A caller that continues past the finding gets
+the level `all`, which admits nothing that `entries` would refuse.
 
 - `relies-on` `design@model@every-declared-path-is-checkable`
-
-## A walked file that a glob of each level of `[walk.citation-free]` matches is a phase-2 finding at the file `subject:citation-free-levels-overlap`
-
-The two levels admit different spans, so a declaration that puts one file under both says two
-things of it, and no precedence between them is what the manifest declared: the rival, `all`
-taking precedence in silence, would leave the declaration's contradiction unreported. The finding
-is the tree's phase's, since `Manifest::parse` reads no file and the tree's phase alone holds the
-walked paths. `CitationFree::level` answers `all` for such a file, the stricter level: there every
-span that parses as a reference is a finding, per `design@check@citation-free-paths`, so a caller
-that reads the file past the phase-2 finding reports every span that either level reports.
-
 - `relies-on` `design@check@citation-free-paths`
-
-## A glob of `[walk.citation-free]` is written in a dialect of three rules, and in no glob library's dialect `subject:citation-free-glob-dialect`
-
-`*` matches any run of characters within one path segment, never a `/`; a segment that is exactly
-`**` matches any number of whole segments, none included; and a glob ending with `/` names every
-file under each directory it matches. Every other character is itself, `?` and `[` included, and a
-`**` inside a longer segment is two stars within that segment. The matcher is `Glob` in
-`path@model@src/citation_free.rs`, one pass that returns only to the last star met, so its cost is
-polynomial in the lengths of the glob and the path.
-
-The nearest rival is a glob library's dialect. It brings a dialect of its own, with character
-classes, alternatives and escapes, and each of its spellings would be one a manifest may write and
-a later version must keep accepting, by the manifest test of
-`design@knowledge-architect@versioning-policy`. A dialect of three rules, written here, holds no
-spelling the project did not choose.
-
+- `relies-on` `design@check@installed-files-outside-the-walk`
 - `relies-on` `design@knowledge-architect@versioning-policy`
 
-## A glob of `[walk.citation-free]` holding a leading `/`, a `.`, a `..` or an empty segment is refused, where a `[walk]` path's `.` and empty segments are dropped `subject:citation-free-glob-spelling`
+## Why is a symbolic link or a submodule not read as a document? `subject:links-are-no-documents`
 
-A glob is compared with git's listing, which spells a path with no leading `/`, no `.` or `..`
-segment and no empty segment, so a glob spelled otherwise matches nothing git lists. Such a glob is
-a complaint of the manifest's resolve, and declares nothing, written by `Glob::parse` in
-`path@model@src/citation_free.rs`.
+Suppose `notes.md` is a symbolic link to a file outside the project. Opened
+through the filesystem, it yields the text of that file. In a commit, Git stores
+only the target's path. On a system without symbolic links, a checkout can hold
+that path as the content of an ordinary file. Following the link would let one
+commit have three different texts.
 
-A declared `[walk]` path is refused for a leading `/` or a `..` segment alike, per
-`design@model@declared-path-spelled-as-git-lists-it`, the rule this one departs from for the other two. The
-nearest rival is the drop a `[walk]` path takes when the manifest loads: its `.` segment, per that
-head, and its empty segment with it, since `normalise_one` in `path@model@src/manifest.rs` reads
-the path by its components. A `[walk]` path names one path, which the drop leaves the same, while a
-`*` beside an empty segment, as in `a/*//b`, leaves open which segment the star was meant to
-cover, so the writer, not the loader, spells it again. That argument is the empty segment's. A `.`
-segment is refused with it: one rule for every segment a glob must not spell, over a respelling the
-drop would spare, which no goal ranks: the session's ranking.
+### Report the entry before opening it
 
-## A symlink and a gitlink are read as no document, and each is a phase-2 finding naming it `subject:links-are-no-documents`
+Git records what kind of entry each path is, in the index and in every commit.
+We classify an entry from that record, or from the entry itself when it is
+untracked, before reading any bytes. A symbolic link is a finding in the working
+tree and in a commit alike.
 
-Git records a symlink as mode `120000` and a submodule's gitlink as `160000`, in the index and in
-every commit's tree alike, so the listing classifies an entry by mode before either reader touches
-a byte and `check` and `commits` agree by construction. Read through the filesystem a symlink
-yields its target's bytes, read from a tree it yields the target's path as text, and a checkout on
-a platform without symlinks holds that text as a plain file, so two readers of one tree would
-judge two documents; a gitlink names a commit of another repository the listing never descends
-into, so everything under it would be conformant by vacuum. A `skip-files` row keeps a symlink
-and an `exclude` row a submodule, as declared silences. What a submodule is to the project that
-holds it is an open question, `issue@check@a-submodule-is-a-project-of-its-own`.
+A submodule raises another concern. Git lists one entry for the whole
+repository beneath it and never descends. Passing over it in silence would
+suggest that its documents had been checked. What a submodule should mean to
+the project that holds it is an open question in
+`issue@check@a-submodule-is-a-project-of-its-own`.
 
-## A name holding a line break, or one Windows cannot create, is refused with a finding naming the file and the reason `subject:unportable-names-refused`
+### A project can keep one deliberately
 
-Two grounds, and the second covers more names than the first:
+An exclusion in the manifest silences the finding. The entry stays unread, and
+the manifest shows that somebody chose so.
 
-- A finding is one line opening with its path, an index row is one line, and a reference is one
-  backticked span, so a file whose name holds a newline or a carriage return can be printed by
-  nothing here and pointed at by nothing.
-- Windows refuses to create a file whose path has a component holding one of `<>:"|?*\` or a
-  control character below the space, ending in a space or a period, or naming a device: `CON`,
-  `PRN`, `AUX`, `NUL`, `COM0` to `COM9` and `LPT0` to `LPT9`, with the superscript digits `¹²³`,
-  in any case and whatever follows the first period. A tree holding one cannot be checked out
-  there, and a project learns it from this gate rather than from a failed checkout.
+### The manifest is opened before this rule can apply
 
-The walk drops the file, no check reads it, and `tree` reports it
-once with any line break escaped — `Finding` escapes a line break in the path it is located at
-and in the statement it makes, so a reader taking the output by line meets one finding per line
-whatever route a name took to reach it. A project that means to keep such a file names it in `skip-files` or in an ignore rule.
+We need the manifest to know what to list. In the working tree it is opened
+through the filesystem, so a linked manifest is followed there. The readers of
+a staged tree or a commit refuse it. The owner is inclined to refuse every
+symbolic link with no way to keep one, a change to weigh against projects that
+link one instruction file to another. Both points are in
+`issue@check@a-linked-manifest-splits-the-readers`.
 
-## A tracked file the ignore rules also cover is a phase-2 finding naming the file `subject:tracked-and-ignored-is-a-finding`
+## Which file names does the checker refuse? `subject:unportable-names-refused`
 
-The two states contradict each other and the contradiction is otherwise silent: the walk reads the
-file, and `git check-ignore` skips what the index holds so a reference to it is asserted too — the
-reverse of what the ignore rule says. It is reported in phase 2, by `tree`, with the other findings
-that judge what the tree holds against what the project declares. The run stops there, as for
-every phase-2 finding, per `design@check@phases-gate-the-report`: the model holds a file the
-project says is out of it, so a finding computed from that model is unreliable.
+A contributor on Linux commits a file called `con.md`. Everything passes until
+a colleague tries to check out the project on Windows, which reserves that name
+for a device. By then the name is in history and other files may cite it.
+
+### Names that another system cannot create
+
+We refuse a path when any part of it could not be created on Windows. That
+covers the characters `<>:"|?*\`, control characters, a trailing space or
+period, and device names such as `NUL` or `COM1` whatever their case or
+extension. The check runs on every system, so the author hears of it while
+renaming is still cheap. The need arose while preparing these tools for
+publication, when we could no longer assume which systems a project uses.
+
+### Names that break the report itself
+
+A line break is refused for another reason. A finding occupies one line that
+starts with a path, and a citation is one span of text. A name that contains a
+line break can be written in neither. The finding about such a file escapes the
+break, so someone reading the output by line still sees one finding.
+
+### The file is reported and not read
+
+Its existence still counts when a citation points at it. To keep such a file, a
+project can exclude it in the manifest, or ignore it if it is untracked. An
+excluded name still prevents the checkout described above. Names that differ
+only by case also collide on some systems, and this check does not look for them.
+
+## What if a tracked file also matches an ignore rule? `subject:tracked-and-ignored-is-a-finding`
+
+The file is part of every commit, while the ignore rule tells a reader that it
+is not part of the project. Git acts on the first statement. Someone who
+recreates the file after deleting it will meet the second, when `git add`
+declines to include it.
+
+### Ask the project to settle the contradiction
+
+The checker reads the file, since it is tracked, and reports it. The author can
+narrow the pattern or stop tracking the file. We cannot tell which was meant.
+
+The report stops at this phase, as explained in
+`design@check@phases-gate-the-report`. One of the two statements is wrong, and
+later findings could rest on a file that is about to leave the project.
+
+### Commits are not asked
+
+The question concerns the index, so `check` and `check --staged` ask it and
+`commits` does not. The contradiction therefore has to be found before the
+commit or in a checkout of it.
 
 - `relies-on` `design@check@phases-gate-the-report`

@@ -78,7 +78,7 @@ impl Glob {
     /// leading `/`, no `.` or `..` segment and no empty segment; a glob spelled otherwise could
     /// match nothing, or what it matched would depend on where the manifest sits. A `[walk]` path
     /// drops its `.` and empty segments where a glob refuses them, per
-    /// `design@model@citation-free-glob-spelling`.
+    /// `design@model@citation-free-globs`.
     fn parse(text: &str) -> Result<Self, GlobRefusal> {
         if text.is_empty() {
             return Err(GlobRefusal::Empty);
