@@ -12,10 +12,21 @@ to develop an intention together. Ordinary Design should help a
 contributor recognise when that question has arisen. Foundations
 should help them pursue it. See `design@methodology@forming-a-purpose`.
 
-The handbook and goals remain unchanged. Next discuss how to offer
-a useful proposal while leaving room for the owner to form a different
-view. Examine separately whether an actual commitment here needs
-reconsideration.
+### Proposals and exploratory drafts · Q1397–1399
+
+Design now helps contributors recognise a missing purpose while
+discussing a change. Foundations offers four independent techniques
+with their limits. An agent may propose an aim the owner has never
+expressed. Distinguish that proposal from an interpretation of the
+owner's words and explain its consequences.
+
+A trial draft may be incomplete or deliberately extreme. The
+Rootpoint example below informed the published illustration.
+Keep an exploratory reaction distinct from approval of the text
+the project would maintain. Our goals remain unchanged.
+
+Next examine what belongs in a goal once a purpose becomes clear
+and how to test the wording without specifying the solution.
 
 ## What prompted the work
 
