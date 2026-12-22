@@ -20,9 +20,9 @@ the benefit explicit without limiting it to a list of activities.
 Someone assessing the existing project can draw on earlier learning
 just as someone designing a change can.
 
-The outcome of a reading of the whole goal collection alongside
-Foundations remains open. Preserve the recent exchange before
-integration. The reports below cover the revision before repairs.
+After Q1441 the owner read the complete goals and Foundations
+reference and approved both. See the [archived discussion](README.md#where-to-recover-the-discussion).
+The reports below cover the revision before repairs.
 
 ## Agreed direction · Q1395–1396
 

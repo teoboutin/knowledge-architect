@@ -145,5 +145,7 @@ assessment carried out under these instructions.
 - No new inventory is needed to start. For a coverage claim, revisit
   `design@query@audit-inventory` before extending the tools.
 
-Q1441 settled the [goal wording](foundations.md). Preserve the recent
-discussion before integration. Keep the larger undertaking open.
+Q1441 settled the [goal wording](foundations.md). The owner subsequently
+approved the complete goals and Foundations reference. The
+[discussion](README.md#where-to-recover-the-discussion) is preserved
+in history. Keep the larger undertaking open.
