@@ -5,9 +5,17 @@ we can still discuss that experience together. The early exchange
 survives in [the first discussion archive](README.md#where-to-recover-the-discussion).
 Use the L numbers on messages. Question numbering started more than once.
 
-The branch foundations-and-audit starts with investigation. The handbook
-and goals remain unchanged. Discuss what to teach other projects separately
-from whether an actual commitment here needs reconsideration.
+## Agreed direction · Q1395–1396
+
+On foundations-and-audit we agreed to teach owners and agents how
+to develop an intention together. Ordinary Design should help a
+contributor recognise when that question has arisen. Foundations
+should help them pursue it. See `design@methodology@forming-a-purpose`.
+
+The handbook and goals remain unchanged. Next discuss how to offer
+a useful proposal while leaving room for the owner to form a different
+view. Examine separately whether an actual commitment here needs
+reconsideration.
 
 ## What prompted the work
 
@@ -227,8 +235,8 @@ a supposed equivalent because it added a second service to administer.
 Claude investigators compared the archived conversation with the
 handbook and goals as integrated in PR 175. They had access to the
 same text archive, copied locally as target/foundations/discussion.md.
-Treat proposals in their reports as leads. The branch has made no
-decision on changing goals or the handbook.
+Treat proposals in their reports as leads. The reports predate the
+direction agreed at Q1395–1396.
 
 - [Earlier proposals](material/foundations-investigation/precursors.md)
   traces the questions, tried alternatives and reasons for stopping.
@@ -274,9 +282,8 @@ Our provisional recommendation is to bring a consequence into view
 as soon as someone needs it to reason about the purpose. Sometimes
 the owner already has words for it. Sometimes a draft is the cheapest
 way to find the question. Sometimes an ordinary design disagreement
-provides the first evidence that anything is missing. Discuss which
-of these the shared Design method should help contributors recognise,
-and what the dedicated Foundations material should teach once there.
+provides the first evidence that anything is missing. The division of work between Design and
+Foundations is settled above. The specific cues remain open.
 
 ## Audit follows separately
 
