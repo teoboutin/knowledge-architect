@@ -240,8 +240,11 @@ duplicate and self-directed claims and unresolved citations.
 
 During migration, `rejected` holds the designs a Component did not keep,
 per `design@check@rejected-register`, each cited by the design entries whose argument covers it, and an entry that no design entry, no
-principle and no assumption cites is a finding, per `design@check@orphan-rejected-entry`. `spec` and `milestone` are the plan documents, and `thread`,
-`argument`, `criterion` and `acceptance` their items, described under "Plan documents" below. A project declares further ones in its
+principle and no assumption cites is a finding, per `design@check@orphan-rejected-entry`.
+
+A plan is a directory of documents. Give a heading an item identifier
+when another plan or document within the plans needs to cite it.
+A project can declare additional registers in its
 `knowledge-architect.toml`. The first two tables are from thaum, whose `rules` location carries
 an `interpretation` register:
 
@@ -395,7 +398,7 @@ format with its required subsections, and original kinds. The old defaults
 An issue may end with a `## Supplement`,
 which holds what a reader fixing the issue needs and a reader judging it against a piece of work
 does not; the check reports a heading of level two or one after it, since `show
---without-supplement` and the record search give the entry up to that heading alone.
+--without-supplement` gives the entry up to that heading alone.
 
 **`dir = "."` puts a register's home at its carrier's own directory**, for an `opt-in` register
 only: the location carrying it carries no other register, since every other home would sit inside
@@ -467,9 +470,11 @@ was written against, byte for byte and cleaned of nothing, per
 fails the run**, the range's last commit included, with its tree's findings named by the commit and
 the file, and its message is still judged where its tree reached the last phase, per
 `design@check@every-commit-judged-by-the-tip-checker`. The summary block counts the commits, how many passed and how many failed, and a commit
-fails on any finding of its tree, of its message or of a citation by SHA. A change of a frozen file
-under a milestone's harvested/ is none: the review before a merge judges it, per
-`design@check@a-frozen-file-is-guarded-by-the-review`:
+fails on any finding of its tree, of its message or of a citation by SHA.
+
+Reviewers judge changes to evidence in a plan's material/ directory.
+See `design@check@a-frozen-file-is-guarded-by-the-review`.
+
 
 ```
 commits in origin/main..HEAD: 2 commits, 1 passed, 1 failed

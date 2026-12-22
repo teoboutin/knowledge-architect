@@ -262,7 +262,7 @@ pub struct Anchor {
 /// layout: what `plans` owes, where a plan keeps its registers, and which kinds it carries.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Constructed {
-    /// The anchor `plans` at the plans directory. It owes a `README.md` beside its two homes.
+    /// The anchor `plans` at the plans directory. Its introductory `README.md` is optional.
     Plans,
     /// One plan owns the items defined across all its authored documents.
     Plan,

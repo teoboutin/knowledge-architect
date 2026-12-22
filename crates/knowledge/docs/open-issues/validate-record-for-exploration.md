@@ -41,6 +41,13 @@ Provide a single Model function establishing fitness for exploration
 of the whole record. Leave the requested operation and selection out
 of its inputs. Keep the underlying observations available for diagnostics.
 
+A reader making several queries against one immutable model could
+cache the boolean result there. Compute it only after collecting all
+inputs and resolving relationships. A new snapshot needs its own
+verdict. Retain the observations for diagnostics even if the answer
+is a single bit. A caller selecting a different area of the same model
+has no reason to repeat validation.
+
 Try the same damaged record with a lookup of an unrelated subject,
 a full inventory and a partition. They should all reject that record
 on the same grounds, even when the answer locally looks unambiguous.

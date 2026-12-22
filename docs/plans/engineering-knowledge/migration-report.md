@@ -46,3 +46,20 @@ During recovery we moved inactive scratch off tmpfs and limited
 subsequent workers separately. A concurrent process failure is under
 `issue@transcript@memory-during-transcript-discovery`. Neither the
 move nor the kernel's choice of victim establishes a single cause.
+
+## Plans and registers
+
+The [register trials and consolidation map](material/migration/registers.md)
+recover why a plan can be free to evolve while keeping one identity.
+The goal citation question is resolved. A goal cannot cite a plan.
+Plan items are narrower still. Only plan documents may cite them.
+The checker can ignore a configuration file beside a design map.
+See `issue@check@ignored-subject-settings`.
+
+A plan recognises material/ only at its root. Subject registers
+recognise it at any depth. I would keep the documented root location
+for plans unless a real project needs nested archives. A silent
+change could take an existing authored document out of checking.
+For an agreed design that anticipates a new file, I would keep
+planned paths in the undertaking and identify the intended behaviour
+in design. A file name often changes while that agreement holds.
