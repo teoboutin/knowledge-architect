@@ -96,6 +96,14 @@ discussion=$(git log -1 --format=%H --fixed-strings --grep='Archive the Foundati
 git show "$discussion:.knowledge-architect/history/foundations-and-assessment/README.md"
 ```
 
+The continuation at L106256–106566 covers Q1442–1447 on independent
+judgement, recording and transcript review.
+
+```sh
+judgement=$(git log -1 --format=%H --fixed-strings --grep='Archive the discussion of approval and independent judgement')
+git show "$judgement:.knowledge-architect/history/independent-judgement/README.md"
+```
+
 Each selection is deliberately absent from the next tree.
 
 ### After integration · what belongs beside a test?

@@ -156,7 +156,9 @@ judging proposals solely by the plot would miss the counting error.
 Which part did the owner require? In the export example, the owner
 required an investigation before changing the file. Even if they
 approved a way to display small readings, you could still find a
-better one.
+better one. If it would change what users understand from the plot,
+discuss the alternative with the owner before adopting it, even if
+the original design would work.
 
 When evidence undermines an agreed approach, check what depended
 on the mistaken premise. A correction may leave the choice sound.

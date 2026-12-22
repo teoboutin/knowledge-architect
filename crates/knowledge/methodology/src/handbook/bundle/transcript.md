@@ -18,6 +18,22 @@ exchanges where a question calls for them. Look for consequential actions
 the owner should have heard about or decided. Then check for valuable
 knowledge, discoveries or follow-up that went missing.
 
+%% See `design@methodology@check-the-account-the-owner-received`.
+### Did the record change who decides?
+
+What would a future contributor believe they needed the owner's
+permission to change? Compare that with what the owner actually
+reserved or required. Read a short approval with the question that
+prompted it. Even an exact quotation can make the agent's choice
+look like a lasting requirement.
+
+Check the other direction too. Could someone following the record
+treat an explicit requirement as a preference, or miss a condition
+the owner attached to agreement? Show what the exchange establishes,
+where the account differs and which choice that could change.
+
+### Report discrepancies
+
 Locate discrepancies on both sides. If you have only final replies,
 an explanation missing there may have reached the owner in a progress
 message. Say which part of the account you could check.

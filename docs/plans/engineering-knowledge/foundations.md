@@ -16,7 +16,9 @@ conditions handle that themselves. See `design@knowledge-architect@development-s
 The [Assessment review](audit.md) noted that the goal edit replaced
 the explicit clause about building on what the project learned.
 After comparing both readings, the owner agreed at Q1441 to make
-the benefit explicit without limiting it to a list of activities.
+the benefit explicit. The agent wanted to avoid limiting it to a list
+of activities. The owner added that using what the project has learned
+need not be tied to applying its methods at all.
 Someone assessing the existing project can draw on earlier learning
 just as someone designing a change can.
 
@@ -24,7 +26,7 @@ After Q1441 the owner read the complete goals and Foundations
 reference and approved both. See the [archived discussion](README.md#where-to-recover-the-discussion).
 The reports below cover the revision before repairs.
 
-## Independent judgement · Q1442–1444
+## Independent judgement · Q1442–1447
 
 After accepting the goals and reference, the owner asked whether
 approval could be mistaken for an order. The shared introduction
@@ -39,8 +41,19 @@ The owner recalled that preventing agents from turning approvals
 into permanent rulings was a central purpose of transcript review.
 The v0.12.0 transcript reviewer explicitly checked attribution.
 See `design@methodology@check-the-account-the-owner-received`.
-Revisit the practical directions in Recording and the transcript
-brief before integration.
+Q1445–1447 led to directions in Recording and the transcript brief.
+Compare what a later contributor would feel free to change against
+what the owner actually required, in both directions. The
+[continuation](README.md#where-to-recover-the-discussion) preserves
+the exchange.
+
+The [closing review](material/assessment/judgement.md) caught a
+qualification missing where the table explains approval. A better
+alternative discovered during implementation can still warrant
+owner participation even if the original proposal remains sound.
+We made this explicit in the shared table and the Design example.
+The review also prompted the attribution correction above and
+preserving the continuation.
 
 ## Agreed direction · Q1395–1396
 
