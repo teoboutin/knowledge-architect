@@ -5,7 +5,7 @@ kind: question
 
 The former development skill required exact recipes. We now favour
 explaining what the test distinguishes. See
-`design@methodology@testing-sensitivity`. A detector maintained for
+`design@methodology@reasoning-behind-tests`. A detector maintained for
 every project would assume a continuing supply of quoted edits.
 That premise has changed. Existing examples here could still mislead
 a contributor into copying the convention or trusting an obsolete result.

@@ -172,7 +172,7 @@ An author who illustrates light verification with a catalogue entry
 knows that only a label changed. A reader can infer that all catalogue
 edits deserve light verification. A detection limit in the same row
 can change the interpretation of measurements without changing the
-displayed catalogue at all. See `design@methodology@testing-sensitivity`.
+displayed catalogue at all. See `design@methodology@choosing-verification`.
 
 Varying the consequence while keeping the edit similar reveals what
 the example left implicit. Moving the reasoning to a different setting

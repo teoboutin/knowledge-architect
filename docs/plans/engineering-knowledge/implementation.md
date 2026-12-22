@@ -537,7 +537,7 @@ also sorting through changes to the handbook or custom registers.
 ## Sanitising code comments
 
 Reopen this with the owner after integrating the migration. Compare
-`design@methodology@testing-sensitivity`, the delivered Implementation
+`design@methodology@reasoning-behind-tests`, the delivered Implementation
 advice and the [smoke experiments](smoke-test.md#what-did-the-tests-distinguish).
 The existing suggestion to revise recipes as tests are touched is one
 approach. The owner has asked to discuss the scope of cleanup.

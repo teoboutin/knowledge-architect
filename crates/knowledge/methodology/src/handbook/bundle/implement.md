@@ -321,7 +321,7 @@ before removing the guard.
 
 ## Choose verification for a purpose
 
-%% See `design@methodology@testing-sensitivity`.
+%% See `design@methodology@choosing-verification`.
 ### What would a future edit put at risk?
 
 Start with a mistake that matters under the conditions the project
@@ -384,7 +384,7 @@ If you still doubt whether the test would notice a mistake inside
 the implementation, try introducing that mistake temporarily.
 This is **targeted mutation**.
 
-%% See `design@knowledge@experience-into-guidance`.
+%% See `design@methodology@reasoning-behind-tests`.
 If nearby tests describe exact mutations, ask what the next maintainer
 would need after a refactor. Explain any subtle reason the test exposes
 the fault. Keep a recipe when someone will need to repeat the experiment.

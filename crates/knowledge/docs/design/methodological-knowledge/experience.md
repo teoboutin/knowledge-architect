@@ -203,3 +203,27 @@ impression given by raw counts. Check for repeated accounts of the
 same event and different descriptions of the same instruction.
 Older observations may explain a mechanism even when its frequency
 under current conditions is unknown.
+
+## What changes when a tool makes an operation cheap? `subject:automation-and-judgement`
+
+An expensive experiment prompts a contributor to ask what the result
+would change. A method can appear to elicit that judgement even when
+the cost of complying does much of the work. Once a tool removes the
+cost, repeating the experiment can become easier than deciding which
+questions deserve it. Our experience with compulsory mutation testing
+suggests this explanation. See `design@methodology@choosing-verification`
+for the observations and their limits.
+
+### Which judgement still matters?
+
+Consider both ways a contributor might use the time saved. A tool that
+updates citations after a rename can leave more time to examine whether
+the surrounding arguments still hold. A successful rewrite can also
+suggest that the whole task is finished. This is a risk to consider
+when designing such a tool, rather than an observed outcome of a trial.
+
+Keep the mechanical saving. Identify which decision the operation
+serves, what its result establishes and what remains for a person or
+agent to judge. If changing the price of an action makes a requirement
+produce unhelpful work, revisit the requirement before adding more
+checks on how thoroughly the action was performed.
