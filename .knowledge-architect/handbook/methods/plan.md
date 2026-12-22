@@ -10,6 +10,7 @@ will use it and what they would otherwise have to guess.
 
 | Purpose | What the plan provides |
 | --- | --- |
+| Exploration | During an [assessment](../methods/assessment.md), a place to explain what you have learned and what to examine next while the outcome is still open. |
 | Communication | A shared picture of the proposal while participants can still change it. |
 | Continuity | A way to recover settled choices, outstanding questions and the reasons behind them. |
 | Coordination | Dependencies, responsibilities and opportunities for independent work. |

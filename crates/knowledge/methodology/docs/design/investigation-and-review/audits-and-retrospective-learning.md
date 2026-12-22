@@ -85,6 +85,21 @@ The main session considers their evidence and decides what to
 pursue with the owner. An assignment to discover opportunities
 does not transfer authority to choose a design.
 
+### Why keep working notes without requiring a report?
+
+An assessment can be expensive to resume even when nobody has proposed
+a change. A list of findings loses the leads ruled out and the reasons
+the inquiry changed direction. A working document can carry those
+forward under the same conditions as `design@methodology@plan-lifetime`.
+Requiring a separate report would duplicate a sufficient answer or
+issue for a small inquiry. An interruption can leave the question open
+even when the last few searches yielded nothing.
+
+Resuming that inquiry and taking a fresh look at the same concern
+serve different purposes. Earlier findings help trace a recurring
+cause. Showing them first can also steer every reader back to the
+same cases, hiding a weakness in the original question.
+
 ## Is an audit finding old problems or making new ones? `subject:convergence-count-scope`
 
 - `relies-on` `grounding@methodology@audit-findings`
