@@ -1,6 +1,6 @@
 //! Which limits on direct premises should travel with an explanation.
 //! Selection knows nothing of commands or text, so an answer can be tested
-//! apart from its wording. See `design@query@register-partitions`.
+//! apart from its wording. See `design@query@limits-of-direct-premises`.
 
 use crate::model::table::{
     spelled, DeclarationKind, DesignSubject, DesignTag, DirectReliance, Entities, EntryKey,

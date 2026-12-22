@@ -222,3 +222,25 @@ A repair can cover only half of one finding. A required disposition
 per finding would repeat the administrative cost. For Retrospective,
 consider where a contributor should send an observation if they have
 no retrospective planned. Neither proposal changes a responsibility here.
+
+## Query and the new validation boundary
+
+The [query study](material/migration/queries.md) led to separate
+routes for lookup, selection, audit, interfaces and upgrades.
+I removed the intervening general directory. The scope of a limit
+on a direct premise has its own explanation under
+`design@query@limits-of-direct-premises`. Both a reviewer and the
+maintainer of the selector need to find it.
+
+I treated `id` as exploration. It asks about the record's definitions
+and a caller can act on its answer. The common verdict would prevent
+a contributor looking for a new name after adding a citation to it.
+Choose the name first or finish the edit from the source files.
+The checker still has to support repair. The distinction between
+exploring a record and locating the declared homes of a project
+deserves a look when implementing the common verdict.
+
+The existing audit function has only test callers. Before building
+on it, decide during Audit whether ordinary partitions plus validation
+serve the need. An inventory's ability to locate everything says
+little about which subjects to assign together.

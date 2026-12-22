@@ -1,0 +1,70 @@
+# The boundary between reading and checking
+
+## Reading the record needs none of the checks `subject:query-depends-on-no-check`
+
+Someone adding a command here may find that the checker already computes
+part of the answer. Depending on it would work. Every program that only
+wants to look something up would then also build the project policies and
+the extension machinery, and a change to a policy could alter a lookup.
+
+### Decide where a new command belongs
+
+- `relies-on` `design@knowledge-architect@model-crate`
+
+Query gets the meaning of the record from the model. A command that
+reports whether the project follows a rule belongs in Check.
+`design@knowledge-architect@query-crate` explains what keeps the reading
+commands together.
+
+A query that seems to need a check may have found a fact that both tools
+should get from the model. Whether the record is fit for exploration is
+the example at hand. We have agreed that a function of the model should
+decide it, as `design@knowledge@validity-for-exploration` explains, so
+making lookups stricter gives no reason to depend on Check.
+
+### A test watches the boundary
+
+Cargo would accept the dependency and nothing would look wrong.
+`path@testing@tests/dependency_rules.rs` lists the crates that Query and
+the model build with, directly or through another crate, and fails if the
+checker is among them. Dependencies used only by tests are outside its
+scope, since they reach no user of the crate.
+
+## Commands need to know what the project's extensions declare `subject:a-function-takes-a-configured-manifest`
+
+A project can add its own checks as an **extension**. The extension may
+read a table of its own in the manifest and generate documents. A command
+that starts from the plain manifest reads those documents as if someone had
+written them. `klarch id` would refuse the project altogether because
+nobody has claimed the table.
+
+### The caller prepares the manifest
+
+Applying the extensions is the work of a function in Check, which this
+crate cannot call. Whoever calls a query does it first, with the extensions
+of the running program. Query then reads the same project as that program's
+checker.
+
+Three places do this today. They are the ordinary commands, the operations
+that hand part of a register to workers and the MCP server doing the same.
+A test follows an ordinary command over a project with an extension's table
+and finds that it is accepted.
+
+### A type could make the step impossible to forget
+
+- `relies-on` `design@knowledge-architect@facade-role-modules-per-kind-of-use`
+- `relies-on` `design@knowledge-architect@this-repository-s-consumer-interface`
+  Only this project's own callers are meant to use the crate.
+
+If queries accepted only a type returned by that function, a caller could
+not skip it. We left this open because `Manifest` is part of the interface
+offered to extension authors, and nobody had worked out how far the change
+would spread. The crate has no intended users outside this project, so the
+gain would be protection for our own callers.
+
+That protection has become more valuable. There was one caller to get
+right when we made the choice, and there are now three. Forgetting the step
+is also easy to miss, because most commands then answer normally. Weigh this
+again once the effect on `Manifest` is known. The measurements and the
+proposal are in
+`issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`.

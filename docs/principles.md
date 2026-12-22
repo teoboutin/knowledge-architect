@@ -138,8 +138,8 @@ correctly resolved citation can still disappear from a reverse lookup.
 **Declared applications**
 
 - A fresh clone should pass before anyone edits it `design@check@generated-text-compared-without-line-endings`
-- `anchors` lists every anchor of a project, computed as a run computes them, with the home of each register it carries but a plan's `design@query@anchors-listing-command`
-- `id` answers whether an id is free with every entity the table defines under it, of every kind and every anchor, and leaves to its reader which collision matters `design@query@id-lookup-command`
+- Is this name already taken? `design@query@id-lookup-command`
+- Where does each component keep its records? `design@query@anchors-listing-command`
 - `init` writes the project and a shared root introduction `design@create@init-command`
 
 ### Protect project work when a tool changes state `principle@protect-project-work`

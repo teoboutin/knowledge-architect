@@ -116,7 +116,7 @@ the whole argument while missing what an ordinary lookup leaves out.
 In the first grounding migration, the Transcript argument for reading
 local Codex events cited the comparison. A reader opening the argument
 could miss that it concerned one installation. Declaring reliance makes
-that qualification visible. See `design@query@register-partitions`
+that qualification visible. See `design@query@limits-of-direct-premises`
 for how the lookup and a worker assignment deliver it.
 
 A contributor may combine several kinds of review in one assignment.
