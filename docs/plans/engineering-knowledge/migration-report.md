@@ -112,3 +112,17 @@ model. A single run over several commits can build several models.
 The existing checked structure borrows the model and manifest and
 does not yet establish relational validity. Keep that distinction
 visible when deciding what to expose from Model.
+
+## What survived a change of meaning?
+
+Three issue accounts continued to use a count of intercepted errors
+as a reason to relocate instructions. The target citation still
+resolved after that rule had been reversed. The cases now separate
+old observations from the questions worth pursuing today. The shared
+reasoning is in `design@knowledge@interpreting-reports`. This is a
+useful example for the eventual audit discussion.
+
+The gap summary can repeat an ambiguous title. I kept the implemented
+output for now. See `issue@query@premise-limit-summary`. A source
+location could disambiguate a repeated heading without expanding
+every premise to its full outline.

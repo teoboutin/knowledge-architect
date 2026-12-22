@@ -3,17 +3,17 @@ kind: question
 ---
 # Which review brief defects remain possible with generated assignments?
 
-Compare past violations with generated assignment contracts and remaining free-form task text.
+When the dispatcher supplies locations automatically, copying errors in
+a hand-written path may disappear. A mistaken premise in the task text
+can still steer a reader away from the important case. Compare what
+a reviewer actually receives with the evidence they can inspect.
 
-The examples below concern the old installation. References in excerpts are paraphrased.
-For exact wording see this filename in the former agent-skills issue register before migration.
+The examples below concern the old installation. The counts explain
+why people looked into this question. They cannot establish that the
+problem persists or that moving the instruction would solve it.
+See `design@knowledge@interpreting-reports`.
 
-Compare the four historical reports below with current role selection
-and per-assignment instructions. Check whether a misleading factual
-premise in a brief could still hide a defect even though the worker
-can inspect the tree. The old counting rule has retired.
-
-## Context
+## Historical observations and hypotheses
 
 The instruction, among others of the section: "A brief must not assert what the tree contains." The
 section is delivered by the review skill, loaded before a review.
@@ -32,9 +32,7 @@ what their line says:
 - 2026-12-06-knowledge-architect-scout-units-klarch-workflow, v0.11.0-390-g65a3caa8: the copy of
   each slot's target directory into the briefs was corrupted; every reviewer caught it
 
-The other lines are older than that commit, and count for nothing under
-`design@knowledge-architect@received-caught-slips-tallied`; they are kept as the history of the
-slip.
+Other reports predate that change in delivery.
 
 The suspected mechanism, in one sentence: the briefs are written by hand, one per axis, from details
 the session copies into each, and the invariants are checked by the reviewer that receives a brief
@@ -42,18 +40,3 @@ rather than by the session that writes it.
 
 The observations come from the intake of 79 retrospective reports
 covering 2026-11-26 to 2026-12-07.
-
-## Why it matters
-
-A brief that misstates the tree or the reviewer's bounds costs every reviewer that receives it a
-round, and can mislead a review into a wrong verdict, against `goal@coherence-across-contributions`.
-Under the lapse rule of skill “knowledge-architect-agent-configuration / admission-standard”, a lapse
-that recurs at one point of delivery is repaired by moving where the instruction is delivered, and
-this recurrence is its evidence, which `goal@the-workflow-improves-through-real-use` asks to reach
-this repository.
-
-## Possible resolution
-
-The discussion decides whether the details a brief copies, such as a slot's path or the agent's
-allowed commands, are given by a command or a template rather than by hand, or rules that none is
-worth its cost; the decision is recorded and this entry closes.
