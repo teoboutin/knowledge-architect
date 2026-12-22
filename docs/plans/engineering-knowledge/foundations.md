@@ -35,6 +35,13 @@ this duty among its essential responsibilities. See
 `design@methodology@fork-choice-in-weak-form`. This exchange follows
 the archived selection through Q1441.
 
+The owner recalled that preventing agents from turning approvals
+into permanent rulings was a central purpose of transcript review.
+The v0.12.0 transcript reviewer explicitly checked attribution.
+See `design@methodology@check-the-account-the-owner-received`.
+Revisit the practical directions in Recording and the transcript
+brief before integration.
+
 ## Agreed direction · Q1395–1396
 
 On foundations-and-audit we agreed to teach owners and agents how
