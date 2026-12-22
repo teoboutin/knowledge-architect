@@ -24,6 +24,13 @@ limits are in `design@knowledge@validity-for-exploration`.
 passages describing what callers get meanwhile. Narrow or retire each
 as the behaviour changes.
 
+The existing third phase already rejects duplicate principles.
+Running it consistently would close that hole. It accepts a missing
+reliance target, so the common function needs additional validation.
+Check the extension configuration first. An extension can change the
+set of files represented by the model. See
+`issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`.
+
 ## Cases a per-register check can miss
 
 - Declare the same principle in two components. Include both in a
