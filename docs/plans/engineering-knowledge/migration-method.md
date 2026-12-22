@@ -1,11 +1,11 @@
 # How to recover the design of Knowledge and its four children
 
-## Proposal for agreement before independent work
+## Agreement at Q1370–1374
 
 The owner asked for a detailed account of the Claude smoke test first,
 then completion of the design record migration for Knowledge, Methodology,
 Model, Check and Query. Start a discussion report with the first work
-and update it throughout. This proposal awaits the owner's answers.
+and update it throughout. The owner approved this approach and delegated adjustments for good reason.
 Keep the parent plan alive. Do not integrate into main as part of this task.
 
 The [earlier working account](recording.md) distinguishes a completed
@@ -158,3 +158,14 @@ Record what helped recover knowledge and what misled us. Distinguish
 techniques worth teaching adopting projects from local conveniences.
 A mechanical pass or an accounted-for list of old subjects alone cannot
 establish that a future contributor can recover the reasoning.
+
+## Related work beyond the five design homes
+
+Follow apparently local procedures into the root design home, local
+instructions and other components. Distinguish a local need from a
+general lesson that an adopting project would also benefit from.
+Verify what actually reaches a contributor before removing repetition.
+If a local rule would become a new product obligation, leave that
+choice open. The owner authorised incorporating the reviewed gap
+branch, parallel investigators, targeted detours and a branch ready
+for integration or close to it with significant questions open.
