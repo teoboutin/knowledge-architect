@@ -78,12 +78,12 @@ and mark that passage with `tag:implementation-gap`. The mark states
 an accepted difference. It gives no priority or deadline and does not
 promise that anyone will do the work.
 
-We used to keep such a design in a plan until its implementation.
-Three branches had recorded unbuilt behaviour as though it existed,
-and review caught each one. Waiting has costs of its own. Reasons fade,
+Recording an agreement in the present tense can mislead readers into
+relying on a guarantee the software cannot yet fulfil. Keeping it
+only in a plan until implementation has costs too. Reasons fade,
 an abandoned plan takes findings with it, and a contributor elsewhere
 has no reason to open the plan. Marking only the exceptions answers
-the first concern without the others. The remaining risk is a mark
+the first concern while keeping the reasoning discoverable. The remaining risk is a mark
 someone forgets to add or to remove, which no check can detect.
 
 ### A gap differs from a defect
@@ -146,6 +146,21 @@ whether the cost is still justified. A new capability can start with
 an opportunity. Inventing a past failure to explain it gives the reader
 a false premise.
 
+### Why revise the explanation instead of keeping every decision current?
+
+A frozen decision preserves what people knew when they chose. That
+matters when investigating an earlier release. For someone designing
+a replacement today, a sequence of superseded decisions creates a
+different task. They have to reconstruct which objections still apply
+and whether a later choice answered them. The owner expects the volume
+agents can produce to make that reconstruction particularly costly.
+
+Keep earlier states in version history. Carry forward the problems,
+constraints and rejected alternatives that still inform today's choice.
+A commit message can explain how to interpret one transition. A reader
+who needs the reason to work on the present design should be able to
+find it without identifying that commit.
+
 ### Recover the problem before retiring its solution
 
 A successful solution can hide the difficulty that made it necessary.
@@ -176,6 +191,12 @@ a reference from the first document that newcomer encounters. What
 would tell them how to read it there?
 
 ### How much belongs in one subject?
+
+A record that grows with the number of questions the project handles
+can remain useful. One that grows with every occasion someone answered
+the same question makes the current answer harder to find. Look first
+at what a reader would have to search through, reconcile and maintain
+before imposing a limit on the size of an explanation.
 
 Independent arguments can explain different sides of one tradeoff.
 The owner observed that splitting on each change of argument encouraged
@@ -366,8 +387,19 @@ lets a future contributor challenge it before applying it elsewhere.
 Start with the subject shape for explanations. A team developing
 interpretations of a specification may want to organise them by topic
 and find designs citing a particular reading. A citation alone leaves
-open whether a design depends on it. Custom subjects currently support
-neither declared reliance on them nor the warning tag.
+open whether a design depends on it.
+
+### Custom subjects cannot yet carry warnings or serve as declared premises `tag:implementation-gap`
+
+A design relying on a particular interpretation should be discoverable
+from that reading. A warning about what would invalidate the reading
+should travel with it. For now explain the dependence and warning in
+prose and use an ordinary citation. Readers scanning the grounding
+and custom inventories see subject titles alone. To spot a qualification
+in an internal heading, open the subject. The intended outline and
+declaration support are in `issue@knowledge@custom-subject-registers`.
+
+### What an existing schema protects
 
 Before changing an existing register, identify what the current shape protects. For
 example, Thaum's file register checks a common status vocabulary and

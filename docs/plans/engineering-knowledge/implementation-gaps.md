@@ -129,7 +129,7 @@ These choices were left to the implementer. Challenge them in review.
 
 | Choice | Reason |
 | --- | --- |
-| A refused heading keeps its sound declarations among the recognised definitions. | One heading with two markers would otherwise make every citation of its principle look broken. |
+| A refused heading keeps its sound declarations among the recognised definitions. | Preserve the identity and source for diagnostics even when the heading is invalid. The checker can stop before it examines citations. |
 | An outline includes the headings around each match. | A gap inside a principle limits the principle. The same title beside it may not. |
 | No match exits with 1. | `issues` and `tripwires` already answer an empty listing this way. |
 | A selected register needing repair stops the whole selection. | A shorter list would look complete. Partitions already refuse this. |
@@ -149,13 +149,13 @@ existing operations before marking anything.
 | Damage | `show` and partitions | `id` | `show --tag` |
 | --- | --- | --- | --- |
 | An unreadable issue holding a citation | Answer. `show` lost one reference without notice. | Refuses | Answers |
-| A broken design register in another component | Answer | Refuses | Refuses only when the scope includes it |
+| A broken design register in another component | Subject lookup answers with notice. Principle lookup and the principles collection refuse. A partition outside the damage can answer. | Refuses | Refuses only when the scope includes it |
 | Reliance on a missing subject | Answer. The bodies name the premise as unavailable. | Answers | Answers |
 
 The gap is marked inside `principle@validate-before-exploration` and in
-the five query subjects whose behaviour falls short. The work remains in
+five query subjects examined in this trial. The trial was not exhaustive. The work remains in
 `issue@knowledge@validate-record-for-exploration`.
 
-No fresh reader has tried the new guidance. The recording method
+The [instruction review](material/migration/gaprecord.md) subsequently examined the guidance. The recording method
 grew past the size at which the authoring method suggests looking for
 a split. We kept the gap guidance with the design account it qualifies.

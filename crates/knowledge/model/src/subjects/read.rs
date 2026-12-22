@@ -571,8 +571,8 @@ fn design_heading(
 
 impl Validation<'_> {
     /// Report an unsound marker. Define a sound declaration even when it
-    /// competes with another marker, so that repairing one heading does not
-    /// first show up as a dangling citation everywhere it is used.
+    /// competes with another marker. Retain the identity and source for
+    /// diagnostics even when validation stops before checking citations.
     fn design_marker(
         &mut self,
         site: &Site,

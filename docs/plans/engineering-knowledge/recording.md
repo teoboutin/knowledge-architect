@@ -693,7 +693,7 @@ Its tree matches the merged revision “Prepare a single contribution
 and retain the integration findings”. Their transcript line numbers
 refer to the original session.
 
-#### Can an agreed design precede implementation? Open after Q1331
+#### Can an agreed design precede implementation? Settled after Q1331
 
 The owner suggested marking a subject or an internal section whose
 content the code does not yet implement. A contributor could preserve
@@ -707,7 +707,7 @@ an agreed replacement. Can a reader tell what to rely on today when
 entering via a citation, generated principle, premise or assignment?
 What happens when only part ships or the direction is abandoned?
 Distinguish a proposal still under discussion from an agreed direction.
-Keep the existing recording guidance until we settle this.
+See [implementation gaps](implementation-gaps.md) for the agreement and delivery.
 
 The [transcript investigation](material/recording/recovery/current-vs-agreed-design.md)
 and [historical cases](material/recording/recovery/design-before-implementation.md)
@@ -724,8 +724,7 @@ Moving the qualification inside the principle made it visible in all three readi
 A reviewer then found that a passing check could still leave a user
 confident in an empty answer. In the trial, a test outside the walk
 cited a subject reported as having no references. The extracted text
-now also explains the limits of coverage. This is a trial with the
-current model. No new status syntax is settled.
+now also explains the limits of coverage. This trial preceded the choice of a dedicated heading mark.
 
 #### Trial after integration · questions for discussion
 
