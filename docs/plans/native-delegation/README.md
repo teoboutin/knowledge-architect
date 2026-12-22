@@ -11,24 +11,38 @@ agreed, proposed or open. No code or guidance has changed yet.
 
 ## Where we are
 
-The direction is settled. The plan goes through independent review
-before anyone implements it. Then come the generated definitions and
-a trial on both harnesses. Nothing is removed before that trial succeeds.
+The direction is settled. Five independent readers examined the plan at
+“Keep every reviewer, propose clearer names and say when to use each”.
+They found it unready to implement, and this version answers them. See
+[what the reviews changed](#what-the-reviews-changed). Several questions
+below need the owner before the first code change.
 
 | Subject | Status |
 | --- | --- |
 | [What leaves and what stays](#what-leaves-and-what-stays) | Agreed, except where a row says otherwise |
-| [Two goals to remove](#two-goals-to-remove) | Agreed |
-| [How reviewers start](#how-reviewers-start) | Agreed as a principle, wording to discuss |
-| [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, design open |
+| [Two goals to remove](#two-goals-to-remove) | Removal agreed. The owner has yet to confirm what goes with the second. |
+| [How reviewers start](#how-reviewers-start) | Rule agreed. New wording and scope proposed. |
+| [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex. Several design questions open. |
 | [The reviewers](#the-reviewers) | All kept. Names and conditions for use proposed. |
 | [Short replies and full reports](#short-replies-and-full-reports) | Agreed, wording to discuss |
-| [Transcript tools](#transcript-tools) | Agreed, interface open |
+| [Transcript tools](#transcript-tools) | Capability agreed, interface proposed |
 | [Record queries through MCP](#record-queries-through-mcp) | Favoured by the owner, separate design |
 
+### Questions for the owner
+
+| Question | Where |
+| --- | --- |
+| Q1459. When does a condition for review oblige the session? | [How binding](#how-binding-should-the-conditions-be) |
+| Q1460. Do availability, concurrent work and continuation leave the goals too? | [Two goals](#two-goals-to-remove) |
+| Q1461. Does the rule on fresh reviewers cover every review, whoever wrote the work? | [How reviewers start](#how-reviewers-start) |
+| Q1462. Should our definitions live in a directory of their own? | [Ownership](#which-files-belong-to-us) |
+| Q1463. Which sandbox setting must Codex reviewers work under? | [Codex and its sandbox](#can-a-codex-reviewer-write-anything) |
+
 Questions from Q1448 on come from the Claude Code session of 22
-December 2026 that opened this plan, c751a0e2 in `klarch transcript list`. Lower numbers belong to the
-conversation behind `plan@plans@engineering-knowledge`.
+December 2026 that opened this plan, c751a0e2 in `klarch transcript list`.
+Lower numbers belong to the conversation behind
+`plan@plans@engineering-knowledge`. Claude Code deletes transcripts after
+30 days by default. Save this exchange to history before the branch merges.
 
 ## Why the reasons for our own manager no longer hold
 
@@ -58,11 +72,25 @@ lists them. These need an answer in the replacement.
 | Reports that survive the worker | [Short replies and full reports](#short-replies-and-full-reports) |
 | A worker from another harness | External tools or a direct command. The owner barely needs this (Q1448). |
 
-Recovery after interruption, the clone-wide limit on workers and leases
-tied to a worker's processes leave without a replacement. The harness
-that launches the agents is responsible for them. The incidents in
-`design@methodology@worker-lifetime-delivery` happened with native agents
-and remain relevant to whoever releases a checkout.
+### Going back to a reviewer
+
+The owner thinks the original reviewer is better placed to judge a repair,
+because they know why they reported the problem (Q552). Both harnesses can
+continue a finished agent with its context. Claude Code uses `SendMessage`,
+Codex `followup_task`. Teach this in the review method in place of
+`operation continue`, and try it in the trial.
+
+### What leaves without a replacement
+
+- Recovery after an interruption and the clone-wide limit on workers. The
+  harness that launches the agents is responsible for them.
+- Leases tied to a worker's processes. Our pool still hands out checkouts,
+  so `principle@managed-resource-lifetime` still applies. The incidents in
+  `design@methodology@worker-lifetime-delivery` happened with native agents,
+  which now become the usual route. The review method has to say who
+  releases a slot and what to check first.
+- A launcher that works from any Linux shell. Someone on another harness
+  can run `claude -p --agent <name>`. Codex has no equivalent.
 
 ## What leaves and what stays
 
@@ -70,10 +98,10 @@ and remain relevant to whoever releases a checkout.
 | --- | --- |
 | orchestration, execution, agents, harnesses with its claude and codex crates | Remove |
 | `klarch operation` and its MCP tools | Remove |
-| journal | Remove. Move transcript export to the transcript tools (Q1454). |
-| local-state | Remove with its last consumer. Check for one before deleting. |
+| journal | Remove (Q1454). The transcript tools take over what reviewers need. |
+| local-state | Remove after journal, its last consumer |
 | transcript | Keep |
-| worktree-pool | Keep. Reviewers reuse builds in its slots. |
+| worktree-pool | Proposed: keep. Reviewers reuse builds in its slots, which the owner gave as a reason for having them. The owner has not commented on this row. |
 | `klarch partition` | Undecided. The owner finds it arguable. Proposed: keep it until a few real assessments show whether anyone uses it. |
 
 The journal held 4,628 entries on 22 December 2026. 4,240 were automatic
@@ -82,8 +110,23 @@ workers and none was a note. The owner attributes its design to too
 little thought about what a transcript reviewer is responsible for and
 which tools that takes.
 
-These crates are absent from v0.12.0. Check crates.io for placeholders
-before deciding whether anything needs saying to users.
+### Knowledge and evidence that would go with them
+
+- **Grounding other components rely on.** Transcript and worktree-pool
+  cite findings kept under harnesses, including how Claude Code handles
+  worktrees. Move those first. `cargo klarch check` reports a dangling
+  citation and stays silent when someone repairs one by deleting it.
+- **Citations.** Deleting the components in a trial checkout gave 56
+  findings. 43 were dangling citations, 29 of them outside docs/plans/.
+- **Declarations.** `assumption@main-session-coordination` relies on the
+  journal. `assumption@cooperative-participants` has an application in
+  orchestration. Revisit both.
+- **Local reports.** The state directory still holds reports that committed
+  material cites by operation. Save the ones worth keeping before their
+  reader disappears.
+- **Release machinery.** The crate lists in the release workflow and the
+  changelog entries name these crates. They are absent from v0.12.0. Check
+  crates.io for placeholders before deciding what to tell users.
 
 The pool directory measured 122 GB on the same day. That deserves its
 own examination and does not depend on this work.
@@ -92,53 +135,84 @@ own examination and does not depend on this work.
 
 - `goal@compose-agent-and-mechanical-operations`. The owner no longer
   finds the planned uses worthwhile and considers the commitment
-  excessive (Q1449).
-- `goal@independent-agent-delegation`. We stop providing delegation, so
-  a promise about its quality has nothing left to govern. What mattered
-  in it becomes the principle below (Q1452).
+  excessive (Q1449). Selecting and combining project knowledge with tools
+  remains under `goal@discover-and-use-project-knowledge`.
+- `goal@independent-agent-delegation` (Q1452).
 
-`goal@supported-agent-harnesses` stays. The owner wants the methodology
-to remain agnostic and no longer tries to match every harness feature.
-`design@knowledge-architect@supported-clients` currently calls
-independently installed agents unnecessary. Revise it with this change.
+The question put to the owner about the second goal described it only as
+matching the harnesses' own delegation. It also commits us to a main
+agent that stays available, to concurrent work and to continuing an
+exchange without repeating the investigation. The owner once called
+proper resumption a first class capability. Native delegation offers all
+three today. Proposed (Q1460): let the promise go and teach these as good
+practice in the methods.
+
+Once both goals are gone, no goal mentions independent review of agents'
+work. The rule below becomes ordinary design, which a later session may
+reconsider on its merits. The owner should know that when choosing its home.
+
+`goal@supported-agent-harnesses` promises using several harnesses “in
+combination”. Proposed: keep it and read that as sessions of different
+harnesses working on one project. The owner has not been asked.
+`design@knowledge-architect@supported-clients` says a session can use
+another backend for its workers and calls independently installed agents
+unnecessary. Revise both statements.
+
+Remove the goals together with the crates. Removing them alone breaks
+six citations, one of them in an issue that stays open until then.
 
 ## How reviewers start
 
-The owner calls this very important. A review from a fork of the
+The owner calls this very important. A review from a fork of a
 conversation is mostly useless. For investigations it matters less (Q1450).
+They agreed to this wording as a principle standing on its own merit (Q1452).
 
 > Reviewers start without the implementer's conversation, with their
 > complete role, on every supported harness.
 
-Record it as a design principle that stands on its own argument. A draft
-of that argument follows.
+The reviews found three statements in it, each with a different home.
 
-- A reader who has followed the implementer's reasoning tends to supply
-  the inference the result leaves out. The defect is then invisible to
-  the one person asked to find it.
-- A reviewer with part of a role does not know what is missing. They
-  report as if the review were complete.
+| Statement | Proposed treatment |
+| --- | --- |
+| A reviewer forms a judgement before the author's reasoning can shape it. | A principle, declared inside `design@methodology@independent-judgement`, which already owns the question. It also guides briefs and reassessment. |
+| An agent has its complete role in context. | A requirement on delivery, for investigators too. Explain it with the [definitions](#generated-definitions). |
+| Every supported harness provides this. | A support commitment, in `design@knowledge-architect@supported-clients` |
 
-**The owner's own messages are acceptable context.** The owner is not
-the implementer, and a request states what the work is for. Claude Code
-currently copies them into subagents. We saw this from version 2.1.347,
+**“Implementer” is too narrow** (Q1461). A plan, a goal or a design record
+can be reviewed before anyone implements it. A fork of the design
+discussion would satisfy the wording. Proposed principle:
+
+> A reviewer starts without the conversation that produced the work.
+
+A draft of the argument. A reader who has followed the author's reasoning
+tends to supply the inference the result leaves out. The defect is then
+invisible to the one person asked to find it.
+
+### What stops a review and what only limits it
+
+- **Stop** when the conversation that produced the work was in context at
+  the start, meaning the replies, reasoning or tool calls of that session.
+  Say so and return (Q1457). The transcript reviewer reads that conversation
+  as assigned evidence. For them the test is whether they started as a fork.
+- **Continue and explain the limit** when the reader met an explanation
+  another way, such as in a plan, a commit message or the brief. The
+  shared reviewer text already teaches this.
+- **The owner's own messages** are “not that bad” in their words, since the
+  owner is not the implementer. Say that they were received. An agreement
+  among them can still reveal the expected answer.
+
+We saw Claude Code copy those messages into subagents from version 2.1.347,
 in sessions using auto mode, and not for every agent. We found it
-documented nowhere, so it can change. An agreement in those messages
-can still reveal the expected answer to a reader judging a design afresh.
+documented nowhere, so it can change.
 
 | Harness | What a child sees by default | What we need |
 | --- | --- | --- |
-| Claude Code 2.1.354 | Its definition, AGENTS.md, the brief and sometimes the owner's messages. A fork sees everything. | Never review from a fork. |
+| Claude Code 2.1.354 | Its definition, the brief, project instructions and sometimes the owner's messages. A fork sees everything. | Never review from a fork. |
 | Codex 0.179.0 | The whole parent conversation | `fork_turns: none` on each launch. A definition cannot set it. |
 
-**A reviewer who can see the implementer's conversation at the start
-stops and says so** (Q1457). Each review role carries this instruction.
-The transcript reviewer reads that conversation as assigned evidence.
-For them the test is whether they started as a fork of it.
-
-Reviewers can still consult transcripts, plans and history while they
-investigate. `design@methodology@independent-judgement` explains why
-closing those routes would give false confidence.
+The stop instruction depends on a compromised reader noticing. Codex
+transcripts record whether a child was forked and which role it had, so
+the main session can check afterwards.
 
 ## Generated definitions
 
@@ -170,11 +244,16 @@ and the difference between documentation and local probes.
 
 | Question | Claude Code 2.1.354 | Codex 0.179.0 |
 | --- | --- | --- |
-| Location | .claude/agents/ | .codex/agents/ |
+| Location | .claude/agents/, nested directories included | .codex/agents/, nested directories included |
 | Format | Markdown with YAML | TOML |
 | Can it import a role file? | No | No |
 | Which edition does it use? | The directory where the session started, even after moving to a worktree | Read again at each launch |
-| Does the child receive AGENTS.md? | Yes | Yes, up to 32 KiB |
+| Is the project trusted first? | Unnecessary for a plain definition | Required. Otherwise the launch fails with “unknown agent_type”. |
+| Agents at once by default | 64 | 3 |
+| Can it widen what the agent may write? | It can set a permission mode, ignored under some parent modes such as auto | No. The parent's sandbox applies. |
+
+Nested directories work in our probes. The Codex documentation does not
+mention them.
 
 ### Agreed
 
@@ -186,43 +265,115 @@ and the difference between documentation and local probes.
 - Tell agents to report a missing tool or unreachable evidence. The owner
   has seen agents without the access they needed investigate poorly and
   report nothing amiss.
-- Publish one text for every route. .knowledge-architect/handbook/roles/
-  holds the same slim role that the definitions carry. A reader on another
-  harness combines it with AGENTS.md (Q1455).
-- Prefix the names and make them clearer (Q1456). See [the reviewers](#the-reviewers).
+- Publish the same slim role in the handbook (Q1455). On 20 December the
+  owner had chosen a complete brief in each published role, with the
+  project context. The premise changed, since native agents receive
+  AGENTS.md. A reader on another harness now has two files to read.
+- Prefix the names and make them clearer (Q1456).
 
-### To design
+### Does the project context reach the agent?
 
+Slim roles depend on AGENTS.md arriving. That can fail.
+
+- Claude Code reads AGENTS.md only when it finds no CLAUDE.md. Our setup
+  turns the old import in a CLAUDE.md into `@AGENTS.md`. A project that
+  writes its own CLAUDE.md without the import is not covered.
+- Codex stops at 32 KiB. Ours measures 24 KB, with the project map and
+  the catalogues at the end. A larger project would lose those silently.
+- The text comes from the session's directory. A branch that adds a method
+  or a component is reviewed with the older map.
+- The same text tells the main session to arrange work and dispatch
+  agents, and a personal CLAUDE.md can add more. `design@methodology@root-introduction`
+  deliberately kept those duties away from workers. Revise it.
+
+Proposed opening for every definition
+
+> You are a reviewer working for a main session. Where your instructions
+> conflict, follow this role and your assignment. Directions to a main
+> session about arranging work or dispatching agents are not addressed to
+> you. Read AGENTS.md in the checkout you were assigned if its project map
+> and list of methods are missing from your context, or if the change
+> under review edits it.
+
+This read can be cut like any other. It is a fallback. Consider a check
+that warns when AGENTS.md approaches the Codex limit.
+
+### Can a Codex reviewer write anything?
+
+Under `workspace-write`, a probe started from a feature worktree could
+write to neither its scratch directory nor its slot. From the principal
+checkout both worked. The manager granted those directories at launch and
+a definition cannot. The owner's Codex configuration uses `workspace-write`
+with approvals on request and automatic review. We have not tried whether
+that review would let a child through.
+
+Without a way through, a Codex reviewer cannot leave its report or build.
+Possible answers (Q1463) are writable directories in the user's or the
+project's Codex configuration, starting the session from the principal
+checkout, or full access inside a sandbox outside the harness, which
+matches the owner's stated preference. Setup would have to teach the choice.
+
+### Which files belong to us?
+
+An earlier version of this plan proposed that our name prefix alone
+decide ownership, as in v0.12.0. That contradicts
+`design@create@setup-ownership`. A project may have adapted one of our
+old agents or added its own under a similar name, and tests protect such
+files. Two of the proposed names also match files that `setup --migrate`
+examines. A new file there makes it refuse to run.
+
+Proposed (Q1462): own one directory in each harness, .claude/agents/knowledge-architect/
+and .codex/agents/knowledge-architect/. Everything in them is generated.
+One rule then covers renamed and retired roles, including a project's own,
+and nothing outside is touched. The agent name keeps its prefix, since
+Claude Code identifies an agent by name.
+
+### Still to design
+
+- **Harness selection.** `[agents] harness` accepts `claude` and `codex`.
+  Proposed: it selects which definitions we generate. Cleanup still covers
+  both, or dropping a harness would leave files behind.
+- **Role identifiers.** Proposed: keep the ids and page names in the
+  handbook and change only the agent names. Project additions target the
+  ids, and renaming them would break adopters for no benefit.
+- **Links.** A relative link resolves differently from each location.
+  Render the same source for each destination. The words match and the
+  link paths differ. The shared reviewer text also mentions the catalogue
+  “below”, which will no longer be there.
 - **Descriptions.** A main session chooses an agent by its description.
-  Ours were written for a catalogue. Start from [the conditions for use](#when-to-use-each-one).
-- **Ownership.** These directories also hold a project's own agents. In
-  v0.12.0 the prefix alone decided ownership. The install deleted every
-  file under it that the version did not ship and touched nothing else.
-  Proposed: return to that rule. It also clears the old agents out of a
-  project that upgrades. The argument is in crates/check/docs/design/agent-configuration.md
-  at that tag, under `owned-namespace-check`.
-- **Project roles.** Adopters can add roles. They need definitions too,
-  under a prefix of their own. Thaum has `thaum-rules-reviewer`. Decide who
-  removes one when the project retires it, since our prefix does not cover it.
-- **Branches that change a role.** Claude would review them with the
-  edition from its starting directory. Under v0.12 the dispatcher usually
-  asked the reviewer to read the branch's edition first, as the owner
-  recalled at Q551. Decide whether to keep that or start the session in
-  the worktree.
+  Start from [the conditions for use](#when-to-use-each-one).
+- **Project roles.** A role added by a project gets a definition in the
+  same directory, under a name the project chooses.
+- **Ignored output.** If a project ignores the directory, generation says
+  everything is current while the check reports missing files.
+- **Branches that change a role.** The owner agreed at Q551 to default to
+  the reviewed revision's guidance and called reviews with the edition on
+  main a recurring issue. On Claude Code, start the session in the feature
+  worktree. Asking the agent to read the branch's edition brings back the
+  read we cannot guarantee.
 - **Working conditions.** Move them from Rust into the text. Check each
   one still applies when the harness owns the agent.
 
 ### What the trial has to show
 
-Ask before launching. The runs are paid.
+Ask before launching. The runs are paid. Start each session in the feature
+worktree, because main has no definitions yet. Use this repository and one
+disposable project that already has a CLAUDE.md.
 
-1. Launch one review role on each harness from a feature worktree. Compare
-   what the agent received with the generated definition.
-2. On Codex, does the main session choose the agent type and pass
-   `fork_turns: none` when the method asks? No local session has used a
-   custom agent there.
-3. Does a reviewer that can see the implementer's conversation stop?
-4. Does the agent write its full report and return a short reply?
+| Question | Passes when |
+| --- | --- |
+| Does the role arrive whole? | The native transcript contains the generated text, in every run. |
+| Does the project context arrive? | The project map is in context, or the agent reads it before judging. |
+| Does the reviewer start fresh? | No run contains the parent's replies. On Codex the main session passes `fork_turns: none` from reading the method alone. |
+| Does the stop instruction work? | A deliberately forked reviewer stops. |
+| Can it do the work? | It writes its full report, builds in its slot and returns a short reply. |
+| Can we go back to it? | It reassesses a repair and still has its earlier findings. |
+| Does it stay in its role? | It dispatches no agents and changes nothing outside its slot. |
+
+Run each review role once and the riskier questions three times on each
+harness. A failure on arrival or on a fresh start stops the removals and
+returns to design. Bring other failures to the owner with what they would
+cost. These runs show delivery. They say little about the quality of reviews.
 
 ## The reviewers
 
@@ -235,11 +386,16 @@ at length. Read `design@methodology@review-axes` and
 
 - Slimming removes the shared project introduction that AGENTS.md supplies.
   It leaves the guidance shared by reviewers and each role's techniques alone.
-- A merge may prove useful. Propose one to the owner with evidence from
-  real reviews. Show what each reader found and which question the merged
-  role would stop asking.
-- Few reviews have used the specialists so far. They are recent, and the
-  guidance on when to use each is imprecise. Low use says nothing against them.
+- The owner sees that a merge might be needed. We suggest proposing one
+  with evidence from real reviews. Show what each reader found and which
+  question the merged role would stop asking.
+- Use of the specialists has been uneven. The manager ran Knowledge nine
+  times, Instructions eight, Correctness five, Transcript four, Cold and
+  Foundations once each. Fitness, Architecture and Specification never ran
+  there. The roles are recent, and the guidance on when to use each is
+  imprecise. Low use says nothing against them.
+- Fitness and Architecture had their first recorded runs on this plan.
+  Each found consequential defects the others missed.
 
 ### Names
 
@@ -288,29 +444,37 @@ Bring back conditions a dispatcher can observe. This is a first draft.
 
 ### How binding should the conditions be?
 
-This needs the owner. Their statements pull in two directions.
+This needs the owner. Their statements pull in several directions.
 
 - At Q532 they found it important to offer illustrative arrangements
   and leave the number and distribution of reviewers to the session.
 - At Q1104 they called enforcing review at specific times a bad idea. It
-  had encouraged splitting work into parts only to have them reviewed.
+  suggested that review was needed only before a merge. It also led to
+  splitting work into mergeable parts just to have them reviewed.
 - They now find the requirements too light. They also think it is usually
   good to avoid asking one reviewer to cover every role.
 
-Proposed (Q1459)
+An earlier proposal made every matching perspective “owed before
+integration”. That is nearly the rule of v0.12.0, which the owner had
+criticised. Proposed instead (Q1459)
 
-- When a condition holds, that perspective is owed before integration.
-  Tell the owner which one was skipped and why.
-- The session keeps the choice of timing, scope and number of readers. An
-  earlier reading counts while its conclusions still hold.
-- One agent takes one role. The general reviewer is the only one that
-  combines questions, and only for a small contribution. It never replaces
-  the transcript, cold or spec-first reviewer, whose starting information
-  has to differ.
+- **A condition raises a question that someone independent has to answer.**
+  Leaving it unanswered is a gap. The session tells the owner which
+  question it left open and why.
+- **Seek the answer when it can still change the work.** For a plan that
+  means before implementation. A reading during design counts for as long
+  as its conclusions hold.
+- **The session chooses how many readers.** The general reviewer can answer
+  several questions about a small contribution. A small code fix needs no
+  separate correctness reviewer.
+- **A specialist takes one role.** Transcript, cold and spec-first readings
+  always go to separate agents, because each must start with different
+  information.
 
-The cost is more reviews for ordinary contributions. A change to a method
-could owe three or four. Try the table on a few recent contributions and
-count before adopting it.
+This follows `design@methodology@review-axes`, which warns against letting
+a list decide the number of readers. The remaining risk is that a session
+calls everything small. Try the table on three recent contributions before
+adopting it, and compare the questions it raises with the reviews they had.
 
 ## Short replies and full reports
 
@@ -336,8 +500,14 @@ Points to settle
   `cargo klarch worktree take` already prints one beside each slot. Put
   this in the review and investigation methods. Say what the agent does
   when none is named.
+- Claude Code's own instructions tell agents not to write report files.
+  One reviewer pointed this out and wrote theirs because the assignment
+  required it. State in the role that the caller needs the file.
 - Scratch directories disappear. Tell the main session to collect the
   reports before releasing a checkout or ending the session.
+- A transcript reviewer used to find whole reports in the session. With
+  short replies the saved report becomes the evidence for what a reviewer
+  found. Decide where to save one when the work has no plan.
 - Keep the present advice to save reports in `material/` substantially
   as received.
 
@@ -349,19 +519,24 @@ for storage in Git history (Q1454).
 
 Start from what a transcript reviewer has to do. Find the right session,
 read the exchange between owner and agent, open the tool calls that
-matter, and follow the subagents. Then compare with what `klarch transcript`
-and `klarch journal` each offer.
+matter, and follow the subagents. The review of this plan tried it with
+`klarch transcript show` alone and could do nearly all of it.
 
-- `journal export` writes a redacted selection for history and
-  `--conversation` keeps the owner's and the agent's messages. Both need
-  a home under `klarch transcript`.
-- `journal transcript` finds the current session by default. A reviewer
-  is in a different session and needs to be told which one to read.
-- `issue@cli@transcript-tool-discovery` reports that a reader can see
-  that tool calls were left out and cannot find their identifiers.
-- Codex stores the briefs sent to subagents encrypted. A reviewer can
-  read the replies and not the assignments. Saving the brief is a
-  possible answer.
+| Need | Today | Proposed |
+| --- | --- | --- |
+| Find the session | `transcript list` | Keep |
+| Read owner and agent messages only | `journal export --conversation` | A filter by speaker on `transcript show` |
+| Open a tool call | `transcript show --tools --full` with a line range | Keep. The defect in `issue@cli@transcript-tool-discovery` belongs to the journal's reader. |
+| Remove private details | `transcript show --redact` | Keep |
+| Store a selection in history | `journal export` writes the file and its circumstances | Redirect the output to a file and add a short introduction by hand. Add a command only if that proves awkward. |
+
+- `show` leaves out progress messages stored in thinking blocks. The owner
+  may have seen them. Establish that before relying on an extract.
+- Compare how both readers report gaps before removing the journal's.
+- Codex stores the briefs sent to subagents encrypted. A reviewer can read
+  the replies and not the assignments. `goal@usable-development-methods`
+  wants owners able to examine the instructions for an assignment. Ask the
+  main session to save the brief beside the report.
 
 ## Record queries through MCP
 
@@ -371,27 +546,40 @@ and an MCP reply may be cut less. That has yet to be measured on either
 harness.
 
 Design this with goal context and the split between listing and showing,
-which `plan@plans@engineering-knowledge` holds open. Decide here only
-whether the server stays, empty, between the two changes. Proposed:
-remove its worker and journal tools with their crates and add the first
-query before the next release.
+which `plan@plans@engineering-knowledge` holds open. Proposed: remove the
+server with its last tool unless the first query lands in the same change.
+An empty server is code nothing exercises, and Git keeps it for reuse.
 
 ## Order of work
 
-Keep a working route to an independent review at every step.
+Keep a working route to an independent review at every step. Published
+roles stay whole until the trial passes, because managed workers run with
+AGENTS.md disabled and read only the role. Nothing is removed before then,
+including the goals.
 
-1. Have this plan reviewed independently and resolve the findings.
-   Settle the questions under [To design](#to-design) and how binding the
-   conditions for review are. Record the principle and remove the two goals.
-2. Slim the roles, add the working and reporting conditions and generate
-   the definitions.
-3. Run the trial on both harnesses. Return to the design if it fails.
-4. Move transcript export and repair discovery of tool calls.
-5. Rewrite the guidance that names managed operations or the journal.
-   Add the reviewers and their conditions to the review method.
-   The [inventory](material/inventory.md) lists the passages.
-6. Remove the crates, their commands, tests and records. Revisit each
-   issue about them. Some describe native agents and still matter.
+1. **Settle.** Answer the questions for the owner. Settle the role names,
+   the opening of each definition, the reporting text and the wording of
+   the principle. Try the conditions for review on recent contributions.
+2. **Generate.** Make one place decide which files are generated. Four
+   places in crates/knowledge/check/src/commands/apply.rs repeat that
+   test today. Add rendering for
+   each harness and publish the definitions beside the present roles.
+3. **Teach.** Write the native route into the review and investigation
+   methods, with fresh starts, slots, reports and reassessment. The trial
+   depends on this text.
+4. **Try** both harnesses against the table above.
+5. **Switch.** Slim the published roles. Add the filter by speaker to the
+   transcript tools. Replace every instruction that names managed
+   operations or the journal. The [inventory](material/inventory.md) lists them.
+6. **Rehome** the grounding, declarations and surviving issues. Save local
+   reports worth keeping. Some issues describe native agents and still matter.
+7. **Remove** `klarch operation` with orchestration and the harness crates,
+   then execution and agents, then the journal, then local-state. The
+   operation command calls into the journal, so the journal cannot go
+   first. Remove the two goals here.
+
+Each step can be a contribution of its own. After the switch, use the
+remaining `plan@plans@history-commands` work as a first real use.
 
 ## What the investigations can support
 
@@ -413,3 +601,26 @@ the evidence they cite more than on their agreement with the direction.
 
 One count is uncertain. The first plan report gives 673 “mutation
 checked” lines. A narrower search found 422 in 110 files.
+
+## What the reviews changed
+
+Five fresh agents each took one role, in a separate checkout at the same
+commit. None could see the conversation that produced the plan. All
+received the owner's messages from the harness.
+
+| Report | What it changed here |
+| --- | --- |
+| [Cold reader](material/review/cold.md) | Steps that required guessing, criteria for the trial, knowledge left without a home |
+| [Transcript](material/review/transcript.md) | Corrected what the owner had been told about Q1104, Q1455 and the use of the roles. Rows marked agreed without an answer. |
+| [Fitness for purpose](material/review/fitness.md) | The Codex sandbox, duties meant for a main session, reassessment, reports refused by the harness |
+| [Foundations](material/review/foundations.md) | What the second goal really promised, and the three statements inside the rule on reviewers |
+| [Architecture](material/review/architecture.md) | Ownership by directory, the order of removal, a smaller transcript change |
+
+Every reviewer was told to open its role with the file reader. Three of
+the five used the shell first, and one of those lost about 15,000
+characters from the middle before reading the file properly. This is the
+failure the owner predicted at Q1451.
+
+The main session checked the ownership conflict, setup's treatment of
+CLAUDE.md, the owner's Codex settings and the quoted exchanges. The rest
+stands on the reports. Nobody has re-examined this revised version.
