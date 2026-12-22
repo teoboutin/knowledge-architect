@@ -1,20 +1,20 @@
 ---
 kind: question
 ---
-# Slips against the primer's section on where knowledge goes recur, most in the reference forms of commit messages
+# Which reference mistakes still cost an amendment or mislead readers?
 
-Re-evaluate home and reference mistakes using recording guidance and project rules.
+Separate references refused after committing from omissions that leave
+the checker passing. The former cost a repair. The latter can hide a
+dependency or leave an unsupported claim in the record. Check which of
+the earlier forms still need to be written and whether contributors
+can find the current forms when composing a message.
 
-The examples below concern the old installation. References in excerpts are paraphrased.
-For exact wording see this filename in the former agent-skills issue register before migration.
+The examples below concern the old installation. The counts explain
+why people looked into this question. They cannot establish that the
+problem persists or that moving the instruction would solve it.
+See `design@knowledge@interpreting-reports`.
 
-primer “where-knowledge-goes” says where each statement goes, when a reference is written and in
-which form. Workflow files of the intake of seventy-nine retrospective files of 2026-11-26 to
-2026-12-07 name a slip against it, caught before the merge, in 30 lines; the 14 lines of nine files
-no older than the last change of where it is delivered make it recur under
-`design@knowledge-architect@received-caught-slips-tallied`.
-
-## Context
+## Historical observations and hypotheses
 
 The instruction, among others of the section: the forms of a reference, a path reference and a name
 of a removed entry; a plan item cited only inside its plan document; a directive restated only when
@@ -80,9 +80,7 @@ requirement recorded, and the slot measurement moved into its spec", carry what 
   v0.11.0-385-gb10326fb: a bare path and the bare slug of an entry its first parent held, in a
   commit message
 
-The other lines are older than that commit, and count for nothing under
-`design@knowledge-architect@received-caught-slips-tallied`; they are kept as the history of the
-slip.
+Other reports predate that change in delivery.
 
 The suspected mechanism, in one sentence: the forms are read at the session's start and needed at
 each commit message, which the writer composes from memory of the work and `commits` judges only
@@ -103,17 +101,3 @@ Source: the answers on caught slips of the files above, routed here, in place of
 the former issue “caught-slips-are-tallied-by-instruction”, by the intake of seventy-nine
 retrospective files of 2026-11-26 to 2026-12-07, per
 decision “caught-slips-named-by-instruction”.
-
-## Why it matters
-
-Each refused message costs an amend, and a missing citation or a restatement that survives drifts
-from its home, against `goal@coherence-across-contributions`. Under the lapse rule of
-skill “knowledge-architect-agent-configuration / admission-standard”, a lapse that recurs at one point
-of delivery is repaired by moving where the instruction is delivered, and this recurrence is its
-evidence.
-
-## Possible resolution
-
-The discussion decides a delivery of the reference forms before the commit, such as
-`cargo klarch commits` run on a drafted message, or rules that the check after the commit is enough;
-the decision is recorded and this entry closes.

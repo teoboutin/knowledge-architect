@@ -17,21 +17,9 @@ Keep interpretations separate so later investigation can challenge
 them. Exclude only the frozen directory from citation checking once
 it exists. The references there describe an earlier project.
 
-A question about a method can span several projects and releases.
-Writing one analysis per incoming file forced a decision on every
-observation, often before we knew which question mattered. Start
-with the question and use whatever reports help answer it. A private
+Investigate reports together when a question warrants it. See
+`design@knowledge@interpreting-reports` for how to use them. A private
 collection stays private unless its owner elects to share material.
-
-## Distinguish caught mistakes from escaped defects `subject:received-caught-slips-tallied`
-
-A caught mistake can show a safeguard working, an instruction failing
-or both. Look at how the mistake arose and how someone caught it.
-Compare counts when a decision depends on frequency and the underlying
-opportunities are comparable. Recurrence across files alone tells us
-little about exposure or whether changing delivery would help.
-When comparing reports, check whether different descriptions refer
-to the same instruction. Separate tallies can hide recurrence.
 
 ## Support Claude Code and Codex through the same project operations `subject:supported-clients`
 

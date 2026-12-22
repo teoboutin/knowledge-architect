@@ -1,19 +1,20 @@
 ---
 kind: question
 ---
-# Lapses of the primer's rules on verifying before relying recur outside the claim check
+# Where can an unchecked premise still misdirect an investigation?
 
-The examples below concern the old installation. References in excerpts are paraphrased.
-For exact wording see this filename in the former agent-skills issue register before migration.
+Four reports described mistakes caught before integration. Compare
+them with the present distinction between trying a documented operation
+and relying on a property beyond what the documentation promises.
+Look for a surviving case where the reader lacks a cue to check that
+property before acting. See `design@methodology@weighing-investigation-results`.
 
-primer “verify-before-relying” asks a session to establish a claim from the implementation or a run,
-to follow the whole path, and to check that a property a transfer from another project depends on
-holds here. Four workflow files of the intake of seventy-nine retrospective files of 2026-11-26 to
-2026-12-07 name a lapse of those rules, other than the claim check of a written claim, caught before
-the merge; all four are no older than the last change of where they are delivered, so the
-instruction recurs under `design@knowledge-architect@received-caught-slips-tallied`.
+The examples below concern the old installation. The counts explain
+why people looked into this question. They cannot establish that the
+problem persists or that moving the instruction would solve it.
+See `design@knowledge@interpreting-reports`.
 
-## Context
+## Historical observations and hypotheses
 
 The instruction: "Establish it from the implementation, or from a run you observe", "Follow the
 whole path, not the entry point", and "A transfer from another project names the property it depends
@@ -42,9 +43,7 @@ what their line says:
   the tool's refusal assumes holds here; caught by the owner, which the file reports for the intake
   to rule, and tallied here
 
-The other lines are older than that commit, and count for nothing under
-`design@knowledge-architect@received-caught-slips-tallied`; they are kept as the history of the
-slip.
+Other reports predate that change in delivery.
 
 The suspected mechanism, in one sentence: the rules are read once at the session's start and needed
 when a premise of an agent, a grep or another project is accepted, a moment no text restates them
@@ -60,17 +59,3 @@ Source: the answers on caught slips of the files above, routed here, in place of
 the former issue “caught-slips-are-tallied-by-instruction”, by the intake of seventy-nine
 retrospective files of 2026-11-26 to 2026-12-07, per
 decision “caught-slips-named-by-instruction”.
-
-## Why it matters
-
-A premise accepted unchecked carries the work in a wrong direction until a reviewer or the owner
-refutes it, as two of the instances show, against `goal@coherence-across-contributions`. Under the lapse
-rule of skill “knowledge-architect-agent-configuration / admission-standard”, a lapse that recurs at
-one point of delivery is repaired by moving where the instruction is delivered, and this recurrence
-is its evidence.
-
-## Possible resolution
-
-The discussion decides a delivery of these rules at the moment a premise is accepted, such as the
-verification step of primer “dispatching-work” for a conclusion an agent returns, or rules that none
-is worth its cost; the decision is recorded and this entry closes.

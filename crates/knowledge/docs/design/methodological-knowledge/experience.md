@@ -173,3 +173,33 @@ judging what that experience establishes, account for local additions,
 our familiarity with the implementation and help from the owner.
 Removing duplicate instructions eliminates one source of confusion.
 It cannot make us representative of every adopting project.
+
+## What can a collection of reports tell us about a method? `subject:interpreting-reports`
+
+A project receives four reports that a contributor used an unchecked
+premise. Does that justify repeating an instruction more often?
+The answer depends on how the mistakes arose, which reached the work
+and what the reports could capture.
+
+### A caught mistake can show a safeguard working
+
+If a reviewer caught all four, the evidence tells us both that a
+mistake was possible and that review exposed it in these cases.
+If the instruction never reached the contributor, adding another
+sentence to it may leave the cause untouched. If an automated repair
+quietly hid the mistake, reports of successful work could conceal the
+same underlying problem.
+
+### Start with the question a change would answer
+
+Analysing each report as it arrived forced choices before we knew
+which question mattered. Keep observations separately from their
+interpretation. Look across projects and editions when distinguishing
+a local convention from an effect of shared guidance.
+
+For questions of frequency, compare like opportunities. Ten reports
+from a hundred reviews and two from three reviews can reverse the
+impression given by raw counts. Check for repeated accounts of the
+same event and different descriptions of the same instruction.
+Older observations may explain a mechanism even when its frequency
+under current conditions is unknown.
