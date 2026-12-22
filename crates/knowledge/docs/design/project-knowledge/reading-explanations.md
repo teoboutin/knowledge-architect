@@ -156,12 +156,23 @@ lookup then carries the same assurance about the record as a project-wide
 inventory. We expect contributors to restore a passing record before committing. For the brief period of
 repair, checker diagnostics and ordinary file tools suffice.
 
-The owner expects mechanical exploration to be particularly valuable
-during investigation and design, before substantial edits. Once a
-contributor knows the layout, direct reading and scripted searches
-remain useful throughout editing. A living plan can change during
-investigation itself, so consider that case when deciding what a draft
-must declare.
+### When do contributors need exploration most?
+
+During investigation and design a contributor may know neither where
+to look nor which other parts of the project could be affected. A
+subject lookup can bring the surrounding qualifications and callers
+together before the contributor knows to seek either. Once the layout
+is familiar, ordinary file reading, text searches and scripts are
+practical ways to pursue particular questions during editing. Expect
+contributors to combine both approaches even as exploration improves.
+
+A living plan changes during investigation itself. Let its author
+leave questions unanswered, try a name and revise the outline without
+having to declare an identity for each idea. Once a plan contributes
+a definition or citation, apply the same validity requirements as
+elsewhere. A contributor looking for uses of a design can miss planned
+work just as easily as an existing caller. See
+`design@model@plan-item-scope` for the cost when a cited plan retires.
 
 The scope still matters. An intentionally excluded file contributes
 no citations. A valid record can omit a dependence entirely. Even a

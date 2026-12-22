@@ -55,8 +55,10 @@ The missing connection matters even if today's commands never follow it.
 
 Decide whether `id` belongs to exploration or supplies a diagnostic
 during repair. Including it could prevent checking a name after writing
-a forward citation. Examine work on a living plan while its author is
-still using exploration to inform the design.
+a forward citation. Exercise a plan containing unanswered questions and a proposed
+name. It should remain explorable. Replace the proposed name with a
+checked citation to a missing subject. That should prevent exploration
+just as it would in a maintained design.
 
 Decide whether `anchors` is exploration or a diagnostic for finding
 missing homes. Today it can identify a missing directory and exit 1.
