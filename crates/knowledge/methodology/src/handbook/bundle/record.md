@@ -509,8 +509,12 @@ local reasoning a reader needs even when they can follow the link.
 ### What did the owner contribute to this choice?
 
 Preserve the reasons for the choice so a future contributor can
-judge whether they still hold. If the owner approved the agent's
-recommendation, ordinary agreement can stay in the discussion history.
+judge whether they still hold. Keep any conditions the owner attached
+to agreement with the choice. A condition can still matter when a
+different solution would also satisfy it.
+
+If the owner approved the agent's recommendation, ordinary agreement
+can stay in the discussion history.
 Citing that approval as the reason to keep the solution can make
 a later contributor think they need permission to improve it.
 
