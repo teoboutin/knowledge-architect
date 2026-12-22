@@ -113,6 +113,39 @@ collection separately. Check that reading with `{{command}} show principles`
 or `{{command}} show assumptions`. Edit the source subject and regenerate
 the reading copies with `{{command}} generate`.
 
+%% See `design@methodology@goal-one-meaning-any-breadth`. Keep the
+%% unfamiliar case. Replaying only the original requests can miss the error.
+## How far does the wording reach?
+
+**Distil the intent.** Look across the owner's requests. What would
+still matter in a situation they haven't described? Propose wording
+that captures that purpose. Check that it preserves the distinctions
+that mattered in the original cases.
+
+**Test the wording.** Try a plausible case outside those examples.
+Read the draft as a contributor deciding what to build. What does
+this goal require? What does it permit without requiring? What does
+it rule out? Check the other goals before concluding the project
+leaves a choice open.
+
+Suppose an author wants to read slide text without the editor and
+review wording changes in Git. For text slides, “Keep the entire
+presentation in one human-readable text file” sounds promising.
+
+Now add a photograph. Could a contributor store it beside the text
+file? The word “entire” would give a reviewer grounds to object.
+Ask whether the author also wants to send the presentation as a
+single file. Would that matter only for distribution?
+
+If the concern is reviewing text, try “Let authors read slide text
+and inspect wording changes with ordinary text tools.” This rules
+out a format only the slide editor can read. It leaves room for a
+separate photograph without committing the project to image support.
+
+Bring surprising consequences to the owner. Revise the goal where
+the case reveals a missing or unintended commitment. Leave choices
+about how to handle the case to design when the purpose is clear.
+
 ## Examine the proposed commitments
 
 Give the owner a coherent reading of the whole goal home. Use a short
