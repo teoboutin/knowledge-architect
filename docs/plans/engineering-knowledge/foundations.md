@@ -13,7 +13,7 @@ choices. The shared methods assume the documentation structure and
 klarch tools are available. Projects adapting them outside those
 conditions handle that themselves. See `design@knowledge-architect@development-scope`.
 
-Continue with [Audit](audit.md). Preserve the recent exchange before
+Continue with [Assessment](audit.md). Preserve the recent exchange before
 integration. The reports below cover the revision before repairs.
 
 ## Agreed direction · Q1395–1396
@@ -411,7 +411,7 @@ way to find the question. Sometimes an ordinary design disagreement
 provides the first evidence that anything is missing. The division of work between Design and
 Foundations is settled above. The specific cues remain open.
 
-## Audit follows separately
+## Assessment follows separately
 
-See [Audit](audit.md) for the owner's proposal and earlier leads.
+See [Assessment](audit.md) for the owner's proposal and earlier leads.
 The migration can supply evidence without prescribing a process for every audit.
