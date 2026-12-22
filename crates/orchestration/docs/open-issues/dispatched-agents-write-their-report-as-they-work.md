@@ -1,19 +1,16 @@
 ---
 kind: opportunity
 ---
-# A dispatched agent writes its report once, at the end, where a file written as it works and annotated by its verifier could fill the gaps
+# Could drafting a report during investigation reduce omissions?
 
-Persisted responses preserve delivered content. Interrupted workers may still lose unpublished work before their final reply.
+A worker composing a single answer at the end of a long investigation
+can omit evidence the caller would need to act on a conclusion.
+The owner suggested developing a report in a file as work proceeds.
+Consider what a second reader could add to it. Keep the evidence
+distinct from that reader's assessment. See
+`design@methodology@weighing-investigation-results`.
 
-The examples below concern the old installation. References in excerpts are paraphrased.
-For exact wording see this filename in the former agent-skills issue register before migration.
-
-A dispatched agent's report is written in one pass, in its last messages, and the session that
-dispatched it acts on that report after an independent verification, per
-decision “at-least-one-independent-verification”. The owner reported a proposal of report
-files that agents write and that a verifier can edit, which might reduce that gap; the session
-refined it into a file written as the agent works and annotated by the verifier finding by finding,
-rather than rewritten. The proposal waits for a real session whose returned report could not be
+The proposal waits for a real session whose returned report could not be
 acted on without redoing the work.
 
 ## Context

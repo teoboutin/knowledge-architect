@@ -2,27 +2,147 @@
 
 ## Keep goals open to better ways of reaching them `subject:goal-one-meaning-any-breadth`
 
-A goal tells the project what to preserve even if a better implementation
-becomes available. The reason for caring can be as important as the
-commitment itself. A rigid sentence limit encouraged long sentences.
-Use headings and lists to make the owner's meaning explicit. Keep an
-example in the goal when it prevents a material misreading. Otherwise a
-reader may mistake an illustration for a required solution.
+### A goal can be clear and still admit many designs
+
+A website, an editor integration and a desktop viewer could each serve
+`goal@human-exploration`. A reviewer who notices this has learnt how much
+freedom the goal leaves. The wording has a defect if two contributors
+could read it as asking for different outcomes. See
+`grounding@methodology@stable-goals` for the same distinction in other
+fields.
+
+An earlier standard blurred the two. Wherever a goal spoke of all or any
+of something, it had to say exactly which. The owner reported that reviews
+tended to narrow a goal to the one shape that matched their intent.
+A detail settled that way binds every later design although nobody
+compared it with an alternative. Leave such a question to design, where
+a better argument can change the answer.
+
+The cost is that two contributors can resolve an open point differently
+until a design settles it. We accept that because the design can be
+revised without asking the owner to change what the project is for.
+
+### Explain why the owner cares
+
+The reason behind a commitment helps a reader apply it to a case nobody
+foresaw. It can matter as much as the commitment. An explanation of what
+the owner wants belongs with the goal. A factual claim that supports it,
+such as how often agents lose track of a constraint, can be wrong while
+the goal stands. Keep the evidence for such a claim where someone can
+correct it without reopening the goal.
+
 Component boundaries can change without changing the project's purposes.
+A goal phrased around today's components would have to change with them.
+
+### Give the meaning room on the page
+
+We once limited each goal to between two and four sentences. Of 31 goals
+drafted under that limit, nine exceeded it and 51 of their 129 sentences
+ran past 40 words. The figures are in
+`grounding@methodology@audit-findings`. The limit probably pushed
+lists into subordinate clauses, although the count alone cannot show
+that. The owner expected lists to be easier to follow for the people who
+also have to read the goals. Use headings and lists to
+expose what a compressed sentence would hide.
+
+Keep an example when the wording alone could send a reader in the wrong
+direction. Without that need, a reader may mistake the illustration for
+a required solution.
+
+### When one heading holds two commitments
+
+Try withdrawing part of the goal. Helping contributors explore a project
+and publishing documentation for outside readers are closely related.
+A project could still do the first through an editor and give up the
+second. We keep `goal@human-exploration` and
+`goal@publish-documentation` apart so the owner can revise either one.
 
 ## Separate the commitment from its test `subject:what-shows-a-goal-met-is-design`
 
+### A better solution can fail the old test
+
+A former goal of this project asked for every development activity to
+have a skill installed in the adopting project. It was met “while the
+installed set holds a skill for each such activity and no skill for two
+of them” (cb8d5a22:crates/agent-skills/docs/goals.md). We have since
+replaced the installed skills with a handbook. Contributors still need a
+method for each activity, and we still intend to provide one. Read
+literally, the old goal would have made that redesign a breach.
+`goal@usable-development-methods` keeps the purpose and leaves the
+container open.
+
+Every goal then had to say what the project would build to show it met. The owner recognised the result as the kind of specification
+a client hands to a contractor.
+
+### Keep the test where someone can improve it
+
 An observable test often settles how the project currently judges
-progress. Making that test part of the goal can exclude a better
-solution that meets the same need differently. Ask whether the owner
-would still require the property in that case. For the evidence behind
-the distinction see `grounding@methodology@goal-evaluation`.
+progress. Explain it in design, with the reasons for trusting it.
+Someone who finds better evidence can then revise the test without
+asking the owner to change the purpose. People who work towards a
+measure can also lose sight of what it stood for. See
+`grounding@methodology@goal-evaluation` for that risk and for outcomes
+that can only be judged in use.
+
+Before moving a property out of a goal, ask whether the owner would
+still require it if another solution met the same need. An exact
+interface can be a promise to users in its own right. See
+`design@knowledge@goal-authority`.
+
+### What the goal no longer tells us
+
+Nothing in the goal says when it has been met. Someone has to judge
+whether recent work moved the project towards it, in design, in review
+or in an audit. A goal that is unmet today can still point future work
+in the right direction. One that is met today still needs protecting.
 
 ## Review purposes as a set `subject:review-goals-as-a-set`
 
-Read the complete proposal against the owner's account and the work
-it would guide. Earlier rounds kept finding defects in the previous
-round's edits. Counting findings on old wording gave a useful diagnostic
-but also encouraged rewriting goals as progressively more precise
-specifications. Reopen a material ambiguity or missing purpose. Let
-the owner judge the whole set without requiring a quota of clean rounds.
+### How careful repairs can keep a review going
+
+During one review of all our goals, 25 of the 28 blocking or asking
+findings in the third round concerned wording introduced by repairs in
+the second. See `grounding@methodology@audit-findings`. Each repair
+added words, and the next reader had more to question. Counting only the
+findings on unchanged wording helped us see that. It left alone the
+question that produced them. Almost any substantial sentence can be read
+in more than one way.
+
+The owner agreed that this kind of review encourages ever more precise
+specification. A goal can pass every round and lose the freedom that
+made it useful.
+
+### Which findings deserve a change?
+
+Ask the reviewer to show what the project would owe, forbid or preserve
+differently under each reading. If every reading honours the same
+commitment, the difference is room for design.
+
+When the difference matters, adding a qualification is one response among
+several. The claim may belong in design. The owner may never have
+intended to restrict the choice. The answer may already be in the
+discussion or a neighbouring goal, and a clearer arrangement may bring
+it out. If a real question about the owner's intent remains, bring them
+the case that separates the readings.
+
+### What only the whole set can show
+
+Two goals can each read well and still ask for incompatible things in the
+same situation. A purpose can also fall between two rewritten goals
+without leaving a mistake in either. Read the complete proposal against
+the owner's account and the work it would guide. For a change to one
+goal, look at that goal and those it interacts with.
+
+### When to stop
+
+Let the owner judge the whole set. A quota of clean rounds would claim
+more than a round can show, since a reader who finds nothing may have
+missed something. The review above ended on the owner's word before its
+count of serious findings reached zero, so we cannot say whether it would
+have. A smaller scope gives no guarantee either. One goal went through
+five reviews on its own (v0.12.0:crates/agent-skills/docs/design/goals.md,
+“goal-review-stops-on-old-wording”).
+
+Reopen a material ambiguity or a missing purpose whenever it appears.
+Reconsider this lighter review if contributors keep drawing conflicting
+obligations from goals that passed it.

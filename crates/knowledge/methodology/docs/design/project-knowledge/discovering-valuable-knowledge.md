@@ -60,11 +60,17 @@ distinction between a failed creation and a released slot.
 ### Why give examples of value without an admission test?
 
 A future task gives the writer a way to look for missing understanding.
-It discriminates poorly as an admission rule. In a historical exercise,
-almost any decision could govern future work under a broad reading.
-The narrow reading left almost nothing to admit because designs awaiting
-implementation already belonged in plans. See the writing decisions
-in `grounding@methodology@workflow-probes`.
+It discriminates poorly as an admission rule. In a historical exercise
+four readers applied such a test to 178 recorded decisions. Almost any
+decision could govern future work under a broad reading. A narrow one
+admitted almost nothing. See the writing decisions in
+`grounding@methodology@workflow-probes`.
+
+Part of the second result came from a rule we have since changed. Designs
+awaiting implementation then had to stay in plans, which left the narrow
+reading little to admit. An agreed design can now precede its
+implementation. The readers would still have had to choose between the
+two readings, and that choice decided the outcome.
 
 Recognition and orientation can matter even before a reader knows
 which choice to question. Understanding and judgement can help them
@@ -173,6 +179,17 @@ original grounds are unknown, explain what supports the choice today
 and what remains uncertain. A plausible new argument can justify
 retaining it today without establishing why it was first made.
 
-Keep intended future behaviour in the plan until the tree supports the
-claim. When an existing account conflicts with the implementation,
-investigate which side needs correction.
+### A sound reason leaves the status of the choice open
+
+A convincing argument can describe behaviour nobody has agreed to or
+behaviour nobody has built. Its reader needs to know which. While an
+option is under discussion, keep its reasons in the plan with the
+alternatives. Once the project agrees, the design can enter the record
+while the people who weighed it can still explain it. Say what the
+software does today and mark what is missing, as in
+`design@knowledge@design-ahead-of-implementation`. Waiting for the
+implementation risks losing the reasons with an abandoned plan.
+
+An account that conflicts with the implementation raises a different
+question. Investigate which side needs correction. A project that agrees
+to repair an old failure has still found a defect.

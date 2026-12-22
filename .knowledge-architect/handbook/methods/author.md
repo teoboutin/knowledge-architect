@@ -593,6 +593,10 @@ Some problems disappear with the procedure. Decide which needs remain
 and where readers will meet them. Explain a deliberate change in what
 readers owe in the design account.
 
+When retiring a requirement, look at examples a newcomer is likely
+to copy. Could they still suggest that the old procedure is expected?
+Explain which part remains useful where the reader makes that choice.
+
 When editing a permission, try a case just inside its original
 limits and another just outside. Compare both editions. What could
 someone now do without asking that used to need approval? What

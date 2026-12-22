@@ -170,34 +170,188 @@ settle a delivery question.
 
 ## Explain a consequential alternative with the choice `subject:rejected-citation-direction`
 
-Explain what made the alternative attractive, why it lost and what
-might change that judgement. Keeping both parts together lets a reader challenge the decision
-without first discovering a second register. In the 2026-12-10 inventory
-of 29 design searches, grading neighbouring alternatives accounted for
-about 5% of the words graded and 3 action verdicts among 985 alternatives.
-This measures one selection method. It says little about the value of
-explaining an alternative to someone reconsidering the choice. When several choices use the same comparison, link to the argument
-from the other uses. It can stay with the choice that explains it
-unless the comparison answers a question readers pursue independently.
-Two choices using the same observation can still argue different cases.
+### An alternative recorded elsewhere can go unread
+
+The owner reported that alternatives we had already rejected were often
+missed in design sessions. They came back later, sometimes during the
+review of a plan and sometimes after the work. The project then kept
+rejected designs in a register of their own. Someone reading about a
+choice had to follow a citation to learn that a comparison existed.
+Keeping the two connected took rules about which side cites the other
+and a check for alternatives nobody cited.
+
+When we examined that register before retiring it, 206 of its 218 entries
+were cited by a single design, principle or assumption (467cce38c). For
+those, the register mostly separated two halves of one argument. Keeping
+both parts together lets a reader challenge the decision without first
+discovering a second register.
+
+### What would bring the alternative back?
+
+Explain what made it attractive, why it lost and what might change that
+judgement. That someone rejected it says little by itself. A design
+turned down for the cost of a cold build deserves another look when
+builds become cheap. One turned down because it could destroy an
+owner's work may not.
+
+Make its status clear early in the passage. A well argued alternative
+found through a search can pass for the current design. Leave out
+proposals nobody is likely to raise again. An inventory of every lost
+argument would hide the few whose weakness took real work to find.
+
+### When several choices draw on the same comparison
+
+`design@worktree-pool@slot-persistence` explains why creating a checkout
+for each review costs more than reusing one.
+`design@worktree-pool@release-relinquishes-the-slot` meets the same
+alternative while deciding what a release gives up. It says that a fresh
+checkout would keep the guarantees and lose the incremental build, then
+points to the first account. Link to the argument in this way and explain its effect on the
+choice at hand. Give the comparison its own subject when it answers a
+question readers pursue independently, including why the project has
+deliberately done without something. Two choices using the same
+observation can still argue different cases.
+
+### What the search figures leave unanswered
+
+In an inventory of 29 design searches in December 2026, reading the
+alternatives next to selected decisions took about 5% of the words graded.
+It led to 3 action verdicts among 985 alternatives. This measures one way
+of selecting material. An explanation that stops someone proposing
+a poor design leaves no verdict to count.
+
+We gave up the ability to list every rejected alternative. See
+`design@knowledge@heading-meanings` for why a special mark on such
+passages did not earn its place. If contributors keep proposing designs
+whose drawbacks are already explained beside the current choice, look
+again at how they would discover that explanation.
 
 ## Preserve signs of silent failure `subject:tripwire-admission-test`
 
+### Success can hide the failure
+
+Suppose two machines check the same commit. Both pass and report
+different numbers of files. The person who sees the difference may put it
+down to local clutter. It could also mean that the machines examined
+different documents, which would undermine
+`design@model@git-supplies-the-walk`. A warning beside that design tells
+the reader what the difference might mean and why to pursue it.
+
+### Which failures deserve a warning?
+
 A warning earns space when a plausible failure might otherwise go
-unnoticed and a reader can act on its signal. Keep it with the affected
-assumption or choice. Earlier watches often duplicated ordinary checks.
-An arbitrary release horizon could expire without any opportunity to
-observe the risk. An existing defect or a worthwhile investigation
-belongs in an issue.
+unnoticed and someone who sees the sign could act on it. If a test or
+an ordinary review would expose the failure, rely on that. An existing
+defect or a worthwhile investigation belongs in an issue.
+
+Two readings of our earlier practice support both halves of that advice.
+One judged that about 45 of 64 standing warnings watched failures that
+other procedures caught anyway. The other examined 49 occasions when a
+warning had been acted on and judged that eight had needed it, or twelve
+on a wider view. These are judgements after the fact, preserved in
+`grounding@methodology@audit-findings`. They suggest that most of
+those warnings added little and that a few caught what nothing else would.
+
+### Keep the warning as long as the premise
+
+Earlier warnings expired after a set number of events such as commits or
+releases.
+A deadline can pass without giving the risk any opportunity to appear.
+The owner agreed to retire the counting along with a separate register
+and its scheduled inspections. Keep a warning with the affected assumption
+or choice. Remove it when the premise goes away or something else reveals
+the failure.
+
+### The person who sees the sign may be looking elsewhere
+
+End the heading with `tag:warning` so that a reader can list warnings
+across components without opening every subject. That helps someone who
+thinks to look. In the case recorded by ef3fede7b, an audit had split two
+entries that their authors wrote while following the same rule about when
+to split. Each correction looked like an ordinary success of the audit.
+A warning led the project to ask whether the rule could be applied
+consistently at all. Someone correcting entries has no obvious reason to
+open the design of the rule.
+
+Consider separately how the sign will reach someone during other work.
+A project using our handbook may never see this record. If a method can
+fail in its hands, teach the reader of the method what to notice. If the
+meaning depends on seeing something twice, open an issue for the first
+occurrence so that the second has something to join. How a reviewer could
+notice a warning that a change removes remains open in
+`issue@query@warning-outline-for-review`.
 
 ## Preserve exact names where the spelling is evidence `subject:plain-text-exceptions`
 
-Use checked references for dependencies. A specimen of a spelling or a reported diagnostic
-must keep the form under discussion. Replacing the specimen with a resolving reference
-can erase the defect it demonstrates. Keep such examples distinguishable from routing.
+A report explains that the checker overlooked a misspelt citation. An
+editor tidying the document replaces it with the correct one. Every
+reference now resolves and the report no longer shows the defect.
 
-## Keep the issue's verdict evidence before its supplement `subject:an-issue-supplement-holds-what-no-verdict-needs`
+### Keep what the witness wrote
 
-Searches can read many issues before deciding which bear on the task. Reproduction details
-can wait until repair. A qualification capable of reversing a verdict must stay in the
-main text, because a reader deciding whether to open the supplement otherwise misses it.
+Use checked references for things the reader is meant to follow. A
+specimen of a spelling, a reported diagnostic or someone's exact words
+must keep the form under discussion. In one intake we found two sessions
+that had altered a quotation from the owner to satisfy the checker. See
+`grounding@methodology@workflow-consistency`. A reader of the altered
+version could no longer tell what the owner had said.
+
+Quotation marks let the checks on identifiers and on citations written
+without backticks leave such text alone, as in
+`design@check@quotation-read-by-no-id-lint`. A citation in backticks
+still has to resolve there, so quote a broken one without them and say
+that the original had them if it matters. The price of the exemption is
+that a pointer in a quotation goes unchecked. If readers also need to
+reach the target, cite it outside. To show a form without naming
+anything, use a placeholder in angle brackets.
+
+### When no checked form can express the pointer
+
+An author may need to point to something the reference syntax cannot name,
+such as a record in another project. See
+`issue@check@cross-project-references`. Write the pointer in plain text
+in the same paragraph as a checked reference to the issue describing the
+missing form. The checker accepts reference-shaped text there.
+
+The issue makes the exception recoverable. Its incoming references lead
+to each place that used it, and closing the issue exposes them all for
+repair. An explanation in a commit message would leave nothing to find.
+A general marker for ignoring a finding would fit every finding and hide
+the ones that matter. When a checked form does exist, use it, as in
+`design@knowledge@plain-text-is-no-repair`.
+
+## Keep decisive qualifications out of an issue's supplement `subject:an-issue-supplement-holds-what-no-verdict-needs`
+
+### One issue serves two readers
+
+Someone planning a change wants to know whether an issue affects it.
+They may read a dozen before finding one that does. Someone repairing the
+defect wants the commands, logs and measurements that reproduce it.
+When we introduced the optional Supplement, about two thirds of the words
+in our issues lay outside the passages explaining the problem, why it
+mattered and what would resolve it (295007e2e).
+
+The first reader can use `show --without-supplement`. It stops at the
+Supplement and gives the number of words left out, the references they
+contain and the command for reading everything. Ordinary `show` prints
+the whole issue because the person repairing it needs the rest. See
+`design@query@show-prints-whole-unless-asked-without-supplement`.
+
+### What could reverse the reader's judgement?
+
+Suppose a failure occurs only when a repository has a sparse checkout.
+The steps for creating one can wait in the Supplement. The condition
+cannot. Without it a reader may dismiss an issue that affects their work
+or change a plan for one that does not. Keep anything capable of changing
+that decision in the main account, including circumstances that should
+bring someone back to the issue. A reader who stops early cannot know
+which qualification they missed.
+
+### Why leave the division to the author?
+
+We considered a word limit on the main account and found no measurement
+to set one. A long explanation can be necessary, and a short one can omit
+the decisive condition. We kept the details in the same file so that an
+issue remains one thing to move, cite and close. The Supplement comes
+last because the shorter reading leaves out everything from its heading
+to the end.

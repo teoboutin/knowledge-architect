@@ -324,7 +324,7 @@ The command refuses such a file. Batch import accepts it and applies
 the factory calibration. Until that changes, check its inputs first.
 ```
 
-Name the missing behaviour in the title, since readers can meet it in
+Name the limitation in the title, since readers can meet it in
 a list. The mark promises no work. Open an issue or a plan if someone
 intends to do it or there is more to say about the repair.
 
@@ -333,7 +333,7 @@ intends to do it or there is more to say about the repair.
 | The software already had to behave this way and fails | [Investigate a defect](#track-unfinished-work). Agreeing on a repair does not make it a deliberate gap. |
 | A new rule leaves earlier work acceptable | State the scope of the rule. The earlier work has no gap. |
 | Part of the work lands | Narrow the passage to what remains. Check what other readers were told. |
-| All of it lands | Describe the behaviour as it is and remove the marked section. |
+| All of it lands | Remove the mark and update the account. Keep any reasoning or declarations that still apply. |
 | The project changes its mind | Reconsider the design and the arguments that rely on it before removing the mark. |
 
 To limit a principle or an assumption, put the marked heading inside
