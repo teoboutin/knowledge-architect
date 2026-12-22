@@ -333,7 +333,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 
 ## Methods
 
-- [assessment](../methods/assessment.md) — Use when examining an existing project or part of it to discover defects, worthwhile improvements or alternatives without starting from a proposed change.
+- [assessment](../methods/assessment.md) — Use when problems recur across changes or you want to discover what could work better without starting from a proposal.
 - [author](../methods/author.md) — Use when proposing, writing or evaluating standing instructions, including project additions and reusable worker briefs.
 - [contribute](../methods/contribute.md) — Use when preparing to integrate a contribution, resolving integration failures, merging or cleaning up branches and worktrees afterwards.
 - [design](../methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.

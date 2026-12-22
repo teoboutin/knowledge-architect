@@ -400,7 +400,8 @@ target. Q1383 confirmed that the shared verdict should apply.
 The scope now includes ordinary checked citations. See the
 [review of that distinction](material/migration/auditquery.md).
 
-The existing audit function has only test callers. Before building
-on it, decide during Audit whether ordinary partitions plus validation
-serve the need. An inventory's ability to locate everything says
+The migration found only test callers of the audit function.
+[Assessment](audit.md) needs no dedicated inventory. Before extending
+the function, check whether ordinary partitions plus validation
+serve the specific coverage question. An inventory's ability to locate everything says
 little about which subjects to assign together.

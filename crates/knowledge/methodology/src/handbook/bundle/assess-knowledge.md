@@ -64,7 +64,7 @@ current behaviour. Where they disagree, look for a later ruling or a
 changed premise. Old records may organise the question entirely
 differently.
 
-Try removing obsolete material from a small group of explanations.
+Imagine removing apparently obsolete material from a small group of explanations.
 Can someone still understand the problem, challenge the reasoning
 and find the uses that depend on it? Check across the boundary of
 the group. A short local account can hide a cost paid by every reader

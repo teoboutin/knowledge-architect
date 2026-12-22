@@ -59,11 +59,6 @@ Try either direction or combine them.
   can be worth investigating even if the current one fulfils its
   promises. Keep a promising lead distinct from a decision to pursue it.
 
-## Questions to settle together
-
-How should someone decide when a small assessment has achieved
-enough? What would justify another pass or a change of direction?
-
 ## First published draft · Q1424–1427
 
 Assessment replaces the Audit reference. Begin with a question that
@@ -110,16 +105,41 @@ reports in `material/`. No special register or report is required.
 For recurring questions, choose between tracing earlier findings and
 seeking a fresh perspective before comparing results.
 
-The owner suggested `work` or `work-in-progress` for the plans directory.
-This assessment illustrates why. Working documents can precede any
-proposal. Reconsider how the location and citations describe that use
-separately from deciding how to organise a particular plan.
+The owner suggested `work` or `work-in-progress` because the directory
+now holds temporary working documents that remain useful in history.
+Assessment adds a reason to consider the change. Exploration may precede
+any proposal. Decide whether to revisit the path, reserved anchor and
+citation together before the next release.
 
-## Earlier experience to examine
+## Independent readings and next steps
 
-Compare the roadmap after Q102, the [migration method](migration-method.md),
-the published Audit reference and its local checker addition. Look for
-what made starting a large audit expensive and when pruning first helped.
-See `design@methodology@convergence-count-scope` for how repairs can generate
-new findings. `design@query@audit-inventory` concerns the narrower case
-where someone needs to account for a whole collection.
+The [instructions reader](material/assessment/instructions.md) and
+[transcript reader](material/assessment/transcript.md) examined the
+edition ending with the guidance on returning to an assessment.
+They inspected the draft and examples. We have yet to observe an
+assessment carried out under these instructions.
+
+- Restored the comparison with other uses of time. A promising lead
+  can remain even when another pass is a poor investment.
+- Distinguished setting material aside while reading from removing it.
+  Explained how to delay exposure to previous findings and how to
+  interpret agreement when a reader has already seen them.
+- Restored recurrence as a cue in the catalogue. Updated the checker
+  addition, roadmap and guidance for describing affected records.
+- The owner reported after Q102 that the cost of starting an audit
+  repeatedly kept it from happening. That experience now informs
+  `design@methodology@assessing-existing-work`. The earlier fifth
+  pass in `design@methodology@convergence-count-scope` also explains
+  why an empty report makes a poor stopping condition.
+- `issue@methodology@audit-axes-beyond-the-design-record` preserves
+  earlier applications. In particular, comparing a sample with the
+  owner can expose a flawed standard that readers applied consistently.
+  Try this where the standard itself is doubtful. We left the question
+  of further guidance open. The performance axis also leaves the
+  design of repeatable measurements open.
+- No new inventory is needed to start. For a coverage claim, revisit
+  `design@query@audit-inventory` before extending the tools.
+
+Next discuss the name of the working directory and the change to
+the [goal wording](foundations.md). Preserve the recent discussion
+before integration. Keep the larger undertaking open.

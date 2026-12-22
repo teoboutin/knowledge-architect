@@ -6,8 +6,12 @@ kind: opportunity
 Investigate the gap between what an implementation promises, what
 tests actually establish and what users need. The original ideas below
 include reviewing the tests themselves and sampling conclusions with
-owners. Reconsider them against today's audit reference before
-proposing any new procedure.
+owners. Assessment now offers questions about alignment with project
+purposes. See `design@methodology@assessing-existing-work`. Try those
+questions on real work. Can comparing a sample of judgements with the
+owner expose a mistaken criterion that several readers applied
+consistently? Decide from experience whether more guidance would help.
+The proposals for separate workers and procedures below are historical.
 
 ## Earlier proposals
 

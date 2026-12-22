@@ -11,7 +11,7 @@ integration = "integration.md"
 
 [[method]]
 id = "assessment"
-description = "Use when examining an existing project or part of it to discover defects, worthwhile improvements or alternatives without starting from a proposed change."
+description = "Use when problems recur across changes or you want to discover what could work better without starting from a proposal."
 source = "assessment.md"
 
 [[method]]

@@ -14,7 +14,9 @@ Discovering what would be worth changing is work someone can set
 out to do. The starting question, the evidence to seek next and the
 decision to pursue a lead belong together. See
 `design@methodology@guidance-selection`. We use Assessment because
-Audit suggests checking compliance with a known standard. A project
+Audit suggests checking compliance with a known standard. The owner
+feared that successive authors would turn that expectation into
+compulsory procedures. A project
 implementing an external specification may want a separate activity
 for that purpose. Calling the activity Improvement could imply an
 obligation to implement what we discover.
@@ -43,6 +45,11 @@ inventory or assigning one worker to each would turn suggestions into
 a coverage expectation. A project can add questions and references
 specific to its own work without changing the model or the roles.
 
+A performance question can suggest what to measure without teaching
+how to choose a workload or make a fair comparison. See
+`issue@methodology@improving-performance-has-no-activity` for that
+open need.
+
 The knowledge migration exposed citations that still resolved after
 the argument they supported had been reversed. Recovering a problem
 from earlier records and trying to discover it from a present task
@@ -60,7 +67,10 @@ reason to reconstruct a session.
 
 ### Let evidence choose the next inquiry
 
-A predetermined sweep can spend most of its effort on a question
+The owner reported repeatedly postponing audits because even starting
+one took so much context. Waiting for a complete set of proposals
+also delays learning from the first repair. A predetermined sweep
+can spend most of its effort on a question
 that the first few cases would have changed. Start small and decide
 what to investigate, try, preserve or set aside as understanding grows.
 An issue can carry the result without committing anyone to implement it.
@@ -91,6 +101,10 @@ An assessment can be expensive to resume even when nobody has proposed
 a change. A list of findings loses the leads ruled out and the reasons
 the inquiry changed direction. A working document can carry those
 forward under the same conditions as `design@methodology@plan-lifetime`.
+Another pass can keep finding real opportunities and still be a poor
+use of time compared with pursuing one already found. Even the repairs
+can generate new findings. See `design@methodology@convergence-count-scope`.
+
 Requiring a separate report would duplicate a sufficient answer or
 issue for a small inquiry. An interruption can leave the question open
 even when the last few searches yielded nothing.

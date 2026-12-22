@@ -147,8 +147,9 @@ three tests, and its category names that test:
   consumer whose extension tests the checker over its own fixture projects otherwise meets the
   change as failing tests. A check made looser is an entry, a patch, naming the check that
   reports less: a consumer whose tests pin findings of `check`'s own checks must change them.
-  When a new rule can invalidate existing records, name the affected audit axis or
-  whole-set goal review in the migration entry. This lets a project schedule the review
+  When a new rule can invalidate existing records, say which records need
+  examination and what to check, including when the whole goal collection needs
+  review. This lets a project schedule the review
   when moving its pin. Default Component criteria apply prospectively. Write the name
   in words per `design@knowledge-architect@changelogs-hold-no-citation`.
   A change to where a consumer finds the entries it must act on is an entry, in the changelogs
