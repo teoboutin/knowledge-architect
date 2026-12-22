@@ -18,6 +18,21 @@ exchanges where a question calls for them. Look for consequential actions
 the owner should have heard about or decided. Then check for valuable
 knowledge, discoveries or follow-up that went missing.
 
+### Did the record change who decides?
+
+What would a future contributor believe they needed the owner's
+permission to change? Compare that with what the owner actually
+reserved or required. Read a short approval with the question that
+prompted it. Even an exact quotation can make the agent's choice
+look like a lasting requirement.
+
+Check the other direction too. Could someone following the record
+treat an explicit requirement as a preference, or miss a condition
+the owner attached to agreement? Show what the exchange establishes,
+where the account differs and which choice that could change.
+
+### Report discrepancies
+
 Locate discrepancies on both sides. If you have only final replies,
 an explanation missing there may have reached the owner in a progress
 message. Say which part of the account you could check.
@@ -257,7 +272,7 @@ asks for advice. Read an answer together with the question it answered.
 | What the owner gives you | What it establishes | How to use it |
 | --- | --- | --- |
 | Proposal | A possible solution worth examining. | Find out what it would achieve. Test its premises and compare alternatives. |
-| Approval | Agreement with the proposal as understood at the time. | Build on that understanding. Approval alone neither requires implementation nor makes the solution binding. |
+| Approval | Agreement with the proposal as understood at the time. | Approval alone neither requires implementation nor makes the solution binding. Bring consequential departures back to the owner while they can still shape the choice. |
 | Explicit ruling | A choice the owner requires within a particular scope. | Respect that choice within its scope. Raise evidence that calls its grounds or consequences into question. |
 
 A “yes” to “Would this work for you?” can approve an approach.

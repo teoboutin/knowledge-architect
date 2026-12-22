@@ -490,9 +490,19 @@ complete long after a new caller arrives elsewhere.
 Cite the particular explanation, constraint or evidence. Keep the
 local reasoning a reader needs even when they can follow the link.
 
-When an owner settles a tradeoff, preserve the reasoning and the
-conditions they accepted. A citation establishing who had authority
-to decide leaves those questions unanswered.
+### What did the owner contribute to this choice?
+
+Preserve the reasons for the choice so a future contributor can
+judge whether they still hold. If the owner approved the agent's
+recommendation, ordinary agreement can stay in the discussion history.
+Citing that approval as the reason to keep the solution can make
+a later contributor think they need permission to improve it.
+
+Name the owner's contribution where its source matters. They might
+know how an outside team uses the project, prefer one tradeoff or
+explicitly require a particular outcome. Distinguish those cases.
+For a ruling, make clear what the owner required, under which
+conditions and which choices remain open.
 
 ### How do I write and check a citation?
 
