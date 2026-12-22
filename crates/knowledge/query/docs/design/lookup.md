@@ -198,13 +198,15 @@ the first three phases of the check to succeed and exits with 2 otherwise.
 It looks in the same table of entries as the checker, so a name reported
 free is not one the checker already knows.
 
-### Which references should prevent an answer? `tag:implementation-gap`
+### Which references should prevent an answer?
 
-A missing reliance target escapes these phases. The common verdict
-in `design@knowledge@validity-for-exploration` would catch it. Today
-even a reference written before its target allows an identifier lookup.
-Whether a broken ordinary citation alone should prevent exploration
-remains open in `issue@knowledge@validate-record-for-exploration`.
+A missing reliance target escapes these phases. Today even a reference
+written before its target allows an identifier lookup. If identifier
+lookup counts as exploration, the common verdict described in
+`design@knowledge@validity-for-exploration` would catch broken reliance.
+Whether to include this operation and whether a broken ordinary citation
+alone should prevent exploration remain open in
+`issue@knowledge@validate-record-for-exploration`.
 
 ### A malformed name is one answer among several
 
