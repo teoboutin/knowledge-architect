@@ -219,7 +219,7 @@ changelog, and write no byte of any generated file, where:
 The assembled changelog is the one changelog of the whole project, so it must omit nothing the tree
 holds: written in any of the last three cases, it would leave out a line or a crate with no sign of
 it, as a generated file is never written over a model that misses what the tree holds, per
-`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`. A changelog crate with no `CHANGELOG.md` holds no entry to
+`design@check@a-writer-refuses-over-an-incomplete-model`. A changelog crate with no `CHANGELOG.md` holds no entry to
 leave out, so it stops no writer, and its own finding stands, per `design@check@changelog-opt-in`.
 
 Each refusal names its repair. The generated-files check's finding over a file at the path that
@@ -230,5 +230,5 @@ generated path, so no writer refuses what another would write over.
 
 
 - `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
-- `relies-on` `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
+- `relies-on` `design@check@a-writer-refuses-over-an-incomplete-model`
 - `relies-on` `design@check@category-order-in-preamble`

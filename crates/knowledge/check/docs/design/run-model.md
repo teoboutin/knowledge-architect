@@ -11,7 +11,7 @@ directories, the files the walk does not cover, and git's answer for every path 
 reference in the run could ask about. An extension's checks read, besides these, what the extension's
 own preparation read for the tree, per `design@check@an-extension-plugs-in-through-phased-hooks`.
 The phases that precede the checks are pure over the same inputs, per
-`design@knowledge-architect@phases-gate-the-report`, and an extension prepares only once the last phase is
+`design@check@phases-gate-the-report`, and an extension prepares only once the last phase is
 reached, per `design@check@an-extension-prepares-once-the-first-three-phases-pass`.
 
 Three things follow, and the rival in which each check reads the tree for itself pays for each of
@@ -39,12 +39,12 @@ document the model does not read is pure too: the extension that reads it hands 
 
 ## An extension prepares its tree only once the first three phases find nothing `subject:an-extension-prepares-once-the-first-three-phases-pass`
 
-An extension prepares its tree when the last phase of `design@knowledge-architect@phases-gate-the-report` is
+An extension prepares its tree when the last phase of `design@check@phases-gate-the-report` is
 reached, so a run that stops earlier resolves no release and fetches nothing, whatever it would
 have judged. The rival, preparing before
 the gate, would resolve and fetch for a run whose report the gate then stops.
 
-- `relies-on` `design@knowledge-architect@phases-gate-the-report`
+- `relies-on` `design@check@phases-gate-the-report`
 
 ## Nothing selects a subset of the checks `subject:no-check-selected`
 

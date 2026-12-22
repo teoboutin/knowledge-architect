@@ -332,7 +332,7 @@ contributor can list definitions with `git grep '^#'`. Guidance has one form
 to teach, and each tool that shows or edits a heading has one form to handle.
 
 These headings are reported before entries are examined, under
-`design@knowledge-architect@phases-gate-the-report`. An unread heading might
+`design@check@phases-gate-the-report`. An unread heading might
 have been an entry or might have ended one, so later findings could blame
 the wrong passage. Where a line of dashes was meant as a separator, a blank
 line above it prevents Markdown from taking the preceding text as a title.
@@ -377,7 +377,7 @@ headings nested in it. Checks and `klarch show` have to use the same extent,
 or a reader could be shown a different passage from the one examined.
 
 - `relies-on` `design@model@an-entry-is-a-heading-at-the-register-level`
-- `relies-on` `design@knowledge-architect@phases-gate-the-report`
+- `relies-on` `design@check@phases-gate-the-report`
 
 ## Say which part of a broken citation failed `subject:an-unresolved-reference-is-reported`
 

@@ -15,7 +15,7 @@ What is built:
 
 - `design@check@every-commit-judged-by-the-tip-checker`: every commit of the range is judged alike,
   the last one included, and the summary counts the commits that passed and failed;
-- `design@knowledge-architect@findings-ordered-where-collected`: the findings of the range sorted
+- `design@check@findings-ordered-where-collected`: the findings of the range sorted
   once, by family, then by commit, oldest first, and inside one commit its message before its files.
 
 The proposed shape, and the argument for it:
@@ -35,7 +35,7 @@ the fork the second head records; the order inside one commit reverses the secon
 A reader of a range with one early defect that later commits carry reads that defect once per
 commit, under the built shape, and may repair it in a later commit than the one that introduced
 it. It bears on `design@check@every-commit-judged-by-the-tip-checker` and
-`design@knowledge-architect@findings-ordered-where-collected`.
+`design@check@findings-ordered-where-collected`.
 
 ## Possible resolution
 

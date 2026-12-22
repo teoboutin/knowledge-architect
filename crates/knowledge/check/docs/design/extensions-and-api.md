@@ -17,7 +17,7 @@ plugin could be built against.
 
 `check` calls an extension, per `design@check@extensions-compiled-into-the-binary`, at fixed points
 of the run, and each call sits in the phase its output belongs to, per
-`design@knowledge-architect@phases-gate-the-report`:
+`design@check@phases-gate-the-report`:
 
 | call | when | what the extension does |
 | ---- | ---- | -------------------- |
@@ -40,7 +40,7 @@ The hooks over an extension that drives the run itself:
 what each hook returns is needed at a point of the run that only the checker's sequence reaches,
 and every command of `cli::run` then serves the extension with no code of its own.
 
-- `relies-on` `design@knowledge-architect@phases-gate-the-report`
+- `relies-on` `design@check@phases-gate-the-report`
 
 ## An extension is handed one variant, `Tree::Snapshot`, for every tree read from git objects, a commit's and the one git's index would commit alike `subject:an-extension-reads-a-snapshot`
 

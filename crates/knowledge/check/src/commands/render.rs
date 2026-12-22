@@ -108,7 +108,7 @@ fn report(judgement: &Judgement) {
     if !report.findings.is_empty() {
         outln!();
         // The findings are printed in the report's order, which the run sets where it collects
-        // each family, per `design@knowledge-architect@findings-ordered-where-collected`: a sort
+        // each family, per `design@check@findings-ordered-where-collected`: a sort
         // here would lose `agents` first.
         for finding in &report.findings {
             outln!("{}", finding.rendered(&judgement.context));

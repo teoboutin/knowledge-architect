@@ -534,7 +534,7 @@ fn family_rank(finding: &Finding, checks: &[&[&'static str]]) -> usize {
     }
 }
 
-/// Order the findings of a range as `design@knowledge-architect@findings-ordered-where-collected`
+/// Order the findings of a range as `design@check@findings-ordered-where-collected`
 /// says: by family; inside one, a finding with no source first, then by commit, in the order
 /// `shas` lists them, and inside one commit its message before its files, files by path, then by
 /// the region's start. The sort is stable, so findings with one key keep the order they were found

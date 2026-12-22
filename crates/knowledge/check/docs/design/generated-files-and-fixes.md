@@ -54,7 +54,7 @@ path from the project's directory and its bytes, over the one list, per
 `path@check@src/commands/history/tree.rs`, the binary's extensions prepared with `Purpose::Index`,
 per `design@check@an-extension-reads-a-snapshot`. A tree that holds no manifest has none. It refuses,
 `NotGenerated::Refused`, where any writer refuses the tree, over an incomplete model, per
-`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, and per
+`design@check@a-writer-refuses-over-an-incomplete-model`, and per
 `design@model@assembled-file-not-overwritten`; a failure of git is `NotGenerated::Failed`. The
 history commands write each merged tree as a commit no ref reaches before they ask, so an extension
 reads `Revision::Commit` as under `commits`, and no tree variant of `Source` is added. `check`
@@ -67,7 +67,7 @@ and maps a path between the repository's top level and a project below it. Why t
 `cli` and not in `check` is `design@knowledge-architect@history-crate`.
 
 - `relies-on` `design@check@one-list-of-generated-files`
-- `relies-on` `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
+- `relies-on` `design@check@a-writer-refuses-over-an-incomplete-model`
 - `relies-on` `design@model@assembled-file-not-overwritten`
 - `relies-on` `design@history@generated-files-regenerated-through-a-hook`
 
@@ -134,7 +134,7 @@ of part of the working tree when an unstaged change touches the same handbook so
 commit needs then differs from what `generate` writes, and without this command the repairs are a
 hand edit of a generated file or moving the unstaged file away.
 
-- It gates the staged tree on phases 1 to 3, per `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`, and refuses,
+- It gates the staged tree on phases 1 to 3, per `design@check@a-writer-refuses-over-an-incomplete-model`, and refuses,
   having staged nothing, a destination the index holds as a symlink, a gitlink or a directory, asked
   of the index itself so that no walk row hides it, or whose directory the staged tree does not
   hold. A symlink's or a gitlink's mode would carry the generated text, and `--index-info` would
@@ -236,7 +236,7 @@ a simultaneous replacement after the check.
 The order of a `--fix` run: `--fix` with `--staged` is refused while parsing; a manifest holding a
 refused declaration writes nothing; the full check runs, and a finding of phases 1 to 3 stops the
 run, printed as `check` prints a stop, with nothing written, per
-`design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`; then the refusals, each
+`design@check@a-writer-refuses-over-an-incomplete-model`; then the refusals, each
 before the first write: the generated list's, the assembled changelog's among them, so the run
 writes nothing while the assembled changelog would omit what a changelog crate holds, per
 `design@model@assembled-file-not-overwritten`, a partial commit's mismatch, per
@@ -257,7 +257,7 @@ check establishes whether the repair worked. See
 `design@check@a-generated-file-s-currency-is-the-check-s-question`
 for where contributors can verify generated files independently.
 
-- `relies-on` `design@knowledge-architect@a-writer-refuses-over-an-incomplete-model`
+- `relies-on` `design@check@a-writer-refuses-over-an-incomplete-model`
 
 ## A command of this Component whose write fails exits 2 only while it has written nothing, and 1 once it has written `subject:fix-exit-code-after-a-write`
 
