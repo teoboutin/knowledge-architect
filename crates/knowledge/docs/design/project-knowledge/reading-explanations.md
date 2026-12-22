@@ -80,6 +80,13 @@ disappear from an apparently complete list of references. Apply
 the same requirement before dividing a selection among investigators.
 Direct the caller to the checker for repairs when this fails.
 
+Use one Model function to decide whether the project's documentation
+is fit for exploration. Give it the whole record, independently of
+the operation or selection the caller has in mind. Every exploration
+starts from that same verdict. An individual operation can still
+reject a bad request, such as a tag the selected register does not
+support.
+
 For diagnostics, keep the observations needed for repair, such as
 both sites of a duplicate definition. Contributors can use the
 checker and inspect the files directly while the record is broken.
@@ -122,8 +129,11 @@ retrieve external evidence need not prevent reading the authored record.
 A file outside the requested component can refer to it or compete
 for a shared identifier. Allowing exploration through local failures
 would require every operation to determine which omissions matter and
-every caller to interpret those limits. We expect contributors to
-restore a passing record before committing. For the brief period of
+every caller to interpret those limits. A new relation could silently
+invalidate several such judgements. With a single decision, introducing
+the relation means specifying its validity once. A successful narrow
+lookup then carries the same assurance about the record as a project-wide
+inventory. We expect contributors to restore a passing record before committing. For the brief period of
 repair, checker diagnostics and ordinary file tools suffice.
 
 The scope still matters. An intentionally excluded file contributes

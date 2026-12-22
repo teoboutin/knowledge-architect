@@ -37,9 +37,16 @@ as the behaviour changes.
 
 ## Work on a separate branch
 
-Identify the invariants a caller needs to interpret the record.
-Have Model establish them once, keeping observations available for
-diagnostics. Review which checks belong there. Preserve the checker’s
+Provide a single Model function establishing fitness for exploration
+of the whole record. Leave the requested operation and selection out
+of its inputs. Keep the underlying observations available for diagnostics.
+
+Try the same damaged record with a lookup of an unrelated subject,
+a full inventory and a partition. They should all reject that record
+on the same grounds, even when the answer locally looks unambiguous.
+Also exercise a valid record with an invalid request to distinguish
+a caller error from a failure of the common check.
+ Review which checks belong there. Preserve the checker’s
 ability to explain the repair. Keep policies over an intelligible record
 in Check. Try a readable record with stale generated output to detect
 accidental dependence on unrelated checks.
