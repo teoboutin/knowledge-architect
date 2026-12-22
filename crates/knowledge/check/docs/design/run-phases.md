@@ -52,6 +52,18 @@ require the first three phases to succeed. The regeneration hook can
 refuse a rewrite without moving the branch. See
 `design@check@check-publishes-the-generated-files-of-a-commit`.
 
+### A generated collection can give a partial answer `tag:implementation-gap`
+
+The first three phases alone cannot establish that the applications
+listed beside a principle resolve correctly. Require the same verdict
+as exploration before deriving such a collection. Otherwise a contributor
+could read an answer from a generated file that a direct query would
+have to withhold. Today generation can proceed past a broken reference.
+
+Assess each output by the information it represents. Publishing a page
+assembled solely from handbook sources raises different questions about
+its inputs and ownership. See `design@knowledge@validity-for-exploration`.
+
 ### Creating and repairing have different starting points
 
 Initial setup has no original model to validate. It judges destinations

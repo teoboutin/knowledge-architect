@@ -117,6 +117,26 @@ Even in a sound record an empty result cannot establish that nothing
 depends on a subject. Before removing it, examine what the lookup covers.
 Search relevant excluded sources directly and consider uses nobody declared.
 
+### Which operations need that verdict?
+
+Ask what someone will take the answer to establish. A list of usable
+anchors or an assurance that a name is free guides the next edit. Both
+are exploration, even when someone happens to ask during a repair.
+
+A diagnosis needs access to the observations that prevented a verdict.
+For instance, report the expected location of a missing home. Requiring
+a valid record first would hide the reason it failed. A repair needs
+enough evidence to carry out that particular change safely. Knowing
+where a file is missing does not establish what to write there.
+
+Consider generated output from the recipient's point of view. A
+collection of principles and their applications gives a reader an
+answer about the record just as a lookup does. Require the same verdict
+before publishing it. For a method assembled from handbook sources,
+establish what the assembly actually consumes. Sharing a command with
+the collections alone gives no reason to require a valid model for
+every output. See `design@check@a-writer-refuses-over-an-incomplete-model`.
+
 ### How long does the verdict hold?
 
 A single exploration can ask several questions of the same model.
