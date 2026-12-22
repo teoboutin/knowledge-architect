@@ -268,6 +268,16 @@ the discussion around the owner's uses remains possible after reading
 the record. Requiring a fresh reader for that exercise would put it
 out of reach of the participants who know the project best.
 
+### A goal can change without an edit to its text
+
+The introduction to our independently useful tools sets a condition
+for every tool in that group. Moving a tool out could silently
+withdraw the promise that a project can use it alone. Changing
+the introduction can do the same for all the tools at once.
+Reviewers need the old and new context of the affected goals even
+when a diff shows no change to the entries themselves. See
+`design@knowledge@reading-in-context` for what a lookup should supply.
+
 ### What only the whole set can show
 
 Two goals can each read well and still ask for incompatible things in the
