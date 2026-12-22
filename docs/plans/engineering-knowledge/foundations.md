@@ -97,6 +97,15 @@ relationship difficult to express, discover or maintain. Compare with
 what better delivery alone could solve. Preserve the ease of reading
 the whole collection together. No replacement shape is settled.
 
+### Concluding the discussion · Q1415–1417
+
+Give the owner the whole proposed account even when the discussion
+proceeds in small groups. Ask what a finding would change for a
+contributor. Clarifying intent can leave the text intact. When repairs
+keep generating disputes, revisit the original case and the review
+standard. Judge remaining uncertainty and the decisions it affects
+without requiring a round free of findings.
+
 ## What prompted the work
 
 At L27209 the owner was responding to a proposed classification of

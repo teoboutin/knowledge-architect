@@ -306,7 +306,20 @@ designer can discover and cite it directly. This commits us to
 offering the combination. It leaves open which parts an adopter
 chooses to use.
 
+Small groups of questions let the owner work through each choice.
+After regrouping, the relationships may look different even to the
+people who agreed to every part. Give the owner the chance to judge
+the resulting collection, including its omissions and priorities.
+
 ### When to stop
+
+A finding can establish that the owner deliberately accepts both
+readings in practice. Forcing a textual change would then risk
+withdrawing useful discretion. When successive repairs create the
+next dispute, compare the earliest case with the present draft.
+Question both the distinction the goal tries to draw and the standard
+the reviewer is applying. If a reviewer wants a single solution,
+adding detail can satisfy the reviewer while defeating the purpose.
 
 Let the owner judge the whole set. A quota of clean rounds would claim
 more than a round can show, since a reader who finds nothing may have
