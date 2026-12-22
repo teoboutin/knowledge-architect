@@ -26,7 +26,9 @@ The [discussion recovery](material/migration/transcript.md) and
 accounts of Model's role. Readers need to resolve relationships before
 relying on them even while the implementation permits weaker checks.
 The root now distinguishes that direction from the current phase boundary.
-Whether to combine Check and Model remains open. I would test the shared
+The owner clarified that a single Model function should establish
+all conditions for exploration, independently of the query. The current
+differences in refusal are gaps. Whether to combine Check and Model remains open. I would test the shared
 validity boundary with separate crates first. Which clients would actually
 benefit from depending on the remaining policy checks?
 

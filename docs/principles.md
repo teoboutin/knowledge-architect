@@ -356,6 +356,13 @@ disappear from an apparently complete list of references. Apply
 the same requirement before dividing a selection among investigators.
 Direct the caller to the checker for repairs when this fails.
 
+Use one Model function to decide whether the project's documentation
+is fit for exploration. Give it the whole record, independently of
+the operation or selection the caller has in mind. Every exploration
+starts from that same verdict. An individual operation can still
+reject a bad request, such as a tag the selected register does not
+support.
+
 For diagnostics, keep the observations needed for repair, such as
 both sites of a duplicate definition. Contributors can use the
 checker and inspect the files directly while the record is broken.
