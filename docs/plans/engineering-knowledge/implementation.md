@@ -533,3 +533,28 @@ workflow entry. A project deciding how to upgrade needs a different
 division of the material. Keep migration instructions separate by
 subject so someone converting plans can follow that procedure without
 also sorting through changes to the handbook or custom registers.
+
+## Sanitising code comments
+
+Reopen this with the owner after integrating the migration. Compare
+`design@methodology@testing-sensitivity`, the delivered Implementation
+advice and the [smoke experiments](smoke-test.md#what-did-the-tests-distinguish).
+The existing suggestion to revise recipes as tests are touched is one
+approach. The owner has asked to discuss the scope of cleanup.
+
+A reason for choosing an unusual fixture can keep the next editor from
+destroying the distinction a test observes. A record of which source
+edit made that test fail last Tuesday answers a different question.
+It may be useful in a review or a historical investigation. Kept beside
+code it can become stale, or teach a later agent that every nearby
+test needs the same experiment and commentary.
+
+Compare a few real comments. Which reasoning belongs beside the code?
+When is a reproducible procedure valuable enough to maintain, and who
+would use it? What evidence can stay with work reports or in history?
+Would editing as we go leave a misleading pattern in too many examples?
+Decide the reach of cleanup separately from guidance for new comments.
+
+Preserving evidence of a useful check supplies no reason to manufacture
+claims or run a check for each claim. Choose verification for the
+consequences of a plausible mistake and what the result would establish.
