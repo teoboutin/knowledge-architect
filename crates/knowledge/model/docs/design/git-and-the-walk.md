@@ -52,7 +52,7 @@ could not.
 | --- | --- |
 | Paths under a `[walk]` row of the manifest | The project says so, in a file that reviewers read. |
 | Generated files | Their text is judged where it was written. See `design@model@every-declared-path-is-checkable`. |
-| Plan material and archived excerpts | They preserve what someone observed, mistakes included. See `design@model@a-harvested-slice-is-frozen`. |
+| Plan material, material at any depth in subject registers and archived excerpts | They preserve what someone observed, mistakes included. See `design@model@a-harvested-slice-is-frozen`. |
 | Files other than `.md` and `.rs` | The tool has no grammar for them. |
 | Names the tool refuses | They are reported instead. See `design@model@unportable-names-refused`. |
 

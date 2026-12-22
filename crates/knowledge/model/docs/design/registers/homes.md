@@ -67,9 +67,9 @@ in the manifest.
 ### Report the row and act as if it were absent
 
 `Manifest::parse` returns a resolved configuration together with its
-complaints. A refused register is no register, a refused anchor is no
-anchor and a refused path is no path. Nothing downstream has to know
-why a row is missing. Complaints form the first phase of a run, and
+complaints. Some errors
+drop a declaration, as with a retired directory shape. Others leave a
+fallback such as an optional register or a file shape. Complaints form the first phase of a run, and
 later phases wait for the repair, so a consequence of the missing row
 is never presented as a separate defect of the tree. The tables of an
 extension follow the same rule, and the run stops before the extension

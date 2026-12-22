@@ -53,6 +53,8 @@ unnoticed. When the two rules were compared on a project that had not been
 written for these tools, almost everything the stricter rule added was
 another tool's notation. The one real stale pointer was found by both.
 
+The commit message “Report an unanchored path or a retired slug form
+only where it names something of this project” preserves the census.
 That comparison covers one project. To repeat it elsewhere, run
 `cargo klarch check` on a project with the required structure and examine what
 stays silent. A real pointer of that project among the silent texts would be a
@@ -64,8 +66,9 @@ Asking Git about ignored paths would recognise pointers to build outputs. It
 was tried and brought three problems. A project that ignores everything except
 a list of exceptions made `application/json` a finding again. A path through a
 symbolic link made Git refuse the question, and the whole run stopped without
-a verdict. On a large synthetic project, the extra questions took most of the
-running time. The list of the project's files answers without any of these.
+a verdict. In the original review a synthetic tree with 60 components and
+20,000 distinct spans took about nine seconds with the extra Git queries
+and half a second with the listing alone. The list of the project's files answers without any of these.
 
 - `relies-on` `design@model@every-path-names-its-anchor`
 - `relies-on` `design@model@path-shaped-span`

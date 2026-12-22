@@ -33,6 +33,9 @@ entry with a matching name is no evidence that it makes the same argument.
 
 ### Where the old kinds still work
 
+These outcomes require a tree that reaches citation resolution. An
+ordinary old installation with a retired design layout fails earlier.
+
 | Tree | What a citation headed by one of them does |
 | --- | --- |
 | Any tree with the shared instructions | It is reported. |
@@ -110,7 +113,12 @@ accepts today.
 
 ### When can this reading disappear?
 
-It serves projects that check a range reaching back before their migration.
-Once no supported project needs that, the installed definitions can go.
+Checking old ranges motivated this reading. Today's legacy tests
+combine a modern layout with old installed files. They show that a
+partially converted project can still use the reading. They do not
+establish support for a version 0.12.0 tree. Even with legacy mode,
+a retired design file stops the check before it resolves citations.
+See `issue@model@retiring-legacy-records` for the remaining question.
+
 The reserved words should outlast them, because an old citation copied into
 a new document would still be misread.

@@ -70,7 +70,8 @@ where the operations still differ.
 
 When a commit's tree stops early, the command cannot judge message
 references against it. Searching the message for identifiers of
-commits on the branch needs no entity table and can still proceed.
+commits on the branch needs no entity table and can still proceed
+after a phase two or three stop. A phase one stop prevents that scan.
 See `design@check@branch-shas-are-refused`.
 
 - `relies-on` `design@check@phases-gate-the-report`

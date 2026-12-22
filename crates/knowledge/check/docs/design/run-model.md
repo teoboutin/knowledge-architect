@@ -97,12 +97,14 @@ the way that kind is recognised.
 | What a project declares | Effect on the checks |
 | --- | --- |
 | An exclusion under `[walk]` | The files are not read, and the manifest shows it. |
-| A register, a changelog table or a citation-free glob | New obligations. Everything else still applies. |
+| A register, a changelog table or a citation-free glob | New obligations on the documents read. A register can change which files are documents. |
 | A list of worker harnesses, even an empty one | No check is relaxed. The shared introduction is still required under `design@check@shared-entry`. |
 
 ### Some exclusions belong to the layout
 
-Nobody has to declare that plan material is excluded. A survey may preserve the
+The walk skips plan material, archived discussion excerpts and material
+directories at any depth in subject registers. Declaring such a register
+can therefore take existing files out of the walk. A survey may preserve the
 very mistake it reports, and correcting it would destroy the evidence. The plan
 that uses the survey is checked. See `design@model@a-harvested-slice-is-frozen`.
 
