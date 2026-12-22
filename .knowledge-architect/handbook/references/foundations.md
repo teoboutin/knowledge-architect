@@ -142,6 +142,37 @@ Bring surprising consequences to the owner. Revise the goal where
 the case reveals a missing or unintended commitment. Leave choices
 about how to handle the case to design when the purpose is clear.
 
+## What would show that we are meeting the goal?
+
+When a draft says how to tell whether the project succeeds, separate
+three questions. Suppose a team wants new contributors to be able to
+work without waiting for someone to explain each task.
+
+| Concept | Question | Example |
+| --- | --- | --- |
+| Commitment | What should the project achieve? | Help newcomers recognise and carry out unfamiliar tasks independently. |
+| Evaluation | What evidence would give us confidence? | Observe whether a newcomer can find the relevant guidance and use it to complete a task. |
+| Solution | How could we deliver that outcome? | Publish a handbook organised by activity. |
+
+Suppose we require a separate handbook chapter for each activity
+as evidence that contributors have the help they need.
+Try challenging that criterion in both directions.
+
+- **Could we pass and still disappoint the owner?** Every chapter
+  could exist while newcomers have no idea which one to open.
+- **Could a better solution fail?** A single worked chapter could
+  help newcomers understand how two activities fit together and
+  when to switch between them.
+
+Counting chapters might still expose an omission. Explain in design
+what the check can tell you and where you need other evidence.
+That lets contributors improve the evaluation as they learn more.
+
+Ask whether the owner needs the property itself. An instrument may
+have to deliver a result before the next measurement starts because
+the operator uses it to set up that measurement. Keep that deadline
+in the goal. The trial you run to check it can change.
+
 ## Examine the proposed commitments
 
 Give the owner a coherent reading of the whole goal home. Use a short
