@@ -39,14 +39,28 @@ The Foundations reference can then help the participants develop
 an intention together, alongside discovering wishes the owner can
 already express and examining what a draft would commit them to.
 
-### The handbook largely starts from a known intention `tag:implementation-gap`
+### Why offer a purpose the owner never mentioned?
 
-Design already explores uses and asks what the owner values.
-Foundations asks about successful use and possible disappointments.
-We still need to help a designer recognise when the owner has yet
-to form a purpose and show how to explore it together.
+An owner can explain several requests without having considered
+what they could achieve together. The agent can also see a use
+outside those requests. Presenting either as the owner's own words
+can make an attractive suggestion look settled. Explain whether
+we are interpreting what the owner said or offering a new aim.
 
-## Keep goals open to better ways of reaching them `subject:goal-one-meaning-any-breadth`
+A rough draft can expose a consequence more cheaply than an abstract
+question. In the October goal-standard-and-review spec at 7bde2e74e,
+Rootpoint cases R2 and R3 show how excluding collaboration could
+also exclude working with an agent. The handbook adapts the case
+to invite a correction while the purpose is still taking shape.
+
+The opposite risk appeared in the Ventus shared-service retrospective
+of 4 December, W1 at 471d7f334. Suggested answers to individual
+cases accumulated as requirements until the owner objected. A draft
+intended to provoke a reaction can deliberately reach too far.
+A draft offered for approval has to show what we actually intend
+to preserve. Keep these uses distinct.
+
+## Keep goals open## Keep goals open to better ways of reaching them `subject:goal-one-meaning-any-breadth`
 
 ### A goal can be clear and still admit many designs
 

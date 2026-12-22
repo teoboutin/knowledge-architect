@@ -1,17 +1,68 @@
 # Establish or reconsider project foundations
 
 Use this when starting a project, changing direction or examining the
-foundations as a whole. For one disputed commitment use the same tests
-and owner ruling in the surrounding [discussion](../methods/design.md).
-An incomplete record is a starting point. Establish enough for the choices
-ahead and identify consequential unknowns.
+foundations as a whole. An ordinary [design discussion](../methods/design.md)
+can also reveal a missing purpose or put one commitment in doubt.
+Explore it here and bring the result back to the choice at hand.
+An incomplete record is a starting point. Establish enough for the
+choices ahead and identify consequential unknowns.
 
 ## Discover the purpose
 
-Ask the owner to describe a person using the project successfully. What
-can they do, where, with whom, and why is it worth enabling? Try a case
-near a boundary. Which outcomes take priority if they conflict? Ask what
-would disappoint the owner even if the proposed features worked.
+Ask the owner to describe someone using the project successfully.
+What can they do, where, with whom, and why is it worth enabling?
+If the owner can describe a difficulty more easily than a desired
+outcome, start there. They may form a view as you explore what
+different answers would mean.
+
+When two desired outcomes seem to compete, try a design that could
+serve both. If a conflict remains, show who would lose what. Which
+outcome should take priority here? Would that priority hold in
+other circumstances?
+
+### What could bring a purpose into view?
+
+Choose a comparison that speaks to the uncertainty. These approaches
+can help at different moments in the same discussion.
+
+| Approach | What to try | Where it can mislead |
+| --- | --- | --- |
+| Imagine a disappointing success | Suppose every requested feature works. Walk through a day using it. What would still leave someone dissatisfied? | An invented mishap can distract from ordinary use. Ask who would encounter it and why it matters. |
+| Rebuild the project from nothing | Set the current structure aside. What would you want first? What would that give someone a reason to build next? | Priorities and ways of working can matter even if the finished software looks identical. |
+| Apply a proposed rule to concrete cases | Try a familiar use and a neighbouring one. What would the rule require, allow or rule out? Which consequence surprises the owner? | Settling how to handle one case can suggest a restriction nobody wants for future designs. |
+| Examine an unexplained preference | When the owner keeps favouring one approach, ask what they would miss if another worked equally well. Vary the cost or circumstances. | A preference can reflect a temporary constraint. Even a recurring choice can be a useful technique the team is free to reconsider. |
+
+### Offer an idea the owner can challenge
+
+You can propose a purpose the owner has never mentioned. Say how
+you arrived at it and what pursuing it would change. Distinguish
+your suggestion from an interpretation of something the owner said.
+Give them room to reject the premise or suggest a different aim.
+
+For instance, an owner wants to keep an editor simple. You suspect
+that one person should be able to work without coordinating with
+anyone else. Try a deliberately broad draft.
+
+> To explore what simplicity means here, suppose we ruled out
+> collaborative editing. That would exclude two people merging
+> simultaneous edits. Would we also want to rule out a presenter
+> asking an agent to move a picture in the window they share?
+
+Perhaps the owner wants that second use and only wants to avoid
+reconciling conflicting edits. Or perhaps neither case gets at their
+concern. Ask what would make the editor feel complicated to them.
+
+Label an exploratory draft as a trial. It can leave gaps or push an
+idea further than you would recommend. Working notes can keep useful reactions
+while the purpose is still taking shape. An answer about one case
+can guide design while the wider purpose remains open.
+
+When asking for approval, show the wording you actually propose to
+keep and the consequences a future contributor could draw from it.
+Check what the owner wants future work held to before treating an
+answer as a commitment.
+
+## What kind of knowledge emerged?
 
 Classify claims by what a reader can do with them. A single explanation
 can contain several kinds of knowledge.

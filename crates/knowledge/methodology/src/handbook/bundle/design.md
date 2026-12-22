@@ -85,9 +85,25 @@ solutions for the same uses and conditions. Then assess transition risks,
 costs and timing. Extensive documentation work may call for staging the
 change. Keep a better direction visible even if it must wait.
 
-Use [project foundations](handbook:references/foundations.md) for a new
-project or broad redirection. For a single disputed commitment use the
-same authority tests and ruling process within this discussion.
+%% See `design@methodology@forming-a-purpose`. The first clue may
+%% arise long before anyone thinks to question a goal.
+### Does the choice reveal a missing purpose?
+
+Suppose the owner keeps rejecting solutions that meet every stated
+need, or a promising design keeps running up against the same goal.
+Walk through what someone would experience if the design succeeded.
+What would still disappoint them? Check whether you missed a known
+constraint. The owner may also be working out what they want as
+they see the consequences.
+
+Use [project foundations](handbook:references/foundations.md) to
+explore a possible purpose together. You can do that within this
+discussion while the design is still open.
+
+For a new project or a broad redirection, examine the foundations
+as a whole. For one disputed commitment, apply the same tests within
+this discussion. Trace what depends on it and bring any change of
+meaning to the owner for a ruling.
 
 %% See `design@methodology@structure-the-flow`.
 ## What can a discussion uncover?
