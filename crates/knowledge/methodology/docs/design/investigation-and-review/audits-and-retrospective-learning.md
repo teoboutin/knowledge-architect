@@ -1,35 +1,157 @@
 # Audits and retrospective learning
 
-## Check whether an audit is creating its own findings `subject:convergence-count-scope`
+## Is an audit finding old problems or making new ones? `subject:convergence-count-scope`
 
-In one workflow audit, 30 of 38 findings in a pass concerned words
-written on the audit branch. A declining count can reflect the scope
-of the reading. A continuing stream of findings can reflect the repairs
-themselves. Trace recurring problems to their cause, compare independent
-readings of a disputed rule and check how proposed repairs interact.
-Adding a qualification at each site can make the combined instructions
-harder to follow. A shorter instruction can also add a duty. Discuss
-substantial changes to what contributors must do with the owner.
-Counting new instructions alone misses that distinction.
-Use small investigations when they let the project
-apply and reassess useful changes sooner.
+- `relies-on` `grounding@methodology@audit-findings`
+  The classification of the fifth pass by the commit that last wrote the
+  defective words supplies the mechanism described here.
+
+### A repair becomes text for the next pass
+
+The fifth pass of our first workflow audit returned 38 findings. Eight
+concerned text that
+predated the audit. Sixteen concerned repairs made by the first four
+passes or related method changes, and fourteen a rewrite made during the
+work. In 30 of the 38 cases the defective words had been written on the
+audit's own branch.
+
+The repairs were individually reasonable. The first two passes placed 63
+of them where each problem had been noticed. By the third pass the
+auditors attributed about 25 findings to interactions among those repairs.
+A qualification added at one site changes how a reader takes the next one.
+
+### What does a falling or steady count tell us?
+
+A total mixes at least three things. Problems that were always there can
+be running out. Repairs can be adding new ones. The scope or the readers
+can have changed. An agent asked to look for defects nearly always returns
+some, in the owner's experience, so waiting for an empty report may mean
+waiting forever.
+
+Compare like with like. Findings on text that has not changed since the
+previous pass say something about the original state. Findings on repaired
+text say something about how we repair. Even the first comparison has a
+limit. The rechecks of our first design record audit found violations that
+an earlier reading had missed as well as some that repairs had introduced.
+Few findings on old text can mean that the readers have stopped seeing it.
+
+### Repair what produces the findings
+
+When findings recur, trace them to a cause before editing the sites. If
+two readers of the same rule disagree, compare their readings of a few
+shared examples and clarify the rule. If several qualifications interact,
+one explanation of the choice may replace them. Removing a passage that no
+longer serves a purpose also removes the next repair to it.
+
+Check repairs together. Dividing a corpus among readers makes a large
+audit affordable, and hides a contradiction between two files given to
+different people. Someone needs to read the combined result where the
+repairs meet.
+
+A shorter instruction can still add a duty, so counting instructions or
+words misses growth in what contributors must do. Discuss substantial
+changes of that kind with the owner.
+
+### When is another pass worth it?
+
+Ask what the pass would establish that the project would act on. Small
+investigations let useful changes reach real work sooner, where experience
+can correct them. The cost is that a problem spread across many files can
+go unnoticed. A question about the whole corpus, or evidence that small
+repairs keep missing a shared cause, can justify a wide audit again.
+
+The evidence comes from a few audits of dense instructions under standards
+we have since changed. It explains how an audit can feed itself. It gives
+no rate at which other audits will do so.
 
 ## Route unexpected transcript data at discovery `subject:unrecognised-entries-reach-upstream`
 
-Keep the report request with the diagnostic under
-`design@transcript@transcript-format-tolerated-and-reported`.
-Review accounts for missing evidence. A retrospective can carry a
-checker defect to the owner for possible upstream submission without
-exposing raw sessions. The owner preferred the risk of missing an
-occasional notice to asking a dedicated question at every retrospective.
+### Who can see that the reader no longer understands a transcript?
+
+Harnesses change their session files without telling us. The transcript
+reader keeps working when it meets an entry it does not recognise, for the
+reasons in `design@transcript@transcript-format-tolerated-and-reported`.
+Someone reviewing a session can then receive a plausible account with
+something missing. The people best placed to notice are using another
+project, on a harness version we may never have run.
+
+The reader therefore reports what it did not recognise and ends that header
+with a request to report it as a finding on the checker. The request sits
+with the diagnostic because that is when somebody has the evidence in front
+of them. The reviewer accounts for what the gap could hide in the present
+review. The report serves the repair of the tool.
+
+### Why not ask at every retrospective?
+
+A standing question would reach sessions that never ran the command. Most
+would spend effort answering that they had nothing to say. The owner
+preferred the risk of missing an occasional notice. The
+diagnostic will appear again for the next person who reads a session
+containing the same kind of entry.
+
+A change of format that went unreported through many uses would call for
+another route. It would first be worth asking whether readers saw the
+request and had anywhere to send it.
+
+### What can be shared?
+
+The session around an unknown entry can contain private work. Start a
+report from what the diagnostic says about the entry. A report to
+knowledge-architect needs no raw transcript, and sending anything outside
+the project remains the owner's decision.
 
 ## Learn from selected experiences `subject:targeted-retrospectives`
 
-The owner found that offering a retrospective at every merge with a
-fixed questionnaire produced more reports than they could economically
-investigate. Ask for concrete episodes that bear on a live question,
-especially when trying a method before release. A question useful for one
-experiment can stop with it. Preserve selected reports as received and
-investigate related observations together when the question merits it.
-This separates the original account from later interpretations and avoids
-a standing obligation to audit every batch.
+### When every session reports
+
+We used to offer a retrospective at every merge and ask a fixed set of
+questions, including those for which the session had nothing to report. The
+owner found that this produced too many reports and led to expensive audits
+to handle them. One intake covered 79 files and brought 19 questions to
+the owner. Each finding needed an outcome, so receiving a report created
+work whether or not anyone had a use for the answer.
+
+The fixed questions also shaped what we learnt. They looked mostly for
+failures of our own instructions. A technique that helped, or a way of
+testing that another project could use, had no obvious place.
+
+### Start from something we want to know
+
+Ask for concrete episodes that bear on a live question. Trying a new
+method before a release is a good occasion. We might ask where reviewers
+could investigate on their own and where they were blocked. The question
+can stop when the experiment does. An owner can request a retrospective at
+any time, and an agent can suggest one after an unusually instructive
+session.
+
+Accept an observation without a remedy. An agent in another project can
+describe an inconvenience well and still be poorly placed to design a
+solution for every adopter.
+
+### Why keep reports apart from their interpretation?
+
+Collecting an experience, searching a collection, investigating a cause and
+changing a method can happen months apart. Tying them together forces an
+interpretation before we know which question matters. Preserving selected
+reports as received lets a later investigation use the observation without
+inheriting the first explanation. It can draw on one passage of fifty
+reports and leave the rest alone. See
+`design@knowledge@interpreting-reports` for what a collection can support.
+
+A frozen report describes the methods of its day. Keep it apart from
+maintained knowledge so that nobody takes an old instruction for a current
+one. Reports about methods we have since replaced can still explain a
+difficulty after their advice has expired.
+
+### What do we give up?
+
+Nobody now counts how often an instruction is missed, or opens an issue
+because two reports mention the same lapse. A small recurring problem can
+therefore stay invisible until somebody asks about it. We accept this
+because those counts compared sessions of very different size and nature,
+and a repeated lapse can have several causes. Selected reports also
+overrepresent whatever prompted us to ask for them.
+
+Reconsider if we repeatedly discover, late, a problem that ordinary
+sessions had seen and had no occasion to mention. A specific question
+asked for a limited time may be enough to answer that.

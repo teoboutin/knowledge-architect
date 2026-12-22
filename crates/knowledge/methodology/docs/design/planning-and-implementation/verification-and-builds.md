@@ -2,17 +2,59 @@
 
 ## Documentation lints follow definitions `subject:documentation-lints-asked-where-the-review-relies`
 
-A re-export can make an internal crate's item part of the consumer
-interface. Rust reports missing documentation at the definition. Apply
-the lints there too or a reviewer relying on them can miss a public gap.
+### A clean entry crate can expose an undocumented item
+
+A project turns on the documentation lints for the crate its users
+depend on, and the check passes. That crate re-exports a type from an
+internal one. The type has no documentation and nothing reports it.
+Rust and Clippy look for missing documentation where an item is defined.
+On cargo 1.99.1, a crate with `missing_docs` enabled reported its own
+undocumented struct and stayed silent about the one it re-exported.
+Clippy's checks for missing `# Errors` and `# Panics` sections behaved
+the same way.
+
+A project that relies on these lints for its consumer interface has to
+enable them in the crates that define the items. Following the re-exports
+finds those crates. Cargo applies the setting to a whole crate, so it
+also covers public items no consumer uses. The project can accept that
+or limit the scope with exceptions in the source.
+
+### What does a clean result leave unread?
+
+A lint can see that a section is absent. It cannot judge whether the
+section tells a caller what survives a failure. Writing a caller from
+the documentation alone exposes that. See
+`design@methodology@consumer-interface-argued-from-goals`.
+
+The handbook leaves the choice of lints to each project and none of our
+review roles assumes they are enabled. We chose them for this
+whole workspace, for reasons in
+`design@knowledge-architect@documentation-lints-on-every-crate`.
 
 ## Choose checks for the failures that matter `subject:no-security-axis`
 
-Seek inputs that produce loss, panic or wrong answers under the stated
-conditions. A security label alone would add little to that investigation.
-A specific threat or unsafe boundary may need specialist scrutiny. Here
-we forbid unsafe code. A project that allows it can require explanations
-at each block, but no lint proves the explanation correct.
+### Why have no general security reviewer?
+
+A correctness reviewer already looks for accepted input that leads to
+lost data, a panic or a wrong answer. Asking a second reader to look
+for security problems in general would send them after many of the same
+cases without saying who might cause them or what they could gain. The
+owner also warned that treating every public surface as critical had
+encouraged defences nobody needed.
+
+A named threat changes the assignment. If the program acts on input
+from someone who should not have its authority, describe that person,
+what they can supply and what they must be unable to do. A reader with
+the relevant expertise can then examine something definite. Commission
+that reading for the change that needs it.
+
+### Where does unsafe code fit?
+
+This workspace forbids it, so the compiler settles the question. A
+project that allows it can have a lint require an explanation at each
+block. The lint establishes that somebody wrote one. Whether the
+explanation covers every call a safe caller can make still needs a
+reader. The correctness role asks for that examination.
 
 For the choice of which failures deserve support see
 `design@methodology@adverse-conditions`. For interpreting a mutation
@@ -55,6 +97,16 @@ the capability justifies the cost of those guarantees. Recovery can
 itself destroy information. The choice depends on the affected users,
 applicable obligations and what losses the project accepts.
 
+In the owner's experience, reviews hunting for adverse conditions
+combined with compulsory mutations to produce overly robust code.
+Recognising a condition and refusing can serve better than working
+through it, and some failures are acceptable. Their example was Git,
+which can itself lose data under adverse conditions. They saw no reason
+for a tool driving Git to be more conservative than Git. We read this
+as an argument about conditions outside supported use. Work entrusted
+to our tools in ordinary use still falls under
+`principle@protect-project-work`.
+
 A rare input can be explicitly supported. A common mistake can lie
 outside supported use and still expose a mistaken assumption about
 what users do. Some guarantees apply to both. For instance, excluding
@@ -80,11 +132,21 @@ This applies the independent perspectives of `design@methodology@review-axes`.
 A contributor asked to demonstrate each claim can choose claims that
 are easy to demonstrate. A test for a declaration and a mutation that
 deletes it make a convincing pair even if the consumer never receives
-the declared content. The owner observed tests of incidental details
-and suspects that making mutation cheap amplified this incentive.
-We have no measure of how often that happened.
+the declared content. In c590b21c7 the only Rust change added a row to
+a table inside the tests. The session still ran a mutation on the new
+row, and an existing test for completeness caught it.
 
-Teach contributors to start with a consequential mistake. Separate
+The owner recalls that requiring a mutation first helped. It made
+people think twice about a doubtful test. A tool then made mutations
+cheap while the method still asked for every claim to be verified. The
+owner saw agents move on to odd targets, including Cargo.toml, without
+asking what the answer was worth. Some of those had a purpose, such as
+checking that test fixtures could not ship in a package. We have no
+measure of how often the others happened. When a tool lowers the cost
+of answering a question, look again at who decides that the question
+matters.
+
+Contributors therefore start with a consequential mistake. Separate
 the evidence that settles a particular edit from the protection a
 future maintainer needs. Inspecting the assembled page can settle
 today's addition. Exercising the assembly mechanism with a recognisable
@@ -129,7 +191,11 @@ two sides share a wrong convention.
 
 A change that merely breaks the build supplies no evidence that a
 test can detect a plausible wrong result. The build probe must cover
-the targets the test run will compile.
+the targets the test run will compile. The test must also run the code
+that changed. A helper here once worked out the path of the binary for
+itself. With `CARGO_BUILD_TARGET` set, it ran an older binary, and a
+broken version survived 198 tests. The repair at 64d050636 uses the
+path Cargo reports.
 
 Teach targeted mutation when sensitivity is uncertain. A surviving
 mutation may expose an issue with the experiment itself. Two sessions
@@ -162,15 +228,62 @@ discarding useful inputs whenever the experimenter had yet to imagine
 a fault specific to them. Keep mutation results tied to the faults
 tried. Judge coverage of intended uses separately.
 
+### An author's faults resemble the cases they already considered
+
+In the parser example the session had run mutations of its own and
+missed the hidden check. The same thing happened when we changed how
+squashing commits handles text encodings, in fecf832ea. The author had
+worked through a list of deliberate faults. An independent reader then
+found two mistakes the tests still allowed. In both, the fixture gave
+two different commits the same role. Text attributed to the commit a
+fixup names looked right because that commit was also the final target.
+
+More faults tried against the same fixture could have missed both for
+the same reason. Vary an identity that happens to coincide and the two
+explanations separate. A reviewer who starts from the behaviour, before
+reading which faults the author tried, has a better chance of noticing
+the coincidence.
+
+### What should outlive the experiment?
+
+Tests here often carry the exact source edit once used to probe them.
+The change above moved a check into another module. Two such recipes in
+a neighbouring test file had to be rewritten to name the new location
+and expression, while the assertions stayed as they were. Some quoted
+expressions also matched their own comment, so the mutation tool found
+two places to edit and refused. No command reports a quotation that has
+left the source, and a reviewer has found stale ones. See
+`issue@knowledge-architect@no-command-finds-a-recorded-mutation-whose-code-left-the-source`.
+
+The next maintainer needs the reason the test can tell right from wrong.
+For the case above, one sentence saying that the named commit and the
+final target must differ survives a refactor and protects the fixture
+from a well-meant simplification. The owner found the experiments
+worthwhile and agreed that the detailed recipes do not belong in the
+comments. Keep a recipe where someone will need to repeat that very
+experiment.
+
+The existing recipes meet a requirement we have withdrawn, and new
+tests written beside them have taken the same form. See
+`design@knowledge@experience-into-guidance` for examples that outlive
+an instruction. Rewriting them all at once would cost a careful reading
+of each test for little gain. Extract the reason when a change brings
+someone to the test anyway.
+
 ## How can a test undermine another run? `subject:test-resources`
 
 ### The assertion can be sound while the evidence is wrong
 
 Two tests using the same output path can observe each other's results.
-A previous run can leave a file that lets a broken writer pass on the
-next run. Even isolated directories can accumulate until unrelated
+Here two runs sharing a target directory once failed each other's tests
+because both copied files to fixed paths. One failed copy then broke a
+shared lock for every later test. The repair is in 64d050636. A
+previous run can also leave a file that lets a broken writer pass on
+the next run. Even isolated directories can accumulate until unrelated
 builds fail, as happened here. See
-`design@knowledge-architect@scratch-removed-by-a-guard`.
+`design@knowledge-architect@scratch-removed-by-a-guard`. A mutation run
+at such a moment reported the fault as caught when the disk was simply
+full. See `issue@mutate@an-environment-failure-reads-as-caught`.
 
 ### Which part should every contributor learn?
 
@@ -188,16 +301,72 @@ resource that must be shared.
 
 ## Separate maintenance and test builds `subject:release-maintenance-build`
 
-Building workspace tests can replace a maintenance binary when dependency
-features differ. Windows refused replacement of the running gate command
-in CI. Separate release and dev outputs avoid that collision while
-keeping aliases usable from subdirectories.
+### The gates can try to replace themselves
+
+A project runs its gates through a maintenance program. One of those
+gates builds the tests of the whole workspace, which can include the
+maintenance program itself. If that build enables different features in
+a dependency, Cargo writes a different binary to the same path. Linux
+lets the replacement happen unnoticed. Windows refuses to replace a
+running program, and our gates failed there in CI.
+
+The generated aliases run the maintenance program in the release profile.
+The documentation, Clippy and test gates write to the development
+profile's directory, so they leave the running program alone. A project
+whose two builds agree never sees the failure. We still give every new
+project the arrangement, since a later dependency could make the builds
+differ and the resulting error says nothing about features.
+
+### What the arrangement costs
+
+An edit to the maintenance program or to a library it links needs a
+release build. The project's own release settings apply, however slow.
+The program also runs without debug assertions.
+
+A separate target directory looks like a simpler answer. Cargo resolves
+a relative `--target-dir` from the directory where the command starts, so
+running the alias from a subdirectory would build a second copy there.
+
+The separation holds while no gate builds the maintenance program in
+release with different inputs. Look here first if a gate that does so
+starts failing on Windows.
 
 ## Measure workspace optimization locally and in CI `subject:workspace-opt-level-measured`
 
-Time an edit, test build and suite at levels zero and one with separate
-targets. Set the profile through the environment so nested Cargo runs
-inherit it. Include automatic CI where used. Here level one shortened the
-local iteration but lengthened CI on every tested system, cold and warm.
-When those priorities compete, have the owner weigh them unless the
-project already gives a basis for choosing.
+### The faster choice depends on where the tests spend their time
+
+Optimising a project's own crates makes every build after an edit
+slower and can make the tests faster. A suite that spends its time
+computing in the project's code can repay the slower build. The owner
+reported a project where it did. A suite that mostly starts other
+programs gains little. The answer can also change as a project grows,
+so another project's result is a poor guide.
+
+Dependencies are a simpler case. An edit in the workspace leaves them
+built, so optimising them costs a longer first build and then helps
+every run. New Rust projects start with optimised dependencies and
+leave their own crates at Cargo's default.
+
+### Two measurements can disagree
+
+Time an edit inside a function body, the test build and one run of the
+suite at levels zero and one, each with its own target directory. Set
+the profile through the environment, since a Cargo started by a test
+inherits the variable and would miss a `--config` option given to the
+outer command. Include CI where a project uses it. CI may rebuild the
+project's crates on every run and pay for the optimisation each time.
+
+Here level one shortened the local iteration and lengthened CI on every
+system we tested, with and without a warm cache. We kept level zero.
+`design@knowledge-architect@workspace-crates-at-opt-level-0` holds that
+comparison and says when to repeat it. Where the two disagree, somebody
+has to choose between waiting at the desk and waiting for CI. Bring that
+choice to the owner unless the project has already settled it.
+
+### This advice does not reach adopters today
+
+An earlier setup method asked every Rust project to take the measurement.
+The handbook has no such step. The generated configuration only says
+that a project's own crates keep the default level. Someone reconsidering
+advice on slow builds can start from this comparison. See
+`issue@methodology@improving-performance-has-no-activity`.

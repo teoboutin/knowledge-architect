@@ -44,6 +44,14 @@ Whole-register assignments also missed entries present before the search.
 ### How far to search
 
 Give an investigator the actual question and a useful starting set.
+Leave them free to follow the premise where it leads. A session asked how
+one History command should treat a badly encoded message followed the
+handling of messages into a neighbouring command, and found that it could
+corrupt text by another route. It recorded that defect separately and
+finished the work it had been asked to do. Following a premise and
+enlarging the change are different decisions. See
+`design@methodology@incidental-repairs`.
+
 A partition divides effort. It cannot certify relevance or completeness.
 Use independent exploration to challenge what selection missed. A
 complete reading remains useful for changing a classification across
@@ -80,6 +88,8 @@ even where a reader can explore first and then examine the plan.
 
 ## How far should an investigation test its answer? `subject:testing-an-answer`
 
+### Which surprise would matter to the person using the answer?
+
 A convincing first explanation can fit the example and still mislead
 the person using it. A diagnosis may overlook a competing cause. A
 design can preserve behaviour at one interface while invalidating a
@@ -87,6 +97,8 @@ caller's assumptions. An observation can hold in one mode of operation.
 Teach investigators to imagine a consequential surprise and look for
 evidence that would expose it. A fixed number of rival explanations
 or reads would give little assurance that they tried the relevant case.
+
+### Look at what the next operation will use
 
 An accurate observation can answer the wrong question. When deciding
 how reword should handle invalid UTF-8, we knew Git warned and
@@ -97,10 +109,47 @@ and leave a different commit. Teach investigators to check the effect
 the next consumer depends on. That can settle the question without
 tracing the tool's implementation.
 
+### Did the trial cover the conditions of the claim?
+
+The same experiment produced a statement that was too wide. It ran under
+Git's default encoding settings, and the first account described the
+conversion as what Git does. A reviewer declared another commit encoding
+and found that Git kept the byte. The observation was sound and the
+decision survived. The account needed the condition.
+
+Expecting every investigation to vary every setting of an external tool
+would cost far more than it returns. Teach investigators to state the
+conditions they tried and to ask which of them the conclusion depends on.
+An independent reader who starts elsewhere is well placed to find the one
+they took for granted.
+
+### Which operation does a success message describe?
+
+In that session three notices of success concealed another outcome. A
+script ran the project's checks and ended by printing a log, so failed
+tests were reported as a success. A script of mutation experiments
+crashed and its background task still succeeded. A command waiting for
+the hosted checks ended normally after one job had been cancelled. Each
+status was true of the outermost command. The session read the output
+each time and corrected its account.
+
+The opposite mistake happened too. The mutation tool refused several
+experiments because their replacement text was ambiguous, and the script
+labelled them as faults the tests had missed. Teach readers to ask which
+operation a status belongs to and to inspect the outcome the decision
+needs. For a result that several layers pass along, that means looking
+below the last one. See
+`issue@methodology@a-command-chained-after-a-failing-check-recurs` for
+commits published after a check that had failed.
+
+### Is the nearest example a convention?
+
 A nearby implementation can give a newcomer a working approach.
 Copying it as a project convention can also spread a local workaround.
 A use under different constraints or a deliberate exception helps
 identify what the project expects other implementations to share.
+
+### How much evidence is enough?
 
 Keep the three investigation questions together so a reader can see
 how the evidence needed changes with the question. Knowing what an
@@ -184,6 +233,8 @@ A witness can establish what they saw even when their explanation of
 the cause is doubtful.
 
 ## What can we recover when the current explanation falls short? `subject:recovering-reasoning`
+
+### When is the current account enough?
 
 A contributor questioning a restriction usually needs the problem
 it solves and the conditions where it matters. A sound current account
@@ -275,12 +326,14 @@ the balance they need. The same instrument example calls for conditions
 and observations when preserving grounding, and the consequences of
 a particular input when judging whether a design fits.
 
-The v0.12.0 primer required independent verification of each returned
-conclusion before use. Repeating sound work consumes the attention
-delegation was meant to save. Judge the claim against the evidence
-and its scope. Target further checks at consequential uncertainties.
-A separate reader can still be worthwhile when an independent
-judgement is itself the purpose of the assignment.
+Let the caller decide what to check again.
+`design@methodology@weighing-investigation-results` explains why we
+stopped requiring a second verification of every returned conclusion.
+The consequence here is for the report. A caller can target the doubtful
+inference only if the investigator has shown which conclusions rest on
+direct evidence and which on interpretation. A separate reader can still
+be worthwhile when an independent judgement is itself the purpose of the
+assignment.
 
 ## Learning from other systems `subject:learning-from-other-systems`
 

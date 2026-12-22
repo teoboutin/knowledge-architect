@@ -412,11 +412,9 @@ override that builds the dependencies at 0 for such a session.
 ## The workspace's own crates build at opt-level 0 in the dev profile, the CI run outweighing a shorter local iteration `subject:workspace-crates-at-opt-level-0`
 
 The root Cargo.toml sets no `opt-level` under `[profile.dev]`, so the workspace's crates keep the
-dev profile's 0, in every dev build that `design@knowledge-architect@dev-deps-opt-level` names. The
-level is chosen as the optimization measurement in setup guidance has every Rust project choose
-it, by the development iteration and, since this repository uses automatic CI runs, by a run of
-its gates in CI, at the occasion the measurement procedure gives, which for this
-repository is each release, per `path@agent-config@release.md`.
+dev profile's 0, in every dev build that `design@knowledge-architect@dev-deps-opt-level` names. Here we compare a local development iteration with a run of the gates in CI.
+We repeat both measurements at each release under `path@agent-config@release.md`.
+The shipped setup reference leaves this choice to each project.
 
 The standing argument is the two measurements. The workspace at 1,
 measured on one machine and in CI, gives the shorter local iteration, a suite
