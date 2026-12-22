@@ -54,9 +54,10 @@ Today the answer depends on where the damage is.
 | What you open | What happens today |
 | --- | --- |
 | A design, grounding or custom subject register whose own map or identifiers are broken | The command refuses and names the repairs |
-| The same register across all components | The damaged one is marked incomplete and the others are counted |
+| The same register across all components | The damaged one is marked incomplete and the others are counted. The command exits 0 |
 | A register of files, such as issues | It answers. An unreadable file appears with its title marked missing |
-| `klarch issues` with a kind | An issue whose kind cannot be read is left out without a word |
+| A heading register | A missing slug can appear in the inventory. An unreadable file can hide its headings and a lookup can say a goal does not exist. |
+| `klarch issues` by kind or title | An unreadable issue can disappear because its kind or title words are missing. |
 | Any register while the damage is elsewhere | Nothing is said about it |
 
 Run `klarch check` before concluding that something is absent. The model
@@ -151,7 +152,8 @@ the only one unreadable it reports that nothing refers to the entry.
 
 Other damage has other effects.
 
-- If the design or grounding of another component cannot be organised, the
+- If the design or grounding of another component cannot be organised,
+  or two components declare the same principle, the
   lookup of a subject says that declared uses cannot be distinguished and lists every
   citation it found.
 - The lookup of a principle or an assumption fails in that case, because
@@ -159,8 +161,8 @@ Other damage has other effects.
   the citations for someone investigating by hand.
 - If two issues of one component share an identifier, `show` opens the
   first and does not mention the second.
-- A premise that cannot be found is reported as unavailable, and the
-  lookup succeeds.
+- A missing premise, one in a broken register or an ambiguous declaration
+  can appear as unavailable even when the lookup succeeds.
 
 `principle@validate-before-exploration` asks a lookup to refuse in all
 these cases and send the reader to the checker, which names every one of
@@ -196,13 +198,13 @@ the first three phases of the check to succeed and exits with 2 otherwise.
 It looks in the same table of entries as the checker, so a name reported
 free is not one the checker already knows.
 
-### An unused name can still have a broken reference `tag:implementation-gap`
+### Which references should prevent an answer? `tag:implementation-gap`
 
-The common verdict in `design@knowledge@validity-for-exploration`
-would also require every existing citation to resolve before `id` answers.
-Today a citation of a missing entry does not stop it. That damage comes to light
-in a later phase and cannot hide a definition. It also means that someone
-who has written a citation before its target can still look for a free name.
+A missing reliance target escapes these phases. The common verdict
+in `design@knowledge@validity-for-exploration` would catch it. Today
+even a reference written before its target allows an identifier lookup.
+Whether a broken ordinary citation alone should prevent exploration
+remains open in `issue@knowledge@validate-record-for-exploration`.
 
 ### A malformed name is one answer among several
 

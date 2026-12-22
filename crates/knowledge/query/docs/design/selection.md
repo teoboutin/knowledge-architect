@@ -71,7 +71,7 @@ register nor the worker could tell. When we discussed whether to pass on
 such a subject with a warning, the owner observed that investigating it
 would not repair it. The person preparing the work can.
 
-The command now refuses if a selected component's register has a missing or
+The command now refuses if a selected subject register has a missing or
 repeated identifier, or areas that do not fit its map. It names the repairs
 for all the selected components together. Asking for a single area does not
 avoid this, since the damage may be what keeps a subject out of that area.
@@ -83,12 +83,17 @@ checkout is at a commit and may differ. The assignment tells the worker so.
 Whether the person who dispatched it notices the difference is part of
 `issue@orchestration@visibility-of-investigator-context`.
 
-### A partition ignores damage that no single register shows `tag:implementation-gap`
+### A partition can silently omit work `tag:implementation-gap`
+
+Heading and file registers get a narrower check for repeated identifiers.
+A goal missing its slug disappears from the assignment. So do headings
+from an unreadable file. An unreadable issue can still contribute its
+filename as an identifier but have an empty body.
 
 A partition examines the registers it selects, one component at a time.
 It gives no sign of the following.
 
-- An unreadable source or a broken register outside the selection.
+- Damage outside the selection, unless a requested body exposes an unavailable premise.
 - A principle or an assumption defined in two components, even when both
   are selected.
 - A premise with no target, unless the caller asks for the bodies. It is
@@ -152,7 +157,11 @@ subjects. It appears once, with the subjects that use it. If those subjects
 go to different readers, each reader gets it. A tag selection with
 `--bodies` follows the same rule.
 
-### A premise that cannot be found is named
+### What does an unavailable premise mean?
+
+Check the target register and competing declarations before editing
+the citation. A premise can exist and still be unavailable because the
+register is broken or the declaration is ambiguous.
 
 Leaving it out would look like a premise without known limits, so it is
 listed as unavailable. For a design premise the line currently falls under
@@ -204,7 +213,7 @@ selected register that needs repair and prints no list.
 A broken register outside the requested scope goes unmentioned, and so does
 an unreadable source of another kind. A principle defined in two selected
 components is listed as if both definitions were sound. So is a subject
-that relies on something missing, and only `--bodies` shows that its premise
+that relies on an unavailable premise, and only `--bodies` shows that its premise
 is unavailable. If no heading matches, the ordinary empty answer gives no
 hint of any of this. Run `klarch check` before drawing a conclusion. See
 `issue@knowledge@validate-record-for-exploration`.

@@ -53,6 +53,8 @@ pub enum ShowView {
 /// - the project cannot be read: its root cannot be resolved, or git cannot list it;
 /// - `reference` is not reference-shaped: malformed, an anchor where the kind goes, or no
 ///   reference at all, the message saying why;
+/// - the requested subject or register cannot be organised, or the project
+///   cannot establish the requested principle or assumption unambiguously;
 /// - a tag is asked of anything but a design register or area, or a register it covers needs repair.
 ///
 /// # Panics

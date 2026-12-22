@@ -124,7 +124,8 @@ review and integration are coordinated by the parent session.
 
 The maintained accounts are now `design@knowledge@heading-meanings`,
 `design@knowledge@design-ahead-of-implementation`,
-`design@query@selection-by-tag` and `design@query@register-partitions`.
+`design@query@selection-by-tag`, `design@query@register-partitions` and
+`design@query@limits-of-direct-premises`.
 These choices were left to the implementer. Challenge them in review.
 
 | Choice | Reason |
