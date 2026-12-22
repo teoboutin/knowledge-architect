@@ -520,10 +520,9 @@ pub(super) fn commit_tree(
         });
     // **The ignore rules are the working tree's.** `git check-ignore` reads the `.gitignore`
     // files that are on disk and has no form that asks a historical tree, so a commit whose
-    // ignore rules differ from today's is judged against today's. What that can cost is a
-    // path reference asserted where the commit's own rules would have exempted it — a finding
-    // rather than a silence, which fails the range; a branch that changes its ignore rules
-    // orders its commits for it, per `design@check@a-commit-message-is-a-document`.
+    // ignore rules differ from today's is judged against today's. The difference cuts both ways.
+    // Removing an exemption can cause a finding. Adding one can hide a broken path even
+    // in a message written before the change. See `design@check@a-commit-message-is-a-document`.
     let queries = crate::model::resolve::ignore_queries(&model, &anchors);
     let ignored = crate::git::ignored(root, &queries).map_err(|e| Unloadable::IgnoreUnasked {
         reason: e.to_string(),

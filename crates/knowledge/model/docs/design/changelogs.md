@@ -1,233 +1,429 @@
-# Model design: The changelogs
+# Model design: Changelogs
 
-## The changelog crates are the Components `[changelog]` lists, or else every Component whose `Cargo.toml` Cargo would publish `subject:changelog-crates-are-listed-or-published`
+A project that publishes several crates has two kinds of reader for its
+changes. One uses a single crate and wants to know what happened to it.
+The other follows the project as a whole, perhaps to decide when to
+upgrade. Contributors write one CHANGELOG.md for each crate, which serves
+the first reader. The **assembled changelog** is generated from those files
+for the second.
 
-Where the manifest declares `[changelog]`, per `design@check@changelog-opt-in`, the changelog crates
-are the Components its `components` key lists, in the manifest's order of the Components. Where it
-lists none, they are every Component whose `Cargo.toml` has a `[package]` table that Cargo would
-publish: a `version` set, its own or inherited, and `publish` absent, `true`, or a list naming a
-registry. That reading of Cargo's `version` and `publish`, an empty list read as `false`, is
-`grounding@model@publication-eligibility`, section "Which package Cargo would publish". An
-inherited field is resolved from the workspace Cargo uses for the package, per
-`design@cargo-reader@the-caller-finds-the-workspace-manifest`: the `Cargo.toml` that the package's
-`package.workspace` names, where set, and otherwise the nearest `Cargo.toml` at or above the
-Component's directory, within the project, whose `[workspace]` has the package as a member, one
-whose `[workspace]` excludes it being passed over, as `cargo metadata` resolves it. The manifest is
-read through `cargo-reader`, per `design@knowledge-architect@tools-read-cargo-through-the-crate`.
+This area explains how the model reads and combines them. A **changelog
+crate** is a component whose crate keeps such a file. Whether the files
+follow the rules is a question for `design-area@check@changelogs`. Which
+changes deserve an entry in this repository, and what a release does with
+them, is explained in `design@knowledge-architect@changelog-entries` and the
+subjects after it.
 
-**The published crates are a list each `Cargo.toml` already declares.** A list written by hand in
-the manifest beside it drifts, and the drift it hides, a new published crate with no changelog, is
-what the changelog checks exist to report. The `components` key stays beside it because a changelog
-is not tied to publishing alone: the owner reported that a project may want a checked changelog for
-a crate it does not publish, and that a crate published with no changelog on purpose is rarer. The
-owner also reported its drift as unlikely, since a Component is created rarely and with strong
-consequences, so a review sees a list left behind. Reading `publish` discovers nothing by filename:
-it picks among the Components the manifest declares, by what each one's `Cargo.toml` holds, per
-`design@model@components-carry-the-same-documents`.
+## Which crates should have a changelog? `subject:changelog-crates-are-listed-or-published`
 
-## A changelog entry is one list item that tags its category and its class, under no category heading `subject:changelog-entry-categories`
+A team adds a crate and publishes it. If the crates with changelogs are
+listed somewhere by hand, nobody may remember to extend the list. The new
+crate then ships without a changelog, and the check that should have noticed
+trusts the list and stays silent.
 
-A crate's changelog is its preamble, per `design@check@category-order-in-preamble`; then
-`## Next release`, required and possibly empty; then one `## <version>` per released version, in
-descending order. Its version headings are `## Next release` and each `## <version>`, so the
-preamble ends at the first of them. A version heading is a line markdown reads as a level-two
-heading, per `design@model@headings-open-with-hash-marks`, so a `## ` line in a fenced block of an
-entry's text is text. An entry is one list item, `- <category>, <class>: <text>`, its text
-continuing on the lines indented under it; in a version that `[changelog] unclassed` lists,
-`- <text>`, with no category and no class. Every other line below the first version heading is a
-line the parse records as unread, raising no finding, per `design@knowledge-architect@model-crate`.
-A file with no `## Next release` is a finding of the grammar, which gives every crate's file the
-section an entry of the next release is written in, at one place, empty while no entry is written.
+### Publication already identifies the readers
 
-The classes are patch, minor and major, and the grammar and the classes are compiled in, per
-`design@model@nothing-of-a-project-is-compiled-in`. The categories are the project's,
-`[changelog] categories`, in the order the assembled changelog gives them. A category holds no `,`
-and no `:`, which the manifest's resolve refuses, since the tag of an entry of that category would
-read back as another category or another class. `[changelog.category-components]` restricts a
-category to the Components it lists; a category it does not name is open to every changelog crate.
-The test each category applies, such as what earns a Migration entry, stays in the workflow's text,
-since no mechanical check can apply it.
+Cargo.toml states whether Cargo would publish the package, and people who
+depend on a published crate are the people who need its changelog. By
+default the changelog crates are therefore the components whose package
+Cargo would publish. The model still looks only at components the project
+declared, as `design@model@components-carry-the-same-documents` asks. It
+does not go looking for packages by filename.
 
-The nearest rival, a category heading in each crate's file, loses because a crate with three
-entries would carry three headings, and a category that one crate alone uses
-would exist in one file, as Workflow would in this repository.
+### A project can choose the crates itself
+
+Publication is a good default and an imperfect definition. The owner expected
+that a project may want a checked changelog for a crate it does not publish,
+and that publishing a crate deliberately without one would be rarer. Listing
+components under `[changelog] components` covers both.
+
+The list replaces the default, so it brings back the risk of forgetting a
+crate. The owner judged that risk small because components are created rarely
+and a review would see the omission. A project that adds crates often, or
+generates them, has more reason to stay with the default.
+
+### Follow Cargo where a different reading would lose a crate
+
+Guessing wrongly about publication would either demand a changelog nobody
+needs or lose one in silence. The cases that matter come from Cargo's own
+rules.
+
+| In the package's Cargo.toml | Reading |
+| --- | --- |
+| `version` absent | Not published |
+| `publish` absent, `true` or naming a registry | Published, given a version |
+| `publish` set to `false` or to an empty list | Not published |
+| Either field inherited | Resolved from the workspace Cargo would use |
+
+A field inherited from the wrong workspace can change the answer. The model
+takes the workspace the package names, or else the nearest one above it that
+does not exclude it. It does not check that this workspace lists the package
+as a member. Cargo refuses such a package by itself, so the project has a
+more urgent error to repair. See
+`design@cargo-reader@the-caller-finds-the-workspace-manifest`.
+
+### A Cargo.toml we cannot use leaves a hole in the set
+
+The set is needed before the project's documents are read, because it decides
+whether the file at the assembled path is generated or written by hand. An
+unusable Cargo.toml does not stop the model. The model remembers the trouble
+for the checker and leaves the crate out. The remaining set can then look
+like a project with fewer changelogs, which currently leads to misleading
+repairs in a project of two crates. See
+`issue@check@an-unread-changelog-cargo-toml-also-raises-findings-for-fewer-crates`.
+
+- `relies-on` `grounding@model@publication-eligibility`
+- `relies-on` `grounding@model@workspace-inheritance`
+
+## What should an entry say about itself? `subject:changelog-entry-categories`
+
+Someone upgrading wants the changes that require work before the new features.
+Someone preparing a release wants to know how large a version step the changes
+call for. Both could read every sentence. A short label at the start of each
+entry answers them, and lets tools sort entries and check the version.
+
+```markdown
+## Next release
+
+- Migration, major: rename the `base` key of `[history]` and move it
+  under `[project]`.
+- New features, minor: `commits` accepts `--base`.
+
+## 0.2.0
+
+- New features, patch: messages name the repair.
+```
+
+The first word is the **category**, which says what kind of attention the
+change needs. The second is the **class**, one of patch, minor and major. The
+text can continue on indented lines, so an entry can hold several paragraphs or
+an example. A heading inside a fenced example is part of the text.
+
+### Why labels instead of headings for each category?
+
+The changelog once had a section for each category. When it was divided among
+the crates, a file with three entries could need three headings, and one of this
+project's categories would have appeared in a single crate. The owner suggested
+turning the sections into labels that become headings again once the files are
+assembled. Each small file stays easy to write and the long one stays easy to
+navigate.
+
+### Who decides the words?
+
+The classes describe the version steps Cargo understands, so they are the same
+in every project and built into the tool. Categories describe what a project's
+own users want to find. The project names them in its manifest, in the order the
+assembled changelog should use. It can also reserve a category for particular
+components. In this repository only the crate that carries the guidance may
+report changes to the way of working.
+
+A category cannot contain a comma or a colon. Those characters end the category
+and the class in an entry, so a name containing one could be read back as
+something else.
+
+A tool can check that a category exists and is admitted for the crate. It cannot
+tell whether a change really requires migration. That judgement stays with the
+author and the reviewer.
+
+### What does “Next release” promise a reader?
+
+Entries under this heading describe a development version. Authors may rewrite,
+combine or remove them as the work changes. Entries under a version describe
+something people may already have installed. See
+`design@knowledge-architect@changelog-section-fixed-at-release` for what may
+still change there.
+
+Every file keeps the heading, even with nothing under it, so an author always
+has one obvious place to write.
+
+The file alone cannot show that an entry crossed from one side to the other.
+Suppose a branch adds an entry under “Next release” while main renames that
+heading to 0.2.0 and opens a new one. In a trial Git rebased the branch without
+a conflict and left the new entry under 0.2.0, and the changelog checks passed.
+After integrating a release into a branch, look at where its own entries ended up.
+
+### Entries written before the convention
+
+A project adopting labels may have released versions without them. Inventing
+labels years later would attribute judgements to people who never made them.
+The project lists such versions under `unclassed`. Their entries are kept as
+written, and the version check leaves those releases alone.
+
+### Reading around a mistake
+
+A line that is neither a heading, an entry nor its continuation is recorded as
+unread, with its position. The rest of the file is still parsed. The checker
+reports the line, and anything that would drop it has to stop, as
+`design@model@assembled-file-not-overwritten` explains.
+
+A malformed entry does not prevent the model from being built. No subject or
+citation gets its identity from an entry, so a misspelt category cannot hide a
+caller or change which design a reader finds. Citations inside a changelog are
+read as they are in any other document. If records ever refer to individual
+entries, this separation needs to be reconsidered.
 
 - `relies-on` `design@model@nothing-of-a-project-is-compiled-in`
 
-## A version heading names a release version: three numbers with no leading zero, no pre-release and no build metadata `subject:changelog-version-is-a-release-version`
+## Why can a changelog heading not name a pre-release? `subject:changelog-version-is-a-release-version`
 
-The `<version>` of a version heading, per `design@model@changelog-entry-categories`, is three
-numbers joined by `.`, none with a leading zero. Cargo refuses a leading zero in a `version`, as
-`grounding@check@version-compatibility` measures it, so no package carries that version. A heading of a
-pre-release version, such as `## 1.0.0-rc.1`, or of one with build metadata, such as
-`## 1.0.0+build.5`, is a line the parse records as unread: the bump check has no reading of a
-pre-release's class, since the Cargo book's semver chapter gives none, and build metadata is
-ignored when versions are ordered, by item 10 of the SemVer specification Cargo follows, quoted in
-`grounding@check@version-compatibility`, so a
-heading carrying it names no release the check could order apart from the same version without it.
-While such a line stands the writers refuse, per `design@model@assembled-file-not-overwritten`, so
-no entry is lost. The nearest rival, any version
-Cargo accepts, would hand the bump check a version it cannot judge.
+A project may publish 1.0.0-rc.1 before 1.0.0 and reasonably want to describe
+it. A heading for that version is refused all the same. Only three plain numbers
+are accepted.
 
+### The version check would have nothing to compare
+
+A released version is judged against the one below it, using the class of its
+entries. The Cargo book gives classes to steps between ordinary versions and is
+silent about pre-releases. We would have to invent whether a major change may
+lead to a second release candidate, and every project using the check would be
+held to our invention.
+
+Build metadata raises another difficulty. Versions that differ only in their
+build metadata have the same precedence, so 1.0.0+build.5 cannot be placed
+before or after 1.0.0. A number with a leading zero is simpler. Cargo refuses it,
+so no package can carry that version.
+
+### What the author sees
+
+The heading is recorded as an unread line. This matters for the entries below
+it, because they would otherwise appear to belong to the version above. The
+checker reports the heading, and the assembled changelog is not written until
+someone repairs it. Entries for a release candidate can stay under
+“Next release” until the final version.
+
+### What would change this?
+
+A project that supports users on successive pre-releases could need a section for
+each. That calls for a rule about which steps are allowed between them. Accepting
+the heading and skipping the check would be a smaller change, though a reader
+could then take a pass to cover a release nobody examined.
+
+- `relies-on` `grounding@check@version-compatibility`
 - `relies-on` `design@model@assembled-file-not-overwritten`
 
-## A crate's changelog holds a section only for a version with an entry in that crate `subject:absent-version-section`
+## Why does a crate's changelog skip versions? `subject:absent-version-section`
 
-A released version with no entry in a crate has no heading in that crate's file, and a version
-heading of a released version with no entry is a finding. Under the lockstep, the bump check reads the versions every
-crate's file holds together, per `design@check@changelog-bump-check`, so a heading with no entry
-adds nothing a check or a reader uses. The rival, every version's heading in every crate's file,
-adds an empty heading to each file a release does not change.
+When crates share one version number, a release gives a new version to crates
+that did not change. Writing an empty section in each of their files would add
+headings with nothing to read and would give every release a round of edits. A
+crate's changelog has a section for a version only when it has an entry for it.
+An empty section for a released version is reported.
+
+### What the missing version means
+
+Someone reading a single crate can take the gap to mean that its authors recorded
+nothing to plan for in that version. It does not prove that the code was
+identical. Shared versions still make sense of the gap, because the version check
+puts the files of all the crates together before comparing one release with the
+next. See `design@check@changelog-bump-check`.
+
+### A release nobody wrote about
+
+A release can go out without an entry in any crate. Nothing in the files then
+shows that it happened. In a trial a project released 0.2.0, then 0.2.1 without
+an entry, then 0.2.2 with a patch entry. The checker expected 0.2.1 where it
+found 0.2.2 and suggested renumbering a version that had already been published.
+A project whose crates have separate versions meets this whenever one crate is
+released without an entry of its own.
+
+Until this changes, give every released version an entry somewhere, or expect the
+next one to be questioned. Allowing an empty section would record such a release.
+It would also bring back the empty headings this design avoids, unless it were
+limited to versions no crate has an entry for.
 
 - `relies-on` `design@check@changelog-bump-check`
 
-## The assembled changelog is at the path `[changelog] assembled` names `subject:assembled-changelog-location`
+## When does a project need an assembled changelog? `subject:assembled-changelog-from-two-crates`
 
-The assembled changelog, the one changelog of the whole project, is generated at the path
-`[changelog] assembled` names, `CHANGELOG.md` at the project's root where the key is absent. The path
-is spelled as git lists it and read as a `[walk]` row is, per `design@model@declared-path-spelled-as-git-lists-it`,
-and it is committed for the readers of the repository.
+The assembled file exists to give an overview across crates. With a single
+changelog crate it would repeat that crate's entries in another arrangement. In
+a project whose only crate sits at its root, the default path of the assembled
+file is also where the crate keeps its own changelog, so generating it would
+replace the original.
 
-Use the project's declared path. The
-nearest rival, the assembled changelog placed by Component, does not cover the project whose root
-is no published crate, as this repository's is; a path covers it.
+Nothing is assembled until there are two changelog crates, even if the manifest
+names a path. A project can therefore write the setting early and start receiving
+the file when it adds its second crate.
 
-## An assembled path that its writers could not carry out is refused `subject:assembled-path-taken-by-no-other-file`
+### What happens when a project shrinks to one crate?
 
-The path `[changelog] assembled` names, its default included, per
-`design@model@assembled-changelog-location`, is refused where the writers could not act on it:
+The file generated earlier stays on disk, and no command maintains it any more.
+It becomes an ordinary file that belongs to the project, and the checker points
+out the leftover. See `design@check@generated-header-at-an-unassembled-path`.
 
-- an assembled path that is empty or `.`, which names no file; in an installed historical tree,
-  a path in the reserved namespace, per `design@check@installed-files-outside-the-walk`; or
-  another generated path, a register's index or an extension's generated file, where each write of
-  one of the two files would overwrite the other, so `--fix` would rewrite the file at every run and
-  the finding over it would never clear. Each is a finding of the model, raised where the manifest
-  is resolved or where the model lists the generated paths;
-- an assembled path that is a changelog crate's own `CHANGELOG.md` is a finding, since the
-  generated file would take the place of the crate's hand-written one, against
-  `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
+## Where does the changelog of the whole project live? `subject:assembled-changelog-location`
 
-The nearest rival, a path accepted as declared, leaves a declaration that no writer can carry out:
-a run that loops, two owners for one path, or a hand-written changelog overwritten.
+People look for a CHANGELOG.md at the root of a repository. That is the default,
+and the manifest can choose another path. The file is committed so that someone
+browsing the repository can read it without running our tools. It is in none of
+the published packages, for the reasons in
+`design@knowledge-architect@changelog-per-published-crate`.
+
+### Why name a path and not a component?
+
+Placing the file with one of the components would fit the rest of the
+manifest. It fails for projects like this one, where the root is not a
+published crate and no crate represents the whole. A path works for both layouts.
+
+### Which paths are refused?
+
+Generating the file replaces whatever is at its path. Some choices would have two
+writers disagree over one file, or destroy the only copy of something.
+
+| The path names | What would go wrong |
+| --- | --- |
+| Nothing, or the project root | There is no file to write |
+| A file generated by an extension, or an old register listing | Each writer would undo the other, and every run would find one of them out of date |
+| A location the older installed methodology kept for itself, in a tree that still uses it | Installation removed files it did not recognise, and generation would put this one back |
+| The changelog of one of the crates | The entries people wrote would be replaced by a rearrangement of them |
+
+The first three are refused as mistakes in the manifest or the layout of the
+project. The last is reported by the changelog check. Accepting any path
+would leave contributors to discover the conflict through a file that never
+settles.
+
+AGENTS.md, the handbook and the collected principles and assumptions are generated
+too, and the conflict with them is noticed later. If the file does not exist yet,
+generation refuses and says that another generator claims the path. If it does, it
+is kept because it lacks the header of an assembled changelog. The message then
+suggests moving the file away, which does not help. Choose another path.
+
+The path is normalised in the way of
+`design@model@declared-path-spelled-as-git-lists-it`, so that two spellings of one
+file cannot escape the comparison.
 
 - `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `relies-on` `design@check@installed-files-outside-the-walk`
 
-## Every `[changelog]` value a preamble writes is refused where it holds a line break `subject:preamble-values-hold-no-line-break`
+## How should entries from several crates be arranged? `subject:assembled-changelog-layout`
 
-A category, the `assembled` path and the `assembled-url` are each written into a crate's preamble,
-the categories into its list, the path and the URL into the sentence that names the assembled file.
-The preamble is read back line by line, each line by its shape, per
-`design@check@category-order-in-preamble`, so a value holding a line feed writes a line of its own,
-which the read takes by its shape: a URL ending in a line that opens `Categories, in order: ` gives
-every crate a list of categories the manifest does not declare, and the preamble check accepts it,
-since the file equals the text the manifest determines. The refusal of the line feed derives from
-`design@model@what-the-model-represents`: a tool of knowledge-architect can tell whether
-what it read is right, which a consumer reading a preamble cannot where a line of it is injected.
+Someone moves a project from 0.8 to 0.9 and needs to know which of its files have
+to change. If the changelog is arranged by crate, the required changes are spread
+over every crate in the list, between features that can wait. Grouping entries by
+category first puts them together.
 
-A lone carriage return injects no line for that read, which splits on the line feed alone, and it is
-refused all the same. Each crate's file states what a reader needs to read it, per
-`design@check@category-order-in-preamble`, and a person reading the changelog rendered is such a
-reader. CommonMark counts a lone carriage return as a line ending, per
-`grounding@model@line-boundaries`, so a renderer of the changelog shows the
-text after it as a line of its own, which the check, reading the file by line feeds, never judged.
-The nearest rival for the carriage return accepts it, since no read of the tool splits on it. It
-loses on that same fact: the line the renderer shows is one no read of the tool, and so no check,
-ever judges.
+```markdown
+## 0.9.0
 
-Each such value, holding a line feed or a carriage return, is a complaint of the manifest's resolve
-that shows the value as written, its line break escaped as every finding escapes one, and the value
-declares nothing, per `design@model@a-wrong-declaration-is-a-finding`.
+### Migration
 
-The refusal of the `,` and the `:` in a category stands on another ground, an entry's tag read back
-as another category or class, per `design@model@changelog-entry-categories`; and
-`design@model@assembled-path-taken-by-no-other-file` refuses an assembled path that no writer can
-carry out, a ground that does not reach a path holding a line break, which a writer can write.
+#### knowledge-architect
 
-The nearest rival refuses the line break in the URL alone. It loses because the `assembled` path is
-written into the same sentence of the preamble, so a path holding a line break injects a line the
-same way.
+- major: …
+
+#### knowledge-architect-gates
+
+- minor: …
+
+### New features
+```
+
+The owner first proposed grouping by crate, which would have made the file a
+simple concatenation. Seeing the two arrangements side by side, they found this
+one more useful to act on. We accept that the file no longer follows the order of
+its sources and that a crate can appear several times under one version.
+
+### Names and order
+
+Crates appear under their package name. A reader outside the project knows a crate
+from Cargo and may never have seen the name its component has here.
+
+They follow the order in which the manifest declares the components. A project
+already chooses that order and can put its main crate first. Alphabetical order
+would need no choice, and would put the main crate first only by chance.
+
+Empty levels are left out. In a version without categories, the crates come
+directly under the version.
+
+### The same arrangement for the changelogs of dependencies
+
+`klarch changelog` shows a project what changed in the crates it depends on. It
+uses the same arrangement, so that a reader finds the required changes in the
+same place. Those crates may come from different projects with different
+categories. Each one is placed according to what its own file states, as
+`design@query@changelog-places-each-crate-by-its-own-preamble` explains. Crates
+without categories for a version come before the categories.
+
+## How could a setting forge part of a changelog? `subject:preamble-values-hold-no-line-break`
+
+Every crate's changelog opens with a few lines generated from the manifest, among
+them the list of categories. Tools in other projects read those lines one by one
+to understand the file, because they have no access to the publisher's manifest.
+See `design@check@category-order-in-preamble`.
+
+Suppose the address of the assembled changelog contained a line break followed by
+“Categories, in order: Fixes.”. The opening would then hold a second list that
+nobody declared. The checker would accept it, since the file matches exactly what
+the manifest produces. A dependent project could sort the entries by the wrong
+categories.
+
+### Refuse the break in every value we copy
+
+A category, the assembled path and its address all end up in the opening. A line
+break in any of them is reported as a mistake in the manifest, and that value is
+ignored. The problem was first noticed for the address. The path is written into
+the same sentence and could do the same, so refusing it for the address alone
+would have repaired one instance.
+
+A lone carriage return is refused for a different reason. Our own reader does not
+treat it as the end of a line, so it forges nothing there. Markdown does. Someone
+looking at the rendered page would see a separate line that no check had read as
+one.
 
 - `relies-on` `design@check@category-order-in-preamble`
+- `relies-on` `grounding@model@line-boundaries`
 
-## Only a project with two changelog crates or more has an assembled changelog `subject:assembled-changelog-from-two-crates`
+## When should we refuse to write the assembled changelog? `subject:assembled-file-not-overwritten`
 
-With one changelog crate, nothing is assembled, whatever `[changelog] assembled` says: that crate's
-changelog is the project's. The path is then no generated path, and a file at it is walked as any
-other, a file there that opens with the generated header being judged as
-`design@check@generated-header-at-an-unassembled-path` says.
+Suppose an author types “Next Release” with a capital R. The model does not
+recognise the heading and takes every line below it for part of the file's
+opening. A reviewer of the first implementation tried this. The assembled
+changelog was written without any of that crate's entries, and the command
+reported success.
 
-The rival, an assembled changelog for one crate, would hold that crate's entries alone, re-sorted:
-a second file that says what the crate's own file says. At the default path, in a project whose one
-crate is its root, it would take the place of that crate's own `CHANGELOG.md`.
+The result looked just like a release in which the crate had nothing to
+announce. Someone planning an upgrade would have no reason to suspect a missing
+migration step.
 
-## The assembled changelog groups each version's entries by category, then by crate `subject:assembled-changelog-layout`
+### Stop when something would be left out
 
-The assembled changelog opens with a generated header, as an `index.md` does; then each version,
-`Next release` first, as `## <version>`; under it each category in its declared order, as
-`### <category>`; under it each changelog crate, in the order of
-`design@model@assembled-crates-in-the-manifest-s-order`, as `#### <package name>`; under it the
-crate's entries of that category, each `- <class>: <text>`, in the order of the crate's file. A version that `unclassed` lists has no
-category level: `#### <package name>`, then `- <text>`. An empty level is omitted. The rendering is a
-pure function of the parsed changelogs and the manifest, which raises no finding. Where each crate
-is placed by a table of its own, as a consumer's `klarch changelog` places the crates it reads, per
-`design@query@changelog-places-each-crate-by-its-own-preamble`, the rendering is a pure function of
-the parsed changelogs, their tables, and the categories and the crates its caller gives, each in the
-caller's order, and
-a crate whose table lists the version as unclassed is given under it before its categories, since
-it has no category to sit under.
+Before writing, compare what the sources hold with what the arrangement has room
+for. The file is refused as a whole if anything would be lost.
 
-**The category comes before the crate because a reader moving a pin acts on a version's Migration
-entries as one block.** The nearest rival, version then crate then category, scatters those entries
-over every crate. Its cost: the assembled file is a re-sort of the crates' entries, not their
-concatenation.
+| In a crate's files | What a reader would miss |
+| --- | --- |
+| An extra line in the opening, often below a misspelt heading | Possibly every entry of the crate |
+| A line that could not be read, including a conflict marker | The line, and any entry it was meant to introduce |
+| An entry without a label, or with a category unknown or not admitted for the crate | The entry |
+| A changelog excluded from the walk | Every entry of the crate |
+| A Cargo.toml that is excluded or cannot be used | The crate itself |
 
-## The assembled changelog gives a category's crates in the manifest's order of the Components `subject:assembled-crates-in-the-manifest-s-order`
+Other mistakes leave nothing out. An incomplete opening, a missing changelog or a
+word that is not a class are reported by the checker and do not prevent writing.
 
-Under each category of a version, and under a version that `unclassed` lists, the changelog crates
-follow the order in which the manifest declares the Components. That order is a choice the project
-already sets, so it needs no option of its own, where the project would have no say in the
-alphabetical order. The nearest rival, the alphabetical order of the package
-names, puts the binary first only by chance.
+The same refusal protects a file somebody wrote by hand at the assembled path. A
+generated file starts with a header that says so. Without it, we assume the file
+belongs to the project and ask its owner to move it.
 
-## Every writer of the assembled changelog refuses, writing nothing, over a file at its path without the generated header and while the file would omit what a changelog crate holds `subject:assembled-file-not-overwritten`
+### Every writer must give the same answer
 
-`cargo klarch generate`, `cargo klarch generate --staged`, `cargo klarch check --fix` and the hook of a
-tree-changing history command, over each new commit's tree, per
-`design@check@check-publishes-the-generated-files-of-a-commit`, each refuse to write the assembled
-changelog, and write no byte of any generated file, where:
+The assembled changelog can be written by `generate`, by its staged form, by
+`check --fix` and while history commands rewrite a commit. If one of them were
+more permissive, the omission would return through that route. One function
+decides for all of them, using the rule that also places the entries. A second
+version of the rule could let through an entry that the arrangement then drops.
 
-- a file at its path, in the tree the writer writes, does not open with the generated header, since
-  that file is what the project wrote, per
-  `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`; `generate --staged`
-  reads it from the staged blob;
-- a changelog holds a line the parse could not read, or an entry the assembled changelog has no
-  place for: one with no tag in a version `[changelog] unclassed` does not list, one whose category
-  `[changelog] categories` does not declare, or one whose category
-  `[changelog.category-components]` does not admit for its crate; the assembled changelog has no
-  place for either line;
-- a changelog's preamble holds a line that the preamble the manifest determines, per
-  `design@check@category-order-in-preamble`, lacks, compared without the white space that ends a
-  line, since the assembled changelog writes no preamble, and a line no manifest gives again is
-  the project's own, as the entries under a misspelled version heading are, which the parse reads
-  as preamble; a preamble that only lacks a line of the expected one holds nothing to omit, so it
-  stops no writer, and its own finding stands;
-- a changelog crate's files cannot be read: its `CHANGELOG.md` is kept out by a `[walk]` row, or
-  its `Cargo.toml` is kept out by a `[walk]` row, refused by `cargo-reader` or unusable, so the
-  crate's entries, or the crate itself, are missing from the model.
+A refusal prevents the other generated files from being written as well, so the
+command does not leave a mixture of old and new results. It names the first
+obstacle and its repair. During a rebase this means resolving a conflict in a
+crate's changelog by hand before regenerating the assembled one.
 
-The assembled changelog is the one changelog of the whole project, so it must omit nothing the tree
-holds: written in any of the last three cases, it would leave out a line or a crate with no sign of
-it, as a generated file is never written over a model that misses what the tree holds, per
-`design@check@a-writer-refuses-over-an-incomplete-model`. A changelog crate with no `CHANGELOG.md` holds no entry to
-leave out, so it stops no writer, and its own finding stands, per `design@check@changelog-opt-in`.
+### Would a partial file with a warning be enough?
 
-Each refusal names its repair. The generated-files check's finding over a file at the path that
-lacks the header names the repair the writers accept, moving that file away, and never `generate`,
-which would refuse, per `design@check@finding-names-the-repair`. The three writers refuse by one
-function of `model`, over the parsed changelogs and the texts the gathering already reads of each
-generated path, so no writer refuses what another would write over.
-
+A warning reaches the person running the command. The file reaches readers who
+never saw it. A note inside the file could help them, but they would still have
+to find the missing entries in a repository they may not know. The contributor
+running the command has the sources at hand and is shown the line to repair.
 
 - `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `relies-on` `design@check@a-writer-refuses-over-an-incomplete-model`

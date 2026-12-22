@@ -226,7 +226,7 @@ fn select<'m>(
     };
     // The named package first, then the others by package name: no file a consumer receives
     // states the publisher's order of the Components, which the assembled file follows, per
-    // `design@model@assembled-crates-in-the-manifest-s-order`. The rival, each crate's preamble
+    // `design@model@assembled-changelog-layout`. The rival, each crate's preamble
     // stating the project's crates in the manifest's order, changes the preamble every changelog
     // crate holds and its check, for an order that changes no entry a pin move reads.
     let first = *newest.get(named).ok_or_else(|| absent(named))?;

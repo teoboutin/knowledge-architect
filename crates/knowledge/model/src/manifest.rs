@@ -701,7 +701,7 @@ impl Manifest {
         };
         // The assembled changelog may not sit in the installer's namespace: the install deletes
         // what it does not ship there, and the writers write it again, so `check --fix` would
-        // never pass, per `design@model@assembled-path-taken-by-no-other-file`. Whether the project
+        // never pass, per `design@model@assembled-changelog-location`. Whether the project
         // serves the harness is known once it is built.
         let assembled = manifest
             .changelog

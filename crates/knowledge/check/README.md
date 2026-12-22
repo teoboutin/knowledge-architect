@@ -165,7 +165,7 @@ Workflow = ["methodology"]
   outside the walk: each version, then each category, then each crate, then its entries, per
   `design@model@assembled-changelog-layout`. Its path is no other generated path, no path of the
   installer's namespace, and not a crate's own changelog, per
-  `design@model@assembled-path-taken-by-no-other-file`. `generate`, `generate --staged` and `check --fix` write
+  `design@model@assembled-changelog-location`. `generate`, `generate --staged` and `check --fix` write
   it, and refuse, writing nothing, over a file at its path without the generated header, and while
   the file would omit what a changelog crate holds: a line of no grammar, an entry it has no place
   for, one with no tag in a version `unclassed` does not list or one whose category is not declared
@@ -466,7 +466,7 @@ cargo klarch commits origin/main..HEAD   # the branch's own commits
 `commits` reads everything from each commit's own tree through git objects — the manifest, the
 documents, the generated files, every file an extension reads — so a message is judged against the tree it
 was written against, byte for byte and cleaned of nothing, per
-`design@check@message-judged-byte-for-byte`. **A commit whose tree does not load or carries findings
+`design@check@a-commit-message-is-a-document`. **A commit whose tree does not load or carries findings
 fails the run**, the range's last commit included, with its tree's findings named by the commit and
 the file, and its message is still judged where its tree reached the last phase, per
 `design@check@every-commit-judged-by-the-tip-checker`. The summary block counts the commits, how many passed and how many failed, and a commit

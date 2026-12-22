@@ -1,246 +1,310 @@
 # Check design: Commit messages
 
-## A commit message is a document under the regime, judged against the tree its commit carries `subject:a-commit-message-is-a-document`
+Commit messages are part of what a later contributor reads to understand the
+project. They cite designs, close issues and explain why something changed. A
+document can be corrected when a citation breaks. A message usually cannot, once
+others have built on the commit. This area explains what we check about messages
+and about the trees they belong to, and when.
 
-A commit message is parsed as one markdown document — its subject line, its blank line and its
-body — and every rule of the regime runs over it: every reference is judged against the entity
-table of `design@model@one-entity-table`, and each registered extension judges the message
-against the tree it prepared for that commit.
+Two commands divide the work. `check` examines the project as it stands. `commits`
+examines one or more commits, each as it was recorded. A project decides which
+history it wants to hold to the checks. This repository's own choice is explained
+in `design@xtask@checking-contribution-history`.
 
-**A message is history, and it cannot be edited.** `main`'s history is never rewritten, so a
-message's claims are fixed the moment it lands: a pointer that stops resolving in a document is
-repaired where it stands, and the same pointer in a message can only be read wrong. That is why
-the regime matters most on messages.
+## Which version of the project does a commit message describe? `subject:a-commit-message-is-a-document`
 
-**Everything a commit is judged against is read from that commit's tree.** The manifest, the
-`[walk]` rules, the documents, the generated files, the per-instance options and every file an
-extension reads all come through git objects, and the model is assembled in memory. Reading them from the
-working tree instead would judge a message written a hundred commits ago against decisions that
-did not exist then, and the finding list would be a list of things nobody could have known.
+A message written months ago says that a change follows a certain design. The
+design has since been renamed. Checked against today's files, the message looks
+wrong, although a reader who opens that commit finds exactly what it cites. In the
+other direction, a message could cite something that was only added later and appear
+to be correct.
 
-**The ignore rules a per-commit run asks are the working tree's.** `git check-ignore` reads the
-`.gitignore` files on disk and has no form that asks a historical tree. A commit whose ignore
-rules differed from today's is therefore judged against today's, which can cost a path reference
-asserted where that commit's own rules exempted it — a finding rather than a silence.
-A project checking a range should account for this difference when
-changing ignore rules, just as when changing the checker
-(`design@check@every-commit-judged-by-the-tip-checker`).
+### Read the tree the commit recorded
 
-## A message is judged byte for byte, as the commit holds it `subject:message-judged-byte-for-byte`
+`commits` judges each message against the project stored in the same commit. The
+manifest, the documents, the generated files and whatever an extension needs are
+read from Git. Edits in the working directory have no influence.
 
-`commits` reads the message with `%B` and cleans nothing: git applied its own cleanup before the
-commit existed, and a second pass would take bytes of a commit out of the regime of
-`design@check@a-commit-message-is-a-document` — under `-m` a `#` line is committed verbatim.
+A resolving citation tells a reader that its target existed when the message was
+written. It does not show that the message is right about it. An extension can go
+further where its subject allows. The practice began in Thaum, where such a check
+can establish that a rule quoted in a message matched the rules of the time.
+
+### What is checked in a message?
+
+A message is parsed as Markdown, and references in it follow the same rules as in
+documents. A path must name its anchor. Relative links are refused, since a message
+has no place in the tree from which to follow them. A project can declare that some
+files must hold no citations. That setting never applies to a message.
+
+A message defines nothing. A heading written like a design subject is ordinary text
+there, because readers look for subjects in the record.
+
+The message is read exactly as Git stored it. Git may remove lines starting with
+`#` while someone edits a message, and has finished by the time the commit exists.
+A `#` line that survived is part of what readers see, so removing it again before
+the check would hide text from it.
+
+### Two answers still come from the present
+
+The rules are those of the checker being run, as
+`design@check@every-commit-judged-by-the-tip-checker` explains. Git's ignore rules
+come from the working directory, because Git offers no way to ask which files an
+earlier commit ignored. If those rules have changed, a path that was exempt can be
+reported now, and one that was not can be passed over. Consider this first when an
+old commit fails on a path to a build product.
+
+## How can a message name what its commit removes? `subject:message-references-resolve-in-either-tree`
+
+A commit repairs a defect, deletes the issue and says in its message which issue it
+closes. In the tree it records, the issue no longer exists. Checking that tree alone
+would reject the most useful citation in the message.
+
+### Accept a target from before or after the change
+
+A message describes a transition, so its citations may point to either side of it. A
+reference is reported only if neither the commit nor its first parent can resolve
+it. The two may fail for different reasons, such as an unknown component in one and a
+missing subject in the other. The reader cannot follow it in either case, so the
+comparison uses the place in the message and ignores the wording of the errors.
+
+The allowance covers one step. A later commit that mentions the closed issue is
+reported, because a reader at that point would no longer find it. Describe the issue
+in words there.
+
+Advice about how to write a reference works the other way around. A message can name
+a deleted file by a bare path. The path means something in the parent, so the writer
+is asked to use the full form. If either tree gives the words a meaning, the advice
+applies.
+
+### When there is no usable parent
+
+The first commit of a repository has none. A parent whose manifest cannot be
+interpreted counts as none too, because nothing after the manifest was read. If it
+belongs to the range, it has already failed. A message in the next commit is then
+judged against its own tree, and may be reported for an issue it rightly closed.
+
+The parent just before the range is a different matter. If it cannot be assembled,
+the run currently continues without saying so. See
+`issue@check@a-parent-tree-that-cannot-be-assembled-serves-as-no-parent`.
+
+### Crossing into the present form of records
+
+The commit that adopts new record forms can turn on `legacy-records` to keep reading
+the old ones while they are converted. Its parent predates that setting and would be
+read by the new rules. A message naming a record retired by the upgrade could then
+resolve on neither side.
+
+The first commit of a range has a parent outside it. If that commit has the setting,
+the lookup reads its parent as if it had the setting too, unless the parent's
+manifest explicitly says otherwise. This affects only the search for what the message
+cites. Every tree being judged still follows its own declaration. The exception can
+go when `legacy-records` does. See `design@model@record-migration-window`.
 
 - `relies-on` `design@check@a-commit-message-is-a-document`
 
-## One command judges messages, after the commit exists `subject:one-command-judges-messages-after-the-commit`
+## When should a message be checked? `subject:one-command-judges-messages-after-the-commit`
 
-`commits <range>` judges every commit of the range against its own tree, with its first parent, and
-`commits` with no range judges HEAD alone, per `design@check@no-range-judges-head-alone`. It is run
-with no range after each commit, so a finding in the newest commit's message is repaired
-by `git commit --amend`, or, where the tree holds uncommitted work, by `klarch history reword`, per
-`design@knowledge-architect@history-edited-only-with-a-clean-tree`.
+A message is cheapest to repair while its commit is the newest one and nobody else
+has it. Checking before the commit exists sounds better still. We built that as a Git
+hook and removed it.
 
-The recommended Rust gates check `<base>..HEAD` before merge to catch
-messages missed locally or invalidated by a rewrite. This repository
-checks them before push under `design@xtask@checking-contribution-history`.
+### What went wrong before the commit existed
 
-No hook judges a draft before the commit exists. A hook repeats the range check's message half, not
-its tree half, at every commit; it is per-clone state a session has to install and check; and it
-resolves a message against HEAD, which under an amend, a reword or a squash is the commit being
-replaced, so it refuses history edits the range check accepts. A `commit` subcommand that runs the
-checks and then `git commit` loses on the same HEAD, and guards nothing, since a session can still
-call `git commit` directly.
+The hook had to guess which commit the message would follow. It compared the draft
+with HEAD, which is right for a new commit. When someone amends or rewords, HEAD is
+the commit being replaced. During a rebase the hook twice refused messages that were
+correct, and the author had to bypass it.
 
-The hook was built: it repaired a message by an edit of the draft rather than by an amend, and
-cost 0.62 s per commit against 1.6 s for `commits HEAD~1..HEAD` after it, figures kept in the
-message of the change that removed it, and a rebase rewording two messages `commits` accepted was
-refused by it twice and needed `--no-verify`.
+It also had to be installed in every clone, and a clone without it gave no sign of
+that. A check over the finished commits was needed anyway. Speed did not decide the
+matter. The hook was the faster of the two when we compared them.
 
-Neither `check` nor `commits` refuses a pipe on stdout. A refusal was built and reviewed against
-`cargo klarch check | tail -n 10 && git commit`, which commits over a failing tree in a shell
-without `pipefail`, and it cannot stop that chain, since a process inside a pipeline does not set
-the pipeline's status there. With `pipefail`, a checker failure stops the chain.
-Reproduced with the refusal in place, `bash -c 'cargo klarch check | tail -n 3 && echo commit'`
-printed the refusal, then `commit`, and exited 0, the chained command running over a tree nobody
-had judged. Its test, `is_fifo` on stdout, missed ksh93, which builds its pipelines from sockets,
-and every caller capturing the output had to hand the child a regular file. Callers must preserve the checker’s exit status.
+A command that checks and then commits would face the same guess about the parent, and
+anyone could still run `git commit` directly.
 
-- `relies-on` `design@check@no-range-judges-head-alone`
+### After each commit, look at that commit
 
-## `commits` with no range judges HEAD alone, the run made after a commit `subject:no-range-judges-head-alone`
+Run `commits` with no range after committing. It judges HEAD. A finding can be
+repaired by amending or, if the working directory holds other edits, with
+`klarch history reword`, as
+`design@knowledge-architect@history-edited-only-with-a-clean-tree` explains.
 
-`commits` with no range judges HEAD, with its first parent, or with none for a root commit. The
-run after a commit is the one a session makes most, and HEAD alone costs one commit's tree whatever
-the branch's length, while the run over the branch costs about one check of a tree per commit of
-the range, retaken by `/usr/bin/time target/release/klarch commits origin/main..HEAD` against the
-same command over `HEAD~1..HEAD` on a long branch; a measure where the two cost alike would reopen
-the default. A default of `<base>..HEAD` pays that growth at every commit. The commits not yet
-pushed, `@{upstream}..HEAD`, need an upstream, which a branch lacks before its first push and a
-checkout of one commit lacks always. HEAD alone, rather than `HEAD~1..HEAD`, is defined at a root
-commit, and judges one commit at a merge commit, where `HEAD~1..HEAD` lists the merged side's
-commits. `commits HEAD`, one revision, keeps git's reading, every ancestor of HEAD, as
-`design@check@check-judges-no-given-commit` uses it for a root commit. A citation, in HEAD, of an
-earlier commit of the branch is still refused, since the SHAs refused are the branch's, per
-`design@check@branch-shas-are-refused`.
+Judging the whole branch by default would repeat work on every commit, with a cost
+that grows with the branch. Judging only what has not been pushed needs an upstream
+branch, which a new branch does not have. HEAD exists after any commit, and stands
+for a single commit even after a merge. If examining a long branch became about as
+fast as examining one commit, checking the branch each time would be the safer default.
 
-## Every commit of the range is judged by the tip checker, and a tree that fails is a finding `subject:every-commit-judged-by-the-tip-checker`
+### After rewriting, look at everything that changed
 
-The tip checker is the binary built from the working tree, and it judges every commit's tree and
-every commit's message. **Every commit of the range is judged alike, the last one included, and
-wherever HEAD is.** A commit whose tree does not load, or carries findings, fails the run with
-exit 1: its tree's findings are printed, each named by the commit and by the file inside it, and
-its message is still judged wherever the tree reached the last phase, since its entity table is
-then complete. Where the tree stopped earlier, the message is judged against nothing and the run
-says so. No commit is set apart as the range's tip: a range that does not end at the checkout,
-such as a pre-push hook's or an audit of old history, holds no commit that `check` has judged,
-and treating its last commit specially would leave that commit's failure unreported as a finding.
-The summary counts the range's commits, how many passed and how many failed. A commit fails when
-any finding of the run belongs to it: its tree's, its message's, or a citation of the branch's
-commits by SHA. Its line names
-each of those sources, with its count of findings, except a tree that does not load, which is one
-finding. So the header agrees with the verdict line, and passed plus failed is
-the number of commits. Separate counts of failed trees and
-failed messages in the header lose to this: one commit can fail on both, so either such a count
-overlaps the other, or one source is left out.
+Rebasing can break a message nobody edited. The new base may already have closed the
+issue it cites. Checking HEAD alone would miss an earlier message in the rewritten
+part. Give `commits` a range for that, and before integrating if the project asks for
+it. The gates we recommend to Rust projects include the range from the base.
 
-A stricter checker can reject trees that passed when written. Projects
-using the range gate can put an upgrade and the necessary repairs first
-on a branch. Building each revision’s checker inside the command would
-change what the range verdict means and could require a build per commit.
-This repository changes the checker alongside its own records, so it
-uses the procedure in `design@xtask@checking-contribution-history`.
+`commits HEAD` keeps Git's meaning and examines every ancestor. It differs from giving
+no range.
 
-## A historical tree's `[project] checker-version` is read, not compared `subject:historical-pin-read-not-compared`
+A shallow clone can contain only part of the range. The run can then pass without
+mentioning the commits it never saw. Use a full clone when the result has to cover
+a branch. See `issue@git@a-shallow-clone-shortens-the-range-commits-judges`.
 
-Its absence stops the tree in phase 1; its value is never compared with the tip checker's version,
-so moving the pin fails no earlier commit, per `design@check@installed-binary-version-check`.
+### Keep the verdict connected to the next command
 
-## An extension leaves out, over a commit's tree, a check whose subject is not the tree `subject:extension-leaves-out-checks-not-about-the-tree`
+`cargo klarch check | tail && git commit` can commit after a failed check. In a shell
+without `pipefail` the result of a pipeline is the result of its last command, here
+`tail`. We tried refusing to write into a pipe and found that it could not help. The
+refusal was displayed, `tail` succeeded and the commit still ran. Preserve the exit
+status in the shell, or run the commands separately.
 
-The per-commit model judges each commit's tree and its message, per
-`design@check@every-commit-judged-by-the-tip-checker`. A check of filesystem state has no subject
-in either, and one that would read every archived input at every step of the range decides nothing
-about them; `check` is what judges a checkout against such a check.
+## Which rules should an old commit satisfy? `subject:every-commit-judged-by-the-tip-checker`
 
-- `relies-on` `design@check@every-commit-judged-by-the-tip-checker`
+An adopting project pins one version of the checker and changes it occasionally.
+Between two such changes, every commit was written under the same rules. Judging a
+branch with the checker in use now therefore asks whether each commit was sound when
+it was made. That is what makes checking a range useful, and it costs only one build.
 
-## A message's references resolve against its commit's tree or its first parent's, and its lints stand where either tree holds what they name `subject:message-references-resolve-in-either-tree`
+### Report each commit on its own terms
 
-At the first upgrade, the parent can predate the migration key. When a commit
-enables compatibility, a separate lookup of that parent can read the retiring
-registers if the key was absent. Otherwise a message naming a tripwire removed
-in the upgrade would fail against both trees. Explicit false stays strict.
-This exception is confined to looking up references in a parent outside the
-normal walk. Every tree judged in the range still uses its own declaration.
+Every commit in the range is judged in the same way, whatever is checked out. The last
+one gets no exemption. A pre-push hook may examine a branch that nobody has checked
+out, so no earlier `check` can be assumed to have covered its tip.
 
-A commit that closes an issue deletes the entry and names it in the message, and against its own tree alone every such message would dangle. A
-reference finding therefore survives where both trees refuse the reference. The unanchored path,
-per `design@check@unanchored-path-first-segment-here`, fires where its span names something of the
-project, so its finding stands where either tree holds what it names: a message naming,
-by a bare path, the file its commit deletes still points at it. The parent's model is the previous commit's wherever
-the walk followed the parent chain — a failed commit's tree still serves as the next commit's
-parent, since its entities are read and not its verdict — so an extra model is built only at
-the range's start and where the chain was not followed. **A tree whose manifest fails phase 1 is
-the exception**: nothing of it is read past its manifest, it is judged no further, and it serves
-as no parent, so the next commit's message resolves against its own tree alone. Such a commit
-has already failed the range, and reading its whole tree for its successor's sake dominates the
-time `commits` takes over a range of them. A parent tree is assembled for its
-entity table and the facts a path reference and the unanchored path lint ask about, and nothing else: no extension is
-prepared for it and no check runs over it, because nobody reads its verdict. The two arms are compared by the site each names — the line and the span — rather than by the words each writes,
-because two trees can refuse one reference for different reasons and comparing the words whole
-would let a reference that resolves in neither pass.
+A commit fails if anything is reported about its tree, its message or a citation of a
+commit that will not last, and the summary says which. If the record in its tree cannot be read far enough to know
+what it defines, the message is left unjudged and the report says so. Refusing its
+citations would blame the message for a problem in the documents.
 
-- `relies-on` `design@check@unanchored-path-first-segment-here`
+Stopping at the first failure would point the author to the commit that introduced a
+defect, before its consequences in later ones. We have not settled that question. See
+`issue@check@commits-stops-at-the-first-failing-commit`.
 
-## `check` reads no range of history `subject:check-reads-no-range-of-history`
+### When the rules change within the branch
 
-A message is not a file of the tree, and a check whose verdict moved with the branch's history would be a check nobody could reproduce from a checkout:
-`git stash` alone would move it. `check --staged` reads HEAD's tree and the index, one tree and no
-range, per `design@check@staged-tree-source`. `commits` judges the range it is given, or HEAD alone
-with none, never a range read from the history, and the gates pass the range from the remote `main`
-to `HEAD`, so what is judged is the branch's own commits and never `main`'s. No
-check and no gate reads the history before that base, per
-`design@knowledge-architect@no-history-beyond-the-branch`, which this head serves for `check`.
+An upgrade breaks the premise. Earlier commits may contain something that was allowed
+when they were written. They fail now if they contradict a new rule, and not merely
+because there is one.
+
+| A project could | What it costs |
+| --- | --- |
+| Put the upgrade and its repairs first on the branch | The history is rearranged, which is easy when upgrades are rare |
+| Examine the ranges before and after the change separately, each with its own checker | Two runs, and someone has to know where the change happened |
+| Build the checker of each commit | A build for every version involved |
+| Leave the range unchecked and examine each commit when it is made | Nobody notices if that step was skipped |
+
+The first suits most adopting projects. The checker's own repository changes the rules
+together with its records and uses the last. Reordering sound commits there to satisfy
+later rules could hide how a change developed. Whether every project should
+check its intermediate commits by default is still open in
+`issue@knowledge-architect@which-historical-checks-justify-their-cost`.
+
+### Do not compare the version an old commit asked for
+
+Each manifest names the checker version it expects, and a command normally refuses to
+run with another. Applying this to old commits would make every upgrade fail the
+commits before it, even when they satisfy the new rules. `commits` requires the setting
+to be present and ignores its value. See
+`design@check@installed-binary-version-check` for the current tree.
+
+### Moving the checker's own source
+
+A checker recognises the test data in its own source by the directories it was built
+from. After those move, earlier commits have the same tests elsewhere, and their
+examples are taken for real records. This affects projects that contain the checker or
+an extension. See `issue@check@moved-checker-sources-in-history`.
+
+## Which extension checks make sense for an earlier commit? `subject:extension-leaves-out-checks-not-about-the-tree`
+
+An extension may verify that a directory of downloaded source material is complete on
+this machine. Running that check for each commit of a branch would examine the same
+directory every time. The answers would say nothing about the commits, and an old
+commit could fail because of a file deleted this morning.
+
+An extension is told why a tree is being examined. For a commit it should leave out any
+check whose answer comes from the state of the machine, and keep those that depend on
+the recorded files or the message. An archive that could be read from every commit
+raises a similar question. If its contents bear on neither the tree nor the message,
+reading it again for each commit is wasted work. The ordinary `check` remains the place
+for both.
+
+The checker cannot enforce this distinction. It does not know what an extension reads.
+Someone adding a check can try it on an old commit after changing an untracked file. If
+the verdict changes, the check belongs to `check` alone.
+
+- `relies-on` `design@check@a-commit-message-is-a-document`
+
+## Why does `check` never look at commits? `subject:check-reads-no-range-of-history`
+
+Someone runs `check`, commits and runs it again. The files are the same, so the answer
+should be too. If `check` also judged the last message or the branch, amending a message
+could change the verdict on the project. Two people with identical files could get
+different answers because their branches began in different places.
+
+`check` therefore judges files. With `--staged` it judges the files Git is about to
+record, as `design@check@staged-tree-source` explains. Questions about history have to be
+asked through `commits`, which prints the range it examined.
+
+A pass from `check` therefore says nothing about any message, nor about a citation of a
+commit whose identifier is going to change. Only `commits` looks for those.
+
+This separation also keeps the cost of an everyday check independent of the age of the
+project. See `design@knowledge-architect@no-history-beyond-the-branch` for how far
+`commits` may look.
 
 - `relies-on` `design@knowledge-architect@no-history-beyond-the-branch`
 
-## Material is outside content checking in every tree `subject:a-frozen-file-is-guarded-by-the-review`
+## Why refuse a commit identifier that works today? `subject:branch-shas-are-refused`
 
-A change to source material is reviewed for its effect on the work.
-The checker can tell whether a link still resolves. It cannot say whether
-an edited survey still supports the conclusion a plan draws from it.
-`commits` once refused a change of a file under harvested/ other than the
-freezing move and a deletion. It still admitted moving a file out,
-changing it while live and moving it back, each commit passing, and
-refusing the move out would also refuse removing a mistaken harvest or a
-stray file. A check cannot reliably cover every sequence of actions a
-session may take on frozen files; a review handles those sequences.
+An author cites an earlier commit of the same branch by its identifier. A reviewer
+follows it and finds the evidence. Then the hosting service integrates the branch by
+rebasing, and every commit receives a new identifier. The citation now leads to a commit
+that a fresh clone does not contain. Nobody did anything wrong at the moment it could
+still have been noticed.
 
-- `relies-on` `design@model@a-harvested-slice-is-frozen`
+The loss can be predicted. While the branch exists, Git can say which commits belong to
+it. A project whose integration replaces commits turns on
+`[commits] refuse-branch-shas`, and `commits` reports such citations in messages and in
+the documents of each commit. Name the commit by its subject. Identifiers of commits
+already on the main branch remain valid.
 
-## `commits` refuses a citation of a commit of the branch by SHA, whatever range it judges, where the manifest turns it on `subject:branch-shas-are-refused`
+A project that integrates by fast-forward or with a merge commit keeps its identifiers
+and does not need this. Rebasing the branch before integration still replaces them.
 
-Under `[commits] refuse-branch-shas = true`, `commits` reports every run of 7 to 64 lowercase hex
-digits, bounded by bytes that are not ASCII letters, digits or `_`, that prefixes the SHA of a
-commit of the branch, `merge-base(<base>, <tip>)..<tip>`, `<tip>` the newest commit the run
-judges, HEAD for the run with no range: in each judged commit's message, and in the whole text of
-each document of that commit's tree, a Rust file's code and literals included. The base is
-`[project] base`, per `design@knowledge-architect@the-branch-base-is-one-project-key`, a whole
-revision, per `design@knowledge-architect@the-base-key-names-a-whole-revision`, read from
-the judged commit's own manifest, which the option is read from too, per
-`design@check@a-commit-message-is-a-document`, or `--base`, which overrides it for a run. The
-branch is the tip's rather than HEAD's, so a range that does not end at the checkout, such as a
-pre-push hook's for another branch, refuses the citations of its own branch. The branch's commits are
-exactly those a merge that rebases gives new SHAs; a citation of one would name nothing once the
-branch merges. A SHA on the main branch, or of another project, passes, unless its first 7 digits
-collide with a SHA of the branch.
+### Compare with the whole branch even when checking one commit
 
-**The branch, not the range judged, is what is refused**, so the run with no range after a commit,
-per `design@check@one-command-judges-messages-after-the-commit`, refuses a citation of an earlier
-commit of the branch while an amend still repairs it, rather than the merge gate after the push. A
-narrower set, the range's own SHAs, lets such a citation through every run but the one over the
-whole branch. **The option with no `[project] base` is a finding of the manifest**, in phase 1,
-since a fallback to the range's SHAs would keep that hole with nothing reporting it; `--base`
-stands in for no absent key, since a manifest's verdict does not move with a command's arguments.
-**With no merge base of the base and the tip,
-as a shallow clone whose boundary lies above it gives, the run is refused, exit 2, naming both
-causes**, as `design@history@no-merge-base-refused-naming-both-causes` refuses for the same
-question: an empty set would pass every citation. Reading the merge base asks git about the base
-itself, within `design@knowledge-architect@no-history-beyond-the-branch`. **The finding names the base, and a fetch of
-it as the repair where the cited commit is already on the main branch**: a stale remote-tracking
-base counts commits already merged as the branch's, and a finding that did not name that cause
-would show them as the branch's own, as `design@history@a-stale-base-shows-in-the-plan` refuses for
-the history commands' plan.
+The author normally checks one commit at a time. Looking only for identifiers within the
+range under examination would then find nothing, and the citation would surface when the
+whole branch is examined, perhaps after others have built on it. An earlier version had
+that hole. The comparison now covers every commit from the point where the branch left
+its base to the newest one examined.
 
-A commit whose tree stops at phase 2 or 3 is scanned too, since the scan needs no entity table and
-no verdict. One whose tree stops at phase 1 is not: its manifest did not resolve, so the option is
-not read from it, and no document of it was read. Only lowercase counts, since git prints a SHA in
-lowercase, and `_` bounds a word as a letter or a digit does, since it joins the parts of an
-identifier. Whether a commit identifier survives integration depends on how
-the project incorporates a branch. A fast-forward preserves the commits
-it incorporates. A preceding rebase can still have replaced an earlier
-revision. Projects choose whether to enable the check.
+The project names that base in its manifest. See
+`design@knowledge-architect@the-branch-base-is-one-project-key`. Without a base we
+cannot tell which commits are temporary, so turning on the option without one is
+reported. A clone too shallow to contain the starting point is refused as well. An empty
+list of branch commits would have approved every citation.
 
-### Why check an identifier that resolves today?
+If the local copy of the base is out of date, commits that were already integrated still
+look like part of the branch. The finding names the base and suggests fetching it.
 
-A reviewer can follow a citation to a branch commit and find exactly
-the evidence the author intended. That successful lookup gives no warning
-that integration will replace the commit. This is a case of
-`goal@documentation-stays-consistent` where we can predict the loss of
-support for a claim before it occurs. Git can identify which commits
-belong to the branch while those identities are still available.
-A reader starting with a fresh clone afterwards may have no way to
-recover the original evidence.
+### What counts as a citation?
 
-The check lives in `commits` because it already holds every input: the judged commits, each
-message byte for byte, and each commit's tree assembled into a model. A gate of its own would
-list the range and read the messages again. A SHA in a file the walk does not read is not seen,
-which is the checker's scope everywhere else. Sixty-four digits is the length of a SHA in a
-repository under SHA-256. A citation of a commit the branch rewrote before `commits` ran is not on
-the branch, and is not seen: no clone can tell reliably which commits a branch once held, since a
-fresh clone, such as CI's, never fetched them.
+Any word of 7 to 64 lowercase hexadecimal digits that begins the identifier of a branch
+commit is reported, wherever it appears in the text, including Rust code. This is the
+form in which Git prints identifiers. A word from another context can match by
+coincidence, which is unlikely at seven digits.
+
+The search needs only the manifest and the text. It still runs when problems in the
+documents prevent the message from being judged, so the author learns of both at once.
+
+### What it cannot find
+
+- A commit that was rewritten earlier is no longer on the branch. No clone can be relied
+  on to remember it.
+- A file outside the walk is not read. Saved transcripts and reports in a plan's
+  material may legitimately quote identifiers as they were.
+- A project that skips `commits` gets no warning from `check`.
 
 - `relies-on` `design@check@a-commit-message-is-a-document`
 - `relies-on` `design@history@no-merge-base-refused-naming-both-causes`

@@ -20,7 +20,7 @@ pub const GENERATED_HEADER: &str = "**Generated — do not edit.**";
 /// name, that the file holds that crate's entries only, the assembled file named in words where
 /// one is assembled, with its link where `assembled-url` sets one, the categories in their
 /// order, and the `unclassed` versions where any, per `design@check@category-order-in-preamble`;
-/// the link as `design@check@preamble-links-only-the-declared-url` says.
+/// the link as `design@check@category-order-in-preamble` says.
 ///
 /// Each crate's file is thereby self-contained: a reader with no manifest of the publisher, such
 /// as a consumer's command over the registry sources, reads the categories and the unclassed
@@ -62,7 +62,7 @@ pub fn expected_preamble(
 /// Components. `command` is the command the generated header names, as in `<command> index`.
 ///
 /// The layout, per `design@model@assembled-changelog-layout`, the crates in the manifest's order,
-/// per `design@model@assembled-crates-in-the-manifest-s-order`, and named by package: the
+/// per `design@model@assembled-changelog-layout`, and named by package: the
 /// generated header; then each version, `Next release` first and the released ones in
 /// descending order, as `## <version>`; under it each category in its declared order, as
 /// `### <category>`; under it each crate, as `#### <package>`; under it the crate's entries of

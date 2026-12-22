@@ -178,7 +178,7 @@ a project pins the version it uses, and moves when it chooses.
 
 **The working tree only.** `commits` reads a historical tree's key, so a tree without it stops in
 phase 1, and compares no historical value, so moving the pin fails no earlier commit, per
-`design@check@historical-pin-read-not-compared`. A branch that introduces the key therefore opens
+`design@check@every-commit-judged-by-the-tip-checker`. A branch that introduces the key therefore opens
 with the commit that gives every manifest the key, per
 `design@check@every-commit-judged-by-the-tip-checker`.
 
