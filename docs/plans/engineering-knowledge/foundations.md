@@ -126,6 +126,70 @@ Try the first choice the owner faces and ask what a different answer
 would cost them. Whether that works with little experience of the
 problem remains to be tested.
 
+## Three different reasons to discuss a purpose
+
+A project can need help at three points. Their order varies. Someone
+might only recognise what they wanted after seeing a precise draft.
+
+| What is uncertain? | What a counterpart can contribute | How the conversation can go wrong |
+| --- | --- | --- |
+| What do we want? | Imagine a plausible success. Which part of living with it would disappoint us? Let either participant develop a different aim. | Asking the owner for a definitive statement presumes they have formed one. |
+| What ties several requests together? | Offer a broader explanation in the owner's vocabulary. Try it on an adjacent use the owner has never mentioned. | Keeping only their exact words can bury the purpose. Treating the generalisation as established can invent one. |
+| What would a future reader think we promised? | Apply the actual words to a choice. Show what they require, leave open or prevent. | Repairing each surprising outcome by adding a condition can turn the goal into a specification. |
+
+The old goal-standard-and-review spec at 7bde2e74e, arguments 1, 34,
+35, 38 and 41, is especially useful here. The owner wanted the agent
+to distil several statements into a larger purpose. Forbidding any
+generalisation would have prevented the help they wanted. In the
+same discussion the owner recalled trusting a draft after a good
+exchange and missing how much it ruled out. Good understanding between
+participants and good wording for a future stranger are separate
+achievements.
+
+### A possible worked case for the handbook
+
+In the rootpoint history as reported in that spec, R2 and R3, an
+exclusion of collaborative editing sat uneasily with a person and
+agent working in one window. The narrower concern was reconciling
+simultaneous changes to the same part. Try showing a team two uses
+before asking whether it supports collaboration.
+
+- A presenter asks an agent to move a picture while they watch.
+- Two editors replace the same sentence independently and expect the
+  program to combine their changes.
+
+Ask which experience matters and which difficulty the team meant
+to avoid. If the answer concerns simultaneous edits, a solution
+that prevents conflicting changes might serve both aims. If the
+team wants one authorised author, even a perfectly reliable merge
+does not settle who may make a change.
+
+Those variations are proposed teaching material. The historical
+source reports the change of scope. It does not show that asking
+these questions would have prevented it.
+
+### Where discoveries happen outside a foundations discussion
+
+A choice made while solving an ordinary engineering problem can
+expose a priority that belongs to the project. An earlier rule
+(5f2bc9d2b) asked whether the choice would rank the same purposes
+across decisions. A later correction (8d58ac30) challenged the
+apparent conflict itself. Could a different design satisfy both?
+
+Try changing the circumstance that made the choice costly. If the
+answer changes, preserve the condition. Even a recurring preference
+can be a sound design principle while leaving the owner free to
+choose differently. Ask what should govern future choices before
+proposing a binding priority. Compare Q61 at L28697 with the explicit
+decision at L51238 to defer how to rank migration costs for stable releases.
+
+One implication to discuss is where to put this advice. A contributor
+who has yet to suspect a missing purpose may never open Foundations.
+Design can help them recognise the occasion. The reference can help
+them work through it and bring the result back to the whole set.
+Audit could notice recurring repairs that suggest the wrong thing
+has been protected. Leave that design for the owner's discussion.
+
 ## Independent investigations
 
 Claude investigators compared the archived conversation with the
