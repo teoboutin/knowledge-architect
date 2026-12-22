@@ -86,6 +86,16 @@ review=$(git log -1 --format=%H --fixed-strings --grep='Archive the owner examin
 git show "$review:.knowledge-architect/history/migration-examination/README.md"
 ```
 
+After PR 175, the owner requested the recovery of Foundations and
+Assessment. The next selection covers the request at L104129 through
+the owner’s approval of the complete goals and Foundations reference
+at L106253. It includes Q1395–1441 and progress updates.
+
+```sh
+discussion=$(git log -1 --format=%H --fixed-strings --grep='Archive the Foundations and Assessment discussion after PR 175')
+git show "$discussion:.knowledge-architect/history/foundations-and-assessment/README.md"
+```
+
 Each selection is deliberately absent from the next tree.
 
 ### After integration · what belongs beside a test?
