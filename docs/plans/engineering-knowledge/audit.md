@@ -61,10 +61,8 @@ Try either direction or combine them.
 
 ## Questions to settle together
 
-What should lead someone to open the method? How do we choose a
-small first inquiry, follow a lead, judge what to preserve or try
-and decide whether to continue? Which techniques belong in one common
-method and which need a reference for a particular axis?
+How should someone decide when a small assessment has achieved
+enough? What would justify another pass or a change of direction?
 
 ## First published draft · Q1424–1427
 
@@ -89,6 +87,19 @@ Completing the proposed design is a separate undertaking.
 The owner also suggested using independent perspectives during design.
 We added a short cue under reframing a problem when alternatives share
 an assumption. Broader design delegation remains open.
+
+## Where to start · Q1432–1435
+
+The method suggests questions on eight axes. A reader can combine
+questions or bring a different concern. We kept the axes in prose
+and reused existing investigator and reviewer roles. Projects can
+add domain knowledge through their own handbook.
+
+The two initial references cover assessing the knowledge record and
+assessing methodology. Compare [what independent readings changed](migration-report.md#what-the-independent-readings-changed)
+with the advice to follow a citation after a change of meaning.
+The [Foundations reviews](foundations.md) informed the example of
+an earlier promise missing from the discussion.
 
 ## Earlier experience to examine
 

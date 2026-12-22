@@ -55,6 +55,16 @@ description = "Use when starting a project, changing direction, editing the goal
 source = "foundations.md"
 
 [[reference]]
+id = "assessment/knowledge"
+description = "Use when assessing whether contributors can find, trust and challenge the project record, including after a migration."
+source = "assess-knowledge.md"
+
+[[reference]]
+id = "assessment/methodology"
+description = "Use when assessing how instructions and tools shape work, especially when difficulties recur or a practice has grown costly."
+source = "assess-methodology.md"
+
+[[reference]]
 id = "architecture"
 description = "Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose."
 source = "architecture.md"

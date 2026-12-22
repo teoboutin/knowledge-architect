@@ -39,6 +39,29 @@ change what you would examine next. A single conversion with an
 unexpected result can give you a better lead than a catalogue of
 every conversion.
 
+%% See `design@methodology@assessing-existing-work`.
+### Where might a different question help?
+
+Pick an angle that could change your understanding. These are starting
+points. You can spend a whole assessment on one question, combine
+several or bring a concern specific to your project.
+
+| Axis | Questions to try |
+| --- | --- |
+| [Knowledge completeness, correctness and discoverability](handbook:references/assessment/knowledge.md) | What would a newcomer have to rediscover? Which explanation would lead them to a wrong conclusion? Could they find the qualification that changes it? |
+| Simplicity and maintainability | What makes an ordinary change touch so many places? Which responsibilities could disappear if we changed the [architecture](handbook:references/architecture.md)? |
+| Software correctness and confidence in verification | Which consequential error could pass every check? Do the implementation and its [test oracle](handbook:references/oracles.md) share a doubtful premise? |
+| Performance and resource consumption | Where does a user wait under a representative workload? Which costs multiply when several tasks run together? |
+| Usability and public interfaces | What must a caller know before the interface reveals it? Which mistakes are hard to recognise or recover from? |
+| User documentation | Can someone complete a real task from the published instructions? What might they wrongly conclude from a successful example? |
+| [Development methodology and tooling](handbook:references/assessment/methodology.md) | What do contributors repeatedly work around? Which useful practice has become an obligation even where it gets in the way? |
+| Alignment with project purposes | Which intended users still struggle despite recent improvements? Which secondary concern has come to dominate our choices? |
+
+If the last question casts doubt on what the project should pursue,
+use [Foundations](handbook:references/foundations.md) with the owner.
+You can also find that the purpose still matters and the project
+needs a different way to serve it.
+
 ### Look in two directions
 
 **Challenge what exists.** Follow a real use. Where do people have
