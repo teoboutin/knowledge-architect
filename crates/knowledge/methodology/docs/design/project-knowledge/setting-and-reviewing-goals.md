@@ -60,7 +60,7 @@ intended to provoke a reaction can deliberately reach too far.
 A draft offered for approval has to show what we actually intend
 to preserve. Keep these uses distinct.
 
-## Keep goals open## Keep goals open to better ways of reaching them `subject:goal-one-meaning-any-breadth`
+## Keep goals open to better ways of reaching them `subject:goal-one-meaning-any-breadth`
 
 ### A goal can be clear and still admit many designs
 
@@ -81,6 +81,31 @@ a better argument can change the answer.
 The cost is that two contributors can resolve an open point differently
 until a design settles it. We accept that because the design can be
 revised without asking the owner to change what the project is for.
+
+### A faithful summary can still commit the project too far
+
+An owner may express a long-term purpose through several requests.
+Limiting each goal to what the owner said on one occasion would
+prevent us from distilling that purpose. Yet when the participants
+share a good understanding, both can read it into the draft and
+miss what the words would mean to someone else. The owner described
+this risk in the October goal-standard-and-review spec at 7bde2e74e,
+arguments 34–35 and 38.
+
+Try applying the wording beyond the examples that inspired it.
+Rootpoint case R4 in that spec records a correction from one readable
+text file to allowing binary assets beside it. The handbook invents
+a motive for the example so a reader can try separating readability
+from portability. Either could matter independently.
+
+The older goal-setting skill required a boundary block for each
+goal. We retain the distinction between what a goal requires,
+permits and rules out. Asking those questions can expose a hidden
+commitment. Requiring a disposition of each case risks drawing
+design back into goals. In the Ventus shared-service discussion
+one answer about allowing partial deletion led to six proposals
+about how to handle it (account in the message of 8d58ac30c).
+A case can settle the meaning without belonging in the goal.
 
 ### Explain why the owner cares
 

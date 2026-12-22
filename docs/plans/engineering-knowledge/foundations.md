@@ -25,8 +25,20 @@ Rootpoint example below informed the published illustration.
 Keep an exploratory reaction distinct from approval of the text
 the project would maintain. Our goals remain unchanged.
 
-Next examine what belongs in a goal once a purpose becomes clear
-and how to test the wording without specifying the solution.
+### Distilling intent and testing reach · Q1400–1402
+
+A purpose can reach beyond any one request. Check the draft against
+those requests, then try a plausible case outside them. Ask what
+the wording requires, permits and rules out. Keep the reasoning
+available without requiring a boundary block for every goal.
+
+The reference adapts Rootpoint R4. Adding a photograph to text slides
+exposes a possible single-file commitment. Ventus W1 warns against
+turning each answer into a prescribed way to handle that case.
+See [adopter experience](material/foundations-investigation/adopters.md).
+
+Next examine how to distinguish a commitment from the evidence that
+it is being met, and what an independent reader should test.
 
 ## What prompted the work
 
