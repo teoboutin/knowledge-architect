@@ -2,7 +2,7 @@
 
 ## Assignment
 
-Implement the decisions in [the design discussion](recording.md#can-an-agreed-design-precede-implementation-open-after-q1331)
+Implement the decisions in [the design discussion](recording.md#can-an-agreed-design-precede-implementation-settled-after-q1331)
 through Q1357. This page settles the scope for a separate implementation
 branch. The earlier combined tags in [the outline trial](recording-navigation.md)
 are historical examples. Keep the parent plan open.

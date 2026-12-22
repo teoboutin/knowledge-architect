@@ -21,8 +21,8 @@ original lines of an MCP result of the same size. See
 would have reassured the first reader wrongly. An instruction at the
 beginning would never have reached the last one.
 
-Give each part of the answer its ordinal, the total count, its byte
-interval and its original length. Repeat the span, the sizes and what
+The renderer gives each part its ordinal, the total count, its byte
+interval and its original length. It repeats the span, the sizes and what
 comes next at both ends of the page. A reader who receives a passage
 labelled as the second of three can ask for the others. A page that
 ends a longer answer says it is the final part. Only a page holding
@@ -62,7 +62,8 @@ Someone reading half an explanation may act before its qualification
 arrives. The renderer keeps whole parts together where they fit and
 splits a part only when it cannot fit alone, always between characters.
 A budget too small to carry one more character is refused with the
-position and a size that would work. A page that returned the same
+position and a size that fits that character. Larger offsets can
+lengthen the labels and force another increase. A page that returned the same
 position forever would look like progress.
 
 MCP currently supplies each rendered response as a single part, so its
@@ -71,13 +72,18 @@ meaning divides would give the reader better pages. The caller
 would have to supply those divisions, since the renderer cannot
 infer them from text.
 
-### When would less be enough?
+### Keep transport details out of the explanation `tag:implementation-gap`
 
-The labels cost space on every page, and most answers fit on one. If
-harnesses came to report truncation reliably, or a client returned
-what the model received, reconsider how much each page has to repeat.
-Keep the protection against joining two answers. It addresses a
-change in our own state that no harness can see.
+When moving methods to files we agreed that a dynamic response should
+end with a completion indicator or instructions for continuing. A
+reader should be able to act without interpreting offsets or comparing
+digests. The cursor can carry the identity needed to avoid joining
+pages of different answers.
+
+The current renderer still exposes transport details at both ends.
+Before changing it, revisit the truncation trials above. An ending
+alone can be lost, or survive alongside an incomplete middle. Which
+warning would actually lead a reader to retrieve the missing text?
 
 ## Bound both text and token estimates `subject:delivery-budget`
 

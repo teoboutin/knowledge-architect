@@ -431,7 +431,14 @@ that the agent noticed and dropped appears nowhere in the result. Neither
 does a condition the owner attached to an approval and the record left
 out. The conversation is the only place where a reader can discover them.
 
-The owner values this reading for three questions. Did the agent forget to
+First establish whether the work matches the account the owner received.
+They will direct future work from that understanding. The implementation
+and record can agree with each other while both depart from it. Recovering
+other valuable knowledge comes second. A closing comparison after repairs
+can establish what became of findings that an earlier reader could only
+see being raised.
+
+Three questions help expose the difference. Did the agent forget to
 fix or record something of value? Did it overstate the owner's words or
 invent a fact? Did it take an action the owner should have been told about?
 In a project developed largely by agents, they expect each such loss to add
@@ -468,6 +475,9 @@ a decision the owner did not make. A reader who reports every added detail
 buries that finding, and the owner asked for more attention to what was
 forgotten than to small additions.
 
+A tighter goal can look like a refinement while ruling out work the
+owner intended to allow. See `design@methodology@goal-one-meaning-any-breadth`.
+
 Agreement also leaves the premises open to correction. The owner once
 agreed to a proposal whose account of a workaround later proved false.
 Correcting it and telling them respected the agreement better than
@@ -483,15 +493,17 @@ The smallest cases are where this is hardest to apply. In the session that
 changed `squash-scattered`, the agent proposed the behaviour and the owner
 answered with one word before any code was written. The review method
 called for a transcript review. The session had read that method in full,
-arranged none and did not say so. The reviewers it did commission worked
-from its own summary of what had been agreed, which left out the claim
-about the workaround. One of them met the claim in the design and
-disproved it. A later comparison found no loss from the omission.
+arranged none and did not say so. The reviewer of this change worked
+from the session's summary, which left out the claim about the workaround.
+That reader met the claim in the design and disproved it. A later
+comparison found no loss from the omission.
 
-Two things remain separate here. A session that leaves out an essential
-responsibility should tell the owner, whatever the size of the work.
-Whether a proposal and a one-word answer deserve a separate reader is an
-open question. One harmless case cannot settle it. Cases where a short
+Transcript review remains essential when a design discussion concludes.
+Departing from that responsibility requires a deliberate owner decision
+for the case. Reporting an omission alone cannot authorise it.
+
+Should we change that rule for a proposal and a one-word answer?
+One harmless case cannot settle it. Cases where a short
 agreement was misrecorded, or a run of short exchanges where the reading
 added nothing, would help.
 

@@ -394,7 +394,9 @@ lets a future contributor challenge it before applying it elsewhere.
 | Where the collection belongs | Attach it to the relevant components or give it a named location. A location can put its only register directly at its own path. |
 | How readers navigate one collection | Arrange subjects in areas. Splitting an area changes the reading map while citations to the subjects remain valid. |
 
-Start with the subject shape for explanations. A team developing
+Start with the subject shape for explanations. We intend to phase
+out heading-based custom registers for this use. File registers still
+suit independent documents such as issues. A team developing
 interpretations of a specification may want to organise them by topic
 and find designs citing a particular reading. A citation alone leaves
 open whether a design depends on it.
@@ -414,9 +416,9 @@ declaration support are in `issue@knowledge@custom-subject-registers`.
 Before changing an existing register, identify what the current shape protects. For
 example, Thaum's file register checks a common status vocabulary and
 sections for rules, reading and consequences. Requiring a schema for every explanation would make
-authors predict the distinctions their readers will need. Extend the
-special declarations of design or grounding to another collection
-only when a reader has a use for that meaning there.
+authors predict the distinctions their readers will need. Before adding configurable
+fields, establish which distinctions that project's readers and tools
+actually need. Warnings and reliance already have uses identified above.
 
 Making each topic an anchor would let several topics each have a
 subject called *movement*. It would also turn an editorial subdivision

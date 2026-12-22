@@ -328,7 +328,7 @@ a particular input when judging whether a design fits.
 
 Let the caller decide what to check again.
 `design@methodology@weighing-investigation-results` explains why we
-stopped requiring a second verification of every returned conclusion.
+stopped requiring an independent check of every returned conclusion used.
 The consequence here is for the report. A caller can target the doubtful
 inference only if the investigator has shown which conclusions rest on
 direct evidence and which on interpretation. A separate reader can still

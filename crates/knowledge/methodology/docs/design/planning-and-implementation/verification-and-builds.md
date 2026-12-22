@@ -97,8 +97,8 @@ the capability justifies the cost of those guarantees. Recovery can
 itself destroy information. The choice depends on the affected users,
 applicable obligations and what losses the project accepts.
 
-In the owner's experience, reviews hunting for adverse conditions
-combined with compulsory mutations to produce overly robust code.
+The owner reported a tendency to overengineer code with side effects
+when reviews probed adverse conditions and mutation was compulsory.
 Recognising a condition and refusing can serve better than working
 through it, and some failures are acceptable. Their example was Git,
 which can itself lose data under adverse conditions. They saw no reason
@@ -258,7 +258,7 @@ left the source, and a reviewer has found stale ones. See
 The next maintainer needs the reason the test can tell right from wrong.
 For the case above, one sentence saying that the named commit and the
 final target must differ survives a refactor and protects the fixture
-from a well-meant simplification. The owner found the experiments
+from a well-meant simplification. The owner leaned towards finding this amount of experimentation
 worthwhile and agreed that the detailed recipes do not belong in the
 comments. Keep a recipe where someone will need to repeat that very
 experiment.
@@ -269,6 +269,14 @@ tests written beside them have taken the same form. See
 an instruction. Rewriting them all at once would cost a careful reading
 of each test for little gain. Extract the reason when a change brings
 someone to the test anyway.
+
+### Who else needs to observe the result?
+
+If a test through the public interface cannot distinguish success
+from a consequential failure, ask how a caller could tell them apart.
+When a caller also needs that information, the awkward test may be
+evidence of a missing result or diagnostic. An internal invariant
+that callers never need to observe can instead justify a closer test.
 
 ## How can a test undermine another run? `subject:test-resources`
 
@@ -329,7 +337,11 @@ running the alias from a subdirectory would build a second copy there.
 
 The separation holds while no gate builds the maintenance program in
 release with different inputs. Look here first if a gate that does so
-starts failing on Windows.
+starts failing on Windows. The check and commits gates can invoke the
+release build again. Cargo compares the inputs each time. A profile
+override passed through `--config` only to the outer Cargo can force
+a rebuild. So can an exported `RUSTC_BOOTSTRAP` that the gates remove
+from child processes.
 
 ## Measure workspace optimization locally and in CI `subject:workspace-opt-level-measured`
 
