@@ -2,16 +2,24 @@
 
 ## Publish the introduction and handbook together `subject:root-introduction`
 
-The reader arriving with no previous context needs the project's
-purpose, a map of the work and enough information to choose a starting
-point. Making discovery depend on a working build fails precisely when
-someone needs setup instructions. A contributor also needs to see what
-another session could read at a particular revision. A transcript alone
-may show only fragments.
+A contributor arrives to repair a build that fails before producing
+anything. They need the setup instructions most at the moment when no
+command of the project can print them. Our earlier delivery had readers
+obtain guidance by running a command. Committed files remain readable
+when the build is broken. They also let someone else see what a session
+could have read at a particular revision, where a transcript may show
+only fragments of it.
+
+Publish one edition, with AGENTS.md as the entry point and the chapters
+beside it. Generate every page from one set of sources so that the
+introduction cannot describe a handbook the project does not have.
+
+### What should a newcomer meet first?
 
 Let the project speak first. A newcomer needs to know whose work
 the page describes before reading examples shared by unrelated projects.
 Introduce the vocabulary of the record before the methods use it.
+
 Demonstrate the first lookup with the goal register. Choosing a particular
 goal would make the introduction change as goals move and leave a new
 project with no example until it has a goal. A register lookup also
@@ -24,13 +32,28 @@ the result. Offer the project-wide issue search at entry. Teach
 filtering and its limits at diagnosis, where it can save a reader
 from losing part of a long listing to a tool's output limit.
 
-Publish one edition with navigation in AGENTS.md. Keep editable project
-sources separate from generated files. Conversion from a partly managed
-introduction requires recognizing the exact block we supplied. Markers
-alone give no authority to replace edits. Preserve other prose, including
-the whole document if the markers disappeared. After adoption the entire
-generated directory belongs to the publisher so it can retire obsolete
-paths.
+### Who may change a published page?
+
+Editable project sources live apart from the generated files. After
+adoption the whole generated directory belongs to the publisher, so
+that a renamed chapter leaves no obsolete copy for someone to follow.
+An edit made directly to a page disappears at the next generation. See
+`design@check@one-list-of-generated-files` for how publication and
+retirement work together.
+
+Adoption is more delicate because the project may already have written
+its own introduction. Convert a partly managed page by recognising the
+exact block we supplied. Markers alone give no authority to replace what
+lies between them, since someone may have edited it. Preserve the other
+prose, and the whole document if the markers have gone.
+
+Committing generated pages costs larger differences whenever the map
+or a shared chapter changes. It can also stop a rewrite of history when
+two commits conflict there, as
+`design@check@check-publishes-the-generated-files-of-a-commit` explains.
+We accept both so that readers can open their instructions without
+running anything. A harness that delivered project instructions reliably
+without a build would be a reason to look at this again.
 
 ### Which revision should a review example name?
 
@@ -70,12 +93,24 @@ if catalogue growth starts hiding the assignment or truncating briefs.
 ## Let the reader select a method `subject:guidance-selection`
 
 A discussion can alternate between investigation, design and recording.
-A repair can reopen any of them. A tool selecting the next instruction
-would need the agent to keep describing the situation in a second
-representation. It could still miss a consequence the agent discovers
-while working. Describe when each method helps and link to it from the
+A repair can reopen any of them. Someone has to notice each time that
+another method now applies, and the reader is the only participant who
+sees every change of direction.
+
+### Why no tool chooses the next chapter
+
+A tool selecting the next instruction needs a description of the
+situation. The agent would have to keep supplying one in a second
+representation, and the tool could still miss a consequence the agent
+discovers while working. We tried tracking work mechanically to deliver
+the matching guidance. The owner recalls substantial administrative
+effort for little value. See `grounding@methodology@shared-wording` for
+that account and for the opposite difficulty of writing out every return
+to an earlier activity.
+
+Describe when each method helps and link to it from the
 places that raise the question. Use references for deeper techniques
-that only some work needs. Keep enough in the method to recognize the
+that only some work needs. Keep enough in the method to recognise the
 problem before the reader knows the technique by name.
 
 ### When does a contributor need the method again?
@@ -101,13 +136,31 @@ apply. Even the last line can survive a cut in the middle. Teach readers
 to check the ranges they received and recover missing text. This also
 covers additions an author of a shared method could never anticipate.
 
-A reader can also mistake a list of familiar titles for enough
-information to decide which principles apply. The qualification that
-changes the decision may appear only in the body. For project decisions
-teach a complete reading of the foundations and selective consultation
-of the design subjects behind them. Prefer individual file reads when
-available. Combining several commands can turn individually readable
-answers into a single preview.
+### Can a list of titles stand in for the text?
+
+While preparing 102e30b5b a session handled the same difficulty in two
+ways. It noticed that its first shell calls had returned previews of the
+methods and read each chapter again in full. It then asked for the
+principles, the assumptions, an index of the goals and two issue searches
+in one command. That answer was cut too. This time the session listed the
+headings and opened the one goal that looked relevant.
+
+We found no decision it got wrong as a result. The session may have seen
+the methods as instructions to follow and the foundations as an inventory
+to choose from. Nothing in the exchange confirms that reading. The risk
+is easier to establish. A title states what a principle asks, while the
+condition that brings it to bear on this change, or excuses the change
+from it, may appear only in the body.
+
+For project decisions teach a complete reading of the goals, principles
+and assumptions, and selective consultation of the design subjects behind
+them. Recommend a separate file read for each collection. Combining
+several commands can turn individually readable answers into a single
+preview. A project whose foundations no longer fit in a few reads would
+have to weigh this again. Reading everything would then compete with the
+work, and choosing by title would still hide the same conditions.
+
+### When is a chapter too long?
 
 Use 30 KB of published text as an occasion to look for a useful split.
 A fixed limit would reject readable chapters and give false confidence
@@ -126,13 +179,31 @@ where a reader who recognises the special case can follow it. Test
 the assembled chapter through likely reading tools. Cutting the
 example to fit one tool can leave a complete but unusable chapter.
 
+### What makes a chapter a method?
+
+A method guides an activity that someone undertakes. A reference supplies
+knowledge that someone looks up in the course of one. The difference
+decides how a reader treats the page. A method can state responsibilities
+and deserves a complete reading before the activity starts. A reference
+can be opened at the passage that answers the question.
+
 An activity can be optional to start and carry responsibilities once
-undertaken. Setting up a project involves choices about its operation
-even if nobody needs the details of configuring a particular CI host.
-That distinction makes setup a method and the host instructions
-reference material.
+undertaken. Nobody has to adopt our tools. Someone who does makes choices
+about how the project will operate, whether or not they ever need the
+details of configuring a particular CI host. We agreed on these grounds
+that setup is a method and that host instructions are reference material.
+
+#### Setup is still published as a reference `tag:implementation-gap`
+
+The catalogue lists setup among the references today, and its page mixes
+the choices of adoption with technical instructions. Someone adopting the
+tools has to notice from its description that the page guides a whole
+activity. Whether audits and retrospectives should also become methods is
+to be settled when each is redesigned.
 
 ## Recognise when to investigate a design before judging its scope `subject:recognise-design-work`
+
+### Why the request itself is the signal
 
 A request can look settled because the owner suggested a solution.
 A one-line repair can reverse a consequential choice. If a reader has
@@ -156,6 +227,10 @@ We accept the initial reading cost even when investigation confirms
 a trivial repair. The owner reports that routinely loading substantial
 instructions worked well in earlier Claude sessions. That experience
 supports trying this scope here, with no assurance about other readers.
+They also expect a small task to use the methods lightly. The chapters
+were written with larger work in mind and leave much to discretion, so a
+short repair that skips a technique is no sign that the instructions
+failed.
 
 General engineering competence can produce a plausible reason for an
 existing mechanism. Several reasons may fit it equally well and imply
@@ -202,6 +277,8 @@ standards still apply. Keep a route from Contribute to the repair
 guidance because an integration conflict can turn into a code change
 after the contributor has finished implementation.
 
+### Knowing that a method exists is only the start
+
 The catalogue in a worker role can tell someone that a method exists.
 It gives no assurance that they will open the chapter containing a
 project addition. Trace the reader’s route to the actual instruction
@@ -215,25 +292,64 @@ a contribution for review.
 
 ## Extend a published method or add a project method `subject:project-additions`
 
-A versioned catalog names documents independently of their private
-headings. A project can add a local method, reference or worker brief,
-or append text to an existing one. Keep the shared passage visible so a
-local departure can explain when and why it applies. Project names and
-fragment lookups have separate scopes to prevent accidental replacement.
+A laboratory calibrates its instruments before every campaign and wants
+contributors to check the calibration before changing an importer. Our
+handbook knows nothing of this. The project could edit the published
+investigation chapter, and the next generation would discard the edit. It
+could write a page of its own and hope that readers find it. It needs a
+way to put local guidance where a contributor will meet it and keep it
+there through upgrades.
+
+### Which form should local guidance take?
+
+| The project wants to | What it declares |
+| --- | --- |
+| Teach an activity or a technique we do not cover | A method, reference or worker role of its own |
+| Say more to someone already reading a shared page | An addition, appended to that page under its own heading |
+| Follow another way of isolating work or integrating it | A replacement, limited to the procedures of `design@methodology@procedure-replacement` |
+
+A catalogue names each document by the path readers will see. Private
+headings and source files can then change without breaking an addition
+that targets the page.
+
+An addition leaves the shared passage visible, so a local departure can
+explain when and why it applies. The reader also meets the shared advice
+first, and has to be told which part the project replaces. See
+`design@methodology@configured-workflow` for what an addition can undo
+without removing a word.
+
+### Organise references by the question they answer
 
 As references accumulate, let authors group them under a subject
 such as testing. A worked solution and a general technique can answer
 related questions. Putting all examples in one directory would split
 them apart. The published path gives human readers that organisation
 while each description in the catalogue lets a newcomer recognise
-the occasion without guessing the directory. Reserve references/project/
-for local pages so shared paths cannot claim that space.
+the occasion without guessing the directory. Methods and roles are few
+enough to keep a single name.
 
-Expand from declared inputs. Validate even unused fragments so a missing
-name surfaces while the author remembers the edit. Bound expansion depth
-and size because a short source can reproduce a large fragment many
+### Keep the two authors out of each other's way
+
+We may later ship a reference about calibration, or a private fragment
+with a name the laboratory already uses. Local pages are published under
+project/, a path that shared references cannot claim. Bundled and
+project fragments are looked up separately, so neither can change the
+meaning of the other by accident.
+
+### Fail while the author remembers the edit
+
+Assemble only from declared inputs. Refuse a source nobody declared and
+validate even an unused fragment, because a missing or misspelled name is
+easiest to repair just after writing it. A problem anywhere withholds the
+whole edition, so readers never receive half of one. Bound expansion
+depth and size, since a short source can reproduce a large fragment many
 times. Preserve fenced examples literally. An example demonstrating a
-maintenance comment or substitution must survive its own assembly.
+maintenance comment or a substitution must survive its own assembly.
+
+None of these checks can tell whether the guidance helps anyone. An
+addition can be valid, published on the page its author chose and never
+read by the person it was written for. See
+`design@methodology@method-occasions` for tracing the reader's route.
 
 ## Replace a procedure without giving contributors two incompatible instructions `subject:procedure-replacement`
 
@@ -291,6 +407,8 @@ upstream improvements to that text. Use an addition for an extra check
 when the original instructions still apply.
 
 ## Preserve the configured workflow across environments `subject:configured-workflow`
+
+### Whose instructions apply?
 
 Apply the project's pinned methodology together with its additions.
 An outside skill or instruction may fill a gap. It cannot silently

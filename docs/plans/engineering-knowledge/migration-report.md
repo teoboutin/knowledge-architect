@@ -200,3 +200,25 @@ code. Which commands need protection remains open in
 A failure to start the Rust parser could produce silence where a
 syntax error produces a finding. See `issue@model@parser-startup`.
 We have yet to establish whether a supported build can reach that path.
+
+## Which parts of the old workflow still reach contributors?
+
+The [delivery and review study](material/migration/method2.md)
+separates the occasion for early scrutiny from reviewer independence
+and from resolving ambiguous instructions. Three source comments
+still resolved after the split but would have led to the wrong
+arguments. I redirected them. Setup still ships as a reference.
+The agreed split between adoption decisions and host instructions
+now appears as a gap in `design@methodology@guidance-selection`.
+
+The [planning and verification study](material/migration/method3.md)
+distinguishes choosing who can lead a design from choosing whether to
+delegate work. I kept both explanations. The workspace optimisation
+measurement remains local. The old issue about a maintained mutation
+recipe checker now asks whether a one-time survey here would help.
+
+For review, consider teaching a last comparison with the actual reports.
+A repair can cover only half of one finding. A required disposition
+per finding would repeat the administrative cost. For Retrospective,
+consider where a contributor should send an observation if they have
+no retrospective planned. Neither proposal changes a responsibility here.

@@ -2,6 +2,8 @@
 
 ## When does an author need help deciding what to teach? `subject:authoring-occasion`
 
+### The question comes before the mechanics
+
 A project extending the handbook can publish a perfectly valid addition
 that tells agents to do something unnecessary. By the time the author
 looks up how to declare a fragment, the design discussion may already
@@ -12,6 +14,8 @@ needs the same distinctions even if it lives outside the handbook.
 The method commissioning an individual assignment gives criteria
 for that task. See `design@methodology@method-occasions` for the
 difference in scope.
+
+### Everyone judging an instruction needs the same method
 
 A managed reviewer can start with a role and an assignment alone.
 An earlier comparison of the authoring and audit instructions found
@@ -309,6 +313,38 @@ The reason to explain a hidden consequence applies in either domain.
 A general warning about every possible mistake can obscure just the
 case the reader would miss.
 
+### What still teaches an instruction after we retire it?
+
+Our earlier development skill asked authors to show that each test could
+fail, and tests recorded the exact source edits used to check them. The
+handbook replaced this with advice to try a mutation when a doubt
+remains. In December 2026 a session that had read the new chapter added
+five tests of the History commands that carry such a record.
+The neighbouring test file held twenty more. Precedent is a plausible
+influence. The session gave no reason, so we cannot say that it decided
+the matter.
+
+The v0.12.0 primer had a section called “Precedent is not authority”. It
+let written instructions win over the surrounding practice and asked
+contributors to match local idiom only where the instructions were
+silent. That rule would have missed this case. The new chapter contained
+no prohibition for the old habit to break. It had only stopped asking.
+
+When retiring a requirement, look for the examples that used to satisfy
+it and ask what a newcomer would copy from them. Then say, where that
+reader makes the choice, which part still serves a purpose. For these
+tests it is the reason why an input exposes a mistake. The account in
+`design@knowledge@experience-into-guidance` follows the same incident
+from the side of what the practice was worth.
+
+Keep this advice with authors and beside the particular habit. A general
+direction to distrust existing practice would be easy to write and
+tempting to repeat. The owner agreed to teach the observation and saw a
+risk in the general direction. Contributors could start questioning
+harmless conventions that keep a file readable. A pattern of copied
+requirements that targeted advice fails to reach would be a reason to
+reconsider.
+
 ### Who applies the reasoning?
 
 Use the authoring method for shared and local guidance, including
@@ -334,8 +370,10 @@ challenge the author's case.
 ## Match evidence to the claim `subject:evidence-scope`
 
 A project can change what its agents receive and observe a change in
-what they do. To decide whether to recommend that change elsewhere,
-separate three claims.
+what they do. Deciding whether to recommend that change elsewhere takes
+more than the observation.
+
+### Three claims that need different evidence
 
 | Claim | Useful evidence | Limit |
 | --- | --- | --- |
@@ -348,14 +386,44 @@ worker never uses. A worker can read an entire method and still reach
 a poor decision. Conversely a reviewer may find no defect because the
 change was sound. Counting findings alone would reward false alarms.
 
-### What can a trial establish?
+### Why judge quality from real use?
 
-Judge work quality from real use. A synthetic assignment graded by its
-finished result depends both on how well the assignment represents
-real work and on the grading judgement. Repetition alone cannot repair
-an unrepresentative task. This restriction leaves room for deterministic
-tests of assembly, delivery and state transitions with invented input.
+A synthetic assignment graded by its finished result depends both on how
+well the assignment represents real work and on the grading judgement.
+Repetition alone cannot repair an unrepresentative task. We once planned
+to accept a search method by replaying it over another project's history.
+The owner stopped the trial. They reported from experience that such
+tests are unreliable and lead the workflow in a wrong direction more
+often than in a good one. This is their judgement, and we have no
+measurement of it.
+
+The restriction leaves room for deterministic tests of assembly, delivery
+and state transitions with invented input. Their verdict stays the same
+when someone repeats them, which is what an agent's decision lacks.
 Reasoned arguments, primary external sources and direct observations
 can support a change without a prior incident. Separate the predicted
 consequence from an observed one. Retain the evidence on which a lasting
 decision depends.
+
+The cost is that a poor instruction can reach real work before anyone
+notices. Trying the text as its reader catches some failures sooner, such
+as a missing premise or a broken route. A representative task whose
+outcome could be judged reliably at a bearable cost would reopen the
+question.
+
+### What can one real session tell us?
+
+In December 2026 the owner gave a session two real repairs in the History
+commands and mentioned no methodology. We compared what the session
+received, what it did and what followed. The comparison showed that the
+new chapters could be read in full and that one required review was
+missed. It exposed the copied test comments described under
+`design@methodology@instruction-admission`.
+
+It could not show that the handbook caused any of the good decisions.
+There was no comparison without it, both tasks were small and the second
+built on what the session had learnt from the first. The owner expected
+departures on work of that size. Use such a session to find questions
+worth pursuing and to correct what we believed about delivery. A judgement
+about depth of participation or review needs work where those things are
+at stake.

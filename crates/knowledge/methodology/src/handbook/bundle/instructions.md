@@ -75,7 +75,7 @@ action using only the knowledge they can reasonably have at that point.
 For a finding, show the passage and the decision it could lead a reader
 to make.
 
-%% See `design@methodology@independent-judgement`. The same act can conceal disagreement.
+%% See `design@methodology@disputed-instructions`. The same act can conceal disagreement.
 ### When two readings seem possible
 
 Hold the circumstances fixed. What would each reader believe they

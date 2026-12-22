@@ -8,6 +8,19 @@ dependency boundary. Tying the two decisions together can hide a body
 of shared knowledge until someone needs a library, or force an interface
 on code whose parts are best maintained together.
 
+### Independent change alone justifies too much
+
+We once asked whether a piece of code had a second reason to change.
+Nearly everything does. A dependency can need an upgrade on its own,
+and so can any new function. The owner reported that sessions here and
+in thaum kept proposing crates on that ground, then usually settled for
+a module because a crate seemed out of proportion.
+
+The question still helps when shaping a function or a module. For
+a component, look for a responsibility whose decisions someone would want
+to follow separately. A small routine copied between crates can change
+independently and still leave a maintainer nothing to consult.
+
 ### Try a shared change and a local one
 
 Once a discussion reveals a concern under
@@ -42,20 +55,44 @@ principle may also apply outside the directory that holds its reasons.
 
 An independently consumed capability or a dependency direction Cargo
 should enforce can warrant a crate even when maintainers need the same
-knowledge. Test the proposed interface with an actual caller. A cycle
-calls the cut into question. See
+knowledge. A module boundary cannot supply the second, since a module
+can use every dependency of its crate.
+
+Test the proposed interface with an actual caller. If the two sides
+turn out to need each other, reconsider the cut. Cargo refuses the cycle
+except through development dependencies. There, a unit test links two copies of
+the same library whose types are incompatible. See
 `grounding@methodology@workspace-examples`.
 
 ## Identify the consumer interface by use `subject:consumer-interface-argued-from-goals`
 
+### Public in Rust can still mean internal to the project
+
+Splitting a crate makes items public so that our own crates can call
+each other. If every public item carried a promise of stability, the
+split itself would enlarge what we owe consumers. The owner observed
+agents keeping compatibility shims for items nobody used. One plausible
+reason is that nothing told them which items a consumer was meant to
+rely on.
+
 Record which commands, formats, documents and APIs serve the intended
-consumers. Rust visibility also serves internal crate boundaries.
-Promising stability for every public item would make splitting a crate
-enlarge the consumer contract. The owner observed agents keeping
-compatibility shims for unused items. Check what consumers actually
-use, including re-export paths. Revisit the boundary at adoption or
-a pin change when the intended use is unclear. See
-`grounding@methodology@compatibility-exceptions`.
+consumers, and check what consumers actually use, including re-export
+paths. Revisit the boundary at adoption or a pin change when the
+intended use is unclear.
+
+A maintainer of the defining crate has a harder time. Nothing in that
+crate says that a crate two levels up re-exports an item to consumers.
+See `issue@methodology@re-exported-interface-items-are-hard-to-see-from-the-defining-crate`.
+
+### When would a promise on every public item make sense?
+
+Rust makes that promise and publishes the classes of breaking change it
+still permits. See `grounding@methodology@compatibility-exceptions`.
+A project with many unknown users cannot establish which items they
+rely on, and the wider promise spares it the attempt. A project whose
+goals name its consumers and their uses can answer the question more
+cheaply than it can maintain every item. Reconsider this if intended
+consumers repeatedly turn out to depend on items we thought internal.
 
 ### Why separate four questions?
 
@@ -74,15 +111,17 @@ upgrade. For example, a consumer moving from installed skills to a
 handbook needs no migration between unpublished handbook layouts.
 Use the last release for the ordinary comparison, then check for
 longer support commitments and real deployments outside releases.
-An internal adapter can still earn its cost if consumers must switch
-at different times. Identify the dependency that will end its use.
+
+Inside the project, changing both sides together is usually cheapest.
+An internal adapter can still earn its cost if two large parts must
+switch at different times. Identify the dependency that will end its use.
 
 ### What documentation does a caller need?
 
 An internal caller needs to know whether a failed operation left
 partial effects just as an external caller does. A contributor trying
 to write retry logic can expose the missing promise even when every
-documentation lint passes. Teach that exercise in Implementation.
+documentation lint passes. Implementation teaches that exercise.
 Adopters choose their own lint policies. A project choosing them
 should consider where the definitions live, as explained in
 `design@methodology@documentation-lints-asked-where-the-review-relies`.

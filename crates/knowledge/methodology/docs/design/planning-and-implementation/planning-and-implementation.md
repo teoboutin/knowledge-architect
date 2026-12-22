@@ -62,6 +62,21 @@ for the whole plan would hide these differences. Copying decisions
 into a second execution document would give readers two accounts to
 reconcile whenever the investigation changes direction.
 
+### Which parts of an example bind the implementer?
+
+The owner saw implementers take untested code in a detailed plan as
+settled. They forced it into the project, sometimes breaking something
+else, and copied its comments along. The owner now thinks this account
+overstates the harm for current models. They still see little sense in
+writing a whole program in a document when it could be written in
+the code, where a compiler can check it.
+
+An example can also be the only place an agreed choice appears. An exact
+flag that scripts will use is part of the design even when the sample
+around it is disposable. Say in words what has to survive. The
+implementer can then replace the rest without wondering which promise
+went with it.
+
 ### How far can someone trust a living plan?
 
 In the engineering knowledge plan, the proposed converter for a
@@ -228,7 +243,9 @@ whole migration before examining the parser makes the same mistake
 expensive to correct.
 
 The owner identified this pressure when reviewing how we divided
-milestones. The executable methodology trial kept an old installation
+milestones. Tying review to the merge made separate merges the way to
+get feedback sooner, and the arguments for their order were often weak.
+The executable methodology trial kept an old installation
 available while developing its successor. A live search exposed report
 formatting problems before integration. See the observations in
 `issue@knowledge-architect@when-should-a-refactor-share-one-branch`.
@@ -240,6 +257,10 @@ the range is still manageable. The trial gives no general estimate
 of the cost saved.
 
 ### Which history serves the reader?
+
+A step in a plan need not become one commit. Work can call for a commit
+nobody planned, such as a repair found on the way. Binding the two would
+make the history contradict the plan or hide the repair.
 
 A reviewer needs a stable object while the author keeps working.
 A committed checkpoint gives a managed worker that object and lets
@@ -339,7 +360,8 @@ docs/retrospective-reports at 1c59b37d8^ in this repository. The
 v0.12.0 issue a-review-repair-that-changes-code-is-read-by-no-code-axis-again.md
 under crates/agent-skills/docs/open-issues identifies eleven findings
 addressed by that repair.
-These reports establish
+In the first case the second reading happened only because the session
+had lost its original reviewer. These reports establish
 the possibility of consequential gaps. They give no failure rate.
 
 A contributor trying to satisfy a reviewer can accept the suggested
@@ -370,13 +392,45 @@ Review judges how much earlier independent scrutiny still applies.
 
 ## Keep responsibility with the main session `subject:session-carries-its-own-work`
 
-A worker starting without context can pay much of the original
-investigation cost again. Choose work whose result the main session
-can verify without reconstructing the whole discussion. Supplying an
-explicit boundary and checking the integration can make delegation
-useful. Revisit the tradeoff if a growing context or repeated compaction
-disrupts design. The cost of the earlier experiment is still uncertain.
-See `issue@methodology@cost-of-implementation-delegation`.
+### Dividing the work can cost more than it saves
+
+For a while our methods handed much of the work to agents so that the
+main session could keep its context for design. The owner reported
+unexpected results under that arrangement. A piece of work that one
+session carried itself went faster than most. They suspected three
+costs. The brief came close to the work it described, the worker had to
+investigate the subject again, and the main session then had to check
+what came back. None of these was measured. See
+`grounding@methodology@intake-reliability`.
+
+Implementation is particularly exposed. Whoever writes the code meets
+choices the design never anticipated and needs its reasons to resolve
+them. A brief carries those reasons only in part.
+
+### What can run apart?
+
+Look for a piece whose result matters while the reading behind it does
+not. A survey fits, as does a search through history. Independent pieces
+of that kind can run together. See
+`design@methodology@delegating-investigations`. A review runs apart for
+another reason. Its value comes from a reader who did not make
+the choices.
+
+Implementation can fit when the design is settled, the plan carries its
+reasons and the main session can check the result without reconstructing
+the whole discussion. The boundary has to follow the changes. In one
+repair, agents each owned a separate set of files. Five items came back
+because they needed a file that belonged to another agent. See
+`issue@methodology@how-parallel-work-is-partitioned-among-agents`.
+
+### What the main session gives up
+
+A session that carries its own work fills its context sooner, pays more
+for each later turn and compacts more often. The owner accepted this,
+reporting that quality mostly survived compaction by then. Revisit the
+tradeoff if compaction starts losing design decisions, or if a comparison
+on real tasks shows delegation paying for its checking. See
+`issue@methodology@cost-of-implementation-delegation`.
 
 ## Which operations should share an abstraction? `subject:function-boundaries`
 
@@ -390,6 +444,12 @@ as missing. A change to one can leave two accounts of the same
 measurement. Ask which answers must agree and try changing the
 premise behind each one. Independent policies can still share a
 mechanism such as converting units.
+
+Our own exploration commands meet both situations. Whether the record is
+sound enough to explore is one question, and we have agreed that one
+function should answer it for all of them. They do not all get there yet,
+as `design@knowledge@validity-for-exploration` explains. Whether a
+particular request makes sense stays with the command that receives it.
 
 ### What does the reader have to reconstruct?
 
@@ -418,10 +478,13 @@ needs to be considered together. See
 
 ### Why decide on preparation early?
 
-Investigate the boundary in design. Once implementation has started,
-a worthwhile restructuring can look unrelated to the immediate fix.
-Postponement can make sense for each feature separately while leaving
-the same obstacle in place for every subsequent feature.
+Investigate the boundary in design. The owner reports that when
+contributors are only asked to consider a split, nobody ever makes one.
+They discover the need in the middle of something else and judge it out
+of scope, for good reasons. Postponement can make sense for each feature
+separately while leaving the same obstacle in place for every subsequent
+feature.
+
 Separate preparation from behaviour changes when that helps a reviewer
 tell which step introduced a regression. A pure move makes that
 comparison easy. Requiring one even when the new boundary needs a small

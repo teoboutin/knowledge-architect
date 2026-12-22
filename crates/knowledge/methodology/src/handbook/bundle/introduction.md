@@ -84,7 +84,7 @@ integration, consider whether others could follow the changes more
 easily with a [different grouping](handbook:methods/contribute.md).
 Preserve historical work documents through any rewrite.
 
-%% See `design@methodology@review-axes`.
+%% See `design@methodology@early-scrutiny`.
 ## When to seek another perspective
 
 Consider [independent review](handbook:methods/review.md) while a

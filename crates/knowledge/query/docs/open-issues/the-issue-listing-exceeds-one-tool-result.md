@@ -15,8 +15,10 @@ With each run of spaces between columns reduced to two it is 52,648 bytes. `prin
 `path@query@src/rows.rs` makes each column as wide as its widest cell, so one long title pads
 every row. Claude Code 2.1.347 saved the output to a file and showed the first 2 kB.
 
-The delivered guidance and Work views are paged with markers, per `design@methodology@bounded-answer`. The
-listings are not, and nothing in them says how many rows there should be.
+MCP operation and journal responses carry page markers under
+`design@methodology@bounded-answer`. The issue listing gives no total
+against which to check a partial result. A closing count alone can
+survive the loss of the middle of a response.
 
 ## Why it matters
 

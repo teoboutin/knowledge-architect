@@ -2,57 +2,45 @@
 
 ## Select independent perspectives for the risk `subject:review-axes`
 
-Earlier review axes grew one failure at a time. Choose complementary
-questions before deciding how many readers to involve. Check both
-whether the work respects the knowledge it used and what material it
-missed. A cold reading asks whether someone can act from the plan.
-Comparison with discussion asks whether the plan conveys what was
-settled. Supplying the answers to the cold reader defeats the first
-question. Treat independence as a condition of the assignment since
-the same checkout can make history accessible.
+### Two sound readings can miss the same thing
 
 A plan can be actionable and faithful to a discussion in which
-everyone overlooked the same operating assumption. Ask a reader to
-compare the proposal with the standing record as well. This can fit
-an existing assignment while preserving the cold reader’s independence
-from the discussion. Conversely, an issue alone can embody a design
-choice. Examples grouped by the size of the result can hide the need
-to examine the exchange that produced it.
+everyone overlooked the same operating assumption. A cold reading asks
+whether someone can act from the plan. A comparison with the discussion
+asks whether the plan conveys what was settled. Both can succeed while
+the standing record holds a constraint that neither reader was asked to
+look for.
 
-Let reviewers explore files, history and evidence directly. When each
-lookup went through main, one reviewer exhausted its attempts asking
-for evidence. Another received only the combined patch and could not
-verify attribution across commits. A passing test today cannot establish
-that an earlier run happened. Give access to the relevant evidence and
-state any limits on what can be checked. Routine gates belong with
-the implementer. Reviewers choose focused experiments. An expensive
+Choose complementary questions before deciding how many readers to
+involve. Our earlier list of review axes grew by one after each failure,
+which made the number of readers a result of our history. Several
+questions can fit one assignment. Two questions need separate readers
+when answering one spoils the other. Supplying the settled answers to
+the cold reader defeats the first question above, while a comparison with
+the standing record leaves that reader's independence from the discussion
+intact.
+
+Check both whether the work respects the knowledge it used and what
+material it missed. The size of a result is a poor guide to the questions
+it needs. An issue alone can embody a design choice, and the exchange that
+produced it may need a reader even though nothing else changed.
+
+### What does a reader need to reach directly?
+
+Let reviewers explore files, history and evidence themselves. When each
+lookup went through the main session, one reviewer exhausted its attempts
+asking for evidence. Another received only the combined patch and could
+not verify attribution across commits. The author then chooses what can be
+questioned, and a reviewer less able than the author can do little more
+than check the author's account.
+
+Say what the available evidence cannot settle. A passing test today does
+not establish that an earlier run happened.
+
+Leave routine checks with the implementer. Their result is the same
+whoever runs them, and a reviewer's attention is better spent on judgement
+and exploration. Reviewers choose focused experiments. An expensive
 workspace run or paid delegation needs justification and authority.
-
-### When can scrutiny still change the direction?
-
-The owner observed that prescribing review at integration encouraged
-treating it as the only occasion for scrutiny. Wanting earlier feedback
-then encouraged separately mergeable slices, sometimes with little
-justification for their order. This experience suggests a risk when
-teaching other projects how to plan. It does not establish how often
-it occurs elsewhere.
-
-If review waits until integration, a poor premise may already have
-shaped the whole implementation. Point to review during design so
-a contributor without a plan can recognise the opportunity.
-A reviewer can already challenge the model of the
-data while the first caller is taking shape.
-
-Teach dispatchers to identify a consequential choice, the evidence
-a reader would need to challenge it and when the answer could still
-change the work. Leave timing to the circumstances. An early reading
-can examine a premise without assessing the resulting implementation.
-The root introduction offers early scrutiny outside the essential
-responsibilities. Making it a duty at each consequential choice could
-turn an iterative discussion into a succession of mandatory dispatches.
-Before integration, require independent coverage of the actual result
-and interactions that no intermediate reader could see. Earlier work
-can supply that coverage without an extra round at integration.
 
 ### How can a reviewer get beyond initial agreement?
 
@@ -66,6 +54,22 @@ For example, the links from a plan can all resolve to the right
 reports while a contributor cannot tell which findings apply to the
 current proposal. Reconstructing every verdict could fix the ambiguity
 at the cost of making people reluctant to save any reports.
+
+The tests of an author can contain the coincidence that hides a mistake.
+In December 2026 a session made `squash-scattered` refuse a fold whose
+joined message would be misread under its target's encoding. In the
+author's fixtures the first commit of the range was also the target, and
+each fixup named its final target directly. A reviewer separated those
+identities and altered the code to confuse them. The existing tests still
+passed. One of the altered versions recreated the corruption the change
+was meant to prevent. The production code was right, and nothing in the
+suite would have noticed if a later edit had made it wrong.
+
+That reviewer also followed the advice the change gave to a caller. The
+design said a refused automatic fixup had to be repaired by hand. Naming
+the commits, with a UTF-8 commit as the anchor and a message file, worked.
+Confirming that the command refused would have left the false advice
+standing. When a result tells someone what to do next, try doing it.
 
 Teach three directions in the shared reviewer brief. Inward scrutiny
 tests what was promised. Outward scrutiny looks for missed consequences.
@@ -172,6 +176,14 @@ within their assignment while the opportunity remains.
 A reader who already knows the answer
 can still test it, but cannot demonstrate unaided discovery.
 
+Asking for that order does not show that it happened. The reviewer of the
+fold described above was asked to derive risky cases before opening the
+code, and reported doing so. The first list visible in its transcript
+comes after it had read the implementation, and the faults are expressed
+in the implementation's terms. The findings stand on their own evidence.
+We cannot credit them to the ordering. Where a conclusion depends on the
+order, ask the reader to save the expected cases before looking.
+
 A project can claim conformance to a standard or fidelity to a
 scientific algorithm. Establish the claimed relationship first so
 the reader knows which part of the source applies. Derive expectations
@@ -181,7 +193,47 @@ It cannot establish the mathematical soundness of the source itself.
 That question calls for relevant expertise and a separate assessment
 which a project can teach in its own reviewer role.
 
+## When can scrutiny still change the direction? `subject:early-scrutiny`
+
+### What waiting until integration costs
+
+If review waits until integration, a poor premise may already have
+shaped the whole implementation. A reviewer can challenge the model of
+the data while the first caller is taking shape. The same finding made
+after five callers exist competes with the cost of changing them.
+
+The owner observed that prescribing review at integration encouraged
+treating it as the only occasion for scrutiny. Wanting earlier feedback
+then encouraged separately mergeable slices, sometimes with little
+justification for their order. This experience suggests a risk when
+teaching other projects how to plan. It does not establish how often
+it occurs elsewhere.
+
+### Why offer the occasion without requiring it?
+
+Teach dispatchers to identify a consequential choice, the evidence
+a reader would need to challenge it and when the answer could still
+change the work. Point to review during design as well, so that a
+contributor without a plan can recognise the opportunity.
+
+Leave the timing to the circumstances. The root introduction offers early
+scrutiny outside the essential responsibilities. Making it a duty at each
+consequential choice could turn an iterative discussion into a succession
+of mandatory dispatches. The accepted cost is that a contributor can pass
+over a useful occasion. Choices found wrong at integration that a reader
+could have challenged from a sketch would be a reason to reconsider.
+
+### What does an early reading leave open?
+
+An early reading can examine a premise without assessing the resulting
+implementation. Before integration, require independent coverage of the
+actual result and of interactions that no intermediate reader could see.
+Earlier work can supply that coverage without an extra round, as
+`design@methodology@review-repair-appended-or-folded` explains.
+
 ## What should an independent reviewer know at the start? `subject:independent-judgement`
+
+### Which explanations help and which prejudge?
 
 If a reviewer is left to invent the criteria for success, a disagreement
 can reflect two different assignments. Giving them the author's reasons
@@ -194,6 +246,26 @@ they have tried to use the result.
 | The intended use, applicable requirements and standards of judgement | Share them so both parties can identify the same failure. |
 | The result as delivered, including explanations its readers receive | Examine it intact. Removing a useful explanation creates an artificial failure. |
 | The author's separate defence of the solution | Let the reviewer judge the result first. Compare reasons afterwards and follow disagreements into the evidence. |
+
+### What has the reviewer already been told?
+
+A dispatcher knows what it wrote in the assignment. The harness can add
+more. Two reviewers dispatched through Claude Code's own subagents in
+December 2026 received the owner's earlier messages as background,
+together with the standing instructions. The main session first told the
+owner that they had started with none of the conversation. The owner
+opened a reviewer's transcript, saw their own words there and raised it.
+A search found none of the main session's replies, although it could have
+missed a paraphrase.
+
+Describe a reader's starting point from what was delivered. Then ask
+whether any of it bears on the comparison they were asked to make. An
+owner's request states the intended use and usually helps. An owner's
+agreement to a design tells the reader which answer is expected. That
+matters to someone judging the design afresh and hardly at all to someone
+looking for a missed test case. What a main session can tell about the starting
+point of a managed worker is still an open question in
+`issue@orchestration@visibility-of-investigator-context`.
 
 ### Why keep access to evidence that could influence a reader?
 
@@ -287,7 +359,9 @@ contradiction from the delivered text, or demonstrate a plausible
 harmful reading. Claims that agents actually misread it, how often
 or why require observations and consideration of other causes.
 
-### What if two readers would act differently?
+## What if two readers would act differently? `subject:disputed-instructions`
+
+### A different choice and a different obligation
 
 A contributor can fulfil a responsibility using a technique the
 reviewer would never choose. If both agree on what the work owes its
@@ -301,6 +375,8 @@ choose the same technique today. When a later contributor chooses
 another one, a reviewer could reject sound work or accept a real
 omission. Settling the question privately for one session leaves the
 next pair of readers with the same problem.
+
+### Was the freedom intended?
 
 The absence of a prohibition elsewhere is weak evidence that the author
 intended discretion. In the first workflow audit, four of six findings
@@ -348,26 +424,85 @@ for the distinction between helping someone choose and choosing for them.
 
 ## Check the account the owner received `subject:check-the-account-the-owner-received`
 
-Start from what the owner saw. Compare it with the work, including
-what happened to findings and decisions. Look for invented facts,
-overstated approval, consequential actions left unexplained and useful
-knowledge lost. Quoting an approval verbatim can still attribute the
-agent's reasoning to the owner.
+### What disappears without leaving a trace in the diff
 
-### When only the conversation can reveal a discrepancy
+A review of the code can find defects in what an agent produced. A finding
+that the agent noticed and dropped appears nowhere in the result. Neither
+does a condition the owner attached to an approval and the record left
+out. The conversation is the only place where a reader can discover them.
 
-A technically coherent account can omit the condition under which
-the owner accepted a choice. Even if the record is the whole result,
-someone independent needs to compare it with the design discussion.
-A clarification that locates evidence may settle no design question.
+The owner values this reading for three questions. Did the agent forget to
+fix or record something of value? Did it overstate the owner's words or
+invent a fact? Did it take an action the owner should have been told about?
+In a project developed largely by agents, they expect each such loss to add
+to a debt of documentation and knowledge that eventually makes the
+project crumble.
+
+The reading has found such losses. When our first skills were installed,
+one of six reviewers noticed a decision recorded more narrowly than the
+owner had approved. It was the one comparing the record with the
+conversation. Later transcript reviewers found two findings that had been
+acted on only in part, and four items of review reports that had vanished
+across two branches. These cases show what the comparison can expose.
+They do not tell us how often it is needed.
+
+### Start from what the owner saw
+
+Compare what the owner was shown with the work, including what happened to
+findings and decisions. Quoting an approval verbatim can still attribute
+the agent's reasoning to the owner. A technically coherent account can omit
+the condition under which the owner accepted a choice. Even if the record
+is the whole result, someone independent needs to compare it with the
+design discussion.
+
+The transcript shows what was sent. It cannot show what the owner read or
+which consequences they understood.
+
+### Which differences matter?
+
+The owner reported that when they accept a proposal they are rarely
+approving its exact wording. They agree with an idea and a direction. A
+refinement in that direction is ordinary work. A change that weakens a
+condition, narrows what was promised or turns the choice another way takes
+a decision the owner did not make. A reader who reports every added detail
+buries that finding, and the owner asked for more attention to what was
+forgotten than to small additions.
+
+Agreement also leaves the premises open to correction. The owner once
+agreed to a proposal whose account of a workaround later proved false.
+Correcting it and telling them respected the agreement better than
+preserving the words would have.
+
+### Does a short exchange need its own reader?
+
 Base the obligation on what the exchange decided or explored together,
-regardless of the number of messages or files changed.
+regardless of the number of messages or files changed. A clarification
+that locates evidence may settle no design question.
+
+The smallest cases are where this is hardest to apply. In the session that
+changed `squash-scattered`, the agent proposed the behaviour and the owner
+answered with one word before any code was written. The review method
+called for a transcript review. The session had read that method in full,
+arranged none and did not say so. The reviewers it did commission worked
+from its own summary of what had been agreed, which left out the claim
+about the workaround. One of them met the claim in the design and
+disproved it. A later comparison found no loss from the omission.
+
+Two things remain separate here. A session that leaves out an essential
+responsibility should tell the owner, whatever the size of the work.
+Whether a proposal and a one-word answer deserve a separate reader is an
+open question. One harmless case cannot settle it. Cases where a short
+agreement was misrecorded, or a run of short exchanges where the reading
+added nothing, would help.
+
+### Why divide a long discussion?
 
 For long work inspect bounded parts while the discussion and evidence
-remain available. Reconcile later changes and unresolved gaps before
-integration. One reader asked to reconstruct a long refactor at the
-end can miss an entire subject. Requiring a report on every clause
-merely makes main perform the comparison again.
+remain available. One reader asked to reconstruct a long refactor at the
+end can miss an entire subject. Reconcile later changes and unresolved
+gaps before integration, since a part examined early may have been
+superseded. Requiring a report on every clause merely makes the main
+session perform the comparison again.
 
 ## What scrutiny does the work still need? `subject:review-repair-appended-or-folded`
 
@@ -416,3 +551,19 @@ premise that reviewer shares with the author. A contributor can verify
 a straightforward correction directly. When a question turns on
 performance or how agents behave in practice, measurement or observation
 can supply evidence that further readings alone cannot.
+
+### When does earlier scrutiny still cover a repaired result?
+
+Both reviews of the encoding work examined a revision that was then
+repaired. The author reran the faults the second reviewer had found,
+followed the corrected workaround and told the owner that no further
+review was planned, with the reason. The repairs changed tests and prose.
+No production code changed. The new advice about the workaround was more
+than a change of wording, and the author had evidence for it from trying
+the operation.
+
+That illustrates how to reuse scrutiny. Ask what the reviewers examined,
+what has changed since and whether the change leaves their conclusions
+standing. A repair that altered which commits are compared
+would have touched the very thing the reviewer had tested, and a direct
+check by its author would have covered much less of the doubt.
