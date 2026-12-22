@@ -3,8 +3,10 @@
 ## Decisions still open
 
 Q1375–1378 settled that ordinary checked citations and path references
-belong in the common verdict. The [working discussion](recording.md#validity-during-design)
-continues with the case of editing a plan during investigation.
+belong in the common verdict. Q1379–1382 apply the same
+requirements to declarations in living plans and leave the discussion
+itself free to evolve. The [draft trials](recording.md#validity-during-design)
+include the open question about the value of cross-plan items.
 
 | Question | Evidence and recommendation | Consequence |
 | --- | --- | --- |

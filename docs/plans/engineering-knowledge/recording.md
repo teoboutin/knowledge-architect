@@ -665,11 +665,38 @@ especially useful while investigating and designing. A plan is edited
 at precisely that time. During implementation contributors often know
 enough of the layout to keep working through files and scripts.
 
-Consider a proposal for a subject that has no identity yet, a citation
-to an existing subject that gets renamed and an item another plan uses.
-Which changes actually damage the represented knowledge? See
-`design@model@plan-document-kinds` and `design@model@planned-path-form`.
-Keep the handling of drafts open pending discussion.
+Q1379–1382 kept incomplete plans within the same validity boundary.
+Keep drafting free by asking for little structure. A proposed name can
+be mentioned without asserting that it already identifies a subject.
+Mechanical exploration is especially useful before editing, while
+contributors are still learning where to look. Arbitrary searches and
+scripts remain useful even with a powerful reader.
+
+In a fresh docs-only project named probe I changed one plan README at
+a time and ran the checker. A plan directory called reader failed the
+two-word anchor rule. The following trials used reader-work.
+
+| What I wrote | What the checker did |
+| --- | --- |
+| An unanswered question, a proposed identifier `measurement-format` or two ordinary headings called Options | Accepted each draft. |
+| A full design citation to that proposed subject | Reported a missing target. Removing the backticks triggered the bare reference lint. |
+| Two headings declaring the same item | Reported both locations. |
+| A relative link to a missing document, then a link to a missing fragment of the current file | Reported the missing document. Accepted the fragment. |
+| A planned path before and after creating the file | Accepted it before creation and requested an ordinary path citation afterwards. |
+| A citation to an item of a second plan, followed by removal of that plan | Accepted the citation initially and reported the missing anchor after removal. |
+
+These observations concern checker behaviour. The common exploration
+verdict is still pending. See `design@model@planned-path-form`.
+
+The owner questioned the value of citations between plans. Neither
+current plan used an item citation outside material at this checkpoint.
+The [earlier investigation](material/migration/plans.md) found the
+foundations plan using four stages of agent operations to order its
+work. The two plans retired together. That example shows a need to
+describe dependencies precisely. It leaves open how much checked
+identities added over ordinary prose and links, particularly where
+the plans retire separately. Reconsider during planning work if the
+maintenance cost becomes material. No change to syntax here.
 
 #### Leads from recovery
 
