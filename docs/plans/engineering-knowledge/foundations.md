@@ -37,8 +37,19 @@ exposes a possible single-file commitment. Ventus W1 warns against
 turning each answer into a prescribed way to handle that case.
 See [adopter experience](material/foundations-investigation/adopters.md).
 
-Next examine how to distinguish a commitment from the evidence that
-it is being met, and what an independent reader should test.
+### Commitment, evaluation and solution · Q1403–1405
+
+Foundations now separates the outcome, evidence of success and a way
+to deliver it. The one-chapter-per-activity illustration adapts our
+earlier skill requirement. Passing a count can miss usability, and a
+useful combined explanation could fail it. A deadline the owner needs
+in its own right remains a commitment.
+
+The reviewer can choose a fresh case and challenge a proposed test in
+both directions. Report material consequences without a case inventory.
+
+Next examine how to recover purposes from existing commitments and
+how to review the resulting set with the owner.
 
 ## What prompted the work
 

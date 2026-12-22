@@ -156,13 +156,25 @@ literally, the old goal would have made that redesign a breach.
 `goal@usable-development-methods` keeps the purpose and leaves the
 container open.
 
-Every goal then had to say what the project would build to show it met. The owner recognised the result as the kind of specification
+The converse matters too. A complete set of installed skills could
+pass the count while leaving contributors unable to tell which skill
+to use. Counting could help detect a missing installation. Its value
+for that question tells us little about usability.
+
+Every goal then had to say what the project would build to show it
+was met. The owner recognised the result as the kind of specification
 a client hands to a contractor.
 
 ### Keep the test where someone can improve it
 
-An observable test often settles how the project currently judges
-progress. Explain it in design, with the reasons for trusting it.
+The commitment tells us what to pursue. The solution explains how
+we intend to deliver it. Evaluation explains what evidence we trust
+and why. These can change independently. We could observe newcomers
+trying unfamiliar tasks under either the installed skills or the
+handbook. We could also improve our observations while keeping
+the same handbook.
+
+Explain the evaluation in design when future judgements depend on it.
 Someone who finds better evidence can then revise the test without
 asking the owner to change the purpose. People who work towards a
 measure can also lose sight of what it stood for. See
@@ -176,7 +188,7 @@ interface can be a promise to users in its own right. See
 
 ### What the goal no longer tells us
 
-Nothing in the goal says when it has been met. Someone has to judge
+A goal need not supply its own test of fulfilment. Someone has to judge
 whether recent work moved the project towards it, in design, in review
 or in an audit. A goal that is unmet today can still point future work
 in the right direction. One that is met today still needs protecting.
@@ -196,6 +208,21 @@ in more than one way.
 The owner agreed that this kind of review encourages ever more precise
 specification. A goal can pass every round and lose the freedom that
 made it useful.
+
+### What can a second reader add?
+
+The cases a drafter chose can all favour the proposed wording.
+A reader who understands the same purpose can independently choose
+a neighbouring use that exposes an accidental restriction. Where a
+test stands in for success, the reader can try to pass it while
+missing the purpose or meet the purpose while failing the test.
+Check whether the owner values the tested property independently
+before recommending a change.
+
+Requiring a list of cases would invite the caller to judge a review
+by how many examples it produced. We ask for the consequence that
+would change a decision. A reviewer can find one without using any
+particular technique.
 
 ### Which findings deserve a change?
 

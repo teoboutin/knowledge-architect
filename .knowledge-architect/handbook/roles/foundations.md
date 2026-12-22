@@ -6,6 +6,16 @@ Compare the proposed commitments with those statements and each other.
 Look for missing purposes, accidental exclusions, implementation choices
 elevated to requirements and obligations no one can meet.
 
+Try a plausible case of your own beyond the examples in the discussion.
+What would the wording require, permit or rule out? Check whether the
+other commitments change that reading.
+
+If a goal includes a test of success, try to satisfy it while missing
+the purpose. Could a solution that serves the owner better fail the
+test? Check whether the owner independently requires the property
+being tested. See [Foundations](../references/foundations.md).
+
+Report consequential differences. You need no catalogue of cases.
 For a disputed reading, give a case where a downstream decision would
 change. Check earlier explanations and the discretion a designer should
 retain. A goal can admit several implementations. For example, requiring
