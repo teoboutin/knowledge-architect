@@ -73,6 +73,16 @@ and to look for independent outcomes hidden in introductory prose.
 See the [alignment investigation](material/foundations-investigation/alignment.md)
 for the uncertainty that prompted this discussion.
 
+### Shared qualifications and delivery · Q1412–1414
+
+A group introduction can govern every entry in it. The reviewer now
+checks the effects of changing a shared condition or moving a goal.
+Individual lookup should include the surrounding commitments. The
+implementation gap and `issue@knowledge@goal-context` preserve the
+work for before release. The register inventory, direct reading advice
+at entry and a generated title list remain open alternatives that
+could also complement one another.
+
 ## What prompted the work
 
 At L27209 the owner was responding to a proposed classification of

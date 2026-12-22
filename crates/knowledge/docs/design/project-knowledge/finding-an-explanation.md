@@ -226,6 +226,19 @@ introduction does not imply an assignment to investigate every subject
 in that area. See `design@query@register-partitions` for how the
 selection and accompanying material travel together.
 
+### Individual goal lookups omit shared commitments `tag:implementation-gap`
+
+Opening a goal should give the register opening and the enclosing
+group's title and introduction when present. A priority can govern
+the entire project. A qualification shared by several goals can
+appear only at the start of their group. Printing the entry in full
+can still leave a reader unaware of either.
+
+Today `klarch show` can return the goal alone. Read the goal files
+directly for context. See `issue@knowledge@goal-context` for the
+separate question of how to help readers discover these commitments
+before choosing an entry.
+
 ### What does a count cover?
 
 A reader comparing components needs a short indication of how many

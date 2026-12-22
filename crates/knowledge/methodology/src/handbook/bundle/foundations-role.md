@@ -7,6 +7,12 @@ Look for missing purposes, accidental exclusions, implementation choices
 elevated to requirements and obligations no one can meet.
 
 %% See `design@methodology@review-goals-as-a-set`.
+%% See `design@knowledge@reading-in-context`.
+Read the register and group introductions in the source files.
+If a shared qualification changes, check the consequences for every
+goal it governs, including entries whose words stayed the same.
+When a goal moves, compare the conditions it inherits before and after.
+
 Try a plausible case of your own beyond the examples in the discussion.
 What would the wording require, permit or rule out? Check whether the
 other commitments change that reading.

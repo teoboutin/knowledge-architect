@@ -203,8 +203,16 @@ introduction promises. If the owner would still require that outcome,
 give it a goal of its own. Keep the explanation that helps readers
 understand the collection.
 
-When judging a proposal against one goal, read the introduction too.
-A priority there can change which compromise the owner would accept.
+A group introduction can qualify all its members. Suppose several
+tools must each work without the rest of the suite. State that once
+above their goals. Before moving a goal into or out of the group,
+check whether the owner wants that condition to change with it.
+
+When judging a proposal against one goal, read the register opening
+and any introduction to its group. A priority or shared qualification
+can change which compromise the owner would accept. Read the source
+files directly as described in [Investigation](../methods/investigate.md).
+An individual lookup can omit that context.
 
 ### Read the commitments together
 

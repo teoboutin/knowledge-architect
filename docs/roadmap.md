@@ -12,6 +12,11 @@ methodology work. Projects choosing a register during the upgrade need
 to know which warnings, dependencies and project-specific distinctions
 they can preserve before moving their explanations.
 
+Address `issue@knowledge@goal-context` before release. A reader can
+retrieve a complete goal entry and still miss a promise that governs
+the whole group. Decide how agents should discover and read goals
+while revisiting what the lookup delivers.
+
 ### Proposed release priorities for exploration
 
 - Fix the generic path lookup in
