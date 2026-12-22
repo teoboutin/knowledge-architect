@@ -33,6 +33,31 @@ expose an opportunity even when the current solution works perfectly.
 Equally, the discovery that apparently needless complexity protects
 a real use can save an expensive and harmful simplification.
 
+### What belongs in the method and what needs a reference?
+
+A contributor can recognise a performance opportunity by asking
+what work repeats under load. They may never think to ask which
+judgements an efficient tool has made less visible. Give readers
+a choice of questions in the method itself. Making the axes a fixed
+inventory or assigning one worker to each would turn suggestions into
+a coverage expectation. A project can add questions and references
+specific to its own work without changing the model or the roles.
+
+The knowledge migration exposed citations that still resolved after
+the argument they supported had been reversed. Recovering a problem
+from earlier records and trying to discover it from a present task
+can give different answers. Teach those routes together in the
+knowledge reference. A coverage inventory alone would miss the loss.
+
+When assessing methodology, a locally successful practice can conceal
+help an adopter would never receive. Trace what each participant could
+see, what they did and what changed for the project. Compare the
+standards available to authors and reviewers. See
+`design@knowledge@learning-from-our-own-use` and
+`design@methodology@authoring-occasion`. Keep the techniques in a
+reference because someone examining an unrelated subject has little
+reason to reconstruct a session.
+
 ### Let evidence choose the next inquiry
 
 A predetermined sweep can spend most of its effort on a question

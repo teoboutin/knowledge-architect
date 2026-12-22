@@ -400,6 +400,8 @@ pub fn bundled() -> Sources {
         "architecture-role.md",
         "architecture.md",
         "assessment.md",
+        "assess-knowledge.md",
+        "assess-methodology.md",
         "author.md",
         "authoring.md",
         "cold.md",

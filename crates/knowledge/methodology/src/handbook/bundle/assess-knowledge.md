@@ -1,0 +1,75 @@
+# Could a contributor rely on the project record?
+
+%% See `design@methodology@assessing-existing-work` and `design@methodology@recovering-reasoning`.
+Use this alongside [Assessment](handbook:methods/assessment.md) when
+the question is what readers can learn from the accumulated record.
+Use [Recording](handbook:methods/record.md) to judge the explanations
+and connections you find.
+
+## Start with a decision someone could get wrong
+
+Suppose a contributor wants to remove an expensive conversion from
+an importer. Could they tell which consumers need the converted values?
+Try approaching the question from two directions.
+
+- **From the work.** Start at the conversion. Follow comments, callers,
+  tests and the terms an implementer would search for. Where would
+  they first learn of a consumer outside this repository?
+- **From the promise.** Start with what users are told the export
+  contains. Find where the project explains that promise, what
+  implements it and what would detect a breach.
+
+If you already know the answer, give a reader the proposed task before
+showing them the explanation you expect them to find. Compare where
+the two routes lead. An informed reader who starts with the exact
+identifier has already solved much of the discovery problem.
+
+| What happened? | What to examine next |
+| --- | --- |
+| The reader reached the right conclusion by tracing several releases. | What established knowledge would spare the next reader that search? |
+| The explanation exists but neither route reaches it. | Try the titles, area introductions, terminology and connections where a reader first has a reason to look. |
+| Two accounts lead to different conclusions. | Check dates, conditions, intended behaviour, actual behaviour and any agreed gaps before judging which account needs repair. |
+| Both routes agree. | Could both repeat the same mistaken assumption? Look for an independent observation, an external commitment or a decision only the owner can explain. |
+
+## Read through a change in meaning
+
+Take a promise that has changed. Follow an incoming citation and
+state the conclusion its author drew. Would you reach it from the
+current text? Suppose the export now includes a unit only on request.
+A reader following the link can still find the unit description while
+the importer assumes every file carries one.
+
+Try the reverse lookup from the promise too. Would a contributor
+changing it find that importer? Search outside the set of references.
+A missing link matters when it hides a consequential connection.
+An unnecessary one can suggest that a decision depends on a premise
+it merely illustrates.
+
+For a finding used in design, check whether the reader encounters
+its limits in time. Compare what a lookup delivers with the source
+and its enclosing introductions. If the reader needs a qualification
+before relying on the result, decide whether to repair the explanation,
+the connection or the tool delivering it.
+
+## What should survive a rewrite?
+
+Pick a subject whose solution has changed. Compare the problem the old
+approach solved with what the new one protects. A restriction may have
+lost its purpose. A rejected alternative may explain why an attractive
+simplification would bring the problem back.
+
+When the reason is missing, [recover it from history](handbook:references/knowledge/recovery.md).
+A reader can reconstruct the earlier concern while another traces
+current behaviour. Where they disagree, look for a later ruling or a
+changed premise. Old records may organise the question entirely
+differently.
+
+Try removing obsolete material from a small group of explanations.
+Can someone still understand the problem, challenge the reasoning
+and find the uses that depend on it? Check across the boundary of
+the group. A short local account can hide a cost paid by every reader
+who now has to reconstruct the same explanation.
+
+For a whole migration, a temporary inventory of subjects can help
+notice lost areas. It cannot establish that the reasoning survived.
+Try an actual decision again using the revised account.
