@@ -360,6 +360,16 @@ disappear from an apparently complete list of references. Apply
 the same requirement before dividing a selection among investigators.
 Direct the caller to the checker for repairs when this fails.
 
+Judge the integrity of what the model represents even when no current
+command uses a particular connection. Otherwise adding a reader could
+expose records that had silently lost information for years.
+
+Include every recognised checked citation. A comparison in prose or a
+Rust comment can be the only lead from an implementation to the subject
+that explains it. Renaming that subject can break the lead even though
+the author declared no reliance. Check path references too, according
+to what their form asserts about the target.
+
 Use one Model function to decide whether the project's documentation
 is fit for exploration. Give it the whole record, independently of
 the operation or selection the caller has in mind. Every exploration
