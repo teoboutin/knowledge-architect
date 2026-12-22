@@ -190,6 +190,38 @@ them work through it and bring the result back to the whole set.
 Audit could notice recurring repairs that suggest the wrong thing
 has been protected. Leave that design for the owner's discussion.
 
+## Two ways of revisiting the same project
+
+On 10 November the owner imagined starting with no goals and asking
+what would give each part of the project a reason to exist. See
+arguments 31 and 40 of the goals-at-the-root milestone at 82b493a51.
+The owner's answer in the 10 November analysis (parent of c35fe607c,
+docs/goal-reviews/, around line 122) reorganised the proposal around
+the documentation model, what acts upon it and the workflow.
+
+This question reveals missing purposes behind existing capabilities.
+It can also rationalise what we happen to have built. A restriction
+on scope can save work, so removing it might add features. A priority
+can change which design wins while leaving the feature list untouched.
+A different relationship between developer and agent might produce
+identical software. Try asking who did what, at what cost and who now
+understands the result.
+
+The 1 November narrowed-scope review (parent of 2a4402b94, lines
+454–466) illustrates a different starting point. Current adopters
+differed. Accounting for every difference as part of the definition
+of a supported project led to awkward exceptions. The owner instead
+described the intended projects and separated what an adopter could
+change over time. In December even that definition needed examination.
+Q19 at L27729 showed that Git and linear history let designers assume
+certain conditions. The owner would welcome a compatible extension.
+
+A useful comparison for discussion is to vary one property of a
+current user. Would we actively undertake work for the new case,
+welcome an extension, or object even if the extension were cheap?
+Ask what continuing support would cost. At Q64 the owner questioned
+a supposed equivalent because it added a second service to administer.
+
 ## Independent investigations
 
 Claude investigators compared the archived conversation with the
@@ -198,6 +230,10 @@ same text archive, copied locally as target/foundations/discussion.md.
 Treat proposals in their reports as leads. The branch has made no
 decision on changing goals or the handbook.
 
+- [Earlier proposals](material/foundations-investigation/precursors.md)
+  traces the questions, tried alternatives and reasons for stopping.
+  Its retrieval appendix leads to deleted reviews and the actual
+  decision against a new discussion step.
 - [Discovering purposes](material/foundations-investigation/elicitation.md)
   traces the questions and limits of each comparison. One correction
   to its Q20 account matters. At Q564 (L43690) the owner explicitly
@@ -216,6 +252,31 @@ decision on changing goals or the handbook.
   settled priorities. Lack of a slug cannot turn those into suggestions.
   Could readers distinguish them from the explanation of how our two
   kinds of knowledge reinforce one another?
+- [Experience in other projects](material/foundations-investigation/adopters.md)
+  follows the former Rootpoint and Thaum study and searches historical
+  intake analyses, including Ventus. It predates the addition of the
+  Rootpoint example above. Its reports of other projects come through
+  records here. We have not inspected those repositories. Treat R1–R9
+  as cases from the study. Its count of changes to existing goals is
+  difficult to reconcile with R3, which it describes as an addition.
+
+### What should trigger a discussion?
+
+In Thaum the owner asked designers to weigh possible answers by how
+a client could present the choice to the player. The intake analysis
+for 26 November at 471d7f334 (casting modes, W3) says the agent drafted
+a goal and went through two review rounds before learning the owner
+was describing a way to judge designs. The distinction could have
+been explored immediately by comparing two designs that both give
+the player the same options but differ in how the client conveys them.
+
+Our provisional recommendation is to bring a consequence into view
+as soon as someone needs it to reason about the purpose. Sometimes
+the owner already has words for it. Sometimes a draft is the cheapest
+way to find the question. Sometimes an ordinary design disagreement
+provides the first evidence that anything is missing. Discuss which
+of these the shared Design method should help contributors recognise,
+and what the dedicated Foundations material should teach once there.
 
 ## Audit follows separately
 
