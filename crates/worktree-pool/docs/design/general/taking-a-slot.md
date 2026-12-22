@@ -213,7 +213,7 @@ change to a crate every other crate depends on, rebuilds most of the project in 
 take at once.
 
 The nearest rival prints no count and leaves each build at Cargo's default. In the instance the
-issue named in `design@worktree-pool@slot-persistence` counted, eleven cold builds at Cargo's default
+review investigation described in `design@worktree-pool@slot-persistence` examined, eleven cold builds at Cargo's default
 job count ran a machine of 30 GB of memory and 32 logical CPUs, 16 physical cores as the owner reported, out of
 memory, and finished after a restart
 with `CARGO_BUILD_JOBS=3` each; the owner reported that other processes of the owner's ran during
