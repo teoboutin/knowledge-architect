@@ -75,7 +75,7 @@ when the question itself is what remains to be done.
 | When you are | What the list can show |
 | --- | --- |
 | Planning work or ordering a roadmap | Agreed changes that could come first or that the work would build on |
-| Auditing the record | Marks nobody narrowed after the work landed |
+| [Assessing the record](handbook:methods/assessment.md) | Marks nobody narrowed after the work landed |
 | Preparing a release | Limitations users may need to hear about |
 
 Try `{{command}} show 'register@*@design' --tag implementation-gap`.

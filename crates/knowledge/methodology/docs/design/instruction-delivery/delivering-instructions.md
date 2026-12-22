@@ -198,8 +198,9 @@ that setup is a method and that host instructions are reference material.
 The catalogue lists setup among the references today, and its page mixes
 the choices of adoption with technical instructions. Someone adopting the
 tools has to notice from its description that the page guides a whole
-activity. Whether audits and retrospectives should also become methods is
-to be settled when each is redesigned.
+activity. Assessment is now a method for the reasons in
+`design@methodology@assessing-existing-work`. Revisit the status
+of retrospectives when redesigning that activity.
 
 ## Recognise when to investigate a design before judging its scope `subject:recognise-design-work`
 

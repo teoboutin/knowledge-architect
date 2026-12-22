@@ -374,6 +374,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 
 ## Methods
 
+- [assessment](../methods/assessment.md) — Use when examining an existing project or part of it to discover defects, worthwhile improvements or alternatives without starting from a proposed change.
 - [author](../methods/author.md) — Use when proposing, writing or evaluating standing instructions, including project additions and reusable worker briefs.
 - [contribute](../methods/contribute.md) — Use when preparing to integrate a contribution, resolving integration failures, merging or cleaning up branches and worktrees afterwards.
 - [design](../methods/design.md) — Use before any change, when questioning an existing design or when new evidence challenges a choice.
@@ -386,7 +387,6 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 ## References
 
 - [architecture](../references/architecture.md) — Use when deciding where responsibilities belong, how to test a decision independently or what an interface should expose.
-- [audit](../references/audit.md) — Use when accumulated changes may have hidden a constraint, left misleading explanations or caused a recurring problem.
 - [foundations](../references/foundations.md) — Use when starting a project, changing direction, editing the goal register or questioning a goal, principle or operating assumption.
 - [handbook](../references/handbook.md) — Use before editing AGENTS.md or any handbook page. Both are generated. Find the editable sources, decide what newcomers need, configure additions or publish an edition.
 - [knowledge/design-examples](../references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.

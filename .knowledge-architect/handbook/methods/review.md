@@ -86,7 +86,7 @@ even if the only result is an issue or a small fix.
 - For a large refactor, split difficult technical questions, examine
   interactions across boundaries and give the knowledge and the owner
   conversation independent attention. For accumulated problems beyond
-  the change, see [audit](../references/audit.md).
+  the change, see [Assessment](../methods/assessment.md).
 
 Reviewers look for relevant methods and references in their own
 subjects. For a broader question, such as which established techniques

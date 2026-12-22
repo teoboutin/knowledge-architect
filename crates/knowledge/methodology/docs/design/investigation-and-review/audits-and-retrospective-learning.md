@@ -1,4 +1,49 @@
-# Audits and retrospective learning
+# Assessment and retrospective learning
+
+## How do we discover worthwhile changes without a proposal? `subject:assessing-existing-work`
+
+Review can establish that a contribution serves its purpose. A long
+succession of such contributions can still leave us maintaining an
+entire subsystem whose purpose another tool could serve today.
+Investigation can explain exactly why the subsystem exists without
+ever asking whether we would build it again.
+
+### Why make Assessment a method?
+
+Discovering what would be worth changing is work someone can set
+out to do. The starting question, the evidence to seek next and the
+decision to pursue a lead belong together. See
+`design@methodology@guidance-selection`. We use Assessment because
+Audit suggests checking compliance with a known standard. A project
+implementing an external specification may want a separate activity
+for that purpose. Calling the activity Improvement could imply an
+obligation to implement what we discover.
+
+### Keep the axis independent of the subject
+
+We might examine worker orchestration for simplicity or for how well
+its design record preserves constraints. We could equally examine
+simplicity across several components. The concern guides our attention.
+It need not define a pass condition. The subject gives us a place to
+begin. It need not bound every lead.
+
+A search for defects alone favours findings we can demonstrate against
+existing promises. Exploring another way to serve the purpose can
+expose an opportunity even when the current solution works perfectly.
+Equally, the discovery that apparently needless complexity protects
+a real use can save an expensive and harmful simplification.
+
+### Let evidence choose the next inquiry
+
+A predetermined sweep can spend most of its effort on a question
+that the first few cases would have changed. Start small and decide
+what to investigate, try, preserve or set aside as understanding grows.
+An issue can carry the result without committing anyone to implement it.
+The danger of generalising from a small selection remains. When the
+answer depends on covering an entire collection, identify that collection
+and establish actual coverage. A tool such as the inventory discussed
+in `design@query@audit-inventory` addresses that narrower need.
+
 
 ## Is an audit finding old problems or making new ones? `subject:convergence-count-scope`
 

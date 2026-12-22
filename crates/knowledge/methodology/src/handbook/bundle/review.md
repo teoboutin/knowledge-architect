@@ -89,7 +89,7 @@ even if the only result is an issue or a small fix.
 - For a large refactor, split difficult technical questions, examine
   interactions across boundaries and give the knowledge and the owner
   conversation independent attention. For accumulated problems beyond
-  the change, see [audit](handbook:references/audit.md).
+  the change, see [Assessment](handbook:methods/assessment.md).
 
 %% See `design@methodology@independent-judgement`.
 Reviewers look for relevant methods and references in their own
