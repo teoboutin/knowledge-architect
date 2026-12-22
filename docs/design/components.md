@@ -645,7 +645,7 @@ especially when a writer stops part way through.
 
 A command is parsed in `cli` and its logic takes a domain's types, per
 `design@cli@command-parsing-home`. A combination of arguments the domain refuses is a type of the
-domain that cannot hold it, as `design@check@fix-with-staged` is, and `cli`'s declaration refuses it while parsing.
+domain that cannot hold it, as `design@check@check-fix-flag` is, and `cli`'s declaration refuses it while parsing.
 `cli::run` refuses a value of an `*Args` struct that holds one, since those structs are public and a value of one can
 reach it without clap, with exit 2 before any work, as `design@cli@a-refusal-by-arguments-writes-nothing` has an invocation refused, and a test holds
 the declaration and the conversion each, so a drift between them fails one.

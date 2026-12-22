@@ -269,7 +269,7 @@ the remaining files. The command leaves the Git index untouched.
 To inspect currency without writing, run `cargo klarch check`. Its
 `generated` check names the first differing line. A file that differs only
 in line endings is current there, and `generate` rewrites it.
-The two halves are `design@check@index-takes-no-dry-run` and `design@check@a-generated-file-s-currency-is-the-check-s-question`.
+See `design@check@index-takes-no-dry-run` for the distinction.
 
 **`generate --staged` writes into git's index instead, for a commit of part of the working tree**,
 per `design@check@index-staged-write`.

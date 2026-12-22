@@ -179,15 +179,16 @@ Workflow = ["methodology"]
 `generate`, `generate --staged` over the staged tree, `check --fix`, `new-component` and a writing
 command of an extension run the first three phases too, and
 write no generated file while one of them holds anything; `init`, which writes where no project
-exists yet, checks every destination before its first write instead, and writes the indexes only
-once the three phases find nothing. `generate` and an extension's command refuse
-with exit 2; `check --fix` prints the stopped report and exits 1, with nothing written: an index generated over an incomplete model lists rows nobody asked for.
+exists yet, checks every destination before its first write instead, and generates only after those phases succeed.
+`generate` and an extension's command refuse with exit 2. A stopped
+`check --fix` prints the report and exits 1 without writing.
 
 **`check --fix` applies the safe fixes `design@check@fix-scope` admits, then runs the check**, per
-`design@check@check-fix-flag`. A fix is safe, per `design@check@safe-fix-definition`, when its
-bytes are determined by the tree and the pinned version, and it writes only a generated file. A file differing by line
-endings alone is current. The report lists each write. Use setup for the project entry.
-Review other findings before changing any project input.
+`design@check@check-fix-flag`. A repair can write exact generated output or remove unlisted files
+from the generator-owned handbook directory. Keep notes and other
+working files outside it. Even an untracked file there can disappear.
+Inspect the report from `check` first. See `design@check@safe-fix-definition`.
+A file differing by line endings alone is current.
 
 - The order, per `design@check@fixes-after-a-full-check`: a manifest holding a refused declaration
   writes nothing; then the full check, whose stop at the first three phases writes nothing; then
@@ -207,9 +208,8 @@ Review other findings before changing any project input.
   such as an extension that cannot prepare over a snapshot, refuses the same way, naming it.
 - **`--fix` with `--staged` is refused** while parsing, exit 2: `--fix` repairs the working tree.
   For the staged tree, run `generate --staged`, then `check --staged`.
-- **An upgrade that removes a shipped file leaves its deletion to stage.** The install deletes the
-  file, git still lists it, and the last phase reports the deletion as not staged, after the
-  generated files are written. Stage it with `git add`: no fix touches git.
+- Stage intended changes, including deletions, after inspecting the result.
+  The working-tree repair leaves the index alone.
 - A write that fails exits 2 when nothing was written yet, and 1 after any write, as `generate` does.
 - `--fix` belongs to `check` alone. `commits` judges history and takes no `--fix`, and the gates
   run `check` without it, so continuous integration judges the tree as committed.

@@ -111,13 +111,14 @@ names no behaviour of its own for a repository without a manifest: the behaviour
 a target project, with what needs a target project left out, and no behaviour of its own is built
 there. `reword` changes no tree and runs none.
 
-In a project whose gates run `commits` over a branch, a rewritten branch whose commits keep the
-generated files of their old trees fails that gate, and no command repairs it; the owner reported
-not believing that a reorder conflicted often in triocfd, and that in this repository it may
-be more likely, due to the generated indexes. A
-conflict confined to generated files is resolved by the regeneration, since
-`design@check@generated-files-are-pure` makes each a function of the rest of the tree, so the side the
-merge took is overwritten by the one the tree needs. The hook is a writer of the generated files:
+Two commits editing independent crates can both change the assembled
+changelog. Regenerating it after reordering resolves the collision.
+A historical handbook is different. The current generator might teach
+a method the author of that commit never saw. A conflict confined to
+AGENTS.md still needs a human or agent to decide which edition belongs
+with that tree. See `design@check@one-list-of-generated-files`.
+
+The hook is a writer of the generated files:
 where `check` refuses the tree, as every writer does over an incomplete model, per
 `design@check@a-writer-refuses-over-an-incomplete-model`, and over a crate's changelog it cannot
 read, per `design@model@assembled-file-not-overwritten`, `FixError::Refused` refuses the plan,

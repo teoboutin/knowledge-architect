@@ -265,12 +265,13 @@ plan run, then the same command with `--apply` where the plan run exits 0, per
 generated file in conflict that the commit's own regeneration writes. Where it refuses, exit 1,
 moving nothing, as it does on any other conflict, the rebase is a hand rebase, `git rebase origin/main`.
 
-A hand rebase that stops on a conflict in a generated file, a handbook page or the CHANGELOG.md at the
-root, is resolved by regenerating it: `cargo klarch generate`, then `git add` on the file. Its content is computed, so no hand merge is
-needed and none is lost. A conflict in a crate's CHANGELOG.md, which is hand-written, is merged by
-hand first: every writer of the generated files refuses, writing none, while a crate's changelog
-holds a line it cannot read, a conflict marker among them, per
-`design@model@assembled-file-not-overwritten`.
+During a hand rebase, resolve the authored inputs first. For example,
+merge a crate's changelog by hand before regenerating the root changelog.
+A history replay preserves historical handbook editions. For a conflict
+in AGENTS.md or the handbook, check that the generator and sources at
+the stopped revision reproduce the intended edition before running
+`cargo klarch generate`. Inspect the result and stage the resolved
+files. See `design@check@check-publishes-the-generated-files-of-a-commit`.
 
 **A stopped commit is finished with its own message, kept verbatim**: once the tree resolves the
 conflict and is staged, `git commit -q --cleanup=verbatim -C REBASE_HEAD`, then

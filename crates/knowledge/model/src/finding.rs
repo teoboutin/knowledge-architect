@@ -345,7 +345,7 @@ pub enum Fix {
         /// The whole text the file holds afterwards.
         text: String,
     },
-    /// Request removal. The checker refuses every removal, including extension requests.
+    /// Request removal. Only a destination listed for retirement can be removed.
     Remove {
         /// The project-relative path removed.
         path: PathBuf,

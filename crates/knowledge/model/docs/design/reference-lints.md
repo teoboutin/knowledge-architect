@@ -289,7 +289,7 @@ edit, since the next upgrade would restore them. A finding on a section of a
 copy would have asked them to repair our text. The copies therefore define
 sections without being judged for missing names, while sections written by
 the project are. What is still checked in a copy is described in
-`design@check@installed-copies-read-at-the-level-entries`.
+`design@check@installed-files-outside-the-walk`.
 
 The shared introduction, the generated handbook and a project's additions to
 it define no sections that can be cited.

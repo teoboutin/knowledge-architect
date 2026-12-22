@@ -75,7 +75,7 @@ pub(crate) const DEFAULT_COMMAND: &str = "klarch";
 pub(crate) const HARNESSES: [&str; 2] = ["claude", "codex"];
 
 /// The prefix that owns a namespace in a project's agent configuration, per
-/// `design@check@owned-namespace-check`. Every skill directory, agent file and saved workflow file
+/// `design@check@installed-files-outside-the-walk`. Every skill directory, agent file and saved workflow file
 /// whose name starts with it, and every file under .claude/knowledge-architect/, belongs to the
 /// installer.
 pub const OWNED_PREFIX: &str = "knowledge-architect-";
@@ -814,7 +814,7 @@ impl Manifest {
     }
 
     /// Whether a project-relative path belongs to the installer's namespace, per
-    /// `design@check@owned-namespace-check`. Nothing does when the project serves no harness.
+    /// `design@check@installed-files-outside-the-walk`. Nothing does when the project serves no harness.
     pub fn owned(&self, rel: &Path) -> bool {
         self.installed_suite() && owned_path(rel)
     }

@@ -894,9 +894,9 @@ pub enum NotGenerated {
 
 /// The generated files the tree of `commit`, a full commit id of the repository `root` lies in,
 /// needs, each its path from `root`, the project's directory in that commit's tree, and its
-/// bytes: each file an extension of the binary generates, prepared with `Purpose::Index`, the handbook, and the assembled changelog where one is assembled, the one
-/// list of `generate`, `generate --staged` and `check --fix`, per
-/// `design@check@one-list-of-generated-files`.
+/// bytes. A historical edition of the handbook must survive replay even
+/// when today's generator would produce different text. See
+/// `design@check@check-publishes-the-generated-files-of-a-commit`.
 ///
 /// The tree is read from git objects, as `commits` reads a commit's, with no checkout. A tree
 /// holding no manifest is no project and needs none: the list is empty. `checker` is every
@@ -1009,8 +1009,7 @@ fn extra_generated(generated: &HashSet<PathBuf>) -> Vec<PathBuf> {
 /// files from one tree, per `design@check@one-list-of-generated-files`. `tree` is the tree each
 /// extension is prepared over: the checkout, or the staged snapshot. Every generated file comes in
 /// one call, so a flag choosing between them buys nothing and cannot be given an invalid
-/// combination. `inputs` answers which instance directories are there, and an instance without one
-/// contributes no index rather than having its home created here.
+/// combination.
 pub(in crate::commands) fn generated_list(
     manifest: &Manifest,
     model: &crate::Model,

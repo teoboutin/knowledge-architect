@@ -1,7 +1,15 @@
 ---
 kind: observation
 ---
-# A Component in the directory the harness reads agents or skills from is accepted
+# Could a harness mistake a component document for instructions?
+
+The reported case used the retired installer. The handbook now uses
+a different directory. Whether a project that maintains its own harness
+files could encounter the same problem depends on how that harness
+discovers instructions and what component creation writes there.
+Check both before proposing a restriction.
+
+## Earlier observation under the installed suite
 
 `new-component .claude/agents` creates a Component there, and `check` then passes, so the
 Component's `README.md` and `CLAUDE.md` sit in the directory the `claude` harness reads agent
@@ -22,10 +30,10 @@ Not established:
 
 - whether the harness loads the Component's README or its CLAUDE.md, beside the installed agent
   definitions, as an agent definition, or ignores a file with no frontmatter;
-- whether `design@model@unusable-harness-name-is-a-finding` should report such a file, and why the
+- whether `design@model@installed-entities-from-the-tree` should report such a file, and why the
   check passes over it.
 
-It reproduces, with the `klarch` built from this repository on the owner's machine, in a scratch
+It reproduced, with the `klarch` built from this repository on the owner's machine, in a scratch
 directory: `klarch init p`, then, in `p`, `klarch new-component .claude/agents`, `git add -A` and
 `klarch check`, which prints `PASSED: no findings`.
 

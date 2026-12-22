@@ -44,7 +44,7 @@ The shapes:
    commit the working copy rightly differs from the staged file. It names the file and leaves it stale: the second instance above is dated after the
    commit that holds the line, "[review] Repairs of the review before the merge of the pre-release
    branch". The warning can share the comparison under
-   `design@check@a-generated-file-s-currency-is-the-check-s-question`.
+   `design@check@index-takes-no-dry-run`.
    Whether a warning alone suffices remains open.
    `design@check@generated-text-compared-without-line-endings` names the line among the places that ask,
    so a removal of the line rewrites that head;

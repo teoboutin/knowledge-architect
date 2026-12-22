@@ -165,7 +165,7 @@ impl Entities {
                     return;
                 }
                 // The harness loads no skill of a name it reserves, per
-                // `design@model@unusable-harness-name-is-a-finding`: the check would otherwise pass
+                // `design@model@installed-entities-from-the-tree`: the check would otherwise pass
                 // a skill no session can use. The name is in the id grammar of two segments
                 // here, which refuses `synced` in every capitalization, so only the prefix
                 // remains to refuse.
