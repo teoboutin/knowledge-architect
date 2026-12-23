@@ -50,8 +50,8 @@ gate is for it.
 A local run is `cargo x gates`, and CI runs the same tool in one step, on each system of
 `design@knowledge-architect@platforms-served`: in the job `check` of
 `path@knowledge-architect@.github/workflows/ci.yml` on Linux, and in the job `gates` of
-`path@knowledge-architect@.github/workflows/gates.yml` on Windows and macOS, at a release tag, and
-on main to save the build caches, when `design@knowledge-architect@other-systems-on-each-pull-request`,
+`path@knowledge-architect@.github/workflows/gates.yml` on Windows for a pull request, and on the
+three systems at a release tag and on main to save the build caches, when `design@knowledge-architect@other-systems-on-each-pull-request`,
 `design@knowledge-architect@release-platform-check` and
 `design@knowledge-architect@weekly-cache-fill-on-main` say. The flags each run passes are
 `design@xtask@ci-differs-by-flags`, and which run passes the merge flag is
@@ -106,7 +106,7 @@ group line says without it, per `design@gates@annotations-under-actions`. `--ci`
 The job `check` of `path@knowledge-architect@.github/workflows/ci.yml` alone passes
 `--merge-ready`: its run is the verdict a merge waits for, and the ruleset of
 `design@knowledge-architect@main-is-guarded-by-a-ruleset` merges a branch only once it is up to date
-with main, so the rebase and the clean tree are judged there. The run on Windows and macOS passes none: its workflow
+with main, so the rebase and the clean tree are judged there. The run on Windows passes none: its workflow
 blocks no merge, per `design@knowledge-architect@other-systems-on-each-pull-request`, so its job can
 start after the merge, once main holds the branch's commits under new SHAs, and the gate `rebased`
 would then fail with no verdict on the code; the gate `clean` would add nothing there, on the
@@ -116,11 +116,11 @@ run that saves the build caches passes none: it runs on main's head, which is no
 branch. So `path@knowledge-architect@.github/workflows/gates.yml`, which each of those calls, takes
 no flag.
 
-The nearest rival, the flag kept on Windows and macOS and a late job run again, loses: a run again
+The nearest rival, the flag kept on Windows and a late job run again, loses: a run again
 checks out the same commit and fails the same way while main is ahead of it. A flag passed only
 while the pull request is open loses too: it would judge nothing the job `check` does not; the
 session assumed, besides, that GitHub gives a job no reliable view of whether the pull request
-merged before the job started. A failure of Windows or macOS that main's newer commits alone cause
+merged before the job started. A failure of Windows that main's newer commits alone cause
 shows on the run of the rebased head of the pull request that brought those commits, since the
 ruleset merges no branch behind main, and the release gate of
 `design@knowledge-architect@release-platform-check` judges every published version on the three

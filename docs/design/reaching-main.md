@@ -108,13 +108,12 @@ Someone building an intermediate revision can encounter a defect on a
 nonblocking system. The owner develops here on Linux. Reconsider the balance
 if contributors start depending on the other systems for regular development.
 
-The cost accepted: a failure that only Windows or macOS shows stays on main until a fix lands, found
-on the pull request just after the merge rather than before it. Linux alone over every system
+The cost accepted: a failure that Linux does not show stays on main until a fix lands. One on Windows is
+found on the pull request just after the merge, and one on macOS by the weekly run or at a release. Linux alone over every system
 blocking, whose premise, that a state of main failing on one system is one a target project on that
 system cannot take, does not hold here, since a target project takes a published version, which
 passed the gates on the three systems: the owner ranked the merge's
-wait, which the owner reported the other systems slowed a little bit, above finding a defect that
-only Windows or macOS shows before the merge rather than on the pull request just after it, which no
+wait, which the owner reported the other systems slowed a little bit, above finding before the merge a defect that Linux does not show, which no
 goal ranks. The wait it saves: among the 883 runs of `ci.yml`
 from 2026-10-15 to 2026-12-01, from a run's creation to its passing `check`, the 15 of the 18 runs
 with the three systems, from 2026-11-25, whose `check` passed at its first attempt took a median of
@@ -125,26 +124,46 @@ systems" re-takes.
 
 - `relies-on` `design@knowledge-architect@release-platform-check`
 
-## Windows and macOS run the gates on every pull request, in a workflow that blocks no merge `subject:other-systems-on-each-pull-request`
+## Which systems does a pull request run on besides Linux? `subject:other-systems-on-each-pull-request`
 
-`path@knowledge-architect@.github/workflows/platforms.yml` runs on the same events as `ci.yml` and
-calls `path@knowledge-architect@.github/workflows/gates.yml` on Windows and macOS at the pull
-request's head; the ruleset does not require it, per `design@knowledge-architect@one-required-context`,
-and it blocks no merge, since Linux alone blocks one, per `design@knowledge-architect@blocking-jobs`.
-A failure that one of those systems alone shows is then seen on the pull request that caused it,
-and read after the merge, per `design@knowledge-architect@post-merge-platform-read`, while the work's
-context is at hand. Its run passes no `--merge-ready`, since its job can start after the merge,
-per `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`. The nearest rival, Linux alone on each pull request with Windows and macOS run weekly on main, near
-a release and by hand on a branch judged sensitive to the platform,
-finds such a failure up to a week later, among a week of merges, and needs a judgement of when to
-start a run by hand: over the 18 runs of `ci.yml` with the three systems, from 2026-11-25 to
-2026-12-01, one pull request had such a defect, run 46517048652 on Windows, which clippy for Windows
-run on Linux had passed. A scheduled workflow runs on the default branch alone, and is turned off
-after 60 days with no activity in a public repository, per
-`grounding@knowledge-architect@workflow-triggers`. The cost is the runner time of two more systems on each
-pull request, which blocks no merge. Each pull request over a schedule: the session ranked finding a
-defect on the pull request that caused it, with no judgement of when to start a run, above the
-runner minutes the schedule saves, which no goal ranks.
+Agents develop here on Linux, and Linux alone blocks a merge, per
+`design@knowledge-architect@blocking-jobs`. A change can still break another
+system. Someone has to find out while they remember what they changed.
+
+### Windows runs on each pull request without holding it
+
+`path@knowledge-architect@.github/workflows/platforms.yml` runs the gates on
+Windows at the head of each pull request. Whoever merged reads the result afterwards, per
+`design@knowledge-architect@post-merge-platform-read`. The run can start after the
+merge, so it passes no `--merge-ready`, per
+`design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`.
+
+A weekly run instead would find a failure among a week of merges. Windows does fail
+where Linux passes. Its line endings and path spellings have each broken tests.
+
+### macOS runs weekly and before a release
+
+macOS ran here too until 24 December 2026. The owner then found that GitHub "never
+has any runner free for these recently", and asked to simplify. We looked at the
+last 1,000 workflow runs, from 29 October to 23 December, which held 231 macOS jobs.
+
+- 31 of them waited about a quarter of an hour and never got a machine.
+- Two tests failed on macOS alone. One concerned the spelling of a path in what
+  `init` prints, the other a file name that macOS refuses. One of the two showed on a
+  pull request. The other showed while the gates were first being tried there.
+
+So macOS does find something, too seldom to wait for on each change.
+
+The run of `design@knowledge-architect@weekly-cache-fill-on-main` still covers macOS,
+and GitHub tells whoever last edited its schedule when it fails. GitHub turns the
+schedule off after 60 days without activity, per
+`grounding@knowledge-architect@workflow-triggers`. The release instructions therefore start
+a run on the release branch before it merges, since a failure found
+after the tag costs more. The release itself runs all three systems again, per
+`design@knowledge-architect@release-platform-check`.
+
+Reconsider this if someone starts to develop on macOS, or if failures there become
+frequent.
 
 - `relies-on` `design@knowledge-architect@post-merge-platform-read`
 - `relies-on` `design@knowledge-architect@one-required-context`
@@ -156,8 +175,8 @@ runner minutes the schedule saves, which no goal ranks.
 `path@knowledge-architect@.github/workflows/gates.yml` on Linux, Windows and macOS at main's head,
 weekly, on a push to main that changes `rust-toolchain.toml`, and by hand. The cache step of
 `path@knowledge-architect@.github/workflows/ci.yml` and of `gates.yml` is one step, with one
-`shared-key`. The three systems are those whose jobs restore a cache on a pull request: Linux in
-`ci.yml`, and Windows and macOS, per `design@knowledge-architect@other-systems-on-each-pull-request`.
+`shared-key`. Linux and Windows restore a cache on a pull request. macOS runs here, tests included,
+because no pull request runs it, per `design@knowledge-architect@other-systems-on-each-pull-request`.
 
 A pull request's run restores the caches of its own ref, of its base and of main, and the cache it
 saves serves the later runs of that pull request alone, per
@@ -265,8 +284,8 @@ the verdict is then the run's own, read with `gh run view --exit-status`, which 
 Once a pull request is merged, the session reads the conclusion of the latest run of
 `path@knowledge-architect@.github/workflows/platforms.yml` on its last head, as
 `path@agent-config@handbook-src/integration.md` shows. On main, only the runs of
-`design@knowledge-architect@weekly-cache-fill-on-main` run Windows and macOS, up to a week apart, so
-that read is the only one that ties a failure of those systems to the pull request that caused it
+`design@knowledge-architect@weekly-cache-fill-on-main` run Windows, up to a week apart, so
+that read is the only one that ties a failure of Windows to the pull request that caused it
 before a release. A failure gets a fix branch, which repairs the code or the test
 rather than leave the test out on a system, per `design@knowledge-architect@platform-skips`, or an
 issue entry. The nearest rival, no read, the release gate of

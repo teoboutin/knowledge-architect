@@ -1,11 +1,11 @@
 ---
 kind: question
 ---
-# The pull request opens only once the review is done, so the run on Windows and macOS starts late and finds early defects late
+# The pull request opens only once the review is done, so the run on Windows starts late and finds early defects late
 
 `design@knowledge-architect@ci-trigger-shape` opens a branch's pull request once it is rebased and
 its review's repairs are pushed, on the premise that a run in the middle of the work has a verdict
-of little value. `platforms.yml`, which runs Windows and macOS on pull requests only, then starts
+of little value. `platforms.yml`, which runs Windows on pull requests only, then starts
 after the review. On one branch both of its failures came from tests written before the review
 began, which no repair touched, and the owner twice changed the order by hand.
 

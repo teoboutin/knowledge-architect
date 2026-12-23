@@ -1,14 +1,13 @@
-# The gates on the two systems of `design@knowledge-architect@platforms-served` that do not block a
-# merge, Windows and macOS, on every pull request: the ruleset on main does not require this
-# workflow, so a failure here shows on the pull request that caused it and does not hold its merge.
+# The gates on Windows, which does not block a merge, on every pull request: the ruleset on main
+# does not require this workflow, so a failure here shows on the pull request that caused it and does not hold its merge.
 # No job here is named `check`, the context the ruleset requires, since GitHub matches a required
 # check by its name alone, whatever workflow reports it; the decision is
-# `design@knowledge-architect@one-required-context`. The decision to run these systems on each pull
-# request is `design@knowledge-architect@other-systems-on-each-pull-request`. After a merge, the session reads this
-# workflow's run on the pull request's last head, per
+# `design@knowledge-architect@one-required-context`. Why Windows runs here and
+# macOS does not is `design@knowledge-architect@other-systems-on-each-pull-request`. After a merge,
+# the session reads this workflow's run on the pull request's last head, per
 # `design@knowledge-architect@post-merge-platform-read`.
 #
-# The run judges the code on these systems alone, and passes no `--merge-ready`, per
+# The run judges the code on this system alone, and passes no `--merge-ready`, per
 # `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`.
 #
 name: platforms
@@ -34,5 +33,5 @@ jobs:
   gates:
     uses: ./.github/workflows/gates.yml
     with:
-      systems: '["windows-latest", "macos-latest"]'
+      systems: '["windows-latest"]'
       ref: ${{ github.event.pull_request.head.sha }}

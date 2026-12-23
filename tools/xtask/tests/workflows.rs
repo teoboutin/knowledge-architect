@@ -157,10 +157,9 @@ jobs:
 }
 
 /// The claims: `platforms.yml` starts on a pull request alone, on the default activity types, and
-/// calls `gates.yml` on Windows and macOS, at the pull request's head, in a concurrency group of its
-/// own. Mutation checked: `"windows-latest", ` removed from `systems`; caught.
+/// calls `gates.yml` on Windows, at the pull request's head, in a concurrency group of its own.
 #[test]
-fn platforms_runs_the_gates_on_windows_and_macos() {
+fn platforms_runs_the_gates_on_windows() {
     let workflow = include_str!("../../../.github/workflows/platforms.yml");
     let expected = "\
 name: platforms
@@ -175,7 +174,7 @@ jobs:
   gates:
     uses: ./.github/workflows/gates.yml
     with:
-      systems: '[\"windows-latest\", \"macos-latest\"]'
+      systems: '[\"windows-latest\"]'
       ref: ${{ github.event.pull_request.head.sha }}
 ";
     assert_eq!(lines(workflow), lines(expected));

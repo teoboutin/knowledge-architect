@@ -98,7 +98,21 @@ use Implementation and the repository guide.
    a release and record any change at the relevant subject. Open no branch between merge and tag.
 
    Run `cargo --locked x gates --merge-ready`, push and follow review guidance for
-   the merge. Also review changelogs over the separate full range from the previous
+   the merge. No pull request runs macOS, so start a run of the three systems on the
+   pushed branch and read each job before merging, while a repair can still go on the
+   branch. See `design@knowledge-architect@other-systems-on-each-pull-request`.
+
+   ```sh
+   gh workflow run cache.yml --ref <release branch>
+   gh run list --workflow cache.yml --branch <release branch> --limit 1 --json databaseId,headSha
+   gh api repos/{owner}/{repo}/actions/runs/<run id>/jobs --jq '.jobs[] | [.name, .status, .conclusion, .runner_name] | @tsv'
+   ```
+
+   Read the jobs, since the run also says `failure` when one never got a machine. That
+   job is `cancelled` with no runner name. Start it again later with `gh run rerun <run id> --failed`,
+   or tell the owner that macOS is still unchecked. The release runs it once more after the tag.
+
+   Also review changelogs over the separate full range from the previous
    release tag to the exact head at dispatch. Set the comparison baseline to
    `v<previous>`. Name .knowledge-architect/changelog.md, all its predicates and
    the exact range in the reader's assignment. When the
