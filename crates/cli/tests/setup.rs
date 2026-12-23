@@ -349,6 +349,14 @@ fn shared_checks() {
         root.join(".claude/agents/knowledge-architect"),
         root.join(".codex/agents/knowledge-architect"),
     ];
+    // The next generation would delete the documents of a component there.
+    let taken = ".claude/agents/knowledge-architect/x";
+    run(
+        root,
+        &["new-component", taken, "--description", "Service"],
+        2,
+    );
+    assert!(!root.join(taken).exists());
     let own = root.join(".claude/agents/knowledge-architect-mine.md");
     fs::write(&own, "Preserve my work.\n").unwrap();
     for (workers, expected) in [
@@ -382,6 +390,14 @@ fn shared_checks() {
     assert!(run(root, &["check"], 1).contains("missing"));
     let refusal = run(root, &["generate"], 2);
     assert!(refusal.contains("Git ignores"), "{refusal}");
+    git(root, &["add", "."]);
+    git(
+        root,
+        &["rm", "-rq", "--cached", "--ignore-unmatch", ".claude"],
+    );
+    let refusal = run(root, &["generate", "--staged"], 2);
+    assert!(refusal.contains("Git ignores"), "{refusal}");
+    git(root, &["reset", "-q"]);
     rules.push_str("/.knowledge-architect/\n");
     fs::write(ignore, rules).unwrap();
     assert!(run(root, &["check"], 1).contains("overly broad"));

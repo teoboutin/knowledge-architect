@@ -270,18 +270,7 @@ pub fn init(
         path == Path::new(MANIFEST_NAME) || documents.iter().any(|doc| doc.rel.starts_with(path))
     })?;
     for (component, _) in &components {
-        if [
-            crate::model::handbook::SOURCE,
-            crate::model::handbook::OUTPUT,
-        ]
-        .iter()
-        .chain(&crate::model::handbook::DEFINITIONS)
-        .any(|dir| Path::new(component).starts_with(dir))
-        {
-            return Err(format!(
-                "{component} belongs to the handbook. Choose another Component directory."
-            ));
-        }
+        refuse_handbook_directory(component)?;
     }
     let mut rules = Vec::new();
     if args.rust {
@@ -507,6 +496,20 @@ fn refuse_unwritable(root: &Path, path: &Path) -> Result<(), String> {
 
 /// `Err` where two destinations overlap: one is another, or lies inside another, as a Component
 /// named like a file the run also writes. The filesystem cannot show it before the run writes.
+fn refuse_handbook_directory(component: &str) -> Result<(), String> {
+    use crate::model::handbook::{DEFINITIONS, OUTPUT, SOURCE};
+    if [SOURCE, OUTPUT]
+        .iter()
+        .chain(&DEFINITIONS)
+        .any(|dir| Path::new(component).starts_with(dir))
+    {
+        return Err(format!(
+            "{component} belongs to the handbook. Choose another Component directory."
+        ));
+    }
+    Ok(())
+}
+
 fn refuse_overlaps(destinations: &[PathBuf]) -> Result<(), String> {
     for (i, a) in destinations.iter().enumerate() {
         for b in &destinations[i + 1..] {
@@ -843,6 +846,9 @@ pub fn new_component(
     // it: a manifest loaded from a relative root would otherwise put every DIR outside it.
     let rel = component_path(&lexical(&cwd.join(root)), &lexical(&cwd.join(dir)))?;
     check_description(&rel, description)?;
+    if manifest.handbook() {
+        refuse_handbook_directory(&rel)?;
+    }
 
     let path = root.join(MANIFEST_NAME);
     refuse_unwritable(root, &path)?;

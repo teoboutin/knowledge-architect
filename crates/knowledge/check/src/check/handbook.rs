@@ -71,11 +71,7 @@ pub(crate) fn edition(
         manifest.base(),
         &manifest.project_map(),
         &manifest.discovery_rows(),
-        &manifest
-            .harnesses()
-            .into_iter()
-            .filter_map(Harness::named)
-            .collect::<Vec<_>>(),
+        &Harness::selected(&manifest.harnesses()),
     )?;
     crate::model::handbook::navigation(&edition, |p| inputs.present.contains(p))?;
     for path in edition.keys() {
@@ -112,4 +108,29 @@ pub(crate) fn retired<'a>(
         .collect::<Vec<_>>();
     stale.sort();
     stale
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Two crates spell these directories. A definition outside the owned
+    /// ones would never be retired, and a harness without definitions would
+    /// be skipped in silence.
+    #[test]
+    fn every_declared_harness_publishes_where_we_own_the_directory() {
+        use crate::model::{declared::HARNESSES, handbook::DEFINITIONS};
+        let selected = Harness::selected(&HARNESSES);
+        assert_eq!(selected.len(), HARNESSES.len());
+        for harness in selected {
+            let path = harness.path("reader");
+            assert!(
+                DEFINITIONS
+                    .iter()
+                    .any(|dir| path.parent() == Some(Path::new(dir))),
+                "{}",
+                path.display()
+            );
+        }
+    }
 }

@@ -395,6 +395,52 @@ source = "observer.md"
     assert!(none.iter().all(|(path, text)| edition[path] == *text));
 }
 
+/// A project wrote a link for the page of its role. The definition holds the
+/// same text and starts from elsewhere.
+#[test]
+fn a_definition_keeps_the_links_a_project_wrote_for_the_page() {
+    let mut local = project();
+    local.get_mut(CONFIG).unwrap().push_str(
+        r#"
+[[role]]
+id = "observer"
+description = "Run {{command}} with [the plan](handbook:methods/plan.md)"
+source = "observer.md"
+"#,
+    );
+    local.insert(
+        "observer.md".into(),
+        "See [goals](../../../../docs/goals.md#why), [reader](../reader.md),\n\
+         [plan](handbook:methods/plan.md), [here](#end) and [web](https://example.org/a).\n\
+         ```\n[goals](../../../../docs/goals.md)\n```"
+            .into(),
+    );
+    let edition = assemble(
+        &defining_bundle(),
+        &local,
+        "k",
+        None,
+        "",
+        "",
+        &[Harness::Claude],
+    )
+    .unwrap();
+    let definition = &edition[&Harness::Claude.path("observer")];
+    for expected in [
+        "[goals](docs/goals.md#why)".to_owned(),
+        format!("[reader]({ROOT}/roles/reader.md)"),
+        format!("[plan]({ROOT}/methods/plan.md)"),
+        "[here](#end)".to_owned(),
+        "[web](https://example.org/a)".to_owned(),
+        "```\n[goals](../../../../docs/goals.md)\n```".to_owned(),
+        format!("Run k with [the plan]({ROOT}/methods/plan.md)\""),
+    ] {
+        assert!(definition.contains(&expected), "{expected}\n{definition}");
+    }
+    let page = &edition[&PathBuf::from(format!("{ROOT}/roles/project/observer.md"))];
+    assert!(page.contains("[goals](../../../../docs/goals.md#why)"));
+}
+
 /// Claude Code loads one of two agents with the same name and says nothing
 /// about the other.
 #[test]

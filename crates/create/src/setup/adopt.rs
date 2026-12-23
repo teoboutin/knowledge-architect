@@ -81,11 +81,7 @@ fn files(
         manifest.base(),
         &manifest.project_map(),
         &manifest.discovery_rows(),
-        &manifest
-            .harnesses()
-            .into_iter()
-            .filter_map(Harness::named)
-            .collect::<Vec<_>>(),
+        &Harness::selected(&manifest.harnesses()),
     )?;
     crate::model::handbook::navigation(&edition, |path| {
         planned(path)
