@@ -11,10 +11,13 @@ heading and nothing else, counted after PR 179. Thaum has yet to upgrade.
 The owner is also considering its removal before that release. They will
 migrate other projects on a long-lived branch that recovers past knowledge
 and brings the record into good shape, and may recommend the same in the
-changelog. Such a migration needs no mode. Two questions come first. `commits`
-judges every commit of a branch, so how would those in the middle of a long
-migration pass? What lists the remaining work, since `migration` answers only
-with the mode on and `check` stops at the first phase that fails?
+changelog. Such a migration needs no mode. They recommend ignoring the `commits`
+check on that branch and squashing it before the merge. One question remains
+there. `commits` reads the parent of the squashed commit, in the old format,
+with definitions that would leave with the mode. Try it. We migrate our own
+record that way first, in `plan@plans@record-migration`, with the mode off. That will
+show whether `check` lists the remaining work well enough, since it stops at
+the first phase that fails.
 
 Our mock projects no longer use the mode. The tests that need it open the
 window in a copy, through `with_old_records` and `open_migration_window` in

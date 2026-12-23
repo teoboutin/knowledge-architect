@@ -35,7 +35,8 @@ this plan with the project and proposed the following order. The owner
 took up the first item. The rest awaits discussion.
 
 1. **Orchestration.** `plan@plans@native-delegation` carries the decision
-   to leave delegation to the harnesses.
+   to leave delegation to the harnesses. Then the owner put the recovery of the
+   rest of our own record before the items below, in `plan@plans@record-migration`.
 2. **How knowledge reaches readers.** Goal context, listing and showing,
    and record queries through MCP. See `issue@knowledge@goal-context`.
 3. **Formats adopters migrate to.** `issue@knowledge@working-documents`,
