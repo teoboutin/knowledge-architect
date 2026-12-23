@@ -10,9 +10,10 @@ Versions with no category and no class: 0.1.0.
 
 - Migration, major: do not take records and tests written under 0.12
   at face value when you migrate them. Its rules could produce arguments
-  and tests that answer no real need. The recording skill said, for
-  a decision with no argument, rival or cost behind it, to "search for
-  the arguments for and against it" and to "record what the search finds".
+  and tests that answer no real need. For a decision with no argument, rival
+  or cost behind it, "such as a default approved in a batch", the recording
+  skill said to "search for the arguments for and against it, its costs
+  and its rivals, and record what the search finds".
   The development skill defined work as claims, "each with the test
   that could refute it". A record can then give a reason nobody had, and
   a test can guard a claim nobody relies on. Converting the format

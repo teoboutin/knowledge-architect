@@ -294,8 +294,9 @@ to methods. Steps 1 to 3 of the trial order are in place, with the
 map after the shared responsibilities. The placement of local rules
 and the treatment of references and method combinations remain open.
 
-For later grouping ideas see
-`issue@knowledge-architect@shared-knowledge-of-git-and-agent-operations`.
+The two later grouping ideas are carried out, in
+`design@knowledge-architect@version-control-component` and
+`design@knowledge-architect@harnesses-component`.
 
 ### A trial opening for adopting projects
 

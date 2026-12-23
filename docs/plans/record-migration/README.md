@@ -3,8 +3,9 @@
 Our own record still uses `legacy-records`. `cargo klarch migration` lists 294
 design subjects with no internal heading, in twelve components. The
 `knowledge` component and the four below it were migrated in depth already.
-This plan does the same for the rest before we release 0.13, so that agents
-working here meet a record in the shape we ask of others.
+This plan does the same for the rest before we release 0.13. The owner wants to
+"smoke test seriously on real work inside this project" first, "which only makes
+sense under the nominal case of an already migrated record".
 
 Adding headings would pass the check and leave the old text in place. The
 aim is that someone who changes a component can find out which problem a
@@ -14,12 +15,18 @@ The questions below refer to the exchange with the owner of 23 December 2026.
 
 ## Why not trust the current text?
 
-Version 0.12 asked for arguments that nobody had made. When "no argument for it,
-no rival and no cost" stood behind a decision, its recording skill said to
-"search for the arguments for and against it" and to "record what the search
-finds". The owner has seen the same habit produce relationships between
-records (Q1484). The twelve components mention a rival about 200 times and
-declare 280 reliances.
+The owner warned that the rules of version 0.12 "had a tendency to promote
+manufacturing arguments and relationships between design records" (Q1484). We then
+found a rule that explains it, in the decision-recording skill at that tag.
+When "no argument for it, no rival and no cost" stood behind a decision, "such as a
+default approved in a batch", it said to "search for the arguments for and
+against it, its costs and its rivals, and record what the search finds". Equal
+rivals went to the owner as a tie. So a choice recorded as the owner's ranking
+can be a real one.
+
+The design of the twelve components says "rival" 213 times. The `knowledge`
+components, already recovered, say it 6 times in about as many subjects. The number of
+declared reliances tells less, 292 against 162.
 
 | Source | What it can establish |
 | --- | --- |
@@ -89,21 +96,29 @@ in its part. Correct a false statement when the evidence settles it.
 | --- | ---: | --- |
 | Pilot, first stage: how do our Git tools avoid losing someone's work? | across three components | The owner reads the result before the second stage (Q1490). |
 | Pilot, second stage: the rest of `git`, `history` and `worktree-pool` | 86 with the first stage | |
-| The project root | 107 | Other components cite its reasoning. Its shared arguments were often repeated below. |
+| The project root | 106 | Other components cite its reasoning. Its shared arguments were often repeated below. |
 | `transcript` | 30 | |
 | `gates`, `mutate`, `xtask` | 42 | |
 | `create`, `cli`, `cargo-reader`, `testing` | 30 | |
 
 Counts are those of `cargo klarch migration` when this plan was written. The
 last migration also left ten root issues to reclassify. Section 7 of
-material/migration/roots.md in that same plan lists them. Take them with the root.
+material/migration/roots.md in `plan@plans@engineering-knowledge` lists them. Take
+them with the root.
 
 ### Version control
 
 `version-control` holds what the three Git tools need to know together (Q1488,
 Q1489). What Git does goes in its grounding, not in its design. A problem
 several tools face goes in its design. Move a measurement of Git out of a design
-argument when someone else could use it, and cite it from there.
+argument when someone else could use it, and cite it from there. `gates`, `cli` and
+`check` hold a few too.
+
+The root already answers part of the pilot's first question, in
+`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`. It covers
+every tool that writes in a project, and its principle stays there. The parent explains
+what is particular to Git, such as commits no ref reaches. Do not write a second
+account.
 
 Two commands of `history` are still to be written, in
 `plan@plans@history-commands`. The owner will give them to a fresh session as
@@ -113,12 +128,22 @@ already solved.
 
 ## The branch
 
-- One long-lived branch, with `legacy-records` off from its first commit
-  (Q1486). `check` then fails until the end and lists what remains. This is the way
-  we expect adopters to go, so note what gets in the way.
+The move under `version-control` and this plan merge first. The long-lived branch
+starts after that.
+
+- **Open, Q1491: how to run without `legacy-records`.** The owner agreed to turn
+  it off from the first commit (Q1486), having heard only that `check` would fail
+  until the end. It costs more. `check` lists the 294 headings and then judges no
+  citation. `show` refuses every design subject of a component until all its
+  subjects have a heading, so the root's stay closed until the third part.
+  `show principles` and `generate` refuse until the root or everything is done. A
+  component opens once its own headings are there. We tried all of this.
+  A missing heading could be reported without stopping the rest.
+- **Open, Q1492: what the branch becomes at the merge.** For consumer projects the
+  owner recommends ignoring the `commits` check on the branch and squashing. For
+  ours, `design@knowledge-architect@rebase-merge-alone` keeps commits apart, and
+  the guide asks for `commits` before each push.
 - Keep other work on main small meanwhile.
-- Squash the branch at the end. The owner recommends that consumer projects
-  ignore the `commits` check on such a branch and squash before the merge.
 - A squash erases what was added and deleted inside the branch. Keep this plan
   and its reports in the tree at the merge, and retire them later.
 - Before the changelog recommends this, try a squashed migration on a tool
@@ -132,9 +157,11 @@ already solved.
    run on a project in full order. The owner is considering it and has not
    settled it (Q1480).
 2. Take the remaining items of `plan@plans@engineering-knowledge`.
-3. The owner runs the first test, on the two history commands. Others
-   follow on other subjects, through design, planning, implementation
-   and review.
+3. The owner runs the first test, on the two history commands, once
+   everything else is mostly ready for the release (Q1487). It asks whether agents
+   behave as the owner expects on a new feature in a conformant project, from design
+   through planning and implementation to review. The owner plans more tests on other
+   subjects "later on", and has not tied them to the release.
 4. Pass on what we learned, as below.
 5. Release 0.13, once the owner authorises it.
 
@@ -158,4 +185,9 @@ this plan. Ask what they would do with one of their own records and one test.
 ## Progress
 
 The crates have moved under `version-control`, and the two pages on Git's
-documentation are one. The pilot is next.
+documentation are one. A [general reader](material/review/setup-general.md)
+and a [transcript reader](material/review/setup-transcript.md) examined that and
+this plan. Both found what Q1491 describes. They also corrected counts, the account
+of the old rule and a test that could still pass with nothing read.
+
+Two investigators are working on the first stage of the pilot.

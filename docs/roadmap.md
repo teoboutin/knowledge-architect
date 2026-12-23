@@ -7,6 +7,10 @@ priorities for discussion.
 
 ## Before the next release
 
+First recover the rest of our own record, in `plan@plans@record-migration`. The
+owner wants to test the workflow here on real work before the release, and
+that needs a migrated record. The items below follow.
+
 Take up `issue@knowledge@working-documents` separately from the
 Assessment method. Settle the directory and citation forms together
 so projects can follow one set of migration instructions.
