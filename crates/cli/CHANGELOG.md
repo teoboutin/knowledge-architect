@@ -231,8 +231,9 @@ Versions with no category and no class: 0.1.0.
   summaries inserted around it. It ends with a count of what it left out.
 
 - Migration, minor: `transcript list` prints the 20 sessions active most
-  recently, newest first, and says how many there are. Add `--limit all`
-  where a script or procedure needs every one. `--before <date>` reaches
+  recently, newest first, and says how many there are. It leaves out those
+  without a message from the owner. Add `--limit all --agent-runs` where a
+  script or procedure needs every one. `--before <date>` reaches
   older sessions.
 - New features, patch: `transcript` reads one history file at a time. Listing
   a project with 4 GB of transcripts took 12.9 GB of memory and now takes 1.1.

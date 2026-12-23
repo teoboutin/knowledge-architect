@@ -67,6 +67,9 @@ pub struct ListOptions {
     /// Print at most this many of the sessions kept, and say how many there are; every one where
     /// `None`.
     pub limit: Option<usize>,
+    /// Print the sessions without a message from the owner too, such as runs an agent started. They
+    /// are counted otherwise. A session holding a line no row could label is never left out.
+    pub agent_runs: bool,
     /// Read the sessions of every project, not only this one's.
     pub all_projects: bool,
     /// One JSON object per line, the header first, a form that is internal, per
@@ -277,17 +280,18 @@ fn check_date(date: &Option<String>) -> Result<(), String> {
     }
 }
 
+/// Whether the owner typed the line, or may have: a format the reader does not know yet must not
+/// hide their sessions.
+fn may_be_owner(e: &Entry) -> bool {
+    e.label.owner_typed() || e.label == Label::Unlabelled
+}
+
 fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
     check_date(&args.since)?;
     if let Some(date) = &args.before {
         check_since(date).map_err(|e| format!("--before: {e}"))?;
     }
-    let mut corpus = History::read(
-        root,
-        args.all_projects,
-        true,
-        &Keep::Entries(&|e| e.label.owner_typed()),
-    )?;
+    let mut corpus = History::read(root, args.all_projects, true, &Keep::Entries(&may_be_owner))?;
     corpus.note_branch_gaps(&args.branch);
     let mut sessions: Vec<&Session> = corpus
         .sessions
@@ -304,8 +308,13 @@ fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
     if let Some(date) = &args.before {
         sessions.retain(|s| s.last_timestamp.get(..10).unwrap_or("") < date.as_str());
     }
+    let kept = sessions.len();
+    if !args.agent_runs {
+        sessions.retain(|s| s.entries.iter().any(may_be_owner));
+    }
     sessions.sort_by(|a, b| b.last_timestamp.cmp(&a.last_timestamp));
     let found = sessions.len();
+    let agent_runs = kept - found;
     if let Some(limit) = args.limit {
         sessions.truncate(limit);
     }
@@ -314,13 +323,22 @@ fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
     if args.json {
         outln!(
             "{}",
-            json!({ "header": "sessions", "shown": shown, "found": found })
+            json!({ "header": "sessions", "shown": shown, "found": found, "agent_runs_left_out": agent_runs })
         );
-    } else if shown < found {
-        outln!(
-            "# the {shown} most recent of {found} sessions; --limit N or --limit all shows more, \
-             --before DATE older ones, and --containing TEXT finds one by the owner's words"
-        );
+    } else {
+        if agent_runs > 0 {
+            outln!(
+                "# left out: {agent_runs} sessions without a message from the owner; --agent-runs \
+                 shows them"
+            );
+        }
+        if shown < found {
+            outln!(
+                "# the {shown} most recent of {found} sessions; --limit N or --limit all shows \
+                 more, --before DATE older ones, and --containing TEXT finds one by the owner's \
+                 words"
+            );
+        }
     }
     for s in &sessions {
         let owner = s.entries.iter().filter(|e| e.label.owner_typed()).count();

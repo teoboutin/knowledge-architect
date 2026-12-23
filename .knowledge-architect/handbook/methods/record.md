@@ -673,10 +673,10 @@ save the exchange while you still have access. For autonomous work,
 do this as you finish planning. When iterating together, do it before
 the session ends or you retire the working document.
 
-Find the session with `cargo klarch transcript list --containing 'words the owner
-typed'`. It prints the 20 most recent
-unless you add `--limit all`. For example, save the
-part that starts with the owner's first question about calibration.
+Find the session with `cargo klarch transcript list --containing 'words the owner typed'`.
+The list shows the 20 most recent sessions where the owner took part, and
+`--limit all` shows every one. For example, save the part that starts with
+the owner's first question about calibration.
 
     cargo klarch transcript show SESSION --conversation --full --redact \
       --from 'words the owner typed' > discussion.md
