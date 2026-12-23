@@ -204,8 +204,8 @@ what it leaves out.
 
 Any work beyond a trivial correction gets at least one such reader.
 Opening an issue that only records an observation needs none. One
-answer to each question is required. A plan and the work that carries it
-out are examined separately. The contributor judges how to respond to
+answer to each question is required. A review of a plan does not count
+for the work that carries it out. The contributor judges how to respond to
 the findings and whether a repair deserves another look. Repeated rounds
 should earn their cost.
 
