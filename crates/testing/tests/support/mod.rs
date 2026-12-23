@@ -163,6 +163,54 @@ impl Sandbox {
         Sandbox { scratch, dir }
     }
 
+    /// A copy of `core` that is migrating the records of version 0.12.0, with one of each: a
+    /// rejected design `other-way`, which the decision cites, an empty tripwire home, an issue
+    /// `an-old-issue` in the shape with sections, and the two listings that version generated.
+    ///
+    /// **For a test about the migration window, and no other.** Every mock is in the current
+    /// format, so a test elsewhere judges what a new project gets. What uses this or
+    /// `open_migration_window` goes with the window, per `issue@model@retiring-legacy-records`.
+    pub fn with_old_records(tag: &str) -> Self {
+        let sandbox = Self::new(tag, "core");
+        sandbox.open_migration_window();
+        let listing = "**Generated — do not edit.** `klarch index`\n\n0 entries\n";
+        for (rel, text) in [
+            (
+                "docs/design/choices.md",
+                "# Choices\n\n## One decision `subject:one-decision`\n\n### What it decides\n\n\
+                 The design it did not keep is `rejected@core-mock@other-way`.\n",
+            ),
+            (
+                "docs/rejected.md",
+                "# Rejected designs — core-mock\n\n### Deciding the other way `##other-way`\n\n\
+                 `live`. The fixture's rejected design.\n",
+            ),
+            ("docs/tripwires.md", "# Tripwires — core-mock\n"),
+            (
+                "docs/open-issues/an-old-issue.md",
+                "---\nkind: todo\n---\n# An issue in the old shape\n\n## Summary\n\nIt has sections.\n\n\
+                 ## Details\n\n### What\n\nIts shape.\n\n### Why it matters\n\nProjects hold such \
+                 issues.\n\n### What would close it\n\nNothing.\n",
+            ),
+            ("docs/open-issues/index.md", listing),
+            ("docs/plans/index.md", listing),
+        ] {
+            sandbox.write(rel, text);
+        }
+        sandbox.stage();
+        sandbox
+    }
+
+    /// Set `legacy-records` in the copy's manifest.
+    pub fn open_migration_window(&self) {
+        let manifest = std::fs::read_to_string(self.path("knowledge-architect.toml"))
+            .expect("the copy's manifest");
+        self.write(
+            "knowledge-architect.toml",
+            &manifest.replacen("[project]\n", "[project]\nlegacy-records = true\n", 1),
+        );
+    }
+
     /// Stage whatever the copy holds now.
     ///
     /// A test that deletes a fixture file has to call this: the walk reads git's listing, and
@@ -313,22 +361,8 @@ pub fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
             "# part — design\n\nNo entry.\n".to_string(),
         ),
         (
-            "part/docs/tripwires.md",
-            "# part — tripwires\n\nNo entry.\n".to_string(),
-        ),
-        (
-            "part/docs/rejected.md",
-            "# part — rejected\n\nNo entry.\n".to_string(),
-        ),
-        (
             "part/docs/open-issues/README.md",
             "# part — open issues\n".to_string(),
-        ),
-        // The generated index of an issue home with no entry, as the root's in `core`; written
-        // here since `index` refuses a tree holding a phase-2 finding.
-        (
-            "part/docs/open-issues/index.md",
-            "**Generated — do not edit.** `klarch index`\n\n0 entries\n".to_string(),
         ),
     ];
     files.extend(extra.iter().map(|(p, t)| (*p, t.to_string())));
@@ -340,7 +374,7 @@ pub fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
 /// home holds one area of two subjects, and a location `notes` carrying a declared file register with groups, a
 /// declared subject register, `topic`, and a declared heading register, `rule`.
 pub const WORKLIST_MANIFEST: &str =
-    "[project]\nhandbook = \"v1\"\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
+    "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
     components = [{ path = \"widget\", description = \"Test widget records\" }]\n\n\
     [locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"reading\", \"topic\", \"rule\"]\n\n\
     [registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"readings\"\n\
@@ -373,15 +407,8 @@ pub const WORKLIST_GOALS: &str = "# Goals — core-mock\n\nThe root's prose.\n\n
     ### A middle goal `##middle-goal`\n\nIt refines `goal@top-goal`.\n\n\
     ### A top goal `##top-goal`\n\nThe top.\n";
 
-pub const WORKLIST_TRIPWIRES: &str = "# Tripwires — core-mock\n\n\
-    ## Guarding `design@core-mock@first-head`: a premise `##first-premise`\n\n\
-    **Fires when:** x.\n";
-
 pub fn worklist_issue(cites: &str) -> String {
-    format!(
-        "---\nkind: todo\n---\n# An issue\n\n## Summary\n\nIt names {cites}.\n\n## Details\n\n\
-         ### What\n\nx\n\n### Why it matters\n\nx\n\n### What would close it\n\nx\n"
-    )
+    format!("---\nkind: task\n---\n# An issue\n\nIt names {cites}.\n")
 }
 
 /// The worklist project, and a directory outside it for the work list, which does not exist yet.
@@ -403,14 +430,11 @@ pub fn worklist_project(tag: &str) -> (Sandbox, PathBuf) {
             ("docs/design/first-topic.md", WORKLIST_FIRST_TOPIC),
             ("docs/design/second-topic.md", WORKLIST_SECOND_TOPIC),
             ("docs/goals.md", WORKLIST_GOALS),
-            ("docs/tripwires.md", WORKLIST_TRIPWIRES),
             ("docs/open-issues/on-the-goal.md", &on_goal),
             ("docs/open-issues/on-the-head.md", &on_head),
             ("docs/open-issues/on-both-subjects.md", &on_both),
             ("widget/README.md", "# widget\n\nA Component.\n"),
             ("widget/docs/open-issues/on-the-root.md", &on_the_root),
-            ("widget/docs/rejected.md", "# Rejected — widget\n"),
-            ("widget/docs/tripwires.md", "# Tripwires — widget\n"),
             (
                 "widget/docs/open-issues/README.md",
                 "# Open issues — widget\n",

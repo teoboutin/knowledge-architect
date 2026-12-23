@@ -95,8 +95,8 @@ mod planted {
     use km::resolve::Cause;
     use knowledge_architect_check::{
         ChangelogFinding, CitationFreeRepair, EntriesRefusal, Fix, Found, GeneratedFinding,
-        GeneratedRepair, IdForm, Label, LevelRefusal, LevelRepair, ListsFinding, Members,
-        OwedLevel, Position, Preamble, ReferencesFinding, Region, RegistersFinding, Source,
+        GeneratedRepair, IdForm, Label, LevelRefusal, LevelRepair, ListsFinding, Members, Position,
+        Preamble, ReferencesFinding, Region, RegistersFinding, Source,
     };
 
     /// The generated files this project would have if they were current: the reading copies of
@@ -482,9 +482,7 @@ mod planted {
                     retired(Label::ReliesOn, "**Relies on**:", RETIRED, 19),
                     retired(Label::AppliesTo, "**Applies to:**", RETIRED, 25),
                     retired(Label::Constrains, "**Constrains:**", RETIRED, 31),
-                    // In docs/rejected.md, on an entry of another register, and in notes/lists.md,
-                    // outside every entry.
-                    retired(Label::ReliesOn, "**Relies on:**", "docs/rejected.md", 7),
+                    // In notes/lists.md, outside every entry.
                     retired(Label::AppliesTo, "**Applies to:**", "notes/lists.md", 5),
                 ],
             ),
@@ -535,7 +533,7 @@ mod planted {
                     anchor_in_kind("*@notes/p.md", "*", "notes/structure.md", 15, kept),
                     // Then the path shapes: a dangling one, the unanchored bare form, a wrong kind
                     // claim, an escape that resolves here, a root pointer reaching inside the
-                    // component, a generic pointer nothing carries; a dangling tripwire
+                    // component, a generic pointer nothing carries; a dangling issue
                     // reference, a link outside a navigation home, and the retired `@` escape
                     // with its empty head.
                     unresolved(
@@ -579,8 +577,8 @@ mod planted {
                         kept,
                     ),
                     unresolved(
-                        "tripwire@planted@nothing",
-                        undefined("tripwire", "nothing", "tripwires home"),
+                        "issue@planted@no-such-issue",
+                        undefined("issue", "no-such-issue", "open-issues home"),
                         "notes/structure.md",
                         37,
                         kept,
@@ -661,25 +659,15 @@ mod planted {
                         "design@planted@no-such-premise",
                         undefined("design", "no-such-premise", "design home"),
                         RECORDED,
-                        18,
+                        19,
                         kept,
                     ),
                     unresolved(
                         "principle@no-such-rule",
                         undefined("principle", "no-such-rule", "register home"),
                         RECORDED,
-                        28,
+                        29,
                         kept,
-                    ),
-                    // A `rejected` entry no design subject cites, which the orphan check reports.
-                    // The one beside it is cited by an embedded principle, part of a subject.
-                    references(
-                        ReferencesFinding::OrphanRejected {
-                            id: s("uncited-design"),
-                            anchor: s("planted"),
-                        },
-                        "docs/rejected.md",
-                        3,
                     ),
                     // In notes/ids.md, a defined id written outside its reference form, once per
                     // lint.
@@ -840,7 +828,7 @@ mod planted {
                 "registers",
                 vec![
                     // One defect per shape assertion over what is there: an undeclared kind, a
-                    // missing owed subsection, a supplement followed by a section, an undeclared
+                    // missing introduction, a supplement followed by a section, an undeclared
                     // group, a file of another suffix, and frontmatter that does not parse.
                     registers(
                         RegistersFinding::UnacceptedValue {
@@ -851,22 +839,15 @@ mod planted {
                                 "defect",
                                 "observation",
                                 "question",
-                                "todo",
-                                "deferred",
-                                "design",
+                                "opportunity",
+                                "task",
                             ]),
                         },
                         "docs/open-issues/a-wrong-kind.md",
                     ),
                     registers(
-                        RegistersFinding::HeadingMissing {
-                            register: s("issue"),
-                            level: OwedLevel::Subsection,
-                            name: s("What would close it"),
-                            owed: strings(&["What", "Why it matters", "What would close it"]),
-                            under: Some(s("Details")),
-                        },
-                        "docs/open-issues/a-missing-subsection.md",
+                        RegistersFinding::MissingIntroduction,
+                        "docs/open-issues/a-missing-introduction.md",
                     ),
                     registers(
                         RegistersFinding::SupplementNotLast {
@@ -1105,6 +1086,15 @@ mod planted {
         }
     }
 
+    /// Set `legacy-records` in the manifest of the copy at `dir`. The mocks are in the current
+    /// format, and what calls this goes with the window.
+    fn open_migration_window(dir: &Path) {
+        let path = dir.join("knowledge-architect.toml");
+        let text = std::fs::read_to_string(&path).expect("the manifest");
+        let text = text.replacen("[project]\n", "[project]\nlegacy-records = true\n", 1);
+        std::fs::write(&path, text).expect("the manifest rewritten");
+    }
+
     /// The claim, of the record migration window `legacy-records` opens: a register index left
     /// from before, in the shape it was generated in or edited by hand since, is tolerated and
     /// never generated, compared or read as an entry, so a copy holding a former listing at the
@@ -1117,8 +1107,8 @@ mod planted {
     fn a_former_register_index_is_tolerated_and_never_generated_in_the_migration_window() {
         let widget = PathBuf::from("parts/widget/docs/open-issues/index.md");
         let (_scratch, manifest) = copy("former-indexes", "planted", |dir| {
+            open_migration_window(dir);
             let manifest = Manifest::load(dir).expect("the manifest");
-            assert!(manifest.legacy_records(), "the mock opens the window");
             let model = Model::build(&manifest, &[]).expect("a model");
             let reserved = km::generated::register_index_paths(&manifest, model.listing());
             let mut homes: Vec<&PathBuf> = reserved.iter().collect();
@@ -1158,7 +1148,15 @@ mod planted {
             .into_iter()
             .map(comparable)
             .collect();
-        let without: Vec<Finding> = findings().into_iter().map(comparable).collect();
+        let (_scratch, manifest) = copy("no-former-index", "planted", |dir| {
+            open_migration_window(dir);
+            let manifest = Manifest::load(dir).expect("the manifest");
+            write_all(dir, &current_generated(&manifest));
+        });
+        let without: Vec<Finding> = super::findings(&manifest)
+            .into_iter()
+            .map(comparable)
+            .collect();
         assert_eq!(with, without);
     }
 
@@ -1347,12 +1345,14 @@ mod planted {
     fn only_the_migration_window_admits_a_subject_with_no_internal_heading() {
         let structure = |tag: &str, open: bool| {
             let (_scratch, manifest) = copy(tag, "planted", |dir| {
-                let path = dir.join("knowledge-architect.toml");
-                let text = std::fs::read_to_string(&path).expect("the manifest");
-                let row = "legacy-records = true";
-                assert_eq!(text.matches(row).count(), 1, "{text}");
-                let to = format!("legacy-records = {open}");
-                std::fs::write(&path, text.replace(row, &to)).expect("the manifest rewritten");
+                if open {
+                    open_migration_window(dir);
+                }
+                let path = dir.join(RECORDED);
+                let text = std::fs::read_to_string(&path).expect("the design area");
+                let heading = "### Where its other defects are\n\n";
+                assert_eq!(text.matches(heading).count(), 1, "{text}");
+                std::fs::write(&path, text.replace(heading, "")).expect("a heading removed");
             });
             assert_eq!(manifest.legacy_records(), open);
             let model = Model::build(&manifest, &[]).expect("a model");
@@ -1633,8 +1633,8 @@ mod planted {
         assert_eq!(
             at_line("notes/structure.md", 37),
             [unresolved(
-                "tripwire@planted@nothing",
-                undefined("tripwire", "nothing", "tripwires home"),
+                "issue@planted@no-such-issue",
+                undefined("issue", "no-such-issue", "open-issues home"),
                 "notes/structure.md",
                 37,
                 level(CitationFreeRepair::None),
@@ -1645,7 +1645,7 @@ mod planted {
     #[test]
     fn every_shape_a_file_register_asserts_has_a_planted_defect() {
         // One per shape assertion, over a real walk: a kind the closed list does not hold, a
-        // missing owed subsection, a supplement followed by a section, a subdirectory that is
+        // missing introduction, a supplement followed by a section, a subdirectory that is
         // no declared group, a file of another suffix inside the instance, and frontmatter that
         // does not parse. The retired file shape and an id no reference can spell are
         // `unsound`'s. A home owes no index and no introduction, so neither is among them.

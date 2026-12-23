@@ -13,6 +13,8 @@
 
 mod links;
 
+mod support;
+
 use std::path::{Path, PathBuf};
 
 use km::document::Observation;
@@ -56,8 +58,6 @@ fn the_walk_obeys_the_project_that_declares_it() {
             "docs/open-issues/README.md".to_string(),
             "docs/open-issues/the-mock-has-one-issue.md".to_string(),
             "docs/plans/README.md".to_string(),
-            "docs/rejected.md".to_string(),
-            "docs/tripwires.md".to_string(),
             "notes/a.md".to_string(),
             "notes/b.md".to_string(),
             "notes/decisions.md".to_string(),
@@ -96,7 +96,7 @@ fn the_plans_index_and_material_are_outside_the_walk() {
     );
 }
 
-/// A former register index, which the mock keeps for the migration, leaves the walk because the
+/// A former register index, which a project may still hold, leaves the walk because the
 /// tool derives its reserved path from the register instances, and no manifest row names one;
 /// and it is no longer a path the tool generates.
 ///
@@ -106,9 +106,18 @@ fn the_plans_index_and_material_are_outside_the_walk() {
 /// names neither index.
 #[test]
 fn a_former_index_is_outside_the_walk_and_outside_the_inverse_assertion() {
-    let manifest = mock("minimal");
-    assert!(manifest.legacy_records(), "the mock opens the window");
-    let model = model("minimal");
+    let sandbox = support::Sandbox::new("former-index", "minimal");
+    for home in [
+        "docs/open-issues",
+        "docs/plans",
+        "notes/open-issues",
+        "notes/readings",
+    ] {
+        sandbox.write(&format!("{home}/index.md"), "A listing.\n");
+    }
+    sandbox.stage();
+    let manifest = Manifest::load(&sandbox.dir).expect("the copy's manifest");
+    let model = Model::build(&manifest, &[]).expect("a model of the copy");
     let reserved = km::generated::register_index_paths(&manifest, model.listing());
     // The issue home of the root and of the location, the readings home, and the plans home,
     // which every project carries.
@@ -135,7 +144,7 @@ fn a_former_index_is_outside_the_walk_and_outside_the_inverse_assertion() {
         let name = km::slashed(rel);
         assert!(
             std::path::Path::new(&manifest.root().join(rel)).exists(),
-            "{name} should be a file the mock carries"
+            "{name} should be a file the copy carries"
         );
         assert!(!walked.contains(&name), "{name} should not be walked");
         assert!(
@@ -279,8 +288,7 @@ fn a_fenced_illustration_is_neither_a_definition_nor_a_reference_in_a_real_file(
         defs,
         vec![
             "a-note-the-location-keeps".to_string(),
-            "mock-goal".to_string(),
-            "mock-tripwire".to_string()
+            "mock-goal".to_string()
         ]
     );
     let spans = observed(|o| match o {
@@ -293,12 +301,10 @@ fn a_fenced_illustration_is_neither_a_definition_nor_a_reference_in_a_real_file(
             "design-area@minimal@recorded".to_string(),
             "design@minimal@mock-anchor".to_string(),
             "design@minimal@mock-anchor".to_string(),
-            "design@minimal@mock-anchor".to_string(),
             "goal@mock-goal".to_string(),
             "note@notes@a-note-the-location-keeps".to_string(),
             "path@notes@b.md".to_string(),
             "register@notes@note".to_string(),
-            "tripwire@minimal@mock-tripwire".to_string(),
         ]
     );
 }

@@ -4,5 +4,5 @@
 
 ### What it decides
 
-A decision, so the entity table holds one. The design it did not keep is
-`rejected@core-mock@other-way`.
+A decision, so the entity table holds one. It also explains
+why it did not go the other way.

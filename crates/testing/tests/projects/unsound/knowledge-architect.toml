@@ -19,7 +19,6 @@
 
 [project]
 handbook = "v1"
-legacy-records = true
 # A mock project of this repository. A test in process needs no confirmed pin, and a test of the
 # binary runs in a copy that carries the version.
 checker-version = "fixture"
@@ -33,8 +32,8 @@ description = "Exercise agent-config records"
 path = "agent-config"
 registers = ["issue", "design", "note"]
 
-# A declared heading register, whose home a location that names it owes. The built-in heading
-# registers a location can carry are retiring, and one with no home is dropped.
+# A declared heading register, whose home a location that names it owes. No built-in heading
+# register can be carried by a location.
 [registers.note]
 scope = "opt-in"
 shape = "heading"

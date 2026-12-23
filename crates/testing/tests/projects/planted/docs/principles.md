@@ -12,7 +12,7 @@ Declared applications show direct reliance. Authors may leave reliance implicit.
 
 From A decision that names what it stands on `design@planted@names-what-it-stands-on`
 
-It applies to every Component. Its rival is `rejected@planted@cited-by-a-rule`.
+It applies to every Component.
 
 - `relies-on` `design@planted@twice-defined`
 

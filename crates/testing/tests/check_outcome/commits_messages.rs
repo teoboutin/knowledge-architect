@@ -266,15 +266,13 @@ fn a_message_naming_an_id_two_trees_define_apart_lists_both() {
         ),
     );
     let base = history.commit("The project is created\n");
+    history.write(RECORDED, &format!("{design}See `issue@tiny@second-way`.\n"));
     history.write(
-        RECORDED,
-        &format!("{design}It rejected `rejected@tiny@second-way`.\n"),
+        "docs/open-issues/second-way.md",
+        "---\nkind: question\n---\n# Was the second decision right?\n\nIt is open again.\n",
     );
-    history.write(
-        "docs/rejected.md",
-        "# tiny — rejected designs\n\n### A second decision `##second-way`\n\n`live`. It lost.\n",
-    );
-    let sha = history.commit("The decision is reversed\n\nThe second-way decision is rejected.\n");
+    let sha =
+        history.commit("The decision is reversed\n\nThe second-way decision is open again.\n");
     let outcome = commits_since(&history, &base);
     assert_eq!(
         outcome.findings,
@@ -282,7 +280,7 @@ fn a_message_naming_an_id_two_trees_define_apart_lists_both() {
             outside_form(
                 "second-way",
                 IdForm::Plain,
-                &["design@tiny@second-way", "rejected@tiny@second-way"],
+                &["design@tiny@second-way", "issue@tiny@second-way"],
             ),
             message_line(&history, &sha, 3),
         )]
@@ -387,11 +385,7 @@ fn a_message_s_ignored_spans_are_judged_in_each_tree_with_its_own_anchors() {
     );
     let base = history.commit("The project is created\n");
     let rename = || {
-        for rel in [
-            "knowledge-architect.toml",
-            "docs/tripwires.md",
-            "docs/design/README.md",
-        ] {
+        for rel in ["knowledge-architect.toml", "docs/design/README.md"] {
             let text =
                 std::fs::read_to_string(history.dir.join(rel)).expect("a file of the project");
             history.write(

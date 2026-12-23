@@ -132,11 +132,13 @@ A body, so the entry is an entry.
 
 const SECOND_ISSUE: &str = "\
 ---
-kind: todo
+kind: task
 ---
 # The second thing outstanding
 
-## Summary
+It explains itself here.
+
+## Context
 
 Another body, and a reference nothing defines: `design@minimal@no-such-decision`.
 ";
@@ -145,14 +147,31 @@ Another body, and a reference nothing defines: `design@minimal@no-such-decision`
 const TWO_KINDS: &str = "\
 ---
 kind: defect
-kind: todo
+kind: task
 ---
 # The entry that declares two kinds
 
-## Summary
-
 Two values for one thing, and whichever reader looks first decides.
 ";
+
+/// A register of headings that every component carries, declared by the project: the built-in one of
+/// that shape, `goal`, sits at the root alone.
+const RULE_REGISTER: &str =
+    "\n[registers.rule]\nscope = \"component\"\nshape = \"heading\"\ndir = \"rules\"\nlevel = 3\n";
+
+/// A copy of `dirhome` that declares `RULE_REGISTER`, its home the one file docs/rules.md.
+fn with_rules(tag: &str) -> Sandbox {
+    let sandbox = Sandbox::new(tag, "dirhome");
+    let manifest =
+        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
+    sandbox.write(
+        "knowledge-architect.toml",
+        &format!("{manifest}{RULE_REGISTER}"),
+    );
+    sandbox.write("docs/rules.md", "# Rules\n");
+    sandbox.stage();
+    sandbox
+}
 
 const ONE_TRIPWIRE: &str = "\
 # Tripwires
@@ -246,7 +265,6 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
     sandbox.write("docs/open-issues/the-first-thing.md", FIRST_ISSUE);
     sandbox.write("docs/open-issues/the-second-thing.md", SECOND_ISSUE);
     sandbox.write("notes/open-issues/two-kinds.md", TWO_KINDS);
-    sandbox.write("docs/tripwires.md", ONE_TRIPWIRE);
     sandbox.stage();
 
     let (all, stderr, code) = sandbox.run(&["issues"]);
@@ -257,19 +275,19 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
         vec!["kind", "anchor", "id", "title", "last", "change"],
         "{all}"
     );
-    // Sorted by kind then id, so `-` (the refused block) comes before `defect` before `todo`.
+    // Sorted by kind then id, so `-` (the refused block) comes before `defect` before `task`.
     assert_eq!(rows.len(), 4, "{all}");
     assert!(rows[1].starts_with("-  "), "{all}");
     assert!(rows[1].contains("two-kinds"), "{all}");
     assert!(rows[2].starts_with("defect"), "{all}");
-    assert!(rows[3].starts_with("todo"), "{all}");
+    assert!(rows[3].starts_with("task"), "{all}");
     // The anchor column tells the two instances apart.
     assert!(rows[1].contains("notes"), "{all}");
     assert!(rows[2].contains("minimal"), "{all}");
-    // No tripwire is an issue.
-    assert!(!all.contains("Guarding the fixture"), "{all}");
+    // No goal is an issue.
+    assert!(!all.contains("mock-goal"), "{all}");
 
-    let (one_kind, _, code) = sandbox.run(&["issues", "--kind", "todo"]);
+    let (one_kind, _, code) = sandbox.run(&["issues", "--kind", "task"]);
     assert_eq!(code, 0, "{one_kind}");
     assert_eq!(one_kind.lines().count(), 2, "{one_kind}");
     assert!(one_kind.contains("the-second-thing"), "{one_kind}");
@@ -588,6 +606,7 @@ fn issues_group_filter_keeps_the_entries_of_the_group_it_names() {
 #[test]
 fn tripwires_lists_the_decisions_each_entry_guards() {
     let sandbox = Sandbox::new("tripwires", "minimal");
+    sandbox.open_migration_window();
     sandbox.write("docs/tripwires.md", ONE_TRIPWIRE);
 
     let (all, stderr, code) = sandbox.run(&["tripwires"]);
@@ -627,32 +646,31 @@ fn tripwires_lists_the_decisions_each_entry_guards() {
 fn show_prints_the_entry_and_what_points_at_it() {
     let sandbox = Sandbox::new("show", "minimal");
     sandbox.write("docs/open-issues/the-second-thing.md", SECOND_ISSUE);
-    sandbox.write("docs/tripwires.md", ONE_TRIPWIRE);
 
     // A file entry: the file whole, frontmatter included.
     let (entry, stderr, code) = sandbox.run(&["show", "issue@minimal@the-second-thing"]);
     assert_eq!(code, 0, "{stderr}");
-    assert!(entry.contains("kind: todo"), "{entry}");
-    assert!(entry.contains("## Summary"), "{entry}");
+    assert!(entry.contains("kind: task"), "{entry}");
+    assert!(entry.contains("## Context"), "{entry}");
     assert!(
         entry.contains("docs/open-issues/the-second-thing.md:1"),
         "{entry}"
     );
 
     // A heading entry: that heading's section and not the whole file.
-    let (heading, _, code) = sandbox.run(&["show", "tripwire@minimal@a-fixture-tripwire"]);
+    let (heading, _, code) = sandbox.run(&["show", "goal@mock-goal"]);
     assert_eq!(code, 0, "{heading}");
-    assert!(heading.contains("**Fires when:**"), "{heading}");
+    assert!(heading.contains("`##mock-goal`"), "{heading}");
     assert!(
-        !heading.contains("# Tripwires\n"),
+        !heading.contains("# Goals"),
         "the level-one head is another section: {heading}"
     );
 
-    // The inbound half: the entry above names a decision, and that decision's `show` finds it.
+    // The inbound half: a note names a decision, and that decision's `show` finds it.
     let (inbound, _, code) = sandbox.run(&["show", "design@minimal@mock-anchor"]);
     assert_eq!(code, 0, "{inbound}");
     assert!(inbound.contains("referenced at:"), "{inbound}");
-    assert!(inbound.contains("docs/tripwires.md:"), "{inbound}");
+    assert!(inbound.contains("notes/a.md:"), "{inbound}");
 
     // An entry nothing points at says so, rather than printing an empty list.
     let (alone, _, code) = sandbox.run(&["show", "issue@minimal@the-second-thing"]);
@@ -811,14 +829,12 @@ fn show_without_supplement_cuts_an_issue_at_its_supplement_and_names_what_it_omi
     // Two references, listed apart; and a supplement with no word and no reference.
     sandbox.write(
         "docs/open-issues/two-references.md",
-        "---\nkind: todo\n---\n# Two references\n\n## Summary\n\nS.\n\n## Details\n\n\
-         ### What\n\nW.\n\n### Why it matters\n\nM.\n\n### What would close it\n\nC.\n\n\
+        "---\nkind: task\n---\n# Two references\n\nC.\n\n\
          ## Supplement\n\n`design@minimal@mock-anchor` then `issue@minimal@the-mock-has-one-issue`.\n",
     );
     sandbox.write(
         "docs/open-issues/an-empty-supplement.md",
-        "---\nkind: todo\n---\n# An empty supplement\n\n## Summary\n\nS.\n\n## Details\n\n\
-         ### What\n\nW.\n\n### Why it matters\n\nM.\n\n### What would close it\n\nC.\n\n\
+        "---\nkind: task\n---\n# An empty supplement\n\nC.\n\n\
          ## Supplement\n",
     );
     let (two, stderr, code) = sandbox.run(&[
@@ -867,20 +883,20 @@ fn show_without_supplement_cuts_an_issue_at_its_supplement_and_names_what_it_omi
 /// the register arm of `show`.
 #[test]
 fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
-    let sandbox = Sandbox::new("show-register", "dirhome");
+    let sandbox = with_rules("show-register");
     sandbox.write(
-        "docs/rejected.md",
-        "# Rejected alternatives\n\nNone yet; the tripwires sit in `register@dirhome@tripwire`.\n\n\
-         Every component's sit in `register@*@tripwire`.\n",
+        "docs/notes.md",
+        "# Notes\n\nNone yet; the rules sit in `register@dirhome@rule`.\n\n\
+         Every component's sit in `register@*@rule`.\n",
     );
 
-    let (file, stderr, code) = sandbox.run(&["show", "register@dirhome@tripwire"]);
+    let (file, stderr, code) = sandbox.run(&["show", "register@dirhome@rule"]);
     assert_eq!(code, 0, "{stderr}");
-    assert!(file.contains("dirhome: docs/tripwires.md"), "{file}");
+    assert!(file.contains("dirhome: docs/rules.md"), "{file}");
     assert!(file.contains("Heading"), "{file}");
-    assert!(file.contains("docs/rejected.md:3"), "{file}");
+    assert!(file.contains("docs/notes.md:3"), "{file}");
     // A citation through `*` names this component's home too.
-    assert!(file.contains("docs/rejected.md:5"), "{file}");
+    assert!(file.contains("docs/notes.md:5"), "{file}");
     // One line per home of the anchor named, and under `*` one per component: never a
     // location's or a plan anchor's.
     assert!(!file.contains("plans:"), "{file}");
@@ -928,20 +944,17 @@ fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
 /// holds in one of its two shapes, as `anchors` and `check` read it, so a file at the path of a
 /// heading home's directory, and a directory at the path of its file, hold neither shape.
 /// Mutations checked, in `show` of `path@query@src/show.rs`: `.any(|l| l == p)` of `listed` made
-/// `.any(|l| l == p || l.starts_with(p))`, which prints `docs/tripwires.md` for the directory
+/// `.any(|l| l == p || l.starts_with(p))`, which prints `docs/rules.md` for the directory
 /// planted there; and `l.starts_with(p) && l != p` of `holds_dir` made `l.starts_with(p)`, which
-/// prints `docs/tripwires/` for the file planted there; each caught.
+/// prints `docs/rules/` for the file planted there; each caught.
 #[test]
 fn show_of_a_register_reference_takes_no_path_of_the_other_shape_for_the_home() {
-    let sandbox = Sandbox::new("show-register-other-shape", "dirhome");
-    std::fs::remove_file(sandbox.path("docs/tripwires.md")).expect("the tripwire home is there");
-    sandbox.write("docs/tripwires", "not the tripwire home\n");
-    sandbox.write(
-        "docs/tripwires.md/inside.txt",
-        "not the tripwire home either\n",
-    );
+    let sandbox = with_rules("show-register-other-shape");
+    std::fs::remove_file(sandbox.path("docs/rules.md")).expect("the home of rules is there");
+    sandbox.write("docs/rules", "not the home of rules\n");
+    sandbox.write("docs/rules.md/inside.txt", "not the home of rules either\n");
     sandbox.stage();
-    let (out, stderr, code) = sandbox.run(&["show", "register@dirhome@tripwire"]);
+    let (out, stderr, code) = sandbox.run(&["show", "register@dirhome@rule"]);
     assert_eq!(code, 0, "{out}{stderr}");
     assert!(
         out.contains("dirhome: (the tree holds neither shape)"),
@@ -2696,10 +2709,10 @@ fn a_working_directory_that_is_gone_is_exit_two_naming_it() {
 /// and a file at a heading register's directory path.
 #[test]
 fn anchors_takes_no_file_at_a_home_s_other_path_for_the_home() {
-    let sandbox = Sandbox::new("anchors-other-shape", "dirhome");
+    let sandbox = with_rules("anchors-other-shape");
     sandbox.write("docs/open-issues.md", "# Not the issue home\n");
     sandbox.write("docs/plans.md", "# Not the plans home\n");
-    sandbox.write("docs/tripwires", "not the tripwire home\n");
+    sandbox.write("docs/rules", "not the home of rules\n");
     sandbox.stage();
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
@@ -2715,7 +2728,7 @@ fn anchors_takes_no_file_at_a_home_s_other_path_for_the_home() {
     );
     assert!(
         out.lines()
-            .any(|l| l.split_whitespace().eq(["tripwire", "docs/tripwires.md"])),
+            .any(|l| l.split_whitespace().eq(["rule", "docs/rules.md"])),
         "{out}"
     );
 }
@@ -2749,6 +2762,7 @@ fn tripwires_filters_by_anchor_and_text_and_takes_a_reference_in_backticks() {
             ),
         ],
     );
+    sandbox.open_migration_window();
     let ids = |out: &str| -> Vec<String> {
         out.lines()
             .skip(1)
@@ -2791,31 +2805,31 @@ fn tripwires_filters_by_anchor_and_text_and_takes_a_reference_in_backticks() {
 /// `ExitCode::SUCCESS`; in `cited_at`, the `sort_by` of the sites removed, which lists the named
 /// citation before the one through `*` above it; and
 /// `sites.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));` made
-/// `sites.sort_by(|a, b| a.line.cmp(&b.line));`, which lists `docs/rejected.md:3` before
+/// `sites.sort_by(|a, b| a.line.cmp(&b.line));`, which lists `docs/notes.md:3` before
 /// `README.md:6`; each caught.
 #[test]
 fn show_takes_backticks_answers_no_anchor_with_one_and_orders_its_citations() {
-    let sandbox = Sandbox::new("show-forms", "dirhome");
+    let sandbox = with_rules("show-forms");
     sandbox.write(
-        "docs/rejected.md",
-        "# Rejected alternatives\n\nEvery component's tripwires sit in `register@*@tripwire`.\n\n\
-         This one's sit in `register@dirhome@tripwire`.\n",
+        "docs/notes.md",
+        "# Notes\n\nEvery component's rules sit in `register@*@rule`.\n\n\
+         This one's sit in `register@dirhome@rule`.\n",
     );
     // A later line in a file whose path sorts first: the order is by file before line.
     let readme = std::fs::read_to_string(sandbox.path("README.md")).expect("the README");
     assert_eq!(readme.lines().count(), 4, "{readme}");
     sandbox.write(
         "README.md",
-        &format!("{readme}\nIts tripwires sit in `register@dirhome@tripwire`.\n"),
+        &format!("{readme}\nIts rules sit in `register@dirhome@rule`.\n"),
     );
     sandbox.stage();
-    let (out, err, code) = sandbox.run(&["show", "`register@dirhome@tripwire`"]);
+    let (out, err, code) = sandbox.run(&["show", "`register@dirhome@rule`"]);
     assert_eq!(code, 0, "{out}{err}");
     let first = out.find("README.md:6").expect("the README's citation");
     let star = out
-        .find("docs/rejected.md:3")
+        .find("docs/notes.md:3")
         .expect("the citation through `*`");
-    let named = out.find("docs/rejected.md:5").expect("the named citation");
+    let named = out.find("docs/notes.md:5").expect("the named citation");
     assert!(first < star && star < named, "{out}");
 
     let (out, err, code) = sandbox.run(&["show", "path@no-such-anchor@README.md"]);

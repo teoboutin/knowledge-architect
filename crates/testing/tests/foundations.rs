@@ -497,6 +497,12 @@ fn a_rejected_entry_an_assumption_alone_cites_is_no_orphan() {
         &area("It holds, so `rejected@core-mock@other-way` lost."),
         &[("docs/design/choices.md", choices)],
     );
+    project.open_migration_window();
+    project.write(
+        "docs/rejected.md",
+        "# Rejected designs\n\n### Deciding the other way `##other-way`\n\n`live`. It lost.\n",
+    );
+    project.stage();
     run(&project, &["generate"], 0);
     run(&project, &["check"], 0);
 
@@ -606,11 +612,12 @@ fn goal_lookup_stops_at_the_next_group() {
 #[test]
 fn record_compatibility_belongs_to_the_selected_tree() {
     use support::fixtures::commit_all;
-    let project = Sandbox::new("migration", "core");
+    let project = Sandbox::with_old_records("migration");
     let manifest = "knowledge-architect.toml";
     let choices = "docs/design/choices.md";
     let old = std::fs::read_to_string(project.path(manifest)).unwrap();
     let strict = old.replace("legacy-records = true\n", "");
+    std::fs::remove_file(project.path("docs/open-issues/an-old-issue.md")).unwrap();
     let check = |args: &[&str], expected: i32| {
         let (out, err, code) = project.run(args);
         assert_eq!(code, expected, "{args:?}\n{out}{err}");
@@ -707,7 +714,7 @@ fn record_compatibility_belongs_to_the_selected_tree() {
 /// An explicit opt-in can keep its own old home after the root has retired it.
 #[test]
 fn partial_migration_keeps_location_definitions_and_diagnostics() {
-    let project = Sandbox::new("legacy-location", "core");
+    let project = Sandbox::with_old_records("legacy-location");
     let manifest = "knowledge-architect.toml";
     let text = std::fs::read_to_string(project.path(manifest)).unwrap();
     let declared = format!("{text}\n[locations.rules]\ndescription = \"Test rules records\"\npath = 'rules'\nregisters = ['tripwire']\n");
@@ -825,7 +832,7 @@ fn migration(project: &Sandbox, args: &[&str]) -> String {
 /// by the second alone; the other legacy home is reported by both.
 #[test]
 fn migration_reads_the_staged_or_the_working_tree() {
-    let project = Sandbox::new("migration-staged", "core");
+    let project = Sandbox::with_old_records("migration-staged");
     let home = "docs/tripwires.md";
     let text = std::fs::read_to_string(project.path(home)).unwrap();
     std::fs::remove_file(project.path(home)).unwrap();
@@ -845,7 +852,7 @@ fn migration_reads_the_staged_or_the_working_tree() {
 /// holds no entry.
 #[test]
 fn migration_reports_an_empty_location_opt_in() {
-    let project = Sandbox::new("migration-location", "core");
+    let project = Sandbox::with_old_records("migration-location");
     let manifest = "knowledge-architect.toml";
     let text = std::fs::read_to_string(project.path(manifest)).unwrap();
     project.write(
@@ -868,7 +875,7 @@ fn migration_reports_an_empty_location_opt_in() {
 /// the `file:line` of every use.
 #[test]
 fn migration_groups_old_instruction_references_by_target() {
-    let project = Sandbox::new("migration-references", "core");
+    let project = Sandbox::with_old_records("migration-references");
     project.write(
         "notes.md",
         "# Notes\n\nSee `skill@former-skill@part-one`.\nAnd `instructions@old-section`.\n",
@@ -892,7 +899,7 @@ fn migration_groups_old_instruction_references_by_target() {
 /// policy in `Anchors::of` of `path@model@src/entity.rs` asked of `manifest.handbook()` too; caught.
 #[test]
 fn migration_lists_instruction_references_before_the_handbook_is_adopted() {
-    let project = Sandbox::new("migration-before-adoption", "core");
+    let project = Sandbox::with_old_records("migration-before-adoption");
     to_the_old_layout(&project);
     project.write(
         ".claude/skills/knowledge-architect-plan/SKILL.md",
@@ -942,25 +949,21 @@ fn to_the_old_layout(project: &Sandbox) {
 /// current shape beside it is not.
 #[test]
 fn migration_reports_a_legacy_issue_and_not_a_new_one() {
-    let project = Sandbox::new("migration-issues", "core");
-    project.write(
-        "docs/open-issues/an-old-entry.md",
-        support::fixtures::STAGED_ENTRY,
-    );
+    let project = Sandbox::with_old_records("migration-issues");
     project.write(
         "docs/open-issues/a-new-entry.md",
         "---\nkind: task\n---\n# A new entry\n\nIt is current.\n",
     );
     project.stage();
     let out = migration(&project, &[]);
-    assert!(out.contains("an-old-entry"), "{out}");
+    assert!(out.contains("an-old-issue"), "{out}");
     assert!(!out.contains("a-new-entry"), "{out}");
 }
 
 /// An unreadable source can hide references. Preserve the rest of the report.
 #[test]
 fn migration_reports_incomplete_scans() {
-    let project = Sandbox::new("migration-gap", "core");
+    let project = Sandbox::with_old_records("migration-gap");
     std::fs::write(project.path("broken.md"), [0xff]).unwrap();
     project.stage();
     for args in [vec!["migration"], vec!["migration", "--staged"]] {
@@ -979,7 +982,7 @@ fn migration_reports_incomplete_scans() {
 /// disappears are both useful to an adopter, for different reasons.
 #[test]
 fn migration_distinguishes_citations_and_navigation() {
-    let project = Sandbox::new("migration-callers", "core");
+    let project = Sandbox::with_old_records("migration-callers");
     project.write(
         "README.md",
         "# Core\n\n[Alternatives](docs/rejected.md)\n\n`rejected@core-mock@other-way`\n",
@@ -1001,7 +1004,7 @@ fn migration_distinguishes_citations_and_navigation() {
 #[test]
 fn register_migration_leaves_unverified_and_archived_files_alone() {
     use support::fixtures::{index_lines, working_files};
-    let project = Sandbox::new("retire-listings", "core");
+    let project = Sandbox::with_old_records("retire-listings");
     let issues = "docs/open-issues/index.md";
     let plans = "docs/plans/index.md";
     let archive = "docs/plans/example/material/index.md";
@@ -1082,7 +1085,7 @@ fn empty_registers_survive_the_last_entry_and_accept_the_next_one() {
 /// preserves that version, whereas an unstaged edit may exist nowhere else.
 #[test]
 fn register_retirement_uses_git_ownership_instead_of_the_former_format() {
-    let project = Sandbox::new("register-status", "core");
+    let project = Sandbox::with_old_records("register-status");
     let issues = "docs/open-issues/index.md";
     let plans = "docs/plans/index.md";
     std::fs::remove_file(project.path(issues)).unwrap();
@@ -1410,7 +1413,7 @@ fn a_design_area_reports_each_unreadable_heading() {
 /// there is no converter to run.
 #[test]
 fn the_window_defers_only_the_internal_heading() {
-    let project = Sandbox::new("design-window", "core");
+    let project = Sandbox::with_old_records("design-window");
     let manifest = "knowledge-architect.toml";
     let choices = "docs/design/choices.md";
     let old = std::fs::read_to_string(project.path(manifest)).unwrap();
@@ -1419,7 +1422,11 @@ fn the_window_defers_only_the_internal_heading() {
     let bare = "# Choices\n\n## One decision `subject:one-decision`\n\nIt.\n\n\
                 ```\n### Shown only\n```\n";
     project.write(choices, bare);
-    for file in ["docs/tripwires.md", "docs/rejected.md"] {
+    for file in [
+        "docs/tripwires.md",
+        "docs/rejected.md",
+        "docs/open-issues/an-old-issue.md",
+    ] {
         std::fs::remove_file(project.path(file)).unwrap();
     }
     for file in ["docs/open-issues/index.md", "docs/plans/index.md"] {

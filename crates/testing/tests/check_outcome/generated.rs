@@ -1086,7 +1086,7 @@ fn a_component_carries_the_register_a_project_attaches_to_it() {
 #[test]
 fn a_register_at_its_carrier_s_path_claims_no_file_beside_it() {
     let manifest =
-        "[project]\nhandbook = \"v1\"\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
+        "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
         components = []\n\n\
         [locations.rules]\ndescription = \"Test rules records\"\npath = \"rules\"\nregisters = [\"rule\"]\n\n\
         [locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"note\"]\n\n\

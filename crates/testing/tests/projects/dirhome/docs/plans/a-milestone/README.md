@@ -5,8 +5,7 @@ step](b-step/README.md), cited `item@a-milestone@b-step`, and its landed
 step [in the archive](material/harvested/a-landed-step/README.md). Its discussion is
 [the deliberation](deliberation.md), its search [the generated lines](material/search/discussion-1.txt) and
 its source [the transcript](material/transcripts/1.txt). A spec beside it is `plan@plans@a-spec`, and the plans directory's own
-head is `path@plans@README.md`, its register `register@plans@plan` and that home's
-listing `path@plans@index.md`.
+head is `path@plans@README.md` and its register `register@plans@plan`.
 
 ## Status and audience
 

@@ -481,7 +481,7 @@ fn configured_copy(
 /// Mutation checked: in `admitted`, `if listed == text {` made `if true {`; caught.
 #[test]
 fn check_fix_refuses_a_write_of_bytes_no_generator_computed() {
-    let index = "docs/open-issues/index.md";
+    let index = "docs/principles.md";
     let (scratch, manifest, mut extensions) = configured_copy(
         "fix-foreign-bytes",
         Box::new(MisFixing {
@@ -492,7 +492,7 @@ fn check_fix_refuses_a_write_of_bytes_no_generator_computed() {
             message_finding: false,
         }),
     );
-    let before = std::fs::read_to_string(scratch.path().join(index)).expect("the index");
+    let before = std::fs::read_to_string(scratch.path().join(index)).expect("the reading copy");
     let outcome =
         commands::check(&manifest, CheckMode::Fix, &[], &mut extensions).expect("the fix runs");
     assert_eq!(outcome.fixed, []);
@@ -502,7 +502,7 @@ fn check_fix_refuses_a_write_of_bytes_no_generator_computed() {
         outcome.end
     );
     assert_eq!(
-        std::fs::read_to_string(scratch.path().join(index)).expect("the index"),
+        std::fs::read_to_string(scratch.path().join(index)).expect("the reading copy"),
         before
     );
 }
