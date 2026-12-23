@@ -69,8 +69,8 @@ mod foundations;
 /// Source and output ownership for projects that adopt the handbook.
 pub mod handbook {
     pub use crate::edition::{
-        classify, from_documents, navigation, published, shadows_published, Files, Kind, OUTPUT,
-        SOURCE,
+        classify, from_documents, navigation, published, shadows_published, Files, Kind,
+        DEFINITIONS, OUTPUT, SOURCE,
     };
 }
 mod index;

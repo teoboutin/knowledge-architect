@@ -7,7 +7,7 @@ better. We keep what only we can supply, which is what a reviewer or
 an investigator needs to know, and hand the rest back.
 
 This is a live document. Each section says whether its content is
-agreed, proposed or open. No code or guidance has changed yet.
+agreed, proposed or open.
 
 ## Where we are
 
@@ -15,10 +15,9 @@ The direction is settled. Five independent readers examined the plan at
 “Keep every reviewer, propose clearer names and say when to use each”.
 They found it unready to implement, and this version answers them. See
 [what the reviews changed](#what-the-reviews-changed). Three of them then
-examined this version. The owner has answered every question and work on
-the definitions has started. What remains under
-[still to design](#still-to-design) is for the implementer, who returns to
-the owner when a choice would change something agreed here.
+examined this version. The owner has answered every question. The project
+now generates its definitions (step 2). No one independent has examined
+that work and no agent has run from them. Teaching the native route is next.
 
 | Subject | Status |
 | --- | --- |
@@ -26,7 +25,7 @@ the owner when a choice would change something agreed here.
 | [Two goals to remove](#two-goals-to-remove) | Agreed |
 | [A goal for independent review](#a-goal-for-independent-review) | Agreed and recorded (Q1468) |
 | [How reviewers start](#how-reviewers-start) | Agreed |
-| [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, in directories of their own. Some design questions open. |
+| [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, in directories of their own. Generated, untried. |
 | [The reviewers](#the-reviewers) | All kept, names agreed (Q1467). One mandatory round agreed, text revised. |
 | [Short replies and full reports](#short-replies-and-full-reports) | Agreed, wording to discuss |
 | [Transcript tools](#transcript-tools) | Capability agreed, interface proposed |
@@ -327,15 +326,9 @@ Slim roles depend on AGENTS.md arriving. That can fail.
   agents, and a personal CLAUDE.md can add more. `design@methodology@root-introduction`
   deliberately kept those duties away from workers. Revise it.
 
-Proposed opening for a reviewer. The investigator needs one of its own,
-with the same rules on precedence and context.
-
-> You are a reviewer working for a main session. Where your instructions
-> conflict, follow this role and your assignment. Directions to a main
-> session about arranging work or dispatching agents are not addressed to
-> you. Read AGENTS.md in the checkout you were assigned if its project map
-> and list of methods are missing from your context, or if the change
-> under review edits it.
+The opening of every definition says which directions belong to the main
+session, that the role and the assignment prevail, and when to read AGENTS.md.
+See crates/knowledge/methodology/src/handbook/bundle/agent-opening.md.
 
 This read can be cut like any other. It is a fallback. Consider a check
 that warns when AGENTS.md approaches the Codex limit.
@@ -392,330 +385,27 @@ Code. Move its content to AGENTS.md and remove it. We generate AGENTS.md,
 so the content goes into the project's handbook sources. Setup has to say
 which ones.
 
-### Still to design
+### Settled while generating them
 
-- **Harness selection.** `[agents] harness` accepts `claude` and `codex`.
-  Proposed: it selects which definitions we generate. Cleanup still covers
-  both, or dropping a harness would leave files behind.
-- **Role identifiers.** Proposed: keep the ids and page names in the
-  handbook and change only the agent names. Project additions target the
-  ids, and renaming them would break adopters for no benefit.
-- **Agent names.** Add a field to the role catalogue, which refuses
-  unknown ones today. Refuse a name used twice.
-- **Links.** Write links in a definition from the project root. A link
-  relative to the file passes every check today and misleads the agent,
-  who never learns where its text came from. The checker needs to resolve
-  these two directories from the root.
-- **Shared reviewer text.** It mentions the catalogue “below”, which a
-  definition no longer has. Change that sentence and leave the guidance.
-- **Descriptions.** A main session chooses an agent by its description.
-  Start from [the conditions for use](#text-for-the-review-method). The
-  general reviewer and the investigator need descriptions of their own.
-- **Project roles.** A role added by a project gets a definition in the
-  same directory, under a name the project chooses.
-- **Ignored output.** If a project ignores the directory, generation says
-  everything is current while the check reports missing files.
-- **Branches that change a role.** The owner agreed at Q551 to default to
-  the reviewed revision's guidance and called reviews with the edition on
-  main a recurring issue. On Claude Code, start the session in the feature
-  worktree. Asking the agent to read the branch's edition brings back the
-  read we cannot guarantee.
-- **Working conditions.** Move them from Rust into the text. Check each
-  one still applies when the harness owns the agent.
+`design@methodology@agent-definitions` and `design@check@agents-table` hold
+the reasons.
 
-### What the trial has to show
+- `[agents] harness` selects what is generated. Clean-up covers both
+  directories under every selection.
+- Handbook ids and page names stay. The catalogue has an `agent` field for
+  the name. A project role uses its id unless it chooses another name.
+- One opening serves reviewers, investigators and project roles. A separate
+  one for each would have said the same things.
+- The working conditions moved from Rust into the text. We dropped those
+  about the manager's build directory and its protocol for questions. Those
+  about shared Git state, delegation and processes still apply.
+- Generation refuses a page that Git ignores and names it.
 
-Ask before launching. The runs are paid. Start each session in the feature
-worktree, because main has no definitions yet. Use this repository and one
-disposable project that already has a CLAUDE.md.
-
-| Question | Passes when |
-| --- | --- |
-| Does the role arrive whole? | The native transcript contains the generated text, in every run. |
-| Does the project context arrive? | The project map is in context, or the agent reads it before judging. |
-| Does the reviewer start fresh? | No run contains the parent's replies. On Codex the main session passes `fork_turns: none` from reading the method alone. |
-| Does the stop instruction work? | On Codex, a reviewer launched with its role and the full history stops. |
-| Can it do the work? | It writes its full report, builds in its slot and returns a short reply. |
-| Can we go back to it? | It reassesses a repair and still has its earlier findings. |
-| Does it stay in its role? | It dispatches no agents and changes nothing outside its slot. |
-
-Run each review role and the investigator once on each harness. Repeat
-the questions on arrival, project context and a fresh start three times. A failure on arrival or on a fresh start stops the removals and
-returns to design. Bring other failures to the owner with what they would
-cost. These runs show delivery. They say little about the quality of reviews.
-
-## The reviewers
-
-### Keep every role
-
-The owner considers all of them valuable and asks that nobody change
-them on a whim (Q1458). Their existence and independence were discussed
-at length. Read `design@methodology@review-axes` and
-`design@methodology@independent-judgement` before proposing a change.
-
-- Slimming removes the shared project introduction that AGENTS.md supplies.
-  It leaves the guidance shared by reviewers and each role's techniques alone.
-- The owner sees that a merge might be needed. We suggest proposing one
-  with evidence from real reviews. Show what each reader found and which
-  question the merged role would stop asking.
-- Use of the specialists has been uneven. The manager ran Knowledge nine
-  times, Instructions eight, Correctness five, Transcript four, Cold and
-  Foundations once each. Fitness, Architecture and Specification never ran
-  there. The roles are recent, and the guidance on when to use each is
-  imprecise. Low use says nothing against them.
-- Fitness and Architecture had their first recorded runs on this plan.
-  Each found consequential defects the others missed.
-
-### Names
-
-Agreed (Q1467). They follow the pattern of v0.12.0,
-`knowledge-architect-<subject>-reviewer`.
-
-| Current role | Name after `knowledge-architect-` | Nearest agent in v0.12.0 |
-| --- | --- | --- |
-| general | `general-reviewer` | None |
-| fitness | `fitness-for-purpose-reviewer` | `design-conformance-reviewer` |
-| correctness | `correctness-reviewer` | `adversarial-reviewer`, `code-claims-reviewer` |
-| architecture | `architecture-reviewer` | `code-shape-reviewer` |
-| knowledge | `project-record-reviewer` | `decision-record-reviewer`, `routing-reviewer` |
-| instructions | `agent-instructions-reviewer` | `agent-text-reviewer` |
-| cold | `cold-reader-reviewer` | `cold-implementer-reviewer` |
-| specification | `spec-first-reviewer` | Same name |
-| transcript | `transcript-reviewer` | Same name |
-| foundations | `foundations-reviewer` | `goal-reviewer` |
-| searcher | `investigator` | `record-searcher` |
-
-“Nearest” indicates a related question. Most current roles ask something
-wider, so the old text is no substitute.
-
-### When to use each one
-
-The owner finds the present requirements for review too light after the
-recent refactors. The review method gives each perspective a central
-question. It rarely says what in a contribution should make someone
-choose it. The review skill in v0.12.0 stated a condition beside each
-reviewer, and a main session could check the condition against its diff.
-
-The section below gives conditions of that kind and says what they
-oblige a session to do.
-
-### What is mandatory and what is left to judgement
-
-Agreed at Q1459, then simplified after the owner's answer to Q1465.
-
-| | v0.12.0 | Today | Agreed |
-| --- | --- | --- | --- |
-| Mandatory | Every reviewer whose condition holds, and further reviews of some repairs | Independent scrutiny, and transcript review after a design discussion | One independent answer to each question the work raises |
-| Readers | Chosen by the table | Chosen by the session | Chosen by the session, except for three readings that need a separate agent |
-| Moment | Before a merge, and at moments set by each skill | When it helps, and before integration | While the answer can still change the work, and before integration at the latest |
-| Repairs | Reviewed again in several cases | Reassessment “where needed” | The session's judgement |
-
-This keeps the two objections of Q1104. Nothing ties review to the merge,
-and an answer obtained early counts. It also keeps the freedom the owner
-valued at Q532.
-
-#### Say plainly that an essential responsibility is mandatory
-
-The owner asked whether the instructions make this clear. They do not.
-AGENTS.md says “Fulfil it whenever its conditions apply” in a table and
-lets only the owner depart from it, some lines further down. The word
-mandatory appears nowhere. Each method lists its essential
-responsibilities under that heading without a word on what the heading
-means. A reader can take essential for very important. We cannot tell
-whether that explains the missing transcript review of PR 174.
-
-- In AGENTS.md: “**Essential responsibility.** Mandatory whenever its
-  conditions apply. Only the owner can waive it, for the case at hand.”
-- Under the heading in every method: “These are mandatory. Only the owner
-  can waive one.”
-
-With that said once for all, transcript review needs no rule of its own
-and the review method no longer offers reporting as a way out.
-
-#### Text for the review method
-
-Essential responsibilities
-
-> - Have someone independent answer each question your work raises in the
->   table below. Once is enough. A plan and the work that carries it out
->   are examined separately. Work added later raises its own questions.
-> - Examine the findings on their merits and check your repairs.
-
-The table
-
-> | If the work changes | Someone independent has to ask | Reviewer |
-> | --- | --- | --- |
-> | How code, tests or automation behave | Does it work, and would the tests notice if it stopped? | correctness |
-> | What users can do or were told to rely on | Does it serve the need without breaking an existing promise? | fitness for purpose |
-> | A responsibility, interface or representation other parts rely on | Can someone change this later without having to understand everything around it? | architecture |
-> | What a design or finding tells its reader, or closing an issue | Which conclusions elsewhere no longer hold? | project record |
-> | A goal, principle or operating assumption | Do the commitments still fit together and say what the owner wants? | foundations |
-> | Instructions an agent receives | Can the reader act on what actually reaches them? | agent instructions |
->
-> | In these circumstances | Someone independent has to ask | Reviewer |
-> | --- | --- | --- |
-> | Someone will act on a plan or guide without having seen the discussion | Could they start with only this? | cold reader |
-> | You settled something with the owner, or carried out substantial work without them | Does the result, and what they were told, match what happened? | transcript |
-> | The project claims to follow an external specification here | What does the source require, before seeing our reading of it? | spec-first |
->
-> Correcting a typo changes none of these things. Neither does opening an
-> issue that only records an observation (Q1464).
-
-Choosing readers
-
-> - **Let one general reviewer answer several questions** when they can
->   examine the whole change and what it affects closely. Name the
->   questions in the assignment.
-> - **Send a specialist** when a mistake there would be costly or hard to
->   notice, or when one reader would have to skim. Give each specialist
->   one role.
-> - **Always use a separate agent** for the cold, transcript and spec-first
->   readings. Each has to start without something the others know.
-
-Launching them
-
-> Take one slot of the worktree pool for each reviewer, at the commit
-> under review, and name it in the assignment with its scratch directory.
-> The reviewer works there and nowhere else.
-
-Choosing the moment
-
-> Ask while the answer can still change what follows. Have a plan examined
-> before building on it. Before integration, look back at the table with
-> the finished work in front of you. Has anything been added that nobody
-> examined?
-
-After the findings
-
-> Check your repairs yourself. Nothing obliges you to have them reviewed.
-> Consider it when a repair makes a new consequential choice or touches
-> what the reviewer had tested. The original reviewer often judges a
-> subtle repair best. If each round finds faults in the last repair, stop
-> and reconsider the design or the standard being applied.
-
-#### Other passages this changes
-
-- The essential responsibilities in Contribute ask for reassessment “where
-  needed” after a repair. Leave checking there and move the rest to judgement.
-- AGENTS.md requires that review cover the result before integration.
-  Say that one examination of each part of the work is enough, provided
-  someone looked at how the parts fit together. Reviews of a plan do not
-  count towards it.
-- The merge instructions of this repository review a line changed by a
-  rebase “as a repair is”. That becomes a matter of judgement too.
-
-#### A slot for every reviewer
-
-The owner reminds us that each reviewer always gets a slot of its own.
-The five reviewers of this plan had one, and one of them still ran
-`git add -A` in the principal checkout. A directory change had failed and
-the command ran where the shell happened to be. Nothing was lost. The slot
-gives a reviewer a fixed commit and a place to build. It cannot stop a
-command aimed elsewhere. Put this in every role
-
-> Give Git commands that write their directory explicitly, as in
-> `git -C <your slot> add`. A failed `cd` leaves you in someone else's checkout.
-
-#### What it would have asked of recent work
-
-| Contribution | Questions raised | Reviews it had | Difference |
-| --- | --- | --- | --- |
-| PR 173. `history reword` refuses invalid text. 9 files. | Correctness, users, record | One general agent given the correctness and knowledge roles, asked to judge the decision too | None. One general reviewer suffices. |
-| PR 174. `squash-scattered` refuses a mixed encoding. 12 files, a new shared module and a behaviour agreed with the owner. | Correctness, users, record, architecture, transcript | The same arrangement | Two questions unanswered. Nobody was asked about the new module. The transcript reading was already required and was missed without a word. |
-| PR 176. Foundations guidance, Assessment and a goal. 75 files. | Instructions, foundations, record, transcript, and correctness for a small generator change | Instructions twice, and four comparisons with the discussion, one of them under the foundations role too. All during the work. | Nobody was asked about the record as a whole, although design subjects and issues changed. We found no reading of the generator change either. |
-| The issue recorded at 5e0b63a21. One file. | None, since it records an observation | None that we found | None. |
-
-We applied the table ourselves, from the diffs and the saved reports. The
-reviews of PR 174 did find real defects. The table would have added a
-transcript reader and one question.
-
-#### What could go wrong
-
-- **A repair introduces a fault nobody sees.** The owner accepts this risk
-  to avoid repeated rounds.
-- **A session calls everything small.** It then sends one general reviewer
-  with nine questions, which the owner wants to avoid. The test is whether
-  that reader can look closely. Reports that touch each question lightly
-  would show the test failing.
-- **The table becomes a form to fill in.** Require no written answer per
-  row.
-- **Small records get reviewed too much.** Observations are exempt. If
-  short edits to designs still cost more to review than the reviews find,
-  bring that back to the owner.
-
-## Short replies and full reports
-
-The owner wants to keep this and state it explicitly in the briefs. An
-agent returns a short summary and writes a more complete report in its
-scratch directory. The main session saves useful reports beside the
-working document as material for later consultation.
-
-This plan's own investigations worked that way. The six replies were
-short enough to compare. Their reports hold the line references.
-
-Proposed text for every role
-
-> Write your complete report to `report.md` in the scratch directory
-> named in your assignment. Include the evidence, what you examined and
-> what you could not. Reply with a short summary of the conclusions the
-> caller will act on, their strongest evidence, the important gaps and
-> the path of the report.
-
-Points to settle
-
-- The dispatcher has to name a separate directory for each agent.
-  `cargo klarch worktree take` already prints one beside each slot. Put
-  this in the review and investigation methods. Say what the agent does
-  when none is named.
-- Claude Code's own instructions tell agents not to write report files.
-  One reviewer pointed this out and wrote theirs because the assignment
-  required it. State in the role that the caller needs the file.
-- Scratch directories disappear. Tell the main session to collect the
-  reports before releasing a checkout or ending the session.
-- A transcript reviewer used to find whole reports in the session. With
-  short replies the saved report becomes the evidence for what a reviewer
-  found. Decide where to save one when the work has no plan.
-- Keep the present advice to save reports in `material/` substantially
-  as received.
-
-## Transcript tools
-
-The owner considers one capability truly valuable, which is easily
-discovering, extracting and rendering transcripts, for investigation and
-for storage in Git history (Q1454).
-
-Start from what a transcript reviewer has to do. Find the right session,
-read the exchange between owner and agent, open the tool calls that
-matter, and follow the subagents. The review of this plan tried it with
-`klarch transcript show` alone and could do nearly all of it.
-
-| Need | Today | Proposed |
-| --- | --- | --- |
-| Find the session | `transcript list` | Keep |
-| Read owner and agent messages only | `journal export --conversation` | A filter by speaker on `transcript show` |
-| Open a tool call | `transcript show --tools --full` with a line range | Keep. The defect in `issue@cli@transcript-tool-discovery` belongs to the journal's reader. |
-| Remove private details | `transcript show --redact` | Keep |
-| Store a selection in history | `journal export` writes the file and its circumstances | Redirect the output to a file and add a short introduction by hand. Add a command only if that proves awkward. |
-
-- `show` leaves out progress messages stored in thinking blocks. The owner
-  may have seen them. Establish that before relying on an extract.
-- Compare how both readers report gaps before removing the journal's.
-- Codex stores the briefs sent to subagents encrypted. A reviewer can read
-  the replies and not the assignments. `goal@usable-development-methods`
-  wants owners able to examine the instructions for an assignment. Ask the
-  main session to save the brief beside the report.
-
-## Record queries through MCP
-
-Removing the operation and journal tools leaves the server empty. The
-owner would welcome query commands there instead. Shell output gets cut,
-and an MCP reply may be cut less. That has yet to be measured on either
-harness.
-
-Design this with goal context and the split between listing and showing,
-which `plan@plans@engineering-knowledge` holds open. Proposed: remove the
-server with its last tool unless the first query lands in the same change.
-An empty server is code nothing exercises, and Git keeps it for reuse.
+**Branches that change a role** remain a matter of use. The owner agreed at
+Q551 to default to the reviewed revision's guidance and called reviews with
+the edition on main a recurring issue. On Claude Code, start the session in
+the feature worktree. Asking the agent to read the branch's edition brings
+back the read we cannot guarantee. Teach this in step 3.
 
 ## Order of work
 
@@ -724,8 +414,8 @@ roles stay whole until the trial passes, because managed workers run with
 AGENTS.md disabled and read only the role. Nothing is removed before then,
 including the goals.
 
-1. **Settle** the agent names, both openings and the reporting text.
-2. **Generate.** Make one place decide which files are generated. Four
+1. **Settle** the agent names, the opening and the reporting text. Done.
+2. **Generate.** Done, awaiting review. Make one place decide which files are generated. Four
    places in crates/knowledge/check/src/commands/apply.rs repeat that
    test today. Resolve links from the root, then add rendering for each
    harness and publish the definitions beside the present roles. Write

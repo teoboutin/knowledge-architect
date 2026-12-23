@@ -758,7 +758,31 @@ fn check_destinations(
             ));
         }
     }
-    Ok(())
+    refuse_ignored(manifest, generated)
+}
+
+/// The check reads the files Git lists. It would call an ignored page missing
+/// and send the reader to `generate`, which would find it current on disk.
+/// Ignoring all of `.claude/` is common enough to meet this.
+fn refuse_ignored(
+    manifest: &Manifest,
+    generated: &[(PathBuf, String)],
+) -> Result<(), (String, &'static str)> {
+    const REPAIR: &str = "change the ignore rule so that Git sees the file, and run again";
+    let owned: Vec<String> = generated
+        .iter()
+        .filter(|(rel, _)| apply::owned(manifest, rel))
+        .map(|(rel, _)| crate::git::ignore_query(rel, false))
+        .collect();
+    let ignored = crate::git::ignored(manifest.root(), &owned)
+        .map_err(|e| (e.to_string(), "repair what Git reports, and run again"))?;
+    match owned.iter().find(|path| ignored.contains(*path)) {
+        Some(path) => Err((
+            format!("{path}: Git ignores this generated file, so no check can read it."),
+            REPAIR,
+        )),
+        None => Ok(()),
+    }
 }
 
 /// The files of `findings` that git does not track, the manifest left out, for a [`Judgement`].

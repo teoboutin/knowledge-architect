@@ -270,6 +270,7 @@ fn old_and_new() {
     for dir in ["handbook", "handbook-src"] {
         fs::remove_dir_all(root.join(".knowledge-architect").join(dir)).unwrap();
     }
+    fs::remove_dir_all(root.join(".claude/agents")).unwrap();
     fs::write(root.join("AGENTS.md"), "# Existing project instructions\n").unwrap();
     fs::write(root.join("CLAUDE.md"), format!("@{PRIMER}\n")).unwrap();
     fs::write(
@@ -342,14 +343,29 @@ fn shared_checks() {
     let path = root.join("knowledge-architect.toml");
     let base = fs::read_to_string(&path).unwrap();
     run(root, &["check"], 0);
-    for workers in [
-        r#"["claude"]"#,
-        r#"["codex"]"#,
-        r#"["claude","codex"]"#,
-        "[]",
+    // The selection decides which definitions exist. Dropping a harness
+    // removes ours and leaves the project's own agents alone.
+    let ours = [
+        root.join(".claude/agents/knowledge-architect"),
+        root.join(".codex/agents/knowledge-architect"),
+    ];
+    let own = root.join(".claude/agents/knowledge-architect-mine.md");
+    fs::write(&own, "Preserve my work.\n").unwrap();
+    for (workers, expected) in [
+        (r#"["codex"]"#, [false, true]),
+        (r#"["claude","codex"]"#, [true, true]),
+        ("[]", [false, false]),
+        (r#"["claude"]"#, [true, false]),
     ] {
         fs::write(&path, format!("{base}\n[agents]\nharness = {workers}\n")).unwrap();
+        run(root, &["check"], 1);
+        run(root, &["generate"], 0);
         run(root, &["check"], 0);
+        let present = ours
+            .each_ref()
+            .map(|dir| fs::read_dir(dir).is_ok_and(|mut files| files.next().is_some()));
+        assert_eq!(present, expected, "{workers}");
+        assert_eq!(fs::read_to_string(&own).unwrap(), "Preserve my work.\n");
     }
     fs::write(
         &path,
@@ -360,6 +376,12 @@ fn shared_checks() {
     fs::write(&path, base).unwrap();
     let ignore = root.join(".gitignore");
     let mut rules = fs::read_to_string(&ignore).unwrap();
+    // The check cannot see ignored pages. Generation has to name the rule's
+    // effect, since the files it wrote earlier still look current on disk.
+    fs::write(&ignore, format!("{rules}.claude/\n")).unwrap();
+    assert!(run(root, &["check"], 1).contains("missing"));
+    let refusal = run(root, &["generate"], 2);
+    assert!(refusal.contains("Git ignores"), "{refusal}");
     rules.push_str("/.knowledge-architect/\n");
     fs::write(ignore, rules).unwrap();
     assert!(run(root, &["check"], 1).contains("overly broad"));

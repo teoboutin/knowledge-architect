@@ -79,7 +79,7 @@ fn comparison_examples_use_one_shell_argument_and_leave_fences_literal() {
         (Some("upstream/trunk"), "upstream/trunk"),
         (Some("team's/$topic"), "'team'\\''s/$topic'"),
     ] {
-        let pages = assemble(&shared, &project(), "cargo k", base, "", "").unwrap();
+        let pages = assemble(&shared, &project(), "cargo k", base, "", "", &[]).unwrap();
         let plan = &pages[&PathBuf::from(format!("{ROOT}/methods/plan.md"))];
         assert!(
             plan.contains(&format!("cargo k run --base {expected}\n")),
@@ -93,7 +93,7 @@ fn comparison_examples_use_one_shell_argument_and_leave_fences_literal() {
 fn one_edition_from_independent_sources() {
     let mut shared = bundle();
     let mut local = project();
-    let edition = assemble(&shared, &local, "cargo k", None, "sample  .\n", "").unwrap();
+    let edition = assemble(&shared, &local, "cargo k", None, "sample  .\n", "", &[]).unwrap();
     let read = |path: &str| edition[&PathBuf::from(path)].as_str();
     assert_eq!(edition.len(), 6);
     let entry = read("AGENTS.md");
@@ -121,7 +121,7 @@ fn one_edition_from_independent_sources() {
     );
     local.insert(INTRO.into(), "".into());
     assert_eq!(
-        assemble(&shared, &local, "cargo k", None, "sample  .\n", "").unwrap(),
+        assemble(&shared, &local, "cargo k", None, "sample  .\n", "", &[]).unwrap(),
         edition
     );
 }
@@ -130,7 +130,7 @@ fn one_edition_from_independent_sources() {
 fn the_project_introduces_itself_before_shared_guidance() {
     let mut local = project();
     local.insert(INTRO.into(), "Local purpose".into());
-    let edition = assemble(&bundle(), &local, "k", None, "sample  .\n", "").unwrap();
+    let edition = assemble(&bundle(), &local, "k", None, "sample  .\n", "", &[]).unwrap();
     let entry = &edition[&PathBuf::from("AGENTS.md")];
     assert!(entry.starts_with("Local purpose\n\nStart here."), "{entry}");
 }
@@ -140,7 +140,7 @@ fn examples_survive_expansion() {
     let mut local = project();
     let example = "~~~\n%% literal\n{{fragment:missing}}\n[units](handbook:missing.md)\n~~~";
     local.insert("units.md".into(), example.into());
-    let edition = assemble(&bundle(), &local, "k", None, "sample  .\n", "").unwrap();
+    let edition = assemble(&bundle(), &local, "k", None, "sample  .\n", "", &[]).unwrap();
     assert_eq!(
         edition[&PathBuf::from(format!("{ROOT}/references/project/units.md"))].trim(),
         example
@@ -172,7 +172,7 @@ source = "oracle.md"
         "units.md".into(),
         "See [oracle](handbook:references/testing/oracles.md).".into(),
     );
-    let edition = assemble(&shared, &local, "cargo k", None, "", "").unwrap();
+    let edition = assemble(&shared, &local, "cargo k", None, "", "", &[]).unwrap();
     let page = |path: &str| edition[&PathBuf::from(format!("{ROOT}/{path}.md"))].as_str();
     assert!(page("references/project/physics/si/units")
         .contains("(../../../../references/testing/oracles.md)"));
@@ -184,7 +184,7 @@ source = "oracle.md"
         let mut bad = shared.clone();
         bad.insert(CONFIG.into(), shared[CONFIG].replace("testing/oracles", id));
         assert!(
-            assemble(&bad, &project(), "cargo k", None, "", "").is_err(),
+            assemble(&bad, &project(), "cargo k", None, "", "", &[]).is_err(),
             "{id}"
         );
     }
@@ -201,7 +201,7 @@ fn invalid_inputs_never_yield_a_partial_edition() {
     ] {
         let mut local = project();
         local.insert(path.into(), bad.into());
-        let err = assemble(&bundle(), &local, "k", None, "sample  .\n", "").unwrap_err();
+        let err = assemble(&bundle(), &local, "k", None, "sample  .\n", "", &[]).unwrap_err();
         assert!(err.contains(reason), "{err}");
     }
     for (old, new) in [
@@ -211,7 +211,7 @@ fn invalid_inputs_never_yield_a_partial_edition() {
     ] {
         let mut local = project();
         local.insert(CONFIG.into(), local[CONFIG].replace(old, new));
-        assert!(assemble(&bundle(), &local, "k", None, "sample  .\n", "").is_err());
+        assert!(assemble(&bundle(), &local, "k", None, "sample  .\n", "", &[]).is_err());
     }
 }
 
@@ -231,7 +231,7 @@ fn only_explicit_procedures_cross_fragment_scopes() {
     let mut local = project();
     let plan = PathBuf::from(format!("{ROOT}/methods/plan.md"));
     let render = |sources: &Sources| {
-        assemble(&shared, sources, "k", None, "", "").map(|pages| pages[&plan].clone())
+        assemble(&shared, sources, "k", None, "", "", &[]).map(|pages| pages[&plan].clone())
     };
     assert!(render(&local).unwrap().contains("Local merge"));
     local
@@ -290,6 +290,7 @@ source = "observer.md"
         None,
         "sample  .\n",
         "Local discovery\n",
+        &[],
     )
     .unwrap();
     for (path, prefix, main) in [
@@ -319,5 +320,112 @@ source = "observer.md"
         for direction in ["Main only.", "Prepare a worktree."] {
             assert_eq!(page.contains(direction), main, "{path}");
         }
+    }
+}
+
+fn defining_bundle() -> Sources {
+    let mut shared = bundle();
+    let config = shared.get_mut(CONFIG).unwrap();
+    *config = config.replace(
+        "id = \"reader\"\n",
+        "id = \"reader\"\nagent = \"record-reader\"\n",
+    );
+    config.push_str("[definition]\nopening = \"open.md\"\nconditions = \"close.md\"\n");
+    shared.insert(
+        "open.md".into(),
+        "%% private\nYou have an assignment.".into(),
+    );
+    shared.insert("close.md".into(), "Leave a report.".into());
+    shared
+}
+
+/// The role crosses two formats that quote differently. Read each file
+/// back as its harness would, with text that punctuation could break.
+#[test]
+fn each_harness_receives_the_whole_role_with_links_from_the_root() {
+    let mut local = project();
+    local.get_mut(CONFIG).unwrap().push_str(
+        r#"
+[[role]]
+id = "observer"
+description = 'Use when "raw": a \ reading # differs'
+source = "observer.md"
+"#,
+    );
+    local.insert(
+        "observer.md".into(),
+        "Try '\"\"\"' and '\'\'\'' on C:\\data.".into(),
+    );
+    let all = [Harness::Claude, Harness::Codex];
+    let edition = assemble(&defining_bundle(), &local, "k", None, "the map\n", "", &all).unwrap();
+    for (name, description, body) in [
+        (
+            "knowledge-architect-record-reader",
+            "Investigate the record",
+            format!("[units]({ROOT}/references/project/units.md)"),
+        ),
+        (
+            "observer",
+            r#"Use when "raw": a \ reading # differs"#,
+            "Try '\"\"\"' and '\'\'\'' on C:\\data.".into(),
+        ),
+    ] {
+        let markdown = &edition[&Harness::Claude.path(name)];
+        let (header, prompt) = markdown
+            .strip_prefix("---\n")
+            .and_then(|rest| rest.split_once("\n---\n\n"))
+            .unwrap();
+        let (first, second) = header.split_once('\n').unwrap();
+        assert_eq!(first, format!("name: {name}"));
+        let quoted = second.strip_prefix("description: ").unwrap();
+        assert_eq!(serde_json::from_str::<String>(quoted).unwrap(), description);
+
+        let table: toml::Table = edition[&Harness::Codex.path(name)].parse().unwrap();
+        assert_eq!(table["name"].as_str(), Some(name));
+        assert_eq!(table["description"].as_str(), Some(description));
+        assert_eq!(table["developer_instructions"].as_str(), Some(prompt));
+
+        assert!(prompt.starts_with("You have an assignment.\n"), "{prompt}");
+        assert!(prompt.contains(&body), "{prompt}");
+        assert!(prompt.ends_with("Leave a report.\n"), "{prompt}");
+        assert!(!prompt.contains("the map"), "AGENTS.md carries the map");
+    }
+    let none = assemble(&defining_bundle(), &local, "k", None, "the map\n", "", &[]).unwrap();
+    assert_eq!(edition.len(), none.len() + 4);
+    assert!(none.iter().all(|(path, text)| edition[path] == *text));
+}
+
+/// Claude Code loads one of two agents with the same name and says nothing
+/// about the other.
+#[test]
+fn a_name_reaches_one_agent_only() {
+    let role = |id: &str, agent: &str| {
+        format!("\n[[role]]\nid = \"{id}\"\nagent = \"{agent}\"\ndescription = \"Read\"\nsource = \"more.md\"\n")
+    };
+    for (added, reason) in [
+        (role("one", "same") + &role("two", "same"), "two roles"),
+        (role("one", "knowledge-architect-record-reader"), "reserved"),
+        (
+            role("one", "fine").replace("[[role]]", "[[reference]]"),
+            "only a role",
+        ),
+        (
+            "\n[definition]\nopening = \"more.md\"\nconditions = \"more.md\"\n".into(),
+            "only the bundle",
+        ),
+    ] {
+        let mut local = project();
+        local.get_mut(CONFIG).unwrap().push_str(&added);
+        let error = assemble(
+            &defining_bundle(),
+            &local,
+            "k",
+            None,
+            "",
+            "",
+            &[Harness::Claude],
+        )
+        .unwrap_err();
+        assert!(error.contains(reason), "{error}");
     }
 }

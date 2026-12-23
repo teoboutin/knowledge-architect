@@ -516,7 +516,11 @@ fn outside_a_worktree_the_run_stops_before_the_check() {
         .path("p/.knowledge-architect/handbook/references/setup.md")
         .is_file());
     assert!(!scratch.path("p/CLAUDE.md").exists());
-    assert!(!scratch.path("p/.claude").exists());
+    // Definitions are part of the handbook. Nothing else goes there.
+    assert_eq!(
+        listing(&scratch.path("p/.claude/agents")).len(),
+        listing(&scratch.path("p/.claude")).len() - 1
+    );
     assert!(out.contains("check --fix"), "{out}");
     assert!(!out.contains("checked:"), "{out}");
     assert!(!scratch.path("p/docs/open-issues").exists());
@@ -1754,6 +1758,24 @@ fn nested_init_checks_the_edition_before_creating_the_destination() {
     assert_eq!(code, 2, "{out}{err}");
     assert!(err.contains("roles/"), "{err}");
     assert!(!scratch.path("p").exists());
+}
+
+/// We own the directories of our agent definitions. Material already there
+/// would be deleted by the next generation.
+#[test]
+fn init_refuses_to_take_over_an_occupied_definition_directory() {
+    for dir in [
+        ".claude/agents/knowledge-architect",
+        ".codex/agents/knowledge-architect",
+    ] {
+        let scratch = Scratch::new("definitions");
+        scratch.write(&format!("p/{dir}/mine.md"), "Preserve my work.\n");
+        let before = listing(scratch.dir());
+        let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--vcs", "git"]);
+        assert_eq!(code, 2, "{out}{err}");
+        assert!(err.contains(dir), "{err}");
+        assert_eq!(listing(scratch.dir()), before);
+    }
 }
 
 #[test]

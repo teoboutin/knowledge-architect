@@ -12,11 +12,24 @@ pub const OUTPUT: &str = ".knowledge-architect/handbook";
 /// The root entry point, published beside [`OUTPUT`].
 const ENTRY: &str = "AGENTS.md";
 
+/// Directories of agent definitions, one for each harness we generate for.
+/// A project's own agents live beside them and stay the project's. We own
+/// both whichever harnesses a project selects, so that dropping one removes
+/// its definitions. See `design@check@agents-table`.
+pub const DEFINITIONS: [&str; 2] = [
+    ".claude/agents/knowledge-architect",
+    ".codex/agents/knowledge-architect",
+];
+
+fn definition(rel: &Path) -> bool {
+    DEFINITIONS.iter().any(|dir| rel.starts_with(dir))
+}
+
 /// Whether the generator publishes at this location once a project has
 /// adopted the handbook. Location alone decides, so a page nobody generates
 /// any more is still recognised. Ask [`classify`] about a particular project.
 pub fn published(rel: &Path) -> bool {
-    rel == Path::new(ENTRY) || rel.starts_with(OUTPUT)
+    rel == Path::new(ENTRY) || rel.starts_with(OUTPUT) || definition(rel)
 }
 
 /// Whether a path could reach a published location on a file system that
@@ -25,6 +38,7 @@ pub fn shadows_published(rel: &Path) -> bool {
     let folded = rel.as_os_str().to_ascii_lowercase();
     [ENTRY, OUTPUT]
         .iter()
+        .chain(&DEFINITIONS)
         .any(|place| Path::new(&folded).starts_with(place.to_ascii_lowercase()))
 }
 
@@ -128,6 +142,9 @@ pub fn from_documents(
 /// twice can have two different base directories. Only actual Markdown
 /// links participate, so fenced examples remain examples.
 ///
+/// An agent never learns which file its definition came from. Links there
+/// start at the root of the project.
+///
 /// # Errors
 /// A relative link escapes the project or misses its published destination.
 pub fn navigation(
@@ -147,7 +164,10 @@ pub fn navigation(
             if file.is_empty() || crate::resolve::has_scheme(file) {
                 continue;
             }
-            let mut path = page.parent().unwrap_or(Path::new("")).to_owned();
+            let mut path = match page.parent() {
+                Some(parent) if !definition(page) => parent.to_owned(),
+                _ => PathBuf::new(),
+            };
             let valid = !file.starts_with('/')
                 && !file.contains('\\')
                 && file.split('/').all(|part| match part {
@@ -202,6 +222,25 @@ mod tests {
             ),
             None
         );
+        for (path, kind) in [
+            (
+                ".claude/agents/knowledge-architect/old.md",
+                Some(Kind::Generated),
+            ),
+            (
+                ".codex/agents/knowledge-architect/old.toml",
+                Some(Kind::Generated),
+            ),
+            // A project's own agents, even under a similar name.
+            (".claude/agents/knowledge-architect-mine.md", None),
+            (".claude/agents/mine.md", None),
+        ] {
+            assert_eq!(classify(&current, Path::new(path)), kind, "{path}");
+            assert_eq!(classify(&previous, Path::new(path)), None, "{path}");
+        }
+        assert!(shadows_published(Path::new(
+            ".Claude/Agents/Knowledge-Architect/x.md"
+        )));
         let retired = PathBuf::from(format!("{OUTPUT}/unmarked.md"));
         let source = PathBuf::from(format!("{SOURCE}/fragment.md"));
         let catalog = PathBuf::from(format!("{SOURCE}/methodology.toml"));
@@ -224,5 +263,23 @@ mod tests {
         assert!(generated.contains(&retired) && !generated.contains(&source));
         let broken = Files::collect(&current, [(catalog.as_path(), None)]);
         assert_eq!(broken.unreadable, [catalog]);
+    }
+
+    #[test]
+    fn a_definition_links_from_the_project_root() {
+        let method = PathBuf::from(format!("{OUTPUT}/methods/plan.md"));
+        for dir in DEFINITIONS {
+            let definition = Path::new(dir).join("reader.md");
+            let check = |link: &str| {
+                let pages = BTreeMap::from([
+                    (method.clone(), "# Plan".into()),
+                    (definition.clone(), format!("Read [plan]({link}).")),
+                ]);
+                navigation(&pages, |_| false)
+            };
+            check(&format!("{OUTPUT}/methods/plan.md")).unwrap();
+            // Correct from the file itself, which the agent cannot see.
+            check(&format!("../../../{OUTPUT}/methods/plan.md")).unwrap_err();
+        }
     }
 }

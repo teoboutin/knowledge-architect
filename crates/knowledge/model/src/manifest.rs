@@ -785,22 +785,26 @@ impl Manifest {
             .is_some_and(|c| c.refuse_branch_shas)
     }
 
+    /// The harnesses the project declares, or `claude` without an `[agents]`
+    /// table. An unknown name is reported when the manifest is checked and
+    /// still appears here.
+    pub fn harnesses(&self) -> Vec<&str> {
+        match &self.declared.agents {
+            None => vec!["claude"],
+            Some(agents) => agents.harness.iter().map(String::as_str).collect(),
+        }
+    }
+
     /// Whether the project serves the `claude` harness: the default when no `[agents]` table
     /// is declared, per `design@check@agents-table`.
     pub fn serves_claude(&self) -> bool {
-        match &self.declared.agents {
-            None => true,
-            Some(agents) => agents.harness.iter().any(|h| h == "claude"),
-        }
+        self.harnesses().contains(&"claude")
     }
 
     /// Whether the project explicitly enables Codex workers, per
     /// `design@check@agents-table`. Local history is independent of this choice.
     pub fn serves_codex(&self) -> bool {
-        self.declared
-            .agents
-            .as_ref()
-            .is_some_and(|agents| agents.harness.iter().any(|h| h == "codex"))
+        self.harnesses().contains(&"codex")
     }
 
     /// The documents every component is required to carry: `COMPONENT_DOCUMENTS`, without

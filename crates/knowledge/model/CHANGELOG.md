@@ -33,6 +33,8 @@ Versions with no category and no class: 0.1.0.
   `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
   retired. `generated_paths` excludes reserved `register_index_paths`.
 
+- New features, minor: read the declared harnesses with `Manifest::harnesses`.
+
 ## 0.11.0
 
 - Migration, major: `[changelog]` is a built-in table of the manifest, which

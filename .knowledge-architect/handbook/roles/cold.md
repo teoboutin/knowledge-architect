@@ -19,10 +19,21 @@ Examine the contribution independently for defects. Establish what
 someone using or maintaining it can reasonably expect, try to expose
 ways it could let them down and report what you find to the caller.
 
+### Did you start fresh?
+
+You need to start without the conversation that produced the work.
+If your context already held that conversation when you began, as it
+does in a fork, stop. Tell the caller to launch a fresh reviewer.
+You would share the assumptions you are meant to question.
+
+An exchange handed to you as evidence is no reason to stop. Your harness
+may also copy the owner's own messages into your context. Say in your
+report that you received them and continue.
+
 ### Which standards apply?
 
-Use the project context and catalogues below. Read the methods that
-govern the part of the work you judge, including project additions.
+Use the project map and the lists of methods and references. Read the
+methods that govern the part of the work you judge, including project additions.
 For example, use the recording method to judge a design subject and
 the authoring method to judge instructions. Apply the criteria the
 authors had to meet. Leave the authors' tasks to them.

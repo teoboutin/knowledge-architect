@@ -5,6 +5,10 @@ findings = "findings.md"
 presentation = "presentation.md"
 condition = "condition.md"
 
+[definition]
+opening = "agent-opening.md"
+conditions = "agent-conditions.md"
+
 [replaceable]
 concurrent-work = "concurrent-work.md"
 integration = "integration.md"
@@ -111,57 +115,68 @@ source = "authoring.md"
 
 [[role]]
 id = "searcher"
-description = "Investigate a question, challenge a selection independently or examine a collection"
+agent = "investigator"
+description = "Use to answer a question that takes reading across code, records, history or external sources, to challenge a selection independently or to examine a whole collection."
 source = "searcher.md"
 
 [[role]]
 id = "general"
-description = "Check a change from the perspectives that matter"
+agent = "general-reviewer"
+description = "Use when one reader can examine the whole change closely. Name the questions it should answer. For a costly or subtle risk, use the specialist reviewer."
 source = "general.md"
 
 [[role]]
 id = "fitness"
-description = "Judge the result against intended use"
+agent = "fitness-for-purpose-reviewer"
+description = "Use when a plan or a change affects what users can do or were told to rely on. Asks whether it serves the need without breaking an existing promise."
 source = "fitness.md"
 
 [[role]]
 id = "correctness"
-description = "Look for consequential failures and verification gaps"
+agent = "correctness-reviewer"
+description = "Use when code, tests or automation change behaviour. Looks for consequential failures and asks whether the tests would notice them."
 source = "correctness.md"
 
 [[role]]
 id = "instructions"
-description = "Try agent instructions as delivered and examine the decisions they enable"
+agent = "agent-instructions-reviewer"
+description = "Use when instructions an agent receives change. Tries them as delivered and asks whether the reader can act on them."
 source = "instructions.md"
 
 [[role]]
 id = "architecture"
-description = "Assess responsibilities, interfaces and change costs"
+agent = "architecture-reviewer"
+description = "Use when a responsibility, an interface or a representation other parts rely on changes. Asks whether someone could change it later without understanding everything around it."
 source = "architecture-role.md"
 
 [[role]]
 id = "knowledge"
-description = "Check the reasoning and discoverability of project knowledge"
+agent = "project-record-reviewer"
+description = "Use when a design or a finding changes, or when an issue closes. Asks which conclusions elsewhere no longer hold and what readers could no longer find."
 source = "knowledge.md"
 
 [[role]]
 id = "cold"
-description = "Use a document independently of its authors"
+agent = "cold-reader-reviewer"
+description = "Use when someone will act on a plan or a guide without having seen the discussion behind it. Give it only what that reader would have."
 source = "cold.md"
 
 [[role]]
 id = "specification"
-description = "Derive expectations before looking at the implementation"
+agent = "spec-first-reviewer"
+description = "Use when the project claims to follow an external specification, a format or a paper. Name the source and its version and leave out your own reading of it."
 source = "specification.md"
 
 [[role]]
 id = "transcript"
-description = "Compare what the owner heard with the work and evidence"
+agent = "transcript-reviewer"
+description = "Use when you settled something with the owner or carried out substantial work without them. Compares the exchange with the result and with what the owner was told. Give it the transcript."
 source = "transcript.md"
 
 [[role]]
 id = "foundations"
-description = "Examine commitments against owner intent and their interactions"
+agent = "foundations-reviewer"
+description = "Use when a goal, a principle or an operating assumption changes. Asks whether the commitments still fit together and say what the owner wants."
 source = "foundations-role.md"
 
 [[method]]
