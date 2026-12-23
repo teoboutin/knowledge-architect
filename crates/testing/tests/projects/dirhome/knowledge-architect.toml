@@ -14,7 +14,6 @@
 
 [project]
 handbook = "v1"
-legacy-records = true
 # A mock project of this repository. A test in process needs no confirmed pin, and a test of the
 # binary runs in a copy that carries the version.
 checker-version = "fixture"
@@ -23,8 +22,6 @@ components = []
 
 [walk]
 skip-dirs = []
-# No row names a file-register index: the tool derives that set from the register instances,
-# so those are outside the walk by construction.
 skip-files = []
 exclude = []
 

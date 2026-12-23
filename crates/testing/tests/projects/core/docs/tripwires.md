@@ -1,1 +1,0 @@
-# Tripwires — core-mock

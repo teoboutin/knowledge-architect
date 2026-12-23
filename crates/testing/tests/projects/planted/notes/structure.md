@@ -34,7 +34,7 @@ A root pointer reaching inside a component: `path@planted@parts/widget/README.md
 
 A generic pointer nothing carries: `path@*@notes/void.md`.
 
-A tripwire nobody recorded: `tripwire@planted@nothing`.
+An issue nobody recorded: `issue@planted@no-such-issue`.
 
 A link outside a navigation home: [a link](p.md).
 

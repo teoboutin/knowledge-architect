@@ -7,7 +7,6 @@
 
 [project]
 handbook = "v1"
-legacy-records = true
 # A mock project of this repository. A test in process needs no confirmed pin, and a test of the
 # binary runs in a copy that carries the version.
 checker-version = "fixture"
@@ -43,7 +42,7 @@ level = 2
 
 [walk]
 skip-dirs = ["build"]
-# No row names a file-register index: the tool derives every generated file from this manifest.
+# No row names a generated reading copy: the tool derives every generated file from this manifest.
 skip-files = ["notes/generated.md"]
 exclude = ["vendor"]
 

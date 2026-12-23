@@ -174,7 +174,7 @@ pub fn tiny_project(history: &History, unloadable: bool) {
     history.write(
         "knowledge-architect.toml",
         &format!(
-            "[project]\nhandbook = \"v1\"\nlegacy-records = true\nname = \"tiny\"\ncomponents = []\n{unknown}\n\
+            "[project]\nhandbook = \"v1\"\nname = \"tiny\"\ncomponents = []\n{unknown}\n\
              [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n\n\
              [agents]\nharness = []\n"
         ),
@@ -213,30 +213,17 @@ pub fn tiny_project(history: &History, unloadable: bool) {
         include_str!("../projects/core/docs/assumptions.md"),
     );
     history.write(
-        "docs/tripwires.md",
-        "# Tripwires — tiny\n\n## Guarding `design@tiny@tiny-anchor` `##tiny-tripwire`\n\n\
-         **Fires when:** the project stops being committed.\n**Response:** reopen it.\n",
-    );
-    history.write(
-        "docs/rejected.md",
-        "# tiny — rejected designs\n\nNothing has lost yet.\n",
-    );
-    history.write(
         "docs/open-issues/README.md",
-        "# Open issues — tiny\n\nOne file per entry; the listing beside this file is generated.\n",
+        "# Open issues — tiny\n\nOne file per entry.\n",
     );
     history.write(
         "docs/open-issues/a-closable-issue.md",
-        "---\nkind: observation\n---\n# A closable issue\n\n## Summary\n\n\
-         An entry a commit can delete.\n\n## Details\n\n### What\n\n\
-         This entry exists to be closed.\n\n### Why it matters\n\n\
-         A message naming a deleted entry resolves against the parent tree or against nothing.\n\n\
-         ### What would close it\n\nThe commit that deletes this file.\n",
+        "---\nkind: observation\n---\n# A closable issue\n\nAn entry a commit can delete.\n",
     );
-    // The plans home every project carries, holding no plan; `commit` generates its index.
+    // The plans home every project carries, holding no plan.
     history.write(
         "docs/plans/README.md",
-        "# Plans — tiny\n\nOne directory per plan; the listing beside this file is generated.\n",
+        "# Plans — tiny\n\nOne directory per plan.\n",
     );
 }
 
@@ -371,20 +358,13 @@ pub const UNRESOLVED_NOTE: &str = "A reference to `issue@minimal@no-such-entry`.
 
 /// A historical Claude installation. Freeze only the definitions these histories cite.
 /// In particular the review heading must be present even if today's guidance shares
-/// no wording or headings with the historical one. It declares no `legacy-records`,
-/// which would make the installed names pointers to migrate instead of definitions.
+/// no wording or headings with the historical one.
 pub fn tiny_project_serving_claude(history: &History) {
     tiny_project(history, false);
     // Generate the unchanged indexes before adding legacy-only section definitions.
     let (out, err, code) = history.run(&["generate"]);
     assert_eq!(code, 0, "{out}{err}");
     history.remove("AGENTS.md");
-    // Tripwires and issues in the old shape pass only while `legacy-records` is on.
-    history.remove("docs/tripwires.md");
-    history.write(
-        "docs/open-issues/a-closable-issue.md",
-        "---\nkind: observation\n---\n# A closable issue\n\nAn entry a commit can delete.\n",
-    );
     std::fs::remove_dir_all(history.dir.join(".knowledge-architect")).expect("no handbook yet");
     history.write(
         ".gitignore",
@@ -469,9 +449,11 @@ pub fn changed_lines(before: &[String], after: &[String]) -> Vec<String> {
         .collect()
 }
 
-pub const STAGED_ENTRY: &str = "---\nkind: todo\n---\n# An entry staged for this commit\n\n## Summary\n\nStaged.\n\n## Details\n\n### What\n\nStaged.\n\n### Why it matters\n\nIt is.\n\n### What would close it\n\nA commit.\n";
+pub const STAGED_ENTRY: &str =
+    "---\nkind: task\n---\n# An entry staged for this commit\n\nStaged.\n";
 
-pub const WORKING_ENTRY: &str = "---\nkind: todo\n---\n# An entry left for a later commit\n\n## Summary\n\nUnstaged.\n\n## Details\n\n### What\n\nUnstaged.\n\n### Why it matters\n\nIt is.\n\n### What would close it\n\nA later commit.\n";
+pub const WORKING_ENTRY: &str =
+    "---\nkind: task\n---\n# An entry left for a later commit\n\nUnstaged.\n";
 
 /// The location that carries the game design in `GAME_MANIFEST`.
 const GAME_LOCATION: &str = "[locations.gdd]\ndescription = \"Test gdd records\"\n\
@@ -481,7 +463,7 @@ const GAME_LOCATION: &str = "[locations.gdd]\ndescription = \"Test gdd records\"
 /// per `design@model@home-at-the-carrier-path`: the layout a game project keeps its game design
 /// in, one area per directory.
 pub const GAME_MANIFEST: &str =
-    "[project]\nhandbook = \"v1\"\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
+    "[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
     components = []\n\n\
     [locations.gdd]\ndescription = \"Test gdd records\"\n\
     path = \"game-design\"\nregisters = [\"game-design\"]\n\n\

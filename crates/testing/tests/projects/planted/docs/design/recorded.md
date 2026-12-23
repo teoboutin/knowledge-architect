@@ -2,9 +2,10 @@
 
 ## A decision recorded here `subject:twice-defined`
 
-The one decision this project defines at the root with no internal heading, which the
-migration window allows. The one with the same name a second time and the other defects of
-the layout are planted in the `unsound` project, whose run stops before phase 4.
+### Where its other defects are
+
+The one with the same name a second time and the other defects of the layout are planted in
+the `unsound` project, whose run stops before phase 4.
 
 ## A decision that names what it stands on `subject:names-what-it-stands-on`
 
@@ -19,7 +20,7 @@ It serves `goal@planted-goal`.
 
 ### A rule that stands on a decision `principle:rule-on-a-decision`
 
-It applies to every Component. Its rival is `rejected@planted@cited-by-a-rule`.
+It applies to every Component.
 
 - `relies-on` `design@planted@twice-defined`
 

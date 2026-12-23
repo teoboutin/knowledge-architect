@@ -16,9 +16,13 @@ judges every commit of a branch, so how would those in the middle of a long
 migration pass? What lists the remaining work, since `migration` answers only
 with the mode on and `check` stops at the first phase that fails?
 
-Move our mock projects first, as described in
-`issue@testing@mocks-stay-on-the-old-record-format`, so that 0.13 itself is
-tested in the format that stays. Check how callers will examine historical
+Our mock projects no longer use the mode. The tests that need it open the
+window in a copy, through `with_old_records` and `open_migration_window` in
+`path@testing@tests/support/mod.rs`, and can go with it. Unit tests of the model
+and the checker still set it one by one. About 200 more parse a manifest
+without a `handbook`, which is the layout of 0.12.0. The largest groups are the
+tests of references, of entities and of the resolver. Check which of them mean
+that layout. Check how callers will examine historical
 commits that still opt in, and what an adopter upgrading across several
 releases would need.
 

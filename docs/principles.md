@@ -27,9 +27,8 @@ A fallback can also hide that nobody moved. Our mock projects kept a block
 in AGENTS.md that no release ever had, because the checker still accepted it.
 Their tests passed on a layout that new projects do not get. When you keep
 support for an old form, move the ordinary test projects to the new one first
-and test the old one apart. See
-`issue@testing@mocks-stay-on-the-old-record-format` for where we still fall
-short.
+and test the old one apart. The same mocks had also kept the old record
+format, on which 233 of the 491 tests of their crate depended.
 
 #### What do adopters depend on?
 
