@@ -127,10 +127,8 @@ fn admitted(fix: &Fix, listed: &Listed) -> Result<(), String> {
     // entry, configuration or private data. Check both destinations here.
     let folded = path.as_os_str().to_ascii_lowercase();
     let lower = Path::new(&folded);
-    let handbook_page = listed.handbook
-        && (path == Path::new("AGENTS.md") || path.starts_with(crate::model::handbook::OUTPUT));
-    if (!handbook_page
-        && (lower.starts_with("agents.md") || lower.starts_with(crate::model::handbook::OUTPUT)))
+    let handbook_page = listed.handbook && crate::model::handbook::published(path);
+    if (!handbook_page && crate::model::handbook::shadows_published(path))
         || lower.iter().any(|part| part == ".git")
         || [
             ".knowledge-architect/handbook-src",
@@ -242,15 +240,10 @@ fn into_working_tree(root: &Path, paths: &BTreeMap<&Path, &Fix>, listed: &Listed
             continue;
         };
         let publish = || {
-            if listed.handbook && rel.starts_with(crate::model::handbook::OUTPUT) {
+            if listed.handbook && crate::model::handbook::published(rel) {
                 if let Some(parent) = rel.parent() {
                     std::fs::create_dir_all(root.join(parent))?;
                 }
-            }
-            if listed.handbook
-                && (rel.starts_with(crate::model::handbook::OUTPUT)
-                    || rel == Path::new("AGENTS.md"))
-            {
                 replace_page(&root.join(rel), text)
             } else {
                 std::fs::write(root.join(rel), text)
