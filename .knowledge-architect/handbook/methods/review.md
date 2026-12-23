@@ -17,7 +17,8 @@ exception, for the case at hand or as a standing one recorded with its scope.
   separately. Work added later raises its own questions.
 - Have someone independent look at how the parts fit together when
   different readers examined them.
-- Give every reviewer a checkout of its own at the commit under review.
+- Give every reviewer a checkout of its own, at the commit under review
+  or, for a draft you have yet to commit, at the commit it builds on.
 - Start every reviewer without the conversation that produced the work.
   Never review from a fork of it.
 - Examine the findings on their merits and check your repairs.
@@ -205,7 +206,8 @@ A mandatory review needs no further permission for this.
    your whole conversation.
 4. **Name in the assignment** its checkout, build and scratch directories,
    the revision, what to compare it with and the questions to answer.
-   Say that the checkout is a pool slot. A cold reader needs the document
+   Say that the checkout is a pool slot and that it writes only there and
+   in its scratch directory. A cold reader needs the document
    alone, without the comparison. A transcript reader needs the exchange
    and the range to examine.
 
@@ -220,8 +222,8 @@ as the first ones finish.
 | What you see | Likely cause | What to do |
 | --- | --- | --- |
 | Codex reports an unknown agent type | The project is untrusted, or `[agents] harness` leaves Codex out | Ask the owner to trust the project, or add `codex` and run `cargo klarch generate`. |
-| Claude Code offers no such agent | The session started before the definitions existed, or in another directory | Ask for a session started in a checkout that has them. |
-| Your branch changes the role | Claude Code uses the edition of the directory where the session started, with no warning | Ask for a session started in the feature worktree. |
+| Claude Code offers no such agent | The session started before the definitions existed or in another directory, or `[agents] harness` leaves Claude out | Ask for a session started in a checkout that has them, or add `claude` and run `cargo klarch generate` first. |
+| Your branch changes the role | The harness uses the edition of the directory where the session started, with no warning | Ask for a session started in the feature worktree. |
 
 Until then, a general agent can read its role. Name the definition in its
 slot, such as .claude/agents/knowledge-architect/knowledge-architect-correctness-reviewer.md,

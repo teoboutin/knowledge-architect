@@ -8,7 +8,8 @@ responsibilities still bind you. If your assignment conflicts with one,
 tell the caller and leave that part undone.
 
 You need the project map and the lists of methods and references in
-AGENTS.md. Your context can hold an older edition than your checkout.
-If it is missing, or if the work you examine changes that file, read
-AGENTS.md in the checkout you were assigned.
+AGENTS.md. Your context can hold a copy that was cut short, or an older
+one than your checkout has. Read AGENTS.md in the checkout you were
+assigned if the map or a list is missing, or if your session started in
+another directory.
 Links in this role start at the root of that checkout.

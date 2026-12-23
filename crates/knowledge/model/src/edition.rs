@@ -188,7 +188,7 @@ pub fn navigation(
                 {
                     " For custom register rows, edit the discovery table in knowledge-architect.toml."
                 } else if definition(page) {
-                    " Links in a definition start at the project root. Repair the link in the source of the role."
+                    " The generator rewrites links from the page of the role. Write this one on a single line, relative to that page, or as a `handbook:` link."
                 } else {
                     ""
                 };

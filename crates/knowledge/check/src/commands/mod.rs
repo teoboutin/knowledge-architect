@@ -769,7 +769,8 @@ pub(in crate::commands) fn refuse_ignored(
     generated: &[(PathBuf, String)],
 ) -> Result<(), (String, &'static str)> {
     const REPAIR: &str =
-        "change the ignore rule so that Git sees the file, and run again. Git cannot \
+        "change the ignore rule so that Git sees the file, stage it if you commit the \
+                          generated files, and run again. Git cannot \
                           look inside an ignored directory: for one such as `.claude/`, write \
                           `.claude/*` followed by `!.claude/agents/`";
     let owned: Vec<String> = generated

@@ -414,8 +414,9 @@ from silently consuming that path as a description.
   reading copies. For the goals register, an existing directory receives
   a README.md if needed. Inspect any existing material before
   adopting it. Check that the enabled harnesses discover the root instructions.
-  A CLAUDE.md keeps Claude Code from reading AGENTS.md. Move its content to
-  the handbook sources and remove it, as the setup reference explains. Check for
+  A CLAUDE.md keeps Claude Code from reading AGENTS.md unless it imports it,
+  as migration arranges. Prefer moving its content to the handbook sources
+  and removing it, as the setup reference explains. Check for
   AGENTS.override.md in Codex and verify that the introduction fits the
   configured project instruction budget.
 - **New repositories** start on `main`. Inspect the files and make the

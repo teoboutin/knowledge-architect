@@ -70,8 +70,8 @@ impl Harness {
 
 /// Point the relative links of a handbook page at the same files from the
 /// root of the project. Links the generator wrote already start there.
-/// Only inline links outside fences change. The model checks the result,
-/// so an unusual form is refused rather than published wrong.
+/// Inline links and link definitions outside fences change. The model checks
+/// the result, so a form missed here is refused rather than published wrong.
 pub(super) fn rebase(text: &str, page: &Path) -> String {
     let directory = page.parent().unwrap_or(Path::new(""));
     let mut output = String::new();
@@ -81,11 +81,11 @@ pub(super) fn rebase(text: &str, page: &Path) -> String {
             output.push_str(line);
         } else {
             let mut rest = line;
-            while let Some((before, after)) = rest.split_once("](") {
+            while let Some(at) = target_start(rest, rest.len() == line.len()) {
+                let (before, after) = rest.split_at(at);
                 output.push_str(before);
-                output.push_str("](");
                 let end = after
-                    .find(|c: char| c == ')' || c.is_whitespace())
+                    .find(|c: char| matches!(c, ')' | '>') || c.is_whitespace())
                     .unwrap_or(after.len());
                 let (target, tail) = after.split_at(end);
                 output.push_str(&from_page(directory, target).unwrap_or(target.into()));
@@ -98,13 +98,28 @@ pub(super) fn rebase(text: &str, page: &Path) -> String {
     output
 }
 
+/// Where the next link target begins. `whole` says that `text` is a full
+/// line, which can open a definition such as `[goals]: path`.
+fn target_start(text: &str, whole: bool) -> Option<usize> {
+    let inline = text.find("](").map(|at| at + 2);
+    let defined = || {
+        let label = text.trim_start().strip_prefix('[')?;
+        let (name, _) = label.split_once("]:")?;
+        let start = text.len() - label.len() + name.len() + 2;
+        let blank = text[start..].len() - text[start..].trim_start().len();
+        (!name.contains(']') && blank > 0).then_some(start + blank)
+    };
+    let start = whole.then(defined).flatten().or(inline)?;
+    Some(start + usize::from(text[start..].starts_with('<')))
+}
+
 fn from_page(directory: &Path, target: &str) -> Option<String> {
     let (file, fragment) = match target.split_once('#') {
         Some((file, fragment)) => (file, Some(fragment)),
         None => (target, None),
     };
     if file.is_empty()
-        || file.starts_with(['/', '<'])
+        || file.starts_with('/')
         || file.contains([':', '\\'])
         || file.starts_with(super::ROOT)
     {
@@ -124,6 +139,10 @@ fn from_page(directory: &Path, target: &str) -> Option<String> {
         .map(|part| part.as_os_str().to_string_lossy())
         .collect::<Vec<_>>()
         .join("/");
+    // An empty target would point nowhere.
+    if link.is_empty() {
+        link.push('.');
+    }
     if let Some(fragment) = fragment {
         link.push('#');
         link.push_str(fragment);

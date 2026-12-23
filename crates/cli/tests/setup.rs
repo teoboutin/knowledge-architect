@@ -398,6 +398,11 @@ fn shared_checks() {
     let refusal = run(root, &["generate", "--staged"], 2);
     assert!(refusal.contains("Git ignores"), "{refusal}");
     git(root, &["reset", "-q"]);
+    // The advice in the refusal has to work as written.
+    assert!(refusal.contains("`.claude/*` followed by `!.claude/agents/`"));
+    fs::write(&ignore, format!("{rules}.claude/*\n!.claude/agents/\n")).unwrap();
+    run(root, &["generate"], 0);
+    run(root, &["check"], 0);
     rules.push_str("/.knowledge-architect/\n");
     fs::write(ignore, rules).unwrap();
     assert!(run(root, &["check"], 1).contains("overly broad"));

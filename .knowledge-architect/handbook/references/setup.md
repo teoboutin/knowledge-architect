@@ -176,7 +176,17 @@ harness = ["claude", "codex"]
 Without this table the project uses Claude Code alone. `cargo klarch generate`
 publishes an agent for each worker role in .claude/agents/knowledge-architect/
 and .codex/agents/knowledge-architect/ to match. Commit them, and keep both
-directories out of the ignore rules. Everything in them is generated.
+directories out of the ignore rules.
+
+Git cannot look inside an ignored directory. If the project ignores
+.claude/, ignore its contents instead and add an exception.
+
+```gitignore
+.claude/*
+!.claude/agents/
+```
+
+Everything in them is generated.
 Put the project's own agents beside them. Check local authentication,
 the Linux user service manager and the permissions workers will inherit.
 The operator arranges suitable isolation. Preview assignments before a paid
@@ -188,7 +198,8 @@ following links to local additions and running the pinned check.
 Verify each harness actually delivers AGENTS.md at startup.
 
 - **An existing CLAUDE.md** or CLAUDE.local.md, in the project or in a
-  directory above it, keeps Claude Code from reading AGENTS.md. Move
+  directory above it, keeps Claude Code from reading AGENTS.md unless it
+  imports the file with `@AGENTS.md`. Prefer a single source. Move
   what every contributor needs into handbook-src/project.md and what
   concerns the main session into handbook-src/introduction.md. Run
   `cargo klarch generate`, check AGENTS.md and remove CLAUDE.md. Personal
@@ -210,7 +221,7 @@ Verify each harness actually delivers AGENTS.md at startup.
   principal checkout could write to both. The project decides how to
   allow this.
 
-Try it once. Launch an investigator on a small question from a feature
+Once agents can write there, try it. Launch an investigator on a small question from a feature
 worktree. Check that it has its role and the project map, and that its
 report arrives.
 

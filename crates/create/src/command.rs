@@ -494,15 +494,12 @@ fn refuse_unwritable(root: &Path, path: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// `Err` where two destinations overlap: one is another, or lies inside another, as a Component
-/// named like a file the run also writes. The filesystem cannot show it before the run writes.
+/// The next generation deletes what it did not write there. Compare names as
+/// a file system that ignores case would.
 fn refuse_handbook_directory(component: &str) -> Result<(), String> {
-    use crate::model::handbook::{DEFINITIONS, OUTPUT, SOURCE};
-    if [SOURCE, OUTPUT]
-        .iter()
-        .chain(&DEFINITIONS)
-        .any(|dir| Path::new(component).starts_with(dir))
-    {
+    use crate::model::handbook::{shadows_published, SOURCE};
+    let folded = component.to_ascii_lowercase();
+    if shadows_published(Path::new(component)) || Path::new(&folded).starts_with(SOURCE) {
         return Err(format!(
             "{component} belongs to the handbook. Choose another Component directory."
         ));
@@ -510,6 +507,8 @@ fn refuse_handbook_directory(component: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// `Err` where two destinations overlap: one is another, or lies inside another, as a Component
+/// named like a file the run also writes. The filesystem cannot show it before the run writes.
 fn refuse_overlaps(destinations: &[PathBuf]) -> Result<(), String> {
     for (i, a) in destinations.iter().enumerate() {
         for b in &destinations[i + 1..] {
@@ -820,6 +819,7 @@ fn ignore_file_text(
 /// - the project cannot be read, or the model is incomplete, as `check` would report it;
 /// - the working directory cannot be read;
 /// - `dir` is the root, lies outside it, in a `.git` directory, or in private project storage;
+/// - `dir` belongs to the generated handbook, its sources or the agent definitions;
 /// - `description` is blank or spans lines;
 /// - the manifest cannot be read, lacks an inline array for `[project] components`,
 ///   or fails validation after adding the component;

@@ -4,7 +4,9 @@ Use [authoring guidance](handbook:methods/author.md) when deciding what
 to teach and where readers need it. Use [review](handbook:methods/review.md)
 to prepare or carry out a review of the result.
 
-The generator owns the root AGENTS.md and everything in the handbook directory.
+The generator owns the root AGENTS.md and everything in the handbook
+directory and in the two directories of agent definitions,
+.claude/agents/knowledge-architect/ and .codex/agents/knowledge-architect/.
 Regeneration overwrites direct edits and removes obsolete files there.
 Keep project instructions in the sibling handbook-src directory. If you
 already edited a generated page, transfer the change to its source or
@@ -139,6 +141,17 @@ Begin a role with what the reader should examine and how to start.
 The generator appends the shared project context, map and catalogues
 after the role and its additions. Check the published role before
 adding background or directing a worker to the main session's instructions.
+
+A role also becomes an agent in each harness the project selects. Its
+description tells a main session when to launch it. The agent takes the
+id of the role unless you give it another name with `agent = "..."`. Choose
+one no other agent of the project uses. The definition adds how to report
+and lets the agent edit only a slot of the worktree pool, where its
+changes are discarded. A role meant to deliver changes to the project
+needs an agent you write yourself beside ours.
+
+Write a link in a role relative to its handbook page. The generator points
+it at the same file in the definition.
 
 Group related references by subject as the collection grows. For
 example, give a project reference the id `testing/calibration` to

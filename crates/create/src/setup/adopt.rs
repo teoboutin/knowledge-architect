@@ -53,7 +53,7 @@ fn files(
             if git::ignores(base, &name).map_err(message)?
                 || git::gitignore_files_cover(base, &name).map_err(message)?
             {
-                return Err(format!("make {name} visible to Git before setup"));
+                return Err(format!("make {name} visible to Git before setup. Git cannot look inside an ignored directory: for one such as `.claude/`, write `.claude/*` followed by `!.claude/agents/`"));
             }
         }
         Ok(())
