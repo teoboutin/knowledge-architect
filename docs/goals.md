@@ -195,6 +195,17 @@ Use experience from real projects to improve the methods and tools we share.
 Make it easy for adopters to contribute observations voluntarily, including
 failures, unnecessary work and techniques that proved useful.
 
+### Have agents' work examined independently `##independent-review`
+
+Before the project relies on a piece of work, have it examined by someone
+who took no part in producing it. They start without the author's reasoning,
+beyond what the work itself explains, so that they can notice what it leaves
+out.
+
+One such examination is required. The contributor judges how to respond to
+the findings and whether a repair deserves another look. Repeated rounds
+should earn their cost.
+
 ### Preserve the practical benefits of native agent delegation `##independent-agent-delegation`
 
 Let a main agent undertake substantial work with independent agents while
