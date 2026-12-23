@@ -1,17 +1,16 @@
-//! Keep attribution and provider evidence distinct from the label used
-//! by the original transcript commands.
+//! Keep who supplied an entry distinct from the label used by the
+//! transcript commands.
 use super::{Label, ToolEvent};
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde::Serialize;
 
-/// Who supplied an observation, to the extent established by its source.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Actor {
+/// Who supplied an entry, to the extent established by its source.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub(crate) enum Actor {
     /// Ordinary interactive human channel.
     Owner,
     /// Assistant output in this session.
     Agent,
-    /// Another agent or the orchestrator assigned work.
+    /// Another agent or a script assigned work.
     Dispatcher,
     /// An identified peer session.
     Peer,
@@ -23,95 +22,63 @@ pub enum Actor {
     Unknown,
 }
 
-/// Evidence carried by one item. The absence of a tool result leaves
-/// the outcome unknown even if the request itself looks conclusive.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum Event {
-    /// Message in a conversation.
-    Message,
-    /// A harness notice or injected context.
-    Notice(String),
-    /// Describes earlier context. It supplies no new owner testimony.
-    Compaction,
-    /// A tool invocation or completion with the original recorded values.
-    Tool {
-        /// Name if established by this event or its linked call.
-        name: Option<String>,
-        /// The provider's native request, when present.
-        arguments: Option<Value>,
-        /// A recorded result, even if success is unknown.
-        result: Option<Value>,
-        /// A completed item can supply a status without result content.
-        completed: bool,
-        /// Provider's failure indication, if known.
-        failed: Option<bool>,
-    },
-}
-
-/// A typed item with the recorded role independent of its attribution.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Evidence {
+/// The recorded role, independent of the attribution.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Evidence {
     /// Role or message type as recorded in the source.
-    pub role: Option<String>,
+    pub(crate) role: Option<String>,
     /// Attributed author.
-    pub actor: Actor,
-    /// Native evidence apart from the query presentation.
-    pub event: Event,
+    pub(crate) actor: Actor,
 }
 
 impl Evidence {
     pub(crate) fn from_label(role: Option<&str>, label: &Label) -> Self {
-        let (actor, event) = match label {
-            Label::Agent => (Actor::Agent, Event::Message),
-            Label::OwnerInterrupt => (Actor::Harness, Event::Notice("interrupt".into())),
-            Label::Injected(kind)
-                if matches!(kind.as_str(), "compact-summary" | "compact-boundary") =>
-            {
-                (Actor::Harness, Event::Compaction)
-            }
+        let actor = match label {
+            Label::Agent | Label::Tool(_, ToolEvent::Call) => Actor::Agent,
+            Label::Tool(_, ToolEvent::Result { .. }) => Actor::Tool,
+            Label::OwnerInterrupt => Actor::Harness,
             Label::Injected(kind) => match kind.as_str() {
-                "unknown" => (Actor::Unknown, Event::Notice(kind.clone())),
-                "peer" => (Actor::Peer, Event::Message),
-                "coordinator" => (Actor::Dispatcher, Event::Message),
-                _ => (Actor::Harness, Event::Notice(kind.clone())),
+                "unknown" => Actor::Unknown,
+                "peer" => Actor::Peer,
+                "coordinator" => Actor::Dispatcher,
+                _ => Actor::Harness,
             },
             Label::Owner
             | Label::OwnerAnswer
             | Label::OwnerCommand
             | Label::OwnerShell
-            | Label::OwnerQueued => (Actor::Owner, Event::Message),
-            Label::Dispatch => (Actor::Dispatcher, Event::Message),
-            Label::Unattributed | Label::Unlabelled => (Actor::Unknown, Event::Message),
-            Label::Tool(name, tool) => {
-                let (actor, completed, failed) = match tool {
-                    ToolEvent::Call => (Actor::Agent, false, None),
-                    ToolEvent::Result { is_error } => (Actor::Tool, true, *is_error),
-                };
-                (
-                    actor,
-                    Event::Tool {
-                        name: (!name.is_empty()).then(|| name.clone()),
-                        arguments: None,
-                        result: None,
-                        completed,
-                        failed,
-                    },
-                )
-            }
+            | Label::OwnerQueued => Actor::Owner,
+            Label::Dispatch => Actor::Dispatcher,
+            Label::Unattributed | Label::Unlabelled => Actor::Unknown,
         };
         Self {
             role: role.map(str::to_owned),
             actor,
-            event,
         }
     }
-    pub(super) fn values(&mut self, input: Option<&Value>, output: Option<&Value>) {
-        if let Event::Tool {
-            arguments, result, ..
-        } = &mut self.event
-        {
-            *arguments = input.cloned();
-            *result = output.cloned();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The claim: a user channel supplies no evidence that the owner spoke. An interruption notice,
+    /// a tool's result and an unattributed prompt can all carry the recorded role `user`, which is
+    /// kept beside the author. Mutation checked: `OwnerInterrupt` and `Unattributed` made
+    /// `Actor::Owner`; each caught.
+    #[test]
+    fn a_recorded_user_role_is_no_attribution() {
+        let result = Label::Tool(String::new(), ToolEvent::Result { is_error: None });
+        for (label, actor) in [
+            (Label::Owner, Actor::Owner),
+            (Label::OwnerInterrupt, Actor::Harness),
+            (Label::Unattributed, Actor::Unknown),
+            (Label::Dispatch, Actor::Dispatcher),
+            (result, Actor::Tool),
+        ] {
+            let evidence = Evidence::from_label(Some("user"), &label);
+            assert_eq!(evidence.role.as_deref(), Some("user"));
+            assert_eq!(evidence.actor, actor, "{label:?}");
         }
     }
 }

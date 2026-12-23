@@ -50,62 +50,30 @@ pub struct TakeArgs {
 
 /// One agent's slot, as a take leased it.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Leased {
+pub(crate) struct Leased {
     /// Agent and preference supplied by the caller.
-    pub entry: AgentEntry,
+    pub(crate) entry: AgentEntry,
     /// Number identifying the slot within the shared pool.
-    pub slot: u32,
+    pub(crate) slot: u32,
     /// Absolute checkout path.
-    pub path: PathBuf,
+    pub(crate) path: PathBuf,
     /// Build output directory for this slot.
-    pub target: PathBuf,
+    pub(crate) target: PathBuf,
     /// This agent's own scratch directory for the take.
-    pub scratch: PathBuf,
+    pub(crate) scratch: PathBuf,
     /// Suggested parallel build jobs.
-    pub jobs: usize,
+    pub(crate) jobs: usize,
 }
 
 /// One successful allocation.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Taken {
-    /// Identity required by [`crate::release_take`].
-    pub take: String,
+pub(crate) struct Taken {
+    /// The id a release names.
+    pub(crate) take: String,
     /// Resolved revision shared by the slots.
-    pub commit: String,
+    pub(crate) commit: String,
     /// One lease per agent in request order.
-    pub slots: Vec<Leased>,
-}
-
-/// The allocation result and any warnings preceding success or failure.
-#[derive(Debug)]
-#[must_use]
-pub struct LeaseOutcome {
-    /// Old holders and skipped slots that may require investigation.
-    pub warnings: Vec<String>,
-    /// Leases to account for, or the reason the allocation failed.
-    pub result: Result<Taken, String>,
-}
-
-/// Run the same allocation as [`take`] without printing. Record the take
-/// identity before dispatch. Release by that identity only when the workers
-/// have finished. A missing reply does not authorize reclaiming a lease.
-pub fn lease(root: &Path, agents: Vec<AgentEntry>, at: Option<String>) -> LeaseOutcome {
-    allocate(
-        root,
-        &TakeArgs {
-            agents,
-            at,
-            json: false,
-        },
-        now(),
-    )
-}
-
-fn allocate(root: &Path, args: &TakeArgs, now: u64) -> LeaseOutcome {
-    let parallelism = std::thread::available_parallelism().map_or(1, usize::from);
-    let mut warnings = Vec::new();
-    let result = take_slots(root, args, now, parallelism, &mut warnings);
-    LeaseOutcome { warnings, result }
+    pub(crate) slots: Vec<Leased>,
 }
 
 /// Lease one slot per agent of `args`, at one commit, and print the take id, then, in the order the
@@ -147,10 +115,9 @@ fn allocate(root: &Path, args: &TakeArgs, now: u64) -> LeaseOutcome {
 /// id.
 pub fn take(root: &Path, args: &TakeArgs) -> Result<ExitCode, String> {
     let now = now();
-    let LeaseOutcome {
-        warnings,
-        result: taken,
-    } = allocate(root, args, now);
+    let parallelism = std::thread::available_parallelism().map_or(1, usize::from);
+    let mut warnings = Vec::new();
+    let taken = take_slots(root, args, now, parallelism, &mut warnings);
     for warning in &warnings {
         let _ = writeln!(std::io::stderr(), "warning: {warning}");
     }
@@ -1443,5 +1410,22 @@ mod tests {
         for key in ["path", "target", "scratch"] {
             assert!(Path::new(slot[key].as_str().expect(key)).is_absolute());
         }
+    }
+
+    /// The claim: a take that fails still names the old holders and the slots it skipped, which can
+    /// be why it failed. Mutation checked, in `take_slots`: `warn_stale_leases` handed a vector of its
+    /// own in place of `warnings`; caught.
+    #[test]
+    fn a_failed_take_keeps_its_warnings() {
+        let repo = Repo::with_files("take-failed-warns", &[(".gitignore", WORKTREES_ONLY)]);
+        let unignored = repo.head();
+        repo.commit_files(&[(".gitignore", BOTH_RULES)], "ignore target");
+        let old = repo.take(&["prior"], NOW).expect("a take");
+        let mut warnings = Vec::new();
+        let later = NOW + STALE_LEASE_SECONDS + 1;
+        let args = repo.args(&["new"], Some(&unignored));
+        take_slots(&repo.root(), &args, later, 4, &mut warnings).expect_err("refused");
+        assert!(warnings.iter().any(|w| w.contains("prior")), "{warnings:?}");
+        assert!(holder(&old.slots[0].path).is_some());
     }
 }

@@ -9,8 +9,6 @@ use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
-pub(crate) const PENDING_CALL: &str = "call without recorded result";
-
 pub(crate) struct Thread {
     pub(crate) session: Session,
     pub(crate) parent: Option<String>,
@@ -149,18 +147,9 @@ impl Decoder {
             } else {
                 p
             };
-            let mut evidence = super::Evidence::from_label(
+            let evidence = super::Evidence::from_label(
                 field(item, "role").or_else(|| field(item, "type")),
                 &label,
-            );
-            evidence.values(
-                item.get("arguments")
-                    .or_else(|| item.get("input"))
-                    .or_else(|| item.get("command")),
-                item.get("result")
-                    .or_else(|| item.get("output"))
-                    .or_else(|| item.get("aggregated_output"))
-                    .or_else(|| item.get("error")),
             );
             self.thread.session.entries.push(Entry {
                 evidence,
@@ -352,15 +341,7 @@ pub(crate) fn read(
     home: &Path,
     keep: impl FnOnce(&str) -> bool,
 ) -> Result<Option<Thread>, String> {
-    decode(path, home, keep, store::records(path)?)
-}
-
-pub(crate) fn decode(
-    path: &Path,
-    home: &Path,
-    keep: impl FnOnce(&str) -> bool,
-    mut records: impl Iterator<Item = Result<Option<Value>, String>>,
-) -> Result<Option<Thread>, String> {
+    let mut records = store::records(path)?;
     let first = records
         .next()
         .transpose()?
@@ -432,7 +413,7 @@ pub(crate) fn decode(
         }
     }
     for (_, (_, line)) in std::mem::take(&mut decoder.pending) {
-        decoder.gap(line, PENDING_CALL);
+        decoder.gap(line, "call without recorded result");
     }
     if decoder.child && !decoder.started {
         decoder.gap(1, "child without task boundary");

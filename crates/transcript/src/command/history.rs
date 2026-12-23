@@ -312,48 +312,6 @@ fn qualify(sessions: &mut [Session]) {
     }
 }
 
-impl History {
-    /// Survey each selected Claude file once, with the same captured bytes
-    /// as focus. Several requested sessions can share one file.
-    pub(super) fn review_inventories(
-        &mut self,
-        chosen: &HashSet<usize>,
-    ) -> BTreeMap<usize, Inventory> {
-        let mut results = BTreeMap::new();
-        let count = self.claude.as_ref().map_or(0, |(c, _)| c.sessions.len());
-        if let Some((corpus, omitted)) = self.claude.take() {
-            let mut by_file: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
-            for &i in chosen {
-                if let Some(session) = corpus.sessions.get(i) {
-                    by_file.entry(session.file).or_default().push(i);
-                }
-            }
-            for (file, captured) in corpus.files.into_iter().enumerate() {
-                if let Some(indices) = by_file.get(&file) {
-                    let mut focused = Corpus::of_files(&corpus.dir, vec![captured]);
-                    note_no_cwd(&mut focused, &omitted);
-                    for &index in indices {
-                        merge(results.entry(index).or_default(), &focused.inventory);
-                    }
-                }
-            }
-        }
-        for &i in chosen {
-            let inventory = results.entry(i).or_default();
-            if i >= count {
-                merge(inventory, &self.codex[i - count]);
-                // Review pairs calls within its pinned lines. The whole-file
-                // count changes during the call running this very review.
-                inventory
-                    .unknown
-                    .remove(&("Codex".into(), codex::PENDING_CALL.into()));
-            }
-            merge(inventory, &self.discovery);
-        }
-        results
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
