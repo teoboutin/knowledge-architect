@@ -1,8 +1,7 @@
-# What git's documentation says, read for the `git` crate
+# What Git's documentation says
 
-We read the documentation shipped with Debian's Git 2.53.0.
-For measurements made to answer individual design questions, see the
-experiments alongside those arguments in `register@git@design`.
+We read the documentation shipped with Debian's Git 2.53.0. A path under
+usr/share/doc below is on the machine where we read it.
 
 ## What Git documents about validating commit objects `subject:object-validation`
 
@@ -52,3 +51,15 @@ assume-unchanged, and `design@gates@the-clean-gate`, which fails on each such en
   "Similar to -t, but use lowercase letters for files that are marked as fsmonitor valid". So the
   fsmonitor mark changes a tag's case only under `-f`, which `hidden_index_entries` does not pass,
   and under `-v` a lower-case tag is the assume-unchanged mark alone.
+
+## When rebase honours autosquash `subject:automatic-squash`
+
+### `git rebase --autosquash` without `-i`
+
+It grounds the second of the four points of `design@history@fold-and-rebase-are-modes`.
+
+- **The release notes of 2.44.0**, line 16 of
+  `path@elsewhere@usr/share/doc/git/RelNotes/2.44.0.adoc` on that machine: ""git rebase
+  --autosquash" is now enabled for non-interactive rebase, but it is still incompatible with the
+  apply backend." That a git before 2.44 folds nothing and exits 0 when `-i` is left out is
+  inferred from that note, and was not measured, since the machine runs git 2.53.

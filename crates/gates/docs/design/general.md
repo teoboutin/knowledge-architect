@@ -444,7 +444,7 @@ nothing, which the test `an_edit_behind_a_mark_is_hidden_and_status_misses_it` o
 `path@git@src/repository.rs` takes again. The tags hold over a split index, measured with git 2.53.0
 after `git update-index --split-index`, and the fsmonitor mark changes a tag's case only under
 `ls-files -f`, which the gate does not pass, per git's manual of `git ls-files`, read in
-`grounding@git@monitor-flags`. Under
+`grounding@version-control@monitor-flags`. Under
 `core.ignoreStat=true` git marks assume-unchanged every entry it writes into the index, so the gate
 lists each of them, every entry of a clone or a checkout made under it: `git status` sees no edit
 of them, and the tree's cleanness cannot be read.

@@ -6,8 +6,8 @@ The goals are the project's, stated in the root's goals home, `register@goal`: a
 See the project map in AGENTS.md for the workspace layout. The published
 crate for a component usually has the prefix `knowledge-architect-`.
 The cli component publishes `knowledge-architect` itself. The knowledge
-component carries shared design without a crate. The harnesses component
-holds what we know about Claude Code and Codex. The
+and version-control components carry shared knowledge without a crate.
+The harnesses component holds what we know about Claude Code and Codex. The
 maintenance tool xtask stays local.
 
 ## Language, tone and style

@@ -52,7 +52,7 @@ for `replay` and `fold`. The rival this rule defeats is not yet argued:
 call `reword_refusals`, so the plan, which writes nothing, refuses the message too. On git 2.53.0, the Debian package,
 `git hash-object -t commit -w` refuses such a message, exit 128, "error: object fails fsck: nulInCommit: NUL byte in the
 commit object body", then "fatal: refusing to create malformed object", and with `--literally` writes it; the release
-notes of 2.40.0, read in `grounding@git@object-validation`, say `hash-object` checks an object with the code of `git fsck`
+notes of 2.40.0, read in `grounding@version-control@object-validation`, say `hash-object` checks an object with the code of `git fsck`
 from that version, so a git between the floor of 2.38 and 2.40 is taken to write it, an inference not measured. The
 rival, leaving the refusal to git, writes such a commit below 2.40 and refuses it only during the write at or above it.
 The script, run in a new empty directory:

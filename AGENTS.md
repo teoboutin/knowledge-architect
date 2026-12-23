@@ -323,14 +323,15 @@ knowledge-architect  .
 ├─ gates  crates/gates  — Run a project's verification suites through one command
 ├─ mutate  crates/mutate  — Apply targeted mutations and check which tests catch them
 ├─ xtask  tools/xtask  — Run this workspace's maintenance commands through cargo x
-├─ git  crates/version-control/git  — Provide shared Git operations to the tools
+├─ version-control  crates/version-control  — Keep what the Git tools need to know together, starting with how Git behaves
+│  ├─ git  crates/version-control/git  — Provide shared Git operations to the tools
+│  ├─ worktree-pool  crates/version-control/worktree-pool  — Manage feature worktrees and reusable slots for workers
+│  └─ history  crates/version-control/history  — Inspect and rewrite branch history
 ├─ cargo-reader  crates/cargo-reader  — Read Cargo manifests and workspace metadata
 ├─ cli  crates/cli  — Expose commands through klarch and extension binaries
 ├─ transcript  crates/transcript  — Read and interpret harness session transcripts
-├─ worktree-pool  crates/version-control/worktree-pool  — Manage feature worktrees and reusable slots for workers
 ├─ create  crates/create  — Set up projects, components and the handbook
 ├─ testing  crates/testing  — Build test projects and exercise the checker and its extensions
-├─ history  crates/version-control/history  — Inspect and rewrite branch history
 └─ harnesses  crates/harnesses  — Keep what we know about how Claude Code and Codex behave
 
 Locations and their registers

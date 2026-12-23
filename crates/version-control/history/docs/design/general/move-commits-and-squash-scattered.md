@@ -28,7 +28,7 @@ The rival, dropping the fold, since
 `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash --keep-base <base>` already does it, loses on
 four points: the harness refuses that command line in places, as it refused a subagent
 `GIT_SEQUENCE_EDITOR`; it checks nothing, and a git before 2.44 folds nothing and exits 0 where `-i`
-is left out, which the release notes of 2.44.0 imply, `grounding@history@automatic-squash`; a
+is left out, which the release notes of 2.44.0 imply, `grounding@version-control@automatic-squash`; a
 conflict leaves a stopped rebase, with the project's hooks run; and a `squash!` body loses its lines
 opening with `#` to the editor's cleanup. The plain `git rebase <base>` onto a moved main loses to the
 mode, which leaves no stopped rebase, checks that every commit carried over, and keeps the old head

@@ -290,6 +290,29 @@ The nearest rival files each finding with the component that needs it first.
 A second reader then has to guess who that was. Reconsider this component if
 nobody but one neighbour consults it.
 
+## Version control holds what the Git tools need to know together `subject:version-control-component`
+
+The `version-control` Component has no crate. It contains `git`,
+`history` and `worktree-pool`. All three depend on how Git behaves, and each
+had recorded its own part. `git` and `history` kept a page with the same title,
+read from the same manuals. `worktree-pool` had no page, and its measurements
+sat inside design arguments. Someone changing one tool had no reason to look
+in the other two.
+
+### What goes in the parent
+
+Findings about Git go in its grounding, whichever tool needed them first. A
+problem that several tools face goes in its design. How we call Git stays with
+`git`, slots and leases stay with the pool. The library already had the
+name `git`, so taking it for the parent would have changed what every
+existing citation of it means. The owner chose the grouping and the name.
+
+Other components, such as Check and Gates, use Git as well. They cite the
+grounding from where they are. Containment is for the tools whose main
+subject is Git. Reconsider it if the parent's design stays empty, since
+`design@knowledge-architect@harnesses-component` shows that a place for findings needs
+no children.
+
 ## Assemble one edition for contributors and workers `subject:methodology-component`
 
 The methodology crate assembles the handbook from explicit inputs.
