@@ -637,9 +637,13 @@ have added a transcript reader and an architecture question to one, and
 readings of the record and the generator to another. They would have
 asked nothing of an issue that recorded an observation.
 
-A plan is examined separately from the work that carries it out. The
+A review of a plan does not count for the work that carries it out. The
 first asks whether the direction is right, and the second whether the
-result is. Readers of the plan have not seen the result.
+result is. Readers of the plan have not seen the result. The goal once said
+that the two are examined separately, which could be read as requiring a
+review of every plan. The owner leaves that to the agent and strongly
+recommends it before substantial changes (Q1478). The method gives the
+reasons, and the goal says nothing of the recommendation.
 
 A session could call everything small and send one general reader with
 every question. The test is whether that reader can look closely. Reports

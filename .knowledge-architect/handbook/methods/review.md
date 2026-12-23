@@ -14,8 +14,8 @@ exception, for the case at hand or as a standing one recorded with its scope.
 - Before integration, have someone independent answer each question your
   work raises in the [tables below](#which-questions-does-the-work-raise).
   Once is enough. Any work beyond a trivial correction gets at least one
-  reader. A plan and the work that carries it out are examined
-  separately. Work added later raises its own questions.
+  reader. A review of a plan does not count for the work that
+  carries it out. Work added later raises its own questions.
 - Have someone independent look at how the parts fit together when
   different readers examined them.
 - Give every reviewer a checkout of its own, at the commit under review
@@ -63,9 +63,20 @@ each row.
 
 ### When should you ask?
 
-Ask while the answer can still change what follows. Have a plan examined
-before building on it. A review left until just before a merge finds the
-expensive mistakes too late.
+Ask while the answer can still change what follows. A review left until
+just before a merge finds the expensive mistakes too late.
+
+**Reviewing a plan is your decision.** We strongly recommend it before
+carrying out a plan that asks for substantial changes.
+
+- A wrong direction costs least to correct while nothing is built on it.
+- Whoever carries out the plan may not have seen the discussion. A reader
+  in the same position finds what the plan forgot to say.
+- The review of the finished work asks whether the result is right. By then
+  a better approach that nobody considered is easily overlooked.
+
+A short plan for a contained change can go ahead without one. The work is
+reviewed either way.
 
 ## What deserves a closer look?
 
