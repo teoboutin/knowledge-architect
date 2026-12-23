@@ -135,7 +135,25 @@ already solved.
 3. The owner runs the first test, on the two history commands. Others
    follow on other subjects, through design, planning, implementation
    and review.
-4. Release 0.13, once the owner authorises it.
+4. Pass on what we learned, as below.
+5. Release 0.13, once the owner authorises it.
+
+### What must reach migrating projects before the release
+
+The owner requires that the lessons on manufactured records and tests reach
+migrating projects properly at the release, with the reason they exist.
+The release waits for this. A project that converts its files without them
+keeps the invented arguments and gives them a current look.
+
+| Where | What it has to do | State |
+| --- | --- | --- |
+| The changelog of `methodology`, first entry under Migration | Say what the old rules asked for, what that produced and how to judge a record or a test | Drafted. Revise it with what the pilot and the other parts show. |
+| The changelog, on how to run the migration | A long-lived branch, `commits` ignored on it, a squash at the end, and reading old rejected designs and tripwires before deleting them | Waits for our own trial |
+| The handbook, in setup under upgrading and in recovering knowledge from history | Teach the technique to someone who meets old records later, after the upgrade | To write from the process notes |
+| An example from our own record | Show one argument that had no support, how we found out and what replaced it | Choose one from the pilot |
+
+Give these to a cold reader who plays a project on 0.12 and has never seen
+this plan. Ask what they would do with one of their own records and one test.
 
 ## Progress
 

@@ -8,6 +8,25 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: do not take records and tests written under 0.12
+  at face value when you migrate them. Its rules could produce arguments
+  and tests that answer no real need. The recording skill said, for
+  a decision with no argument, rival or cost behind it, to "search for
+  the arguments for and against it" and to "record what the search finds".
+  The development skill defined work as claims, "each with the test
+  that could refute it". A record can then give a reason nobody had, and
+  a test can guard a claim nobody relies on. Converting the format
+  keeps both and makes them look current.
+  Look for the owner's own words, incidents, measurements and defects
+  that were repaired. Read them before the old record. The same argument in a
+  record, a plan and a commit message may be one agent repeating itself.
+  Drop an argument nobody can support instead of rewording it, and say
+  so where a choice that matters was never weighed. Declare a reliance
+  only where a change to one text would make you reconsider the other.
+  For a test, ask which realistic mistake it would expose and who
+  would notice. Find out why it was added before removing it, since an odd
+  test can guard an old defect. A weak argument does not make the
+  decision wrong.
 - Workflow, major: Complete refactor of the documentation structure,
   instruction delivery and development methodology.
 - Workflow, major: Independent review follows a table of questions. Someone
