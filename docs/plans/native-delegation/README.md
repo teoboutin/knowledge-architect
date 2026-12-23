@@ -133,9 +133,17 @@ which tools that takes.
 - **Declarations.** `assumption@main-session-coordination` relies on the
   journal. `assumption@cooperative-participants` has an application in
   orchestration. Revisit both.
-- **Local reports.** The state directory still holds reports that committed
-  material cites by operation. Save the ones worth keeping before their
-  reader disappears.
+- **Local reports.** The state directory held the reports of 46 operations.
+  Three were tests and 32 already had their report in the engineering
+  knowledge plan. The other eleven are saved now. See “Reports saved when
+  the manager left” in the managed-review page of `plan@plans@engineering-knowledge`.
+- **What the code itself knows.** On 23 December 2026 the owner asked for the
+  deletions to be reviewed for knowledge likely to be useful later, notably
+  about how the harnesses behave. They said that the last deletion of crates
+  lost a great deal. Before removing anything, five investigators read the
+  departing code, tests, documents and history, and what the removal of
+  agent-skills lost. A fresh reader then compares what was deleted with what
+  we kept.
 - **Release machinery.** The crate lists in the release workflow and the
   changelog entries name these crates. They are absent from v0.12.0. Check
   crates.io for placeholders before deciding what to tell users.
