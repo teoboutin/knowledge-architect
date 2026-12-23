@@ -115,8 +115,33 @@ report files. They did so because the role says the caller needs the file.
 
 ### What the trial leaves open
 
-The requests for real reviews named the questions to answer. Five roles
-were only delivered. Codex was not tried.
+The requests for real reviews on Claude Code named the questions to answer.
+Five roles were only delivered there.
+
+### The same trial on Codex
+
+Codex CLI 0.179.0 ran later that day with `codex exec` in the same worktree,
+the owner's settings and two more writable directories, the clone's Git
+directory and .knowledge-architect/worktrees/.
+
+- **Delivery.** Three sessions launched all eleven agents. Each of the 33
+  children held the exact role and the whole of AGENTS.md. None was a fork,
+  and none held a word the main session had just invented. The request did not
+  mention `fork_turns`. The sessions passed `none` after reading the review
+  method.
+- **A real review.** Asked only to have two commits reviewed as the project
+  requires, a session chose six roles, among them the cold, transcript and
+  foundations readers. It took a slot for each, collected six full reports,
+  released the slots and changed nothing. The readers guarded every change
+  of directory and launched no agent. They found a real defect that our
+  tests had missed.
+- **Going back.** Resumed later, the session returned to the reader who had
+  found the defect. It still had its findings and checked the repair in a new
+  slot.
+- **Launched wrongly on purpose.** A correctness reviewer forked with the
+  whole conversation stopped before reviewing and asked for a fresh launch.
+
+These are single runs on one machine and one version.
 
 ### Choosing reviewers unaided
 

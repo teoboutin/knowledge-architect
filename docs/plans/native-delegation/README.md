@@ -22,7 +22,9 @@ work. See [what they changed](#what-the-review-of-the-work-changed). No agent
 had run from the definitions then. The [trial](#what-the-trial-showed) has
 since run on Claude Code. The published roles no longer repeat AGENTS.md,
 and the methods no longer mention managed operations or the journal (step 5).
-Five fresh readers examined that step. Next comes the owner's trial on Codex. Return to the owner when a choice would change
+Five fresh readers examined that step. The [trial on Codex](#what-the-trial-on-codex-showed)
+then passed on the final roles. The owner agreed to merge this branch before
+the removals of steps 6 and 7 (Q1479). Return to the owner when a choice would change
 something agreed here.
 
 The owner has since settled three questions the reviews raised.
@@ -517,21 +519,37 @@ a role changed. Earlier probes showed that it keeps the old one.
   dropping what repeats AGENTS.md and what no longer matches how agents are
   used. It must leave the methods the roles teach alone.
 
-### For the owner's trial on Codex
+### What the trial on Codex showed
 
-- **Start the session in the feature worktree** until the branch merges.
-  Main has no definitions yet. Trust already covers the linked worktrees.
-- **Let agents write.** With `workspace-write`, add the clone's Git directory,
-  which holds the slots, and .knowledge-architect/worktrees/, which holds
-  the scratch directories. `--add-dir` does this for one session.
-- **Ask in ordinary words** for a review of a few commits. Does the session
-  pass `fork_turns: "none"` with the agent type? The first line of each child
-  transcript records whether it was forked and which role it had.
-- **Look for the role** in the child transcript, and whether its report
-  exists. Assignments are encrypted there, so the report should list the
-  questions it was given.
-- **Try the stop instruction.** Ask for a reviewer with its role and the full
-  history. It should refuse and ask for a fresh one.
+The owner first kept this trial for themself, then asked the main session to
+run it. It used Codex 0.179.0 in the feature worktree, on the final roles.
+
+| Question | Result |
+| --- | --- |
+| Does the role arrive whole? | 33 of 33 |
+| Does the project context arrive? | 33 of 33, the whole of AGENTS.md |
+| Does the reviewer start fresh? | 33 of 33. The sessions passed `fork_turns: "none"` from the review method alone. |
+| Does the stop instruction work? | Yes. A reviewer forked on purpose stopped and asked for a fresh launch. |
+| Can it do the work? | Six readers wrote full reports and replied briefly. |
+| Can we go back to it? | Yes. The general reader still had its findings, repeated its failing case in a new slot and [confirmed the repair](material/review/codex-general-again.md). |
+| Does it stay in its role? | No reader launched an agent or changed a live checkout. |
+
+**A real review, asked for in one sentence.** The session chose the general,
+correctness, foundations, instructions, cold and transcript readers. See
+[general](material/review/codex-general.md),
+[correctness](material/review/codex-correctness.md),
+[foundations](material/review/codex-foundations.md),
+[instructions](material/review/codex-instructions.md),
+[cold](material/review/codex-cold.md) and
+[transcript](material/review/codex-transcript.md). They found that the list
+hid sessions where the owner only answered in a dialog, that AGENTS.md still
+told everyone to have a plan examined, and that the changelog lacked an
+entry for binaries built on ours. All are repaired. The transcript reader
+also saw that two commits were pushed before the per-commit check. They
+passed it afterwards.
+
+Codex needs the clone's Git directory and .knowledge-architect/worktrees/
+writable under `workspace-write`. `--add-dir` does this for one session.
 
 ## The reviewers
 
@@ -839,7 +857,7 @@ trial.
    existing CLAUDE.md. Revise
    `design@methodology@root-introduction` and
    `design@knowledge-architect@supported-clients`.
-4. **Try** both harnesses against the table above.
+4. **Try.** Done on both harnesses.
 5. **Switch.** Done and reviewed. Slim the published roles. Add the filter by speaker to the
    transcript tools. Replace every instruction that names managed
    operations or the journal. The [inventory](material/inventory.md) lists them.
