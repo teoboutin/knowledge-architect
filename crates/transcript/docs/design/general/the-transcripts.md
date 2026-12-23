@@ -216,6 +216,17 @@ compaction, because the agent may have lost part of the exchange there.
 In a subagent's file the assignment stays, since it opens that
 conversation.
 
+### Why leave out text stored as thinking?
+
+Claude Code 2.1.354 stores some short progress messages in blocks of type
+`thinking`, which the reader drops. In one session of 23 December 2026,
+31 of 167 such blocks held text. Asked whether they see these messages,
+the owner answered that they see some progress messages but not all, and
+thinks that `show` is right as it is (Q1477). Nobody has compared a screen
+with its file. Look again if someone remembers a message that `show` lacks.
+
+### How it combines with the other options
+
 `--tools` still adds the tool calls. The bounds of `--from-line` and
 `--to-line` apply first, so a line number from `search` works with or
 without the option.
