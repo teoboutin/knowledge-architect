@@ -332,9 +332,9 @@ reassigning it, establish that the managed work has stopped.
 | Decision authority | The project and owner determine who may decide to take the action. |
 | Resource responsibility | The tool managing a process or checkout must account for its use through handoff and recovery. |
 
-For a managed attempt, even recovery after the runner disappears must
-account for a worker that could still start. See
-`design@execution@worker-scope` for the ordering that closes that race
-and `design@execution@attempt-lease` for the evidence of checkout
-ownership. A separate report in the attempt's scratch space can remain
-useful after that lease ends.
+Order matters when recovering. Something can have been started and not yet
+be visible. First take away its permission to start, then look for it. In
+the other order a check can find nothing a moment before it appears.
+
+A separate report in the scratch space can remain useful after the lease of
+the checkout ends.

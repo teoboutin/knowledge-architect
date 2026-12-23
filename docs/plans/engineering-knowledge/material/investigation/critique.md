@@ -150,7 +150,7 @@ Three smaller omissions have evidence too.
 - **Truncated output.** F9 saw 41-49 KB outputs reduced to a 2 KB preview. I hit
   the same behaviour in this review with outputs of 29 KB and 40 KB. The advice
   is at line 256, addressed to the caller. The worker needs it.
-- **Deadline.** `issue@orchestration@worker-activity-beside-reports` records
+- **Deadline.** `issue@transcript@worker-activity-beside-reports` records
   that three of six managed searches timed out at 900 seconds and only one had
   saved its report. Lines 220-222 mention the limit without that consequence.
   "Save supporting sections" should become "save sections as they are ready".

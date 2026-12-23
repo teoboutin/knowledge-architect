@@ -125,7 +125,7 @@ and stop saying that it requires one.
   because our worktrees lay inside a protected directory. It shows our own
   layout causing interruptions.
 - **Workers.** The incidents come from
-  `issue@orchestration@a-dispatched-agent-can-hand-back-while-its-own-agents-run`.
+  `issue@harnesses@a-dispatched-agent-can-hand-back-while-its-own-agents-run`.
   In the clearest one the report was accurate and its reader misjudged it.
 - **Issue supplements.** Commit 295007e2e measured 68% of issue words outside
   the summary, importance and closure sections. The search that made this

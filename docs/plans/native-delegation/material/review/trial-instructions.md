@@ -30,7 +30,7 @@ Demonstrated loss in the text. That someone will act on it is a credible risk. I
 - Case: a reviewer with a slot wants a trial in the author's feature worktree, where its shell starts, or in a directory it makes
   in the home directory. It follows "Begin every command that writes with `cd <absolute directory> || exit 1`" and
   breaks nothing it was told. The `cd` rule prevents an accident. It does not say which directories are allowed.
-- Both recorded incidents (`grounding@methodology@failed-directory-changes`) involved slot holders. The plan's
+- Both recorded incidents (`grounding@harnesses@failed-directory-changes`) involved slot holders. The plan's
   agreed text says "The reviewer works there and nowhere else", and `design@methodology@agent-definitions` says "allow edits only in a pool slot".
 - Reviewer roles have a partial substitute, "establish where you can safely make changes". The investigator role has none.
 - In the same list, "Its Git repository is shared with other sessions. Never push, and never change branches" is now a

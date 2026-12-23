@@ -233,7 +233,7 @@ in the principal checkout. It reaches the same conclusions on delivery and on th
   reader could take the empty answer to mean that no discussion was kept.
 - [E] **A worker is never told it has 900 seconds** (`crates/cli/src/cli/operation/processes.rs:97`).
   Three of the six December 20 searches timed out
-  (`issue@orchestration@worker-activity-beside-reports`).
+  (`issue@transcript@worker-activity-beside-reports`).
 - [S] None of those six used the journal, while several opened AGENTS.md and the method unprompted. So
   a missing pointer is sometimes overcome, and the conversation route was not found.
 

@@ -464,7 +464,7 @@ cost. These runs show delivery. They say little about the quality of reviews.
 
 Claude Code 2.1.354, on 23 December 2026, with `claude -p` started in the
 feature worktree. The session that wrote this could not load the new agents.
-`grounding@methodology@native-delivery-trial` keeps what lasts beyond this plan.
+`grounding@harnesses@native-delivery-trial` keeps what lasts beyond this plan.
 
 **Delivery.** One session launched all eleven agents, three times, on a
 small model. We searched the native transcripts for the generated text, the
@@ -810,7 +810,7 @@ matter, and follow the subagents. The review of this plan tried it with
 | --- | --- | --- |
 | Find the session | `transcript list` | Keep |
 | Read owner and agent messages only | `journal export --conversation` | Done, `transcript show --conversation` |
-| Open a tool call | `transcript show --tools --full` with a line range | Keep. The defect in `issue@cli@transcript-tool-discovery` belongs to the journal's reader. |
+| Open a tool call | `transcript show --tools --full` with a line range | Keep. The defect in `former issue transcript-tool-discovery (cli)` belongs to the journal's reader. |
 | Remove private details | `transcript show --redact` | Keep |
 | Store a selection in history | `journal export` writes the file and its circumstances | Redirect the output to a file and add a short introduction by hand. Add a command only if that proves awkward. |
 
@@ -976,12 +976,12 @@ since a running session cannot load new definitions.
 | --- | --- |
 | [General, on the code](material/review/work-general.md) | `generate --staged` staged ignored files. A link that worked on a role page blocked generation. Placeholders reached a description raw. `init` had an untested refusal, and we then found that `new-component` had none. |
 | [Agent instructions](material/review/work-instructions.md) | An investigator without a slot was allowed to edit the author's checkout. No route existed when a role is missing or out of date. How the parts fit together had left the review method. |
-| [Project record](material/review/work-record.md) | Records that still denied that `init` creates harness files or named one owned directory. The harness evidence moved to `grounding@methodology@native-agent-definitions`. |
+| [Project record](material/review/work-record.md) | Records that still denied that `init` creates harness files or named one owned directory. The harness evidence moved to `grounding@harnesses@native-agent-definitions`. |
 | [Transcript](material/review/work-transcript.md) | The foundations reading this branch owed and nobody had launched. Examining a plan before building on it, the exemption in AGENTS.md and the slot for each reviewer. |
 | [Foundations](material/review/work-foundations.md) | The wording of the goal (Q1471) and standing exceptions (Q1472) |
 
 The project record reviewer wrote in the author's worktree after a failed
-directory change, and undid it. See `grounding@methodology@failed-directory-changes`.
+directory change, and undid it. See `grounding@harnesses@failed-directory-changes`.
 The roles now tell an agent to stop there.
 
 The main session checked its repairs with the tests and gates. The first

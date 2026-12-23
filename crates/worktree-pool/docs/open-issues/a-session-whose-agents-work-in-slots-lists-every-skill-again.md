@@ -3,16 +3,21 @@ kind: observation
 ---
 # Does a session rediscover project-owned skills inside pool worktrees?
 
-Check discovery for project-owned skills in nested worktrees, including the shared pool.
+After the agents of a session worked in slots of the pool, Claude Code listed
+every skill of the project again in that session, once for each slot. Each
+copy stays in context for every later turn. The act that brings a listing to
+an agent is now known. How it reaches the main session is not.
 
-The examples below concern the old installation. References in excerpts are paraphrased.
-For exact wording see this filename in the former agent-skills issue register before migration.
+This repository no longer ships skills, so the cost falls on projects that
+have their own.
 
-After the agents a session dispatched worked in slots of the worktree pool, the `claude` harness
-listed every skill of the project a second time in the dispatching session, once for each slot,
-scoped to that slot's directory, though the session's own shell never entered a slot. Each copy
-stays in the session's context for every later turn. Which act of the agents brings the listing is
-not established.
+## What brings it
+
+All six listings found in local transcripts, under 2.1.337 and 2.1.346, followed
+a Read of a file in a checkout that holds .claude/skills/. The documentation
+describes this for subdirectories. See
+`grounding@harnesses@second-agents-file`. The six records are in the agents'
+transcripts.
 
 ## Context
 
@@ -42,12 +47,8 @@ Ruled out: the dispatching session's working directory, which never left the mai
 2026-12-05 session, so the rule of decision “dispatcher-never-enters-a-slot” does not
 prevent the listing.
 
-Not established: whether the listing comes from a subagent's working directory, from a file a
-subagent read or edited in the slot, or from a path in a tool call's output; and whether it
-reproduces with one subagent and one slot. It would reproduce with one dispatch: take one slot,
-dispatch one agent that runs `ls` in it and reads one file there, release, and compare the
-session's listing of skills before and after; then the same with an agent that only runs a
-command with the slot's path as its argument from the main checkout.
+Not established: how a listing given to an agent reaches the session that
+launched it, and whether current versions still do this.
 
 ## Why it matters
 
@@ -59,8 +60,6 @@ next take resets.
 
 ## Possible resolution
 
-The reproduction above, run once, establishing which act brings the listing; then either an
-instruction or a dispatch shape that avoids that act, recorded in
-decision “dispatcher-never-enters-a-slot” or a head of its own, or a measurement that the
-harness gives no way to avoid it, recorded there as a cost of the pool, and an upstream report to
-the harness's maintainers.
+Take a slot in a project with skills, have one agent read a file there, and
+compare the main session's list before and after. If the copies still
+arrive, record them as a cost of the pool and report it upstream.

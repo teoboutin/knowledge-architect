@@ -149,7 +149,7 @@ source. **Intent** = recorded design or method. **Reading** = my interpretation.
 ### F9. Conditions that can silently shorten an investigation
 
 - The 900 second limit is absent from the prompt and start help. Three of six
-  earlier searches timed out (`issue@orchestration@worker-activity-beside-reports`).
+  earlier searches timed out (`issue@transcript@worker-activity-beside-reports`).
 - **Observed**: with Claude Code 2.1.353, shell outputs of 41 to 49 KB came back as a
   2 KB preview plus a file path. The prompt gives no warning. The old case is in
   `a-searcher-takes-a-truncated-shell-read-for-its-whole-work-list.md`.

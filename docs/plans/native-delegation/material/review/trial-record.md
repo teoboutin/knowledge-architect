@@ -10,7 +10,7 @@ read the tool calls of two earlier reviewers in session c751a0e2 (inc.py and inc
 
 ### 1. The grounding explains the live checkout incidents by the wrong mechanism, and the new rule leaves it open (defect, demonstrated)
 
-`grounding@methodology@failed-directory-changes`, "What this shows": the agent's shell "starts in the
+`grounding@harnesses@failed-directory-changes`, "What this shows": the agent's shell "starts in the
 directory of the session that launched it and returns there", so a failed `cd` "acts on live work".
 `design@methodology@agent-definitions` relies on it, and agent-conditions.md draws its rule from it.
 
@@ -49,7 +49,7 @@ route can go would take the evidence to be missing for both.
 
 ### 3. What the trial established lives only in the plan, and the grounding points the other way on one point (knowledge at risk)
 
-- `grounding@methodology@native-agent-definitions` rests on a scripted server and says so. The results with real models
+- `grounding@harnesses@native-agent-definitions` rests on a scripted server and says so. The results with real models
   are only in the plan, "What the trial showed": the role, the project context and a fresh start in 33 of 33 runs,
   all 83 directory changes guarded, and the limits (eight roles only delivered, continuation and a transcript review untried).
   `agent-definitions` argues for certain delivery and would lose its best evidence when the plan retires.

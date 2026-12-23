@@ -8,8 +8,8 @@ A search identified a command in the wrong place. Moving it to the
 maintenance tool introduced a library function exported for one caller.
 The original search had set aside a rejection of that very approach.
 A later reviewer caught the conflict and the export was reversed.
-See the November 12 transcript-reader-gaps account in
-`issue@orchestration@a-record-search-misses-what-is-added-after-it`.
+See `grounding@methodology@searches-overtaken-by-the-work` for this case and
+24 others.
 
 The subject of discussion stayed the same. Even perfect coverage of
 the original question could have left the new choice unexamined.
@@ -327,8 +327,14 @@ Keep the main session's commissioning and follow-up together under
 an explicit heading. The investigator identifies discoveries and
 reports them. The caller involves the owner, arranges further work
 and decides what to preserve. Keep the conditions of an assignment
-distinct from suggested leads. The common prompt designates which
-instructions a worker can act on per `design@agents@worker-request`.
+distinct from suggested leads.
+
+Give the role and the assignment alone the power to make a method binding.
+If an agent treated every document as mere evidence, it could not follow the
+method its role points to. If it treated every instruction it met as
+binding, an old plan could redirect the investigation. A list of starting
+points helps it begin. It can still follow a connection elsewhere within the
+limits it was given.
 
 The same technique can require different tools in different sessions.
 Check whether the worker can reach the decisive evidence before

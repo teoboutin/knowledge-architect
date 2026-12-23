@@ -88,9 +88,8 @@ contributors to check the authority for the action separately.
 One operator may trust an agent with a whole machine while another
 confines it to a container. A permission system of our own would
 have to fit both and would still be unable to tell whether the owner
-meant to incur this particular cost. We state the consequences where
-someone launches the work, as in `design@cli@launching-routes-say-so`,
-and leave isolation to the operator.
+meant to incur this particular cost. AGENTS.md says when a session may
+launch an agent, and we leave isolation to the operator.
 
 We accept that an agent with wide access can overlook a reservation
 written in prose. Reconsider this division if agents repeatedly take
@@ -107,7 +106,7 @@ session found no result files, took the auditors for stopped and
 removed their checkouts. Both were still working. In thaum, six polling
 loops outlived the reviewer that started them by more than an hour
 until the owner noticed. See
-`issue@orchestration@a-dispatched-agent-can-hand-back-while-its-own-agents-run`.
+`issue@harnesses@a-dispatched-agent-can-hand-back-while-its-own-agents-run`.
 
 The implementer's report was accurate. The mistake was to read a missing
 file as evidence that the work had ended.
@@ -131,20 +130,21 @@ running.
 
 ### Some activity stays out of our sight
 
-A managed worker runs inside a scope we can inspect. A process that
-leaves the scope, a service on another host or an agent started through
-the harness itself can escape that inspection. Finding no survivor
-leaves the question open for anything outside the scope. The operator
-provides the isolation.
+The incidents above happened with agents launched by the harness, the usual
+route for reviews. Such an agent is asked to stop what it started, and the
+main session checks before it releases the slot. Looking for processes that
+work in the slot finds most survivors, as
+`grounding@knowledge-architect@termination-evidence` describes. It misses one
+that uses the slot from another directory, and a service on another host.
 
-Agents launched by the harness are now the usual route for reviews. We
-have no scope to inspect for them. The agent stops what it started and the
-main session checks before it releases the slot. The incidents above
-happened with such agents.
+Our own launcher once gave each worker a systemd scope, which accounts for
+every descendant. We gave that up with the launcher. The operator can still
+provide it, for a whole session or a heavy command.
 
 - `relies-on` `design@methodology@routine-tool-permissions`
-  The operator arranges isolation, so our supervision has to be explicit
-  about what it cannot see.
+  The operator arranges isolation, so our advice has to be explicit about
+  what a check cannot see.
+- `relies-on` `grounding@harnesses@commands-outliving-an-agent`
 
 ### Look for the first attempt before paying for a second
 
@@ -153,9 +153,16 @@ still running or has already saved its report. A measurement agent
 handed back here while nine helpers were still at work. The main session
 did not see them and launched the same classification again, for about
 2.1 million tokens. The duplicate served as a second reading, but nobody
-had chosen to buy one. Recover the original operation before considering
-a new paid request. See `design@execution@conditional-launch` for what
-an unanswered launch leaves uncertain.
+had chosen to buy one.
+
+A launch that got no answer has an unknown outcome. A timeout or a missing
+file cannot show that nothing ran. Look for the session, its processes or
+its report first. Repeating a read costs little. Repeating a paid or
+irreversible action needs evidence that the first one never happened.
+
+An agent that stopped without a report may only need to be asked for it. Two
+investigations cut off after some 200 tool requests delivered after fewer
+than ten more. See `grounding@harnesses@headless-resumption`.
 
 ## Verify claims in proportion to what depends on them `subject:weighing-investigation-results`
 

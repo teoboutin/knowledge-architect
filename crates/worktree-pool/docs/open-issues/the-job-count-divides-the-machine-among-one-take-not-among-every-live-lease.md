@@ -14,7 +14,14 @@ Instances: the design discussion of the spec of feature worktrees, whose record 
 `design@worktree-pool@build-jobs-bound` as conflicting with sessions run in parallel. The owner
 reported in that discussion using several checkouts of one project before feature worktrees
 existed; the session assumed that each ran its own takes and that those takes met the same bound,
-which nobody measured. No overload has been measured since feature worktrees landed either.
+which nobody measured.
+
+Memory did run out twice since. On 21 and 23 December 2026 the largest
+processes were two rust-analyzer instances and two `klarch` runs, and not
+builds of several takes. The machine lost one worker the first time and a
+whole terminal the second. See `grounding@knowledge-architect@memory-exhaustion`,
+which also shows how a scope of its own keeps a heavy command from ending the
+session.
 
 The suspected mechanism, in one sentence: the count divides the machine by the agents of the take
 that prints it, and no take sees the leases of another take, nor the build of a feature worktree.
@@ -35,4 +42,5 @@ The re-entry point: the design discussion of the next work that changes how `tak
 count, or a report of a machine run out of memory, or slowed past use, by builds of several
 sessions' takes, from a retrospective file or the owner. The discussion decides between the count
 over every live lease, a count that also reads the feature worktrees, and the present count with
-this cost recorded in the head.
+this cost recorded in the head. Consider too whether the pool should suggest or
+provide a scope for a slot's builds.

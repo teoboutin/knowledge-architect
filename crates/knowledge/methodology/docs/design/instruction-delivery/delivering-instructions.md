@@ -115,10 +115,10 @@ discourages asking one reviewer to cover them all. Claude Code and Codex
 have no way to import the published page, so each file holds the text.
 We generate only for these two. Another harness can use the published role.
 
-- `relies-on` `grounding@methodology@native-agent-definitions`
+- `relies-on` `grounding@harnesses@native-agent-definitions`
   The two harnesses, in the versions examined, cannot import a role and
   put a definition in context whole.
-- `relies-on` `grounding@methodology@native-delivery-trial`
+- `relies-on` `grounding@harnesses@native-delivery-trial`
   Claude Code and Codex delivered every definition whole to real agents.
 
 ### What a definition leaves out
@@ -138,7 +138,12 @@ start from its own file.
 Set no limits on tools or permissions. The owner has seen agents without
 the access they needed investigate poorly and report nothing amiss, and
 prefers to isolate them from outside the harness. The closing asks for
-anything missing to be reported.
+anything missing to be reported. Withholding `Write` alone would prevent
+nothing, since the shell writes too. An auditor here was once told to write
+drafts with a tool list that left it out.
+
+- `relies-on` `assumption@cooperative-participants`
+  With every permission, only the agent's conduct keeps it to its task.
 
 ### How the harness finds the agent
 
@@ -158,7 +163,7 @@ upgrading would stop at a link that works today.
 
 A reviewer should judge a change by the guidance of the revision under
 review. The owner called reviews with the edition on main a recurring
-issue. A managed worker takes its role from that revision. Claude Code
+issue. Claude Code
 takes the definition from the directory where the session started, whatever
 checkout the reviewer is given, and says nothing. The method asks for a
 session started in the feature worktree when a branch changes a role.
@@ -176,9 +181,16 @@ repository would remove one of the two mechanisms. See
 `issue@worktree-pool@git-in-scratch-reaches-the-principal-checkout`.
 
 A role insists on a report file because the harness tells agents not to
-write one.
+write one. We tried the alternatives. Main sessions told to save each report
+kept condensed copies or none, and whole reports in the replies filled the
+main session. See `grounding@methodology@report-custody`.
 
-- `relies-on` `grounding@methodology@failed-directory-changes`
+The methods name the agents and say that launching them needs no permission.
+Both harnesses advise a session against launching agents, and the owner found
+that sessions hardly ever did unless a text asked. Keep that sentence even
+though it looks obvious.
+
+- `relies-on` `grounding@harnesses@failed-directory-changes`
 
 ### Where the files live
 

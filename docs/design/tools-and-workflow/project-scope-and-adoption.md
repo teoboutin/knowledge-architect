@@ -104,8 +104,8 @@ questions, and each can delegate to independent workers.
 
 That gives a piece of work a natural point of coordination. The main agent
 can bring questions to the owner, combine findings and decide what to
-preserve. The journal can start with this session and its workers. Most
-reviews can begin there too. We can avoid asking every agent to maintain a
+preserve. A review of the exchange can start with this session and its
+agents. We can avoid asking every agent to maintain a
 separate account of progress or reconcile its observations with every other
 session in the checkout.
 
@@ -114,7 +114,7 @@ another session. Preserve what a successor needs and check which earlier
 exchanges are actually available when reviewing the work. Neither duration
 nor session identity establishes that the evidence is complete.
 
-Revisit coordination, handoff and journal discovery if several main sessions
+Revisit coordination, handoff and the search for past sessions if several main sessions
 regularly have to direct the same change together, or if recovering earlier
 work becomes a routine obstacle.
 
@@ -123,9 +123,8 @@ work becomes a routine obstacle.
 Keep settled reasons in the project record and outstanding questions
 in the working document where a successor can pick them up. Follow the
 discussion across sessions when a review depends on what the owner
-heard. The journal preserves observations independently of progress
-through the work. See `design@journal@passive-observations` for what
-it collects and `design@journal@review-scope` for what reaches a reviewer.
+heard. The harness keeps the transcripts, and `klarch transcript` finds them
+until it deletes them.
 
 ## The owner sets supported scope and decides which capabilities to share `subject:shared-product-scope`
 

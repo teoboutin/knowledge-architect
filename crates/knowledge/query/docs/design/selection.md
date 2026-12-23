@@ -78,10 +78,16 @@ avoid this, since the damage may be what keeps a subject out of that area.
 
 ### The text comes from the tree where the command runs
 
-A portion can contain edits that have not been committed. A worker's
-checkout is at a commit and may differ. The assignment tells the worker so.
-Whether the person who dispatched it notices the difference is part of
-`issue@orchestration@visibility-of-investigator-context`.
+A portion can contain edits that have not been committed. A reader's
+checkout is at a commit and may differ. Say so in the assignment, and save
+the portion as a file for the reader.
+
+### A form cannot show that a portion was read
+
+We once offered a form with a heading for each entry and a check that every
+heading was filled. Nobody used it in 46 runs. Such a check shows that each
+heading has text and never that the entry was read. See
+`grounding@methodology@unread-work-lists`.
 
 ### A partition can silently omit work `tag:implementation-gap`
 

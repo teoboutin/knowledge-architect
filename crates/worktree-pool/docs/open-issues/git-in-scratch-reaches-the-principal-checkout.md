@@ -9,7 +9,7 @@ no repository. Git looks upwards and finds the principal checkout, so
 `git add -A` in a scratch directory stages whatever is unfinished there.
 
 This happened to two reviewers whose trial project had failed to appear. See
-`grounding@methodology@failed-directory-changes`. The principal checkout
+`grounding@harnesses@failed-directory-changes`. The principal checkout
 was clean both times, so nothing was lost.
 
 ## What to consider

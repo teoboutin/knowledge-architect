@@ -27,9 +27,10 @@ Once a discussion reveals a concern under
 `design@methodology@recognising-design-areas`, compare what two changes
 require readers to understand and verify. Distinct responsibilities
 inside one component may deserve a split. Several specialisations may
-need a common parent with no code. For example, the provider commitments
-in `design@harnesses@adapter-boundary` apply across adapters whose
-invocations and evidence sources differ. A concern that cuts across
+need a common parent with no code. A parent can even outlive them. We removed
+the programs that launched Claude Code and Codex and kept what we know about
+both harnesses, since four other components rely on it. See
+`design@knowledge-architect@harnesses-component`. A concern that cuts across
 otherwise independent responsibilities can stay in a shared area.
 
 Trace the implementation in return. Two apparently separate changes

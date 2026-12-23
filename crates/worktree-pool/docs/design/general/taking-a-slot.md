@@ -205,9 +205,7 @@ file is a new instance of `issue@git@tools-run-git-past-the-wrapper`.
 ## A take prints a build job count per slot: the machine's parallelism divided by the number of agents, at least 1 `subject:build-jobs-bound`
 
 For a take of N agents, a take prints for each slot a job count, the machine's available
-parallelism divided by N, at least 1, which a manual caller can use as `CARGO_BUILD_JOBS`.
-Managed workers leave Cargo parallelism alone. A driver can serialize
-expensive preparation before workers begin their own investigations.
+parallelism divided by N, at least 1, which the caller can use as `CARGO_BUILD_JOBS`.
 Slots that persist make the count less needed and not unneeded: a new slot's first build, or a
 change to a crate every other crate depends on, rebuilds most of the project in every slot of the
 take at once.

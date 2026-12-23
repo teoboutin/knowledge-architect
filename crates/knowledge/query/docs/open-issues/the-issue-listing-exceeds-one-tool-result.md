@@ -15,16 +15,15 @@ With each run of spaces between columns reduced to two it is 52,648 bytes. `prin
 `path@query@src/rows.rs` makes each column as wide as its widest cell, so one long title pads
 every row. Claude Code 2.1.347 saved the output to a file and showed the first 2 kB.
 
-MCP operation and journal responses carry page markers under
-`design@methodology@bounded-answer`. The issue listing gives no total
-against which to check a partial result. A closing count alone can
-survive the loss of the middle of a response.
+The issue listing gives no total against which to check a partial result. A
+closing count alone can survive the loss of the middle of a response, as
+Codex cuts it. In five days of December 2026 the complete listing exceeded
+30,000 bytes in 32 of 66 recorded uses.
 
 ## Why it matters
 
 A session that takes the preview for the whole can miss a recorded issue and
-investigate again, as `issue@orchestration@a-searcher-takes-a-truncated-shell-read-for-its-whole-work-list`
-records for a searcher.
+investigate again. `grounding@methodology@unread-work-lists` records this for searchers.
 
 ## Possible resolution
 

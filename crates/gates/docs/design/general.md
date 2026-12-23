@@ -311,6 +311,10 @@ pipes do not have:
 No gate child did any of the three, so the losses are latent. They are what a reintroduction has to
 answer.
 
+The pipes have a cost of their own. A run waits until every process holding them has closed them.
+With `sh -c '(sleep 3; echo late) & echo early'` the helper returned after three seconds. A test that
+leaves a server running would hold its gate until someone stops the server. Nobody has reported this.
+
 ## Every gate runs; nothing fails fast by default `subject:gates-run-all`
 
 CI stops at the first failing step because its deliverable is a red X. The gates' deliverable
