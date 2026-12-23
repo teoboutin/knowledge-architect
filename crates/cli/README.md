@@ -646,8 +646,9 @@ can be incomplete.
   answer the path query, `list` and `search` report the failure. `--containing` keeps the
   sessions holding a text the owner typed, and `--since <YYYY-MM-DD>` those whose last line is on or
   after the date, in UTC, and `--before <YYYY-MM-DD>` those whose last line is earlier.
-  It leaves out sessions without a message from the owner, such as runs an agent started, and
-  counts them. `--agent-runs` prints them too. It prints 20 sessions unless `--limit` gives another number or `all`, and says how many
+  It leaves out sessions in which the harness recorded nothing from the owner, such as runs an
+  agent started, and counts them. A session with a line of unknown author stays.
+  `--agent-runs` prints all of them. It prints 20 sessions unless `--limit` gives another number or `all`, and says how many
   the filters kept. In the text `--containing`, `--from` and `--to` take, a space matches any
   whitespace of the owner's line but a line break, a non-breaking space included.
   A linked fork shows the adjacent handle (`forked_from` or `continued_by` in JSON).

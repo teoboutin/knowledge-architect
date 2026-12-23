@@ -43,7 +43,7 @@ pub struct TranscriptListArgs {
     pub before: Option<String>,
     /// Print at most N of the sessions kept, or `all`.
     #[arg(long, value_name = "N", default_value = "20", value_parser = limit)]
-    pub limit: Limit,
+    pub limit: TranscriptLimit,
     /// List the sessions without a message from the owner too, such as runs an agent started.
     #[arg(long)]
     pub agent_runs: bool,
@@ -157,15 +157,15 @@ fn since(value: &str) -> Result<String, String> {
 
 /// How many sessions `list` prints.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Limit(pub Option<usize>);
+pub struct TranscriptLimit(pub Option<usize>);
 
 /// `all`, or a count of one or more: nothing asked for would read as nothing found.
-fn limit(value: &str) -> Result<Limit, String> {
+fn limit(value: &str) -> Result<TranscriptLimit, String> {
     if value == "all" {
-        return Ok(Limit(None));
+        return Ok(TranscriptLimit(None));
     }
     match value.parse::<usize>() {
-        Ok(n) if n > 0 => Ok(Limit(Some(n))),
+        Ok(n) if n > 0 => Ok(TranscriptLimit(Some(n))),
         _ => Err("give a number of sessions, one or more, or `all`".to_string()),
     }
 }

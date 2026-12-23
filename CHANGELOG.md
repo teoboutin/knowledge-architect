@@ -218,6 +218,11 @@
   without a message from the owner. Add `--limit all --agent-runs` where a
   script or procedure needs every one. `--before <date>` reaches
   older sessions.
+- major: `cli::TranscriptListArgs` gains the fields `before`,
+  `limit` and `agent_runs`, and `cli::TranscriptShowArgs` the field
+  `conversation`. A binary that builds them by a literal adds `before: None`,
+  `limit: TranscriptLimit(None)`, `agent_runs: true` and `conversation: false`
+  to print what it printed before, in the new order.
 
 #### knowledge-architect-transcript
 

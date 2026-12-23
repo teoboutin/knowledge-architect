@@ -13,9 +13,10 @@ use knowledge_architect::cli::{
     ChangelogArgs, CheckArgs, Command, CommitsArgs, Embedding, Gathered, GenerateArgs, HistoryArgs,
     HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryMoveCommitsArgs, HistoryRewordArgs,
     HistorySquashScatteredArgs, HistoryVerb, IdArgs, InitArgs, IssuesArgs, Library,
-    NewComponentArgs, ShowArgs, TranscriptArgs, TranscriptListArgs, TranscriptSearchArgs,
-    TranscriptShowArgs, TranscriptVerb, TripwiresArgs, Vcs, WorktreeArgs, WorktreeFeatureArgs,
-    WorktreeListArgs, WorktreePruneArgs, WorktreeReleaseArgs, WorktreeTakeArgs, WorktreeVerb,
+    NewComponentArgs, ShowArgs, TranscriptArgs, TranscriptLimit, TranscriptListArgs,
+    TranscriptSearchArgs, TranscriptShowArgs, TranscriptVerb, TripwiresArgs, Vcs, WorktreeArgs,
+    WorktreeFeatureArgs, WorktreeListArgs, WorktreePruneArgs, WorktreeReleaseArgs,
+    WorktreeTakeArgs, WorktreeVerb,
 };
 use knowledge_architect::document::{
     md, rs, Frontmatter, Literals, Located, Observation, Parsed, Prose, Scope, ScopeKind, SlugSite,
