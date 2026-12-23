@@ -70,7 +70,7 @@ returns its exit code.
   among the paths that commit's regeneration wrote is resolved so; any other stops the run, exit 1, naming the commit and the paths, as does a commit the rewrite would empty. Without `apply`
   the plan run writes objects no ref reaches; with it, the rewrite verifies the new commits against its plan, keeps the
   old head in a backup ref, moves the branch, brings the index and the working tree to the new tip, and prints the undo as
-  two commands, the move of the branch back and `git read-tree -u -m <new> <old>`.
+  one command line, which moves the branch back and then the files.
 - `Command::Backups`, with `BackupsArgs`: every ref under `refs/klarch-history/` listed, each marked where it holds a commit
   that no other ref holds: no ref whose name, and whose target where it is a symbolic ref, lie outside that prefix, and no
   HEAD of a worktree, one git marks prunable left out, that is detached or on a branch outside it, each commit's stored parents read whatever a grafts file

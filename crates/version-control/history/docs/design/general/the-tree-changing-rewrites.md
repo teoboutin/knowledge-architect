@@ -59,11 +59,14 @@ backup ref and the undo of `design@history@a-replay-is-undone-by-a-compare-and-s
 
 ## A replay is undone by a compare-and-swap of the branch and a tree update, never by a reset `subject:a-replay-is-undone-by-a-compare-and-swap-and-a-tree-update`
 
-The undo that a tree-changing rewrite prints, after `--apply` and where the update of
-`design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip` fails, is
-two commands: the compare-and-swap of the branch back to the old head, per
-`design@git@ref-writes-never-overwrite-another-writer`, then `git read-tree -u -m <new> <old>`,
-which refuses where a tracked file it would write no longer holds the new tip's. The rival, the
+The undo that a tree-changing rewrite prints after `--apply` is
+one command line: the compare-and-swap of the branch back to the old head, per
+`design@git@ref-writes-never-overwrite-another-writer`, then a refresh of the index and `git read-tree -u -m <new> <old>`,
+which refuses where a tracked file it would write no longer holds the new tip's. They are joined by `&&`. As two lines,
+the second still ran after the first had refused because the branch had moved since, and staged a
+reversal of the newer work. Where the update of
+`design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip` fails, only
+the first half is printed, since no file was written. The rival, the
 triocfd tool's `git reset --hard <old>`, moves the branch whatever it holds and overwrites every
 tracked change of the working tree and the index, which
 `design@knowledge-architect@no-operation-loses-content` counts as lost. The tree update still

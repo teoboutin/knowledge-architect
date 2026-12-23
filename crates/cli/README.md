@@ -728,8 +728,8 @@ rest of its tree, so a conflict confined to the files that commit's regeneration
 stops the run. A commit the rewrite would empty is refused, and so is an ignored file at a path the new tip tracks, which
 bringing the working tree along would overwrite. Each run verifies the new commits against the plan; without `--apply` it
 writes objects no ref reaches and moves no ref. With `--apply` they keep the old head in a backup ref as `reword` does, move the branch, and bring the index and the working
-tree to the new tip; the undo they print is two commands, the `git update-ref` that moves the branch back, then
-`git read-tree -u -m <new> <old>`, which brings the index and the working tree back.
+tree to the new tip; the undo they print is one command line, which moves the branch back and then
+brings the index and the working tree back.
 
 What each command does is `path@history@README.md`; the text it prints is for a reader, and may change in any release
 with no changelog entry, per `design@knowledge-architect@printed-output-internal-unless-named`.
