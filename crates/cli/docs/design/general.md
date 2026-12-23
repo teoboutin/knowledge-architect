@@ -7,7 +7,7 @@ How the command line is built, and why.
 The commands and the code that parses and dispatches them are a module of this crate's library rather than of its binary. A binary that registers extensions
 flattens the command enum into its own and adds the commands of its extensions beside them, so each command keeps one
 spelling, one set of arguments and one exit-code contract in every binary. `klarch` is that module with no extension
-registered. Pass `mcp` its launch inventory per `design@cli@server-binding`. How `init` and `history` reach a binary's dispatch is `design@cli@init-is-handed-over-before-a-project-is-located` and
+registered. How `init` and `history` reach a binary's dispatch is `design@cli@init-is-handed-over-before-a-project-is-located` and
 `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
 
 A binary crate cannot be depended on, so a command set held in `klarch`'s binary would be copied into every binary that
@@ -28,9 +28,7 @@ Keep the dispatch rules in `cli::Embedding::dispatch`. A standalone
 binary, a generated maintenance binary and the compiled extension example
 used to repeat the exceptional cases. A new command with its own startup
 requirements could compile in every binary yet work only in the one whose
-dispatch changed. The host supplies its build inventory, extensions and
-the arguments preceding a klarch command in that executable. An alias
-used to invoke Cargo need not be available to a running binary.
+dispatch changed. The host supplies its build inventory and its extensions.
 
 - `relies-on` `design@check@declared-command`
 
@@ -127,132 +125,6 @@ mechanical test that detects any breach, the owner ranking the effort such a tes
 would detect, which no goal ranks.
 
 - `relies-on` `design@cli@a-refusal-by-arguments-writes-nothing`
-
-## Return the same view to a resuming reader `subject:grounding-pages`
-
-An MCP response may exceed the client's context budget. Preserve the last
-operation result and the last journal result separately for the connection.
-Bind the cursor to the content and the position in that edition. A page
-request reads the saved result even when other workers have finished
-since the first call. Repeating an action just to get its next page could
-launch additional paid workers. If the connection is lost, locate the
-operation and inspect it again.
-
-## Use one request and response across CLI and MCP `subject:workflow-interface`
-
-Expose tasks through clap and [MCP tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools).
-Use explicit purpose, assignments and provider selections. Neither client
-metadata nor the checkout identifies a user's intent. Feed both inputs to
-the same operation. The CLI prints the result. MCP returns bounded pages
-with structured status and continuation. Include the same envelope as text
-for clients that ignore structured results. Bound echoed diagnostics and
-signal truncation. An operation that returns a worker question has
-successfully delivered information that still calls for judgement.
-
-Serve one sequential [stdio session](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
-Require initialization and a fresh request id for a tool call. Retain
-fixed-size id digests until EOF. Reject incomplete or oversized frames as
-a whole so a suffix cannot authorize a launch. Keep responses on stdout
-and diagnostics on stderr. A disconnect can lose delivery after dispatch.
-Use `operation list` and `operation show` after losing a response.
-A disconnect or cancellation notification cannot prove absence.
-
-- `relies-on` `design@cli@grounding-pages`
-
-## Dispatch from the invoking build `subject:operation-host`
-
-On Linux each process starts its immediate successor through
-`/proc/self/exe` with the embedding program's command prefix. A path
-resolved at submission can name a different build by the time capacity
-becomes available. A project can rebuild its maintenance binary during
-a batch. In a generated project, replacing the executable on disk while
-one controlled worker occupied the only place still allowed the next
-worker to start through the original embedded command.
-
-Separate submitting a new operation from recovering a known one. Two
-identical questions may be intentional independent investigations.
-Discover recent requests after losing a response. A wait, a lookup or
-paging a result must never authorize a launch. Keep the most recent
-operation response available for MCP paging so that a later arrival
-cannot move the boundary between pages.
-
-A register partition reads the invoking working tree. A worker
-inspects a concrete commit that can differ from that tree. State both
-sources in the assignment. Preview the distribution before dispatch
-and offer a fingerprint over the resolved jobs, including their input
-digests. A caller can require that fingerprint at launch when the
-selection must stay fixed, or submit the current selection directly.
-
-### Which evidence can the investigator use?
-
-An investigator reconstructing a decision may need the owner's actual
-words. Another investigator forming an independent judgement of the
-same proposal could be led by seeing the discussion. Offer searches
-the review journal helper on request. Reviews retain it by default.
-The choice supplies a route to evidence, without guaranteeing that
-a transcript exists or isolating a worker from other sources.
-
-Tell the caller and the worker about the same resources. For example, if
-the launcher cannot identify a session, the default view starts empty.
-Say so in preview so the caller can select material explicitly.
-An identified session alone cannot establish that the transcript
-exists or that another session never discussed the question.
-Describe provider settings without promising a successful web lookup.
-List selected inputs separately because they can change at follow-up.
-
-Bind the helper choice into the preview fingerprint. Take the journal
-and native transcript cutoffs at launch because activity can continue
-after the preview. Keep those initial boundaries across follow-ups.
-The worker can explicitly request newer evidence where appropriate.
-See `design@orchestration@coordinator-recovery` for delivery.
-
-## Name a worker's cost and access on every route that can launch one `subject:launching-routes-say-so`
-
-The help of `operation start`,
-`operation continue` and `operation recover` and the descriptions of
-the matching MCP tools state that the call can launch paid workers that run
-shell commands and edit a leased slot, which release discards. A client
-approving a tool call sees its description, and a shell user sees the help.
-This covers our own commands. An agent the harness launches itself carries
-no notice from us, and AGENTS.md says when a session may launch one.
-Both surfaces carry one request per `design@cli@workflow-interface`, so
-both carry the notice.
-Tool access cannot establish authority to incur a particular cost, so the
-rival, a permission system or a mechanical block on nested dispatch, is
-declined and the consumer provides isolation, per
-`design@methodology@routine-tool-permissions`. The help of `worktree take`,
-`release` and `prune` states that a released slot's contents are discarded,
-since the first take or eligible prune after an upgrade can discard old
-work immediately. One constant appends the notice to the launching tools,
-and a test compares both surfaces with an independently written list.
-
-- `relies-on` `design@cli@workflow-interface`
-- `relies-on` `design@methodology@routine-tool-permissions`
-- `relies-on` `design@methodology@worker-lifetime-delivery`
-
-## Revalidate a live server before each operation `subject:server-binding`
-
-A binary forwards its complete library, package, checker and extension
-inventory to the MCP entry point. The ordinary command runner lacks the
-library paths needed by `design@check@a-foreign-build-is-refused`.
-Discover the project and apply that check and
-`design@check@installed-binary-version-check` at startup and on each call.
-Bind the executable path and SHA-256, canonical checkout and Git common
-directory with open directory handles, branch or detached commit, and
-manifest bytes. Paths alone can survive a replacement clone. Compare
-the same declaration used to configure the operation. Reconfigure
-extensions on each accepted call. An extension must reserve stdout for
-the server and replace prior resolution state.
-
-Changes to the declaration or binding require restarting the server.
-Same-branch development can advance HEAD. Each operation still owes
-its own evidence checks. Hashing the executable costs a read per call
-but detects a rebuild with the same package version and path. Source
-changes awaiting a rebuild are outside this guarantee. A host that
-locks the executable may require stopping the server before rebuilding.
-
-- `relies-on` `design@check@a-foreign-build-is-refused`
-- `relies-on` `design@check@installed-binary-version-check`
 
 ## Distinguish a negative answer from a command or output failure `subject:exit-code-ladder`
 

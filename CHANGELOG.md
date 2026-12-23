@@ -148,11 +148,6 @@
   detached commits, staged files, ignored files and mutation recovery data.
   This applies immediately to existing free slots. The next take keeps only
   the assigned build cache. Pruning can discard that too.
-- major: managed Claude and Codex workers can run commands and
-  edit their assigned checkouts. Provide the isolation you need before
-  dispatch. End ongoing commands before releasing a retained slot.
-  Before dispatching a paid operation on Linux, check that the systemd user
-  manager is running.
 - major: preview `setup --handbook --migrate` in place of
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
   Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated
@@ -161,7 +156,7 @@
   Review preserved project prose in handbook-src/introduction.md and
   move context that workers also need to handbook-src/project.md.
   Replace checked citations to native agent instructions. Keep local
-  information and operation state ignored. Verify startup in each harness.
+  information ignored. Verify startup in each harness.
 - major: `generate` publishes an agent for each worker role
   in .claude/agents/knowledge-architect/ and, if `[agents] harness` lists
   `codex`, in .codex/agents/knowledge-architect/. Commit these files and
@@ -178,7 +173,7 @@
 - major: retire `worklist`, its arguments and `search-whole-for`.
   Remove that key from register declarations. Document any conditions for
   investigating a whole register in the project's investigation method.
-  Use `partition REGISTER` to inspect a selection without dispatching workers.
+  Use `partition REGISTER` to inspect a selection.
 - major: add /.knowledge-architect/worktrees/ to the root `.gitignore` of
   every project, including test fixtures and projects with no agent harness. Keep the
   directory ignored after all rules apply. For a nested project add the line at the
@@ -264,8 +259,7 @@
   without a documentation manifest. Paths and commands start at the Git worktree root.
 - minor: use `cli::Embedding::dispatch` in a project binary
   to share project discovery, startup checks and command handling with
-  klarch. Supply the executable's argument prefix, such as `&["klarch"]`
-  for the generated maintenance binary.
+  klarch.
 - minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
 - minor: `commits` with no range judges HEAD alone, the commit just made, and
   `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.

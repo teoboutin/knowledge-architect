@@ -526,5 +526,5 @@ or the cost of storing the material becomes significant.
 
 One earlier search produced over eight megabytes of output. Asking
 for an account of every read would turn preservation into an extra
-assignment. Keep the report the work produced. A transcript or journal
+assignment. Keep the report the work produced. A transcript
 can help reconstruct particular actions if a question arises later.

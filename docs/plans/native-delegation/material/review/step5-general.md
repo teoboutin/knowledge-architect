@@ -99,7 +99,7 @@ Record:
   "Knowing that a method exists is only the start". "The catalogue in a worker
   role can tell someone that a method exists." The catalogue is in AGENTS.md
   only. The argument survives with that word changed. This is in a file the change edited.
-- **`design@cli@launching-routes-say-so`.** "Adoption guidance explains the same
+- **`former design launching-routes-say-so (cli)`.** "Adoption guidance explains the same
   costs". Setup lost "Preview assignments before a paid launch" along with the
   notes on authentication and the user service manager, and the managed sections
   that said a launch spends quota are gone. The command help and

@@ -33,8 +33,8 @@ design and inventory, worktree-pool design, docs/design/agent-configuration.md).
 | `grounding@harnesses@claude-worktree-transcript` | transcript the-transcripts.md:189 |
 | `grounding-area@harnesses@claude-worktrees` | knowledge kinds-of-account.md:295 |
 | `grounding@harnesses@worker-web-access` | methodology investigation-and-review.md:336 |
-| `design@harnesses@adapter-boundary` | methodology components-and-consumer-interfaces.md:31, docs/design/agent-configuration.md:65,70 |
-| `design@harnesses@worker-selection` | docs/design/agent-configuration.md:65,69 |
+| `former design adapter-boundary (harnesses)` | methodology components-and-consumer-interfaces.md:31, docs/design/agent-configuration.md:65,70 |
+| `former design worker-selection (harnesses)` | docs/design/agent-configuration.md:65,69 |
 
 kinds-of-account.md:285-295 tells the story of an earlier deletion that left these very findings without a home.
 Its last sentence names the home we are about to delete.

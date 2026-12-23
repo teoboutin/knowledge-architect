@@ -31,19 +31,17 @@ operations without creating a support commitment.
 A main session must receive project instructions, run the pinned command,
 read project files, obtain independent workers and bring judgements back
 to the owner. The shared entry supplies discovery and guidance.
-Independently installed native skills, nested agent dispatch, remote
-control and host-specific orchestration are unnecessary.
-Keep CLI and MCP as equal routes. A shell alone reaches all operations,
-and direct calls let a session continue when an MCP client cannot start
-a server or obtain permission. MCP avoids shell pipelines and can convey
-typed arguments. Neither route prevents truncation.
+Installed skills, nested agents and remote control are unnecessary. A shell
+alone reaches every command of ours. We once offered some through MCP too.
+See `issue@query@record-queries-through-mcp` for whether to do so again.
 
 The usual route to a reviewer or an investigator is an agent the harness
 launches itself, from the definitions of `design@methodology@agent-definitions`.
-Our own operations still serve a session that needs a worker from another
-harness. `plan@plans@native-delegation` explains why they will leave. The
-usual route has been tried on Claude Code, under
-`grounding@harnesses@native-delivery-trial`, and not yet on Codex. Supporting a
+It has been tried on both, under
+`grounding@harnesses@native-delivery-trial`. We once launched and supervised
+workers ourselves, from either harness, and stopped because the maintenance
+exceeded our means. A session that wants a worker from the other harness can
+use its command line. See `grounding-area@harnesses@headless-runs`. Supporting a
 harness includes a reviewer that starts without the conversation that
 produced the work, with its complete role. Codex needs an explicit
 argument for the first, and a trusted project for the second.
@@ -56,15 +54,12 @@ configuration in the methods would bury the work they teach.
 Keep the ordinary interactive client. Requiring a replacement host would
 couple use of the project's knowledge to another UI, sign-in path and
 remote access story. Use the provider's own local session and credentials.
-Distinguish support for an interactive main client, transcript access
-and worker execution. A supported main session can use another backend
-for independent workers. Main support alone promises no reliable journal
-association. Verify such a capability before offering it. Continuing a
-finished agent worked in a probe of each harness. Never infer authority to
-use a provider or to spend quota from the presence of its transcript. Follow
-`design@harnesses@worker-selection` and `design@harnesses@adapter-boundary`.
+Distinguish support for an interactive main client from access to its
+transcripts. Continuing a finished agent worked on each harness. Never infer
+authority to use a provider or to spend quota from the presence of its
+transcript. The vendor sets conditions for running its client from a script.
+They are linked in `grounding@harnesses@headless-invocation`.
 
 - `relies-on` `grounding@harnesses@native-agent-definitions`
   The usual route depends on what each harness passes to an agent.
-- `relies-on` `design@harnesses@worker-selection`
-- `relies-on` `design@harnesses@adapter-boundary`
+- `relies-on` `design@harnesses@evidence-about-a-harness`

@@ -12,7 +12,7 @@ Publish from main after review and merge, on the owner's word. A later commit ca
 repair a merge. A real version on crates.io can only be yanked. See
 `design@knowledge-architect@publish-after-merge`. Every published crate shares one
 version under `design@knowledge-architect@version-lockstep`. Get the set and each
-crate's actual directory from the workspace, including nested adapters. The maintenance
+crate's actual directory from the workspace, including nested ones. The maintenance
 tool xtask is private.
 
 ```sh
@@ -47,7 +47,7 @@ use Implementation and the repository guide.
    disposable project without this repository's additions.
 
    ```sh
-   git grep -nE '@|knowledge-architect-|klarch ' -- crates/knowledge/methodology/src crates/orchestration/src crates/agents/src crates/create/src/scaffold
+   git grep -nE '@|knowledge-architect-|klarch ' -- crates/knowledge/methodology/src crates/create/src/scaffold
    ```
 
    Review each reference candidate under `design@model@at-span-candidate-rule`.
@@ -61,8 +61,7 @@ use Implementation and the repository guide.
    the shared text and the changelogs promise nothing these passages say is
    missing. A gap alone does not hold a release.
 5. Check every handoff. Compare methods and commands with `AGENTS.md` and `cargo klarch --help`,
-   `cargo klarch --help` and each command's help. Check MCP tool names against the
-   server's tools list. Check crate names against the workspace inventory. Every required
+   `cargo klarch --help` and each command's help. Check crate names against the workspace inventory. Every required
    project document must have a creation route through setup or the supplied guidance.
    Require no local project addition or installed native skill for a shared operation.
 6. Verify that every version is absent and every existing crate belongs to the owner.

@@ -10,13 +10,10 @@ behave; `history move-commits` and `history squash-scattered` need git 2.40, as 
 registered. A binary that registers extensions runs the same commands unchanged, and its extensions'
 own commands beside them, per `design@cli@the-commands-are-a-library-module`.
 Pass the parsed command and extensions to `cli::Embedding::dispatch`.
-Set `prefix` to the arguments before the klarch command in the binary
-itself. Use `&[]` for a standalone executable or `&["klarch"]` for the
-generated maintenance binary. See the compiled example in `path@cli@src/lib.rs`.
+See the compiled example in `path@cli@src/lib.rs`.
 
-Dispatch handles MCP startup, initialization before project discovery
-and history outside a project. Extensions must reserve stdout for MCP
-and resolve anew for each request. Over a manifest
+Dispatch handles initialization before project discovery and history outside
+a project. Over a manifest
 holding a table no extension of the binary claims, the binary reports that table in phase 1, rather
 than skip in silence what the table configures, per
 `design@model@an-extension-claims-its-manifest-tables`. The commands below are written
@@ -37,11 +34,8 @@ conditions of the development workflow.
 The Git history commands also work without adopting the workflow.
 
 ```sh
-cargo klarch journal list              inspect the current session's observations
-cargo klarch operation list            discover investigations on Linux
 cargo klarch migration [--staged]      inventory compatibility uses during migration
 cargo klarch migration registers [--apply]  preview or remove verified old register indexes
-cargo klarch mcp                       serve the workflow over stdio
 cargo klarch check                     every check, over one walk, in four phases
 cargo klarch check --fix               apply the admitted safe fixes, list each, then every check
 cargo klarch check --staged            every check, over the tree git's index would commit
@@ -318,13 +312,10 @@ to .knowledge-architect/local.md. A linked checkout leaves this step to the
 principal checkout. Never stage machine data or recovery files. Inspect the
 diff, stage the intended changes, verify discovery and repeat the preview.
 
-Set the worker selection independently of instruction discovery and transcript access.
-Each worker launch is paid. A worker runs shell commands, writes to its
-scratch directory and its leased pool slot, builds into the slot's target
-and can read whatever the host lets its process read. The harness flags
-give no containment: provide the isolation that access needs on the host.
-The Linux supervisor monitors a user scope for each attempt. A process
-outside that scope can outlive it. Check the host when unsure.
+Your harness launches the agents we define, with the permissions it grants
+them. They run shell commands and can read whatever the host lets them read.
+Provide any isolation you need on the host. A command an agent left running
+can outlive it. Check before giving its checkout to someone else.
 
 A released pool slot holds no durable work. The next take or an
 age-eligible prune discards its edits, staging, detached commits, mutation
@@ -335,19 +326,19 @@ move valuable slot work to a branch and warn every user of the clone,
 including callers of older binaries. A lease from an older binary protects
 its slot only until it ends.
 
-The list also selects the harnesses that get an agent definition for each
-role. `generate` removes the definitions of a harness you drop.
+List the harnesses that should get an agent definition for each role.
+`generate` removes the definitions of a harness you drop. The choice affects
+neither the root instructions nor access to transcripts.
 
 ```toml
 [agents]
 harness = ["claude"]   # the default when the table is absent
-# harness = ["codex"]  # Codex workers only, no Claude files
+# harness = ["codex"]  # Codex agents only, no Claude files
 # harness = ["claude", "codex"]  # either client or both
-# harness = []         # no worker launches and no definitions
+# harness = []         # no definitions
 ```
 
-Every selection needs the same root instructions. The empty list disables
-worker execution. For new projects use init below. For an existing pinned
+Every selection needs the same root instructions. For new projects use init below. For an existing pinned
 binary, use the adoption preview above. After adoption consult the setup
 reference linked from AGENTS.md.
 
@@ -509,99 +500,6 @@ cargo klarch changelog knowledge-architect --from 0.10.0
   these naming the file and the line. The exit is then 1.
 
 The output is internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
-
-## Independent investigations on Linux
-
-Use a project with an enabled harness, ignored
-`target/`, state and worktree directories, and a working systemd user
-manager. Workers can run commands and edit their disposable checkouts.
-Provide any required isolation on the host.
-
-Preview one worker per task. For example, run
-
-```sh
-cargo klarch operation start --purpose search --worker claude \
-  --summary 'Investigate the import path' --role investigator \
-  --instructions 'Locate the relevant code and cite files and lines.' \
-  --task 'Where are inputs validated?' --task 'What happens on interruption?'
-```
-
-Add `--launch` to authorize paid dispatch. Use the full commit IDs from
-the preview to keep the revisions fixed. Each launch creates a separate
-operation. After losing the response, use `operation list` or
-`operation list --all` before attempting another launch.
-
-- `operation wait ID` returns on completion, intervention or timeout.
-  Add `--after REVISION` for partial progress. Leaving a wait keeps the workers running.
-- `operation show ID` reads the exchanges and identifies their conversations and positions.
-  Read the report and the execution diagnostics separately.
-- `operation continue ID CONVERSATION POSITION --message TEXT` authorizes
-  a paid follow-up. Supply `--subject` and `--base` to change the revisions.
-- `operation recover ID` can dispatch paid workers still queued.
-  `operation cancel ID` requests that running workers stop.
-- `operation capacity N` changes the shared clone limit. Supply
-  `--parallel N` on start to limit one investigation further.
-
-MCP offers these actions under names such as `operation_start` and
-`operation_show` through the embedded dispatcher. Follow `next` with
-`operation_page` before requesting a different operation result.
-
-Use `--role correctness` without `--instructions` for the committed correctness
-brief at the selected subject. Project roles have names such as `project/expert`.
-A review can name a subject without a comparison. Use `--base` to compare.
-A changed role is supplied again when continuing at another revision.
-
-Select a single task with `--register design` and optionally `--anchor`,
-`--heading` and `--partitions` to distribute portions of the invoking tree.
-The worker checks out the selected commit. It receives the inventory and
-collection from the invoking tree separately. Pass the preview's digest
-with `--expect` to refuse changed assignments. Use `--classify` only when
-an answer per entry is useful. Workers can check a draft in scratch.
-Coverage of every heading says nothing about the quality of the answer.
-
-Use `--material FILE` on start to supply a local file. On continuation,
-`--carry NAME` copies a supplement and `--carry-input NAME` keeps a
-previous input. Give a self-contained request with `--replace` when a
-new conversation must take over. Check `operation show` for diagnostics,
-recorded gaps and leases. Do not release a slot while workers can use it.
-
-## Local evidence and MCP
-
-Use `journal list --kind worker` for assignments, reported gaps, exits and
-report identifiers. Read the original with `journal show ID`. Use
-`journal transcript --conversation` to read owner and agent exchanges.
-Omit the flag for context and uncertain attributions. Select native lines
-with `--from` and `--to`. Include a tool interaction with `--tool ID`.
-A reviewer can request `--latest` to look beyond the dispatch boundary.
-See `path@journal@README.md` for scope and historical selections.
-
-Use the project's pinned command. Start a local stdio server with
-`cargo klarch mcp` from the intended checkout if that is the project's
-alias. Use the same binary and working directory for direct commands.
-The server speaks MCP 2025-11-25. Initialize the session, send
-`notifications/initialized`, then use the MCP methods tools/list and tools/call.
-Use a new request id for every call. Keep each UTF-8 message on one
-line of at most 1 MiB before the newline. Only protocol messages go to
-stdout. Close stdin to end the session. A running operation can finish
-after disconnection. Inspect its evidence before starting new work.
-
-Test startup with `journal_list` before dispatch. A client
-may require permission even for these reads. For example, noninteractive
-Codex 0.177.4 blocked on MCP approval in a clean configuration. Configure
-these tools under the client’s [per-tool approval settings](https://developers.openai.com/codex/config-reference/)
-or use direct commands. No session-wide approval change is required.
-
-Before launching workers confirm the root build directory is ignored
-under the selected commit. Plain init leaves that choice to the project.
-The pool requires coverage of /target/ even in a project with no Rust
-scaffold. Check for project data there before adding the rule. A refusal
-can leave a saved operation. Inspect its ID before recovering.
-
-Use the version 2 envelope in structuredContent or its text fallback.
-A blocked result includes the diagnostic. A successful response can
-report a failed worker. Follow `next` with `journal_page` or
-`operation_page` and the supplied cursor before another result of that
-group replaces the saved one. A page request never launches a worker.
 
 ## `id`
 

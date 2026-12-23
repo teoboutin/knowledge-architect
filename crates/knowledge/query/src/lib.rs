@@ -59,7 +59,6 @@ mod audit;
 mod changelog;
 mod id;
 mod output;
-pub use output::collect_output;
 mod partition;
 pub use partition::{partitions, Partition};
 mod premises;

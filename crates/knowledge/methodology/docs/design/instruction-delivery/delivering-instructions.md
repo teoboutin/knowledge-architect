@@ -590,9 +590,9 @@ Distinguish four sources of requirements.
 
 Turning a useful technique into a universal requirement makes exceptions
 accumulate as different tasks expose its limits. A one-issue branch can
-receive meaningful independent scrutiny directly. Requiring a managed
-operation there would make assembling its evidence part of every such
-change. The existence of a ledger entry alone establishes nothing about
+receive meaningful independent scrutiny directly. We once ran reviews as
+operations with a ledger. Requiring one there would have made assembling its
+evidence part of every such change. The existence of a ledger entry alone establishes nothing about
 the quality of the investigation.
 
 A failed operation still needs reconciliation. Check for running workers,

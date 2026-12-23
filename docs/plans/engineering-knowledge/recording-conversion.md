@@ -139,7 +139,7 @@ and trimming hyphens at both ends. In this corpus the 89 results are
 unique within each component. Seven coincide with the relative area
 name without the Markdown suffix. In orchestration the group Independent
 investigations yields the existing subject identifier
-`design@orchestration@independent-investigations`.
+`former design independent-investigations (orchestration)`.
 
 Six group titles yield single words. Nine of the 40 existing area files
 also have single-word stems. Consider how a tool distinguishes ordinary
@@ -269,7 +269,7 @@ outline available for locating the repairs.
 
 A separate question for later is how well the main session understands
 what the investigator received. See
-`issue@orchestration@visibility-of-investigator-context`.
+`grounding@methodology@assignment-mistakes`.
 
 #### Following a citation
 

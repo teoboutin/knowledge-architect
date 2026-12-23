@@ -249,8 +249,8 @@ crates/cli/src/cli/operation/processes.rs applies 900 seconds, and the
 prompt does not state it. "Finish when further checks are unlikely to
 change the judgement" can then run into a stop the reader never knew
 about. The investigation study found the same gap. Link it here and to
-`issue@orchestration@visibility-of-investigator-context`. Also relevant and
-uncited is `issue@orchestration@review-briefs-recur-against-the-review-invariants`,
+`former issue visibility-of-investigator-context (orchestration)`. Also relevant and
+uncited is `former issue review-briefs-recur-against-the-review-invariants (orchestration)`,
 which asks whether a false factual premise in a brief still hides defects.
 
 ## Preparing the discussion

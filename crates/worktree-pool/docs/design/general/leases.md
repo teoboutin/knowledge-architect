@@ -50,6 +50,9 @@ depended on external inputs or a nondeterministic command, so the release is the
 boundary, not a recovery path. The holder agrees to disposal of the checkout contents under
 `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 
+The help of `take`, `release` and `prune` says that the contents are discarded,
+since a caller may read nothing else first. A test compares it.
+
 The owner chose this contract for every slot and applied it
 to the existing slots, with no migration flag or grace lease: those slots had served
 as throwaway checkouts. The first take or age-eligible prune can discard an old

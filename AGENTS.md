@@ -325,20 +325,13 @@ knowledge-architect  .
 ├─ xtask  tools/xtask  — Run this workspace's maintenance commands through cargo x
 ├─ git  crates/git  — Provide shared Git operations to the tools
 ├─ cargo-reader  crates/cargo-reader  — Read Cargo manifests and workspace metadata
-├─ cli  crates/cli  — Expose commands through klarch, MCP and extension binaries
+├─ cli  crates/cli  — Expose commands through klarch and extension binaries
 ├─ transcript  crates/transcript  — Read and interpret harness session transcripts
 ├─ worktree-pool  crates/worktree-pool  — Manage feature worktrees and reusable slots for workers
 ├─ create  crates/create  — Set up projects, components and the handbook
 ├─ testing  crates/testing  — Build test projects and exercise the checker and its extensions
 ├─ history  crates/history  — Inspect and rewrite branch history
-├─ local-state  crates/local-state  — Store local data shared by checkouts of a clone
-├─ execution  crates/execution  — Supervise worker processes and recover interrupted runs
-├─ journal  crates/journal  — Preserve and search observations from sessions and workers
-├─ agents  crates/agents  — Define independent worker requests and outcomes
-├─ harnesses  crates/harnesses  — Define shared expectations for harness integration
-│  ├─ claude  crates/harnesses/claude  — Run workers through Claude Code
-│  └─ codex  crates/harnesses/codex  — Run workers through Codex
-└─ orchestration  crates/orchestration  — Coordinate workers and evidence for project activities
+└─ harnesses  crates/harnesses  — Keep what we know about how Claude Code and Codex behave
 
 Locations and their registers
 agent-config  .knowledge-architect  [issue]  — Issues with this repository’s own agent configuration

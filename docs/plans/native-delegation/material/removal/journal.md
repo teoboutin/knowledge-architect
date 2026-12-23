@@ -184,7 +184,7 @@ by a few long sessions in one repository, and say what was produced, never what 
   `CLAUDE_PROJECT_DIR` holds the stable project root (D), so it does not follow either. We never tried a session that moves.
   The question stands at docs/plans/engineering-knowledge/investigation.md:1210-1220.
 
-**Why it is dangerous.** A record query answered from main while the agent edits a worktree looks right. `design@cli@server-binding`
+**Why it is dangerous.** A record query answered from main while the agent edits a worktree looks right. `former design server-binding (cli)`
 detects a branch change in the server's own checkout. It cannot see that its client moved.
 
 **Already held?** The binding rules are in a subject that leaves. The rest nowhere. **Destination M** for the facts, **Q** for the hazard.
@@ -330,7 +330,7 @@ And recording consultation of the record would make each search find itself.
 ## F12. Smaller facts worth one line
 
 - **A saved path to a program changes meaning after a rebuild.** On Linux, after a rebuild, the saved path started the new version, `current_exe` named a missing file ending in
-  `(deleted)`, and `/proc/self/exe` still started the original. O, Cargo 1.98.0 (eb2069367). `design@cli@operation-host` keeps half of it
+  `(deleted)`, and `/proc/self/exe` still started the original. O, Cargo 1.98.0 (eb2069367). `former design operation-host (cli)` keeps half of it
   and leaves. Destination `design@cli@the-commands-are-a-library-module`, or drop if nothing long-lived remains.
 - **MCP can distribute skills** (`skills/list`, `skills/get`), with restrictions in `claude -p`. D, December 2026. Destination M, one line.
 - **What each stage proves.** Selected, assembled, delivered and applied are four different claims (T2 L128). tool-responses.md holds the
@@ -341,23 +341,23 @@ And recording consultation of the record would make each search find itself.
 
 | Subject | Verdict | What must survive |
 | --- | --- | --- |
-| `design@methodology@bounded-answer` | Leaves with delivery.rs | Both ends can arrive without the middle (F1). The marker format is recoverable. Its implementation gap (a plain ending) goes to Q. **`issue@query@the-issue-listing-exceeds-one-tool-result` cites it. Reword the issue to say a closing count alone is insufficient.** |
-| `design@methodology@delivery-budget` | Leaves | The figures 14,800 and 5,000 were cautious choices and no limit. State that in Q, or someone will copy them. |
-| `design@cli@grounding-pages` | Leaves | F8, digest row |
-| `design@cli@workflow-interface` | Leaves | F8. components.md:491 and naming-and-packaging.md:98 cite it and name the envelope as a public contract. |
-| `design@cli@server-binding` | Leaves | F5 and F8. The first subject of general.md cites it. |
-| `design@cli@operation-host` | Leaves | F12. "Which evidence can the investigator use?" is covered by `design@methodology@independent-judgement`. |
-| `design@cli@launching-routes-say-so` | Leaves mostly | The last lines cover `worktree take`, `release` and `prune`, which stay. Move them to worktree-pool. working-with-owners-and-agents.md:92 cites it. |
+| `former design bounded-answer (methodology)` | Leaves with delivery.rs | Both ends can arrive without the middle (F1). The marker format is recoverable. Its implementation gap (a plain ending) goes to Q. **`issue@query@the-issue-listing-exceeds-one-tool-result` cites it. Reword the issue to say a closing count alone is insufficient.** |
+| `former design delivery-budget (methodology)` | Leaves | The figures 14,800 and 5,000 were cautious choices and no limit. State that in Q, or someone will copy them. |
+| `former design grounding-pages (cli)` | Leaves | F8, digest row |
+| `former design workflow-interface (cli)` | Leaves | F8. components.md:491 and naming-and-packaging.md:98 cite it and name the envelope as a public contract. |
+| `former design server-binding (cli)` | Leaves | F5 and F8. The first subject of general.md cites it. |
+| `former design operation-host (cli)` | Leaves | F12. "Which evidence can the investigator use?" is covered by `design@methodology@independent-judgement`. |
+| `former design launching-routes-say-so (cli)` | Leaves mostly | The last lines cover `worktree take`, `release` and `prune`, which stay. Move them to worktree-pool. working-with-owners-and-agents.md:92 cites it. |
 | `design@cli@the-commands-are-a-library-module` | Rewrite | Its MCP sentence. Decide `Embedding.prefix`, public and in the scaffold. |
 | `design@cli@exit-code-ladder` | Stays | Nothing MCP in it |
-| `design@journal@passive-observations`, `design@journal@review-scope` | Leave | F11. project-scope-and-adoption.md:126-128 cites both. The reason .knowledge-architect/history/ stays outside citation checks, in its last paragraph, is already held by crates/knowledge/check/docs/design/run-model.md:103-111. |
-| `design@knowledge-architect@journal-component`, `local-state-component` | Leave | Nothing |
+| `former design passive-observations (journal)`, `former design review-scope (journal)` | Leave | F11. project-scope-and-adoption.md:126-128 cites both. The reason .knowledge-architect/history/ stays outside citation checks, in its last paragraph, is already held by crates/knowledge/check/docs/design/run-model.md:103-111. |
+| `former design journal-component (knowledge-architect)`, `local-state-component` | Leave | Nothing |
 | `design@knowledge-architect@supported-clients` | Rewrite | "Keep CLI and MCP as equal routes" becomes false. Keep "a shell alone reaches all operations" and "neither route prevents truncation". |
 | `design@knowledge-architect@binary-bundles-workflow` | Rewrite | One word, "over CLI and MCP" |
 | `assumption@main-session-coordination` | Rewrite | Two mentions of the journal |
 | `design@transcript@live-source` | Leaves with live.rs | F7. "A user channel can hold a dispatch, an interruption notice or a tool result" belongs in the labels design. |
 | `design@transcript@review-evidence` | Leaves with review.rs | F7. "A quoted or automated prompt cannot supply the anchor" is held by `show-bounds-by-the-owner-s-typed-text`. |
-| `issue@cli@transcript-tool-discovery` | Close | `transcript show --tools --json` gives `tool_id` and direction, and `--tools --full` with a range opens a call. `design@cli@operation-host` goes with it. |
+| `issue@cli@transcript-tool-discovery` | Close | `transcript show --tools --json` gives `tool_id` and direction, and `--tools --full` with a range opens a call. `former design operation-host (cli)` goes with it. |
 | `issue@knowledge-architect@sharing-tentative-observations` | Stays, reword its first line | The owner's experience with autonomous memory is recorded there. |
 | `issue@check@where-to-refuse-foreign-builds` | Reconsider | Its second paragraph is the journal's case. |
 

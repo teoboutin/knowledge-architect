@@ -93,8 +93,8 @@ the launch example. The handbook reference asks authors to try the
 route to a project addition.
 
 Both transcript readers could see counts of omitted tool observations
-but could not discover their IDs with the journal helper. See
-`former issue transcript-tool-discovery (cli)`. Earlier direct launches left
+but could not discover their IDs with the journal helper, since removed.
+`klarch transcript show --tools --full` prints them. Earlier direct launches left
 no managed worker entries. Readers instead found reports in the plan.
 Name the relevant transcript range for other reviewers too when it
 helps locate evidence. A relative helper path can be inconvenient

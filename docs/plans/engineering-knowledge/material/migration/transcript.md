@@ -376,7 +376,7 @@ These need no recovery. I list them to spare another search.
   help, is in docs/plans/engineering-knowledge/investigation.md near line
   1215 as an untested trial. Move it to that issue before the plan retires.
 - **What a managed investigator received** (L49453) is in
-  `issue@orchestration@visibility-of-investigator-context`.
+  `former issue visibility-of-investigator-context (orchestration)`.
 - **Owner approval for new recommended gates** was withdrawn at Q1031
   (L59669). The gates design now says ordinary discussion applies.
 - **Automation can remove an occasion for judgement** (Q1029) is

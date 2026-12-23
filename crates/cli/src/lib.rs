@@ -84,7 +84,6 @@
 //!         libraries: &libraries,
 //!         packages: &packages,
 //!         checker: &[own],
-//!         prefix: &[], // The command is flattened directly into this binary.
 //!     };
 //!     let outcome = match parsed.command {
 //!         Commands::Check(command) => embedding.dispatch(command, &mut extensions),
@@ -109,7 +108,7 @@
 //!
 //! [`cli::refuse_another_version`] refuses to run over a project whose manifest pins another
 //! version of the checker in `[project] checker-version`. Dispatch applies this
-//! check after locating a project. MCP repeats it for each request. Initialization
+//! check after locating a project. Initialization
 //! precedes discovery because it creates the manifest. History commands can also
 //! run in repositories without a manifest. Apply the same checkout and version
 //! checks to extension-specific commands that operate on a project.

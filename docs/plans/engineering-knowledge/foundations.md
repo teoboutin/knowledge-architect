@@ -183,8 +183,8 @@ below. Their reports describe that revision.
   previously accepted a collection without a separate entry. The
   old explanatory paragraph moved into the goal with changed wording.
   Q1418–1419 settled the remaining questions above.
-  `issue@orchestration@orchestration-ownership` preserves the deferred
-  question independently of plan retirement.
+  The deferred question about who owns orchestration ended when we removed
+  the worker manager.
 
 ## What prompted the work
 

@@ -120,8 +120,8 @@ file as evidence that the work had ended.
 | Can someone else have the checkout? | Collect what matters and establish that nothing still uses the files. |
 
 Releasing a checkout gives up the edits in it, and the next assignment
-can overwrite files that a surviving process still reads. Keep the
-supervision of processes and the release of checkouts independent of
+can overwrite files that a surviving process still reads. Decide
+whether to stop a process or release a checkout independently of
 report quality. A disappointing report can come from a worker that has
 finished. An excellent one can come from a worker with a build still
 running.

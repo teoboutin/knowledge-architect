@@ -92,7 +92,7 @@ A committed edit can be recovered from Git. An uncommitted one may not be.
 
 What no method supplies is the choice after the failure. A failed example has several possible causes, and adding the missing command is only one response. `implement.md:240-247` offers outcomes for a faulty message or a disputed policy, but none for an example that assumed a missing capability.
 
-**A related failure has happened here.** A command was moved to the maintenance tool during a discussion, which introduced a library function exported for one caller. The earlier search had set aside a rejection of that approach. A later reviewer caught it and the export was reversed. See W2 of 2026-11-12 in `issue@orchestration@a-record-search-misses-what-is-added-after-it`, and `design@methodology@record-searched-before-the-work`. That was a placement repair, not a broken example. It shows the risk is real and says nothing about how often it occurs.
+**A related failure has happened here.** A command was moved to the maintenance tool during a discussion, which introduced a library function exported for one caller. The earlier search had set aside a rejection of that approach. A later reviewer caught it and the export was reversed. See W2 of 2026-11-12 in `former issue a-record-search-misses-what-is-added-after-it (orchestration)`, and `design@methodology@record-searched-before-the-work`. That was a placement repair, not a broken example. It shows the risk is real and says nothing about how often it occurs.
 
 ### 3. A broken example in a shared chapter has no clear destination
 

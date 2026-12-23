@@ -51,7 +51,7 @@ re-exports the items of `check`'s module `run` at its crate root. Of `Finding` a
 every variant but `Custom` is internal, per `design@knowledge-architect@an-extension-builds-only-custom`.
 
 Every other crate is internal: `check`, `model`, `git`, `cargo-reader`, `query`, `transcript`,
-`worktree-pool`, `local-state`, `execution`, `journal`, `agents`, `methodology` as a library, `orchestration`, `claude`, `codex`, `create`, `history`, and `xtask`, the maintenance
+`worktree-pool`, `methodology` as a library, `create`, `history`, and `xtask`, the maintenance
 tool, never published, per `design@knowledge-architect@xtask-crate`. No goal requires a consumer
 to depend on any of them directly: the projects that build their own tools using the knowledge
 model, under `goal@project-specific-capabilities`, reach it through the items of `model` that
@@ -85,7 +85,7 @@ between internal crates need not become a supported extension API.
 
 - `relies-on` `design@knowledge-architect@the-binary-crate-keeps-the-package-name`
 
-## Name the public output contracts of the checker, workflow tools, gates and mutation runner `subject:printed-output-internal-unless-named`
+## Name the public output contracts of the checker, gates and mutation runner `subject:printed-output-internal-unless-named`
 
 What a tool knowledge-architect ships prints is internal, so its wording changes with no changelog
 entry and no bump, except the forms this head names, each with the crate whose interface a consumer
@@ -94,9 +94,7 @@ meets it through:
 - through `cli`, what `klarch` prints: the exit codes of each command, per
   `design@cli@exit-code-ladder`; and the last line of `check`, `check --staged`, `check --fix` and
   `commits`, `PASSED: no findings`, `FAILED: 1 finding above` or `FAILED: <n> findings above`.
-  The versioned workflow envelope and tool schemas documented in `path@cli@README.md`
-  are also public under `design@cli@workflow-interface`. A project client can
-  consume them independently of shared guidance. Other forms, including the finding lines, are internal;
+  Other forms, including the finding lines, are internal;
 - through `gates`, a project's gates command: its exit code, and the complete output of each gate
   under target/gates/;
 - through `mutate`, `cargo x mutate run`: its verdict word, `caught`, `SURVIVED` or
@@ -116,7 +114,7 @@ on each form listed.
 
 **A change of an internal form that changes what agents do in a project still takes its changelog
 entry**, as a change of guidance does, per `design@knowledge-architect@skill-change-is-a-patch`: it
-is owed for what agents do, not for the form. General checker diagnostics stay outside the workflow protocol. Data a consumer needs is offered by the Rust library, as the finding types are, per
+is owed for what agents do, not for the form. Data a consumer needs is offered by the Rust library, as the finding types are, per
 `design@knowledge-architect@a-finding-is-an-enum-of-kinds`, and
 no machine-readable form of the checker's output, such as JSON, is consumer interface: no goal
 names a consumer that reads the checker's output from another language, the library already gives
@@ -136,7 +134,7 @@ verdict line is one such exception.
 Each crate root, with the role modules beside it where
 `design@knowledge-architect@facade-role-modules-per-kind-of-use` gives the crate any, publishes what
 its consumers meet, and every other module is private: in `check`, `cli`, `query`, `transcript`,
-`create`, `worktree-pool`, `local-state`, `execution`, `journal`, `agents`, `methodology`, `orchestration`, `claude`, `codex`, `history`, `git`, `cargo-reader`, and `testing`, which holds what an extension's tests are written
+`create`, `worktree-pool`, `methodology`, `history`, `git`, `cargo-reader`, and `testing`, which holds what an extension's tests are written
 against, its crate root re-exporting the items of `check`'s module `run`. `model` has a facade of its own, per
 `design@model@model-facade`.
 
@@ -163,14 +161,7 @@ the kinds of use `design@check@the-facade-publishes-what-a-consumer-needs` lists
 and `document` beside its module `cli`, and `testing` re-exports `check`'s `run` at its crate root, with no role
 module, since it serves one kind of use alone.
 
-Among internal libraries, `agents` separates process supervision for
-adapter implementers from requests and events for callers. The review
-modules of methodology and orchestration separate verification from
-guidance selection and grounding respectively. Snapshot and audit
-interfaces within verification serve callers constructing evidence and
-planning assignments. These internal boundaries confer no extension
-contract. The remaining tool crates expose their common operations at
-the root. An extension reaches the Git types `Entry` and `EntryKind`
+The remaining tool crates expose their common operations at the root. An extension reaches the Git types `Entry` and `EntryKind`
 through `check`'s module `extension`. See `design@knowledge-architect@api-facade`.
 
 Role modules over a flat facade at the crate root, which no goal ranks: the session ranked each consumer reading its
@@ -364,7 +355,7 @@ in plain words that name nothing the page cannot show.
 
 ## One executable carries checks and guidance `subject:binary-bundles-workflow`
 
-The pinned executable supplies common guidance over CLI and MCP. A project commits
+The pinned executable supplies common guidance. A project commits
 the checked introduction, which names its command, and its own additions.
 `design@knowledge-architect@version-lockstep` keeps the procedure with the commands
 it describes. The rival, the workflow as a Claude Code plugin published on a marketplace, the harness's way to

@@ -1098,7 +1098,7 @@ crates/orchestration/src/investigations/drive.rs. This search did not.
 The worker reported being able to read journal material anyway. Access,
 direction and permission are separate questions. The preview is useful
 without being a complete account of the worker's context. See
-`issue@orchestration@visibility-of-investigator-context`. Consider showing
+`grounding@methodology@assignment-mistakes`. Consider showing
 the stable working conditions, meaningful omissions and limit at preview,
 and time and actual evidence routes at launch. Separate this tooling
 decision from what we can already improve in the brief.

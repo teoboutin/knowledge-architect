@@ -86,7 +86,7 @@ execution, orchestration, journal and cli, so it does go last. What the plan lea
 - The step mentions issues only. crates/harnesses/docs/grounding holds three findings about native Claude worktrees, transcripts and
   web access. transcript, worktree-pool and methodology rely on them, and they matter more after this change. Move them first,
   to methodology or transcript.
-- docs/assumptions.md goes stale because a removed subject, `design@orchestration@review-scope` ("Give reviewers the brief at the revision
+- docs/assumptions.md goes stale because a removed subject, `former design review-scope (orchestration)` ("Give reviewers the brief at the revision
   under review"), is a declared application of an operating assumption. That argument bears on "Branches that change a role". Keep it.
 - By-name lists: release workflow crate list (and its copy in xtask/tests/workflows.rs), testing/tests/binary.rs:89-94 and 1109-1112,
   release.md:50, Cargo.toml, the `linked` rows in cli/src/main.rs.

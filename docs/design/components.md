@@ -198,8 +198,8 @@ own assertions.
 The query crate reads the project's knowledge without building the
 checker. Keep listings, lookup and partitioning together because they
 share the interpretation of entries, sites and references. A partition
-is useful on its own. Asking workers to investigate it requires a
-provider and an orchestration decision that do not belong in query.
+is useful on its own. The session decides whether to hand the parts to
+agents of its harness.
 
 The dependency changelog command also reads without checking. It
 delegates resolution to Cargo through `cargo-reader` and shares parsing
@@ -251,48 +251,6 @@ user-level file reopens where the location lives, then a decision of the root.
 - `relies-on` `design@knowledge-architect@one-program-for-the-tools`
 - `relies-on` `design@transcript@home-paths-from-tilde`
 
-## Share storage across operations and evidence readers `subject:local-state-component`
-
-The `local-state` component supplies project location and immutable bytes.
-Execution and journal readers need the same content addresses without
-requiring each other's database or depending on the lifetime of a checkout.
-Keep the old database separately addressable so operators can still
-identify outstanding leases without treating old operations as resumable.
-
-## Execution owns effects that outlive a caller `subject:execution-component`
-
-The `execution` component commits a driver's checkpoint and publishes
-its worker requests together. It depends on `agents` for the identities
-and targets that a harness and its caller share, and on `local-state`
-for the project location and artifact protocol. A driver interprets the
-checkpoint. Storage can therefore recover a worker's report without
-loading a particular review or search implementation.
-
-## Keep observations independent of control `subject:journal-component`
-
-The `journal` component stores observations and their associations.
-It reads the original report bytes through `local-state`. The executable
-offers those references from execution's typed interface. Neither store
-opens the other's database. This keeps investigation available during
-a journal outage and reports readable after execution state retires.
-
-A checkout can disappear before an investigation ends. The pool owns
-leases and cannot decide when a report stops being useful. Keep local
-persistence outside the project reader so a versioned tree remains
-readable without a writable checkout or a session database.
-
-## Agents defines independent execution `subject:agents-component`
-
-The `agents` Component and its crate `knowledge-architect-agents` own
-the request, observations and interpretation shared by worker adapters.
-A worker can deliver a report without proving any project claim. Keep
-that distinction in one place so a new provider cannot silently change
-the test for a complete delivery. The crate depends on neither execution
-storage nor a provider. The caller correlates the attempt with durable
-state. Scripted execution uses the same contract without needing a
-project or credentials. The library is internal per
-`design@knowledge-architect@this-repository-s-consumer-interface`.
-
 ## Knowledge groups the design shared by readers, tools and methods `subject:knowledge-component`
 
 What a reader should be able to recover from a record shapes the
@@ -316,19 +274,21 @@ this connection visible before a reader opens any design map. See `design@method
 for the distinction between organising knowledge and choosing crate
 boundaries.
 
-## Harnesses groups adapters without a runtime dependency `subject:harnesses-component`
+## Harnesses holds what we know about programs we do not control `subject:harnesses-component`
 
-The `harnesses` Component groups shared adapter decisions. A separate
-Component holds each provider's protocol and operational assumptions.
-A single crate would couple callers to every provider. Splitting a
-provider by tool would scatter the knowledge needed to change one
-installation or authentication path.
+The `harnesses` Component keeps findings about Claude Code and Codex. It has
+no crate. The transcript reader, the worktree pool, setup and the methods all
+rely on how the two programs behave, and none of them owns the question.
 
-The `claude` and `codex` Components hold `knowledge-architect-claude` and
-`knowledge-architect-codex` respectively. Both implement
-the worker contract from `agents`. Neither the common contract nor the
-project reader depends on either implementation. Both adapters are internal
-per `design@knowledge-architect@this-repository-s-consumer-interface`.
+It began as the parent of two adapters that launched each harness. We removed
+the adapters with our worker manager and kept the component, because the
+knowledge outlived them. The owner agreed that it could make sense for that
+alone. See `design@harnesses@evidence-about-a-harness` for what was lost when an
+earlier crate left without such a home.
+
+The nearest rival files each finding with the component that needs it first.
+A second reader then has to guess who that was. Reconsider this component if
+nobody but one neighbour consults it.
 
 ## Assemble one edition for contributors and workers `subject:methodology-component`
 
@@ -338,16 +298,6 @@ edition a project will receive. Publication and historical comparison
 belong to callers. Reading an older commit must not substitute a newer
 bundle. Keep provider details out of the sources so humans and agents
 can read the same instructions without starting a harness.
-
-## Orchestration relates assignments to worker results `subject:orchestration-component`
-
-An investigation knows what its assignments mean, which results are
-missing and how a follow-up changes the batch. Execution knows when a
-process stopped and a checkout became reusable. Keeping these judgements
-separate lets the driver recover after interruption without reproducing
-the protocol for each assignment. The application chooses the provider.
-The journal can retain partial results without deciding whether the
-investigation achieved its purpose.
 
 ## One crate manages a clone's shared worktrees for `cli` through `git` `subject:pool-component`
 
@@ -380,7 +330,7 @@ on, so the domain ground alone keeps the pool out of `git`. Its own tests are
 the unit tests of its verbs over scratch repositories, each verb's logic taking the time as an argument, and
 `path@worktree-pool@tests/closed_stdout.rs`, which pays because a race of two takes, a lease's age or a prune's skip is judged
 with none of the checker built. It takes the decisions of one domain, where the clone's worktrees lie,
-how the pool's slots are leased, reset and kept, and how a feature worktree is made, in `register@worktree-pool@design`, which pays because what guidance and orchestration rely on of a take is decided
+how the pool's slots are leased, reset and kept, and how a feature worktree is made, in `register@worktree-pool@design`, which pays because what guidance relies on of a take is decided
 in one home. Of the signals for a split: it adds one dependency,
 `cli` on it, as `transcript` does, and depends on `git` alone, so no cycle forms; an option a verb gains crosses into `cli`'s
 declaration, the cost every command pays under `design@cli@command-parsing-home`, and a change of the pool's logic crosses
@@ -487,14 +437,12 @@ manifest it writes change alone.
 the crate that holds it, per `design@cli@command-parsing-home`; a project names this one package for what it builds, per
 `design@knowledge-architect@the-binary-crate-keeps-the-package-name`. A commands module in a crate that contributes a command would form a cycle with every other
 such crate that depends on it, so the module sits above them all, per
-the convention of parsing in the binary crate. The same crate serves the workflow protocol under
-`design@cli@workflow-interface`. Both transports use the project's pinned
-executable and extension registry. A second binary would need its own
+the convention of parsing in the binary crate. A second binary would need its own
 origin checks and extension wiring. `cli` flattens no command of `gates`,
 per `design@knowledge-architect@build-or-test-tools-outside-klarch`. The rival, the library and the binary as one crate, saves no
 dependency once the commands span crates.
 
-Against the default Component criteria: its one purpose, the program's public commands and transports, pays
+Against the default Component criteria: its one purpose, the program's public commands, pays
 because each frontend of this project then pulls the logic from the crates below with no parser in them. It is
 cut out because no crate that contributes a command can hold the commands' declarations and their
 dispatch, per `design@cli@the-commands-are-a-library-module`: holding them, it would depend on every

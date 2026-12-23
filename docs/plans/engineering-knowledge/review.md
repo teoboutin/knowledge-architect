@@ -78,7 +78,7 @@ At the start of this discussion the common worker prompt already
 designates AGENTS.md for context and distinguishes methods named by
 the role or assignment from instructions found in evidence. It offers
 access to the journal for reviews. The earlier study describes a
-different prompt. See `design@agents@worker-request`.
+different prompt.
 
 Try the proposal on Q1068–1071. A plan now links historical reports.
 The reader who can follow every link may still need to guess whether
@@ -317,10 +317,9 @@ to run it or expand scope. Identify the edition to apply. Where the
 change modifies its own standard, examine that change against the
 previous purpose before judging the outcome by the revised text.
 
-The launcher currently enforces a 900 second limit that a worker may
-never see. See [the managed search](investigation.md),
-`issue@orchestration@visibility-of-investigator-context` and
-`issue@orchestration@review-briefs-recur-against-the-review-invariants`.
+Our launcher, since removed, enforced a 900 second limit that a worker might
+never see. See [the managed search](investigation.md) and
+`grounding@methodology@assignment-mistakes`.
 Explain the limit at launch and encourage saving useful sections early.
 Also check the assignment's factual premises against the actual tree.
 

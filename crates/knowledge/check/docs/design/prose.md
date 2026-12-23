@@ -129,7 +129,7 @@ under another configuration.
 | An unrelated package has the same name at the same place | Refused by mistake |
 
 Someone can also run a known binary over another checkout on purpose, for example
-to read a journal that the checkouts share. Which commands need the refusal is
+to try an older version. Which commands need the refusal is
 open in `issue@check@where-to-refuse-foreign-builds`.
 
 ### Extensions have to take part

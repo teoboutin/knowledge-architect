@@ -58,7 +58,7 @@ route can go would take the evidence to be missing for both.
   "once refused" and that 2.1.347 fixed it. Someone tidying the roles would conclude the sentence is obsolete.
   It is needed. My own instructions in this run say "Do NOT Write report/summary/findings/analysis .md files".
   trial-instructions.md reports the same.
-- `issue@orchestration@dispatched-agents-write-their-report-as-they-work` still says that the harness can refuse `report.md`
+- `former issue dispatched-agents-write-their-report-as-they-work (orchestration)` still says that the harness can refuse `report.md`
   and that reports therefore go through the shell. The new grounding contradicts it. The earlier review raised this (its 11).
 
 ### 4. The transcript review subject still allows only case by case exceptions (defect, contradiction in text)
@@ -106,7 +106,7 @@ skipping a plan's review is permitted. The owner's position should be stated the
 
 - `assumption@cooperative-participants` still says without qualification that we "can give reviewers the instructions from the revision
   under review". `agent-definitions` now explains when Claude Code does not. The assumption neither says so nor points there.
-- `design@cli@launching-routes-say-so` is titled "on every route that can launch one". The usual route launches paid agents with no such
+- `former design launching-routes-say-so (cli)` is titled "on every route that can launch one". The usual route launches paid agents with no such
   notice. Saying it covers our own commands would settle it. (Minor)
 
 ### 10. The plan contradicts itself (minor)

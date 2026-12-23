@@ -45,8 +45,7 @@ fn cargo_into(dir: &Path, target: &Path, args: &[&str]) -> std::process::Output 
 /// `if cli::history_without_manifest(&found) =>` made `if true =>`, which hands `history` to
 /// `cli::history` before the refusals; made `if false =>`, which refuses it in the nested
 /// repository; and made `if cli::history_without_manifest(&found) && found.is_ok() =>`, which
-/// refuses it outside every project alone; each caught. The MCP server
-/// starts and accepts EOF. Mutation checked by omitting the MCP dispatch arm.
+/// refuses it outside every project alone; each caught.
 // It runs in the default suite while it takes at most 60 seconds on the owner's workstation, a
 // threshold the owner accepted; past it, it is marked ignored and where it runs goes to the owner.
 #[test]
@@ -124,13 +123,6 @@ fn a_project_written_by_init_rust_builds_and_checks() {
         check.status.success() && out.contains("PASSED: no findings"),
         "{out}{}",
         String::from_utf8_lossy(&check.stderr)
-    );
-    let server = cargo(&root, &["klarch", "mcp"]);
-    assert!(
-        server.status.success() && server.stdout.is_empty(),
-        "{}{}",
-        String::from_utf8_lossy(&server.stdout),
-        String::from_utf8_lossy(&server.stderr)
     );
     // The snippet hands `history` to `cli::history` only where no manifest is found: in a project
     // whose manifest pins another version, it meets the version refusal (C9 of the history

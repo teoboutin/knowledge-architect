@@ -17,7 +17,7 @@ difference in scope.
 
 ### Everyone judging an instruction needs the same method
 
-A managed reviewer can start with a role and an assignment alone.
+A reviewer can start with a role and an assignment alone.
 An earlier comparison of the authoring and audit instructions found
 that a rule based on predicted behaviour could be admitted by an author
 while an auditor encountering the same need first would open an issue.

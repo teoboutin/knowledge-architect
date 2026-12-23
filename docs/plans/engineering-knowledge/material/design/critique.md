@@ -209,10 +209,10 @@ before Q101, Q401, Q623-627, Q860 and the two latest leads.
 
 It "leaves open whether the backend can distinguish completion from silence"
 and asks the owner to consider responsibilities first. The project has already
-decided much of this. `design@execution@conditional-launch` requires external
+decided much of this. `former design conditional-launch (execution)` requires external
 evidence of termination before a retry and says a lost reply cannot justify a
-second paid launch. `design@execution@conversation-order` keeps the original
-exchange on a retry. `design@agents@cli-supervision` and the Claude adapter
+second paid launch. `former design conversation-order (execution)` keeps the original
+exchange on a retry. `former design cli-supervision (agents)` and the Claude adapter
 treat process exit and result as separate evidence.
 
 As a teaching example it models design without first consulting the record.

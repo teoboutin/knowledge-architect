@@ -283,9 +283,7 @@ leading space included, as `design@create@init-command` asks it of the local ins
 outside one, under `--vcs none`, a line `target`, `target/`, `/target` or `/target/` does. This gives a new project the gates of the list
 `design@gates@recommended-gate-list` recommends. The project can customise the list in xtask.
 
-Keep the templates in `path@create@src/scaffold/` with the writer. Both
-CLI and MCP use the same pinned binary. Dispatch the server before ordinary
-project discovery so it owns its connection and reserves stdout. Compile
+Keep the templates in `path@create@src/scaffold/` with the writer. Compile
 the exact maintenance source as an example and exercise the generated
 aliases against the workspace crates to catch integration errors while
 the corresponding versions are still unpublished.

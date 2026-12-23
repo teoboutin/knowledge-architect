@@ -476,9 +476,9 @@ pointer to the code. Everything in it is [obs] or [test] here.
 > | Can it see our tools? | The Codex sandbox hid the directory of the supervising process, so a path through /proc failed. |
 > | Can it take its instructions from elsewhere? | A new conversation still loads instruction files from parent directories. It took several settings to prevent this in each harness. |
 
-Sources, in row order: `design@execution@conditional-launch`; `design@execution@driver-checkpoint`; crates/agents/src/tests.rs `exit_is_not_delivery`;
-commit 9b94c2aa8 and `design@agents@worker-response`; `design@orchestration@independent-investigations`, ground.rs `worker_check_and_collection_use_the_frozen_selection`;
-operation.rs `--expect`; `design@orchestration@coordinator-recovery`; commit f34e560dc; crates/harnesses/claude design `independent-print`.
+Sources, in row order: `former design conditional-launch (execution)`; `former design driver-checkpoint (execution)`; crates/agents/src/tests.rs `exit_is_not_delivery`;
+commit 9b94c2aa8 and `former design worker-response (agents)`; `former design independent-investigations (orchestration)`, ground.rs `worker_check_and_collection_use_the_frozen_selection`;
+operation.rs `--expect`; `former design coordinator-recovery (orchestration)`; commit f34e560dc; crates/harnesses/claude design `independent-print`.
 Execution and harness rows overlap with the other harvests. Merge rather than duplicate.
 
 Two finer points for that subject if there is room: release the coordinator lock *before* re-reading the state, or an answer published at that moment is lost
@@ -520,7 +520,7 @@ The owner's prompt was four historical searches that finished surprisingly fast,
 **Statement.** Someone reconstructing a decision may need the owner's words. Someone judging the same proposal afresh can be led by them. So searches
 got the conversation on request, reviews by default, always cut at the moment of launch, and both caller and worker were told the same about what was supplied.
 
-**Evidence.** `design@cli@operation-host`, "Which evidence can the investigator use?". **Held?** Mostly: `independent-judgement`, "Why keep access to evidence…", and investigate.md.
+**Evidence.** `former design operation-host (cli)`, "Which evidence can the investigator use?". **Held?** Mostly: `independent-judgement`, "Why keep access to evidence…", and investigate.md.
 What is missing is the **cut-off**: two readers launched together but reading a live transcript at different times see different conversations.
 
 **Destination.** review.md, transcript paragraph: "Name the last line to read as well, so that a later reader sees the same exchange." (`transcript show --to-line` exists.)
@@ -530,14 +530,14 @@ What is missing is the **cut-off**: two readers launched together but reading a 
 ### F16. A server that answers through MCP
 
 The plan keeps "record queries through MCP" open and removes the server. Lessons worth one paragraph beside that question
-(plan now, `register@cli@issue` or `design@methodology@bounded-answer` later):
+(plan now, `register@cli@issue` or `former design bounded-answer (methodology)` later):
 
 - Non-interactive Codex 0.177.4 blocked on approval of MCP tools, even for reads. [obs] crates/cli/README.md:581, `b6ce331ed^:…/final-integration/README.md`.
 - Reading the next page must never repeat the call that produced it. [test] `operation_pages_cannot_repeat_a_launch`.
-- Bind a long-lived server to the executable's hash, checkout and branch, and check on each call, because a rebuild keeps the path and version. `design@cli@server-binding`.
-- Reject a truncated frame whole, so that a suffix cannot become a request. `design@cli@workflow-interface`.
+- Bind a long-lived server to the executable's hash, checkout and branch, and check on each call, because a rebuild keeps the path and version. `former design server-binding (cli)`.
+- Reject a truncated frame whole, so that a suffix cannot become a request. `former design workflow-interface (cli)`.
 
-`design@cli@workflow-interface` is also cited by docs/design/components.md:491 and naming-and-packaging.md:98.
+`former design workflow-interface (cli)` is also cited by docs/design/components.md:491 and naming-and-packaging.md:98.
 `tool-responses.md` describes only MCP pages for operations and the journal, so the whole file loses its subject. Its trial results are in `workflow-probes`.
 
 ---
@@ -597,7 +597,7 @@ A Claude repair run returned a partial answer citing a safety intervention (mixe
 | working-with-owners-and-agents.md:92, 134, 157 | "A managed worker runs inside a scope we can inspect"; cites `launching-routes-say-so` and `conditional-launch` as the explanation |
 | docs/design/tools-and-workflow/what-the-tools-and-the-workflow-hold-to-together.md:334-341 | "For a managed attempt…". This is the argument of `principle@managed-resource-lifetime` |
 | delivering-instructions.md:161 | "A managed worker takes its role from that revision". With it goes the only route that delivered the role of the reviewed commit. Say that none does today |
-| investigation-and-review.md:331 | `design@agents@worker-request` holds the *reason* why only the role and the assignment can make a method binding: treating everything as evidence stops a worker using a method, treating everything as binding lets an old plan redirect it. **Copy that argument here.** The roles carry the rule without the reason |
+| investigation-and-review.md:331 | `former design worker-request (agents)` holds the *reason* why only the role and the assignment can make a method binding: treating everything as evidence stops a worker using a method, treating everything as binding lets an old plan redirect it. **Copy that argument here.** The roles carry the rule without the reason |
 | scratch-directories.md:73, taking-a-slot.md:209 | "Managed workers preserve reports…", "Managed workers leave Cargo parallelism alone" |
 | selection.md, "Divide a declared scope" and :80 | "The assignment tells the worker so" (F14) |
 | tool-responses.md | its whole subject (F16) |
@@ -606,7 +606,7 @@ A Claude repair run returned a partial answer citing a safety intervention (mixe
 | .knowledge-architect/release.md:50 | greps the two crates' sources |
 | crates/testing/tests/binary.rs:89, 94 | crate lists |
 
-`design@cli@launching-routes-say-so` argues that a permission system of ours is declined because access is not authority. That argument is held by
+`former design launching-routes-say-so (cli)` argues that a permission system of ours is declined because access is not authority. That argument is held by
 `routine-tool-permissions`. Its other half (the help of `take`, `release` and `prune` says that a released slot is discarded) concerns commands that **stay**, and a test covers both. Move that half to worktree-pool.
 
 ---

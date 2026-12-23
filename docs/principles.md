@@ -71,9 +71,9 @@ From The workspace builds, and its gates run, on Linux, Windows and macOS `desig
 When choosing a dependency or interface, ask which intended users it
 would exclude and what would need to change to serve them later. Prefer
 a portable alternative when it meets the same needs at comparable cost.
-Otherwise isolate the dependency where its guarantees matter. Linux
-worker supervision, for example, need not limit where a project can run
-its verification gates. Set actual support and release commitments in
+Otherwise isolate the dependency where its guarantees matter. Finding
+an agent's leftover processes through /proc, for example, need not limit
+where a project can run its verification gates. Set actual support and release commitments in
 design so this preference creates no implicit promise to every platform.
 
 ### Give each test ownership of its scratch directories `principle@test-scratch-lifetime`
@@ -179,7 +179,7 @@ investigation.
 Leave permissions and isolation policy to adopters. Even trusted
 workers can interfere with one another. A worker can return its report
 while a child process is still writing into the checkout. Before
-reassigning it, establish that the managed work has stopped.
+reassigning it, establish that the work using it has stopped.
 
 ## `design-area@knowledge-architect@tools-and-workflow/project-scope-and-adoption`
 

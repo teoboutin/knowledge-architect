@@ -325,7 +325,7 @@ of meaning”, which will retire as well.
   an external specification. The method does not tell such a reader that
   Review already covers claims of conformance through the specification role.
   A short pointer would help someone who opens Assessment for that purpose.
-- **Remaining vocabulary.** `design@orchestration@audit-scope`,
+- **Remaining vocabulary.** `former design audit-scope (orchestration)`,
   `design@query@audit-inventory` and the roadmap still say audit. The first
   describes the same activity as Assessment. Someone searching the record for
   the new name will miss it.

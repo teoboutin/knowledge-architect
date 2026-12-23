@@ -3,7 +3,7 @@ kind: question
 ---
 # When would sharing tentative observations between sessions justify the risk of stale guidance?
 
-Keep automatic sharing out of the initial activity journal. Revisit it if
+Sessions share nothing tentative automatically today. Revisit this if
 independent sessions miss a useful warning or design idea while their work
 overlaps. Deliberate retrieval of historical evidence remains useful separately.
 

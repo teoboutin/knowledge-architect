@@ -27,19 +27,9 @@ use crate::check::commands::{self, CheckMode, IndexMode};
 use crate::extension::Extension;
 use crate::{FindError, Manifest};
 
-#[cfg(target_os = "linux")]
-mod operation;
-#[cfg(target_os = "linux")]
-pub use operation::Operation;
-mod capture;
-mod journal;
-pub use journal::JournalCommand;
 mod dispatch;
 pub use dispatch::Embedding;
 mod generated_files;
-mod stdio;
-mod workflow;
-pub use workflow::mcp;
 mod history;
 pub use history::{
     HistoryArgs, HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryMoveCommitsArgs,
@@ -83,32 +73,6 @@ pub fn this_library() -> Library {
 #[command(about = None, long_about = None)]
 #[non_exhaustive]
 pub enum Command {
-    /// Consult local evidence or leave a tentative note.
-    #[command(subcommand)]
-    Journal(JournalCommand),
-    /// Preview, launch and inspect independent searches and reviews.
-    #[cfg(target_os = "linux")]
-    #[command(subcommand)]
-    Operation(Operation),
-    #[cfg(target_os = "linux")]
-    #[command(hide = true)]
-    /// Inspect one assignment from an attempt-owned executable.
-    InternalCheck {
-        /// Digest of the original worksheet.
-        digest: String,
-    },
-    #[cfg(target_os = "linux")]
-    #[command(hide = true)]
-    /// Internal coordinator or single-runner mode.
-    InternalWorker {
-        /// Durable operation to coordinate.
-        operation: String,
-        /// Run only this committed attempt.
-        #[arg(long)]
-        runner: Option<String>,
-    },
-    /// Serve workflow tools to an MCP client over stdin and stdout.
-    Mcp,
     /// Every check, over one walk, in four phases.
     Check(CheckArgs),
     /// List legacy records without changing files, or select a migration.
@@ -493,9 +457,6 @@ pub fn run(
     // does no work, per
     // `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
     match &command {
-        Command::Mcp => {
-            return Err("the binary must hand mcp to cli::mcp with its build inventory".into())
-        }
         Command::Check(args) => drop(check_mode(args)?),
         Command::Changelog(args) => drop(changelog_request(args)?),
         Command::Show(args) => drop(show_view(args)?),
@@ -519,16 +480,6 @@ pub fn run(
     crate::extension::configure(&mut configured, extensions);
     let manifest = &configured;
     match command {
-        #[cfg(target_os = "linux")]
-        Command::Operation(_) | Command::InternalCheck { .. } | Command::InternalWorker { .. } => {
-            Err("use cli::Embedding::dispatch for operations".into())
-        }
-        Command::Journal(request) => {
-            let text = request.execute(manifest.root(), false)?;
-            output::write(format_args!("{text}\n"));
-            Ok(ExitCode::SUCCESS)
-        }
-        Command::Mcp => unreachable!("checked above"),
         Command::Check(args) => commands::check(manifest, check_mode(&args)?, checker, extensions)
             .map(|o| commands::render(&o.into())),
         Command::Migration { staged, action } => match action {
@@ -544,34 +495,26 @@ pub fn run(
         },
         Command::Show(args) => {
             let view = show_view(&args)?;
-            capture::query(manifest.root(), || {
-                query::show(manifest, &args.reference, view, checker)
-            })
+            query::show(manifest, &args.reference, view, checker)
         }
-        Command::Id(args) => {
-            capture::query(manifest.root(), || query::id(manifest, &args.ids, checker))
-        }
-        Command::Issues(args) => capture::query(manifest.root(), || {
-            query::issues(
-                manifest,
-                &IssuesFilter {
-                    kind: args.kind,
-                    group: args.group,
-                    terms: args.terms,
-                },
-                checker,
-            )
-        }),
-        Command::Tripwires(args) => capture::query(manifest.root(), || {
-            query::tripwires(
-                manifest,
-                &TripwiresFilter {
-                    guarding: args.guarding,
-                    terms: args.terms,
-                },
-                checker,
-            )
-        }),
+        Command::Id(args) => query::id(manifest, &args.ids, checker),
+        Command::Issues(args) => query::issues(
+            manifest,
+            &IssuesFilter {
+                kind: args.kind,
+                group: args.group,
+                terms: args.terms,
+            },
+            checker,
+        ),
+        Command::Tripwires(args) => query::tripwires(
+            manifest,
+            &TripwiresFilter {
+                guarding: args.guarding,
+                terms: args.terms,
+            },
+            checker,
+        ),
         Command::Generate(args) => {
             let mode = if args.staged {
                 IndexMode::Staged
@@ -584,9 +527,9 @@ pub fn run(
         Command::Model => {
             commands::model(manifest, checker, extensions).map(|o| commands::render(&o.into()))
         }
-        Command::Anchors => capture::query(manifest.root(), || query::anchors(manifest, checker)),
+        Command::Anchors => query::anchors(manifest, checker),
         // A consumer can inspect a dependency upgrade before adopting the
-        // new version. This command promises no writes, even to local state.
+        // new version.
         Command::Changelog(args) => query::changelog(manifest, &changelog_request(&args)?),
         Command::Commits(args) => commands::commits(
             manifest,
@@ -614,7 +557,7 @@ pub fn run(
             heading,
             partitions,
             bodies,
-        } => capture::query(manifest.root(), || {
+        } => {
             for part in query::partitions(
                 manifest,
                 checker,
@@ -626,7 +569,7 @@ pub fn run(
                 part.print(bodies);
             }
             Ok(ExitCode::SUCCESS)
-        }),
+        }
         Command::Transcript(args) => {
             let verb = with_branch_worktrees(manifest.root(), args.verb.into())?;
             knowledge_architect_transcript::transcript(manifest.root(), &verb)
