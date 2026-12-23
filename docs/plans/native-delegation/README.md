@@ -43,7 +43,7 @@ The owner has since settled three questions the reviews raised.
 | [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, in directories of their own. Generated, reviewed and tried on Claude Code. |
 | [The reviewers](#the-reviewers) | All kept, names agreed (Q1467). One mandatory round agreed, text revised. |
 | [Short replies and full reports](#short-replies-and-full-reports) | Agreed and written into the roles |
-| [Transcript tools](#transcript-tools) | Conversation view built. Progress messages still missing. |
+| [Transcript tools](#transcript-tools) | Conversation view built |
 | [Record queries through MCP](#record-queries-through-mcp) | Favoured by the owner, separate design |
 
 Questions from Q1448 on come from the Claude Code session of 22
@@ -790,8 +790,8 @@ matter, and follow the subagents. The review of this plan tried it with
   `design@transcript@conversation-view` for the owner's answers that a list
   of names would lose.
 - `show` leaves out progress messages stored in thinking blocks. The owner
-  may have seen them. Establish that before relying on an extract. See
-  `issue@transcript@show-leaves-out-progress-messages`.
+  sees some progress messages but not all, and thinks `show` is right as
+  it is (Q1477). See `design@transcript@conversation-view`.
 - A redirected extract in .knowledge-architect/history/ passes the checker
   as it is. Tried on part of this session's transcript.
 - Compare how both readers report gaps before removing the journal's.
