@@ -51,7 +51,7 @@ explains a delay. A maintained account can give the limits under which
 the result holds. An earlier exchange can explain why the team first
 suspected that cause.
 
-Use the project map in your role or AGENTS.md to choose a starting component.
+Use the project map in AGENTS.md to choose a starting component.
 Run `cargo klarch anchors` to locate its registers and see which
 other locations carry records. If a choice could reflect a shared
 requirement, look in the enclosing component for the problem that

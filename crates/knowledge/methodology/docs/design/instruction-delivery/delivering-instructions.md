@@ -379,7 +379,7 @@ after the contributor has finished implementation.
 
 ### Knowing that a method exists is only the start
 
-The catalogue in a worker role can tell someone that a method exists.
+The catalogue in AGENTS.md can tell someone that a method exists.
 It gives no assurance that they will open the chapter containing a
 project addition. Trace the reader’s route to the actual instruction
 before relying on that addition or copying its contents into the role.

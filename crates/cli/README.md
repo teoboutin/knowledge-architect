@@ -387,7 +387,7 @@ from silently consuming that path as a description.
 - **Project prose is preserved** under `design@create@init-keeps-existing-files`.
   Existing AGENTS.md prose moves to .knowledge-architect/handbook-src/introduction.md
   for the main session. Move context and standards that workers also need
-  to project.md beside it. Inspect the root page and a generated role.
+  to project.md beside it. Inspect the root page.
   Ambiguous markers require reconciliation before a retry. Harness files
   and existing record homes stay intact. A knowledge-architect manifest above PATH does not refuse
   it: a project nested in another is legal, and the run notes that the outer project walks it
@@ -657,7 +657,8 @@ can be incomplete.
   `n` or below; `--subagents` adds each subagent's lines, after the session's end, `--tools` the tool calls and their
   results, and `--full` an injected or a tool text whole, which otherwise prints its first 5 lines
   beyond 40. `--conversation` leaves out what the harness or another agent inserted and ends with a
-  count of each kind. Lines of uncertain author stay. A subagent's lines are numbered with its id, as `<id> L<n>`. `--redact` replaces the
+  count of each kind and of the tool lines. Lines of uncertain author stay. A plan put to the
+  owner for approval, and their refusal of a tool call, are tool lines. A subagent's lines are numbered with its id, as `<id> L<n>`. `--redact` replaces the
   machine's private data, as the paragraph on `show --redact` below says.
 - **`search <regex>`** prints each line whose text matches, as the line of the text where the match
   starts, with `--role` keeping one role, `tool` keeping the tool lines, `--tool <name>` one tool's
