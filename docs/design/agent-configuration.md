@@ -42,7 +42,8 @@ The usual route to a reviewer or an investigator is an agent the harness
 launches itself, from the definitions of `design@methodology@agent-definitions`.
 Our own operations still serve a session that needs a worker from another
 harness. `plan@plans@native-delegation` explains why they will leave. The
-usual route has yet to be tried from the definitions. Supporting a
+usual route has been tried on Claude Code, under
+`grounding@methodology@native-delivery-trial`, and not yet on Codex. Supporting a
 harness includes a reviewer that starts without the conversation that
 produced the work, with its complete role. Codex needs an explicit
 argument for the first, and a trusted project for the second.

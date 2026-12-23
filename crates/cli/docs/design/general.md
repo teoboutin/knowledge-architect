@@ -213,6 +213,8 @@ The help of `operation start`,
 the matching MCP tools state that the call can launch paid workers that run
 shell commands and edit a leased slot, which release discards. A client
 approving a tool call sees its description, and a shell user sees the help.
+This covers our own commands. An agent the harness launches itself carries
+no notice from us, and AGENTS.md says when a session may launch one.
 Both surfaces carry one request per `design@cli@workflow-interface`, so
 both carry the notice.
 Tool access cannot establish authority to incur a particular cost, so the

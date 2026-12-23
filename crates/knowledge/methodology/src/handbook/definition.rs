@@ -99,7 +99,8 @@ pub(super) fn rebase(text: &str, page: &Path) -> String {
 }
 
 /// Where the next link target begins. `whole` says that `text` is a full
-/// line, which can open a definition such as `[goals]: path`.
+/// line, which can open a definition such as `[goals]: path "Title"`. Other
+/// words after the target mean that it is prose, as in a footnote.
 fn target_start(text: &str, whole: bool) -> Option<usize> {
     let inline = text.find("](").map(|at| at + 2);
     let defined = || {
@@ -107,7 +108,15 @@ fn target_start(text: &str, whole: bool) -> Option<usize> {
         let (name, _) = label.split_once("]:")?;
         let start = text.len() - label.len() + name.len() + 2;
         let blank = text[start..].len() - text[start..].trim_start().len();
-        (!name.contains(']') && blank > 0).then_some(start + blank)
+        let rest = text[start + blank..].trim_end();
+        let title = rest
+            .split_once(char::is_whitespace)
+            .map_or("", |(_, title)| title.trim_start());
+        let definition = !rest.is_empty()
+            && !name.contains(']')
+            && !name.starts_with('^')
+            && (title.is_empty() || title.starts_with(['"', '\'', '(']));
+        definition.then_some(start + blank)
     };
     let start = whole.then(defined).flatten().or(inline)?;
     Some(start + usize::from(text[start..].starts_with('<')))

@@ -71,10 +71,50 @@ into the missing project failed and the script carried on. `git add -A` and
 second attempt edited two files and added one in the author's feature
 worktree. The reviewer noticed and undid it.
 
-### What this shows
+### Where the commands ran
 
-An agent's shell starts in the directory of the session that launched it
-and returns there between commands. A script that ignores a failed `cd`
-then acts on live work. The second reviewer had been told to give Git
-its directory explicitly. Its later writes were ordinary file edits,
-which that advice does not cover. The slot protected nothing here.
+A later reader followed the tool calls of both and found two mechanisms.
+
+| Command | Where the shell was |
+| --- | --- |
+| Git in the first incident, and in the first attempt of the second | The reviewer's own scratch directory. It lies inside the principal checkout and is no repository, so Git acted on that checkout. |
+| The file edits in the second attempt | The author's feature worktree. An agent's shell starts in the directory of the session that launched it and returns there between commands. |
+
+Giving Git the scratch directory explicitly would have changed nothing in
+the first case. A trial project needs a repository of its own before any
+Git command. The advice given to the second reviewer covered neither case.
+
+### `set -e` did not stop the script
+
+The second attempt began with `set -eu` and tested its directory before
+continuing. Both tests failed and the script went on. Two readers
+reproduced this on the same day in the Bash tool of Claude Code 2.1.354,
+where `set -e; false; echo survived` printed “survived”. The cause is
+unknown and we have not tried Codex. `|| exit 1` does stop the command.
+
+## Agents launched from the generated definitions `subject:native-delivery-trial`
+
+### Delivery
+
+On 23 December 2026 a Claude Code 2.1.354 session, started with `claude -p`
+in a worktree that holds the definitions, launched all eleven agents in
+each of three runs. The native transcripts held the exact definition and
+the project map in all 33. A word the main session had invented in a reply
+before launching appeared in none. That is the only parent text we looked
+for, and the runs contained little else.
+
+### Real reviews
+
+Two sessions launched six agents for reviews of this repository, and one
+later returned to a finished reviewer. Each agent built or read in its slot,
+wrote its report file and replied with a summary. The returning reviewer
+still had its findings. None launched an agent, and no live checkout changed.
+One reviewer changed directory several times without a guard and wrote a
+file under /tmp, without harm. The harness told agents not to write
+report files. They did so because the role says the caller needs the file.
+
+### What the trial leaves open
+
+The requests named the questions to answer, so they do not show that a
+session finds them unaided. Five roles were only delivered. Codex was not
+tried.

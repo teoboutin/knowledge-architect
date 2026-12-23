@@ -111,6 +111,9 @@ We generate only for these two. Another harness can use the published role.
 - `relies-on` `grounding@methodology@native-agent-definitions`
   The two harnesses, in the versions examined, cannot import a role and
   put a definition in context whole.
+- `relies-on` `grounding@methodology@native-delivery-trial`
+  Claude Code delivered every definition whole to real agents. Codex has
+  yet to be tried.
 
 ### What a definition leaves out
 
@@ -157,10 +160,17 @@ Nothing detects the mistake.
 
 ### Why working conditions repeat what seems obvious
 
-Two reviewers wrote in a live checkout after a directory change failed.
-Tell the agent to stop there, and allow edits only in a pool slot. An
-investigator may be given the author's own checkout. This still depends on
-the agent following it.
+Two reviewers wrote in a live checkout after a trial project failed to
+appear. Tell the agent to stop when a directory change fails, and to check
+that a trial has its own repository before using Git. Scratch directories
+lie inside the principal checkout. Allow edits only in a pool slot or in
+scratch, since an investigator may be given the author's own checkout. All
+of this still depends on the agent. Placing scratch outside every
+repository would remove one of the two mechanisms. See
+`issue@worktree-pool@git-in-scratch-reaches-the-principal-checkout`.
+
+A role insists on a report file because the harness tells agents not to
+write one.
 
 - `relies-on` `grounding@methodology@failed-directory-changes`
 

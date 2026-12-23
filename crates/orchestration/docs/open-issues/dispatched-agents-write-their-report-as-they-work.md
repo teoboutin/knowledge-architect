@@ -10,6 +10,10 @@ Consider what a second reader could add to it. Keep the evidence
 distinct from that reader's assessment. See
 `design@methodology@weighing-investigation-results`.
 
+Native agents now write `report.md` themselves. Claude Code no longer refuses
+that name, per `grounding@methodology@native-agent-definitions`. They still
+write it at the end.
+
 The proposal waits for a real session whose returned report could not be
 acted on without redoing the work.
 

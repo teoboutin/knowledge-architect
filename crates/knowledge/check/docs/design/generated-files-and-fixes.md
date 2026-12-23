@@ -215,6 +215,7 @@ need staging.
 
 A partly updated index could be committed. Refuse a staged tree whose record
 is incomplete and a destination that is a link, a submodule or a directory.
+Refuse a page Git ignores too, as `design@check@agents-table` explains.
 Then submit every change to Git in one operation. If another process holds
 the index lock, the index stays as it was. The doc comment of
 `stage_generated` in `path@git@src/snapshot.rs` describes what an interruption

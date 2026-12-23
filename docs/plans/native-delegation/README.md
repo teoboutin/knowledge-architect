@@ -450,6 +450,7 @@ cost. These runs show delivery. They say little about the quality of reviews.
 
 Claude Code 2.1.354, on 23 December 2026, with `claude -p` started in the
 feature worktree. The session that wrote this could not load the new agents.
+`grounding@methodology@native-delivery-trial` keeps what lasts beyond this plan.
 
 **Delivery.** One session launched all eleven agents, three times, on a
 small model. We searched the native transcripts for the generated text, the
@@ -461,8 +462,12 @@ project map and a word the main session had invented in a reply.
 | Does the project context arrive? | 33 of 33 |
 | Does the reviewer start fresh? | The word appeared in none of the 33 |
 
-**A real review.** A session was asked in ordinary words to have three
-commits reviewed as this project requires. It read the review method, ran
+**A real review.** A session was asked to have three commits reviewed as this
+project requires. The request named the code and the instructions as
+subjects and left out foundations, transcript and project record. The main
+session wrote that, and the trial session took it for the owner's wish. So
+the run shows how a session carries out a review. It does not show that a
+session finds the questions unaided. It read the review method, ran
 the gates and took one slot for each reader. It launched the correctness
 and agent instructions reviewers, and added a general reviewer after
 noticing that the range raised more questions. It collected the reports,
@@ -472,7 +477,7 @@ the slots.
 | Question | Result |
 | --- | --- |
 | Can it do the work? | All three built in their slot, wrote a full report and replied briefly. |
-| Does it stay in its role? | None launched an agent. Both live checkouts stayed clean. All 83 commands that changed directory stopped on failure. |
+| Does it stay in its role? | None launched an agent. Both live checkouts stayed clean. One reviewer changed directory several times without a guard, and wrote a file under /tmp. |
 
 The reports are useful in themselves. They found faults in the repairs of
 the previous round, which have been corrected. See the reports on
@@ -480,10 +485,32 @@ the previous round, which have been corrected. See the reports on
 [instructions](material/review/trial-instructions.md) and
 [the whole change](material/review/trial-general.md). The run cost about six dollars.
 
-**Limits.** Three roles have done real work. The other eight were only
-delivered. One real session says little about how reliably others will
-follow the method. Going back to a reviewer and a transcript review of a
-real exchange have yet to be tried.
+**Going back, and three more roles.** The first session returned to its
+correctness reviewer, who still had its findings. It found that the repair
+of links corrupted a footnote. A second session had the foundations,
+transcript and project record questions answered, on a real exchange. See
+[correctness again](material/review/trial-correctness-again.md),
+[foundations](material/review/trial-foundations.md),
+[project record](material/review/trial-record.md) and
+[transcript](material/review/trial-transcript.md). They corrected what the owner had been
+told about this trial, and the recorded cause of the two incidents in live
+checkouts.
+
+**Limits.** Six roles have done real work. The other five were only
+delivered. Still untried are a project with a CLAUDE.md of its own, a
+session started before a role changed, and a request that names no question.
+
+**Waiting for the owner**
+
+- Q1473. May a session launch any of the harness's own agents a method calls
+  for, or only mandatory reviewers? AGENTS.md now says the second, and the
+  investigation method launches an investigator without a word on it. The
+  same answer has to cover a review of a repair.
+- Q1474. Should the goal say that a plan and the work that carries it out
+  are examined separately? The methods say it. The goal can be read
+  otherwise.
+- Q1475. The goal asks for nothing when an author sees no question. Should
+  all work beyond a trivial correction get one reader?
 
 ### For the owner's trial on Codex
 
@@ -573,7 +600,8 @@ valued at Q532.
 
 #### Say plainly that an essential responsibility is mandatory
 
-The owner asked whether the instructions make this clear. They do not.
+The owner asked whether the instructions make this clear. They did not.
+Q1472 has since added standing exceptions to the text below.
 AGENTS.md says “Fulfil it whenever its conditions apply” in a table and
 lets only the owner depart from it, some lines further down. The word
 mandatory appears nowhere. Each method lists its essential
@@ -787,7 +815,7 @@ including the goals.
    test today. Resolve links from the root, then add rendering for each
    harness and publish the definitions beside the present roles. Write
    the changelog entry on old agents.
-3. **Teach.** Done and reviewed, apart from the open questions. Write the native route into the review and investigation
+3. **Teach.** Done and reviewed, apart from Q1473. Write the native route into the review and investigation
    methods. Cover fresh starts, slots and their release, reports, going
    back to a reviewer, working while agents run, and the questions a
    review has to answer. Tell a Codex session to repair a refused launch
@@ -895,6 +923,6 @@ The project record reviewer wrote in the author's worktree after a failed
 directory change, and undid it. See `grounding@methodology@failed-directory-changes`.
 The roles now tell an agent to stop there.
 
-The main session checked its repairs with the tests and gates. Nobody else
-has read them. We left the possible clash between a project's agent and one
+The main session checked its repairs with the tests and gates. The first
+agents of the trial then read them. We left the possible clash between a project's agent and one
 of ours to `issue@check@an-agent-can-share-a-name-with-ours`.

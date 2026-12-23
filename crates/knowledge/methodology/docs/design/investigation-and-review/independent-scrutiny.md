@@ -223,6 +223,11 @@ of mandatory dispatches. The accepted cost is that a contributor can pass
 over a useful occasion. Choices found wrong at integration that a reader
 could have challenged from a sketch would be a reason to reconsider.
 
+The instructions single out one moment. They tell a contributor to have a
+plan examined before building on it, since the owner asked for this here
+and a fault found there costs least to repair. It is strong advice and no
+duty. Nothing at integration requires it.
+
 ### What does an early reading leave open?
 
 An early reading can examine a premise without assessing the resulting
@@ -564,8 +569,8 @@ That reader met the claim in the design and disproved it. A later
 comparison found no loss from the omission.
 
 Transcript review remains essential when a design discussion concludes.
-Departing from that responsibility requires a deliberate owner decision
-for the case. Reporting an omission alone cannot authorise it.
+Departing from that responsibility requires a deliberate owner decision,
+for the case or as a standing exception with its scope. Reporting an omission alone cannot authorise it.
 
 Should we change that rule for a proposal and a one-word answer?
 One harmless case cannot settle it. Cases where a short

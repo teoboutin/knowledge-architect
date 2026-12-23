@@ -289,7 +289,7 @@ CHANGELOG.md                the working copy is out of date for the working tree
 
 It refuses with exit 2, having staged nothing, when phases 1 to 3 of the staged tree find
 anything, when a generated path is staged as a symlink, a gitlink or a directory, or its directory
-is not in the staged tree, when the index holds an unmerged path, and when git cannot take its index lock.
+is not in the staged tree, when Git ignores a page of the handbook or an agent definition, when the index holds an unmerged path, and when git cannot take its index lock.
 
 ## Project adoption
 

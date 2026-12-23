@@ -413,7 +413,11 @@ source = "observer.md"
         "See [goals](../../../../docs/goals.md#why), [reader](../reader.md),\n\
          [plan](handbook:methods/plan.md), [here](#end) and [web](https://example.org/a).\n\
          [all](../../../../) and [angle](<../../../../docs/goals.md> \"Why\") and [g].\n\n\
-         [g]: ../../../../docs/goals.md\n\n\
+         [g]: ../../../../docs/goals.md\n\
+         [t]:../reader.md 'Title'\n\n\
+         [^1]: The survey covers it.\n\
+         [^2]: survey.md\n\
+         [note]: The survey covers it.\n\n\
          ```\n[goals](../../../../docs/goals.md)\n```"
             .into(),
     );
@@ -435,7 +439,9 @@ source = "observer.md"
         "[here](#end)".to_owned(),
         "[all](.)".to_owned(),
         "[angle](<docs/goals.md> \"Why\")".to_owned(),
-        "[g]: docs/goals.md".to_owned(),
+        "[g]: docs/goals.md\n".to_owned(),
+        format!("[t]:{ROOT}/roles/reader.md 'Title'\n"),
+        "[^1]: The survey covers it.\n[^2]: survey.md\n[note]: The survey covers it.\n".to_owned(),
         "[web](https://example.org/a)".to_owned(),
         "```\n[goals](../../../../docs/goals.md)\n```".to_owned(),
         format!("Run k with [the plan]({ROOT}/methods/plan.md) for [goals](docs/goals.md)\""),
