@@ -187,6 +187,10 @@ pub fn detach_at(worktree: &Path, commit: &str) -> io::Result<()> {
 /// do, since git holds an ignored file expendable. A caller that must keep such a file asks
 /// [`untracked_entries`](crate::untracked_entries) first.
 ///
+/// The index is refreshed first. `read-tree` compares a file's recorded time and size without
+/// reading the file, so it would refuse one that a tool wrote again with the same bytes, per
+/// `grounding@version-control@stale-index-entries`.
+///
 /// **It refuses while `GIT_INDEX_FILE` is set, before it runs anything**: `read-tree` writes the
 /// index that variable names, which every invocation keeps, per
 /// `design@git@index-file-variable-kept`, so it would bring another index to `new` while the
@@ -195,10 +199,14 @@ pub fn detach_at(worktree: &Path, commit: &str) -> io::Result<()> {
 /// # Errors
 ///
 /// - `GIT_INDEX_FILE` is set, before anything runs;
-/// - `git read-tree` refuses or fails: an `Err` carrying git's reason, as [`Invocation::output`]
+/// - `git update-index` fails, or `git read-tree` refuses or fails: an `Err` carrying git's reason, as [`Invocation::output`]
 ///   says.
 pub fn update_worktree(root: &Path, old: &ObjectId, new: &ObjectId) -> io::Result<()> {
     refuse_index_file("bringing the working tree to a new commit")?;
+    // `-q` goes on where a file really differs, which `read-tree` then judges.
+    git(root)
+        .args(["update-index", "-q", "--refresh"])
+        .output()?;
     update_worktree_invocation(root, old, new)
         .output()
         .map(|_| ())

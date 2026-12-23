@@ -122,10 +122,12 @@ pub(crate) fn report_move(
                 outln!("signature dropped: {id}");
             }
             outln!("backup: {backup}");
-            outln!("undo:   {}", backup::undo(branch, old, new));
-            if trees {
-                outln!("        {}", backup::undo_worktree(old, new));
-            }
+            let undo = if trees {
+                backup::undo_with_files(branch, old, new)
+            } else {
+                backup::undo(branch, old, new)
+            };
+            outln!("undo:   {undo}");
             ExitCode::SUCCESS
         }
         Moved::NotMoved { backup, reason } => {

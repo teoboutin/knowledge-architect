@@ -227,6 +227,41 @@ fn a_move_onto_a_new_base_carries_every_commit_and_brings_the_working_tree() {
     assert!(repo.join("z.md").exists() && repo.join("c.md").exists());
 }
 
+/// A tool wrote a tracked file again with the same bytes, as restoring a mutated file does. The
+/// rewrite once moved the branch and then failed to update that file.
+#[test]
+fn a_file_written_again_with_the_same_bytes_does_not_stop_the_update() {
+    let scratch = repository("same-bytes");
+    let repo = scratch.path();
+    let base = commit(repo, &[("a.md", "a\n")], "base");
+    git_in(repo, &["branch", "upstream"]);
+    commit(repo, &[("b.md", "b\n")], "one");
+    git_in(repo, &["checkout", "-q", "upstream"]);
+    commit(repo, &[("a.md", "moved\n")], "upstream moved");
+    git_in(repo, &["checkout", "-q", "main"]);
+    // Another time than the index recorded, whatever the clock's resolution.
+    let file = std::fs::File::options()
+        .write(true)
+        .open(repo.join("a.md"))
+        .expect("the file");
+    file.set_modified(std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1))
+        .expect("another time");
+    drop(file);
+    let command = Command::MoveCommits(MoveCommitsArgs {
+        commits: Vec::new(),
+        destination: Destination::Onto("upstream".to_string()),
+        base: Some(base.as_str().to_string()),
+        apply: true,
+    });
+    let code = run(repo, &command, None, None).expect("ran");
+    assert_eq!(code, ExitCode::SUCCESS);
+    assert_eq!(
+        std::fs::read_to_string(repo.join("a.md")).expect("a"),
+        "moved\n"
+    );
+    assert_eq!(git_in(repo, &["status", "--porcelain=v2"]), "");
+}
+
 /// The claim (C3, C6): a conflict on a path the hook does not regenerate, and with no hook a
 /// conflict in `index.md`, stops the run: exit 1 in the plan and with `--apply`, no ref moved, the
 /// working tree untouched. A regression guard of the outcome, not of which refusal gives it: in

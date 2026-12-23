@@ -32,8 +32,8 @@
 //! one confined to the files the [`TreeFixer`] given to [`run`] writes again for that commit, which
 //! the regeneration resolves; the hook runs on each new commit's tree. A commit the rewrite would empty is refused.
 //! Their plan run writes objects and no ref. With `apply`, once the branch has moved, the index and
-//! the working tree are brought to the new tip, and the undo is two commands, the move of the branch
-//! back and `git read-tree -u -m <new> <old>`.
+//! the working tree are brought to the new tip, and the undo is one command line, which moves the
+//! branch back and then the files.
 //!
 //! **A rewriting command, and `backups`, prints its plan and moves no ref without `apply`**: it
 //! exits 1 where it finds a refusal, and 0 otherwise, where `apply` would succeed: it makes every

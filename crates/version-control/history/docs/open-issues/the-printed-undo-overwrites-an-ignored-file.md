@@ -3,7 +3,7 @@ kind: defect
 ---
 # The undo a tree-changing rewrite prints overwrites an ignored file at a path the old head tracks
 
-After `--apply` of `move-commits` or `squash-scattered`, and where its working-tree update fails,
+After `--apply` of `move-commits` or `squash-scattered`,
 the rewrite prints an undo, per
 `design@history@a-replay-is-undone-by-a-compare-and-swap-and-a-tree-update`: the compare-and-swap
 of the branch back to the old head, then `git read-tree -u -m <new> <old>`. That update overwrites
@@ -17,11 +17,11 @@ carries no guard.
 The overwrite of an ignored file by `git read-tree -u -m` was measured with git 2.53.0 for the
 forward update, by the refusal's test `an_ignored_file_the_new_tip_would_overwrite_is_refused` of
 `path@history@tests/replay.rs`; the undo runs the same command with its two trees swapped, so the
-same holds of it, an inference not measured on the undo itself. The case needs an ignored file
+same holds of it. A trial of the undo itself with git 2.53.0 overwrote the file and exited 0. The case needs an ignored file
 created at such a path between the move and the undo: the update after the move deleted the
 tracked file the old head holds there.
 
-A fix could print, before the two commands, a check an agent runs, or have a command of the history
+A fix could print, before the undo, a check an agent runs, or have a command of the history
 crate run the undo with the refusal the forward update makes.
 
 ## Why it matters

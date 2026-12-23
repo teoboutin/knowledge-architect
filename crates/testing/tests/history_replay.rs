@@ -211,17 +211,13 @@ fn reorder(nested: bool) {
     let (checked, err, code) = sandbox.run(&["commits", "base..HEAD"]);
     assert_eq!(code, 0, "{checked}{err}");
 
-    // The undo, as the report prints it: the move of the branch back, then the index and the
-    // working tree, each a line of its own.
+    // The undo, as the report prints it: one command that moves the branch back, then the index
+    // and the working tree.
     let undo: Vec<&str> = out
         .lines()
-        .filter_map(|l| {
-            l.strip_prefix("undo:   ")
-                .or_else(|| l.strip_prefix("        "))
-        })
+        .filter_map(|l| l.strip_prefix("undo:   "))
         .collect();
-    assert_eq!(undo.len(), 2, "{out}");
-    assert!(undo[1].starts_with("git read-tree -u -m "), "{out}");
+    assert_eq!(undo.len(), 1, "{out}");
     for line in undo {
         let ran = Command::new("sh")
             .args(["-c", line])

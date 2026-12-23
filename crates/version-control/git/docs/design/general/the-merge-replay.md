@@ -64,7 +64,9 @@ and through a command with a `git` first on `PATH` that answers `git version 2.3
 `update_worktree` of `path@git@src/worktree.rs` runs `git read-tree -u -m <old> <new>` once its
 caller has moved the branch from `old` to `new`: each file that differs between the two trees is
 written or deleted, and git refuses, changing nothing, where a tracked file it would write
-differs from `old`'s in the index or in the working tree. So `git status` prints nothing after a
+differs from `old`'s in the index or in the working tree. It refreshes the index first. Without
+that, a file written again with the same bytes, as `mutate` restores one, made git refuse after the
+branch had already moved, per `grounding@version-control@stale-index-entries`. So `git status` prints nothing after a
 rewrite run from a clean tree, and a change made to a tracked file between the caller's check and
 the update is refused rather than overwritten, per
 `design@knowledge-architect@no-operation-loses-content`. An untracked file that an ignore rule
@@ -73,7 +75,7 @@ must lose nothing asks `untracked_entries` of `path@git@src/repository.rs` first
 path itself, as the history crate does, per
 `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`. The rival,
 `git checkout --force <branch>`, brings the tree along too and overwrites a changed tracked file.
-The undo a rewrite prints runs the same command the other way, `git read-tree -u -m <new> <old>`,
+The undo a rewrite prints runs the same command the other way, after the same refresh, `git read-tree -u -m <new> <old>`,
 with the same refusal and the same overwrite. It refuses while `GIT_INDEX_FILE` is set, per
 `design@git@index-file-variable-kept`, and runs with `gc.auto=0`, per
 `design@git@writes-turn-automatic-gc-off`.

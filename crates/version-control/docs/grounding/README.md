@@ -10,3 +10,4 @@ made for, mostly in the three components below this one. `plan@plans@record-migr
 moves those that others could use.
 
 - `grounding-area@version-control@documentation` — What Git's manuals and release notes say
+- `grounding-area@version-control@files-and-index` — How Git compares files with its index, and what it writes over

@@ -92,16 +92,23 @@ pub(crate) fn undo(branch: &str, old: &ObjectId, new: &ObjectId) -> String {
 }
 
 /// The command that brings the index and the working tree back from the tree of `new` to the tree
-/// of `old`, after [`undo`] moved the branch back: `git read-tree -u -m`, which refuses where a tracked
+/// of `old`, after [`undo`] moved the branch back: a refresh of the index, so a file written again
+/// with the same bytes is no obstacle, then `git read-tree -u -m`, which refuses where a tracked
 /// file it would write no longer holds `new`'s content in the index or the working tree, so such a
 /// change made since is reported rather than lost; it overwrites an ignored file at a path `old`
 /// tracks. Never `git reset --hard`, which would lose such a change.
 pub(crate) fn undo_worktree(old: &ObjectId, new: &ObjectId) -> String {
     format!(
-        "git read-tree -u -m {} {}",
+        "git update-index -q --refresh && git read-tree -u -m {} {}",
         quoted(new.as_str()),
         quoted(old.as_str())
     )
+}
+
+/// The whole undo of a rewrite that changed files, as one command line. The second half runs only
+/// where the first succeeded. Otherwise it would stage a reversal of commits made since.
+pub(crate) fn undo_with_files(branch: &str, old: &ObjectId, new: &ObjectId) -> String {
+    format!("{} && {}", undo(branch, old, new), undo_worktree(old, new))
 }
 
 /// `word` as one word of a POSIX shell's command line: as it is where every byte is an ASCII
@@ -124,6 +131,62 @@ pub(crate) fn quoted(word: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The printed undo, run after someone committed again, changes neither the branch nor a file.
+    /// Run in time, it restores both, even where a file was written again with the same bytes.
+    #[test]
+    fn the_undo_leaves_newer_work_alone_and_passes_a_rewritten_file() {
+        let scratch = tempfile::TempDir::with_prefix("klarch-history-undo-").expect("a directory");
+        let repo = scratch.path();
+        let git_in = |args: &[&str]| {
+            let out = knowledge_architect_git::git(repo)
+                .args(args.iter().copied())
+                .output();
+            String::from_utf8(out.expect("git runs"))
+                .unwrap()
+                .trim()
+                .to_string()
+        };
+        git_in(&["init", "-q", "-b", "main"]);
+        git_in(&["config", "user.name", "fixture"]);
+        git_in(&["config", "user.email", "fixture@example.invalid"]);
+        git_in(&["config", "commit.gpgsign", "false"]);
+        git_in(&["config", "core.autocrlf", "false"]);
+        let file = repo.join("a.md");
+        let commit = |name: &str, text: &str| {
+            std::fs::write(repo.join(name), text).unwrap();
+            git_in(&["add", "-A"]);
+            git_in(&["commit", "-q", "-m", "a"]);
+            ObjectId::from_hex(&git_in(&["rev-parse", "HEAD"])).unwrap()
+        };
+        let (old, new) = (commit("a.md", "old\n"), commit("a.md", "new\n"));
+        // It touches another file, so only the first half of the line can refuse.
+        let newer = commit("b.md", "newer\n");
+        let line = undo_with_files("refs/heads/main", &old, &new);
+        let run = || {
+            let mut sh = std::process::Command::new("sh");
+            sh.args(["-c", &line]).current_dir(repo);
+            for name in ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE"] {
+                sh.env_remove(name);
+            }
+            sh.output().expect("sh runs").status.success()
+        };
+        assert!(!run());
+        assert_eq!(git_in(&["rev-parse", "HEAD"]), newer.as_str());
+        assert_eq!(git_in(&["status", "--porcelain"]), "");
+
+        git_in(&["reset", "-q", "--hard", new.as_str()]);
+        std::fs::write(&file, "new\n").unwrap();
+        let hour = std::time::Duration::from_secs(3600);
+        let handle = std::fs::File::options().write(true).open(&file).unwrap();
+        handle
+            .set_modified(std::time::SystemTime::now() - hour)
+            .unwrap();
+        drop(handle);
+        assert!(run());
+        assert_eq!(git_in(&["rev-parse", "HEAD"]), old.as_str());
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "old\n");
+    }
 
     /// The claim: a word of the safe bytes is printed as it is; any other is single-quoted, a
     /// single quote it holds closed, escaped and reopened, so `sh` reads each back as the one
