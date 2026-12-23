@@ -68,20 +68,28 @@ from the working tree or from a commit. A nested component keeps
 its own files. A directory called `material` above it does not exempt
 them.
 
-### Why a missing internal heading can wait
+### A missing internal heading is reported beside the other findings
+
+Someone opening a long subject uses its internal headings to find their
+way. Without any, the outline is weaker. The identity, the text and
+the boundaries of the subject are all still there, so the reader returns it
+with an empty list of headings and `check` reports it beside the other
+content.
+
+It used to count as a structural error. When we tried to migrate our own record,
+294 subjects without a heading kept `check` from judging a single citation.
+`show` refused every subject of the component around them, and `generate`
+refused altogether. The tools stopped helping just when the record was being
+rewritten. Ask of a new rule whether breaking it loses information. If it only
+makes reading harder, report it and go on.
 
 In a trial conversion to this layout, 598 of our 643 design subjects had
 no internal heading, and 265 of those held a single block of prose.
-Forcing headings then would have repeated titles just to pass. The
-omission weakens the outline and leaves the identity, text and
-boundaries of the subject intact. The reader lists such subjects
-even when another problem prevents consultation, and
-`legacy-records` lets a project defer them.
-
-Grounding gets no such allowance. Its older documents had no identified
-subjects, so converting them already calls for an editorial decision.
-A custom register that chooses the subject shape starts with the
-convention. Both require internal headings from the start.
+Forcing headings then would have repeated titles just to pass.
+`legacy-records` keeps the finding quiet for design. Grounding and custom
+registers get no such allowance. Older grounding had no identified
+subjects, so converting it already calls for an editorial decision, and a
+custom register that chooses the subject shape starts with the convention.
 
 ### What a valid hierarchy leaves open
 

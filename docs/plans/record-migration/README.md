@@ -131,18 +131,17 @@ already solved.
 The move under `version-control` and this plan merge first. The long-lived branch
 starts after that.
 
-- **Open, Q1491: how to run without `legacy-records`.** The owner agreed to turn
-  it off from the first commit (Q1486), having heard only that `check` would fail
-  until the end. It costs more. `check` lists the 294 headings and then judges no
-  citation. `show` refuses every design subject of a component until all its
-  subjects have a heading, so the root's stay closed until the third part.
-  `show principles` and `generate` refuse until the root or everything is done. A
-  component opens once its own headings are there. We tried all of this.
-  A missing heading could be reported without stopping the rest.
-- **Open, Q1492: what the branch becomes at the merge.** For consumer projects the
-  owner recommends ignoring the `commits` check on the branch and squashing. For
-  ours, `design@knowledge-architect@rebase-merge-alone` keeps commits apart, and
-  the guide asks for `commits` before each push.
+- **`legacy-records` is off from the first commit** (Q1486). `check` then fails
+  until the end and lists the 294 subjects without an internal heading. It goes on
+  to judge everything else, and `show` and `generate` work. That needed a change
+  to the checker first (Q1491). The owner sees it as right in the long
+  term too, since a missing heading "is far from a significant structural issue".
+- **At the merge the branch becomes one commit per part** (Q1492), so that each
+  can be read on its own. Skip the `commits` check while working and run it on the final
+  commits. For consumer projects the owner recommends ignoring that check
+  on the branch and squashing. In the owner's words, quality of documentation and
+  readability of commits "takes priority regarding any kind of rigid rule that we
+  have", and a rule that prevents it should be questioned.
 - Keep other work on main small meanwhile.
 - A squash erases what was added and deleted inside the branch. Keep this plan
   and its reports in the tree at the merge, and retire them later.
@@ -189,5 +188,9 @@ documentation are one. A [general reader](material/review/setup-general.md)
 and a [transcript reader](material/review/setup-transcript.md) examined that and
 this plan. Both found what Q1491 describes. They also corrected counts, the account
 of the old rule and a test that could still pass with nothing read.
+
+A missing heading now fails `check` without hiding anything else (Q1491). A
+[reader](material/review/missing-headings.md) found that old rejected and tripwire
+entries still do, and that tests had stopped covering registers other than design.
 
 Two investigators are working on the first stage of the pilot.

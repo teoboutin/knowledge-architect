@@ -149,6 +149,11 @@ pub enum RegistersFinding {
         /// The register.
         register: String,
     },
+    /// A subject whose section holds no heading of its own.
+    NoInternalHeading {
+        /// The register.
+        register: String,
+    },
     /// An issue with no prose before its first section.
     MissingIntroduction,
     /// An owed heading absent, or out of the declared order.
@@ -379,6 +384,12 @@ impl RegistersFinding {
                 format!("this {register} entry declares no `{key}`"),
                 "every declared metadata key is carried by every entry, so a listing can be \
                  built without reading the bodies"
+                    .to_string(),
+            ),
+            RegistersFinding::NoInternalHeading { register } => (
+                format!("this {register} subject has no internal heading"),
+                "give it at least one, at level three, whose title lets a reader anticipate what \
+                 the passage says"
                     .to_string(),
             ),
             RegistersFinding::MissingIntroduction => (

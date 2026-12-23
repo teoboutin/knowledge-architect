@@ -15,9 +15,9 @@ changelog. Such a migration needs no mode. They recommend ignoring the `commits`
 check on that branch and squashing it before the merge. One question remains
 there. `commits` reads the parent of the squashed commit, in the old format,
 with definitions that would leave with the mode. Try it. We migrate our own
-record that way first, in `plan@plans@record-migration`. Its Q1491 asks how, since
-without the mode a missing heading hides broken citations and closes the design of
-the whole component to `show`.
+record that way first, in `plan@plans@record-migration`. A missing internal
+heading no longer hides anything else, so the mode now only quiets that finding
+for design and admits the older forms.
 
 Before the mode goes, `check` has to say what to do with an old rejected.md or
 tripwires.md. Today it tells the reader to move an entry to the goals or delete

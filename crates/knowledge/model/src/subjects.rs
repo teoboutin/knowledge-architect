@@ -97,9 +97,10 @@ pub struct SubjectInspection {
     /// Observed direct premises, before checking their destinations.
     /// Use the register result to determine structural completeness.
     pub dependencies: crate::reliance::DirectReliances,
-    /// Design subjects still needing an internal heading. Migration can
-    /// list these even if another error prevents using the hierarchy.
-    pub missing_design_headings: Vec<Site>,
+    /// Subjects with no internal heading. Their identity, text and boundaries
+    /// are complete, so the hierarchy stays usable and `check` reports them.
+    /// Listed even if another error prevents using the hierarchy.
+    pub missing_headings: Vec<Site>,
 }
 
 /// A structural problem with an authored document or expected map.

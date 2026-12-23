@@ -35,7 +35,7 @@ use serde::Deserialize;
 
 use crate::model::declared::{Register, Shape, ISSUE_REGISTER};
 use crate::model::document::Observation;
-use crate::model::table::{supplement_heading, Anchor, Anchors, Home, IssueBody};
+use crate::model::table::{supplement_heading, Anchor, Anchors, Entities, Home, IssueBody};
 use crate::model::Found;
 use crate::model::Manifest;
 use crate::model::{Document, Model};
@@ -102,7 +102,8 @@ pub(crate) fn check_under(
                 }
                 // An item is a heading of a plan's documents, judged where it is defined, in the
                 // entity table; its home is the plan's documents, which the plans home judges.
-                // Subject structure is checked when collecting definition sites.
+                // Subject structure is checked when collecting definition sites, and a missing
+                // internal heading by `internal_headings`.
                 Shape::Subject | Shape::Section => {}
                 Shape::Plan => {
                     counts.entries +=
@@ -113,6 +114,33 @@ pub(crate) fn check_under(
     }
 
     (out, counts)
+}
+
+/// Each subject with no internal heading, which the migration window tolerates in Design.
+///
+/// The hierarchy reads such a subject whole, so this is judged beside the other content and
+/// keeps no reader from the record, per `design@model@establish-subject-structure`.
+pub(crate) fn internal_headings(entities: &Entities, anchors: &Anchors) -> Vec<Finding> {
+    let mut out = Vec::new();
+    for (anchor, register, _) in anchors.instances() {
+        if register.name == "design" && anchors.registers().legacy_records() {
+            continue;
+        }
+        let Some(subjects) = entities.subjects(&anchor.name, &register.name) else {
+            continue;
+        };
+        out.extend(subjects.missing_headings.iter().map(|site| {
+            Found::at(
+                RegistersFinding::NoInternalHeading {
+                    register: register.name.clone(),
+                },
+                &site.file,
+                site.line,
+            )
+            .into()
+        }));
+    }
+    out
 }
 
 /// A heading register: exactly one home shape, and a directory home naming every subdocument.

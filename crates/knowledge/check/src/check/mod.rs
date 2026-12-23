@@ -20,6 +20,7 @@ use std::path::PathBuf;
 use crate::extension::{Generated, Prepared};
 use crate::model::foundation::TreeInputs;
 pub use crate::model::foundation::{Phase, Stop};
+use crate::model::table::{Anchors, Entities};
 use crate::model::{Manifest, Model};
 use crate::Finding;
 
@@ -236,8 +237,11 @@ pub(crate) fn run(
         inputs,
         extension_files,
     )));
+    let anchors = Anchors::of(manifest, inputs.present);
+    let entities = Entities::build(model, &anchors);
     {
-        let (found, counts) = registers::check(model, manifest, inputs);
+        let (mut found, counts) = registers::check(model, manifest, inputs);
+        found.extend(registers::internal_headings(&entities, &anchors));
         findings.extend(family(found));
         structure.components = counts.components;
         structure.locations = counts.locations;
@@ -246,7 +250,7 @@ pub(crate) fn run(
     }
     findings.extend(family(lists::check(model)));
     {
-        let (found, c) = references::check(model, manifest, inputs);
+        let (found, c) = references::check(model, manifest, inputs, &anchors, &entities);
         findings.extend(family(found));
         structure.entities = c.entities;
         structure.references = c.references;
