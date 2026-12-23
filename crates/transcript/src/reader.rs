@@ -3,7 +3,7 @@
 
 #[path = "reader/event.rs"]
 pub(crate) mod event;
-pub use event::{Event, Evidence};
+use event::Evidence;
 
 #[path = "reader/claude.rs"]
 pub(crate) mod claude;
@@ -132,8 +132,7 @@ pub(crate) struct Entry {
     pub(crate) tool_use_id: Option<String>,
 }
 
-/// Keep the entries `keep` accepts, without the native values that only a live reading uses, and
-/// move the cuts of all of them to `cuts`.
+/// Keep the entries `keep` accepts and move the cuts of all of them to `cuts`.
 pub(crate) fn thin(
     entries: &mut Vec<Entry>,
     cuts: &mut Vec<crate::inventory::Cut>,
@@ -141,7 +140,6 @@ pub(crate) fn thin(
 ) {
     entries.retain_mut(|e| {
         cuts.append(&mut e.cuts);
-        e.evidence.values(None, None);
         keep(e)
     });
     entries.shrink_to_fit();

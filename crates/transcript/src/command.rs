@@ -16,10 +16,8 @@ use crate::output::outln;
 use crate::reader::claude::{project_files, transcript_dir, Corpus};
 use crate::reader::{Entry, Label, Session, ToolEvent};
 mod history;
-mod review;
 use crate::redact::Redaction;
 use history::{History, Keep};
-pub use review::{review_evidence, ReviewEvidence, ReviewSource};
 
 /// The roles a kept line can carry, which `SearchOptions::roles` takes.
 pub const ROLES: [&str; 12] = [
@@ -1095,7 +1093,7 @@ mod tests {
 
     fn kept(line: usize, label: Label, text: &str) -> Entry {
         Entry {
-            evidence: crate::reader::Evidence::from_label(None, &label),
+            evidence: crate::reader::event::Evidence::from_label(None, &label),
             line,
             event_id: None,
             cuts: Vec::new(),

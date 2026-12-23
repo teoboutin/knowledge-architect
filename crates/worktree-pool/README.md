@@ -109,14 +109,3 @@ there with `cargo new <name>` joins that workspace and leaves the main checkout'
 package of the project, such as `cargo klarch`: run it in the agent's slot. No verb deletes a scratch directory but `prune`. Every path printed is absolute, as the system writes it.
 
 Why it is shaped this way is `register@worktree-pool@design`.
-
-## Programmatic leases
-
-The crate root re-exports `lease`, `LeaseOutcome`, `Taken` and `Leased`
-from `path@worktree-pool@src/take.rs`, and `release_take` from
-`path@worktree-pool@src/release.rs`. Both calls leave output to the
-caller. Inspect warnings even when allocation fails. Record the successful
-take id and slot assignments before dispatch. Release only slots whose
-workers are accounted for and have stopped every command they started: the
-next take discards the slot's contents. An empty slot list releases all remaining
-leases of that take. A release leaves scratch available for investigation.

@@ -1,7 +1,5 @@
 //! Local Claude Code and Codex history for `klarch transcript`.
 //! The query entry point takes typed arguments.
-//! [`review_evidence`] captures selected messages and actions without
-//! printing. Keep tool evidence in scratch and inspect gaps before reliance.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! outside knowledge-architect. Its API, except an item a crate in the consumer interface
@@ -51,15 +49,11 @@ mod inventory;
 mod kinds;
 mod output;
 mod reader;
-pub use reader::event::Actor;
-pub use reader::{Event, Evidence};
-mod live;
-pub use live::{Native, Observation, Position, Snapshot, Source, Tail};
 mod redact;
 
 pub use command::{
-    check_pattern, check_since, review_evidence, transcript, ListOptions, ReviewEvidence,
-    ReviewSource, SearchOptions, ShowFrom, ShowOptions, ShowTo, TranscriptVerb, ROLES,
+    check_pattern, check_since, transcript, ListOptions, SearchOptions, ShowFrom, ShowOptions,
+    ShowTo, TranscriptVerb, ROLES,
 };
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at
@@ -79,20 +73,3 @@ pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 
 /// This crate's package name, as its `Cargo.toml` declares it.
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
-
-/// Apply the same user and project redactions as transcript display to
-/// a selected excerpt. Return diagnostics separately for local inspection.
-///
-/// # Errors
-/// User redaction configuration or required context is unavailable.
-pub fn redact_excerpt(root: &std::path::Path, text: &str) -> Result<(String, String), String> {
-    let mut rules = redact::Redaction::from_env(&[root.to_path_buf()])?;
-    let result = rules.text(text);
-    let mut notes = rules
-        .notes()
-        .into_iter()
-        .map(|(_, text)| text)
-        .collect::<Vec<_>>();
-    notes.push(rules.counts_line().1);
-    Ok((result, notes.join("\n")))
-}

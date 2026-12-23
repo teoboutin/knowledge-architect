@@ -304,3 +304,37 @@ fn independent_stores() {
     let out = query(&project, &home, &["list"], 0);
     assert!(out.contains("cannot open Codex") && out.contains("older words"));
 }
+
+/// Codex records one answer in up to three event types. It is one entry. A call of an MCP tool is a
+/// single completed item that holds the request and the result, and both are kept. Mutation checked,
+/// in `reader/codex.rs`: `task_complete` decoded as an agent message, and `"arguments"` dropped from
+/// the fields of `McpToolCall`; each caught.
+#[test]
+fn one_answer_and_the_whole_mcp_call() {
+    let (project, home) = mixed("codex-mcp");
+    let path = home.join("sessions/2026/12/17/rollout-parent.jsonl");
+    let mut text = std::fs::read_to_string(&path).unwrap();
+    text.push_str(
+        r#"{"ordinal":10,"type":"response_item","payload":{"type":"message","role":"assistant","content":"the answer"}}
+{"ordinal":11,"type":"event_msg","payload":{"type":"item_completed","item":{"type":"AgentMessage","id":"a","content":"the answer"}}}
+{"ordinal":12,"type":"event_msg","payload":{"type":"task_complete","last_agent_message":"the answer"}}
+{"ordinal":13,"type":"event_msg","payload":{"type":"item_completed","item":{"id":"m","type":"McpToolCall","server":"project","tool":"inspect","status":"completed","arguments":{"id":"job-7"},"result":{"content":[{"text":"what it found"}]}}}}
+"#,
+    );
+    std::fs::write(&path, text).unwrap();
+    let out = query(&project, &home, &["show", CODEX, "--tools", "--json"], 0);
+    assert_eq!(out.matches("the answer").count(), 1, "{out}");
+    let call: serde_json::Value = out
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .find(|v: &serde_json::Value| v["tool_id"] == "m")
+        .expect("the call");
+    let shown = call["text"].as_str().unwrap();
+    assert!(
+        shown.contains("job-7") && shown.contains("what it found"),
+        "{shown}"
+    );
+    assert_eq!(call["label"], "tool inspect");
+    assert_eq!(call["actor"], "Tool");
+    assert_eq!(call["is_error"], false);
+}

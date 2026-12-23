@@ -71,26 +71,6 @@ pub fn release(root: &std::path::Path, args: &ReleaseArgs) -> Result<ExitCode, S
     Ok(ExitCode::SUCCESS)
 }
 
-/// End the selected leases of one take without printing. An empty
-/// selection ends every remaining lease of this take. Return the slots
-/// actually released, leaving scratch available to the caller.
-///
-/// # Errors
-///
-/// The take is unknown, the selection includes a missing or foreign slot,
-/// or the pool cannot complete the operation. As with [`release`], a
-/// filesystem error can leave some leases already ended.
-pub fn release_take(root: &std::path::Path, take: &str, slots: &[u32]) -> Result<Vec<u32>, String> {
-    let args = ReleaseArgs::Take {
-        take: take.to_owned(),
-        slots: slots.to_vec(),
-    };
-    Ok(release_leases(root, &args, now())?
-        .into_iter()
-        .map(|e| e.slot)
-        .collect())
-}
-
 /// The release itself, at `now`: each lease ended.
 pub(crate) fn release_leases(
     root: &std::path::Path,
@@ -316,5 +296,7 @@ mod tests {
             pool.take_record(&taken.take).and_then(|r| r.released),
             Some(NOW + 120)
         );
+        let again = release_leases(&repo.root(), &by_take(&taken.take, &[]), NOW + 180);
+        assert_eq!(again, Ok(vec![]), "a second release ends nothing");
     }
 }

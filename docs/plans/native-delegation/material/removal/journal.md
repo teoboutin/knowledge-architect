@@ -229,8 +229,8 @@ CLAUDE_CONFIG_DIR=trial/cfg CODEX_HOME=trial/cx target/debug/klarch transcript s
 
 `show clau0001` prints `# not JSON: -p/clau0001-x.jsonl:2` and the same request.
 
-**Already held?** Only in what leaves. `design@transcript@live-source` explains the unfinished row, and
-`design@transcript@review-evidence` (the-transcripts.md:562-566) the unanswered call. live.rs and review.rs handle both. `show` never did.
+**Already held?** Only in what leaves. `former design live-source (transcript)` explains the unfinished row, and
+`former design review-evidence (transcript)` (the-transcripts.md:562-566) the unanswered call. live.rs and review.rs handle both. `show` never did.
 Transcript reviewers normally read a live session, so they meet this most.
 
 **Destination L**, or fix it with the removal. Proposed wording.
@@ -355,8 +355,8 @@ And recording consultation of the record would make each search find itself.
 | `design@knowledge-architect@supported-clients` | Rewrite | "Keep CLI and MCP as equal routes" becomes false. Keep "a shell alone reaches all operations" and "neither route prevents truncation". |
 | `design@knowledge-architect@binary-bundles-workflow` | Rewrite | One word, "over CLI and MCP" |
 | `assumption@main-session-coordination` | Rewrite | Two mentions of the journal |
-| `design@transcript@live-source` | Leaves with live.rs | F7. "A user channel can hold a dispatch, an interruption notice or a tool result" belongs in the labels design. |
-| `design@transcript@review-evidence` | Leaves with review.rs | F7. "A quoted or automated prompt cannot supply the anchor" is held by `show-bounds-by-the-owner-s-typed-text`. |
+| `former design live-source (transcript)` | Leaves with live.rs | F7. "A user channel can hold a dispatch, an interruption notice or a tool result" belongs in the labels design. |
+| `former design review-evidence (transcript)` | Leaves with review.rs | F7. "A quoted or automated prompt cannot supply the anchor" is held by `show-bounds-by-the-owner-s-typed-text`. |
 | `issue@cli@transcript-tool-discovery` | Close | `transcript show --tools --json` gives `tool_id` and direction, and `--tools --full` with a range opens a call. `former design operation-host (cli)` goes with it. |
 | `issue@knowledge-architect@sharing-tentative-observations` | Stays, reword its first line | The owner's experience with autonomous memory is recorded there. |
 | `issue@check@where-to-refuse-foreign-builds` | Reconsider | Its second paragraph is the journal's case. |

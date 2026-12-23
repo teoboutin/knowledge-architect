@@ -79,29 +79,6 @@ outcomes separately. A repeated ordinal or completed id cannot add
 a second owner instruction. Missing ordinals and unmatched calls
 raise warnings. The local reader never requests another API page.
 
-## Inspect a native conversation while it grows `subject:live-source`
-
-A provider's recorded role, an attributed actor and a query label
-answer different questions. A user channel can hold a dispatch,
-an interruption notice or a tool result. Keep the original role and
-structured tool values alongside the readable projection. Treat a
-worker's interactive channel alone as insufficient evidence that an
-owner spoke. Report the conversation and latest requested exchange
-separately. A native file can span several exchanges.
-
-Inspect only an exact native identity. Report an unavailable source or
-ambiguous run separately from a successful read with no new events.
-Replay the captured prefix through the history decoders to restore
-call matching, inherited context and deduplication. Replaying a single
-conversation costs a read of that file but requires no persisted decoder
-state. Emit items only beyond the previous physical boundary. Bind a
-position to the source, file identity and digest of the consumed prefix.
-A rewritten file can reuse a byte offset for unrelated evidence.
-
-Leave an unfinished row pending while the writer runs. Report a malformed
-complete line as a gap. A final unterminated record can still contain
-valid JSON, so inspect its contents when the writer has finished.
-
 ## Resolve and display from one captured file `subject:session-snapshot`
 
 Resolve handles over the project, then compute the selected file's
@@ -348,6 +325,11 @@ field-less `user` line of a subagent file that no row above it places, the text 
 its workflow wrote; `tool` is a tool call or its result; a line no row places is `unlabelled`,
 printed and counted, in a file none of whose `user` lines carries a field as in any other.
 
+The role a harness records and the author are two questions. A line recorded
+as `user` can hold a dispatch, a notice of interruption or a tool's result. So
+`--json` prints the recorded role beside the author we establish. An
+interactive channel alone is no evidence that the owner spoke.
+
 A tool request is evidence of an attempt. Only the result supplies an
 outcome, and only where the provider recorded one. Preserve the tool
 identifier and direction separately for each item, even on a shared line.
@@ -546,36 +528,3 @@ characters replaced by `-`", truncated at 200 characters with an undocumented ha
 `CLAUDE_CODE_PROJECT_DIR_NAME`, on the same page of its documentation: the nearest rival, recomputing
 that name from the root, reproduces an internal rule and misses a worktree's sessions, which sit in
 another directory.
-
-## Confirm each review range before extracting it `subject:review-evidence`
-
-Review begins with an explicit list of contributing sessions, including any
-relevant continuations. Capture both providers once under
-`design@transcript@session-snapshot`. Use the complete listed handle from
-`design@transcript@one-handle-per-session`. The command's prefix lookup
-can identify a different session after the original disappears. Confirm
-opening words against an owner-typed message. A quoted or automated prompt
-cannot supply the anchor.
-
-An explicit start names a kept line and requires the opening to match
-the latest typed owner message at or before it. Otherwise require a
-unique opening in the range. Require an exact final line when supplied.
-A new message can repeat the opening after extraction, so limit the
-search for the marker to the pinned end. Each request can fail on its own.
-Never treat an unavailable session as an empty successful extraction.
-
-Preserve labels, source lines and full available text. Signal cuts,
-reader limitations and unmatched tool events. Keep file and discovery
-notices distinct from the rows used to compare a pinned range, since
-later writes can change the notices. In particular the call reading a
-live Codex session has no result yet. Pair calls within the selected
-range and omit the duplicate whole-file pending count from review.
-A missing result within the range stays missing even after an appended
-reply. Keep other reader warnings visible. Separate tool events from the
-serialized messages for review guidance.
-A result can contain credentials. Apply configured redaction to text and
-keep the actions in scratch even after redaction. Matching a call with a
-result supplies evidence for judgement, never proof of disclosure.
-
-- `relies-on` `design@transcript@session-snapshot`
-- `relies-on` `design@transcript@one-handle-per-session`

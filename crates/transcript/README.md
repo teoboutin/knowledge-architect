@@ -24,13 +24,3 @@ home directory is unset, the file's location cannot be found, or the file cannot
 of `ShowOptions::redact` says what it reads and what it replaces.
 
 Why it is shaped this way is `register@transcript@design`.
-
-## Internal review extraction
-
-`review_evidence` in `path@transcript@src/command/review.rs` returns one
-result per requested source. Use exact listed handles, confirm the opening
-words and preserve both returned line bounds for replay. Read all gaps.
-Check linked sessions separately. The JSON lines for messages and tools
-share the source coordinates and labels of the command. Tool contents are
-excluded from serialization and belong in local scratch. Inspect sensitive
-material before sharing any excerpt.

@@ -564,7 +564,6 @@ impl Labelling<'_> {
                                     String::new(),
                                     str_field(item, "id").map(str::to_string),
                                 );
-                                call.evidence.values(item.get("input"), None);
                                 let input =
                                     item.get("input").map(Value::to_string).unwrap_or_default();
                                 call.text = format!("{name} {input}");
@@ -693,9 +692,6 @@ impl Labelling<'_> {
                 if name.is_empty() {
                     if let Some(called) = names.get(id) {
                         *name = called.clone();
-                        if let super::Event::Tool { name, .. } = &mut e.evidence.event {
-                            *name = Some(called.clone());
-                        }
                     }
                 }
             }
@@ -747,7 +743,6 @@ impl Labelling<'_> {
                         String::new(),
                         str_field(item, "tool_use_id").map(str::to_string),
                     );
-                    result.evidence.values(None, item.get("content"));
                     result.text = text_of(item.get("content"));
                     entries.push(result);
                 }
@@ -967,45 +962,3 @@ pub(crate) fn sdk_channel(value: &Value) -> bool {
 #[cfg(test)]
 #[path = "tests.rs"]
 mod tests;
-
-/// A commandRun can replace an echo that an earlier inspection already
-/// delivered. Recheck the old projection only when an incoming command
-/// points into the consumed prefix. Never suppress a distinct command.
-pub(crate) fn earlier_echoes(file: &File, skip: usize) -> HashSet<usize> {
-    if skip == 0 {
-        return HashSet::new();
-    }
-    let incoming: Vec<_> = (skip..file.lines.len())
-        .filter_map(|i| {
-            let v = file.json(i)?;
-            if str_field(v, "subtype") != Some("local_command") || v.get("commandRun").is_none() {
-                return None;
-            }
-            Some((i + 1, str_field(v, "parentUuid")?))
-        })
-        .collect();
-    if incoming.is_empty() {
-        return HashSet::new();
-    }
-    let old = File {
-        path: file.path.clone(),
-        lines: file.lines[..skip].to_vec(),
-    };
-    let corpus = Corpus::of_files(Path::new("."), vec![old]);
-    let echoes: HashSet<_> = corpus
-        .sessions
-        .iter()
-        .flat_map(|s| &s.entries)
-        .filter(|e| {
-            matches!(e.label, Label::OwnerCommand)
-                && file
-                    .json(e.line - 1)
-                    .is_some_and(|v| v.get("commandRun").is_none())
-        })
-        .filter_map(|e| e.event_id.as_deref())
-        .collect();
-    incoming
-        .into_iter()
-        .filter_map(|(line, id)| echoes.contains(id).then_some(line))
-        .collect()
-}
