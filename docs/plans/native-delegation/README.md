@@ -28,7 +28,8 @@ something agreed here.
 The owner has since settled three questions the reviews raised.
 
 - The mandatory round carries its own authority to launch the harness's
-  agents. Other paid workers still need permission (Q1470).
+  agents. Other paid workers still need permission (Q1470). Q1473 later
+  extended this to any of the harness's own agents a method calls for.
 - The goal speaks of each question the work raises, before integration
   (Q1471). The text below was approved first and then changed this way.
 - The owner can record a standing exception to an essential responsibility,
@@ -814,10 +815,12 @@ An empty server is code nothing exercises, and Git keeps it for reuse.
 
 ## Order of work
 
-Keep a working route to an independent review at every step. Published
-roles stay whole until the trial passes, because managed workers run with
-AGENTS.md disabled and read only the role. Nothing is removed before then,
-including the goals.
+Keep a working route to an independent review at every step. The published
+roles were to stay whole until the trial on both harnesses passed, because
+managed workers run with AGENTS.md disabled. The owner chose to shorten them
+before the trial on Codex (Q1476). A managed worker now has to read AGENTS.md
+in its checkout. The manager, the journal and the goals still wait for the
+trial.
 
 1. **Settle** the agent names, the opening and the reporting text. Done.
 2. **Generate.** Done and reviewed. Make one place decide which files are generated. Four
@@ -825,7 +828,8 @@ including the goals.
    test today. Resolve links from the root, then add rendering for each
    harness and publish the definitions beside the present roles. Write
    the changelog entry on old agents.
-3. **Teach.** Done and reviewed, including Q1473 to Q1475. Write the native route into the review and investigation
+3. **Teach.** Done and reviewed, except the changes of Q1473 to Q1475. The review of
+   step 5 found that nobody had been asked to read them. Write the native route into the review and investigation
    methods. Cover fresh starts, slots and their release, reports, going
    back to a reviewer, working while agents run, and the questions a
    review has to answer. Tell a Codex session to repair a refused launch
