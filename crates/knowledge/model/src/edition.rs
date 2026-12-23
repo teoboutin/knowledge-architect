@@ -9,6 +9,25 @@ pub const SOURCE: &str = ".knowledge-architect/handbook-src";
 /// Directory owned by the generator in addition to the root entry point.
 pub const OUTPUT: &str = ".knowledge-architect/handbook";
 
+/// The root entry point, published beside [`OUTPUT`].
+const ENTRY: &str = "AGENTS.md";
+
+/// Whether the generator publishes at this location once a project has
+/// adopted the handbook. Location alone decides, so a page nobody generates
+/// any more is still recognised. Ask [`classify`] about a particular project.
+pub fn published(rel: &Path) -> bool {
+    rel == Path::new(ENTRY) || rel.starts_with(OUTPUT)
+}
+
+/// Whether a path could reach a published location on a file system that
+/// ignores case, or lies below the entry point.
+pub fn shadows_published(rel: &Path) -> bool {
+    let folded = rel.as_os_str().to_ascii_lowercase();
+    [ENTRY, OUTPUT]
+        .iter()
+        .any(|place| Path::new(&folded).starts_with(place.to_ascii_lowercase()))
+}
+
 /// Treatment of a file under the declared layout.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Kind {
@@ -25,7 +44,7 @@ pub fn classify(manifest: &Manifest, rel: &Path) -> Option<Kind> {
     if !manifest.handbook() {
         return None;
     }
-    if rel == Path::new("AGENTS.md") || rel.starts_with(OUTPUT) {
+    if published(rel) {
         Some(Kind::Generated)
     } else if rel.starts_with(SOURCE) {
         Some(if rel.extension().is_some_and(|ext| ext == "md") {
