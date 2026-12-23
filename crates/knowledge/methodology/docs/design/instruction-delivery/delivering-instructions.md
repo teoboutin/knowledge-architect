@@ -119,8 +119,7 @@ We generate only for these two. Another harness can use the published role.
   The two harnesses, in the versions examined, cannot import a role and
   put a definition in context whole.
 - `relies-on` `grounding@methodology@native-delivery-trial`
-  Claude Code delivered every definition whole to real agents. Codex has
-  yet to be tried.
+  Claude Code and Codex delivered every definition whole to real agents.
 
 ### What a definition leaves out
 

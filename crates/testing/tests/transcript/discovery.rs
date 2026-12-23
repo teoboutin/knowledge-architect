@@ -570,17 +570,22 @@ fn a_list_leaves_out_what_the_owner_took_no_part_in() {
     let owner = line("aaaaaaaa-1", r#""origin":{"kind":"human"},"#);
     let run = line("bbbbbbbb-1", r#""turnOrigin":"sdk","promptSource":"sdk","#);
     let unknown = line("cccccccc-1", "");
-    // A command and an answer in a dialog, and nothing typed.
-    let answered = [
-        line("dddddddd-1", "").replace("words", "<command-name>/plan</command-name>"),
-        r#"{"type":"user","uuid":"d2","sessionId":"dddddddd-1","parentUuid":"dddddddd-1","timestamp":"2026-05-01T10:00:01.000Z","toolUseResult":{"questions":[{"question":"Which?"}],"answers":{"Which?":"B"}},"message":{"content":[{"type":"tool_result","tool_use_id":"t","content":"B"}]}}"#.to_string(),
-    ]
-    .join("\n");
+    // Nothing typed: a command alone, and an answer in a dialog alone.
+    let command = line("dddddddd-1", "").replace("words", "<command-name>/plan</command-name>");
+    let answer = line(
+        "ffffffff-1",
+        r#""toolUseResult":{"questions":[{"question":"Which?"}],"answers":{"Which?":"B"}},"#,
+    )
+    .replace(
+        r#""words""#,
+        r#"[{"type":"tool_result","tool_use_id":"t","content":"B"}]"#,
+    );
     let new_origin = line("eeeeeeee-1", r#""origin":{"kind":"brand-new"},"#);
     let (project, config) = transcript_config(
         "agent-runs",
         &[
-            ("projects/-p/d.jsonl", answered.as_str()),
+            ("projects/-p/d.jsonl", command.as_str()),
+            ("projects/-p/f.jsonl", answer.as_str()),
             ("projects/-p/e.jsonl", new_origin.as_str()),
             ("projects/-p/a.jsonl", owner.as_str()),
             ("projects/-p/b.jsonl", run.as_str()),
