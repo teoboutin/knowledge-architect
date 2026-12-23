@@ -1,10 +1,10 @@
 //! A project grants ownership through the manifest, after publishing the editable sources and before replacing AGENTS.md.
 use super::{git, message, metadata, read, slashed, Edit, Manifest, Path, Plan};
 use crate::model::{
-    handbook::{OUTPUT, SOURCE},
+    handbook::{DEFINITIONS, OUTPUT, SOURCE},
     MANIFEST_NAME,
 };
-use knowledge_architect_methodology::handbook::{assemble, bundled, upgrade};
+use knowledge_architect_methodology::handbook::{assemble, bundled, upgrade, Harness};
 
 const OLD: &str = ".knowledge-architect/methodology.toml";
 
@@ -35,7 +35,7 @@ fn files(
         .map(|dir| root.strip_prefix(dir).map_err(message))
         .transpose()?
         .unwrap_or(Path::new(""));
-    for dir in [SOURCE, OUTPUT] {
+    for dir in [SOURCE, OUTPUT].into_iter().chain(DEFINITIONS) {
         let tracked = repository
             .map(|base| git::indexed_under(base, &prefix.join(dir)))
             .transpose()
@@ -81,6 +81,11 @@ fn files(
         manifest.base(),
         &manifest.project_map(),
         &manifest.discovery_rows(),
+        &manifest
+            .harnesses()
+            .into_iter()
+            .filter_map(Harness::named)
+            .collect::<Vec<_>>(),
     )?;
     crate::model::handbook::navigation(&edition, |path| {
         planned(path)

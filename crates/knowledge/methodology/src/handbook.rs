@@ -1,8 +1,10 @@
 //! Assemble an edition solely from the selected tree and the pinned bundle.
 //! Each source set gets its own fragments, so project declarations cannot
 //! accidentally change a shared fragment with the same name.
+mod definition;
 mod upgrade;
 use crate::project::{name, Expander};
+pub use definition::Harness;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
@@ -37,6 +39,15 @@ struct Catalog {
     role: Vec<Document>,
     #[serde(default)]
     addition: Vec<Addition>,
+    definition: Option<Frame>,
+}
+
+/// Text around the role in an agent definition.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Frame {
+    opening: String,
+    conditions: String,
 }
 
 #[derive(Deserialize)]
@@ -45,6 +56,8 @@ struct Document {
     id: String,
     description: String,
     source: String,
+    /// Name of the agent a harness launches for this role.
+    agent: Option<String>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -57,6 +70,8 @@ struct Addition {
 struct Page {
     description: String,
     body: String,
+    /// Roles alone have one.
+    agent: Option<String>,
 }
 
 #[derive(Default)]
@@ -90,6 +105,7 @@ impl<'a> Inputs<'a> {
 struct Opening {
     common: String,
     main: String,
+    definition: Option<Frame>,
 }
 
 impl Assembly {
@@ -107,6 +123,9 @@ impl Assembly {
         };
         if project && !catalog.replaceable.is_empty() {
             return Err(format!("{CONFIG}: only the bundle declares [replaceable]"));
+        }
+        if project && catalog.definition.is_some() {
+            return Err(format!("{CONFIG}: only the bundle declares [definition]"));
         }
         if !project && !catalog.replace.is_empty() {
             return Err(format!("{CONFIG}: only the project declares [replace]"));
@@ -144,6 +163,15 @@ impl Assembly {
         let opening = Opening {
             main: read(INTRO, project)?,
             common: read(PROJECT, project)?,
+            definition: catalog
+                .definition
+                .map(|frame| {
+                    Ok::<_, String>(Frame {
+                        opening: read(&frame.opening, false)?,
+                        conditions: read(&frame.conditions, false)?,
+                    })
+                })
+                .transpose()?,
         };
         let namespace = if project { "project/" } else { "" };
         for (kind, docs) in [
@@ -171,6 +199,29 @@ impl Assembly {
                 {
                     return Err(format!("{CONFIG}: give {key} a one-line description"));
                 }
+                let agent = if kind == "roles" {
+                    let chosen = doc.agent.as_deref().unwrap_or(&doc.id);
+                    name(chosen)?;
+                    let agent = if project {
+                        chosen.to_owned()
+                    } else {
+                        format!("knowledge-architect-{chosen}")
+                    };
+                    // A harness finds an agent by name. With two, it would
+                    // load one and say nothing about the other.
+                    if self
+                        .pages
+                        .values()
+                        .any(|page| page.agent.as_ref() == Some(&agent))
+                    {
+                        return Err(format!("{CONFIG}: two roles name their agent {agent}"));
+                    }
+                    Some(agent)
+                } else if doc.agent.is_some() {
+                    return Err(format!("{CONFIG}: only a role names an agent, not {key}"));
+                } else {
+                    None
+                };
                 let body = read(&doc.source, false)?;
                 if self
                     .pages
@@ -179,6 +230,7 @@ impl Assembly {
                         Page {
                             description: doc.description,
                             body,
+                            agent,
                         },
                     )
                     .is_some()
@@ -237,6 +289,7 @@ impl Assembly {
 /// must supply the complete source inventory and reject unreadable files.
 /// The optional comparison revision fills the shell argument in handbook
 /// examples. Without a declaration use the branch created by setup.
+/// Each role also gets an agent definition for each of the harnesses.
 ///
 /// # Errors
 /// A source is missing, malformed, ambiguous or does not expand.
@@ -247,6 +300,7 @@ pub fn assemble(
     comparison: Option<&str>,
     map: &str,
     discovery_rows: &str,
+    harnesses: &[Harness],
 ) -> Result<Edition, String> {
     let comparison = comparison_argument(comparison.unwrap_or("main"));
     let mut assembly = Assembly::default();
@@ -292,7 +346,12 @@ pub fn assemble(
         format!("{ROOT}/README.md").into(),
         format!("# Handbook\n{}", assembly.catalog("", true)),
     );
+    let mut definitions = Vec::new();
     for (key, page) in assembly.pages {
+        if let (Some(agent), Some(frame)) = (page.agent, &shared.definition) {
+            let text = paragraphs(&[&frame.opening, page.body.trim_end(), &frame.conditions]);
+            definitions.push((agent, page.description, text));
+        }
         let mut body = page.body;
         if key.starts_with("roles/") {
             body.push_str(&format!(
@@ -321,6 +380,24 @@ pub fn assemble(
         };
         *text = navigation(text, &base, &destinations, command, &comparison)
             .map_err(|why| format!("{}: {why}", path.display()))?;
+    }
+    for (agent, description, text) in definitions {
+        // Links start at the root, as in AGENTS.md. The agent never learns
+        // which file its definition came from.
+        let text = navigation(
+            &text,
+            &format!("{ROOT}/"),
+            &destinations,
+            command,
+            &comparison,
+        )
+        .map_err(|why| format!("definition of {agent}: {why}"))?;
+        for harness in harnesses {
+            edition.insert(
+                harness.path(&agent),
+                harness.render(&agent, &description, &text)?,
+            );
+        }
     }
     Ok(edition)
 }
@@ -397,6 +474,8 @@ pub fn bundled() -> Sources {
         ($($path:literal),+$(,)?)=>{ Sources::from([$(($path.into(),include_str!(concat!("handbook/bundle/",$path)).into())),+]) };
     }
     files!(
+        "agent-conditions.md",
+        "agent-opening.md",
         "architecture-role.md",
         "architecture.md",
         "assessment.md",

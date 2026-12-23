@@ -275,6 +275,7 @@ pub fn init(
             crate::model::handbook::OUTPUT,
         ]
         .iter()
+        .chain(&crate::model::handbook::DEFINITIONS)
         .any(|dir| Path::new(component).starts_with(dir))
         {
             return Err(format!(

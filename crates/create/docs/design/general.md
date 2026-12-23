@@ -320,6 +320,11 @@ command even when the command also occurs in the text. Match against the
 frozen SHA-256 digests of the 0.12.0 and final development templates. Those
 are migration evidence only. Historical lookup still reads the tree itself.
 
+Directories we create for ourselves are different. Everything in the
+handbook and in the directories of our agent definitions is generated.
+Refuse adoption when one already holds something, since the next generation
+would delete it.
+
 Move matching files intact into a fresh recovery directory under ignored
 state. Leave all other paths alone. Inspect changed files and unfamiliar
 installs in the main session. Only the owner can decide to discard unique

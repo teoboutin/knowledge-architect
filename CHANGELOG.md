@@ -162,6 +162,16 @@
   move context that workers also need to handbook-src/project.md.
   Replace checked citations to native agent instructions. Keep local
   information and operation state ignored. Verify startup in each harness.
+- major: `generate` publishes an agent for each worker role
+  in .claude/agents/knowledge-architect/ and, if `[agents] harness` lists
+  `codex`, in .codex/agents/knowledge-architect/. Commit these files and
+  keep Git from ignoring them. Move anything of your own out of these two
+  directories first, since generation deletes files it did not produce.
+  Delete the agents, skills and workflows an earlier version installed under
+  .claude/ with names starting with `knowledge-architect-`. Keep any you
+  adapted under another name. Two of the old agents, the spec-first and the
+  transcript reviewers, share a name with a new one. Claude Code would load
+  either without saying which.
 - major: retire `worklist`, its arguments and `search-whole-for`.
   Remove that key from register declarations. Document any conditions for
   investigating a whole register in the project's investigation method.
@@ -221,6 +231,10 @@
   introductions are optional and no listings are generated.
 
 ### New features
+
+#### knowledge-architect-model
+
+- minor: read the declared harnesses with `Manifest::harnesses`.
 
 #### knowledge-architect
 

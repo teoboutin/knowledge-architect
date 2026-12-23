@@ -36,6 +36,20 @@ had no agent files at all and nothing about them was checked. A reader of
 older history can still meet that meaning. See
 `design@model@harness-kinds`.
 
+### The selection decides which agent definitions exist
+
+Generate the definitions of `design@methodology@agent-definitions` for
+each harness in the list. We own one directory in each harness whatever
+the list says. Otherwise removing a harness would leave its agents behind,
+still offered to every session and never updated. Owning a directory of our
+own also covers renamed roles. A name prefix alone would claim agents
+a project wrote under a similar name.
+
+Ignoring .claude/ or .codex/ is common. The check reads what Git lists and
+would report the definitions missing, while generation found them current
+on disk. Generation refuses an ignored page and names it. The project then
+decides what to change in its ignore rules.
+
 ### A missing table means Claude
 
 Projects created before the table existed used Claude and declared nothing.

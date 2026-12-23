@@ -90,6 +90,58 @@ additions, without recreating a launch. A separate maintained
 introduction for workers could drift. Reconsider how much to include
 if catalogue growth starts hiding the assignment or truncating briefs.
 
+## Put the whole role in the context of a native agent `subject:agent-definitions`
+
+A main session can launch a general agent and tell it to read a role.
+The agent may print the page with a shell command, receive part of it
+and carry on. Whoever reads the page controls how much arrives, so no
+page size makes delivery certain. The owner wants a guarantee that the
+agent has its brief.
+
+Generate an agent definition for each role in the format of each harness
+the project selects. The harness puts the text in context before the agent
+does anything. A definition also offers one role at a time, which
+discourages asking one reviewer to cover them all. Claude Code and Codex
+have no way to import the published page, so each file holds the text.
+We generate only for these two. Another harness can use the published role.
+
+### What a definition leaves out
+
+Leave out AGENTS.md. The harness normally supplies it, and it would more
+than double the size of most roles. This can fail. Claude Code ignores
+AGENTS.md when it finds a CLAUDE.md, and Codex stops reading at 32 KiB.
+The opening asks the agent to read the file if the map or the lists are
+missing, or if the work it examines changes them. That read can be cut
+like any other.
+
+The same AGENTS.md tells a main session to arrange work and dispatch
+agents. The opening says that those directions belong to the caller.
+The published roles still include the project context. Managed workers
+start without AGENTS.md and depend on it.
+
+Set no limits on tools or permissions. The owner has seen agents without
+the access they needed investigate poorly and report nothing amiss, and
+prefers to isolate them from outside the harness. The closing asks for
+anything missing to be reported.
+
+### How the harness finds the agent
+
+A main session chooses by name and description. Describe the circumstances
+that call for the role. Claude Code loads one of two agents with the same
+name and says nothing about the other. Refuse a repeated name, and prefix
+ours so that a project can choose its own freely. Page names keep the
+shorter identifiers that project additions target.
+
+An agent never learns which file its text came from. Write its links from
+the root of the project and have the checker resolve them there. A link
+relative to the file would look correct to every other check.
+
+Definitions live in a directory of ours in each harness, beside the
+project's own agents. See `design@check@agents-table` for selection and
+clean-up. The files change with every shared passage in a role, twice
+when both harnesses are selected. A harness able to load a role from
+another file would be a reason to reconsider these copies.
+
 ## Let the reader select a method `subject:guidance-selection`
 
 A discussion can alternate between investigation, design and recording.

@@ -143,9 +143,16 @@ role = "main"
 text = "Compare the examples with the client manual."
 "#;
         let sources = upgrade("klarch", "", Some(config)).unwrap();
-        let pages =
-            super::super::assemble(&super::super::bundled(), &sources, "klarch", None, "", "")
-                .unwrap();
+        let pages = super::super::assemble(
+            &super::super::bundled(),
+            &sources,
+            "klarch",
+            None,
+            "",
+            "",
+            &[],
+        )
+        .unwrap();
         let path = std::path::Path::new(super::super::ROOT).join("methods/assessment.md");
         assert!(pages[&path].contains("Compare the examples with the client manual."));
     }

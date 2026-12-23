@@ -335,7 +335,7 @@ its slot only until it ends.
 ```toml
 [agents]
 harness = ["claude"]   # the default when the table is absent
-# harness = ["codex"]  # Codex workers only, no Claude files required
+# harness = ["codex"]  # Codex workers only, no Claude files
 # harness = ["claude", "codex"]  # either client or both
 # harness = []         # no independent worker launches
 ```

@@ -172,7 +172,11 @@ configure the installed providers in knowledge-architect.toml, for example
 harness = ["claude", "codex"]
 ```
 
-Choose the providers the project actually uses. Check local authentication,
+Choose the providers the project actually uses. `cargo klarch generate`
+publishes an agent for each worker role in .claude/agents/knowledge-architect/
+and .codex/agents/knowledge-architect/ to match. Commit them, and keep both
+directories out of the ignore rules. Everything in them is generated.
+Put the project's own agents beside them. Check local authentication,
 the Linux user service manager and the permissions workers will inherit.
 The operator arranges suitable isolation. Preview assignments before a paid
 launch. Verify the setup from a fresh checkout by reading the introduction,
