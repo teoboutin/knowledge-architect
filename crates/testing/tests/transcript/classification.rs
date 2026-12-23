@@ -226,7 +226,7 @@ fn transcript_show_conversation_leaves_out_what_was_inserted_and_counts_it() {
         );
     }
     let counts = "# left out by --conversation: injected meta 2, injected peer 3, \
-                  injected skill 1, injected task-notification 1";
+                  injected skill 1, injected task-notification 1, tool 3";
     assert!(stdout.lines().any(|l| l == counts), "{stdout}");
 
     let (stdout, _, _) = transcript(

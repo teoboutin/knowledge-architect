@@ -83,8 +83,8 @@ pub struct ShowOptions {
     pub subagents: bool,
     /// Keep tool calls and tool results.
     pub tools: bool,
-    /// Leave out the texts the harness or another agent inserted, and count them by label after
-    /// the lines printed. A line whose author the reader could not place stays.
+    /// Leave out the texts the harness or another agent inserted. After the lines printed, count
+    /// them by label, and count the tool lines where `tools` is off. A line whose author the reader could not place stays.
     pub conversation: bool,
     /// Print injected and tool texts whole.
     pub full: bool,
@@ -428,6 +428,31 @@ fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result
     header(&inventory, &[session], args.json, r);
     let mut printed = 0;
     let mut left_out: BTreeMap<String, usize> = BTreeMap::new();
+    if args.conversation && !args.tools {
+        // A plan put to the owner or their refusal can be among these.
+        let first = args
+            .from
+            .as_ref()
+            .and(entries.first())
+            .map_or(0, |e| e.line);
+        let last = args
+            .to
+            .as_ref()
+            .and(entries.last())
+            .map_or(usize::MAX, |e| e.line);
+        let own = session
+            .entries
+            .iter()
+            .filter(|e| (first..=last).contains(&e.line));
+        let attached = session.subagents.iter().flat_map(|a| &a.entries);
+        let tools = own
+            .chain(attached.filter(|_| args.subagents))
+            .filter(|e| matches!(e.label, Label::Tool(..)))
+            .count();
+        if tools > 0 {
+            left_out.insert("tool".to_string(), tools);
+        }
+    }
     let mut print = |tag: &str, e: &Entry, r: &mut Option<Redaction>| {
         if args.conversation && !e.label.in_conversation() {
             *left_out.entry(e.label.display()).or_default() += 1;

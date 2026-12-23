@@ -74,7 +74,8 @@ pub struct TranscriptShowArgs {
     #[arg(long)]
     pub tools: bool,
     /// Read the exchange between the owner and the agent. Leave out texts the harness or another
-    /// agent inserted, and count them at the end. A line of uncertain author stays.
+    /// agent inserted, and count them and the tool lines at the end. A line of uncertain author
+    /// stays. A plan the owner approved or their refusal of a call is a tool line.
     #[arg(long)]
     pub conversation: bool,
     /// Print injected and tool texts whole.

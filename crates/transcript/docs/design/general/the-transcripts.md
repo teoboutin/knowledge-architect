@@ -198,7 +198,10 @@ one session that used many reviewers they made up nearly three quarters
 of what `show` printed.
 
 `--conversation` leaves those texts out and prints how many it left out
-of each kind, so a reader knows when to look at the rest.
+of each kind, so a reader knows when to look at the rest. It counts the
+tool lines too. A plan put to the owner for approval, or a refusal in which
+they say what to do instead, is stored as a tool call or its result. See
+`issue@transcript@owner-words-in-a-refused-tool-call`.
 
 ### Why not choose the speakers one by one?
 

@@ -220,8 +220,7 @@ both carry the notice.
 Tool access cannot establish authority to incur a particular cost, so the
 rival, a permission system or a mechanical block on nested dispatch, is
 declined and the consumer provides isolation, per
-`design@methodology@routine-tool-permissions`. Adoption guidance explains
-the same costs under `design@methodology@worker-lifetime-delivery`. The help of `worktree take`,
+`design@methodology@routine-tool-permissions`. The help of `worktree take`,
 `release` and `prune` states that a released slot's contents are discarded,
 since the first take or eligible prune after an upgrade can discard old
 work immediately. One constant appends the notice to the launching tools,

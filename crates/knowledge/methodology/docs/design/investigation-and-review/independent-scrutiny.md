@@ -628,7 +628,8 @@ another harness, or billed separately, still needs permission.
 An author who believes that nothing changed sees no question to ask. That
 belief is what an independent reader would test, so work beyond a trivial
 correction gets at least one. A general review is enough when no question
-calls for a closer examination.
+calls for a closer examination. Reconsider this if short edits to designs
+keep costing more to review than the reviews find.
 
 State the questions in terms of what the work changes, so that a session
 can tell which apply. Applied to four recent contributions, they would
