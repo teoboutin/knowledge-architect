@@ -319,3 +319,73 @@ fn a_scratch_project_requires_its_own_repository() {
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("PASSED"), "{out}{err}");
 }
+
+/// A trial repository with no manifest lies inside a project, as one made in a scratch directory
+/// does. The pool verbs must not reach the project around it, whose reports `prune` would delete.
+#[test]
+fn a_repository_inside_a_project_does_not_reach_its_pool() {
+    let sandbox = committed("enclosing-pool");
+    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "reader", "--json"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let result: serde_json::Value = serde_json::from_str(&out).unwrap();
+    let scratch = Path::new(result["slots"][0]["scratch"].as_str().unwrap());
+    let report = scratch.join("report.md");
+    std::fs::write(&report, "the only copy").unwrap();
+    let take = result["take"].as_str().unwrap();
+    let (out, err, code) = sandbox.run(&["worktree", "release", take]);
+    assert_eq!(code, 0, "{out}{err}");
+
+    let trial = scratch.join("trial");
+    let made = std::process::Command::new("git")
+        .args(["init", "-q"])
+        .arg(&trial)
+        .output()
+        .unwrap();
+    assert!(made.status.success(), "{made:?}");
+    for args in [
+        &["worktree", "prune", "--unused-for", "0"][..],
+        &["worktree", "take", "--agent", "a"],
+        &["worktree", "feature", "stray"],
+    ] {
+        let (out, err, code) = run_in(&trial, args);
+        assert_eq!(code, 2, "{args:?}: {out}{err}");
+        assert!(err.contains("another"), "{args:?}: {err}");
+    }
+    assert_eq!(std::fs::read_to_string(&report).unwrap(), "the only copy");
+
+    // From a directory of the project itself the verbs still work.
+    let (out, err, code) = run_in(&sandbox.path("docs"), &["worktree", "list"]);
+    assert_eq!(code, 0, "{out}{err}");
+}
+
+/// Someone takes a slot at a commit from before the project adopted the tool. No manifest lies in
+/// the slot, so the search finds the one around it. Both are one repository, with one pool.
+#[test]
+fn a_slot_at_a_commit_with_no_manifest_still_reaches_its_pool() {
+    let sandbox = committed("slot-before-adoption");
+    let git = |args: &[&str]| {
+        let ran = std::process::Command::new("git")
+            .args(["-c", "user.name=t", "-c", "user.email=t@example.com"])
+            .args(args)
+            .current_dir(&sandbox.dir)
+            .output()
+            .unwrap();
+        assert!(ran.status.success(), "{args:?}: {ran:?}");
+    };
+    git(&["rm", "-q", "--cached", "knowledge-architect.toml"]);
+    git(&["commit", "-q", "-m", "before"]);
+    git(&["tag", "before"]);
+    git(&["reset", "-q", "HEAD~1"]);
+    let (out, err, code) = sandbox.run(&[
+        "worktree", "take", "--agent", "a", "--at", "before", "--json",
+    ]);
+    assert_eq!(code, 0, "{out}{err}");
+    let result: serde_json::Value = serde_json::from_str(&out).unwrap();
+    let slot = Path::new(result["slots"][0]["path"].as_str().unwrap()).to_owned();
+    assert!(!slot.join("knowledge-architect.toml").exists());
+    let take = result["take"].as_str().unwrap();
+    for args in [&["worktree", "list"][..], &["worktree", "release", take]] {
+        let (out, err, code) = run_in(&slot, args);
+        assert_eq!(code, 0, "{args:?}: {out}{err}");
+    }
+}

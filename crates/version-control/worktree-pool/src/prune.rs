@@ -90,7 +90,14 @@ pub(crate) fn prune_pool(root: &std::path::Path, days: u64, now: u64) -> Result<
     pool.require_untracked()?;
     let takes = pool.takes()?;
     let mut pruned = Pruned::default();
-    for n in pool.slots()? {
+    let slots = pool.slots()?;
+    for (n, why) in slots.unusable {
+        // One that someone still holds is theirs to repair.
+        if !matches!(pool.lease(n), Ok(Some(_))) {
+            pruned.skipped.push((n, why));
+        }
+    }
+    for n in slots.usable {
         if pool.lease(n)?.is_some() {
             continue;
         }

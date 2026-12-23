@@ -228,7 +228,7 @@ pub(crate) fn take_slots(
     pool.require_allocation()?;
     pool.takes()?;
     let jobs = jobs(parallelism, args.agents.len());
-    warn_stale_leases(&pool, now, warnings)?;
+    warn_about_slots(&pool, now, warnings)?;
 
     // The first write: the take's scratch directory, created exclusively, which gives it its id.
     let take = new_take_id(&pool, now)?;
@@ -320,9 +320,14 @@ fn abandon(pool: &Pool, take: &str, commit: &str, leased: &[(AgentEntry, u32)], 
     let _ = pool.write_take_record(take, &record);
 }
 
-/// Push a warning for each lease of the pool older than [`STALE_LEASE_SECONDS`], with its holder.
-fn warn_stale_leases(pool: &Pool, now: u64, warnings: &mut Vec<String>) -> Result<(), String> {
-    for n in pool.slots()? {
+/// Push a warning for each slot no take can use, with the reason, and for each lease of the pool
+/// older than [`STALE_LEASE_SECONDS`], with its holder.
+fn warn_about_slots(pool: &Pool, now: u64, warnings: &mut Vec<String>) -> Result<(), String> {
+    let slots = pool.slots()?;
+    for (n, why) in &slots.unusable {
+        warnings.push(format!("slot {n} is skipped: {why}"));
+    }
+    for n in slots.numbers() {
         if let Ok(Some(Lease::Pool(holder))) = pool.lease(n) {
             if now.saturating_sub(holder.time) > STALE_LEASE_SECONDS {
                 warnings.push(format!(
@@ -426,6 +431,7 @@ fn lease_one(
 ) -> Result<u32, String> {
     let existing: Vec<(u32, Option<String>)> = pool
         .slots()?
+        .usable
         .into_iter()
         .filter(|n| !skipped.contains(n))
         .map(|n| (n, pool.state(n).and_then(|s| s.kind)))

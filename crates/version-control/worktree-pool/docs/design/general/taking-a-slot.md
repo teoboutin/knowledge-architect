@@ -59,6 +59,18 @@ evidence for a new lease only once Cargo has rebuilt it there. The Git operation
 library's, per `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`; the choice to apply them
 to a slot, and every check before it, are the pool's.
 
+A slot that is on a branch, or whose registration or ownership cannot be verified, is set aside
+before any of this, with its reason. The other verbs do the same: `list` shows it as unusable,
+`release` still ends its lease where Git can read it, and `prune` leaves it alone. One agent that
+switched its slot to a branch once stopped every verb for everyone, `release --force` included.
+
+While someone holds the slot, the reason tells others to leave it alone. In a trial another agent
+detached it as advised, and the holder's next commit reached no branch.
+
+Where the directory of a leased slot was deleted by hand, nothing can end its lease. The reason
+gives the Git command that forgets it. Until then a take that needs a new slot fails on that number.
+A take released meanwhile gets no release time, so `prune` counts its age from the take itself.
+
 The nearest rival keeps the earlier policy, a skip of every slot whose index hides entries, whose
 tracked files differ from HEAD, or that holds a mutation record or a commit no ref reaches past its
 last take's commit. It loses to the release contract, per

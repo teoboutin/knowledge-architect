@@ -34,6 +34,25 @@ impl WorkingPaths {
     }
 }
 
+/// The registered slots of a pool, in ascending order.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(crate) struct Slots {
+    /// The slots a take can consider and a prune can judge.
+    pub(crate) usable: Vec<u32>,
+    /// Each slot in an unexpected state, with what is wrong. Its lease can still be read and ended.
+    /// Nothing resets or removes it.
+    pub(crate) unusable: Vec<(u32, String)>,
+}
+
+impl Slots {
+    pub(crate) fn numbers(&self) -> Vec<u32> {
+        let mut all: Vec<u32> = self.unusable.iter().map(|(n, _)| *n).collect();
+        all.extend(&self.usable);
+        all.sort_unstable();
+        all
+    }
+}
+
 /// The pool of the clone a project's root lies in.
 pub(crate) struct Pool {
     /// The project's root, where git is asked.
@@ -211,8 +230,11 @@ impl Pool {
 
     /// Visit only registered detached slots. A concurrent creator can hold a
     /// directory before Git registers it. Its number stays occupied on disk.
-    pub(crate) fn slots(&self) -> Result<Vec<u32>, String> {
-        let mut slots = Vec::new();
+    ///
+    /// One slot in an unexpected state leaves the others usable, per
+    /// `design@worktree-pool@take-resets-slot`.
+    pub(crate) fn slots(&self) -> Result<Slots, String> {
+        let mut slots = Slots::default();
         // A take can finish between opening the pool and reading its take record.
         // Discover registrations after that read before deciding to delete scratch.
         let registry =
@@ -240,39 +262,64 @@ impl Pool {
             if n == 0 || other || !seen.insert(n) || row.path.file_name() != Some(name.as_ref()) {
                 return Err(format!("ambiguous slot number at {}", row.path.display()));
             }
-            if !plain_directory(&row.path)? {
-                if row.locked {
+            let judge = || -> Result<bool, String> {
+                if !plain_directory(&row.path)? {
+                    if row.locked {
+                        return Err(format!(
+                            "its directory {0} is gone and git still holds its lease. \
+                             `git worktree remove -f -f {0}` makes git forget it",
+                            row.path.display()
+                        ));
+                    }
+                    return Ok(false);
+                }
+                if let Some(branch) = &row.branch {
+                    // Whoever reads this may be another agent. Detaching a slot under its holder
+                    // would send the holder's next commit to no branch.
+                    let advice = if matches!(self.lease(n), Ok(None)) {
+                        "`git switch --detach` there makes it usable again. The branch stays, and \
+                         the next take discards what is not committed"
+                    } else {
+                        "Leave it to the agent that holds it"
+                    };
                     return Err(format!(
-                        "locked slot {n} is missing at {}",
-                        row.path.display()
+                        "{} is on `{}`, and a slot has to be detached. {advice}",
+                        row.path.display(),
+                        String::from_utf8_lossy(branch)
                     ));
                 }
-                continue;
+                if row.prunable {
+                    return Err(format!("git finds no worktree at {}", row.path.display()));
+                }
+                if !legacy {
+                    require_reservation(&self.legacy.slots.join(&name))?;
+                }
+                row.verify(self.dir.parent().expect("metadata has a parent"))
+                    .map_err(|e| format!("cannot verify {}: {e}", row.path.display()))?;
+                Ok(true)
+            };
+            match judge() {
+                Ok(true) => slots.usable.push(n),
+                Ok(false) => {}
+                Err(why) => slots.unusable.push((n, why)),
             }
-            if row.branch.is_some() || row.prunable {
-                return Err(format!(
-                    "{} is not a live detached slot",
-                    row.path.display()
-                ));
-            }
-            if !legacy {
-                require_reservation(&self.legacy.slots.join(&name))?;
-            }
-            row.verify(self.dir.parent().expect("metadata has a parent"))
-                .map_err(|e| format!("cannot verify slot {n} at {}: {e}", row.path.display()))?;
-            slots.push(n);
         }
-        slots.sort_unstable();
+        slots.usable.sort_unstable();
+        slots.unusable.sort_unstable();
         Ok(slots)
     }
 
     /// The ids of every take the pool holds a scratch directory or a record of, ascending.
+    ///
+    /// Anything in the scratch root that the pool did not make is left out, whatever its name, so
+    /// `prune` never deletes it and it stops no verb.
     pub(crate) fn takes(&self) -> Result<Vec<String>, String> {
-        let mut takes = read_names(&self.scratch_root())?;
-        for take in &takes {
-            plain_directory(&self.working.scratch.join(take))?;
-            require_reservation(&self.legacy.scratch.join(take))?;
-        }
+        let (mut takes, foreign): (Vec<String>, Vec<String>) = read_names(&self.scratch_root())?
+            .into_iter()
+            .partition(|take| {
+                plain_directory(&self.working.scratch.join(take)).is_ok()
+                    && require_reservation(&self.legacy.scratch.join(take)).is_ok()
+            });
         for name in read_names(&self.legacy.scratch)? {
             if legacy_directory(&self.legacy.scratch.join(&name))? {
                 if unredirected(&self.working.scratch.join(&name))?.is_some() {
@@ -282,6 +329,7 @@ impl Pool {
             }
         }
         takes.extend(read_names(&self.dir.join("takes"))?);
+        takes.retain(|take| !foreign.contains(take));
         takes.sort();
         takes.dedup();
         Ok(takes)
@@ -327,7 +375,7 @@ impl Pool {
     /// Whether any slot's lease is held by take `take`. A slot whose lease cannot be read counts
     /// as held, so that a caller that deletes on the answer deletes nothing it cannot judge.
     pub(crate) fn take_holds_a_lease(&self, take: &str) -> Result<bool, String> {
-        Ok(self.slots_hold_lease(&self.slots()?, take))
+        Ok(self.slots_hold_lease(&self.slots()?.numbers(), take))
     }
 
     fn slots_hold_lease(&self, slots: &[u32], take: &str) -> bool {
@@ -649,7 +697,7 @@ mod tests {
         let lock =
             knowledge_architect_git::git_path(&taken.slots[0].path, "locked").expect("a path");
         let pool = Pool::open(&repo.root()).expect("the pool");
-        let slots = pool.slots().unwrap();
+        let slots = pool.slots().unwrap().numbers();
         std::fs::create_dir(&lock).expect("a directory where the lock goes");
         assert!(pool.slots_hold_lease(&slots, "19700101-000000"));
         assert_ne!(pool.take_holds_a_lease("19700101-000000").ok(), Some(false));
@@ -667,10 +715,134 @@ mod tests {
             .unwrap();
         let note = slot.join("notes");
         std::fs::write(&note, "kept").unwrap();
-        let error = repo.take(&["a"], NOW).unwrap_err();
-        assert!(error.contains("detached slot"), "{error}");
+        let taken = repo.take(&["a"], NOW).unwrap();
+        assert_eq!(crate::test_support::slot_numbers(&taken), [2]);
         assert_eq!(std::fs::read_to_string(note).unwrap(), "kept");
-        assert!(!pool.scratch_root().exists());
+        assert_eq!(
+            repo.head(),
+            knowledge_architect_git::commit_of(&repo.root(), "live").unwrap()
+        );
+    }
+
+    /// An agent switches its slot to a branch. That once stopped every verb for every other agent.
+    /// The slot is reported, its lease still ends, prune leaves it alone, and it serves again once
+    /// it is detached.
+    #[test]
+    fn a_slot_switched_to_a_branch_stops_no_other_slot() {
+        use crate::test_support::{slot_numbers, Repo, NOW};
+        let repo = Repo::new("switched-slot");
+        let first = repo.take(&["a", "b"], NOW).unwrap();
+        let slot = first.slots[0].path.clone();
+        let switch = |args: &[&str]| {
+            knowledge_architect_git::git(&slot)
+                .args(args.iter().copied())
+                .output()
+                .unwrap();
+        };
+        switch(&["switch", "--quiet", "-c", "fix"]);
+
+        let mut warnings = Vec::new();
+        let second = repo.take_warned(&["c"], NOW, &mut warnings).unwrap();
+        assert_eq!(slot_numbers(&second), [3]);
+        assert_eq!(warnings.len(), 1, "{warnings:?}");
+        // Its holder still works there, so nobody else is told to detach it.
+        assert!(warnings[0].contains("Leave it"), "{warnings:?}");
+        assert!(!warnings[0].contains("--detach"), "{warnings:?}");
+
+        let (_, rows, _) = crate::list::listing(&repo.root(), NOW).unwrap();
+        let said: Vec<_> = rows
+            .iter()
+            .map(|r| (r.slot, r.unusable.is_some()))
+            .collect();
+        assert_eq!(said, [(1, true), (2, false), (3, false)]);
+        assert!(rows[0].lease.is_some());
+
+        // The holder's report stays while it works, even with its other slot released.
+        let report = first.slots[0].scratch.join("report.md");
+        std::fs::write(&report, "the only copy").unwrap();
+        knowledge_architect_git::unlock_worktree(&first.slots[1].path).unwrap();
+        let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 5).unwrap();
+        assert!(!pruned.takes.contains(&first.take), "{:?}", pruned.takes);
+        assert_eq!(pruned.slots, [2]);
+        assert!(report.is_file());
+
+        knowledge_architect_git::unlock_worktree(&slot).unwrap();
+        let (_, rows, _) = crate::list::listing(&repo.root(), NOW).unwrap();
+        let why = rows[0].unusable.as_deref().unwrap();
+        assert!(why.contains("git switch --detach"), "{why}");
+        repo.release_all(&second);
+        let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 10).unwrap();
+        assert_eq!(pruned.slots, [3]);
+        assert_eq!(pruned.skipped.len(), 1);
+        assert!(slot.is_dir());
+
+        switch(&["switch", "--quiet", "--detach"]);
+        assert_eq!(slot_numbers(&repo.take(&["d"], NOW + 20).unwrap()), [1]);
+    }
+
+    /// Someone deletes a leased slot's directory to free disk space. Other takes still work and
+    /// end, `list` shows it, and the refusal to end its own lease says how to make git forget it.
+    #[test]
+    fn a_leased_slot_whose_directory_is_gone_says_how_to_forget_it() {
+        use crate::release::{release_leases, ReleaseArgs};
+        use crate::test_support::{slot_numbers, Repo, NOW};
+        let repo = Repo::new("gone-slot");
+        let gone = repo.take(&["a"], NOW).unwrap();
+        let other = repo.take(&["b"], NOW + 1).unwrap();
+        let path = gone.slots[0].path.clone();
+        std::fs::remove_dir_all(&path).unwrap();
+
+        let (_, rows, _) = crate::list::listing(&repo.root(), NOW + 2).unwrap();
+        assert!(rows[0].unusable.is_some());
+        assert!(rows[1].unusable.is_none());
+        let release = |take: &str| {
+            let args = ReleaseArgs::Take {
+                take: take.to_string(),
+                slots: Vec::new(),
+            };
+            release_leases(&repo.root(), &args, NOW + 3)
+        };
+        assert_eq!(release(&other.take).unwrap().len(), 1);
+        let why = release(&gone.take).unwrap_err();
+        assert!(why.contains("git worktree remove -f -f"), "{why}");
+
+        knowledge_architect_git::git(&repo.root())
+            .args(["worktree", "remove", "-f", "-f"])
+            .args([&path])
+            .output()
+            .unwrap();
+        assert_eq!(
+            slot_numbers(&repo.take(&["c", "d"], NOW + 4).unwrap()),
+            [2, 1]
+        );
+    }
+
+    /// Someone unpacks a file into the scratch root. The pool did not make it, so no verb stops at
+    /// it and prune deletes neither it nor what a record of the same name would point to.
+    #[test]
+    fn what_the_pool_did_not_make_in_scratch_is_left_alone() {
+        use crate::test_support::{Repo, NOW};
+        let repo = Repo::new("stray-scratch");
+        repo.release_all(&repo.take(&["a"], NOW).unwrap());
+        let pool = Pool::open(&repo.root()).unwrap();
+        let stray = pool.scratch_root().join("20260101-000000");
+        std::fs::create_dir(&stray).unwrap();
+        std::fs::write(stray.join("notes"), "kept").unwrap();
+        let record = TakeRecord {
+            time: 1,
+            commit: repo.head(),
+            agents: Vec::new(),
+            released: Some(1),
+        };
+        pool.write_take_record("20260101-000000", &record).unwrap();
+        repo.release_all(&repo.take(&["b"], NOW + 1).unwrap());
+        crate::list::listing(&repo.root(), NOW).unwrap();
+        let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 10).unwrap();
+        assert_eq!(pruned.takes.len(), 2, "{:?}", pruned.takes);
+        assert_eq!(
+            std::fs::read_to_string(stray.join("notes")).unwrap(),
+            "kept"
+        );
     }
 
     /// Mutation caught by dropping the plain directory check in `Pool::open`.
@@ -728,7 +900,10 @@ mod tests {
         std::fs::write(&note, "kept").unwrap();
         let taken = repo.take(&["a"], NOW).unwrap();
         assert_eq!(slot_numbers(&taken), [2]);
-        assert_eq!(Pool::open(&repo.root()).unwrap().slots().unwrap(), [2]);
+        assert_eq!(
+            Pool::open(&repo.root()).unwrap().slots().unwrap().numbers(),
+            [2]
+        );
         assert_eq!(std::fs::read_to_string(note).unwrap(), "kept");
     }
 
@@ -746,7 +921,8 @@ mod tests {
             Pool::open(&repo.root())
                 .unwrap()
                 .slots()
-                .expect("the slots"),
+                .expect("the slots")
+                .numbers(),
             vec![1]
         );
     }

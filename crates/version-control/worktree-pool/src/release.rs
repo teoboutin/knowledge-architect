@@ -83,7 +83,9 @@ pub(crate) fn release_leases(
         parse_take_id(take)?;
     }
     let pool = Pool::open(root)?;
-    let slots = pool.slots()?;
+    // A slot in an unexpected state still has a lease its holder can end.
+    let known = pool.slots()?;
+    let slots = known.numbers();
     let (named, take) = match args {
         ReleaseArgs::Take { take, slots } => {
             if pool.take_record(take).is_none() && !pool.scratch_of(take).is_dir() {
@@ -115,7 +117,22 @@ pub(crate) fn release_leases(
     let mut to_end = Vec::new();
     let candidates = if named.is_empty() { &slots } else { &named };
     for &n in candidates {
-        let Some(lease) = pool.lease(n)? else {
+        let lease = match pool.lease(n) {
+            Ok(lease) => lease,
+            // Another take's slot. Its state cannot keep this one from ending.
+            Err(_)
+                if named.is_empty()
+                    && pool.state(n).is_some_and(|s| Some(s.take.as_str()) != take) =>
+            {
+                continue
+            }
+            Err(why) => {
+                // Why the slot was set aside says how to repair it.
+                let state = known.unusable.iter().find(|(at, _)| *at == n);
+                return Err(state.map_or(why, |(_, state)| format!("slot {n}: {state}")));
+            }
+        };
+        let Some(lease) = lease else {
             continue;
         };
         let holder = match &lease {

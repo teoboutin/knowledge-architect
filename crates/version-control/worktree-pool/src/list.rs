@@ -27,6 +27,8 @@ pub(crate) struct SlotRow {
     pub(crate) last_kind: Option<String>,
     pub(crate) last_use: Option<u64>,
     pub(crate) target_bytes: u64,
+    /// Why no take can use the slot, where something is wrong with it.
+    pub(crate) unusable: Option<String>,
 }
 
 /// One take directory as `list` shows it.
@@ -92,6 +94,9 @@ fn listing_lines(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Vec<Strin
             s.path.display(),
             s.target_bytes / 1_000_000
         ));
+        if let Some(why) = &s.unusable {
+            lines.push(format!("        unusable: {why}"));
+        }
     }
     for t in takes {
         let age = t
@@ -116,16 +121,23 @@ pub(crate) fn listing(
     let names = pool.takes()?;
     let mut active = std::collections::BTreeSet::new();
     let mut slots = Vec::new();
-    for n in pool.slots()? {
+    let known = pool.slots()?;
+    for n in known.numbers() {
         let path = pool.slot_path(n);
-        let lease = pool.lease(n)?.map(|lease| match lease {
-            Lease::Pool(h) => {
-                let shown = h.shown();
-                active.insert(h.take);
-                (shown, Some(now.saturating_sub(h.time)))
-            }
-            Lease::Other(text) => (format!("another tool: {}", text.trim()), None),
-        });
+        let unusable = known.unusable.iter().find(|(at, _)| *at == n);
+        let lease = match pool.lease(n) {
+            Ok(lease) => lease.map(|lease| match lease {
+                Lease::Pool(h) => {
+                    let shown = h.shown();
+                    active.insert(h.take);
+                    (shown, Some(now.saturating_sub(h.time)))
+                }
+                Lease::Other(text) => (format!("another tool: {}", text.trim()), None),
+            }),
+            // A slot in an unexpected state can have no lease to read. The row says what is wrong.
+            Err(why) if unusable.is_some() => Some((why, None)),
+            Err(why) => return Err(why),
+        };
         let state = pool.state(n);
         slots.push(SlotRow {
             slot: n,
@@ -135,6 +147,7 @@ pub(crate) fn listing(
             last_take: state.as_ref().map(|s| s.take.clone()),
             last_kind: state.as_ref().and_then(|s| s.kind.clone()),
             last_use: state.as_ref().map(|s| s.last_use()),
+            unusable: unusable.map(|(_, why)| why.clone()),
         });
     }
     let mut takes = Vec::new();
@@ -164,6 +177,7 @@ fn listing_json(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Value {
                 "last_kind": s.last_kind,
                 "last_use": s.last_use,
                 "target_bytes": s.target_bytes,
+                "unusable": s.unusable,
             })
         })
         .collect();
@@ -213,6 +227,7 @@ mod tests {
                 last_kind: Some("full".to_string()),
                 last_use: Some(NOW),
                 target_bytes: 3_500_000,
+                unusable: None,
             },
             SlotRow {
                 slot: 2,
@@ -222,6 +237,7 @@ mod tests {
                 last_kind: None,
                 last_use: None,
                 target_bytes: 0,
+                unusable: None,
             },
             SlotRow {
                 slot: 3,
@@ -231,6 +247,7 @@ mod tests {
                 last_kind: None,
                 last_use: Some(NOW),
                 target_bytes: 0,
+                unusable: Some("it is on `fix`".to_string()),
             },
         ];
         let takes = vec![
@@ -276,6 +293,7 @@ mod tests {
                      kind none, last use {}  target 0 MB",
                     utc_time(NOW)
                 ),
+                "        unusable: it is on `fix`".to_string(),
                 "take t1  /p/klarch/scratch/t1  1 d old  holds a lease".to_string(),
                 "take t2  /p/klarch/scratch/t2  no record".to_string(),
             ]

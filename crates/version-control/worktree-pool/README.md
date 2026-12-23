@@ -80,10 +80,10 @@ Call one function per verb with the project's root and its arguments; each print
   still run. A take id is read by `parse_take_id`,
   which refuses any other shape than the one `take` prints.
 - `list`, with `ListArgs`: each slot, its lease, its last take, kind and use, and the size of its `target/`; each take
-  directory and its age.
+  directory and its age. A slot no take can use has a line `unusable:` with the reason, the field `unusable` in JSON.
 - `prune`, with `PruneArgs`: the free slots and the take directories unused for a number of days, never a leased slot nor a
   take directory whose take holds a lease. A slot is removed whole, whatever it holds, once its identity is verified; a slot
-  that cannot be verified is skipped and reported. A take directory can hold a report's only copy, so the owner decides it.
+  that cannot be verified is skipped, and reported unless it is leased. A take directory can hold a report's only copy, so the owner decides it.
 - `feature`, with `FeatureArgs`: a feature worktree at `features/<name>` in the pool, `<name>` the branch with each `/`
   written `+`, on a new branch at one commit, HEAD by default. It prints the worktree's absolute path alone on the first line,
   then `branch <branch> at commit <sha>`. It refuses, writing nothing, a name `git check-ref-format --branch` refuses or

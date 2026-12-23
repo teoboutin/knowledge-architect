@@ -167,9 +167,12 @@ fn an_unreserved_checkout_is_never_cleaned() {
     add_detached_worktree(&repo.root(), &path, &repo.head()).unwrap();
     let note = path.join("untracked");
     std::fs::write(&note, "mine").unwrap();
-    let result = repo.take(&["one"], NOW);
+    let taken = repo.take(&["one"], NOW).unwrap();
+    assert_eq!(slot_numbers(&taken), [2]);
+    repo.release_all(&taken);
+    let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 1).unwrap();
+    assert_eq!(pruned.slots, [2]);
     assert!(note.exists());
-    assert!(result.is_err());
 }
 
 /// A record alone cannot authorize deletion under a different scratch root.
@@ -180,9 +183,9 @@ fn unreserved_scratch_is_never_pruned() {
     let taken = repo.take(&["one"], NOW).unwrap();
     repo.release_all(&taken);
     std::fs::remove_file(repo.pool_dir().join("scratch").join(taken.take)).unwrap();
-    let result = crate::prune::prune_pool(&repo.root(), 0, NOW + 1);
+    let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 1).unwrap();
     assert!(taken.slots[0].scratch.is_dir());
-    assert!(result.is_err());
+    assert!(pruned.takes.is_empty());
 }
 
 /// Even if the ignore rule goes away, a file in the principal index blocks cleanup.
