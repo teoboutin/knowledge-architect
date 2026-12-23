@@ -177,6 +177,7 @@ The owner approved this wording (Q1468). It is recorded as `goal@independent-rev
 | Case | What the wording implies |
 | --- | --- |
 | An agent forks its session to review its own plan | Ruled out |
+| A plan was examined, then someone implements it | The implementation needs its own examination. The owner made this explicit. |
 | A reviewer has seen the owner's messages | Allowed. The owner is not the author. |
 | The author repairs a finding and merges | Allowed after checking the repair |
 | Work added after the review that the review never covered | Needs its own examination. It is new work, and no repair. |
@@ -536,7 +537,8 @@ and the review method no longer offers reporting as a way out.
 Essential responsibilities
 
 > - Have someone independent answer each question your work raises in the
->   table below. Once is enough. Work added later raises its own questions.
+>   table below. Once is enough. A plan and the work that carries it out
+>   are examined separately. Work added later raises its own questions.
 > - Examine the findings on their merits and check your repairs.
 
 The table
@@ -596,8 +598,9 @@ After the findings
 - The essential responsibilities in Contribute ask for reassessment “where
   needed” after a repair. Leave checking there and move the rest to judgement.
 - AGENTS.md requires that review cover the result before integration.
-  Say that one examination of each part is enough, wherever it happened,
-  provided someone looked at how the parts work together.
+  Say that one examination of each part of the work is enough, provided
+  someone looked at how the parts fit together. Reviews of a plan do not
+  count towards it.
 - The merge instructions of this repository review a line changed by a
   rebase “as a repair is”. That becomes a matter of judgement too.
 
