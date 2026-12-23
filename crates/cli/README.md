@@ -70,7 +70,8 @@ cargo klarch new-component DIR --description TEXT
                                        add a Component: its manifest line, its documents and homes
 cargo klarch partition REGISTER [--anchor NAME] [--heading TEXT] [--partitions N] [--bodies]
                                        inspect register inventories without dispatch
-cargo klarch transcript list [--branch b] [--containing t] [--since d] [--all-projects]
+cargo klarch transcript list [--branch b] [--containing t] [--since d] [--before d]
+                         [--limit n|all] [--all-projects]
                                        local Claude Code and Codex sessions in the project
 cargo klarch transcript show <session> [--from t | --from-line n] [--to t | --to-line n]
                          [--subagents] [--tools] [--conversation] [--full]
@@ -637,14 +638,16 @@ can be incomplete.
   and on for a later session whose handle those characters already give, of the same id or of
   another sharing them, a number already given passed over, so every handle `list` prints names one
   session.
-- **`list`** prints one row per session, oldest first: its handle, its first and last time, its git
+- **`list`** prints one row per session, the most recently active first: its handle, its first and last time, its git
   branches, its count of lines the owner typed, of compactions and of subagents, and its first
   message from the owner. `--branch` keeps the sessions that worked on a branch, by a line that
   carries it or a line whose `cwd` lies in its feature worktree. Both the current path and
   the earlier path under Git’s common directory count, even after removal. If Git cannot
   answer the path query, `list` and `search` report the failure. `--containing` keeps the
   sessions holding a text the owner typed, and `--since <YYYY-MM-DD>` those whose last line is on or
-  after the date, in UTC. In the text `--containing`, `--from` and `--to` take, a space matches any
+  after the date, in UTC, and `--before <YYYY-MM-DD>` those whose last line is earlier.
+  It prints 20 sessions unless `--limit` gives another number or `all`, and says how many
+  the filters kept. In the text `--containing`, `--from` and `--to` take, a space matches any
   whitespace of the owner's line but a line break, a non-breaking space included.
   A linked fork shows the adjacent handle (`forked_from` or `continued_by` in JSON).
   Follow that handle to inspect the other run. The filter matches each run separately.

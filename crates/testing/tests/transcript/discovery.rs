@@ -9,12 +9,12 @@ fn transcript_sessions_are_cut_at_a_new_id_and_a_root_that_is_no_compaction() {
     let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
     assert_eq!(rows.len(), 3, "{stdout}");
     assert!(
-        rows[0].starts_with("aaaaaaaa ") && rows[0].contains("compactions 1"),
+        rows[2].starts_with("aaaaaaaa ") && rows[2].contains("compactions 1"),
         "{stdout}"
     );
     assert!(rows[1].starts_with("bbbbbbbb "), "{stdout}");
     assert!(
-        rows[2].starts_with("bbbbbbbb#2 ") && rows[2].contains("feature"),
+        rows[0].starts_with("bbbbbbbb#2 ") && rows[0].contains("feature"),
         "{stdout}"
     );
 
@@ -162,7 +162,7 @@ fn transcript_a_project_s_sessions_are_found_by_their_cwd() {
     assert!(!stdout.contains("no line carries a field"), "{stdout}");
 }
 
-/// One `sessionId` in two files gives two handles; `list` is oldest first; `--since` keeps a session
+/// One `sessionId` in two files gives two handles; `list` puts the last active first; `--since` keeps a session
 /// that ends on the date; subagents go to the session whose call dispatched them, or to the last.
 #[test]
 fn transcript_handles_order_and_placement_hold_across_files() {
@@ -173,25 +173,25 @@ fn transcript_handles_order_and_placement_hold_across_files() {
     assert_eq!(
         handles,
         [
-            "b2000000#2",
-            "a1000000",
-            "a1000000#2",
+            "c3000000",
             "b2000000",
-            "c3000000"
+            "a1000000#2",
+            "a1000000",
+            "b2000000#2"
         ],
         "{stdout}"
     );
     assert!(
-        rows[0].ends_with(
+        rows[4].ends_with(
             "b in its own file, with a first message long enough to be cut at eighty characte…"
         ),
         "{stdout}"
     );
     // Agent x by its call, and agent z by the call agent x made.
-    assert!(rows[1].contains("subagents 2"), "{stdout}");
+    assert!(rows[3].contains("subagents 2"), "{stdout}");
     assert!(rows[2].contains("subagents 1"), "{stdout}");
-    assert!(rows[3].contains("zeta, alpha"), "{stdout}");
-    assert!(rows[3].contains("owner 1"), "{stdout}");
+    assert!(rows[1].contains("zeta, alpha"), "{stdout}");
+    assert!(rows[1].contains("owner 1"), "{stdout}");
 
     let (stdout, _, code) = transcript("twofiles", "two-show2", &["show", "b2000000#2"]);
     assert_eq!(code, 0, "{stdout}");
@@ -211,7 +211,7 @@ fn transcript_handles_order_and_placement_hold_across_files() {
     assert_eq!(code, 0, "{stdout}");
     let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
     assert_eq!(rows.len(), 2, "{stdout}");
-    assert!(rows[0].starts_with("b2000000 "), "{stdout}");
+    assert!(rows[1].starts_with("b2000000 "), "{stdout}");
 
     // `--containing` reads what the owner typed, not the agent's lines.
     let code = transcript(
@@ -511,4 +511,43 @@ fn fork_continuation() {
         assert!(!later.contains("copied words"));
         assert!(!list("earlier root", false).contains("forked from"));
     }
+}
+
+/// The claim: `list` prints at most `--limit` sessions, the most recently active first, and says
+/// how many the filters kept; `all` prints every one and says nothing; `--before` leaves out a
+/// session active on or after the date; a limit of zero is refused.
+#[test]
+fn a_list_shows_the_most_recent_and_says_how_many_there_are() {
+    let rows = |out: &str| -> Vec<String> {
+        out.lines()
+            .filter(|l| !l.starts_with('#'))
+            .map(|l| l.split("  ").next().unwrap_or("").to_string())
+            .collect()
+    };
+    let (all, _, _) = transcript("twofiles", "limit-all", &["list", "--limit", "all"]);
+    let every = rows(&all);
+    assert!(every.len() > 1 && !all.contains("most recent of"), "{all}");
+    let (one, _, code) = transcript("twofiles", "limit-one", &["list", "--limit", "1"]);
+    assert_eq!(code, 0, "{one}");
+    assert_eq!(rows(&one), every[..1], "{one}");
+    let said = format!("# the 1 most recent of {} sessions", every.len());
+    assert!(one.contains(&said), "{one}");
+
+    let (json, _, _) = transcript(
+        "twofiles",
+        "limit-json",
+        &["list", "--json", "--limit", "all"],
+    );
+    let ends: Vec<String> = json
+        .lines()
+        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        .filter_map(|v| v["ended"].as_str().map(str::to_string))
+        .collect();
+    assert!(ends.windows(2).all(|p| p[0] >= p[1]), "{ends:?}");
+    let newest = &ends[0][..10];
+    let (older, _, _) = transcript("twofiles", "limit-before", &["list", "--before", newest]);
+    let left = ends.iter().filter(|e| &e[..10] < newest).count();
+    assert_eq!(rows(&older).len(), left, "{older}");
+    let (_, stderr, code) = transcript("twofiles", "limit-zero", &["list", "--limit", "0"]);
+    assert_eq!(code, 2, "{stderr}");
 }

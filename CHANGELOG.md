@@ -213,12 +213,19 @@
   written before this version, such as to `## Supplement notes`, so the entry reads as it did.
 - major: `cli::ShowArgs` gains the fields `without_supplement`, `tag` and `bodies`:
   a binary that builds it by a literal adds `without_supplement: false, tag: None, bodies: false`.
+- minor: `transcript list` prints the 20 sessions active most
+  recently, newest first, and says how many there are. Add `--limit all`
+  where a script or procedure needs every one. `--before <date>` reaches
+  older sessions.
 
 #### knowledge-architect-transcript
 
 - major: `ShowOptions` gains the public field `conversation`.
   A program that builds it by a literal adds `conversation: false` for
   the run it made before.
+- major: `ListOptions` gains the public fields `before` and
+  `limit`. A program that builds it by a literal adds `before: None` and
+  `limit: None` to print every session.
 
 #### knowledge-architect-query
 
@@ -265,6 +272,8 @@
 - minor: `transcript show --conversation` prints the exchange
   between owner and agent, without the reports, notifications and
   summaries inserted around it. It ends with a count of what it left out.
+- patch: `transcript` reads one history file at a time. Listing
+  a project with 4 GB of transcripts took 12.9 GB of memory and now takes 1.1.
 
 ### Workflow
 

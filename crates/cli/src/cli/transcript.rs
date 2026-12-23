@@ -16,7 +16,8 @@ pub struct TranscriptArgs {
 /// The verbs of `transcript`.
 #[derive(Subcommand)]
 pub enum TranscriptVerb {
-    /// Every session of the project, one row each, oldest first.
+    /// The project's sessions, one row each, the most recently active first, 20 unless told
+    /// otherwise.
     List(TranscriptListArgs),
     /// One session's kept lines, in file order, each with its line number and its label.
     Show(TranscriptShowArgs),
@@ -37,6 +38,12 @@ pub struct TranscriptListArgs {
     /// Keep a session whose last line is on or after DATE, `YYYY-MM-DD`, in UTC.
     #[arg(long, value_name = "DATE", value_parser = since)]
     pub since: Option<String>,
+    /// Keep a session whose last line is before DATE, `YYYY-MM-DD`, in UTC.
+    #[arg(long, value_name = "DATE", value_parser = since)]
+    pub before: Option<String>,
+    /// Print at most N of the sessions kept, or `all`.
+    #[arg(long, value_name = "N", default_value = "20", value_parser = limit)]
+    pub limit: Limit,
     /// Read the sessions of every project, not only this one's.
     #[arg(long)]
     pub all_projects: bool,
@@ -145,6 +152,21 @@ fn since(value: &str) -> Result<String, String> {
     knowledge_architect_transcript::check_since(value).map(|()| value.to_string())
 }
 
+/// How many sessions `list` prints.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Limit(pub Option<usize>);
+
+/// `all`, or a count of one or more: nothing asked for would read as nothing found.
+fn limit(value: &str) -> Result<Limit, String> {
+    if value == "all" {
+        return Ok(Limit(None));
+    }
+    match value.parse::<usize>() {
+        Ok(n) if n > 0 => Ok(Limit(Some(n))),
+        _ => Err("give a number of sessions, one or more, or `all`".to_string()),
+    }
+}
+
 /// The pattern of `search`, checked by the transcript crate's rule while parsing, per
 /// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
 fn pattern(value: &str) -> Result<String, String> {
@@ -159,6 +181,8 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
                 branch_worktrees: Vec::new(),
                 containing: a.containing,
                 since: a.since,
+                before: a.before,
+                limit: a.limit.0,
                 all_projects: a.all_projects,
                 json: a.json,
             }),

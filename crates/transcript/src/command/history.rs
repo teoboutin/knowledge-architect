@@ -1,7 +1,7 @@
 //! Combine captured provider histories before selecting a session.
 //! Keep each reader's source coordinates and its own diagnostics.
 use super::*;
-use crate::reader::{codex, Child};
+use crate::reader::{codex, thin, Child};
 use std::collections::{BTreeMap, HashSet};
 
 pub(super) struct History {
@@ -10,6 +10,66 @@ pub(super) struct History {
     claude: Option<(Corpus, Vec<(PathBuf, usize)>)>,
     codex: Vec<Inventory>,
     discovery: Inventory,
+}
+
+/// What a verb will use of the histories. The rest goes as soon as its file is read, per
+/// `design@transcript@one-file-in-memory`.
+pub(super) enum Keep<'a> {
+    /// Entries of every session that the test accepts.
+    Entries(&'a dyn Fn(&Entry) -> bool),
+    /// Whole sessions that one of these names could mean, with the lines they came from.
+    Sessions(&'a [&'a str]),
+}
+
+impl Keep<'_> {
+    /// Whether one of the names could mean the session once every session is known. A handle can
+    /// still gain a provider then, so accept more than [`resolve`] and never less.
+    fn may_name(names: &[&str], handle: &str, id: &str) -> bool {
+        names.iter().any(|name| {
+            let bare = name.split_once(':').map_or(*name, |(_, bare)| bare);
+            handle == *name || handle == bare || (!bare.is_empty() && id.starts_with(bare))
+        })
+    }
+
+    fn claude(&self, corpus: &mut Corpus) {
+        match self {
+            Keep::Entries(test) => {
+                corpus.release_last_lines();
+                for s in corpus.last_sessions() {
+                    thin(&mut s.entries, &mut s.cuts, test);
+                    for agent in &mut s.subagents {
+                        thin(&mut agent.entries, &mut s.cuts, test);
+                    }
+                }
+            }
+            Keep::Sessions(names) => {
+                let wanted = corpus
+                    .last_sessions()
+                    .iter()
+                    .any(|s| Self::may_name(names, &s.handle, &s.session_id));
+                if !wanted {
+                    corpus.release_last_lines();
+                    for s in corpus.last_sessions() {
+                        s.entries = Vec::new();
+                    }
+                }
+            }
+        }
+    }
+
+    /// The session a child belongs to is known only once every thread is read, so keep children.
+    fn codex(&self, thread: &mut codex::Thread, children: bool) {
+        let s = &mut thread.session;
+        match self {
+            Keep::Entries(test) => thin(&mut s.entries, &mut s.cuts, test),
+            Keep::Sessions(names) => {
+                let child = children && thread.parent.is_some();
+                if !child && !Self::may_name(names, &s.handle, &s.session_id) {
+                    s.entries = Vec::new();
+                }
+            }
+        }
+    }
 }
 
 /// Move events into the shared representation. Leave the file indices
@@ -42,6 +102,7 @@ fn extract(corpus: &mut Corpus) -> Vec<Session> {
             first_timestamp: std::mem::take(&mut s.first_timestamp),
             last_timestamp: std::mem::take(&mut s.last_timestamp),
             compactions: s.compactions,
+            cuts: std::mem::take(&mut s.cuts),
         })
         .collect()
 }
@@ -58,10 +119,17 @@ fn merge(into: &mut Inventory, other: &Inventory) {
 }
 
 impl History {
-    pub(super) fn read(root: &Path, all: bool, children: bool, show: bool) -> Result<Self, String> {
+    pub(super) fn read(
+        root: &Path,
+        all: bool,
+        children: bool,
+        keep: &Keep<'_>,
+    ) -> Result<Self, String> {
+        // A chosen Claude session gets its children once it is resolved.
+        let surveyed = children && matches!(keep, Keep::Entries(_));
         let roots = (!all).then(|| project_roots(root)).transpose()?;
-        let claude =
-            transcript_dir().and_then(|dir| read_index(&dir, roots.as_deref(), children && !show));
+        let claude = transcript_dir()
+            .and_then(|dir| read_index(&dir, roots.as_deref(), surveyed, |c| keep.claude(c)));
         let mut discovery = Inventory::default();
         let mut threads = BTreeMap::new();
         let mut duplicates = HashSet::new();
@@ -78,7 +146,8 @@ impl History {
                                 .is_none_or(|r| r.iter().any(|base| cwd_inside(cwd, base)))
                         });
                         match found {
-                            Ok(Some(t)) => {
+                            Ok(Some(mut t)) => {
+                                keep.codex(&mut t, children);
                                 let id = t.session.session_id.clone();
                                 if let std::collections::btree_map::Entry::Vacant(slot) =
                                     threads.entry(id.clone())
@@ -208,6 +277,7 @@ fn attach(
         if children {
             let t = threads.get_mut(&root).expect("top level");
             merge(&mut t.inventory, &child.inventory);
+            t.session.cuts.extend(child.session.cuts);
             t.session.subagents.push(Child {
                 file: child.session.file,
                 agent_id: id,
@@ -281,5 +351,64 @@ impl History {
             merge(inventory, &self.discovery);
         }
         results
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn stored(dir: &Path) -> Vec<PathBuf> {
+        ["one", "two"]
+            .iter()
+            .map(|id| {
+                let row = |uuid: &str, parent: Value, kind: &str| {
+                    json!({"type":"user","uuid":uuid,"sessionId":id,"parentUuid":parent,
+                        "message":{"content":uuid},"origin":{"kind":kind}})
+                    .to_string()
+                };
+                let path = dir.join(format!("{id}.jsonl"));
+                let text = [row("a", Value::Null, "human"), row("b", json!("a"), "peer")];
+                std::fs::write(&path, text.join("\n")).unwrap();
+                path
+            })
+            .collect()
+    }
+
+    /// The claim: a survey holds no line of a file it has finished, and only the entries asked
+    /// for. Mutation checked: `release_last_lines` removed from `Keep::claude`; caught.
+    #[test]
+    fn a_survey_lets_go_of_each_file() {
+        let scratch = tempfile::tempdir().unwrap();
+        let keep = Keep::Entries(&|e| e.label.owner_typed());
+        let paths = stored(scratch.path());
+        let mut held = Vec::new();
+        let corpus = Corpus::read_each(scratch.path(), &paths, true, |c| {
+            keep.claude(c);
+            held.push(c.files.iter().map(|f| f.lines.len()).sum::<usize>());
+        })
+        .unwrap();
+        assert_eq!(held, [0, 0]);
+        let kept: Vec<usize> = corpus.sessions.iter().map(|s| s.entries.len()).collect();
+        assert_eq!(kept, [1, 1]);
+    }
+
+    /// The claim: `show` keeps the lines of the session a name could mean and no other, and
+    /// refuses one it let go. A name can carry a provider or be a prefix.
+    #[test]
+    fn a_named_session_keeps_its_lines() {
+        let scratch = tempfile::tempdir().unwrap();
+        let paths = stored(scratch.path());
+        for name in ["two", "claude:two", "tw"] {
+            let read = || {
+                Corpus::read_each(scratch.path(), &paths, false, |c| {
+                    Keep::Sessions(&[name]).claude(c);
+                })
+                .unwrap()
+            };
+            assert!(read().focus(0, false).is_err(), "{name}");
+            let focused = read().focus(1, false).unwrap();
+            assert_eq!(focused.sessions[0].entries.len(), 2, "{name}");
+        }
     }
 }

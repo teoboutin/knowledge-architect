@@ -26,9 +26,10 @@ pub(super) fn read_index(
     dir: &Path,
     roots: Option<&[PathBuf]>,
     subagents: bool,
+    finish: impl FnMut(&mut Corpus),
 ) -> Result<(Corpus, Omitted), String> {
     let found = project_files(dir, roots)?;
-    let mut corpus = Corpus::read(dir, &found.files, subagents)?;
+    let mut corpus = Corpus::read_each(dir, &found.files, subagents, finish)?;
     note_no_cwd(&mut corpus, &found.no_cwd);
     Ok((corpus, found.no_cwd))
 }
