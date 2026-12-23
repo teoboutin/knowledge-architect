@@ -382,15 +382,37 @@ mod tests {
         let scratch = tempfile::tempdir().unwrap();
         let keep = Keep::Entries(&|e| e.label.owner_typed());
         let paths = stored(scratch.path());
+        let children = scratch.path().join("two/subagents");
+        std::fs::create_dir_all(&children).unwrap();
+        std::fs::copy(&paths[1], children.join("agent-x.jsonl")).unwrap();
         let mut held = Vec::new();
         let corpus = Corpus::read_each(scratch.path(), &paths, true, |c| {
             keep.claude(c);
-            held.push(c.files.iter().map(|f| f.lines.len()).sum::<usize>());
+            let agents = c.sessions.iter().flat_map(|s| &s.subagents);
+            let files = c.files.iter().chain(agents.map(|a| &a.file));
+            held.push(files.map(|f| f.lines.len()).sum::<usize>());
         })
         .unwrap();
         assert_eq!(held, [0, 0]);
         let kept: Vec<usize> = corpus.sessions.iter().map(|s| s.entries.len()).collect();
         assert_eq!(kept, [1, 1]);
+    }
+
+    /// The claim: a file is opened only once the file before it is finished, so their lines are
+    /// never held together. The second file changes while the first is handled, and is read as it
+    /// then is.
+    #[test]
+    fn the_next_file_is_read_after_the_last_is_finished() {
+        let scratch = tempfile::tempdir().unwrap();
+        let paths = stored(scratch.path());
+        let corpus = Corpus::read_each(scratch.path(), &paths, false, |c| {
+            if c.files.len() == 1 {
+                let text = std::fs::read_to_string(&paths[1]).unwrap();
+                std::fs::write(&paths[1], text.replace("two", "new")).unwrap();
+            }
+        })
+        .unwrap();
+        assert_eq!(corpus.sessions[1].session_id, "new");
     }
 
     /// The claim: `show` keeps the lines of the session a name could mean and no other, and

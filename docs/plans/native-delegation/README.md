@@ -933,8 +933,10 @@ for Q1474 and Q1475 had been given to nobody, so a fifth reader took it.
 
 Listing sessions took 12.9 GB of memory here and had once stopped the
 owner's session. It now takes 1.1 GB, and shows the 20 most recent at the
-owner's suggestion. See `design@transcript@one-file-in-memory`. No one has
-read the repairs again.
+owner's suggestion. See `design@transcript@one-file-in-memory`. A
+[fresh reader](material/review/memory-correctness.md) compared it with the
+old reader and found that `cargo x transcript-kinds` had kept the problem.
+That is repaired too. No one has read the repairs again.
 
 ## What the review of the work changed
 

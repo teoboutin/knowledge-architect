@@ -8,8 +8,9 @@
 //! its rows hold what every verb reads and labels, and the reader's library exports nothing for it,
 //! per `design@knowledge-architect@internals-included-not-exported`.
 
-use crate::kinds::line_kinds;
+use crate::kinds::{count_last_file, KindRows};
 use crate::reader::claude::{project_files, transcript_dir, Corpus};
+use crate::reader::thin;
 use knowledge_architect_gates::process::{complain, say};
 use std::process::ExitCode;
 
@@ -28,9 +29,26 @@ pub fn run(json: bool, codex: bool) -> ExitCode {
             }
         };
     }
+    // Count each file and let it go, per `design@transcript@one-file-in-memory`: every project's
+    // files together do not fit in memory.
+    let mut rows = KindRows::new();
+    let mut cuts = Vec::new();
+    let mut finish = |corpus: &mut Corpus| {
+        count_last_file(corpus, &mut rows);
+        for s in corpus.last_sessions() {
+            thin(&mut s.entries, &mut cuts, &|_| false);
+            for agent in &mut s.subagents {
+                thin(&mut agent.entries, &mut cuts, &|_| false);
+            }
+        }
+        for agent in &mut corpus.unattached {
+            thin(&mut agent.entries, &mut cuts, &|_| false);
+        }
+        corpus.release_last_lines();
+    };
     let corpus = match transcript_dir()
         .and_then(|dir| Ok((project_files(&dir, None)?, dir)))
-        .and_then(|(found, dir)| Corpus::read_each(&dir, &found.files, true, |_| {}))
+        .and_then(|(found, dir)| Corpus::read_each(&dir, &found.files, true, &mut finish))
     {
         Ok(corpus) => corpus,
         Err(why) => {
@@ -38,22 +56,13 @@ pub fn run(json: bool, codex: bool) -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    let events = corpus
-        .sessions
-        .iter()
-        .flat_map(|s| {
-            s.entries
-                .iter()
-                .chain(s.subagents.iter().flat_map(|a| &a.entries))
-        })
-        .chain(corpus.unattached.iter().flat_map(|a| &a.entries));
-    for (object, text) in corpus.inventory.header_lines(events.flat_map(|e| &e.cuts)) {
+    for (object, text) in corpus.inventory.header_lines(cuts.iter()) {
         say(&format!(
             "{}\n",
             if json { object.to_string() } else { text }
         ));
     }
-    print_rows(&line_kinds(&corpus), json)
+    print_rows(&rows, json)
 }
 
 fn print_rows(

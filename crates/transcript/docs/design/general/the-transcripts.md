@@ -263,7 +263,7 @@ designed on, Claude Code 2.1.306 to 2.1.310, on 2026-10-25: a compaction writes 
 null parent and keeps its file and its `sessionId`, in 7 of 7; a resumed session appends to its file
 under its `sessionId`, its first new line with a parent, in 3 of 3; `/clear` starts a new file under
 a new `sessionId`, while the process keeps the earlier id in its paths, in the owner's test of it.
-Re-take it with `klarch transcript list --all-projects --json`, whose rows name each session's
+Re-take it with `klarch transcript list --all-projects --limit all --agent-runs --json`, whose rows name each session's
 `file` and count its `compactions`, and with
 `jq -r 'select(.sessionId) | .sessionId' <file> | sort -u` over a file. The nearest rival, one
 session per file, agrees with every file measured; the rule is kept because the format is
@@ -493,6 +493,10 @@ before opening the next. `list` keeps what the owner typed and `search` the
 entries that match. Every entry's cuts stay, because the header counts
 them. The same two commands then peaked at 1.1 GB and 0.3 GB, most of it
 for one file of 261 MB, and printed the same lines as before.
+
+`cargo x transcript-kinds` counts the lines of every project and reads the
+same way. It is the command to run before classing a value, so it must not
+exhaust the machine either.
 
 ### What does `show` have to keep?
 
