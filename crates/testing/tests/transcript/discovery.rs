@@ -598,3 +598,46 @@ fn a_list_leaves_out_what_the_owner_took_no_part_in() {
         "{out}"
     );
 }
+
+/// The claim: without a limit named, `list` prints 20 sessions of 21, ordered by their last line,
+/// so the session opened first and still in use leads. `--json` gives both counts.
+#[test]
+fn a_list_leads_with_the_session_last_in_use() {
+    let line = |id: &str, n: usize, parent: &str, at: &str| {
+        format!(
+            r#"{{"type":"user","uuid":"{id}-{n}","sessionId":"{id}","parentUuid":{parent},"cwd":"{{{{root}}}}","timestamp":"{at}","origin":{{"kind":"human"}},"message":{{"content":"words"}}}}"#
+        )
+    };
+    let mut files = vec![(
+        "projects/-p/long.jsonl".to_string(),
+        [
+            line("oldest00", 1, "null", "2026-05-01T10:00:00.000Z"),
+            line("oldest00", 2, r#""oldest00-1""#, "2026-05-30T10:00:00.000Z"),
+        ]
+        .join("\n"),
+    )];
+    for day in 2..22 {
+        let at = format!("2026-05-{day:02}T10:00:00.000Z");
+        let id = format!("daily{day:03}");
+        files.push((format!("projects/-p/{id}.jsonl"), line(&id, 1, "null", &at)));
+    }
+    let files: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(p, t)| (p.as_str(), t.as_str()))
+        .collect();
+    let (project, config) = transcript_config("last-in-use", &files);
+    let list = |more: &[&str]| {
+        let args = [&["transcript", "list"], more].concat();
+        run_with_env(&project.dir, &args, &[("CLAUDE_CONFIG_DIR", &config)]).0
+    };
+    let out = list(&[]);
+    let rows: Vec<&str> = out.lines().filter(|l| !l.starts_with('#')).collect();
+    assert_eq!(rows.len(), 20, "{out}");
+    assert!(rows[0].starts_with("oldest00  "), "{out}");
+    assert!(!out.contains("daily002"), "{out}");
+    let json = list(&["--json"]);
+    assert!(
+        json.contains(r#""found":21"#) && json.contains(r#""shown":20"#),
+        "{json}"
+    );
+}

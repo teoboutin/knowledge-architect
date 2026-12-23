@@ -25,7 +25,7 @@ pub(crate) struct KindRow {
     pub(crate) keys: BTreeMap<String, usize>,
 }
 
-/// The inventory of every line of the files a corpus read, top-level and attached subagent files
+/// The inventory of the lines of transcript files, top-level and attached subagent files
 /// alike, by place, `top` or `subagent`, and kind.
 ///
 /// A line's kind is its `type`, with its subtype for `system` and its `attachment.type` for
@@ -35,8 +35,11 @@ pub(crate) struct KindRow {
 /// the fields the mapping reads. So the lines no field places are rows of their own, which
 /// `design@transcript@transcript-labels-in-code` measures, and a line that is no JSON is the row
 /// `(not JSON)`. A subagent file no session holds is counted too.
-pub(crate) fn line_kinds(corpus: &Corpus) -> BTreeMap<(&'static str, String), KindRow> {
-    let mut rows: BTreeMap<(&'static str, String), KindRow> = BTreeMap::new();
+pub(crate) type KindRows = BTreeMap<(&'static str, String), KindRow>;
+
+/// Add the last file a corpus read, with its subagent files, to the inventory. Its lines can go
+/// afterwards.
+pub(crate) fn count_last_file(corpus: &Corpus, rows: &mut KindRows) {
     let mut count = |place: &'static str, file: &File, entries: &[&Entry]| {
         let mut labels: HashMap<usize, &Label> = HashMap::new();
         for e in entries {
@@ -88,8 +91,9 @@ pub(crate) fn line_kinds(corpus: &Corpus) -> BTreeMap<(&'static str, String), Ki
             }
         }
     };
-    for (index, file) in corpus.files.iter().enumerate() {
-        let sessions: Vec<&Session> = corpus.sessions.iter().filter(|s| s.file == index).collect();
+    if let Some((index, file)) = corpus.files.iter().enumerate().next_back() {
+        let start = corpus.sessions.partition_point(|s| s.file < index);
+        let sessions: Vec<&Session> = corpus.sessions[start..].iter().collect();
         let entries: Vec<&Entry> = sessions.iter().flat_map(|s| &s.entries).collect();
         count("top", file, &entries);
         for agent in sessions.iter().flat_map(|s| &s.subagents) {
@@ -101,7 +105,6 @@ pub(crate) fn line_kinds(corpus: &Corpus) -> BTreeMap<(&'static str, String), Ki
         let entries: Vec<&Entry> = agent.entries.iter().collect();
         count("subagent", &agent.file, &entries);
     }
-    rows
 }
 
 /// Whether a `user` line carries none of the fields the mapping reads: `isMeta`, `isCompactSummary`,
@@ -152,7 +155,8 @@ mod tests {
         ]);
         lines.lines.push(Raw::Malformed);
         let corpus = Corpus::of_files(&PathBuf::from("."), vec![lines]);
-        let rows = line_kinds(&corpus);
+        let mut rows = KindRows::new();
+        count_last_file(&corpus, &mut rows);
         let kinds: Vec<(&str, &str, usize)> = rows
             .iter()
             .map(|((place, kind), row)| (*place, kind.as_str(), row.count))
