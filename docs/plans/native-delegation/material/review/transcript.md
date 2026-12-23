@@ -58,7 +58,7 @@ understanding it produced is not. Six real uses are also evidence the plan could
 conditions. I could not break down the 278 direct `claude -p` runs by role.
 
 ### 4. "What mattered in it becomes the principle" misdescribes the removed goal
-plan:96-98 on goal@independent-agent-delegation. The goal (docs/goals.md:198) promises a main agent
+plan:96-98 on `former goal independent-agent-delegation`. The goal (docs/goals.md:198) promises a main agent
 that stays available to the owner, concurrent work, independent investigation, and continuing "an
 exchange without needlessly repeating the investigation". It says nothing about reviewers starting
 without the conversation or with a complete role. Q1452 (L334) described it to the owner only as

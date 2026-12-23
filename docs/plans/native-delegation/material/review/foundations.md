@@ -13,7 +13,7 @@ Line numbers are in the slot's files. "Plan" is docs/plans/native-delegation/REA
 
 ## What each goal commits to (derived before reading the plan)
 
-`goal@independent-agent-delegation` (docs/goals.md:198-204)
+`former goal independent-agent-delegation` (docs/goals.md:198-204)
 1. The main agent stays available to the owner and free for other work.
 2. Independent agents work concurrently.
 3. An exchange continues without repeating the investigation.
@@ -21,7 +21,7 @@ Line numbers are in the slot's files. "Plan" is docs/plans/native-delegation/REA
 It does not say who supplies delegation. Native delegation can satisfy it. Its title is "Preserve the practical
 benefits of native agent delegation".
 
-`goal@compose-agent-and-mechanical-operations` (docs/goals.md:206-212)
+`former goal compose-agent-and-mechanical-operations` (docs/goals.md:206-212)
 Our developers can combine agent judgement, project knowledge and mechanical steps in a program, reusable across
 harnesses. Only this one requires software of ours.
 

@@ -23,8 +23,9 @@ had run from the definitions then. The [trial](#what-the-trial-showed) has
 since run on Claude Code. The published roles no longer repeat AGENTS.md,
 and the methods no longer mention managed operations or the journal (step 5).
 Five fresh readers examined that step. The [trial on Codex](#what-the-trial-on-codex-showed)
-then passed on the final roles. The owner agreed to merge this branch before
-the removals of steps 6 and 7 (Q1479). Return to the owner when a choice would change
+then passed on the final roles. Steps 1 to 5 merged as pull request 177
+before the removals (Q1479). Steps 6 and 7 are now [done](#what-the-removal-kept),
+on a branch of their own. Return to the owner when a choice would change
 something agreed here.
 
 The owner has since settled three questions the reviews raised.
@@ -39,8 +40,8 @@ The owner has since settled three questions the reviews raised.
 
 | Subject | Status |
 | --- | --- |
-| [What leaves and what stays](#what-leaves-and-what-stays) | Agreed, except where a row says otherwise |
-| [Two goals to remove](#two-goals-to-remove) | Agreed |
+| [What leaves and what stays](#what-leaves-and-what-stays) | Done |
+| [Two goals to remove](#two-goals-to-remove) | Done |
 | [A goal for independent review](#a-goal-for-independent-review) | Agreed and recorded (Q1468, Q1471) |
 | [How reviewers start](#how-reviewers-start) | Agreed |
 | [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, in directories of their own. Generated, reviewed and tried on Claude Code. |
@@ -108,13 +109,14 @@ Codex `followup_task`. Teach this in the review method in place of
 
 | Part | Decision |
 | --- | --- |
-| orchestration, execution, agents, harnesses with its claude and codex crates | Remove |
-| `klarch operation` and its MCP tools | Remove |
-| journal | Remove (Q1454). The transcript tools take over what reviewers need. |
-| local-state | Remove after journal, its last consumer |
+| orchestration, execution, agents, the claude and codex crates | Removed |
+| `klarch operation` and its MCP tools, with the server | Removed |
+| journal | Removed (Q1454). The transcript tools take over what reviewers need. |
+| local-state | Removed with journal, its last consumer |
+| harnesses | Kept without code, to hold what we know about how Claude Code and Codex behave. The main session proposed it and the owner agreed that it could make sense just to store such knowledge. |
 | transcript | Keep |
 | worktree-pool | Keep. Reviewers reuse builds in its slots. |
-| `klarch partition` | Undecided. The owner finds it arguable and adds that it can still have other uses. Proposed: keep it until a few real assessments show whether anyone uses it. |
+| `klarch partition` | Kept for now. The owner finds it arguable and adds that it can still have other uses. Decide once a few real assessments show whether anyone uses it. |
 
 The journal held 4,628 entries on 22 December 2026. 4,240 were automatic
 copies of our own commands and their output, 388 came from managed
@@ -151,13 +153,38 @@ which tools that takes.
 The pool directory measured 122 GB on the same day. That deserves its
 own examination and does not depend on this work.
 
+### What the removal kept
+
+Five investigators read the departing parts before anything was deleted.
+Their reports are on the [harness adapters](material/removal/adapters.md),
+the [workers](material/removal/workers.md), [execution](material/removal/execution.md),
+the [journal](material/removal/journal.md) and
+[what an earlier deletion lost](material/removal/earlier.md). The scripts we used to
+repeat some of their observations are in material/removal/probes/.
+
+| What we learnt | Where it is now |
+| --- | --- |
+| How each harness delivers instructions, runs commands, resumes, serves MCP and handles worktrees | `register@harnesses@grounding` |
+| Memory exhaustion, evidence that work has stopped, SQLite between processes | `grounding-area@knowledge-architect@process-supervision` |
+| What goes wrong when work is handed to an agent | `grounding-area@methodology@delegated-work` |
+| How to tell that an agent's work has stopped, and what to do without a report | The review method |
+| What a server for record queries would have to solve | `issue@query@record-queries-through-mcp` |
+
+The code itself stays in Git, at main's 3073f9161.
+
+Removing the manager left functions in transcript and worktree-pool that
+nothing else called. They went too. The crates and commands were never in a
+release, so the changelog says nothing about them. crates.io holds
+0.0.0 placeholders for at least execution and local-state. What to do with
+them is the owner's decision.
+
 ## Two goals to remove
 
-- `goal@compose-agent-and-mechanical-operations`. The owner no longer
+- `former goal compose-agent-and-mechanical-operations`. The owner no longer
   finds the planned uses worthwhile and considers the commitment
   excessive (Q1449). Selecting and combining project knowledge with tools
   remains under `goal@discover-and-use-project-knowledge`.
-- `goal@independent-agent-delegation` (Q1452).
+- `former goal independent-agent-delegation` (Q1452).
 
 The question put to the owner about the second goal described it only as
 matching the harnesses' own delegation. It also commits us to a main
@@ -176,8 +203,8 @@ owner heard it only after agreeing.
 another backend for its workers and calls independently installed agents
 unnecessary. Revise both statements.
 
-Remove the goals together with the crates. Removing them alone breaks
-six citations, one of them in an issue that stays open until then.
+Both are gone, with the crates. The review method teaches how to keep
+working while agents run, launch several together and go back to one.
 
 ## A goal for independent review
 
@@ -830,15 +857,14 @@ matter, and follow the subagents. The review of this plan tried it with
 
 ## Record queries through MCP
 
-Removing the operation and journal tools leaves the server empty. The
-owner would welcome query commands there instead. Shell output gets cut,
+The server left with its last tool. The
+owner would welcome query commands through one. Shell output gets cut,
 and an MCP reply may be cut less. That has yet to be measured on either
 harness.
 
 Design this with goal context and the split between listing and showing,
-which `plan@plans@engineering-knowledge` holds open. Proposed: remove the
-server with its last tool unless the first query lands in the same change.
-An empty server is code nothing exercises, and Git keeps it for reuse.
+which `plan@plans@engineering-knowledge` holds open. What the first server
+taught us is in `issue@query@record-queries-through-mcp`.
 
 ## Order of work
 
@@ -870,10 +896,10 @@ trial.
 5. **Switch.** Done and reviewed. Slim the published roles. Add the filter by speaker to the
    transcript tools. Replace every instruction that names managed
    operations or the journal. The [inventory](material/inventory.md) lists them.
-6. **Rehome** the grounding, declarations and surviving issues. Save local
+6. **Rehome.** Done. The grounding, declarations and surviving issues. Save local
    reports worth keeping. Some issues describe native agents and still
    matter. Move the test of partitions out of the worker tests.
-7. **Remove** `klarch operation` with orchestration and the harness crates,
+7. **Remove.** Done, in one commit, since the parts depended on one another. `klarch operation` with orchestration and the harness crates,
    then execution and agents, then the journal, then local-state. The
    operation command calls into the journal, so the journal cannot go
    first. Edit the citations of each part in the commit that removes it.

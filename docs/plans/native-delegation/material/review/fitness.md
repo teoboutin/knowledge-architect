@@ -84,7 +84,7 @@ c. Existing evidence. The principal checkout holds 305 MB in .knowledge-architec
 
 ### 5. D. Continuing with a reviewer after a repair has no answer
 The table at 52-59 presents itself as what "need an answer". 61 lists what leaves unreplaced. Continuation is in
-neither. It is a named part of `goal@independent-agent-delegation` ("continue an exchange without needlessly
+neither. It is a named part of `former goal independent-agent-delegation` ("continue an exchange without needlessly
 repeating the investigation"), of `former design review-scope (orchestration)` (new subject, changed role text) and of
 review.md:291. Six of 76 exchanges used it. Both harnesses can message a finished child, but it holds an old slot
 path at an old commit, and that slot may have been released and reset for someone else.

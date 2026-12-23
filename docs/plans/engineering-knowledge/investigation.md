@@ -1213,12 +1213,11 @@ There is no general expectation to vary every configuration setting.
   can clarify intent but cannot prevent a single large answer being cut.
 - Test delivery of the same readings by direct file access, command
   output and MCP in both harnesses. Compare what reached the reader,
-  including the middle, and the effort to recover omissions. The
-  current stdio server offers journal and operation tools. Record
-  queries would need exposure there. Check which worktree a long-lived
+  including the middle, and the effort to recover omissions. Our server
+  is gone. See `issue@query@record-queries-through-mcp`. Check which worktree a long-lived
   server reads after the agent starts work in a feature checkout.
-- Park reconsideration of orchestration ownership while migrating
-  knowledge. Compare focused native delegation with the actual uses
+- Settled. The owner removed our orchestration and its two goals, as
+  `plan@plans@native-delegation` explains. This entry had parked the
+  question. Compare focused native delegation with the actual uses
   of independent checkouts, resumption and mechanical work between
-  agents. Revisit `goal@independent-agent-delegation` and
-  `goal@compose-agent-and-mechanical-operations` separately.
+  agents.
