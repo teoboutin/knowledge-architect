@@ -424,8 +424,11 @@ too" measured on the owner's machine on 2026-10-31. The inventory is the mainten
 
 ## Report omissions in the selected sessions and leave the saved files unopened `subject:cut-text-reported`
 
-Every verb names cuts by file and line for the sessions selected by handle,
-branch, date and owner text. Include their children when read. Keep these
+`show` names each cut by file and line. `list` and `search` count the cuts
+of the sessions selected by branch, date and owner text and send the reader
+to `show`. They once named each. In a project with 521 sessions, 2609 notices
+came before the first row, and an agent whose harness shortens output saw no
+session at all. `--json` still names each. Include their children when read. Keep these
 notices when the query hides tools, bounds a display or matches only a few
 lines. A notice in an unrelated session led reviewers to investigate the
 wrong file. Attach each notice to its source event. Keep reader failures

@@ -32,7 +32,8 @@ keeping them apart makes that easier to follow. Put the path to the standards in
 and the occasion to start release work in introduction.md.
 
 For shared text use `handbook:` links to handbook pages. Give other
-paths as text relative to the project root.
+paths as text relative to the project root. The generator adjusts only
+`handbook:` links.
 
 Pick a recent change. Read the generated AGENTS.md as someone
 new to this project. Where would they have to guess? Use the questions below to identify gaps. The map gives
@@ -87,7 +88,7 @@ revisit = "A change to controls affects how players master a manoeuvre."
 
 If a newcomer might never suspect that the project keeps this kind
 of knowledge, add the optional discovery table. It puts a row in
-“Where knowledge goes” in AGENTS.md and each role. Give a question
+“Where knowledge goes” in AGENTS.md. Give a question
 a newcomer would recognise and a name for the collection. Omit `revisit` when there
 is no useful occasion to suggest. Write each value on one line without
 vertical bars, backticks or handbook directives.
@@ -192,7 +193,7 @@ argument. The generator quotes it when needed. It uses the project
 base from the manifest or main if the project omits it.
 
 ```markdown
-git diff {{base}}...HEAD
+git log {{base}} --oneline
 ```
 
 Run `{{command}} generate` and inspect the differences. For a partial commit,

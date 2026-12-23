@@ -289,7 +289,7 @@ fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
         })
         .collect();
     sessions.sort_by(|a, b| a.first_timestamp.cmp(&b.first_timestamp));
-    header(&corpus.inventory, &sessions, args.json, &mut None);
+    survey_header(&corpus.inventory, &sessions, args.json);
     for s in &sessions {
         let owner = s.entries.iter().filter(|e| e.label.owner_typed()).count();
         let first = s
@@ -528,7 +528,7 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
         .iter()
         .filter(|s| session_kept(s, &args.branch, &args.branch_worktrees, &args.since))
         .collect();
-    header(&corpus.inventory, &sessions, args.json, &mut None);
+    survey_header(&corpus.inventory, &sessions, args.json);
     let mut hits = 0;
     for s in sessions {
         let mut units: Vec<(String, &Vec<Entry>)> = vec![(s.handle.clone(), &s.entries)];
@@ -642,6 +642,27 @@ fn counts(r: &mut Option<Redaction>, json: bool) {
         } else {
             outln!("{text}");
         }
+    }
+}
+
+/// The header of a verb over many sessions. In text it counts the cuts of the sessions kept, since
+/// naming each would bury the rows, per `design@transcript@cut-text-reported`.
+fn survey_header(inventory: &Inventory, sessions: &[&Session], json: bool) {
+    if json {
+        return header(inventory, sessions, json, &mut None);
+    }
+    header(inventory, &[], json, &mut None);
+    let cut: Vec<usize> = sessions
+        .iter()
+        .map(|s| s.events().map(|e| e.cuts.len()).sum())
+        .filter(|n| *n > 0)
+        .collect();
+    if !cut.is_empty() {
+        outln!(
+            "# cut by the harness, or possibly: {} texts in {} sessions; `show` names each",
+            cut.iter().sum::<usize>(),
+            cut.len()
+        );
     }
 }
 

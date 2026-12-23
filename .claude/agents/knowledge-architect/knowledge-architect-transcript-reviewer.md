@@ -55,7 +55,9 @@ where the account differs and which choice that could change.
 
 Locate discrepancies on both sides. If you have only final replies,
 an explanation missing there may have reached the owner in a progress
-message. Say which part of the account you could check.
+message. Claude Code stores some progress messages in a form that
+`transcript show` leaves out, and the owner sees some of them. Say which
+part of the account you could check.
 
 Distinguish an omission from a later correction or material outside your range. Flag gaps, uncertain attribution,
 overstated certainty and leads presented as decisions. Explain what would

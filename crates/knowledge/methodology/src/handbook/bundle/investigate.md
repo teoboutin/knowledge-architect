@@ -128,11 +128,15 @@ question into the places where people use that knowledge too.
 | How did this situation arise? | Git history, earlier plans and saved discussions | Look for later corrections and check what still holds. |
 
 The conversations behind recent work may still be on this machine.
-Try `{{command}} transcript search 'term'`, then read around a result with
-`{{command}} transcript show SESSION --from-line N`. A harness can delete old
-transcripts, so finding nothing does not show that nobody discussed it.
-Older discussions may be saved in Git history or beside a plan. An
-independent reader leaves these alone unless the assignment includes them.
+
+- `{{command}} transcript search '(?i)term'` finds a word, ignoring case.
+- `{{command}} transcript list --containing 'words the owner typed'` finds a session.
+- `{{command}} transcript show SESSION --from-line N` reads around a result.
+
+A harness can delete old transcripts, so finding nothing does not show that
+nobody discussed it. Older discussions may be saved in Git history or
+beside a plan. If you were asked for an independent reading, leave these
+alone unless the assignment includes them.
 
 %% See `design@methodology@component-cut-grounds`.
 When starting in one component, check the design maps of enclosing
