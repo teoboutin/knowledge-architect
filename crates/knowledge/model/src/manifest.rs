@@ -45,8 +45,7 @@ pub(crate) use toml_key::{keyed_table, toml_key};
 /// The file that both marks a project root and declares its conformance surface.
 pub const MANIFEST_NAME: &str = "knowledge-architect.toml";
 
-/// The documents a component carries beside its registers, relative to its own directory; which
-/// of them a project owes is [`Manifest::required_documents`].
+/// The documents a component owes beside its registers, relative to its own directory.
 ///
 /// Compiled in, unlike every other list a check reads. WHICH components a project has is that
 /// project's own knowledge and is declared in `[project]`; WHAT a component is, is this tool's
@@ -56,10 +55,10 @@ pub const MANIFEST_NAME: &str = "knowledge-architect.toml";
 /// The register homes are not in this list. Each is a register's own storage, in whichever
 /// shape that register accepts, and `tree` asserts them from the register list. So no
 /// document of this list lies under `docs/`, where the component registers keep their homes.
-pub(crate) const COMPONENT_DOCUMENTS: [&str; 2] = ["README.md", "CLAUDE.md"];
+pub const COMPONENT_DOCUMENTS: [&str; 1] = ["README.md"];
 
-/// The document of `COMPONENT_DOCUMENTS` that holds agent instructions, required only while the
-/// project declares the `claude` harness, per `design@check@agents-table`.
+/// The document that held agent instructions in the layout of version 0.12.0. A project taking that
+/// layout apart may delete it at any point, so nothing requires it.
 pub const AGENT_DOCUMENT: &str = "CLAUDE.md";
 
 /// The machine-local instruction file the `claude` harness loads beside the root
@@ -219,7 +218,7 @@ pub(crate) struct Project {
     /// One row per component below the root, in declaration order.
     pub components: Vec<ComponentRow>,
     /// The command this project runs the checker by, printed in messages, in the assembled changelog
-    /// header and in the managed introduction. [`DEFAULT_COMMAND`] when absent.
+    /// header and in the handbook. [`DEFAULT_COMMAND`] when absent.
     #[serde(default)]
     pub command: Option<String>,
     /// The version of the checker the project pins, as written; [`resolve_checker`] reads it
@@ -483,8 +482,6 @@ fn holds_no_manifest(path: &Path, error: &std::io::Error) -> bool {
 /// A project: where its root is, and what it declares.
 #[derive(Debug, Clone)]
 pub struct Manifest {
-    /// Whether this tree uses the shared root entry instead of an installed suite.
-    shared_entry: bool,
     root: PathBuf,
     declared: Declared,
     registers: Registers,
@@ -601,31 +598,16 @@ impl Manifest {
     /// that refuses one. A declaration that deserialises and is then refused is no error: it is
     /// held as a complaint, which [`Manifest::complaints`] returns.
     pub fn parse(root: &Path, text: &str) -> Result<Self, String> {
-        Self::parse_layout(root, text, true, false)
+        Self::parse_records(root, text, false)
     }
 
-    /// Reconstruct an earlier declaration from a committed tree predating
-    /// the managed root introduction. Never infer ownership in a live tree.
-    ///
-    /// # Errors
-    ///
-    /// The same declaration errors as [`Self::parse`].
-    pub fn parse_legacy(root: &Path, text: &str) -> Result<Self, String> {
-        Self::parse_layout(root, text, false, false)
-    }
-
-    /// Reparse a changed declaration for the same tree and instruction layout.
+    /// Reparse a changed declaration for the same tree.
     ///
     /// # Errors
     ///
     /// The same declaration errors as [`Self::parse`].
     pub fn reparse(&self, text: &str) -> Result<Self, String> {
-        Self::parse_layout(&self.root, text, self.shared_entry, false)
-    }
-
-    /// Whether retired instruction references need a migration finding.
-    pub fn shared_entry(&self) -> bool {
-        self.shared_entry
+        Self::parse(&self.root, text)
     }
 
     /// The project explicitly selected the generated handbook layout.
@@ -633,9 +615,10 @@ impl Manifest {
         self.declared.project.handbook.is_some()
     }
 
-    /// Whether this tree declares the historical installed Claude suite.
+    /// Whether this tree has the files version 0.12.0 and earlier installed for Claude: the project
+    /// serves `claude` and has not adopted the handbook.
     pub fn installed_suite(&self) -> bool {
-        !self.shared_entry && self.serves_claude()
+        !self.handbook() && self.serves_claude()
     }
 
     /// Whether this tree explicitly opts into the record migration window.
@@ -649,20 +632,11 @@ impl Manifest {
     /// # Errors
     ///
     /// The same declaration errors as [`Self::parse`].
-    pub fn parse_upgrade_parent(
-        root: &Path,
-        text: &str,
-        shared_entry: bool,
-    ) -> Result<Self, String> {
-        Self::parse_layout(root, text, shared_entry, true)
+    pub fn parse_upgrade_parent(root: &Path, text: &str) -> Result<Self, String> {
+        Self::parse_records(root, text, true)
     }
 
-    fn parse_layout(
-        root: &Path,
-        text: &str,
-        shared_entry: bool,
-        upgrade_parent: bool,
-    ) -> Result<Self, String> {
+    fn parse_records(root: &Path, text: &str, upgrade_parent: bool) -> Result<Self, String> {
         let mut declared: Declared = toml::from_str(text).map_err(|e| e.to_string())?;
         let mut complaints = Vec::new();
         let mut registers = build_registers(
@@ -687,7 +661,6 @@ impl Manifest {
             crate::changelogs::resolve(table, &component_names(&declared), &mut complaints)
         });
         let mut manifest = Self {
-            shared_entry: shared_entry || declared.project.handbook.is_some(),
             root: root.to_path_buf(),
             declared,
             registers,
@@ -799,16 +772,6 @@ impl Manifest {
     /// is declared, per `design@check@agents-table`.
     pub fn serves_claude(&self) -> bool {
         self.harnesses().contains(&"claude")
-    }
-
-    /// The documents every component is required to carry: `COMPONENT_DOCUMENTS`, without
-    /// [`AGENT_DOCUMENT`] when the project serves no harness that reads it.
-    pub fn required_documents(&self) -> Vec<&'static str> {
-        COMPONENT_DOCUMENTS
-            .iter()
-            .copied()
-            .filter(|d| *d != AGENT_DOCUMENT || self.installed_suite())
-            .collect()
     }
 
     /// Whether a project-relative path belongs to the installer's namespace, per

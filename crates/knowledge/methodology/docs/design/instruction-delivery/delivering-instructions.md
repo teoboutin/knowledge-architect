@@ -42,10 +42,9 @@ An edit made directly to a page disappears at the next generation. See
 retirement work together.
 
 Adoption is more delicate because the project may already have written
-its own introduction. Convert a partly managed page by recognising the
-exact block we supplied. Markers alone give no authority to replace what
-lies between them, since someone may have edited it. Preserve the other
-prose, and the whole document if the markers have gone.
+its own introduction. Carry the whole text into the editable sources and
+publish it from there. Refuse text that already uses the handbook's syntax,
+since assembling it would change or drop what the project wrote.
 
 Committing generated pages costs larger differences whenever the map
 or a shared chapter changes. It can also stop a rewrite of history when

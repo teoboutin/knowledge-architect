@@ -54,7 +54,7 @@ an unrelated entry, or stop being recognised and vanish from the check.
 
 Turning the setting off ends the window for that project alone. We
 did so once and opened it again when internal headings became
-a requirement, which is why it is on here today. Removing the support
-from the checker waits at least until Thaum has upgraded too. Old
-commits that opted in will still need examining. See
+a requirement, which is why it is on here today. The owner plans to
+remove the support from the checker after the release of 0.13. How to
+examine old commits that opted in is still open. See
 `issue@model@retiring-legacy-records`.

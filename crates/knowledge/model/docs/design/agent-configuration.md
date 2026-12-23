@@ -38,10 +38,14 @@ ordinary old installation with a retired design layout fails earlier.
 
 | Tree | What a citation headed by one of them does |
 | --- | --- |
-| Any tree with the shared instructions | It is reported. |
-| The same, with `legacy-records` on | `migration` lists it as work to do, provided its form is valid. |
-| An old commit with the Claude files installed | It resolves against that commit's files. |
-| An old commit that declared no agents | It is ordinary text. |
+| One that declares the handbook | It is reported. |
+| Any tree with `legacy-records` on | `migration` lists it as work to do, provided its form is valid. |
+| One with neither, with the Claude files installed | It resolves against that tree's files. |
+| One with neither, whose project serves no Claude | It is ordinary text. |
+
+The last two describe version 0.12.0. They hold for an old commit and for
+a project that has not adopted the handbook yet. That version did not know
+`legacy-records`, so a tree that sets it is being migrated.
 
 The choice of workers has no part in this. A project that launches Claude
 today still has no skills to cite. The migration case is explained in
@@ -70,7 +74,8 @@ the first, and nobody could repair it without rewriting history.
 `design@check@every-commit-judged-by-the-tip-checker`. For a commit that had
 the Claude files installed, give the model that commit's copies and resolve
 citations against them. Do this even if its manifest kept their directory
-out of the walk. The copies define names and raise no findings of their own,
+out of the walk. A working tree that has not adopted the handbook is read the
+same way. The copies define names and raise no findings of their own,
 for the reason given in `design@check@installed-files-outside-the-walk`.
 
 - `relies-on` `design@check@every-commit-judged-by-the-tip-checker`

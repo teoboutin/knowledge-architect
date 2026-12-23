@@ -212,10 +212,10 @@ mod tests {
     #[test]
     fn declaration_outlives_the_first_line_and_missing_files() {
         let text="[project]\nname='sample'\nchecker-version='fixture'\ncomponents=[]\n[walk]\nskip-dirs=[]\nskip-files=[]\n";
-        let previous = Manifest::parse_legacy(Path::new("."), text).unwrap();
+        let previous = Manifest::parse(Path::new("."), text).unwrap();
         let declared = text.replace("[project]", "[project]\nhandbook='v1'");
-        let current = Manifest::parse_legacy(Path::new("."), &declared).unwrap();
-        assert!(current.shared_entry() && !current.installed_suite());
+        let current = Manifest::parse(Path::new("."), &declared).unwrap();
+        assert!(previous.installed_suite() && !current.installed_suite());
         assert_eq!(classify(&previous, Path::new("AGENTS.md")), None);
         assert_eq!(
             classify(&current, Path::new("AGENTS.md")),

@@ -1,6 +1,6 @@
 # knowledge-architect-create
 
-Creates a knowledge-architect project, its manifest, the shared root introduction, and every document and home the check
+Creates a knowledge-architect project, its manifest, the handbook, and every document and home the check
 requires, and adds a Component to one. Every refusal comes before the first write.
 
 A project that uses knowledge-architect names the package `knowledge-architect` alone, whose binary `klarch` offers `setup`, `init` and

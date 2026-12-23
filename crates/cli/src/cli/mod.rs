@@ -108,7 +108,7 @@ pub enum Command {
     /// Judge every commit of a range, its message and its tree, each message against its own
     /// commit's tree.
     Commits(CommitsArgs),
-    /// Preview the managed root introduction and ignore rules.
+    /// Preview the ignore rules and the adoption of the handbook.
     Setup {
         /// Make the proposed changes.
         #[arg(long)]
@@ -818,7 +818,7 @@ mod tests {
 
     fn a_project() -> Manifest {
         let text =
-            "[project]\nname = \"probe\"\nchecker-version = \"fixture\"\ncomponents = []\n\n\
+            "[project]\nhandbook = 'v1'\nname = \"probe\"\nchecker-version = \"fixture\"\ncomponents = []\n\n\
                     [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
         Manifest::parse(Path::new("/nowhere"), text).expect("the manifest parses")
     }

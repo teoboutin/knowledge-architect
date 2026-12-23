@@ -23,5 +23,5 @@ implementation.
 - `design-area@check@paths-and-links` — Paths, homes and links: the anchor a path names, and markdown links
 - `design-area@check@prose` — Which sources describe the checker itself and how a run verifies its version
 - `design-area@check@commit-messages` — Commit messages: a commit message judged as a document, against its commit's tree
-- `design-area@check@agent-configuration` — The agent configuration: the shared introduction, declared command, private files and historical snapshots
+- `design-area@check@agent-configuration` — The agent configuration: the handbook, declared command, private files and historical snapshots
 - `design-area@check@changelogs` — The changelog checks: when the changelog checks run, the bump and `include` checks, and a crate's preamble

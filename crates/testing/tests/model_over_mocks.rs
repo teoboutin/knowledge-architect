@@ -46,7 +46,8 @@ fn the_walk_obeys_the_project_that_declares_it() {
     assert_eq!(
         names,
         vec![
-            "AGENTS.md".to_string(),
+            ".knowledge-architect/handbook-src/introduction.md".to_string(),
+            ".knowledge-architect/handbook-src/project.md".to_string(),
             "README.md".to_string(),
             "code/lib.rs".to_string(),
             "docs/design/README.md".to_string(),

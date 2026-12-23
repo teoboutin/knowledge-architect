@@ -343,6 +343,7 @@ dependencies = [
  "knowledge-architect",
  "knowledge-architect-check",
  "knowledge-architect-gates",
+ "knowledge-architect-methodology",
  "knowledge-architect-model",
  "serde_json",
  "tempfile",

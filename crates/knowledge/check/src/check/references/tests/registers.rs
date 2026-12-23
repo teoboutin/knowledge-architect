@@ -17,7 +17,7 @@ fn register_project_with(legacy: bool, homes: &[&str]) -> (Manifest, Anchors) {
         ""
     };
     let text = format!(
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n{flag}\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n{flag}\n\
              [locations.notes]\npath = \"notes\"\nregisters = [\"issue\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n"
     );

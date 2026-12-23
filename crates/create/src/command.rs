@@ -409,7 +409,7 @@ struct Document {
 ///
 /// The list is not written down here, per `design@create@init-command`: it is the required
 /// documents and the heading register homes the check asks for, from
-/// [`Manifest::required_documents`] and [`Anchors::of`]. So a register declared, or a document a
+/// [`COMPONENT_DOCUMENTS`](crate::model::declared::COMPONENT_DOCUMENTS) and [`Anchors::of`]. So a register declared, or a document a
 /// Component comes to owe, reaches this with no edit.
 ///
 /// **A register of files, directories or plans owes nothing until its first entry.** Its
@@ -432,7 +432,7 @@ fn owed_documents(
     let mut out = Vec::new();
     for anchor in anchors.all().iter().filter(|a| wanted(a)) {
         if anchor.is_component {
-            for name in manifest.required_documents() {
+            for name in crate::model::declared::COMPONENT_DOCUMENTS {
                 let text = format!(
                     "# {}\n\nWhat {} is for, and how to use it: not written yet.\n",
                     anchor.name, anchor.name
@@ -828,8 +828,11 @@ pub fn new_component(
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<ExitCode, String> {
-    if !manifest.shared_entry() {
-        return Err("a historical manifest cannot create a Component".into());
+    if !manifest.handbook() {
+        return Err(format!(
+            "the project has not adopted the handbook. Preview its adoption with `{} setup --handbook` before adding a component",
+            manifest.command()
+        ));
     }
     let model = crate::model::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     crate::model::foundation::complete_working_tree(manifest, &model)?;
@@ -840,9 +843,7 @@ pub fn new_component(
     // it: a manifest loaded from a relative root would otherwise put every DIR outside it.
     let rel = component_path(&lexical(&cwd.join(root)), &lexical(&cwd.join(dir)))?;
     check_description(&rel, description)?;
-    if manifest.handbook() {
-        refuse_handbook_directory(&rel)?;
-    }
+    refuse_handbook_directory(&rel)?;
 
     let path = root.join(MANIFEST_NAME);
     refuse_unwritable(root, &path)?;
@@ -1202,18 +1203,19 @@ fn lexical(path: &Path) -> PathBuf {
 mod tests {
     use super::*;
 
-    /// Legacy declarations cannot authorize scaffolding. Mutation bypasses
+    /// A project from before the handbook cannot receive a component. Its
+    /// component would lack what version 0.12.0 asked of one. Mutation bypasses
     /// the guard and reaches filesystem discovery instead of this refusal.
     #[test]
-    fn legacy_manifest_is_read_only() {
+    fn a_component_waits_for_the_handbook() {
         let root = tempfile::TempDir::with_prefix("klarch-old-manifest-").unwrap();
-        let m = Manifest::parse_legacy(
+        let m = Manifest::parse(
             root.path(),
             &manifest_text("example", None, &[]).replace("handbook = \"v1\"\n", ""),
         )
         .unwrap();
         let error = new_component(&m, Path::new("service"), "A service", &[], &mut []).unwrap_err();
-        assert!(error.contains("historical manifest"), "{error}");
+        assert!(error.contains("setup --handbook"), "{error}");
         assert_eq!(root.path().read_dir().unwrap().count(), 0);
     }
 

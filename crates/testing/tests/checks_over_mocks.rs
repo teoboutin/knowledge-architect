@@ -10,6 +10,9 @@
 //! test about a generated file that is absent, current or edited makes that state in a copy of
 //! the mock, a git repository of its own, and runs over it.
 
+mod mocks;
+
+use mocks::{copy_tree, source};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -19,12 +22,6 @@ use knowledge_architect_check::commands::Gathered;
 use knowledge_architect_check::{Finding, Manifest, Model, RenderContext};
 use knowledge_architect_model as km;
 use knowledge_architect_testing::{foundation, run_with, CHECKS};
-
-fn source(name: &str) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/projects")
-        .join(name)
-}
 
 fn git(dir: &Path, args: &[&str]) {
     // The variables that would point it elsewhere are removed: a suite run from a commit hook inherits them.
@@ -41,19 +38,6 @@ fn git(dir: &Path, args: &[&str]) {
         "git {args:?}: {}",
         String::from_utf8_lossy(&out.stderr)
     );
-}
-
-fn copy_tree(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).expect("the copy's directory");
-    for entry in std::fs::read_dir(from).expect("a readable mock") {
-        let entry = entry.expect("a directory entry");
-        let target = to.join(entry.file_name());
-        if entry.file_type().expect("a file type").is_dir() {
-            copy_tree(&entry.path(), &target);
-        } else {
-            std::fs::copy(entry.path(), &target).expect("a copied file");
-        }
-    }
 }
 
 /// A copy of a mock whose generated files `state` writes before git lists them, with its manifest.
@@ -88,9 +72,10 @@ fn findings(manifest: &Manifest) -> Vec<Finding> {
 #[test]
 fn the_conformant_mocks_report_nothing_over_every_built_in_check() {
     for name in ["minimal", "dirhome", "core"] {
-        // In place, so a committed generated file that has gone stale fails here, and so does a
-        // former register index the migration window stops tolerating.
-        let manifest = Manifest::load(&source(name)).expect("the mock's manifest");
+        // The copy publishes the handbook alone, so any other committed generated file that has
+        // gone stale fails here, and so does a former register index the migration window stops
+        // tolerating.
+        let (_scratch, manifest) = copy(name, name, |_| {});
         let model = Model::build(&manifest, &[]).expect("a model");
         let gathered = Gathered::over(&manifest, &model).expect("what a run reads");
         let inputs = gathered.inputs();
@@ -467,7 +452,7 @@ mod planted {
     /// finding sits in is checked: `every_check_has_a_row_and_the_run_is_their_sum` asserts that
     /// each finding of a row is of that row's family, that the run raises each finding of the
     /// table once and nothing else, and that each check `CHECKS` reads has a row but `agents`.
-    /// A defective root introduction is exercised independently over a copy.
+    /// The findings of `agents` are exercised over copies of their own.
     ///
     /// The definition-site findings are not here: whether a home EXISTS is phase 2, and a slug
     /// or an entry id where none may sit is phase 3, and both are `unsound`'s.
@@ -1034,7 +1019,7 @@ mod planted {
         // Read off `CHECKS` rather than off the table, so a check added to the library with no
         // planted defect fails here instead of being absent from both.
         for name in CHECKS {
-            // Root introduction defects are tested in a separate copy.
+            // Its findings are tested in separate copies.
             if name == "agents" {
                 continue;
             }

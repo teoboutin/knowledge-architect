@@ -445,7 +445,7 @@ mod tests {
         crate::manifest::Manifest::parse(
             Path::new("/nowhere"),
             &format!(
-                "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+                "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
                  components = []\n\n[walk]\nskip-dirs = []\nskip-files = []\n\n\
                  [walk.citation-free]\n{table}\n"
             ),

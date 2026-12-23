@@ -13,6 +13,7 @@ fn inspect(kind: &str, files: &[(&str, &str)], legacy: bool) -> SubjectInspectio
         &format!(
             r#"
 [project]
+handbook = 'v1'
 name = "project"
 checker-version = "fixture"
 legacy-records = {legacy}

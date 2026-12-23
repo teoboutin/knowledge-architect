@@ -680,7 +680,7 @@ mod tests {
     fn a_plan_s_material_is_every_file_under_its_material_directory_alone() {
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
-            "[project]\nchecker-version = \"fixture\"\nname = \"tiny\"\ncomponents = []\n\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"tiny\"\ncomponents = []\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n\n[agents]\nharness = []\n",
         )
         .expect("declared");

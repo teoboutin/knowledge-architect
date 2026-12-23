@@ -2,10 +2,10 @@
 
 How create is built, and why.
 
-## `init` writes the project and a shared root introduction `subject:init-command`
+## `init` writes the project and its handbook `subject:init-command`
 
 Pin the creating binary's version in the manifest. Use its declared
-command in a single AGENTS.md introduction per
+command in a generated AGENTS.md per
 `design@methodology@root-introduction`. Every Component gets its README
 and required heading homes, plus a grounding map. File and custom subject registers need no placeholders. A scoped instruction file would give a second home to
 contracts already kept with the API or design. Keep the root entry
@@ -22,8 +22,8 @@ After writing the documents, run the same generation and checks as
 `check --fix`. Outside Git with `--vcs none`, stop before regeneration because both generation and checking need the Git listing per
 `design@git@failed-git-is-an-error`.
 
-Write exact anchored rules for .knowledge-architect/local.md, state and
-worktrees in the project root even if inherited rules already cover them.
+Write exact anchored rules for .knowledge-architect/local.md and
+worktrees/ in the project root even if inherited rules already cover them.
 This keeps the project portable. Where Git is available, check coverage
 as well. With the Rust scaffold cover `/target` too. A nested project writes
 inside its own root. Shared storage also needs protection at the root of
@@ -93,7 +93,7 @@ check reports, so the messages and the root introduction name a command that pro
 ## Project names no longer reserve an installation prefix `subject:init-refuses-the-installer-s-prefix`
 
 The former restriction protected local skills from a prefix-based
-installer. The shared entry creates no such namespace. Accept project
+installer. The handbook creates no such namespace. Accept project
 names beginning with `knowledge-architect-` subject to the same spelling
 and collision rules as other anchors.
 
@@ -101,7 +101,7 @@ and collision rules as other anchors.
 
 `init` reads no input. It refuses, exit 2, having written nothing, on anything at the manifest's
 path, a name the manifest's parse complains of, a destination that is not a regular file or lies
-under one, an ambiguous managed introduction, two destinations that overlap, a PATH that lies under a file, is a dangling symlink or lies in a `.git`
+under one, an AGENTS.md that holds the handbook's own syntax, two destinations that overlap, a PATH that lies under a file, is a dangling symlink or lies in a `.git`
 directory, a PATH or a Component git ignores, whose files the check would read as missing with no
 repair but the rule, and the refusals of git, of the project's name and of the Rust scaffold; once every
 file is written it prints the absolute root and one line per file. Keep authored documents and refuse ambiguous ownership before writing per
@@ -335,7 +335,7 @@ would delete it.
 Refuse indexed private destinations, nested Git repositories along the
 paths being changed, redirected paths and nested ignore negations before
 writing. Follow
-`design@methodology@root-introduction` for the shared entry.
+`design@methodology@root-introduction` for the entry page.
 
 ### Preview, then apply
 

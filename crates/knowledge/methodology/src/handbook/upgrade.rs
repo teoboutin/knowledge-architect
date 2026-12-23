@@ -1,33 +1,12 @@
 //! Propose the sources of a project's first edition from its AGENTS.md.
 use super::Sources;
-use crate::{introduction, Introduction};
 
 /// Propose the editable files for a project's first edition. The caller must
 /// assemble them against the actual bundle before publishing any change.
 ///
 /// # Errors
-/// The previous entry cannot be carried across unambiguously.
-pub fn upgrade(command: &str, existing: &str) -> Result<Sources, String> {
-    let old = include_str!("previous.txt").replace("{command}", command);
-    let mut prose = existing;
-    for block in [
-        &old,
-        &include_str!("../introduction.txt").replace("{command}", command),
-    ] {
-        if let Some(rest) = existing
-            .strip_prefix(block)
-            .or_else(|| existing.strip_prefix(&block.replace('\n', "\r\n")))
-        {
-            prose = rest;
-            break;
-        }
-    }
-    // Reject malformed, displaced and duplicate markers in what remains.
-    if introduction(command, prose)? == Introduction::Current {
-        return Err(
-            "inspect AGENTS.md for a duplicate knowledge-architect block before setup".into(),
-        );
-    }
+/// The project's text uses syntax the handbook would interpret.
+pub fn upgrade(prose: &str) -> Result<Sources, String> {
     if prose
         .lines()
         .any(|line| line.trim_start().starts_with("%%"))
@@ -53,16 +32,14 @@ pub fn upgrade(command: &str, existing: &str) -> Result<Sources, String> {
 mod tests {
     use super::*;
     #[test]
-    fn recognize_only_one_known_block_with_the_pinned_command() {
-        let block = include_str!("previous.txt")
-            .replace("{command}", "cargo x klarch")
-            .replace('\n', "\r\n");
-        let text = format!("{block}# Local\r\n");
-        let files = upgrade("cargo x klarch", &text).unwrap();
-        let intro = &files["introduction.md"];
-        assert!(intro.ends_with("# Local\r\n") && !intro.contains("orient"));
-        assert!(upgrade("klarch", &text).is_err());
-        assert!(upgrade("cargo x klarch", &format!("{block}{text}")).is_err());
-        assert!(upgrade("cargo x klarch", &text.replace("orient", "modified")).is_err());
+    fn the_projects_own_text_becomes_the_introduction() {
+        let files = upgrade("# Local\r\n").unwrap();
+        assert!(files["introduction.md"].ends_with("\n# Local\r\n"));
+        for syntax in ["%% a comment", "{{command}}", "[page](handbook:design)"] {
+            assert!(
+                upgrade(&format!("# Local\n{syntax}\n")).is_err(),
+                "{syntax}"
+            );
+        }
     }
 }

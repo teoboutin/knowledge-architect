@@ -67,9 +67,9 @@ which phases were not judged, and exits 1. Phase 4 is every check, over the comp
 `check`'s `agents`, `generated`, `registers`, `lists`, `references` and, where the manifest
 declares `[changelog]`, `changelog`, each a module under
 `path@check@src/check/`, then each registered extension's, per
-`design@check@an-extension-plugs-in-through-phased-hooks`. `agents` checks the managed introduction in
-AGENTS.md, project additions, private paths and their ignore rules. Historical commits
-before adoption use their own installed definitions for resolution. `references` judges
+`design@check@an-extension-plugs-in-through-phased-hooks`. `agents` checks that the project
+has adopted the handbook, private paths and their ignore rules. A tree from
+before the adoption resolves citations with its own installed definitions. `references` judges
 every `` `<kind>@<anchor>@<id>` `` reference against the entity table — a register kind against the
 entries its home defines, the `path` kind against the tree, the `planned` kind against its absence
 from the tree, the `register` kind against the anchors that carry the register — and reports the unanchored path shape

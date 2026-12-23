@@ -5,6 +5,9 @@
 //! each cause and its texts; this one holds the cause each finding of a run carries, and the
 //! answers of the ignore batch the run gathers from git.
 
+mod mocks;
+
+use mocks::copy_tree;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -32,19 +35,6 @@ fn git(dir: &Path, args: &[&str]) {
         "git {args:?}: {}",
         String::from_utf8_lossy(&out.stderr)
     );
-}
-
-fn copy_tree(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).expect("the copy's directory");
-    for entry in std::fs::read_dir(from).expect("a readable mock") {
-        let entry = entry.expect("a directory entry");
-        let target = to.join(entry.file_name());
-        if entry.file_type().expect("a file type").is_dir() {
-            copy_tree(&entry.path(), &target);
-        } else {
-            std::fs::copy(entry.path(), &target).expect("a copied file");
-        }
-    }
 }
 
 fn write(dir: &Path, rel: &str, text: &str) {

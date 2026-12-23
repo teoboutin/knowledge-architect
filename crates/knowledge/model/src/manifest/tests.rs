@@ -84,7 +84,7 @@ fn declaring_full(
     ext_files: &str,
 ) -> Manifest {
     let text = format!(
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [{components}]\n\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [{components}]\n\n\
          {extra}\
          [walk]\nskip-dirs = {skip_dirs}\nskip-files = {skip_files}\n\
          exclude = {exclude}\n\n\
@@ -99,7 +99,7 @@ fn with_agents(extra: &str) -> Manifest {
         "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n{extra}\n\
          [walk]\nskip-dirs = []\nskip-files = []\n"
     );
-    Manifest::parse_legacy(Path::new("/nowhere"), &text).expect("a declaration")
+    Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
 }
 
 /// The claim: an assembled changelog in the installer's namespace is a complaint where the
@@ -138,7 +138,7 @@ fn branch_shas_are_refused_only_where_the_manifest_turns_it_on() {
         "[commits]\nrefuse-branch-shas = true\n"
     )
     .refuses_branch_shas());
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[commits]\nno-such-key = true\n\n\
+    let text = "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[commits]\nno-such-key = true\n\n\
                 [walk]\nskip-dirs = []\nskip-files = []\n";
     assert!(Manifest::parse(Path::new("/nowhere"), text).is_err());
 }
@@ -168,7 +168,7 @@ fn the_history_table_is_built_in_and_holds_no_key() {
             key: "history".to_string()
         }]
     );
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n\
+    let text = "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n\
                 [history]\nbase = \"main\"\n\n\
                 [walk]\nskip-dirs = []\nskip-files = []\n";
     assert!(Manifest::parse(Path::new("/nowhere"), text).is_err());
@@ -177,7 +177,7 @@ fn the_history_table_is_built_in_and_holds_no_key() {
 /// A manifest whose `[project]` table holds `extra` beside its required keys.
 fn with_project(extra: &str, tables: &str) -> Manifest {
     let text = format!(
-        "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n{extra}\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n{extra}\n\
          {tables}\n[walk]\nskip-dirs = []\nskip-files = []\n"
     );
     Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
@@ -227,22 +227,21 @@ fn the_base_is_a_project_key_and_the_branch_sha_option_needs_it() {
     }
 }
 
-/// The claim: without an `[agents]` table the project serves `claude` and every component
-/// owes a CLAUDE.md; `harness = []` drops that document and nothing else. Mutation: ignoring
-/// the harness in `required_documents` fails the empty case.
+/// The claim: without an `[agents]` table the project serves `claude`, whose installed files are
+/// then ours; `harness = []` drops both. Mutation: ignoring the harness in `installed_suite` fails
+/// the empty case.
 #[test]
-fn the_agent_document_is_required_only_under_the_claude_harness() {
+fn an_installation_is_read_only_under_the_claude_harness() {
     let default = with_agents("");
     assert!(default.serves_claude());
-    assert!(default.required_documents().contains(&AGENT_DOCUMENT));
+    assert!(default.owned(Path::new(".claude/agents/knowledge-architect-a.md")));
     let none = with_agents("[agents]\nharness = []\n");
     assert!(!none.serves_claude());
-    assert_eq!(none.required_documents(), vec!["README.md"]);
     assert!(!none.owned(Path::new(".claude/agents/knowledge-architect-a.md")));
 }
 
 /// A worker is enabled by membership. Only Claude is implicit, and only
-/// its selection carries the legacy documents and installed namespace.
+/// its selection carries the installed namespace.
 /// Mutation probe makes an absent table enable Codex.
 #[test]
 fn worker_selection_is_independent_of_claude_files() {
@@ -259,11 +258,6 @@ fn worker_selection_is_independent_of_claude_files() {
         assert_eq!(
             (m.serves_claude(), m.harnesses().contains(&"codex")),
             (claude, codex),
-            "{list}"
-        );
-        assert_eq!(
-            m.required_documents().contains(&AGENT_DOCUMENT),
-            claude,
             "{list}"
         );
         assert_eq!(
@@ -337,7 +331,7 @@ fn the_owned_namespace_is_named_by_its_prefix() {
 fn an_unprintable_command_is_refused() {
     for bad in ["\"\"", "\"a\\nb\"", "\"a`b\""] {
         let text = format!(
-            "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\ncommand = {bad}\n\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\ncommand = {bad}\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n"
         );
         let m = Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration");
@@ -356,7 +350,7 @@ fn an_unprintable_command_is_refused() {
 #[test]
 fn the_command_is_declared_or_the_binary_name() {
     assert_eq!(with_agents("").command(), "klarch");
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\ncommand = \"cargo klarch\"\n\n\
+    let text = "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\ncommand = \"cargo klarch\"\n\n\
                 [walk]\nskip-dirs = []\nskip-files = []\n";
     let m = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
     assert_eq!(m.command(), "cargo klarch");
@@ -365,7 +359,7 @@ fn the_command_is_declared_or_the_binary_name() {
 /// A manifest whose `[project]` holds the given `checker-version` line, or none.
 fn with_pin(line: &str) -> Result<Manifest, String> {
     let text = format!(
-        "[project]\n{line}\nname = \"p\"\ncomponents = []\n\n\
+        "[project]\nhandbook = 'v1'\n{line}\nname = \"p\"\ncomponents = []\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n"
     );
     Manifest::parse(Path::new("/nowhere"), &text)
@@ -448,7 +442,7 @@ fn this_repository_declares_a_readable_manifest() {
 /// A register declaration, folded into the built-in registers.
 fn with_registers(body: &str) -> Manifest {
     let text = format!(
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          {body}\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          "

@@ -903,7 +903,7 @@ mod tests {
              [walk]\nskip-dirs = []\nskip-files = []\n\n\
              "
         );
-        Manifest::parse_legacy(Path::new("/nowhere"), &text).expect("a declaration")
+        Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
     }
 
     fn rows(docs: Vec<(&str, &str)>, kind: &str) -> Vec<Record> {
@@ -939,7 +939,7 @@ mod tests {
         let tree: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
-            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n",
         )
         .expect("a declaration");

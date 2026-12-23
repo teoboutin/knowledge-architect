@@ -2,6 +2,9 @@
 //! changes trees. A file of its own, since `cli::run` reads the history of the repository the
 //! working directory is in, and the test sets the working directory of its process.
 
+mod mocks;
+
+use mocks::copy_tree;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -37,20 +40,6 @@ impl Extension for NeverPrepares {
         _: Purpose,
     ) -> Result<Box<dyn Prepared>, String> {
         Err("the extension's own reason".into())
-    }
-}
-
-/// Copy `from` into `to`, recursively.
-fn copy_tree(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).expect("the destination");
-    for entry in std::fs::read_dir(from).expect("a readable directory") {
-        let entry = entry.expect("an entry");
-        let target = to.join(entry.file_name());
-        if entry.path().is_dir() {
-            copy_tree(&entry.path(), &target);
-        } else {
-            std::fs::copy(entry.path(), &target).expect("a copy");
-        }
     }
 }
 

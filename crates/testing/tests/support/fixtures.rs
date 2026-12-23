@@ -174,7 +174,7 @@ pub fn tiny_project(history: &History, unloadable: bool) {
     history.write(
         "knowledge-architect.toml",
         &format!(
-            "[project]\nlegacy-records = true\nname = \"tiny\"\ncomponents = []\n{unknown}\n\
+            "[project]\nhandbook = \"v1\"\nlegacy-records = true\nname = \"tiny\"\ncomponents = []\n{unknown}\n\
              [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n\n\
              [agents]\nharness = []\n"
         ),
@@ -183,7 +183,12 @@ pub fn tiny_project(history: &History, unloadable: bool) {
         "README.md",
         "# tiny\n\nA project a test builds so a commit has a tree with nothing wrong in it.\n",
     );
-    history.write("AGENTS.md", include_str!("../projects/core/AGENTS.md"));
+    // The sources of the handbook. `commit` generates its pages.
+    for name in ["methodology.toml", "introduction.md", "project.md"] {
+        let rel = format!("{}/{name}", knowledge_architect_model::handbook::SOURCE);
+        let text = std::fs::read_to_string(super::source("core").join(&rel));
+        history.write(&rel, &text.expect("a source of core's handbook"));
+    }
     history.write(
         "docs/design/README.md",
         "# tiny — design\n\n- `design-area@tiny@recorded` — the one decision\n",
@@ -331,18 +336,12 @@ pub const FIX_INTRODUCTION: &str = ".knowledge-architect/handbook-src/introducti
 /// The generated root entry, a second generated file whose source is independent of the page's.
 pub const FIX_ENTRY: &str = "AGENTS.md";
 
-/// A copy of `minimal` that declares a handbook with one project method, its generated files
+/// A copy of `minimal` whose handbook has one project method, its generated files
 /// written by `generate` and staged, so the tree passes. Register indexes are no longer
 /// generated, so the handbook supplies several generated files whose sources can be edited
 /// apart: `FIX_SOURCE` for `FIX_PAGE` and `FIX_INTRODUCTION` for `FIX_ENTRY`.
 pub fn handbook_project(tag: &str) -> Sandbox {
     let sandbox = Sandbox::new(tag, "minimal");
-    let manifest =
-        std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
-    sandbox.write(
-        "knowledge-architect.toml",
-        &manifest.replacen("[project]\n", "[project]\nhandbook = \"v1\"\n", 1),
-    );
     sandbox.write(".knowledge-architect/handbook-src/project.md", "");
     sandbox.write(FIX_INTRODUCTION, "Inspect the apparatus.\n");
     sandbox.write(FIX_SOURCE, "# Measure\n");
@@ -372,20 +371,28 @@ pub const UNRESOLVED_NOTE: &str = "A reference to `issue@minimal@no-such-entry`.
 
 /// A historical Claude installation. Freeze only the definitions these histories cite.
 /// In particular the review heading must be present even if today's guidance shares
-/// no wording or headings with the historical one.
+/// no wording or headings with the historical one. It declares no `legacy-records`,
+/// which would make the installed names pointers to migrate instead of definitions.
 pub fn tiny_project_serving_claude(history: &History) {
     tiny_project(history, false);
     // Generate the unchanged indexes before adding legacy-only section definitions.
     let (out, err, code) = history.run(&["generate"]);
     assert_eq!(code, 0, "{out}{err}");
     history.remove("AGENTS.md");
+    // Tripwires and issues in the old shape pass only while `legacy-records` is on.
+    history.remove("docs/tripwires.md");
+    history.write(
+        "docs/open-issues/a-closable-issue.md",
+        "---\nkind: observation\n---\n# A closable issue\n\nAn entry a commit can delete.\n",
+    );
+    std::fs::remove_dir_all(history.dir.join(".knowledge-architect")).expect("no handbook yet");
     history.write(
         ".gitignore",
         "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",
     );
     history.write(
         "knowledge-architect.toml",
-        "[project]\nlegacy-records = true\nname = \"tiny\"\ncomponents = []\n\n\
+        "[project]\nname = \"tiny\"\ncomponents = []\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n\n\
          [agents]\nharness = [\"claude\"]\n",
     );
@@ -474,7 +481,7 @@ const GAME_LOCATION: &str = "[locations.gdd]\ndescription = \"Test gdd records\"
 /// per `design@model@home-at-the-carrier-path`: the layout a game project keeps its game design
 /// in, one area per directory.
 pub const GAME_MANIFEST: &str =
-    "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
+    "[project]\nhandbook = \"v1\"\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
     components = []\n\n\
     [locations.gdd]\ndescription = \"Test gdd records\"\n\
     path = \"game-design\"\nregisters = [\"game-design\"]\n\n\

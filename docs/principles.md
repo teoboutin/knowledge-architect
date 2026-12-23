@@ -23,6 +23,14 @@ interactions can make failures harder to anticipate and diagnose. When
 ordinary reads must distinguish successive formats, even projects that
 have upgraded can pay in performance and reliability.
 
+A fallback can also hide that nobody moved. Our mock projects kept a block
+in AGENTS.md that no release ever had, because the checker still accepted it.
+Their tests passed on a layout that new projects do not get. When you keep
+support for an old form, move the ordinary test projects to the new one first
+and test the old one apart. See
+`issue@testing@mocks-stay-on-the-old-record-format` for where we still fall
+short.
+
 #### What do adopters depend on?
 
 Compare the proposal with the last release and any earlier versions
@@ -140,7 +148,7 @@ correctly resolved citation can still disappear from a reverse lookup.
 - A fresh clone should pass before anyone edits it `design@check@generated-text-compared-without-line-endings`
 - Is this name already taken? `design@query@id-lookup-command`
 - Where does each component keep its records? `design@query@anchors-listing-command`
-- `init` writes the project and a shared root introduction `design@create@init-command`
+- `init` writes the project and its handbook `design@create@init-command`
 
 ### Protect project work when a tool changes state `principle@protect-project-work`
 

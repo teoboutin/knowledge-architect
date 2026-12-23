@@ -888,7 +888,7 @@ mod tests {
     /// A manifest rooted at `root` whose key holds `value`.
     fn pinned_at(root: &Path, value: &str) -> Manifest {
         let text = format!(
-            "[project]\nchecker-version = \"{value}\"\nname = \"p\"\ncomponents = []\n\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"{value}\"\nname = \"p\"\ncomponents = []\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n"
         );
         Manifest::parse(root, &text).expect("a declaration")
@@ -1036,7 +1036,7 @@ mod tests {
         // of what the command prints removed from it.
         let declared = Manifest::parse(
             &tree,
-            "[project]\nchecker-version = \"0.1.9\"\nname = \"p\"\ncomponents = []\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"0.1.9\"\nname = \"p\"\ncomponents = []\n\
              command = \"cargo klarch\"\n\n[walk]\nskip-dirs = []\nskip-files = []\n",
         )
         .expect("a declaration");
@@ -1098,7 +1098,7 @@ mod tests {
         );
 
         // A key in none of the three forms, or none at all, refuses with its complaint's text.
-        let bad = "[project]\nchecker-version = \"latest\"\nname = \"p\"\ncomponents = []\n\n\
+        let bad = "[project]\nhandbook = 'v1'\nchecker-version = \"latest\"\nname = \"p\"\ncomponents = []\n\n\
                    [walk]\nskip-dirs = []\nskip-files = []\n";
         let malformed = Manifest::parse(&tree, bad).expect("a declaration");
         assert!(err(refuse_another_version_built_at(
@@ -1110,7 +1110,7 @@ mod tests {
         ))
         .starts_with("[project] checker-version \"latest\" is not a version"));
         let text =
-            "[project]\nname = \"p\"\ncomponents = []\n\n[walk]\nskip-dirs = []\nskip-files = []\n";
+            "[project]\nhandbook = 'v1'\nname = \"p\"\ncomponents = []\n\n[walk]\nskip-dirs = []\nskip-files = []\n";
         let absent = Manifest::parse(&tree, text).expect("a declaration");
         assert!(err(refuse_another_version_built_at(
             &absent,

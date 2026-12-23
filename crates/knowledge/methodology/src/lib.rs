@@ -21,6 +21,3 @@ pub mod handbook;
 
 #[cfg(test)]
 mod tests;
-
-mod introduction;
-pub use introduction::{introduction, Introduction};

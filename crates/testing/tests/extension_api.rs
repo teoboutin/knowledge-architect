@@ -6,8 +6,11 @@
 //! extension prepared. An integration test is compiled as a separate crate, so a public item
 //! this file needs that the facade leaves private is a compile error here.
 
+mod mocks;
+
 mod links;
 
+use mocks::copy_tree;
 use std::path::{Path, PathBuf};
 
 use knowledge_architect::document::Observation;
@@ -105,8 +108,12 @@ impl Prepared for Prepared1 {
 
 #[test]
 fn an_extension_written_against_the_public_api_runs_over_a_mock_project() {
-    let root = mocks().join("dirhome");
-    let mut manifest = Manifest::load(&root).expect("the mock project's manifest");
+    let scratch = tempfile::TempDir::with_prefix("klarch-first-heading-").expect("a scratch");
+    let root = scratch.path();
+    copy_tree(&mocks().join("dirhome"), root);
+    git(root, &["init", "-q"]);
+    git(root, &["add", "-A"]);
+    let mut manifest = Manifest::load(root).expect("the mock project's manifest");
     let mut extensions: Vec<Box<dyn Extension>> = vec![Box::new(FirstHeading)];
     configure(&mut manifest, &mut extensions);
     assert!(
@@ -274,20 +281,6 @@ impl Extension for ListingThenFails {
             }
         }
         Ok(Box::new(ListingPrepared))
-    }
-}
-
-/// Copy `from` into `to`, recursively.
-fn copy_tree(from: &std::path::Path, to: &std::path::Path) {
-    std::fs::create_dir_all(to).expect("the destination");
-    for entry in std::fs::read_dir(from).expect("a readable directory") {
-        let entry = entry.expect("an entry");
-        let target = to.join(entry.file_name());
-        if entry.path().is_dir() {
-            copy_tree(&entry.path(), &target);
-        } else {
-            std::fs::copy(entry.path(), &target).expect("a copy");
-        }
     }
 }
 

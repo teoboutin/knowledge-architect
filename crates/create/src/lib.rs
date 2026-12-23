@@ -6,7 +6,7 @@
 //! re-exports, may change in any release, with no entry in its changelog, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! [`init`] writes a project's manifest, root introduction, ignore rules and
+//! [`init`] writes a project's manifest, handbook, ignore rules and
 //! required document homes. Inside a Git worktree it finishes with the fixing
 //! check. Outside one it reports the next steps without running the walk.
 //! Call it before locating a project. [`new_component`] adds a Component to a located project. Every

@@ -222,7 +222,7 @@ mod tests {
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
             &format!(
-                "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = [\"a\", \"b\"]\n\n\
+                "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = [\"a\", \"b\"]\n\n\
                  [walk]\nskip-dirs = []\nskip-files = [{skips}]\n\n[changelog]\ncategories = [\"M\"]\n{table}"
             ),
         )
@@ -412,7 +412,7 @@ mod tests {
         };
         let manifest_table = Manifest::parse(
             Path::new("/nowhere"),
-            "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = [\"a\", \"b\"]\n\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = [\"a\", \"b\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n[changelog]\ncategories = [\"M\"]\n",
         )
         .expect("a declaration")

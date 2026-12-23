@@ -21,6 +21,8 @@ knowledge-architect-check = { path = "../knowledge/check", version = "=0.12.0" }
 # place in the publish order owes nothing to `cli`, whose own graph holds nothing of this crate.
 knowledge-architect = { path = "../cli" }
 knowledge-architect-model = { path = "../knowledge/model" }
+# The handbook each copy of a mock project publishes, in `tests/mocks/mod.rs`.
+knowledge-architect-methodology = { path = "../knowledge/methodology" }
 # The gates command of the CI workflow a scaffold holds, which `tests/scaffold.rs` parses.
 knowledge-architect-gates = { path = "../gates" }
 clap = { version = "4", features = ["derive"] }

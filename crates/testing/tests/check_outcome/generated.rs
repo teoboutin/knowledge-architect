@@ -266,10 +266,6 @@ fn a_symlink_at_a_generated_path_names_the_declared_command() {
             "name = \"core-mock\"\ncommand = \"probe klarch\"\n",
         ),
     );
-    sandbox.write(
-        "AGENTS.md",
-        &include_str!("../projects/core/AGENTS.md").replace("klarch", "probe klarch"),
-    );
     commit_all(&sandbox, "the base");
     let assembled = sandbox.path(ASSEMBLED);
     std::fs::remove_file(&assembled).expect("the assembled file removed");
@@ -378,6 +374,8 @@ fn the_stale_file_action_names_the_declared_command() {
             "name = \"minimal\"\ncommand = \"probe klarch\"\n",
         ),
     );
+    // After the manifest, whose write publishes the page again.
+    sandbox.write(FIX_SOURCE, "# A method retitled once more\n");
     sandbox.stage();
     let (found, context) = findings(&sandbox.dir, CheckMode::Working);
     assert_eq!(context.command, "probe klarch");
@@ -433,8 +431,6 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
     let sandbox = stale_page("fix-symlink");
     let outside = sandbox.outside("outside.md");
     std::fs::write(&outside, "outside the project\n").expect("a file outside the project");
-    std::fs::remove_file(sandbox.path(FIX_PAGE)).expect("the page is removed");
-    link_file(&outside, sandbox.path(FIX_PAGE));
     let manifest =
         std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
     sandbox.write(
@@ -444,6 +440,9 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
             &format!("skip-files = [\"notes/generated.md\", \"{FIX_PAGE}\"]"),
         ),
     );
+    // After the manifest, whose write publishes the page again.
+    std::fs::remove_file(sandbox.path(FIX_PAGE)).expect("the page is removed");
+    link_file(&outside, sandbox.path(FIX_PAGE));
     sandbox.stage();
     let outcome = runner::check(&sandbox.dir, CheckMode::Fix).expect("the fix runs");
     assert_eq!(outcome.fixed, Vec::new());
@@ -1087,7 +1086,7 @@ fn a_component_carries_the_register_a_project_attaches_to_it() {
 #[test]
 fn a_register_at_its_carrier_s_path_claims_no_file_beside_it() {
     let manifest =
-        "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
+        "[project]\nhandbook = \"v1\"\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
         components = []\n\n\
         [locations.rules]\ndescription = \"Test rules records\"\npath = \"rules\"\nregisters = [\"rule\"]\n\n\
         [locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"note\"]\n\n\

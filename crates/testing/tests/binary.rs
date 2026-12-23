@@ -1623,8 +1623,6 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
     let sandbox = stale_page("fix-symlink");
     let outside = sandbox.outside("outside.md");
     std::fs::write(&outside, "outside the project\n").expect("a file outside the project");
-    std::fs::remove_file(sandbox.path(FIX_PAGE)).expect("the page is removed");
-    link_file(&outside, sandbox.path(FIX_PAGE));
     let manifest =
         std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).expect("the manifest");
     sandbox.write(
@@ -1634,6 +1632,9 @@ fn check_fix_refuses_a_symlinked_destination_and_writes_nothing() {
             &format!("skip-files = [\"notes/generated.md\", \"{FIX_PAGE}\"]"),
         ),
     );
+    // After the manifest, whose write publishes the page again.
+    std::fs::remove_file(sandbox.path(FIX_PAGE)).expect("the page is removed");
+    link_file(&outside, sandbox.path(FIX_PAGE));
     sandbox.stage();
     let (out, err, code) = sandbox.run(&["check", "--fix"]);
     assert_eq!(code, 2, "{out}{err}");

@@ -887,6 +887,57 @@ fn migration_groups_old_instruction_references_by_target() {
     }
 }
 
+/// The claim: a project still on the layout of version 0.12.0 finds the same work once it opens the
+/// migration window, whether or not a definition is still installed. Mutation checked: the window's
+/// policy in `Anchors::of` of `path@model@src/entity.rs` asked of `manifest.handbook()` too; caught.
+#[test]
+fn migration_lists_instruction_references_before_the_handbook_is_adopted() {
+    let project = Sandbox::new("migration-before-adoption", "core");
+    to_the_old_layout(&project);
+    project.write(
+        ".claude/skills/knowledge-architect-plan/SKILL.md",
+        "---\nname: knowledge-architect-plan\ndescription: Plan\n---\n\n# Plan\n",
+    );
+    project.write(
+        "notes.md",
+        "# Notes\n\n`skill@knowledge-architect-plan` and `skill@former-skill`.\n",
+    );
+    project.stage();
+    let out = migration(&project, &[]);
+    for target in ["skill@knowledge-architect-plan", "skill@former-skill"] {
+        assert!(out.contains(target), "{target}\n{out}");
+    }
+}
+
+/// The claim: a project that deletes the old CLAUDE.md before it adopts the handbook is told to
+/// adopt, and never to write that file again. Mutation checked: `CLAUDE.md` added to
+/// `COMPONENT_DOCUMENTS` of `path@model@src/manifest.rs`; caught.
+#[test]
+fn removing_claude_md_first_still_leads_to_the_handbook() {
+    let project = Sandbox::new("claude-md-first", "core");
+    to_the_old_layout(&project);
+    let (out, err, code) = project.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains("setup --handbook"), "{out}");
+    assert!(!out.contains("CLAUDE.md  "), "{out}");
+}
+
+/// Take the handbook away from `project`, which then serves Claude as version 0.12.0 did.
+fn to_the_old_layout(project: &Sandbox) {
+    let manifest = std::fs::read_to_string(project.path("knowledge-architect.toml"))
+        .expect("the manifest")
+        .replace("handbook = \"v1\"\n", "")
+        .replace("harness = []", "harness = [\"claude\"]");
+    std::fs::remove_dir_all(project.path(".knowledge-architect")).expect("the handbook removed");
+    std::fs::remove_file(project.path("AGENTS.md")).expect("the entry removed");
+    project.write("knowledge-architect.toml", &manifest);
+    project.write(
+        ".gitignore",
+        "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",
+    );
+    project.stage();
+}
+
 /// The claim: an issue in the legacy Summary and Details shape is reported, and an issue in the
 /// current shape beside it is not.
 #[test]

@@ -1458,11 +1458,11 @@ fn init_refuses_every_destination_it_cannot_write_safely() {
 
     refused(&["init", "ov", "--component", "README.md", "Service"], "ov");
     refused(&["init", "g1", "--component", ".git/c", "Service"], "g1");
-    scratch.write("ambiguous/AGENTS.md", "<!-- knowledge-architect:end -->");
-    refused(&["init", "ambiguous"], "ambiguous");
+    scratch.write("syntax/AGENTS.md", "%% project notes");
+    refused(&["init", "syntax"], "syntax");
     assert_eq!(
-        std::fs::read_to_string(scratch.path("ambiguous/AGENTS.md")).unwrap(),
-        "<!-- knowledge-architect:end -->"
+        std::fs::read_to_string(scratch.path("syntax/AGENTS.md")).unwrap(),
+        "%% project notes"
     );
     std::fs::create_dir_all(scratch.path("entry-link")).unwrap();
     link_file(

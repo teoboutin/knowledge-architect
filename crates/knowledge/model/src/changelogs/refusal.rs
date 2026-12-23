@@ -216,7 +216,7 @@ mod tests {
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
             &format!(
-                "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = [\"a\", \"b\", \"c\"]\n\n\
+                "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = [\"a\", \"b\", \"c\"]\n\n\
                  [walk]\nskip-dirs = []\nskip-files = [{skip_files}]\n\n[changelog]\ncategories = [\"A\", \"W\"]\n\
                  unclassed = [\"0.1.0\"]\n\n[changelog.category-components]\nW = [{w_row}]\n"
             ),

@@ -19,8 +19,7 @@ fn all_of(dir: &str) -> Vec<String> {
             format!("{dir}/{name}")
         }
     };
-    let mut out: Vec<String> = declaring("")
-        .required_documents()
+    let mut out: Vec<String> = crate::manifest::COMPONENT_DOCUMENTS
         .iter()
         .map(|n| at(n))
         .collect();
@@ -89,7 +88,7 @@ fn declaring_full(
              exclude = {exclude}\n\n\
              [ext]\nfiles = {ext_files}\n"
         );
-    Manifest::parse_legacy(Path::new("/nowhere"), &text).expect("a declaration")
+    Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
 }
 
 /// The claim: the plans anchor's name is reserved, and the two plan registers are the
@@ -545,7 +544,7 @@ fn citation_free_over(
         "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n[walk.citation-free]\n{table}\n"
     );
-    let manifest = Manifest::parse_legacy(Path::new("/nowhere"), &text).expect("a declaration");
+    let manifest = Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration");
     let mut present = all_of("");
     present.extend(
         walked
@@ -889,6 +888,8 @@ fn a_root_claude_md_outside_the_walk_names_the_repair_of_its_cause() {
     let row = "remove the row of [walk] that keeps it out";
     let extension = "change the table of the extension that generates it, so that it \
                          generates another file";
+    let mut present = all_of("");
+    present.push("CLAUDE.md".into());
     let generating = |mut manifest: Manifest| {
         manifest.record_extensions(Vec::new(), Vec::new(), vec![PathBuf::from("CLAUDE.md")]);
         manifest
@@ -918,7 +919,7 @@ fn a_root_claude_md_outside_the_walk_names_the_repair_of_its_cause() {
             by_extension,
         };
         assert_eq!(
-            findings_at(&manifest, &all_of(""), "CLAUDE.md"),
+            findings_at(&manifest, &present, "CLAUDE.md"),
             std::slice::from_ref(&kind)
         );
         // The repair each cause names is the texts' choice, from the two bricks.

@@ -84,7 +84,7 @@ fn a_register_named_register_is_refused_as_a_reserved_kind() {
 
 /// A declaration naming no component, under `[project] legacy-records = true`.
 fn declaring_legacy() -> Manifest {
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+    let text = "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
          legacy-records = true\ncomponents = []\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n";
     Manifest::parse(Path::new("/nowhere"), text).expect("a declaration")
@@ -161,7 +161,7 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
 /// A declaration with one Component, `widget`, and `body` beside it.
 fn with_widget(body: &str) -> Manifest {
     let text = format!(
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"widget\"]\n\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"widget\"]\n\n\
          {body}\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          "
@@ -377,7 +377,7 @@ fn a_heading_register_declares_its_level_and_a_file_register_does_not() {
     }
     // Not an integer: refused when the manifest is read, naming the key.
     let text = format!(
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          {heading}level = \"3\"\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          "
@@ -653,7 +653,7 @@ fn an_opt_in_register_is_carried_by_the_components_it_names() {
         Manifest::parse(
             Path::new("/nowhere"),
             &format!(
-                "[project]\nchecker-version = \"fixture\"\nname = \"game\"\n\
+                "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"game\"\n\
                  components = [\"crates/engine\"]\n\n{registers}\n\
                  [walk]\nskip-dirs = []\nskip-files = []\n"
             ),

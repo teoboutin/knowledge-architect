@@ -39,7 +39,7 @@ fn findings_of(outcome: CheckOutcome) -> Vec<Finding> {
 
 /// The claim: no family of the checker yields `Custom`, the variant an extension raises, in
 /// either of its places, `Finding::Custom` and the `Custom` of `ModelFinding`: over a copy of each
-/// mock project, over a copy whose root introduction differs, and over a
+/// mock project, over a copy that does not ignore its machine notes, and over a
 /// range of `commits` whose message names nothing, every finding's `Finding::custom` is `None`. Each
 /// family is asserted present where a run must carry it, so the claim is not made over empty runs:
 /// `planted` holds a defect of every family of the last phase but `agents`, `unsound` stops at
@@ -57,7 +57,7 @@ fn no_family_of_the_checker_yields_custom() {
     }
 
     let served = support::Sandbox::new("no-custom-served", "minimal");
-    served.write("AGENTS.md", "an edit\n");
+    served.write(".gitignore", "/.knowledge-architect/worktrees/\n");
     served.stage();
     let outcome = runner::check(&served.dir, CheckMode::Working).expect("the served copy runs");
     runs.push(("served".to_string(), findings_of(outcome)));

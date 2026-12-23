@@ -331,7 +331,7 @@ mod tests {
     fn the_inventory_lists_design_subjects_without_an_internal_heading() {
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
-            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\
              legacy-records = true\n\n[walk]\nskip-dirs = []\nskip-files = []\n",
         )
         .expect("a declaration");

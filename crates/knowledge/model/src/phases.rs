@@ -281,21 +281,17 @@ pub fn worktrees_ignored(manifest: &Manifest) -> Result<bool, String> {
 ///
 /// The reason as text, could-not-run, where git refuses the question.
 pub fn local_document_ignored(manifest: &Manifest) -> Result<Option<bool>, String> {
-    if manifest.shared_entry() {
+    if manifest.handbook() {
         let covered = |path| {
             crate::git::gitignore_files_cover(manifest.root(), path).map_err(|e| e.to_string())
         };
         return Ok(Some(
             covered(".knowledge-architect/local.md")?
-                && if manifest.handbook() {
-                    !covered(".knowledge-architect/handbook-src/methodology.toml")?
-                        && !covered(".knowledge-architect/handbook-src/introduction.md")?
-                        && !covered(".knowledge-architect/handbook-src/project.md")?
-                        && !covered(".knowledge-architect/handbook/README.md")?
-                        && !covered("AGENTS.md")?
-                } else {
-                    !covered("AGENTS.md")?
-                },
+                && !covered(".knowledge-architect/handbook-src/methodology.toml")?
+                && !covered(".knowledge-architect/handbook-src/introduction.md")?
+                && !covered(".knowledge-architect/handbook-src/project.md")?
+                && !covered(".knowledge-architect/handbook/README.md")?
+                && !covered("AGENTS.md")?,
         ));
     }
     if !manifest.installed_suite() {
@@ -339,7 +335,7 @@ mod phase_tests {
 
     fn manifest(extra: &str) -> Manifest {
         let text = format!(
-            "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n{extra}\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n{extra}\n\
              [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n\n\
              "
         );
@@ -559,7 +555,7 @@ mod phase_tests {
                 "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n\
                  {agents}\n[walk]\n{rows}\n"
             );
-            Manifest::parse_legacy(std::path::Path::new("/nowhere"), &text).expect("a declaration")
+            Manifest::parse(std::path::Path::new("/nowhere"), &text).expect("a declaration")
         };
         let outside_the_walk = |f: &ModelFinding| {
             matches!(

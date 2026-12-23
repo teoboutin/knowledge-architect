@@ -39,7 +39,7 @@ possible creates no promise that its Rust API will remain available to callers.
 | `knowledge-architect-testing` | Library | Exercise project checks against the same interface used by the checker. |
 | `knowledge-architect-gates` | Library and designated printed forms | `goal@common-verification-gates`. A project can supply its own list without using the default Rust gates or the checker. |
 | `knowledge-architect-mutate` | Library and designated printed forms | `goal@targeted-mutation-testing`. A project chooses the target, build probe and test command. |
-| `knowledge-architect-methodology` | Delivered guidance, managed introduction and project addition format | `goal@usable-development-methods`. Projects supply additions and act on the guidance. |
+| `knowledge-architect-methodology` | Delivered guidance, generated entry page and project addition format | `goal@usable-development-methods`. Projects supply additions and act on the guidance. |
 
 The library at `knowledge_architect::…` is the list of `path@cli@tests/public_paths.rs`, every public
 path a consumer names, whose build fails when a path leaves the facade; this head cites that list

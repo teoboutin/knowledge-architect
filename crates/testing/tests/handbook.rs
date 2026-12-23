@@ -14,13 +14,6 @@ fn declare(repo: &Sandbox, id: &str) {
 
 fn fixture() -> Sandbox {
     let repo = Sandbox::new("edition", "minimal");
-    let file = "knowledge-architect.toml";
-    repo.write(
-        file,
-        &fs::read_to_string(repo.path(file))
-            .unwrap()
-            .replace("[project]", "[project]\nhandbook = \"v1\""),
-    );
     repo.write(".knowledge-architect/handbook-src/project.md", "");
     repo.write(INTRO, "%% local notes\nInspect the apparatus.\n");
     repo.write(

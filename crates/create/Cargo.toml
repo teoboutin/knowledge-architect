@@ -1,7 +1,7 @@
 [package]
 name = "knowledge-architect-create"
 readme = "CRATES-IO.md"
-description = "Creates a knowledge-architect project and adds a Component to one: the manifest, the shared root introduction, and the documents and homes the check requires."
+description = "Creates a knowledge-architect project and adds a Component to one: the manifest, the handbook, and the documents and homes the check requires."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

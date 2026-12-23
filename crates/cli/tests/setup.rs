@@ -74,11 +74,11 @@ fn refuse_before_writing() {
     let dir = project();
     let root = dir.path();
     let outside = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
-    fs::write(root.join("AGENTS.md"), "<!-- knowledge-architect:end -->").unwrap();
+    fs::write(root.join("AGENTS.md"), "%% project notes").unwrap();
     assert!(setup(root, true, 2).contains("AGENTS.md"));
     assert_eq!(
         fs::read_to_string(root.join("AGENTS.md")).unwrap(),
-        "<!-- knowledge-architect:end -->"
+        "%% project notes"
     );
     fs::remove_file(root.join("AGENTS.md")).unwrap();
     links::link_dir(outside.path(), root.join(".knowledge-architect"));
@@ -382,12 +382,6 @@ fn handbook(root: &Path, apply: bool, code: i32) -> String {
 
 const INTRO: &str = ".knowledge-architect/handbook-src/introduction.md";
 
-fn marker_free(text: &str) -> bool {
-    !text
-        .to_ascii_lowercase()
-        .contains("<!-- knowledge-architect:")
-}
-
 /// Preview writes nothing; apply moves project prose byte for byte into the
 /// handbook introduction and the generated entry, and repeats are current.
 #[test]
@@ -422,29 +416,6 @@ fn handbook_adoption() {
         assert_eq!(fs::read_to_string(root.join(INTRO)).unwrap(), intro);
         assert_eq!(fs::read_to_string(root.join("AGENTS.md")).unwrap(), entry);
     }
-}
-
-/// An existing managed entry upgrades without carrying the old block along.
-#[test]
-fn handbook_upgrade() {
-    let dir = project();
-    let root = dir.path();
-    let prose = "# Existing project instructions\n";
-    let prefix = include_str!("../../knowledge/methodology/src/introduction.txt")
-        .replace("{command}", "klarch");
-    fs::write(root.join("AGENTS.md"), format!("{prefix}{prose}")).unwrap();
-    assert!(!marker_free(
-        &fs::read_to_string(root.join("AGENTS.md")).unwrap()
-    ));
-    handbook(root, true, 0);
-    let intro = fs::read_to_string(root.join(INTRO)).unwrap();
-    let entry = fs::read_to_string(root.join("AGENTS.md")).unwrap();
-    assert!(intro.ends_with(prose) && marker_free(&intro), "{intro}");
-    assert!(
-        entry.contains(prose.trim()) && marker_free(&entry),
-        "{entry}"
-    );
-    assert!(handbook(root, true, 0).contains("Already current."));
 }
 
 /// Unowned generated output and ignored sources refuse before any write.

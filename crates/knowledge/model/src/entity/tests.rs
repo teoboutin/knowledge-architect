@@ -37,7 +37,7 @@ fn anchors() -> Anchors {
     let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          ";
-    Anchors::declared(&Manifest::parse_legacy(Path::new("/nowhere"), text).expect("a declaration"))
+    Anchors::declared(&Manifest::parse(Path::new("/nowhere"), text).expect("a declaration"))
 }
 
 /// The project of [`anchors`] under `[project] legacy-records = true`, over a tree holding
@@ -47,7 +47,7 @@ fn legacy_anchors(paths: &[&str]) -> Anchors {
     let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\nlegacy-records = true\ncomponents = [\"parts/a-part\"]\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          ";
-    let manifest = Manifest::parse_legacy(Path::new("/nowhere"), text).expect("a declaration");
+    let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
     let paths: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
     Anchors::of(&manifest, &paths)
 }
@@ -135,7 +135,7 @@ fn plan_table(docs: Vec<(&str, &str)>) -> (Entities, Vec<(String, EntityFinding)
     let text =
         "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n";
-    let manifest = Manifest::parse_legacy(Path::new("/nowhere"), text).expect("a declaration");
+    let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
     let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
     let anchors = Anchors::of(&manifest, &paths);
     let e = table_under(docs, &anchors);
@@ -606,7 +606,7 @@ fn a_declared_register_is_judged_at_the_level_it_declares() {
     // Level five, which no built-in register uses, so the level is read from the
     // declaration and not compiled in, and a heading that deep is seen at all.
     let text =
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [registers.note]\nscope = \"component\"\nshape = \"heading\"\ndir = \"notes\"\n\
          level = 5\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
@@ -651,7 +651,7 @@ fn a_register_declared_at_level_six_sees_its_headings() {
     // The deepest level markdown has: a heading there is observed, so an unslugged one
     // is reported and a slugged one defines.
     let text =
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [registers.note]\nscope = \"component\"\nshape = \"heading\"\ndir = \"notes\"\n\
          level = 6\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
@@ -984,7 +984,7 @@ fn a_declared_register_becomes_a_kind_the_candidate_rule_admits() {
     // Nothing about a kind is compiled in beyond `path`, `planned` and the built-in registers:
     // a project that declares a register makes its name spellable in kind position.
     let text =
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [locations.notes]\npath = \"notes\"\nregisters = [\"reading\", \"tripwire\"]\n\n\
          [registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"readings\"\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
@@ -1027,7 +1027,7 @@ fn a_location_inside_a_component_owns_the_documents_under_it() {
     // The tripwire register exists under `legacy-records` alone, and the location carries it
     // while the tree holds its home.
     let text =
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\nlegacy-records = true\ncomponents = []\n\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\nlegacy-records = true\ncomponents = []\n\n\
          [locations.notes]\npath = \"notes\"\nregisters = [\"tripwire\"]\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          ";
@@ -1190,7 +1190,7 @@ fn the_deepest_anchor_wins_and_a_component_wins_a_tie() {
 #[test]
 fn a_register_whose_name_merely_ends_in_the_path_word_is_not_the_path_kind() {
     let text =
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [registers.subpath]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"subpaths\"\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          ";
@@ -1483,9 +1483,8 @@ fn a_harness_kind_takes_its_arities_and_no_other() {
     let none =
         "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
                 [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
-    let quiet = Anchors::declared(
-        &Manifest::parse_legacy(Path::new("/nowhere"), none).expect("a declaration"),
-    );
+    let quiet =
+        Anchors::declared(&Manifest::parse(Path::new("/nowhere"), none).expect("a declaration"));
     for span in [
         "skill@x",
         "agent@y@part",
@@ -1503,7 +1502,7 @@ fn a_harness_kind_takes_its_arities_and_no_other() {
 #[test]
 fn a_kind_name_is_no_plan_name() {
     let text =
-        "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
                 [locations.notes]\npath = \"notes\"\nregisters = [\"work-item\"]\n\n\
                 [registers.work-item]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"work-items\"\n\n\
                 [walk]\nskip-dirs = []\nskip-files = []\n\n";
@@ -1597,9 +1596,8 @@ fn under_no_harness_a_section_home_is_an_ordinary_document() {
     let none =
         "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
                 [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
-    let quiet = Anchors::declared(
-        &Manifest::parse_legacy(Path::new("/nowhere"), none).expect("a declaration"),
-    );
+    let quiet =
+        Anchors::declared(&Manifest::parse(Path::new("/nowhere"), none).expect("a declaration"));
     let e = table_under(
         vec![
             ("CLAUDE.md", "# P\n\n## Git `##git-workflow`\n"),
@@ -1879,7 +1877,7 @@ fn a_slug_naming_several_entities_names_each_form() {
     assert_eq!(forms(&f), vec!["instructions@git-workflow"], "{f:#?}");
 }
 
-/// Shared entry trees reject retired citations without offering a same-named
+/// A project with a handbook rejects retired citations without offering a same-named
 /// surviving design. Mutation checked by bypassing retired kind recognition
 /// and by enabling the historical namespace for Claude workers.
 #[test]
@@ -1891,13 +1889,12 @@ fn retired_citations() {
         r#"["codex"]"#,
         r#"["claude","codex"]"#,
     ] {
-        let mut text=String::from("[project]\nchecker-version = \"fixture\"\nname = \"example\"\ncomponents = []\n[walk]\nskip-dirs = []\nskip-files = []\n");
+        let mut text=String::from("[project]\nhandbook = \"v1\"\nchecker-version = \"fixture\"\nname = \"example\"\ncomponents = []\n[walk]\nskip-dirs = []\nskip-files = []\n");
         if !agents.is_empty() {
             text.push_str(&format!("[agents]\nharness = {agents}\n"));
         }
         let m = Manifest::parse(Path::new("/nowhere"), &text).unwrap();
         assert!(m.complaints().is_empty());
-        assert_eq!(m.required_documents(), ["README.md"]);
         assert!(!m.owned(Path::new(PRIMER_PATH)));
         let a = Anchors::declared(&m);
         let e = table_under(
