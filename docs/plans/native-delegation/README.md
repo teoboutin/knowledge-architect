@@ -15,20 +15,16 @@ The direction is settled. Five independent readers examined the plan at
 “Keep every reviewer, propose clearer names and say when to use each”.
 They found it unready to implement, and this version answers them. See
 [what the reviews changed](#what-the-reviews-changed). Three of them then
-examined this version. Generating the definitions can start. The questions
-below concern a goal and existing code, and neither blocks it. What remains under
+examined this version. The owner has answered every question and work on
+the definitions has started. What remains under
 [still to design](#still-to-design) is for the implementer, who returns to
 the owner when a choice would change something agreed here.
-
-- Q1468. [The wording of the new goal](#a-goal-for-independent-review).
-- Q1469. How far does the rule on v0.12.0 reach?
-  See [which files belong to us](#which-files-belong-to-us).
 
 | Subject | Status |
 | --- | --- |
 | [What leaves and what stays](#what-leaves-and-what-stays) | Agreed, except where a row says otherwise |
 | [Two goals to remove](#two-goals-to-remove) | Agreed |
-| [A goal for independent review](#a-goal-for-independent-review) | Agreed, wording proposed |
+| [A goal for independent review](#a-goal-for-independent-review) | Agreed and recorded (Q1468) |
 | [How reviewers start](#how-reviewers-start) | Agreed |
 | [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, in directories of their own. Some design questions open. |
 | [The reviewers](#the-reviewers) | All kept, names agreed (Q1467). One mandatory round agreed, text revised. |
@@ -165,8 +161,7 @@ and the discretion it gave agents, was meant to end excessive rounds on
 repairs. What is mandatory is one round. Whether to review a repair is
 fully left to the agent's judgement, helped by the review method.
 
-Proposed wording (Q1468), to stand where `goal@independent-agent-delegation`
-is today, with the identifier independent-review
+The owner approved this wording (Q1468). It is recorded as `goal@independent-review`.
 
 > **Have agents' work examined independently**
 >
@@ -192,8 +187,9 @@ The evidence cuts both ways. In one early slice, all eight defects found
 by another pass came from repairs that nobody had reviewed. In a later
 sample, 99 of 129 follow-up findings concerned text written in the repair
 before. See `design@methodology@review-repair-appended-or-folded`. The
-owner chooses judgement here, knowing that some faults in repairs will
-get through.
+owner attributes many of those faults to the earlier methods, whose
+reviews proposed poor remedies, above all for the design record. They
+expect far fewer today. We have not measured this.
 
 ## How reviewers start
 
@@ -320,8 +316,8 @@ mention them.
 Slim roles depend on AGENTS.md arriving. That can fail.
 
 - Claude Code reads AGENTS.md only when it finds no CLAUDE.md. Our setup
-  turns the old import in a CLAUDE.md into `@AGENTS.md`. A project that
-  writes its own CLAUDE.md without the import is not covered.
+  turns the old import in a CLAUDE.md into `@AGENTS.md`. For any other
+  CLAUDE.md, setup will teach moving its content and removing the file.
 - Codex stops at 32 KiB. Ours measures 24 KB, with the project map and
   the catalogues at the end. A larger project would lose those silently.
 - The text comes from the session's directory. A branch that adds a method
@@ -383,9 +379,17 @@ skills and workflows. It names the spec-first and transcript reviewers,
 which share a name with ours. Claude Code would load one of the two
 without saying which.
 
-`setup --migrate` already recognises and retires those old files, with
-fingerprints of the shipped text and tests of its own. The Setup reference
-mentions other migrations. Q1469 asks whether the rule also covers them.
+The rule also covers what exists (Q1469). Remove `setup --migrate`, which
+recognises and retires old files, with its fingerprints and tests. Do it
+as a separate change. The changelog explains the manual cleanup. Revise
+`design@create@setup-ownership`, whose argument against judging ownership
+by name still holds for our directories.
+
+**Setup teaches conflicts that any project can meet.** The owner's example
+is an existing CLAUDE.md, which can keep AGENTS.md from reaching Claude
+Code. Move its content to AGENTS.md and remove it. We generate AGENTS.md,
+so the content goes into the project's handbook sources. Setup has to say
+which ones.
 
 ### Still to design
 
@@ -718,7 +722,6 @@ AGENTS.md disabled and read only the role. Nothing is removed before then,
 including the goals.
 
 1. **Settle** the agent names, both openings and the reporting text.
-   Add the new goal once the owner has approved its text.
 2. **Generate.** Make one place decide which files are generated. Four
    places in crates/knowledge/check/src/commands/apply.rs repeat that
    test today. Resolve links from the root, then add rendering for each
@@ -730,7 +733,8 @@ including the goals.
    review has to answer. Tell a Codex session to repair a refused launch
    without dropping the role. Say that essential responsibilities are
    mandatory, in AGENTS.md and in each method. Setup teaches what an agent must be able to
-   write and that Codex needs a trusted project. Revise
+   write, that Codex needs a trusted project and what to do with an
+   existing CLAUDE.md. Revise
    `design@methodology@root-introduction` and
    `design@knowledge-architect@supported-clients`.
 4. **Try** both harnesses against the table above.
@@ -745,6 +749,8 @@ including the goals.
    operation command calls into the journal, so the journal cannot go
    first. Edit the citations of each part in the commit that removes it.
    Remove the MCP server with its last tool and the two goals here.
+8. **Retire `setup --migrate`** and write the changelog entry that
+   replaces it. This can happen at any point before the release.
 
 Keep steps 2 to 4 on one branch. Merging the definitions alone would
 offer untried agents to every session. Make no release between steps 2
