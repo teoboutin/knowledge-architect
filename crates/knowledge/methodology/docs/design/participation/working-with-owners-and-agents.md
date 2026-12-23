@@ -133,9 +133,14 @@ running.
 
 A managed worker runs inside a scope we can inspect. A process that
 leaves the scope, a service on another host or an agent started through
-the harness itself can escape that inspection. The operator provides
-the isolation and accounts for those processes. Finding no survivor
-leaves the question open for anything outside the scope.
+the harness itself can escape that inspection. Finding no survivor
+leaves the question open for anything outside the scope. The operator
+provides the isolation.
+
+Agents launched by the harness are now the usual route for reviews. We
+have no scope to inspect for them. The agent stops what it started and the
+main session checks before it releases the slot. The incidents above
+happened with such agents.
 
 - `relies-on` `design@methodology@routine-tool-permissions`
   The operator arranges isolation, so our supervision has to be explicit

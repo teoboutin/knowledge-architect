@@ -555,10 +555,13 @@ help discovery or undermine an independent reading.
 ### Launch an investigator
 
 In Claude Code and Codex, launch the agent `knowledge-architect-investigator`.
-It has its role in context. Give each investigator a scratch directory of
-its own and name it in the assignment, along with the checkout to read.
-Take a slot with `{{command}} worktree take` when it needs a fixed revision
-or a place to build. The slot comes with a scratch directory.
+It has its role in context. Name in the assignment the checkout to read
+and a scratch directory of its own. Take a slot with
+`{{command}} worktree take` when it needs a fixed revision or has to build
+or edit something, and say that the checkout is a pool slot. The slot
+comes with a scratch directory. Without one, create a directory for each
+investigator where the project keeps temporary files. The investigator
+then only reads the checkout.
 
 In Codex an agent receives your whole conversation unless you pass
 `fork_turns: "none"`. An investigation can use what you know. For an
@@ -573,7 +576,8 @@ for what to check first.
 %% See `design@cli@launching-routes-say-so`.
 ### Which resources should a managed search receive?
 
-This route remains for a worker from another harness. On Linux, consult `{{command}} operation start --help`. For example,
+This route remains for a worker from another harness. On Linux,
+consult `{{command}} operation start --help`. For example,
 to preview a search through this session, choose an available
 worker and adapt this assignment.
 

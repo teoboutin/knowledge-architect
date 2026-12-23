@@ -151,9 +151,10 @@ because telling an edit from an ordinary stale page would cost every
 routine regeneration, and we do not know how often work is lost. See
 `issue@check@handbook-edit-before-regeneration`.
 
-### A stray file in the handbook directory is removed
+### A stray file in one of our directories is removed
 
-Everything in the directory belongs to the generator. A note or a data file
+Everything in the handbook directory and in the directories of agent
+definitions belongs to the generator. A note or a data file
 left there is reported as belonging to no page, and `generate` or
 `check --fix` then deletes it. This includes a file Git has never tracked,
 whose contents Git cannot recover. A file Git ignores is not listed and
@@ -179,7 +180,7 @@ assembled changelog, and write nothing if one fails.
 
 An extension or the changelog setting can also name a directory that does not exist.
 That is more likely a misspelling than a request to create one, so it
-is refused. The handbook's directories are the exception. The project has
+is refused. The directories of the handbook and of agent definitions are the exception. The project has
 declared that layout, and a clone that lost them needs them back.
 
 ### Leave a readable entry point if writing stops
@@ -310,7 +311,7 @@ repair joins only when someone decides that it should, after it passes
 | Repair | What makes it acceptable |
 | --- | --- |
 | Write a generated file that is missing or out of date | The contents are exactly what the generator computed for this tree. |
-| Remove a file from the handbook directory that belongs to no page | The manifest gave that directory to the generator, and a complete new edition exists. |
+| Remove a file that belongs to no page from the handbook directory or a directory of agent definitions | The manifest gave those directories to the generator, and a complete new edition exists. |
 
 Both can discard something a person put there, within the limits described in
 `design@check@index-takes-no-dry-run`. Changing a file the project wrote is

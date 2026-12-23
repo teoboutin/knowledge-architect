@@ -47,8 +47,13 @@ a project wrote under a similar name.
 
 Ignoring .claude/ or .codex/ is common. The check reads what Git lists and
 would report the definitions missing, while generation found them current
-on disk. Generation refuses an ignored page and names it. The project then
-decides what to change in its ignore rules.
+on disk. Writing to the index would be worse, since the next check stops at
+a file that is both tracked and ignored. Generation refuses an ignored page
+under both routes and names it. The project then decides what to change in
+its ignore rules.
+
+A project may have an agent of its own with the name of one of ours. We
+report nothing today. See `issue@check@an-agent-can-share-a-name-with-ours`.
 
 ### A missing table means Claude
 
@@ -88,8 +93,9 @@ the question for the integrated tree.
 
 ### Ownership is declared, so losing the files cannot cancel it
 
-The declaration in the manifest gives the generator AGENTS.md and the whole
-handbook directory. If someone deletes AGENTS.md and its source together,
+The declaration in the manifest gives the generator AGENTS.md, the whole
+handbook directory and the two directories of agent definitions described
+in `design@check@agents-table`. If someone deletes AGENTS.md and its source together,
 the project still says it publishes a handbook and the check still fails.
 Recognising adoption from the files would have treated the same
 accident as a project that never adopted one.

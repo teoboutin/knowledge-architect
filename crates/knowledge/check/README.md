@@ -185,8 +185,10 @@ exists yet, checks every destination before its first write instead, and generat
 
 **`check --fix` applies the safe fixes `design@check@fix-scope` admits, then runs the check**, per
 `design@check@check-fix-flag`. A repair can write exact generated output or remove unlisted files
-from the generator-owned handbook directory. Keep notes and other
-working files outside it. Even an untracked file there can disappear.
+from the directories the generator owns: .knowledge-architect/handbook/,
+.claude/agents/knowledge-architect/ and .codex/agents/knowledge-architect/.
+Keep notes, other working files and agents of your own outside them. Even
+an untracked file there can disappear.
 Inspect the report from `check` first. See `design@check@safe-fix-definition`.
 A file differing by line endings alone is current.
 

@@ -267,9 +267,9 @@ Preserve historical work documents through any rewrite.
 
 ## When to seek another perspective
 
-[Independent review](.knowledge-architect/handbook/methods/review.md) is mandatory before
-integration. Consider it earlier too, while a consequential choice
-can still change. This can help during investigation,
+Seek [independent review](.knowledge-architect/handbook/methods/review.md) while a consequential
+choice can still change. Have a plan examined before building on it.
+This can help during investigation,
 design, planning, implementation or recording. Choose the timing to suit
 the work. One reading can cover several choices.
 
@@ -296,9 +296,11 @@ for the case at hand.
 - Verify the result against its intended use. Choose checks that can
   expose the failures that matter here.
 - Before integrating a contribution, have someone independent examine
-  each part of the work and how the parts fit together. Once is enough.
-  Reviews of a plan do not count for the work that carries it out.
-  See [which questions to ask](.knowledge-architect/handbook/methods/review.md#which-questions-does-the-work-raise).
+  each part of the work and how the parts fit together. Once is enough
+  for each part. Reviews of a plan do not count for the work that carries
+  it out. The [review method](.knowledge-architect/handbook/methods/review.md#which-questions-does-the-work-raise)
+  says which questions to ask. A typo or an issue that only records an
+  observation raises none.
 - Report consequential choices, limitations and unresolved concerns
   to the owner.
 

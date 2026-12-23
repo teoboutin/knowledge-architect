@@ -148,8 +148,10 @@ document at the destination of a generated reading copy could hold the
 only account of a project constraint. Refuse an occupied destination
 before writing the manifest so the owner can relocate it and retry.
 
-Never install, rewrite or remove
-harness files during initialization, even outside a Git worktree.
+Never rewrite or remove a harness file the project already has, even
+outside a Git worktree. Initialization creates our agent definitions in
+directories of their own and refuses a directory that already holds
+something, under `design@create@setup-ownership`.
 `init` serves an existing project, which
 `goal@accessible-adoption` admits beside a new one, and the owner reported an existing
 project the owner would migrate; refusing whenever a destination exists would leave every such

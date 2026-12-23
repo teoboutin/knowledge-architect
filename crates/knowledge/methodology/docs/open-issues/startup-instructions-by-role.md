@@ -3,6 +3,12 @@ kind: question
 ---
 # Which startup instructions does each role need?
 
+Agents launched by Claude Code and Codex now receive their role and the
+whole of AGENTS.md. `design@methodology@agent-definitions` accepts that and
+tells them which directions belong to the caller. Whether the cost and the
+extra directions matter in use is still open. Claude Code can leave the
+project instructions out with `omitClaudeMd`, which we have not tried.
+
 Verify by role what reaches workers and the main session after short startup, disabled memory and targeted delivery.
 
 The examples below concern the old installation. References in excerpts are paraphrased.

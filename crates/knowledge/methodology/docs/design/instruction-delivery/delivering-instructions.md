@@ -99,7 +99,7 @@ A main session can launch a general agent and tell it to read a role.
 The agent may print the page with a shell command, receive part of it
 and carry on. Whoever reads the page controls how much arrives, so no
 page size makes delivery certain. The owner wants a guarantee that the
-agent has its brief.
+agent has its brief. That was their most important reason for definitions.
 
 Generate an agent definition for each role in the format of each harness
 the project selects. The harness puts the text in context before the agent
@@ -107,6 +107,10 @@ does anything. A definition also offers one role at a time, which
 discourages asking one reviewer to cover them all. Claude Code and Codex
 have no way to import the published page, so each file holds the text.
 We generate only for these two. Another harness can use the published role.
+
+- `relies-on` `grounding@methodology@native-agent-definitions`
+  The two harnesses, in the versions examined, cannot import a role and
+  put a definition in context whole.
 
 ### What a definition leaves out
 
@@ -137,7 +141,30 @@ shorter identifiers that project additions target.
 
 An agent never learns which file its text came from. Write its links from
 the root of the project and have the checker resolve them there. A link
-relative to the file would look correct to every other check.
+relative to the file would look correct to every other check. A project
+wrote the links of its own roles for the handbook page. Rewrite them, or
+upgrading would stop at a link that works today.
+
+### The text can be whole and still be the wrong edition
+
+A reviewer should judge a change by the guidance of the revision under
+review. The owner called reviews with the edition on main a recurring
+issue. A managed worker takes its role from that revision. Claude Code
+takes the definition from the directory where the session started, whatever
+checkout the reviewer is given, and says nothing. The method asks for a
+session started in the feature worktree when a branch changes a role.
+Nothing detects the mistake.
+
+### Why working conditions repeat what seems obvious
+
+Two reviewers wrote in a live checkout after a directory change failed.
+Tell the agent to stop there, and allow edits only in a pool slot. An
+investigator may be given the author's own checkout. This still depends on
+the agent following it.
+
+- `relies-on` `grounding@methodology@failed-directory-changes`
+
+### Where the files live
 
 Definitions live in a directory of ours in each harness, beside the
 project's own agents. See `design@check@agents-table` for selection and
