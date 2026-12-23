@@ -11,11 +11,20 @@ and numbered questions, and most do not.
 
 ## Before starting
 
-- **Find out what the old rules asked for.** Version 0.12 told agents to look
-  for arguments when a decision had none, and to record what they found.
-  Reading that sentence in the old recording skill changed how we read every
-  argument written under it. We found it in one search, at the tag
-  of the release.
+- **Ask what the migrated record is for before choosing how deep to go.** We first
+  proposed to add headings and merge short subjects. That changed when the owner
+  said they would test real work on it.
+- **A passing check proves nothing here.** With "Placeholder" as the heading of
+  all 294 subjects, everything passed.
+- **Ask the people who lived with the old rules what those distorted.** The owner
+  raised it. Our own first proposal took the recorded arguments as given.
+- **Then find out what the old rules asked for.** One search at the tag of the
+  release found the sentence in the recording skill that explains it. It
+  changed how we read every argument written under it.
+- **Try the tools on the unfinished state, not only on the finished one.** We
+  had checked that everything passes once all headings exist. Two readers
+  tried it with the headings missing, and found that citations go unchecked and
+  subjects cannot be opened until late.
 - **Old rules shape tests as well as text.** The same release
   asked for a test of every claim, often with a recorded mutation. The three Git crates have 252 tests and 168
   comments that mention one. A test is then weak evidence that anyone ever had
@@ -41,6 +50,16 @@ and numbered questions, and most do not.
   the crates below `knowledge` since they moved. The other returned early
   when a file it compares with was absent. After a move, search for relative paths
   and directory listings in tests, and ask what each does when it finds nothing.
+
+- **Turning off a compatibility setting can empty a test as well.** When our mock
+  projects left `legacy-records`, a test of old pointers still passed and checked
+  nothing. A reader who broke the code on purpose found it.
+
+## Costs so far
+
+| Work | Time and size |
+| --- | --- |
+| Two reviews of the move and this plan | About four minutes each, 200,000 to 230,000 tokens each |
 
 ## The knowledge components, before this plan
 

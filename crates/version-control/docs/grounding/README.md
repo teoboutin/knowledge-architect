@@ -6,7 +6,7 @@ another side. The checker relies on some of it too.
 
 Give the version of Git with each finding, and say whether you read it or
 ran it. Many measurements still sit inside the design arguments they were
-made for, in the three components below this one. `plan@plans@record-migration`
+made for, mostly in the three components below this one. `plan@plans@record-migration`
 moves those that others could use.
 
 - `grounding-area@version-control@documentation` — What Git's manuals and release notes say

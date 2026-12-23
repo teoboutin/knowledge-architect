@@ -305,7 +305,7 @@ Findings about Git go in its grounding, whichever tool needed them first. A
 problem that several tools face goes in its design. How we call Git stays with
 `git`, slots and leases stay with the pool. The library already had the
 name `git`, so taking it for the parent would have changed what every
-existing citation of it means. The owner chose the grouping and the name.
+existing citation of it means. The owner suggested the grouping.
 
 Other components, such as Check and Gates, use Git as well. They cite the
 grounding from where they are. Containment is for the tools whose main
