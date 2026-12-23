@@ -250,6 +250,77 @@ or treating illustrative plan details as requirements. Whether giving
 the premise and purpose of a step helps preserve both gains remains
 an open empirical question.
 
+## What gives way when a rule makes the work worse? `subject:rules-that-work-against-their-purpose`
+
+Our rules are there to improve the project. One can still ask for something
+that makes a page less true or a history harder to read. A contributor who
+treats the rule as the aim will comply and pass every check.
+
+### What happened under version 0.12
+
+The owner sees this as the main failure of that release. In their account
+the "rigidity and overly procedural shape of our instructions" led agents,
+over the long term, to manufacture arguments, tests and work practices. Agents
+then generalised rigid rules to other parts of the project, which made it worse.
+
+The rules show how that could happen. When a decision had no argument, no rival
+and no cost behind it, the recording skill said to search for them and record
+what the search found. It sent equal rivals to the owner as a tie. The development
+skill wanted a test for each claim, seen failing first or paired with a mutation
+it catches. Each rule had a sensible aim. An agent with nothing to say could still
+satisfy both by inventing something.
+
+We have not yet shown a particular argument or test to be invented, nor measured
+how many are. `plan@plans@record-migration` looks for them.
+`design@methodology@choosing-verification` keeps the owner's observation on
+mutations and what else may explain it.
+
+### Put the quality of the work before a rigid rule `principle:rules-serve-quality`
+
+The quality of the documentation and the readability of the commits come
+before any rigid rule we have. In the owner's words, "In most cases those rigid
+rules are intended to improve quality, if they prevent it I'd rather question
+their existence".
+
+Notice when you are producing something only because a rule asks for it. It
+may be a reason nobody had, a test for a mistake nobody fears, a heading that says
+nothing or a commit cut where no reader would cut it. Find out what the rule
+protects, since dropping it can bring back the problem it solved. Then name the
+harm that following it does here. A rule that is merely tedious does no such harm.
+
+Do not invent what the rule wants. If nobody weighed the alternatives, say so.
+What to do about the rule depends on its kind.
+
+| What stands in the way | What to do |
+| --- | --- |
+| A convention or a technique | Do what serves the reader and say why, where the next reader would wonder. |
+| A failing check, or a project rule stated as mandatory | Do not bypass it quietly. Propose to change it or ask the owner for an exception. |
+| An essential responsibility, a goal, a ruling of the owner or a risk of losing someone's work for good | Keep to it and bring the conflict to the owner. Only they can decide otherwise. |
+
+In each case question the rule itself. Propose to change or remove it, or open an
+issue, so that the next person does not meet the conflict alone. When you write a
+rule, say what it is for and where it stops. A reader who knows only its form may
+apply it to work it was never meant for.
+
+For example, we require an internal heading in every design subject, because
+headings help a reader find their way. In a trial conversion of our record, 265
+subjects held a single block of prose. Making them pass at once would have meant
+repeating their titles as headings. The checker lets a project put the requirement off until
+someone has worked on the text.
+
+### Why not settle for fewer rules?
+
+A clear rule spares each contributor the same decision, and a check catches
+what nobody would notice by reading. The principle therefore asks what a rule
+protects before setting it aside.
+`principle@preserve-opportunities-for-judgement` helps decide whether to add a
+requirement at all. This one applies once the requirement exists. Where a step
+only costs effort, use `principle@lifetime-cost-of-work`.
+
+Adopting projects do not receive this principle. They could meet the same
+difficulty with our methods or with rules of their own. See
+`issue@methodology@teach-that-rules-serve-quality`.
+
 ## What can a reader outside this project know? `subject:adopter-context`
 
 An author can supply a missing reason from memory without noticing

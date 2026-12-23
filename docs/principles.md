@@ -474,3 +474,40 @@ they must do and where judgement remains. A recommendation hidden in
 an optional reference can lose the effect of a principle everyone read.
 Keep the reason for requiring something clear without turning every
 useful technique into a requirement.
+
+## `design-area@knowledge@methodological-knowledge/guidance`
+
+### Put the quality of the work before a rigid rule `principle@rules-serve-quality`
+
+From What gives way when a rule makes the work worse? `design@knowledge@rules-that-work-against-their-purpose`
+
+The quality of the documentation and the readability of the commits come
+before any rigid rule we have. In the owner's words, "In most cases those rigid
+rules are intended to improve quality, if they prevent it I'd rather question
+their existence".
+
+Notice when you are producing something only because a rule asks for it. It
+may be a reason nobody had, a test for a mistake nobody fears, a heading that says
+nothing or a commit cut where no reader would cut it. Find out what the rule
+protects, since dropping it can bring back the problem it solved. Then name the
+harm that following it does here. A rule that is merely tedious does no such harm.
+
+Do not invent what the rule wants. If nobody weighed the alternatives, say so.
+What to do about the rule depends on its kind.
+
+| What stands in the way | What to do |
+| --- | --- |
+| A convention or a technique | Do what serves the reader and say why, where the next reader would wonder. |
+| A failing check, or a project rule stated as mandatory | Do not bypass it quietly. Propose to change it or ask the owner for an exception. |
+| An essential responsibility, a goal, a ruling of the owner or a risk of losing someone's work for good | Keep to it and bring the conflict to the owner. Only they can decide otherwise. |
+
+In each case question the rule itself. Propose to change or remove it, or open an
+issue, so that the next person does not meet the conflict alone. When you write a
+rule, say what it is for and where it stops. A reader who knows only its form may
+apply it to work it was never meant for.
+
+For example, we require an internal heading in every design subject, because
+headings help a reader find their way. In a trial conversion of our record, 265
+subjects held a single block of prose. Making them pass at once would have meant
+repeating their titles as headings. The checker lets a project put the requirement off until
+someone has worked on the text.

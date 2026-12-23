@@ -28,6 +28,12 @@ Versions with no category and no class: 0.1.0.
   would notice. Find out why it was added before removing it, since an odd
   test can guard an old defect. A weak argument does not make the
   decision wrong.
+  We believe the main cause was how rigid and procedural our instructions
+  were. In our experience agents then apply the form of a rule where it was
+  never meant to go, such as asking for a mutation of a configuration file. So look
+  at your working practices and at the instructions you wrote yourself under
+  0.12. Find out what each one protects. Change or remove one that
+  protects nothing you still need.
 - Workflow, major: Complete refactor of the documentation structure,
   instruction delivery and development methodology.
 - Workflow, major: Independent review follows a table of questions. Someone

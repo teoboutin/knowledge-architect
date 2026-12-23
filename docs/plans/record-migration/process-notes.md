@@ -21,6 +21,12 @@ and numbered questions, and most do not.
 - **Then find out what the old rules asked for.** One search at the tag of the
   release found the sentence in the recording skill that explains it. It
   changed how we read every argument written under it.
+- **Look for the cause behind the examples.** We had found two rules that
+  produced inventions. The owner named what they share, "the rigidity and
+  overly procedural shape of our instructions", and added that agents generalise
+  rigid rules to other parts of the project. That widens the search. A
+  practice no rule ever asked for can come from the same source. It is now
+  `principle@rules-serve-quality`.
 - **Try the tools on the unfinished state, not only on the finished one.** We
   had checked that everything passes once all headings exist. Two readers
   tried it with the headings missing, and found that citations go unchecked and

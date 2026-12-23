@@ -198,4 +198,8 @@ Three defects the investigators met in the Git tools were repaired first. A
 repair locked a slot out of its own pool, and that one message told an agent to change
 another agent's checkout.
 
+The owner made a principle of putting quality before a rigid rule, as
+`principle@rules-serve-quality`. A [foundations reader](material/review/rules-principle.md)
+found that its first account of 0.12 claimed more than we had shown.
+
 Two investigators are working on the first stage of the pilot.
