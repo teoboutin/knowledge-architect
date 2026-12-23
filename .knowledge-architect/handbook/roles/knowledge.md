@@ -301,7 +301,7 @@ corruption. A nearby comment can lead the next editor to that explanation.
 
 | What the handbook gives you | How to use it |
 | --- | --- |
-| Essential responsibility | Mandatory. Fulfil it whenever its conditions apply. Only the owner can waive it, for the case at hand. Look for an essential responsibilities section and explicit requirements in the instructions you receive. |
+| Essential responsibility | Mandatory. Fulfil it whenever its conditions apply. Only the owner can make an exception, for the case at hand or as a standing one recorded with its scope. Look for an essential responsibilities section and explicit requirements in the instructions you receive. |
 | Guidance | Choose techniques that suit the work. A reviewer might try to reproduce a suspected defect. |
 | Capability | Choose a tool when it helps. If you use it, follow its operating conditions. |
 
@@ -361,6 +361,8 @@ Use `cargo klarch` for project tools. Check the setup reference if the
 build is unavailable.
 
 Paid worker launches and irreversible actions need appropriate authority.
+You may launch your harness's own agents for a mandatory review without
+asking. Other paid workers still need permission.
 Access to a tool alone grants no authority to act. Check the
 request and standing instructions to establish which decisions
 and actions the project has entrusted to you.

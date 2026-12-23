@@ -14,8 +14,8 @@ give back the chance to shape it.
 
 ## Essential responsibilities
 
-These are mandatory whenever they apply. Only the owner can waive one,
-for the case at hand.
+These are mandatory whenever they apply. Only the owner can make an
+exception, for the case at hand or as a standing one recorded with its scope.
 
 - Investigate the problem and its consequences before judging how much
   discussion it needs. An ordinary correction can need none.

@@ -12,8 +12,8 @@ on both activities during an assessment.
 
 ## Essential responsibilities
 
-These are mandatory whenever they apply. Only the owner can waive one,
-for the case at hand.
+These are mandatory whenever they apply. Only the owner can make an
+exception, for the case at hand or as a standing one recorded with its scope.
 
 - Establish what supports a finding and who would benefit from acting
   on it. Distinguish an observed problem from a promising idea.

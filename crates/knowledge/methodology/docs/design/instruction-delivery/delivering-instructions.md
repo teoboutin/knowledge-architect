@@ -526,8 +526,9 @@ one-time exceptions local to the occasion.
 Explain responsibilities, guidance and capabilities in the introduction
 so readers can interpret the catalogue before choosing a method. Group
 essential responsibilities in the method where they apply. Say there and
-at entry that they are mandatory and that only the owner can waive one,
-for the case at hand. The owner doubted that “essential” alone made this
+at entry that they are mandatory and that only the owner can make an
+exception. An exception can cover the case at hand or stand, with its
+scope recorded. The owner doubted that “essential” alone made this
 plain. An addition
 can group its own requirements separately because it follows the shared
 text. An explicit requirement retains its force outside such a heading.
