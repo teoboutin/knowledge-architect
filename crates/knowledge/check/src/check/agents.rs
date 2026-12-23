@@ -9,7 +9,6 @@ use std::path::Path;
 use self::finding::AgentsFinding;
 use super::Inputs;
 use crate::model::declared::LOCAL_AGENT_DOCUMENT;
-use crate::model::listing::Outside;
 use crate::model::{Found, Manifest, Model};
 use crate::Finding;
 
@@ -18,7 +17,7 @@ fn on_file(kind: AgentsFinding, rel: &Path) -> Finding {
 }
 
 fn check_entry(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inputs: &Inputs) {
-    use knowledge_architect_methodology::{introduction, Introduction, Project};
+    use knowledge_architect_methodology::{introduction, Introduction};
     let entry = Path::new("AGENTS.md");
     let current = manifest.handbook()
         || model
@@ -41,7 +40,6 @@ fn check_entry(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, input
         .trim_start_matches('\u{feff}');
     if inputs.local_document_ignored == Some(false)
         || [
-            "/.knowledge-architect/state/",
             "/.knowledge-architect/local.md",
             "/.knowledge-architect/worktrees/",
         ]
@@ -55,7 +53,6 @@ fn check_entry(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, input
     }
     for path in inputs.present {
         if [
-            ".knowledge-architect/state",
             ".knowledge-architect/local.md",
             ".knowledge-architect/worktrees",
         ]
@@ -66,16 +63,6 @@ fn check_entry(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, input
                 .eq(Path::new(private).iter())
         }) {
             out.push(on_file(AgentsFinding::PrivatePath, path));
-        }
-    }
-    let source = Path::new(".knowledge-architect/methodology.toml");
-    if !manifest.handbook() && inputs.present.contains(source) {
-        let result = match inputs.outside.iter().find(|(p, _)| p == source) {
-            Some((_, Outside::Text(text))) => Project::parse(text).map(|_| ()),
-            _ => Err("expected a readable UTF-8 methodology source".into()),
-        };
-        if let Err(reason) = result {
-            out.push(on_file(AgentsFinding::Guidance(reason), source));
         }
     }
 }

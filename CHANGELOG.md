@@ -148,17 +148,19 @@
   detached commits, staged files, ignored files and mutation recovery data.
   This applies immediately to existing free slots. The next take keeps only
   the assigned build cache. Pruning can discard that too.
-- major: preview `setup --handbook --migrate` in place of
+- major: preview `setup --handbook` in place of
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
+  Next remove what the earlier version installed, as described below, and
+  stage the deletions. Until then `generate` refuses and `check` reports
+  headings in those old files.
   Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated
   .knowledge-architect/handbook/ directory. Edit the sources and run
   `generate` to regenerate. The generator retires unlisted handbook files.
   Review preserved project prose in handbook-src/introduction.md and
   move context that workers also need to handbook-src/project.md.
   Replace checked citations to native agent instructions. Keep local
-  information ignored, with the lines /.knowledge-architect/local.md,
-  /.knowledge-architect/state/ and /.knowledge-architect/worktrees/ in
-  .gitignore. Verify startup in each harness.
+  information ignored, with the lines /.knowledge-architect/local.md
+  and /.knowledge-architect/worktrees/ in .gitignore. Verify startup in each harness.
 - major: `generate` publishes an agent for each worker role
   in .claude/agents/knowledge-architect/ and, if `[agents] harness` lists
   `codex`, in .codex/agents/knowledge-architect/. Commit these files and
@@ -167,11 +169,24 @@
   an exception for its agents directory. A role of your own gets an
   agent under its id. Set `agent` beside the id if that name is taken. Move anything of your own out of these two
   directories first, since generation deletes files it did not produce.
-  Delete the agents, skills and workflows an earlier version installed under
-  .claude/ with names starting with `knowledge-architect-`. Keep any you
-  adapted under another name. Two of the old agents, the spec-first and the
-  transcript reviewers, share a name with a new one. Claude Code would load
-  either without saying which.
+- major: remove what an earlier version installed under .claude/.
+  `setup` leaves it in place.
+  1. Before moving the pin, run the old version's `check`. It reports files
+     of ours that you edited and files you added among them. Save those
+     elsewhere first. It cannot see files that Git ignores, so look for them
+     with `git status --ignored .claude`.
+  2. After moving it, delete the entries starting with `knowledge-architect-`
+     directly in .claude/agents/, .claude/skills/ and .claude/workflows/, and
+     the directory .claude/knowledge-architect/. Keep the new directory
+     .claude/agents/knowledge-architect/. Two of the old agents, the
+     spec-first and the transcript reviewers, share a name with a new one.
+     Claude Code would load either without saying which.
+  3. Remove the first line of CLAUDE.md, which imports PRIMER.md. Move what
+     else it says to .knowledge-architect/handbook-src/ and delete it.
+     Claude Code reads no AGENTS.md beside a CLAUDE.md, unless that file
+     imports it with a line `@AGENTS.md`.
+  4. Move each machine's CLAUDE.local.md to .knowledge-architect/local.md.
+     It hides AGENTS.md too. Check that Git ignores the new path first.
 - major: retire `worklist`, its arguments and `search-whole-for`.
   Remove that key from register declarations. Document any conditions for
   investigating a whole register in the project's investigation method.

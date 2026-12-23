@@ -113,9 +113,6 @@ pub enum Command {
         /// Make the proposed changes.
         #[arg(long)]
         apply: bool,
-        /// Also retire verified legacy files and move principal machine information.
-        #[arg(long)]
-        migrate: bool,
         /// Adopt generated AGENTS.md and a committed handbook with editable project sources.
         #[arg(long)]
         handbook: bool,
@@ -539,11 +536,9 @@ pub fn run(
             extensions,
         )
         .map(|o| commands::render(&o.into())),
-        Command::Setup {
-            apply,
-            migrate,
-            handbook,
-        } => knowledge_architect_create::setup(manifest, apply, migrate, handbook),
+        Command::Setup { apply, handbook } => {
+            knowledge_architect_create::setup(manifest, apply, handbook)
+        }
         Command::NewComponent(args) => knowledge_architect_create::new_component(
             manifest,
             &args.dir,

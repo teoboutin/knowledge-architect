@@ -57,7 +57,7 @@ cargo klarch changelog <package> --from <version> [--to <version>] [--package <n
                                        the changelogs of the project's dependencies over a range of versions
 cargo klarch commits [<range>] [--base <rev>]
                                        judge every commit in the range, or HEAD alone, message and tree, against its own tree
-cargo klarch setup [--handbook] [--migrate] [--apply]  preview adoption or apply it explicitly
+cargo klarch setup [--handbook] [--apply]  preview adoption or apply it explicitly
 klarch init [PATH] [--name n] [--component DIR DESCRIPTION]… [--docs-only] [--vcs git|none] [--command c]
                                        create a project, overwriting no hand-written file
 cargo klarch new-component DIR --description TEXT
@@ -298,19 +298,10 @@ Keep edits in .knowledge-architect/handbook-src/ and publish them with
 before building the project. Setup never takes ownership of unrelated
 harness files.
 
-To retire an older installation, preview `setup --handbook --migrate` in an exclusive
-checkout. Inspect the files listed and repeat with `--apply`. The command
-preserves project prose, replaces an exact opening primer import in CLAUDE.md
-with `@AGENTS.md` and moves verified copies to the printed recovery directory.
-It recognises the 0.12.0 and final development suites with the declared command.
-For a different version or edited files, compare with the original release,
-preserve project additions and move the old files aside yourself before retrying.
-Inspect other harness configuration and scoped instructions separately.
-
-At the principal checkout root migration also moves ignored CLAUDE.local.md
-to .knowledge-architect/local.md. A linked checkout leaves this step to the
-principal checkout. Never stage machine data or recovery files. Inspect the
-diff, stage the intended changes, verify discovery and repeat the preview.
+Setup preserves the prose of an existing AGENTS.md and leaves what an older
+version installed under .claude/ in place. Remove those files yourself, as the
+[changelog](CHANGELOG.md) explains. Preview in an exclusive checkout, inspect
+the paths, then repeat with `--apply`. Never stage machine data. Verify that each harness reads AGENTS.md.
 
 Your harness launches the agents we define, with the permissions it grants
 them. They run shell commands and can read whatever the host lets them read.
@@ -357,8 +348,8 @@ reference linked from AGENTS.md.
    role's delivered guidance. Keep machine facts in the ignored local file only.
 4. Regenerate indexes, run `check`, inspect the diff and stage the reviewed
    files. Run `check --staged`. Verify AGENTS.md and handbook navigation from a clean
-   checkout in each selected client. Keep recovery material until the owner
-   has reconciled any remaining differences.
+   checkout in each selected client. Keep the edits you saved until the
+   owner has reconciled any remaining differences.
 
 ## `init` and `new-component`
 
@@ -396,19 +387,18 @@ from silently consuming that path as a description.
   would stage the new project into an index no commit of it records.
 - **It ends as `check --fix` does** after writing the documents. Outside
   Git, `--vcs none` stops before generating indexes or running the checks.
-- **Every project carries three anchored ignore rules** in the root
-  .gitignore. Keep /.knowledge-architect/worktrees/,
-  /.knowledge-architect/state/ and /.knowledge-architect/local.md.
-  In a nested project also protect these paths at the repository root.
-  Keep .knowledge-architect/methodology.toml visible to Git.
+- **Every project carries two anchored ignore rules** in the root
+  .gitignore. Keep /.knowledge-architect/worktrees/ and
+  /.knowledge-architect/local.md. In a nested project also protect these
+  paths at the repository root.
 - **The documents start without entries.** Supply the project's goals with
   the owner. Declare shared premises and principles in the design
   subjects that explain them. Edit those subjects to update the generated
   reading copies. For the goals register, an existing directory receives
   a README.md if needed. Inspect any existing material before
   adopting it. Check that the enabled harnesses discover the root instructions.
-  A CLAUDE.md keeps Claude Code from reading AGENTS.md unless it imports it,
-  as migration arranges. Prefer moving its content to the handbook sources
+  A CLAUDE.md keeps Claude Code from reading AGENTS.md unless it imports it.
+  Prefer moving its content to the handbook sources
   and removing it, as the setup reference explains. Check for
   AGENTS.override.md in Codex and verify that the introduction fits the
   configured project instruction budget.

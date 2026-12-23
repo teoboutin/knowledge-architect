@@ -1439,8 +1439,6 @@ fn generated_writes_preserve_project_inputs() {
         ".gitignore",
         "knowledge-architect.toml",
         ".knowledge-architect/local.md",
-        ".knowledge-architect/methodology.toml",
-        ".knowledge-architect/STATE/file",
         ".knowledge-architect/worktrees/session",
     ] {
         let result = fix_with("reserved", plain(path), write(path), |root| {

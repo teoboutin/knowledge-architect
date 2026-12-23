@@ -3,7 +3,7 @@
 //! accidentally change a shared fragment with the same name.
 mod definition;
 mod upgrade;
-use crate::project::{name, Expander};
+use crate::expand::{name, Expander};
 pub use definition::Harness;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -148,7 +148,7 @@ impl Assembly {
                     .unwrap_or_else(|| default.into()),
             );
         }
-        let mut expander = Expander::handbook(&fragments).map_err(|e| format!("{CONFIG}: {e}"))?;
+        let mut expander = Expander::new(&fragments).map_err(|e| format!("{CONFIG}: {e}"))?;
         let mut read = |path: &str, empty| {
             expander
                 .document(inputs.read(path)?, empty)
@@ -455,7 +455,7 @@ fn navigation(
     comparison: &str,
 ) -> Result<String, String> {
     let mut output = String::new();
-    let mut fence = crate::project::Fence::default();
+    let mut fence = crate::expand::Fence::default();
     for (index, line) in text.lines().enumerate() {
         if fence.fenced(line) {
             output.push_str(line);

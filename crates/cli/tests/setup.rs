@@ -19,8 +19,7 @@ fn project() -> tempfile::TempDir {
 
 fn setup(root: &Path, apply: bool, code: i32) -> String {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_klarch"));
-    cmd.current_dir(root)
-        .args(["setup", "--migrate", "--handbook"]);
+    cmd.current_dir(root).args(["setup", "--handbook"]);
     if apply {
         cmd.arg("--apply");
     }
@@ -36,105 +35,45 @@ fn setup(root: &Path, apply: bool, code: i32) -> String {
 
 const PRIMER: &str = ".claude/knowledge-architect/PRIMER.md";
 
-// A released 0.12.0 workflow template, retained only as test data.
-const SEARCH: &str = ".claude/workflows/knowledge-architect-record-search.js";
-const TEMPLATE: &str = include_str!("legacy-search.txt");
-
-/// The real installation is recoverable and repeat migration changes nothing.
-/// Mutation checked by dropping the move into the recovery directory.
+/// What 0.12.0 installed can hold the project's own edits, and shares its names with files a project
+/// may add. Setup leaves it, the root CLAUDE.md and the machine's own file alone. Mutation checked
+/// by having adoption remove every entry under .claude/agents.
 #[test]
-fn preview_then_migrate() {
+fn an_older_installation_stays_in_place() {
     let dir = project();
     let root = dir.path();
-    fs::create_dir_all(root.join(SEARCH).parent().unwrap()).unwrap();
-    let old = TEMPLATE.replace("{{command}}", "klarch").into_bytes();
-    fs::write(root.join(SEARCH), &old).unwrap();
-    fs::write(root.join("AGENTS.md"), "project prose").unwrap();
-    fs::write(
-        root.join("CLAUDE.md"),
-        format!("@{PRIMER}\r\nproject instructions"),
-    )
-    .unwrap();
-    fs::write(root.join("CLAUDE.local.md"), "private-marker").unwrap();
-    fs::create_dir_all(root.join(".claude/skills/mine")).unwrap();
-    let mine = root.join(".claude/skills/mine/SKILL.md");
-    fs::write(&mine, "keep").unwrap();
-    let preview = setup(root, false, 0);
-    assert!(preview.contains("Preview only"));
-    assert_eq!(fs::read(root.join(SEARCH)).unwrap(), old);
-    assert_eq!(
-        fs::read_to_string(root.join("AGENTS.md")).unwrap(),
-        "project prose"
-    );
-    assert!(!root.join(".knowledge-architect").exists());
-    let result = setup(root, true, 0);
-    assert!(!preview.contains("private-marker") && !result.contains("private-marker"));
-    let backup = result
-        .lines()
-        .find_map(|line| line.strip_prefix("Recovery directory "))
-        .unwrap();
-    assert_eq!(fs::read(root.join(backup).join(SEARCH)).unwrap(), old);
-    assert!(!root.join(SEARCH).exists());
-    assert_eq!(fs::read_to_string(mine).unwrap(), "keep");
-    assert_eq!(
-        fs::read_to_string(root.join("CLAUDE.md")).unwrap(),
-        "@AGENTS.md\r\nproject instructions"
-    );
-    assert_eq!(
-        fs::read_to_string(root.join(".knowledge-architect/local.md")).unwrap(),
-        "private-marker"
-    );
-    assert!(!root.join("CLAUDE.local.md").exists());
-    let entry = fs::read_to_string(root.join("AGENTS.md")).unwrap();
-    assert!(!entry.contains("`klarch orient`") && entry.contains("project prose"));
-    assert!(setup(root, true, 0).contains("Already current"));
-    assert_eq!(fs::read_to_string(root.join("AGENTS.md")).unwrap(), entry);
-}
-
-/// Workflow substitution escaped quotes, backslashes and JS line separators.
-/// Mutation checked by treating a workflow like a plain Markdown template.
-#[test]
-fn legacy_escaping() {
-    let dir = project();
-    let root = dir.path();
-    let manifest = root.join("knowledge-architect.toml");
-    let text = fs::read_to_string(&manifest).unwrap();
-    fs::write(
-        manifest,
-        text.replace(
-            "[project]",
-            "[project]\ncommand = \"a'b\\\\c\\u2028\\u2029\"",
+    let old = [
+        (PRIMER, "# Old primer\n"),
+        (
+            ".claude/agents/knowledge-architect-spec-first-reviewer.md",
+            "adapted",
         ),
-    )
-    .unwrap();
-    let path = root.join(SEARCH);
-    fs::create_dir_all(path.parent().unwrap()).unwrap();
-    let bytes = TEMPLATE.replace("{{command}}", r"a\'b\\c\u2028\u2029");
-    fs::write(&path, bytes).unwrap();
-    setup(root, true, 0);
-    assert!(!path.exists());
+        (".claude/skills/knowledge-architect-review/SKILL.md", "old"),
+        (
+            "CLAUDE.md",
+            "@.claude/knowledge-architect/PRIMER.md\r\nmine",
+        ),
+        ("CLAUDE.local.md", "private-marker"),
+    ];
+    for (path, text) in old {
+        fs::create_dir_all(root.join(path).parent().unwrap()).unwrap();
+        fs::write(root.join(path), text).unwrap();
+    }
+    let report = setup(root, true, 0);
+    assert!(!report.contains("private-marker"));
+    for (path, text) in old {
+        assert_eq!(fs::read_to_string(root.join(path)).unwrap(), text, "{path}");
+    }
+    assert!(root.join(".claude/agents/knowledge-architect").is_dir());
 }
 
-/// Each uncertainty stops before the first write. Mutations checked by
-/// bypassing the digest, command bytes and redirected path guard separately.
+/// Each uncertainty stops before the first write. Mutation checked by
+/// bypassing the redirected path guard.
 #[test]
 fn refuse_before_writing() {
     let dir = project();
     let root = dir.path();
     let outside = tempfile::TempDir::with_prefix("klarch-setup-").unwrap();
-    let path = root.join(SEARCH);
-    fs::create_dir_all(path.parent().unwrap()).unwrap();
-    let installed = TEMPLATE.replace("{{command}}", "klarch");
-    for edited in [
-        "local edits".to_owned(),
-        format!("{installed}local edits"),
-        installed.replacen("klarch", "dlarch", 1),
-    ] {
-        fs::write(&path, &edited).unwrap();
-        assert!(setup(root, true, 2).contains("changed legacy"));
-        assert_eq!(fs::read_to_string(&path).unwrap(), edited);
-    }
-    fs::remove_file(&path).unwrap();
     fs::write(root.join("AGENTS.md"), "<!-- knowledge-architect:end -->").unwrap();
     assert!(setup(root, true, 2).contains("AGENTS.md"));
     assert_eq!(
@@ -289,6 +228,7 @@ fn old_and_new() {
     git(root, &["commit", "-qm", "Record old instructions"]);
     fs::remove_file(root.join(skill)).unwrap();
     fs::remove_file(root.join(PRIMER)).unwrap();
+    fs::remove_file(root.join("CLAUDE.md")).unwrap();
     setup(root, true, 0);
     let design = "# Choices\n\n## Decision `subject:same-name`\n\n### Why\n";
     fs::write(root.join("docs/design/choices.md"), design).unwrap();
@@ -530,75 +470,6 @@ fn handbook_refusals() {
     fs::write(root.join(".gitignore"), ignored).unwrap();
     handbook(root, true, 2);
     untouched(ignored);
-}
-
-/// Checked conversion preserves the editable fragment, including author
-/// comments, and presents the old condition to readers of the addition.
-#[test]
-fn handbook_additions() {
-    let dir = project();
-    let root = dir.path();
-    let base = root.join(".knowledge-architect");
-    fs::create_dir(&base).unwrap();
-    let old = base.join("methodology.toml");
-    fs::write(
-        &old,
-        r#"version = 1
-[fragments]
-detail = "%% background\nLook at the report."
-[[addition]]
-id = "startup"
-activity = "session"
-role = "main"
-text = "Project overview"
-[[addition]]
-id = "extra"
-activity = "configuration"
-role = "main"
-when = ["report-rejected", "input-changed"]
-text = "{{fragment:detail}}"
-"#,
-    )
-    .unwrap();
-    handbook(root, false, 0);
-    assert!(old.exists());
-    handbook(root, true, 0);
-    assert!(!old.exists());
-    assert!(fs::read_to_string(root.join("AGENTS.md"))
-        .unwrap()
-        .contains("Project overview"));
-    let source = fs::read_to_string(base.join("handbook-src/fragments/detail.md")).unwrap();
-    assert!(source.contains("%% background"));
-    let reference = fs::read_to_string(base.join("handbook/references/handbook.md")).unwrap();
-    assert!(reference.contains("a report failed validation or an input has changed"));
-    assert!(reference.contains("Look at the report.") && !reference.contains("%% background"));
-}
-
-/// Old fenced fragment calls expanded and old command tokens were literal.
-#[test]
-fn handbook_refuses_changed_expansion() {
-    let dir = project();
-    let root = dir.path();
-    let base = root.join(".knowledge-architect");
-    fs::create_dir(&base).unwrap();
-    let old = base.join("methodology.toml");
-    for text in ["{{command}}", "~~~\n{{fragment:detail}}\n~~~"] {
-        let config = format!(
-            r#"version = 1
-[fragments]
-detail = "Read the report"
-[[addition]]
-id = "extra"
-activity = "session"
-role = "main"
-text = """{text}"""
-"#
-        );
-        fs::write(&old, &config).unwrap();
-        assert!(handbook(root, true, 2).contains("change meaning"));
-        assert_eq!(fs::read_to_string(&old).unwrap(), config);
-        assert!(!base.join("handbook-src").exists());
-    }
 }
 
 #[test]

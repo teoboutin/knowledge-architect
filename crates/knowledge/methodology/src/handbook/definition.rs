@@ -75,7 +75,7 @@ impl Harness {
 pub(super) fn rebase(text: &str, page: &Path) -> String {
     let directory = page.parent().unwrap_or(Path::new(""));
     let mut output = String::new();
-    let mut fence = crate::project::Fence::default();
+    let mut fence = crate::expand::Fence::default();
     for line in text.lines() {
         if fence.fenced(line) {
             output.push_str(line);

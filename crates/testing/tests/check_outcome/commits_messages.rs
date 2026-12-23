@@ -360,7 +360,10 @@ fn a_message_citing_an_ignored_target_no_document_cites_passes() {
     tiny_project(&history, false);
     // No file is written under `build/`: an ignored target is exempt whether or not it exists,
     // and a file on disk would not tell the two trees' listings from the ignore answer.
-    history.write(".gitignore", "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\nbuild/\n");
+    history.write(
+        ".gitignore",
+        "/.knowledge-architect/worktrees/\n/.knowledge-architect/local.md\nbuild/\n",
+    );
     let base = history.commit("The project is created\n");
     history.commit("A subject line\n\nIt reads `path@tiny@build/out.txt`.\n");
     let outcome = commits_since(&history, &base);
@@ -378,7 +381,10 @@ fn a_message_citing_an_ignored_target_no_document_cites_passes() {
 fn a_message_s_ignored_spans_are_judged_in_each_tree_with_its_own_anchors() {
     let history = History::new("commit-message-ignored-rename");
     tiny_project(&history, false);
-    history.write(".gitignore", "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\nbuild/\n");
+    history.write(
+        ".gitignore",
+        "/.knowledge-architect/worktrees/\n/.knowledge-architect/local.md\nbuild/\n",
+    );
     let base = history.commit("The project is created\n");
     let rename = || {
         for rel in [

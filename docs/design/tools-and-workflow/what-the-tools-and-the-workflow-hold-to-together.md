@@ -280,7 +280,7 @@ Three cases call for different evidence.
 ### How the boundary differs by operation
 
 - **Adoption.** Keep existing handwritten documents. Preserve project
-  prose and verified legacy bytes during setup. See
+  prose and the files of an older installation during setup. See
   `design@create@init-keeps-existing-files` and `design@create@setup-ownership`.
   Adding a component preserves the rest of the manifest under
   `design@create@component-manifest-edit`.

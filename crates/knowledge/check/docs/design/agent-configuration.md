@@ -139,18 +139,16 @@ and then at this choice.
 
 The generated pages define no part of the record. A stale handbook leaves
 every citation as readable as before, so these findings belong to the last
-phase and appear beside the others. Setup handles adoption and migration
-under `design@create@setup-ownership`, because those involve text the
-project wrote.
+phase and appear beside the others. Setup handles adoption under
+`design@create@setup-ownership`, because it involves text the project wrote.
 
 ## Keep one machine's files out of every clone `subject:local-file-ignored`
 
-Three places under .knowledge-architect/ belong to a single clone.
+Two places under .knowledge-architect/ belong to a single clone.
 
 | Path | What a commit would carry to everyone |
 | --- | --- |
 | local.md | Facts about one contributor's machine |
-| state/ | Files that `setup --migrate` moved aside, and what our worker manager saved before we removed it |
 | worktrees/ | Checkouts and scratch files made for workers |
 
 The owner has needed to write machine notes with no branch in progress, and
@@ -312,8 +310,7 @@ reading, that is enough to tell its copies from the project's own files.
 
 The old installer went further and deleted anything under those names that
 it no longer shipped. A project could have adapted a file there or added one.
-Migration now compares contents before it moves anything, under
-`design@create@setup-ownership`. The handbook directory rests on a stronger
+Setup now leaves all of them in place, under `design@create@setup-ownership`. The handbook directory rests on a stronger
 basis, because the project declares it.
 
 ### One check reached inside the copies by request

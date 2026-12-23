@@ -277,7 +277,6 @@ pub fn init(
         rules.push(&TARGET_RULE);
     }
     rules.push(&LOCAL_DOCUMENT_RULE);
-    rules.push(&STATE_RULE);
     rules.push(&WORKTREES_RULE);
     let ignore = read_gitignore(&root)?;
     let mut destinations: Vec<PathBuf> = documents.iter().map(|d| d.rel.clone()).collect();
@@ -699,11 +698,6 @@ const LOCAL_DOCUMENT_RULE: IgnoreRule = IgnoreRule {
     coverage: Coverage::Anchored,
 };
 
-const STATE_RULE: IgnoreRule = IgnoreRule {
-    line: "/.knowledge-architect/state/",
-    coverage: Coverage::Anchored,
-};
-
 const WORKTREES_RULE: IgnoreRule = IgnoreRule {
     line: crate::model::foundation::WORKTREES_RULE,
     coverage: Coverage::Anchored,
@@ -1038,10 +1032,7 @@ fn component_path(root: &Path, path: &Path) -> Result<String, String> {
              worktrees. Choose another directory. Nothing was written."
         ));
     }
-    if [STATE_RULE.line, LOCAL_DOCUMENT_RULE.line]
-        .iter()
-        .any(|r| Path::new(&lower).starts_with(r.trim_matches('/')))
-    {
+    if Path::new(&lower).starts_with(LOCAL_DOCUMENT_RULE.line.trim_matches('/')) {
         return Err(format!(
             "the Component `{rel}` lies in private project storage. Choose another directory."
         ));

@@ -114,10 +114,8 @@ pub fn survey(manifest: &Manifest, model: &Model) -> std::io::Result<Survey> {
                 Ok(m) if m.is_dir() => Outside::Directory,
                 _ => match std::fs::read(&path) {
                     Ok(bytes)
-                        if (rel
-                            == std::path::Path::new(".knowledge-architect/methodology.toml")
-                            || crate::handbook::classify(manifest, rel)
-                                == Some(crate::handbook::Kind::Input))
+                        if crate::handbook::classify(manifest, rel)
+                            == Some(crate::handbook::Kind::Input)
                             && std::str::from_utf8(&bytes).is_err() =>
                     {
                         Outside::Unreadable("project guidance requires UTF-8".into())

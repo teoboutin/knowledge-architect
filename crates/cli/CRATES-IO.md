@@ -23,8 +23,9 @@ cargo install --locked knowledge-architect
 klarch init my-project
 ```
 
-Inside the project read AGENTS.md. For an older installation, preview
-`klarch setup --handbook --migrate` before applying changes.
+Inside the project read AGENTS.md. For an older installation, read the
+[changelog](https://github.com/teoboutin/knowledge-architect/blob/main/crates/cli/CHANGELOG.md)
+and preview `klarch setup --handbook` before applying changes.
 
 ## Documentation
 

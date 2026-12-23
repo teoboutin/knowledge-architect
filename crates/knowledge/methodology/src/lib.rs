@@ -1,4 +1,4 @@
-//! Assemble the committed handbook and page dynamic tool results.
+//! Assemble the committed handbook.
 #![warn(unreachable_pub)]
 
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
@@ -16,9 +16,8 @@ pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 /// The package name declared by this crate.
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
 
+mod expand;
 pub mod handbook;
-mod project;
-pub use project::Project;
 
 #[cfg(test)]
 mod tests;

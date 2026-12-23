@@ -904,10 +904,10 @@ in its checkout. The manager, the journal and the goals waited for the trial.
    operation command calls into the journal, so the journal cannot go
    first. Edit the citations of each part in the commit that removes it.
    Remove the MCP server with its last tool and the two goals here.
-8. **Retire `setup --migrate`** and write the changelog entry that
-   replaces it. This can happen at any point before the release. It is the last
-   writer to .knowledge-architect/state/, so decide then whether `check` and
-   setup still need that ignore rule.
+8. **Retire `setup --migrate`.** Done. The changelog entry explains the manual
+   cleanup. The owner added that methodology.toml goes too, since 0.12.0 never
+   had it. Its conversion was the last writer to .knowledge-architect/state/,
+   so the ignore rule for that directory left as well.
 
 Keep steps 2 to 4 on one branch. Merging the definitions alone would
 offer untried agents to every session. Make no release between steps 2
@@ -994,6 +994,16 @@ Four readers found the fault in the check for leftover processes, which this
 branch had introduced. The main session reproduced the case of the Codex
 sandbox. An investigator had written a warning about it, and we had left it
 in the report.
+
+## What the review of step 8 changed
+
+One [fresh general reader](material/review/migrate-general.md) upgraded a
+small project from a real 0.12.0. Three designs still described the removed
+command. The changelog let a reader run `generate` before the old files were
+gone, which it refuses. The old `check` misses files that Git ignores. A test
+of indented comments had left with the old format, and is back. The reader
+also asked why the managed block stays. The owner had just decided to remove
+it, in a change of its own.
 
 ## What the review of the switch changed
 

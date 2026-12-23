@@ -165,7 +165,7 @@ pub fn item_document(title: &str, slug: &str) -> String {
 /// `unloadable` writes a `[project]` key the grammar does not know, so the manifest does not
 /// load and the commit fails the range.
 pub fn tiny_project(history: &History, unloadable: bool) {
-    let rule = "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\n";
+    let rule = "/.knowledge-architect/worktrees/\n/.knowledge-architect/local.md\n";
     history.write(".gitignore", rule);
     if history.dir != history.repo.path() {
         std::fs::write(history.repo.path().join(".gitignore"), rule).expect("the host's pool rule");
