@@ -9,7 +9,7 @@ Tags: [obs] observed here, [rep] stated by a document, [inf] inference.
 1. **Orchestration ownership.** investigation.md:1220-1224; migration-method.md:41; migration-report.md:166-171;
    The EK README never mentions it. Parked by the owner "while migrating knowledge" [rep]. That migration
    landed (PR 175), so the reason for parking has gone [inf]. Issue: issue@orchestration@orchestration-ownership,
-   which keeps goal@independent-agent-delegation and goal@compose-agent-and-mechanical-operations separate.
+   which keeps `former goal independent-agent-delegation` and `former goal compose-agent-and-mechanical-operations` separate.
    Not on docs/roadmap.md [obs]. Many items in section F depend on it.
 2. **Smoke study and short exchanges.** README.md:26, 63-65; migration-report.md:28-29, 55-57, 238-242.
    Q1387-1390 kept transcript review for concluded design discussions and the handbook delivers it

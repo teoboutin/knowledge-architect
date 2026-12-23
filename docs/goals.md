@@ -209,22 +209,6 @@ for the work that carries it out. The contributor judges how to respond to
 the findings and whether a repair deserves another look. Repeated rounds
 should earn their cost.
 
-### Preserve the practical benefits of native agent delegation `##independent-agent-delegation`
-
-Let a main agent undertake substantial work with independent agents while
-remaining available to the owner and free to pursue other work. Aim for
-operational quality comparable to delegation within the supported harnesses.
-This includes the ability to investigate independently, work concurrently
-and continue an exchange without needlessly repeating the investigation.
-
-### Let knowledge-architect developers build orchestrations from the project's capabilities `##compose-agent-and-mechanical-operations`
-
-Enable our developers to combine agent judgement, project knowledge and
-mechanical operations programmatically in the same activity. For example, a tool could collect independent findings,
-resolve references against the project record and send the resulting questions
-back to the investigators. Developers should be able to reuse these capabilities
-across methods and supported harnesses.
-
 ## Intended projects and adoption
 
 ### Help individuals and small teams sustain large projects `##small-teams-large-projects`

@@ -146,7 +146,7 @@ roadmap or among the issues. The investigator recommended an issue owned by
 the orchestration component.
 
 **Consequence.** When the plan retires, a contributor could cite
-`goal@compose-agent-and-mechanical-operations` for more investment without
+`former goal compose-agent-and-mechanical-operations` for more investment without
 learning that the owner had doubts. The owner knows the doubt itself, having
 agreed to park it at L100450. What they have not heard is that the
 investigation found its record fragile. Someone should confirm whether this

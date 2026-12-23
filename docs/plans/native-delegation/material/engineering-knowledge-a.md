@@ -17,7 +17,7 @@ A1 Orchestration ownership.
  - Owner, archive L100405: "implementing our own orchestration manager might have been quite excessive... a simple native harness
    agent instructed to read the roles is fairly reasonnable"; L100450 Q1361: "yes, though I'd park it for now, we should keep the
    focus on knowledge". The stated condition (knowledge migration) has since merged in PR 175. (I) The parking reason has lapsed.
- - Touches goal@independent-agent-delegation and goal@compose-agent-and-mechanical-operations separately.
+ - Touches `former goal independent-agent-delegation` and `former goal compose-agent-and-mechanical-operations` separately.
  - Contrary weight inside the same archive: agent table at L100443 rates preparing independent working environments "Stronger".
    Owner at L101125 and L101184 gives RAM and build cost as motivation for permanent reviewer worktree slots. That is an argument for
    the pool, separable from the manager.

@@ -157,13 +157,13 @@ MCP: schema.rs registers six `journal_*` tools always and ten `operation_*` on L
 
 ## 4. Goals and subjects to revisit
 
-`goal@independent-agent-delegation`: "Let a main agent undertake substantial work with independent agents while
+`former goal independent-agent-delegation`: "Let a main agent undertake substantial work with independent agents while
 remaining available to the owner and free to pursue other work. Aim for operational quality comparable to delegation
 within the supported harnesses. This includes the ability to investigate independently, work concurrently and
 continue an exchange without needlessly repeating the investigation."
  → Takes native delegation as the yardstick. Its title is "Preserve the practical benefits of native agent delegation".
 
-`goal@compose-agent-and-mechanical-operations`: "Enable our developers to combine agent judgement, project knowledge
+`former goal compose-agent-and-mechanical-operations`: "Enable our developers to combine agent judgement, project knowledge
 and mechanical operations programmatically in the same activity. [...] Developers should be able to reuse these
 capabilities across methods and supported harnesses."
  → The goal most directly at stake: code cannot call a harness's in-session subagent tool from a Rust program [I].

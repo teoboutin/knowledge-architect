@@ -74,8 +74,8 @@ retire a large part of the software.
 
 | Goal | What it commits to |
 | --- | --- |
-| `goal@independent-agent-delegation` | The benefits of native delegation, with comparable operational quality |
-| `goal@compose-agent-and-mechanical-operations` | Our own developers can combine agents, project knowledge and mechanical operations in a program |
+| `former goal independent-agent-delegation` | The benefits of native delegation, with comparable operational quality |
+| `former goal compose-agent-and-mechanical-operations` | Our own developers can combine agents, project knowledge and mechanical operations in a program |
 
 **What the owner said, in order**
 

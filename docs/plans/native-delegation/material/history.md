@@ -110,7 +110,7 @@ Alternatives set aside:
 
 Later restatements by the owner:
 - ARCH 32488-32490 (L38706, 12-18): "if we cannot reliably provide the same level of operating quality and features as a subagent managed by the harness itself, I think going back to a different endeavor might be better. The important capability we wanted to achieve was something equivalent to claude code dynamic workflows, with two additions: harness agnostic within what we support, and with the orchestration being able to act on filesystem for intermediate mechanical operations."
-- Q198-Q201 agreed at L38820. They became goal@independent-agent-delegation and goal@compose-agent-and-mechanical-operations (docs/goals.md:198, :206).
+- Q198-Q201 agreed at L38820. They became `former goal independent-agent-delegation` and `former goal compose-agent-and-mechanical-operations` (docs/goals.md:198, :206).
 - ARCH 37802 (L41169, 12-19): "we should avoid taking onto ourselves more responsibilities on orchestration and worker related aspects than what common harnesses themselves provide. I even favor taking less of those upon us."
 - ARCH 53806 (L67788, 12-20): "there is something we might have lost ... they were naturally well aware of the exact surface of the investigation ... Now we are mostly hiding all of that under our own context builder." Issue visibility-of-investigator-context.
 - ARCH 75073-75076 (L100405, 12-21): "implementing our own orchestration manager might have been quite excessive. The idea of dispatching a simple native harness agent instructed to read the roles is fairly reasonnable for harness portability. And we now have a much rarer need for dispatching large amounts of subagents at once ... The whole orchestration thing is a very large committment for this project."
