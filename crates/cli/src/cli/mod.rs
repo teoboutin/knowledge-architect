@@ -569,7 +569,11 @@ pub fn run(
             let verb = with_branch_worktrees(manifest.root(), args.verb.into())?;
             knowledge_architect_transcript::transcript(manifest.root(), &verb)
         }
-        Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()?),
+        Command::Worktree(args) => {
+            let verb = args.verb.typed()?;
+            refuse_an_enclosing_project(manifest.root())?;
+            worktree::run(manifest.root(), &verb)
+        }
         Command::Mutate { command } => {
             Ok(knowledge_architect_mutate::run(&mutation_root()?, &command))
         }
@@ -782,6 +786,37 @@ fn work_tree_top() -> Result<std::path::PathBuf, String> {
                 cwd.display()
             )
         })
+}
+
+/// Refuse where the working directory lies in another repository than the project at `root`. A
+/// trial repository with no manifest finds the project around it, and `worktree prune` would then
+/// delete that project's reports, per `design@worktree-pool@the-pool-is-the-repository-s-own`.
+///
+/// The common directory decides, since every worktree of a repository shares its pool.
+/// [`in_the_work_tree`] compares top levels for `history`, which works on one worktree.
+fn refuse_an_enclosing_project(root: &std::path::Path) -> Result<(), String> {
+    let cwd =
+        std::env::current_dir().map_err(|e| format!("cannot read the working directory: {e}"))?;
+    // The verb refuses this variable itself and names what to run without it.
+    if std::env::var_os("GIT_INDEX_FILE").is_some() {
+        return Ok(());
+    }
+    let common = |dir: &std::path::Path| {
+        knowledge_architect_git::common_dir(dir)
+            .map(|path| path.canonicalize().unwrap_or(path))
+            .map_err(|e| format!("cannot read git's common directory: {e}"))
+    };
+    let here = common(&cwd)?;
+    if here == common(root)? {
+        return Ok(());
+    }
+    Err(format!(
+        "this directory is in the repository of {}, and the nearest project is {}, in another one. \
+         Nothing was done. For that project's pool, run the command there. For a pool here, \
+         the repository needs a manifest of its own",
+        here.display(),
+        root.display()
+    ))
 }
 
 /// The project is whatever declares itself one at or above the working directory.

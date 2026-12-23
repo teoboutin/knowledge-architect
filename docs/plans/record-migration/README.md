@@ -193,4 +193,9 @@ A missing heading now fails `check` without hiding anything else (Q1491). A
 [reader](material/review/missing-headings.md) found that old rejected and tripwire
 entries still do, and that tests had stopped covering registers other than design.
 
+Three defects the investigators met in the Git tools were repaired first. A
+[correctness reader](material/review/git-tool-defects.md) found that the first
+repair locked a slot out of its own pool, and that one message told an agent to change
+another agent's checkout.
+
 Two investigators are working on the first stage of the pilot.

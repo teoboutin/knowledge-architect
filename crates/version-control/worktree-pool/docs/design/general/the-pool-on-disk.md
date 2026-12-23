@@ -122,6 +122,27 @@ slot or feature worktree. Each agent's scratch directory gets its own workspace,
 - `relies-on` `design@git@failed-git-is-an-error`
 - `relies-on` `design@worktree-pool@slot-lease`
 
+## A repository inside a project does not reach the project's pool `subject:the-pool-is-the-repository-s-own`
+
+An agent makes a trial repository in its scratch directory and runs a pool command there. The
+search for a manifest goes upwards, past the trial, and finds the project around it. In a trial,
+`worktree prune --unused-for 0` then deleted the outer project's released reports. The person who typed
+it meant a repository made to be thrown away.
+
+### Compare the two repositories before any verb runs
+
+`cli` asks Git for the common directory of the working directory and of the project it found.
+Where they differ it refuses and names both. A slot or a feature worktree shares that directory with
+the principal checkout. It keeps its pool even at a commit from before the project had a manifest,
+where the search goes past it. A submodule without a manifest is refused.
+
+`design@cli@a-manifest-above-the-work-tree-is-another-repository-s` answers a similar
+question for `history` and compares top levels. `history` works on the branch of one worktree, and
+the pool belongs to all of them.
+
+A scratch directory without a repository of its own still belongs to the principal checkout.
+`issue@worktree-pool@git-in-scratch-reaches-the-principal-checkout` covers that.
+
 ## Slots are numbered, and the pool grows only when no slot is free `subject:slot-naming`
 
 A slot is numbered from 1 and names no agent or axis. A take reuses a free eligible
