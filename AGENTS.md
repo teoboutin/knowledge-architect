@@ -303,8 +303,8 @@ exception, for the case at hand or as a standing one recorded with its scope.
   a trivial correction gets at least one reader. One answer to each question
   is enough. Reviews of a plan do not count for the work that
   carries it out. The [review method](.knowledge-architect/handbook/methods/review.md#which-questions-does-the-work-raise)
-  lists the questions. A typo or an issue that only records an
-  observation raises none.
+  lists the questions. Correcting a typo, or opening an issue that only
+  records an observation, needs no reader.
 - Report consequential choices, limitations and unresolved concerns
   to the owner.
 

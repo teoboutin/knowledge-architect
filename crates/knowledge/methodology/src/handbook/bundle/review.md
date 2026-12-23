@@ -48,8 +48,8 @@ no question seems to fit. You may believe that a change leaves behaviour
 alone, and that belief is what a reader can test. A general review is
 enough then.
 
-Correcting a typo is trivial and raises nothing. Neither does opening an
-issue that only records an observation. You owe no written answer for
+Correcting a typo is trivial. Opening an issue that only records an
+observation needs no reader either. You owe no written answer for
 each row.
 
 ### Who should answer them?
