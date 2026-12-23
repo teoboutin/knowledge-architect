@@ -278,6 +278,27 @@ fn transcript_a_text_the_harness_cut_is_named_in_the_header() {
     );
 }
 
+/// The claim: `list` and `search` count the cuts in one line, so the rows stay near the top, and
+/// `--json` still names each.
+#[test]
+fn a_survey_counts_the_cuts_and_names_none() {
+    for (tag, args) in [
+        ("survey-list", &["list"][..]),
+        ("survey-search", &["search", "."][..]),
+    ] {
+        let (out, _, code) = transcript("gaps", tag, args);
+        assert_eq!(code, 0, "{out}");
+        assert_eq!(out.matches("# cut by the harness").count(), 1, "{out}");
+        assert!(
+            out.contains("`show` names each") && !out.contains("# possible cut"),
+            "{out}"
+        );
+        let json = [args, &["--json"]].concat();
+        let (out, _, _) = transcript("gaps", &format!("{tag}-json"), &json);
+        assert!(out.matches(r#""header":"cut""#).count() > 1, "{out}");
+    }
+}
+
 /// A filter removes cut notices even when the input still had to be
 /// surveyed. Mutation probe supplies every session to the list header.
 #[test]

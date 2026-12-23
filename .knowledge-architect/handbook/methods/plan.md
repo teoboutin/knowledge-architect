@@ -82,7 +82,7 @@ choose the first match. Make the agreement explicit.
 
 Before the owner leaves, check how far the contributor has authority
 to proceed. An agreement on the design alone leaves open whether
-someone can spend quota beyond the mandatory reviews, integrate the change or publish
+someone can launch separately billed workers, integrate the change or publish
 a release. Check standing permissions and settle any gaps that would
 block the intended work.
 
