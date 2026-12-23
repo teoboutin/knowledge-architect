@@ -16,6 +16,10 @@ and numbered questions, and most do not.
   Reading that sentence in the old recording skill changed how we read every
   argument written under it. We found it in one search, at the tag
   of the release.
+- **Old rules shape tests as well as text.** The same release
+  asked for a test of every claim, often with a recorded mutation. The three Git crates have 252 tests and 168
+  comments that mention one. A test is then weak evidence that anyone ever had
+  the problem.
 - **Agreement between old documents can be one agent copying another.** A
   record, its commit message and its plan often share an author. We expect this
   to matter most when an investigator reports that history confirms a record.

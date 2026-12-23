@@ -39,6 +39,26 @@ declare 280 reliances.
   to the owner or open an issue.
 - Do not attribute a new argument to earlier contributors.
 
+### Tests can come from the old rules too
+
+Version 0.12 defined work as a list of claims, "each with the test that could
+refute it". The test had to be seen failing first, or to have a mutation on
+record that it catches. That can produce a test for a claim nobody needed. The
+owner suspects some of ours are like that, and asked us to judge the relevance
+of those we meet.
+
+- Which realistic mistake would this test expose, and who would notice it?
+  Does another test expose it already?
+- Take a test as evidence of a real problem only when something else supports
+  it, such as an incident or a repair.
+- Remove a test that pins an incidental detail, or a case nobody can reach.
+  Say in the commit what it checked and why that does not matter. A test that
+  only looks odd may guard an old defect, so look at why it was added first.
+- A comment that lists exact source edits goes stale. Keep the reason the
+  test exists, and drop the recipe unless someone will repeat it.
+
+This concerns tests met on the way. It is no survey of all of them.
+
 ## How to do one part
 
 1. An investigator recovers the history: what went wrong, what the owner
