@@ -12,6 +12,9 @@ on both activities during an assessment.
 
 ## Essential responsibilities
 
+These are mandatory whenever they apply. Only the owner can waive one,
+for the case at hand.
+
 - Establish what supports a finding and who would benefit from acting
   on it. Distinguish an observed problem from a promising idea.
 - Keep conclusions within the scope of what you examined. Make

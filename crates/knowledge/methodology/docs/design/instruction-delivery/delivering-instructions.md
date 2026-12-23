@@ -77,6 +77,9 @@ choosing where to look. Neither should have to rediscover the project
 layout or infer that instructions to start a new contribution belong
 to someone else. Directing every worker to the whole root page and
 copying that page into every role both expose them to the same problem.
+An agent launched by its harness receives the whole page anyway. Its
+definition has to say which directions belong to the caller. See
+`design@methodology@agent-definitions`.
 
 Share project.md between the root and all published roles. Keep
 main-session directions in introduction.md. Assemble the shared
@@ -495,7 +498,10 @@ one-time exceptions local to the occasion.
 
 Explain responsibilities, guidance and capabilities in the introduction
 so readers can interpret the catalogue before choosing a method. Group
-essential responsibilities in the method where they apply. An addition
+essential responsibilities in the method where they apply. Say there and
+at entry that they are mandatory and that only the owner can waive one,
+for the case at hand. The owner doubted that “essential” alone made this
+plain. An addition
 can group its own requirements separately because it follows the shared
 text. An explicit requirement retains its force outside such a heading.
 For instance, keep independent review as a direct instruction at entry.

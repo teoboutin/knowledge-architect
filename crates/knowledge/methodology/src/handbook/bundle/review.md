@@ -9,18 +9,56 @@ repeating the routine gate run.
 %% See `design@methodology@check-the-account-the-owner-received`.
 ## Essential responsibilities
 
-- Obtain independent scrutiny of the contribution before integration.
-  Include consequential interactions between changes reviewed separately.
-- As a design discussion with the owner concludes, arrange independent
-  transcript review, including when only the record changes.
-- Examine findings on their merits. Check how repairs affect earlier
-  conclusions and resolve consequential gaps in scrutiny.
+%% See `design@methodology@configured-workflow`.
+{{fragment:mandatory}}
+
+- Before integration, have someone independent answer each question your
+  work raises in the [tables below](#which-questions-does-the-work-raise).
+  Once is enough. A plan and the work that carries it out are examined
+  separately. Work added later raises its own questions.
+- Start every reviewer without the conversation that produced the work.
+  Never review from a fork of it.
+- Examine the findings on their merits and check your repairs.
+
+%% See `design@methodology@review-axes`.
+## Which questions does the work raise?
+
+| If the work changes | Someone independent has to ask | Reviewer |
+| --- | --- | --- |
+| How code, tests or automation behave | Does it work, and would the tests notice if it stopped? | [correctness](handbook:roles/correctness.md) |
+| What users can do or were told to rely on | Does it serve the need without breaking an existing promise? | [fitness for purpose](handbook:roles/fitness.md) |
+| A responsibility, interface or representation other parts rely on | Can someone change this later without having to understand everything around it? | [architecture](handbook:roles/architecture.md) |
+| What a design or finding tells its reader, or closing an issue | Which conclusions elsewhere no longer hold? | [project record](handbook:roles/knowledge.md) |
+| A goal, principle or operating assumption | Do the commitments still fit together and say what the owner wants? | [foundations](handbook:roles/foundations.md) |
+| Instructions an agent receives | Can the reader act on what actually reaches them? | [agent instructions](handbook:roles/instructions.md) |
+
+| In these circumstances | Someone independent has to ask | Reviewer |
+| --- | --- | --- |
+| Someone will act on a plan or guide without having seen the discussion | Could they start with only this? | [cold reader](handbook:roles/cold.md) |
+| You settled something with the owner, or carried out substantial work without them | Does the result, and what they were told, match what happened? | [transcript](handbook:roles/transcript.md) |
+| The project claims to follow an external specification here | What does the source require, before seeing our reading of it? | [spec-first](handbook:roles/specification.md) |
+
+Correcting a typo changes none of these things. Neither does opening an
+issue that only records an observation. You owe no written answer for
+each row.
+
+### Who should answer them?
+
+- **Let one [general reviewer](handbook:roles/general.md) answer several
+  questions** when they can examine the whole change and what it affects
+  closely. Name the questions in the assignment.
+- **Send a specialist** when a mistake there would be costly or hard to
+  notice, or when one reader would have to skim. Give each specialist
+  one role.
+- **Always use a separate agent** for the cold, transcript and spec-first
+  readings. Each has to start without something the others know.
 
 %% See `design@methodology@review-axes` and `design@methodology@review-repair-appended-or-folded`.
-## What needs independent scrutiny?
+## What deserves a closer look?
 
-Use the same judgement as work begins, evolves and approaches
-integration. Draw on the work, discussions and reports you already
+The tables say which questions to ask. These help you decide where a
+reader should dig. Use the same judgement as work begins, evolves and
+approaches integration. Draw on the work, discussions and reports you already
 have. These questions require no written answers or coverage ledger.
 
 | Question | Where to look |
@@ -45,9 +83,11 @@ contribution.
 
 For implementation review, run the applicable checks first. If asking
 about an unfinished design or experiment, explain what can already be
-judged and which conclusions must wait. Before integration, check that
-independent review covers the resulting contribution, including how
-the pieces work together. See [Contribute](handbook:methods/contribute.md).
+judged and which conclusions must wait.
+
+Before integration, look back at the tables with the finished work in
+front of you. Has anything been added that nobody examined? Did anyone
+look at how the pieces work together? See [Contribute](handbook:methods/contribute.md).
 
 ## Choose useful perspectives
 
@@ -56,26 +96,15 @@ the original investigation could have missed. For example, check whether
 tests exercise the promised behaviour, then seek consequential mistakes
 those tests could miss. One person can do both.
 
-Consider separate readers when their starting information must
-differ, the scope would overwhelm one reader, another route could
-challenge a shared assumption or specialist expertise matters.
-
-| Responsibility | Central question |
-| --- | --- |
-| [Fitness for purpose](handbook:roles/fitness.md) | Does this serve the actual need under intended conditions? |
-| [Correctness](handbook:roles/correctness.md) | Does it work and what supports that confidence? |
-| [Design quality](handbook:roles/architecture.md) | Can people understand, maintain and evolve this design? |
-| [Knowledge integrity](handbook:roles/knowledge.md) | Can future contributors find and trust what they need? What does the structure reveal or obscure? |
-| [Instructions](handbook:roles/instructions.md) | Can the intended reader make good decisions with the instructions they receive? |
-| [Faithfulness](handbook:roles/transcript.md) | Did the session respect decisions, fulfil the undertaking and accurately explain what happened? |
+Consider several readers for the same question when another route could
+challenge a shared assumption. Independent work can need expertise that
+none of the roles teaches.
 
 %% See `design@methodology@review-axes`.
 ### How could you divide the questions?
 
 These examples show how responsibilities can be shared. Start with
-the questions your work raises. If you held a design discussion with
-the owner, arrange independent transcript review as it concludes,
-even if the only result is an issue or a small fix.
+the questions your work raises.
 
 - One [general reader](handbook:roles/general.md) can check both
   whether an issue holds up and whether someone else could pursue it.
@@ -153,9 +182,55 @@ A faithful implementation can reproduce an error in the source.
 For the mathematical soundness of a method itself, seek a separate
 scientific assessment from a qualified reader in the project.
 
+%% See `design@methodology@agent-definitions` and `design@methodology@independent-judgement`.
+### Launch a reviewer
+
+In Claude Code and Codex the project defines an agent for each role,
+with its whole text already in context. The main session launches them.
+
+1. **Commit the work** you want examined and note the revision that
+   bounds it.
+2. **Take a slot of the worktree pool for each reviewer**, for example
+   `{{command}} worktree take --at HEAD --agent correctness --agent transcript`.
+   It prints a take id, then a checkout, a build directory and a scratch
+   directory for each. A slot stays at the commit under review while you
+   keep working.
+3. **Launch the agent of the role**, such as
+   `knowledge-architect-correctness-reviewer`. In Codex, pass
+   `fork_turns: "none"` on every launch. Without it the reviewer receives
+   your whole conversation.
+4. **Name in the assignment** its checkout, build and scratch directories,
+   the revision, what to compare it with and the questions to answer.
+   Tell it to work in that checkout and nowhere else.
+
+If the harness refuses the launch, repair the cause. Codex ignores the
+definitions of a project it has not been told to trust. A general agent
+told to read the role may receive part of it and never notice. If you
+cannot launch the role, tell the owner what remains unexamined.
+
+Claude Code takes the definitions from the directory where the session
+started. If your branch changes a role, start the session that launches
+it in the feature worktree.
+
+Codex runs few agents at once by default. Launch the rest as the first
+ones finish.
+
+### Collect the report before releasing the checkout
+
+A reviewer replies with a summary and leaves its full report in its
+scratch directory. Read the report before judging a finding that matters.
+Save it where the [work is documented](#judge-findings). Without a plan,
+keep the summary with the pull request or the discussion you archive.
+
+A missing report does not show that the reviewer has stopped. Check that
+the agent and the commands it started have ended. Then end the take with
+`{{command}} worktree release <take id>`, which gives up everything in
+its checkouts. Keep the slot if you intend to go back to the reviewer.
+
 ### Dispatching managed workers
 
-Managed workers review a committed revision in a separate checkout.
+This route remains for a worker from another harness. Managed workers
+review a committed revision in a separate checkout.
 Commit the work you want examined and check the comparison in the
 preview. Staged and unstaged edits stay outside that checkout.
 A review checkpoint can later be reorganised for contribution. Keep
@@ -206,14 +281,14 @@ examining ambiguous responsibilities and conflicting requirements.
 ## Protect what the owner understands
 
 Did you and the owner weigh alternatives or settle what the project
-should do? If so, arrange independent transcript review. A decision
-to keep the current behaviour can settle a
-design question too. One transcript review can cover several related
-choices. You need no separate reading after each reply.
+should do? Transcript review is then mandatory as the discussion concludes,
+even if the only result is an issue or a small fix. A decision to keep
+the current behaviour can settle a design question too. One transcript
+review can cover several related choices. You need no separate reading after each reply.
 
-Outside design discussions, ask what someone inspecting the result
-alone could miss. During autonomous work, for example, the owner
-might have heard that every reviewer examined the final revision.
+It is mandatory after substantial work carried out without the owner too.
+Ask what someone inspecting the result alone could miss. For example,
+the owner might have heard that every reviewer examined the final revision.
 Only a comparison with the reports and messages can expose an
 overstatement like that.
 
@@ -288,6 +363,18 @@ question aside.
 
 Preserve important discoveries through [recording](handbook:methods/record.md).
 
+## What should happen after the findings?
+
+Check your repairs yourself. Nothing obliges you to have them reviewed.
+Consider it when a repair makes a new consequential choice or touches
+what the reviewer had tested. The original reviewer often judges a
+subtle repair best. If each round finds faults in the last repair, stop
+and reconsider the design or the standard being applied.
+
+To go back to a reviewer, continue the same agent, with `SendMessage` in
+Claude Code or `followup_task` in Codex. It keeps what it learnt. Give it
+the new revision and a checkout at that revision.
+
 ## What would resolve the remaining uncertainty?
 
 Choose according to what you need to establish. Several approaches
@@ -296,7 +383,7 @@ can help at different points in the same investigation.
 | Remaining question | A useful approach |
 | --- | --- |
 | Could we have overlooked a consequence of this design? | Seek an independent reading. A fresh reader can challenge an assumption the author and an earlier reviewer share. |
-| Why did the reviewer consider this a defect? | Ask the original reader to clarify. Their understanding can also help them reassess a subtle repair. For a managed reader, `{{command}} operation continue --help` explains how to resume on a new revision. Continuing launches paid work. |
+| Why did the reviewer consider this a defect? | Ask the original reader to clarify. Their understanding can also help them reassess a subtle repair. For a managed reader, see `{{command}} operation continue --help`. Continuing launches paid work. |
 | Did a correction implement an already examined solution? | Verify that directly. Seek independent examination of any consequential new behaviour the repair introduces. |
 | Do readers disagree on the standard? | Try both readings on a concrete case. Establish what governs before changing the work again. Seek a fresh perspective if the interpretation remains in doubt. |
 | What does an external tool do under these conditions? | [Investigate](handbook:methods/investigate.md) or try an experiment. |
@@ -330,8 +417,6 @@ of what another reader would find.
 | How were concerns addressed? | A dismissal rests on an uncertain claim, or a repair introduces a consequential choice. |
 | What did the findings reveal together? | Several apparently independent failures suggest a common mistaken assumption. |
 
-If repeated repairs produce variants of the same concern, revisit
-the underlying design, the standard being applied or the scope of
-the repair. When the scrutiny still covers the result, rely on it.
+When the scrutiny still covers the result, rely on it.
 Follow [Contribute](handbook:methods/contribute.md) and any project
 requirements for integration.

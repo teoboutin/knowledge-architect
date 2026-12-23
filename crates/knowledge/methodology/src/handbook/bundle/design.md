@@ -15,6 +15,9 @@ give back the chance to shape it.
 
 ## Essential responsibilities
 
+%% See `design@methodology@configured-workflow`.
+{{fragment:mandatory}}
+
 - Investigate the problem and its consequences before judging how much
   discussion it needs. An ordinary correction can need none.
 - Involve the owner while they can still shape consequential behaviour

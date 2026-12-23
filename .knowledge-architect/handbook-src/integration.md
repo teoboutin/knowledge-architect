@@ -53,7 +53,7 @@ Main accepts
 git fetch origin main
 git merge-base --is-ancestor origin/main HEAD    # still true, or go back to the rebase instructions in the repository guide; a line the
                                                  # branch adds or removes that the rebase changed,
-                                                 # as `range-diff` shows, is reviewed as a repair is,
+                                                 # as `range-diff` shows, is checked as a repair is,
                                                  # under review guidance
 gh pr view <branch> --json headRefOid             # equal to `git rev-parse HEAD`
 gh pr view <branch> --json statusCheckRollup -q '.statusCheckRollup[] | select(.workflowName == "ci" and .name == "check") | .conclusion'

@@ -181,9 +181,31 @@ the Linux user service manager and the permissions workers will inherit.
 The operator arranges suitable isolation. Preview assignments before a paid
 launch. Verify the setup from a fresh checkout by reading the introduction,
 following links to local additions and running the pinned check.
-Verify each harness actually delivers AGENTS.md at startup. Where needed,
-add a native entry pointing to it, such as an `@AGENTS.md` import in
-CLAUDE.md for Claude Code. Avoid loading the introduction twice.
+
+### Can agents work in this environment?
+
+Verify each harness actually delivers AGENTS.md at startup.
+
+- **An existing CLAUDE.md** or CLAUDE.local.md, in the project or in a
+  directory above it, keeps Claude Code from reading AGENTS.md. Move
+  what every contributor needs into handbook-src/project.md and what
+  concerns the main session into handbook-src/introduction.md. Run
+  `cargo klarch generate`, check AGENTS.md and remove CLAUDE.md. Personal
+  notes about one machine go into the ignored .knowledge-architect/local.md.
+- **A long AGENTS.md** can lose its end in Codex, which stops at 32 KiB by
+  default. The project map and the lists of methods come last. Shorten
+  the project's own introduction or raise `project_doc_max_bytes`.
+- **Codex needs to trust the project** before it uses the agents defined
+  there. Otherwise it reports an unknown agent type.
+- **An agent has to be able to write** to its scratch directory and to the
+  checkout it is assigned. `cargo klarch worktree take` prints both. They
+  lie outside a feature worktree. In Codex an agent gets
+  the sandbox of the session that launches it, and a definition cannot
+  widen it. The project decides how to allow this.
+
+Try it once. Launch an investigator on a small question from a feature
+worktree. Check that it has its role and the project map, and that its
+report arrives.
 
 ## Upgrade deliberately
 

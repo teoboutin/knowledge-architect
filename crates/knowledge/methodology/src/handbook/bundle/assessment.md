@@ -12,6 +12,9 @@ on both activities during an assessment.
 
 ## Essential responsibilities
 
+%% See `design@methodology@configured-workflow`.
+{{fragment:mandatory}}
+
 - Establish what supports a finding and who would benefit from acting
   on it. Distinguish an observed problem from a promising idea.
 - Keep conclusions within the scope of what you examined. Make

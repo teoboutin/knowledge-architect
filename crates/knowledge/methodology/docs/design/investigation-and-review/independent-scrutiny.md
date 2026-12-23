@@ -247,6 +247,30 @@ they have tried to use the result.
 | The result as delivered, including explanations its readers receive | Examine it intact. Removing a useful explanation creates an artificial failure. |
 | The author's separate defence of the solution | Let the reviewer judge the result first. Compare reasons afterwards and follow disagreements into the evidence. |
 
+### Why does a review never start from a fork?
+
+A harness can launch an agent with the whole conversation of its caller.
+That reader has followed the author's reasoning and tends to supply the
+inference the result leaves out. The defect is then invisible to the one
+person asked to find it. The owner calls a fresh start very important and
+a review from a fork mostly useless. `goal@independent-review` holds the
+commitment.
+
+The rule names the conversation that produced the work. A plan, a goal
+or a design record has no implementer yet, and a fork of the discussion
+behind it would prejudge it just as much.
+
+Codex copies the whole conversation by default, and an agent definition
+cannot prevent that. Tell the caller to refuse it on each launch and the
+reviewer to stop if it finds that conversation in its context. The second
+depends on a compromised reader noticing. A transcript reader examines
+the same conversation as evidence, so its test is whether it started as
+a fork. The owner's own messages are no reason to stop. The owner did
+not produce the work and finds this acceptable.
+
+An investigator can start from a fork when what the caller knows helps.
+The owner attaches less importance to a fresh start there.
+
 ### What has the reviewer already been told?
 
 A dispatcher knows what it wrote in the assignment. The harness can add
@@ -574,6 +598,28 @@ what readers examined, what changed and which questions remain open.
 Follow the effect of changes on earlier conclusions. A new paragraph
 can reverse a premise used throughout a project. A spelling correction
 can leave every earlier judgement intact.
+
+### Why is one round mandatory and the next one a choice?
+
+The owner observed that reviews were too light, and that rounds on repairs
+could continue without end. Both are served by a fixed set of questions
+that someone independent answers once. The number of readers, their timing
+and any reading of a repair stay with the contributor. The accepted cost
+is that a repair can introduce a fault nobody sees.
+
+State the questions in terms of what the work changes, so that a session
+can tell which apply. Applied to four recent contributions, they would
+have added a transcript reader and an architecture question to one, and
+readings of the record and the generator to another. They would have
+asked nothing of an issue that recorded an observation.
+
+A plan is examined separately from the work that carries it out. The
+first asks whether the direction is right, and the second whether the
+result is. Readers of the plan have not seen the result.
+
+A session could call everything small and send one general reader with
+every question. The test is whether that reader can look closely. Reports
+that touch each question lightly would show it failing.
 
 ### How to recognise enough examination
 

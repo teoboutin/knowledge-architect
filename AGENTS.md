@@ -113,7 +113,7 @@ corruption. A nearby comment can lead the next editor to that explanation.
 
 | What the handbook gives you | How to use it |
 | --- | --- |
-| Essential responsibility | Fulfil it whenever its conditions apply. Look for an essential responsibilities section and explicit requirements in the instructions you receive. |
+| Essential responsibility | Mandatory. Fulfil it whenever its conditions apply. Only the owner can waive it, for the case at hand. Look for an essential responsibilities section and explicit requirements in the instructions you receive. |
 | Guidance | Choose techniques that suit the work. A reviewer might try to reproduce a suspected defect. |
 | Capability | Choose a tool when it helps. If you use it, follow its operating conditions. |
 
@@ -267,12 +267,16 @@ Preserve historical work documents through any rewrite.
 
 ## When to seek another perspective
 
-Consider [independent review](.knowledge-architect/handbook/methods/review.md) while a
-consequential choice can still change. This can help during investigation,
+[Independent review](.knowledge-architect/handbook/methods/review.md) is mandatory before
+integration. Consider it earlier too, while a consequential choice
+can still change. This can help during investigation,
 design, planning, implementation or recording. Choose the timing to suit
 the work. One reading can cover several choices.
 
 ## Essential responsibilities across activities
+
+These are mandatory whenever they apply. Only the owner can waive one,
+for the case at hand.
 
 - Investigate before judging the scope of a change or deciding how to act.
   As the work evolves, investigate consequential new choices before
@@ -291,9 +295,10 @@ the work. One reading can cover several choices.
   would make similar work easier or more reliable next time.
 - Verify the result against its intended use. Choose checks that can
   expose the failures that matter here.
-- Before integrating each contribution, ensure independent review covers
-  the result, including important interactions between parts examined
-  separately.
+- Before integrating a contribution, have someone independent examine
+  each part of the work and how the parts fit together. Once is enough.
+  Reviews of a plan do not count for the work that carries it out.
+  See [which questions to ask](.knowledge-architect/handbook/methods/review.md#which-questions-does-the-work-raise).
 - Report consequential choices, limitations and unresolved concerns
   to the owner.
 

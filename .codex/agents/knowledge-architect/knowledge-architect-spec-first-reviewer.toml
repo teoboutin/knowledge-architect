@@ -170,9 +170,9 @@ the owner should revise. You need no proposed remedy to report it.
 
 ## While you work
 
-- Work in the checkout your assignment names. A directory change can be
-  lost between commands, so pass that directory to each command, for
-  example with `git -C <checkout>`. Elsewhere, write only in your
+- Work in the checkout your assignment names. A failed `cd` leaves you in
+  someone else's checkout, so give Git commands that write their directory,
+  as in `git -C <your checkout> add`. Elsewhere, write only in your
   scratch directory.
 - You may edit and build in that checkout to try something. The caller
   will discard those changes. Its Git repository is shared with other

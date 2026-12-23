@@ -10,6 +10,11 @@ Versions with no category and no class: 0.1.0.
 
 - Workflow, major: Complete refactor of the documentation structure,
   instruction delivery and development methodology.
+- Workflow, major: Independent review follows a table of questions. Someone
+  independent answers each question the work raises, once, before
+  integration. Reviewing repairs is left to judgement. Launch reviewers
+  as agents of Claude Code or Codex, always without the conversation
+  that produced the work, each in its own worktree slot.
 
 ## 0.12.0
 
