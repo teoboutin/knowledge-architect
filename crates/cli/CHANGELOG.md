@@ -235,6 +235,11 @@ Versions with no category and no class: 0.1.0.
   without a message from the owner. Add `--limit all --agent-runs` where a
   script or procedure needs every one. `--before <date>` reaches
   older sessions.
+- Migration, major: `cli::TranscriptListArgs` gains the fields `before`,
+  `limit` and `agent_runs`, and `cli::TranscriptShowArgs` the field
+  `conversation`. A binary that builds them by a literal adds `before: None`,
+  `limit: TranscriptLimit(None)`, `agent_runs: true` and `conversation: false`
+  to print what it printed before, in the new order.
 - New features, patch: `transcript` reads one history file at a time. Listing
   a project with 4 GB of transcripts took 12.9 GB of memory and now takes 1.1.
 

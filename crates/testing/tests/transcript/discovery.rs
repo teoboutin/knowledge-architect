@@ -570,9 +570,18 @@ fn a_list_leaves_out_what_the_owner_took_no_part_in() {
     let owner = line("aaaaaaaa-1", r#""origin":{"kind":"human"},"#);
     let run = line("bbbbbbbb-1", r#""turnOrigin":"sdk","promptSource":"sdk","#);
     let unknown = line("cccccccc-1", "");
+    // A command and an answer in a dialog, and nothing typed.
+    let answered = [
+        line("dddddddd-1", "").replace("words", "<command-name>/plan</command-name>"),
+        r#"{"type":"user","uuid":"d2","sessionId":"dddddddd-1","parentUuid":"dddddddd-1","timestamp":"2026-05-01T10:00:01.000Z","toolUseResult":{"questions":[{"question":"Which?"}],"answers":{"Which?":"B"}},"message":{"content":[{"type":"tool_result","tool_use_id":"t","content":"B"}]}}"#.to_string(),
+    ]
+    .join("\n");
+    let new_origin = line("eeeeeeee-1", r#""origin":{"kind":"brand-new"},"#);
     let (project, config) = transcript_config(
         "agent-runs",
         &[
+            ("projects/-p/d.jsonl", answered.as_str()),
+            ("projects/-p/e.jsonl", new_origin.as_str()),
             ("projects/-p/a.jsonl", owner.as_str()),
             ("projects/-p/b.jsonl", run.as_str()),
             ("projects/-p/c.jsonl", unknown.as_str()),
@@ -592,6 +601,15 @@ fn a_list_leaves_out_what_the_owner_took_no_part_in() {
         out.contains("# left out: 1 sessions without a message from the owner"),
         "{out}"
     );
+    assert!(
+        out.contains("dddddddd  ") && out.contains("eeeeeeee  "),
+        "{out}"
+    );
+    let json = list(&["--json"]);
+    assert!(json.contains(r#""agent_runs_left_out":1"#), "{json}");
+    // The count follows the filters, so a date that leaves the run out leaves none to count.
+    let json = list(&["--json", "--since", "2026-05-02"]);
+    assert!(json.contains(r#""agent_runs_left_out":0"#), "{json}");
     let out = list(&["--agent-runs"]);
     assert!(
         out.contains("bbbbbbbb  ") && !out.contains("# left out"),

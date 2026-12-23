@@ -68,7 +68,7 @@ pub struct ListOptions {
     /// `None`.
     pub limit: Option<usize>,
     /// Print the sessions without a message from the owner too, such as runs an agent started. They
-    /// are counted otherwise. A session holding a line no row could label is never left out.
+    /// are counted otherwise. A session holding a line of unknown author is never left out.
     pub agent_runs: bool,
     /// Read the sessions of every project, not only this one's.
     pub all_projects: bool,
@@ -280,10 +280,15 @@ fn check_date(date: &Option<String>) -> Result<(), String> {
     }
 }
 
-/// Whether the owner typed the line, or may have: a format the reader does not know yet must not
-/// hide their sessions.
+/// Whether the owner took part by this line, or may have: an answer in a dialog, a command or an
+/// interrupt counts beside what they typed, and a format the reader does not know yet must not hide
+/// their sessions. The words `--containing` reads are [`Label::owner_typed`]'s alone.
 fn may_be_owner(e: &Entry) -> bool {
-    e.label.owner_typed() || e.label == Label::Unlabelled
+    match &e.label {
+        Label::Unlabelled => true,
+        Label::Injected(kind) => kind == "unknown",
+        label => label.role().starts_with("owner"),
+    }
 }
 
 fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {

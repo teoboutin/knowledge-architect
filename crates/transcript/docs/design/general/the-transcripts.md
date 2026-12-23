@@ -153,16 +153,23 @@ and not a verb.
 Someone usually looks for a recent session. This project had 521 when the
 owner asked for a limit and the most recent first. `list` prints 20 and says
 how many the filters kept, so nobody takes a shortened list for a whole
-one. `--limit all` serves a review that needs every session of a branch. The
+one. `--limit all --agent-runs` serves a review that needs every session of a
+branch. The
 order follows the last line, since a session opened days ago can be the one
 in use.
 
 Leave out sessions without a message from the owner, and count them. The
 sessions worth reviewing or keeping in history are those where the owner
 took part, and the owner asked to give them the most visibility. Reviewers
-launched from a shell had filled nearly the whole list. A session with an
-`unlabelled` line stays, since a new format could make the owner's messages
-unknown to the reader, and their sessions would then disappear.
+launched from a shell had filled nearly the whole list.
+
+An answer in a dialog, a command or an interrupt shows that the owner took
+part, even in a session where they typed nothing else. A line of unknown
+author, `unlabelled` or `injected unknown`, keeps its session too. A new
+format could make the owner's messages unknown to the reader, and their
+sessions would then disappear. A prompt sent through the SDK or
+`codex exec` is left out, although a person can have written it. The filter
+reads what the harness recorded and cannot prove who was there.
 
 ## Select branch candidates from recorded branches and feature paths `subject:branch-sessions-by-git-branch-or-worktree`
 

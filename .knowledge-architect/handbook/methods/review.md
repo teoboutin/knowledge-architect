@@ -66,8 +66,8 @@ each row.
 Ask while the answer can still change what follows. A review left until
 just before a merge finds the expensive mistakes too late.
 
-**Reviewing a plan is your decision.** We strongly recommend it before
-carrying out a plan that asks for substantial changes.
+**Reviewing a plan before you carry it out is your decision.** We strongly
+recommend it when the plan asks for substantial changes.
 
 - A wrong direction costs least to correct while nothing is built on it.
 - Whoever carries out the plan may not have seen the discussion. A reader
@@ -76,7 +76,8 @@ carrying out a plan that asks for substantial changes.
   a better approach that nobody considered is easily overlooked.
 
 A short plan for a contained change can go ahead without one. The work is
-reviewed either way.
+reviewed either way. A plan that you merge on its own, for someone else to
+carry out, is itself the work and gets its review.
 
 ## What deserves a closer look?
 

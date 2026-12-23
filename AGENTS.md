@@ -271,8 +271,8 @@ Preserve historical work documents through any rewrite.
 ## When to seek another perspective
 
 Seek [independent review](.knowledge-architect/handbook/methods/review.md) while a consequential
-choice can still change. Have a plan examined before building on it.
-This can help during investigation,
+choice can still change. We recommend it before you carry out a plan that
+asks for substantial changes. This can help during investigation,
 design, planning, implementation or recording. Choose the timing to suit
 the work. One reading can cover several choices.
 

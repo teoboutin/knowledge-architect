@@ -47,7 +47,8 @@ pub use history::{
 };
 mod transcript;
 pub use transcript::{
-    TranscriptArgs, TranscriptListArgs, TranscriptSearchArgs, TranscriptShowArgs, TranscriptVerb,
+    TranscriptArgs, TranscriptLimit, TranscriptListArgs, TranscriptSearchArgs, TranscriptShowArgs,
+    TranscriptVerb,
 };
 mod worktree;
 pub use worktree::{
