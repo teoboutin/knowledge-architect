@@ -22,7 +22,7 @@ work. See [what they changed](#what-the-review-of-the-work-changed). No agent
 had run from the definitions then. The [trial](#what-the-trial-showed) has
 since run on Claude Code. The published roles no longer repeat AGENTS.md,
 and the methods no longer mention managed operations or the journal (step 5).
-Next comes a review of that step, then the owner's trial on Codex. Return to the owner when a choice would change
+Five fresh readers examined that step. Next comes the owner's trial on Codex. Return to the owner when a choice would change
 something agreed here.
 
 The owner has since settled three questions the reviews raised.
@@ -840,7 +840,7 @@ trial.
    `design@methodology@root-introduction` and
    `design@knowledge-architect@supported-clients`.
 4. **Try** both harnesses against the table above.
-5. **Switch.** Done, awaiting review. Slim the published roles. Add the filter by speaker to the
+5. **Switch.** Done and reviewed. Slim the published roles. Add the filter by speaker to the
    transcript tools. Replace every instruction that names managed
    operations or the journal. The [inventory](material/inventory.md) lists them.
 6. **Rehome** the grounding, declarations and surviving issues. Save local
@@ -917,6 +917,23 @@ a responsibility of review”. They kept their earlier findings.
 The cold reader inferred that Codex always refuses a role on a full fork.
 The source shows that this holds for the older agent version alone.
 Nobody has examined the repairs made after these three reports.
+
+## What the review of the switch changed
+
+Step 5 had its own round. The first reader also found that the goal change
+for Q1474 and Q1475 had been given to nobody, so a fifth reader took it.
+
+| Report | What it changed |
+| --- | --- |
+| [Transcript](material/review/step5-transcript.md) | The exemption for observations (Q1464) had been lost. Two outdated passages here. |
+| [General](material/review/step5-general.md) | Tool lines left out are counted. Managed workers put the whole report in their reply. |
+| [Instructions](material/review/step5-instructions.md), with [the review rule](material/review/step5-instructions-review-rule.md) | Sessions can be found at the top of the list. Stale permission and routes. |
+| [Foundations](material/review/step5-foundations.md) | Integration asks for a reader even without a question. Whether every plan must be reviewed is Q1478, open. |
+| [Correctness](material/review/step5-correctness.md) | An aborted Codex turn stays visible. Tests now cover each kind of line the view drops. |
+
+Listing sessions took 12.9 GB of memory here. See
+`issue@transcript@memory-during-transcript-discovery`. No one has read the
+repairs again.
 
 ## What the review of the work changed
 

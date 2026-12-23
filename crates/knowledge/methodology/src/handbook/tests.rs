@@ -357,7 +357,7 @@ source = "observer.md"
     );
     local.insert(
         "observer.md".into(),
-        "Try '\"\"\"' and '\'\'\'' on C:\\data.".into(),
+        "# Observer\n\nTry '\"\"\"' and '\'\'\'' on C:\\data.".into(),
     );
     let all = [Harness::Claude, Harness::Codex];
     let edition = assemble(&defining_bundle(), &local, "k", None, "the map\n", "", &all).unwrap();
@@ -388,7 +388,14 @@ source = "observer.md"
         assert_eq!(table["description"].as_str(), Some(description));
         assert_eq!(table["developer_instructions"].as_str(), Some(prompt));
 
-        assert!(prompt.starts_with("You have an assignment.\n"), "{prompt}");
+        let title = if name == "observer" {
+            "# Observer\n\n"
+        } else {
+            ""
+        };
+        let opening =
+            "You have an assignment.\nLinks in this role start at the root of that checkout.\n";
+        assert!(prompt.starts_with(&format!("{title}{opening}")), "{prompt}");
         assert!(prompt.contains(&body), "{prompt}");
         assert!(prompt.ends_with("Leave a report.\n"), "{prompt}");
         assert!(!prompt.contains("the map"), "AGENTS.md carries the map");
