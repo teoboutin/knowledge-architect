@@ -118,7 +118,10 @@ impl GeneratedFinding {
             ),
             GeneratedFinding::Retired => (
                 "this file no longer belongs to the handbook edition".into(),
-                GeneratedRepair::Handbook.replacing(context),
+                format!(
+                    "regeneration deletes it. Move a file of your own out of this directory. {}",
+                    capitalized(&GeneratedRepair::Handbook.replacing(context))
+                ),
             ),
             GeneratedFinding::Handbook(reason) => {
                 ("cannot assemble the handbook".into(), reason.clone())
@@ -141,4 +144,12 @@ impl GeneratedFinding {
             ),
         }
     }
+}
+
+fn capitalized(text: &str) -> String {
+    let mut chars = text.chars();
+    chars
+        .next()
+        .map(|first| first.to_uppercase().chain(chars).collect())
+        .unwrap_or_default()
 }

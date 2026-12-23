@@ -764,11 +764,14 @@ fn check_destinations(
 /// The check reads the files Git lists. It would call an ignored page missing
 /// and send the reader to `generate`, which would find it current on disk.
 /// Ignoring all of `.claude/` is common enough to meet this.
-fn refuse_ignored(
+pub(in crate::commands) fn refuse_ignored(
     manifest: &Manifest,
     generated: &[(PathBuf, String)],
 ) -> Result<(), (String, &'static str)> {
-    const REPAIR: &str = "change the ignore rule so that Git sees the file, and run again";
+    const REPAIR: &str =
+        "change the ignore rule so that Git sees the file, and run again. Git cannot \
+                          look inside an ignored directory: for one such as `.claude/`, write \
+                          `.claude/*` followed by `!.claude/agents/`";
     let owned: Vec<String> = generated
         .iter()
         .filter(|(rel, _)| apply::owned(manifest, rel))

@@ -1654,6 +1654,19 @@ fn a_component_cannot_overlap_the_root_entry() {
     );
     assert_eq!(code, 2, "{out}{err}");
     assert!(!scratch.path("p").exists());
+    // The next generation would delete the documents of the component.
+    let (out, err, code) = klarch(
+        scratch.dir(),
+        &[
+            "init",
+            "p",
+            "--component",
+            ".codex/agents/knowledge-architect/x",
+            "Service",
+        ],
+    );
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(!scratch.path("p").exists());
     let component = ".claude/skills/knowledge-architect-x";
     let (out, err, code) = klarch(
         scratch.dir(),

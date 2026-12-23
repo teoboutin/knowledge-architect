@@ -755,6 +755,10 @@ pub(in crate::commands) fn index_staged(
             ));
         }
     }
+    // The index would take the file and the next check would stop at a file
+    // both tracked and ignored.
+    crate::commands::refuse_ignored(&assembly.manifest, &generated)
+        .map_err(|(what, repair)| format!("{what} Nothing was written.\n       {repair}"))?;
     let mut outcome = IndexOutcome {
         files: Vec::new(),
         out_of_date: Vec::new(),

@@ -72,7 +72,7 @@ pub const LOCAL_AGENT_DOCUMENT: &str = "CLAUDE.local.md";
 pub(crate) const DEFAULT_COMMAND: &str = "klarch";
 
 /// The agent harnesses a manifest may declare, per `design@check@agents-table`.
-pub(crate) const HARNESSES: [&str; 2] = ["claude", "codex"];
+pub const HARNESSES: [&str; 2] = ["claude", "codex"];
 
 /// The prefix that owns a namespace in a project's agent configuration, per
 /// `design@check@installed-files-outside-the-walk`. Every skill directory, agent file and saved workflow file

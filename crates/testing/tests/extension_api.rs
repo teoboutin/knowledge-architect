@@ -1435,6 +1435,7 @@ fn generated_writes_preserve_project_inputs() {
     for path in [
         "AGENTS.md",
         "Agents.MD",
+        ".Claude/Agents/Knowledge-Architect/x.md",
         ".gitignore",
         "knowledge-architect.toml",
         ".knowledge-architect/local.md",

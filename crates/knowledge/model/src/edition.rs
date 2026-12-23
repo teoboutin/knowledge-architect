@@ -187,6 +187,8 @@ pub fn navigation(
                     || page.starts_with(Path::new(OUTPUT).join("roles"))
                 {
                     " For custom register rows, edit the discovery table in knowledge-architect.toml."
+                } else if definition(page) {
+                    " Links in a definition start at the project root. Repair the link in the source of the role."
                 } else {
                     ""
                 };

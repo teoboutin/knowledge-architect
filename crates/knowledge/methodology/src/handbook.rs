@@ -350,7 +350,7 @@ pub fn assemble(
     for (key, page) in assembly.pages {
         if let (Some(agent), Some(frame)) = (page.agent, &shared.definition) {
             let text = paragraphs(&[&frame.opening, page.body.trim_end(), &frame.conditions]);
-            definitions.push((agent, page.description, text));
+            definitions.push((key.clone(), agent, page.description, text));
         }
         let mut body = page.body;
         if key.starts_with("roles/") {
@@ -366,6 +366,36 @@ pub fn assemble(
         edition.insert(format!("{ROOT}/{key}.md").into(), format!("{body}\n"));
     }
     let destinations = edition.keys().cloned().collect::<BTreeSet<_>>();
+    // Before the pages lose their placeholders. Links start at the root,
+    // as in AGENTS.md, since the agent never learns which file its
+    // definition came from. A project wrote its links for the page.
+    let from_root = |text: &str| {
+        navigation(
+            text,
+            &format!("{ROOT}/"),
+            &destinations,
+            command,
+            &comparison,
+        )
+    };
+    let mut defined = Edition::new();
+    for (key, agent, description, text) in definitions {
+        let page = PathBuf::from(format!("{ROOT}/{key}.md"));
+        let render = || {
+            let text = definition::rebase(&from_root(&text)?, &page);
+            let description = from_root(&description)?;
+            harnesses
+                .iter()
+                .map(|harness| {
+                    Ok((
+                        harness.path(&agent),
+                        harness.render(&agent, description.trim_end(), &text)?,
+                    ))
+                })
+                .collect::<Result<Vec<_>, String>>()
+        };
+        defined.extend(render().map_err(|why| format!("definition of {agent}: {why}"))?);
+    }
     for (path, text) in &mut edition {
         let base = if path.as_path() == std::path::Path::new("AGENTS.md") {
             format!("{ROOT}/")
@@ -381,24 +411,7 @@ pub fn assemble(
         *text = navigation(text, &base, &destinations, command, &comparison)
             .map_err(|why| format!("{}: {why}", path.display()))?;
     }
-    for (agent, description, text) in definitions {
-        // Links start at the root, as in AGENTS.md. The agent never learns
-        // which file its definition came from.
-        let text = navigation(
-            &text,
-            &format!("{ROOT}/"),
-            &destinations,
-            command,
-            &comparison,
-        )
-        .map_err(|why| format!("definition of {agent}: {why}"))?;
-        for harness in harnesses {
-            edition.insert(
-                harness.path(&agent),
-                harness.render(&agent, &description, &text)?,
-            );
-        }
-    }
+    edition.extend(defined);
     Ok(edition)
 }
 
