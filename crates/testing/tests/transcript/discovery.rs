@@ -166,7 +166,7 @@ fn transcript_a_project_s_sessions_are_found_by_their_cwd() {
 /// that ends on the date; subagents go to the session whose call dispatched them, or to the last.
 #[test]
 fn transcript_handles_order_and_placement_hold_across_files() {
-    let (stdout, _, code) = transcript("twofiles", "two-list", &["list"]);
+    let (stdout, _, code) = transcript("twofiles", "two-list", &["list", "--agent-runs"]);
     assert_eq!(code, 0, "{stdout}");
     let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
     let handles: Vec<&str> = rows.iter().map(|r| r.split(' ').next().unwrap()).collect();
@@ -207,7 +207,11 @@ fn transcript_handles_order_and_placement_hold_across_files() {
     );
     assert!(stdout.contains("brief of agent y"), "{stdout}");
 
-    let (stdout, _, code) = transcript("twofiles", "two-since", &["list", "--since", "2026-03-04"]);
+    let (stdout, _, code) = transcript(
+        "twofiles",
+        "two-since",
+        &["list", "--agent-runs", "--since", "2026-03-04"],
+    );
     assert_eq!(code, 0, "{stdout}");
     let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
     assert_eq!(rows.len(), 2, "{stdout}");
@@ -550,4 +554,47 @@ fn a_list_shows_the_most_recent_and_says_how_many_there_are() {
     assert_eq!(rows(&older).len(), left, "{older}");
     let (_, stderr, code) = transcript("twofiles", "limit-zero", &["list", "--limit", "0"]);
     assert_eq!(code, 2, "{stderr}");
+}
+
+/// The claim: `list` leaves out a session without a message from the owner and counts it, and
+/// `--agent-runs` prints it. One whose line no field places stays, since the owner may have typed
+/// it. Mutation checked: `|| e.label == Label::Unlabelled` removed from `may_be_owner` of
+/// `path@transcript@src/command.rs`; caught.
+#[test]
+fn a_list_leaves_out_what_the_owner_took_no_part_in() {
+    let line = |id: &str, extra: &str| {
+        format!(
+            r#"{{"type":"user","uuid":"{id}","sessionId":"{id}","parentUuid":null,"cwd":"{{{{root}}}}","timestamp":"2026-05-01T10:00:00.000Z",{extra}"message":{{"content":"words"}}}}"#
+        )
+    };
+    let owner = line("aaaaaaaa-1", r#""origin":{"kind":"human"},"#);
+    let run = line("bbbbbbbb-1", r#""turnOrigin":"sdk","promptSource":"sdk","#);
+    let unknown = line("cccccccc-1", "");
+    let (project, config) = transcript_config(
+        "agent-runs",
+        &[
+            ("projects/-p/a.jsonl", owner.as_str()),
+            ("projects/-p/b.jsonl", run.as_str()),
+            ("projects/-p/c.jsonl", unknown.as_str()),
+        ],
+    );
+    let list = |more: &[&str]| {
+        let args = [&["transcript", "list"], more].concat();
+        run_with_env(&project.dir, &args, &[("CLAUDE_CONFIG_DIR", &config)]).0
+    };
+    let out = list(&[]);
+    assert!(
+        out.contains("aaaaaaaa  ") && out.contains("cccccccc  "),
+        "{out}"
+    );
+    assert!(!out.contains("bbbbbbbb  "), "{out}");
+    assert!(
+        out.contains("# left out: 1 sessions without a message from the owner"),
+        "{out}"
+    );
+    let out = list(&["--agent-runs"]);
+    assert!(
+        out.contains("bbbbbbbb  ") && !out.contains("# left out"),
+        "{out}"
+    );
 }

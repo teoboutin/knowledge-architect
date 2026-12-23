@@ -44,6 +44,9 @@ pub struct TranscriptListArgs {
     /// Print at most N of the sessions kept, or `all`.
     #[arg(long, value_name = "N", default_value = "20", value_parser = limit)]
     pub limit: Limit,
+    /// List the sessions without a message from the owner too, such as runs an agent started.
+    #[arg(long)]
+    pub agent_runs: bool,
     /// Read the sessions of every project, not only this one's.
     #[arg(long)]
     pub all_projects: bool,
@@ -183,6 +186,7 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
                 since: a.since,
                 before: a.before,
                 limit: a.limit.0,
+                agent_runs: a.agent_runs,
                 all_projects: a.all_projects,
                 json: a.json,
             }),

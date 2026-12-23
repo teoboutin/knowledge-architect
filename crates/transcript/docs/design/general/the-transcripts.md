@@ -157,6 +157,13 @@ one. `--limit all` serves a review that needs every session of a branch. The
 order follows the last line, since a session opened days ago can be the one
 in use.
 
+Leave out sessions without a message from the owner, and count them. The
+sessions worth reviewing or keeping in history are those where the owner
+took part, and the owner asked to give them the most visibility. Reviewers
+launched from a shell had filled nearly the whole list. A session with an
+`unlabelled` line stays, since a new format could make the owner's messages
+unknown to the reader, and their sessions would then disappear.
+
 ## Select branch candidates from recorded branches and feature paths `subject:branch-sessions-by-git-branch-or-worktree`
 
 Use the recorded Git branch and working directories in Codex history.
