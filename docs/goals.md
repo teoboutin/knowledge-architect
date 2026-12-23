@@ -197,12 +197,12 @@ failures, unnecessary work and techniques that proved useful.
 
 ### Have agents' work examined independently `##independent-review`
 
-Before the project relies on a piece of work, have it examined by someone
-who took no part in producing it. They start without the author's reasoning,
-beyond what the work itself explains, so that they can notice what it leaves
-out.
+Before integrating a piece of work, have each question it raises answered
+by someone who took no part in producing it. They start without the author's
+reasoning, beyond what the work itself explains, so that they can notice
+what it leaves out.
 
-One such examination is required. The contributor judges how to respond to
+One answer to each question is required. The contributor judges how to respond to
 the findings and whether a repair deserves another look. Repeated rounds
 should earn their cost.
 

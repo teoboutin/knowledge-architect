@@ -19,21 +19,23 @@ examined this version. The owner has answered every question. The project
 now generates its definitions (step 2) and its methods teach the native
 route beside the managed one (step 3). Five fresh readers examined that
 work. See [what they changed](#what-the-review-of-the-work-changed). No agent
-has run from the definitions yet. The trial comes next, once the owner has
-answered the questions below. Return to the owner when a choice would change
+has run from the definitions yet. The trial comes next. Return to the owner when a choice would change
 something agreed here.
 
-| Open question | Proposed |
-| --- | --- |
-| Q1470. Does the mandatory round carry its own authority to launch the harness's agents? AGENTS.md also says that paid worker launches need authority. | Yes for agents of the harness. Other paid workers still need permission. |
-| Q1471. The goal says someone examines a piece of work, once. One general reader would satisfy it, no typo is exempt, and “relies on” leaves the moment unclear. | Tie the goal to the questions the work raises, before integration. |
-| Q1472. Can the owner still record a standing departure from an essential responsibility? The waiver text says “for the case at hand”, while Author teaches standing ones. | Yes, when the owner states it and its scope is recorded. |
+The owner has since settled three questions the reviews raised.
+
+- The mandatory round carries its own authority to launch the harness's
+  agents. Other paid workers still need permission (Q1470).
+- The goal speaks of each question the work raises, before integration
+  (Q1471). The text below was approved first and then changed this way.
+- The owner can record a standing exception to an essential responsibility,
+  with its scope (Q1472).
 
 | Subject | Status |
 | --- | --- |
 | [What leaves and what stays](#what-leaves-and-what-stays) | Agreed, except where a row says otherwise |
 | [Two goals to remove](#two-goals-to-remove) | Agreed |
-| [A goal for independent review](#a-goal-for-independent-review) | Agreed and recorded (Q1468) |
+| [A goal for independent review](#a-goal-for-independent-review) | Agreed and recorded (Q1468, Q1471) |
 | [How reviewers start](#how-reviewers-start) | Agreed |
 | [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, in directories of their own. Generated and reviewed, untried. |
 | [The reviewers](#the-reviewers) | All kept, names agreed (Q1467). One mandatory round agreed, text revised. |
@@ -170,7 +172,10 @@ and the discretion it gave agents, was meant to end excessive rounds on
 repairs. What is mandatory is one round. Whether to review a repair is
 fully left to the agent's judgement, helped by the review method.
 
-The owner approved this wording (Q1468). It is recorded as `goal@independent-review`.
+The owner approved the wording below (Q1468). The foundations review showed
+that one general reader would satisfy it and that it exempted nothing. They
+agreed to speak of the questions the work raises, before integration (Q1471).
+See `goal@independent-review` for the text in force.
 
 > **Have agents' work examined independently**
 >
@@ -190,8 +195,8 @@ The owner approved this wording (Q1468). It is recorded as `goal@independent-rev
 | A reviewer has seen the owner's messages | Allowed. The owner is not the author. |
 | The author repairs a finding and merges | Allowed after checking the repair |
 | Work added after the review that the review never covered | Needs its own examination. It is new work, and no repair. |
-| An issue that records an observation, or a corrected typo | Nothing yet relies on it, or nothing changed. The review method states both exemptions. |
-| The owner wants to merge something at once | They can waive it for that case, as for any commitment of theirs |
+| An issue that records an observation, or a corrected typo | It raises no question. The review method says so. |
+| The owner wants to merge something at once | They can make an exception, for that case or a standing one (Q1472) |
 
 The evidence cuts both ways. In one early slice, all eight defects found
 by another pass came from repairs that nobody had reviewed. In a later
@@ -828,7 +833,7 @@ since a running session cannot load new definitions.
 | [Agent instructions](material/review/work-instructions.md) | An investigator without a slot was allowed to edit the author's checkout. No route existed when a role is missing or out of date. How the parts fit together had left the review method. |
 | [Project record](material/review/work-record.md) | Records that still denied that `init` creates harness files or named one owned directory. The harness evidence moved to `grounding@methodology@native-agent-definitions`. |
 | [Transcript](material/review/work-transcript.md) | The foundations reading this branch owed and nobody had launched. Examining a plan before building on it, the exemption in AGENTS.md and the slot for each reviewer. |
-| [Foundations](material/review/work-foundations.md) | Q1471 and Q1472 |
+| [Foundations](material/review/work-foundations.md) | The wording of the goal (Q1471) and standing exceptions (Q1472) |
 
 The project record reviewer wrote in the author's worktree after a failed
 directory change, and undid it. See `grounding@methodology@failed-directory-changes`.

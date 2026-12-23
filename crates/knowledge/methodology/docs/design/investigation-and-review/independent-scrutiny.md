@@ -615,6 +615,10 @@ before, because the methods that made reviewers propose bad repairs have
 changed. We have not measured it. Faults found later in unreviewed repairs
 would be a reason to reconsider.
 
+A session must be able to meet the duty it is given. The owner lets it
+launch the harness's own agents for the mandatory round without asking.
+Any other paid worker still needs permission.
+
 State the questions in terms of what the work changes, so that a session
 can tell which apply. Applied to four recent contributions, they would
 have added a transcript reader and an architecture question to one, and

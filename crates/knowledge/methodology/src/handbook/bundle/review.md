@@ -196,6 +196,7 @@ scientific assessment from a qualified reader in the project.
 
 In Claude Code and Codex the project defines an agent for each role,
 with its whole text already in context. The main session launches them.
+A mandatory review needs no further permission for this.
 
 1. **Commit the work** you want examined and note the revision that
    bounds it.
@@ -233,7 +234,7 @@ slot, such as .claude/agents/knowledge-architect/knowledge-architect-correctness
 and tell it to use the file reader and check that the end arrived.
 Delivery is less certain this way, so say so when you report the review.
 The review itself stays mandatory. Wait with integration until someone has
-answered the question or the owner has waived it.
+answered the question or the owner has made an exception.
 
 ### Collect the report before releasing the checkout
 

@@ -6,8 +6,8 @@ results. An assigned investigator reports to the caller, who decides how to use 
 
 ## Essential responsibilities
 
-These are mandatory whenever they apply. Only the owner can waive one,
-for the case at hand.
+These are mandatory whenever they apply. Only the owner can make an
+exception, for the case at hand or as a standing one recorded with its scope.
 
 - **Establish what the evidence supports.** Check consequential premises.
   Distinguish what you observed, what someone reported and what you infer.
