@@ -193,3 +193,23 @@ See `grounding@methodology@handbook-file-reads` for actual input costs.
 The reader could not see the original test logs. The focused run
 combined 19 methodology library tests with five handbook integration
 tests. The assessment predates these repairs.
+
+## Reports saved when the manager left
+
+Most reports of managed readers were saved with the subject they examined.
+These eleven had stayed in the manager's own store. We kept them as received
+before removing it.
+
+| Report | What was examined |
+| --- | --- |
+| [Foundations integration](material/operations/foundations-integration.md) | The branch that revised the foundations and introduced operations, by five readers |
+| [Preservation and accounts](material/operations/preservation-and-accounts-record.md) | The first three areas of project knowledge |
+| [Recording brief](material/operations/delivered-recording-brief.md) | The guidance on recording as a reader receives it |
+| [Project knowledge exchange](material/operations/project-knowledge-exchange.md) | Those areas against the owner's discussion |
+| [Discovery routes](material/operations/discovery-routes.md) | How a contributor finds a relevant explanation |
+| [Reverse lookup](material/operations/reverse-lookup.md) | Incoming references and recording |
+| [Validity before exploration](material/operations/validity-before-exploration.md) | Refusing to explore an unsound record |
+| [Structure and meaning](material/operations/structure-and-meaning-exchange.md) | What tools can establish, against the owner's discussion |
+| [Newcomer path](material/operations/newcomer-cold-read.md) | A cold read before integration |
+| [Branch interactions](material/operations/branch-interactions.md) | How the parts of that branch fit together |
+| [Checker promise](material/operations/checker-promise.md) | What the checker promises after the goals changed |
