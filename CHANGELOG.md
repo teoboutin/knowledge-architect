@@ -94,7 +94,7 @@
   introduction or placeholder directory while empty. Each plan still
   needs its own README.
 - major: Repair invalid or ambiguous design subject identifiers
-  before dispatch. Preview the selected subjects and their shared introductions
+  before using `partition`. Preview the selected subjects and their shared introductions
   with `klarch partition design --bodies`.
 - major: Move design in the same commit as the version pin.
   Use docs/design/ with a README.md map
@@ -156,7 +156,9 @@
   Review preserved project prose in handbook-src/introduction.md and
   move context that workers also need to handbook-src/project.md.
   Replace checked citations to native agent instructions. Keep local
-  information ignored. Verify startup in each harness.
+  information ignored, with the lines /.knowledge-architect/local.md,
+  /.knowledge-architect/state/ and /.knowledge-architect/worktrees/ in
+  .gitignore. Verify startup in each harness.
 - major: `generate` publishes an agent for each worker role
   in .claude/agents/knowledge-architect/ and, if `[agents] harness` lists
   `codex`, in .codex/agents/knowledge-architect/. Commit these files and

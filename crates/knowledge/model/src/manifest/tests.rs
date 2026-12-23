@@ -246,7 +246,7 @@ fn the_agent_document_is_required_only_under_the_claude_harness() {
 /// Mutation probe makes an absent table enable Codex.
 #[test]
 fn worker_selection_is_independent_of_claude_files() {
-    assert!(!with_agents("").serves_codex());
+    assert!(!with_agents("").harnesses().contains(&"codex"));
     for (list, claude, codex) in [
         ("[]", false, false),
         (r#"["claude"]"#, true, false),
@@ -257,7 +257,7 @@ fn worker_selection_is_independent_of_claude_files() {
         let m = with_agents(&format!("[agents]\nharness = {list}\n"));
         assert!(kinds(&m).is_empty(), "{list}");
         assert_eq!(
-            (m.serves_claude(), m.serves_codex()),
+            (m.serves_claude(), m.harnesses().contains(&"codex")),
             (claude, codex),
             "{list}"
         );

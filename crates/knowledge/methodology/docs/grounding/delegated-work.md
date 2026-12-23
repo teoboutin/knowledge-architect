@@ -113,6 +113,12 @@ report without any error.
   contains, which the reviewer was there to find out.
 - **Evidence withheld.** A reader was judged on evidence nobody had told it
   existed.
+- **The caller's view returned as a finding.** A report that seems to confirm
+  what the caller thinks may repeat an assumption of its assignment. Read the
+  two side by side.
+
+One idea was never tried. Whoever verifies a report could annotate it with
+the original assignment in hand.
 
 A program that assembled assignments avoided the first and introduced
 another. It took a portion of the record from a working tree with

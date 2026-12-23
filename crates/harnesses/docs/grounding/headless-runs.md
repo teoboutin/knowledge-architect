@@ -35,7 +35,10 @@ codex exec --json --ignore-user-config --sandbox workspace-write --skip-git-repo
 **To keep the project's instructions**, leave out the variable,
 `--setting-sources ""` and `project_doc_max_bytes`. See
 `grounding@harnesses@instructions-disabled`. To run one of our roles, use
-`claude -p --agent <name>`. Codex has no equivalent.
+`claude -p --agent <name>`. Neither `codex exec` nor `codex review` has an
+equivalent. A harness started from the other one is an ordinary process
+under the caller's sandbox, which may refuse it the network or its own home
+directory. We have not tried that.
 
 ### Signing in
 
@@ -52,8 +55,14 @@ Under `workspace-write` on 0.179.0
 
 - shell commands had no network, although the model's own web search worked,
 - builds and tests ran when their dependencies were already downloaded,
-- `git add` failed in a linked worktree, since the index lies in the clone's
-  Git directory. Adding that directory allows it and exposes every branch.
+- **Git could not stage.** The sandbox keeps `.git` read-only, even in a
+  checkout that is otherwise writable. Tried with `codex sandbox` on 23
+  December 2026. In an ordinary clone, add its `.git`. In a linked worktree
+  that is itself writable, add the clone's `.git` and
+  `.git/worktrees/<name>`. The first alone still failed. Both expose every
+  branch. A new repository in scratch needs neither.
+- `systemctl --user` was not permitted, and processes started outside were
+  invisible. See `grounding@knowledge-architect@termination-evidence`.
 - `codex exec` cannot ask anyone and refuses a command that needs approval.
 
 Without `--sandbox` and without the user's configuration, `codex exec` can
@@ -68,6 +77,11 @@ Read from real runs of 2.1.347 and probes of 2.1.354. The rows start with
 
 - **Read `is_error` before `result`.** An API failure has `subtype: "success"`,
   `is_error: true`, the error message as the answer, and exit status 1.
+  Limits have subtypes of their own, `error_max_turns`,
+  `error_max_budget_usd` and `error_during_execution`.
+- **`result` can be a part of the answer.** After background work it holds the
+  last turn alone. Since 2.1.353 `earlier_results` holds the others. This
+  comes from the documentation.
 - A `--resume` that fails prints a `result` with no `init` before it. A
   refused option prints no JSON.
 - After a resume, `total_cost_usd` and `modelUsage` cover the whole session
@@ -89,6 +103,7 @@ Read from real runs of 2.1.347 and probes of 2.1.354. The rows start with
   warning, and a row of type `error` can report a reconnection. Our own
   reader treated both as fatal, without evidence. We have not watched a turn
   recover.
+- After a resume, the usage reported includes the earlier turns.
 - A failed turn exits 1 and a refused option 2. A failed `resume` prints
   nothing on standard output.
 
@@ -155,5 +170,7 @@ Both programs accept a local server in place of the model, through
 `ANTHROPIC_BASE_URL` for Claude Code and a `model_providers` entry for Codex.
 A script of forty lines that answers with fixed text was enough for most of
 what this area calls probed. Give the program a HOME of its own and a dummy
-key. The scripts are in docs/plans/native-delegation/material/removal/probes/
-of the change that removed our launcher.
+key. Our scripts are examples to adapt. They expect small project directories
+that we did not keep. The two servers work as they are. Look in
+docs/plans/native-delegation/material/removal/probes/, or find them later with
+`git log --all --oneline -- '**/removal/probes/server.py'`.

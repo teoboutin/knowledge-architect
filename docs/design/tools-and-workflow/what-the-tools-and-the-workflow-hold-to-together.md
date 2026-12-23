@@ -330,11 +330,12 @@ reassigning it, establish that the work using it has stopped.
 | --- | --- |
 | Execution permission | The operator and harness determine what a process can do in the chosen environment. |
 | Decision authority | The project and owner determine who may decide to take the action. |
-| Resource responsibility | The tool managing a process or checkout must account for its use through handoff and recovery. |
+| Resource responsibility | Whoever hands a process or checkout on accounts for its use, through handoff and recovery. For a pool slot that is the session that launched the agents. The pool only knows who holds the lease. |
 
 Order matters when recovering. Something can have been started and not yet
-be visible. First take away its permission to start, then look for it. In
-the other order a check can find nothing a moment before it appears.
+be visible. First make sure nothing can start any more, for example by ending
+the agent that runs the commands, then look for what is running. In the
+other order a check can find nothing a moment before something appears.
 
 A separate report in the scratch space can remain useful after the lease of
 the checkout ends.

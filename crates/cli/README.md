@@ -63,7 +63,7 @@ klarch init [PATH] [--name n] [--component DIR DESCRIPTION]… [--docs-only] [--
 cargo klarch new-component DIR --description TEXT
                                        add a Component: its manifest line, its documents and homes
 cargo klarch partition REGISTER [--anchor NAME] [--heading TEXT] [--partitions N] [--bodies]
-                                       inspect register inventories without dispatch
+                                       split a register into balanced inventories
 cargo klarch transcript list [--branch b] [--containing t] [--since d] [--before d]
                          [--limit n|all] [--agent-runs] [--all-projects]
                                        local Claude Code and Codex sessions in the project
@@ -110,7 +110,7 @@ Three, per `design@cli@exit-code-ladder`, and the third is what makes the other 
 
 | code | meaning | where it comes from |
 | ---- | ------- | ------------------- |
-| `0` | the command ran and its subject is in order | a clean check, a matching query, a successful write or an operation status returned to the caller |
+| `0` | the command ran and its subject is in order | a clean check, a matching query, or a successful write |
 | `1` | the command ran and returned a negative answer | findings, an absent entry, a taken identifier or a failure after writing started |
 | `2` | the command could not run | invalid arguments, wrong pin or checkout, missing inputs, an unsafe destination detected before writing or failed output |
 

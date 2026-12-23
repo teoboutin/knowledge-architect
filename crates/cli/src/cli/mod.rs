@@ -125,7 +125,7 @@ pub enum Command {
     /// Add a Component to the project: its line in the manifest, its documents and its register
     /// homes. Existing project documents are preserved.
     NewComponent(NewComponentArgs),
-    /// Select a register and print balanced inventories without launching workers.
+    /// Select a register and print balanced inventories to investigate.
     Partition {
         /// Register name, including a custom register.
         register: String,

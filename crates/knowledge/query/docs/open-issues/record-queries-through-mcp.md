@@ -60,8 +60,9 @@ from a few long sessions in this repository.
   Only the caller knows those places.
 - A limit in bytes and one in tokens catch different texts. Japanese reaches a
   token limit at about a third of the bytes of English.
-- Its page sizes of 14,800 and 5,000 bytes were cautious choices and no limit
-  of a client.
+- A page stopped at 14,800 bytes or 5,000 estimated tokens, counting one for
+  three ASCII bytes and one for every other byte. These were cautious choices
+  and no limit of a client.
 
 The server is in `git show 3073f9161:crates/cli/src/cli/workflow/server.rs`, its
 paging in crates/knowledge/methodology/src/delivery.rs and its tests in

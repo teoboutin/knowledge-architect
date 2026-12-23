@@ -466,9 +466,10 @@ change of a command's logic alone crosses nothing.
 
 `klarch` is the one program through which a target project runs the tools of knowledge-architect:
 the checks, the listings of the record and its search, the reader of the transcripts, the pool
-of worktrees, the history commands, `changelog` and the workflow operations
-including the stdio server are its commands. A separate server binary could
-silently deliver another version of the methodology after a pin move.
+of worktrees, the history commands and `changelog` are its commands. A server
+for `issue@query@record-queries-through-mcp` belongs here as well. A binary of
+its own could keep answering from another version after a pin move, and
+nobody would notice.
 Keep each new tool here too, except for
 `design@knowledge-architect@build-or-test-tools-outside-klarch`. It serves
 `goal@accessible-adoption`, a clear way to start using the tools: a person or an agent finds them

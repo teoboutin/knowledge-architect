@@ -48,8 +48,7 @@ components = [
 ]
 handbook = "v1"
 
-# Either adapter can carry a review or search here. A missing provider
-# never implies permission to substitute the other.
+# Generate our agents for both harnesses.
 [agents]
 harness = ["claude", "codex"]
 

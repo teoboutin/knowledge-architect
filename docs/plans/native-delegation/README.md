@@ -116,7 +116,7 @@ Codex `followup_task`. Teach this in the review method in place of
 | harnesses | Kept without code, to hold what we know about how Claude Code and Codex behave. The main session proposed it and the owner agreed that it could make sense just to store such knowledge. |
 | transcript | Keep |
 | worktree-pool | Keep. Reviewers reuse builds in its slots. |
-| `klarch partition` | Kept for now. The owner finds it arguable and adds that it can still have other uses. Decide once a few real assessments show whether anyone uses it. |
+| `klarch partition` | Kept for now, by the main session's choice. The owner finds it arguable and adds that it can still have other uses. Decide once a few real assessments show whether anyone uses it. |
 
 The journal held 4,628 entries on 22 December 2026. 4,240 were automatic
 copies of our own commands and their output, 388 came from managed
@@ -175,8 +175,9 @@ The code itself stays in Git, at main's 3073f9161.
 Removing the manager left functions in transcript and worktree-pool that
 nothing else called. They went too. The crates and commands were never in a
 release, so the changelog says nothing about them. crates.io holds
-0.0.0 placeholders for at least execution and local-state. What to do with
-them is the owner's decision.
+0.0.0 placeholders for at least execution and local-state. We have not looked
+for the other five. After the merge the owner deletes them on crates.io, as the
+release instructions say.
 
 ## Two goals to remove
 
@@ -872,8 +873,7 @@ Keep a working route to an independent review at every step. The published
 roles were to stay whole until the trial on both harnesses passed, because
 managed workers run with AGENTS.md disabled. The owner chose to shorten them
 before the trial on Codex (Q1476). A managed worker now has to read AGENTS.md
-in its checkout. The manager, the journal and the goals still wait for the
-trial.
+in its checkout. The manager, the journal and the goals waited for the trial.
 
 1. **Settle** the agent names, the opening and the reporting text. Done.
 2. **Generate.** Done and reviewed. Make one place decide which files are generated. Four
@@ -905,7 +905,9 @@ trial.
    first. Edit the citations of each part in the commit that removes it.
    Remove the MCP server with its last tool and the two goals here.
 8. **Retire `setup --migrate`** and write the changelog entry that
-   replaces it. This can happen at any point before the release.
+   replaces it. This can happen at any point before the release. It is the last
+   writer to .knowledge-architect/state/, so decide then whether `check` and
+   setup still need that ignore rule.
 
 Keep steps 2 to 4 on one branch. Merging the definitions alone would
 offer untried agents to every session. Make no release between steps 2
@@ -970,6 +972,28 @@ a responsibility of review”. They kept their earlier findings.
 The cold reader inferred that Codex always refuses a role on a full fork.
 The source shows that this holds for the older agent version alone.
 Nobody has examined the repairs made after these three reports.
+
+## What the review of the removal changed
+
+Seven fresh readers examined steps 6 and 7 from the published definitions,
+each in its own slot. Two of them compared what was deleted with what we
+kept. They listed what mattered from the deleted sources before reading our
+own inventories.
+
+| Report | What it changed |
+| --- | --- |
+| [Deleted harness knowledge](material/review/removal-record-harnesses.md) | A remedy for Git in the Codex sandbox that nobody had tried, and that fails. Facts held only in this plan, such as worktrees that cannot name a revision and an answer that is only the last turn. |
+| [Everything else deleted](material/review/removal-record-rest.md) | One memory crash had another cause than we recorded. An idea for the pool, now `issue@worktree-pool@release-could-name-what-still-runs-in-a-slot`. |
+| [Foundations](material/review/removal-foundations.md) | The new check for leftover processes could give a false all-clear. Who answers for a slot, and what “in combination” means, are now said in the designs. |
+| [Agent instructions](material/review/removal-instructions.md) | The same check, an argument that no longer existed in the setup reference, and an old step in the release instructions |
+| [The whole change](material/review/removal-general.md) | A design that still described the server, and the ignore rule for state/ missing from the changelog |
+| [Transcript](material/review/removal-transcript.md) | What the owner had been told about the placeholders, the CI failure and the issues we closed |
+| [Correctness](material/review/removal-correctness.md) | Two deleted tests had been the only cover for hiding Codex's private reasoning and for reading ordinary records without a warning. Both are covered again. |
+
+Four readers found the fault in the check for leftover processes, which this
+branch had introduced. The main session reproduced the case of the Codex
+sandbox. An investigator had written a warning about it, and we had left it
+in the report.
 
 ## What the review of the switch changed
 

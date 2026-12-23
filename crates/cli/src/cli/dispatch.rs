@@ -1,6 +1,6 @@
 use super::*;
 
-/// Build inventory and invocation convention supplied by the embedding program.
+/// Build inventory and extensions supplied by the embedding program.
 /// The executable owns argument parsing. Knowledge-architect owns project
 /// discovery and the order in which the checks apply.
 pub struct Embedding<'a> {

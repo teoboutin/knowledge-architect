@@ -306,9 +306,11 @@ fn independent_stores() {
 }
 
 /// Codex records one answer in up to three event types. It is one entry. A call of an MCP tool is a
-/// single completed item that holds the request and the result, and both are kept. Mutation checked,
-/// in `reader/codex.rs`: `task_complete` decoded as an agent message, and `"arguments"` dropped from
-/// the fields of `McpToolCall`; each caught.
+/// single completed item that holds the request and the result, and both are kept. Private reasoning
+/// is left out in both its forms, and none of these ordinary records is reported as a gap. Mutation
+/// checked, in `reader/codex.rs`: `task_complete` decoded as an agent message, `"arguments"` dropped
+/// from the fields of `McpToolCall`, `reasoning` shown as an agent message in either form, and
+/// `task_complete` or `reasoning` left unclassified; each caught.
 #[test]
 fn one_answer_and_the_whole_mcp_call() {
     let (project, home) = mixed("codex-mcp");
@@ -319,11 +321,15 @@ fn one_answer_and_the_whole_mcp_call() {
 {"ordinal":11,"type":"event_msg","payload":{"type":"item_completed","item":{"type":"AgentMessage","id":"a","content":"the answer"}}}
 {"ordinal":12,"type":"event_msg","payload":{"type":"task_complete","last_agent_message":"the answer"}}
 {"ordinal":13,"type":"event_msg","payload":{"type":"item_completed","item":{"id":"m","type":"McpToolCall","server":"project","tool":"inspect","status":"completed","arguments":{"id":"job-7"},"result":{"content":[{"text":"what it found"}]}}}}
+{"ordinal":14,"type":"response_item","payload":{"type":"reasoning","text":"private-thought"}}
+{"ordinal":15,"type":"event_msg","payload":{"type":"item_completed","item":{"id":"r","type":"Reasoning","content":"private-thought"}}}
 "#,
     );
     std::fs::write(&path, text).unwrap();
     let out = query(&project, &home, &["show", CODEX, "--tools", "--json"], 0);
     assert_eq!(out.matches("the answer").count(), 1, "{out}");
+    assert!(!out.contains("private-thought"), "{out}");
+    assert!(!out.contains("unclassified"), "{out}");
     let call: serde_json::Value = out
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
