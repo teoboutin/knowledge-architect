@@ -71,7 +71,7 @@ fn project(tag: &str, documents: &[(&str, &str)]) -> (tempfile::TempDir, Manifes
     write(
         dir,
         ".gitignore",
-        "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\ngen/\n",
+        "/.knowledge-architect/worktrees/\n/.knowledge-architect/local.md\ngen/\n",
     );
     write(dir, "gen/out.md", "Built.\n");
     for (rel, text) in documents {

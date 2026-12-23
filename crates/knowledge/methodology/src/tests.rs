@@ -1,52 +1,31 @@
-//! Exercise the same project sources used for activation and delivery.
-use super::*;
+//! Exercise the expansion shared by every guidance source.
+use crate::expand::Expander;
+use std::collections::BTreeMap;
 
-const SOURCE: &str = r#"
-version = 1
+fn fragments(entries: &[(&str, &str)]) -> BTreeMap<String, String> {
+    entries
+        .iter()
+        .map(|(key, text)| ((*key).into(), (*text).into()))
+        .collect()
+}
 
-[fragments]
-location = "Check the listed register titles."
-shared = """%% ignored
-{{fragment:location}}
-Check its dates."""
-
-[[addition]]
-id = "date-check"
-activity = "ground"
-role = "seed-reviewer"
-when = ["input-changed", "decision-pending"]
-text = """%% maintained here
-{{fragment:shared}}
-Check its citations."""
-
-[[addition]]
-id = "review-notes"
-activity = "ground"
-role = "seed-reviewer"
-text = "List missing dates."
-"#;
-
-/// Invalid definitions fail before selection even if the target role is
-/// never requested. No replacement can displace an existing requirement.
-/// Mutation caught by accepting an obsolete target version.
+/// Invalid fragments fail even if nothing refers to them. Mutation caught by
+/// skipping the loop over the keys in `Expander::new`.
 #[test]
-fn validate_before_activation() {
+fn fragments_are_validated_before_use() {
     for invalid in [
-        SOURCE.replace("version = 1", "version = 0"),
-        SOURCE.replace("seed-reviewer", "stale-role"),
-        SOURCE.replace("ground", "stale-target"),
-        SOURCE.replace("input-changed", "stale-condition"),
-        SOURCE.replace("date-check", "knowledge-architect-reserved"),
-        SOURCE.replace("date-check", "review-notes"),
-        SOURCE.replace("{{fragment:location}}", "{{fragment:absent}}"),
-        SOURCE.replace("{{fragment:location}}", "{{fragment:shared}}"),
-        SOURCE.replace("{{fragment:shared}}", "prefix {{fragment:shared}}"),
-        format!("{SOURCE}\nreplace=true"),
-        "version=1\n[fragments]\na='{{fragment:b}}'\nb='{{fragment:a}}'".into(),
+        fragments(&[("knowledge-architect-reserved", "text")]),
+        fragments(&[("a", "{{fragment:absent}}")]),
+        fragments(&[("a", "{{fragment:a}}")]),
+        fragments(&[("a", "{{fragment:b}}"), ("b", "{{fragment:a}}")]),
+        fragments(&[("a", "prefix {{fragment:b}}"), ("b", "text")]),
+        fragments(&[("a", "")]),
+        // An indented comment would otherwise be left out or published by accident.
+        fragments(&[("a", "text\n  %% leaked")]),
     ] {
-        let error = Project::parse(&invalid).err().expect("bad source");
-        assert!(error.contains(".knowledge-architect/methodology.toml"));
+        assert!(Expander::new(&invalid).is_err(), "{invalid:?}");
     }
+    assert!(Expander::new(&fragments(&[("a", "{{fragment:b}}"), ("b", "text")])).is_ok());
 }
 
 /// Both cached and uncached chains must respect the same nesting limit.
@@ -55,29 +34,13 @@ fn validate_before_activation() {
 fn depth_is_independent_of_sort_order() {
     for reverse in [false, true] {
         let name = |i: usize| format!("f{:03}", if reverse { 100 - i } else { i });
-        let mut source = format!("version=1\n[fragments]\n{}='leaf'\n", name(0));
+        let mut chain = BTreeMap::from([(name(0), "leaf".to_string())]);
         for n in 1..=64 {
-            source.push_str(&format!("{}='{{{{fragment:{}}}}}'\n", name(n), name(n - 1)));
+            chain.insert(name(n), format!("{{{{fragment:{}}}}}", name(n - 1)));
             if n == 63 {
-                assert!(Project::parse(&source).is_ok());
+                assert!(Expander::new(&chain).is_ok());
             }
         }
-        assert!(Project::parse(&source).is_err());
+        assert!(Expander::new(&chain).is_err());
     }
-}
-
-/// A misplaced comment cannot leak into a prompt or remove an example.
-/// Mutation caught by discarding comments inside fences.
-#[test]
-fn ambiguous_comment_fails() {
-    for bad in [
-        "  %% leaked",
-        "~~~\n%% literal\n~~~",
-        "```text\n%% literal\n```",
-    ] {
-        assert!(Project::parse(&SOURCE.replace("%% maintained here", bad)).is_err());
-    }
-    assert!(
-        Project::parse(&SOURCE.replace("%% maintained here", "~~~\nsample\n~~~\n%% after")).is_ok()
-    );
 }

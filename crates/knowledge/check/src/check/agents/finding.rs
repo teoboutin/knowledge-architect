@@ -16,8 +16,6 @@ pub enum AgentsFinding {
     PrivatePath,
     /// Private paths need selective ignore rules.
     PrivateRules,
-    /// Project guidance could not be assembled.
-    Guidance(String),
     /// A judged commit holds the machine-local instruction file.
     LocalFileCommitted,
     /// The `.gitignore` files do not cover the machine-local instruction file.
@@ -43,13 +41,12 @@ impl AgentsFinding {
                 "preserve private work outside tracked files and remove it from the index".into(),
             ),
             AgentsFinding::PrivateRules => (
-                "ineffective or overly broad rules for machine information, recovery files and worktrees".into(),
+                "ineffective or overly broad rules for machine information and worktrees".into(),
                 format!(
                     "preview `{} setup` and keep project methodology visible",
                     context.command
                 ),
             ),
-            AgentsFinding::Guidance(reason) => ("invalid project guidance".into(), reason.clone()),
             AgentsFinding::LocalFileCommitted => (
                 format!(
                     "this commit holds {LOCAL_AGENT_DOCUMENT} at the project's root, the \

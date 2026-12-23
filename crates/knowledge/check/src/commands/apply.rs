@@ -136,8 +136,6 @@ fn admitted(fix: &Fix, listed: &Listed) -> Result<(), String> {
             ".gitignore",
             "knowledge-architect.toml",
             ".knowledge-architect/local.md",
-            ".knowledge-architect/methodology.toml",
-            ".knowledge-architect/state",
             ".knowledge-architect/worktrees",
         ]
         .iter()

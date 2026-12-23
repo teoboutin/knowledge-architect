@@ -350,7 +350,7 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     assert!(out.contains("PASSED: no findings"), "{out}");
     assert_eq!(
         gitignore("fresh").unwrap(),
-        "/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
+        "/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write("mine/.gitignore", "build/\n!keep\nno-newline");
@@ -362,12 +362,12 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     assert!(out.contains("PASSED: no findings"), "{out}");
     assert_eq!(
         gitignore("mine").unwrap(),
-        "build/\n!keep\nno-newline\n\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
+        "build/\n!keep\nno-newline\n\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write(
         "covered/.gitignore",
-        "/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n",
+        "/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n",
     );
     let (out, err, code) = klarch(
         scratch.dir(),
@@ -377,7 +377,7 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     assert!(out.lines().any(|l| l == "kept     .gitignore"), "{out}");
     assert_eq!(
         gitignore("covered").unwrap(),
-        "/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
+        "/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
     assert_eq!(klarch(&scratch.path("covered"), &["check"]).2, 0);
 
@@ -954,7 +954,7 @@ fn init_rust_then_check_passes() {
     assert!(!scratch.path("my-proj/xtask/docs/assumptions.md").exists());
     assert_eq!(
         read(".gitignore"),
-        "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
+        "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
 }
 
@@ -969,18 +969,18 @@ fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("a/.gitignore")).unwrap(),
-        "mine\n\n# Added by klarch\n/target\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
+        "mine\n\n# Added by klarch\n/target\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write(
         "b/.gitignore",
-        "target/\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n",
+        "target/\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n",
     );
     let (out, err, code) = klarch(scratch.dir(), &["init", "b", "--vcs", "git"]);
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("b/.gitignore")).unwrap(),
-        "target/\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
+        "target/\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write("d/.gitignore", "target/\n");
@@ -988,7 +988,7 @@ fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("d/.gitignore")).unwrap(),
-        "target/\n\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
+        "target/\n\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write("c/Cargo.toml", "[package]\nname = \"c\"\n");
@@ -1082,11 +1082,7 @@ fn the_ignored_pool_cannot_hold_a_component() {
         err.contains("lies at or under `.knowledge-architect/worktrees`"),
         "{err}"
     );
-    for path in [
-        ".GiT/service",
-        ".Knowledge-Architect/State/service",
-        ".knowledge-architect/LOCAL.md/service",
-    ] {
+    for path in [".GiT/service", ".knowledge-architect/LOCAL.md/service"] {
         let (out, err, code) = klarch(
             &scratch.path("p"),
             &["new-component", path, "--description", "Service"],
@@ -1246,7 +1242,7 @@ fn an_absent_gitignore_follows_the_repository_s_gitignore_files() {
     assert!(out.lines().any(|l| l == "wrote    .gitignore"), "{out}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("host/covered/.gitignore")).unwrap(),
-        "/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
+        "/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
     assert_eq!(
         std::fs::read_to_string(host.join(".gitignore")).unwrap(),
@@ -1262,7 +1258,7 @@ fn an_absent_gitignore_follows_the_repository_s_gitignore_files() {
     assert!(out.lines().any(|l| l == "wrote    .gitignore"), "{out}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("other/excluded/.gitignore")).unwrap(),
-        "/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
+        "/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
 }
 
@@ -1288,13 +1284,13 @@ fn the_gitignore_rule_follows_what_git_ignores() {
     {
         let given = format!("{spelling}\n");
         let local = format!(
-            "{given}\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
+            "{given}\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
         );
         assert_eq!(after(&format!("kept{i}"), &given, "git"), local);
         assert_eq!(after(&format!("bare{i}"), &given, "none"), local);
     }
     let appended =
-        "\n# Added by klarch\n/target\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n";
+        "\n# Added by klarch\n/target\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n";
     assert_eq!(
         after("negated", "target/\n!target/\n", "git"),
         format!("target/\n!target/\n{appended}")
@@ -1306,16 +1302,14 @@ fn the_gitignore_rule_follows_what_git_ignores() {
     assert_eq!(after("empty", "", "git"), appended);
 
     let anchored = "/.knowledge-architect/worktrees/\n";
-    let present = format!(
-        "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n{anchored}"
-    );
+    let present = format!("/target\n/.knowledge-architect/local.md\n{anchored}");
     let negated = format!("{present}!{anchored}");
     assert_eq!(
         after("pool-negated", &negated, "git"),
         format!("{negated}\n# Added by klarch\n{anchored}")
     );
     assert_eq!(after("pool-present", &present, "none"), present);
-    let loose = "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n.knowledge-architect/worktrees/\n";
+    let loose = "/target\n/.knowledge-architect/local.md\n.knowledge-architect/worktrees/\n";
     for vcs in ["git", "none"] {
         assert_eq!(
             after(&format!("pool-loose-{vcs}"), loose, vcs),
@@ -1331,7 +1325,7 @@ fn the_gitignore_rule_follows_what_git_ignores() {
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("host/inner/.gitignore")).unwrap(),
-        "/target*\n\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n"
+        "/target*\n\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
 }
 
@@ -1715,7 +1709,7 @@ fn init_lists_the_repository_the_kept_gitignore_and_the_enclosing_project() {
 
     scratch.write(
         "r/.gitignore",
-        "target/\n/.knowledge-architect/local.md\n/.knowledge-architect/state/\n/.knowledge-architect/worktrees/\n",
+        "target/\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n",
     );
     let (out, err, code) = klarch(scratch.dir(), &["init", "r", "--vcs", "git"]);
     assert_eq!(code, 0, "{out}{err}");

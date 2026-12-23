@@ -8,10 +8,7 @@ const FINDING: &str = "ineffective or overly broad rules";
 
 fn unignored(tag: &str) -> Sandbox {
     let sandbox = Sandbox::new(tag, "minimal");
-    sandbox.write(
-        ".gitignore",
-        "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n",
-    );
+    sandbox.write(".gitignore", "/.knowledge-architect/worktrees/\n");
     sandbox.stage();
     sandbox
 }
@@ -32,7 +29,7 @@ fn an_unignored_local_instruction_file_fails_the_check() {
 
     sandbox.write(
         ".gitignore",
-        "/.knowledge-architect/worktrees/\n/.knowledge-architect/state/\n/.knowledge-architect/local.md\n",
+        "/.knowledge-architect/worktrees/\n/.knowledge-architect/local.md\n",
     );
     sandbox.stage();
     let (out, err, code) = sandbox.run(&["check"]);

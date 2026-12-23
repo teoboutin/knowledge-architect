@@ -9,8 +9,5 @@ CLAUDE.local.md
 # Clone-wide working files for klarch.
 /.knowledge-architect/worktrees/
 
-# Local operational records and evidence.
-/.knowledge-architect/state/
-
 # Machine facts read explicitly from the principal checkout.
 /.knowledge-architect/local.md

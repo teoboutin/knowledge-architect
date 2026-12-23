@@ -6,18 +6,12 @@ use crate::model::{
 };
 use knowledge_architect_methodology::handbook::{assemble, bundled, upgrade, Harness};
 
-const OLD: &str = ".knowledge-architect/methodology.toml";
-
 pub(crate) fn initial(
     manifest: &Manifest,
     repository: Option<&Path>,
     planned: impl Fn(&Path) -> bool,
 ) -> Result<Vec<Edit>, String> {
-    let root = manifest.root();
-    if read(root, Path::new(OLD))?.is_some() {
-        return Err(format!("inspect {OLD} before initialization. Move existing additions aside and integrate them in {SOURCE}."));
-    }
-    let (mut files, entry) = files(manifest, repository, None, planned)?;
+    let (mut files, entry) = files(manifest, repository, planned)?;
     files.push(entry);
     Ok(files)
 }
@@ -25,7 +19,6 @@ pub(crate) fn initial(
 fn files(
     manifest: &Manifest,
     repository: Option<&Path>,
-    legacy: Option<&str>,
     planned: impl Fn(&Path) -> bool,
 ) -> Result<(Vec<Edit>, Edit), String> {
     let root = manifest.root();
@@ -62,11 +55,7 @@ fn files(
     visible(entry)?;
     let before = read(root, entry)?;
 
-    let sources = upgrade(
-        manifest.command(),
-        before.as_deref().unwrap_or_default(),
-        legacy,
-    )?;
+    let sources = upgrade(manifest.command(), before.as_deref().unwrap_or_default())?;
     let missing: Vec<_> = manifest
         .missing_descriptions()
         .map(|(_, name)| name)
@@ -88,7 +77,7 @@ fn files(
             || sources
                 .keys()
                 .any(|key| Path::new(SOURCE).join(key) == path)
-            || (path != Path::new(OLD) && root.join(path).exists())
+            || root.join(path).exists()
     })?;
     let entry_text = edition
         .remove(entry)
@@ -117,8 +106,7 @@ fn files(
 
 pub(super) fn propose(manifest: &Manifest, plan: &mut Plan) -> Result<(), String> {
     let root = manifest.root();
-    let legacy = read(root, Path::new(OLD))?;
-    let (files, entry) = files(manifest, Some(root), legacy.as_deref(), |_| false)?;
+    let (files, entry) = files(manifest, Some(root), |_| false)?;
     plan.edits.extend(files);
     let path = Path::new(MANIFEST_NAME);
     let text = read(root, path)?.ok_or("missing project manifest")?;
@@ -135,8 +123,5 @@ pub(super) fn propose(manifest: &Manifest, plan: &mut Plan) -> Result<(), String
         after,
     });
     plan.edits.push(entry);
-    if let Some(old) = legacy {
-        plan.retire.push((OLD.into(), old));
-    }
     Ok(())
 }

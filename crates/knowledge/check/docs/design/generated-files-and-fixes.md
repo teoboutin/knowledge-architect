@@ -316,8 +316,8 @@ repair joins only when someone decides that it should, after it passes
 
 Both can discard something a person put there, within the limits described in
 `design@check@index-takes-no-dry-run`. Changing a file the project wrote is
-outside both. Migration needs judgement about who wrote what and has its own
-command, under `design@create@setup-ownership`.
+outside both. Removing what an older version installed needs judgement about
+who wrote what, so a person does it. See `design@create@setup-ownership`.
 
 ### Trust the computed list before the request
 
