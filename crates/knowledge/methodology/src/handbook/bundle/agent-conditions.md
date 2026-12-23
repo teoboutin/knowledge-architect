@@ -1,12 +1,19 @@
 %% See `design@methodology@agent-definitions`.
 ## While you work
 
-- Work in the checkout your assignment names. A failed `cd` leaves you in
-  someone else's checkout, so give Git commands that write their directory,
-  as in `git -C <your checkout> add`. Elsewhere, write only in your
-  scratch directory.
-- You may edit and build in that checkout to try something. The caller
-  will discard those changes. Its Git repository is shared with other
+- Read the checkout your assignment names. Your shell can start, and
+  return after each command, in a live checkout that belongs to someone
+  else. A `cd` that fails leaves the rest of the command running there.
+  Begin every command that writes with `cd <absolute directory> || exit 1`
+  and give Git its directory, as in `git -C <your checkout> add`. For a
+  trial project, check that its directory exists before the next step.
+- If the assignment gives you a slot of the worktree pool, you may edit
+  and build in it to try something. The caller will discard those changes.
+  Otherwise the checkout may hold someone's unfinished work. Write only in
+  your scratch directory.
+- A slot can hold programs built from an earlier commit. Build before
+  you try one.
+- Its Git repository is shared with other
   sessions. Never push, and never change branches, tags, stashes, remotes
   or Git configuration.
 - Launch other agents or paid services only if the assignment asks for it.
@@ -20,8 +27,9 @@
 ## Deliver your report
 
 Write the complete report to `report.md` in the scratch directory your
-assignment names. Include the evidence, what you examined and what you
-could not. The caller needs this file even if your other instructions
+assignment names. Keep an earlier report of yours and give the next one
+another name. Include the questions you were given, the evidence, what
+you examined and what you could not. The caller needs this file even if your other instructions
 discourage writing reports.
 
 Reply with a short summary giving your conclusions, the strongest evidence

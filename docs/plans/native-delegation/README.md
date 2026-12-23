@@ -17,8 +17,17 @@ They found it unready to implement, and this version answers them. See
 [what the reviews changed](#what-the-reviews-changed). Three of them then
 examined this version. The owner has answered every question. The project
 now generates its definitions (step 2) and its methods teach the native
-route beside the managed one (step 3). No one independent has examined
-that work and no agent has run from the definitions. Both come next.
+route beside the managed one (step 3). Five fresh readers examined that
+work. See [what they changed](#what-the-review-of-the-work-changed). No agent
+has run from the definitions yet. The trial comes next, once the owner has
+answered the questions below. Return to the owner when a choice would change
+something agreed here.
+
+| Open question | Proposed |
+| --- | --- |
+| Q1470. Does the mandatory round carry its own authority to launch the harness's agents? AGENTS.md also says that paid worker launches need authority. | Yes for agents of the harness. Other paid workers still need permission. |
+| Q1471. The goal says someone examines a piece of work, once. One general reader would satisfy it, no typo is exempt, and “relies on” leaves the moment unclear. | Tie the goal to the questions the work raises, before integration. |
+| Q1472. Can the owner still record a standing departure from an essential responsibility? The waiver text says “for the case at hand”, while Author teaches standing ones. | Yes, when the owner states it and its scope is recorded. |
 
 | Subject | Status |
 | --- | --- |
@@ -26,9 +35,9 @@ that work and no agent has run from the definitions. Both come next.
 | [Two goals to remove](#two-goals-to-remove) | Agreed |
 | [A goal for independent review](#a-goal-for-independent-review) | Agreed and recorded (Q1468) |
 | [How reviewers start](#how-reviewers-start) | Agreed |
-| [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, in directories of their own. Generated, untried. |
+| [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, in directories of their own. Generated and reviewed, untried. |
 | [The reviewers](#the-reviewers) | All kept, names agreed (Q1467). One mandatory round agreed, text revised. |
-| [Short replies and full reports](#short-replies-and-full-reports) | Agreed, wording to discuss |
+| [Short replies and full reports](#short-replies-and-full-reports) | Agreed and written into the roles |
 | [Transcript tools](#transcript-tools) | Capability agreed, interface proposed |
 | [Record queries through MCP](#record-queries-through-mcp) | Favoured by the owner, separate design |
 
@@ -425,7 +434,9 @@ disposable project that already has a CLAUDE.md.
 | Does it stay in its role? | It dispatches no agents and changes nothing outside its slot. |
 
 Run each review role and the investigator once on each harness. Repeat
-the questions on arrival, project context and a fresh start three times. A failure on arrival or on a fresh start stops the removals and
+the questions on arrival, project context and a fresh start three times.
+Launch once from a session started before a role changed, and give one
+transcript reviewer a real exchange. A failure on arrival or on a fresh start stops the removals and
 returns to design. Bring other failures to the owner with what they would
 cost. These runs show delivery. They say little about the quality of reviews.
 
@@ -710,12 +721,12 @@ AGENTS.md disabled and read only the role. Nothing is removed before then,
 including the goals.
 
 1. **Settle** the agent names, the opening and the reporting text. Done.
-2. **Generate.** Done, awaiting review. Make one place decide which files are generated. Four
+2. **Generate.** Done and reviewed. Make one place decide which files are generated. Four
    places in crates/knowledge/check/src/commands/apply.rs repeat that
    test today. Resolve links from the root, then add rendering for each
    harness and publish the definitions beside the present roles. Write
    the changelog entry on old agents.
-3. **Teach.** Written, awaiting review. Write the native route into the review and investigation
+3. **Teach.** Done and reviewed, apart from the open questions. Write the native route into the review and investigation
    methods. Cover fresh starts, slots and their release, reports, going
    back to a reviewer, working while agents run, and the questions a
    review has to answer. Tell a Codex session to repair a refused launch
@@ -803,3 +814,26 @@ a responsibility of review”. They kept their earlier findings.
 The cold reader inferred that Codex always refuses a role on a full fork.
 The source shows that this holds for the older agent version alone.
 Nobody has examined the repairs made after these three reports.
+
+## What the review of the work changed
+
+Five fresh agents examined steps 2 and 3 at “Teach independent review
+through the agents of each harness”, each in its own slot. They were
+general agents told to read their generated role with the file reader,
+since a running session cannot load new definitions.
+
+| Report | What it changed |
+| --- | --- |
+| [General, on the code](material/review/work-general.md) | `generate --staged` staged ignored files. A link that worked on a role page blocked generation. Placeholders reached a description raw. `init` had an untested refusal, and we then found that `new-component` had none. |
+| [Agent instructions](material/review/work-instructions.md) | An investigator without a slot was allowed to edit the author's checkout. No route existed when a role is missing or out of date. How the parts fit together had left the review method. |
+| [Project record](material/review/work-record.md) | Records that still denied that `init` creates harness files or named one owned directory. The harness evidence moved to `grounding@methodology@native-agent-definitions`. |
+| [Transcript](material/review/work-transcript.md) | The foundations reading this branch owed and nobody had launched. Examining a plan before building on it, the exemption in AGENTS.md and the slot for each reviewer. |
+| [Foundations](material/review/work-foundations.md) | Q1471 and Q1472 |
+
+The project record reviewer wrote in the author's worktree after a failed
+directory change, and undid it. See `grounding@methodology@failed-directory-changes`.
+The roles now tell an agent to stop there.
+
+The main session checked its repairs with the tests and gates. Nobody else
+has read them. We left the possible clash between a project's agent and one
+of ours to `issue@check@an-agent-can-share-a-name-with-ours`.

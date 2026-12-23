@@ -260,13 +260,18 @@ The rule names the conversation that produced the work. A plan, a goal
 or a design record has no implementer yet, and a fork of the discussion
 behind it would prejudge it just as much.
 
-Codex copies the whole conversation by default, and an agent definition
-cannot prevent that. Tell the caller to refuse it on each launch and the
+Codex copies the whole conversation by default with its current agent
+tools, and an agent definition cannot prevent that. See
+`grounding@methodology@native-agent-definitions`. Tell the caller to refuse it on each launch and the
 reviewer to stop if it finds that conversation in its context. The second
 depends on a compromised reader noticing. A transcript reader examines
 the same conversation as evidence, so its test is whether it started as
 a fork. The owner's own messages are no reason to stop. The owner did
 not produce the work and finds this acceptable.
+
+Give each reviewer a checkout of its own as well. The owner requires this.
+It fixes the commit under review while the author keeps working, and gives
+the reader somewhere to build and try changes.
 
 An investigator can start from a fork when what the caller knows helps.
 The owner attaches less importance to a fresh start there.
@@ -604,8 +609,11 @@ can leave every earlier judgement intact.
 The owner observed that reviews were too light, and that rounds on repairs
 could continue without end. Both are served by a fixed set of questions
 that someone independent answers once. The number of readers, their timing
-and any reading of a repair stay with the contributor. The accepted cost
-is that a repair can introduce a fault nobody sees.
+and any reading of a repair stay with the contributor. A repair can then
+introduce a fault nobody sees. The owner expects far fewer of these than
+before, because the methods that made reviewers propose bad repairs have
+changed. We have not measured it. Faults found later in unreviewed repairs
+would be a reason to reconsider.
 
 State the questions in terms of what the work changes, so that a session
 can tell which apply. Applied to four recent contributions, they would

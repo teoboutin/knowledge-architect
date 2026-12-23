@@ -165,7 +165,10 @@
 - major: `generate` publishes an agent for each worker role
   in .claude/agents/knowledge-architect/ and, if `[agents] harness` lists
   `codex`, in .codex/agents/knowledge-architect/. Commit these files and
-  keep Git from ignoring them. Move anything of your own out of these two
+  keep Git from ignoring them. Git cannot look inside an ignored directory.
+  If you ignore .claude/ as a whole, ignore its contents instead and add
+  an exception for its agents directory. A role of your own gets an
+  agent under its id. Set `agent` beside the id if that name is taken. Move anything of your own out of these two
   directories first, since generation deletes files it did not produce.
   Delete the agents, skills and workflows an earlier version installed under
   .claude/ with names starting with `knowledge-architect-`. Keep any you

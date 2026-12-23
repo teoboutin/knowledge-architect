@@ -295,7 +295,8 @@ is not in the staged tree, when the index holds an unmerged path, and when git c
 
 Use the project's pinned command. Preview adoption with `setup --handbook`.
 Inspect the paths and ownership changes before adding `--apply`. The generator
-owns AGENTS.md and the whole .knowledge-architect/handbook/ directory.
+owns AGENTS.md and everything in .knowledge-architect/handbook/,
+.claude/agents/knowledge-architect/ and .codex/agents/knowledge-architect/.
 Keep edits in .knowledge-architect/handbook-src/ and publish them with
 `generate`. Commit both sources and outputs. A reader can consult the methods
 before building the project. Setup never takes ownership of unrelated
@@ -332,12 +333,15 @@ move valuable slot work to a branch and warn every user of the clone,
 including callers of older binaries. A lease from an older binary protects
 its slot only until it ends.
 
+The list also selects the harnesses that get an agent definition for each
+role. `generate` removes the definitions of a harness you drop.
+
 ```toml
 [agents]
 harness = ["claude"]   # the default when the table is absent
 # harness = ["codex"]  # Codex workers only, no Claude files
 # harness = ["claude", "codex"]  # either client or both
-# harness = []         # no independent worker launches
+# harness = []         # no worker launches and no definitions
 ```
 
 Every selection needs the same root instructions. The empty list disables
@@ -410,7 +414,8 @@ from silently consuming that path as a description.
   reading copies. For the goals register, an existing directory receives
   a README.md if needed. Inspect any existing material before
   adopting it. Check that the enabled harnesses discover the root instructions.
-  If Claude loads a separate CLAUDE.md, import AGENTS.md from it. Check for
+  A CLAUDE.md keeps Claude Code from reading AGENTS.md. Move its content to
+  the handbook sources and remove it, as the setup reference explains. Check for
   AGENTS.override.md in Codex and verify that the introduction fits the
   configured project instruction budget.
 - **New repositories** start on `main`. Inspect the files and make the

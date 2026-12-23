@@ -14,9 +14,8 @@ after repairs.
 
 ## Review and open a pull request
 
-- Ensure independent scrutiny covers the branch before merging. For gaps, ask readers
-  directly or use the managed review operation. Choose coverage according to the
-  consequences. A single reader checking an issue against its source can be enough.
+- Check that someone independent answered each question the branch raises, as the
+  essential responsibilities above require. Launch a reviewer for any gap.
 - Verify findings against their sources. Check repairs and any new risks they introduce.
   Use point 2 of the repository guide to append or fold repairs so each commit passes.
 %% See `design@knowledge-architect@owner-reservations`.

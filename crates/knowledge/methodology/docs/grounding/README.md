@@ -4,5 +4,6 @@
 - `grounding-area@methodology@goal-standard` — The goal standard: how other fields state and review high-level goals
 - `grounding-area@methodology@handbook-reads` — What reaches a reader opening a handbook file
 - `grounding-area@methodology@module-split` — Module splits: one project's threshold of lines, and its cut by scope of review
+- `grounding-area@methodology@native-agents` — How Claude Code and Codex launch agents of their own
 - `grounding-area@methodology@rust-compatibility-policy` — Rust's compatibility policy: semver for every public item, with documented exceptions
 - `grounding-area@methodology@workflow-experience` — Historical measurements of the workflow in use

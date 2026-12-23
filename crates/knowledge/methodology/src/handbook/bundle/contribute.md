@@ -22,7 +22,8 @@ when the choice itself needs reconsideration.
   or a change to the base affects an earlier conclusion, repeat the
   relevant checks.
 - Confirm that someone independent answered each
-  [question the work raises](handbook:methods/review.md#which-questions-does-the-work-raise).
+  [question the work raises](handbook:methods/review.md#which-questions-does-the-work-raise)
+  and looked at how the parts fit together.
   Work added since the review raises its own. Whether a repair or a rebase
   deserves another reading is a matter of judgement.
 - Establish what the owner has authorised you to integrate and publish.

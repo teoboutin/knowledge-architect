@@ -30,16 +30,19 @@ operations without creating a support commitment.
 
 A main session must receive project instructions, run the pinned command,
 read project files, obtain independent workers and bring judgements back
-to the owner. The shared entry and operations supply discovery, guidance,
-execution and recovery. Independently installed native skills, nested agent
-dispatch, remote control and host-specific orchestration are unnecessary.
+to the owner. The shared entry supplies discovery and guidance.
+Independently installed native skills, nested agent dispatch, remote
+control and host-specific orchestration are unnecessary.
 Keep CLI and MCP as equal routes. A shell alone reaches all operations,
 and direct calls let a session continue when an MCP client cannot start
 a server or obtain permission. MCP avoids shell pipelines and can convey
 typed arguments. Neither route prevents truncation.
 
-Each harness launches its own agents for reviews and investigations, from
-the definitions of `design@methodology@agent-definitions`. Supporting a
+The usual route to a reviewer or an investigator is an agent the harness
+launches itself, from the definitions of `design@methodology@agent-definitions`.
+Our own operations still serve a session that needs a worker from another
+harness. `plan@plans@native-delegation` explains why they will leave. The
+usual route has yet to be tried from the definitions. Supporting a
 harness includes a reviewer that starts without the conversation that
 produced the work, with its complete role. Codex needs an explicit
 argument for the first, and a trusted project for the second.
@@ -54,11 +57,13 @@ couple use of the project's knowledge to another UI, sign-in path and
 remote access story. Use the provider's own local session and credentials.
 Distinguish support for an interactive main client, transcript access
 and worker execution. A supported main session can use another backend
-for independent workers. Main support alone promises neither native
-worker continuation nor reliable journal association. Verify these
-capabilities separately before offering them. Never infer authority to use a provider or to spend
-quota from the presence of its transcript. Follow
+for independent workers. Main support alone promises no reliable journal
+association. Verify such a capability before offering it. Continuing a
+finished agent worked in a probe of each harness. Never infer authority to
+use a provider or to spend quota from the presence of its transcript. Follow
 `design@harnesses@worker-selection` and `design@harnesses@adapter-boundary`.
 
+- `relies-on` `grounding@methodology@native-agent-definitions`
+  The usual route depends on what each harness passes to an agent.
 - `relies-on` `design@harnesses@worker-selection`
 - `relies-on` `design@harnesses@adapter-boundary`

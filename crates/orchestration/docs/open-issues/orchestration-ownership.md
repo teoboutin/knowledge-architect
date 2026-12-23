@@ -6,8 +6,10 @@ kind: question
 The owner questioned the cost of maintaining our own orchestration
 manager as the workflow shifted towards occasional focused assignments.
 A native harness agent could read a published role. Would that serve
-ordinary investigations and reviews well enough? The owner deferred
-the question while we worked on knowledge. No goal has been withdrawn.
+ordinary investigations and reviews well enough? The owner has since
+agreed to leave delegation to the harnesses and to withdraw both goals
+below. They stay in force until the manager is removed. Follow
+`plan@plans@native-delegation` before investing in the manager.
 
 Compare actual needs for concurrent work, reusable checkouts, resumption
 and mechanical operations between assignments. Distinguish the experience

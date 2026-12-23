@@ -164,15 +164,16 @@ that no constraints exist.
 
 Put project guidance in the [editable sources](../references/handbook.md).
 Record machine-specific information in the ignored local file named in
-AGENTS.md. Keep credentials outside project guidance. For managed operations
-configure the installed providers in knowledge-architect.toml, for example
+AGENTS.md. Keep credentials outside project guidance.
+
+List in knowledge-architect.toml the harnesses contributors use, for example
 
 ```toml
 [agents]
 harness = ["claude", "codex"]
 ```
 
-Choose the providers the project actually uses. `cargo klarch generate`
+Without this table the project uses Claude Code alone. `cargo klarch generate`
 publishes an agent for each worker role in .claude/agents/knowledge-architect/
 and .codex/agents/knowledge-architect/ to match. Commit them, and keep both
 directories out of the ignore rules. Everything in them is generated.
@@ -192,16 +193,22 @@ Verify each harness actually delivers AGENTS.md at startup.
   concerns the main session into handbook-src/introduction.md. Run
   `cargo klarch generate`, check AGENTS.md and remove CLAUDE.md. Personal
   notes about one machine go into the ignored .knowledge-architect/local.md.
+  A file above the project may serve other projects. Leave it in place and
+  ask its owner how to make AGENTS.md reach this one.
 - **A long AGENTS.md** can lose its end in Codex, which stops at 32 KiB by
   default. The project map and the lists of methods come last. Shorten
   the project's own introduction or raise `project_doc_max_bytes`.
 - **Codex needs to trust the project** before it uses the agents defined
-  there. Otherwise it reports an unknown agent type.
+  there. Otherwise it reports an unknown agent type, as it does when the
+  table above leaves out `codex`.
 - **An agent has to be able to write** to its scratch directory and to the
   checkout it is assigned. `cargo klarch worktree take` prints both. They
   lie outside a feature worktree. In Codex an agent gets
   the sandbox of the session that launches it, and a definition cannot
-  widen it. The project decides how to allow this.
+  widen it. With `workspace-write`, a session started in a feature worktree
+  could write to neither directory in our trial. One started in the
+  principal checkout could write to both. The project decides how to
+  allow this.
 
 Try it once. Launch an investigator on a small question from a feature
 worktree. Check that it has its role and the project map, and that its
@@ -219,8 +226,8 @@ and old data are affected. Align the executable, project pin, maintenance
 dependencies and lockfile. Finish active operations before an incompatible
 state change. Run `cargo klarch setup --handbook` to preview adoption of
 the committed edition. Inspect the proposed ownership and additions.
-Repeat with `--apply` when ready. The generator owns the whole handbook
-directory and root entry. Edit the sources instead. If AGENTS.md is a
+Repeat with `--apply` when ready. The generator owns the root entry, the
+handbook directory and the two directories of agent definitions. Edit the sources instead. If AGENTS.md is a
 symlink, inspect its target and preserve any shared content before
 replacing the link with a regular file. Review the imported introduction
 for duplicate headings and stale instructions.

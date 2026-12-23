@@ -15,6 +15,9 @@ for the case at hand.
   work raises in the [tables below](#which-questions-does-the-work-raise).
   Once is enough. A plan and the work that carries it out are examined
   separately. Work added later raises its own questions.
+- Have someone independent look at how the parts fit together when
+  different readers examined them.
+- Give every reviewer a checkout of its own at the commit under review.
 - Start every reviewer without the conversation that produced the work.
   Never review from a fork of it.
 - Examine the findings on their merits and check your repairs.
@@ -50,6 +53,12 @@ each row.
   one role.
 - **Always use a separate agent** for the cold, transcript and spec-first
   readings. Each has to start without something the others know.
+
+### When should you ask?
+
+Ask while the answer can still change what follows. Have a plan examined
+before building on it. A review left until just before a merge finds the
+expensive mistakes too late.
 
 ## What deserves a closer look?
 
@@ -195,19 +204,30 @@ with its whole text already in context. The main session launches them.
    your whole conversation.
 4. **Name in the assignment** its checkout, build and scratch directories,
    the revision, what to compare it with and the questions to answer.
-   Tell it to work in that checkout and nowhere else.
+   Say that the checkout is a pool slot. A cold reader needs the document
+   alone, without the comparison. A transcript reader needs the exchange
+   and the range to examine.
 
-If the harness refuses the launch, repair the cause. Codex ignores the
-definitions of a project it has not been told to trust. A general agent
-told to read the role may receive part of it and never notice. If you
-cannot launch the role, tell the owner what remains unexamined.
+Note the take, the agents and their questions in the plan or where you
+will look after a context compaction. `cargo klarch worktree list` shows
+which slots are still held. You can work on and answer the owner while
+reviewers run. Codex runs few agents at once by default. Launch the rest
+as the first ones finish.
 
-Claude Code takes the definitions from the directory where the session
-started. If your branch changes a role, start the session that launches
-it in the feature worktree.
+### What if the role cannot be launched, or is out of date?
 
-Codex runs few agents at once by default. Launch the rest as the first
-ones finish.
+| What you see | Likely cause | What to do |
+| --- | --- | --- |
+| Codex reports an unknown agent type | The project is untrusted, or `[agents] harness` leaves Codex out | Ask the owner to trust the project, or add `codex` and run `cargo klarch generate`. |
+| Claude Code offers no such agent | The session started before the definitions existed, or in another directory | Ask for a session started in a checkout that has them. |
+| Your branch changes the role | Claude Code uses the edition of the directory where the session started, with no warning | Ask for a session started in the feature worktree. |
+
+Until then, a general agent can read its role. Name the definition in its
+slot, such as .claude/agents/knowledge-architect/knowledge-architect-correctness-reviewer.md,
+and tell it to use the file reader and check that the end arrived.
+Delivery is less certain this way, so say so when you report the review.
+The review itself stays mandatory. Wait with integration until someone has
+answered the question or the owner has waived it.
 
 ### Collect the report before releasing the checkout
 
@@ -219,7 +239,7 @@ keep the summary with the pull request or the discussion you archive.
 A missing report does not show that the reviewer has stopped. Check that
 the agent and the commands it started have ended. Then end the take with
 `cargo klarch worktree release <take id>`, which gives up everything in
-its checkouts. Keep the slot if you intend to go back to the reviewer.
+its checkouts. The scratch directories stay.
 
 ### Dispatching managed workers
 
@@ -362,8 +382,9 @@ subtle repair best. If each round finds faults in the last repair, stop
 and reconsider the design or the standard being applied.
 
 To go back to a reviewer, continue the same agent, with `SendMessage` in
-Claude Code or `followup_task` in Codex. It keeps what it learnt. Give it
-the new revision and a checkout at that revision.
+Claude Code or `followup_task` in Codex. It keeps what it learnt. Take a
+new slot at the new revision and name its checkout and scratch directory.
+The first report then stays where it is.
 
 ## What would resolve the remaining uncertainty?
 
@@ -374,7 +395,7 @@ can help at different points in the same investigation.
 | --- | --- |
 | Could we have overlooked a consequence of this design? | Seek an independent reading. A fresh reader can challenge an assumption the author and an earlier reviewer share. |
 | Why did the reviewer consider this a defect? | Ask the original reader to clarify. Their understanding can also help them reassess a subtle repair. For a managed reader, see `cargo klarch operation continue --help`. Continuing launches paid work. |
-| Did a correction implement an already examined solution? | Verify that directly. Seek independent examination of any consequential new behaviour the repair introduces. |
+| Did a correction implement an already examined solution? | Verify that directly. Consider another reading if the repair introduces consequential new behaviour. |
 | Do readers disagree on the standard? | Try both readings on a concrete case. Establish what governs before changing the work again. Seek a fresh perspective if the interpretation remains in doubt. |
 | What does an external tool do under these conditions? | [Investigate](../methods/investigate.md) or try an experiment. |
 | Will the implementation handle the anticipated workload? | Measure it under representative conditions. |

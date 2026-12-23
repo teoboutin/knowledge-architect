@@ -21,7 +21,8 @@ for the case at hand.
   or a change to the base affects an earlier conclusion, repeat the
   relevant checks.
 - Confirm that someone independent answered each
-  [question the work raises](../methods/review.md#which-questions-does-the-work-raise).
+  [question the work raises](../methods/review.md#which-questions-does-the-work-raise)
+  and looked at how the parts fit together.
   Work added since the review raises its own. Whether a repair or a rebase
   deserves another reading is a matter of judgement.
 - Establish what the owner has authorised you to integrate and publish.
@@ -64,9 +65,8 @@ after repairs.
 
 ## Review and open a pull request
 
-- Ensure independent scrutiny covers the branch before merging. For gaps, ask readers
-  directly or use the managed review operation. Choose coverage according to the
-  consequences. A single reader checking an issue against its source can be enough.
+- Check that someone independent answered each question the branch raises, as the
+  essential responsibilities above require. Launch a reviewer for any gap.
 - Verify findings against their sources. Check repairs and any new risks they introduce.
   Use point 2 of the repository guide to append or fold repairs so each commit passes.
 - Wait if the owner asked to examine the result first or if the contribution
