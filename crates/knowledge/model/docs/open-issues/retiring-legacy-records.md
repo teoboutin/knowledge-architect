@@ -5,8 +5,8 @@ kind: task
 
 The owner plans to remove `legacy-records` completely once 0.13 is out, and
 doubts how useful the mode is even now. This repository still declares it.
-Without it, 562 of our design subjects lacked an internal heading when last
-counted at PR 172. Thaum has yet to upgrade.
+Without it, `migration` lists 294 of our design subjects with no internal
+heading and nothing else, counted after PR 179. Thaum has yet to upgrade.
 
 The owner is also considering its removal before that release. They will
 migrate other projects on a long-lived branch that recovers past knowledge
@@ -18,7 +18,8 @@ with the mode on and `check` stops at the first phase that fails?
 
 Our mock projects no longer use the mode. The tests that need it open the
 window in a copy, through `with_old_records` and `open_migration_window` in
-`path@testing@tests/support/mod.rs`, and can go with it. Unit tests of the model
+`path@testing@tests/support/mod.rs` and a second `open_migration_window` in
+`path@testing@tests/checks_over_mocks.rs`, and can go with it. Unit tests of the model
 and the checker still set it one by one. About 200 more parse a manifest
 without a `handbook`, which is the layout of 0.12.0. The largest groups are the
 tests of references, of entities and of the resolver. Check which of them mean

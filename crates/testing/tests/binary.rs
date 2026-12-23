@@ -444,22 +444,12 @@ fn anchors_prints_a_directory_home_without_its_readme() {
     }
 }
 
-/// Remove the retired generated listing `index.md` from `dir` of the sandbox, where a mock still
-/// holds one, so a test of a home's contents leaves only the files it names.
-fn remove_legacy_listing(sandbox: &Sandbox, dir: &str) {
-    let listing = sandbox.path(&format!("{dir}/index.md"));
-    if listing.exists() {
-        std::fs::remove_file(listing).expect("the legacy listing is removed");
-    }
-}
-
 /// A file register's directory is its home when it holds an entry and nothing else, the entry in
 /// a group: the directory is what `check` judges, not its optional README, its register.toml or
 /// a top-level file.
 #[test]
 fn anchors_prints_a_file_register_s_home_holding_only_a_grouped_entry() {
     let sandbox = Sandbox::new("anchors-file-grouped-only", "dirhome");
-    remove_legacy_listing(&sandbox, "docs/open-issues");
     for file in ["README.md", "register.toml", "an-ungrouped-entry.md"] {
         std::fs::remove_file(sandbox.path(&format!("docs/open-issues/{file}")))
             .expect("the file is there");
@@ -478,7 +468,6 @@ fn anchors_prints_a_file_register_s_home_holding_only_a_grouped_entry() {
 #[test]
 fn anchors_prints_the_plan_register_s_home_without_its_readme() {
     let sandbox = Sandbox::new("anchors-plans-no-readme", "dirhome");
-    remove_legacy_listing(&sandbox, "docs/plans");
     std::fs::remove_file(sandbox.path("docs/plans/README.md")).expect("the file is there");
     sandbox.stage();
     let (out, stderr, code) = sandbox.run(&["anchors"]);
@@ -494,7 +483,6 @@ fn anchors_prints_the_plan_register_s_home_without_its_readme() {
 #[test]
 fn anchors_prints_a_home_holding_only_its_readme() {
     let sandbox = Sandbox::new("anchors-readme-only", "dirhome");
-    remove_legacy_listing(&sandbox, "docs/open-issues");
     for file in [
         "register.toml",
         "an-ungrouped-entry.md",
@@ -2802,7 +2790,7 @@ fn tripwires_filters_by_anchor_and_text_and_takes_a_reference_in_backticks() {
 /// sites, by file then by line. Mutations checked, in `path@query@src/show.rs`: in `show`,
 /// `let reference = reference.trim_matches('`');` made `let reference: &str = reference;`, which
 /// refuses the reference as not one; the `no anchor is named` arm's `ExitCode::FAILURE` made
-/// `ExitCode::SUCCESS`; in `cited_at`, the `sort_by` of the sites removed, which lists the named
+/// `ExitCode::SUCCESS`; in `cited_at` of `path@query@src/reverse.rs`, the `sort_by` of the sites removed, which lists the named
 /// citation before the one through `*` above it; and
 /// `sites.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));` made
 /// `sites.sort_by(|a, b| a.line.cmp(&b.line));`, which lists `docs/notes.md:3` before

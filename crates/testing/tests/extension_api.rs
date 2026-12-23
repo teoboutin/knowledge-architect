@@ -478,7 +478,7 @@ fn configured_copy(
 
 /// The claim: an extension's fix that writes a generated file with bytes its generator did not
 /// compute is refused before any write, whoever raised it, per `design@check@safe-fix-definition`.
-/// Mutation checked: in `admitted`, `if listed == text {` made `if true {`; caught.
+/// Mutation checked: in `admitted`, `if expected == text {` made `if true {`; caught.
 #[test]
 fn check_fix_refuses_a_write_of_bytes_no_generator_computed() {
     let index = "docs/principles.md";
@@ -487,7 +487,7 @@ fn check_fix_refuses_a_write_of_bytes_no_generator_computed() {
         Box::new(MisFixing {
             fix: Some(Fix::Write {
                 path: PathBuf::from(index),
-                text: "not a listing\n".to_string(),
+                text: "not what the generator writes\n".to_string(),
             }),
             message_finding: false,
         }),
