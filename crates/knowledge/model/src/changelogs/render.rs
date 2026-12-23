@@ -570,7 +570,7 @@ mod tests {
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
             &format!(
-                "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = [\"a\", \"b\"]\n\n\
+                "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = [\"a\", \"b\"]\n\n\
                  [walk]\nskip-dirs = []\nskip-files = []\n\n[changelog]\n\
                  categories = [\"Migration\", \"New features\", \"Workflow\"]\nunclassed = [\"0.1.0\"]\n{extra}"
             ),

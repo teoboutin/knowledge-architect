@@ -11,6 +11,7 @@ fn project(files: &[(&str, &str)]) -> (Model, Anchors) {
         Path::new("/nowhere"),
         r#"
 [project]
+handbook = 'v1'
 checker-version = "fixture"
 name = "sample"
 legacy-records = true

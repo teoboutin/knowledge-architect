@@ -10,8 +10,8 @@ use crate::model::RenderContext;
 /// A finding of the family `agents`, one variant per kind.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum AgentsFinding {
-    /// Missing, edited or ambiguous root introduction.
-    Introduction,
+    /// The project has not adopted the handbook.
+    NoHandbook,
     /// Private files must be kept out of the documentation tree.
     PrivatePath,
     /// Private paths need selective ignore rules.
@@ -29,10 +29,12 @@ impl AgentsFinding {
     /// them.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
         match self {
-            AgentsFinding::Introduction => (
-                "missing, edited or ambiguous root introduction".into(),
+            AgentsFinding::NoHandbook => (
+                "the project does not declare a handbook, so contributors have no current \
+                 instructions"
+                    .into(),
                 format!(
-                    "preview `{} setup` and reconcile AGENTS.md",
+                    "preview its adoption with `{} setup --handbook`",
                     context.command
                 ),
             ),

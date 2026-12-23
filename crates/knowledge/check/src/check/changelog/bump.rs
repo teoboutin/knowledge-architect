@@ -114,7 +114,7 @@ mod tests {
     fn table() -> ChangelogTable {
         let manifest = crate::model::Manifest::parse(
             Path::new("/nowhere"),
-            "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = [\"a\", \"b\"]\n\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = [\"a\", \"b\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n[changelog]\ncategories = [\"M\"]\nunclassed = [\"0.1.0\"]\n",
         )
         .expect("a declaration");

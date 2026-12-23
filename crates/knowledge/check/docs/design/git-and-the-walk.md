@@ -22,7 +22,7 @@ files on disk, including untracked ones.
 ### The same rules as on a fresh checkout
 
 Continuous integration runs `check` on a checkout of the commit. The staged run
-applies the same rules, including the comparison of the shared introduction and
+applies the same rules, including the comparison of AGENTS.md and
 the published handbook with what this version of the tool produces. The
 narrower rules of `commits` leave those out, because an old commit cannot be
 expected to hold today's text, as

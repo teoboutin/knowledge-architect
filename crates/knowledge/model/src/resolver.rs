@@ -1708,7 +1708,7 @@ mod tests {
         let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
                     components = [\"crates/one\"]\n\n[walk]\nskip-dirs = []\nskip-files = []\n\
                     exclude = []\n";
-        Manifest::parse_legacy(Path::new("/nowhere"), text).expect("a declaration")
+        Manifest::parse(Path::new("/nowhere"), text).expect("a declaration")
     }
 
     /// A root design holding the one subject `a-decision`.
@@ -2029,7 +2029,8 @@ mod tests {
     /// The claim: the generic form's target holds the copies of the claimed kind and no other.
     #[test]
     fn the_generic_form_holds_only_the_copies_of_the_claimed_kind() {
-        let two = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+        let two =
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
                    components = [\"crates/one\", \"crates/two\"]\n\n[walk]\nskip-dirs = []\n\
                    skip-files = []\nexclude = []\n";
         let m = Manifest::parse(Path::new("/nowhere"), two).expect("a declaration");

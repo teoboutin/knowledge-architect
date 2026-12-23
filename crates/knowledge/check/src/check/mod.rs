@@ -181,7 +181,7 @@ pub struct Inputs<'a> {
     /// project's root, under the `claude` harness: false for the working tree and the index, where
     /// a tracked file is answered through the ignore rules.
     pub(crate) local_document_committed: bool,
-    /// Compare current shared entry bytes only on the working tree and index.
+    /// Compare the published handbook, and ask for its adoption, only on the working tree and index.
     pub(crate) compare_entry: bool,
 }
 
@@ -229,7 +229,7 @@ pub(crate) fn run(
     let mut findings = Vec::new();
     let mut structure = Structure::default();
     // First, per `design@check@findings-ordered-where-collected`.
-    findings.extend(family(agents::check(model, manifest, inputs)));
+    findings.extend(family(agents::check(manifest, inputs)));
     findings.extend(family(generated::check(
         model,
         manifest,
@@ -266,8 +266,9 @@ pub(crate) fn run(
             .copied()
             .filter(|c| *c != "changelog" || manifest.changelog().is_some())
             .collect(),
-        // A project that serves no harness gives the family nothing to read.
-        not_run: if manifest.installed_suite() || manifest.shared_entry() {
+        // A commit from before the handbook, of a project that serves no harness, gives the family
+        // nothing to read.
+        not_run: if manifest.handbook() || manifest.installed_suite() || inputs.compare_entry {
             Vec::new()
         } else {
             vec!["agents"]

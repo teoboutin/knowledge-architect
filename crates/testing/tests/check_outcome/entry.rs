@@ -9,7 +9,9 @@ use knowledge_architect_check::commands::{
 };
 use knowledge_architect_check::extension::configure;
 use knowledge_architect_check::run::Phase;
-use knowledge_architect_check::{AgentsFinding, Finding, Found, Manifest, ReferencesFinding};
+use knowledge_architect_check::{
+    AgentsFinding, Finding, Found, GeneratedFinding, Manifest, ReferencesFinding,
+};
 use std::path::{Path, PathBuf};
 
 /// The judgement a run of `check` reached, which every test here expects it to.
@@ -24,8 +26,59 @@ fn check(dir: &Path, mode: CheckMode) -> CheckOutcome {
     runner::check(dir, mode).unwrap_or_else(|e| panic!("check {mode:?} runs: {e}"))
 }
 
-fn introduction() -> Finding {
-    Found::in_file(AgentsFinding::Introduction, "AGENTS.md").into()
+/// Whether `finding` reports the published AGENTS.md as out of date.
+fn stale_entry(finding: &Finding) -> bool {
+    finding.path() == Some(Path::new("AGENTS.md"))
+        && matches!(
+            finding,
+            Finding::Generated(Found {
+                kind: GeneratedFinding::OutOfDate { .. },
+                ..
+            })
+        )
+}
+
+/// The claim, per `design@check@shared-entry`: a project someone can still change is asked to adopt
+/// the handbook, whatever harness it serves, and a commit made before the adoption is not.
+/// Mutation checked: the guard on `compare_entry` in `path@check@src/check/agents.rs` made `if true`
+/// fails the commit, and made `if false` passes the live trees; both caught.
+#[test]
+fn adoption_is_asked_of_a_live_tree_and_never_of_a_commit() {
+    for harness in ["[]", "[\"claude\"]"] {
+        let sandbox = Sandbox::new("no-handbook", "core");
+        commit_all(&sandbox, "the base");
+        let manifest = std::fs::read_to_string(sandbox.path("knowledge-architect.toml"))
+            .expect("the manifest")
+            .replace("handbook = \"v1\"\n", "")
+            .replace("harness = []", &format!("harness = {harness}"));
+        sandbox.write("knowledge-architect.toml", &manifest);
+        // What version 0.12.0 asked of a project that serves Claude.
+        sandbox.write("CLAUDE.md", "# core\n");
+        sandbox.write(
+            ".gitignore",
+            "/.knowledge-architect/worktrees/\nCLAUDE.local.md\n",
+        );
+        for dir in [".knowledge-architect", ".claude"] {
+            if sandbox.path(dir).exists() {
+                std::fs::remove_dir_all(sandbox.path(dir)).expect("the handbook removed");
+            }
+        }
+        std::fs::remove_file(sandbox.path("AGENTS.md")).expect("the entry removed");
+        sandbox.stage();
+        let asked: Finding =
+            Found::in_file(AgentsFinding::NoHandbook, "knowledge-architect.toml").into();
+        for mode in [CheckMode::Working, CheckMode::Staged] {
+            let outcome = check(&sandbox.dir, mode);
+            assert_eq!(
+                judged(&outcome).report.findings,
+                std::slice::from_ref(&asked),
+                "{harness}"
+            );
+        }
+        commit_all(&sandbox, "A tree from before the handbook");
+        let range = runner::commits(&sandbox.dir, "HEAD~1..HEAD").expect("commits runs");
+        assert_eq!(range.findings, [], "{harness}");
+    }
 }
 
 /// The claim: `check --fix` over a tree that stops at phases 1 to 3 writes nothing, the root entry
@@ -72,7 +125,7 @@ fn a_differing_entry_is_listed_beside_a_reference_finding() {
     let report = &judged(&outcome).report;
     assert_eq!(report.phase, Phase::Content);
     assert_eq!(report.findings.len(), 2, "{:#?}", report.findings);
-    assert_eq!(report.findings[0], introduction());
+    assert!(stale_entry(&report.findings[0]), "{:#?}", report.findings);
     let reference = &report.findings[1];
     assert!(
         matches!(
@@ -150,7 +203,7 @@ fn check_with_checker_dirs(dir: &Path, mode: CheckMode) -> CheckOutcome {
     commands::check(&manifest, mode, &checker, &mut []).expect("check runs")
 }
 
-/// The claim: a damaged staged entry has no automatic fix. The working
+/// The claim: a damaged staged entry is reported while the working
 /// copy passes independently and both runs report the same checker sources.
 #[test]
 fn check_staged_compares_the_entry_and_names_the_checker_source() {
@@ -172,7 +225,8 @@ fn check_staged_compares_the_entry_and_names_the_checker_source() {
     let staged = check_with_checker_dirs(&sandbox.dir, CheckMode::Staged);
     let staged = &judged(&staged).report;
     assert_eq!(staged.phase, Phase::Content);
-    assert_eq!(staged.findings, [introduction()]);
+    assert_eq!(staged.findings.len(), 1, "{:#?}", staged.findings);
+    assert!(stale_entry(&staged.findings[0]));
     assert!(!plain.structure.checker_sources.is_empty());
     assert_eq!(
         staged.structure.checker_sources,

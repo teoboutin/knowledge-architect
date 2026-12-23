@@ -1,8 +1,0 @@
-<!-- knowledge-architect:begin -->
-Use knowledge-architect for work in this project. At session start run `{command} orient`
-and read `{command} guidance --activity session`. Use the equivalent MCP tools if connected.
-Before changing code or documentation, read guidance for the activity at hand
-(for example `{command} guidance --activity design`) and follow it, including grounding
-and review. Use `{command} inspect ID` to recover existing Work. Read complete results
-without filtering. Check both page markers and follow every continuation.
-<!-- knowledge-architect:end -->

@@ -13,6 +13,10 @@ use std::process::Command;
 use std::sync::OnceLock;
 
 pub mod fixtures;
+#[path = "../mocks/mod.rs"]
+pub mod mocks;
+
+pub use mocks::source;
 
 /// The real binary, built from this checkout once per run of this test file.
 ///
@@ -76,13 +80,6 @@ pub fn built_executable(messages: &str) -> Option<PathBuf> {
         .rfind(|l| l.contains("\"name\":\"klarch\"") && l.contains(KEY))?;
     let rest = &line[line.find(KEY)? + KEY.len()..];
     Some(PathBuf::from(&rest[..rest.find('"')?]))
-}
-
-/// One mock project as it sits in this crate, the source of every copy.
-pub fn source(name: &str) -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/projects")
-        .join(name)
 }
 
 /// Stdout, stderr and the exit code of one run in a directory.
@@ -229,7 +226,8 @@ impl Sandbox {
         self.scratch.path().join(rel)
     }
 
-    /// Write a file into the copy; a manifest is written pinned to this binary's version.
+    /// Write a file into the copy; a manifest is written pinned to this binary's version, and the
+    /// handbook it declares is published again, since the project map comes from it.
     pub fn write(&self, rel: &str, text: &str) {
         let path = self.path(rel);
         std::fs::create_dir_all(path.parent().expect("a parent")).expect("the parent directory");
@@ -239,6 +237,9 @@ impl Sandbox {
             text.to_string()
         };
         std::fs::write(&path, text).expect("a written fixture file");
+        if rel == "knowledge-architect.toml" {
+            mocks::publish(&self.dir);
+        }
     }
 
     pub fn run(&self, args: &[&str]) -> (String, String, i32) {
@@ -246,25 +247,16 @@ impl Sandbox {
     }
 }
 
-/// Copy a mock project, with its manifest pinned to this binary's version.
+/// Copy a mock project with its handbook, and its manifest pinned to this binary's version.
 ///
 /// A mock says `checker-version = "fixture"`, which the binary confirms only inside a library it
 /// links, per `design@check@checked-sentinel-values`, and this crate is none, so a copy carries the
 /// version.
 pub fn copy_dir(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).expect("the sandbox directory");
-    for entry in std::fs::read_dir(from).expect("a readable fixture") {
-        let entry = entry.expect("a directory entry");
-        let target = to.join(entry.file_name());
-        if entry.file_type().expect("a file type").is_dir() {
-            copy_dir(&entry.path(), &target);
-        } else if entry.file_name() == "knowledge-architect.toml" {
-            let text = std::fs::read_to_string(entry.path()).expect("a mock manifest");
-            std::fs::write(&target, pinned(&text)).expect("a copied manifest");
-        } else {
-            std::fs::copy(entry.path(), &target).expect("a copied file");
-        }
-    }
+    mocks::copy_tree(from, to);
+    let manifest = to.join("knowledge-architect.toml");
+    let text = std::fs::read_to_string(&manifest).expect("a mock manifest");
+    std::fs::write(&manifest, pinned(&text)).expect("a pinned manifest");
 }
 
 /// A manifest's text with `[project] checker-version` set to this binary's version: the key's
@@ -348,7 +340,7 @@ pub fn core_with_a_part(tag: &str, extra: &[(&str, &str)]) -> Sandbox {
 /// home holds one area of two subjects, and a location `notes` carrying a declared file register with groups, a
 /// declared subject register, `topic`, and a declared heading register, `rule`.
 pub const WORKLIST_MANIFEST: &str =
-    "[project]\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
+    "[project]\nhandbook = \"v1\"\nlegacy-records = true\nchecker-version = \"fixture\"\nname = \"core-mock\"\n\
     components = [{ path = \"widget\", description = \"Test widget records\" }]\n\n\
     [locations.notes]\ndescription = \"Test notes records\"\npath = \"notes\"\nregisters = [\"reading\", \"topic\", \"rule\"]\n\n\
     [registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"readings\"\n\

@@ -98,7 +98,7 @@ the way that kind is recognised.
 | --- | --- |
 | An exclusion under `[walk]` | The files are not read, and the manifest shows it. |
 | A register, a changelog table or a citation-free glob | New obligations on the documents read. A register can change which files are documents. |
-| A list of worker harnesses, even an empty one | No check is relaxed. The shared introduction is still required under `design@check@shared-entry`. |
+| A list of worker harnesses, even an empty one | No check is relaxed. The handbook is still required under `design@check@shared-entry`. |
 
 ### Some exclusions belong to the layout
 

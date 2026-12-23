@@ -7,6 +7,7 @@ fn project() -> Anchors {
         Path::new("/nowhere"),
         r#"
 [project]
+handbook = 'v1'
 checker-version = "fixture"
 name = "sample"
 components = ["parts/engine"]

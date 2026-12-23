@@ -1,6 +1,7 @@
-//! Validate shared entry and private paths. For historical Claude installations
-//! only the local file checks apply here. Historical references use the committed
-//! definitions in the model. No finding in this family authorizes a repair.
+//! Validate the adoption of the handbook and the private paths. A tree of
+//! version 0.12.0 and earlier has not adopted it, and only the local file checks
+//! apply there. Its references use the committed definitions in the model.
+//! No finding in this family authorizes a repair.
 
 pub(crate) mod finding;
 
@@ -9,28 +10,14 @@ use std::path::Path;
 use self::finding::AgentsFinding;
 use super::Inputs;
 use crate::model::declared::LOCAL_AGENT_DOCUMENT;
-use crate::model::{Found, Manifest, Model};
+use crate::model::{Found, Manifest, MANIFEST_NAME};
 use crate::Finding;
 
 fn on_file(kind: AgentsFinding, rel: &Path) -> Finding {
     Found::in_file(kind, rel).into()
 }
 
-fn check_entry(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, inputs: &Inputs) {
-    use knowledge_architect_methodology::{introduction, Introduction};
-    let entry = Path::new("AGENTS.md");
-    let current = manifest.handbook()
-        || model
-            .documents()
-            .iter()
-            .find(|doc| doc.rel == entry)
-            .is_some_and(|doc| {
-                !inputs.compare_entry
-                    || introduction(manifest.command(), &doc.text) == Ok(Introduction::Current)
-            });
-    if !current {
-        out.push(on_file(AgentsFinding::Introduction, entry));
-    }
+fn check_private_paths(out: &mut Vec<Finding>, inputs: &Inputs) {
     let rules = inputs
         .outside
         .iter()
@@ -67,7 +54,7 @@ fn check_entry(out: &mut Vec<Finding>, model: &Model, manifest: &Manifest, input
     }
 }
 
-pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
+pub(crate) fn check(manifest: &Manifest, inputs: &Inputs) -> Vec<Finding> {
     let mut out = Vec::new();
     if !inputs.worktrees_ignored {
         out.push(on_file(
@@ -75,9 +62,14 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> Vec<
             Path::new(".gitignore"),
         ));
     }
-    if manifest.shared_entry() {
-        check_entry(&mut out, model, manifest, inputs);
+    if manifest.handbook() {
+        check_private_paths(&mut out, inputs);
         return out;
+    }
+    // A commit made before the project adopted the handbook owes it nothing. Only a tree
+    // someone can still change is asked to adopt it. See `design@check@shared-entry`.
+    if inputs.compare_entry {
+        out.push(on_file(AgentsFinding::NoHandbook, Path::new(MANIFEST_NAME)));
     }
     if !manifest.installed_suite() {
         return out;
@@ -112,25 +104,21 @@ mod tests {
     use super::*;
     use crate::model::RenderContext;
     use std::collections::{HashMap, HashSet};
-    use std::path::PathBuf;
 
     fn manifest(extra: &str) -> Manifest {
         let text = format!(
             "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n{extra}\n\
              [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n"
         );
-        Manifest::parse_legacy(Path::new("/nowhere"), &text).expect("a declaration")
+        Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")
     }
 
     fn run_local(
         manifest: &Manifest,
-        claude_md: &str,
         local_document_ignored: Option<bool>,
         local_document_committed: bool,
         worktrees_ignored: bool,
     ) -> Vec<Finding> {
-        let model =
-            Model::from_documents(vec![(PathBuf::from("CLAUDE.md"), claude_md.to_string())]);
         let empty_set = HashSet::new();
         let empty_map = HashMap::new();
         let inputs = Inputs {
@@ -148,9 +136,9 @@ mod tests {
             worktrees_ignored,
             local_document_ignored,
             local_document_committed,
-            compare_entry: true,
+            compare_entry: false,
         };
-        check(&model, manifest, &inputs)
+        check(manifest, &inputs)
     }
 
     /// Pool coverage applies even when no harness installs a file.
@@ -158,7 +146,7 @@ mod tests {
     #[test]
     fn the_pool_rule_is_independent_of_the_harness() {
         let project = manifest("[agents]\nharness = []");
-        let found = run_local(&project, "", None, false, false);
+        let found = run_local(&project, None, false, false);
         assert_eq!(
             kinds(&found),
             [(".gitignore", AgentsFinding::WorktreesNotIgnored)]
@@ -197,7 +185,7 @@ mod tests {
     #[test]
     fn an_unignored_local_instruction_file_is_one_finding() {
         let m = manifest("");
-        let found = run_local(&m, "# P\n", Some(false), false, true);
+        let found = run_local(&m, Some(false), false, true);
         assert_eq!(
             kinds(&found),
             [("CLAUDE.local.md", AgentsFinding::LocalFileNotIgnored)],
@@ -208,8 +196,8 @@ mod tests {
             action.starts_with("add the line `CLAUDE.local.md` to the .gitignore"),
             "{action}"
         );
-        assert!(run_local(&m, "# P\n", Some(true), false, true).is_empty());
-        assert!(run_local(&m, "# P\n", None, false, true).is_empty());
+        assert!(run_local(&m, Some(true), false, true).is_empty());
+        assert!(run_local(&m, None, false, true).is_empty());
     }
 
     /// The claim: a judged commit that holds the local instruction file is one finding on its
@@ -218,7 +206,7 @@ mod tests {
     #[test]
     fn a_commit_that_holds_the_local_instruction_file_is_one_finding() {
         let m = manifest("");
-        let found = run_local(&m, "# P\n", Some(true), true, true);
+        let found = run_local(&m, Some(true), true, true);
         assert_eq!(
             kinds(&found),
             [("CLAUDE.local.md", AgentsFinding::LocalFileCommitted)],
@@ -233,6 +221,6 @@ mod tests {
     #[test]
     fn no_harness_checks_nothing() {
         let m = manifest("\n[agents]\nharness = []\n");
-        assert!(run_local(&m, "# P\n", Some(false), true, true).is_empty());
+        assert!(run_local(&m, Some(false), true, true).is_empty());
     }
 }

@@ -468,9 +468,9 @@ impl Anchors {
             registers,
             present_subjects,
             handbook: manifest.handbook(),
-            sections: if manifest.shared_entry() && manifest.legacy_records() {
+            sections: if manifest.legacy_records() {
                 SectionPolicy::Migration
-            } else if manifest.shared_entry() {
+            } else if manifest.handbook() {
                 SectionPolicy::Retired
             } else if manifest.installed_suite() {
                 SectionPolicy::Installed

@@ -23,7 +23,7 @@ fn declaring_full(
     ext_files: &str,
 ) -> Manifest {
     let text = format!(
-            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [{components}]\n\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [{components}]\n\n\
              {extra}\n\
              [walk]\nskip-dirs = {skip_dirs}\nskip-files = {skip_files}\n\
              exclude = {exclude}\n\n\
@@ -177,8 +177,7 @@ fn all_of(dir: &str) -> Vec<String> {
             format!("{dir}/{name}")
         }
     };
-    let mut out: Vec<String> = declaring("")
-        .required_documents()
+    let mut out: Vec<String> = crate::model::declared::COMPONENT_DOCUMENTS
         .iter()
         .map(|n| at(n))
         .collect();

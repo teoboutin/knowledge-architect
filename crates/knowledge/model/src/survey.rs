@@ -243,7 +243,7 @@ mod tests {
         // one finding, and it still exists for every question about what is there.
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
-            "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[walk]\nskip-dirs = []\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[walk]\nskip-dirs = []\n\
              skip-files = []\nexclude = []\n",
         )
         .expect("a declaration");
@@ -282,7 +282,7 @@ mod tests {
     fn a_refused_name_is_refused_where_a_document_stands_at_the_same_path() {
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
-            "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[walk]\nskip-dirs = []\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[walk]\nskip-dirs = []\n\
              skip-files = []\nexclude = []\n",
         )
         .expect("a declaration");
@@ -306,7 +306,7 @@ mod tests {
         // keeping it out of the listing altogether.
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
-            "[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[walk]\nskip-dirs = [\"old\"]\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n[walk]\nskip-dirs = [\"old\"]\n\
              skip-files = [\"notes/a\\nb.md\"]\nexclude = []\n",
         )
         .expect("a declaration");

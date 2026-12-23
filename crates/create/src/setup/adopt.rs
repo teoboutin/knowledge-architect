@@ -55,7 +55,7 @@ fn files(
     visible(entry)?;
     let before = read(root, entry)?;
 
-    let sources = upgrade(manifest.command(), before.as_deref().unwrap_or_default())?;
+    let sources = upgrade(before.as_deref().unwrap_or_default())?;
     let missing: Vec<_> = manifest
         .missing_descriptions()
         .map(|(_, name)| name)

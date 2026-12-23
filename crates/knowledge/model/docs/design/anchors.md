@@ -57,8 +57,9 @@ explains.
 
 The goals belong to the whole project and are kept at the root. So is the
 introduction that agents read first, checked under
-`design@check@shared-entry`. Installations of the older Claude layout still
-expect a CLAUDE.md in each component. New ones do not.
+`design@check@shared-entry`. Version 0.12.0 also expected a CLAUDE.md in each
+component. We no longer ask for one, even in an old commit, because a project
+removing the old layout would be told to write the file it just deleted.
 
 An empty design register is still introduced by its README. Grounding and
 issues can have no directory until the first entry is written.

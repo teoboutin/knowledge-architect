@@ -139,7 +139,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
             continue;
         }
         if anchor.is_component {
-            for name in manifest.required_documents() {
+            for name in crate::manifest::COMPONENT_DOCUMENTS {
                 let path = anchor.path.join(name);
                 if !inputs.present.contains(&path) {
                     out.push(ModelFinding::from(Found::in_file(

@@ -70,7 +70,7 @@ Initial setup has no original model to validate. It judges destinations
 before writing, then checks the result. See
 `design@create@init-asks-no-confirmation`. A stopped `check --fix`
 reports the stop without rewriting the files. A complete tree alone
-does not authorise adopting a managed introduction. See
+does not authorise adopting the handbook. See
 `design@create@setup-ownership` and `design@check@fixes-after-a-full-check`.
 
 ### A read can also mislead

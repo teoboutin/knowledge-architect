@@ -4,6 +4,7 @@
 # binary claims it.
 
 [project]
+handbook = "v1"
 legacy-records = true
 # A mock project of this repository. A test in process needs no confirmed pin, and a test of the
 # binary runs in a copy that carries the version.
@@ -16,6 +17,6 @@ skip-dirs = []
 skip-files = []
 
 # No independent workers are needed here.
-# The shared entry still applies.
+# The handbook still applies.
 [agents]
 harness = []

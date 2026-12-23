@@ -81,7 +81,7 @@ mod tests {
     /// A manifest declaring nothing but the project and its walk: the plans home is the tool's.
     fn bare_manifest() -> Manifest {
         let text =
-            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n";
         Manifest::parse(std::path::Path::new("/nowhere"), text).expect("declared")
     }

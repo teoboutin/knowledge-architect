@@ -190,29 +190,15 @@ fn read_tree(
     if !files.contains(&manifest_rel) {
         return Err(Unloadable::ManifestAbsent);
     }
-    // A project could already have its own AGENTS.md before adoption.
-    // Read the historical discriminator in the same batch as the declaration.
-    let entry = PathBuf::from("AGENTS.md");
-    let mut paths = vec![manifest_rel.clone()];
-    let has_entry = files.contains(&entry);
-    if source != Source::Index && has_entry {
-        paths.push(entry.clone());
-    }
-    let declaration = crate::git::blobs(root, source, &paths)
+    let declaration = crate::git::blobs(root, source, std::slice::from_ref(&manifest_rel))
         .map_err(|e| Unloadable::git(GitRead::Manifest, e))?;
     let Some(text) = declaration.get(&manifest_rel) else {
         return Err(Unloadable::ManifestAbsent);
     };
-    let shared = source == Source::Index
-        || declaration
-            .get(&entry)
-            .is_some_and(|doc| doc.lines().next() == Some("<!-- knowledge-architect:begin -->"));
     let mut manifest = if depth == Depth::UpgradeParent {
-        Manifest::parse_upgrade_parent(root, text, shared)
-    } else if shared {
-        Manifest::parse(root, text)
+        Manifest::parse_upgrade_parent(root, text)
     } else {
-        Manifest::parse_legacy(root, text)
+        Manifest::parse(root, text)
     }
     .map_err(|reason| Unloadable::ManifestRefused { reason })?;
     // Configured against this commit's own manifest, so the files its extensions generate
@@ -303,7 +289,7 @@ pub(super) enum Depth {
 /// `design@check@extension-leaves-out-checks-not-about-the-tree`.
 ///
 /// **The index's snapshot is judged as `check` would judge a clean checkout of it**: its
-/// root instructions use the current template and the files Git
+/// handbook is compared with the current edition and the files Git
 /// both tracks and ignores are reported, since the index is what that question is about.
 pub(super) fn commit_tree(
     root: &Path,

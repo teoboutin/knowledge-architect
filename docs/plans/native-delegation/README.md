@@ -908,6 +908,8 @@ in its checkout. The manager, the journal and the goals waited for the trial.
    cleanup. The owner added that methodology.toml goes too, since 0.12.0 never
    had it. Its conversion was the last writer to .knowledge-architect/state/,
    so the ignore rule for that directory left as well.
+   The managed block in AGENTS.md went next for the same reason. The
+   manifest's `handbook` declaration alone now says which layout a tree has.
 
 Keep steps 2 to 4 on one branch. Merging the definitions alone would
 offer untried agents to every session. Make no release between steps 2
@@ -1004,6 +1006,14 @@ gone, which it refuses. The old `check` misses files that Git ignores. A test
 of indented comments had left with the old format, and is back. The reader
 also asked why the managed block stays. The owner had just decided to remove
 it, in a change of its own.
+
+A [second reader](material/review/block-general.md) took that change. It had
+hidden old instruction pointers from `migration` until a project adopted the
+handbook, and told someone who deleted CLAUDE.md first to write it again. It
+had also moved about 250 unit tests to the layout of 0.12.0 without a sign.
+All three are repaired, and both regressions have a test. The same reader
+[checked the repairs](material/review/block-general-again.md) and found them
+sound.
 
 ## What the review of the switch changed
 

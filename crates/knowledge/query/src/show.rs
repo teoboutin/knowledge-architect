@@ -553,6 +553,7 @@ mod tests {
             Path::new("/nowhere"),
             r#"
 [project]
+handbook = 'v1'
 name = "sample"
 checker-version = "fixture"
 components = []

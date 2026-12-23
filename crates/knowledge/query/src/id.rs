@@ -122,7 +122,7 @@ mod tests {
     #[test]
     fn id_refuses_no_id() {
         let text =
-            "[project]\nname = \"probe\"\nchecker-version = \"fixture\"\ncomponents = []\n\n\
+            "[project]\nhandbook = 'v1'\nname = \"probe\"\nchecker-version = \"fixture\"\ncomponents = []\n\n\
                     [walk]\nskip-dirs = []\nskip-files = []\n\n[agents]\nharness = []\n";
         let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("the manifest parses");
         assert!(super::id(&manifest, &[], &[]).is_err());

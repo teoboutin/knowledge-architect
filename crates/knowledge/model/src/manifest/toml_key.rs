@@ -79,7 +79,7 @@ mod tests {
     /// how a text spells a key that a brick holds as the manifest's parse gives it.
     fn complaints_of(extra: &str) -> Vec<String> {
         let text = format!(
-            "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
              {extra}[walk]\nskip-dirs = []\nskip-files = []\n"
         );
         crate::manifest::Manifest::parse(std::path::Path::new("/nowhere"), &text)

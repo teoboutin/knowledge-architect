@@ -350,7 +350,7 @@ fn an_anchor_name_no_reference_can_spell_is_repaired_where_it_is_declared() {
         Manifest::parse(
             Path::new("/nowhere"),
             &format!(
-                "[project]\nchecker-version = \"fixture\"\nname = \"{name}\"\n\
+                "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"{name}\"\n\
                  components = [{components}]\n\n{extra}\
                  [walk]\nskip-dirs = []\nskip-files = []\n"
             ),
@@ -453,7 +453,7 @@ fn an_empty_anchor_name_is_stated_in_words_where_it_is_declared() {
         Manifest::parse(
             Path::new("/nowhere"),
             &format!(
-                "[project]\nchecker-version = \"fixture\"\nname = \"{name}\"\n\
+                "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"{name}\"\n\
                  components = []\n\n{extra}[walk]\nskip-dirs = []\nskip-files = []\n"
             ),
         )
@@ -496,7 +496,7 @@ fn every_refused_components_row_is_shown_as_written() {
         Manifest::parse(
             Path::new("/nowhere"),
             &format!(
-                "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+                "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
                  components = [{components}]\n\n[walk]\nskip-dirs = []\nskip-files = []\n"
             ),
         )
@@ -534,7 +534,7 @@ fn a_refused_anchor_name_is_renamed_where_it_is_declared() {
         Manifest::parse(
             Path::new("/nowhere"),
             &format!(
-                "[project]\nchecker-version = \"fixture\"\nname = \"{name}\"\n\
+                "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"{name}\"\n\
                  components = [{components}]\n\n{extra}\
                  [walk]\nskip-dirs = []\nskip-files = []\n"
             ),

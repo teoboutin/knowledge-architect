@@ -19,7 +19,7 @@ pub(super) struct Project {
 impl Project {
     pub(super) fn new(root: &Path, name: &str, components: &[&str], declarations: &str) -> Self {
         let manifest = Manifest::parse(root, &format!(
-            "[project]\nchecker-version = \"fixture\"\nname = {name:?}\ncomponents = {components:?}\n\
+            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = {name:?}\ncomponents = {components:?}\n\
              [agents]\nharness = []\n[walk]\nskip-dirs = []\nskip-files = []\n{declarations}"
         )).unwrap();
         let anchors = Anchors::of(&manifest, &[] as &[PathBuf]);

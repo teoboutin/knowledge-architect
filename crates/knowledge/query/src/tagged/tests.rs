@@ -22,6 +22,7 @@ fn entities(docs: &[(&str, &str)]) -> Entities {
         Path::new("/nowhere"),
         r#"
 [project]
+handbook = 'v1'
 name = "solver"
 checker-version = "fixture"
 components = [{ path = "io", description = "Files" }]

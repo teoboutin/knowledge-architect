@@ -1,6 +1,6 @@
 # knowledge-architect-create
 
-Creates a knowledge-architect project and adds a Component to one: the manifest, the shared introduction, and the documents and homes the check requires.
+Creates a knowledge-architect project and adds a Component to one: the manifest, the handbook, and the documents and homes the check requires.
 
 This crate is one of the crates knowledge-architect's own tools are built from.
 

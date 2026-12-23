@@ -71,7 +71,7 @@ fn a_reported_cause_writes_its_two_texts_in_a_finding() {
 /// `ReferencesFinding::texts`, the brick's text ignored.
 #[test]
 fn a_citation_free_level_sets_its_repair_on_each_finding_as_a_brick() {
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+    let text = "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
              components = [\"parts/a-part\"]\n\n[walk]\nskip-dirs = []\nskip-files = []\n\n\
              [walk.citation-free]\nall = [\"free/all-*.md\"]\nentries = [\"free/entries-*.md\"]\n";
     let m = Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration");
@@ -183,7 +183,7 @@ fn manifest() -> Manifest {
     let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n\
              ";
-    Manifest::parse_legacy(std::path::Path::new("/nowhere"), text).expect("a declaration")
+    Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration")
 }
 
 /// The same historical manifest, opting into the record migration window, so its legacy
@@ -193,7 +193,7 @@ fn legacy_manifest() -> Manifest {
              legacy-records = true\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n\
              ";
-    Manifest::parse_legacy(std::path::Path::new("/nowhere"), text).expect("a declaration")
+    Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration")
 }
 
 /// The anchors of `manifest` over the paths of `docs`, through which alone a legacy home is
@@ -358,7 +358,7 @@ fn root_and_part_manifest() -> Manifest {
     let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
              components = [\"parts/a-part\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n";
-    Manifest::parse_legacy(std::path::Path::new("/nowhere"), text).expect("a declaration")
+    Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration")
 }
 
 /// The claim: an area is cited by its path in its register, and the words naming it are ordinary

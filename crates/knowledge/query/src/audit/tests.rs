@@ -12,6 +12,7 @@ fn fixture() -> (tempfile::TempDir, Manifest) {
     write(
         "knowledge-architect.toml",
         r#"[project]
+handbook = 'v1'
 legacy-records = true
 name = "zeta"
 checker-version = "fixture"

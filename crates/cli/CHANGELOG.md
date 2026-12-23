@@ -164,7 +164,8 @@ Versions with no category and no class: 0.1.0.
      spec-first and the transcript reviewers, share a name with a new one.
      Claude Code would load either without saying which.
   3. Remove the first line of CLAUDE.md, which imports PRIMER.md. Move what
-     else it says to .knowledge-architect/handbook-src/ and delete it.
+     else it says to .knowledge-architect/handbook-src/, which adoption
+     creates, and delete it.
      Claude Code reads no AGENTS.md beside a CLAUDE.md, unless that file
      imports it with a line `@AGENTS.md`.
   4. Move each machine's CLAUDE.local.md to .knowledge-architect/local.md.

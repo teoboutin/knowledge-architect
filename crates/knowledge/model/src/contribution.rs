@@ -71,7 +71,7 @@ mod tests {
 
     fn manifest(extra: &str) -> Manifest {
         let text = format!(
-            "{extra}\n[project]\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n\
+            "{extra}\n[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n"
         );
         Manifest::parse(Path::new("/nowhere"), &text).expect("a declaration")

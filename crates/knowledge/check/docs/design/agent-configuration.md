@@ -5,13 +5,12 @@ It publishes instructions, chooses which harnesses get agent definitions and
 reserves places for files that belong to one machine. These subjects
 explain what the checker asks of that material.
 
-The layout has changed, and `commits` can meet the older ones.
+The layout has changed, and `commits` can meet the older one.
 
 | Layout | How a tree shows it |
 | --- | --- |
 | Handbook | The manifest declares `[project] handbook`. AGENTS.md and the handbook directory are generated. |
-| Managed block | A block of ours opens an AGENTS.md the project wrote. Development builds after 0.12.0 made these. |
-| Installed for Claude | Skills, agents and a primer sit under .claude/. Version 0.12.0 and earlier installed them. |
+| Installed for Claude | The manifest declares no handbook and the project serves `claude`. Skills, agents and a primer sit under .claude/. Version 0.12.0 and earlier installed them. |
 
 Setup only offers the first. Unless a subject says otherwise, it
 describes a project using the handbook.
@@ -26,9 +25,9 @@ and `codex`, in any order. An empty list writes none.
 ### An empty list still leaves people reading the instructions
 
 Someone opening the project needs its purpose, its map and its methods
-whether or not they can dispatch a reviewer. The shared introduction and
-the handbook are therefore required under every selection, the empty one
-included. Reading past sessions is independent too, as explained in
+whether or not they can dispatch a reviewer. AGENTS.md and the handbook
+are therefore required under every selection, the empty one included.
+Reading past sessions is independent too, as explained in
 `design@transcript@transcript-runs-whatever-the-declared-harness`.
 
 Before the instructions were shared, an empty list meant that the project
@@ -106,20 +105,17 @@ out. The handbook's catalogue tells a contributor where to edit instead.
 See `design@check@index-takes-no-dry-run` for what happens to someone who
 edits the published page.
 
-### An older tree is recognised by its first line alone
+### Without the declaration a tree has the older layout
 
-A project may have written an AGENTS.md of its own before it met this tool.
-The file's presence proves nothing. In an old commit with no handbook
-declaration, the exact line `<!-- knowledge-architect:begin -->` at the very
-top identifies the managed block.
+A manifest that declares no handbook describes a project from version 0.12.0
+or earlier. Read it that way in the working tree and in an old commit alike.
+Judging by AGENTS.md would be unsafe, since a project may have written one of
+its own before it met this tool.
 
-Accepting that line further down looks harmless. It would require deciding
-whether the client actually sees it there, since a code fence or a comment
-can enclose anything below the first line. We tried a small scanner for
-fences and comments, and it accepted three texts that the client did not
-read as instructions. A full Markdown parser would help only as far as it
-agrees with the client's, which is not documented as CommonMark. Nothing can
-enclose the first line.
+Someone upgrading runs `check` on such a tree before adopting anything. Report
+that no handbook is declared and name the command that previews its adoption.
+A commit made before the adoption gets no such finding, because nobody could
+repair it without rewriting history.
 
 ### Why not deliver the instructions from a hook?
 

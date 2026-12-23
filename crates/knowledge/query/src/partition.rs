@@ -439,7 +439,7 @@ mod tests {
         }
     }
 
-    const MANIFEST: &str = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
+    const MANIFEST: &str = "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
         components = [\"other\"]\n\n\
         [locations.notes]\npath = \"notes\"\nregisters = [\"rule\"]\n\n\
         [registers.surveys]\nscope = \"component\"\nshape = \"subject\"\n\n\
