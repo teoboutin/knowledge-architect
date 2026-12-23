@@ -118,7 +118,7 @@ words of the draft, so an entry whose subject the draft does not name reads as `
 `respect` even where the draft's rule contradicts it.
 
 Separate a mistaken judgement from later additions to the work, covered
-by `issue@orchestration@a-record-search-misses-what-is-added-after-it`.
+by `grounding@methodology@searches-overtaken-by-the-work`.
 
 The v0.12.0 agent-skills rejection “verdicts-verified-in-the-workflow”
 reports one trial in which cross-checkers disputed 16 of 430 verdicts.

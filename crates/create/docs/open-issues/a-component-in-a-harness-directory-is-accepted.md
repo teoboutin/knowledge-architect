@@ -7,7 +7,7 @@ The reported case used the retired installer. We generate agent definitions
 into a directory below .claude/agents/ again, and a component there is
 refused. One at .claude/agents itself is still accepted. Claude Code scans
 that directory recursively and identifies an agent by its `name` field, per
-`grounding@methodology@native-agent-definitions`. We have not tried a file
+`grounding@harnesses@native-agent-definitions`. We have not tried a file
 without one. Whether a project that maintains its own harness
 files could encounter the same problem depends on how that harness
 discovers instructions and what component creation writes there.

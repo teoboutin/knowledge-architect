@@ -70,9 +70,8 @@ rm -r r/t1 && (cd r/t2/b/q && cargo build)    # exit 101: failed to load manifes
 ## No verb but `prune` deletes a scratch directory `subject:take-deletes-no-scratch`
 
 Another session can take the same slot immediately after release.
-Keep scratch separate from checkout reuse. Managed workers preserve
-reports and selected files through execution, but a manual caller can
-still have its only copy in scratch. Releasing a checkout gives no
+Keep scratch separate from checkout reuse. An agent leaves its report in
+scratch, and that can be the only copy. Releasing a checkout gives no
 indication that the caller has collected those files.
 
 ## A take makes the scratch directories under the pool and prints them, and its caller names no path `subject:scratch-in-command`

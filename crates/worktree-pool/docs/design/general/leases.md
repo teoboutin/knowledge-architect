@@ -38,8 +38,8 @@ dispatcher or forced on the owner's word, relinquishes the slot's contents:
 | The record of a mutation run in the slot's private Git directory | Every ref, branch and the shared object store |
 | Untracked and ignored files, nested repositories included | The take's scratch directories, per `design@worktree-pool@take-deletes-no-scratch` |
 
-The rule holds for every slot, those made before it included, whether a managed
-dispatch or a manual `take` leased it. No age substitutes for a release, per
+The rule holds for every slot, those made before it included, whatever it
+was taken for. No age substitutes for a release, per
 `design@worktree-pool@no-timeout-frees-a-lease`, and no location does either: only
 a verified pool slot that no lease holds is reclaimed, per
 `design@worktree-pool@take-resets-slot`. A holder keeps its findings in its report
@@ -50,7 +50,7 @@ depended on external inputs or a nondeterministic command, so the release is the
 boundary, not a recovery path. The holder agrees to disposal of the checkout contents under
 `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 
-The owner chose this contract for managed and manual slots alike and applied it
+The owner chose this contract for every slot and applied it
 to the existing slots, with no migration flag or grace lease: those slots had served
 as throwaway checkouts. The first take or age-eligible prune can discard an old
 slot's changes at once. A lease taken by an older binary protects its slot only
@@ -82,6 +82,11 @@ run and the next take discards the slot's contents under it, which cannot be und
 `design@worktree-pool@slot-persistence` described, each held within one session.
 An eight-hour warning could interrupt a long audit. Even after 24 hours,
 confirm whether a job still holds the lease before recovering it.
+
+A lease is written before Git resets the slot. If `take` itself was
+interrupted, check that Git has finished there before releasing it. A clean
+exit of the holder is no evidence either, as
+`grounding@knowledge-architect@termination-evidence` explains.
 
 The nearest rival, a lease stolen after a timeout, takes a slow agent's live lease, and the next
 take discards the slot's contents under it; a stale lease costs one slot's disk, which `list` and the warning

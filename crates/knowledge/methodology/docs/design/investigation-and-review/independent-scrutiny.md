@@ -267,7 +267,7 @@ behind it would prejudge it just as much.
 
 Codex copies the whole conversation by default with its current agent
 tools, and an agent definition cannot prevent that. See
-`grounding@methodology@native-agent-definitions`. Tell the caller to refuse it on each launch and the
+`grounding@harnesses@native-agent-definitions`. Tell the caller to refuse it on each launch and the
 reviewer to stop if it finds that conversation in its context. The second
 depends on a compromised reader noticing. A transcript reader examines
 the same conversation as evidence, so its test is whether it started as
@@ -297,9 +297,8 @@ whether any of it bears on the comparison they were asked to make. An
 owner's request states the intended use and usually helps. An owner's
 agreement to a design tells the reader which answer is expected. That
 matters to someone judging the design afresh and hardly at all to someone
-looking for a missed test case. What a main session can tell about the starting
-point of a managed worker is still an open question in
-`issue@orchestration@visibility-of-investigator-context`.
+looking for a missed test case. See `grounding-area@harnesses@native-agents` and
+`grounding-area@harnesses@instruction-files` for what each harness adds.
 
 ### Why keep access to evidence that could influence a reader?
 

@@ -16,14 +16,15 @@ before relying on a detail.
 | Identity | The `name` field. Of two files with one name, one loads. Documented. | The `name` field |
 | Importing another file | `@path` in the body was sent as written | `@path` was not expanded. A separate instructions file had no effect. |
 | Edition used | The directory where the session started, even after moving to a worktree whose definition differs. Probed. | Read again at each launch, from the source |
+| Change during a session | Watched, and used at the next launch. Documented. On 23 December 2026 a running session was offered our agents once they had arrived in its directory. An edited definition is untried. | Read again at each launch, from the source |
 | Trust | Not needed for a plain definition | Needed. An untrusted project gave “unknown agent_type” in a probe. |
 | Length | A body of 380 KB arrived whole | No limit found in the source |
 
 ### What else is in context at the start
 
 - **Claude Code** passes the definition, the assignment and the project
-  instructions. It reads AGENTS.md when no CLAUDE.md or CLAUDE.local.md
-  exists in the directory or above it. Only a fork receives the caller's
+  instructions. See `grounding@harnesses@agents-file-hidden` for when
+  AGENTS.md is among them. Only a fork receives the caller's
   conversation. A fork is an agent type of its own and carries no role.
 - **The owner's messages** were copied into some Claude Code agents from
   version 2.1.347, in sessions using auto mode. We saw this in local
@@ -35,6 +36,9 @@ before relying on a detail.
   corresponding option defaults to off, and a role is refused with a full
   fork. A definition can set neither. This comes from the source and a probe.
   Of 144 agents in local Codex sessions, 52 were forks.
+- **Advice against launching.** The description of Claude Code's Agent tool
+  says “When in doubt, don't spawn”, and Codex's says to leave out the agent
+  type unless asked. A method that wants a reviewer has to ask for one.
 
 ### What an agent can write, and what remains afterwards
 
@@ -54,9 +58,51 @@ before relying on a detail.
 
 ### Scale and continuation
 
-Claude Code documents 64 agents at once. Codex accepted three beside the
-main one. `SendMessage` in Claude Code and `followup_task` in Codex each
-reached a finished agent with its history intact.
+Claude Code documents 64 agents at once since 2.1.349, 32 on a machine with
+4 GB of memory or less, and 20 before. Codex accepted three beside the main
+one. **Neither queues a launch above its limit.** Codex answered “agent thread
+limit reached”. In November 2026 Claude Code refused and added “Do not retry”,
+which five of our sessions met. A dropped launch can pass for a reader who
+found nothing.
+
+`SendMessage` in Claude Code and `followup_task` in Codex each reached a
+finished agent with its history intact.
+
+Going back can also cost less than starting again. In local transcripts up
+to mid-December 2026, all from Opus 5.5, we compared how much input came from the
+cache.
+
+| Readers | First request | Later requests |
+| --- | --- | --- |
+| 1,241 record searchers | 15% | 91% |
+| 960 reviewers | 4% | 97% |
+
+The median reviewer's first request read nothing from the cache and wrote
+about 39,000 tokens. Text shared between different assignments did not
+reliably give cache hits.
+
+`codex exec` ends when its main agent answers, even with a child still
+running. `claude -p` waits for background agents, up to ten idle minutes by
+the documentation.
+
+### Long reports
+
+In a probe of Claude Code 2.1.354 an agent's report of 300,000 characters
+reached its caller with 200,925 cut from the middle. Codex 0.179.0 delivered
+one of that size whole.
+
+## A workflow keeps its agents' replies to itself `subject:claude-workflows`
+
+### What the main session sees
+
+A script run by Claude Code's Workflow tool receives the replies of the
+agents it launches. The conversation holds only what the script returns, and
+transcript reviewers here could not check what those agents had answered.
+Documented, and observed in several sessions of 2026.
+
+The script cannot run a command or open a file. Take any slot before
+starting it, and have each reader write its report to a file and return the
+path.
 
 ## Two reviewers wrote in a live checkout after a failed directory change `subject:failed-directory-changes`
 
@@ -89,8 +135,8 @@ Git command. The advice given to the second reviewer covered neither case.
 The second attempt began with `set -eu` and tested its directory before
 continuing. Both tests failed and the script went on. Two readers
 reproduced this on the same day in the Bash tool of Claude Code 2.1.354,
-where `set -e; false; echo survived` printed “survived”. The cause is
-unknown and we have not tried Codex. `|| exit 1` does stop the command.
+where `set -e; false; echo survived` printed “survived”. `|| exit 1` does stop
+the command. `grounding@harnesses@bash-tool-shell` explains why.
 
 ## Agents launched from the generated definitions `subject:native-delivery-trial`
 
@@ -153,17 +199,3 @@ readers separate, explained what was not owed and added a reader for how
 the parts fit together. The first proposed eight agents for one large
 commit, the second four. Two answers show that the method can be
 followed. They cannot say how often it will be.
-
-### A CLAUDE.md in the project
-
-Three sessions of the same version started in pool slots of this repository.
-
-| In the slot | Was AGENTS.md in context? |
-| --- | --- |
-| No CLAUDE.md | Yes |
-| A CLAUDE.md with other text | No |
-| A CLAUDE.md that imports `@AGENTS.md` | Yes |
-
-In new directories outside the repository, neither file reached a session
-started with `claude -p`. We suspect that Claude Code withheld them because
-nobody had trusted the directory, and did not confirm it.

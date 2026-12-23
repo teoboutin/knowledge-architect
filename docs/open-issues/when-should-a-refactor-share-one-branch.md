@@ -61,7 +61,7 @@ deliberate gaps. The following observations inform a later decision.
   range and a usable installation at every boundary. Here the integration
   diff alone exceeded 7.5 million bytes. Independent readings of selected
   subjects leave more work to reconcile at the end. See
-  `issue@orchestration@review-input-can-exceed-a-workers-context`.
+  `issue@methodology@review-input-can-exceed-a-workers-context`.
   No paired execution measured the net cost or defect rate.
 
 For a later trial, require an explicit consumer exercise at each new
@@ -87,5 +87,5 @@ Test the actual combination earlier when one new capability depends on another.
 
 Compare the cost of overlapping investigations with the risk of carrying
 obsolete explanations into integration. See
-`issue@orchestration@a-record-search-misses-what-is-added-after-it`.
+`grounding@methodology@searches-overtaken-by-the-work`.
 We did not measure a saving against separate branches or repeated searches.

@@ -356,7 +356,7 @@ the reader thinks of a delegated repair as a report.
   `crates/worktree-pool/docs/design/general.md:484-495`. The shared capacity limit bounds
   the number of workers, not the size of each build. I did not test whether that is
   enough. Worth a question before a large review of Rust work.
-- **Size.** `issue@orchestration@review-input-can-exceed-a-workers-context` is still open and
+- **Size.** `issue@methodology@review-input-can-exceed-a-workers-context` is still open and
   still right: nothing previews how much each reader must read.
 - **Cost.** 960 historical reviewer sessions wrote about 39 million tokens to cache on
   first requests, and the median read none from it

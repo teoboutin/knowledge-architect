@@ -23,6 +23,12 @@ projects. Keeping it in our maintenance tool would leave each project
 to reconstruct how to read provider formats and recognise missing
 information. See `design@xtask@a-local-task-is-the-maintenance-tool-s`.
 
+We once kept a journal of our own commands and workers beside the
+transcripts. After five days it held 4,734 entries, almost all copies of what
+the transcripts had, and not one note. Reviewers still lacked the id of a tool
+call and every agent launched directly. Start from what a reviewer has to
+find out, and add to this reader before opening a second store.
+
 - `relies-on` `design@cli@the-commands-are-a-library-module`
 - `relies-on` `design@xtask@a-local-task-is-the-maintenance-tool-s`
 

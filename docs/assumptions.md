@@ -73,8 +73,8 @@ questions, and each can delegate to independent workers.
 
 That gives a piece of work a natural point of coordination. The main agent
 can bring questions to the owner, combine findings and decide what to
-preserve. The journal can start with this session and its workers. Most
-reviews can begin there too. We can avoid asking every agent to maintain a
+preserve. A review of the exchange can start with this session and its
+agents. We can avoid asking every agent to maintain a
 separate account of progress or reconcile its observations with every other
 session in the checkout.
 
@@ -83,7 +83,7 @@ another session. Preserve what a successor needs and check which earlier
 exchanges are actually available when reviewing the work. Neither duration
 nor session identity establishes that the evidence is complete.
 
-Revisit coordination, handoff and journal discovery if several main sessions
+Revisit coordination, handoff and the search for past sessions if several main sessions
 regularly have to direct the same change together, or if recovering earlier
 work becomes a routine obstacle.
 
@@ -182,4 +182,6 @@ answer.
 **Declared applications**
 
 - The owner's word to publish through the release workflow is the approval of its deployment `design@knowledge-architect@owner-word-mechanism`
+- Put the whole role in the context of a native agent `design@methodology@agent-definitions`
+  With every permission, only the agent's conduct keeps it to its task.
 - Give reviewers the brief at the revision under review `design@orchestration@review-scope`

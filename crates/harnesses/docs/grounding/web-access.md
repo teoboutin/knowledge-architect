@@ -5,10 +5,9 @@
 ### Local CLI probes on 21 December 2026 `tag:applicability`
 
 In a temporary directory with separate empty scratch, checkout and
-target directories, run the provider CLIs from scratch with the
-adapter arguments at “Teach investigators to test an answer against
-its intended use”. Supply the question directly. This checks tool
-availability in those invocations. It leaves the orchestration service,
+target directories, we ran both programs with the arguments of
+`grounding@harnesses@headless-invocation` and supplied the question
+directly. This checks tool availability in those invocations. It leaves
 other installations, access to particular sites and future availability
 untested.
 
@@ -29,10 +28,11 @@ have left the question unanswered.
 
 ### Codex CLI 0.179.0
 
-Run `codex exec` with the adapter's `--ignore-user-config`,
+Run `codex exec` with `--ignore-user-config`,
 `--sandbox workspace-write` and `-c project_doc_max_bytes=0`. Ask
 for a native web lookup of the web_search setting in the
 [configuration reference](https://developers.openai.com/codex/config-reference/).
 The event stream recorded a web operation with a match in the
 requested page. This establishes access in that session. It does
-not establish how recently the service retrieved the page.
+not establish how recently the service retrieved the page. The same
+sandbox gives shell commands no network.

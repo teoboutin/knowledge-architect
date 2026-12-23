@@ -205,6 +205,8 @@ fn refuse_a_link(root: &Path, rel: &Path) -> Result<(), String> {
                 .and_then(winapi_util::file::information)
                 .map_err(|e| format!("cannot inspect {}: {e}", at.display()))?
                 .number_of_links();
+            // Another process that replaces the file at this instant can show zero links,
+            // which this refuses with a message about several names. Nobody has met it.
             #[cfg(any(unix, windows))]
             if links != 1 {
                 return Err(format!(

@@ -43,7 +43,7 @@ launches itself, from the definitions of `design@methodology@agent-definitions`.
 Our own operations still serve a session that needs a worker from another
 harness. `plan@plans@native-delegation` explains why they will leave. The
 usual route has been tried on Claude Code, under
-`grounding@methodology@native-delivery-trial`, and not yet on Codex. Supporting a
+`grounding@harnesses@native-delivery-trial`, and not yet on Codex. Supporting a
 harness includes a reviewer that starts without the conversation that
 produced the work, with its complete role. Codex needs an explicit
 argument for the first, and a trusted project for the second.
@@ -64,7 +64,7 @@ finished agent worked in a probe of each harness. Never infer authority to
 use a provider or to spend quota from the presence of its transcript. Follow
 `design@harnesses@worker-selection` and `design@harnesses@adapter-boundary`.
 
-- `relies-on` `grounding@methodology@native-agent-definitions`
+- `relies-on` `grounding@harnesses@native-agent-definitions`
   The usual route depends on what each harness passes to an agent.
 - `relies-on` `design@harnesses@worker-selection`
 - `relies-on` `design@harnesses@adapter-boundary`

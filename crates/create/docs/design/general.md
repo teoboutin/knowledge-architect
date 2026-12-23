@@ -358,3 +358,8 @@ the command never opened it. Replace the checked name after verifying
 the contents again. Keep its file permissions. Check destination parents
 from the project root down so a link, reparse point or nested repository
 stops creation before a descendant is opened. Exclusive use still applies.
+
+The writer syncs the temporary file and not its directory, which suits files
+Git can restore. If something else will refer to a new file, sync the
+directory too and save the reference last. A file nobody refers to is
+harmless. A reference to lost bytes cannot be repaired.

@@ -2,4 +2,5 @@
 
 - `grounding-area@knowledge-architect@crates-io-publishing` — crates.io: what limits a publish, and what a crate's name may be used for
 - `grounding-area@knowledge-architect@github-actions` — GitHub Actions and rulesets: what this repository's CI decisions lean on
+- `grounding-area@knowledge-architect@process-supervision` — Processes on Linux: running out of memory, knowing that work has stopped, and SQLite between processes
 - `grounding-area@knowledge-architect@temporary-directory-crates` — Crates that make a temporary directory, and what each removes

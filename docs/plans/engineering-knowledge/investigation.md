@@ -1110,7 +1110,7 @@ shell access, persistent transcripts and room for written reports. Their
 native transcripts record the following activity. Counts distinguish a
 very short probe from sustained exploration. They cannot establish
 correctness, independence or completeness. See
-`issue@orchestration@worker-activity-beside-reports` on exposing
+`issue@transcript@worker-activity-beside-reports` on exposing
 activity and saving work before a timeout.
 
 | Assignment | CLI turns | Tool uses |

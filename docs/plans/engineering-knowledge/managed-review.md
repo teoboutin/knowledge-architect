@@ -94,7 +94,7 @@ route to a project addition.
 
 Both transcript readers could see counts of omitted tool observations
 but could not discover their IDs with the journal helper. See
-`issue@cli@transcript-tool-discovery`. Earlier direct launches left
+`former issue transcript-tool-discovery (cli)`. Earlier direct launches left
 no managed worker entries. Readers instead found reports in the plan.
 Name the relevant transcript range for other reviewers too when it
 helps locate evidence. A relative helper path can be inconvenient

@@ -22,10 +22,10 @@ encourage. The cost of the chosen check may still be excessive even
 when the question is worth settling.
 
 During the engineering knowledge discussion the main session reused a
-direct Claude helper where a managed investigation could have preserved
-inspectable transcripts and detailed reports. See
-`issue@orchestration@worker-activity-beside-reports`. Familiarity with
-the helper and insufficient guidance on discovering managed operations
+direct Claude helper where our own worker manager, since removed, could have
+preserved inspectable transcripts and detailed reports. See
+`issue@transcript@worker-activity-beside-reports`. Familiarity with
+the helper and insufficient guidance on discovering the manager
 are also plausible explanations.
 
 The v0.12.0 primer on verification treated prose as a lead and explicitly
