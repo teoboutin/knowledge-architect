@@ -184,4 +184,3 @@ answer.
 - The owner's word to publish through the release workflow is the approval of its deployment `design@knowledge-architect@owner-word-mechanism`
 - Put the whole role in the context of a native agent `design@methodology@agent-definitions`
   With every permission, only the agent's conduct keeps it to its task.
-- Give reviewers the brief at the revision under review `design@orchestration@review-scope`

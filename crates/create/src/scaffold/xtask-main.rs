@@ -62,7 +62,6 @@ fn main() -> ExitCode {
                 libraries: &libraries,
                 packages: &packages,
                 checker: &[own],
-                prefix: &["klarch"],
             }.dispatch(command, &mut []);
             outcome.unwrap_or_else(|e| {
                 let _ = writeln!(std::io::stderr(), "error: {e}");

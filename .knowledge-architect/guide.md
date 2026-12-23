@@ -1,12 +1,13 @@
 # knowledge-architect
 
-The Rust workspace checks project records and publishes the project handbook and provides tools through the CLI and MCP.
+The Rust workspace checks project records and publishes the project handbook and provides tools through the command line.
 The goals are the project's, stated in the root's goals home, `register@goal`: a Component states none.
 
 See the project map in AGENTS.md for the workspace layout. The published
 crate for a component usually has the prefix `knowledge-architect-`.
 The cli component publishes `knowledge-architect` itself. The knowledge
-and harnesses components carry shared design without a crate. The
+component carries shared design without a crate. The harnesses component
+holds what we know about Claude Code and Codex. The
 maintenance tool xtask stays local.
 
 ## Language, tone and style
@@ -136,8 +137,7 @@ See `design@xtask@checking-contribution-history`.
 
 ## Working on the workflow
 
-Use the feature checkout's Cargo alias. Reconnect MCP after changes to the binary,
-branch or configuration. Read the source and its rationale, then inspect the actual
+Use the feature checkout's Cargo alias. Read the source and its rationale, then inspect the actual
 output for every affected role, including project additions and continuations.
 
 Use comments for checked citations in every Rust directory listed as

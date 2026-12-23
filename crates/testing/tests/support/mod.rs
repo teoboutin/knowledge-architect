@@ -13,7 +13,6 @@ use std::process::Command;
 use std::sync::OnceLock;
 
 pub mod fixtures;
-pub mod mcp;
 
 /// The real binary, built from this checkout once per run of this test file.
 ///

@@ -1,39 +1,42 @@
-# Execution
+# Relying on programs we do not control
 
-## Keep provider commitments local `subject:adapter-boundary`
+## Keep evidence about a harness where the next change can find it `subject:evidence-about-a-harness`
 
-Keep live probes opt-in. Exclude real sessions, credentials and raw provider
-streams from fixtures. Recheck installed CLI options and provider guidance
-when changing how a worker launches.
+Claude Code and Codex change every few days, their documentation is
+incomplete, and most of what we rely on took a trial to establish. The
+people who need it work on unrelated parts, such as the transcript reader,
+the worktree pool or setup.
 
-A worker invocation and a transcript query can use different interfaces
-and have different prerequisites. Reading evidence must never require
-permission to launch. Keep provider quirks in their respective Components
-and assemble adapters at the application boundary. A common runner that
-assumes a particular login, metadata stream or cancellation guarantee
-would couple every provider to those assumptions.
+### Two removals show how it gets lost
 
-A provider can report cache activity. Keep omitted counters unknown and
-allow a cold start. A worker must get its own explicit assignment under
-`design@agents@worker-request` regardless of a potential cache hit.
-Recheck authentication, permissions and invocation support when the
-installed provider or intended use changes. Leave credentials with the
-provider's ordinary client.
+In December 2026 we deleted the crate that installed agent skills. Its trials
+of Claude Code worktrees left with it, and two designs pointed to an unnamed
+investigation. A second page, on which instruction files reach a session,
+disappeared without anyone noticing. Days later its answer mattered again.
 
-- `relies-on` `design@agents@worker-request`
+When we then removed our own launcher, five readers looked through it for
+such knowledge first, at the owner's request. Most of what they found was in
+comments, tests, commit messages and retired plans. A finding filed with the
+code that uses it leaves with that code. This component therefore outlives
+any program of ours.
 
-## Bind each role to an enabled worker `subject:worker-selection`
+### What makes a finding usable later
 
-The manifest limits the providers under `design@check@agents-table`.
-Choose one explicitly for each operation and optionally name a model.
-A client default gives no assurance of an exact model version. Never
-substitute a different provider when an account or model is unavailable.
+- **Name the version, the date and how you know.** A vendor's page, a trial with
+  a real model and a probe against a scripted server support different
+  claims.
+- **Say what you did not try.** A reader on the other harness will assume that
+  it holds there too.
+- **Distinguish what our own code assumed.** Our launcher treated every error
+  row of Codex as fatal. Nothing showed that it was.
+- **Correct a finding in place** when a later trial contradicts it, and look at
+  who relies on it.
 
-Check the choice at preview and again at execution. Check sign-in before
-taking the slot and reread the manifest after authentication. A successful
-status cannot guarantee quota, model access or permission for the intended
-use. Report a failed preflight with the attempt, without launching a
-worker. Reading an earlier report needs neither sign-in nor an enabled
-provider.
+### Working with either harness
 
-- `relies-on` `design@check@agents-table`
+- Recheck the installed options and the vendor's conditions before changing
+  how something launches a harness.
+- Reading a transcript must never require signing in or permission to launch.
+- Never use another provider because a model or an account is unavailable. A
+  client's default says nothing about the exact model.
+- Keep real sessions, credentials and raw streams out of test fixtures.

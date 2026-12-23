@@ -308,8 +308,8 @@ discussion is the primary evidence. Give each role its starting
 question before the shared invitation to pursue leads. Teach readers
 to form an expectation independently before comparing interpretations.
 
-Keeping access lets readers resolve apparent discrepancies. Disabling
-a journal helper would still leave explanations in plans, commits or
+Keeping access lets readers resolve apparent discrepancies. Withholding
+the transcripts would still leave explanations in plans, commits or
 other reports. A caller could wrongly assume that a restriction had
 guaranteed a fresh reading. If exposure matters, have the reviewer
 explain the limit. A fresh reader can still be commissioned for the

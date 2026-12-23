@@ -94,7 +94,7 @@ source. **Intent** = recorded design or method. **Reading** = my interpretation.
 
 ### F4. The review cutoff is a default, not a barrier
 
-- **Intent**: `design@journal@review-scope` permits explicit later inspection.
+- **Intent**: `former design review-scope (journal)` permits explicit later inspection.
 - **Code**: `crates/cli/src/cli/journal.rs` 109-118 returns no limit with `--latest`.
 - **Observed**: simulating a cutoff at 800, the default listing gave 66 lines and
   `--latest` gave 90. In the same five-reader review, one reviewer changed into the
@@ -117,7 +117,7 @@ source. **Intent** = recorded design or method. **Reading** = my interpretation.
 
 ### F6. The proposed change can supply its reviewer's instructions
 
-- **Intent**: `design@orchestration@review-scope` chooses the role at the subject
+- **Intent**: `former design review-scope (orchestration)` chooses the role at the subject
   commit on purpose. `methods/review.md` advises comparing editions.
 - **Code**: a first launch never reports that the role differs from the base.
   Only `continue` announces changed role text.
@@ -133,7 +133,7 @@ source. **Intent** = recorded design or method. **Reading** = my interpretation.
   account email, commit attribution instructions, the date, environment notes and a
   later notice changing my primary directory. "Explicit inputs only"
   (`claude/src/tests.rs`) checks arguments and prompt, not these additions.
-- Extends `issue@orchestration@visibility-of-investigator-context`.
+- Extends `former issue visibility-of-investigator-context (orchestration)`.
 
 ### F8. "Read only" and isolation depend on conduct
 

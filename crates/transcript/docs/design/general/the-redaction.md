@@ -23,8 +23,7 @@ One set of replacements makes exported material easier to screen consistently.
 Among the transcript commands, only `show` offers redaction. Readers use
 `list` and `search` for local discovery. Revisit that choice before
 publishing either output, which can contain home paths, hostnames and
-addresses. Journal exports apply redaction when preparing selected
-material for history.
+addresses.
 
 ## The e-mail addresses, then the owner's terms, then the hostname are the last rows the redaction applies `subject:email-then-terms-then-hostname`
 

@@ -9,9 +9,9 @@ systems: on each pull request, where Linux alone blocks its merge, per
 `design@knowledge-architect@platform-skips`.
 
 The matrix covers the workspace, tests and gates. A contributor can build
-and deliver on Windows or macOS even when development orchestration runs
-on Linux. Design agent orchestration for Linux. Check the actual capability
-before promising a worker backend on another host. The owner wanted Windows
+and deliver on Windows or macOS even when agents develop on Linux. Advice
+that depends on the system, such as finding what an agent left running, is
+written for Linux. The owner wanted Windows
 coverage for a consumer project and chose to test macOS as well. Extending
 the matrix needs a reason to take on recurring verification.
 
@@ -25,9 +25,9 @@ maintenance crate. The release's run of the gates on the three systems refuses s
 When choosing a dependency or interface, ask which intended users it
 would exclude and what would need to change to serve them later. Prefer
 a portable alternative when it meets the same needs at comparable cost.
-Otherwise isolate the dependency where its guarantees matter. Linux
-worker supervision, for example, need not limit where a project can run
-its verification gates. Set actual support and release commitments in
+Otherwise isolate the dependency where its guarantees matter. Finding
+an agent's leftover processes through /proc, for example, need not limit
+where a project can run its verification gates. Set actual support and release commitments in
 design so this preference creates no implicit promise to every platform.
 
 ## A test is left out on a system only where it covers development workflow on Windows, or a behaviour the system lacks by nature `subject:platform-skips`

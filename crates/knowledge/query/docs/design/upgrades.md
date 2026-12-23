@@ -149,9 +149,6 @@ command also works in a sandbox that has no network once the packages are
 there. Nothing in the project changes. Cargo may still unpack a package it
 has already downloaded into its own cache.
 
-Commands such as `show` can leave a record in the project's local journal.
-This one never does, for the same reason.
-
 ### Fetch first after editing the version
 
 Once the required version has been edited, the lock file is out of date and

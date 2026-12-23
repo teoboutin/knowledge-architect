@@ -196,9 +196,9 @@ later invent a plausible reason for it. Identify what the example
 commits us to and what merely makes it easy to read. A full proposed
 implementation in the plan can make incidental choices look binding.
 
-Reconstruct an existing decision here from
-`design@execution@conditional-launch`, `design@execution@conversation-order`
-and `design@agents@cli-supervision`. Try one ordinary request and one interruption. A user wants to continue
+Reconstruct an existing decision here. The example that follows used our
+worker manager, since removed. `design@methodology@worker-lifetime-delivery`
+keeps what it taught us. Try one ordinary request and one interruption. A user wants to continue
 a review. What if the first request ran but its answer was lost?
 Show the owner a sketch of responsibilities before choosing storage.
 

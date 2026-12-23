@@ -158,7 +158,7 @@ long as it lives.
 crates/gates/src/process.rs, with `sh -c '(sleep 3; echo late) & echo early'`,
 returned after 3.0 s with both lines. A gate whose tests leave a server running would
 wait for ever, with no message. The deleted crates avoided it with files
-(agents/src/process.rs:1, `design@agents@cli-supervision`).
+(agents/src/process.rs:1, `former design cli-supervision (agents)`).
 
 **Does the record hold it?** Only the other half. `design@gates@streams-through-two-pipes`
 rejects a file because it drops a descendant's late output. It does not say that the
@@ -262,7 +262,7 @@ Eight competing processes then start one, zero and one worker. For the permit,
 has the only table of states and permitted recovery.
 
 **Does the record hold it?** `design@methodology@worker-lifetime-delivery` tells the 2.1
-million token story and then cites `design@execution@conditional-launch` for the reason,
+million token story and then cites `former design conditional-launch (execution)` for the reason,
 which disappears. `principle@managed-resource-lifetime` covers resources, and its last
 paragraph cites the two execution subjects.
 
@@ -331,7 +331,7 @@ against power loss is *assumed*. No test cuts power.
 **Does the record hold it?** Partly. crates/create/src/setup.rs (`apply_edit`) does the
 temporary file, the sync and the no-replace rename. check's `replace_page` renames
 without a sync, which suits files that can be regenerated. The order "bytes before
-reference" is stated only in `design@local-state@immutable-publication`.
+reference" is stated only in `former design immutable-publication (local-state)`.
 
 **Destination.** Two sentences in `design@create@replace-input`, or the grounding file
 if the caller prefers one place. Medium to low value.
@@ -354,7 +354,7 @@ names differing by case, and one digest recorded with two lengths.
 **Does the record hold it?** The principle on protecting project work covers the
 attitude, and `design@worktree-pool@pool-location` the same idea for directories ("a
 detached checkout alone could belong to someone else"). The shared-content case is
-only in `design@local-state@immutable-publication`.
+only in `former design immutable-publication (local-state)`.
 
 **Destination.** One row in the design subject on writes that lose nothing. Low to
 medium value until someone builds a cache again.
@@ -373,7 +373,7 @@ identity.
 **Does the record hold it?** Mostly. `design@worktree-pool@pool-location` holds the
 principal checkout, and gates and worktree-pool use `worktree_prefix`. The identity
 of nested projects, the UTF-8 reason and case variants of tracked paths are in
-`design@local-state@shared-location`. The case rule is in the code of `indexed_under`
+`former design shared-location (local-state)`. The case rule is in the code of `indexed_under`
 (crates/git/src/listing.rs:247, test at 448).
 
 **Destination.** Two sentences in `design@worktree-pool@pool-location`, for whoever next
@@ -381,7 +381,7 @@ shares state across a clone. Low value.
 
 ## Corrections to material that others may copy
 
-- **The shared session id was scripted.** `design@execution@conversation-order` says
+- **The shared session id was scripted.** `former design conversation-order (execution)` says
   "Two test workers reported the same session ID during a sandbox probe". The saved
   output of both (conversations 33725a4b and fc6f57fb) has `"thread_id":"trial"` and
   the reply "read report list". Neither ran a model. This says nothing about Codex.
@@ -463,8 +463,8 @@ could tell adopters that `state/operations/` can be deleted once they have saved
 
 | Issue | Verdict |
 | --- | --- |
-| `issue@execution@lost-launch-responses` | **Closes.** Request identifiers, native notifications and polling all concerned `operation`. Its advice to look before repeating a paid launch survives through finding 6. The note on shared prefix caching is a lead without evidence. |
-| `issue@local-state@disappearing-sqlite-journal` | **Closes** with the code and the test that failed. Its cause was never confirmed. Finding 7 keeps the measurement and answers its question about ordinary durability. |
+| `former issue lost-launch-responses (execution)` | **Closes.** Request identifiers, native notifications and polling all concerned `operation`. Its advice to look before repeating a paid launch survives through finding 6. The note on shared prefix caching is a lead without evidence. |
+| `former issue disappearing-sqlite-journal (local-state)` | **Closes** with the code and the test that failed. Its cause was never confirmed. Finding 7 keeps the measurement and answers its question about ordinary durability. |
 
 **Not mine, but they must survive the removal.** They describe native agents.
 `issue@harnesses@a-dispatched-agent-can-hand-back-while-its-own-agents-run`, cited by
@@ -476,7 +476,7 @@ could tell adopters that `state/operations/` can be deleted once they have saved
 | --- | --- |
 | Checkpoints, revisions, drivers, exchanges, positions, attempts, sealing a report | Only meaningful for our own manager. Git keeps design, schema and tests. |
 | Capacity of twenty workers | An owner preference for our launcher. Never changed in use. Harnesses set their own. The memory figures in finding 1 are the useful part. |
-| Coordinator election by file lock and an abstract socket, with lost wakeups | Sound but specific. No surviving component has a coordinator. The one general point, release the lock and then look once more, is in `design@orchestration@coordinator-recovery` for its investigator to judge. |
+| Coordinator election by file lock and an abstract socket, with lost wakeups | Sound but specific. No surviving component has a coordinator. The one general point, release the lock and then look once more, is in `former design coordinator-recovery (orchestration)` for its investigator to judge. |
 | 16 MiB capture limit plus one byte | Largest real output was 2.5 MB. Any reader can choose a limit. |
 | Serial builds per operation | `--prepare` was never used (usage study). |
 | Work's concerns, verification records, question authority, invalidation of coverage | Retired on purpose in 5f883f650, with the reason in the message. The rule that only the owner settles an owner's question lives in AGENTS.md. |

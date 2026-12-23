@@ -45,7 +45,7 @@ or wholesale rewrite of test comments was agreed.
 
 | Question | Evidence and recommendation | Consequence |
 | --- | --- | --- |
-| What should a paged reply expose? | The agreement at Q363–366 puts a continuation or completion indication at the end. Transport trials also lost entire replies, endings or middles. I would keep identities in cursors and test a short opening cue against an ending alone before changing MCP. | A surviving ending can suggest false completeness. Repeating byte counts cannot establish what a reader received. See `design@methodology@bounded-answer`. |
+| What should a paged reply expose? | The agreement at Q363–366 puts a continuation or completion indication at the end. Transport trials also lost entire replies, endings or middles. I would keep identities in cursors and test a short opening cue against an ending alone before changing MCP. | A surviving ending can suggest false completeness. Repeating byte counts cannot establish what a reader received. See `former design bounded-answer (methodology)`. |
 | What does the old Claude reader still protect? | The legacy fixture uses a modern design layout. Old trees from this project failed before citation resolution. Test the first migrated commit's message and ask about partially migrated adopters before deciding on removal. | Removing the reader could strand a hybrid project. Retaining it alone cannot make historical ranges checkable. See `issue@model@retiring-legacy-records`. |
 
 ## Where to resume

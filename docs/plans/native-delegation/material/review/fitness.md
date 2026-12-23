@@ -48,7 +48,7 @@ files come from the main conversation. Confirmed on me: assigned to a slot at d2
 as working directory, I received ~/dev/knowledge-architect/AGENTS.md, the principal checkout's.
 The two are identical today, so nothing went wrong this time.
 Case: a branch adds a component or a project method. The reviewer's map lacks it, and nothing says so.
-Breaks `design@orchestration@review-scope` ("the role its author intended at the selected commit. The invoking
+Breaks `former design review-scope (orchestration)` ("the role its author intended at the selected commit. The invoking
 checkout can be dirty and the main branch can predate the change") and removes the ground of the declared
 application in `assumption@cooperative-participants` ("We can give reviewers the instructions from the revision
 under review"). The plan's table (57) claims only the checkout is preserved. Affects every branch here, since
@@ -64,7 +64,7 @@ Delivering AGENTS.md is directing every worker to the whole root page. inventory
 subject assumes a worker without project introduction. The plan does not carry it over.
 Native reviewers now also receive personal instructions. Mine contain "a standing, blanket authorization to
 dispatch subagents", which contradicts the working condition against launching agents. The manager stripped these
-(`design@claude@independent-print`). The role needs a precedence statement: you are a worker, these duties of
+(`former design independent-print (claude)`). The role needs a precedence statement: you are a worker, these duties of
 AGENTS.md belong to the caller, dispatch nobody.
 Related, R: Codex cuts AGENTS.md at 32 KiB. Ours is 23,922 bytes and its map, methods and references start
 at byte 16,257, at the end. An adopter with a longer introduction or map loses exactly the catalogue that
@@ -85,7 +85,7 @@ c. Existing evidence. The principal checkout holds 305 MB in .knowledge-architec
 ### 5. D. Continuing with a reviewer after a repair has no answer
 The table at 52-59 presents itself as what "need an answer". 61 lists what leaves unreplaced. Continuation is in
 neither. It is a named part of `goal@independent-agent-delegation` ("continue an exchange without needlessly
-repeating the investigation"), of `design@orchestration@review-scope` (new subject, changed role text) and of
+repeating the investigation"), of `former design review-scope (orchestration)` (new subject, changed role text) and of
 review.md:291. Six of 76 exchanges used it. Both harnesses can message a finished child, but it holds an old slot
 path at an old commit, and that slot may have been released and reset for someone else.
 Line 97 says what mattered in the goal "becomes the principle below". The principle covers independence. The
@@ -140,7 +140,7 @@ Have the text acknowledge the conflict. Trial item 4 should repeat over several 
   earlier list of review axes grew by one after each failure". "Owed when the condition holds" with "one agent takes
   one role" does that again. Owing the question and choosing the number of readers can be separated. That needs the owner.
 - `assumption@main-session-coordination` and `design@knowledge-architect@work-coordination` rest on the journal for
-  finding a session and its workers. Reviewers also lose the evidence cutoff of `design@journal@review-scope`, so a
+  finding a session and its workers. Reviewers also lose the evidence cutoff of `former design review-scope (journal)`, so a
   late reader can meet another reviewer's findings in the parent transcript. Revise both subjects. The inventory
   lists work-coordination; the plan does not.
 

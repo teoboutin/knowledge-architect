@@ -101,7 +101,7 @@ retire `--migrate`, so the README line is the one to fix now.
 
 `assumption@cooperative-participants` says we can give reviewers the
 instructions from the revision under review, and
-`design@orchestration@review-scope` argues why. The managed route does this.
+`former design review-scope (orchestration)` argues why. The managed route does this.
 A native Claude Code reviewer gets the definition from the directory where
 the session started, whatever its slot holds. The method says so in one
 paragraph of review.md, with the remedy of starting the session in the
@@ -123,7 +123,7 @@ now gives this to the main session ("Check that the agent and the commands it
 started have ended") before it releases a slot. The plan notes that the
 incidents behind this subject happened with native agents, "which now become
 the usual route". The subject still treats them as the exception. Relatedly,
-`design@cli@launching-routes-say-so` says every launching route names its
+`former design launching-routes-say-so (cli)` says every launching route names its
 cost. A native launch is a route that carries no such notice. Say that this
 covers our own commands.
 
@@ -149,7 +149,7 @@ managed half.
 
 ### 8. An open issue reports a settled question as open (defect)
 
-`issue@orchestration@orchestration-ownership`: "The owner deferred the
+`former issue orchestration-ownership (orchestration)`: "The owner deferred the
 question while we worked on knowledge. No goal has been withdrawn." The owner
 has since agreed to remove the manager and both goals (Q1448 to Q1460). It is
 right that the issue and goals remain until the removal. But a reader of
@@ -202,10 +202,10 @@ reviewers now depend on that. It needs a pointer or a rerun.
   .claude/agents/ again. `init` refuses our own subdirectory. The general
   case is still open. The harness study partly answers its question
   (recursive scan, identity by `name`).
-- `issue@orchestration@visibility-of-investigator-context` and
+- `former issue visibility-of-investigator-context (orchestration)` and
   `a-dispatched-agent-can-hand-back-while-its-own-agents-run` treat native
   agents as the residual case.
-- `issue@orchestration@dispatched-agents-write-their-report-as-they-work`
+- `former issue dispatched-agents-write-their-report-as-they-work (orchestration)`
   says the harness can refuse writing report.md. The study reports that fixed
   in Claude Code 2.1.347. Every role now depends on that file. My own write
   of this report with the file tool succeeded.

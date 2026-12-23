@@ -13,12 +13,9 @@ contributor would struggle to place with one child.
   example, which operations affect another checkout of the same clone?
   Separate what Git does, what the project assumes and what the wrapper
   offers callers.
-- Transcript, harnesses, agents and orchestration all depend on what
-  a harness can do and what evidence survives a worker invocation.
-  Consider execution too. It records attempts and checkpoints and
-  supervises processes on Linux. Its README says it launches no
-  process, which needs reconciling with the launch in
-  `path@execution@src/supervision.rs`.
+- Transcript, worktree-pool, create and methodology depend on what a harness
+  does. The harnesses component now holds that knowledge. The other
+  components the owner had in mind left with our worker manager.
 
 ## Why it matters
 

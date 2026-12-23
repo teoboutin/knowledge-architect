@@ -322,7 +322,7 @@ investigation.
 Leave permissions and isolation policy to adopters. Even trusted
 workers can interfere with one another. A worker can return its report
 while a child process is still writing into the checkout. Before
-reassigning it, establish that the managed work has stopped.
+reassigning it, establish that the work using it has stopped.
 
 ### Which decision belongs to whom?
 

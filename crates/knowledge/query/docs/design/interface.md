@@ -45,8 +45,8 @@ crate cannot call. Whoever calls a query does it first, with the extensions
 of the running program. Query then reads the same project as that program's
 checker.
 
-Three places do this today. They are the ordinary commands, the operations
-that hand part of a register to workers and the MCP server doing the same.
+The ordinary commands do this today, in one place. Another program that calls
+queries would have to do the same.
 A test follows an ordinary command over a project with an extension's table
 and finds that it is accepted.
 

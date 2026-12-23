@@ -8,8 +8,8 @@ projects developed mostly by AI agents.
   every reference between those records resolves, that every record has the shape its register
   declares, and that the generated listings are current.
 - **The agent workflow.** Start in AGENTS.md and follow the committed handbook
-  for investigation, design, implementation and review. Use the CLI or
-  `klarch mcp` to inspect evidence and coordinate independent workers on Linux.
+  for investigation, design, implementation and review. The CLI shows
+  what the project recorded and what past sessions discussed.
 
 ## Install and run
 

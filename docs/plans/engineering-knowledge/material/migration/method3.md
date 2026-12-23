@@ -148,7 +148,7 @@ this case, since no current instruction forbids the recipes.
 | Subjects | Suggestion |
 | --- | --- |
 | `session-carries-its-own-work` and `main-session-model` | The report on participation suggested merging them. I would keep both. One asks who can lead a discussion, the other whether to divide work. If merged, redirect the single caller in `delegating-investigations`. |
-| `bounded-answer` and `design@cli@grounding-pages` | They overlap on resuming a page. The draft explains the document and its labels and leaves the connection to the CLI subject. |
+| `bounded-answer` and `former design grounding-pages (cli)` | They overlap on resuming a page. The draft explains the document and its labels and leaves the connection to the CLI subject. |
 | `release-maintenance-build` | It would sit naturally beside `design@create@rust-scaffold`, which generates the aliases. It has no incoming citation in the tree, so a move would be cheap. |
 
 ## Repairs outside this scope

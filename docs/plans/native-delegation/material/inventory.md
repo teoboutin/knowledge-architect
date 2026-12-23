@@ -10,7 +10,7 @@ the record, **[I]** inferred. No worker was launched and no test was run. No rec
   "Next release" (CHANGELOG.md:151-155). `worktree-pool` and `transcript` were already in v0.12.0.
 - [O] v0.12.0 shipped 18 native Claude agent definitions (frontmatter `name`, `description`, `tools`) and 4 saved
   workflows; crates/create/src/setup/fingerprints.rs:12-134 still recognises them for migration.
-- [O] The question is already open: `issue@orchestration@orchestration-ownership`. "The owner deferred the question
+- [O] The question is already open: `former issue orchestration-ownership (orchestration)`. "The owner deferred the question
   while we worked on knowledge. No goal has been withdrawn."
 - [O] None of the 19 `tag:implementation-gap` headings (`klarch show 'register@*@design' --tag implementation-gap`)
   lies in these components. Their limits are stated in prose or issues, so a tag search understates them. The
@@ -91,21 +91,21 @@ journal as well removes it.
 
 | Capability | Where | Subject | Status and known limits |
 | --- | --- | --- | --- |
-| Start | cli/operation.rs, orchestration `Batch::start`, operation/processes.rs | `design@cli@operation-host`, `design@orchestration@independent-investigations` | Real. Linux only. Purposes are search and review only: no implementer purpose, and no path from a worker's checkout to a branch. |
-| Role + assignment assembly | operation.rs `committed_role`; agents/lib.rs `prompt` | `design@orchestration@review-scope`, `design@agents@worker-conditions` | Real. Role is read from the *subject commit*, not the working tree. Dispatcher may not know what was added (`visibility-of-investigator-context`). |
-| Preview / fingerprint | operation.rs, `--expect` | `design@cli@operation-host` | Real. SHA-256 over purpose, limit, journal choice, jobs, input digests. Journal cutoff excluded by design. Size of the diff a reviewer must read is not estimated (`review-input-can-exceed-a-workers-context`). |
-| Leased checkout | execution/supervision/checkout.rs, worktree-pool | `design@execution@attempt-lease`, `design@worktree-pool@slot-lease` | Real, exact commit, warm target. Uncommitted work is invisible to the worker. Interrupted allocation needs a person to check Git before release. |
-| Concurrency cap | execution/capacity.rs | `design@execution@worker-capacity` | Real, atomic across the clone, default 20 ("an owner preference"). Counts managed workers only. |
-| Continuation | orchestration `follow_up`/`replace`; adapters `--resume`, `exec resume` | `design@execution@conversation-order` | Real. New checkout and scratch, optional new revision, selected files carried. Harness and model cannot change; preparation is not repeated. |
-| Recovery | `coordinate`, `supervision::reconcile` | `design@orchestration@coordinator-recovery`, `design@execution@conditional-launch` | Real, tested with killed coordinators and runners. User-manager replacement within a boot is manual. |
-| Cancellation | capacity.rs `cancel`, scope `stop` | `design@execution@worker-capacity` | Real, whole operation only: no per-worker cancel. |
-| Report delivery | supervision/capture.rs, `operation show/wait` | `design@agents@worker-response`, `design@execution@collection-boundary` | Real, but **pull only**: the main session polls or runs a wait in the background; MCP wait is capped at 10 s. No native completion notification (`lost-launch-responses`). 16 MiB per stream. |
+| Start | cli/operation.rs, orchestration `Batch::start`, operation/processes.rs | `former design operation-host (cli)`, `former design independent-investigations (orchestration)` | Real. Linux only. Purposes are search and review only: no implementer purpose, and no path from a worker's checkout to a branch. |
+| Role + assignment assembly | operation.rs `committed_role`; agents/lib.rs `prompt` | `former design review-scope (orchestration)`, `former design worker-conditions (agents)` | Real. Role is read from the *subject commit*, not the working tree. Dispatcher may not know what was added (`visibility-of-investigator-context`). |
+| Preview / fingerprint | operation.rs, `--expect` | `former design operation-host (cli)` | Real. SHA-256 over purpose, limit, journal choice, jobs, input digests. Journal cutoff excluded by design. Size of the diff a reviewer must read is not estimated (`review-input-can-exceed-a-workers-context`). |
+| Leased checkout | execution/supervision/checkout.rs, worktree-pool | `former design attempt-lease (execution)`, `design@worktree-pool@slot-lease` | Real, exact commit, warm target. Uncommitted work is invisible to the worker. Interrupted allocation needs a person to check Git before release. |
+| Concurrency cap | execution/capacity.rs | `former design worker-capacity (execution)` | Real, atomic across the clone, default 20 ("an owner preference"). Counts managed workers only. |
+| Continuation | orchestration `follow_up`/`replace`; adapters `--resume`, `exec resume` | `former design conversation-order (execution)` | Real. New checkout and scratch, optional new revision, selected files carried. Harness and model cannot change; preparation is not repeated. |
+| Recovery | `coordinate`, `supervision::reconcile` | `former design coordinator-recovery (orchestration)`, `former design conditional-launch (execution)` | Real, tested with killed coordinators and runners. User-manager replacement within a boot is manual. |
+| Cancellation | capacity.rs `cancel`, scope `stop` | `former design worker-capacity (execution)` | Real, whole operation only: no per-worker cancel. |
+| Report delivery | supervision/capture.rs, `operation show/wait` | `former design worker-response (agents)`, `former design collection-boundary (execution)` | Real, but **pull only**: the main session polls or runs a wait in the background; MCP wait is capped at 10 s. No native completion notification (`lost-launch-responses`). 16 MiB per stream. |
 | Deadline | processes.rs:97, `Duration::from_secs(900)` | none found | **Hard-coded 15 minutes**, including queueing for and running preparation. No option. Three of six Claude searches timed out in one managed run [R] (`worker-activity-beside-reports`). |
-| Journal / evidence | operation/publish.rs, journal | `design@journal@passive-observations`, `design@journal@review-scope` | Real, best effort. Frozen cutoff at dispatch for workers. `transcript-tool-discovery` defect blocked two transcript reviewers. No retention policy. |
-| Inspection | operation/show.rs `inspect`, transcript live | `design@cli@operation-host` | Real for confirmed sessions. No turns, elapsed time, model or tool counts (`worker-activity-beside-reports`). |
+| Journal / evidence | operation/publish.rs, journal | `former design passive-observations (journal)`, `former design review-scope (journal)` | Real, best effort. Frozen cutoff at dispatch for workers. `transcript-tool-discovery` defect blocked two transcript reviewers. No retention policy. |
+| Inspection | operation/show.rs `inspect`, transcript live | `former design operation-host (cli)` | Real for confirmed sessions. No turns, elapsed time, model or tool counts (`worker-activity-beside-reports`). |
 | Register partitions | query/partition.rs | `design@query@register-partitions` | Real, with a tagged gap: "A partition can silently omit work". Worksheet check proves headings filled, not that text was read. |
-| Cross-harness | operation/workers.rs, adapters | `design@harnesses@worker-selection`, `design@knowledge-architect@supported-clients` | Real in both directions: nothing depends on the caller's harness. No silent substitution. Live tests are `#[ignore]`d (quota), so ordinary runs exercise fakes. |
-| Permissions / sandbox | claude/lib.rs, codex/lib.rs | `design@claude@independent-print`, `design@codex@independent-exec`, `design@methodology@routine-tool-permissions` | Asymmetric. Claude: `dontAsk` with an unconfined shell. Codex: `workspace-write`, no shell network, `.git` read-only. Host isolation left to the operator. |
+| Cross-harness | operation/workers.rs, adapters | `former design worker-selection (harnesses)`, `design@knowledge-architect@supported-clients` | Real in both directions: nothing depends on the caller's harness. No silent substitution. Live tests are `#[ignore]`d (quota), so ordinary runs exercise fakes. |
+| Permissions / sandbox | claude/lib.rs, codex/lib.rs | `former design independent-print (claude)`, `former design independent-exec (codex)`, `design@methodology@routine-tool-permissions` | Asymmetric. Claude: `dontAsk` with an unconfined shell. Codex: `workspace-write`, no shell network, `.git` read-only. Host isolation left to the operator. |
 
 Independence is a further capability that is easy to miss. The Claude adapter disables memory files, settings,
 MCP, slash commands and skills; Codex ignores user config and project docs. The worker gets the assignment and
@@ -186,12 +186,12 @@ Subjects with decisive sentences:
 - `design@methodology@independent-judgement`: starting point of native subagents, above.
 - `design@methodology@root-introduction`: "Which parts should reach an assigned reader?" assumes the worker has no
   project introduction.
-- `design@orchestration@review-scope`: role from the reviewed commit. A definition installed in the harness is that of
+- `former design review-scope (orchestration)`: role from the reviewed commit. A definition installed in the harness is that of
   the launching checkout instead [I].
-- `design@orchestration@independent-investigations`: "Making the main session relay each lookup spends its attention".
-- `design@cli@launching-routes-say-so`, `operation-host`, `workflow-interface`, `server-binding`, `grounding-pages`.
+- `former design independent-investigations (orchestration)`: "Making the main session relay each lookup spends its attention".
+- `former design launching-routes-say-so (cli)`, `operation-host`, `workflow-interface`, `server-binding`, `grounding-pages`.
 - Component subjects in docs/design/components.md:254-360, 401; naming-and-packaging.md:54, 139.
-- `design@journal@review-scope`, `design@knowledge-architect@work-coordination` (journal reach).
+- `former design review-scope (journal)`, `design@knowledge-architect@work-coordination` (journal reach).
 - All of execution, agents, harnesses, claude, codex, orchestration registers (retired rather than revised).
 
 ## 5. Open issues

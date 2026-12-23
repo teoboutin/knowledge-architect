@@ -16,12 +16,12 @@ The layout has changed, and `commits` can meet the older ones.
 Setup only offers the first. Unless a subject says otherwise, it
 describes a project using the handbook.
 
-## Choose workers without changing what the project tells its readers `subject:agents-table`
+## Choose harnesses without changing what the project tells its readers `subject:agents-table`
 
-A project may want its record checked long before anyone launches a worker
-from it. Another may use Claude and Codex together. The `[agents] harness`
-list names the providers it enables, currently `claude` and `codex`, in any
-order. An empty list enables none.
+A project may want its record checked long before anyone gives work to an
+agent. Another may use Claude and Codex together. The `[agents] harness`
+list names the harnesses that get our agent definitions, currently `claude`
+and `codex`, in any order. An empty list writes none.
 
 ### An empty list still leaves people reading the instructions
 

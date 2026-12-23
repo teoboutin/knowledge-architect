@@ -55,7 +55,7 @@
 
 | Trial | Result |
 | --- | --- |
-| Lost answer from a paid worker | The questions separate a surviving report, a possibly running worker and an unknown outcome. They agree with `design@execution@conditional-launch`: a lost reply alone doesn't justify a second launch. |
+| Lost answer from a paid worker | The questions separate a surviving report, a possibly running worker and an unknown outcome. They agree with `former design conditional-launch (execution)`: a lost reply alone doesn't justify a second launch. |
 | Interface revised after a failure | The text sends the revised interface back through both the ordinary request and the interruption. |
 | Scientific calculation | The negative-variance case gives the owner something real to judge and asks for an independent calculation. The plan's fuller numerical reasoning isn't needed for that. |
 | Burden | "Use the example to decide where to go deeper" keeps the subject table from becoming a required inventory. |

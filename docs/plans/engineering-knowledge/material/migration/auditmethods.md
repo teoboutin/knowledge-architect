@@ -37,7 +37,7 @@ handbook sources. I followed the owner discussion by topic only.
 
 ### 1. The page format conflicts with a recorded agreement
 
-**Fact.** `design@methodology@bounded-answer` (tool-responses.md:24–29) says to
+**Fact.** `former design bounded-answer (methodology)` (tool-responses.md:24–29) says to
 repeat the span, the sizes and what comes next at both ends of each page. The
 renderer does this, with a digest, ranges and byte counts
 (crates/knowledge/methodology/src/delivery.rs, in `Document::page`).

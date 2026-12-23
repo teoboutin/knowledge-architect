@@ -68,7 +68,7 @@ The table presents three kinds of reading. The old planning skill had
 four (`v0.12.0:crates/agent-skills/content/skills/planning/SKILL.md`
 523–540). The missing one compared the plan with goals, designs and
 rejected alternatives. Its omission is not mentioned.
-`issue@orchestration@a-record-search-misses-what-is-added-after-it`
+`former issue a-record-search-misses-what-is-added-after-it (orchestration)`
 credits that reader with several late discoveries.
 
 **Repair.** No separate reader or search is needed. Add a question to

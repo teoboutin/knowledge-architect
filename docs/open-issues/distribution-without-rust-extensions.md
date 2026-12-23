@@ -25,7 +25,7 @@ Check how an upgrade affects active operations and later invocations.
 
 ## Why it matters
 
-A reusable installation could avoid rebuilding the orchestrator with
+A reusable installation could avoid rebuilding the tools with
 each project, make it available while the workspace fails to compile and
 keep the running program independent of changes to the build directory.
 Embedding already gives adopters Cargo's version selection and a way to

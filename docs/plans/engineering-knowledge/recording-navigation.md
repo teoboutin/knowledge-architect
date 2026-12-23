@@ -249,10 +249,8 @@ Support exploration of the working tree and of a chosen commit.
 A contributor investigating an older choice should be able to follow
 its references in the project as it stood. Resolve a requested revision
 once and use its own manifest, ownership and documents throughout.
-The assigned commit already supplies the handbook role. The optional
-register partition comes from the caller's working tree, which can
-differ from both commits. See `path@cli@src/cli/operation.rs`. Keep that
-distinction visible.
+A register partition comes from the caller's working tree, which can
+differ from the commit under study. Keep that distinction visible.
 
 Git can give changed paths, including both sides of a rename, and the
 manifest can identify the deepest component containing each path.

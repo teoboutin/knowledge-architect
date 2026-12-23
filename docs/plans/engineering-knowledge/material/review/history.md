@@ -243,7 +243,7 @@ for the gaps, not the axes, lowers that risk.
 - Reviewers were once given the main branch's copy of a brief the branch had
   changed, and no review noticed. `retro/2026-12-07-knowledge-architect-planning-split`
   (pending), P1. Managed operations now read the role from the reviewed
-  commit (`design@orchestration@review-scope`). A real improvement.
+  commit (`former design review-scope (orchestration)`). A real improvement.
 
 ### Lost: a fork is not an independent reader
 
@@ -281,7 +281,7 @@ only when the readers used different evidence.
 The old rule forbade asserting what the tree contains. `review.md:43` asks the
 dispatcher to "summarize what changed". That was a deliberate choice (Q549), and
 a summary does help. The risk is recorded: four reports of defective briefs in
-`issue@orchestration@review-briefs-recur-against-the-review-invariants`, including one that
+`former issue review-briefs-recur-against-the-review-invariants (orchestration)`, including one that
 told a reviewer its definition had changed when it had not.
 
 **Suggestion.** Keep the summary. Tell the dispatcher to present it as the author's

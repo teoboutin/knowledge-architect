@@ -80,11 +80,10 @@ Breaking changes are common during 0.x. Read the
 
 Use Claude Code, Codex or both. Verify that the client reads the project's
 AGENTS.md. The [command line](crates/cli/README.md) provides record lookup,
-checks, local journal queries and independent investigations. A stdio MCP
-server exposes journal and worker operations. Managed workers currently
-require Linux, a systemd user manager and an authenticated provider.
-They can run commands and change files in disposable checkouts. Arrange
-isolation on the host. Launching workers can spend provider quota.
+checks and access to the transcripts of past sessions. Setup publishes the
+reviewers and the investigator as agents your harness launches itself. They
+can run commands and change files in disposable checkouts. Arrange
+isolation on the host. Launching them can spend provider quota.
 
 ## Tools you can use independently
 

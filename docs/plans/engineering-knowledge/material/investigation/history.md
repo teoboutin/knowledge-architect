@@ -263,7 +263,7 @@ Reword `lib.rs:130` so "authorized" governs actions and spending, not reading.
 
 *Counterargument.* The December 20 runs did well with a custom brief, so perhaps dispatchers should
 write one each time. The owner's visibility concern (`disc@2026-12-20T15:33`, now
-`issue@orchestration@visibility-of-investigator-context`) supports this: writing a brief makes the
+`former issue visibility-of-investigator-context (orchestration)`) supports this: writing a brief makes the
 dispatcher understand it. I would keep both: a standing brief for what never varies, and a method that
 shows how to write the part that does.
 

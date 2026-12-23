@@ -16,7 +16,7 @@ use clap::Parser;
 #[command(
     name = "klarch",
     version,
-    about = "Explore project records, check their structure and references, and coordinate agent work.",
+    about = "Explore project records and check their structure and references.",
     arg_required_else_help = true
 )]
 struct Cli {
@@ -118,59 +118,10 @@ fn main() -> ExitCode {
         ),
         (
             library(
-                knowledge_architect_agents::CRATE_DIR,
-                knowledge_architect_agents::PACKAGE,
-            ),
-            knowledge_architect_agents::component_dir(),
-        ),
-        (
-            library(
-                knowledge_architect_execution::CRATE_DIR,
-                knowledge_architect_execution::PACKAGE,
-            ),
-            knowledge_architect_execution::component_dir(),
-        ),
-        (
-            library(
-                knowledge_architect_journal::CRATE_DIR,
-                knowledge_architect_journal::PACKAGE,
-            ),
-            knowledge_architect_journal::component_dir(),
-        ),
-        (
-            library(
-                knowledge_architect_local_state::CRATE_DIR,
-                knowledge_architect_local_state::PACKAGE,
-            ),
-            knowledge_architect_local_state::component_dir(),
-        ),
-        (
-            library(
                 knowledge_architect_methodology::CRATE_DIR,
                 knowledge_architect_methodology::PACKAGE,
             ),
             knowledge_architect_methodology::component_dir(),
-        ),
-        (
-            library(
-                knowledge_architect_orchestration::CRATE_DIR,
-                knowledge_architect_orchestration::PACKAGE,
-            ),
-            knowledge_architect_orchestration::component_dir(),
-        ),
-        (
-            library(
-                knowledge_architect_claude::CRATE_DIR,
-                knowledge_architect_claude::PACKAGE,
-            ),
-            knowledge_architect_claude::component_dir(),
-        ),
-        (
-            library(
-                knowledge_architect_codex::CRATE_DIR,
-                knowledge_architect_codex::PACKAGE,
-            ),
-            knowledge_architect_codex::component_dir(),
         ),
     ];
     let libraries: Vec<knowledge_architect::cli::Library> =
@@ -181,7 +132,6 @@ fn main() -> ExitCode {
         libraries: &libraries,
         packages: &packages,
         checker: &dirs,
-        prefix: &[],
     }
     .dispatch(cli.command, &mut []);
     match outcome {
@@ -348,11 +298,10 @@ mod tests {
         assert!(backups(&["--older-than", "30"]).is_err());
     }
 
-    /// The claim: the help of every command that can launch a worker names the cost, shell
-    /// access and disposal, and the help of `worktree take`, `release` and `prune` names the
-    /// discard of a slot's contents.
+    /// The claim: the help of `worktree take`, `release` and `prune` names the discard of a
+    /// slot's contents, per `design@worktree-pool@release-relinquishes-the-slot`.
     #[test]
-    fn launching_and_discarding_commands_warn_in_their_help() {
+    fn discarding_commands_warn_in_their_help() {
         use clap::CommandFactory;
         let cli = Cli::command();
         let about = |path: &[&str]| {
@@ -366,16 +315,6 @@ mod tests {
                 .map(ToString::to_string)
                 .unwrap_or_default()
         };
-        #[cfg(target_os = "linux")]
-        for action in ["start", "continue", "recover"] {
-            let text = about(&["operation", action]);
-            for phrase in ["paid", "shell commands", "release discards"] {
-                assert!(text.contains(phrase), "{action}: {text}");
-            }
-        }
-        for name in ["partition", "journal"] {
-            assert!(!about(&[name]).contains("paid"), "{name}");
-        }
         assert!(about(&["worktree", "take"]).contains("discarded"));
         assert!(about(&["worktree", "release"]).contains("discards them unrecoverably"));
         assert!(about(&["worktree", "prune"]).contains("whatever a released lease left"));

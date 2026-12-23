@@ -184,7 +184,7 @@ The delivered method still has the right order.
 **The markers on each page of a tool response.** At Q363 and Q364 (L36574 and
 L36575) the owner agreed to remove most visible transport details. They wanted
 an indication only at the end, replaced by an instruction when more remains.
-`design@methodology@bounded-answer`, in Methodology's tool-responses.md, asks
+`former design bounded-answer (methodology)`, in Methodology's tool-responses.md, asks
 for the span, sizes and next step at both ends and does not mention the
 agreement. The planning investigation raised this as its first question for the
 owner (`method3.md`). The owner's report covers that investigation without it.

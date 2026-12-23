@@ -52,6 +52,14 @@ from a few long sessions in this repository.
 - Reject an oversized request whole. Its end can be a valid request.
 - Loading the record takes about 0.4 seconds here. A server that keeps it has to
   notice edits.
+- Label each page with its span, the total and what comes next at both ends.
+  Either end can arrive without the other. The owner and the session had
+  agreed that an answer should end with a plain indication that it is complete
+  or how to continue, without offsets or digests. That was never built.
+- A page breaks better where the meaning divides than where the budget ends.
+  Only the caller knows those places.
+- A limit in bytes and one in tokens catch different texts. Japanese reaches a
+  token limit at about a third of the bytes of English.
 - Its page sizes of 14,800 and 5,000 bytes were cautious choices and no limit
   of a client.
 

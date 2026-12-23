@@ -13,7 +13,6 @@ do not establish how often a new method will work.
 ## Where to start
 
 - `design-area@methodology@instruction-delivery` — How contributors find and use instructions — See when a repair calls for design, how project additions fit and how to assess changes to a method.
-- `design-area@methodology@tool-responses` — What reaches the reader of a tool response — Follow a result through truncation, pagination and recovery.
 - `design-area@methodology@participation` — Who decides and who verifies — Examine owner participation, reopening a choice when its premise fails and responsibility for worker results.
 - `design-area@methodology@project-knowledge` — What future contributors need to understand — Decide what belongs in goals, what to preserve from engineering work and how to organize it.
 - `design-area@methodology@planning-and-implementation` — From discussion to working software — Explore plans, delegation, component boundaries and verification choices.

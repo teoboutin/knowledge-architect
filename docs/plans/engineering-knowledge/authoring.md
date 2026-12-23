@@ -81,7 +81,7 @@ judging a proposal, including retrospective intake. Revisit inherited
 issue arguments about repeated lapses before using them to decide
 a repair. Examples include
 `issue@methodology@where-knowledge-goes-slips-recur-in-commit-messages-and-heads`
-and `issue@orchestration@review-briefs-recur-against-the-review-invariants`.
+and `grounding@methodology@assignment-mistakes`.
 The historical review sampled the transition and relied in part on
 earlier summaries. It identifies design risks without establishing
 how often agents make any of these mistakes today.
