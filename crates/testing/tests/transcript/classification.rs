@@ -195,3 +195,51 @@ fn summary_is_not_owner_input() {
     assert_eq!(out.matches("the chosen direction").count(), 1, "{out}");
     assert!(out.contains("L1 owner"), "{out}");
 }
+
+/// The claim: `--conversation` leaves out the texts the harness or another agent inserted, in the
+/// session and in its subagents, and counts them. It keeps the owner's answers and queued words,
+/// a subagent's assignment, and every line whose author the reader could not place. Mutations
+/// checked: `"unknown"` removed from `Label::in_conversation` in `path@transcript@src/reader.rs`,
+/// and the test on `in_conversation` in `show_in` of `path@transcript@src/command.rs` made
+/// `false`; each caught.
+#[test]
+fn transcript_show_conversation_leaves_out_what_was_inserted_and_counts_it() {
+    let args = ["show", "eeeeeeee", "--subagents", "--conversation"];
+    let (stdout, _, code) = transcript("labels", "conversation", &args);
+    assert_eq!(code, 0, "{stdout}");
+    for kept in [
+        "[L1 owner ",
+        "[L2 agent ",
+        "[L4 owner-answer ",
+        "[L9 injected unknown ",
+        "[L10 unlabelled ",
+        "[L12 owner-queued ",
+        "[f00dcafe L1 dispatch ",
+        "[f00dcafe L2 agent ",
+    ] {
+        assert!(stdout.contains(kept), "{kept} is missing:\n{stdout}");
+    }
+    for inserted in ["skill", "meta", "peer", "task-notification"] {
+        assert!(
+            !stdout.contains(&format!(" injected {inserted} 2026")),
+            "{inserted} was printed:\n{stdout}"
+        );
+    }
+    let counts = "# left out by --conversation: injected meta 2, injected peer 3, \
+                  injected skill 1, injected task-notification 1";
+    assert!(stdout.lines().any(|l| l == counts), "{stdout}");
+
+    let (stdout, _, _) = transcript(
+        "labels",
+        "conversation-json",
+        &[&args[..], &["--json"]].concat(),
+    );
+    let last: serde_json::Value =
+        serde_json::from_str(stdout.lines().last().expect("a line")).expect("JSON");
+    assert_eq!(last["left_out"]["injected peer"], 3, "{stdout}");
+
+    // Without the option nothing is left out unsaid.
+    let (stdout, _, _) = transcript("labels", "conversation-off", &args[..3]);
+    assert!(!stdout.contains("# left out"), "{stdout}");
+    assert!(stdout.contains("[L7 injected peer "), "{stdout}");
+}

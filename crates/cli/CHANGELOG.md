@@ -226,6 +226,10 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: `cli::ShowArgs` gains the fields `without_supplement`, `tag` and `bodies`:
   a binary that builds it by a literal adds `without_supplement: false, tag: None, bodies: false`.
 
+- New features, minor: `transcript show --conversation` prints the exchange
+  between owner and agent, without the reports, notifications and
+  summaries inserted around it. It ends with a count of what it left out.
+
 ## 0.12.0
 
 - Migration, major: a finding is an enum, `knowledge_architect::Finding`, whose variant `Custom`

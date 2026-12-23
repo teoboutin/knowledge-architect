@@ -119,7 +119,7 @@ first message from the owner; `--branch`, `--containing` and `--since` filter, `
 session's kept lines in file order, each with its line number and its label, from `--from` a text
 the owner typed or from `--from-line` a line number it prints, which excludes `--from`, to `--to` a
 text the owner typed after the first line printed or to `--to-line` a line number, which excludes
-`--to`, with `--subagents`, `--tools`, `--full`, and `--redact`, per
+`--to`, with `--subagents`, `--tools`, `--conversation`, per `design@transcript@conversation-view`, `--full`, and `--redact`, per
 `design@transcript@show-bounds-by-the-owner-s-typed-text` and
 `design@transcript@show-redacts-private-data`. `search` prints each kept line whose text matches a regular
 expression, with `--role`, `--tool` and `--tools`; the role `tool` keeps the tool lines, as `--tools`
@@ -188,6 +188,37 @@ committed transcript of planning guidance, after the first line the owner
 typed that holds its words, as `--from` starts; it searches after the first line printed, so the
 same words given to both end at their next occurrence and not at the start. `--to-line` ends at a
 line the owner did not type, as `--from-line` starts at one.
+
+## `show --conversation` reads the exchange without what was inserted around it `subject:conversation-view`
+
+Someone checking what the owner agreed to, or storing a discussion in
+history, wants the exchange between owner and agent. Reports from
+subagents, task notifications and compaction summaries surround it. In
+one session that used many reviewers they made up nearly three quarters
+of what `show` printed.
+
+`--conversation` leaves those texts out and prints how many it left out
+of each kind, so a reader knows when to look at the rest.
+
+### Why not choose the speakers one by one?
+
+`search --role` takes roles by name, and `show` could do the same. The
+owner's words arrive under several roles. An answer given in a question
+dialog is `owner-answer` and a message typed while the agent works is
+`owner-queued`. Someone listing `owner` and `agent` would lose both, and
+nothing in the output would say so.
+
+### Which doubtful lines stay?
+
+A line the reader cannot place may be the owner's, so `unlabelled`,
+`unattributed` and `injected unknown` stay. So does the mark of a
+compaction, because the agent may have lost part of the exchange there.
+In a subagent's file the assignment stays, since it opens that
+conversation.
+
+`--tools` still adds the tool calls. The bounds of `--from-line` and
+`--to-line` apply first, so a line number from `search` works with or
+without the option.
 
 ## A Claude transcript file is cut into sessions where the `sessionId` changes and where a root that is no compaction opens `subject:transcript-session-split`
 

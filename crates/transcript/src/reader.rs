@@ -97,6 +97,16 @@ impl Label {
         )
     }
 
+    /// Whether `show --conversation` prints the line, per
+    /// `design@transcript@conversation-view`. A line whose author the reader could not
+    /// place stays, since the owner may have written it.
+    pub(crate) fn in_conversation(&self) -> bool {
+        match self {
+            Label::Injected(kind) => matches!(kind.as_str(), "unknown" | "compact-boundary"),
+            _ => true,
+        }
+    }
+
     /// The lines `list --containing` and `show --from` read: what the owner typed.
     pub(crate) fn owner_typed(&self) -> bool {
         matches!(self, Label::Owner | Label::OwnerQueued)
