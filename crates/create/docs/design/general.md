@@ -219,6 +219,8 @@ and is written relative to the root with `/` separators. A DIR in a `.git` direc
 reads, in the ignored pool, local state or machine file at the project root, is refused by `new-component`
 and `init --component` alike. Compare these reserved paths without regard
 to ASCII case so a new Component cannot alias storage on another platform.
+Refuse the handbook, its sources and the directories of our agent definitions
+in the same way. The next generation would delete the Component's documents.
 Only a current declaration can authorize scaffolding. Even before `init` writes the ignore rule, it knows that the
 walk would miss those files. The command writes the Component's required
 documents and the home of every register it carries, through the code `init` uses, and ends as

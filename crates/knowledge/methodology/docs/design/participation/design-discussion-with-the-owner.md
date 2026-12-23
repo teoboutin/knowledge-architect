@@ -65,7 +65,8 @@ constraint or end a discussion without warning. An owner can also decide
 that a question is no longer worth pursuing.
 
 We also expect agents to pursue the work in good faith. We can
-give reviewers the instructions from the revision under review.
+give reviewers the instructions from the revision under review, with the
+limits `design@methodology@agent-definitions` explains.
 They can still misunderstand a brief or overlook a defect. We need
 independent judgement and safeguards against accidental interference.
 

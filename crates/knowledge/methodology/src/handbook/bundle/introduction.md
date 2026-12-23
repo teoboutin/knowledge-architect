@@ -116,11 +116,11 @@ the work. One reading can cover several choices.
   would make similar work easier or more reliable next time.
 - Verify the result against its intended use. Choose checks that can
   expose the failures that matter here.
-- Before integrating a contribution, have someone independent examine
-  each part of the work and how the parts fit together. Once is enough
-  for each part. Reviews of a plan do not count for the work that carries
-  it out. The [review method](handbook:methods/review.md#which-questions-does-the-work-raise)
-  says which questions to ask. A typo or an issue that only records an
+- Before integrating a contribution, have someone independent answer each
+  question it raises and look at how its parts fit together. One answer to
+  each question is enough. Reviews of a plan do not count for the work that
+  carries it out. The [review method](handbook:methods/review.md#which-questions-does-the-work-raise)
+  lists the questions. A typo or an issue that only records an
   observation raises none.
 - Report consequential choices, limitations and unresolved concerns
   to the owner.

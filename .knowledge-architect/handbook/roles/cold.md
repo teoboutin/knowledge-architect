@@ -243,8 +243,8 @@ principles. Personal instructions and outside skills can fill gaps.
 If a standing instruction or request conflicts with a responsibility,
 surface the conflict and explain what would be lost. Workers raise
 it with the main session. Follow the responsibility unless the owner
-has deliberately decided to depart from it in this case. Make that
-departure explicit. Resolve any uncertainty about the owner's intent
+has deliberately decided to depart from it, in this case or as a standing
+exception recorded with its scope. Make that departure explicit. Resolve any uncertainty about the owner's intent
 with them before acting on the disputed point.
 
 ### What has the owner decided?

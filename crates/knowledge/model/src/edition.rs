@@ -161,14 +161,18 @@ pub fn navigation(
                 continue;
             };
             let file = dest_url.split('#').next().unwrap_or_default();
-            if file.is_empty() || crate::resolve::has_scheme(file) {
+            // The generator resolves this form in inline links alone. One left
+            // over leads nowhere.
+            let unresolved = file.starts_with("handbook:");
+            if file.is_empty() || crate::resolve::has_scheme(file) && !unresolved {
                 continue;
             }
             let mut path = match page.parent() {
                 Some(parent) if !definition(page) => parent.to_owned(),
                 _ => PathBuf::new(),
             };
-            let valid = !file.starts_with('/')
+            let valid = !unresolved
+                && !file.starts_with('/')
                 && !file.contains('\\')
                 && file.split('/').all(|part| match part {
                     "" | "." => true,
@@ -188,7 +192,7 @@ pub fn navigation(
                 {
                     " For custom register rows, edit the discovery table in knowledge-architect.toml."
                 } else if definition(page) {
-                    " The generator rewrites links from the page of the role. Write this one on a single line, relative to that page, or as a `handbook:` link."
+                    " The generator rewrites links from the page of the role. Write this one on a single line, relative to that page, or as an inline `handbook:` link."
                 } else {
                     ""
                 };
@@ -282,6 +286,7 @@ mod tests {
             check(&format!("{OUTPUT}/methods/plan.md")).unwrap();
             // Correct from the file itself, which the agent cannot see.
             check(&format!("../../../{OUTPUT}/methods/plan.md")).unwrap_err();
+            check("handbook:methods/plan.md").unwrap_err();
         }
     }
 }

@@ -180,8 +180,12 @@ the owner should revise. You need no proposed remedy to report it.
   return after each command, in a live checkout that belongs to someone
   else. A `cd` that fails leaves the rest of the command running there.
   Begin every command that writes with `cd <absolute directory> || exit 1`
-  and give Git its directory, as in `git -C <your checkout> add`. For a
-  trial project, check that its directory exists before the next step.
+  and give Git its directory, as in `git -C <your checkout> add`. Do not
+  count on `set -e`, which some harness shells ignore.
+- Your scratch directory can lie inside a live checkout. Git run there
+  acts on that checkout until the trial has a repository of its own. Before
+  using Git in a trial project, check that
+  `git -C <trial directory> rev-parse --show-toplevel` prints that directory.
 - A slot can hold programs built from an earlier commit. Build before
   you try one.
 - Every checkout and slot shares its Git repository with other sessions.
