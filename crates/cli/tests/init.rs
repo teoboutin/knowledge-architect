@@ -1661,7 +1661,7 @@ fn a_component_cannot_overlap_the_root_entry() {
             "init",
             "p",
             "--component",
-            ".codex/agents/knowledge-architect/x",
+            ".Codex/Agents/knowledge-architect/x",
             "Service",
         ],
     );

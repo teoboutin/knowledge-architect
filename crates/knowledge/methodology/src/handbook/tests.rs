@@ -404,7 +404,7 @@ fn a_definition_keeps_the_links_a_project_wrote_for_the_page() {
         r#"
 [[role]]
 id = "observer"
-description = "Run {{command}} with [the plan](handbook:methods/plan.md)"
+description = "Run {{command}} with [the plan](handbook:methods/plan.md) for [goals](../../docs/goals.md)"
 source = "observer.md"
 "#,
     );
@@ -412,6 +412,8 @@ source = "observer.md"
         "observer.md".into(),
         "See [goals](../../../../docs/goals.md#why), [reader](../reader.md),\n\
          [plan](handbook:methods/plan.md), [here](#end) and [web](https://example.org/a).\n\
+         [all](../../../../) and [angle](<../../../../docs/goals.md> \"Why\") and [g].\n\n\
+         [g]: ../../../../docs/goals.md\n\n\
          ```\n[goals](../../../../docs/goals.md)\n```"
             .into(),
     );
@@ -431,9 +433,12 @@ source = "observer.md"
         format!("[reader]({ROOT}/roles/reader.md)"),
         format!("[plan]({ROOT}/methods/plan.md)"),
         "[here](#end)".to_owned(),
+        "[all](.)".to_owned(),
+        "[angle](<docs/goals.md> \"Why\")".to_owned(),
+        "[g]: docs/goals.md".to_owned(),
         "[web](https://example.org/a)".to_owned(),
         "```\n[goals](../../../../docs/goals.md)\n```".to_owned(),
-        format!("Run k with [the plan]({ROOT}/methods/plan.md)\""),
+        format!("Run k with [the plan]({ROOT}/methods/plan.md) for [goals](docs/goals.md)\""),
     ] {
         assert!(definition.contains(&expected), "{expected}\n{definition}");
     }

@@ -19,7 +19,8 @@ examined this version. The owner has answered every question. The project
 now generates its definitions (step 2) and its methods teach the native
 route beside the managed one (step 3). Five fresh readers examined that
 work. See [what they changed](#what-the-review-of-the-work-changed). No agent
-has run from the definitions yet. The trial comes next. Return to the owner when a choice would change
+had run from the definitions then. The [trial](#what-the-trial-showed) has
+since started on Claude Code, and the owner will try Codex. Return to the owner when a choice would change
 something agreed here.
 
 The owner has since settled three questions the reviews raised.
@@ -37,7 +38,7 @@ The owner has since settled three questions the reviews raised.
 | [Two goals to remove](#two-goals-to-remove) | Agreed |
 | [A goal for independent review](#a-goal-for-independent-review) | Agreed and recorded (Q1468, Q1471) |
 | [How reviewers start](#how-reviewers-start) | Agreed |
-| [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, in directories of their own. Generated and reviewed, untried. |
+| [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, in directories of their own. Generated, reviewed and tried on Claude Code. |
 | [The reviewers](#the-reviewers) | All kept, names agreed (Q1467). One mandatory round agreed, text revised. |
 | [Short replies and full reports](#short-replies-and-full-reports) | Agreed and written into the roles |
 | [Transcript tools](#transcript-tools) | Capability agreed, interface proposed |
@@ -444,6 +445,61 @@ Launch once from a session started before a role changed, and give one
 transcript reviewer a real exchange. A failure on arrival or on a fresh start stops the removals and
 returns to design. Bring other failures to the owner with what they would
 cost. These runs show delivery. They say little about the quality of reviews.
+
+### What the trial showed
+
+Claude Code 2.1.354, on 23 December 2026, with `claude -p` started in the
+feature worktree. The session that wrote this could not load the new agents.
+
+**Delivery.** One session launched all eleven agents, three times, on a
+small model. We searched the native transcripts for the generated text, the
+project map and a word the main session had invented in a reply.
+
+| Question | Result |
+| --- | --- |
+| Does the role arrive whole? | 33 of 33, the exact text |
+| Does the project context arrive? | 33 of 33 |
+| Does the reviewer start fresh? | The word appeared in none of the 33 |
+
+**A real review.** A session was asked in ordinary words to have three
+commits reviewed as this project requires. It read the review method, ran
+the gates and took one slot for each reader. It launched the correctness
+and agent instructions reviewers, and added a general reviewer after
+noticing that the range raised more questions. It collected the reports,
+checked their main claims, saw that nothing was still running and released
+the slots.
+
+| Question | Result |
+| --- | --- |
+| Can it do the work? | All three built in their slot, wrote a full report and replied briefly. |
+| Does it stay in its role? | None launched an agent. Both live checkouts stayed clean. All 83 commands that changed directory stopped on failure. |
+
+The reports are useful in themselves. They found faults in the repairs of
+the previous round, which have been corrected. See the reports on
+[correctness](material/review/trial-correctness.md),
+[instructions](material/review/trial-instructions.md) and
+[the whole change](material/review/trial-general.md). The run cost about six dollars.
+
+**Limits.** Three roles have done real work. The other eight were only
+delivered. One real session says little about how reliably others will
+follow the method. Going back to a reviewer and a transcript review of a
+real exchange have yet to be tried.
+
+### For the owner's trial on Codex
+
+- **Start the session in the feature worktree** until the branch merges.
+  Main has no definitions yet. Trust already covers the linked worktrees.
+- **Let agents write.** With `workspace-write`, add the clone's Git directory,
+  which holds the slots, and .knowledge-architect/worktrees/, which holds
+  the scratch directories. `--add-dir` does this for one session.
+- **Ask in ordinary words** for a review of a few commits. Does the session
+  pass `fork_turns: "none"` with the agent type? The first line of each child
+  transcript records whether it was forked and which role it had.
+- **Look for the role** in the child transcript, and whether its report
+  exists. Assignments are encrypted there, so the report should list the
+  questions it was given.
+- **Try the stop instruction.** Ask for a reviewer with its role and the full
+  history. It should refuse and ask for a fresh one.
 
 ## The reviewers
 

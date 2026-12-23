@@ -117,8 +117,8 @@ We generate only for these two. Another harness can use the published role.
 Leave out AGENTS.md. The harness normally supplies it, and it would more
 than double the size of most roles. This can fail. Claude Code ignores
 AGENTS.md when it finds a CLAUDE.md, and Codex stops reading at 32 KiB.
-The opening asks the agent to read the file if the map or the lists are
-missing, or if the work it examines changes them. That read can be cut
+The opening asks the agent to read the file if the map or a list is
+missing, or if its session started outside its checkout. That read can be cut
 like any other.
 
 The same AGENTS.md tells a main session to arrange work and dispatch

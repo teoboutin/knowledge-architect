@@ -3,7 +3,7 @@ target/
 # Worktrees made on demand for isolated work and reviews.
 .claude/worktrees
 
-# The owner's local instructions for Claude Code, loaded at launch and never committed.
+# Never committed. Such a file keeps Claude Code from reading AGENTS.md.
 CLAUDE.local.md
 
 # Clone-wide working files for klarch.

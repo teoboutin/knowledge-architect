@@ -383,7 +383,9 @@ pub fn assemble(
         let page = PathBuf::from(format!("{ROOT}/{key}.md"));
         let render = || {
             let text = definition::rebase(&from_root(&text)?, &page);
-            let description = from_root(&description)?;
+            // The index shows the description, so its links start there.
+            let index = PathBuf::from(format!("{ROOT}/README.md"));
+            let description = definition::rebase(&from_root(&description)?, &index);
             harnesses
                 .iter()
                 .map(|harness| {
