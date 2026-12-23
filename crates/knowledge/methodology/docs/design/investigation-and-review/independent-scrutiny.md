@@ -620,9 +620,15 @@ before, because the methods that made reviewers propose bad repairs have
 changed. We have not measured it. Faults found later in unreviewed repairs
 would be a reason to reconsider.
 
-A session must be able to meet the duty it is given. The owner lets it
-launch the harness's own agents for the mandatory round without asking.
-Any other paid worker still needs permission.
+A session must be able to do what the methods ask. The owner lets it launch
+the harness's own agents without asking whenever a method calls for one,
+which includes an investigator or a second look at a repair. A worker from
+another harness, or billed separately, still needs permission.
+
+An author who believes that nothing changed sees no question to ask. That
+belief is what an independent reader would test, so work beyond a trivial
+correction gets at least one. A general review is enough when no question
+calls for a closer examination.
 
 State the questions in terms of what the work changes, so that a session
 can tell which apply. Applied to four recent contributions, they would

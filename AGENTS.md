@@ -173,8 +173,9 @@ Use `cargo klarch` for project tools. Check the setup reference if the
 build is unavailable.
 
 Paid worker launches and irreversible actions need appropriate authority.
-You may launch your harness's own agents for a mandatory review without
-asking. Other paid workers still need permission.
+You may launch your harness's own agents without asking when a method
+calls for them, such as a reviewer or an investigator. Workers from another
+harness or billed separately still need permission.
 Access to a tool alone grants no authority to act. Check the
 request and standing instructions to establish which decisions
 and actions the project has entrusted to you.
@@ -298,8 +299,9 @@ exception, for the case at hand or as a standing one recorded with its scope.
 - Verify the result against its intended use. Choose checks that can
   expose the failures that matter here.
 - Before integrating a contribution, have someone independent answer each
-  question it raises and look at how its parts fit together. One answer to
-  each question is enough. Reviews of a plan do not count for the work that
+  question it raises and look at how its parts fit together. Any work beyond
+  a trivial correction gets at least one reader. One answer to each question
+  is enough. Reviews of a plan do not count for the work that
   carries it out. The [review method](.knowledge-architect/handbook/methods/review.md#which-questions-does-the-work-raise)
   lists the questions. A typo or an issue that only records an
   observation raises none.

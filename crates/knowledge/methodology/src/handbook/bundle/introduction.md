@@ -117,8 +117,9 @@ the work. One reading can cover several choices.
 - Verify the result against its intended use. Choose checks that can
   expose the failures that matter here.
 - Before integrating a contribution, have someone independent answer each
-  question it raises and look at how its parts fit together. One answer to
-  each question is enough. Reviews of a plan do not count for the work that
+  question it raises and look at how its parts fit together. Any work beyond
+  a trivial correction gets at least one reader. One answer to each question
+  is enough. Reviews of a plan do not count for the work that
   carries it out. The [review method](handbook:methods/review.md#which-questions-does-the-work-raise)
   lists the questions. A typo or an issue that only records an
   observation raises none.

@@ -537,7 +537,7 @@ help discovery or undermine an independent reading.
 ### Launch an investigator
 
 In Claude Code and Codex, launch the agent `knowledge-architect-investigator`.
-It has its role in context. Name in the assignment the checkout to read
+It has its role in context. You need no permission for this. Name in the assignment the checkout to read
 and a scratch directory of its own. Take a slot with
 `cargo klarch worktree take` when it needs a fixed revision or has to build
 or edit something, and say that the checkout is a pool slot. The slot

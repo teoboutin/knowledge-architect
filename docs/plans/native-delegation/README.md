@@ -502,17 +502,17 @@ question named, chose well. A CLAUDE.md of the project hides AGENTS.md unless
 it imports it, as setup says. We did not launch from a session started before
 a role changed. Earlier probes showed that it keeps the old one.
 
-**Waiting for the owner**
+**Settled afterwards**
 
-- Q1473. May a session launch any of the harness's own agents a method calls
-  for, or only mandatory reviewers? AGENTS.md now says the second, and the
-  investigation method launches an investigator without a word on it. The
-  same answer has to cover a review of a repair.
-- Q1474. Should the goal say that a plan and the work that carries it out
-  are examined separately? The methods say it. The goal can be read
-  otherwise.
-- Q1475. The goal asks for nothing when an author sees no question. Should
-  all work beyond a trivial correction get one reader?
+- A session may launch any of the harness's own agents a method calls for
+  (Q1473).
+- The goal says that a plan and the work that carries it out are examined
+  separately (Q1474), and that any work beyond a trivial correction gets a
+  reader. A general review is enough when no question fits (Q1475).
+- Step 5 goes ahead before the trial on Codex. The owner prefers to try the
+  final instructions and sees no urgency (Q1476). Shortening the roles means
+  dropping what repeats AGENTS.md and what no longer matches how agents are
+  used. It must leave the methods the roles teach alone.
 
 ### For the owner's trial on Codex
 
@@ -817,7 +817,7 @@ including the goals.
    test today. Resolve links from the root, then add rendering for each
    harness and publish the definitions beside the present roles. Write
    the changelog entry on old agents.
-3. **Teach.** Done and reviewed, apart from Q1473. Write the native route into the review and investigation
+3. **Teach.** Done and reviewed, including Q1473 to Q1475. Write the native route into the review and investigation
    methods. Cover fresh starts, slots and their release, reports, going
    back to a reviewer, working while agents run, and the questions a
    review has to answer. Tell a Codex session to repair a refused launch

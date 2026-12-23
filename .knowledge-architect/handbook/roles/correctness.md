@@ -344,8 +344,9 @@ Use `cargo klarch` for project tools. Check the setup reference if the
 build is unavailable.
 
 Paid worker launches and irreversible actions need appropriate authority.
-You may launch your harness's own agents for a mandatory review without
-asking. Other paid workers still need permission.
+You may launch your harness's own agents without asking when a method
+calls for them, such as a reviewer or an investigator. Workers from another
+harness or billed separately still need permission.
 Access to a tool alone grants no authority to act. Check the
 request and standing instructions to establish which decisions
 and actions the project has entrusted to you.

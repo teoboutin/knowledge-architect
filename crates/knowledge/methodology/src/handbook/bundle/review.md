@@ -14,7 +14,8 @@ repeating the routine gate run.
 
 - Before integration, have someone independent answer each question your
   work raises in the [tables below](#which-questions-does-the-work-raise).
-  Once is enough. A plan and the work that carries it out are examined
+  Once is enough. Any work beyond a trivial correction gets at least one
+  reader. A plan and the work that carries it out are examined
   separately. Work added later raises its own questions.
 - Have someone independent look at how the parts fit together when
   different readers examined them.
@@ -42,7 +43,12 @@ repeating the routine gate run.
 | You settled something with the owner, or carried out substantial work without them | Does the result, and what they were told, match what happened? | [transcript](handbook:roles/transcript.md) |
 | The project claims to follow an external specification here | What does the source require, before seeing our reading of it? | [spec-first](handbook:roles/specification.md) |
 
-Correcting a typo changes none of these things. Neither does opening an
+Any work beyond a trivial correction gets at least one reader, even if
+no question seems to fit. You may believe that a change leaves behaviour
+alone, and that belief is what a reader can test. A general review is
+enough then.
+
+Correcting a typo is trivial and raises nothing. Neither does opening an
 issue that only records an observation. You owe no written answer for
 each row.
 
@@ -197,7 +203,7 @@ scientific assessment from a qualified reader in the project.
 
 In Claude Code and Codex the project defines an agent for each role,
 with its whole text already in context. The main session launches them.
-A mandatory review needs no further permission for this.
+It needs no further permission for this.
 
 1. **Commit the work** you want examined and note the revision that
    bounds it.
