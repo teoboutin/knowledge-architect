@@ -115,6 +115,30 @@ report files. They did so because the role says the caller needs the file.
 
 ### What the trial leaves open
 
-The requests named the questions to answer, so they do not show that a
-session finds them unaided. Five roles were only delivered. Codex was not
-tried.
+The requests for real reviews named the questions to answer. Five roles
+were only delivered. Codex was not tried.
+
+### Choosing reviewers unaided
+
+Two more sessions were asked which reviews a set of commits owed, with no
+question named, and told to launch nothing. One set held the generated
+definitions, the other new guidance on assessment. Both sessions worked
+from the tables of the review method. They kept the cold and transcript
+readers separate, explained what was not owed and added a reader for how
+the parts fit together. The first proposed eight agents for one large
+commit, the second four. Two answers show that the method can be
+followed. They cannot say how often it will be.
+
+### A CLAUDE.md in the project
+
+Three sessions of the same version started in pool slots of this repository.
+
+| In the slot | Was AGENTS.md in context? |
+| --- | --- |
+| No CLAUDE.md | Yes |
+| A CLAUDE.md with other text | No |
+| A CLAUDE.md that imports `@AGENTS.md` | Yes |
+
+In new directories outside the repository, neither file reached a session
+started with `claude -p`. We suspect that Claude Code withheld them because
+nobody had trusted the directory, and did not confirm it.

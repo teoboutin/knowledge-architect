@@ -497,8 +497,10 @@ told about this trial, and the recorded cause of the two incidents in live
 checkouts.
 
 **Limits.** Six roles have done real work. The other five were only
-delivered. Still untried are a project with a CLAUDE.md of its own, a
-session started before a role changed, and a request that names no question.
+delivered. Two sessions asked which reviews some commits owed, with no
+question named, chose well. A CLAUDE.md of the project hides AGENTS.md unless
+it imports it, as setup says. We did not launch from a session started before
+a role changed. Earlier probes showed that it keeps the old one.
 
 **Waiting for the owner**
 
