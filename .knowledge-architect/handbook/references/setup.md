@@ -121,9 +121,10 @@ publication, paid work, pushes and merges. Put standing reservations in
 the project introduction. Resolve uncertain ownership with
 the owner before an irreversible change.
 
-For a custom maintenance binary, pass its linked library inventory,
-extensions and command prefix to `cli::Embedding::dispatch`. Use the same
-prefix and package for any gates invoking the checker. A project can
+For a custom maintenance binary, pass its linked library inventory
+and extensions to `cli::Embedding::dispatch`. For any gates invoking the
+checker, give `Checker` the binary's package and the arguments that come
+before a checker command, such as `klarch`. A project can
 configure the gates library independently. Keep checkout-sensitive builds
 separate or arrange for Cargo to rebuild when the checkout changes.
 
@@ -227,6 +228,7 @@ Verify each harness actually delivers AGENTS.md at startup.
   it. If agents build in parallel, consider running heavy builds in a scope
   with a limit, for example
   `systemd-run --user --scope --expand-environment=no -p MemoryMax=8G -- <command>`.
+  The Codex sandbox refuses this.
 
 Once agents can write there, try it. Launch an investigator on a small question from a feature
 worktree. Check that it has its role and the project map, and that its

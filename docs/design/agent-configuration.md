@@ -24,7 +24,9 @@ collection stays private unless its owner elects to share material.
 ## Support Claude Code and Codex through the same project operations `subject:supported-clients`
 
 The supported main sessions are Claude Code and Codex. Maintain each alone
-and together under `goal@supported-agent-harnesses`. Only the owner initiates
+and together under `goal@supported-agent-harnesses`. Together means that
+sessions of different harnesses can work on one project. It promises no way
+for one to launch workers of the other. Only the owner initiates
 work to support another harness. A client that can run the CLI can try the
 operations without creating a support commitment.
 

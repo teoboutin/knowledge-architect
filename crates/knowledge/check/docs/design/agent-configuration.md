@@ -1,7 +1,7 @@
 # Check design: The agent configuration
 
 A project keeps some material that exists for the agents working on it.
-It publishes instructions, chooses which workers it can launch and
+It publishes instructions, chooses which harnesses get agent definitions and
 reserves places for files that belong to one machine. These subjects
 explain what the checker asks of that material.
 
@@ -150,7 +150,7 @@ Three places under .knowledge-architect/ belong to a single clone.
 | Path | What a commit would carry to everyone |
 | --- | --- |
 | local.md | Facts about one contributor's machine |
-| state/ | Saved sessions, reports and other working evidence |
+| state/ | Files that `setup --migrate` moved aside, and what our worker manager saved before we removed it |
 | worktrees/ | Checkouts and scratch files made for workers |
 
 The owner has needed to write machine notes with no branch in progress, and

@@ -801,12 +801,6 @@ impl Manifest {
         self.harnesses().contains(&"claude")
     }
 
-    /// Whether the project explicitly enables Codex workers, per
-    /// `design@check@agents-table`. Local history is independent of this choice.
-    pub fn serves_codex(&self) -> bool {
-        self.harnesses().contains(&"codex")
-    }
-
     /// The documents every component is required to carry: `COMPONENT_DOCUMENTS`, without
     /// [`AGENT_DOCUMENT`] when the project serves no harness that reads it.
     pub fn required_documents(&self) -> Vec<&'static str> {

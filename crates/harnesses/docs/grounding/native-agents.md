@@ -17,7 +17,8 @@ before relying on a detail.
 | Importing another file | `@path` in the body was sent as written | `@path` was not expanded. A separate instructions file had no effect. |
 | Edition used | The directory where the session started, even after moving to a worktree whose definition differs. Probed. | Read again at each launch, from the source |
 | Change during a session | Watched, and used at the next launch. Documented. On 23 December 2026 a running session was offered our agents once they had arrived in its directory. An edited definition is untried. | Read again at each launch, from the source |
-| Trust | Not needed for a plain definition | Needed. An untrusted project gave “unknown agent_type” in a probe. |
+| Trust | Not needed for a plain definition | Needed. An untrusted project gave “unknown agent_type” in a probe. Trusting the main checkout covered its linked worktree. |
+| Symbolic link to a definition | Worked in a probe | Listed, then refused at launch as “not available” in a probe |
 | Length | A body of 380 KB arrived whole | No limit found in the source |
 
 ### What else is in context at the start
@@ -47,6 +48,10 @@ before relying on a detail.
   of a session started in a feature worktree could write to neither its pool
   slot nor its scratch directory. From the principal checkout it could
   write to both.
+- **Claude Code's `isolation: worktree`** gives an agent a worktree of its
+  own. No commit can be named. It starts from the remote's default branch or
+  from the caller's HEAD, by a setting. A review of an exact revision needs
+  another way, such as our pool. Documented, and both bases seen in a probe.
 - **Codex encrypts assignments.** All 450 launch and follow-up messages in
   local transcripts were unreadable, while reports were plain text. A
   transcript reviewer can learn what a reader was asked only if the report
@@ -67,6 +72,10 @@ found nothing.
 
 `SendMessage` in Claude Code and `followup_task` in Codex each reached a
 finished agent with its history intact.
+
+Codex's `wait_agent` returns on any agent's update, or after 30 seconds by
+default. One return does not mean that every reviewer has finished. This
+comes from the source.
 
 Going back can also cost less than starting again. In local transcripts up
 to mid-December 2026, all from Opus 5.5, we compared how much input came from the

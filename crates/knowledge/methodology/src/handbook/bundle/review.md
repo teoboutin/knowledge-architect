@@ -274,28 +274,38 @@ keep the summary with the pull request or the discussion you archive.
 
 %% See `grounding@harnesses@commands-outliving-an-agent` and
 %% `grounding@knowledge-architect@termination-evidence`.
-Neither a report nor its absence shows that the work has stopped. A command
-can outlive the agent that started it. On Linux, list what still runs in the
-slot from a directory outside it.
+Neither a report nor its absence shows that the work has stopped. Check two
+things. First ask the harness whether the agent has ended. An agent is no
+process of its own, so nothing below can show that it is still working. Then
+look for commands, which can outlive the agent that started them. On Linux,
+list what still runs in the slot from a directory outside it.
 
     find /proc -maxdepth 2 -name cwd \( -lname '<checkout>' -o -lname '<checkout>/*' \) 2>/dev/null
 
-This misses a command that uses the slot from elsewhere. Once nothing needs
-the slot, end the take with `{{command}} worktree release <take id>`, which
+Each line names a process by its number. See what it is with
+`ps -o pid,lstart,args -p <number>`, then let it finish or ask the agent that
+started it to stop it. Elsewhere than on Linux, rely on the harness and on
+your system's own process list.
+
+This misses a command that uses the slot from elsewhere. In the Codex
+sandbox it can print nothing while commands run, without an error. Run it
+outside the sandbox. Once nothing needs the slot, end the take with `{{command}} worktree release <take id>`, which
 gives up everything in its checkouts. The scratch directories stay.
 
 %% See `grounding@harnesses@failed-directory-changes`.
-Before you commit again, look at `git status --short` in your own worktree
-and in the principal checkout. An agent can write there by accident,
-whatever its instructions said. Ask it about anything you did not write
-before removing it.
+Before you commit again, look at `git status --short` and the latest commits
+in your own worktree and in the principal checkout. An agent can write or
+commit there by accident, whatever its instructions said. Ask it about
+anything you did not write. Leave it alone if the agent did not either, since
+another session may be working there.
 
 %% See `grounding@harnesses@headless-resumption`.
 ### What if an agent stops without a report?
 
 Look in its scratch directory first. Then continue the same agent and ask
 for the report. It still knows what it has read, and starting again would
-repeat that work. For a long assignment, ask for sections to be saved as
+repeat that work. If it cannot continue, launch a fresh one and give it what
+the scratch directory holds. For a long assignment, ask for sections to be saved as
 they are ready.
 
 %% See `design@methodology@independent-judgement` and `design@methodology@authoring-occasion`. A worker may receive only the assignment and a role.

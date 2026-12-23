@@ -100,8 +100,8 @@ use Implementation and the repository guide.
    Run `cargo --locked x gates --merge-ready`, push and follow review guidance for
    the merge. Also review changelogs over the separate full range from the previous
    release tag to the exact head at dispatch. Set the comparison baseline to
-   `v<previous>`. Include .knowledge-architect/changelog.md in `standards` and name
-   all its predicates and the exact range in `basis.additional.changelog`. When the
+   `v<previous>`. Name .knowledge-architect/changelog.md, all its predicates and
+   the exact range in the reader's assignment. When the
    net diff omits necessary evidence, obtain the requested patches and have an
    independent reader check them before treating the gap as closed. Check coverage, class, category and owning crate for every
    change under `design@knowledge-architect@changelog-reviewed-at-the-release`.

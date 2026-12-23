@@ -43,7 +43,7 @@ impl AgentsFinding {
                 "preserve private work outside tracked files and remove it from the index".into(),
             ),
             AgentsFinding::PrivateRules => (
-                "ineffective or overly broad rules for machine information and Work state".into(),
+                "ineffective or overly broad rules for machine information, recovery files and worktrees".into(),
                 format!(
                     "preview `{} setup` and keep project methodology visible",
                     context.command

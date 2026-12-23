@@ -15,15 +15,19 @@ terminal. When the kernel kills one process of a scope for memory, systemd
 stops all the others, because `OOMPolicy` defaults to `stop`. The main
 session ends with the build that caused it.
 
+The service `systemd-oomd` can act too. It picks a whole scope when memory
+runs short and ends everything in it.
+
 | When | What happened |
 | --- | --- |
 | 16 November 2026 | Builds of several agents exhausted memory. Two terminals ended, a main session among them. |
-| 21 December 2026 | A worker of ours had a scope of its own. It was killed alone, and the session that had launched it resumed it 18 seconds later. |
+| 21 December 2026 | A worker of ours had a scope of its own. `systemd-oomd` ended it alone, by the system journal, and the session that had launched it resumed it 18 seconds later. |
 | 23 December 2026 | Two `klarch` processes held 14.8 and 11.4 GB. The terminal ended, a day-old session with it. |
 
 We reproduced it with a scope limited to 150 MB. One process exceeded the
 limit and its shell and siblings were terminated too. With `-p
-OOMPolicy=continue` they carried on.
+OOMPolicy=continue` they carried on. We tried that against the kernel alone and
+expect no help from it against `systemd-oomd`.
 
 ### Give a heavy command its own scope
 
@@ -33,8 +37,8 @@ systemd-run --user --scope --expand-environment=no -p MemoryMax=8G -- cargo test
 
 A command that exceeds the limit then dies alone. Across 76 workers that
 read, reviewed and built here, the median peak was 1 GB. Three passed 4 GB
-and the highest reached 6.5 GB. We have not tried this from inside the Codex
-sandbox, which may not reach the user manager.
+and the highest reached 6.5 GB. Inside the sandbox of Codex 0.179.0
+`systemd-run --user` failed.
 
 ### Traps when using a scope
 
@@ -64,11 +68,20 @@ find /proc -maxdepth 2 -name cwd \( -lname '<directory>' -o -lname '<directory>/
 ```
 
 This lists the processes of yours working there. Run it from elsewhere, or
-it finds itself. It misses a process that uses the directory from outside.
+it finds itself. An empty answer can still be wrong.
+
+- A process can use the directory from outside.
+- An agent the harness runs is no process there. On 23 December 2026 the
+  command printed nothing for a checkout where an agent of Claude Code was
+  reading files. Ask the harness whether the agent has ended.
+- Inside the sandbox of Codex 0.179.0, with `sandbox_mode=workspace-write`, it
+  printed nothing and exited 0 while a command started outside was running
+  there. Outside, it listed that command.
 
 A systemd scope accounts for every descendant, since a process cannot leave
 its control group by forking. `systemctl --user is-active <name>.scope` stays
-`active` until the last one ends.
+`active` until the last one ends. It also says `inactive` for a name that never
+existed, so check the spelling.
 
 `flock FILE command` hands its lock to background children. With `-o` the lock
 ends with the command.

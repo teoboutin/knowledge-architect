@@ -41,6 +41,11 @@ Ruled out: nothing else of the three tests' paths differed by system, since each
 A lead: the file lock that `issue@mutate@a-reused-pid-reads-as-a-live-run` names replaces the pid, on
 the three systems if the lock behaves as it does on Linux, which is not established.
 
+On Linux the same misreading can happen inside the sandbox of Codex, which
+hides processes started outside. Looking up such a pid under /proc found
+nothing with Codex 0.179.0. That `restore` would then take a live run for a
+finished one follows from the code and was not run.
+
 ## Why it matters
 
 `restore` over a run that is still going un-mutates its file underneath it, and a live run read from
