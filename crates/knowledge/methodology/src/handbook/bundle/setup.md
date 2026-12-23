@@ -24,9 +24,9 @@ When adopting the workflow, introduce the project in
 do they want to accomplish and under what conditions? Use
 [the handbook author’s guide](handbook:references/handbook.md) to
 choose further local knowledge. Run `{{command}} generate` and check
-the opening of AGENTS.md and a worker role as a newcomer would.
+the opening of AGENTS.md as a newcomer would.
 During adoption, setup preserves existing project prose in
-handbook-src/introduction.md. Move the parts workers need into
+handbook-src/introduction.md. Move what agents need too into
 project.md beside it.
 
 ## Describe the project layout
@@ -140,7 +140,7 @@ For example, for a harness starting Bash, try passing the environment
 variable `SHELLOPTS=pipefail` to the new shell. In a Claude Code project
 using .claude/settings.json, the corresponding setting is
 `{"env": {"SHELLOPTS": "pipefail"}}`. Merge it with existing settings.
-Test managed workers separately. They may start without project settings.
+Try the example from an agent the harness launches too.
 
 A filter such as `head` can exit early, causing the producer to receive
 a broken pipe. With pipefail this can look like a failed check.
@@ -188,10 +188,9 @@ Git cannot look inside an ignored directory. If the project ignores
 ```
 
 The generator owns everything in both directories of agents. Put the
-project's own agents beside them. Check local authentication,
-the Linux user service manager and the permissions workers will inherit.
-The operator arranges suitable isolation. Preview assignments before a paid
-launch. Verify the setup from a fresh checkout by reading the introduction,
+project's own agents beside them. Agents get the permissions of the session
+that launches them, and the project is responsible for suitable isolation.
+Verify the setup from a fresh checkout by reading the introduction,
 following links to local additions and running the pinned check.
 
 %% See `design@knowledge-architect@supported-clients`.

@@ -5,12 +5,11 @@ Examine whether the instructions help their intended reader achieve
 the result. Start where that reader starts. Include project additions.
 
 - For a contributor, open AGENTS.md in the reviewed checkout. Could
-  you recognise when to open the relevant chapter? A worker's copy of
-  the project context omits directions for the main session.
+  you recognise when to open the relevant chapter?
 - For a worker, look for the actual prompt in the supplied material
   or a record of the run. Check the assignment and available tools.
-  A published role alone lacks the assignment. An operation preview
-  can omit runtime instructions such as how to ask the caller a question.
+  A worker launched by its harness normally receives AGENTS.md, its role
+  and the assignment. A published role alone lacks the other two.
   If you have only part of the brief, examine what you can and say
   which conclusions depend on the missing part.
 

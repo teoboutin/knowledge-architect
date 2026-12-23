@@ -353,7 +353,7 @@ Someone starting the port should be able to act without reconstructing
 that agreement from archived exchanges.
 
 Give a later transcript reviewer a route to the design exchange.
-The implementation session's journal may contain only the handoff
+The implementation session's transcript may contain only the handoff
 and what followed. Identify the archived selection and where to find
 it in history, or link the conversation in `material/`. See
 [Recording](handbook:methods/record.md#save-the-discussion-while-you-have-it)

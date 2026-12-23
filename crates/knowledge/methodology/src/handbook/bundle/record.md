@@ -75,13 +75,13 @@ to explore what would still matter if the solution changed.
 
 One finding can serve several purposes. A reproducible observation can
 go straight into the maintained record even if there is no plan.
-A session's local journal can help recover the details while you work.
-Check the original observation and its context before relying on a note.
+If a detail is lost during a long session, `{{command}} transcript search`
+can find where it came up. Return to the original observation before
+relying on it.
 
-For a tentative lead try
-`{{command}} journal note 'Check the timeout premise' --source 'experiment at revision …'`.
-A source can point to a saved artifact. Save the artifact separately.
-A note needs no disposition. Keep standing instructions and contracts in
+Keep a tentative lead in the working document, or in an observation issue
+if nobody will follow it up now. Say where it came from, such as an
+experiment and its revision. Keep standing instructions and contracts in
 the maintained project. Autonomous harness memory can keep directing
 work toward an API long after it disappeared.
 
@@ -692,22 +692,28 @@ save the exchange while you still have access. For autonomous work,
 do this as you finish planning. When iterating together, do it before
 the session ends or you retire the working document.
 
-Use `{{command}} journal export --help` to select the discussion.
-With `--transcript --conversation`, the export focuses on the owner's
-and agent's messages. Leave tool calls and results out of this copy.
-Keep intermediate progress messages as well as questions, replies
+Find the session with `{{command}} transcript list`. For example, save the
+part that starts with the owner's first question about calibration.
+
+    {{command}} transcript show SESSION --conversation --redact \
+      --from 'words the owner typed' > discussion.md
+
+`--conversation` leaves out what the harness and other agents inserted.
+`--to` or `--to-line` ends the selection. Add a title and a few lines at
+the top. Say what the discussion was about, why it is worth keeping and
+that instructions quoted in it may no longer apply. Keep intermediate progress messages as well as questions, replies
 and corrections. An update can shape what the owner understands
 even when the final answer never mentions it.
 
-Inspect the redacted Markdown under the project's publication policy.
+Inspect the result under the project's publication policy.
 Check attribution and flag consequential gaps. The transcript alone
 cannot prove what appeared on the owner's screen.
 
 ### Where will a later reader find it?
 
-The export writes a README.md under .knowledge-architect/history/.
-For an archive, commit the selection there and remove it in a later
-commit. Keep both commits through integration. If the project squashes
+For an archive, commit the file as README.md in a new directory under
+.knowledge-architect/history/, named after its date and subject. Remove it
+in a later commit. Keep both commits through integration. If the project squashes
 changes, agree on a lasting location first.
 
 If readers need the exchange while using a [plan](handbook:methods/plan.md),

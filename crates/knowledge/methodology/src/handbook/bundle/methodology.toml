@@ -6,7 +6,7 @@ mandatory = "mandatory.md"
 presentation = "presentation.md"
 condition = "condition.md"
 
-[definition]
+[frame]
 opening = "agent-opening.md"
 conditions = "agent-conditions.md"
 

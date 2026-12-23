@@ -23,7 +23,7 @@ answer. There is no prescribed syntax or separate audit of the numbers.
 
 ### When can we preserve the conversation?
 
-A new session may have the plan and its own journal but no access to
+A new session may have the plan and its own transcript but no access to
 the exchange that shaped the plan. A final reply can omit an assurance
 the owner received in a progress update. Keep intermediate messages in
 the conversation selection. A transcript records what the harness
@@ -263,7 +263,7 @@ nobody planned, such as a repair found on the way. Binding the two would
 make the history contradict the plan or hide the repair.
 
 A reviewer needs a stable object while the author keeps working.
-A committed checkpoint gives a managed worker that object and lets
+A committed checkpoint gives a reviewer in another checkout that object and lets
 another reader recover what was examined. Waiting for a polished
 sequence before committing delays both recovery and early scrutiny.
 

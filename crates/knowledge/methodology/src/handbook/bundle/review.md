@@ -206,7 +206,7 @@ with its whole text already in context. The main session launches them.
 It needs no further permission for this.
 
 1. **Commit the work** you want examined and note the revision that
-   bounds it.
+   bounds it. A reviewer cannot see uncommitted edits.
 2. **Take a slot of the worktree pool for each reviewer**, for example
    `{{command}} worktree take --at HEAD --agent correctness --agent transcript`.
    It prints a take id, then a checkout, a build directory and a scratch
@@ -217,7 +217,8 @@ It needs no further permission for this.
    `fork_turns: "none"` on every launch. Without it the reviewer receives
    your whole conversation.
 4. **Name in the assignment** its checkout, build and scratch directories,
-   the revision, what to compare it with and the questions to answer.
+   the revision, what to compare it with, such as `{{base}}`, and the
+   questions to answer.
    Say that the checkout is a pool slot and that it writes only there and
    in its scratch directory. A cold reader needs the document
    alone, without the comparison. A transcript reader needs the exchange
@@ -255,32 +256,6 @@ A missing report does not show that the reviewer has stopped. Check that
 the agent and the commands it started have ended. Then end the take with
 `{{command}} worktree release <take id>`, which gives up everything in
 its checkouts. The scratch directories stay.
-
-### Dispatching managed workers
-
-This route remains for a worker from another harness. Managed workers
-review a committed revision in a separate checkout.
-Commit the work you want examined and check the comparison in the
-preview. Staged and unstaged edits stay outside that checkout.
-A review checkpoint can later be reorganised for contribution. Keep
-the versions needed to recover working documents and review evidence.
-
-On Linux preview the assignments first. Choose a configured worker.
-The example compares the branch with `{{base}}`. For an intermediate
-review, choose the earlier revision that bounds the work you want
-examined. Read `{{command}} operation start --help` for preparation and limits.
-
-    {{command}} operation start --purpose review --worker claude \
-      --role correctness --summary 'Check the reader migration' \
-      --subject HEAD --base {{base}} \
-      --task 'Can a reader still open documents written before the upgrade?'
-
-Adding `--launch` spends quota. The reviewed commit supplies the role,
-including project additions. Compare editions when guidance itself changes.
-An assignment can use an explicit alternative if its role is unavailable.
-A worker can edit a disposable checkout. Collect any supporting material
-before releasing it. Use `operation wait` or `operation show` with the
-returned identifier to examine reports.
 
 %% See `design@methodology@independent-judgement` and `design@methodology@authoring-occasion`. A worker may receive only the assignment and a role.
 ## Reviewing instructions for agents
@@ -333,9 +308,11 @@ and qualifications. If another session designed the change, point to
 the archived exchange, the plan's `material/` or the original session.
 Check which discussion the reader can actually access.
 
-Use `{{command}} journal transcript --help` for native
-exchanges and `{{command}} journal list --help` to locate worker evidence.
-Separate tool activity, worker reports and injected context from the
+Name the session and the range in the assignment. The reader can follow it
+with `{{command}} transcript show SESSION --conversation` and open a tool call
+with `--tools --full` and a range of lines. Add `--subagents` for what the
+session's agents did. Codex encrypts the briefs it sends to agents, so save
+those beside their reports. Separate tool activity, worker reports and injected context from the
 conversation. Identify gaps and uncertain attribution.
 
 For a long discussion split at meaningful points. Let readers follow
@@ -413,7 +390,7 @@ can help at different points in the same investigation.
 | Remaining question | A useful approach |
 | --- | --- |
 | Could we have overlooked a consequence of this design? | Seek an independent reading. A fresh reader can challenge an assumption the author and an earlier reviewer share. |
-| Why did the reviewer consider this a defect? | Ask the original reader to clarify. Their understanding can also help them reassess a subtle repair. For a managed reader, see `{{command}} operation continue --help`. Continuing launches paid work. |
+| Why did the reviewer consider this a defect? | Ask the original reader to clarify. Their understanding can also help them reassess a subtle repair. See [going back to a reviewer](#what-should-happen-after-the-findings). |
 | Did a correction implement an already examined solution? | Verify that directly. Consider another reading if the repair introduces consequential new behaviour. |
 | Do readers disagree on the standard? | Try both readings on a concrete case. Establish what governs before changing the work again. Seek a fresh perspective if the interpretation remains in doubt. |
 | What does an external tool do under these conditions? | [Investigate](handbook:methods/investigate.md) or try an experiment. |

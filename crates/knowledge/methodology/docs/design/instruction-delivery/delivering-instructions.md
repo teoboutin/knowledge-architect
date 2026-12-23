@@ -81,17 +81,24 @@ An agent launched by its harness receives the whole page anyway. Its
 definition has to say which directions belong to the caller. See
 `design@methodology@agent-definitions`.
 
-Share project.md between the root and all published roles. Keep
-main-session directions in introduction.md. Assemble the shared
-knowledge guide, tool entry point, project map and method and reference
-catalogues from the same sources. Resolve handbook links at each
-destination. Leave each role's purpose and reading order first.
+Give an agent AGENTS.md and its role. AGENTS.md brings the purpose of
+the project, the knowledge guide, the map and the lists of methods. The
+role brings the assignment. The published role holds the same text as the
+definitions, so someone without either harness can hand it to a worker.
 
-Repeating context in generated files increases diffs when the map
-changes. It lets owners inspect what workers receive, including local
-additions, without recreating a launch. A separate maintained
-introduction for workers could drift. Reconsider how much to include
-if catalogue growth starts hiding the assignment or truncating briefs.
+Published roles once repeated all the context from AGENTS.md. Our own
+manager started workers without AGENTS.md, so the role was their only
+source. Owners could also read everything a worker received in one file.
+With agents launched by the harness, most would read the same context
+twice, and it made up more than half of the text of the roles. A worker
+started without AGENTS.md now depends on following the direction in the
+role to read it. We accept that because the project map changes often and
+a second copy can only repeat it.
+
+Keep project.md and introduction.md apart as sources even though agents
+now receive both. The first describes the project and the second directs
+a main session. A role asks its reader to leave such directions to the
+caller, which is easier when they sit together under a heading of their own.
 
 ## Put the whole role in the context of a native agent `subject:agent-definitions`
 
@@ -126,8 +133,8 @@ like any other.
 
 The same AGENTS.md tells a main session to arrange work and dispatch
 agents. The opening says that those directions belong to the caller.
-The published roles still include the project context. Managed workers
-start without AGENTS.md and depend on it.
+The published role leaves it out too and differs only in its links, which
+start from its own file.
 
 Set no limits on tools or permissions. The owner has seen agents without
 the access they needed investigate poorly and report nothing amiss, and
