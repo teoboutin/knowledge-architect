@@ -674,7 +674,8 @@ do this as you finish planning. When iterating together, do it before
 the session ends or you retire the working document.
 
 Find the session with `cargo klarch transcript list --containing 'words the owner
-typed'`. For example, save the
+typed'`. It prints the 20 most recent
+unless you add `--limit all`. For example, save the
 part that starts with the owner's first question about calibration.
 
     cargo klarch transcript show SESSION --conversation --full --redact \

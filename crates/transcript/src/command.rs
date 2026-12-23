@@ -18,7 +18,7 @@ use crate::reader::{Entry, Label, Session, ToolEvent};
 mod history;
 mod review;
 use crate::redact::Redaction;
-use history::History;
+use history::{History, Keep};
 pub use review::{review_evidence, ReviewEvidence, ReviewSource};
 
 /// The roles a kept line can carry, which `SearchOptions::roles` takes.
@@ -40,7 +40,7 @@ pub const ROLES: [&str; 12] = [
 /// A verb of `transcript`.
 #[derive(Clone, Debug)]
 pub enum TranscriptVerb {
-    /// Every session of the project, one row each, oldest first.
+    /// The sessions of the project, one row each, the most recently active first.
     List(ListOptions),
     /// One session's kept lines, in file order, each with its line number and its label.
     Show(ShowOptions),
@@ -62,6 +62,11 @@ pub struct ListOptions {
     /// Keep a session whose last line is on or after this date, `YYYY-MM-DD`, in UTC; a value that
     /// is no day of the calendar is refused, per [`check_since`].
     pub since: Option<String>,
+    /// Keep a session whose last line is before this date, as `since` reads one.
+    pub before: Option<String>,
+    /// Print at most this many of the sessions kept, and say how many there are; every one where
+    /// `None`.
+    pub limit: Option<usize>,
     /// Read the sessions of every project, not only this one's.
     pub all_projects: bool,
     /// One JSON object per line, the header first, a form that is internal, per
@@ -274,7 +279,15 @@ fn check_date(date: &Option<String>) -> Result<(), String> {
 
 fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
     check_date(&args.since)?;
-    let mut corpus = History::read(root, args.all_projects, true, false)?;
+    if let Some(date) = &args.before {
+        check_since(date).map_err(|e| format!("--before: {e}"))?;
+    }
+    let mut corpus = History::read(
+        root,
+        args.all_projects,
+        true,
+        &Keep::Entries(&|e| e.label.owner_typed()),
+    )?;
     corpus.note_branch_gaps(&args.branch);
     let mut sessions: Vec<&Session> = corpus
         .sessions
@@ -288,8 +301,27 @@ fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
             })
         })
         .collect();
-    sessions.sort_by(|a, b| a.first_timestamp.cmp(&b.first_timestamp));
+    if let Some(date) = &args.before {
+        sessions.retain(|s| s.last_timestamp.get(..10).unwrap_or("") < date.as_str());
+    }
+    sessions.sort_by(|a, b| b.last_timestamp.cmp(&a.last_timestamp));
+    let found = sessions.len();
+    if let Some(limit) = args.limit {
+        sessions.truncate(limit);
+    }
     survey_header(&corpus.inventory, &sessions, args.json);
+    let shown = sessions.len();
+    if args.json {
+        outln!(
+            "{}",
+            json!({ "header": "sessions", "shown": shown, "found": found })
+        );
+    } else if shown < found {
+        outln!(
+            "# the {shown} most recent of {found} sessions; --limit N or --limit all shows more, \
+             --before DATE older ones, and --containing TEXT finds one by the owner's words"
+        );
+    }
     for s in &sessions {
         let owner = s.entries.iter().filter(|e| e.label.owner_typed()).count();
         let first = s
@@ -368,7 +400,12 @@ fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result
     // Resolution reads the files the handle may name, and a refusal of it prints their header; the
     // header of a session shown counts only the session's own file, and its subagent files under
     // `--subagents`, beside the files left out of the project.
-    let index = History::read(root, args.all_projects, args.subagents, true)?;
+    let index = History::read(
+        root,
+        args.all_projects,
+        args.subagents,
+        &Keep::Sessions(&[&args.session]),
+    )?;
     let chosen = match resolve(&index.sessions, &args.session) {
         Ok(s) => s,
         Err(message) => {
@@ -521,7 +558,24 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
     }
     check_date(&args.since)?;
     let pattern = parse_pattern(&args.pattern)?;
-    let mut corpus = History::read(root, args.all_projects, args.subagents, false)?;
+    let asked = |e: &Entry| {
+        let kind = match (&e.label, &args.tool) {
+            // A tool result carries the name of the call it answers, per `crate::reader`'s
+            // labelling, so one test keeps both.
+            (Label::Tool(name, _), Some(tool)) => name == tool,
+            // `--role tool` names exactly these lines, so it keeps them, rather than keep nothing
+            // and read as an answer about the project.
+            (Label::Tool(..), None) => args.tools || args.roles.iter().any(|r| r == "tool"),
+            (_, tool) => tool.is_none(),
+        };
+        kind && (args.roles.is_empty() || args.roles.iter().any(|r| r == e.label.role()))
+    };
+    let mut corpus = History::read(
+        root,
+        args.all_projects,
+        args.subagents,
+        &Keep::Entries(&|e| asked(e) && pattern.is_match(&e.text)),
+    )?;
     corpus.note_branch_gaps(&args.branch);
     let sessions: Vec<_> = corpus
         .sessions
@@ -539,32 +593,9 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
         }
         for (tag, entries) in units {
             for e in entries {
-                let is_tool = matches!(e.label, Label::Tool(..));
-                if is_tool {
-                    let kept = match &args.tool {
-                        Some(name) => {
-                            // A tool result carries the name of the call it answers, per
-                            // `crate::reader`'s labelling, so one test keeps both.
-                            matches!(&e.label, Label::Tool(n, _) if n == name)
-                        }
-                        // `--role tool` names exactly these lines, so it keeps them, rather than
-                        // keep nothing and read as an answer about the project.
-                        None => args.tools || args.roles.iter().any(|r| r == "tool"),
-                    };
-                    if !kept {
-                        continue;
-                    }
-                } else if args.tool.is_some() {
-                    continue;
-                }
-                if !args.roles.is_empty() && !args.roles.iter().any(|r| r == e.label.role()) {
-                    continue;
-                }
                 // The pattern reads the line's whole text, so it may span a line break; what prints
                 // is the text's line where the match starts.
-                let Some(found) = pattern.find(&e.text) else {
-                    continue;
-                };
+                let found = pattern.find(&e.text).expect("only matches are kept");
                 let start = e.text[..found.start()].rfind('\n').map_or(0, |i| i + 1);
                 let end = e.text[found.start()..]
                     .find('\n')
@@ -654,7 +685,7 @@ fn survey_header(inventory: &Inventory, sessions: &[&Session], json: bool) {
     header(inventory, &[], json, &mut None);
     let cut: Vec<usize> = sessions
         .iter()
-        .map(|s| s.events().map(|e| e.cuts.len()).sum())
+        .map(|s| s.all_cuts().count())
         .filter(|n| *n > 0)
         .collect();
     if !cut.is_empty() {
@@ -673,10 +704,7 @@ fn survey_header(inventory: &Inventory, sessions: &[&Session], json: bool) {
 /// `design@transcript@unknown-redaction-key-skipped-and-named` and
 /// `design@methodology@unrecognised-entries-reach-upstream`.
 fn header(inventory: &Inventory, sessions: &[&Session], json: bool, r: &mut Option<Redaction>) {
-    let cuts = sessions
-        .iter()
-        .flat_map(|s| s.events())
-        .flat_map(|e| &e.cuts);
+    let cuts = sessions.iter().flat_map(|s| s.all_cuts());
     let mut lines = inventory.header_lines(cuts);
     if let Some(redaction) = r {
         let at = lines.len() - usize::from(inventory.has_gap());

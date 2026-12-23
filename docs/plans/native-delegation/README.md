@@ -928,12 +928,13 @@ for Q1474 and Q1475 had been given to nobody, so a fifth reader took it.
 | [Transcript](material/review/step5-transcript.md) | The exemption for observations (Q1464) had been lost. Two outdated passages here. |
 | [General](material/review/step5-general.md) | Tool lines left out are counted. Managed workers put the whole report in their reply. |
 | [Instructions](material/review/step5-instructions.md), with [the review rule](material/review/step5-instructions-review-rule.md) | Sessions can be found at the top of the list. Stale permission and routes. |
-| [Foundations](material/review/step5-foundations.md) | Integration asks for a reader even without a question. Whether every plan must be reviewed is Q1478, open. |
+| [Foundations](material/review/step5-foundations.md) | Integration asks for a reader even without a question. Reviewing a plan is left to the agent and strongly recommended before substantial changes (Q1478). |
 | [Correctness](material/review/step5-correctness.md) | An aborted Codex turn stays visible. Tests now cover each kind of line the view drops. |
 
-Listing sessions took 12.9 GB of memory here. See
-`issue@transcript@memory-during-transcript-discovery`. No one has read the
-repairs again.
+Listing sessions took 12.9 GB of memory here and had once stopped the
+owner's session. It now takes 1.1 GB, and shows the 20 most recent at the
+owner's suggestion. See `design@transcript@one-file-in-memory`. No one has
+read the repairs again.
 
 ## What the review of the work changed
 

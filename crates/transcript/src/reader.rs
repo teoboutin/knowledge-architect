@@ -132,6 +132,21 @@ pub(crate) struct Entry {
     pub(crate) tool_use_id: Option<String>,
 }
 
+/// Keep the entries `keep` accepts, without the native values that only a live reading uses, and
+/// move the cuts of all of them to `cuts`.
+pub(crate) fn thin(
+    entries: &mut Vec<Entry>,
+    cuts: &mut Vec<crate::inventory::Cut>,
+    keep: &dyn Fn(&Entry) -> bool,
+) {
+    entries.retain_mut(|e| {
+        cuts.append(&mut e.cuts);
+        e.evidence.values(None, None);
+        keep(e)
+    });
+    entries.shrink_to_fit();
+}
+
 #[path = "reader/codex.rs"]
 pub(crate) mod codex;
 
@@ -150,6 +165,8 @@ pub(crate) struct Session {
     pub(crate) first_timestamp: String,
     pub(crate) last_timestamp: String,
     pub(crate) compactions: usize,
+    /// The cuts of the entries let go, in the order of the lines.
+    pub(crate) cuts: Vec<crate::inventory::Cut>,
 }
 
 pub(crate) struct Child {
@@ -165,5 +182,10 @@ impl Session {
         self.entries
             .iter()
             .chain(self.subagents.iter().flat_map(|a| &a.entries))
+    }
+
+    /// Every text the harness cut in the session, whether or not its entry was kept.
+    pub(crate) fn all_cuts(&self) -> impl Iterator<Item = &crate::inventory::Cut> {
+        self.cuts.iter().chain(self.events().flat_map(|e| &e.cuts))
     }
 }

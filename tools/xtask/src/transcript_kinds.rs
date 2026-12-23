@@ -30,7 +30,7 @@ pub fn run(json: bool, codex: bool) -> ExitCode {
     }
     let corpus = match transcript_dir()
         .and_then(|dir| Ok((project_files(&dir, None)?, dir)))
-        .and_then(|(found, dir)| Corpus::read(&dir, &found.files, true))
+        .and_then(|(found, dir)| Corpus::read_each(&dir, &found.files, true, |_| {}))
     {
         Ok(corpus) => corpus,
         Err(why) => {

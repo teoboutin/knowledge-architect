@@ -32,6 +32,8 @@ pub(crate) struct Session {
     pub(crate) first_timestamp: String,
     pub(crate) last_timestamp: String,
     pub(crate) compactions: usize,
+    /// The cuts of the entries let go, in the order of the lines.
+    pub(crate) cuts: Vec<Cut>,
 }
 
 /// Every session of a set of top-level files, with the inventory of what was read.
@@ -93,17 +95,55 @@ fn fork_boundaries(file: &File, runs: &[(String, Vec<usize>)]) -> Vec<usize> {
 }
 
 impl Corpus {
-    /// Read `paths`, top-level files under `dir`, and their subagent files when `subagents`.
+    /// Read the files and keep everything.
+    #[cfg(test)]
     pub(crate) fn read(dir: &Path, paths: &[PathBuf], subagents: bool) -> Result<Corpus, String> {
-        let files = paths
-            .iter()
-            .map(|p| File::read(p))
-            .collect::<Result<Vec<_>, _>>()?;
-        let mut corpus = Corpus::of_files(dir, files);
-        if subagents {
-            corpus.attach_subagents()?;
+        Self::read_each(dir, paths, subagents, |_| {})
+    }
+
+    /// Read `paths`, top-level files under `dir`, and their subagent files when `subagents`. Read
+    /// them one at a time, and hand `finish` the corpus after each, whose last file is
+    /// then complete. It can let go of what the caller will not use, since the lines of all the
+    /// files together can exceed the memory of the machine, per
+    /// `design@transcript@one-file-in-memory`.
+    pub(crate) fn read_each(
+        dir: &Path,
+        paths: &[PathBuf],
+        subagents: bool,
+        mut finish: impl FnMut(&mut Corpus),
+    ) -> Result<Corpus, String> {
+        let mut corpus = Corpus::of_files(dir, Vec::new());
+        for path in paths {
+            let index = corpus.add(File::read(path)?);
+            if subagents {
+                corpus.attach_subagents(index)?;
+            }
+            finish(&mut corpus);
         }
         Ok(corpus)
+    }
+
+    /// The sessions of the last file read.
+    pub(crate) fn last_sessions(&mut self) -> &mut [Session] {
+        let last = self.files.len().saturating_sub(1);
+        let start = self.sessions.partition_point(|s| s.file < last);
+        &mut self.sessions[start..]
+    }
+
+    /// Let go of the lines of the last file read. Its sessions keep their entries, and
+    /// [`Corpus::focus`] refuses them.
+    pub(crate) fn release_last_lines(&mut self) {
+        if let Some(file) = self.files.last_mut() {
+            file.lines = Vec::new();
+        }
+        for agent in self
+            .last_sessions()
+            .iter_mut()
+            .flat_map(|s| &mut s.subagents)
+        {
+            agent.file.lines = Vec::new();
+        }
+        self.unattached.clear();
     }
 
     /// Recompute the file-local inventory from the same bytes used to
@@ -115,9 +155,12 @@ impl Corpus {
             .ok_or("unknown session index")?
             .file;
         let captured = self.files.swap_remove(file);
+        if captured.lines.is_empty() {
+            return Err("the lines of this session were let go before it was chosen".into());
+        }
         let mut corpus = Self::of_files(&self.dir, vec![captured]);
         if children {
-            corpus.attach_subagents()?;
+            corpus.attach_subagents(0)?;
         }
         Ok(corpus)
     }
@@ -135,13 +178,19 @@ impl Corpus {
             handles: HashSet::new(),
         };
         for file in files {
-            let name = corpus.name(&file.path);
-            corpus.inventory.survey(&file, &name, false);
-            let index = corpus.files.len();
-            corpus.files.push(file);
-            corpus.cut(index);
+            corpus.add(file);
         }
         corpus
+    }
+
+    /// Survey a top-level file and cut it into sessions. Returns its index.
+    fn add(&mut self, file: File) -> usize {
+        let name = self.name(&file.path);
+        self.inventory.survey(&file, &name, false);
+        let index = self.files.len();
+        self.files.push(file);
+        self.cut(index);
+        index
     }
 
     /// A path relative to the transcript directory, as the header names a location.
@@ -246,6 +295,7 @@ impl Corpus {
                 first_timestamp,
                 last_timestamp,
                 compactions,
+                cuts: Vec::new(),
             });
         }
         for i in boundaries {
@@ -255,7 +305,7 @@ impl Corpus {
         }
     }
 
-    /// Attach each subagent file under `<file stem>/subagents/` of each top-level file read.
+    /// Attach each subagent file under `<file stem>/subagents/` of the top-level file at `index`.
     ///
     /// A subagent file goes to a session of its parent file whose `sessionId` its lines carry:
     /// where that id holds one session, to it; where several, to the one holding the `tool_use`
@@ -263,148 +313,145 @@ impl Corpus {
     /// files; otherwise to the last such session, or to the file's last session where no session
     /// carries its `sessionId`; and where its file holds no session, to `unattached`, per
     /// `design@transcript@subagent-file-attached-to-its-dispatcher`.
-    fn attach_subagents(&mut self) -> Result<(), String> {
-        for index in 0..self.files.len() {
-            let path = self.files[index].path.clone();
-            let Some(stem) = path.file_stem() else {
-                continue;
+    fn attach_subagents(&mut self, index: usize) -> Result<(), String> {
+        let path = self.files[index].path.clone();
+        let Some(stem) = path.file_stem() else {
+            return Ok(());
+        };
+        let base = path.with_file_name(stem).join("subagents");
+        let mut paths = Vec::new();
+        collect_agent_files(&base, &mut paths)?;
+        paths.sort();
+        let mut agents = Vec::new();
+        for agent_path in paths {
+            let file = File::read(&agent_path)?;
+            let name = self.name(&agent_path);
+            self.inventory.survey(&file, &name, true);
+            let meta = std::fs::read(agent_path.with_extension("meta.json"))
+                .ok()
+                .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+            let meta_str = |key: &str| {
+                meta.as_ref()
+                    .and_then(|m| str_field(m, key))
+                    .map(str::to_string)
             };
-            let base = path.with_file_name(stem).join("subagents");
-            let mut paths = Vec::new();
-            collect_agent_files(&base, &mut paths)?;
-            paths.sort();
-            let mut agents = Vec::new();
-            for agent_path in paths {
-                let file = File::read(&agent_path)?;
-                let name = self.name(&agent_path);
-                self.inventory.survey(&file, &name, true);
-                let meta = std::fs::read(agent_path.with_extension("meta.json"))
-                    .ok()
-                    .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
-                let meta_str = |key: &str| {
-                    meta.as_ref()
-                        .and_then(|m| str_field(m, key))
-                        .map(str::to_string)
-                };
-                let agent_id = agent_path
-                    .file_stem()
-                    .and_then(|s| s.to_str())
-                    .unwrap_or("")
-                    .trim_start_matches("agent-")
-                    .to_string();
-                let chain = file.chain();
-                let session_id = chain
-                    .first()
-                    .and_then(|&i| file.json(i))
-                    .and_then(|v| str_field(v, "sessionId"))
-                    .unwrap_or("")
-                    .to_string();
-                let mut ctx = Labelling {
-                    file: &file,
-                    name: &name,
-                    in_subagent: true,
-                    inventory: &mut self.inventory,
-                    shell_inputs: HashSet::new(),
-                    commands: HashSet::new(),
-                };
-                let mut entries = ctx.label(&chain);
-                if let Some(entry) = fork_context(&file, &self.files[index]) {
-                    // A fork's file opens with a copy of the parent's call that dispatched it and
-                    // of that call's result, which the parent's file shows: shown again here, they
-                    // would read as a call the fork made.
-                    if let Some(id) = meta_str("toolUseId") {
-                        entries.retain(|e| {
-                            !(matches!(e.label, Label::Tool(..))
-                                && e.tool_use_id.as_deref() == Some(id.as_str()))
-                        });
-                    }
-                    entries.insert(0, entry);
+            let agent_id = agent_path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("")
+                .trim_start_matches("agent-")
+                .to_string();
+            let chain = file.chain();
+            let session_id = chain
+                .first()
+                .and_then(|&i| file.json(i))
+                .and_then(|v| str_field(v, "sessionId"))
+                .unwrap_or("")
+                .to_string();
+            let mut ctx = Labelling {
+                file: &file,
+                name: &name,
+                in_subagent: true,
+                inventory: &mut self.inventory,
+                shell_inputs: HashSet::new(),
+                commands: HashSet::new(),
+            };
+            let mut entries = ctx.label(&chain);
+            if let Some(entry) = fork_context(&file, &self.files[index]) {
+                // A fork's file opens with a copy of the parent's call that dispatched it and
+                // of that call's result, which the parent's file shows: shown again here, they
+                // would read as a call the fork made.
+                if let Some(id) = meta_str("toolUseId") {
+                    entries.retain(|e| {
+                        !(matches!(e.label, Label::Tool(..))
+                            && e.tool_use_id.as_deref() == Some(id.as_str()))
+                    });
                 }
-                agents.push((
-                    session_id,
-                    Subagent {
-                        agent_id,
-                        agent_type: meta_str("agentType").unwrap_or_default(),
-                        description: meta_str("description").unwrap_or_default(),
-                        tool_use_id: meta_str("toolUseId"),
-                        entries,
-                        file,
-                    },
-                ));
+                entries.insert(0, entry);
             }
-            // Which session holds each tool call, the top-level file's and every subagent's.
-            let mut call_owner: HashMap<String, usize> = HashMap::new();
-            for (s, session) in self.sessions.iter().enumerate() {
-                if session.file != index {
-                    continue;
-                }
-                for entry in &session.entries {
-                    if let (Label::Tool(_, ToolEvent::Call), Some(id)) =
-                        (&entry.label, &entry.tool_use_id)
-                    {
-                        call_owner.insert(id.clone(), s);
-                    }
+            agents.push((
+                session_id,
+                Subagent {
+                    agent_id,
+                    agent_type: meta_str("agentType").unwrap_or_default(),
+                    description: meta_str("description").unwrap_or_default(),
+                    tool_use_id: meta_str("toolUseId"),
+                    entries,
+                    file,
+                },
+            ));
+        }
+        // Which session holds each tool call, the top-level file's and every subagent's.
+        let mut call_owner: HashMap<String, usize> = HashMap::new();
+        for (s, session) in self.sessions.iter().enumerate() {
+            if session.file != index {
+                continue;
+            }
+            for entry in &session.entries {
+                if let (Label::Tool(_, ToolEvent::Call), Some(id)) =
+                    (&entry.label, &entry.tool_use_id)
+                {
+                    call_owner.insert(id.clone(), s);
                 }
             }
-            let mut placed: Vec<(usize, Subagent)> = Vec::new();
-            let mut pending = agents;
-            // A nested agent is dispatched from another subagent's file, so placing it may wait
-            // on that agent's placement; each pass places at least one, or the rest go last.
-            loop {
-                let mut progress = false;
-                let mut rest = Vec::new();
-                for (session_id, agent) in pending {
-                    let candidates: Vec<usize> = (0..self.sessions.len())
-                        .filter(|&s| {
-                            self.sessions[s].file == index
-                                && self.sessions[s].session_id == session_id
-                        })
-                        .collect();
-                    let target = match candidates.as_slice() {
-                        [] => None,
-                        [one] => Some(*one),
-                        _ => agent
-                            .tool_use_id
-                            .as_ref()
-                            .and_then(|id| call_owner.get(id).copied()),
-                    };
-                    match target {
-                        Some(s) => {
-                            for entry in &agent.entries {
-                                if let (Label::Tool(_, ToolEvent::Call), Some(id)) =
-                                    (&entry.label, &entry.tool_use_id)
-                                {
-                                    call_owner.insert(id.clone(), s);
-                                }
-                            }
-                            placed.push((s, agent));
-                            progress = true;
-                        }
-                        None => rest.push((session_id, agent)),
-                    }
-                }
-                pending = rest;
-                if pending.is_empty() || !progress {
-                    break;
-                }
-            }
+        }
+        let mut placed: Vec<(usize, Subagent)> = Vec::new();
+        let mut pending = agents;
+        // A nested agent is dispatched from another subagent's file, so placing it may wait
+        // on that agent's placement; each pass places at least one, or the rest go last.
+        loop {
+            let mut progress = false;
+            let mut rest = Vec::new();
             for (session_id, agent) in pending {
-                let last = (0..self.sessions.len()).rev().find(|&s| {
-                    self.sessions[s].file == index && self.sessions[s].session_id == session_id
-                });
-                let last = last.or_else(|| {
-                    (0..self.sessions.len())
-                        .rev()
-                        .find(|&s| self.sessions[s].file == index)
-                });
-                match last {
-                    Some(s) => placed.push((s, agent)),
-                    None => self.unattached.push(agent),
+                let candidates: Vec<usize> = (0..self.sessions.len())
+                    .filter(|&s| {
+                        self.sessions[s].file == index && self.sessions[s].session_id == session_id
+                    })
+                    .collect();
+                let target = match candidates.as_slice() {
+                    [] => None,
+                    [one] => Some(*one),
+                    _ => agent
+                        .tool_use_id
+                        .as_ref()
+                        .and_then(|id| call_owner.get(id).copied()),
+                };
+                match target {
+                    Some(s) => {
+                        for entry in &agent.entries {
+                            if let (Label::Tool(_, ToolEvent::Call), Some(id)) =
+                                (&entry.label, &entry.tool_use_id)
+                            {
+                                call_owner.insert(id.clone(), s);
+                            }
+                        }
+                        placed.push((s, agent));
+                        progress = true;
+                    }
+                    None => rest.push((session_id, agent)),
                 }
             }
-            for (s, agent) in placed {
-                self.sessions[s].subagents.push(agent);
+            pending = rest;
+            if pending.is_empty() || !progress {
+                break;
             }
+        }
+        for (session_id, agent) in pending {
+            let last = (0..self.sessions.len()).rev().find(|&s| {
+                self.sessions[s].file == index && self.sessions[s].session_id == session_id
+            });
+            let last = last.or_else(|| {
+                (0..self.sessions.len())
+                    .rev()
+                    .find(|&s| self.sessions[s].file == index)
+            });
+            match last {
+                Some(s) => placed.push((s, agent)),
+                None => self.unattached.push(agent),
+            }
+        }
+        for (s, agent) in placed {
+            self.sessions[s].subagents.push(agent);
         }
         Ok(())
     }

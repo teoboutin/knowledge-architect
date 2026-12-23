@@ -112,9 +112,9 @@ normally rewrites its files.
 
 ## The lists a session reads from a project's transcripts, for the workflow's procedures and for a survey of past sessions, are verbs of `transcript`, computed from the transcripts `subject:transcript-query-verbs`
 
-Three verbs are built. `list` prints one row per session of the project, oldest first, with its handle, its first and last
+Three verbs are built. `list` prints one row per session of the project, the most recently active first, with its handle, its first and last
 time, its git branches, its count of lines the owner typed, of compactions and of subagents, and its
-first message from the owner; `--branch`, `--containing` and `--since` filter, `--branch` as
+first message from the owner; `--branch`, `--containing`, `--since` and `--before` filter, `--branch` as
 `design@transcript@branch-sessions-by-git-branch-or-worktree` says. `show` prints one
 session's kept lines in file order, each with its line number and its label, from `--from` a text
 the owner typed or from `--from-line` a line number it prints, which excludes `--from`, to `--to` a
@@ -147,6 +147,15 @@ alone, so it is `cargo x transcript-kinds`, per `design@xtask@a-local-task-is-th
 and not a verb.
 
 - `relies-on` `design@xtask@a-local-task-is-the-maintenance-tool-s`
+
+### How many sessions should a list show?
+
+Someone usually looks for a recent session. This project had 521 when the
+owner asked for a limit and the most recent first. `list` prints 20 and says
+how many the filters kept, so nobody takes a shortened list for a whole
+one. `--limit all` serves a review that needs every session of a branch. The
+order follows the last line, since a session opened days ago can be the one
+in use.
 
 ## Select branch candidates from recorded branches and feature paths `subject:branch-sessions-by-git-branch-or-worktree`
 
@@ -464,6 +473,33 @@ temporary task directory, where the file may be gone when the reviewer reads; to
 the path, the reviewer reads the file where it exists.
 
 - `relies-on` `design@transcript@transcript-format-tolerated-and-reported`
+
+## Hold the lines of one history file at a time `subject:one-file-in-memory`
+
+One project had 4 GB of Claude Code transcripts. Parsed, all of them took
+12.9 GB, and listing the sessions once ended the owner's own session when
+the machine ran out of memory. The lines of all the files grow without
+limit, and a list or a search uses little of them.
+
+Read each file, take from it what the verb will use and let the rest go
+before opening the next. `list` keeps what the owner typed and `search` the
+entries that match. Every entry's cuts stay, because the header counts
+them. The same two commands then peaked at 1.1 GB and 0.3 GB, most of it
+for one file of 261 MB, and printed the same lines as before.
+
+### What does `show` have to keep?
+
+It displays the bytes that resolved the handle, per
+`design@transcript@session-snapshot`. Whether a handle is ambiguous is
+known only once every file is read. Keep the lines of each file with a
+session the name could still mean, and of no other. A test on the name may
+keep too much and never too little. Choosing a session whose lines are gone
+is an error.
+
+Children of a Codex session are found by their parent, which can be read
+later, so `--subagents` keeps the entries of every child.
+
+- `relies-on` `design@transcript@session-snapshot`
 
 ## A project's transcripts are the files whose first line ran in the project's root or under it `subject:transcript-directory-resolution`
 

@@ -206,8 +206,8 @@ identify memory pressure as a reason to keep permanent
 reviewer slots. See `design@worktree-pool@slot-persistence` for the
 distinction between cache reuse, running processes and storage.
 During recovery we moved inactive scratch off tmpfs and limited
-subsequent workers separately. A concurrent process failure is under
-`issue@transcript@memory-during-transcript-discovery`. Neither the
+subsequent workers separately. Listing transcripts held too much memory at
+the time. See `design@transcript@one-file-in-memory`. Neither the
 move nor the kernel's choice of victim establishes a single cause.
 
 ## Plans and registers

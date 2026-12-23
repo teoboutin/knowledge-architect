@@ -1,7 +1,8 @@
 //! Nonprinting review excerpts from an explicitly identified session.
 //! Raw harness records never cross this boundary.
 use super::{
-    event_json, project_roots, Entry, History, Inventory, Label, Redaction, Session, ToolEvent,
+    event_json, history::Keep, project_roots, Entry, History, Inventory, Label, Redaction, Session,
+    ToolEvent,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
@@ -56,7 +57,9 @@ pub fn review_evidence(
     }
     let capture = || {
         let mut redact = Redaction::from_env(&project_roots(root)?)?;
-        let index = History::read(root, false, false, true).map_err(|e| redact.text(&e))?;
+        let names: Vec<&str> = sources.iter().map(|s| s.handle.as_str()).collect();
+        let index = History::read(root, false, false, &Keep::Sessions(&names))
+            .map_err(|e| redact.text(&e))?;
         Ok::<_, String>((index, redact))
     };
     let (mut index, mut redact) = match capture() {
