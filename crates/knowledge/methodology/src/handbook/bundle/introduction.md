@@ -87,12 +87,15 @@ Preserve historical work documents through any rewrite.
 %% See `design@methodology@early-scrutiny`.
 ## When to seek another perspective
 
-Consider [independent review](handbook:methods/review.md) while a
-consequential choice can still change. This can help during investigation,
+[Independent review](handbook:methods/review.md) is mandatory before
+integration. Consider it earlier too, while a consequential choice
+can still change. This can help during investigation,
 design, planning, implementation or recording. Choose the timing to suit
 the work. One reading can cover several choices.
 
 ## Essential responsibilities across activities
+
+{{fragment:mandatory}}
 
 %% See `design@methodology@record-searched-before-the-work`.
 - Investigate before judging the scope of a change or deciding how to act.
@@ -113,8 +116,9 @@ the work. One reading can cover several choices.
   would make similar work easier or more reliable next time.
 - Verify the result against its intended use. Choose checks that can
   expose the failures that matter here.
-- Before integrating each contribution, ensure independent review covers
-  the result, including important interactions between parts examined
-  separately.
+- Before integrating a contribution, have someone independent examine
+  each part of the work and how the parts fit together. Once is enough.
+  Reviews of a plan do not count for the work that carries it out.
+  See [which questions to ask](handbook:methods/review.md#which-questions-does-the-work-raise).
 - Report consequential choices, limitations and unresolved concerns
   to the owner.

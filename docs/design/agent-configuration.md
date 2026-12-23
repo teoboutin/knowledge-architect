@@ -38,6 +38,17 @@ and direct calls let a session continue when an MCP client cannot start
 a server or obtain permission. MCP avoids shell pipelines and can convey
 typed arguments. Neither route prevents truncation.
 
+Each harness launches its own agents for reviews and investigations, from
+the definitions of `design@methodology@agent-definitions`. Supporting a
+harness includes a reviewer that starts without the conversation that
+produced the work, with its complete role. Codex needs an explicit
+argument for the first, and a trusted project for the second.
+
+An agent must also be able to write to its scratch directory and its
+checkout. The project provides that environment, and setup teaches what
+it takes. We cannot control a harness's sandbox, and covering every
+configuration in the methods would bury the work they teach.
+
 Keep the ordinary interactive client. Requiring a replacement host would
 couple use of the project's knowledge to another UI, sign-in path and
 remote access story. Use the provider's own local session and credentials.

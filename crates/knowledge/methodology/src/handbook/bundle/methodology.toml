@@ -2,6 +2,7 @@ version = 2
 
 [fragments]
 findings = "findings.md"
+mandatory = "mandatory.md"
 presentation = "presentation.md"
 condition = "condition.md"
 

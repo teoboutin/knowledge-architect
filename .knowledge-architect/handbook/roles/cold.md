@@ -234,7 +234,7 @@ corruption. A nearby comment can lead the next editor to that explanation.
 
 | What the handbook gives you | How to use it |
 | --- | --- |
-| Essential responsibility | Fulfil it whenever its conditions apply. Look for an essential responsibilities section and explicit requirements in the instructions you receive. |
+| Essential responsibility | Mandatory. Fulfil it whenever its conditions apply. Only the owner can waive it, for the case at hand. Look for an essential responsibilities section and explicit requirements in the instructions you receive. |
 | Guidance | Choose techniques that suit the work. A reviewer might try to reproduce a suspected defect. |
 | Capability | Choose a tool when it helps. If you use it, follow its operating conditions. |
 

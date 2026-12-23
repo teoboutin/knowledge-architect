@@ -12,12 +12,18 @@ when the choice itself needs reconsideration.
 
 ## Essential responsibilities
 
+These are mandatory whenever they apply. Only the owner can waive one,
+for the case at hand.
+
 - Verify the contribution before integration. Run the applicable checks
   before requesting any further review of the integration candidate.
-- Confirm that verification and review cover the result being integrated.
-  If a repair or a change to the base affects an earlier conclusion,
-  repeat the relevant checks and seek reassessment where needed.
-  Earlier independent scrutiny counts wherever its conclusions still hold.
+- Confirm that verification covers the result being integrated. If a repair
+  or a change to the base affects an earlier conclusion, repeat the
+  relevant checks.
+- Confirm that someone independent answered each
+  [question the work raises](../methods/review.md#which-questions-does-the-work-raise).
+  Work added since the review raises its own. Whether a repair or a rebase
+  deserves another reading is a matter of judgement.
 - Establish what the owner has authorised you to integrate and publish.
   A standing delegation may already answer either question.
 - Confirm the outcome before retiring working material. Preserve unrelated
@@ -96,7 +102,7 @@ Main accepts
 git fetch origin main
 git merge-base --is-ancestor origin/main HEAD    # still true, or go back to the rebase instructions in the repository guide; a line the
                                                  # branch adds or removes that the rebase changed,
-                                                 # as `range-diff` shows, is reviewed as a repair is,
+                                                 # as `range-diff` shows, is checked as a repair is,
                                                  # under review guidance
 gh pr view <branch> --json headRefOid             # equal to `git rev-parse HEAD`
 gh pr view <branch> --json statusCheckRollup -q '.statusCheckRollup[] | select(.workflowName == "ci" and .name == "check") | .conclusion'

@@ -13,6 +13,9 @@ search, [Review](handbook:methods/review.md) for independent scrutiny and
 
 ## Essential responsibilities
 
+%% See `design@methodology@configured-workflow`.
+{{fragment:mandatory}}
+
 - **Identify the occasion.** Tell the intended reader how to recognise
   when the instruction applies, early enough to act on it.
 - **Make the obligation clear.** Say what the reader must achieve,

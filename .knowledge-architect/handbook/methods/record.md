@@ -2,6 +2,9 @@
 
 ## Essential responsibilities
 
+These are mandatory whenever they apply. Only the owner can waive one,
+for the case at hand.
+
 - **Preserve what future contributors will need.** As you work, look
   for problems, constraints and reasoning someone could miss or have
   to establish again. Keep the explanation where a reader facing that

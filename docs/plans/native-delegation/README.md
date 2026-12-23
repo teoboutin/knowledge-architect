@@ -16,8 +16,9 @@ The direction is settled. Five independent readers examined the plan at
 They found it unready to implement, and this version answers them. See
 [what the reviews changed](#what-the-reviews-changed). Three of them then
 examined this version. The owner has answered every question. The project
-now generates its definitions (step 2). No one independent has examined
-that work and no agent has run from them. Teaching the native route is next.
+now generates its definitions (step 2) and its methods teach the native
+route beside the managed one (step 3). No one independent has examined
+that work and no agent has run from the definitions. Both come next.
 
 | Subject | Status |
 | --- | --- |
@@ -714,7 +715,7 @@ including the goals.
    test today. Resolve links from the root, then add rendering for each
    harness and publish the definitions beside the present roles. Write
    the changelog entry on old agents.
-3. **Teach.** Write the native route into the review and investigation
+3. **Teach.** Written, awaiting review. Write the native route into the review and investigation
    methods. Cover fresh starts, slots and their release, reports, going
    back to a reviewer, working while agents run, and the questions a
    review has to answer. Tell a Codex session to repair a refused launch

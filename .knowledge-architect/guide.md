@@ -248,8 +248,8 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   earlier state passes every check it passed then, so only this comparison finds it.
 
 3. **The branch is rebased on main before review and merge**, so the tree the review reads is the
-   tree that lands: rebased only at the merge, every line the rebase changes is read again, as a
-   repair, per the merge predicate in Contribute. GitHub's ruleset refuses to merge a pull request whose
+   tree that lands. Rebased only at the merge, every line the rebase changes has to be checked
+   again, and may deserve another reading, as a repair does under Review. GitHub's ruleset refuses to merge a pull request whose
    branch is behind main, per `design@knowledge-architect@main-is-guarded-by-a-ruleset`; the local
    check below finds it earlier.
 

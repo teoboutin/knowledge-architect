@@ -6,6 +6,9 @@ results. An assigned investigator reports to the caller, who decides how to use 
 
 ## Essential responsibilities
 
+These are mandatory whenever they apply. Only the owner can waive one,
+for the case at hand.
+
 - **Establish what the evidence supports.** Check consequential premises.
   Distinguish what you observed, what someone reported and what you infer.
 - **Test the answer against its use.** Pursue plausible ways it could
@@ -526,17 +529,32 @@ examine the same instrument export.
   export would break. What input exposes the problem? What choices
   remain open?
 
-Give the investigator a place to leave a detailed report. Collect it
-before temporary files disappear.
-
 For parallel searches, try complementary questions. One investigator
 could trace current callers while another looks for upgrade hazards.
 Decide whether sharing early findings would
 help discovery or undermine an independent reading.
 
+### Launch an investigator
+
+In Claude Code and Codex, launch the agent `knowledge-architect-investigator`.
+It has its role in context. Give each investigator a scratch directory of
+its own and name it in the assignment, along with the checkout to read.
+Take a slot with `cargo klarch worktree take` when it needs a fixed revision
+or a place to build. The slot comes with a scratch directory.
+
+In Codex an agent receives your whole conversation unless you pass
+`fork_turns: "none"`. An investigation can use what you know. For an
+independent reading, start fresh and check whether the assignment gives
+your own answer away.
+
+It replies with a summary and leaves the full report in its scratch
+directory. Collect the report before you release a slot. See
+[Review](../methods/review.md#collect-the-report-before-releasing-the-checkout)
+for what to check first.
+
 ### Which resources should a managed search receive?
 
-On Linux, consult `cargo klarch operation start --help`. For example,
+This route remains for a worker from another harness. On Linux, consult `cargo klarch operation start --help`. For example,
 to preview a search through this session, choose an available
 worker and adapt this assignment.
 

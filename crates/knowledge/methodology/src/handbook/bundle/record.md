@@ -2,6 +2,9 @@
 
 ## Essential responsibilities
 
+%% See `design@methodology@configured-workflow`.
+{{fragment:mandatory}}
+
 %% See `design@methodology@recognise-valuable-knowledge`.
 - **Preserve what future contributors will need.** As you work, look
   for problems, constraints and reasoning someone could miss or have
