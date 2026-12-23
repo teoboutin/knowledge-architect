@@ -696,10 +696,11 @@ Find the session with `{{command}} transcript list --containing 'words the owner
 typed'`. For example, save the
 part that starts with the owner's first question about calibration.
 
-    {{command}} transcript show SESSION --conversation --redact \
+    {{command}} transcript show SESSION --conversation --full --redact \
       --from 'words the owner typed' > discussion.md
 
 `--conversation` leaves out what the harness and other agents inserted.
+`--full` keeps long messages of uncertain author whole.
 It leaves out tool calls too. If the owner approved a plan in a dialog or
 refused a call and said why, find that line with `--tools` and add it.
 `--to` or `--to-line` ends the selection. Add a title and a few lines at

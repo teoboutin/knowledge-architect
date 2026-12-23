@@ -216,6 +216,8 @@ nothing in the output would say so.
 A line the reader cannot place may be the owner's, so `unlabelled`,
 `unattributed` and `injected unknown` stay. So does the mark of a
 compaction, because the agent may have lost part of the exchange there.
+Codex records that a turn was aborted without saying by whom. That stays
+too, or the agent's last words would read as something it went on to do.
 In a subagent's file the assignment stays, since it opens that
 conversation.
 

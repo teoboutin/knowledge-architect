@@ -102,7 +102,11 @@ impl Label {
     /// place stays, since the owner may have written it.
     pub(crate) fn in_conversation(&self) -> bool {
         match self {
-            Label::Injected(kind) => matches!(kind.as_str(), "unknown" | "compact-boundary"),
+            Label::Injected(kind) => matches!(
+                kind.as_str(),
+                // Codex records that a turn stopped without saying who stopped it.
+                "unknown" | "compact-boundary" | "turn-aborted"
+            ),
             _ => true,
         }
     }

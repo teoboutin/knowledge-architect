@@ -238,6 +238,29 @@ fn transcript_show_conversation_leaves_out_what_was_inserted_and_counts_it() {
         serde_json::from_str(stdout.lines().last().expect("a line")).expect("JSON");
     assert_eq!(last["left_out"]["injected peer"], 3, "{stdout}");
 
+    // The count follows what was asked for: tools shown, or a range of lines.
+    let own = &["show", "eeeeeeee", "--conversation"][..];
+    for (tag, more, counts) in [
+        (
+            "tools",
+            &["--tools"][..],
+            "injected meta 1, injected peer 2, injected skill 1, injected task-notification 1",
+        ),
+        (
+            "range",
+            &["--from-line", "6", "--to-line", "7"][..],
+            "injected meta 1, injected peer 1",
+        ),
+    ] {
+        let (stdout, _, _) = transcript(
+            "labels",
+            &format!("conversation-{tag}"),
+            &[own, more].concat(),
+        );
+        let line = format!("# left out by --conversation: {counts}");
+        assert!(stdout.lines().any(|l| l == line), "{tag}: {stdout}");
+    }
+
     // Without the option nothing is left out unsaid.
     let (stdout, _, _) = transcript("labels", "conversation-off", &args[..3]);
     assert!(!stdout.contains("# left out"), "{stdout}");

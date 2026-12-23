@@ -957,6 +957,46 @@ mod tests {
         }
     }
 
+    /// The claim: the conversation view leaves out exactly the inserted kinds named here. Written
+    /// apart from `Label::in_conversation`, so a kind moved there by mistake fails.
+    #[test]
+    fn the_conversation_leaves_out_these_kinds_alone() {
+        let inserted = |kind: &str| Label::Injected(kind.to_string());
+        for kept in [
+            Label::Owner,
+            Label::OwnerAnswer,
+            Label::OwnerQueued,
+            Label::OwnerCommand,
+            Label::OwnerInterrupt,
+            Label::OwnerShell,
+            Label::Agent,
+            Label::Dispatch,
+            Label::Tool(String::new(), ToolEvent::Call),
+            Label::Unattributed,
+            Label::Unlabelled,
+            inserted("unknown"),
+            inserted("compact-boundary"),
+            inserted("turn-aborted"),
+        ] {
+            assert!(kept.in_conversation(), "{}", kept.display());
+        }
+        for left_out in [
+            "peer",
+            "task-notification",
+            "coordinator",
+            "skill",
+            "meta",
+            "compact-summary",
+            "model-refusal",
+            "shell-output",
+            "command-output",
+            "fork-context",
+            "child-activity",
+        ] {
+            assert!(!inserted(left_out).in_conversation(), "{left_out}");
+        }
+    }
+
     /// The claim: [`ROLES`] holds exactly the roles [`Label::role`] gives, so `--role` refuses no
     /// role a line carries and takes none that no line carries. The `match` names every variant,
     /// so a label added to the reader fails to compile here until the `match` names it, beside the

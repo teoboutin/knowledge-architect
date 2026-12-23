@@ -102,6 +102,27 @@ fn mixed_history() {
     assert!(listed.contains("same words"));
 }
 
+/// The conversation view keeps where a turn was aborted, since the owner may
+/// have stopped it. Text from another agent goes and is counted.
+#[test]
+fn conversation_keeps_an_aborted_turn() {
+    let (project, home) = mixed("codex-conversation");
+    let path = home.join("sessions/2026/12/17/rollout-parent.jsonl");
+    let mut text = std::fs::read_to_string(&path).unwrap();
+    text.push_str(r#"{"ordinal":10,"type":"event_msg","payload":{"type":"turn_aborted","reason":"interrupted"}}"#);
+    std::fs::write(&path, text + "\n").unwrap();
+    let out = query(&project, &home, &["show", CODEX, "--conversation"], 0);
+    assert!(
+        out.contains("same words") && out.contains("declined"),
+        "{out}"
+    );
+    assert!(out.contains("[L11 injected turn-aborted"), "{out}");
+    assert!(
+        out.contains("left out by --conversation: injected peer 1, tool 2"),
+        "{out}"
+    );
+}
+
 /// Preserve physical lines and distinct repeated owner messages. A
 /// copied parent action cannot become a child's. Mutation probe removes
 /// the child boundary and another treats peer text as owner input.
