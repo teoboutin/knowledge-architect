@@ -236,18 +236,26 @@ It needs no further permission for this.
    alone, without the comparison. A transcript reader needs the exchange
    and the range to examine.
 
+Copy the paths from what `worktree take` printed. Mistakes slip into paths
+retyped for each reader. Ask about the state of the project instead of
+asserting it. “Does anything else call this function?” leaves the reader free
+to find what “nothing else calls this function” would hide. Mention evidence
+that lies outside the checkout, such as the log of an earlier run.
+
 Note the take, the agents and their questions in the plan or where you
 will look after a context compaction. `{{command}} worktree list` shows
 which slots are still held. You can work on and answer the owner while
-reviewers run. Codex runs few agents at once by default. Launch the rest
-as the first ones finish.
+reviewers run. Launch readers together unless one needs another's report.
+Either harness refuses a launch above its limit and keeps no queue. Codex
+allows three at once by default. Launch the rest as the first ones finish,
+and check at the end that nobody was dropped.
 
 ### What if the role cannot be launched, or is out of date?
 
 | What you see | Likely cause | What to do |
 | --- | --- | --- |
 | Codex reports an unknown agent type | The project is untrusted, or `[agents] harness` leaves Codex out | Ask the owner to trust the project, or add `codex` and run `{{command}} generate`. |
-| Claude Code offers no such agent | The session started before the definitions existed or in another directory, or `[agents] harness` leaves Claude out | Ask for a session started in a checkout that has them, or add `claude` and run `{{command}} generate` first. |
+| Claude Code offers no such agent | The directory where the session started has no definitions, or `[agents] harness` leaves Claude out | Add `claude` if it is missing and run `{{command}} generate` there. The running session should notice them. Otherwise ask for a session started in a checkout that has them. |
 | Your branch changes the role | The harness uses the edition of the directory where the session started, with no warning | Ask for a session started in the feature worktree. |
 
 Until then, a general agent can read its role. Name the definition in its
@@ -264,10 +272,31 @@ scratch directory. Read the report before judging a finding that matters.
 Save it where the [work is documented](#judge-findings). Without a plan,
 keep the summary with the pull request or the discussion you archive.
 
-A missing report does not show that the reviewer has stopped. Check that
-the agent and the commands it started have ended. Then end the take with
-`{{command}} worktree release <take id>`, which gives up everything in
-its checkouts. The scratch directories stay.
+%% See `grounding@harnesses@commands-outliving-an-agent` and
+%% `grounding@knowledge-architect@termination-evidence`.
+Neither a report nor its absence shows that the work has stopped. A command
+can outlive the agent that started it. On Linux, list what still runs in the
+slot from a directory outside it.
+
+    find /proc -maxdepth 2 -name cwd \( -lname '<checkout>' -o -lname '<checkout>/*' \) 2>/dev/null
+
+This misses a command that uses the slot from elsewhere. Once nothing needs
+the slot, end the take with `{{command}} worktree release <take id>`, which
+gives up everything in its checkouts. The scratch directories stay.
+
+%% See `grounding@harnesses@failed-directory-changes`.
+Before you commit again, look at `git status --short` in your own worktree
+and in the principal checkout. An agent can write there by accident,
+whatever its instructions said. Ask it about anything you did not write
+before removing it.
+
+%% See `grounding@harnesses@headless-resumption`.
+### What if an agent stops without a report?
+
+Look in its scratch directory first. Then continue the same agent and ask
+for the report. It still knows what it has read, and starting again would
+repeat that work. For a long assignment, ask for sections to be saved as
+they are ready.
 
 %% See `design@methodology@independent-judgement` and `design@methodology@authoring-occasion`. A worker may receive only the assignment and a role.
 ## Reviewing instructions for agents
@@ -322,7 +351,8 @@ Check which discussion the reader can actually access.
 
 Name the session and the range in the assignment. The reader can follow it
 with `{{command}} transcript show SESSION --conversation` and open a tool call
-with `--tools --full` and a range of lines. Add `--subagents` for what the
+with `--tools --full` and a range of lines. Name the last line to read as
+well, since your session keeps growing. Add `--subagents` for what the
 session's agents did. Codex encrypts the briefs it sends to agents, so save
 those beside their reports. Separate tool activity, worker reports and injected context from the
 conversation. Identify gaps and uncertain attribution.
@@ -392,7 +422,10 @@ and reconsider the design or the standard being applied.
 To go back to a reviewer, continue the same agent, with `SendMessage` in
 Claude Code or `followup_task` in Codex. It keeps what it learnt. Take a
 new slot at the new revision and name its checkout and scratch directory.
-The first report then stays where it is.
+The first report then stays where it is. Say that the earlier checkout is no
+longer its own. Slots are reused, so the old path can now hold someone else's
+work. Ask for what is new or has changed, and which earlier finding it
+replaces.
 
 ## What would resolve the remaining uncertainty?
 

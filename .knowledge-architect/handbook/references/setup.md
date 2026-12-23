@@ -139,10 +139,13 @@ For example, for a harness starting Bash, try passing the environment
 variable `SHELLOPTS=pipefail` to the new shell. In a Claude Code project
 using .claude/settings.json, the corresponding setting is
 `{"env": {"SHELLOPTS": "pipefail"}}`. Merge it with existing settings.
+Setting it in front of a single command does not work. Bash refuses the
+assignment and runs the command without it.
 Try the example from an agent the harness launches too.
 
 A filter such as `head` can exit early, causing the producer to receive
-a broken pipe. With pipefail this can look like a failed check.
+a broken pipe. With pipefail this can look like a failed check. So can a
+`grep` that finds nothing.
 
 A tool may still refuse a pipe, and a filter can hide diagnostics.
 To inspect a long report, redirect output to a regular file, check
@@ -219,6 +222,11 @@ Verify each harness actually delivers AGENTS.md at startup.
   could write to neither directory in our trial. One started in the
   principal checkout could write to both. The project decides how to
   allow this.
+- **Agents share the memory of the session.** On a Linux desktop with systemd,
+  one process that exhausts it can end the terminal and the main session with
+  it. If agents build in parallel, consider running heavy builds in a scope
+  with a limit, for example
+  `systemd-run --user --scope --expand-environment=no -p MemoryMax=8G -- <command>`.
 
 Once agents can write there, try it. Launch an investigator on a small question from a feature
 worktree. Check that it has its role and the project map, and that its

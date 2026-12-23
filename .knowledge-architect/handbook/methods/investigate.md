@@ -548,8 +548,9 @@ and a scratch directory of its own. Take a slot with
 `cargo klarch worktree take` when it needs a fixed revision or has to build
 or edit something, and say that the checkout is a pool slot. The slot
 comes with a scratch directory. Without one, create a directory for each
-investigator where the project keeps temporary files. The investigator
-then only reads the checkout.
+investigator where the project keeps temporary files. Two agents sharing one
+would replace each other's `report.md`. The investigator then only reads the
+checkout.
 
 In Codex an agent receives your whole conversation unless you pass
 `fork_turns: "none"`. An investigation can use what you know. For an
@@ -559,7 +560,8 @@ your own answer away.
 It replies with a summary and leaves the full report in its scratch
 directory. Collect the report before you release a slot. See
 [Review](../methods/review.md#collect-the-report-before-releasing-the-checkout)
-for what to check first.
+for what to check first, and for what to do with an agent that stops without
+a report.
 
 ### Keep useful reports with the work
 
