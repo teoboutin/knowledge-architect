@@ -24,7 +24,7 @@ serde = { version = "1", features = ["derive"] }
 # `main_worktree_path`, per `design@knowledge-architect@checker-asks-git-through-the-crate`; pinned
 # exactly, as every crate of the workspace carries one version, per
 # `design@knowledge-architect@version-lockstep`.
-knowledge-architect-git = { path = "../git", version = "=0.12.0" }
+knowledge-architect-git = { path = "../version-control/git", version = "=0.12.0" }
 
 [dev-dependencies]
 # The guards its tests hold, per `design@knowledge-architect@scratch-removed-by-a-guard`.

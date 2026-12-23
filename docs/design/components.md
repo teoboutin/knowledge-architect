@@ -91,7 +91,7 @@ in create because it needs a separate judgement of ownership.
 
 ## Git is wrapped by a crate of its own rather than by a module of the checker `subject:git-crate`
 
-`knowledge-architect-git`, in crates/git, wraps git for the checker's tools, the pool of worktrees
+`knowledge-architect-git`, in crates/version-control/git, wraps git for the checker's tools, the pool of worktrees
 and the history commands among them: `check`, `model`, `query`, `transcript`, `create`, `worktree-pool` and `history` depend on it by
 path and by exact version, per
 `design@knowledge-architect@version-lockstep`, and ask git through it alone, per
@@ -301,7 +301,7 @@ can read the same instructions without starting a harness.
 
 ## One crate manages a clone's shared worktrees for `cli` through `git` `subject:pool-component`
 
-`knowledge-architect-worktree-pool`, in crates/worktree-pool, manages the worktrees
+`knowledge-architect-worktree-pool`, in crates/version-control/worktree-pool, manages the worktrees
 a clone shares across sessions. It places new working files under the principal
 checkout and keeps slot state and take records in Git's common directory. It chooses
 and leases detached slots, resets them, assigns scratch directories and build job
@@ -350,7 +350,7 @@ of tasks, not one purpose. The pool's logic in `check`,
 
 ## The pool's crate is `worktree-pool` and its command `klarch worktree` `subject:worktree-pool-and-klarch-worktree-names`
 
-The Component, its directory crates/worktree-pool and its package `knowledge-architect-worktree-pool` are named
+The Component, its directory crates/version-control/worktree-pool and its package `knowledge-architect-worktree-pool` are named
 `worktree-pool`, and the command `cli` declares for it is `klarch worktree`, whose verbs the heads of
 `register@worktree-pool@design` decide. Both names meet every criterion of components guidance, as their
 rival does: `worktrees` for the crate and `klarch worktrees` for the command.
@@ -361,7 +361,7 @@ the pool apart from the worktree operations that stay in `git` above a crate and
 
 ## The history commands are a crate of their own, on `git`, which `cli` depends on `subject:history-crate`
 
-`knowledge-architect-history`, in crates/history, holds the commands that rewrite a branch's history and answer queries
+`knowledge-architect-history`, in crates/version-control/history, holds the commands that rewrite a branch's history and answer queries
 over it, `klarch history <subcommand>`: the range and its base, the plan and `--apply`, the verification after a rewrite,
 the backup ref and the compare-and-swap move of the branch that every rewrite shares, and each command, behind one typed
 function per command. It depends on `git`, by path and by exact version, and on no other crate of the workspace, per

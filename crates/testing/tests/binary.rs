@@ -77,14 +77,14 @@ fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() 
     let dirs = [
         "crates/cli",
         "crates/knowledge/check",
-        "crates/git",
+        "crates/version-control/git",
         "crates/cargo-reader",
         "crates/knowledge/model",
         "crates/create",
         "crates/knowledge/query",
         "crates/transcript",
-        "crates/worktree-pool",
-        "crates/history",
+        "crates/version-control/worktree-pool",
+        "crates/version-control/history",
         "crates/mutate",
         "crates/knowledge/methodology",
     ];
@@ -1044,7 +1044,7 @@ fn a_tree_holding_the_git_crate_at_another_path_than_the_binarys_is_refused() {
         "foreign-git",
         "minimal",
         &[(
-            "crates/git/Cargo.toml",
+            "crates/version-control/git/Cargo.toml",
             "[package]\nname = \"knowledge-architect-git\"\n",
         )],
     );
@@ -1093,8 +1093,8 @@ fn a_tree_holding_a_command_s_crate_at_another_path_than_the_binarys_is_refused(
 fn a_tree_holding_a_linked_library_at_another_path_than_the_binarys_is_refused() {
     for (directory, name) in [
         ("cargo-reader", "cargo-reader"),
-        ("worktree-pool", "worktree-pool"),
-        ("history", "history"),
+        ("version-control/worktree-pool", "worktree-pool"),
+        ("version-control/history", "history"),
         ("mutate", "mutate"),
         ("knowledge/methodology", "methodology"),
     ] {

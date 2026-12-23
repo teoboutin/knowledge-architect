@@ -18,5 +18,5 @@ The checker and the crates of its commands depend on it; a project names the pac
 ## Documentation
 
 - The library API: [docs.rs](https://docs.rs/knowledge-architect-git).
-- The [repository README of this crate](https://github.com/teoboutin/knowledge-architect/blob/main/crates/git/README.md).
+- The [repository README of this crate](https://github.com/teoboutin/knowledge-architect/blob/main/crates/version-control/git/README.md).
 - The project: [the repository](https://github.com/teoboutin/knowledge-architect).

@@ -1,7 +1,7 @@
 # Adding a published crate
 
 Trace a sibling with the same role first. `git grep -n -e knowledge-architect-history
--e crates/history` is a starting point for a library the binary links. Also search by
+-e crates/version-control/history` is a starting point for a library the binary links. Also search by
 the sibling's purpose. Several inventories describe a crate without naming its package.
 
 1. Run `cargo klarch new-component crates/<name> --description "<purpose>"`.
