@@ -52,8 +52,9 @@ The owner has since settled three questions the reviews raised.
 Questions from Q1448 on come from the Claude Code session of 22
 December 2026 that opened this plan, c751a0e2 in `klarch transcript list`.
 Lower numbers belong to the conversation behind
-`plan@plans@engineering-knowledge`. Claude Code deletes transcripts after
-30 days by default. Save this exchange to history before the branch merges.
+`plan@plans@engineering-knowledge`. The exchange up to Q1479 is archived in
+Git history. Find it with `git log --diff-filter=A -- .knowledge-architect/history/`
+under 2026-12-23-native-delegation.
 
 ## Why the reasons for our own manager no longer hold
 
