@@ -106,8 +106,12 @@ fn inventory(
     }
     let mut homes = Vec::new();
     for (anchor, register, home) in anchors.instances() {
-        if let Some(subjects) = entities.subjects(&anchor.name, &register.name) {
-            for site in &subjects.missing_design_headings {
+        let design = register.name == "design";
+        if let Some(subjects) = entities
+            .subjects(&anchor.name, &register.name)
+            .filter(|_| design)
+        {
+            for site in &subjects.missing_headings {
                 report.design.insert((site.file.clone(), site.line));
             }
         }
@@ -325,8 +329,9 @@ mod tests {
 
     /// The claim: the inventory lists each design subject without an internal heading at its
     /// heading, and it is no gap, since the window tolerates that omission alone. The same
-    /// omission in a grounding subject, and any other mistake in a design area, are gaps.
-    /// Mutation checked: `missing_design_headings` left unread, which lists no subject.
+    /// omission in a grounding subject is neither listed nor a gap. Any other mistake in a design
+    /// area is a gap.
+    /// Mutation checked: `missing_headings` left unread, which lists no subject.
     #[test]
     fn the_inventory_lists_design_subjects_without_an_internal_heading() {
         let manifest = Manifest::parse(
@@ -366,11 +371,9 @@ mod tests {
         let bare = (PathBuf::from("docs/design/topics.md"), 3);
         assert_eq!(report.design, BTreeSet::from([bare]));
         assert!(!gap(&report, "docs/design/"), "{:?}", report.gaps);
-        assert!(
-            gap(&report, "docs/grounding/runs.md:3"),
-            "{:?}",
-            report.gaps
-        );
+        // `check` reports this one with the window open, so the inventory of what the window
+        // tolerates leaves it out. It hides nothing, so it is no gap either.
+        assert!(!gap(&report, "docs/grounding/"), "{:?}", report.gaps);
 
         let report = inventory("# Topics\n\n### Old `##old-topic`\n\nWhy.\n");
         assert!(gap(&report, "docs/design/topics.md:3"), "{:?}", report.gaps);

@@ -1355,14 +1355,11 @@ mod planted {
                 std::fs::write(&path, text.replace(heading, "")).expect("a heading removed");
             });
             assert_eq!(manifest.legacy_records(), open);
-            let model = Model::build(&manifest, &[]).expect("a model");
-            let anchors = km::table::Anchors::of(&manifest, model.listing());
-            km::table::Entities::build(&model, &anchors)
-                .definition_findings()
+            super::findings(&manifest)
                 .iter()
                 .filter_map(|f| match f {
-                    km::ModelFinding::Entities(Found {
-                        kind: km::EntityFinding::SubjectStructure { .. },
+                    Finding::Registers(Found {
+                        kind: RegistersFinding::NoInternalHeading { .. },
                         source,
                         ..
                     }) => Some(source.clone()),

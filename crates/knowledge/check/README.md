@@ -122,7 +122,8 @@ names it from the anchor above it, as `path@<parent-anchor>@<dir>/`, per
 in angle brackets, as `path@*@<path>`, per `design@model@a-reference-is-live-in-every-prose`: a span
 with an empty id is malformed.
 `registers` judges the shape of what each anchor carries: a file
-register's optional introduction, reserved paths, groups and entry shapes, and a directory home's links. A check the tree
+register's optional introduction, reserved paths, groups and entry shapes, a directory home's links, and the
+internal headings of subjects. A check the tree
 gives no input to is printed as not run rather than counted. There is no way to select a subset:
 the checks cross the phases, and a run over a passing tree costs under a second. The argument is
 `design@check@no-check-selected`.

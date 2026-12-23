@@ -368,7 +368,7 @@ fn a_premise_belongs_to_the_declaration_that_holds_it() {
         .subjects("dirhome", "design")
         .expect("the design home");
     assert!(inspection.register.is_ok(), "{:#?}", inspection.register);
-    assert!(inspection.missing_design_headings.is_empty());
+    assert!(inspection.missing_headings.is_empty());
     let premises: Vec<(&str, &str, u32, Option<&str>)> = inspection
         .dependencies
         .items

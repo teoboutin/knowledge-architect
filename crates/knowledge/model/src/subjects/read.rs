@@ -206,8 +206,8 @@ impl Explanations {
     /// The caller supplies only files owned by that anchor. A present directory
     /// requires a map even when it contains only supporting material.
     ///
-    /// The migration window defers only the internal heading requirement
-    /// for design. See `design@model@establish-subject-structure`.
+    /// A subject with no internal heading is no structural problem here. See
+    /// `design@model@establish-subject-structure`.
     pub fn read<'a>(
         manifest: &crate::Manifest,
         directory: &Path,
@@ -281,16 +281,6 @@ impl Explanations {
                 .read(&mut validation, root, required),
             ),
         };
-        let missing = validation.missing_headings;
-        let design = matches!(register, Self::Design(_));
-        if !design || !anchors.registers().legacy_records() {
-            validation
-                .problems
-                .extend(missing.iter().cloned().map(|site| StructureProblem {
-                    site,
-                    reason: "give this subject an internal heading".into(),
-                }));
-        }
         for problem in &validation.dependencies.problems {
             let reason = match &problem.reason {
                 RelianceReason::Elsewhere => "declare reliance only inside a design or grounding subject",
@@ -312,7 +302,7 @@ impl Explanations {
                 Err(validation.problems)
             },
             definitions: validation.definitions,
-            missing_design_headings: if design { missing } else { Vec::new() },
+            missing_headings: validation.missing_headings,
         }
     }
 }

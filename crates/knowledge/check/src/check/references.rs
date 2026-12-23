@@ -97,28 +97,49 @@ pub(crate) struct Counts {
     pub links: usize,
 }
 
-pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &Inputs) -> (Vec<Finding>, Counts) {
-    let anchors = Anchors::of(manifest, inputs.present);
+pub(crate) fn check(
+    model: &Model,
+    manifest: &Manifest,
+    inputs: &Inputs,
+    anchors: &Anchors,
+    entities: &Entities,
+) -> (Vec<Finding>, Counts) {
     let free = manifest.citation_free();
-    let (mut out, counts) = check_under(model, inputs, &anchors, free);
-    out.extend(super::citation_free::installed(model, free, &anchors));
+    let (mut out, counts) = check_entities(model, entities, inputs, anchors, free);
+    out.extend(super::citation_free::installed(model, free, anchors));
     (out, counts)
 }
 
-/// The same, over a stated anchor list.
+/// The same, over a stated anchor list, for a test.
 ///
 /// What `check` derives from the manifest, a test states directly: every component carries
 /// every register, so the anchor-lacks-register arm is reachable only through an anchor with a
 /// declared register subset, the shape a location takes.
+#[cfg(test)]
 pub(crate) fn check_under(
     model: &Model,
     inputs: &Inputs,
     anchors: &Anchors,
     free: &CitationFree,
 ) -> (Vec<Finding>, Counts) {
-    let entities = Entities::build(model, anchors);
-    let (mut out, counts) = judge(model.documents(), &entities, anchors, inputs, free);
-    out.extend(orphans(model, &entities, anchors));
+    check_entities(
+        model,
+        &Entities::build(model, anchors),
+        inputs,
+        anchors,
+        free,
+    )
+}
+
+fn check_entities(
+    model: &Model,
+    entities: &Entities,
+    inputs: &Inputs,
+    anchors: &Anchors,
+    free: &CitationFree,
+) -> (Vec<Finding>, Counts) {
+    let (mut out, counts) = judge(model.documents(), entities, anchors, inputs, free);
+    out.extend(orphans(model, entities, anchors));
     (out, counts)
 }
 

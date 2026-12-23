@@ -82,7 +82,7 @@ fn applicability_stays_with_its_grounding_subject_in_map_order() {
 
 #[test]
 fn missing_maps_do_not_hide_duplicate_subjects_or_missing_landmarks() {
-    let problems = read(
+    let inspection = inspect(
         "methods",
         &[
             (
@@ -91,8 +91,10 @@ fn missing_maps_do_not_hide_duplicate_subjects_or_missing_landmarks() {
             ),
             ("b/c.md", "# C\n## Beta `subject:common-name`"),
         ],
-    )
-    .unwrap_err();
+        false,
+    );
+    assert_eq!(inspection.missing_headings.len(), 1);
+    let problems = inspection.register.unwrap_err();
     assert_eq!(
         problems
             .iter()
@@ -103,9 +105,6 @@ fn missing_maps_do_not_hide_duplicate_subjects_or_missing_landmarks() {
     assert!(problems
         .iter()
         .any(|p| p.site.file.ends_with("c.md") && p.reason.contains("a.md:2")));
-    assert!(problems
-        .iter()
-        .any(|p| p.reason.contains("internal heading")));
 }
 
 #[test]
@@ -176,7 +175,7 @@ fn absence_differs_from_existing_files_without_a_map() {
 }
 
 #[test]
-fn the_window_defers_only_design_landmarks_and_preserves_their_locations() {
+fn a_missing_heading_is_located_and_leaves_the_subject_whole_in_every_register() {
     let leaf = "# Access\n## Read `subject:read-access`\nShort account.\n## Write `subject:write-access`\n### Conditions";
     for kind in ["design", "grounding", "methods"] {
         let map = format!("# Map\n- `{kind}-area@solver@access`");
@@ -187,34 +186,23 @@ fn the_window_defers_only_design_landmarks_and_preserves_their_locations() {
                 file: "docs/home/access.md".into(),
                 line: 2,
             };
-            if kind == "design" {
-                assert_eq!(
-                    inspection.missing_design_headings,
-                    std::slice::from_ref(&site)
-                );
-            } else {
-                assert!(inspection.missing_design_headings.is_empty());
-            }
-            if legacy && kind == "design" {
-                let Explanations::Design(reg) = inspection.register.unwrap() else {
-                    panic!()
-                };
+            assert_eq!(inspection.missing_headings, [site]);
+            // Whatever the setting, the subject reads whole and has no landmark.
+            let register = inspection.register.expect("a usable hierarchy");
+            if let Explanations::Design(reg) = register {
                 let AreaContents::Subjects(items) = reg.areas()[0].contents() else {
                     panic!()
                 };
                 assert_eq!(items[0].id, "read-access");
+                assert!(items[0].body.contains("Short account."));
                 assert!(items[0].headings.is_empty());
                 assert_eq!(items[1].headings.len(), 1);
-            } else {
-                let problems = inspection.register.unwrap_err();
-                assert_eq!(problems.len(), 1);
-                assert_eq!(problems[0].site, site);
             }
         }
     }
     let missing_map = inspect("design", &[("access.md", leaf)], true);
     assert!(missing_map.register.is_err());
-    assert_eq!(missing_map.missing_design_headings.len(), 1);
+    assert_eq!(missing_map.missing_headings.len(), 1);
 }
 
 #[test]

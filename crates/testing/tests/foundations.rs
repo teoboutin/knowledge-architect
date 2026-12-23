@@ -672,10 +672,8 @@ fn record_compatibility_belongs_to_the_selected_tree() {
         out.contains("docs/rejected.md:3") && out.contains("defines nothing"),
         "{out}"
     );
-    assert!(
-        invalid(&out, "docs/design/choices.md:3", "internal heading"),
-        "{out}"
-    );
+    // The slug is a problem of the model, so the heading of the subject is not judged yet.
+    assert!(!out.contains("internal heading"), "{out}");
 
     project.write(
         choices,
@@ -1446,6 +1444,78 @@ fn a_design_area_reports_each_unreadable_heading() {
     );
 }
 
+/// A project works through a large record and some subjects have no internal heading yet. `check`
+/// fails and says so, and everything else keeps working: a broken citation is found in the same
+/// run, the subject opens, principles are listed and the generated files are written.
+#[test]
+fn a_subject_without_an_internal_heading_hides_nothing_else() {
+    let project = Sandbox::new("bare-subject", "core");
+    project.write(
+        "docs/design/choices.md",
+        "# Choices\n\n## One decision `subject:one-decision`\n\nThe whole reason.\n",
+    );
+    project.stage();
+    run(&project, &["generate"], 0);
+    project.stage();
+    let bare = "docs/design/choices.md:3  this design subject has no internal heading";
+    for args in [&["check"][..], &["check", "--staged"]] {
+        let out = run(&project, args, 1);
+        assert!(
+            out.contains(bare) && out.contains("FAILED: 1 finding above"),
+            "{out}"
+        );
+    }
+    project.write("notes.md", "See `design@core-mock@no-such-decision`.\n");
+    project.stage();
+    let out = run(&project, &["check"], 1);
+    assert!(out.contains(bare) && out.contains("notes.md:1"), "{out}");
+    assert!(out.contains("FAILED: 2 findings above"), "{out}");
+    let out = run(&project, &["show", "design@core-mock@one-decision"], 0);
+    assert!(out.contains("The whole reason."), "{out}");
+    run(&project, &["show", "principles"], 0);
+    run(&project, &["generate"], 0);
+}
+
+/// `legacy-records` quiets the finding for design alone. Grounding and a custom register that chose
+/// the subject shape owe their headings from the start.
+#[test]
+fn the_window_quiets_missing_headings_in_design_alone() {
+    let project = Sandbox::new("bare-registers", "core");
+    let manifest = "knowledge-architect.toml";
+    let text = std::fs::read_to_string(project.path(manifest))
+        .unwrap()
+        .replace(
+        "[walk]",
+        "[registers.methods]\nscope = \"opt-in\"\nshape = \"subject\"\ndir = \"methods\"\ncomponents = [\"core-mock\"]\n\n[walk]",
+    );
+    project.write(
+        "docs/design/choices.md",
+        "# Choices\n\n## One decision `subject:one-decision`\n\nThe reason.\n",
+    );
+    for kind in ["grounding", "methods"] {
+        let home = format!("docs/{kind}");
+        let map = format!("# Map\n\n- `{kind}-area@core-mock@first`\n");
+        project.write(&format!("{home}/README.md"), &map);
+        let area = "# First\n\n## A subject `subject:a-subject`\n\nText.\n";
+        project.write(&format!("{home}/first.md"), area);
+    }
+    let bare = |kind: &str| format!("this {kind} subject has no internal heading");
+    for (open, design) in [(false, true), (true, false)] {
+        let setting = if open {
+            "[project]\nlegacy-records = true\n"
+        } else {
+            "[project]\n"
+        };
+        project.write(manifest, &text.replacen("[project]\n", setting, 1));
+        project.stage();
+        let out = run(&project, &["check"], 1);
+        assert_eq!(out.contains(&bare("design")), design, "{out}");
+        for kind in ["grounding", "methods"] {
+            assert!(out.contains(&bare(kind)), "{out}");
+        }
+    }
+}
+
 /// The claim: `legacy-records` tolerates a subject with no internal heading and nothing else of
 /// the design layout. The inventory lists that subject where the strict checker reports it, and
 /// there is no converter to run.
@@ -1484,7 +1554,9 @@ fn the_window_defers_only_the_internal_heading() {
     project.write(manifest, &strict);
     let out = run(&project, &["check"], 1);
     assert!(
-        invalid(&out, &format!("{choices}:3"), "internal heading"),
+        out.contains(&format!(
+            "{choices}:3  this design subject has no internal heading"
+        )),
         "{out}"
     );
     assert!(out.contains("FAILED: 1 finding above"), "{out}");

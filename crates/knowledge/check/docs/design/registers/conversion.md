@@ -27,7 +27,15 @@ Writing useful internal headings can require recovering the original
 argument, and a project can do that progressively. `migration` lists the
 outstanding subjects from the observation the strict check uses.
 Turning the setting off therefore asks for nothing the inventory
-had failed to show.
+had failed to show. `check` then lists the same subjects as findings and still
+judges everything else.
+
+### Migrating without the setting
+
+A project can leave the setting off once its old `rejected` and `tripwire`
+entries have moved. Missing headings then hide nothing. An old entry of either
+kind still stops `check` before it judges a citation, and `generate` refuses.
+Move those first.
 
 ## Why were rejected alternatives a register of their own? `subject:rejected-register`
 
