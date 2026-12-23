@@ -120,16 +120,18 @@ pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
 mod tests {
     /// The claim: `MUTATE_RECORD` is the name `record_dir` of `path@mutate@src/harness.rs` asks git
     /// for, read in that file's source, `"--git-path", "<name>"`. The file is outside this crate's
-    /// package, so a test of the published crate, which lacks it, judges nothing; in this
-    /// repository it is always there. Mutation checked, in `MUTATE_RECORD`:
+    /// package, so a test of the published crate, which lacks it, judges nothing. This repository
+    /// is told apart by its manifest, so a move of either crate fails here instead of passing with
+    /// nothing read. Mutation checked, in `MUTATE_RECORD`:
     /// `"knowledge-architect-mutate"` made `"knowledge-architect-mutant"`; caught.
     #[test]
     fn the_mutation_record_is_the_name_the_mutation_harness_asks_for() {
-        let harness =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../mutate/src/harness.rs");
-        let Ok(source) = std::fs::read_to_string(&harness) else {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        if !root.join("knowledge-architect.toml").exists() {
             return;
-        };
+        }
+        let harness = root.join("crates/mutate/src/harness.rs");
+        let source = std::fs::read_to_string(&harness).expect("the mutation harness is there");
         let asked = format!("\"--git-path\", \"{}\"", super::MUTATE_RECORD);
         assert!(
             source.contains(&asked),

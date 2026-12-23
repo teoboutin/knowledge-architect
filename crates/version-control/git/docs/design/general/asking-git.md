@@ -8,7 +8,7 @@ operation of the library builds an `Invocation` and reads its answer, so `Invoca
 one place that spawns git and sets its environment, and the environment it sets reaches every
 invocation: the pin of `design@git@per-user-ignore-file-pinned` and the removal of
 `design@git@repository-variables-dropped`. No module but `invocation` names `std::process`, which
-`grep -rnE 'Command::new|process::' crates/git/src/` shows: it matches that module alone. Why git
+`grep -rnE 'Command::new|process::' crates/version-control/git/src/` shows: it matches that module alone. Why git
 is wrapped by a crate of its own is `design@knowledge-architect@git-crate`. That the checker's
 library asks git through this crate alone is the checker's decision,
 `design@knowledge-architect@checker-asks-git-through-the-crate`.

@@ -17,7 +17,7 @@ serde = { version = "1", features = ["derive"] }
 toml = "1.1.4"
 # Every git invocation, per `design@knowledge-architect@checker-asks-git-through-the-crate`; pinned exactly, as
 # every crate of the workspace carries one version, per `design@knowledge-architect@version-lockstep`.
-knowledge-architect-git = { path = "../../git", version = "=0.12.0" }
+knowledge-architect-git = { path = "../../version-control/git", version = "=0.12.0" }
 # The package name a `Cargo.toml` declares, read through the one reader of a `Cargo.toml` and of
 # `cargo metadata`'s output, per `design@knowledge-architect@tools-read-cargo-through-the-crate`;
 # pinned exactly, for the same reason.
