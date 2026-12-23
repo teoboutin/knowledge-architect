@@ -32,7 +32,7 @@ commit does none of these. The rebase's one advantage, a run that resumes after 
 nothing over the triocfd tool the replay replaces: its driver aborts the rebase on every exit path
 but a killed run, and its guarded commands do not resume after a stop, as
 `grounding@git@rebase-interruption` reads its source. Nor is it `git replay`, which appeared in
-git 2.44, per the release notes read in `grounding@git@merge-availability`, and whose usage line
+git 2.44, per the release notes read in `grounding@version-control@merge-availability`, and whose usage line
 opens with "(EXPERIMENTAL!)" in `git replay -h` on git 2.53.0: the replay would rest on an
 interface git does not hold stable, and would need a floor above 2.40. That the loop gives a scripted rebase's trees, or
 stops where it stops, is measured by `cargo test -p knowledge-architect-history --test
@@ -45,7 +45,7 @@ rebase completes with another tree at HEAD, which the history crate's verificati
 
 Every step of the replay that merges runs `git merge-tree --write-tree --merge-base=<parent>
 <new parent> <commit>`, and `--merge-base` is new in git 2.40, per the release notes read in
-`grounding@git@merge-availability`. So `merge_tree` asks git's version first and refuses below
+`grounding@version-control@merge-availability`. So `merge_tree` asks git's version first and refuses below
 `MERGE_TREE_FLOOR`, 2.40.0, with a typed error naming the version found and the floor, before it
 runs anything; `replay` and `fold` ask it once, before the first step, and refuse the same way,
 `ReplayError::GitTooOld`, and each step runs the merge without asking again. The step passes three commits, so 2.40 is enough; the `merge-tree` of git

@@ -33,6 +33,7 @@ components = [
     { path = "crates/gates", description = "Run a project's verification suites through one command" },
     { path = "crates/mutate", description = "Apply targeted mutations and check which tests catch them" },
     { path = "tools/xtask", description = "Run this workspace's maintenance commands through cargo x" },
+    { path = "crates/version-control", description = "Keep what the Git tools need to know together, starting with how Git behaves" },
     { path = "crates/version-control/git", description = "Provide shared Git operations to the tools" },
     { path = "crates/cargo-reader", description = "Read Cargo manifests and workspace metadata" },
     { path = "crates/knowledge/model", description = "Parse project files, represent knowledge and resolve citations" },
