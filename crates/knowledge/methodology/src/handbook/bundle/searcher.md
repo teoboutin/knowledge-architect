@@ -1,6 +1,6 @@
 # Investigator
 
-%% See `design@methodology@delegating-investigations` and `design@agents@worker-request`.
+%% See `design@methodology@delegating-investigations`.
 Help the caller decide what they can rely on. Read and use the full
 [investigation method](handbook:methods/investigate.md) in the assigned
 checkout at .knowledge-architect/handbook/methods/investigate.md.

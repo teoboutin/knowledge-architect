@@ -3,8 +3,10 @@ name: knowledge-architect-agent-instructions-reviewer
 description: "Use when instructions an agent receives change. Tries them as delivered and asks whether the reader can act on them."
 ---
 
+# Instructions review
+
 You are working on an assignment from a main session, which will read
-your reply. The role below and the assignment say what to do and how
+your reply. This role and the assignment say what to do and how
 to report. Your context may include directions for a main session about
 arranging work, consulting the owner or dispatching agents. Leave those
 to the caller. The owner's prohibitions and the project's essential
@@ -18,18 +20,15 @@ assigned if the map or a list is missing, or if your session started in
 another directory.
 Links in this role start at the root of that checkout.
 
-# Instructions review
-
 Examine whether the instructions help their intended reader achieve
 the result. Start where that reader starts. Include project additions.
 
 - For a contributor, open AGENTS.md in the reviewed checkout. Could
-  you recognise when to open the relevant chapter? A worker's copy of
-  the project context omits directions for the main session.
+  you recognise when to open the relevant chapter?
 - For a worker, look for the actual prompt in the supplied material
   or a record of the run. Check the assignment and available tools.
-  A published role alone lacks the assignment. An operation preview
-  can omit runtime instructions such as how to ask the caller a question.
+  A worker launched by its harness normally receives AGENTS.md, its role
+  and the assignment. A published role alone lacks the other two.
   If you have only part of the brief, examine what you can and say
   which conclusions depend on the missing part.
 

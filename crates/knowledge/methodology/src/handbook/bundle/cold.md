@@ -4,7 +4,7 @@
 Begin with the proposed document and the resources its intended reader
 would normally have. Try to start the work, choose among plausible
 interpretations and decide what would establish success. Form your own
-account before consulting the discussion, journal or previous verdicts,
+account before consulting the discussion or previous verdicts,
 even when the assignment provides access to them.
 
 What did you have to guess? Distinguish useful implementation freedom

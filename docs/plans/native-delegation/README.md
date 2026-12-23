@@ -20,7 +20,9 @@ now generates its definitions (step 2) and its methods teach the native
 route beside the managed one (step 3). Five fresh readers examined that
 work. See [what they changed](#what-the-review-of-the-work-changed). No agent
 had run from the definitions then. The [trial](#what-the-trial-showed) has
-since started on Claude Code, and the owner will try Codex. Return to the owner when a choice would change
+since run on Claude Code. The published roles no longer repeat AGENTS.md,
+and the methods no longer mention managed operations or the journal (step 5).
+Next comes a review of that step, then the owner's trial on Codex. Return to the owner when a choice would change
 something agreed here.
 
 The owner has since settled three questions the reviews raised.
@@ -41,7 +43,7 @@ The owner has since settled three questions the reviews raised.
 | [Generated definitions](#generated-definitions) | Agreed for Claude Code and Codex, in directories of their own. Generated, reviewed and tried on Claude Code. |
 | [The reviewers](#the-reviewers) | All kept, names agreed (Q1467). One mandatory round agreed, text revised. |
 | [Short replies and full reports](#short-replies-and-full-reports) | Agreed and written into the roles |
-| [Transcript tools](#transcript-tools) | Capability agreed, interface proposed |
+| [Transcript tools](#transcript-tools) | Conversation view built. Progress messages still missing. |
 | [Record queries through MCP](#record-queries-through-mcp) | Favoured by the owner, separate design |
 
 Questions from Q1448 on come from the Claude Code session of 22
@@ -779,13 +781,19 @@ matter, and follow the subagents. The review of this plan tried it with
 | Need | Today | Proposed |
 | --- | --- | --- |
 | Find the session | `transcript list` | Keep |
-| Read owner and agent messages only | `journal export --conversation` | A filter by speaker on `transcript show` |
+| Read owner and agent messages only | `journal export --conversation` | Done, `transcript show --conversation` |
 | Open a tool call | `transcript show --tools --full` with a line range | Keep. The defect in `issue@cli@transcript-tool-discovery` belongs to the journal's reader. |
 | Remove private details | `transcript show --redact` | Keep |
 | Store a selection in history | `journal export` writes the file and its circumstances | Redirect the output to a file and add a short introduction by hand. Add a command only if that proves awkward. |
 
+- The view filters what was inserted instead of taking speakers by name. See
+  `design@transcript@conversation-view` for the owner's answers that a list
+  of names would lose.
 - `show` leaves out progress messages stored in thinking blocks. The owner
-  may have seen them. Establish that before relying on an extract.
+  may have seen them. Establish that before relying on an extract. See
+  `issue@transcript@show-leaves-out-progress-messages`.
+- A redirected extract in .knowledge-architect/history/ passes the checker
+  as it is. Tried on part of this session's transcript.
 - Compare how both readers report gaps before removing the journal's.
 - Codex stores the briefs sent to subagents encrypted. A reviewer can read
   the replies and not the assignments. `goal@usable-development-methods`
@@ -828,7 +836,7 @@ including the goals.
    `design@methodology@root-introduction` and
    `design@knowledge-architect@supported-clients`.
 4. **Try** both harnesses against the table above.
-5. **Switch.** Slim the published roles. Add the filter by speaker to the
+5. **Switch.** Done, awaiting review. Slim the published roles. Add the filter by speaker to the
    transcript tools. Replace every instruction that names managed
    operations or the journal. The [inventory](material/inventory.md) lists them.
 6. **Rehome** the grounding, declarations and surviving issues. Save local

@@ -39,10 +39,10 @@ struct Catalog {
     role: Vec<Document>,
     #[serde(default)]
     addition: Vec<Addition>,
-    definition: Option<Frame>,
+    frame: Option<Frame>,
 }
 
-/// Text around the role in an agent definition.
+/// Text around a role, on its page and in its agent definitions.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Frame {
@@ -105,7 +105,7 @@ impl<'a> Inputs<'a> {
 struct Opening {
     common: String,
     main: String,
-    definition: Option<Frame>,
+    frame: Option<Frame>,
 }
 
 impl Assembly {
@@ -124,8 +124,8 @@ impl Assembly {
         if project && !catalog.replaceable.is_empty() {
             return Err(format!("{CONFIG}: only the bundle declares [replaceable]"));
         }
-        if project && catalog.definition.is_some() {
-            return Err(format!("{CONFIG}: only the bundle declares [definition]"));
+        if project && catalog.frame.is_some() {
+            return Err(format!("{CONFIG}: only the bundle declares [frame]"));
         }
         if !project && !catalog.replace.is_empty() {
             return Err(format!("{CONFIG}: only the project declares [replace]"));
@@ -163,8 +163,8 @@ impl Assembly {
         let opening = Opening {
             main: read(INTRO, project)?,
             common: read(PROJECT, project)?,
-            definition: catalog
-                .definition
+            frame: catalog
+                .frame
                 .map(|frame| {
                     Ok::<_, String>(Frame {
                         opening: read(&frame.opening, false)?,
@@ -338,7 +338,6 @@ pub fn assemble(
         &shared.main,
         &navigation_guide,
     ]);
-    let worker_context = paragraphs(&[&introduction.common, &guide, &navigation_guide]);
     root.push_str(&format!("\n## Local tools\n\nRead the [handbook index]({ROOT}/README.md) for worker roles. Run `{command} --help` for operations. Check `.knowledge-architect/local.md` in the principal checkout for machine-specific instructions if present. In a linked worktree, find the principal checkout in the first entry of `git worktree list`.\n"));
     let mut edition = Edition::new();
     edition.insert("AGENTS.md".into(), root);
@@ -348,20 +347,19 @@ pub fn assemble(
     );
     let mut definitions = Vec::new();
     for (key, page) in assembly.pages {
-        if let (Some(agent), Some(frame)) = (page.agent, &shared.definition) {
-            let text = paragraphs(&[&frame.opening, page.body.trim_end(), &frame.conditions]);
-            definitions.push((key.clone(), agent, page.description, text));
-        }
         let mut body = page.body;
-        if key.starts_with("roles/") {
-            body.push_str(&format!(
-                "\n\n## Using the project context below\n\n\
-                 Your role and assignment determine which work is yours. Use the map\n\
-                 and catalogues to find evidence and applicable standards.\n\n\
-                 Resolve links from this file in the assigned checkout\n\n\
-                 `{ROOT}/{key}.md`\n\n"
+        if let (Some(agent), Some(frame)) = (page.agent, &shared.frame) {
+            let framed = |links: &str| {
+                let (title, role) = titled(&body);
+                let opening = format!("{}\n{links}", frame.opening.trim_end());
+                paragraphs(&[title, &opening, role, &frame.conditions])
+            };
+            let text = framed("Links in this role start at the root of that checkout.");
+            let published = framed(&format!(
+                "Links in this role are relative to its file in that checkout,\n`{ROOT}/{key}.md`."
             ));
-            body.push_str(worker_context.trim_end());
+            definitions.push((key.clone(), agent, page.description, text));
+            body = published;
         }
         edition.insert(format!("{ROOT}/{key}.md").into(), format!("{body}\n"));
     }
@@ -415,6 +413,14 @@ pub fn assemble(
     }
     edition.extend(defined);
     Ok(edition)
+}
+
+/// Separate the title of a role from the rest, so its page still opens with it.
+fn titled(role: &str) -> (&str, &str) {
+    match role.trim().split_once('\n') {
+        Some((title, rest)) if title.starts_with("# ") => (title, rest.trim_start()),
+        _ => ("", role.trim()),
+    }
 }
 
 fn paragraphs(parts: &[&str]) -> String {

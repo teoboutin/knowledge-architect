@@ -220,9 +220,8 @@ called “interpretation”. Describe when to use it in the
 “Use during design or repair when two readings of the specification
 would change which inputs we accept.”
 
-The generator includes that description in the catalogue in AGENTS.md
-and in every published worker role. Someone encountering the ambiguity
-hours later may have forgotten the catalogue. Where could you reach
+The generator includes that description in the catalogue in AGENTS.md.
+Someone encountering the ambiguity hours later may have forgotten the catalogue. Where could you reach
 them again?
 
 An addition to Design could show how to compare the two readings.
@@ -339,7 +338,7 @@ Using a particular dispatch command remains a choice.
 | --- | --- |
 | Essential responsibility | Obtain independent scrutiny before integration. |
 | Guidance | For a calculation that changes a scientific result, look for a reviewer who can assess the underlying assumptions. |
-| Capability | A managed worker can investigate a committed revision in a separate checkout. |
+| Capability | A reviewer launched by the harness can examine a committed revision in a slot of the worktree pool. |
 
 A project might require a domain specialist for particular calculations.
 In that case, identify those calculations and explain the need for that

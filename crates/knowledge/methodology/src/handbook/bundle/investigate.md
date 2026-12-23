@@ -127,11 +127,12 @@ question into the places where people use that knowledge too.
 | Which behaviours have been examined? | Tests and fixtures | Ask whether the expectation protects an intended outcome or an incidental choice. |
 | How did this situation arise? | Git history, earlier plans and saved discussions | Look for later corrections and check what still holds. |
 
-In the main session try `{{command}} journal search 'term'` and
-inspect the original with `{{command}} journal show ID`. Missing
-results can reflect gaps in capture. On assignment, use the evidence
-routes provided by the caller. A worker's own session may have a
-different journal.
+The conversations behind recent work may still be on this machine.
+Try `{{command}} transcript search 'term'`, then read around a result with
+`{{command}} transcript show SESSION --from-line N`. A harness can delete old
+transcripts, so finding nothing does not show that nobody discussed it.
+Older discussions may be saved in Git history or beside a plan. An
+independent reader leaves these alone unless the assignment includes them.
 
 %% See `design@methodology@component-cut-grounds`.
 When starting in one component, check the design maps of enclosing
@@ -469,7 +470,6 @@ the importer reads it. What else might depend on that column?
 - **Give a second reader a fresh starting point.** Share the question,
   proposed change and relevant operating conditions. Let the reader
   form a view before showing them the first search or its conclusions.
-  For a managed investigation, use the `searcher` role.
 - **As that reader, try another way in.** Who receives the export?
   Browse the project map and record titles, follow a sample file into
   a plotting script or look for the quantity under its scientific
@@ -528,11 +528,13 @@ depends on it and relevant circumstances. Make the proposal available
 if it differs from the assigned revision. Distinguish promising leads
 from limits on what they may examine. A partition gives a reader
 somewhere to start. Say explicitly when every entry needs attention.
+Run `{{command}} check` before using `{{command}} partition` for that. An entry
+with no identifier can be missing from its list.
 
 Check what the investigator can actually use. A survey may require
 web access. A question about the owner's intent may require an
-exchange missing from the checkout. Supply the relevant material,
-choose a worker with suitable access or handle that part yourself.
+exchange missing from the checkout. Supply the relevant material
+or handle that part yourself.
 For an independent reading, consider what seeing another investigator's
 conclusion would give away.
 
@@ -572,38 +574,6 @@ It replies with a summary and leaves the full report in its scratch
 directory. Collect the report before you release a slot. See
 [Review](handbook:methods/review.md#collect-the-report-before-releasing-the-checkout)
 for what to check first.
-
-%% See `design@cli@launching-routes-say-so`.
-### Which resources should a managed search receive?
-
-This route remains for a worker from another harness. On Linux,
-consult `{{command}} operation start --help`. For example,
-to preview a search through this session, choose an available
-worker and adapt this assignment.
-
-    {{command}} operation start --purpose search --worker claude --role searcher \
-      --summary 'Check our export discussion' --journal \
-      --task 'Which examples did the owner give for archived readings? Check later corrections.'
-
-Choose `--journal` at launch if the investigator needs earlier reports
-or exchanges. Follow-ups and replacements keep the same choice. The
-helper defaults to the launching session through initial dispatch.
-Check that the exchange you need is available. Without an identified
-session the default view starts empty.
-
-For earlier work, start with history and saved exchanges. If one file
-matters, check its origin and supply it with `--material PATH`. For an
-independent reading, consider withholding previous conclusions.
-
-Before relying on a partition for coverage, check the record with
-`{{command}} check`. A goal with no identifier can disappear from a
-partition even when the preview looks complete.
-
-Check the preview for resources, subject revision, selected filenames,
-tasks, worker count and size of any partitions.
-A concurrency limit bounds simultaneous work. Each launch spends quota.
-Add `--launch` to dispatch and use the preview's `--expect` value to
-refuse a changed assignment. The journal itself can advance until launch.
 
 %% See `design@methodology@search-record-kept-per-occasion`.
 ### Keep useful reports with the work

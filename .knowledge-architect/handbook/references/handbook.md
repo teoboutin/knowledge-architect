@@ -21,17 +21,17 @@ contributor would bring to the task. Keep both files even when empty.
 
 | Source | Who receives it? | What belongs here? |
 | --- | --- | --- |
-| project.md | Everyone, in AGENTS.md and every published worker role | Purpose, users, operating conditions and pointers to project standards. |
-| introduction.md | The main session, in AGENTS.md | Directions such as how to refresh the principal checkout before starting a task. |
+| project.md | Everyone, first in AGENTS.md | Purpose, users, operating conditions and pointers to project standards. |
+| introduction.md | The main session. Agents see it too and are told to leave its directions to their caller. | Directions such as how to refresh the principal checkout before starting a task. |
 
 A reviewer needs to know which standards a proposed release must
-meet. Telling every reviewer to prepare a release could lead them
-outside their assignment. Put the path to the standards in project.md
+meet. Telling them to prepare a release could lead them outside their
+assignment. A role tells its reader to leave such directions alone, and
+keeping them apart makes that easier to follow. Put the path to the standards in project.md
 and the occasion to start release work in introduction.md.
 
 For shared text use `handbook:` links to handbook pages. Give other
-paths as text relative to the project root. A Markdown link relative
-to AGENTS.md would start in a different directory in a worker role.
+paths as text relative to the project root.
 
 Pick a recent change. Read the generated AGENTS.md as someone
 new to this project. Where would they have to guess? Use the questions below to identify gaps. The map gives
@@ -53,7 +53,7 @@ reader. If the project has a compatibility policy, tell the contributor
 where to find it before changing a format. Keep the list of supported
 versions with the policy so the introduction stays useful as it evolves.
 
-Regenerate and try the change from both AGENTS.md and a worker role. Can the reader now
+Regenerate and try the change starting from AGENTS.md. Can the reader now
 recognise the concern and find the policy before deciding what to do?
 
 ## Help readers find a custom register
@@ -127,7 +127,7 @@ target = "methods/project/measurement"
 source = "calibrate.md"
 ```
 
-The generator lists methods and references in AGENTS.md and all roles.
+The generator lists methods and references in AGENTS.md.
 Describe an occasion someone can recognise before they know the method
 by name. The handbook index also lists roles.
 
@@ -136,9 +136,10 @@ the handbook directory without the file extension as the target of an
 addition. Project documents have a project/ segment under their kind.
 
 Begin a role with what the reader should examine and how to start.
-The generator appends the shared project context, map and catalogues
-after the role and its additions. Check the published role before
-adding background or directing a worker to the main session's instructions.
+The generator adds how to treat an assignment, how to work and how to
+report. The project context, the map and the lists of methods reach an
+agent through AGENTS.md, so a role need not repeat them. Read the published
+role before adding background.
 
 A role also becomes an agent in each harness the project selects. Its
 description tells a main session when to launch it. The agent takes the
@@ -189,7 +190,7 @@ argument. The generator quotes it when needed. It uses the project
 base from the manifest or main if the project omits it.
 
 ```markdown
-{{command}} operation start --purpose review --base {{base}} …
+git diff {{base}}...HEAD
 ```
 
 Run `cargo klarch generate` and inspect the differences. For a partial commit,

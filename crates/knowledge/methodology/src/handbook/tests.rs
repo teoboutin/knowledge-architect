@@ -264,8 +264,8 @@ fn only_explicit_procedures_cross_fragment_scopes() {
 }
 
 #[test]
-fn assigned_readers_share_context_without_main_session_directions() {
-    let mut shared = bundle();
+fn a_published_role_carries_its_frame_and_leaves_the_project_context_to_agents_md() {
+    let mut shared = defining_bundle();
     shared.insert(PROJECT.into(), "Guide\n{{discovery-rows}}\nEnd.".into());
     let mut local = project();
     local.insert(
@@ -282,7 +282,10 @@ description = "Inspect the measurements"
 source = "observer.md"
 "#,
     );
-    local.insert("observer.md".into(), "Observe the run.".into());
+    local.insert(
+        "observer.md".into(),
+        "# Observer\n\nObserve the run.".into(),
+    );
     let edition = assemble(
         &shared,
         &local,
@@ -293,33 +296,33 @@ source = "observer.md"
         &[],
     )
     .unwrap();
-    for (path, prefix, main) in [
-        ("AGENTS.md".to_string(), format!("{ROOT}/"), true),
-        (format!("{ROOT}/roles/reader.md"), "../".into(), false),
-        (
-            format!("{ROOT}/roles/project/observer.md"),
-            "../../".into(),
-            false,
-        ),
-    ] {
-        let page = &edition[&PathBuf::from(&path)];
-        for expected in [
-            "Observe cargo k",
-            "Local discovery",
-            "sample  .",
-            "Plan a measurement",
-            &format!("[units]({prefix}references/project/units.md)"),
-            &format!("({prefix}methods/project/plan.md)"),
-        ] {
-            assert!(page.contains(expected), "{path} missing {expected}");
-        }
-        if !main {
-            assert!(page.contains(&path), "missing location in {path}");
-        }
-        assert!(!page.contains("private comment"));
-        for direction in ["Main only.", "Prepare a worktree."] {
-            assert_eq!(page.contains(direction), main, "{path}");
-        }
+    let context = [
+        "Observe cargo k",
+        "Local discovery",
+        "sample  .",
+        "Plan a measurement",
+        "Main only.",
+        "Prepare a worktree.",
+    ];
+    let entry = &edition[&PathBuf::from("AGENTS.md")];
+    for expected in context {
+        assert!(entry.contains(expected), "AGENTS.md is missing {expected}");
+    }
+    let path = format!("{ROOT}/roles/project/observer.md");
+    assert_eq!(
+        edition[&PathBuf::from(&path)],
+        format!(
+            "# Observer\n\nYou have an assignment.\nLinks in this role are relative to its file in that checkout,\n\
+             `{path}`.\n\nObserve the run.\n\nLeave a report.\n"
+        )
+    );
+    let reader = &edition[&PathBuf::from(format!("{ROOT}/roles/reader.md"))];
+    assert!(reader.contains("You have an assignment."), "{reader}");
+    for unexpected in context {
+        assert!(
+            !reader.contains(unexpected),
+            "the role repeats {unexpected}"
+        );
     }
 }
 
@@ -330,7 +333,7 @@ fn defining_bundle() -> Sources {
         "id = \"reader\"\n",
         "id = \"reader\"\nagent = \"record-reader\"\n",
     );
-    config.push_str("[definition]\nopening = \"open.md\"\nconditions = \"close.md\"\n");
+    config.push_str("[frame]\nopening = \"open.md\"\nconditions = \"close.md\"\n");
     shared.insert(
         "open.md".into(),
         "%% private\nYou have an assignment.".into(),
@@ -467,7 +470,7 @@ fn a_name_reaches_one_agent_only() {
             "only a role",
         ),
         (
-            "\n[definition]\nopening = \"more.md\"\nconditions = \"more.md\"\n".into(),
+            "\n[frame]\nopening = \"more.md\"\nconditions = \"more.md\"\n".into(),
             "only the bundle",
         ),
     ] {

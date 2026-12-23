@@ -2040,14 +2040,9 @@ question = "How accurate is this reading?"
         .split_once("\n\n")
         .unwrap()
         .0;
-    let brief =
-        std::fs::read_to_string(project.path(".knowledge-architect/handbook/roles/searcher.md"))
-            .unwrap();
-    for text in [table, brief.as_str()] {
-        assert!(text.contains("`register@*@conventions`"));
-        assert!(text.contains("`register@solver@readings`, `register@lab@readings`"));
-        assert!(!text.contains("@unused`"));
-    }
+    assert!(table.contains("`register@*@conventions`"));
+    assert!(table.contains("`register@solver@readings`, `register@lab@readings`"));
+    assert!(!table.contains("@unused`"));
     assert_eq!(table.matches("Which scheme applies?").count(), 1);
     assert!(
         table.contains("`register@*@numerics` | The boundary conditions change."),

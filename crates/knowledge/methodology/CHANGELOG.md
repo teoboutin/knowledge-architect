@@ -15,6 +15,9 @@ Versions with no category and no class: 0.1.0.
   integration. Reviewing repairs is left to judgement. Launch reviewers
   as agents of Claude Code or Codex, always without the conversation
   that produced the work, each in its own worktree slot.
+- Workflow, major: Published roles no longer repeat AGENTS.md. Someone who
+  hands a role to a worker without AGENTS.md should have it read that file
+  in its checkout. The methods find and save discussions with `transcript`.
 
 ## 0.12.0
 
