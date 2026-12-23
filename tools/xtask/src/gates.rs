@@ -19,7 +19,7 @@ const WINDOWS: &str = "x86_64-pc-windows-gnu";
 /// We omit the range check from the recommended Rust list and build our checker locally.
 /// Outside Windows we also run clippy for Windows after native clippy. CI runs the list on a
 /// pull request through `cargo --locked x gates --locked --fail-fast --merge-ready --full --ci`
-/// on Linux, and on Windows and macOS and at a release tag through the same command without
+/// on Linux, and on Windows, weekly on main and at a release tag through the same command without
 /// `--merge-ready`: `--locked` is a
 /// flag because locally a legitimately updated `Cargo.lock` must not fail a gate, while in CI lock
 /// drift is exactly what must fail, per `design@xtask@ci-differs-by-flags`.

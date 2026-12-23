@@ -15,7 +15,7 @@ name: gates
 on:
   workflow_call:
     inputs:
-      # A JSON list of runner labels, such as '["windows-latest", "macos-latest"]'.
+      # A JSON list of runner labels, such as '["ubuntu-latest", "windows-latest"]'.
       systems:
         type: string
         required: true

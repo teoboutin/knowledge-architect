@@ -90,10 +90,10 @@ the usage, with the command of each gate.
 CI runs the same tool on every push to an open pull request, per
 `design@knowledge-architect@ci-trigger-shape`. On Linux, in the workflow that blocks a merge, per
 `design@knowledge-architect@blocking-jobs`, the command is
-`cargo --locked x gates --locked --fail-fast --merge-ready --full --ci`. On Windows and macOS,
+`cargo --locked x gates --locked --fail-fast --merge-ready --full --ci`. On Windows,
 in a workflow that does not, per `design@knowledge-architect@other-systems-on-each-pull-request`,
-and in a release on the three systems, per `design@knowledge-architect@release-platform-check`, it
-is the same command without `--merge-ready`.
+and on the three systems weekly on main, per `design@knowledge-architect@weekly-cache-fill-on-main`,
+and in a release, per `design@knowledge-architect@release-platform-check`, it is the same command without `--merge-ready`.
 It does not stop at a
 failure unless `--fail-fast` asks for it, per `design@gates@gates-run-all`. It writes each gate's
 complete output under `path@knowledge-architect@target/gates/`, and prints one verdict line per

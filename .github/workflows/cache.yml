@@ -1,5 +1,7 @@
 # The build caches on main that a pull request's first run restores, its triggers and its call of
 # gates.yml on the three systems, per `design@knowledge-architect@weekly-cache-fill-on-main`.
+# It is also the only run on macOS between two releases, per
+# `design@knowledge-architect@other-systems-on-each-pull-request`.
 #
 name: cache
 
