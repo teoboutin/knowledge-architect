@@ -187,8 +187,8 @@ Git cannot look inside an ignored directory. If the project ignores
 !.claude/agents/
 ```
 
-Everything in them is generated.
-Put the project's own agents beside them. Check local authentication,
+The generator owns everything in both directories of agents. Put the
+project's own agents beside them. Check local authentication,
 the Linux user service manager and the permissions workers will inherit.
 The operator arranges suitable isolation. Preview assignments before a paid
 launch. Verify the setup from a fresh checkout by reading the introduction,
