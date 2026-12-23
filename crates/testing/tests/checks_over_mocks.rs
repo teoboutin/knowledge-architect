@@ -1644,11 +1644,12 @@ mod planted {
 
     #[test]
     fn every_shape_a_file_register_asserts_has_a_planted_defect() {
-        // One per shape assertion, over a real walk: a kind the closed list does not hold, a
+        // One per shape assertion a built-in register makes, over a real walk: a kind the closed list does not hold, a
         // missing introduction, a supplement followed by a section, a subdirectory that is
         // no declared group, a file of another suffix inside the instance, and frontmatter that
         // does not parse. The retired file shape and an id no reference can spell are
-        // `unsound`'s. A home owes no index and no introduction, so neither is among them.
+        // `unsound`'s, and a missing section of a declared register is tested in
+        // `path@testing@tests/foundations.rs`. A home owes no index and no introduction, so neither is among them.
         let (name, want) = &PLANTED[2];
         assert_eq!(*name, "registers");
         assert_eq!(want.len(), 6, "{want:#?}");

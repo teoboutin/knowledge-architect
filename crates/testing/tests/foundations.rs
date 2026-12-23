@@ -748,7 +748,7 @@ fn partial_migration_keeps_location_definitions_and_diagnostics() {
 
 #[test]
 fn old_instruction_pointers_keep_their_grammar_and_file_restrictions() {
-    let project = Sandbox::new("migration-instructions", "core");
+    let project = Sandbox::with_old_records("migration-instructions");
     let manifest = "knowledge-architect.toml";
     let old = std::fs::read_to_string(project.path(manifest)).unwrap();
     project.write(
@@ -772,6 +772,44 @@ fn old_instruction_pointers_keep_their_grammar_and_file_restrictions() {
     ] {
         assert!(reported(&out, site, &[]), "{site}\n{out}");
     }
+}
+
+/// An old listing holds a row per plan, and its ids are plain words. Neither the working tree
+/// nor the staged one reads the listing in the migration window, so neither reports them.
+#[test]
+fn a_former_listing_with_rows_passes_in_both_trees_in_the_migration_window() {
+    let project = Sandbox::new("former-listing-rows", "dirhome");
+    project.open_migration_window();
+    project.write(
+        "docs/plans/index.md",
+        "**Generated — do not edit.** `klarch index`\n\n1 entry\n\n\
+         | Entry | Title |\n| --- | --- |\n| a-milestone | A milestone |\n",
+    );
+    project.stage();
+    for args in [&["check"][..], &["check", "--staged"]] {
+        let (out, err, code) = project.run(args);
+        assert_eq!(code, 0, "{args:?}\n{out}{err}");
+    }
+}
+
+/// A register that declares `sections` has each of them checked in every entry.
+#[test]
+fn an_entry_missing_a_section_its_register_declares_is_reported() {
+    let project = Sandbox::new("missing-declared-section", "minimal");
+    let entry = "notes/readings/one-concern/a-reading-the-mock-records.md";
+    let text = std::fs::read_to_string(project.path(entry)).expect("the reading");
+    assert!(text.contains("\n## Consequences\n"), "{text}");
+    project.write(
+        entry,
+        &text.replace("\n## Consequences\n", "\n## Something else\n"),
+    );
+    project.stage();
+    let (out, err, code) = project.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains(entry) && out.contains("no level-two section `Consequences`"),
+        "{out}"
+    );
 }
 
 #[test]

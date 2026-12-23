@@ -31,9 +31,9 @@ sections = ["Rules", "Reading", "Consequences"]
 [registers.reading.metadata.status]
 values = ["settled", "ambiguous"]
 
-# The other shape a declared register may take. Nothing compiles this one in either, and it is
-# the only heading-shaped DECLARED register in any mock project: without it the heading shape is
-# exercised by the built-in three alone, whose homes the tool knows without reading a manifest.
+# The other shape a declared register may take. Nothing compiles this one in either. `goal` is the
+# one built-in heading register, and the tool knows its home without reading a manifest, so this
+# is what exercises a declared heading home that holds entries.
 [registers.note]
 scope = "opt-in"
 shape = "heading"

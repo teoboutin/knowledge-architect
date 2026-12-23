@@ -361,7 +361,7 @@ pub const UNRESOLVED_NOTE: &str = "A reference to `issue@minimal@no-such-entry`.
 /// no wording or headings with the historical one.
 pub fn tiny_project_serving_claude(history: &History) {
     tiny_project(history, false);
-    // Generate the unchanged indexes before adding legacy-only section definitions.
+    // Generate the collected pages before adding legacy-only section definitions.
     let (out, err, code) = history.run(&["generate"]);
     assert_eq!(code, 0, "{out}{err}");
     history.remove("AGENTS.md");

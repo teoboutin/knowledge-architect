@@ -1015,6 +1015,15 @@ All three are repaired, and both regressions have a test. The same reader
 [checked the repairs](material/review/block-general-again.md) and found them
 sound.
 
+A [correctness reader](material/review/mocks-correctness.md) then took the
+move of the mock projects to the current format. It broke the code on purpose
+in 27 places and compared the tests before and after. A test of old
+instruction pointers still passed but checked nothing any more. No test
+covered an old listing with rows in the staged tree. A missing section that a
+register declares had never had a test. All three have one now. The filter
+that keeps retired kinds out of suggestions lost its test too. We left it,
+since it goes with `legacy-records`.
+
 ## What the review of the switch changed
 
 Step 5 had its own round. The first reader also found that the goal change
