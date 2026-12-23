@@ -202,4 +202,10 @@ The owner made a principle of putting quality before a rigid rule, as
 `principle@rules-serve-quality`. A [foundations reader](material/review/rules-principle.md)
 found that its first account of 0.12 claimed more than we had shown.
 
-Two investigators are working on the first stage of the pilot.
+The branch exists and `legacy-records` is off on it.
+
+Two investigators prepared the first stage of the pilot. One recovered
+[how the protections came about](material/version-control/loss-history.md), and the
+other tried [what the tools do today](material/version-control/loss-today.md).
+Neither saw the other's report. The scripts and logs that the second one names were
+not kept. It read the tools before the three repairs above.
