@@ -73,6 +73,10 @@ pub struct TranscriptShowArgs {
     /// Keep tool calls and tool results.
     #[arg(long)]
     pub tools: bool,
+    /// Read the exchange between the owner and the agent. Leave out texts the harness or another
+    /// agent inserted, and count them at the end. A line of uncertain author stays.
+    #[arg(long)]
+    pub conversation: bool,
     /// Print injected and tool texts whole.
     #[arg(long)]
     pub full: bool,
@@ -174,6 +178,7 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
                 },
                 subagents: a.subagents,
                 tools: a.tools,
+                conversation: a.conversation,
                 full: a.full,
                 all_projects: a.all_projects,
                 json: a.json,
@@ -211,6 +216,7 @@ mod tests {
             to_line: None,
             subagents: true,
             tools: true,
+            conversation: true,
             full: true,
             all_projects: true,
             json: true,
@@ -222,7 +228,15 @@ mod tests {
         assert_eq!(o.session, "s");
         assert_eq!(o.from, Some(ShowFrom::Text("f".to_string())));
         assert_eq!(o.to, Some(ShowTo::Text("t".to_string())));
-        assert!(o.subagents && o.tools && o.full && o.all_projects && o.json && o.redact);
+        assert!(
+            o.subagents
+                && o.tools
+                && o.conversation
+                && o.full
+                && o.all_projects
+                && o.json
+                && o.redact
+        );
     }
 
     /// The claim: `--from-line` and `--to-line` reach the typed function as a start and an end by
@@ -237,6 +251,7 @@ mod tests {
             to_line: Some(20),
             subagents: false,
             tools: false,
+            conversation: false,
             full: false,
             all_projects: false,
             json: false,

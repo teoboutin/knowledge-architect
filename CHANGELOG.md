@@ -214,6 +214,12 @@
 - major: `cli::ShowArgs` gains the fields `without_supplement`, `tag` and `bodies`:
   a binary that builds it by a literal adds `without_supplement: false, tag: None, bodies: false`.
 
+#### knowledge-architect-transcript
+
+- major: `ShowOptions` gains the public field `conversation`.
+  A program that builds it by a literal adds `conversation: false` for
+  the run it made before.
+
 #### knowledge-architect-query
 
 - major: Design partitions follow the area map and include
@@ -256,6 +262,9 @@
 - minor: `show` with `--tag warning` or `--tag implementation-gap` lists the marked
   headings of a design register, of every component's with `*`, or of a design area. Add
   `--bodies` to read each matching subject whole.
+- minor: `transcript show --conversation` prints the exchange
+  between owner and agent, without the reports, notifications and
+  summaries inserted around it. It ends with a count of what it left out.
 
 ### Workflow
 

@@ -73,7 +73,8 @@ cargo klarch partition REGISTER [--anchor NAME] [--heading TEXT] [--partitions N
 cargo klarch transcript list [--branch b] [--containing t] [--since d] [--all-projects]
                                        local Claude Code and Codex sessions in the project
 cargo klarch transcript show <session> [--from t | --from-line n] [--to t | --to-line n]
-                         [--subagents] [--tools] [--full] [--all-projects] [--redact]
+                         [--subagents] [--tools] [--conversation] [--full]
+                         [--all-projects] [--redact]
                                        one session's lines, each labelled by what the harness recorded
 cargo klarch transcript search <regex> [--role r]… [--tool n] [--tools] [--branch b] [--since d]
                          [--subagents] [--all-projects]
@@ -655,7 +656,8 @@ can be incomplete.
   words end at the next line that holds them, and `--to-line <n>` after the last kept line numbered
   `n` or below; `--subagents` adds each subagent's lines, after the session's end, `--tools` the tool calls and their
   results, and `--full` an injected or a tool text whole, which otherwise prints its first 5 lines
-  beyond 40. A subagent's lines are numbered with its id, as `<id> L<n>`. `--redact` replaces the
+  beyond 40. `--conversation` leaves out what the harness or another agent inserted and ends with a
+  count of each kind. Lines of uncertain author stay. A subagent's lines are numbered with its id, as `<id> L<n>`. `--redact` replaces the
   machine's private data, as the paragraph on `show --redact` below says.
 - **`search <regex>`** prints each line whose text matches, as the line of the text where the match
   starts, with `--role` keeping one role, `tool` keeping the tool lines, `--tool <name>` one tool's

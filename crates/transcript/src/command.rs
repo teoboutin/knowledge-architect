@@ -5,6 +5,7 @@
 //! `design@knowledge-architect@printed-output-internal-unless-named` and
 //! `design@transcript@transcript-query-verbs`.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -82,6 +83,9 @@ pub struct ShowOptions {
     pub subagents: bool,
     /// Keep tool calls and tool results.
     pub tools: bool,
+    /// Leave out the texts the harness or another agent inserted, and count them by label after
+    /// the lines printed. A line whose author the reader could not place stays.
+    pub conversation: bool,
     /// Print injected and tool texts whole.
     pub full: bool,
     /// Resolve the session among the sessions of every project.
@@ -383,11 +387,8 @@ fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result
     let handle = index.sessions[chosen].handle.clone();
     let (selected, inventory) = index.focus(chosen, args.subagents)?;
     let session = &selected;
-    let mut entries: Vec<&Entry> = session
-        .entries
-        .iter()
-        .filter(|e| args.tools || !matches!(e.label, Label::Tool(..)))
-        .collect();
+    let kept = |e: &&Entry| args.tools || !matches!(e.label, Label::Tool(..));
+    let mut entries: Vec<&Entry> = session.entries.iter().filter(kept).collect();
     if let Some(from) = &args.from {
         match start(&entries, from) {
             Some(start) => entries.drain(..start).for_each(drop),
@@ -426,13 +427,21 @@ fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result
     }
     header(&inventory, &[session], args.json, r);
     let mut printed = 0;
+    let mut left_out: BTreeMap<String, usize> = BTreeMap::new();
+    let mut print = |tag: &str, e: &Entry, r: &mut Option<Redaction>| {
+        if args.conversation && !e.label.in_conversation() {
+            *left_out.entry(e.label.display()).or_default() += 1;
+        } else {
+            print_entry(tag, e, args.full, args.json, r);
+            printed += 1;
+        }
+    };
     if !args.json {
         let title = format!("# session {handle}: {}", session.file);
         emit(r, &title);
     }
     for e in &entries {
-        print_entry(&handle, e, args.full, args.json, r);
-        printed += 1;
+        print(&handle, e, r);
     }
     if args.subagents {
         for agent in &session.subagents {
@@ -454,14 +463,20 @@ fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result
                 );
                 emit(r, &title);
             }
-            for e in agent
-                .entries
-                .iter()
-                .filter(|e| args.tools || !matches!(e.label, Label::Tool(..)))
-            {
-                print_entry(&tag, e, args.full, args.json, r);
-                printed += 1;
+            for e in agent.entries.iter().filter(kept) {
+                print(&tag, e, r);
             }
+        }
+    }
+    if !left_out.is_empty() {
+        if args.json {
+            emit_value(r, json!({ "left_out": left_out }));
+        } else {
+            let rows: Vec<String> = left_out.iter().map(|(k, n)| format!("{k} {n}")).collect();
+            emit(
+                r,
+                &format!("# left out by --conversation: {}", rows.join(", ")),
+            );
         }
     }
     counts(r, args.json);
