@@ -26,7 +26,7 @@ It applies to every Component.
 
 From A decision that kept its lists `design@planted@kept-its-lists`
 
-**Applies to:**
+**Constrains:**
 
 - `*`
 
@@ -34,4 +34,4 @@ From A decision that kept its lists `design@planted@kept-its-lists`
 
 From A decision that kept its lists `design@planted@kept-its-lists`
 
-Applies to: every Component, in words, which no check reads as a list.
+Constrains: every Component, in words, which no check reads as a list.

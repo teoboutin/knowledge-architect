@@ -16,7 +16,7 @@ From A decision that names what it stands on `design@planted@names-what-it-stand
 
 ## `design-area@planted@retired-lists`
 
-### A premise that kept an older scope `assumption@premise-with-a-scope-list`
+### A premise that kept its scope `assumption@premise-with-a-scope-list`
 
 From A decision that kept its lists `design@planted@kept-its-lists`
 

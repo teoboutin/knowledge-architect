@@ -215,7 +215,7 @@ fn applicability_is_prose_and_a_retired_list_is_a_finding() {
     run(&project, &["generate"], 0);
     run(&project, &["check"], 0);
 
-    let text = area("**Applies to:**\n\n- `part`\n\n**Constrains:**\n\n- `*`");
+    let text = area("**Constrains:**\n\n- `part`\n\n**Constrains:**\n\n- `*`");
     project.write("part/docs/design/rules.md", &text);
     run(&project, &["generate"], 0);
     let out = run(&project, &["check"], 1);

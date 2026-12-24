@@ -11,60 +11,33 @@ Versions with no category and no class: 0.1.0.
 ## 0.13.0
 
 - Workflow, major: Complete refactor of the documentation structure,
-  instruction delivery and development methodology.
-- Workflow, major: Independent review follows a table of questions. Someone
-  independent answers each question the work raises, once, before
+  instruction delivery and development methodology. Agents choose more themselves and no longer follow the fixed
+  forms of 0.12, such as the sections "Decided" and "Met outside the task", the offer of a retrospective in every session, the
+  review of every plan or a mutation for every claim. If you want to keep one, ask for it in your project's introduction.
+- Workflow, patch: Someone independent answers each question the work raises, once, before
   integration. Each question gets a reviewer of its own, except in a very small
-  change. Reviewers say what acting on a finding would cost, such as a record or a guard
-  that nobody needs, and the session weighs it. Nearly all work gets a review of the project record, even if it
-  edited none, and one of your exchange with the agent. An ordinary fix takes about four
-  agents, and the session tells you when it sends fewer. Reviewing repairs is left to judgement. Launch reviewers
-  as agents of Claude Code or Codex, always without the conversation
-  that produced the work, each in its own worktree slot.
-- Workflow, minor: A session launches agents of its own harness without asking,
-  and is told that a long search usually costs less in one. It asks before launching more than
+  change. An ordinary fix takes about four agents, and the session tells you when it sends fewer. Reviewing a plan
+  or a repair is left to judgement.
+- Workflow, patch: A session launches agents of its own harness without asking. It asks before launching more than
   about ten at once, and for workers with a separate bill. If your project's
   instructions discourage launching agents because of their cost, look at them again. Agents
   may otherwise do a review or an investigation themselves.
-- Workflow, minor: The contribute method asks sessions to clear what their work
-  left behind once the result is confirmed, such as the backup of a history rewrite.
-- Workflow, minor: The setup reference suggests comparing now and then whether optimising
-  your own crates in development builds saves time. 0.12 asked for it at each move of the
-  pin. It is no longer required.
-- Workflow, minor: The design method explains why "nobody uses it" is an argument for
+- Workflow, patch: Agents record a design once it is agreed, even before it is built, and mark what the software does
+  not do yet with `tag:implementation-gap`. In 0.12 it stayed in the plan. Do not read a design as proof that the
+  software does it.
+- Workflow, patch: The design method explains why "nobody uses it" is an argument for
   removing a feature and not enough to conclude. During your migration, ask what a feature
   was for and whether anyone was told about it before you drop it.
-- Workflow, minor: The methods explain how agents become more autonomous in a
+- Workflow, patch: The methods explain how agents become more autonomous in a
   project. Answers of the owner that are recorded need not be asked for
-  again. The recording method shows where each kind of answer belongs, and the design
-  method asks agents to look for an earlier answer first. If you know facts about your users
+  again. If you know facts about your users
   that only live in conversations, a migration is a good moment to record them.
-- Workflow, minor: AGENTS.md and Contribute print the branch that `base` names
-  under `[project]`, or `main` without that key. Before, they said `main` in every project.
-  Contribute covers a main shared through a remote too. If you wrote your own procedure only
-  for that, compare it with the new one.
-- Workflow, minor: An agent may remove free worktree slots with `worktree prune --slots-only` once it has
-  looked at `worktree list`, and asks before deleting a scratch directory that another session made.
-- Workflow, minor: The Design method again asks for an argued exchange, as the 0.12 design
-  skill did. Before asking the owner to agree to a choice that matters, an agent shows the
-  purpose, the cost and the strongest other way it knows, and checks the facts it relies on.
-  It also checks what the owner states as a fact. The thread states and tables of the skill
-  do not come back. It asks for small batches of questions, each explained in full.
-  If you replaced or shortened the Design method, compare the two.
-- Workflow, major: The comparison of the work with your exchange, called transcript review,
-  is due before integrating work that rests on choices you settled together. It used to be due when the
-  discussion concluded, which a long session never does.
-- Workflow, minor: AGENTS.md says that a small change uses the methods lightly. They still have to
-  be read first.
-- Workflow, minor: AGENTS.md says what to do when following a rule makes the work
+- Workflow, patch: AGENTS.md says what to do when following a rule makes the work
   worse. Quality comes first, and only the owner can set an essential responsibility aside.
   The Author method explains when a firm rule helps and how agents overextend one. Look at the
   rules your project wrote for itself with both in mind.
-- Workflow, minor: The setup reference lists in one table what a project has to
+- Workflow, patch: The setup reference lists in one table what a project has to
   arrange. Go through it when you upgrade.
-- Workflow, major: Published roles no longer repeat AGENTS.md. Someone who
-  hands a role to a worker without AGENTS.md should have it read that file
-  in its checkout. The methods find and save discussions with `transcript`.
 
 ## 0.12.0
 

@@ -22,9 +22,7 @@ pub enum ListsFinding {
 /// The label of a list that earlier formats read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Label {
-    /// `**Applies to:**`, the former scope of a principle or an assumption.
-    AppliesTo,
-    /// `**Constrains:**`, the spelling before `**Applies to:**`.
+    /// `**Constrains:**`, the former scope of a principle or an assumption.
     Constrains,
     /// `**Relies on:**`, the former final list of premises.
     ReliesOn,
@@ -34,7 +32,6 @@ impl Label {
     /// The label as a document writes it.
     pub fn text(self) -> &'static str {
         match self {
-            Label::AppliesTo => table::APPLIES_TO_LABEL,
             Label::Constrains => table::RETIRED_CONSTRAINS_LABEL,
             Label::ReliesOn => table::RELIES_ON_LABEL,
         }
@@ -43,7 +40,7 @@ impl Label {
     /// What replaces the list.
     fn repair(self) -> &'static str {
         match self {
-            Label::AppliesTo | Label::Constrains => {
+            Label::Constrains => {
                 "explain where the principle or assumption applies, and its limits, in its own \
                  text, then remove the label and its list"
             }
@@ -77,7 +74,6 @@ mod tests {
     #[test]
     fn each_retired_label_names_its_replacement() {
         for (label, replacement) in [
-            (Label::AppliesTo, "in its own text"),
             (Label::Constrains, "in its own text"),
             (Label::ReliesOn, "- `relies-on` `<kind>@<anchor>@<id>`"),
         ] {

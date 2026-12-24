@@ -362,8 +362,8 @@ pub struct ShowArgs {
     /// What to read. `design@<component>@<id>` names one entry, and so do the kinds `grounding` and
     /// `issue`. `goal@<id>`, `principle@<id>` and `assumption@<id>` need no component.
     /// `register@<component>@design` lists a register, and `register@*@design` counts its entries
-    /// in every component. `principles` and `assumptions` print all of them. `anchors` lists the
-    /// component names.
+    /// in every component. `principles` and `assumptions` print all of them. The command
+    /// `klarch anchors` lists the component names.
     #[arg(value_name = "REF")]
     pub reference: String,
     /// Print an issue entry up to its `## Supplement`, followed by one line giving the words
