@@ -91,8 +91,10 @@
   for that cause. Look at what was deleted from the record and from comments since your project moved to
   0.12, above all in the audits its notes asked for. A reason the files did not show may be in the message of the commit
   that made the choice.
-  If you upgrade from a version before 0.12, do not run those audits. The notes of 0.12.0 ask you to judge
-  every design, rejected design and instruction by that same criterion.
+  Records from before 0.12 have mostly the same flaws, probably with less accumulated. Versions 0.8 to 0.11 already asked to
+  search for the missing arguments of a decision, and to leave out a rejected design when "any competent reader" could work out again why it lost.
+  Judge them the same way, and look for lost reasons in the whole history of the record. Do not run the audits that the notes of 0.12.0 ask for, since they judge
+  every design, rejected design and instruction by the criterion above.
   We believe the main cause was how rigid and procedural our instructions
   were. In our experience agents then apply the form of a rule where it was
   never meant to go, such as asking for a mutation of a configuration file. So look
