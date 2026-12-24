@@ -279,7 +279,8 @@ Consider the extra risk, delay and review effort before including it.
 Correct a false statement you encounter when the evidence readily
 establishes what it should say. Could a reviewer see why from the
 diff or a nearby source? If the code and a documented promise disagree,
-establish which needs correction before changing either.
+establish which needs correction before changing either. Before you bring
+an outdated statement up to date, ask [what a reader will learn from it](.knowledge-architect/handbook/methods/record.md#what-will-a-reader-learn-from-this-statement).
 
 If a worthwhile discovery remains unresolved, [record it](.knowledge-architect/handbook/methods/record.md#track-unfinished-work)
 where someone can pursue it. An observation issue can preserve what

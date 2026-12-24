@@ -85,6 +85,33 @@ experiment and its revision. Keep standing instructions and contracts in
 the maintained project. Autonomous harness memory can keep directing
 work toward an API long after it disappeared.
 
+%% See `design@knowledge@preserving-understanding`. Keep the warning about
+%% reading the code. Without it the question turns into the old test of
+%% what a reader could derive.
+### What will a reader learn from this statement?
+
+Ask this when you write a statement and again when you find one that is out
+of date, whether it stands in the record, in a method or in a comment in the
+code. What could someone reading the project today miss or misunderstand
+without it?
+
+It is easy to correct the facts of an old sentence and never ask. The sentence
+is then true again and may still teach nothing. Ask as if you were writing it
+now. You may keep it, say what matters instead, or remove it.
+
+| Statement | What a reader learns |
+| --- | --- |
+| "This function used to read the whole file." | Nothing yet. Find out why it changed. Write the reason if it is worth knowing, and otherwise remove the sentence. |
+| "It used to read the whole file, and ran out of memory on long histories." | A mistake to avoid. Keep it. |
+| "The previous parser is in v0.12, if you need the old format." | Where to find something they may need. Keep it while someone could. |
+| "The suite has 1,858 tests." | A number that changes every week. If the length of a run is what matters, write "The whole suite takes minutes, so run the test you need first." |
+
+That a reader could work something out from the code is no reason to leave it
+out. They may draw another conclusion from the same lines, or never think to
+ask. You have just done the work, so everything in it looks obvious to you.
+If you cannot tell what an old statement was for,
+[look for its reason](handbook:references/knowledge/recovery.md) before removing it.
+
 ## Choose a home for the knowledge
 
 When moving an explanation into the record, keep its attribution
@@ -133,7 +160,8 @@ the proposed work.
 If the claim still holds and only the planned change would invalidate
 it, keep it as the account of what callers get today. You can record
 an agreed replacement beside it as an implementation gap. Otherwise
-update the account alongside the change.
+update the account alongside the change, and ask again
+[what a reader will learn from it](#what-will-a-reader-learn-from-this-statement).
 
 %% See `design@knowledge@design-subjects` and `design@methodology@explaining-design`.
 %% See `design@methodology@reuse-investigations`.

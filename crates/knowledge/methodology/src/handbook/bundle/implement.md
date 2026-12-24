@@ -219,7 +219,9 @@ at once.
 Look for places where someone could simplify away behaviour the
 project needs. Explain the local danger beside the code. If a design
 subject explains the wider constraint, cite it there. Keep the contract
-a caller needs in the API documentation.
+a caller needs in the API documentation. When you write a comment or your
+change makes one outdated, ask
+[what a reader will learn from it](handbook:methods/record.md#what-will-a-reader-learn-from-this-statement).
 
 For example, suppose an importer checks for an empty field before
 parsing a number. The parser already rejects an empty field. Why keep
