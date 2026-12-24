@@ -443,20 +443,30 @@ fn next_steps(command: &str, rust: bool, imported: bool, base: &str) -> String {
 }
 
 /// The branch that work comes together on in an existing repository, for the manifest to declare
-/// as `base`: `main` or `master` where there is one, here or on `origin`, or else the current branch. A name that would
-/// need quoting in a command the handbook prints gives `main`.
+/// as `base`: the default branch of `origin` where a clone knows it, or else `main` or `master`,
+/// or else the current branch. A branch that exists only on the remote keeps its `origin/`. A name
+/// that would need quoting in a command the handbook prints gives `main`.
 fn integration_branch(root: &Path) -> Result<String, String> {
-    // A clone of one feature branch has the usual one on its remote alone.
-    for (prefix, name) in [
-        ("refs/heads/", "main"),
-        ("refs/heads/", "master"),
-        ("refs/remotes/", "origin/main"),
-        ("refs/remotes/", "origin/master"),
-    ] {
-        let full = format!("{prefix}{name}");
-        let refs = knowledge_architect_git::list_refs(root, &full).map_err(|e| e.to_string())?;
-        if refs.iter().any(|found| found.name == full) {
-            return Ok(name.to_string());
+    let exists = |full: &str| {
+        knowledge_architect_git::list_refs(root, full)
+            .map(|refs| refs.iter().any(|found| found.name == full))
+            .map_err(|e| e.to_string())
+    };
+    // Git answers with an error where `origin/HEAD` is not recorded, which is ordinary.
+    let default = knowledge_architect_git::full_ref_name(root, "refs/remotes/origin/HEAD")
+        .ok()
+        .flatten()
+        .and_then(|full| {
+            full.strip_prefix("refs/remotes/origin/")
+                .map(str::to_string)
+        });
+    let usual = ["main".to_string(), "master".to_string()];
+    for name in default.iter().chain(&usual) {
+        if exists(&format!("refs/heads/{name}"))? {
+            return Ok(name.clone());
+        }
+        if Some(name) == default.as_ref() {
+            return Ok(format!("origin/{name}"));
         }
     }
     let current = knowledge_architect_git::current_branch(root).map_err(|e| e.to_string())?;
