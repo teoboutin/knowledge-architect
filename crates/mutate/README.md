@@ -42,8 +42,11 @@ crates/mutate/src/harness.rs: caught, 1 of 32 tests failed: plan_replace_refuses
 | `no verdict` | The result would mean nothing. The line says why. | Repair the cause and run again. |
 
 - **Evidence.** The names and numbers come from the output of `cargo test` or nextest. For another command you see its first error and last line. `cargo test`
-  with a name that selects no test is refused. With `--quiet`, Cargo does not say which test programs it starts. The tool then refuses only if tests exist and
-  the name left them all out. Otherwise look at the number of tests.
+  with a name that selects no test is refused. With `--quiet`, Cargo does not say which test programs it starts. The tool then refuses if
+  the name left out every test it can count. It cannot see a test program with a harness of its own (`harness = false`), so it also refuses where only such a
+  program ran. Leave out `--quiet` there. In the other cases look at the number of tests.
+- **Output that was cut short.** If whoever reads the output is too slow or has stalled, the tool stops waiting ten seconds after the command ended, to put the file
+  back. The verdict then says that the output was cut short. A failed test may be in the missing part, so run again.
 - **Pass `--build` when the mutant might not compile.** Let it build everything the command builds, such as `cargo test --no-run` before
   `cargo test`. Doc tests are not part of that build. It is run without a shell and split at spaces.
 - **The original has to pass.** The command runs over it first. `--no-baseline` skips this when you know why it fails. Every mutation then

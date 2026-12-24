@@ -148,6 +148,10 @@ impl Output {
 
     /// The evidence of a command that succeeded.
     pub(crate) fn of_success(&self) -> String {
+        self.with_its_limit(self.seen_of_success())
+    }
+
+    fn seen_of_success(&self) -> String {
         if self.failed > 0 {
             // As after `cargo test | tail` in a shell, which reports the exit code of `tail`.
             format!(
@@ -165,6 +169,10 @@ impl Output {
 
     /// The evidence of a command that failed with `status`.
     pub(crate) fn of_failure(&self, status: &str) -> String {
+        self.with_its_limit(self.seen_of_failure(status))
+    }
+
+    fn seen_of_failure(&self, status: &str) -> String {
         if self.failed > 0 {
             return self.failures();
         }
@@ -172,6 +180,18 @@ impl Output {
             "the command ended with {status} and no failed test was recognised{}",
             self.quoted(true)
         )
+    }
+
+    /// `evidence`, and that it can be incomplete where the end of the output is missing.
+    fn with_its_limit(&self, evidence: String) -> String {
+        if self.cut_short {
+            format!(
+                "{evidence}. The output was cut short because it was read too slowly, so a failed \
+                 test may be missing here"
+            )
+        } else {
+            evidence
+        }
     }
 
     fn failures(&self) -> String {
@@ -391,6 +411,10 @@ mod tests {
         let mut cut = read(NONE, "");
         cut.finish(true);
         assert!(!cut.shows_no_test_ran(true));
+        // A failure can be in the part that is missing, so neither verdict hides that.
+        for evidence in [cut.of_success(), cut.of_failure("exit status: 1")] {
+            assert!(evidence.contains("cut short"), "{evidence}");
+        }
         // Under `-v` Cargo also prints the command lines it runs.
         let verbose = "     Running `rustc --test`\n     Running `target/debug/deps/a`\n";
         assert!(read(NONE, verbose).shows_no_test_ran(true));

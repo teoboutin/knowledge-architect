@@ -106,12 +106,13 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
         );
         return ExitCode::FAILURE;
     }
-    say!(
-        "mutation applied to {file}, first changed line {}",
+    // The mutant is in the file from here to `unwind`. Nothing in between may print by itself, since
+    // a stalled reader would then hold it there, per `design@mutate@hard-kill-leaves-the-command`.
+    let applied = format!(
+        "mutation applied to {file}, first changed line {}\n",
         first_changed_line(&pre_image, &mutant)
     );
-
-    let verdict = observe(root, args, probe.as_deref(), &interrupt);
+    let verdict = observe(root, args, probe.as_deref(), applied, &interrupt);
     let left = unwind(root, &record, &target, file);
     let verdict = match left {
         Left::Mutant => verdict,
@@ -214,7 +215,7 @@ fn plan(
             "the patch does not change {file}; the run would measure the unmutated tree"
         ));
     }
-    Ok((mutant, Some(without_git_headers(&patch))))
+    Ok((mutant, Some(patch_for_reverse(&patch, file))))
 }
 
 /// `file` without `.` in it and with `/` between its parts, as a patch names it.
@@ -231,17 +232,24 @@ fn as_git_spells_it(file: &str) -> String {
     parts.join("/")
 }
 
-/// `patch` with only its `---` and `+++` lines and its hunks, for a reversal by hand.
+/// `patch` with only its `---` and `+++` lines and its hunks, for a reversal by hand. Those lines
+/// name `a/<file>` and `b/<file>`, also where the caller's name a file at the root without `a/`,
+/// since the printed `-p1` takes one directory away.
 ///
 /// Under a `diff --git` line, Git takes the paths from the top of the repository. In a project
 /// below it, `git apply -R` then skips the file as one outside the directory, says nothing and
 /// succeeds, with the mutation still there.
-fn without_git_headers(patch: &str) -> String {
+fn patch_for_reverse(patch: &str, file: &str) -> String {
     patch
         .split_inclusive('\n')
         .filter(|line| {
             line.starts_with([' ', '+', '-', '@', '\\'])
                 || line.trim_end_matches(['\r', '\n']).is_empty()
+        })
+        .map(|line| match line.get(..4) {
+            Some("--- ") => format!("--- a/{file}\n"),
+            Some("+++ ") => format!("+++ b/{file}\n"),
+            _ => line.to_string(),
         })
         .collect()
 }
@@ -257,8 +265,8 @@ fn baseline(
     // The probe goes first. A command that builds nothing, such as a script calling a built binary,
     // would otherwise run on whatever the target directory holds, a previous mutant included.
     if let Some(probe) = probe {
-        say!("baseline: build probe: {}", probe.join(" "));
-        let finished = command::run(root, probe, interrupt)?;
+        let heading = format!("baseline: build probe: {}\n", probe.join(" "));
+        let finished = command::run(root, &heading, probe, interrupt)?;
         succeeded(&finished).map_err(|how| {
             format!(
                 "the build probe already fails over the unmutated tree, so no mutant could be told \
@@ -266,8 +274,8 @@ fn baseline(
             )
         })?;
     }
-    say!("baseline: running the command over the unmutated tree");
-    let finished = command::run(root, &args.command, interrupt)?;
+    let heading = "baseline: running the command over the unmutated tree\n";
+    let finished = command::run(root, heading, &args.command, interrupt)?;
     if ran_no_test(&args.command, &finished) {
         return Err(
             "the command runs no test, so no mutation could be caught. Check the name of the test \
@@ -328,16 +336,17 @@ impl std::fmt::Display for Verdict {
     }
 }
 
-/// Runs the probe and the command over the mutant.
+/// Runs the probe and the command over the mutant. `heading` is shown before the first of them.
 fn observe(
     root: &Path,
     args: &RunArgs,
     probe: Option<&[String]>,
+    mut heading: String,
     interrupt: &Interrupt,
 ) -> Verdict {
     if let Some(probe) = probe {
-        say!("build probe: {}", probe.join(" "));
-        match command::run(root, probe, interrupt) {
+        heading += &format!("build probe: {}\n", probe.join(" "));
+        match command::run(root, &heading, probe, interrupt) {
             Ok(finished) => match finished.end {
                 End::Success => {}
                 End::Failure(status) => {
@@ -350,9 +359,10 @@ fn observe(
             },
             Err(e) => return Verdict::None(e),
         }
+        heading.clear();
     }
-    say!("running: {}", args.command.join(" "));
-    match command::run(root, &args.command, interrupt) {
+    heading += &format!("running: {}\n", args.command.join(" "));
+    match command::run(root, &heading, &args.command, interrupt) {
         Ok(finished) => judge(&args.command, probe.is_some(), &finished),
         Err(e) => Verdict::None(e),
     }
@@ -538,11 +548,14 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> Left {
                 // it refuse. `-C1` narrows that to one line either side and recovers an edit two
                 // or more lines away; an edit adjacent to the mutation, or on it, reverses under
                 // neither, as `design@mutate@restore-by-comparison` records the measurement.
+                // Without `-p1`, Git guesses how many directories to take off the name, and guesses
+                // wrong for `pkg/m.py` in a project that is itself in a directory `pkg`, per
+                // `grounding@version-control@applying-a-patch`.
                 complain!(
                     "To reverse just the mutation, keeping your edit, in {}:\n  \
-                     git apply -R {shown}\n\
+                     git apply -R -p1 {shown}\n\
                      If that refuses because your edit is inside the patch's context:\n  \
-                     git apply -R -C1 {shown}\n\
+                     git apply -R -p1 -C1 {shown}\n\
                      Then, once you have checked the mutation is gone:\n  \
                      mutate restore --discard",
                     root.display()

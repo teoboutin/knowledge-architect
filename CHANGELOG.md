@@ -394,12 +394,15 @@
   know. It gives no verdict if a signal ended the command, or if the file did not hold the mutant any more when the command
   ended. `cargo test` or nextest that selects no test is refused before the mutation is applied.
   Look at the evidence beside each verdict. It names the failed tests, or shows the first error and the
-  last line of the output, as with a full disk.
+  last line of the output, as with a full disk. It also says if the output was cut short because
+  nobody read it, since a failed test may then be missing.
 - minor: Ctrl-C and SIGTERM put the file back. Before, the mutation stayed in it without
-  a word. `mutate restore` is still needed after SIGKILL or a closed terminal. It now also repairs a file
-  that a full disk cut short while it was being restored.
+  a word. This also works while a pager or another reader of the output has stalled. `mutate restore`
+  is still needed after SIGKILL or a closed terminal. It now also repairs a file that a full disk cut
+  short while it was being restored.
 - minor: in a project below the top of its repository, the printed `git apply -R` takes out a mutation made with
   `--patch`. It could do nothing and succeed, so that the next printed step dropped the only copy of the original.
+  The command also works for `pkg/pkg/m.py` in a project `pkg`, where Git looked for another file.
   `--file ./src/view.rs` and a file with a space in its name now work with a patch.
 - minor: a refused `--replace` prints the lines on which the text occurs, and `--replace` and `--with`
   take a value that begins with a dash. Where another file of the same relative path could be meant, the run says which one it takes.

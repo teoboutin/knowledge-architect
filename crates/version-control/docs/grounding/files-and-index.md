@@ -70,6 +70,14 @@ We changed line 10 of 20, edited another line and then reversed the first change
 A patch carries three lines around the change, and all of them must match. `-C1` asks for one on
 each side. A refusal writes nothing.
 
+### Without `-p1`, Git can look for the wrong file
+
+A patch names its file as `a/pkg/m.py`, and Git takes the first directory off. The manual gives one as the default. For a patch without a `diff --git` line,
+Git guesses the number when it runs below the top of the repository. In the directory `pkg` it also took off the `pkg` in the name, although the file was `pkg/pkg/m.py`, and
+stopped with "pkg/m.py: No such file or directory", a path seen from the top. With `-p1` it found the file. Git 2.53.0 on Linux, 24 December 2026.
+
+With `-p1`, Git refuses a patch that names a file as `m.py`, without a directory in front. Without the option it accepts that.
+
 ### `--check` does not say where
 
 The line number in a patch is a hint. Git accepts the change wherever its

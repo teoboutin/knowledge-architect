@@ -134,7 +134,8 @@ fn split_lines(s: &str) -> (Vec<&str>, bool) {
 /// edit adjacent to the mutated line or on it, as `design@mutate@restore-by-comparison` records.
 ///
 /// `path` is the path relative to the project's root that the `a/` and `b/` headers name, so the
-/// patch applies with `git apply` run from the project's root.
+/// patch applies with `git apply -p1` run from the project's root. Without `-p1`, Git can guess the
+/// number of leading directories wrongly, per `grounding@version-control@applying-a-patch`.
 pub fn single_hunk_diff(pre: &str, post: &str, path: &str) -> Option<String> {
     if pre == post {
         return None;
