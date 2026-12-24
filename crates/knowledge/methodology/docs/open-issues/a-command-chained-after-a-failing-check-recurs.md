@@ -74,8 +74,8 @@ One more, in this repository, 2026-11-27: in slice 3 of the per-crate changelogs
 chained the push behind `tail -1` of the redirected output of a `commits` check, which had failed,
 and the push went to the branch's draft pull request (P2 of
 2026-11-27-knowledge-architect-changelog-checks-slice, which reads it as a slip of a clear
-instruction and makes no proposal, since `cargo x gates` already refuses a pipe and the push is the
-session's own act).
+instruction and makes no proposal, since `cargo x gates` refused a pipe at the time and the push is the
+session's own act). It accepts one since December 2026, per `design@gates@a-pipe-on-the-report`.
 
 Further instances, from the answers on caught slips of the intake of seventy-nine retrospective
 files of 2026-11-26 to 2026-12-07, each caught before the merge. The push chained behind `tail -1`

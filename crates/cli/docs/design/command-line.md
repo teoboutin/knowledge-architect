@@ -79,9 +79,10 @@ chosen for another record. The session that built this decided that part, after 
 A manifest that cannot be read is different. It may well belong to this repository, so `history` refuses.
 `design@model@the-manifest-walk-stops-at-what-it-cannot-read` explains how the search tells the two apart.
 
-### `mutate` and `init` never look for one
+### `mutate` and `init` need none
 
-`mutate` works on the Git work tree and takes everything else from its arguments (Q572). `init` creates the manifest.
+`mutate` works in any Git work tree and takes everything it needs from its arguments (Q572). It only looks where the nearest
+manifest of this work tree is, because its paths start there. It does not read it. `init` creates the manifest.
 Both still refuse a program that was built from another checkout of the tool.
 
 ### The version is compared before the rest of the manifest is judged
@@ -161,6 +162,9 @@ started looked like a failed gate.
 Nothing was written if the arguments were refused, or the command says so. Two other cases also end with 2. The
 command had finished and nobody read its output, as `design@knowledge-architect@output-nobody-reads` describes. Or its first
 write failed, which can leave a damaged file. See `design@check@fix-exit-code-after-a-write`. A failure after completed changes gives 1.
+
+One command departs from this. If the reader of `new-component` goes away, as in `new-component ... | true`, it ends with 2 after it has
+added the component and before it has updated AGENTS.md. `check` then says what is out of date, and `generate` repairs it.
 
 We once moved failures from 1 to 2 in bulk. `mutate restore` then ended with 2 while the mutation was still in the file.
 Ask of each failure what the caller should look at next.

@@ -750,7 +750,8 @@ even when the final answer never mentions it.
 
 Read the result before you publish it, under the project's publication policy.
 `--redact` replaces paths to the home directory, addresses and the hostname. Names of
-people and projects, tokens and keys stay, and tool lines hold most of them.
+people and projects, the user name outside a path, tokens and keys stay, and
+tool lines hold most of them.
 Check attribution and flag consequential gaps. The transcript alone
 cannot prove what appeared on the owner's screen.
 

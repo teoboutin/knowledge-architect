@@ -34,15 +34,16 @@ rows had replaced anything. Most saved discussions kept no such line, so we do n
 
 The owner sees no need to hide what a GitHub login or its address already shows, "Since they endup in the git repo in
 any case". We replace every address because the tool cannot tell which is public. Some things
-that only look like one go too, such as the address of a Git remote or `icon@2x.png`.
+that only look like one go too, such as the address of a Git remote, `icon@2x.png` or the web route `/home/dashboard`.
 
 ### What stays, most of all with `--tools`
 
-- **Names of people**, and the user name outside a path. The output of `ls -l` and `git log` is full of them.
+- **Names of people**, and the local user name outside a path. The output of `git log` and `ls -l` is full of them.
 - **Names of clients and other projects**, as in `~/dev/acme`.
 - **Tokens and keys.** The owner is "not worried about things like a secret token/key being leaked that way, mostly
   because such a token being in a transcript means it already got leaked". A short list of token shapes would also look like
   full protection.
+- **IP addresses.** Nobody weighed them.
 - **Commit ids.** They "identify nothing of importance".
 - **Session identifiers.** A review of the option judged that they are not private. We know of nothing they open
   without the files on the machine. A session in a consumer project still replaced 63 of them by hand. Nobody has
@@ -79,7 +80,9 @@ project cannot supply the file.
 
 `C++` means those three characters. Spaces around a term are dropped. `acme corp` finds neither `acme-corp`
 nor `AcmeCorp`, so the shortest distinctive word works best. A very short one cuts other words. `cat`
-turns `concatenate` into `con<redacted>enate`.
+turns `concatenate` into `con<redacted>enate`. If terms overlap, as `acme` and `acme corp` do, all they cover is replaced.
+
+A path as a term, such as `~/clients/acme`, is also found in the directory names that Claude Code makes from paths.
 
 ### All other paths, if the user wants
 
@@ -89,7 +92,7 @@ redact them". It is therefore a choice, and off by default. Other paths often he
 in a list and in `file:///opt/acme`. Some of it can still be printed.
 
 - A single component stays, since `/clear` is a command.
-- A relative path stays, such as `../acme`, and so does one glued to other text, such as `-I/opt/acme`.
+- A relative path stays, such as `../acme`.
 - A path with a space in it is cut there and its end is printed.
 
 Someone who hides an employer's directory should list its name as a term too.
@@ -123,7 +126,7 @@ already `~`. We now find out which replacement would touch a term, and look for 
 
 `/home/alicex` is not in `/home/alice`, and `/mnt/backup/home/alice` is not the home. With a home of `/root`, the option
 `--root` became `-~`. So the characters on both sides have to be ones that cannot belong to a name. That must still allow
-`PATH=/home/bob/bin` and `file:///home/bob`. A full stop can end a sentence or belong to `/home/alice.bak`, so what follows it decides.
+`PATH=/home/bob/bin`, `file:///home/bob`, `-I/home/bob` and the second home in `/home/bob:/home/carol`. A full stop can end a sentence or belong to `/home/alice.bak`, so what follows it decides.
 
 ### Escapes hide what they stand for
 
@@ -134,12 +137,14 @@ failed in the same way.
 
 - Redact a value before you serialise or quote it.
 - For text that arrives serialised, we read each quoted string that holds an escape, redact what it means and write it back.
-  This also covers JSON in a tool's result. A string that is cut short, or has escapes JSON does not know, is taken as it stands.
+  This also covers JSON in a tool's result. A string that is cut short, or has escapes JSON does not know, is taken as it stands. Only
+  `\n`, `\r` and `\t` are recognised there.
 
 ### One directory has several names
 
 A home or a checkout can be reached through a link. On macOS, Git reports a temporary checkout under its resolved path
-while Codex recorded the other. Claude Code names a directory after the project's path with `-` for each `/`.
+while Codex recorded the other. Claude Code names a directory after the project's path with `-` for each `/`. For a session in a scratchpad that name has the home in its
+middle, as in `-tmp-claude-1000--home-alice-dev-acme`. In 12 real sessions the user name was left that way 95 times.
 We derive these names from the checkouts we know. We never follow a path found in the transcript, since recorded text should not decide which files we open. The
 same failure appeared on Windows in December 2026, and its exact cause was not established.
 

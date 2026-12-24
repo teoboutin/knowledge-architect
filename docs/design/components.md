@@ -132,7 +132,7 @@ something the gates have to report.
 ### `mutate` is both
 
 It is useful to people who use nothing else of ours, so it stays a library. Since December 2026 it is also `klarch mutate`, which the
-owner approved (Q572). It takes everything it needs from the command line. It therefore runs without a manifest and skips the version check.
+owner approved (Q572). It takes everything it needs from the command line. A manifest only shows it where paths start, so it runs without one and skips the version check.
 
 Earlier we kept every tool that builds or tests out of `klarch`. The owner had suspected that having it build something
 "seems prone to failure", and thought the argument not very strong. The present rule is narrower. A tool that needs a project's own

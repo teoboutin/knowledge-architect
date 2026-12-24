@@ -260,6 +260,34 @@ fn continues_segment(c: char) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')
 }
 
+/// Whether an encoded path has more than one component, as `-home-alice` has.
+fn is_deep(encoded: &str) -> bool {
+    encoded
+        .trim_start_matches('-')
+        .trim_end_matches('-')
+        .contains('-')
+}
+
+/// Whether a path can begin at `start`. The character before it continues no path segment, or it
+/// belongs to something a path can follow directly: an escape such as `\n`, a colour code, an
+/// option such as `-I`, or the host in the address of a file.
+fn begins(s: &str, start: usize, before: Option<char>) -> bool {
+    static GLUED: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r#"(?:\\[nrt]|\x1b\[[0-9;]*m|(?:^|[\s"'`=(,])-[A-Za-z]|file://[\w.-]+)$"#)
+            .expect("the pattern parses")
+    });
+    let prev = s[..start].chars().next_back().or(before);
+    if prev.is_none_or(|c| !continues_segment(c)) {
+        return true;
+    }
+    // None of these is long, and a text can be.
+    let mut from = start.saturating_sub(64);
+    while !s.is_char_boundary(from) {
+        from += 1;
+    }
+    GLUED.is_match(&s[from..start])
+}
+
 /// The character that follows a match, given the text behind it. The full stop of a sentence is
 /// passed over, since `in /srv/alice.` names the same directory. The one in `/srv/alice.bak` is not.
 fn following(rest: &str, after: Option<char>) -> Option<char> {
@@ -342,7 +370,13 @@ impl Redaction {
                     })
                     .collect::<Vec<_>>()
             });
-            for spelling in under_home.iter().flatten().chain([term]) {
+            let mut spellings: Vec<String> = under_home.into_iter().flatten().collect();
+            spellings.push(term.clone());
+            // Claude Code names a directory after such a path.
+            let paths = spellings.iter().filter(|s| s.starts_with('/') || drive(s));
+            let encoded: Vec<String> = paths.map(|p| encoded(p)).filter(|e| is_deep(e)).collect();
+            spellings.extend(encoded);
+            for spelling in &spellings {
                 // A row that would rewrite a part of the term has to wait for it. Otherwise
                 // `/home/alice/acme` could never match, since the home is replaced first.
                 redaction.counts = [0; 8];
@@ -429,8 +463,9 @@ impl Redaction {
             ""
         };
         let note = format!(
-            "not looked for: names of people and projects unless listed as terms{listed}, tokens, \
-             keys and unusual spellings. Read the result before you publish it"
+            "not looked for: names of people and projects unless listed as terms{listed}, the user \
+             name outside a path, tokens, keys, IP addresses and unusual spellings. Read the \
+             result before you publish it"
         );
         (
             json!({ "redacted": Value::Object(map), "note": note }),
@@ -534,18 +569,37 @@ impl Redaction {
 
     /// Replace the terms that have to be looked for ahead of `row`.
     fn terms_ahead_of(&mut self, pieces: &mut Vec<Piece>, row: usize) {
-        for (ahead_of, term) in self.terms.clone() {
-            if ahead_of == row {
-                self.apply(pieces, TERMS, "<redacted>", |s, _, _| {
-                    term.find_iter(s).map(|m| (m.start(), m.end())).collect()
-                });
-            }
+        let terms: Vec<regex::Regex> = self
+            .terms
+            .iter()
+            .filter(|(ahead_of, _)| *ahead_of == row)
+            .map(|(_, term)| term.clone())
+            .collect();
+        if terms.is_empty() {
+            return;
         }
+        // Together, so that `acme` leaves nothing of `acme corp` behind. Matches that overlap
+        // become one.
+        self.apply(pieces, TERMS, "<redacted>", |s, _, _| {
+            let mut all: Vec<(usize, usize)> = terms
+                .iter()
+                .flat_map(|t| t.find_iter(s))
+                .map(|m| (m.start(), m.end()))
+                .collect();
+            all.sort_unstable();
+            let mut merged: Vec<(usize, usize)> = Vec::new();
+            for (start, end) in all {
+                match merged.last_mut() {
+                    Some(last) if start < last.1 => last.1 = last.1.max(end),
+                    _ => merged.push((start, end)),
+                }
+            }
+            merged
+        });
     }
 
-    /// A home directory or a project root, matched where the character before it continues no
-    /// path segment, as [`continues_segment`] tells, so a match opens a path and does not end a
-    /// longer name, and where the character after it ends a path segment: for a plain form, a
+    /// A home directory or a project root, matched where a path can begin, as [`begins`] tells, so
+    /// that it does not end a longer name, and where the character after it ends a path segment: for a plain form, a
     /// separator, the end of the text or a character that cannot continue a segment; for an
     /// encoded form, the end of the text or no ASCII letter or digit, so the encoded home before
     /// `-dev-other` is written `~` with the `-` kept.
@@ -563,9 +617,19 @@ impl Redaction {
             while let Some(at) = s[from..].find(prefix) {
                 let start = from + at;
                 let end = start + prefix.len();
-                let prev = s[..start].chars().next_back().or(before);
                 let next = following(&s[end..], after);
-                let opens = prev.is_none_or(|c| !continues_segment(c));
+                // An encoded path can hold another behind a `-`, as the name of a directory in a
+                // scratchpad does. A lone `-root` would then be found in the option `--root`.
+                let opens = match encoded_form {
+                    true if is_deep(prefix) => {
+                        s[..start].ends_with('-') || begins(s, start, before)
+                    }
+                    true => {
+                        let prev = s[..start].chars().next_back().or(before);
+                        prev.is_none_or(|c| !continues_segment(c))
+                    }
+                    false => begins(s, start, before),
+                };
                 let whole = opens
                     && match next {
                         None => true,
@@ -647,24 +711,21 @@ fn bounded(
     found
 }
 
-/// Another user's home, `/home/<x>`, `/Users/<x>` or `C:\Users\<x>`, where the character before it
-/// continues no path segment, so `PATH=/home/bob/` and `file:///home/bob/` are matched and
-/// `/mnt/home/bob/` is not. Without a separator behind it, `<x>` is letters, digits, `_`, `-` and
+/// Another user's home, `/home/<x>`, `/Users/<x>` or `C:\Users\<x>`, where a path can begin, so
+/// `PATH=/home/bob/` and `file:///home/bob/` are matched and `/mnt/home/bob/` is not. A name ends
+/// where a list of paths goes on, as in `/home/bob:/home/carol/bin`. Without a separator behind it, `<x>` is letters, digits, `_`, `-` and
 /// `.`, and ends before a full stop.
 fn other_homes(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
     static OTHER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         regex::Regex::new(
-            r#"((?:/home/|/Users/|C:\\Users\\)[^/\\\s"'`]+)[/\\]|(?:/home/|/Users/|C:\\Users\\)(?:[\w.-]*\w)"#,
+            r#"((?:/home/|/Users/|C:\\Users\\)[^/\\\s"'`:,;=|]+)[/\\]|(?:/home/|/Users/|C:\\Users\\)(?:[\w.-]*\w)"#,
         )
         .expect("the pattern parses")
     });
     OTHER
         .captures_iter(s)
         .filter_map(|c| c.get(1).or(c.get(0)))
-        .filter(|m| {
-            let prev = s[..m.start()].chars().next_back().or(before);
-            prev.is_none_or(|c| !continues_segment(c))
-        })
+        .filter(|m| begins(s, m.start(), before))
         .map(|m| (m.start(), m.end()))
         .collect()
 }
@@ -706,8 +767,9 @@ fn outside_paths(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(us
             prev = Some(if rest.starts_with("///") { ':' } else { '/' });
             continue;
         }
-        let opens = prev.is_none_or(opens_a_path)
-            && (rest.starts_with('/') || rest.starts_with("~/") || drive(rest));
+        let glued = |c| continues_segment(c) && begins(s, i, before);
+        let opens = (rest.starts_with('/') || rest.starts_with("~/") || drive(rest))
+            && prev.is_none_or(|c| opens_a_path(c) || glued(c));
         if opens {
             let len = rest.find(ends_a_path).unwrap_or(rest.len());
             let path = &rest[..len];
