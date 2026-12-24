@@ -150,7 +150,8 @@ use Implementation and the repository guide.
     main and the version every crate carries, and its `gates` job runs the gates on Linux and Windows
     at the tagged commit. Its `publish` job waits for both, then for the approval of the
     environment `release`, which is the owner's word to publish. The job `macos` holds nothing. Tell
-    the owner before they approve whether it passed, failed or never got a machine. Give the owner the run's address,
+    the owner before they approve whether it passed, failed, is still waiting or never got a machine.
+    Do not wait for it. Give the owner the run's address,
     `gh run list --workflow release.yml --branch v<version> --limit 1 --json url,databaseId`. With
     it, give the owner the published crates whose CHANGELOG.md holds no section `## <version>`. The
     release gives them a version with no change their consumers plan for, the cost
@@ -215,7 +216,8 @@ results with the owner before any tag deletion.
   `git ls-remote origin refs/tags/v<version>` succeeds and prints nothing before
   running `git tag -d v<version>`. Repair on a branch, repeat the affected steps
   named in step 9 and resume at step 9 with the same version.
-- If any crates were uploaded, keep the tag. Run `gh run rerun <run id> --failed`
+- If any crates were uploaded, keep the tag. GitHub may refuse to rerun while the `macos` job is unfinished. Wait for it or, if it has no
+  machine, cancel the run with `gh run cancel <run id>`. Run `gh run rerun <run id> --failed`
   for that tag. It skips what is already published. Only the
   owner grants any renewed approval. If a repair needs code changes, retain the
   uploaded versions and use the next patch version for every published crate under
