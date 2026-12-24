@@ -9,5 +9,5 @@ the others. None watched an agent work with the text.
 | Project record | The claims about 0.12 against its files and commits | The question left out the effort of working something out again. The owner's verdict was attached to a test that never shipped. The reason for asking at each update was missing. | All repaired |
 | Fitness for purpose | The upgrade notes on eight statements of 0.12 and a mock project | The notes gave no starting point for finding lost reasons and stood far from the step that needs them. In a mock project the question can remove the input of a test. | All repaired |
 
-One remark is left alone. A project that comes from 0.11 or older also reads the instruction of 0.12.0 to prune its record, and nothing beside it
-withdraws that. The projects we know of are on 0.12.
+The last reader also saw that a project coming from 0.11 or older reads the instruction of 0.12.0 to prune its record. Two of the
+owner's projects are that old, so the notes now tell them to skip it.
