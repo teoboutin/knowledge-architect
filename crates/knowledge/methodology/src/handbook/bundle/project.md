@@ -162,7 +162,9 @@ any missing ranges before relying on the chapter.
 After context compaction, identify the activities you are continuing.
 Restore the applicable methods unless their full text is still present.
 A summary may preserve a decision while omitting the conditions under
-which you should reconsider it.
+which you should reconsider it. It may also keep the owner's “yes” without the
+question. Before you rely on one, read the exchange with
+`{{command}} transcript show SESSION --conversation`.
 
 Use references for deeper help as needed. For example, if a test
 repeats the calculation it checks, [test oracles](handbook:references/oracles.md)

@@ -26,6 +26,9 @@ the standard Rust setup, run the following command.
 cargo --locked x gates --merge-ready
 ```
 
+Read the result before you go on. A command after `;` runs whatever the check
+found, so a failed contribution can still be committed or pushed. Use `&&` or a separate call.
+
 Resolve failures and check what [independent scrutiny](handbook:methods/review.md)
 the result still needs.
 Run the checks again if the candidate changes.

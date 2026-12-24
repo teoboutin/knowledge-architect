@@ -157,8 +157,8 @@ knowledge-architect.toml gives, or `klarch` without that line. If the
 project runs the tools another way, such as through a script of its own,
 change the line and run `generate` with that command. Inspect existing
 paths and preserve local work before adopting. Establish who can decide on
-publication, services billed separately, pushes and merges. Put standing reservations in
-the project introduction. Resolve uncertain ownership with
+publication, services billed separately, pushes and merges. Put what the owner reserves, and what they permit
+for good, such as merging without asking, in the project introduction. Resolve uncertain ownership with
 the owner before an irreversible change.
 
 For a custom maintenance binary, pass its linked library inventory

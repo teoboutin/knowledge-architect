@@ -1,5 +1,8 @@
 # Plan around the work
 
+This page adds no essential responsibility. Those in AGENTS.md apply here as
+everywhere, and the rest is guidance.
+
 %% See `design@methodology@plan-lifetime`.
 ## What would someone lose without a plan?
 

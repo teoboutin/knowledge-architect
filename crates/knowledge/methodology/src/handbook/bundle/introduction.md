@@ -68,7 +68,8 @@ Decide separately whether to pursue one in this assignment.
 
 ## Before editing
 
-Keep the principal checkout available for other sessions. Each task
+The **principal checkout** is the first that `git worktree list` shows. Keep it
+available for other sessions. Each task
 needs its own working files, index and branch.
 
 %% See `design@methodology@procedure-replacement`.

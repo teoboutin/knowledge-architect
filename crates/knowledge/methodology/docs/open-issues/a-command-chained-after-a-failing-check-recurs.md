@@ -130,6 +130,8 @@ against `goal@coherence-across-contributions`. Under the lapse rule of
 skill “knowledge-architect-agent-configuration / admission-standard”, a lapse that recurs at one
 point of delivery is repaired by moving where the instruction is delivered.
 
+The Contribute method now warns of `;` beside the gates command. Until 24 December 2026 only this repository's guide did. Whether a hook is worth its cost is open.
+
 ## Possible resolution
 
 The discussion picks a delivery at the commit and at the push among the candidates above, or rules

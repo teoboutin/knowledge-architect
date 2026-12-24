@@ -1,5 +1,8 @@
 # Plan around the work
 
+This page adds no essential responsibility. Those in AGENTS.md apply here as
+everywhere, and the rest is guidance.
+
 ## What would someone lose without a plan?
 
 A short explanation in the discussion can be enough for a repair.

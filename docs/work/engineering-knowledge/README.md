@@ -57,7 +57,7 @@ Four subjects had no issue of their own and have one since 24 December 2026.
 
 - `issue@methodology@comments-that-record-old-verification`
 - `issue@methodology@redesign-the-retrospective`
-- `issue@methodology@two-methods-list-no-essential-responsibilities`
+- Whether Implement and Plan need essential responsibilities. Closed, since they now say that they add none.
 - `issue@knowledge@shape-of-the-goal-register`
 
 Most Git precautions the owner wanted gone went with the first parts of

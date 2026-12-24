@@ -1,5 +1,8 @@
 # Implement and verify a change
 
+This page adds no essential responsibility. Those in AGENTS.md apply here as
+everywhere, and the rest is guidance.
+
 Establish what should change, what must keep working, the conditions
 where those expectations hold and how users would notice a mistake.
 Read the relevant decisions, callers and tests. [Investigate](handbook:methods/investigate.md)
@@ -43,6 +46,8 @@ callers expect before adopting it.
 %% See `design@methodology@grounds-for-a-choice`.
 When implementation leaves you a consequential choice, check the
 reason for your preference against evidence and a plausible alternative.
+Bring it to the owner while they can still shape it, unless they left such
+choices to you.
 [Preserve](handbook:methods/record.md) what actually informed the choice
 and what remains uncertain. A rationale supplied afterwards can make
 an unexamined choice look settled.

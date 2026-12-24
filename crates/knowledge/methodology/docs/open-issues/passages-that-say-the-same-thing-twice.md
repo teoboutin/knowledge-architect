@@ -18,10 +18,6 @@ The same reader suggested moving about 3,100 words out of the three methods read
 
 ## Smaller points from the same assessment
 
-- AGENTS.md uses "principal checkout", "slot" and "main session" before it explains them.
-- A new project's AGENTS.md says that no goals exist and does not say what to do about it.
-- Implement and Plan have no essential responsibilities, and do not say that they hold only guidance. See `issue@methodology@two-methods-list-no-essential-responsibilities`.
+- AGENTS.md uses "slot" and "main session" before it explains them.
 - Contribute does not say how to show an owner where to look first in a large branch.
 - The retrospective page does not say where to send a report.
-- Implement sends a choice found midway to the record and does not mention the owner.
-- Setup mentions reservations of the owner and not what they delegate for good, such as merging.
