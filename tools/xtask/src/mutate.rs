@@ -3,7 +3,7 @@
 //! What its modes do is `path@mutate@README.md`, and why they are shaped so is
 //! `register@mutate@design`; this module finds the root and hands it over.
 
-use knowledge_architect::MANIFEST_NAME;
+use crate::MANIFEST_NAME;
 use knowledge_architect_gates::{process::complain, project_root};
 use knowledge_architect_mutate::MutateCommand;
 use std::process::ExitCode;

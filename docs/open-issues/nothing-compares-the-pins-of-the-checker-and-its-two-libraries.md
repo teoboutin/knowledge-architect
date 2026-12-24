@@ -22,7 +22,7 @@ not established.
   edited in the same change". The scaffold's manifest,
   path / agent-skills / snippets/xtask-cargo.toml, pins all three at `=<version>`.
   `klarch init --rust` writes that file with the binary's own version in all three pins, per
-  `design@create@rust-scaffold`; a session that copies the snippet from the setup skill fills in one
+  `design@cli@rust-scaffold`; a session that copies the snippet from the setup skill fills in one
   value by hand.
 - **What compares the checker's version alone.** `design@check@installed-binary-version-check`:
   every binary that dispatches a command of the checker refuses a manifest whose `checker-version`

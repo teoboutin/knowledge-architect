@@ -1,6 +1,6 @@
 # Creating a project and adding a Component
 
-How create is built, and why.
+What a new project or component starts with, and why.
 
 ## `init` writes the project and its handbook `subject:init-command`
 
@@ -29,7 +29,7 @@ as well. With the Rust scaffold cover `/target` too. A nested project writes
 inside its own root. Shared storage also needs protection at the root of
 the principal checkout before use.
 
-The project's `.gitignore` keeps every byte, as `design@create@init-keeps-existing-files`
+The project's `.gitignore` keeps every byte, as `design@cli@init-keeps-existing-files`
 keeps a hand-written document. An existing file gains missing lines under
 `# Added by klarch`, per `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
 A symlink, a directory or text that is not UTF-8 refuses the run before its first write.
@@ -60,24 +60,24 @@ document is a separate choice. See
 command their users already type to start a project. Following `cargo init`'s usage as far as possible carries a user's habits over to `init`: a
 choice about `init` that `cargo init` already makes is made the same way unless an argument departs
 from it. This argument may shape later changes of `init`. The members today are the name and PATH of
-`design@create@init-name-and-path`, the absence of a prompt of
-`design@create@init-asks-no-confirmation`, the repository and `--vcs` of
-`design@create@init-runs-git-init`, and the `.gitignore` append and the refusal of an existing
-package of `design@create@rust-scaffold`. The departures, each argued in the head that makes it: the
+`design@cli@init-name-and-path`, the absence of a prompt of
+`design@cli@init-asks-no-confirmation`, the repository and `--vcs` of
+`design@cli@init-runs-git-init`, and the `.gitignore` append and the refusal of an existing
+package of `design@cli@rust-scaffold`. The departures, each argued in the head that makes it: the
 refusal of a directory holding files outside a worktree, and `--vcs` restricted to two values, in
-`design@create@init-runs-git-init`; the refusal of a `Cargo.toml` above PATH, in
-`design@create@rust-scaffold`.
+`design@cli@init-runs-git-init`; the refusal of a `Cargo.toml` above PATH, in
+`design@cli@rust-scaffold`.
 
 ## `init` takes a PATH, created when missing, and names the project after its basename, as `cargo init` does `subject:init-name-and-path`
 
 `klarch init [PATH] [--name <NAME>]`: PATH is `.` by default, and is created with its parents when
 it does not exist; the name is PATH's basename unless `--name` gives one. Per
-`design@create@init-follows-cargo-init`, `cargo init` is the command a Rust user already types for
+`design@cli@init-follows-cargo-init`, `cargo init` is the command a Rust user already types for
 this act, and `git init` uses the same word for a repository: `cargo init d` creates `d/` when it
 does not exist, measured with cargo 1.98.0. `bootstrap <name>`, the rival, named the same act in a
 word neither of them types for it.
 
-- `relies-on` `design@create@init-follows-cargo-init`
+- `relies-on` `design@cli@init-follows-cargo-init`
 
 ## `init` declares the project's command at creation when `--command` names one `subject:init-declares-the-command`
 
@@ -111,14 +111,14 @@ The two additions to existing text preserve project bytes, as required by
 The checker's binaries run blind, as gates, per
 `design@cli@arguments-parse-through-clap`, and an agent's shell has no terminal, so a prompt
 either blocks or is answered by a flag every caller passes. `cargo init` asks nothing either,
-which `design@create@init-follows-cargo-init` makes a ground:
+which `design@cli@init-follows-cargo-init` makes a ground:
 `cargo init </dev/null` in cargo 1.98.0 prints no question and exits 0. Once files are written a
 failure exits 1, not 2, which promises a run that touched nothing, as
 `design@check@fix-refusal-mixed-state` keeps it for `check --fix`. The one exception is a stdout
 closed early, which ends every command with 2, per `design@cli@exit-code-ladder`; `check --fix`
 completes such a run.
 
-- `relies-on` `design@create@init-follows-cargo-init`
+- `relies-on` `design@cli@init-follows-cargo-init`
 - `relies-on` `design@methodology@root-introduction`
 - `relies-on` `design@cli@arguments-parse-through-clap`
 
@@ -151,7 +151,7 @@ before writing the manifest so the owner can relocate it and retry.
 Never rewrite or remove a harness file the project already has, even
 outside a Git worktree. Initialization creates our agent definitions in
 directories of their own and refuses a directory that already holds
-something, under `design@create@setup-ownership`.
+something, under `design@cli@setup-ownership`.
 `init` serves an existing project, which
 `goal@accessible-adoption` admits beside a new one, and the owner reported an existing
 project the owner would migrate; refusing whenever a destination exists would leave every such
@@ -174,7 +174,7 @@ The rule over PATH and `--vcs <git|none>`:
 | outside, new or empty | `git init` | `git init` | no `git init`; the agent files, no generation, no check |
 | outside, holding files | refused, exit 2 | `git init` | no `git init`; the agent files, no generation, no check |
 
-`--vcs` is `cargo init`'s flag, per `design@create@init-follows-cargo-init`, restricted to `git` and
+`--vcs` is `cargo init`'s flag, per `design@cli@init-follows-cargo-init`, restricted to `git` and
 `none` of the five values cargo 1.98.0 takes, `git`, `hg`, `pijul`, `fossil` and `none`: the
 checker reads every tree through git, per `design@model@git-supplies-the-walk`, so a repository of
 another system would leave a project the check cannot run in.
@@ -192,21 +192,21 @@ whose check reports it in phase 2 until an ignore rule or `[walk] skip-dirs` nam
 finding says. Outside one, the checker cannot run without a repository, per
 `design@git@failed-git-is-an-error`, and `cargo init` creates one: cargo 1.98.0 creates `.git` and
 `.gitignore` in a directory outside every repository and none in a subdirectory of one. A departure
-from `cargo init`, per `design@create@init-follows-cargo-init`, is the refusal of a directory
+from `cargo init`, per `design@cli@init-follows-cargo-init`, is the refusal of a directory
 holding files, over following `cargo init` exactly: after `cargo init` in such a directory,
 `git status --short` lists the files that were there as untracked beside the new ones, so the
 cleanup of a mistaken run is not `git clean`, which deletes both. Whether PATH is inside a worktree
 is asked through `path@git@src/repository.rs`, per
-`design@knowledge-architect@checker-asks-git-through-the-crate`.
+`principle@git-is-reached-through-the-shared-library`.
 
 The rival that refuses `init` wherever PATH is outside a git repository, or is not its root,
 refuses a legal layout, since a project in a subdirectory of a repository passes the check, and a
 new or empty directory outside every repository loses nothing to `git init`. The kept rule does not
-spare every mistaken run a messy cleanup: `design@create@init-asks-no-confirmation` and
-`design@create@init-keeps-existing-files` answer that by keeping or refusing what a run would
+spare every mistaken run a messy cleanup: `design@cli@init-asks-no-confirmation` and
+`design@cli@init-keeps-existing-files` answer that by keeping or refusing what a run would
 overwrite, not by refusing the place.
 
-- `relies-on` `design@create@init-follows-cargo-init`
+- `relies-on` `design@cli@init-follows-cargo-init`
 - `relies-on` `design@model@git-supplies-the-walk`
 - `relies-on` `design@git@failed-git-is-an-error`
 
@@ -267,7 +267,7 @@ the host's actual base in CI or configure its gates accordingly.
 ### When can the workspace be installed intact?
 
 The Rust scaffold refuses a `Cargo.toml` at or above PATH, above PATH a departure argued here under
-`design@create@init-follows-cargo-init`, since adding the maintenance crate to an
+`design@cli@init-follows-cargo-init`, since adding the maintenance crate to an
 existing workspace or package is a design of its own, as `cargo init` refuses an existing package,
 exit 101 in cargo 1.98.0, and cargo reads a `Cargo.toml` above PATH as
 an enclosing workspace, which a `members` glob covering PATH would break with two workspace roots.
@@ -276,25 +276,25 @@ configuration would leave the declared `cargo klarch` undefined. Otherwise it wr
 and the cargo aliases with the project's checkout variable; it lists `xtask` as a Component and
 declares `cargo klarch` as the command unless `--command` gives one. It makes `.gitignore` ignore
 `/target`, keeping every line of an existing one and appending under `# Added by klarch`, as
-`design@create@init-follows-cargo-init` asks and `cargo init` appends `/target` under
+`design@cli@init-follows-cargo-init` asks and `cargo init` appends `/target` under
 `# Added by cargo`, measured with cargo 1.98.0 over a `.gitignore` holding `mine`; or it leaves the file as it is where `target/` is already ignored. In a
 repository git decides whether the repository's `.gitignore` files cover `target/`, a negation or a
-leading space included, as `design@create@init-command` asks it of the local instruction file;
+leading space included, as `design@cli@init-command` asks it of the local instruction file;
 outside one, under `--vcs none`, a line `target`, `target/`, `/target` or `/target/` does. This gives a new project the gates of the list
 `design@gates@recommended-gate-list` recommends. The project can customise the list in xtask.
 
-Keep the templates in `path@create@src/scaffold/` with the writer. Compile
+Keep the templates in `path@cli@src/create/scaffold/` with the writer. Compile
 the exact maintenance source as an example and exercise the generated
 aliases against the workspace crates to catch integration errors while
 the corresponding versions are still unpublished.
 
-- `relies-on` `design@create@init-follows-cargo-init`
-- `relies-on` `design@create@init-command`
+- `relies-on` `design@cli@init-follows-cargo-init`
+- `relies-on` `design@cli@init-command`
 
 ## `init` writes no CI workflow `subject:init-writes-no-ci-workflow`
 
 A workflow assumes a host. Keep a tested example at
-`path@create@src/scaffold/ci.yml` for projects using that host. Projects
+`path@cli@src/create/scaffold/ci.yml` for projects using that host. Projects
 choose whether to run CI and how to integrate it.
 
 ## `init` takes no contribution from an extension `subject:init-has-no-extension-hook`

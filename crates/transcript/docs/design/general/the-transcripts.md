@@ -6,7 +6,7 @@
 reviewer, the assembly of a plan document and any survey of past sessions. It is a variant of
 `cli`'s command enum, so every binary that flattens it offers the command, per
 `design@cli@the-commands-are-a-library-module`. Its function takes the project's root, and shares its readers
-with the nonprinting review operation, per `design@knowledge-architect@transcript-crate`.
+with the nonprinting review operation.
 
 Keep harness-specific discovery, chain construction and attribution
 behind the reader. Each session supplies ordered entries with source
@@ -161,7 +161,7 @@ Report absent branch evidence on a filtered query. In Claude Code,
 `list --branch` and `search --branch` take the `gitBranch` field a chain
 line carries, or a `cwd` inside the branch's feature worktree, whose path the caller computes
 through worktree-pool and hands in, per `design@worktree-pool@feature-worktree-verb`, since this
-crate depends on git alone, per `design@knowledge-architect@transcript-crate`.
+crate depends on git alone.
 
 In a Claude Code transcript examined after a move by `cd`, the recorded
 branch was `HEAD` until the first push even though `cwd` already named
@@ -181,8 +181,6 @@ The match gives candidates for review. The branch names `feat/x` and `feat+x` ca
 both produce the directory `feat+x`. A later registration alone cannot identify
 which branch an old session used, as recorded in
 `issue@transcript@list-branch-lists-a-session-that-did-no-work-on-the-branch`.
-
-- `relies-on` `design@knowledge-architect@transcript-crate`
 
 ## `show` starts and ends at a text the owner typed, or at a line number where the line is none the owner typed `subject:show-bounds-by-the-owner-s-typed-text`
 

@@ -91,7 +91,7 @@ mod tree;
 mod walk;
 
 // Every git invocation is the `git` crate's, per
-// `design@knowledge-architect@checker-asks-git-through-the-crate`. Named `git` here, so the modules that ask it
+// `principle@git-is-reached-through-the-shared-library`. Named `git` here, so the modules that ask it
 // read `crate::git::...`.
 use knowledge_architect_git as git;
 

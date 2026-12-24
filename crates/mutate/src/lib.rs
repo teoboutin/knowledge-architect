@@ -21,6 +21,9 @@
 //! The functions of the harness, which establish that the mutation reached the code that ran and
 //! that removing it removes nothing else, are public for a caller that composes its own run.
 
+// A `pub` item no user can reach is refused, per `design@knowledge-architect@api-facade`.
+#![warn(unreachable_pub)]
+
 // Ties this crate's build to the checkout it is built from: cargo rebuilds it, and everything
 // linking it, when `KNOWLEDGE_ARCHITECT_CHECKOUT` changes value, per
 // `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's

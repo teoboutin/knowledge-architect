@@ -46,7 +46,7 @@ pub fn render(outcome: &Outcome) -> ExitCode {
 }
 
 /// A message to stderr, under the `error: ` the binary prints before a could-not-run, its error
-/// ignored, per `design@knowledge-architect@stderr-written-with-its-error-ignored`.
+/// ignored, per `design@knowledge-architect@output-nobody-reads`.
 fn error(message: &str) {
     let _ = writeln!(std::io::stderr(), "error: {message}");
 }

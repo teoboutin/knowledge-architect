@@ -88,7 +88,7 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: |
           v=${GITHUB_REF_NAME#v}
-          for c in knowledge-architect-git knowledge-architect-cargo-reader knowledge-architect-model knowledge-architect-methodology knowledge-architect-check knowledge-architect-testing knowledge-architect-query knowledge-architect-transcript knowledge-architect-worktree-pool knowledge-architect-history knowledge-architect-create knowledge-architect-gates knowledge-architect-mutate knowledge-architect; do
+          for c in knowledge-architect-git knowledge-architect-cargo-reader knowledge-architect-model knowledge-architect-methodology knowledge-architect-check knowledge-architect-testing knowledge-architect-query knowledge-architect-transcript knowledge-architect-worktree-pool knowledge-architect-history knowledge-architect-gates knowledge-architect-mutate knowledge-architect; do
             if curl -sf -A 'knowledge-architect release workflow' "https://crates.io/api/v1/crates/$c/$v" >/dev/null; then
               echo "$c $v is already on crates.io"
               continue

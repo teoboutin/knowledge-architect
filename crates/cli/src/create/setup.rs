@@ -1,11 +1,9 @@
 //! Preview adoption before writing. The operating condition is an exclusive
 //! working tree for the duration of apply. Recheck each input before use.
 
-use crate::{
-    git,
-    model::{slashed, Manifest},
-    output::outln,
-};
+use super::output::outln;
+use knowledge_architect_git as git;
+use knowledge_architect_model::{slashed, Manifest};
 use std::{
     fs,
     io::{self, Write},
@@ -80,7 +78,7 @@ fn read(root: &Path, rel: &Path) -> Result<Option<String>, String> {
 }
 
 fn plan(manifest: &Manifest, handbook: bool) -> Result<Plan, String> {
-    if let Some(reason) = crate::command::first_complaint(manifest) {
+    if let Some(reason) = crate::create::command::first_complaint(manifest) {
         return Err(reason);
     }
     let root = manifest.root();
@@ -195,13 +193,13 @@ fn execute(root: &Path, plan: &Plan) -> Result<(), String> {
 }
 
 /// Preview or apply the project entry files. Files of an older installation
-/// stay where they are, per `design@create@setup-ownership`. A failure during apply exits 1 with
+/// stay where they are, per `design@cli@setup-ownership`. A failure during apply exits 1 with
 /// any prior writes retained.
 ///
 /// # Errors
 ///
 /// Returns a refusal before any write if ownership or prerequisites are unclear.
-pub fn setup(manifest: &Manifest, apply: bool, handbook: bool) -> Result<ExitCode, String> {
+pub(crate) fn setup(manifest: &Manifest, apply: bool, handbook: bool) -> Result<ExitCode, String> {
     let plan = plan(manifest, handbook)?;
     if handbook && !manifest.handbook() {
         outln!("Review the main session prose in .knowledge-architect/handbook-src/introduction.md. Move shared context to project.md beside it. Generation owns AGENTS.md and everything in .knowledge-architect/handbook, .claude/agents/knowledge-architect and .codex/agents/knowledge-architect. Review converted additions before committing.");

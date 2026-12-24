@@ -12,6 +12,12 @@ where the design could fail and how they will know whether it works.
 An explanation after the work can make a choice visible. It cannot
 give back the chance to shape it.
 
+An owner who knows how the project works can also propose a completely
+different approach. Agents tend to improve the approach they were given,
+even when it is the source of the trouble. Try to question it yourself.
+Show the owner what all the alternatives take for granted, which
+difficulty keeps coming back and what a part costs to keep.
+
 ## Essential responsibilities
 
 These are mandatory whenever they apply. Only the owner can make an

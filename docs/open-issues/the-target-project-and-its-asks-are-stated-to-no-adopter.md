@@ -12,7 +12,7 @@ knowledge-architect asks more of one, and guarantees knowledge-architect's worki
 project follows what knowledge-architect asks. The setup skill lists the asks, per
 design / agent-skills / asks-stated-in-installed-text, and says that nothing is guaranteed where one
 is not followed; it states neither the five conditions nor that nothing is guaranteed outside them.
-Only the READMEs of `model`, `check`, `cli`, `query`, `transcript`, `create` and `testing` among
+Only the READMEs of `model`, `check`, `cli`, `query`, `transcript` and `testing` among
 the published crates state the five conditions, each as a copy of the goal's list. The README of `worktree-pool`
 states them in one sentence with its pointer to the goal. A text still offers
 what the asks rule out.
@@ -28,10 +28,10 @@ what the asks rule out.
 - The README of `gates` states what its gate `clean` asks of a project, an ignore rule covering
   `target/` among them, and neither the five conditions nor the limit of the guarantee.
 - The READMEs of the published crates other than `model`, `check`, `cli`, `query`, `transcript`,
-  `create`, `testing`, `worktree-pool` and `gates` state neither the five conditions, nor the asks,
+  `testing`, `worktree-pool` and `gates` state neither the five conditions, nor the asks,
   nor the limit of the guarantee.
 - A text still offers what the asks rule out: `init --vcs none`, per
-  `design@create@init-runs-git-init`, writes a project that is no git repository, a state that does
+  `design@cli@init-runs-git-init`, writes a project that is no git repository, a state that does
   not follow the git ask and whose working the goal does not guarantee.
 
 ## Why it matters

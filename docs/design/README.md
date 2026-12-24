@@ -14,8 +14,8 @@ guidance belongs in `register@methodology@design`.
 ## Where to start
 
 - `register@knowledge@design` — How contributors organise, discover and use project knowledge and methodological guidance
-- `design-area@knowledge-architect@components` — The Components and how they depend on each other: which crates exist, what each is for, and which depends on which
-- `design-area@knowledge-architect@naming-and-packaging` — Naming, facades and what a package ships: the names of the directories and the packages, the consumer interface, the facades, which public types are non-exhaustive, a finding as an enum of kinds, what `klarch` prints that is interface, and the files each published crate ships
+- `design-area@knowledge-architect@components` — How the code is divided: when to make a crate, where a new tool or test goes, and what our commands have in common
+- `design-area@knowledge-architect@naming-and-packaging` — What users may rely on: the promised library and output, how public types grow, what a package contains, and names
 - `design-area@knowledge-architect@versions-and-releases` — Versions and releases: the versions, the changelogs, and how a version is published
 - `design-area@knowledge-architect@reaching-main` — How work reaches main: the branch, the ruleset, the merge, CI, and the Git rules that keep content and history
 - `design-area@knowledge-architect@build-and-tests` — How the workspace builds and is tested: the systems, the toolchain, the lints, the line endings, and the tests' scratch directories

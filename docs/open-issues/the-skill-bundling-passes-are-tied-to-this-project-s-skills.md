@@ -18,7 +18,7 @@ Decide whether the tool's build script needs a library that accepts an in-memory
 tree, assembles files and returns source locations for diagnostics. Determine how the
 caller supplies its prefix, layout and substitutions. Consider whether assembly can stand
 alone without the checker's Git, ownership and repair policies. If the tool also installs
-files, address local edits and obsolete outputs under `design@create@setup-ownership`.
+files, address local edits and obsolete outputs under `design@cli@setup-ownership`.
 
 ## Why it matters
 

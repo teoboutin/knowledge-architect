@@ -128,7 +128,7 @@ pub fn show(
         );
     }
     let key = (kind.clone(), anchor.to_owned(), id.to_owned());
-    let index = crate::ReverseIndex::build(&model, &anchors, &entities);
+    let index = crate::reverse::ReverseIndex::build(&model, &anchors, &entities);
     let mut found = false;
     if let Some(declaration) = DeclarationKind::named(kind.name()) {
         let readings = index.foundations().map_err(|_| {

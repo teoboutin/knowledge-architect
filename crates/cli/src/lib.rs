@@ -2,8 +2,8 @@
 //! it, and so is a binary that adds a project's own checks to it. The checks are the package
 //! `knowledge-architect-check`, which this one re-exports what a consumer needs of, and a command's
 //! logic is the crate that holds it: that one, `knowledge-architect-query`,
-//! `knowledge-architect-transcript`, `knowledge-architect-create`,
-//! `knowledge-architect-worktree-pool` or `knowledge-architect-history`.
+//! `knowledge-architect-transcript`, `knowledge-architect-worktree-pool` or
+//! `knowledge-architect-history`. Creating a project is this package's own.
 //!
 //! Part of knowledge-architect's consumer interface, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`: the library is every public
@@ -173,6 +173,9 @@
 //! - [`cli::Command`], [`extension::Inputs`], [`extension::ExtensionReport`] and
 //!   [`extension::Resolution`] are `#[non_exhaustive]`. A new command, input or field in them
 //!   is not a breaking change.
+//! - The types inside the variants of [`cli::Command`], such as [`cli::CheckArgs`], hold what clap
+//!   parsed. They can change in any release. A binary passes a parsed command on whole. The
+//!   commands and options they stand for are part of the interface.
 //! - Every other enum is exhaustive on purpose. A new variant is a compile error at an
 //!   extension's exhaustive match, which then has to say what it does with the new case.
 //! - A hook added to [`extension::Extension`] or [`extension::Prepared`] has a default body only
@@ -196,6 +199,7 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 use knowledge_architect_check as check;
 
 pub mod cli;
+mod create;
 
 // What an extension is written against, under the paths it has always had.
 pub use check::{document, extension};

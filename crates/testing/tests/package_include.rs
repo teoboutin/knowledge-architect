@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-/// The claim of the first sentence of `design@knowledge-architect@package-include-whitelist`: each
+/// Per `design@knowledge-architect@package-include-whitelist`: each
 /// crate under crates/ declares `include` in its Cargo.toml, a list that is not empty. Without it,
 /// Cargo packages every file of the crate's directory, its test fixtures and design documents
 /// included. The check named `changelog` does not hold this: it asks only that the package holds the

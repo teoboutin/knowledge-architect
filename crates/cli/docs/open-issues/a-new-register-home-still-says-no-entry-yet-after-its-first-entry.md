@@ -3,7 +3,7 @@ kind: opportunity
 ---
 # Starting text can claim a register is empty after it gains entries
 
-In `path@create@src/command.rs`, `home_text` writes “No entry yet”
+In `path@cli@src/create/command.rs`, `home_text` writes “No entry yet”
 for goals and other heading registers. Once a contributor adds the
 first entry, the introduction can contradict the record beneath it.
 The checker can accept both the introductory prose and the new entry.

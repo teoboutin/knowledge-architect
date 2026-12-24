@@ -82,13 +82,9 @@
   Add a description to each location too. Keep register attachment lists
   unchanged. Run `klarch generate` and inspect the map in AGENTS.md.
   Give an explicit project path with `init --component DIR DESCRIPTION`.
-  The Rust field `InitArgs.path` now takes an option.
-  Use `new-component DIR --description TEXT`. Rust callers supply
-  alternating strings in `InitArgs.components` and the new
-  `NewComponentArgs.description` field.
+  Use `new-component DIR --description TEXT`.
 - major: replace `klarch index` with `klarch generate` including
-  for `--staged`. Update scripts and Rust callers of `Command::Index`
-  to use `Command::Generate` and `GenerateArgs`. Retire register indexes
+  for `--staged`. Update scripts. Retire register indexes
   with `klarch migration registers --apply` before editing the entries.
   Update links to those listings. File and plan registers need no
   introduction or placeholder directory while empty. Each plan still
@@ -258,18 +254,17 @@
 - minor: an issue entry whose level-two `## Supplement` is followed by a heading of
   level two or one is a finding of `check`. Rename any unrelated heading of that name
   written before this version, such as to `## Supplement notes`, so the entry reads as it did.
-- major: `cli::ShowArgs` gains the fields `without_supplement`, `tag` and `bodies`:
-  a binary that builds it by a literal adds `without_supplement: false, tag: None, bodies: false`.
 - minor: `transcript list` prints the 20 sessions active most
   recently, newest first, and says how many there are. It leaves out those
   without a message from the owner. Add `--limit all --agent-runs` where a
   script or procedure needs every one. `--before <date>` reaches
   older sessions.
-- major: `cli::TranscriptListArgs` gains the fields `before`,
-  `limit` and `agent_runs`, and `cli::TranscriptShowArgs` the field
-  `conversation`. A binary that builds them by a literal adds `before: None`,
-  `limit: TranscriptLimit(None)`, `agent_runs: true` and `conversation: false`
-  to print what it printed before, in the new order.
+- major: the Rust types that hold a command's arguments, such as
+  `cli::CheckArgs`, are no longer part of the promised interface. They can
+  change in any release without an entry here. A binary that parses
+  `cli::Command` and hands it to `Embedding::dispatch` needs no change. Code
+  that builds such a value can parse a command line instead. `cli::run` no
+  longer looks for contradicting options, which only a parse refuses.
 
 #### knowledge-architect-transcript
 
@@ -287,17 +282,6 @@
   in the selection and extra area titles before partitioning.
   In partition inventories the enclosing heading now appears after
   “under” instead of “subject”.
-
-#### knowledge-architect-create
-
-- major: Pass a description after the directory to
-  `new_component` and supply directory and description pairs in
-  `InitOptions.components`.
-- major: Expect a design directory with a README for new
-  components, including the root. Existing single files are preserved.
-- major: Remove expectations of empty file register and plan
-  directories from callers of project and component creation. Their
-  introductions are optional and no listings are generated.
 
 #### knowledge-architect-history
 
@@ -1317,26 +1301,6 @@
   The line of a malformed id without `@`, and the exit code 1, are unchanged. A consumer whose tests
   pin that line for such an argument changes them.
 
-#### knowledge-architect-create
-
-- major: every plan document is a directory. A spec `docs/plans/specs/<id>.md`, in a group
-  of specs/ or not, moves to `docs/plans/specs/<id>/README.md`, and a slice
-  `docs/plans/milestones/<milestone>/<slice>.md` to `docs/plans/milestones/<milestone>/<slice>/README.md`;
-  a spec file, or a slice file beside a milestone's `README.md`, is a finding naming the directory. A
-  subdirectory of specs/ that holds a `README.md` is a spec, and any other is a group, as before. The
-  sections Threads and Arguments of a plan's `README.md`, a milestone's and each slice's included,
-  move with their items to a `deliberation.md` beside it, which holds those two sections: a
-  `README.md` holding either is a finding. A plan's directory holds nothing else but `search/`,
-  with `discussion-<n>.txt` and `design-audit-<n>.txt` alone, and `transcripts/`, with `<n>.txt`
-  alone, `<n>` a number from 1 with no leading zero; a milestone's holds besides its `index.md`, its
-  slices' directories and `harvested/`. The `.txt` files are never parsed. No citation changes: `spec@plans@<id>`, `spec@<milestone>@<slice>` and every item
-  reference resolve as before, and a `path` reference to a plan document's directory or to a file in
-  it is refused, its finding naming the plan's reference. A project moves each file with `git mv`,
-  moves the two sections by hand, then runs `klarch index`, all in the commit that moves the pin,
-  per the primer's section "Every commit of a branch is judged by the checker at its tip". This holds for every project the consumer's tests build, mock
-  projects included. `init` writes the homes of specs/ and milestones/ with a text that states the
-  new layout.
-
 #### knowledge-architect-testing
 
 - major: `CHECKS`, re-exported from the module `run` of `knowledge-architect-check`,
@@ -1616,11 +1580,6 @@
   `knowledge-architect-query`, the logic of the command `changelog`, and `cli::ChangelogArgs` with
   the variant `cli::Command::Changelog` in `knowledge-architect`, a binary that flattens
   `cli::Command` offering the command with no change.
-
-#### knowledge-architect-create
-
-- minor: every published crate compiles for Windows, where `knowledge-architect-git`, and
-  each crate that depends on it, did not.
 
 #### knowledge-architect-testing
 
@@ -1947,14 +1906,6 @@
   `Option<String>`. `Trouble`, exported by the `document` module, holds the statement, `what`, and
   its repair, `action`. A program that read the string reads `what`, and `action` for the repair.
 
-#### knowledge-architect-create
-
-- minor: the primer's import line counts only as the root CLAUDE.md's first line, exactly,
-  with no space before or after it; anywhere else, the check `agents` reports that the root
-  CLAUDE.md does not import the installed primer on its first line. A project moves the line to the
-  top of the file, above its title. This holds for every project the consumer's tests build, mock
-  projects included. `init` writes the import line first, then the title.
-
 #### knowledge-architect-testing
 
 - major: the module `knowledge_architect::testing` leaves. An extension's tests add the package
@@ -2103,6 +2054,8 @@
 
 #### knowledge-architect
 
+- minor: the package `knowledge-architect-create` holds the logic of `init` and `new-component` as typed functions,
+  and the rule on a project's name, `check_name`, which a declaration calls while parsing.
 - patch: the refusals name the repair of each cause: a commit's tree that does not load
   under `commits`, by a range reaching before the manifest, a git read or an extension; a manifest
   the staged tree or a commit holds as a symbolic link or a submodule, replaced by the file; the
@@ -2162,11 +2115,6 @@
 
 - minor: the package `knowledge-architect-query` holds the logic of `show`, `issues`, `tripwires`, `anchors`, `id` and
   `worklist` as typed functions, and depends on nothing of the checks, for a program that consults a record.
-
-#### knowledge-architect-create
-
-- minor: the package `knowledge-architect-create` holds the logic of `init` and `new-component` as typed functions,
-  and the rule on a project's name, `check_name`, which a declaration calls while parsing.
 
 #### knowledge-architect-testing
 

@@ -1,11 +1,11 @@
 # The workspace: the crate of the binary and its command line, the checker's crate, the crate that asks git what it reads, the crate
 # that reads what the tools need of Cargo, the crate that reads a project into its model, the crate of the commands that read the record,
-# the crate that creates a project and adds a Component to one, the crate that reads an agent harness's session transcripts, the crate
+# the crate that reads an agent harness's session transcripts, the crate
 # that assembles the handbook, the crate that keeps the worktrees of a clone, its pool of slots and its feature worktrees, the crate of the commands that rewrite a branch's history and answer queries over it, the
 # crate an extension's tests run the checks with, the gates library, the mutation
 # library, and the maintenance tool.
 # No Component's directory is named after the project, per
-# `design@knowledge-architect@no-component-directory-named-after-the-project`.
+# `design@knowledge-architect@which-names-are-fixed`.
 
 [workspace]
 resolver = "2"
@@ -16,7 +16,6 @@ members = [
     "crates/cargo-reader",
     "crates/knowledge/model",
     "crates/knowledge/query",
-    "crates/create",
     "crates/transcript",
     "crates/version-control/worktree-pool",
     "crates/knowledge/methodology",
@@ -38,7 +37,7 @@ missing_docs = "warn"
 missing_errors_doc = "warn"
 missing_panics_doc = "warn"
 # Refuses `eprintln!` and `eprint!`, which panic on a closed stderr, since a write to stderr ignores
-# its error instead, per `design@knowledge-architect@stderr-written-with-its-error-ignored`. The
+# its error instead, per `design@knowledge-architect@output-nobody-reads`. The
 # lint reaches every site, where a test of a closed stderr runs one path of one binary and passes
 # when a write on any other path goes back to `eprintln!`. Test code, where no command's exit code
 # is at stake, states its reason at the site, in `#[expect(clippy::print_stderr, reason = ...)]`.

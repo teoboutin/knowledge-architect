@@ -9,7 +9,7 @@ by hand, from setup guidance's blocks.
 
 ## Context
 
-`init` in `path@create@src/command.rs` refuses before any write when `--rust` meets a
+`init` in `path@cli@src/create/command.rs` refuses before any write when `--rust` meets a
 `Cargo.toml` at PATH or in an ancestor of it, and when any file `--rust` writes already exists.
 Adding the crate to an existing workspace means editing its `members` and its cargo
 configuration, files the project owns, which no command edits today.
@@ -19,8 +19,8 @@ configuration, files the project owns, which no command edits today.
 A project adopting the workflow, new or existing, is the case `goal@accessible-adoption`
 names. Existing workspaces must integrate the gate runner with their own
 Cargo configuration. An existing project is the one the
-owner gave as `init`'s example, per `design@create@init-keeps-existing-files`. The refusal is the
-shape `design@create@rust-scaffold` decides.
+owner gave as `init`'s example, per `design@cli@init-keeps-existing-files`. The refusal is the
+shape `design@cli@rust-scaffold` decides.
 
 ## When to revisit
 

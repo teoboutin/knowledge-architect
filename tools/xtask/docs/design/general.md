@@ -1,7 +1,7 @@
 # xtask — design
 
 Workflow automation for this repository. One subcommand per workflow. `mutate`
-runs the published hand mutation, per `design@knowledge-architect@mutation-command-host`;
+runs the published hand mutation, per `design@knowledge-architect@one-program-for-the-tools`;
 `transcript-kinds`, which counts the line kinds of Claude Code and Codex transcripts before a value of their
 format is classed; and `gates`, which runs this repository's gate list through the published gates
 library, `register@gates@design`. Which workflows belong here is
@@ -33,7 +33,7 @@ need. See `design@transcript@transcript-command-reads-any-project`.
 A subcommand is one module owning everything it is, plus one variant in `path@xtask@src/main.rs`'s
 command enum. Code is shared only when every subcommand needs it. What that admits today: the gates
 library's output helper `complain`, which `design@gates@one-spawn-helper` keeps in its process
-module; its `project_root`; and the `MANIFEST_NAME` of the package `knowledge-architect`. Adding a workflow adds its module and
+module; its `project_root`; and the name of the manifest. Adding a workflow adds its module and
 its variant and edits no other module of this tool. This is what keeps later workflows independent
 of each other and of `gates`.
 

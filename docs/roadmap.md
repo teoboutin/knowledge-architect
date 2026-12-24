@@ -41,7 +41,7 @@ while revisiting what the lookup delivers.
 
 ## Priorities and experiments
 
-1. Check `issue@create@init-accepts-a-destination-git-ignores` before
+1. Check `issue@cli@init-accepts-a-destination-git-ignores` before
    recommending adoption. A scaffold can appear usable while files are
    missing from the copy a contributor receives.
 2. Investigate `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
@@ -69,7 +69,7 @@ while revisiting what the lookup delivers.
 - `issue@check@manifest-table-exposes-the-toml-crate`
 - `issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook`
 - `issue@check@the-tests-read-the-machine-s-git-configuration`
-- `issue@create@a-new-register-home-still-says-no-entry-yet-after-its-first-entry`
-- `issue@create@init-bundles-three-decisions`
+- `issue@cli@a-new-register-home-still-says-no-entry-yet-after-its-first-entry`
+- `issue@cli@init-bundles-three-decisions`
 - `issue@mutate@a-mutation-of-several-files`
 - `issue@xtask@the-merge-predicate-has-no-command`

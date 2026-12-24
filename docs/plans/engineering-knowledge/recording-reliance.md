@@ -98,8 +98,8 @@ in reciprocal pairs. Use these as leads when revisiting a subject.
 Allow cycles without a checker finding. The judgement is explained in
 `design@knowledge@direct-reliance`.
 
-For example, read `design@knowledge-architect@checker-asks-git-through-the-crate`
-and `design@knowledge-architect@git-crate` together. The old division
+For example, read the former root subject checker-asks-git-through-the-crate
+and the former root subject git-crate together. The old division
 asks us to justify both the existence of a crate and the direction to
 use it. The owner proposed starting with the problem shared by several
 tools. Try this outline when we revisit the subject.
@@ -135,7 +135,7 @@ A second reciprocal pair connects the crate choice to
 Check whether that local constraint follows from the same argument.
 The details of how an invocation selects the right index still answer
 a separate question. The similar split between
-`design@knowledge-architect@cargo-reader-crate` and
+the former root subject cargo-reader-crate and
 `design@knowledge-architect@tools-read-cargo-through-the-crate` gives
 another case to try. Keep the specific reason for sharing each service.
 
@@ -148,7 +148,7 @@ extension. Revisit `issue@knowledge@handbook-principle-fragments`
 after we can read declarations independently.
 
 The shared component now has two areas under `register@knowledge@design`.
-See `design@knowledge-architect@knowledge-component` for the current
+See the former root subject knowledge-component for the current
 relationship to the four implementations. Model, Methodology, Check and Query now sit under Knowledge. Keep the
 parent free of Rust code. Whether to merge any crates is independent.
 

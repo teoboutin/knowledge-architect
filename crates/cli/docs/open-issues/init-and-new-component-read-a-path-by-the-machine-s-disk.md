@@ -10,7 +10,7 @@ read in the code and not run.
 
 ## Context
 
-- `init` keeps a document for which `is_file`, in `owed_documents` of `path@create@src/command.rs`, answers
+- `init` keeps a document for which `is_file`, in `owed_documents` of `path@cli@src/create/command.rs`, answers
   yes, as it does for another case on such a disk. The check compares the
   required path with git's listing byte for byte, which holds `Readme.md`.
 - `new_component` of the same file compares `lexical(cwd.join(root))` with `lexical(cwd.join(dir))`. The

@@ -126,32 +126,23 @@ pub(super) enum Typed {
 }
 
 impl WorktreeVerb {
-    /// The verb as the pool's types hold it, or the refusal of a value clap would have refused
-    /// while parsing: an agent outside the pool's words, or a `release` with both a take and
-    /// `--force`, or with neither.
-    pub(super) fn typed(&self) -> Result<Typed, String> {
-        Ok(match self {
+    /// The verb as the pool's types hold it. The declarations refuse an agent outside the pool's
+    /// words, and a `release` with both a take and `--force` or with neither.
+    pub(super) fn typed(&self) -> Typed {
+        match self {
             WorktreeVerb::Take(a) => Typed::Take(TakeArgs {
-                agents: a
-                    .agents
-                    .iter()
-                    .map(|text| parse_agent(text))
-                    .collect::<Result<_, _>>()?,
+                agents: a.agents.clone(),
                 at: a.at.clone(),
                 json: a.json,
             }),
-            WorktreeVerb::Release(a) => Typed::Release(match (&a.take, a.force.is_empty()) {
-                (Some(take), true) => ReleaseArgs::Take {
+            WorktreeVerb::Release(a) => Typed::Release(match &a.take {
+                Some(take) => ReleaseArgs::Take {
                     take: take.clone(),
                     slots: a.slots.clone(),
                 },
-                (None, false) if a.slots.is_empty() => ReleaseArgs::Force {
+                None => ReleaseArgs::Force {
                     slots: a.force.clone(),
                 },
-                (Some(_), false) => {
-                    return Err("a take id and `--force` exclude each other".to_string())
-                }
-                _ => return Err("give a take id, or `--force` with slots".to_string()),
             }),
             WorktreeVerb::List(a) => Typed::List(ListArgs { json: a.json }),
             WorktreeVerb::Prune(a) => Typed::Prune(PruneArgs {
@@ -161,7 +152,7 @@ impl WorktreeVerb {
                 branch: a.branch.clone(),
                 at: a.at.clone(),
             }),
-        })
+        }
     }
 }
 
@@ -188,7 +179,7 @@ mod tests {
             at: Some("HEAD~1".to_string()),
             json: true,
         });
-        let Ok(Typed::Take(t)) = verb.typed() else {
+        let Typed::Take(t) = verb.typed() else {
             panic!("not a take")
         };
         assert_eq!(t.agents, ["a", "b"]);
@@ -196,22 +187,10 @@ mod tests {
         assert!(t.json);
     }
 
-    /// The claim: a value of `WorktreeTakeArgs` built by hand with an agent the pool refuses is
-    /// refused by the conversion, before any work.
-    #[test]
-    fn take_refuses_an_agent_outside_the_words() {
-        let verb = WorktreeVerb::Take(WorktreeTakeArgs {
-            agents: vec!["../a".to_string()],
-            at: None,
-            json: false,
-        });
-        assert!(verb.typed().is_err());
-    }
-
     /// The claim: `release` converts a take id with its slots, and `--force` with its slots, to
-    /// the two shapes of the pool's type, and refuses a value holding both or neither.
+    /// the two shapes of the pool's type.
     #[test]
-    fn release_converts_its_two_shapes_and_refuses_the_others() {
+    fn release_converts_its_two_shapes() {
         let release = |take: Option<&str>, slots: &[u32], force: &[u32]| {
             WorktreeVerb::Release(WorktreeReleaseArgs {
                 take: take.map(str::to_string),
@@ -220,7 +199,7 @@ mod tests {
             })
             .typed()
         };
-        let Ok(Typed::Release(r)) = release(Some("t"), &[2], &[]) else {
+        let Typed::Release(r) = release(Some("t"), &[2], &[]) else {
             panic!("not a release")
         };
         assert_eq!(
@@ -230,23 +209,20 @@ mod tests {
                 slots: vec![2]
             }
         );
-        let Ok(Typed::Release(r)) = release(None, &[], &[3, 4]) else {
+        let Typed::Release(r) = release(None, &[], &[3, 4]) else {
             panic!("not a release")
         };
         assert_eq!(r, ReleaseArgs::Force { slots: vec![3, 4] });
-        assert!(release(Some("t"), &[], &[3]).is_err());
-        assert!(release(None, &[], &[]).is_err());
-        assert!(release(None, &[2], &[3]).is_err());
     }
 
     /// The claim: `list` and `prune` reach the typed functions with their values.
     #[test]
     fn list_and_prune_convert_their_fields() {
-        let Ok(Typed::List(l)) = WorktreeVerb::List(WorktreeListArgs { json: true }).typed() else {
+        let Typed::List(l) = WorktreeVerb::List(WorktreeListArgs { json: true }).typed() else {
             panic!("not a list")
         };
         assert!(l.json);
-        let Ok(Typed::Prune(p)) = WorktreeVerb::Prune(WorktreePruneArgs { unused_for: 14 }).typed()
+        let Typed::Prune(p) = WorktreeVerb::Prune(WorktreePruneArgs { unused_for: 14 }).typed()
         else {
             panic!("not a prune")
         };
@@ -261,7 +237,7 @@ mod tests {
             branch: "feat/x".to_string(),
             at: Some("HEAD~1".to_string()),
         });
-        let Ok(Typed::Feature(f)) = verb.typed() else {
+        let Typed::Feature(f) = verb.typed() else {
             panic!("not a feature")
         };
         assert_eq!(

@@ -10,7 +10,7 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 #[test]
 fn every_rust_snippet_is_included_by_an_example() {
     let crate_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let snippets = crate_dir.join("../../crates/create/src/scaffold");
+    let snippets = crate_dir.join("../../crates/cli/src/create/scaffold");
     let examples = crate_dir.join("examples");
     let mut included = String::new();
     for entry in std::fs::read_dir(&examples).expect("examples/ is readable") {
@@ -24,7 +24,7 @@ fn every_rust_snippet_is_included_by_an_example() {
         if !name.ends_with(".rs") {
             continue;
         }
-        let line = format!("include!(\"../../../crates/create/src/scaffold/{name}\");");
+        let line = format!("include!(\"../../../crates/cli/src/create/scaffold/{name}\");");
         if !included.lines().any(|l| l.trim() == line) {
             missing.push(name.to_owned());
         }

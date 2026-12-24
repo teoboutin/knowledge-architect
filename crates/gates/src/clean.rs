@@ -9,7 +9,7 @@ use std::path::Path;
 /// Whether the working tree `root` lies in holds only what HEAD holds, asked of git through the
 /// git library, so the environment it sets for every question, the repository variables dropped
 /// and the per-user ignore file pinned, reaches this one, and so does its refusal of
-/// `GIT_INDEX_FILE` for these questions, per `design@knowledge-architect@gates-asks-git-through-the-git-library`.
+/// `GIT_INDEX_FILE` for these questions, per `principle@git-is-reached-through-the-shared-library`.
 /// The paths are those of the whole worktree, spelled from its top, and so is the project's
 /// directory, its prefix, from which the verdict tells the run's own output.
 pub(crate) fn clean_tree(root: &Path) -> Completed {

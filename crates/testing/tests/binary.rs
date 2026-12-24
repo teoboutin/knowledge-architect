@@ -80,7 +80,6 @@ fn the_binary_names_the_checker_s_directories_and_counts_the_files_under_them() 
         "crates/version-control/git",
         "crates/cargo-reader",
         "crates/knowledge/model",
-        "crates/create",
         "crates/knowledge/query",
         "crates/transcript",
         "crates/version-control/worktree-pool",
@@ -1023,7 +1022,7 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
         assert!(
             // The profile of the clean is the binary's, which is this test's.
             stderr.contains(&format!(
-                "cargo clean{} -p knowledge-architect -p knowledge-architect-check -p knowledge-architect-git -p knowledge-architect-cargo-reader -p knowledge-architect-model -p knowledge-architect-create -p knowledge-architect-query -p knowledge-architect-transcript -p knowledge-architect-worktree-pool -p knowledge-architect-history -p knowledge-architect-mutate -p knowledge-architect-methodology`",
+                "cargo clean{} -p knowledge-architect -p knowledge-architect-check -p knowledge-architect-git -p knowledge-architect-cargo-reader -p knowledge-architect-model -p knowledge-architect-query -p knowledge-architect-transcript -p knowledge-architect-worktree-pool -p knowledge-architect-history -p knowledge-architect-mutate -p knowledge-architect-methodology`",
                 if cfg!(debug_assertions) {
                     ""
                 } else {
@@ -1062,9 +1061,9 @@ fn a_tree_holding_the_git_crate_at_another_path_than_the_binarys_is_refused() {
 #[test]
 fn a_tree_holding_a_command_s_crate_at_another_path_than_the_binarys_is_refused() {
     for (directory, name) in [
-        ("create", "create"),
         ("knowledge/query", "query"),
         ("transcript", "transcript"),
+        ("version-control/history", "history"),
     ] {
         let package = format!("knowledge-architect-{name}");
         let manifest = format!("[package]\nname = \"{package}\"\n");

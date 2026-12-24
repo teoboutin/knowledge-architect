@@ -63,7 +63,6 @@ mod partition;
 pub use partition::{partitions, Partition};
 mod premises;
 mod reverse;
-pub use reverse::{ReverseIndex, ReverseLookup};
 mod rows;
 mod show;
 mod subjects;

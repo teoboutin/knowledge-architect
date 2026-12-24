@@ -129,6 +129,13 @@ and numbered questions, and most do not.
 - **Keep an open question open.** Several texts closed with a ranking that nobody had made. "Nobody has weighed this"
   is shorter and true.
 
+## All parts at once
+
+- **Ask who does it differently before writing "we do".** The page on closed pipes said what all our commands do. Two of them do
+  something else on purpose, and the old text knew it.
+- **Quote the next sentence too.** The owner's remark against a criterion was followed by "is not wrong though". An investigator had
+  copied both, and the first draft kept one.
+
 ## Costs so far
 
 | Work | Time and size |

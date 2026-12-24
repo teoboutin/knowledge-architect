@@ -415,7 +415,7 @@ meets the requirement.
 
 An earlier version of this plan proposed that our name prefix alone
 decide ownership, as in v0.12.0. That contradicts
-`design@create@setup-ownership`. A project may have added its own agent
+`design@cli@setup-ownership`. A project may have added its own agent
 under a similar name, and tests protect such files.
 
 Own one directory in each harness (Q1462), .claude/agents/knowledge-architect/
@@ -434,7 +434,7 @@ without saying which.
 The rule also covers what exists (Q1469). Remove `setup --migrate`, which
 recognises and retires old files, with its fingerprints and tests. Do it
 as a separate change. The changelog explains the manual cleanup. Revise
-`design@create@setup-ownership`, whose argument against judging ownership
+`design@cli@setup-ownership`, whose argument against judging ownership
 by name still holds for our directories.
 
 **Setup teaches conflicts that any project can meet.** The owner's example

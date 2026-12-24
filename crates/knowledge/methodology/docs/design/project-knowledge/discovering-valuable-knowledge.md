@@ -150,11 +150,13 @@ can supply the first plausible one. The next reader may infer that someone
 examined competing options and ruled them out. They may keep a weak
 solution or reverse a sound one when that invented premise changes.
 
-For example, knowing that callers can bypass command-line parsing explains
-why invalid inputs need attention beyond the parser. It leaves open
-whether the domain should make invalid combinations unrepresentable or
-reject them at run time. Evidence for the first conclusion cannot settle
-the second. See `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
+For example, suppose other programs can call a library without going
+through its command line. That explains why invalid inputs need attention
+beyond the parser. It leaves open whether the library should make invalid
+combinations unrepresentable or reject them at run time. Evidence for the
+first conclusion cannot settle the second. The premise needs checking too.
+Here we had written it for our own library, and nobody could name such a
+program. See `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
 
 ### What an approval establishes
 

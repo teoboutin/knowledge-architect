@@ -9,7 +9,7 @@ use slashes between their parts.
 
 `design@check@fix-exit-code-after-a-write` states, for the commands of `check`, that a failed write
 exits 2 only while nothing is written, and 1 after a write, since code 2 promises an untouched tree.
-The design of `history` cites that head as the ground of its own exit codes, `create` states the same
+The design of `history` cites that head as the ground of its own exit codes, `init` states the same
 rule in its own words, and `worklist --out` and `worktree release` exit 2 after writes. Whether the
 rule binds every command, and so belongs in the root's design home or in
 `design@cli@exit-code-ladder`, is not decided.
@@ -18,9 +18,9 @@ rule binds every command, and so belongs in the root's design home or in
 
 - `register@history@design` cites `design@check@fix-exit-code-after-a-write` three times as
   the ground of the exit codes of its rewriting commands.
-- `path@create@src/lib.rs` promises refusal before writes and exit 1 after
+- `path@cli@src/create.rs` promises refusal before writes and exit 1 after
   a failed write for both creation commands, with a closed stdout exception.
-  `design@create@init-asks-no-confirmation` decides the rule for init alone.
+  `design@cli@init-asks-no-confirmation` decides the rule for init alone.
 - Row 2 of the exit-code table of `path@cli@README.md` lists `worklist --out` exiting 2 on "a write
   that failed, naming the path, the files written before it left in place", and `worktree release`
   exiting 2 "after the leases it ended before, which stay ended". Both write outside the project's
@@ -40,5 +40,5 @@ skill / knowledge-architect-decision-recording / owning-component, point 3; a co
 ## Possible resolution
 
 A design discussion that decides the rule's scope: its home moved to the root's design home or into
-`design@cli@exit-code-ladder`, with `history` and `create` citing it there, and each command outside
-the scope named; or the rule kept to `check`, with `history` and `create` arguing their own.
+`design@cli@exit-code-ladder`, with `history` and `init` citing it there, and each command outside
+the scope named; or the rule kept to `check`, with `history` and `init` arguing their own.

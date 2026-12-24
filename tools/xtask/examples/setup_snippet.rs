@@ -7,4 +7,4 @@
 // This target links no library of its package, so it reads the variable itself.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
-include!("../../../crates/create/src/scaffold/xtask-main.rs");
+include!("../../../crates/cli/src/create/scaffold/xtask-main.rs");

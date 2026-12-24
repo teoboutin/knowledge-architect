@@ -50,12 +50,10 @@ cases, and fails where the hostname's row moves before either.
 `show` hands each string it prints to the redaction at the site that prints it: each header line,
 the line naming the session's file, each kept line, the subagents' lines and the refusal messages.
 The rival, the redaction inside
-`path@transcript@src/output.rs`, would make that module more than a copy of the writer, against
-`design@knowledge-architect@a-copy-of-the-writer-per-crate`. Since each print site must apply it, a
+`path@transcript@src/output.rs`, would make that module more than a copy of the shared writer. See
+`design@knowledge-architect@output-nobody-reads`. Since each print site must apply it, a
 site added later can miss it: a test over the whole output of `show --redact --subagents`, in text
 and in `--json`, checks that each print site applies it.
-
-- `relies-on` `design@knowledge-architect@a-copy-of-the-writer-per-crate`
 
 ## `--from` and `--to` match a line's text before the redaction `subject:from-and-to-match-the-raw-text`
 
@@ -216,7 +214,7 @@ does not know; an environment variable holds a list in one string, which needs a
 quoting rules; a project-level file kept out of git does not reach a new worktree, so a session
 working in one would read no terms and its `--redact` would print them. A term that matters to one
 project costs only an over-redaction in the others. Where the file sits is part of the redaction while it is
-the product's only user-level file, per `design@knowledge-architect@transcript-crate`.
+the product's only user-level file.
 
 - `relies-on` `design@check@backticked-bare-id`
 

@@ -11,8 +11,8 @@
 
 # The components. The project root is a component too, named by `name`; every other one is named
 # by the basename of its directory, so no Component's directory is named after the project: a
-# directory named `knowledge-architect` would collide with the root's name. The decision is
-# `design@knowledge-architect@no-component-directory-named-after-the-project`.
+# directory named `knowledge-architect` would collide with the root's name. See
+# `design@knowledge-architect@which-names-are-fixed`.
 [project]
 name = "knowledge-architect"
 # The checker this repository runs is the one it builds, so its version is the tree's own: the
@@ -39,7 +39,6 @@ components = [
     { path = "crates/transcript", description = "Read and interpret harness session transcripts" },
     { path = "crates/version-control/worktree-pool", description = "Manage feature worktrees and reusable slots for workers" },
     { path = "crates/knowledge/query", description = "Select and present answers from project records and dependency changelogs" },
-    { path = "crates/create", description = "Set up projects, components and the handbook" },
     { path = "crates/testing", description = "Build test projects and exercise the checker and its extensions" },
     { path = "crates/version-control/history", description = "Inspect and rewrite branch history" },
     { path = "crates/harnesses", description = "Keep what we know about how Claude Code and Codex behave" },
@@ -78,7 +77,7 @@ exclude = [
 # The files declared free of citations, per `design@check@citation-free-paths`.
 #
 # `all`: each crate's crates.io page, which holds no backticked reference, per
-# `design@knowledge-architect@crates-io-page-file`; and each crate's changelog, which holds no
+# `design@knowledge-architect@package-include-whitelist`; and each crate's changelog, which holds no
 # reference, per `design@knowledge-architect@changelog-section-fixed-at-release`, so a span there is
 # rewritten in words or as a placeholder.
 [walk.citation-free]

@@ -40,7 +40,7 @@ problem appears, since neither is read then.
 
 - the section skill “knowledge-architect-setup / rust-project”, which asks lints, the documentation
   ones per decision “documentation-lints-asked-where-the-review-relies”, and is read at a setup;
-- the files `klarch init --rust` writes, per `design@create@rust-scaffold`, into a project
+- the files `klarch init --rust` writes, per `design@cli@rust-scaffold`, into a project
   with no `Cargo.toml` alone;
 - the Migration entries of each published crate's changelog, per
   `design@knowledge-architect@changelog-entries`, read through `klarch changelog` when a pin moves,

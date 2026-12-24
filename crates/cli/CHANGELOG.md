@@ -52,14 +52,10 @@ Versions with no category and no class: 0.1.0.
   Add a description to each location too. Keep register attachment lists
   unchanged. Run `klarch generate` and inspect the map in AGENTS.md.
   Give an explicit project path with `init --component DIR DESCRIPTION`.
-  The Rust field `InitArgs.path` now takes an option.
-  Use `new-component DIR --description TEXT`. Rust callers supply
-  alternating strings in `InitArgs.components` and the new
-  `NewComponentArgs.description` field.
+  Use `new-component DIR --description TEXT`.
 
 - Migration, major: replace `klarch index` with `klarch generate` including
-  for `--staged`. Update scripts and Rust callers of `Command::Index`
-  to use `Command::Generate` and `GenerateArgs`. Retire register indexes
+  for `--staged`. Update scripts. Retire register indexes
   with `klarch migration registers --apply` before editing the entries.
   Update links to those listings. File and plan registers need no
   introduction or placeholder directory while empty. Each plan still
@@ -272,9 +268,6 @@ Versions with no category and no class: 0.1.0.
   headings of a design register, of every component's with `*`, or of a design area. Add
   `--bodies` to read each matching subject whole.
 
-- Migration, major: `cli::ShowArgs` gains the fields `without_supplement`, `tag` and `bodies`:
-  a binary that builds it by a literal adds `without_supplement: false, tag: None, bodies: false`.
-
 - New features, minor: `transcript show --conversation` prints the exchange
   between owner and agent, without the reports, notifications and
   summaries inserted around it. It ends with a count of what it left out.
@@ -284,11 +277,12 @@ Versions with no category and no class: 0.1.0.
   without a message from the owner. Add `--limit all --agent-runs` where a
   script or procedure needs every one. `--before <date>` reaches
   older sessions.
-- Migration, major: `cli::TranscriptListArgs` gains the fields `before`,
-  `limit` and `agent_runs`, and `cli::TranscriptShowArgs` the field
-  `conversation`. A binary that builds them by a literal adds `before: None`,
-  `limit: TranscriptLimit(None)`, `agent_runs: true` and `conversation: false`
-  to print what it printed before, in the new order.
+- Migration, major: the Rust types that hold a command's arguments, such as
+  `cli::CheckArgs`, are no longer part of the promised interface. They can
+  change in any release without an entry here. A binary that parses
+  `cli::Command` and hands it to `Embedding::dispatch` needs no change. Code
+  that builds such a value can parse a command line instead. `cli::run` no
+  longer looks for contradicting options, which only a parse refuses.
 - New features, patch: `transcript` reads one history file at a time. Listing
   a project with 4 GB of transcripts took 12.9 GB of memory and now takes 1.1.
 
@@ -655,6 +649,8 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: `Parsed::trouble` holds an `Option<Trouble>`, where it held an
   `Option<String>`. `Trouble`, exported by the `document` module, holds the statement, `what`, and
   its repair, `action`. A program that read the string reads `what`, and `action` for the repair.
+- New features, minor: the package `knowledge-architect-create` holds the logic of `init` and `new-component` as typed functions,
+  and the rule on a project's name, `check_name`, which a declaration calls while parsing.
 - New features, patch: the refusals name the repair of each cause: a commit's tree that does not load
   under `commits`, by a range reaching before the manifest, a git read or an extension; a manifest
   the staged tree or a commit holds as a symbolic link or a submodule, replaced by the file; the

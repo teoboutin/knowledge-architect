@@ -150,7 +150,7 @@ places that still decode names are in
 
 ### A path given as an argument keeps the system's spelling
 
-`git_tracks` in `check` and `refuse_ignored` in `create` pass one that way. We once wrote that Git for
+`git_tracks` in `check` and `refuse_ignored` in `cli` pass one that way. We once wrote that Git for
 Windows accepts `\` there, without saying where we had read it. Try it on
 Windows before you rely on it or change it.
 

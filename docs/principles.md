@@ -146,9 +146,9 @@ correctly resolved citation can still disappear from a reverse lookup.
 **Declared applications**
 
 - A fresh clone should pass before anyone edits it `design@check@generated-text-compared-without-line-endings`
+- `init` writes the project and its handbook `design@cli@init-command`
 - Is this name already taken? `design@query@id-lookup-command`
 - Where does each component keep its records? `design@query@anchors-listing-command`
-- `init` writes the project and its handbook `design@create@init-command`
 
 ### Protect project work when a tool changes state `principle@protect-project-work`
 
@@ -411,7 +411,7 @@ Search relevant excluded sources directly and consider uses nobody declared.
 
 **Declared applications**
 
-- Why give readers a common model outside the checker? `design@knowledge-architect@model-crate`
+- Why can a tool read the record without the checker? `design@knowledge-architect@model-crate`
 - Represent what the sources establish and preserve gaps `design@model@what-the-model-represents`
 - Divide a declared scope into readable portions `design@query@register-partitions`
   The whole record should be sound before anyone divides it.
@@ -552,3 +552,7 @@ for a principle here, so that future work follows it.
 
 What to do with the answer stays with the tool. A shell script or a workflow can call Git. A test may do so too
 when it checks the library or a command built on it, since a fault in the library could otherwise hide in both.
+
+**Declared applications**
+
+- Every command a gate runs starts through the library's one spawn helper, which a project's commands may use `design@gates@one-spawn-helper`

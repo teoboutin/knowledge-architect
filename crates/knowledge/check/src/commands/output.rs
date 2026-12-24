@@ -1,14 +1,13 @@
 //! The writer of [`super::render`], which prints every outcome of the checker's commands, and of
-//! `create`, whose commands still print as they work. `query`, `transcript`, `worktree-pool` and
-//! `history` each hold a copy of it, per `design@knowledge-architect@a-copy-of-the-writer-per-crate`.
+//! `init` and `new-component`, whose commands still print as they work. `query`, `transcript`, `worktree-pool` and
+//! `history` each hold a copy of it, per `design@knowledge-architect@output-nobody-reads`.
 //!
 //! Every write to stdout goes through `out!` and `outln!`, so a reader that closes the pipe
 //! early ends the run quietly instead of with a panic.
 //!
-//! The runtime's `SIGPIPE` stays ignored, per `design@knowledge-architect@sigpipe-stays-ignored`,
+//! The runtime's `SIGPIPE` stays ignored,
 //! so a write to a closed pipe returns `ErrorKind::BrokenPipe`, and a message to stderr is written
-//! with `writeln!`, its error ignored, per
-//! `design@knowledge-architect@stderr-written-with-its-error-ignored`. The standard `print!`
+//! with `writeln!`, its error ignored. The standard `print!`
 //! macros turn that error into a panic whose message lands on stderr of whoever piped the output
 //! into `head`. A closed stdout means the run could not deliver its output, which is the ladder's
 //! exit 2 per `design@cli@exit-code-ladder`; it is never a verdict, so neither 0 nor 1 may be

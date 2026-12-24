@@ -1153,8 +1153,8 @@ fn run_hands_model_the_checker_directories() {
 /// it ends with reads a literal under one of them as data, and a reference in it that names no
 /// entry is no finding; with none, it is, and the run exits 1. Mutation checked: in `run` of
 /// `path@cli@src/cli/mod.rs`,
-/// `knowledge_architect_create::new_component(manifest, &args.dir, checker, extensions)` made
-/// `knowledge_architect_create::new_component(manifest, &args.dir, &[], extensions)`; caught.
+/// `crate::create::new_component(manifest, &args.dir, checker, extensions)` made
+/// `crate::create::new_component(manifest, &args.dir, &[], extensions)`; caught.
 #[test]
 fn run_hands_new_component_the_checker_directories() {
     let scratch =

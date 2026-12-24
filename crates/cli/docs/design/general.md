@@ -51,8 +51,8 @@ level of the repository the working directory is in and calls the history crate,
 that dependency to each project's maintenance crate and a copy of the refusal to each binary. `cli::history` passes no hook, so the run
 regenerates nothing outside a project; `cli::run` passes the adapter that regenerates a commit's
 generated files that
-`design@check@check-publishes-the-generated-files-of-a-commit` publishes, in `cli` per
-`design@knowledge-architect@history-crate`. A binary that handed `history` over in `klarch`'s main alone would
+`design@check@check-publishes-the-generated-files-of-a-commit` publishes. `cli` holds it because `history` knows nothing of a project, per
+`design@version-control@git-tools-stand-alone`. A binary that handed `history` over in `klarch`'s main alone would
 refuse it with no manifest in every other binary, since each flattens the same command enum, per
 `design@cli@the-commands-are-a-library-module`.
 
@@ -171,8 +171,8 @@ See `principle@incomplete-verification`.
 The nearest rival is a value or a combination checked where the command uses it, after the command began to write. It
 leaves a caller that runs blind, per `design@cli@arguments-parse-through-clap`, with a changed tree behind a code that
 says the command did not run. Refusing first costs nothing at the parse: clap resolves the whole command line before a
-command is dispatched, and supplies code 2 for a parse failure. A combination the declaration cannot express is refused by `cli::run` before any work, per
-`design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
+command is dispatched, and supplies code 2 for a parse failure. Contradicting options are refused there too, and the code after the parse relies on it, per
+`design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
 
 Three cases are no refusal by arguments, and the rule says nothing of them:
 

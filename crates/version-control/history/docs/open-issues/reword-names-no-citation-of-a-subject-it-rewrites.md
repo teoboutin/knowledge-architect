@@ -36,7 +36,7 @@ hand. The reword holds both subjects and reads the range, so its plan could name
   makes the citation stale, over the range and the subjects the command already reads.
 - Constraints on the shape: a subject of several lines, which `git log --format=%s` joins, per
   `issue@check@a-message-with-no-blank-line-after-its-subject-passes`; git asked through the
-  library, per `design@knowledge-architect@checker-asks-git-through-the-crate`, a failure of git an
+  library, per `principle@git-is-reached-through-the-shared-library`, a failure of git an
   error, per `design@check@failed-git-or-cargo-is-an-error`; what the plan names beside it,
   `issue@history@the-dropped-options-of-reword-wait-for-triage`.
 

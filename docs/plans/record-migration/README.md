@@ -369,7 +369,37 @@ Left for later:
 - Three tests of the checker that today's report doubts, in its section 5. Judge them when we reach `check`.
 
 Stage 2 has its reports too, on [the history of the crates](material/root/crates-history.md) and [the crates
-today](material/root/crates-today.md). It has questions for the owner before anything is written.
+today](material/root/crates-today.md). The owner answered its questions on 24 December.
+
+| Question | Answer |
+| --- | --- |
+| Q1506, merge `create` into `cli` before 0.13? | Yes. The other splits seem justified enough. Whether `model` and `check` should be two remains in doubt, and they stay two for now. |
+| Q1507, stop promising the Rust structs that hold a command's arguments? | Yes, the promise had become "too harsh of a requirement". |
+| Q1508, what about a published crate we retire? | Leave it, since it cannot be removed. Keep the knowledge that it existed and was ours. |
+
+The owner also read the two new principles and finds them right.
+
+Stage 2 is written. Its 42 subjects are 17 now, in a third of the words. What Rust and Cargo do is in
+`grounding-area@knowledge-architect@rust-and-cargo`.
+
+| Where to start | What it answers |
+| --- | --- |
+| `design-area@knowledge-architect@components` | When to make a crate, where a new tool goes, and what our commands share |
+| `design-area@knowledge-architect@naming-and-packaging` | What we promise to users, and how it can grow |
+
+What changed with it:
+
+- Contradicting options are refused by the parse alone. About 300 lines that protected hand-built values are gone.
+- `cargo x` no longer links all of `klarch` for one constant.
+- `gates` and `mutate` keep their public part small in the same way as the other crates.
+- Five issues closed. One asked whether subjects argue from a criterion we have dropped, and those are gone. One held leads that
+  other subjects have answered since. One listed reliances that were not declared, and the rewritten subjects declare them. Q1507 made
+  a fourth unnecessary, and the fifth is fixed.
+
+A [record reader](material/review/root2-record.md) examined it. The new page on output would have led someone to stop `mutate` before it
+restores a file. It gave the owner a condition they never set, and cut a sentence of theirs that qualifies the one we quoted.
+
+`create` is merged. Its design is `design-area@cli@creating-projects`, still to migrate with the rest of `cli`.
 
 The owner asked for two more things on 24 December. What agents do with a rigid rule is now
 `principle@teach-methods-before-rules`, and the methods no longer discourage launching agents. The
@@ -377,5 +407,27 @@ owner read the new text of AGENTS.md and called it exactly what they had in mind
 
 A [foundations reader](material/review/two-principles.md) examined that principle and the one on Git. The first could have been
 read as permission to skip a mandatory review, and its test for when to write a rule was presented as
-the owner's. The second claimed a repair that `mutate` has only in part. Both are corrected. The owner has not commented on the
-wording of either.
+the owner's. The second claimed a repair that `mutate` has only in part. Both are corrected. The owner has since read both
+and agrees.
+
+### All remaining parts at once
+
+On 24 December the owner had quota that expired the next morning and asked to use it to finish the migration, if possible with
+the release on the same day. The next large use would be the migration of a consumer project. They do not have time
+for the smoke tests planned above. They accept a release with "limited testing of behaviour of agents", and expect
+tests in consumer projects, with real engineering tasks, to tell more.
+
+Twenty investigators started together, two for each remaining area, one on removing `legacy-records` and one
+on what else the release needs. One writer for each area follows, in a worktree of its own, then fresh readers.
+
+The owner answered seven questions on the same day, with "Yes to all".
+
+| Question | Answer |
+| --- | --- |
+| Q1480, remove `legacy-records` before the release? | Yes. No release had it, and an upgrade from 0.12 ends in the same tree without it. |
+| Q1509, give the owner's quota as the reason to ask above about ten agents? | Yes |
+| Q1510, docs/work in 0.13, with work@<id> and register@work? | Yes, so that adopters move their documents once |
+| Q1511, make `locate_typed`, `history` and `history_without_manifest` internal? | Yes. `Embedding::dispatch` replaces them. |
+| Q1512, may an agent run `worktree prune`? | It may remove free slots after looking, and asks before deleting another session's scratch directory. |
+| Q1513, stop asking to report every new kind of metadata line? | Yes. Ask only where a line could hold a message or its author is unknown, and count the rest. |
+| Q1514, drop `init --command`? | Yes |

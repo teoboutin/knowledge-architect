@@ -157,8 +157,8 @@ calls for them or you judge that they help. You need not ask. Their work
 costs no more than yours. A long search usually costs less in an agent,
 because everything you read yourself stays in your context for the rest
 of the session. Ask the owner before launching more than about ten at
-the same time. That concerns one large launch and sets no limit on a
-whole task. Workers from another harness, or billed separately, need
+the same time, since a large launch can use a noticeable part of their
+quota. That sets no limit on a whole task. Workers from another harness, or billed separately, need
 permission.
 
 Irreversible actions need appropriate authority. Access to a tool alone

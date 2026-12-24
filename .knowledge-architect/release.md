@@ -45,7 +45,7 @@ use Implementation and the repository guide.
    disposable project without this repository's additions.
 
    ```sh
-   git grep -nE '@|knowledge-architect-|klarch ' -- crates/knowledge/methodology/src crates/create/src/scaffold
+   git grep -nE '@|knowledge-architect-|klarch ' -- crates/knowledge/methodology/src crates/cli/src/create/scaffold
    ```
 
    Review each reference candidate under `design@model@at-span-candidate-rule`.
