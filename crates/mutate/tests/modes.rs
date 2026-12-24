@@ -722,8 +722,11 @@ fn restore_refuses_a_changed_file_and_prints_the_reverse_patch() {
     let (_, out, code) = s.run_coded(&["restore"]);
     assert_eq!(code, 1, "{out}");
     assert_eq!(s.read(FILE), changed, "restore wrote nothing");
-    assert!(out.contains("git apply -R"), "{out}");
-    assert!(out.contains("git apply -R -p1 -C1"), "{out}");
+    assert!(
+        out.contains("git -c core.autocrlf=false apply -R -p1 "),
+        "{out}"
+    );
+    assert!(out.contains("apply -R -p1 -C1"), "{out}");
     assert!(s.record().join("pre-image").is_file());
 }
 
@@ -1532,7 +1535,10 @@ fn a_patch_run_records_its_patch_for_the_reverse() {
         "printf 'edited\\n' >> src/f.rs",
     ]);
     assert_eq!(code, 1, "{out}");
-    assert!(out.contains("git apply -R"), "{out}");
+    assert!(
+        out.contains("git -c core.autocrlf=false apply -R -p1 "),
+        "{out}"
+    );
     let mut held: Vec<String> = fs::read_dir(s.record())
         .expect("the record stands")
         .map(|e| {
@@ -1621,17 +1627,29 @@ fn a_reader_that_goes_away_does_not_stop_the_restore() {
     assert_eq!(s.read(FILE), BODY);
 }
 
-// A process left in the background keeps the output open, and the run does not wait for it.
+// A process left in the background keeps the output open, and the run does not wait for it. The run
+// prints to a file here. On Windows the process inherits a pipe that the test would hold, and the
+// test itself would wait for it to close.
 #[test]
 fn a_process_left_in_the_background_does_not_hold_the_run() {
     let s = Sandbox::new("background");
     s.write(FILE, BODY);
     let start = std::time::Instant::now();
     let script = "sleep 20 & echo $! > pid; echo done";
-    let (ok, out) = s.run(&args(&["--no-baseline", "--", "sh", "-c", script]));
-    assert!(ok, "{out}");
+    let printed = fs::File::create(s.root().join("printed")).expect("a file");
+    let status = child(
+        s.root(),
+        &args(&["--no-baseline", "--", "sh", "-c", script]),
+    )
+    .stderr(printed.try_clone().expect("the same file"))
+    .stdout(printed)
+    .status()
+    .expect("running the child");
+    let took = start.elapsed();
+    let out = s.read("printed");
+    assert!(status.success(), "{out}");
     assert!(out.contains("Last line: done"), "{out}");
-    assert!(start.elapsed().as_secs() < 15, "{out}");
+    assert!(took.as_secs() < 15, "{took:?}: {out}");
     let _ = Command::new("kill").arg(s.read("pid").trim()).status();
 }
 
@@ -1676,10 +1694,14 @@ fn reverses_as_printed(project: &str, file: &str, mutation: &[&str], patch: &str
     let printed = text
         .lines()
         .map(str::trim)
-        .find(|line| line.starts_with("git apply -R "))
+        .find(|line| line.starts_with("git "))
         .expect("the command");
+    // As Git for Windows is set by default.
     let reversed = Command::new("git")
         .args(printed.split(' ').skip(1))
+        .env("GIT_CONFIG_COUNT", "1")
+        .env("GIT_CONFIG_KEY_0", "core.autocrlf")
+        .env("GIT_CONFIG_VALUE_0", "true")
         .current_dir(&root)
         .status()
         .expect("running git");

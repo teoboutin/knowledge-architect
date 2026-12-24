@@ -550,12 +550,13 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> Left {
                 // neither, as `design@mutate@restore-by-comparison` records the measurement.
                 // Without `-p1`, Git guesses how many directories to take off the name, and guesses
                 // wrong for `pkg/m.py` in a project that is itself in a directory `pkg`, per
-                // `grounding@version-control@applying-a-patch`.
+                // `grounding@version-control@applying-a-patch`. Git for Windows would turn every
+                // line ending of the file into its own without the setting.
                 complain!(
                     "To reverse just the mutation, keeping your edit, in {}:\n  \
-                     git apply -R -p1 {shown}\n\
+                     git -c core.autocrlf=false apply -R -p1 {shown}\n\
                      If that refuses because your edit is inside the patch's context:\n  \
-                     git apply -R -p1 -C1 {shown}\n\
+                     git -c core.autocrlf=false apply -R -p1 -C1 {shown}\n\
                      Then, once you have checked the mutation is gone:\n  \
                      mutate restore --discard",
                     root.display()
