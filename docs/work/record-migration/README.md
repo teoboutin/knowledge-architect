@@ -165,6 +165,8 @@ starts after that.
    old instructions in its context. Agents launched from here receive our AGENTS.md, so each brief has to send them to thaum's own goals and rules.
 6. Take the remaining items of `work@engineering-knowledge`, and the test on the two history commands (Q1487), which the owner starts
    when they are available. Neither holds the release.
+7. Go through our own record and comments for statements that teach nothing, by the question of Q1543. The session proposed this. Ask the
+   owner first, since they have not answered.
 
 `legacy-records` is removed (Q1480). A project can therefore no longer pass `check` with half of its record converted, which we told the
 owner after they had agreed.
@@ -558,11 +560,11 @@ open, some with a repair already tried.
 
 ### What should an agent do with a statement that is out of date?
 
-The owner raised this before the release. Agents tend to update stale statements that are of no use to anyone. Our first proposal listed what to
-remove, and they answered that it "should not lead to drop useful things". [Three readers](material/review/useful-statements.md) examined the text. `design@knowledge@preserving-understanding` has the reasoning.
+The owner raised this before the release. Agents tend to update stale statements that are of no use to anyone. Our first proposal was a table of what to do with
+each kind of statement, and they answered that it "should not lead to drop useful things". [Three readers](material/review/useful-statements.md) examined the text. `design@knowledge@preserving-understanding` has the reasoning.
 
 | Question | Answer of the owner |
 | --- | --- |
-| Q1543, is it one question, for new and old statements alike, of what this teaches someone who can already read the project as it is today? | "yes that's how I meant it" |
+| Q1543, is it one question, for new and old statements alike, of what this teaches someone who can already read the project as it is today? Does "higher knowledge" mean what a reader would understand or notice, and not that anything the code shows is useless? | "yes that's how I meant it" |
 | Q1544, does the release wait for it? | "yes it should wait for this, this is fairly critical for the migration of thaum imo" |
 | Their remark while we wrote it | "derived from reading" was "a severely wrong criteria". The question now asks what a reader could miss, since the agreed wording could be taken for that criterion. |

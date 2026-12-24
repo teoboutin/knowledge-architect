@@ -106,7 +106,7 @@ the packages and the tag agree.
 It has no heading, so the next one appears to skip a number, per `design@model@absent-version-section`. Calling that next one wrong would tell a project to
 renumber a version it has already published. We take a release that announces nothing for a patch, as
 `design@knowledge-architect@changelog-entries` does here. So where the third number was due to rise, any higher one is accepted. A patch number
-skipped by mistake then passes, which the owner preferred. The next patch is still reported after a minor release
+skipped by mistake then passes, which the owner accepted. The next patch is still reported after a minor release
 without an entry. That happens to a crate that shares its version with some of the changelog crates but not all, since each is then judged alone. Listing that patch under `[changelog] unclassed` silences it.
 
 - `relies-on` `grounding@check@version-compatibility`
