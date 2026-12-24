@@ -444,8 +444,9 @@ fn next_steps(command: &str, rust: bool, imported: bool, base: &str) -> String {
 
 /// The branch that work comes together on in an existing repository, for the manifest to declare
 /// as `base`: the default branch of `origin` where a clone knows it, or else `main` or `master`,
-/// or else the current branch. A branch that exists only on the remote keeps its `origin/`. A name
-/// that would need quoting in a command the handbook prints gives `main`.
+/// here or on `origin`, or else the current branch. A branch that exists only on the remote keeps
+/// its `origin/`. A current branch whose name would need quoting in a command the handbook prints
+/// gives `main`.
 fn integration_branch(root: &Path) -> Result<String, String> {
     let exists = |full: &str| {
         knowledge_architect_git::list_refs(root, full)
@@ -466,6 +467,12 @@ fn integration_branch(root: &Path) -> Result<String, String> {
             return Ok(name.clone());
         }
         if Some(name) == default.as_ref() {
+            return Ok(format!("origin/{name}"));
+        }
+    }
+    // Some clones do not record `origin/HEAD`. Their own feature branch would be compared with itself.
+    for name in &usual {
+        if exists(&format!("refs/remotes/origin/{name}"))? {
             return Ok(format!("origin/{name}"));
         }
     }
