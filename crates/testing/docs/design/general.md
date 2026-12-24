@@ -24,6 +24,16 @@ The second row is the owner's request. They asked on 7 December 2026 that a test
 "not to capture an stdout or similar". They drew the limit on the other side too, as our plan of November 2026 quotes them. A test of "an
 internal that would have no observable effect to a public consumer" does not belong here.
 
+### Is it worth a test?
+
+Our earlier instructions asked for a test of every claim. The owner wrote of them, "overall the requirement of testing claims tend to produce excessive tests I believe. In
+particular when the claim is "manufactured", then agents are encouraged to write a test that pins a manufactured claim." Their examples are a test that an item just added to a
+hardcoded list is in the list and, worse, one that the code contains a certain line. "This is not "critical", but it is a waste. Such a claim is checkable
+by reading, and would probably also be caught by other more integrated tests."
+
+Nor does each test need a mistake that it alone would catch. "the test suite should not be expected to have exactly one test per possible mutation", they wrote, above all where
+one driver and one check run over many scenarios of real use. `design@methodology@choosing-verification` explains how to find a mistake worth a test.
+
 ### Choose a mock by what it shows
 
 They are in `path@testing@tests/projects/`. The comment at the top of each manifest says more.
@@ -49,7 +59,8 @@ dropped, per `principle@test-scratch-lifetime`.
 ### Show that a silent case was looked at
 
 A file with nothing wrong raises no finding, and neither does a file that is missing. In December 2026 we deleted each of
-the 184 files of the mocks in turn, and for 28 no test failed. Some only filled out the project. Others held text that no check may
+the 184 files of the mocks in turn and ran 17 of our 27 test files, those that read the mocks most. For 28 deletions no test failed, though one of the other ten
+might have. Some of these files only filled out the project. Others held text that no check may
 report, and the tests about them could not have failed. Assert that the text is there and that the run read the file.
 
 A count hides mistakes too. The defects of `planted` were once compared by their number, and one lost and one gained cancelled out. The table
@@ -96,8 +107,9 @@ purpose survived 198 tests.
 A program that does not compile now fails these tests instead of the build. In a mutation run that looks like a mutation that was caught. Give
 `cargo x mutate` a build command that builds `klarch`.
 
-The tests moved here partly because we believed that they could run nowhere but in `cli`, and could then not share the mocks. Trying it showed otherwise. Nobody has
-weighed since whether they would be better off there.
+These tests used to be in `cli`, because we believed that they could run nowhere else. The owner answered, "maybe thaum testing should also centralise the tests of cli that need mock
+projects", as our plan of November 2026 quotes them, and we took that to mean this crate. We then tried it and saw that a test can build the program itself. The two shapes compared both kept the mocks here. Nobody has weighed keeping these tests in `cli`, where Cargo
+provides the program, with the mocks read from here.
 
 - `relies-on` `grounding@knowledge-architect@program-of-another-package`
 - `relies-on` `design@knowledge-architect@a-typed-command-returns-its-outcome`
@@ -111,8 +123,14 @@ runs `check` in it.
 ### It is the most expensive test we have
 
 It compiles everything from nothing, and used about three quarters of the processor time of the whole suite. We now build it without
-optimisation. On a busy machine on 24 December 2026 that took it from 184 to about 50 seconds of processor time. The
-time one waits for it hardly changed.
+optimisation, which more than halves the wait. We ran it twice each way on 24 December 2026, on a workstation with 32 threads that was busy with other work.
+
+| Build | Wait | Processor time |
+| --- | --- | --- |
+| Optimised, as before | 12 and 14 s | 156 and 165 s |
+| Not optimised, as now | 6 s | 32 and 33 s |
+
+A reviewer measured about the same. Nobody has measured it on Windows since.
 
 It stays in the ordinary suite while it takes at most 60 seconds on the owner's workstation, a limit they accepted. Beyond that, ask
 them. The one improvement they saw was "running it only at release".
@@ -133,7 +151,7 @@ test files are a different matter.
 ### Their strings look like citations
 
 The checker reads strings in Rust code. It makes an exception for its own source, and `klarch` does not contain this crate. When the tests moved here, four files gave at least 50
-findings, none of them about a real citation. The owner chose the quickest way out, and doubted the rule behind it:
+findings, none of them about a real citation. The owner chose the quickest way out, and doubted the rule behind it. Their words survive only in our plan of November 2026:
 
 > take the easiest to implement solution here. I want to reopen a discussion later on whether literals in code should even ever be considered for
 > linting and for anything else that is being scanned. This is just weird I think.

@@ -9,6 +9,10 @@ would make the design harder to follow or materially slower. The
 execution driver provides a starting example. Evaluate costs before
 extending the shared guidance. The original proposal follows.
 
+The proposal mentions a builder that makes small projects in code. The owner agreed on 19 December 2026 to extend our test helpers that way, and had thought of merging two
+such projects, to test whether what holds in each still holds in both. Then they limited it: "I am not certain of the applicablity of this endeavour and of its feasibility. It does feel useful right now. Otherwise I think
+there is little purpose of this builder over a mock project in the tree." So look for a test that a mock cannot serve before building one.
+
 ## Supplement
 
 ### A method to try

@@ -194,14 +194,15 @@ stop part way.
 
 ### Why it matters to the owner
 
-Nearly every test of a command has to start the real program, because the arguments are parsed in `main` and
-most commands print. On 14 December 2026 the owner asked about the build this requires and wrote:
+A test of a command that prints has to start the real program, and so has a test of the arguments, because they are parsed in
+`main`. Tests of what the checker finds call the library instead, per `design@testing@binary-tests-in-testing`. On 14 December 2026 the owner asked about the build this requires and wrote:
 
 > The fact that we can't test in process and are forced to use the real binary IMO is a significant architectural
 > issue from the way I see it. I'd consider improving on that. By having Cli::parse be a function, and cli::run pure.
 
 The program would then be a thin layer around those functions, with "a few smoke tests" of its own if we do not simply trust it. They
-added, "This is more work though, not for this session." So the present shape is where we are, not what we want.
+added, "This is more work though, not for this session." On 24 December they agreed to run most tests inside the test process, once 0.13 is
+released (Q1522). Nothing has been converted for it yet. `design@testing@nested-cargo-builds-the-binary` says what will still need the program.
 
 Two days later they described the division they have in mind. "Logic takes Model and Input and returns something to
 Render." These are Rust types, and "every one of these concepts is testable on its own by feeding made up inputs".

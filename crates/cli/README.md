@@ -603,8 +603,8 @@ versions.** The command goes on when it meets something it does not know. The he
 | `could not be read` | That file or history is missing from the answer. The others were read. |
 | `unfinished last line` or a Codex note such as `call without recorded result` | Usually a session that is still running. |
 
-**A text the harness cut** carries a note in `show`, with the size of the original and the file that holds the whole. The
-command never opens that file. A note that says "possibly" means that the text might only quote the mark of a cut. The header counts the cuts that are not
+**A text the harness cut** carries a note in `show`, with the size of the original or the number of characters left out,
+and the file that holds the whole if the harness named one. The command never opens that file. A note that says "possibly" means that the text might only quote the mark of a cut. The header counts the cuts that are not
 shown. Results shortened by Codex say so in their own text and are not counted.
 
 **`show --redact` replaces private data of the machine** in everything it prints, errors included.

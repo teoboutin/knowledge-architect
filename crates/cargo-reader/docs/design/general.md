@@ -72,8 +72,17 @@ know of no case where the check has caught this.
 The patterns are those of a gitignore file, with exceptions. Our first version read 6 of 14 examples wrongly.
 A reviewer found that with Cargo's book, and the matcher was rewritten against
 `cargo package --list`. In December 2026 we compared the two on random lists of patterns. On 1,500 lists made of patterns that people
-write there was no difference. On 3,000 with odd fragments there is one kind left. Cargo refuses an unclosed bracket with a bad range,
-such as `[a-*`, and we do not. `cargo package` then fails by itself.
+write there was no difference. On lists with odd fragments, four kinds are known:
+
+| Pattern | What happens |
+| --- | --- |
+| An unclosed bracket with a bad range, such as `[a-*` | Cargo refuses it and we do not. `cargo package` then fails by itself. |
+| `**/` twice at the start, as in `**/**/CHANGELOG.md` | Cargo matches the file and we do not. |
+| A group with nothing in it, as in `CHANGELOG.md{}` | The same |
+| A `*` beside a group that starts or ends with one, as in `*{*,x}/CHANGELOG.md` | We read `**` and match the file at the root. Cargo does not. |
+
+With the second and third in `include`, `check` would say that a packaged changelog is missing. We left them as they are, since nobody is likely to write such
+a pattern. The last three turned up only when others tried other fragments, so there may be more.
 
 ### Nobody weighed the alternatives
 

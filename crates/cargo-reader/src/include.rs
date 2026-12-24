@@ -38,7 +38,8 @@ use std::fmt;
 /// Returns a [`PatternError`] naming the first pattern Cargo refuses, for which `cargo package`
 /// lists no file: an unclosed `{`, a `}` that closes none, a range whose end is below its start,
 /// and a `\` that ends the pattern. Cargo also refuses such a range in a bracket that is never closed,
-/// as in `[a-*`, which is read here.
+/// as in `[a-*`, which is read here. A few other odd patterns are matched differently, such as one that
+/// opens with `**/**/` or holds an empty `{}`. `grounding@cargo-reader@file-patterns` lists them.
 pub fn include_matches(patterns: &[String], rel: &str) -> Result<bool, PatternError> {
     if patterns.is_empty() {
         return Ok(true);

@@ -66,7 +66,7 @@ It can be a message, a tool's result, a text of the harness or a message from an
 | --- | --- |
 | `origin.kind` | `human`, `peer`, `task-notification` or `coordinator` |
 | `isMeta`, `isCompactSummary` | The harness inserted it. |
-| `promptSource` | How a message of a person arrived: `typed`, `queued`, `sdk` or `suggestion_accepted` |
+| `promptSource` | How a message of a person arrived: `typed`, `queued`, `sdk` or `suggestion_accepted`. A fifth value, `system`, marks what the harness delivered. All but 10 of its 3,517 lines were messages of other agents or notices that a task had finished. |
 | `turnOrigin` and `promptSource` both `sdk`, without `origin` | A prompt given to `claude -p`, by a person or a script |
 | `interruptedMessageId` | The user stopped the turn. Many interrupts lack it and hold only the text `[Request interrupted by user]`. |
 | `toolUseResult` with `questions` and `answers` | An answer in a dialog |
@@ -95,7 +95,15 @@ held a text of the harness such as "Tool loaded.", with `unattributed` as the `s
 ### A refusal need not come from a person
 
 A refused call has a `toolDenialKind`. It said `user-rejected` for 46 calls whose result gives the reason of a rule, for example "This command requires approval".
-All but one came from 2.1.353. Five other results open with "The user doesn't want to proceed". None held a message from the user.
+All but one came from 2.1.353. They are all in sessions, none in an agent's file.
+
+Ten other results open with "The user doesn't want to proceed with this tool use", five in sessions and five in agents' files. These need not be refusals either:
+
+- The five in sessions and one of the others go on with "Correction to the text above: this call was stopped while running, not refused before it ran". They add "No permission prompt was
+  involved."
+- The other four lack that correction. Three came from 2.1.332 and one from 2.1.333, all in agents' files. We cannot tell what happened.
+
+The line after each of the ten says `[Request interrupted by user]` or the same with "for tool use". None held a message from the user, so we have no confirmed refusal by a person.
 
 ### `gitBranch` is the branch of the checkout
 
