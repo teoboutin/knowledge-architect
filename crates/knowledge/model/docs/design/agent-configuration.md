@@ -39,8 +39,8 @@ ordinary old installation with a retired design layout fails earlier.
 | Tree | What a citation headed by one of them does |
 | --- | --- |
 | One that declares the handbook | It is reported. |
-| One with neither, with the Claude files installed | It resolves against that tree's files. |
-| One with neither, whose project serves no Claude | It is ordinary text. |
+| One without the handbook, with the Claude files of 0.12 installed | It resolves against that tree's files. |
+| One without the handbook, whose project serves no Claude | It is ordinary text. |
 
 The last two describe version 0.12.0. They hold for an old commit and for
 a project that has not adopted the handbook yet.
@@ -119,6 +119,7 @@ Checking old ranges motivated this reading. Today's legacy tests
 combine a modern layout with old installed files. They show that a
 partially converted project can still use the reading. They do not
 establish support for a version 0.12.0 tree. A retired design file stops the check before it resolves citations.
+`issue@model@what-still-reads-the-layout-of-0-12` asks whether anybody needs it.
 
 The reserved words should outlast them, because an old citation copied into
 a new document would still be misread.

@@ -1,26 +1,16 @@
-//! The redaction of `transcript show --redact`: the machine's private data replaced in every string
-//! `show` prints, by the rows of [`ROWS`], in their order, each replacement counted under its row,
-//! per `design@transcript@show-redacts-private-data`; and the user-level file `redact.toml`, which
-//! adds the owner's terms and the opt-in on paths outside the project, per
-//! `design@transcript@user-level-redaction-file`.
+//! What `transcript show --redact` replaces, and the user-level file `redact.toml`. See
+//! `design@transcript@show-redacts-private-data` for what it promises and
+//! `design@transcript@what-makes-a-replacement-miss` before changing a pattern or the order.
 //!
-//! A side domain of the crate, applied by `crate::command` at each print site of `show`, never in
-//! `crate::output`, which stays a copy of the writer, per
-//! `design@transcript@redaction-at-the-print-sites`. The logic is [`Redaction`], built
-//! from explicit inputs, and the functions that choose the home, the user, the file's location and
-//! the spellings of a path from raw values, each tested over plain strings;
-//! [`Redaction::from_env`] reads those raw values, the environment, the hostname, the canonical
-//! forms and the file's text, and decides nothing a test of the logic should cover.
+//! `crate::command` applies it to each string `show` prints. [`Redaction::from_env`] reads the
+//! machine. Everything else works on the values it is given, so that a test can supply them.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-/// The rows of the mapping, in the order they apply, each named as its count is: no row rewrites a
-/// placeholder an earlier row wrote, and each replacement is counted under the row that made it,
-/// per `design@transcript@show-redacts-private-data` and `design@transcript@redaction-counted-last`;
-/// the last three in the order of `design@transcript@email-then-terms-then-hostname`.
+/// What is replaced, in the order it is looked for, each named as the closing line counts it.
 const ROWS: [&str; 8] = [
     "project",
     "outside the project",
@@ -40,27 +30,20 @@ const EMAIL: usize = 5;
 const TERMS: usize = 6;
 const HOST: usize = 7;
 
-/// What the user-level file holds: the owner's terms, the opt-in, and the keys this version does
-/// not know, which are skipped and named in the header.
+/// What the user-level file holds.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(crate) struct Config {
     pub(crate) terms: Vec<String>,
     pub(crate) paths_outside_project: bool,
-    pub(crate) unknown_keys: Vec<String>,
 }
 
-/// Parse the text of `redact.toml`, per `design@transcript@user-level-redaction-file`. Both keys
-/// are optional; a key this version does not know is kept in `unknown_keys` and skipped, per
-/// `design@transcript@unknown-redaction-key-skipped-and-named`.
+/// Parse the text of `redact.toml`. Both keys are optional.
 ///
-/// `Err` naming the problem where the text is no TOML, `terms` is no list of strings,
-/// `paths-outside-project` is no boolean, or a term is empty or whitespace alone, which would match
-/// at every position or at every space, per `design@transcript@redaction-refuses-before-printing`.
+/// Anything else is an error, an unknown key included, since the run would otherwise print what
+/// the user meant to hide. No message quotes the file, which holds private terms. A misplaced term
+/// can even be the key. See `design@transcript@user-level-redaction-file`.
 pub(crate) fn parse_config(text: &str) -> Result<Config, String> {
-    let table: toml::Table = text
-        .parse()
-        // TOML diagnostics can quote the owner's private terms.
-        .map_err(|_| "redact.toml is no valid TOML")?;
+    let table: toml::Table = text.parse().map_err(|_| "redact.toml is no valid TOML")?;
     let mut config = Config::default();
     for (key, value) in &table {
         match key.as_str() {
@@ -71,8 +54,10 @@ pub(crate) fn parse_config(text: &str) -> Result<Config, String> {
                 for term in list {
                     let term = term
                         .as_str()
-                        .ok_or("redact.toml: `terms` is a list of strings")?;
-                    if term.trim().is_empty() {
+                        .ok_or("redact.toml: `terms` is a list of strings")?
+                        .trim();
+                    // It would match everywhere.
+                    if term.is_empty() {
                         return Err(
                             "redact.toml: a term of `terms` is empty or whitespace alone"
                                 .to_string(),
@@ -86,7 +71,14 @@ pub(crate) fn parse_config(text: &str) -> Result<Config, String> {
                     .as_bool()
                     .ok_or("redact.toml: `paths-outside-project` is true or false")?;
             }
-            other => config.unknown_keys.push(other.to_string()),
+            _ => {
+                return Err(
+                    "redact.toml holds a key this version does not know, so something you meant \
+                     to hide could be printed. The keys are `terms` and `paths-outside-project`, \
+                     outside any [table]"
+                        .to_string(),
+                )
+            }
         }
     }
     Ok(config)
@@ -111,8 +103,7 @@ struct Machine {
 
 /// The home directory: `HOME`, or on Windows `USERPROFILE` where `HOME` is unset or empty.
 ///
-/// `Err` naming the variable where none is set and not empty, per
-/// `design@transcript@redaction-refuses-before-printing`.
+/// `Err` naming the variable where none is set and not empty.
 fn home_dir(machine: &Machine) -> Result<PathBuf, String> {
     if let Some(home) = set(machine.home.clone()) {
         return Ok(PathBuf::from(home));
@@ -133,10 +124,9 @@ fn home_dir(machine: &Machine) -> Result<PathBuf, String> {
 /// Where `redact.toml` sits: under `%APPDATA%\knowledge-architect` on Windows, and on Linux and
 /// macOS under `$XDG_CONFIG_HOME/knowledge-architect`, or `~/.config/knowledge-architect` where
 /// that is unset, empty or relative, as the XDG Base Directory specification resolves the base of
-/// user configuration, per `design@transcript@user-level-redaction-file`.
+/// user configuration.
 ///
-/// `Err` naming `APPDATA` where, on Windows, it is unset or empty, per
-/// `design@transcript@redaction-refuses-before-printing`.
+/// `Err` naming `APPDATA` where, on Windows, it is unset or empty.
 // A relative `XDG_CONFIG_HOME` reads as unset, as the XDG Base Directory specification asks, per
 // `grounding@transcript@configuration-root`. Read against the working directory,
 // which is the project, such a value would also let a project's tree supply the file.
@@ -157,7 +147,7 @@ fn config_path(machine: &Machine, home: &Path) -> Result<PathBuf, String> {
 }
 
 /// The local user name: `USER`, or on Windows `USERNAME`, each where set and not empty, or else
-/// the last component of the home directory, per `design@transcript@user-and-host-names`.
+/// the last component of the home directory.
 fn user_name(machine: &Machine, home: &Path) -> Option<String> {
     set(machine.user.clone())
         .or_else(|| {
@@ -233,18 +223,18 @@ fn checkout_spellings(roots: &[PathBuf]) -> Vec<String> {
 }
 
 /// The harness's encoded form of a path, the name it gives a project's directory: each character
-/// that is no ASCII letter or digit written `-`, per `design@transcript@home-paths-from-tilde`.
+/// that is no ASCII letter or digit written `-`.
 fn encoded(path: &str) -> String {
     path.chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
         .collect()
 }
 
-/// One piece of a text being redacted: text no row has replaced yet, or a placeholder a row wrote,
-/// which no later row reads.
+/// One piece of a text being redacted: text nothing has replaced yet, or what replaced it, which is
+/// not read again.
 enum Piece {
     Raw(String),
-    Placed(&'static str),
+    Placed(String),
 }
 
 impl Piece {
@@ -265,7 +255,7 @@ impl Piece {
 /// A character that can continue a path segment: past a home or a project root, it makes the match
 /// another directory's name, as `/home/alicex` is not under `/home/alice`; before one, it makes the
 /// match the end of a longer path or name, as `/mnt/backup/home/alice` or `--root` for an encoded
-/// home `-root`. The bounds are those of `design@transcript@home-paths-from-tilde`.
+/// home `-root`.
 fn continues_segment(c: char) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')
 }
@@ -281,10 +271,9 @@ pub(crate) struct Redaction {
     user: Option<String>,
     /// The hostname's full name, then its first label where it differs.
     hosts: Vec<String>,
-    terms: Vec<regex::Regex>,
+    /// Each term with the row it is looked for ahead of, [`TERMS`] for most.
+    terms: Vec<(usize, regex::Regex)>,
     paths_outside_project: bool,
-    /// The keys of `redact.toml` this version skips, each named in the header.
-    unknown_keys: Vec<String>,
     counts: [usize; 8],
 }
 
@@ -319,31 +308,46 @@ impl Redaction {
                 hosts.push(label);
             }
         }
-        // Each term an escaped literal, per `design@transcript@term-matched-literally`, matched
-        // case-insensitively, which folds case by Unicode, per
-        // `design@transcript@terms-matched-whatever-their-case`.
-        let terms = config
-            .terms
-            .iter()
-            .map(|t| {
-                regex::RegexBuilder::new(&regex::escape(t))
-                    .case_insensitive(true)
-                    .build()
-                    .expect("an escaped literal parses")
-            })
-            .collect();
-        Redaction {
+        let mut redaction = Redaction {
             roots: plain_roots,
             encoded_roots,
             homes,
             encoded_homes,
             user: user.filter(|u| !u.is_empty()),
             hosts,
-            terms,
-            paths_outside_project: config.paths_outside_project,
-            unknown_keys: config.unknown_keys,
+            terms: Vec::new(),
+            paths_outside_project: false,
             counts: [0; 8],
+        };
+        let mut terms = Vec::new();
+        for term in &config.terms {
+            // The home is written `~` in the output, so a user may well write it so here.
+            let under_home = term.strip_prefix("~/").map(|rest| {
+                let homes = redaction.homes.iter();
+                homes
+                    .map(|h| match h.contains('\\') {
+                        true => format!("{h}\\{}", rest.replace('/', "\\")),
+                        false => format!("{h}/{rest}"),
+                    })
+                    .collect::<Vec<_>>()
+            });
+            for spelling in under_home.iter().flatten().chain([term]) {
+                // A row that would rewrite a part of the term has to wait for it. Otherwise
+                // `/home/alice/acme` could never match, since the home is replaced first.
+                redaction.counts = [0; 8];
+                redaction.text(spelling);
+                let first = redaction.counts.iter().position(|n| *n > 0);
+                let pattern = regex::RegexBuilder::new(&regex::escape(spelling))
+                    .case_insensitive(true)
+                    .build()
+                    .expect("an escaped literal parses");
+                terms.push((first.map_or(TERMS, |row| row.min(TERMS)), pattern));
+            }
         }
+        redaction.counts = [0; 8];
+        redaction.terms = terms;
+        redaction.paths_outside_project = config.paths_outside_project;
+        redaction
     }
 
     /// The redaction of this machine: the home directory, the user name, the hostname, and
@@ -352,9 +356,8 @@ impl Redaction {
     /// text; the functions it hands them to choose from them.
     ///
     /// `Err`, a refusal with exit 2, where the home directory is unset or empty, `APPDATA` is unset
-    /// or empty on Windows, or the file cannot be read or is refused by [`parse_config`], per
-    /// `design@transcript@redaction-refuses-before-printing`. A missing file holds
-    /// no terms and leaves the opt-in off.
+    /// or empty on Windows, or the file cannot be read or is refused by [`parse_config`]. A
+    /// missing file holds no terms and leaves the opt-in off.
     pub(crate) fn from_env(roots: &[PathBuf]) -> Result<Redaction, String> {
         let var = std::env::var_os;
         let machine = Machine {
@@ -396,40 +399,31 @@ impl Redaction {
         ))
     }
 
-    /// The header's lines this redaction adds: one per key of `redact.toml` this version skips,
-    /// each as the JSON object `--json` prints and the text otherwise, per
-    /// `design@transcript@unknown-redaction-key-skipped-and-named`.
-    pub(crate) fn notes(&self) -> Vec<(Value, String)> {
-        self.unknown_keys
-            .iter()
-            .map(|key| {
-                let text = format!(
-                    "redact.toml: the key {key:?} is ignored by this version of the binary"
-                );
-                (
-                    json!({"header": "redact-unknown-key", "key": key, "text": text}),
-                    format!("# {text}"),
-                )
-            })
-            .collect()
-    }
-
-    /// The counts line, the last line `show --redact` prints: as the JSON object `--json` prints
-    /// and the text otherwise, per `design@transcript@redaction-counted-last`.
-    pub(crate) fn counts_line(&self) -> (Value, String) {
+    /// The last two lines `show --redact` prints, what was replaced and what was not looked for, as
+    /// the JSON object `--json` prints and as text.
+    pub(crate) fn closing(&self) -> (Value, [String; 2]) {
         let mut map = serde_json::Map::new();
         for (row, count) in ROWS.iter().zip(self.counts) {
             map.insert((*row).to_string(), json!(count));
         }
-        let text = ROWS
+        let counts = ROWS
             .iter()
             .zip(self.counts)
             .map(|(row, count)| format!("{row} {count}"))
             .collect::<Vec<_>>()
             .join(", ");
+        let listed = if self.terms.is_empty() {
+            " (redact.toml lists none)"
+        } else {
+            ""
+        };
+        let note = format!(
+            "not looked for: names of people and projects unless listed as terms{listed}, tokens, \
+             keys and unusual spellings. Read the result before you publish it"
+        );
         (
-            json!({ "redacted": Value::Object(map) }),
-            format!("# redacted: {text}"),
+            json!({ "redacted": Value::Object(map), "note": note }),
+            [format!("# redacted: {counts}"), format!("# {note}")],
         )
     }
 
@@ -446,37 +440,32 @@ impl Redaction {
         }
     }
 
-    /// The text with each row applied, in order.
+    /// The text with everything replaced.
     pub(crate) fn text(&mut self, text: &str) -> String {
-        let mut pieces = vec![Piece::Raw(text.to_string())];
-        let roots: Vec<String> = self.roots.clone();
-        let encoded_roots = self.encoded_roots.clone();
-        for root in &roots {
+        let mut pieces = self.escaped(text);
+        self.terms_ahead_of(&mut pieces, PROJECT);
+        for root in &self.roots.clone() {
             self.prefix(&mut pieces, root, PROJECT, "<project>", false);
         }
-        // Under the opt-in, every path the plain roots left is outside the project, since a path
-        // under a plain root now opens `<project>`, which opens no path; the opt-in reads them
-        // before the encoded roots, so a path that holds an encoded root, as the transcript
-        // directory's `projects/<encoded root>/` does, is written `<outside the project>` whole.
+        // Before the encoded roots, so that a path into the transcript directory, which holds one,
+        // is replaced whole. The paths of the project are gone by now.
         if self.paths_outside_project {
             self.apply(&mut pieces, OUTSIDE, "<outside the project>", outside_paths);
         }
-        for root in &encoded_roots {
+        for root in &self.encoded_roots.clone() {
             self.prefix(&mut pieces, root, PROJECT, "<project>", true);
         }
-        let homes = self.homes.clone();
-        let encoded_homes = self.encoded_homes.clone();
-        for home in &homes {
+        self.terms_ahead_of(&mut pieces, HOME);
+        for home in &self.homes.clone() {
             self.prefix(&mut pieces, home, HOME, "~", false);
         }
-        for home in &encoded_homes {
+        for home in &self.encoded_homes.clone() {
             self.prefix(&mut pieces, home, HOME, "~", true);
         }
+        self.terms_ahead_of(&mut pieces, OTHER_HOMES);
         self.apply(&mut pieces, OTHER_HOMES, "<home>", other_homes);
-        // The user name as a whole path segment: a separator before it, and after it a separator,
-        // the end of the text or a character that cannot continue a segment, so a final segment
-        // such as `/tmp/alice` is one, and a word of prose, with no separator before it, never is,
-        // per `design@transcript@user-and-host-names`, which bounds the hostname as a whole word.
+        self.terms_ahead_of(&mut pieces, USER);
+        // As a path segment alone. In prose it can be a common word.
         if let Some(user) = self.user.clone() {
             self.apply(&mut pieces, USER, "<user>", |s, before, after| {
                 bounded(s, &user, before, after, |prev, next| {
@@ -485,15 +474,10 @@ impl Redaction {
                 })
             });
         }
-        // An address, then a term, then the hostname: the hostname, a short word, inside an
-        // address's domain or inside a term would cut either before its own row could match it,
-        // per `design@transcript@email-then-terms-then-hostname`.
+        self.terms_ahead_of(&mut pieces, EMAIL);
         self.apply(&mut pieces, EMAIL, "<email>", addresses);
-        for term in self.terms.clone() {
-            self.apply(&mut pieces, TERMS, "<redacted>", |s, _, _| {
-                term.find_iter(s).map(|m| (m.start(), m.end())).collect()
-            });
-        }
+        self.terms_ahead_of(&mut pieces, TERMS);
+        // Last, since a hostname is a short word that an address or a term can contain.
         for host in self.hosts.clone() {
             self.apply(&mut pieces, HOST, "<host>", |s, before, after| {
                 let word = |c: Option<char>| c.is_none_or(|c| !c.is_ascii_alphanumeric());
@@ -503,12 +487,49 @@ impl Redaction {
             });
         }
         pieces
-            .iter()
+            .into_iter()
             .map(|p| match p {
-                Piece::Raw(s) => s.as_str(),
-                Piece::Placed(s) => s,
+                Piece::Raw(s) | Piece::Placed(s) => s,
             })
             .collect()
+    }
+
+    /// The text, cut around each quoted string that holds something to replace once its escapes are
+    /// read. A tool's input is printed as JSON, where a new line is a backslash and an `n`. Read as
+    /// text, that `n` would seem to begin the name before the `/home` that follows it.
+    fn escaped(&mut self, text: &str) -> Vec<Piece> {
+        static QUOTED: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+            regex::Regex::new(r#""(?:[^"\\\x00-\x1f]|\\.)*""#).expect("the pattern parses")
+        });
+        let mut pieces = Vec::new();
+        let mut last = 0;
+        for quoted in QUOTED.find_iter(text) {
+            if !quoted.as_str().contains('\\') {
+                continue;
+            }
+            let Ok(meant) = serde_json::from_str::<String>(quoted.as_str()) else {
+                continue;
+            };
+            let replaced = self.text(&meant);
+            if replaced != meant {
+                pieces.push(Piece::Raw(text[last..quoted.start()].to_string()));
+                pieces.push(Piece::Placed(Value::String(replaced).to_string()));
+                last = quoted.end();
+            }
+        }
+        pieces.push(Piece::Raw(text[last..].to_string()));
+        pieces
+    }
+
+    /// Replace the terms that have to be looked for ahead of `row`.
+    fn terms_ahead_of(&mut self, pieces: &mut Vec<Piece>, row: usize) {
+        for (ahead_of, term) in self.terms.clone() {
+            if ahead_of == row {
+                self.apply(pieces, TERMS, "<redacted>", |s, _, _| {
+                    term.find_iter(s).map(|m| (m.start(), m.end())).collect()
+                });
+            }
+        }
     }
 
     /// A home directory or a project root, matched where the character before it continues no
@@ -522,7 +543,7 @@ impl Redaction {
         pieces: &mut Vec<Piece>,
         prefix: &str,
         row: usize,
-        placeholder: &'static str,
+        placeholder: &str,
         encoded_form: bool,
     ) {
         self.apply(pieces, row, placeholder, |s, before, after| {
@@ -557,7 +578,7 @@ impl Redaction {
         &mut self,
         pieces: &mut Vec<Piece>,
         row: usize,
-        placeholder: &'static str,
+        placeholder: &str,
         find: impl Fn(&str, Option<char>, Option<char>) -> Vec<(usize, usize)>,
     ) {
         let neighbours: Vec<(Option<char>, Option<char>)> = (0..pieces.len())
@@ -577,7 +598,7 @@ impl Redaction {
                 if start > last {
                     out.push(Piece::Raw(text[last..start].to_string()));
                 }
-                out.push(Piece::Placed(placeholder));
+                out.push(Piece::Placed(placeholder.to_string()));
                 self.counts[row] += 1;
                 last = end;
             }
@@ -615,23 +636,25 @@ fn bounded(
     found
 }
 
-/// Another user's home: a path that opens `/home/<x>`, `/Users/<x>` or `C:\Users\<x>`, `<x>` one
-/// segment followed by a separator, which is kept after the placeholder, where the character
-/// before it continues no path segment, as for a home or a root, so `PATH=/home/bob/` and
-/// `file:///home/bob/` are matched and `/mnt/home/bob/` is not, per
-/// `design@transcript@home-paths-from-tilde`.
+/// Another user's home, `/home/<x>`, `/Users/<x>` or `C:\Users\<x>`, where the character before it
+/// continues no path segment, so `PATH=/home/bob/` and `file:///home/bob/` are matched and
+/// `/mnt/home/bob/` is not. Without a separator behind it, `<x>` is letters, digits, `_`, `-` and
+/// `.`, and ends before a full stop.
 fn other_homes(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
     static OTHER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-        regex::Regex::new(r"(?:/home/|/Users/|C:\\Users\\)[^/\\\s]+[/\\]")
-            .expect("the pattern parses")
+        regex::Regex::new(
+            r#"((?:/home/|/Users/|C:\\Users\\)[^/\\\s"'`]+)[/\\]|(?:/home/|/Users/|C:\\Users\\)(?:[\w.-]*\w)"#,
+        )
+        .expect("the pattern parses")
     });
     OTHER
-        .find_iter(s)
+        .captures_iter(s)
+        .filter_map(|c| c.get(1).or(c.get(0)))
         .filter(|m| {
             let prev = s[..m.start()].chars().next_back().or(before);
             prev.is_none_or(|c| !continues_segment(c))
         })
-        .map(|m| (m.start(), m.end() - 1))
+        .map(|m| (m.start(), m.end()))
         .collect()
 }
 
@@ -652,8 +675,7 @@ fn ends_a_path(c: char) -> bool {
 /// Every path of the opt-in: one that opens at `/`, `~/` or a drive `<letter>:\`, at the start of
 /// a token or after a quote, a backtick or an opening bracket, runs to whitespace, a quote, a
 /// backtick or a bracket, and holds at least two path components, `~` counting as one and a drive
-/// as none, so a slash command such as `/clear` and a lone `/` are no paths, per
-/// `design@transcript@paths-outside-the-project`.
+/// as none, so a slash command such as `/clear` and a lone `/` are no paths.
 fn outside_paths(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
     let mut found = Vec::new();
     let mut prev = before;
@@ -687,9 +709,8 @@ fn drive(s: &str) -> bool {
     b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'\\'
 }
 
-/// Every e-mail address, `<local>@<domain>.<tld>`, its letters and digits those of any script, but
-/// one whose token, its run of characters with no whitespace, holds a second `@`, as the checker's
-/// references `path@<anchor>@<file>` do, per `design@transcript@email-addresses-replaced`.
+/// Every e-mail address, `<local>@<domain>.<tld>`. The end of a citation of our own record, such as
+/// `path@<anchor>@<file>`, has that shape too and is left alone.
 fn addresses(s: &str, _before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
     // Unicode letters and digits, so an internationalised address, `renée@example.fr` or
     // `user@münchen.de`, is replaced whole.
@@ -700,13 +721,8 @@ fn addresses(s: &str, _before: Option<char>, _after: Option<char>) -> Vec<(usize
     ADDRESS
         .find_iter(s)
         .filter(|m| {
-            let start = s[..m.start()]
-                .rfind(char::is_whitespace)
-                .map_or(0, |i| i + 1);
-            let end = s[m.end()..]
-                .find(char::is_whitespace)
-                .map_or(s.len(), |i| m.end() + i);
-            s[start..end].matches('@').count() < 2
+            let kind = s[..m.start()].strip_suffix('@');
+            !kind.is_some_and(|k| k.ends_with(|c: char| c.is_ascii_alphanumeric()))
         })
         .map(|m| (m.start(), m.end()))
         .collect()

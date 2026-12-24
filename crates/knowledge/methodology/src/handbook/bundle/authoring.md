@@ -118,6 +118,11 @@ Ask what someone will do with one entry.
 | `subject` | Readers look for an explanation by topic and other arguments build on it. | Areas with shared introductions, `relies-on` in both directions, warnings and an inventory with internal headings. |
 | `file` | Each document has a life of its own, like an issue that someone closes. | One file per entry, metadata values and sections that `check` enforces. |
 
+If both rows fit, decide by what you would miss more. Only `file` lets
+`check` compare a status or a date with the values you allow. Only `subject`
+lets a design declare that it relies on an entry, so that a change to it leads
+to that design.
+
 A third shape, `heading`, still works for registers that use it. We intend to
 retire it for explanations, so choose `subject` for a new collection.
 When you revise an existing one, consider moving it.
@@ -157,6 +162,8 @@ A status changes what people may rely on today. When you change one, open the
 subject with `{{command}} show` and go through the designs that declare
 reliance on it. A design may rely on the question being open, so ask
 authors to say in the explanation of the bullet what they take from it.
+Someone who opens such a design sees the citation without the status.
+Where the status limits the design, say so in the design too.
 
 ## Add to the handbook
 

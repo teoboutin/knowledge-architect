@@ -100,8 +100,9 @@ pub struct TranscriptShowArgs {
     /// Replace the machine's private data in everything printed: the project's roots; under
     /// `paths-outside-project = true` in the user-level file `redact.toml`, every other path; the
     /// home directory; other users' homes; the user name as a whole path segment, the last one
-    /// included; the e-mail addresses; the terms of `redact.toml`; and the hostname. The counts of
-    /// the replacements print last.
+    /// included; the e-mail addresses; the terms of `redact.toml`; and the hostname. Names of people
+    /// and projects, tokens and keys stay, and `--tools` prints many. Read the result before you
+    /// publish it.
     // Named `--redact`, not `--anonymize`: the output can still name the owner, by a GitHub login
     // in a repository's address, which the user row replaces only where it equals the local user
     // name as a whole path segment, or by a person's name git prints beside an address, which no

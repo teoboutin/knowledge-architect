@@ -7,7 +7,7 @@ repair it suggests, is spelled as `design@knowledge-architect@printed-paths-with
 function `slashed`. `git` spells the paths it prints by a function of its own. Other crates print a path too. Those of `transcript` are no
 project's: they are absolute, or relative to the transcript directory, as `Corpus::name` of
 `path@transcript@src/reader/corpus.rs` gives them, and under `show --redact` their private part is written
-as a placeholder, per `design@transcript@home-paths-from-tilde`. The pool prints absolute worktree
+as a placeholder, per `design@transcript@show-redacts-private-data`. The pool prints absolute worktree
 and scratch paths as the system writes them. The paths of the
 repository that `history` reports are relative to the top level of the repository whose history it
 reads, and printed as git names them, from git's own output, which spells them with `/` on every

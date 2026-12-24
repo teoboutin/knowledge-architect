@@ -46,7 +46,7 @@ or wholesale rewrite of test comments was agreed.
 | Question | Evidence and recommendation | Consequence |
 | --- | --- | --- |
 | What should a paged reply expose? | The agreement at Q363–366 puts a continuation or completion indication at the end. Transport trials also lost entire replies, endings or middles. I would keep identities in cursors and test a short opening cue against an ending alone before changing MCP. | A surviving ending can suggest false completeness. Repeating byte counts cannot establish what a reader received. See `former design bounded-answer (methodology)`. |
-| What does the old Claude reader still protect? | The legacy fixture uses a modern design layout. Old trees from this project failed before citation resolution. Test the first migrated commit's message and ask about partially migrated adopters before deciding on removal. | Removing the reader could strand a hybrid project. Retaining it alone cannot make historical ranges checkable. See `design@model@record-migration-window`. |
+| What does the old Claude reader still protect? | The legacy fixture uses a modern design layout. Old trees from this project failed before citation resolution. Test the first migrated commit's message and ask about partially migrated adopters before deciding on removal. | Removing the reader could strand a hybrid project. Retaining it alone cannot make historical ranges checkable. See `issue@model@what-still-reads-the-layout-of-0-12`. |
 
 ## Where to resume
 
@@ -54,8 +54,7 @@ The five design homes have had their migration pass. The working plan
 remains active. All three representative examinations are complete.
 Prepare for integration. The open questions above can wait. Discuss the smoke study
 after integration before returning to Setup and the owner's proposals
-for Audit. The outstanding custom subject
-work belongs before release. See `issue@knowledge@custom-subject-registers`.
+for Audit. Custom subject registers were completed on 24 December 2026.
 
 | Design home | Subjects before | After | What changed |
 | --- | ---: | ---: | --- |

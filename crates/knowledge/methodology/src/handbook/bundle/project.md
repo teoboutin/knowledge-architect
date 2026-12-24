@@ -35,8 +35,9 @@ a way to find an entry or a whole register.
 %% Keep the direct read first. Command output is truncated more often than a file read.
 %% See `design@knowledge@reading-in-context` and `issue@knowledge@goal-context`.
 To understand what the project promises, read docs/goals.md or the
-files in docs/goals/ with your file reader. Do this before a decision
-the goals should guide. A new project may have no goals recorded yet.
+files in docs/goals/ with your file reader. Do this before you propose
+or make a choice that could change what the project does for its users, what
+they can rely on or what the project spends effort on. A new project may have no goals recorded yet.
 
 To find a goal, run `{{command}} show register@goal`. This lists the
 titles and citations of the goals with the introductions they share.

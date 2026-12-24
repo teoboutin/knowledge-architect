@@ -109,8 +109,9 @@ pub struct ShowOptions {
     /// `<outside the project>`; the home directory with `~`; another user's home with `<home>`;
     /// the user name as a whole path segment with `<user>`; each e-mail address with `<email>`;
     /// each term of `redact.toml` with `<redacted>`; and the hostname, as a whole word, with
-    /// `<host>`. The counts of the replacements, one per row, print last. `from` and `to` still
-    /// match the text before the redaction, per `design@transcript@from-and-to-match-the-raw-text`.
+    /// `<host>`. Names of people, tokens and keys stay. The counts of the replacements print last,
+    /// with a reminder of what was not looked for. `from` and `to` still match the text before the
+    /// redaction, since the caller took those words from it.
     ///
     /// The run then reads, before it prints anything, `HOME`, or on Windows `USERPROFILE`, for the
     /// home directory; `USER`, or on Windows `USERNAME`, for the user name; the hostname; and the
@@ -198,7 +199,8 @@ const SEARCH_EXCERPT: usize = 200;
 /// - under [`TranscriptVerb::Show`] with `redact`, before anything is printed: the home directory
 ///   is unset, `HOME` and on Windows `USERPROFILE` unset or empty; on Windows, `APPDATA` is unset
 ///   or empty; or `redact.toml` cannot be read, is no valid TOML, holds `terms` that is no list of
-///   strings or a term empty or of whitespace alone, or `paths-outside-project` that is no boolean.
+///   strings or a term empty or of whitespace alone, `paths-outside-project` that is no boolean, or
+///   a key other than these two.
 ///
 /// Under [`TranscriptVerb::Show`], a `session` that resolves to no one session, a `from` that no
 /// kept line meets, and a `to` that reaches no line from the first line printed, are no `Err`: the
@@ -400,10 +402,8 @@ fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
 }
 
 fn show(root: &Path, args: &ShowOptions) -> Result<ExitCode, String> {
-    // Read before anything is printed, so a refusal of `--redact` follows no output, per
-    // `design@transcript@redaction-refuses-before-printing`. Include verified checkouts
-    // whatever `--all-projects` says, per
-    // `design@transcript@home-paths-from-tilde`.
+    // Read before anything is printed, so that a refusal of `--redact` follows no output. The
+    // project's checkouts count whatever `--all-projects` says.
     let mut redaction = if args.redact {
         let roots = project_roots(root)?;
         Some(Redaction::from_env(&roots)?)
@@ -647,7 +647,7 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
 /// so what the reading did not know is reported beside it, then the message. A message quotes the
 /// text it looked for between plain quotes, never with `{:?}`, which writes each backslash of a
 /// Windows path `\\` before the redaction of the print site reads it, so that no row would match
-/// it, per `design@transcript@redaction-at-the-print-sites`.
+/// it, per `design@transcript@what-makes-a-replacement-miss`.
 fn no_line(
     inventory: &Inventory,
     session: &Session,
@@ -672,9 +672,8 @@ fn emit(r: &mut Option<Redaction>, line: &str) {
     }
 }
 
-/// One JSON object, each of its strings redacted under `--redact` at this print site, per
-/// `design@transcript@redaction-at-the-print-sites`, and before it is serialised: serialisation
-/// writes each backslash of a Windows path `\\`, which no row of the redaction would match.
+/// One JSON object, each of its strings redacted under `--redact` before it is serialised, since
+/// the escapes of JSON hide a path. See `design@transcript@what-makes-a-replacement-miss`.
 fn emit_value(r: &mut Option<Redaction>, value: Value) {
     let value = match r {
         Some(r) => r.value(value),
@@ -683,16 +682,15 @@ fn emit_value(r: &mut Option<Redaction>, value: Value) {
     outln!("{value}");
 }
 
-/// The counts of the replacements, the last line `show --redact` prints, after every entry and
-/// every refusal message, per `design@transcript@redaction-counted-last`; nothing without
-/// `--redact`.
+/// What `show --redact` replaced and what it did not look for, after every entry and every refusal
+/// message. Nothing without `--redact`.
 fn counts(r: &mut Option<Redaction>, json: bool) {
     if let Some(r) = r {
-        let (object, text) = r.counts_line();
+        let (object, text) = r.closing();
         if json {
             outln!("{object}");
         } else {
-            outln!("{text}");
+            outln!("{}", text.join("\n"));
         }
     }
 }
@@ -719,19 +717,9 @@ fn survey_header(inventory: &Inventory, sessions: &[&Session], json: bool) {
 }
 
 /// The header: what was read, and what was not recognised.
-///
-/// Under `--redact`, the line naming each key of `redact.toml` this version skips stands before the
-/// request to report what the header does not recognise, which stays its last line, per
-/// `design@transcript@unknown-redaction-key-skipped-and-named` and
-/// `design@methodology@unrecognised-entries-reach-upstream`.
 fn header(inventory: &Inventory, sessions: &[&Session], json: bool, r: &mut Option<Redaction>) {
     let cuts = sessions.iter().flat_map(|s| s.all_cuts());
-    let mut lines = inventory.header_lines(cuts);
-    if let Some(redaction) = r {
-        let at = lines.len() - usize::from(inventory.has_gap());
-        lines.splice(at..at, redaction.notes());
-    }
-    for (object, text) in lines {
+    for (object, text) in inventory.header_lines(cuts) {
         if json {
             emit_value(r, object);
         } else {

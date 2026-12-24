@@ -122,7 +122,7 @@ and repair the reported problems. An unreadable source can silently disappear fr
 a reference list. Even a passing check leaves the grounds of each claim to the reader.
 
 **`show <kind>@<anchor>@<id>`** prints one entry and its incoming references
-with `file:line` locations. For design and grounding subjects, principles and assumptions,
+with `file:line` locations. For subjects of design, of grounding and of a register your project declares, and for principles and assumptions,
 declared applications appear separately with the source identity and any explanation.
 Other references can still lead to dependencies.
 
@@ -474,8 +474,7 @@ The output is internal, per `design@knowledge-architect@printed-output-internal-
 the project defines under it, one per line, as the reference `show` takes, of every kind and every
 anchor; or `not an id` where it is outside the grammar `[a-z0-9]+(-[a-z0-9]+)+`. Which collision
 matters is the reader's rule: a new design entry's slug, for instance, collides only with a design
-or a `rejected` entry of its Component. It refuses an incomplete model, as a writer
-does, since an entity an unread file defines would read as free.
+subject of its Component. It refuses an incomplete model, as a writer does, since an entity an unread file defines would read as free.
 
 ## `transcript`
 
@@ -529,7 +528,7 @@ can be incomplete.
   beyond 40. `--conversation` leaves out what the harness or another agent inserted and ends with a
   count of each kind and of the tool lines. Lines of uncertain author stay. A plan put to the
   owner for approval, and their refusal of a tool call, are tool lines. A subagent's lines are numbered with its id, as `<id> L<n>`. `--redact` replaces the
-  machine's private data, as the paragraph on `show --redact` below says.
+  machine's private data, as described under `show --redact` below.
 - **`search <regex>`** prints each line whose text matches, as the line of the text where the match
   starts, with `--role` keeping one role, `tool` keeping the tool lines, `--tool <name>` one tool's
   calls and their results,
@@ -563,51 +562,44 @@ omitted characters or the size of the original output, and any path to
 the saved result. The command never opens that file. A possible cut
 means the output might simply quote a marker.
 
-**`show --redact` replaces the machine's private data in everything it prints**, the header, the
-lines, the subagents and the refusal messages, in text and in `--json`, by these rows, in this
-order, so that no row rewrites what an earlier one wrote, per
-`design@transcript@show-redacts-private-data` and
-`design@transcript@email-then-terms-then-hostname`:
+**`show --redact` replaces private data of the machine** in everything it prints, errors included.
+Read the result before you publish it. It is a help and no guarantee.
 
-| # | what | written |
-| --- | --- | --- |
-| 1 | the project root, main checkout and verified live linked worktrees, even with `--all-projects`, as written, resolved and encoded (each character outside ASCII letters and digits becomes `-`) | `<project>` |
-| 2 | under `paths-outside-project = true` alone: every path of at least two components, opening at `/`, `~/` or a drive at the start of a token or after a quote, a backtick or an opening bracket, still there after the plain form of row 1; it applies before the encoded form of row 1, so a path into the transcript directory is written whole | `<outside the project>` |
-| 3 | the home directory, `HOME`, or `USERPROFILE` on Windows where `HOME` is unset or empty, as written, resolved and encoded | `~` |
-| 4 | another user's home, `/home/<x>/`, `/Users/<x>/`, `C:\Users\<x>\` | `<home>/`, `<home>\` |
-| 5 | the user name, `USER`, `USERNAME` on Windows, or the home's last component, as a whole path segment alone, the last segment of a path included, never in prose | `<user>` |
-| 6 | an e-mail address, its letters and digits those of any script, unless its run of characters with no whitespace holds a second `@`, as a reference `path@<anchor>@<file>` does | `<email>` |
-| 7 | each term of `redact.toml`, literal, case-insensitive | `<redacted>` |
-| 8 | the hostname, its full name and its first label, a whole word, case-sensitive | `<host>` |
+| What | Written |
+| --- | --- |
+| the project's root, its main checkout and its live linked worktrees | `<project>` |
+| the home directory, `HOME`, or `USERPROFILE` on Windows where `HOME` is unset or empty | `~` |
+| another user's home, `/home/<x>`, `/Users/<x>`, `C:\Users\<x>` | `<home>` |
+| the local user name as a part of a path, never in prose | `<user>` |
+| an e-mail address | `<email>` |
+| a term of `redact.toml` | `<redacted>` |
+| the hostname and its first label, as a whole word | `<host>` |
 
-Row 1 includes checkout aliases below an absolute `TMPDIR`, the Windows
-temporary directory or Unix `/var` and `/tmp` when their resolved paths
-contain the checkout. Other spellings may need explicit redaction terms.
+These stay, and `--tools` prints many of them:
 
-A root or a home, and another user's home, match only where a path segment starts and ends: the
-character before must not continue a segment, an ASCII letter or digit, `-`, `_` or `.`, so
-`/mnt/backup/home/alice` is not rewritten as a home `/home/alice`, while `PATH=/home/bob/bin` is;
-and the character after must end it, so `/home/alice` does not rewrite `/home/alicex`. Its last
-line counts the replacements of each row, as
-`# redacted: project <n>, outside the project <n>, home <n>, other homes <n>, user <n>, email <n>, terms <n>, host <n>`,
-or the object `{"redacted": {...}}` in `--json`, so a reader sees a replacement that should not
-have happened. `--from` and `--to` match the text before the redaction. A commit SHA, a token and a
-credential are never replaced: read the output whole before committing it.
+- names of people, clients and other projects, unless you list them as terms
+- tokens and keys
+- commit ids and session identifiers
+- unusual spellings of a path, such as `%2Fhome%2F<x>`
 
-The user-level file `redact.toml` sits in `$XDG_CONFIG_HOME/knowledge-architect/`, or in
-`~/.config/knowledge-architect/` where `XDG_CONFIG_HOME` is unset, empty or relative, on Linux and
-macOS, and in `%APPDATA%\knowledge-architect\` on Windows. It is read under `--redact` alone, and a missing
-file holds no terms and leaves the opt-in off. Both keys are optional:
+The output ends with the number of replacements of each kind and a reminder of what was not looked for.
+A zero can also mean that something was not recognised. `--from` and `--to` match the text before the redaction.
+
+List your own terms in `redact.toml`. It is a file of the user, in `$XDG_CONFIG_HOME/knowledge-architect/`, or
+`~/.config/knowledge-architect/` where that variable is unset, empty or relative. On Windows it is in
+`%APPDATA%\knowledge-architect\`. Both keys are optional:
 
 ```toml
-terms = ["<a term>", "<another term>"]   # each occurrence, whatever its case, prints <redacted>
-paths-outside-project = true             # every path outside the project prints <outside the project>
+terms = ["acme", "~/clients/zed"]   # each prints <redacted>, in any case
+paths-outside-project = true        # every path outside the project prints <outside the project>
 ```
 
-A key this version does not know is skipped, and named by a header line before the request to report
-what the header does not recognise. A file that is no TOML, a key of the wrong type, and a term empty
-or of whitespace alone are refused with exit 2, before anything is printed; so is a home directory
-that is unset or empty, or on Windows an unset or empty `APPDATA`.
+A term is plain text. `acme corp` does not find `acme-corp`, so list the shortest word that is distinctive.
+The option leaves a path with a single component alone, since `/clear` is a command, and prints the end of a path that holds a space.
+
+An unknown key, a value of the wrong type, an empty term and a file that cannot be read are refused with exit 2
+before anything is printed. So are an unset home directory and, on Windows, an unset `APPDATA`. See
+`design@transcript@show-redacts-private-data`.
 
 **The harness deletes transcripts after 30 days by default**: the setting `cleanupPeriodDays` of
 Claude Code's own settings keeps them longer.

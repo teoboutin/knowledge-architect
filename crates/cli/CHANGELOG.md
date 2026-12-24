@@ -244,12 +244,23 @@ Versions with no category and no class: 0.1.0.
   AGENTS.md. It writes the manifest last, so a run that breaks off
   leaves nothing that passes for a project.
 
+- Migration, major: `transcript show --redact` refuses a `redact.toml` with a key
+  it does not know. It used to print a warning and then the text, with the
+  term you meant to hide still in it. The keys are `terms` and
+  `paths-outside-project`, outside any table. Correct a file that is refused.
+
 - New features, minor: use `klarch mutate run` and `klarch mutate restore`
   without a documentation manifest. Paths and commands start at the Git worktree root.
 
 - New features, minor: use `cli::Embedding::dispatch` in a project binary
   to share project discovery, startup checks and command handling with
   klarch.
+
+- New features, minor: `transcript show --redact` catches more, above all with
+  `--tools`. It now replaces a path after a line break in a tool call, Windows paths
+  in one, several addresses with no space between them, a term that contains a
+  home path or an address, and another user's home with nothing behind it.
+  The last line says what was not looked for.
 
 - New features, minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
 

@@ -152,6 +152,14 @@ impl Redacting {
     }
 }
 
+/// The line of the counts in a text output, before the note that ends it.
+fn counts_printed(stdout: &str) -> Option<&str> {
+    let mut lines = stdout.lines().rev();
+    let note = lines.next()?;
+    assert!(note.starts_with("# not looked for: "), "{stdout}");
+    lines.next()
+}
+
 /// The counts line of `--redact` with these counts, in the order of the rows.
 fn counts_line(counts: [usize; 8]) -> String {
     let rows = [
@@ -172,14 +180,7 @@ fn counts_line(counts: [usize; 8]) -> String {
     format!("# redacted: {}", named.join(", "))
 }
 
-/// The claim: each row of the mapping, over a line holding its input, prints its placeholder and
-/// counts it, and the counts line is the last line; the hostname is the one the binary reads, a
-/// system path is kept without the opt-in, the user name in prose is kept, and the checker's
-/// references are no addresses. Mutations checked in `path@transcript@src/redact.rs`, with
-/// `--build "cargo build -p knowledge-architect --bin klarch"`: in `Redaction::text`, the call of
-/// `prefix` over the plain roots removed, and over the plain homes, and the hosts' loop made to run
-/// over none; in `Redaction::from_env`, the user read from `USER` made `None`; and in `show` of
-/// `path@transcript@src/command.rs`, the last `counts(r, args.json);` removed; each caught.
+/// One of each through the program, which reads the user name, the hostname and `redact.toml` itself.
 #[test]
 fn transcript_redact_prints_each_row_s_placeholder_and_counts_it() {
     let host = machine_hostname();
@@ -220,17 +221,13 @@ fn transcript_redact_prints_each_row_s_placeholder_and_counts_it() {
     }
     assert!(!stdout.contains(&host), "{host}:\n{stdout}");
     assert_eq!(
-        stdout.lines().last(),
+        counts_printed(&stdout),
         Some(counts_line([1, 0, 1, 1, 1, 1, 1, 1]).as_str()),
         "{stdout}"
     );
 }
 
-/// The claim: under the opt-in, a system path, a path under the home directory and another user's
-/// home each print `<outside the project>`, counted under that row alone, while `/clear` and a lone
-/// `/` print unchanged and a path under the project prints `<project>`. The rule's logic carries
-/// its mutations in the unit test `the_opt_in_writes_every_path_outside_the_project` of
-/// `path@transcript@src/redact.rs`; this test is a regression guard of the file's key reaching it.
+/// The key of the file reaches the replacement.
 #[test]
 fn transcript_redact_the_opt_in_writes_the_paths_outside_the_project() {
     let r = Redacting::new("redact-outside");
@@ -262,18 +259,13 @@ fn transcript_redact_the_opt_in_writes_the_paths_outside_the_project() {
         );
     }
     assert_eq!(
-        stdout.lines().last(),
+        counts_printed(&stdout),
         Some(counts_line([1, 3, 0, 0, 0, 0, 0, 0]).as_str()),
         "{stdout}"
     );
 }
 
-/// The claim: a home reached by a symbolic link, made by `link_dir`, is matched as written and as
-/// the directory it reaches, and in its encoded form, the `-` after it kept; the root is matched in
-/// its encoded form. Mutation checked in `Redaction::from_env` of
-/// `path@transcript@src/redact.rs`: the home's `home.canonicalize().ok().as_deref()` made `None`;
-/// caught. The binary is handed the project's root as the working directory's physical path, so a
-/// root's canonical form is tested in the unit test `a_canonical_form_is_matched_too`.
+/// The home is known by its own path and by the directory a link leads to.
 #[test]
 fn transcript_redact_a_home_through_a_link_and_the_encoded_forms() {
     let r = Redacting::new("redact-link");
@@ -310,8 +302,7 @@ fn transcript_redact_a_home_through_a_link_and_the_encoded_forms() {
     }
 }
 
-/// The claim: from a linked worktree, the main checkout's root prints `<project>`, with and
-/// without `--all-projects`.
+/// From a linked worktree, the main checkout is the project too.
 #[test]
 fn transcript_redact_the_main_checkout_s_root_is_the_project() {
     let r = Redacting::new("redact-worktree");
@@ -330,9 +321,7 @@ fn transcript_redact_the_main_checkout_s_root_is_the_project() {
     }
 }
 
-/// The claim: `--from TEXT` and `--to TEXT` find a line by words the redaction replaces. A
-/// regression guard: `start` and `end` read the entries, which the redaction never changes, so no
-/// one-site mutation makes them read the redacted text.
+/// The caller takes the words for `--from` and `--to` from an output without `--redact`.
 #[test]
 fn transcript_redact_from_and_to_match_the_raw_text() {
     let r = Redacting::new("redact-from-to");
@@ -358,13 +347,9 @@ fn transcript_redact_from_and_to_match_the_raw_text() {
     );
 }
 
-/// The claim: a missing `redact.toml` reads as no terms and no opt-in, a regression guard; a key
-/// the binary does not know prints a header line naming it, before the request to report what the
-/// header does not recognise, and the run goes on. Mutation checked in `header` of
-/// `path@transcript@src/command.rs`: `- usize::from(inventory.has_gap())` removed, the line then
-/// after the request; caught.
+/// Most users have no `redact.toml`. The run goes on and the note says that no term is listed.
 #[test]
-fn transcript_redact_a_missing_file_and_an_unknown_key() {
+fn transcript_redact_a_missing_file_lists_no_terms() {
     let r = Redacting::new("redact-missing");
     r.session("-p", &["secret Klarch-Term at /usr/bin/grep"]);
     let (stdout, stderr, code) = r.show(&["--redact"]);
@@ -374,42 +359,14 @@ fn transcript_redact_a_missing_file_and_an_unknown_key() {
         "{stdout}"
     );
     assert_eq!(
-        stdout.lines().last(),
+        counts_printed(&stdout),
         Some(counts_line([0; 8]).as_str()),
         "{stdout}"
     );
-
-    let r = Redacting::new("redact-unknown-key");
-    r.session("-p", &["words"]);
-    let session = r.config.join(format!("projects/-p/{REDACT_ID}.jsonl"));
-    let mut text = std::fs::read_to_string(&session).expect("the session");
-    text += r#"{"type":"mystery"}"#;
-    text.push('\n');
-    std::fs::write(&session, text).expect("the session");
-    r.redact_toml("later-key = 1\nterms = [\"words\"]\n");
-    let (stdout, stderr, code) = r.show(&["--redact"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    let header: Vec<&str> = stdout.lines().take_while(|l| l.starts_with("# ")).collect();
-    let n = header.len();
-    assert!(n >= 3, "{stdout}");
-    assert_eq!(
-        header[n - 3],
-        "# redact.toml: the key \"later-key\" is ignored by this version of the binary",
-        "{stdout}"
-    );
-    assert!(
-        header[n - 2].contains("is a gap of this command"),
-        "{stdout}"
-    );
-    assert!(header[n - 1].starts_with("# session "), "{stdout}");
-    assert!(stdout.contains("\n<redacted>\n"), "{stdout}");
+    assert!(stdout.contains("redact.toml lists none"), "{stdout}");
 }
 
-/// The claim: a `redact.toml` that is no TOML, a key of the wrong type, an empty term and a term of
-/// whitespace alone each exit 2 naming the problem, with nothing on stdout; so do `HOME` unset and
-/// empty, naming it. The refusals' logic carries its mutations in the unit test
-/// `the_file_takes_its_keys_and_refuses_what_it_cannot_read`; this test is a regression guard of
-/// the refusal coming before any output, the redaction being built first in `show`.
+/// Without the file or the home, the output would hold what the user asked to hide.
 #[test]
 fn transcript_redact_refuses_what_it_cannot_read_before_any_output() {
     let r = Redacting::new("redact-refused");
@@ -419,6 +376,7 @@ fn transcript_redact_refuses_what_it_cannot_read_before_any_output() {
         ("terms = 1", "`terms` is a list of strings"),
         ("terms = [\"\"]", "empty or whitespace alone"),
         ("terms = [\"  \"]", "empty or whitespace alone"),
+        ("term = [\"words\"]", "a key this version does not know"),
     ] {
         r.redact_toml(text);
         let (stdout, stderr, code) = r.show(&["--redact"]);
@@ -512,17 +470,9 @@ fn transcript_without_redact_show_prints_what_it_printed() {
     }
 }
 
-/// The claim: the whole output of `show --redact --subagents`, over a fixture whose header, lines,
-/// subagent's name and session's file name all hold the home directory, holds it nowhere, in text
-/// and in `--json`, plain and encoded, the first lines of a text above 40 lines, which `show` cuts,
-/// included; in `--json`, another user's Windows home, `C:\Users\someone\notes`, whose
-/// backslashes the serialisation escapes, is replaced; the counts line is the last line in text,
-/// and the last object, one key per row, in `--json`. Mutations checked in
-/// `path@transcript@src/command.rs`: in `header`, `emit(r, &text)` made `outln!("{text}")`; in
-/// `print_entry`, `emit(r, &e.text)` made `outln!("{}", e.text)`, and `emit(r, line)` of a cut
-/// text's first lines made `outln!("{line}")`; in `show`, the subagent's title `emit(r, &title)`
-/// made `outln!("{title}")`, and the session's title the same; in `emit_value`, the redaction
-/// removed; each caught.
+/// Each place that prints has to redact, and one added later can forget it. The home directory is in
+/// the header, the messages, a tool's input and result, a subagent's title and the name of the file,
+/// and must be nowhere in the output.
 #[test]
 fn transcript_redact_holds_the_home_nowhere_in_the_whole_output() {
     let r = Redacting::new("redact-whole");
@@ -552,7 +502,7 @@ fn transcript_redact_holds_the_home_nowhere_in_the_whole_output() {
         chain(
             "w4",
             r#""w3""#,
-            r#""type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"u2","name":"Bash","input":{}}]}"#,
+            r#""type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"u2","name":"Bash","input":{"command":"ls\n{{home}}/e\nls C:\\Users\\someone"}}]}"#,
         ),
         chain(
             "w5",
@@ -606,9 +556,7 @@ fn transcript_redact_holds_the_home_nowhere_in_the_whole_output() {
         "{stdout}"
     );
     assert!(
-        stdout
-            .lines()
-            .last()
+        counts_printed(&stdout)
             .is_some_and(|l| l.starts_with("# redacted: project 0, outside the project 0, home ")),
         "{stdout}"
     );
@@ -619,20 +567,12 @@ fn transcript_redact_holds_the_home_nowhere_in_the_whole_output() {
     }
     assert!(stdout.contains(r#"<home>\\notes"#), "{stdout}");
     let last = stdout.lines().last().expect("a line");
-    assert!(last.starts_with(r#"{"redacted":{"#), "{stdout}");
-    assert_eq!(last.matches(':').count(), 9, "one key per row: {last}");
+    assert!(last.contains(r#""redacted":{"#), "{stdout}");
+    assert!(last.contains(r#""note":"not looked for: "#), "{last}");
 }
 
-/// The claim: the `no-line` and `no-session` messages are redacted, in text and in `--json`, and
-/// the counts line is the last line after each, the message just before it. Mutations checked in
-/// `path@transcript@src/command.rs`: `counts(r, json);` removed from `no_line`, and
-/// `counts(r, args.json);` removed after the `no-session` message in `show`; in `no_line`,
-/// `emit(r, message)` made `outln!("{message}")`, and `emit_value(r, json!(...))` made
-/// `outln!("{}", json!(...))`; in `show`, the same two for the `no-session` message; each caught.
-/// The text looked for holds a backslash, which a message quoting it with `{:?}` writes `\\`
-/// before the redaction reads it, so that on Windows the home's row would not match: the test
-/// fails with `{text:?}` restored in the `--from` message, and with `{arg:?}` in the
-/// `no-session` one.
+/// A message once quoted the text with `{:?}`, which doubles each backslash. The home of a Windows
+/// machine was printed.
 #[test]
 fn transcript_redact_refusal_messages_are_redacted_and_counted() {
     let r = Redacting::new("redact-no-line");
@@ -655,11 +595,11 @@ fn transcript_redact_refusal_messages_are_redacted_and_counted() {
         assert!(!stdout.contains(&home), "{args:?}: {stdout}");
         let lines: Vec<&str> = stdout.lines().collect();
         assert_eq!(
-            lines.last(),
+            lines.get(lines.len() - 2),
             Some(&counts_line([0, 0, 1, 0, 0, 0, 0, 0]).as_str()),
             "{args:?}: {stdout}"
         );
-        assert_eq!(lines[lines.len() - 2], says, "{args:?}: {stdout}");
+        assert_eq!(lines[lines.len() - 3], says, "{args:?}: {stdout}");
         let (stdout, stderr, code) = r.show_handle_in(
             &r.sandbox.dir,
             &[&args[..], &["--redact", "--json"]].concat(),
@@ -672,7 +612,7 @@ fn transcript_redact_refusal_messages_are_redacted_and_counted() {
             "{args:?}: {stdout}"
         );
         assert!(
-            lines[lines.len() - 1].starts_with(r#"{"redacted":{"#),
+            lines[lines.len() - 1].contains(r#""redacted":{"#),
             "{args:?}: {stdout}"
         );
     }

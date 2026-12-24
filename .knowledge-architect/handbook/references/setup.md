@@ -303,7 +303,9 @@ for duplicate headings and stale instructions.
 Distinguish mechanical conversion from judgement. For instance, inventory
 old rejected alternatives and references, then ask which tradeoffs explain
 a current choice. `cargo klarch check` names each old home until it is
-gone. Read what it holds before you delete it. Inspect converted
+gone. Read what it holds before you delete it. See
+[whether the record itself could have been invented](../references/knowledge/recovery.md#could-the-record-itself-have-been-invented)
+before you judge any entry. Inspect converted
 material and repair references. Run `cargo klarch generate`, inspect differences and run
 `cargo klarch check`. Verify affected behaviour from the consumer's side.
 Reread the generated introduction and changed methods you are using.

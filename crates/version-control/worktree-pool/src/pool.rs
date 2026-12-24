@@ -34,7 +34,7 @@ pub(crate) struct Pool {
     pub(crate) dir: PathBuf,
     principal: PathBuf,
     /// The directory `path@agent-config@worktrees/` of the principal checkout.
-    working: PathBuf,
+    pub(crate) working: PathBuf,
 }
 
 impl Pool {
@@ -471,12 +471,12 @@ mod tests {
         add_branch_worktree(&repo.root(), &linked, "a-feature", &repo.head()).unwrap();
         let taken =
             take_slots(&linked, &repo.args(&["reader"], None), NOW, &mut Vec::new()).unwrap();
-        let (metadata, slots, takes) = listing(&repo.root(), NOW).unwrap();
+        let (directory, slots, takes) = listing(&repo.root(), NOW).unwrap();
         assert_eq!(slots.len(), 1);
         assert_eq!(takes.len(), 1);
         assert_eq!(
-            metadata.canonicalize().unwrap(),
-            repo.pool_dir().canonicalize().unwrap()
+            directory.canonicalize().unwrap(),
+            repo.working_dir().canonicalize().unwrap()
         );
         assert_eq!(slots[0].path, repo.working_dir().join("slots/1"));
         assert_eq!(slots[0].path, taken.slots[0].path);

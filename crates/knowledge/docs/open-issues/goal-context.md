@@ -5,9 +5,11 @@ kind: question
 
 An agent can work for a whole session without suspecting that a goal
 concerns its task. It is told where the goals are and has to decide to look.
-On 22 December 2026 the owner proposed generating the titles into AGENTS.md,
+On 22 December 2026 the owner thought of three ways to improve this. The first two
+were to show the introductions in the list of goals and to tell agents to read the goals directly, and both exist now.
+"Or an alternative, maybe" was to generate the titles into AGENTS.md,
 which “would guarantee a certain level of reachability of goals to agents at
-little cost”. They asked to settle this before the next release.
+little cost”. They left the question open in an issue for before the next release.
 
 A lookup of a goal and the list of all goals already show the introductions,
 as `design@knowledge@reading-in-context` explains. AGENTS.md sends readers
@@ -47,7 +49,8 @@ it should come before the map, where a cut would not reach it.
 
 ## Recommendation
 
-Build it, with the citations and the group names, under “Reading the project
+It was meant as an alternative to what now exists. We think it still adds something, because both of
+the others need a reader who already looks for goals. Build it, with the citations and the group names, under “Reading the project
 record”. The cost is small beside the file it joins, and nothing else reaches
 an agent that does not suspect a goal applies. The main objection is that
 no trial shows agents acting on such a list. A second one is that each change

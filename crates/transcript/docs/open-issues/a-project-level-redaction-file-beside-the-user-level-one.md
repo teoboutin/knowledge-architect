@@ -1,28 +1,16 @@
 ---
 kind: opportunity
 ---
-# A project-level redaction file beside the user-level `redact.toml`, if a term of one project costs over-redaction elsewhere
+# A project's own list of terms to redact
 
-`klarch transcript show --redact` reads the owner's terms from one user-level file, so a term that
-matters to one project is replaced in the transcripts of every project of the machine. A
-project-level file beside it was left for later, once that over-redaction costs something real.
+`transcript show --redact` reads the terms to hide from one file for each user. A term that matters to one project is
+therefore replaced in the transcripts of all of them, where it may be an ordinary word. The owner had asked for a
+"user/project level manifest which is not committed in projects". We built the user's half, and an agent said the project's
+could come later. `design@transcript@user-level-redaction-file` explains why.
 
-## Context
+Nobody has reported a term lost in another project, and we know of nobody who lists any. Take this up when someone does.
 
-`design@transcript@user-level-redaction-file` places `redact.toml` at the user level, and rules
-out an ignored project-level file as the only home of the terms, since an ignored file does not
-reach a new worktree; a project-level file beside the user-level one has not been weighed. The
-work, if its trigger comes: decide whether a project-level file adds terms to the user-level ones, where it sits so that a session in a
-linked worktree reads it, and whether git ignores it.
+## What to settle then
 
-## Why it matters
-
-A term the owner lists for one project, such as the name of another project's directory, is also
-written `<redacted>` in the committed transcripts of every other project, where it may be a word of
-the owner's discussion. Until such a case is reported, the benefit of maintaining two sources
-of terms and deciding how they combine remains uncertain.
-
-## When to revisit
-
-A term of `redact.toml` replaced in a committed transcript of a project it does not concern, where
-the replacement lost a word the discussion needed, reported by the owner or in a retrospective file.
+- How a session in a linked worktree finds the file. Git does not carry an ignored file there.
+- Whether the project's terms add to the user's.

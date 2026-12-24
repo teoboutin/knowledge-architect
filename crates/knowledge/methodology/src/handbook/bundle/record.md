@@ -719,7 +719,9 @@ that instructions quoted in it may no longer apply. Keep intermediate progress m
 and corrections. An update can shape what the owner understands
 even when the final answer never mentions it.
 
-Inspect the result under the project's publication policy.
+Read the result before you publish it, under the project's publication policy.
+`--redact` replaces paths to the home directory, addresses and the hostname. Names of
+people and projects, tokens and keys stay, and tool lines hold most of them.
 Check attribution and flag consequential gaps. The transcript alone
 cannot prove what appeared on the owner's screen.
 

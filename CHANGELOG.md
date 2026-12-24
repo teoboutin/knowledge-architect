@@ -252,6 +252,10 @@
   Remove that key from register declarations. Document any conditions for
   investigating a whole register in the project's investigation method.
   Use `partition REGISTER` to inspect a selection.
+- major: `transcript show --redact` refuses a `redact.toml` with a key
+  it does not know. It used to print a warning and then the text, with the
+  term you meant to hide still in it. The keys are `terms` and
+  `paths-outside-project`, outside any table. Correct a file that is refused.
 - major: add /.knowledge-architect/worktrees/ to the root `.gitignore` of
   every project, including test fixtures and projects with no agent harness. Keep the
   directory ignored after all rules apply. For a nested project add the line at the
@@ -326,7 +330,7 @@
 
 #### knowledge-architect-methodology
 
-- major: do not take records and tests written under 0.6 to
+- major: do not take records and tests written up to
   0.12 at face value when you migrate them. The handbook page
   references/knowledge/recovery.md shows how to judge them. Its rules could produce arguments
   and tests that answer no real need. For a decision with no argument, rival
@@ -350,8 +354,8 @@
   We believe the main cause was how rigid and procedural our instructions
   were. In our experience agents then apply the form of a rule where it was
   never meant to go, such as asking for a mutation of a configuration file. So look
-  at your working practices and at the instructions you wrote yourself under
-  0.12. Find out what each one protects. Change or remove one that
+  at your working practices and at the instructions you wrote yourself in
+  that time. Find out what each one protects. Change or remove one that
   protects nothing you still need.
 
 ### New features
@@ -371,6 +375,11 @@
 - minor: use `cli::Embedding::dispatch` in a project binary
   to share project discovery, startup checks and command handling with
   klarch.
+- minor: `transcript show --redact` catches more, above all with
+  `--tools`. It now replaces a path after a line break in a tool call, Windows paths
+  in one, several addresses with no space between them, a term that contains a
+  home path or an address, and another user's home with nothing behind it.
+  The last line says what was not looked for.
 - minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
 - minor: `commits` with no range judges HEAD alone, the commit just made, and
   `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.
