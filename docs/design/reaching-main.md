@@ -281,8 +281,9 @@ once an edit is staged, and several of these commands discard staged edits.
 Until December 2026 the rule was that no operation may ever lose content. It
 forbade an agent to throw away its own draft. The owner asked whether losing it "was actually the point of the
 command here", and proposed an exception for someone who first checks that nothing else goes with it. They had
-narrowed an earlier version of the rule already because it forbade more than the danger it was made for. The table above is our form of that exception. The owner has
-not confirmed it, and had once agreed to a stricter one, in which the agent also says that both diffs show only its own work.
+narrowed an earlier version of the rule already because it forbade more than the danger it was made for. The table above is the form
+they agreed to on 24 December 2026. An earlier one also asked the agent to say each time that both diffs show only its own work. We dropped that, since looking is what
+protects the work and a message each time adds noise.
 
 A commit is the cheapest protection. If you are about to try something on a file, commit it
 before, so that going back does not need a command that discards. The owner advised this after several

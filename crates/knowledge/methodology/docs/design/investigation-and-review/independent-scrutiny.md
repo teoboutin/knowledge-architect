@@ -25,6 +25,12 @@ material it missed. The size of a result is a poor guide to the questions
 it needs. An issue alone can embody a design choice, and the exchange that
 produced it may need a reader even though nothing else changed.
 
+### May roles be merged or dropped?
+
+On 22 December 2026 we proposed to reduce the reviewer roles, since some had seen no use. The owner found all of them valuable and saw that some might need merging. "Their existence and
+independence were extensively discussed and designed. Do not change them on a whim." They put the lack of use down to the roles being new and to instructions
+that did not say well when to use each. So look for that first. See `design@methodology@removing-what-nobody-used`.
+
 ### What does a reader need to reach directly?
 
 Let reviewers explore files, history and evidence themselves. When each
@@ -574,7 +580,7 @@ from the session's summary, which left out the claim about the workaround.
 That reader met the claim in the design and disproved it. A later
 comparison found no loss from the omission.
 
-Transcript review remains essential when a design discussion concludes.
+Transcript review remains essential before work that rests on the exchange is integrated.
 Departing from that responsibility requires a deliberate owner decision,
 for the case or as a standing exception with its scope. Reporting an omission alone cannot authorise it.
 
@@ -582,6 +588,15 @@ Should we change that rule for a proposal and a one-word answer?
 One harmless case cannot settle it. Cases where a short
 agreement was misrecorded, or a run of short exchanges where the reading
 added nothing, would help.
+
+### When is it due?
+
+Until 24 December 2026 it was due "as the discussion concludes". The session that prepared release 0.13 answered questions, built, and asked
+again for days, so nothing ever concluded. It read the rule twice and left the comparison out for a day, in which a large
+branch was merged. The owner was not told. Two readers then found an agreement cited for its opposite and a choice made on counts that did not match.
+
+It is now due before integration, which the owner agreed to (Q1532). That moment is clear, and what the reader finds can still be repaired. It costs one more reader on many contributions.
+Waiting for the end of a session or a plan would cost fewer, and is how it was missed.
 
 ### Why divide a long discussion?
 

@@ -133,6 +133,7 @@ asks for advice. Read an answer together with the question it answered.
 | What the owner gives you | What it establishes | How to use it |
 | --- | --- | --- |
 | Proposal | A possible solution worth examining. | Find out what it would achieve. Test its premises and compare alternatives. |
+| Statement of fact | What they know, remember or expect. | If the code, a source or a trial can settle it, check before you rely on it and tell them what you found. What only they can know, take as their report. |
 | Approval | Agreement with the proposal as understood at the time. | Approval alone neither requires implementation nor makes the solution binding. Bring consequential departures back to the owner while they can still shape the choice. |
 | Explicit ruling | A choice the owner requires within a particular scope. | Respect that choice within its scope. Raise evidence that calls its grounds or consequences into question. |
 

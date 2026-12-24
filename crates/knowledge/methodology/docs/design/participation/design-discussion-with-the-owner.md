@@ -133,6 +133,10 @@ that elicited a short answer often establishes its scope. Requiring
 a particular formula for a ruling would miss ordinary exchanges.
 See `goal@design-with-agents-as-counterparts`.
 
+The table has a fourth kind since 0.13, a fact that the owner states. Version 0.12 asked agents to verify the owner's word, and the advice was lost
+in two moves without a decision to drop it. An owner can remember wrongly like anyone else, and once recorded, their remark becomes a premise that nobody revisits. What only
+they can know, such as who their users are, is taken as their report.
+
 ### What weight should an earlier decision carry?
 
 The owner has seen agents count reversing a recorded choice as a cost
@@ -344,7 +348,79 @@ report even when the work revealed nothing worth pursuing.
 See `design@methodology@incidental-repairs` when a discovery also
 calls the current result into question.
 
-## Let the investigation determine how many alternatives to consider `subject:structure-the-flow`
+## What makes a design discussion with an agent work? `subject:structure-the-flow`
+
+### The owner's reference is the 0.12 design skill
+
+On 24 December 2026 the owner assessed what they miss, and named what had worked.
+
+> I think the v0.12 design skill was overall very good at that, it really fulfilled my expectations on this aspect. It was
+> certainly the best and most effective part of our old workflow, it had little flaws overall compared to the rest
+
+They had said on 20 December that "we lost the heart of the old design skill". The agent of that session had dropped much of it while
+making the methods less procedural, and only a part came back then. Two suspicions on 24 December name what matters to them. Agents should question
+their "words and premises of proposed solutions". They should also involve them with "sufficiently detailed explanations of proposals, flagging alternatives when
+relevant, and weighting costs, while accounting for goals and assumptions".
+
+The heart is an argued exchange in which both sides owe the same. The Design method carries it again since 0.13.
+
+| What the skill asked | What goes wrong without it |
+| --- | --- |
+| Every proposal, whoever made it, says why it works, what it costs and what it enables or rules out | The owner approves without knowing what they pay |
+| Argue for a better shape even when the owner's would work | The agent refines the approach it was given |
+| Look for alternatives with real effort, and name the nearest rival with the fact that defeats it | One option is shown and looks like the only one |
+| Do not assume the owner is an expert. Use drawings and pseudocode. | The owner cannot judge, and trusts |
+| Check a premise before the owner rules on it | Their decision is only as good as a fact nobody checked |
+| Trace what an accepted choice entails | Two agreed choices contradict each other, and nobody notices |
+| Say how a vague answer was read, and do not ask for assent | A "yes to all" settles things the owner never weighed |
+| Treat the request as the start and not the limit of what may be proposed | A better approach outside the request is never mentioned |
+| Build evidence when both sides only repeat themselves, and accept a tie | Rounds go on without anything new to judge |
+
+Two pieces of advice are ours, from what we saw in this repository. Keep routine questions apart from those that shape the project, since in a long list they look
+the same. Answer an idea that the owner sends while you work. One of theirs waited more than half an hour, and nobody had noticed.
+
+### Left out on purpose
+
+Thread states, a table of changes each round, rules for closing a thread and a search of the record before anything could close.
+They made each round long, and some questions hard to follow. The owner compared the two ways on 24 December. "I think the current numbered questions are better than the old threads and summary tables
+overall, especially for iterative design. The old structure was noisy and too much rigid" (Q1533). The paths by which work left a discussion went with the skills they led to. The duty to
+record the rival of each decision stays out as well. It invited invented arguments, see
+`design@knowledge@rules-that-work-against-their-purpose`.
+
+The two are easy to confuse, and we did. On 24 December the owner first wrote that we reduced the weight on proposing alternatives "for good reasons
+overall because this tended to manufacture them", and that "showing them to me is important for my involvement". Later that day they
+told the two apart. About discussions with the old skill they wrote:
+
+> I don't remember seeing alternatives that looked excessively absurd or manufactured with the old design skill. Some were a bit
+> forced, but nonetheless useful, and I think that the strong weight on considering alternatives was overall good at improving final designs.
+
+And about the record: "I saw quite a few of them ending in record though, our record rules clearly manufactured them." So put real weight on
+looking for alternatives before a choice, and ask nobody to write them down afterwards.
+
+Some old discussions named a weak rival only to rule it out. That is fine. "Proposing a weaker alternatives and stating it is dropped is not something to guard
+against I think", the owner wrote. It shows them what was considered, and they may see more in it than the agent did.
+
+The skill said little on implementation architecture, which the owner saw as the root of badly argued decisions. The present method keeps its own
+advice there. See `design@methodology@technical-understanding`.
+
+### Small batches, explained at length
+
+"The cost of longer messages is needed for better involvement", the owner wrote on 24 December. They see the gain over the old skill in "discussing and deciding over small batches at once
+rather than a complete list of all subjects at hand". So to make messages shorter, take fewer questions. Do not cut the explanation of each.
+
+### What we saw in real sessions
+
+Two readers studied real sessions before release 0.13. In the session that prepared the release, 56 of 77 proposals showed no
+alternative and 27 stated a cost. Many were small, but large and small ones looked the same. Eleven rested on something the agent later corrected, mostly after the
+owner had agreed. The same session checked or qualified 28 of 43 statements of the owner, about as well as sessions under 0.12 did. This is one reader's count of one session.
+It does not show that the text of the method was the cause. Sessions under 0.12 also asked questions on facts they had not
+checked, although the skill forbade it. So the advice reduces such cases at best, and independent readers found most of them.
+
+The owner added that this session "is not really representative of a real design session". It mixed a large migration, development and design, with
+observations of theirs "being injected in the middle, which is far from ordinary. It can still teach us a bit."
+
+Whether agents follow the new text is unknown. The owner wants to find out by taking part in real design work, and expects that to
+clarify what they want. See `issue@methodology@does-the-design-exchange-work`.
 
 ### Give proposals the same opportunity to improve
 
