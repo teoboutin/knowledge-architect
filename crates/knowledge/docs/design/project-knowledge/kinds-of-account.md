@@ -394,22 +394,45 @@ lets a future contributor challenge it before applying it elsewhere.
 | Where the collection belongs | Attach it to the relevant components or give it a named location. A location can put its only register directly at its own path. |
 | How readers navigate one collection | Arrange subjects in areas. Splitting an area changes the reading map while citations to the subjects remain valid. |
 
-Start with the subject shape for explanations. We intend to phase
-out heading-based custom registers for this use. File registers still
-suit independent documents such as issues. A team developing
-interpretations of a specification may want to organise them by topic
-and find designs citing a particular reading. A citation alone leaves
-open whether a design depends on it.
+Start with the subject shape for explanations. File registers still
+suit independent documents such as issues. The owner agreed to retire
+heading-based custom registers for this use step by step. They still
+work, and `issue@knowledge@custom-subject-registers` says what to
+establish before removing them.
 
-### Custom subjects cannot yet carry warnings or serve as declared premises `tag:implementation-gap`
+### What does a project's own explanation share with a design?
 
-A design relying on a particular interpretation should be discoverable
-from that reading. A warning about what would invalidate the reading
-should travel with it. For now explain the dependence and warning in
-prose and use an ordinary citation. Readers scanning the grounding
-and custom inventories see subject titles alone. To spot a qualification
-in an internal heading, open the subject. The intended outline and
-declaration support are in `issue@knowledge@custom-subject-registers`.
+Thaum, a project of the owner, records how it reads the rules of a card
+game. Someone about to change one of these readings asks which designs
+were built on it. A plain list of citations leaves them to open each one,
+since a comparison looks the same as a dependence. Someone else asks which
+readings a new card could upset. In Thaum's commit 80693b4d there were 83
+readings, and 36 of the 38 standing warnings about the rules guarded one of them.
+
+Neither question depends on what the collection is about. So every register of
+subjects can declare reliance and serve as a premise, and a project's
+own subject can carry a warning. The inventory shows internal headings in
+each of them, because a title can hide the condition that matters.
+
+An implementation gap stays with design. When the engine falls short of
+a reading, the reading is still right. The design that applies it is
+where a caller looks for what works today.
+
+### Why leave a project's own classification to its headings?
+
+Thaum also gives each reading a status. One of them, `ambiguous`, means
+that nobody chose a reading and code must depend on neither. A design can
+rely on exactly that. A warning cannot say so, because it announces what might change
+later. The owner agreed to keep such a vocabulary apart from
+what every register shares.
+
+The project can define its words in the opening of the register and start
+each subject with a heading that gives its status. `show` delivers the opening
+with every subject, and the inventory shows the heading. We tried this on
+Thaum's readings, where someone scanning the list could tell the undecided
+ones. Nothing checks the words, and listing the readings that share one takes
+a search of the inventory. Metadata on subjects would do both. Nobody
+has established yet that a project needs it.
 
 ### What an existing schema protects
 
@@ -418,7 +441,7 @@ example, Thaum's file register checks a common status vocabulary and
 sections for rules, reading and consequences. Requiring a schema for every explanation would make
 authors predict the distinctions their readers will need. Before adding configurable
 fields, establish which distinctions that project's readers and tools
-actually need. Warnings and reliance already have uses identified above.
+actually need.
 
 Making each topic an anchor would let several topics each have a
 subject called *movement*. It would also turn an editorial subdivision

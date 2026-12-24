@@ -337,10 +337,12 @@ mod tests {
         for line in [
             "check --fix --staged",
             "show x --bodies",
+            "show x --bodies --without-supplement",
             "show x --tag warning --without-supplement",
             "show x --tag alternative",
             "transcript show s --from a --from-line 1",
             "transcript show s --to b --to-line 2",
+            "history reword a --message-for b f",
             "history move-commits a",
             "history move-commits --after b",
             "history move-commits --after b --onto c",

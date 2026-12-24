@@ -398,6 +398,8 @@ What changed with it:
 
 A [record reader](material/review/root2-record.md) examined it. The new page on output would have led someone to stop `mutate` before it
 restores a file. It gave the owner a condition they never set, and cut a sentence of theirs that qualifies the one we quoted.
+A [code reader](material/review/root2-code.md) compared 5,390 command lines before and after. One was accepted that had been refused. The cause
+is a rule of clap we did not know, and it had been hiding a defect of `history reword` since 0.12.
 
 `create` is merged. Its design is `design-area@cli@creating-projects`, still to migrate with the rest of `cli`.
 

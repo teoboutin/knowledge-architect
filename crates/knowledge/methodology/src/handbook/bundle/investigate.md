@@ -64,10 +64,10 @@ constraint from a local workaround.
 %% See `design@knowledge@recognising-relevance` and `design@knowledge@reading-in-context`.
 A new use can depend on knowledge nobody has cited from this component.
 Compare the questions and register names in “Where knowledge goes”
-with the behaviour at stake. Scan the design outline for internal
-headings that reveal concerns hidden by a subject's title. Grounding
-and custom subject inventories show only titles within each area.
-Open plausible subjects before ruling them out.
+with the behaviour at stake. Scan the inventories of design, grounding
+and any register of the project's own explanations. Internal headings
+can reveal a concern hidden by a subject's title. They are the author's
+choice, so open plausible subjects before ruling them out.
 
 %% See `design@query@selection-by-tag`.
 A design can record agreed behaviour that nobody has built yet. For an

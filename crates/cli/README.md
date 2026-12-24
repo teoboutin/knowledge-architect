@@ -139,7 +139,8 @@ Other references can still lead to dependencies.
 - `register@<anchor>@<register>` lists entries in that home, with their sources,
   groups and declared metadata where applicable. For instance, try
   `klarch show register@plans@plan` or `klarch show register@goal`. A missing title,
-  slug or metadata value is marked. Multiple rows can share an identifier during
+  slug or metadata value is marked. A register of subjects shows the internal
+  headings under each title. Multiple rows can share an identifier during
   editing. Use their source locations to distinguish them.
 - `klarch show 'register@*@design'` gives a path and count per component.
   Replace the wildcard with a component name to see its entries.
@@ -148,11 +149,11 @@ Other references can still lead to dependencies.
 in its place: the words it omits, every reference they hold, and the command that prints the entry
 whole. An entry with no supplement, and an entry reached by its path, print whole.
 
-A lookup of a design or grounding subject, a leaf area, a principle or an assumption ends with
+A lookup of a subject, a leaf area, a principle or an assumption ends with
 the limits of its direct premises. These are the applicability headings of a finding and
-the implementation gaps of a design. Open the premise to judge whether they affect the argument.
+the implementation gaps of a design. A premise that cannot be read is listed too. Open the premise to judge whether they affect the argument.
 
-**`show <scope> --tag <tag>`** lists the design headings carrying `warning` or
+**`show <scope> --tag <tag>`** lists the headings carrying `warning` or
 `implementation-gap`, each under its subject's citation and with the headings around it.
 
 | To look in | Try |
@@ -160,8 +161,9 @@ the implementation gaps of a design. Open the premise to judge whether they affe
 | Every component | `klarch show 'register@*@design' --tag implementation-gap` |
 | One component | `klarch show register@<component>@design --tag warning` |
 | One area, with each match whole | `klarch show design-area@<component>@<path> --tag warning --bodies` |
+| A register your project declares | `klarch show register@<component or location>@<register> --tag warning` |
 
-An area includes the areas nested in it. `--bodies` adds each matching subject whole, once, with
+Only `warning` applies to the last row, which needs a register of the subject shape. An area includes the areas nested in it. `--bodies` adds each matching subject whole, once, with
 its introductions. No match exits 1, and cannot establish that nothing is missing. Another kind
 of reference or a selected register that needs repair is refused with exit 2.
 
@@ -231,6 +233,10 @@ In flows/time.md write a title, any shared introduction, then subjects.
 
 Use the smallest admissible step across the coupled regions.
 ```
+
+End an internal heading with `tag:warning` for a sign that the explanation may
+no longer hold. Declare a premise with a `relies-on` bullet here or in a design.
+`klarch show` of the premise then lists the arguments that use it.
 
 Choose a unique identifier of two or more hyphenated words for each
 subject within the register. Give each explanation at least one internal

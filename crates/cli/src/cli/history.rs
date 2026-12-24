@@ -79,7 +79,13 @@ pub struct HistoryRewordArgs {
     )]
     pub message_for: Vec<OsString>,
     /// The one commit whose message `--message-file` replaces.
-    #[arg(value_name = "COMMIT", requires = "message_file")]
+    // clap waives `requires` beside `--message-for`, which `--message-file` conflicts with, and the commit
+    // would be ignored.
+    #[arg(
+        value_name = "COMMIT",
+        requires = "message_file",
+        conflicts_with = "message_for"
+    )]
     pub commit: Option<String>,
     /// The file the new message of `<COMMIT>` is read from, byte for byte.
     #[arg(long = "message-file", value_name = "FILE", requires = "commit")]

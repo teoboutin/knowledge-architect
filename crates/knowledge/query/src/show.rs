@@ -1,9 +1,10 @@
 //! Show an entry and inbound references, optionally abbreviating an issue supplement,
-//! or the design headings carrying a tag.
+//! or the headings carrying a tag.
 
 use std::path::Path;
 use std::process::ExitCode;
 
+use crate::model::declared::{Register, Shape};
 use crate::model::slashed;
 use crate::model::table::{
     spelled, Anchors, Candidate, DeclarationKind, DesignTag, Entities, Foundations, Kind,
@@ -21,7 +22,7 @@ pub enum ShowView {
     Whole,
     /// An issue up to its supplement, and any other entry whole.
     WithoutSupplement,
-    /// The headings carrying a tag within a design register or area.
+    /// The headings carrying a tag within a register of subjects or an area.
     Tagged {
         /// The tag to look for.
         tag: DesignTag,
@@ -38,8 +39,9 @@ pub enum ShowView {
 /// by its path, or of another kind, prints whole.
 ///
 /// [`ShowView::Tagged`] answers a different question, over `register@<component>@design`,
-/// `register@*@design` or `design-area@<component>@<path>`: which headings carry the tag. Finding
-/// none exits 1, as a listing with no row does. It lists no incoming references.
+/// `register@*@design` or `design-area@<component>@<path>`: which headings carry the tag. A
+/// register the project declares with the subject shape answers in the same three forms for
+/// `tag:warning`. Finding none exits 1, as a listing with no row does. It lists no incoming references.
 ///
 /// **The two failure codes are different questions**, per `design@cli@exit-code-ladder`: an argument
 /// that is not reference-shaped could not be run and exits 2, and a reference the grammar accepts
@@ -55,7 +57,8 @@ pub enum ShowView {
 ///   reference at all, the message saying why;
 /// - the requested subject or register cannot be organised, or the project
 ///   cannot establish the requested principle or assumption unambiguously;
-/// - a tag is asked of anything but a design register or area, or a register it covers needs repair.
+/// - a tag is asked of a register or area whose headings never carry it, or of anything else, or a
+///   register it covers needs repair.
 ///
 /// # Panics
 ///
@@ -75,8 +78,8 @@ pub fn show(
         .into_iter()
         .find(|k| k.selector() == reference)
     {
-        if matches!(view, ShowView::Tagged { .. }) {
-            return Err(unsupported_selection(reference));
+        if let ShowView::Tagged { tag, .. } = view {
+            return Err(unsupported_selection(reference, tag));
         }
         let entities = Entities::build(&model, &anchors);
         let readings = Foundations::read(&anchors, &entities)?;
@@ -361,15 +364,32 @@ pub fn show(
     Ok(ExitCode::SUCCESS)
 }
 
-fn unsupported_selection(reference: &str) -> String {
+fn unsupported_selection(reference: &str, tag: DesignTag) -> String {
+    let elsewhere = match tag {
+        DesignTag::Warning => {
+            ". A register your project declares with the subject shape can carry it too"
+        }
+        DesignTag::ImplementationGap => "",
+    };
     format!(
-        "{reference} is neither a design register nor a design area, where a tag can select \
-         headings. Use register@<component>@design, register@*@design or \
-         design-area@<component>@<path>"
+        "{reference} names no register or area whose headings can carry tag:{}. Use \
+         register@<component>@design, register@*@design or \
+         design-area@<component>@<path>{elsewhere}",
+        tag.name()
     )
 }
 
-/// The headings carrying `tag` in the design register or area the reference names.
+/// Whether an author can put this tag on a heading of this register.
+fn can_carry(register: &Register, tag: DesignTag) -> bool {
+    register.shape == Shape::Subject
+        && match register.name.as_str() {
+            "design" => true,
+            "grounding" => false,
+            _ => tag == DesignTag::Warning,
+        }
+}
+
+/// The headings carrying `tag` in the register or area the reference names.
 fn show_tagged(
     anchors: &Anchors,
     entities: &Entities,
@@ -378,38 +398,41 @@ fn show_tagged(
     tag: DesignTag,
     bodies: bool,
 ) -> Result<ExitCode, String> {
-    let scope = if kind.is_register() && id == "design" {
+    let registers = anchors.registers();
+    let (register, area) = if kind.is_register() {
+        (registers.by_name(id), None)
+    } else {
+        (registers.area_register(kind.name()), Some(id))
+    };
+    let Some(register) = register.filter(|r| can_carry(r, tag)) else {
+        return Err(unsupported_selection(reference, tag));
+    };
+    if area.is_none() {
         if let Err(cause) = crate::model::resolve::register(anchor, id, anchors) {
             let (what, action) = cause.texts(reference);
             outln!("{reference} resolves to nothing: {what}");
             outln!("  → {action}");
             return Ok(ExitCode::FAILURE);
         }
-        Scope::Registers(
-            anchors
-                .all()
-                .iter()
-                .filter(|a| (anchor == EVERY_ANCHOR && a.is_component) || a.name == anchor)
-                .map(|a| a.name.as_str())
-                .collect(),
-        )
-    } else if anchors
-        .registers()
-        .area_register(kind.name())
-        .is_some_and(|r| r.name == "design")
-    {
-        Scope::Area {
-            component: anchor,
-            path: id,
-        }
-    } else {
-        return Err(unsupported_selection(reference));
+    }
+    let scope = Scope {
+        register: &register.name,
+        anchors: anchors
+            .all()
+            .iter()
+            .filter(|a| (anchor == EVERY_ANCHOR && a.is_component) || a.name == anchor)
+            .map(|a| a.name.as_str())
+            .collect(),
+        area,
     };
     let Some(selection) = tagged::select(entities, &scope, tag)? else {
         outln!("{reference} resolves to nothing");
         return Ok(ExitCode::FAILURE);
     };
-    outln!("{}", tagged::render(&selection, reference, tag).trim_end());
+    outln!(
+        "{}",
+        tagged::render(&selection, scope.register, reference, tag).trim_end()
+    );
     if selection.subjects.is_empty() {
         return Ok(ExitCode::FAILURE);
     }
@@ -417,15 +440,15 @@ fn show_tagged(
         let items: Vec<_> = selection
             .subjects
             .into_iter()
-            .filter_map(|s| Item::subject(entities, s.component, "design", s.row))
+            .filter_map(|s| Item::subject(entities, s.anchor, scope.register, s.row))
             .collect();
         outln!("\n{}", collection(&items).trim_end());
     }
     Ok(ExitCode::SUCCESS)
 }
 
-/// Areas without subjects still have a place in the reading order. Under a
-/// design subject, show the headings that could lead a reader to open it.
+/// Areas without subjects still have a place in the reading order. Under each
+/// subject, show the headings that could lead a reader to open it.
 fn outline(rows: &[crate::subjects::Row<'_>], register: &str, anchor: &str) -> Vec<String> {
     let area_kind = format!("{register}-area");
     let mut lines = Vec::new();
@@ -594,6 +617,53 @@ skip-files = []
                 "        - Plain — docs/design/a/leaf.md:6",
             ]
         );
+    }
+
+    /// A title can say nothing of the condition an internal heading names.
+    #[test]
+    fn every_register_of_subjects_shows_its_headings_and_marks() {
+        use super::*;
+        let manifest = Manifest::parse(
+            Path::new("/nowhere"),
+            r#"
+[project]
+handbook = 'v1'
+name = "sample"
+checker-version = "fixture"
+components = []
+[registers.methods]
+scope = "component"
+shape = "subject"
+[walk]
+skip-dirs = []
+skip-files = []
+"#,
+        )
+        .unwrap();
+        for (kind, tag) in [("grounding", "applicability"), ("methods", "warning")] {
+            let model = crate::Model::from_documents(vec![
+                (
+                    format!("docs/{kind}/README.md").into(),
+                    format!("# Map\n- `{kind}-area@sample@a`"),
+                ),
+                (
+                    format!("docs/{kind}/a.md").into(),
+                    format!(
+                        "# A\n## One `subject:some-one`\n### Plain\n#### Only live `tag:{tag}`"
+                    ),
+                ),
+            ]);
+            let anchors = Anchors::of(&manifest, model.listing());
+            let entities = Entities::build(&model, &anchors);
+            let rows = crate::subjects::rows(&entities, "sample", kind).unwrap();
+            assert_eq!(
+                outline(&rows, kind, "sample")[2..],
+                [
+                    format!("      - Plain — docs/{kind}/a.md:3"),
+                    format!("        - Only live `tag:{tag}` — docs/{kind}/a.md:4"),
+                ]
+            );
+        }
     }
 
     /// The claim: a section runs to the next heading of level two or one outside a fence, and a

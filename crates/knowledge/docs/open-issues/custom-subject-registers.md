@@ -1,42 +1,37 @@
 ---
 kind: opportunity
 ---
-# Preserve what readers need when moving explanations to custom subject registers
+# Retire heading-based registers for a project's own explanations
 
-Before the next release, make subject registers a practical home for
-project-specific explanations. A reader changing an interpretation needs
-to find designs that depend on it. An ordinary citation could equally
-well point to a comparison. See `design@knowledge@direct-reliance`.
+A project can still declare a register with `shape = "heading"`. For
+a collection of explanations it offers less than the subject shape. Its
+entries cannot carry a warning or a declared reliance, and it has no areas
+to introduce a topic. The owner agreed on 21 December 2026 to
+retire it for this use step by step, and to keep file registers for
+independent documents such as issues. See `design@knowledge@custom-registers`.
 
-## What we found
+## What a project hears today
 
-A trial with a custom subject rejected both a warning on an internal
-heading and a design declaring reliance on that subject. A separate
-trial put the same revealing heading under an uninformative title in
-design, grounding and a custom register. Only the design inventory
-showed the heading. Investigators scanning the other two could miss
-the qualification that made the subject relevant.
+The handbook advises the subject shape for a new collection. The changelog
+announces the direction. Nothing changes for a register in place,
+and `check` stays silent about it.
 
-## Agreed direction
+## What to establish before removing it
 
-- Make warnings and declared reliance available to custom subjects.
-  Try following a design's reliance on a project interpretation in
-  both directions, including after the interpretation changes.
-- Show internal headings in grounding and custom subject inventories.
-  Revisit the investigation advice about what an outline reveals.
-- Start phasing out heading-based custom registers for collections
-  of explanations. Establish what existing users need before removing
-  support. Keep file registers for independent documents such as issues.
+On 24 December 2026 we could look at four projects, this one included. None
+declared such a register. Others may.
 
-## What remains a project decision
+- Does someone keep a short collection in one file? The subject shape needs
+  a map and at least one area, so two files.
+- Does someone use it for entries that are no explanations, such as a list
+  of terms? They may need another home rather than another shape.
+- Goals use the same reader. Retiring the declaration does not
+  remove that code.
 
-Thaum's file register checks sections for rules, readings and consequences.
-Its status distinguishes a chosen interpretation from ambiguity where
-code must avoid depending on either reading. A design might rely on the
-fact that the question remains open. A warning alone cannot tell a reader
-whether the project has chosen a reading.
+## Would subjects need metadata of their own?
 
-Investigate how readers and tools use those distinctions before deciding
-whether subject registers need configurable metadata. Keep the vocabulary
-local to the project. See `design@knowledge@custom-registers` for how to
-choose a register independently of its location.
+Thaum's file register checks a status against four words. Its subjects
+would carry that status in a heading, as the design explains. Look again once
+Thaum has worked with that for a while. Did a wrong or a missing status mislead anyone?
+Did someone need a list of all readings with one status, and was searching
+the inventory enough? Keep the vocabulary local to the project.

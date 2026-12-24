@@ -22,11 +22,12 @@ supplies these observations, as described in
 
 An area can hold an introduction and no subjects yet. A list of subjects
 would leave it out along with the conventions it explains. The outline
-of a design register therefore includes every area in the order of the maps
+of such a register therefore includes every area in the order of the maps
 and begins with the opening of the register. Under each subject it shows
-the internal headings, since these can reveal a concern the title never
-mentions. Grounding and custom registers show titles alone for now. That
-difference is part of `issue@knowledge@custom-subject-registers`.
+the internal headings with their marks, since these can reveal a concern
+the title never mentions. We put the same revealing heading under a vague
+title in three registers. While only design showed it, someone scanning
+grounding or a project's own register had no reason to open that subject.
 
 Opening an area prints its own text after the introductions around it.
 `design@knowledge@reading-in-context` explains what each reader needs.
@@ -152,7 +153,7 @@ the only one unreadable it reports that nothing refers to the entry.
 
 Other damage has other effects.
 
-- If the design or grounding of another component cannot be organised,
+- If another register of subjects cannot be organised,
   or two components declare the same principle, the
   lookup of a subject says that declared uses cannot be distinguished and lists every
   citation it found.

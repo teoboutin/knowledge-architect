@@ -47,7 +47,7 @@ impl<'a> ReverseIndex<'a> {
     pub(crate) fn lookup(&self, target: &EntryKey) -> ReverseLookup<'a> {
         let (kind, anchor, id) = target;
         let mut sites = cited_at(&self.index, self.anchors, kind, anchor, id);
-        let applications = if kind.permits_reliance() {
+        let applications = if self.anchors.registers().permits_reliance_on(kind) {
             self.foundations()
                 .map(|readings| readings.applications(target))
         } else {

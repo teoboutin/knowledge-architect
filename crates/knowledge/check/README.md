@@ -233,8 +233,8 @@ any component. Cite them as `principle@<id>` and `assumption@<id>` across
 the project. Read the collections with `klarch show principles` and
 `klarch show assumptions`.
 
-Design and grounding subjects and embedded declarations can rely on
-one another. Write a bullet such as ``- `relies-on` `principle@<id>``
+Subjects and embedded declarations can rely on one another. This covers
+design, grounding and any register you declare with the subject shape. Write a bullet such as ``- `relies-on` `principle@<id>``
 at the point of use. An optional explanation follows on lines indented
 two spaces. A bullet within an embedded declaration belongs to it.
 Elsewhere it belongs to the subject. The checker reports malformed,
@@ -248,7 +248,9 @@ A plan is a directory of documents. Give a heading an item identifier
 when another plan or document within the plans needs to cite it.
 A project can declare additional registers in its
 `knowledge-architect.toml`. The first two tables are from thaum, whose `rules` location carries
-an `interpretation` register:
+an `interpretation` register. They show every key. Prefer the subject shape described
+below for a collection of explanations, since other arguments can then
+declare that they rely on them:
 
 ```toml
 [locations.rules]              # a directory carrying a subset of the registers
@@ -267,7 +269,7 @@ values = ["settled", "interpretation", "ambiguous", "cr-gap"]
 
 [registers.note]
 scope = "opt-in"
-shape = "heading"
+shape = "heading"              # still read, and to be retired for explanations
 dir = "decisions"
 level = 2                      # a heading register only: the heading level its entries sit at
 ```
@@ -319,6 +321,12 @@ least one internal heading.
 
 At full speed the character slides before reversing direction.
 ```
+
+End an internal heading with `tag:warning` to name something that could show
+the explanation no longer holds. A design can declare that it relies on
+`game-design@gdd@player-momentum`, and `klarch show` of that subject then
+lists the design. Mark an implementation gap in the design, which is where
+the software falls short.
 
 Try `klarch show game-design@gdd@player-momentum`. Moving this subject
 into movement/feel.md and listing that area in movement/README.md as

@@ -63,7 +63,8 @@
   material under material/. See the recording method for an example.
   Absent directories count as empty. Setup creates the map.
   Reserve bullets starting with `relies-on` for declared premises.
-  Use them in grounding subjects, outside custom registers and maps.
+  Use them in subjects of design, of grounding or of a register you declare
+  with `shape = "subject"`, and outside maps and area introductions.
 - minor: Move heading definitions out of raw HTML and metadata
   blocks. Review affected records for missing entries and references
   that now resolve differently. A line must open a Markdown section
@@ -84,7 +85,8 @@
   Give an explicit project path with `init --component DIR DESCRIPTION`.
   Use `new-component DIR --description TEXT`.
 - major: replace `klarch index` with `klarch generate` including
-  for `--staged`. Update scripts. Retire register indexes
+  for `--staged`. Update scripts, and Rust code that names
+  `Command::Index`, now `Command::Generate`. Retire register indexes
   with `klarch migration registers --apply` before editing the entries.
   Update links to those listings. File and plan registers need no
   introduction or placeholder directory while empty. Each plan still
@@ -262,9 +264,11 @@
 - major: the Rust types that hold a command's arguments, such as
   `cli::CheckArgs`, are no longer part of the promised interface. They can
   change in any release without an entry here. A binary that parses
-  `cli::Command` and hands it to `Embedding::dispatch` needs no change. Code
+  `cli::Command` and hands it on whole needs no change. Code
   that builds such a value can parse a command line instead. `cli::run` no
   longer looks for contradicting options, which only a parse refuses.
+- patch: `history reword COMMIT --message-for OTHER FILE` is refused.
+  Before, it reworded only the second commit and said nothing of the first.
 
 #### knowledge-architect-transcript
 
@@ -341,7 +345,19 @@
   command that prints the entry whole.
 - minor: `show` with `--tag warning` or `--tag implementation-gap` lists the marked
   headings of a design register, of every component's with `*`, or of a design area. Add
-  `--bodies` to read each matching subject whole.
+  `--bodies` to read each matching subject whole. `--tag warning` also works on a register
+  you declare with `shape = "subject"`.
+- minor: keep your project's own explanations, such as how you
+  read a specification, in a register with `shape = "subject"`. A design can declare
+  that it relies on one, and `show` lists those designs when you are about to change it.
+  An explanation can carry `tag:warning`. The inventory of such a register and of grounding
+  shows internal headings. The handbook page references/handbook.md
+  helps you choose a shape and explains how to show a status such as `ambiguous`,
+  which a file register keeps in its metadata. Entries that keep the register name and their
+  identifiers keep their citations.
+  A register with `shape = "heading"` works as before. We intend to retire that shape for
+  explanations in a later release, so avoid it for a new collection. File registers
+  stay for independent documents such as issues.
 - minor: `transcript show --conversation` prints the exchange
   between owner and agent, without the reports, notifications and
   summaries inserted around it. It ends with a count of what it left out.

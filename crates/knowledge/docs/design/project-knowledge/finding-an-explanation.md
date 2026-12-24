@@ -103,7 +103,7 @@ protect. Teach the occasion and its consequence in project guidance.
 Let investigators judge the extent of the search and reviewers look
 beyond the author's starting points.
 
-Citations lead to known connections. A design outline can reveal a related
+Citations lead to known connections. The outline of a register can reveal a related
 subject elsewhere, especially if its internal headings name premises
 that the title leaves implicit. Neither route proves completeness.
 See `grounding@methodology@record-search-coverage` for the limits of

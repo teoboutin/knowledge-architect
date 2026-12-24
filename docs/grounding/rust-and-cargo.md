@@ -56,3 +56,16 @@ This comes from our work of November 2026. `path@testing@tests/support/mod.rs` d
 - Documentation lints report an item in the crate that defines it, never where it is re-exported. We saw that with Cargo 1.99.1 in
   November 2026.
 - The lint that would report a new variant hidden by a wildcard, `non_exhaustive_omitted_patterns`, was unstable in Rust 1.98.
+
+## When clap ignores a rule between options `subject:clap-waives-requires`
+
+### `requires` gives way to a conflict
+
+Say that `--bodies` requires `--tag`, and that `--tag` conflicts with `--whole`. Then `--bodies --whole` is accepted, although `--tag`
+is missing. clap does not ask for an option that could not be given beside the others. We met it twice with
+clap 4 in December 2026. In both cases one option was silently ignored.
+
+### Declare the conflict on both
+
+Give `--bodies` a conflict with `--whole` too. A test that tries each pair of options finds such a case, and a test of the declared rules alone does not.
+A reader found ours by running 5,390 command lines through the program before and after a change.

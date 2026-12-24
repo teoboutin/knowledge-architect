@@ -1,15 +1,16 @@
-//! Select design headings by tag. A heading is the lead. The subject around
+//! Select headings by tag. A heading is the lead. The subject around
 //! it is what a reader opens and cites. See `design@query@selection-by-tag`.
 
-use crate::model::table::{spelled, DesignHeading, DesignTag, Entities, HeadingMeaning};
-use crate::subjects::{heading_line, rows, Row};
+use crate::model::table::{spelled, DesignTag, Entities};
+use crate::subjects::{heading_line, rows, Heading, Row};
 
-/// Where to look. Components are in the order to present them.
-pub(crate) enum Scope<'a> {
-    /// The whole design register of each component.
-    Registers(Vec<&'a str>),
-    /// One area and every area nested in it.
-    Area { component: &'a str, path: &'a str },
+/// Where to look, within one kind of register.
+pub(crate) struct Scope<'a> {
+    pub register: &'a str,
+    /// The components or locations to read, in the order to present them.
+    pub anchors: Vec<&'a str>,
+    /// Keep only this area and every area nested in it.
+    pub area: Option<&'a str>,
 }
 
 /// Subjects with a matching heading, in reading order.
@@ -20,10 +21,10 @@ pub(crate) struct Selection<'a> {
 }
 
 pub(crate) struct Selected<'a> {
-    pub component: &'a str,
+    pub anchor: &'a str,
     pub row: Row<'a>,
     /// Matching headings and those enclosing them, in source order.
-    pub outline: Vec<&'a DesignHeading>,
+    pub outline: Vec<Heading<'a>>,
     /// How many of these match.
     pub matches: usize,
 }
@@ -38,18 +39,14 @@ pub(crate) fn select<'a>(
     scope: &Scope<'a>,
     tag: DesignTag,
 ) -> Result<Option<Selection<'a>>, String> {
-    let (components, area) = match scope {
-        Scope::Registers(components) => (components.as_slice(), None),
-        Scope::Area { component, path } => (std::slice::from_ref(component), Some(*path)),
-    };
     let mut selection = Selection {
         examined: 0,
         subjects: vec![],
     };
-    let mut known = area.is_none();
+    let mut known = scope.area.is_none();
     let mut problems = vec![];
-    for &component in components {
-        let rows = match rows(entities, component, "design") {
+    for &anchor in &scope.anchors {
+        let rows = match rows(entities, anchor, scope.register) {
             Ok(rows) => rows,
             Err(problem) => {
                 problems.push(problem);
@@ -57,7 +54,7 @@ pub(crate) fn select<'a>(
             }
         };
         for row in rows {
-            if area.is_some_and(|path| !within(row.area, path)) {
+            if scope.area.is_some_and(|path| !within(row.area, path)) {
                 continue;
             }
             known = true;
@@ -68,8 +65,8 @@ pub(crate) fn select<'a>(
             let outline = in_context(&row.landmarks, tag);
             if !outline.is_empty() {
                 selection.subjects.push(Selected {
-                    component,
-                    matches: outline.iter().filter(|h| carries(h, tag)).count(),
+                    anchor,
+                    matches: outline.iter().filter(|h| h.tag == Some(tag)).count(),
                     outline,
                     row,
                 });
@@ -89,26 +86,27 @@ fn within(area: &str, scope: &str) -> bool {
         .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
 }
 
-fn carries(heading: &DesignHeading, tag: DesignTag) -> bool {
-    heading.meaning == HeadingMeaning::Tagged(tag)
-}
-
 /// A gap inside a principle reads differently from one beside it, so keep
 /// the headings around each match.
-fn in_context<'a>(headings: &[&'a DesignHeading], tag: DesignTag) -> Vec<&'a DesignHeading> {
+fn in_context<'a>(headings: &[Heading<'a>], tag: DesignTag) -> Vec<Heading<'a>> {
     headings
         .iter()
         .filter(|outer| {
             headings
                 .iter()
-                .any(|h| carries(h, tag) && outer.contains(h.site.line))
+                .any(|h| h.tag == Some(tag) && outer.contains(h.site.line))
         })
-        .copied()
+        .cloned()
         .collect()
 }
 
-/// A compact outline grouped by component.
-pub(crate) fn render(selection: &Selection<'_>, reference: &str, tag: DesignTag) -> String {
+/// A compact outline grouped by component or location.
+pub(crate) fn render(
+    selection: &Selection<'_>,
+    register: &str,
+    reference: &str,
+    tag: DesignTag,
+) -> String {
     let matches: usize = selection.subjects.iter().map(|s| s.matches).sum();
     let mut out = format!(
         "{reference}  headings marked `tag:{}`: {matches}, in {} of {} subjects\n",
@@ -118,14 +116,14 @@ pub(crate) fn render(selection: &Selection<'_>, reference: &str, tag: DesignTag)
     );
     let mut previous = None;
     for selected in &selection.subjects {
-        if previous != Some(selected.component) {
-            out.push_str(&format!("\n{}\n", selected.component));
-            previous = Some(selected.component);
+        if previous != Some(selected.anchor) {
+            out.push_str(&format!("\n{}\n", selected.anchor));
+            previous = Some(selected.anchor);
         }
         out.push_str(&format!(
             "- {} — `{}` — {}\n",
             selected.row.title,
-            spelled("design", selected.component, selected.row.id),
+            spelled(register, selected.anchor, selected.row.id),
             selected.row.site
         ));
         for heading in &selected.outline {
