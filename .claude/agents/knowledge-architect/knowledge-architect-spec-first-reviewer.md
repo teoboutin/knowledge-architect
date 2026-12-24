@@ -203,8 +203,9 @@ the owner should revise. You need no proposed remedy to report it.
 - Your shell can start, and
   return after each command, in a live checkout that belongs to someone
   else. A `cd` that fails leaves the rest of the command running there.
-  Begin every command that writes with `cd <absolute directory> || exit 1`
-  and give Git its directory, as in `git -C <your checkout> add`. Do not
+  Begin every command that writes with `cd <absolute directory> || exit 1`.
+  Write the path out, since `cd $DIR` with an empty variable goes to the home
+  directory and succeeds. Give Git its directory, as in `git -C <your checkout> add`. Do not
   count on `set -e`, which some harness shells ignore.
 - A scratch directory can lie inside a live checkout. One from the worktree
   pool is a repository of its own. Any other is not, and Git run there acts

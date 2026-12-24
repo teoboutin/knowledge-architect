@@ -88,7 +88,8 @@ pub enum Command {
     Id(IdArgs),
     /// List the open issues, one row each.
     ///
-    /// Exits 1 when an anchor or a filter leaves no row. Without them it exits 0.
+    /// Exits 1 when a text or a filter leaves no row. An empty list, whole or of one anchor, exits 0.
+    /// A kind or a group that does not exist exits 2.
     Issues(IssuesArgs),
     /// Regenerate the handbook, assembled changelog and extension outputs.
     Generate(GenerateArgs),

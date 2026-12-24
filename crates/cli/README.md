@@ -133,7 +133,7 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 
 | Command | Code |
 | --- | ---: |
-| `issues` with a text, `--kind` or `--group` | `1` |
+| `issues` with a text or `--kind` | `1` |
 | `transcript search`, `show <register> --tag <tag>` | `1` |
 | `show` with a reference that names nothing | `1` |
 | `history list-large-paths` when the branch adds no large file | `1` |
@@ -145,11 +145,12 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 
 In a gate that looks for large files, `1` is therefore the good answer.
 
-A name that does not exist is a mistake and gives `2`, with the names that do. That holds for a kind or a group of `issues` and for
-`partition --heading`. `issues` and `partition` also refuse an anchor that never holds the register.
+`issues` gives `2` for a kind or a group that does not exist, and prints those that do. A group exists while an issue is in it, so
+`--group` gives `2` once the last one closes. `partition --heading` gives `2` if no entry is under that heading. An anchor that
+never holds the register gives `2` as well, unless `issues` also has a filter or a text.
 
 `transcript list` does not follow the rule. It gives `1` for an empty list, since a `0` could hide that a file was unreadable, per
-`issue@transcript@an-unreadable-store-leaves-a-success-exit`.
+`issue@transcript@an-unreadable-store-leaves-a-success-exit`. `history reword` gives `1` when the new message equals the old one.
 
 ### Where a command runs
 
@@ -230,7 +231,6 @@ does not exist is exit 2.
 **The first positional argument is an anchor when something declares that name**, and text
 otherwise, which lets one positional list mean both. A search for a word that is also an
 anchor name is written with the anchor before it.
-
 
 ### Organising an explanatory register
 
@@ -710,11 +710,11 @@ Warnings go to stderr.
 
 ### Trying something in a scratch directory
 
-A scratch directory holds a `Cargo.toml` with an empty workspace. `cargo new <name>`
-there leaves the project's own files alone. A command that needs the project,
+A scratch directory is an empty Git repository and holds a `Cargo.toml` with an empty workspace. Git and `cargo new <name>`
+there leave the project's own files alone. A command that needs the project,
 such as `cargo klarch`, has to run in the slot.
 
-Git and our commands look for a project in the directories above. For a trial
+Trials in one scratch directory share its repository. For a trial
 of `klarch` make a directory with a repository of its own.
 
 ```console
@@ -787,7 +787,7 @@ A rewrite needs a branch checked out. The commands look at the commits it adds, 
 
 Without `--apply` a rewrite prints the commits it would replace, the signatures it would drop and
 the notes it would leave behind. It moves nothing. It exits with 0 if `--apply` would succeed or there is
-nothing to fold, and with 1 if it would refuse and why. The plan of `reword` shows only the first line of each message.
+nothing to fold or to move, and with 1 if it would refuse and why. The plan of `reword` shows only the first line of each message.
 
 With `--apply` it keeps the old head in a backup and moves the branch. It then prints two Git
 commands. One goes back to the old branch. The other drops the backup. Run that once you have checked the

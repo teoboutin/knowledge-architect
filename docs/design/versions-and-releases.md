@@ -185,10 +185,13 @@ project moving to 0.12.0 had an extension that no longer compiled. The entry tha
 print, and the agent read the downloaded files instead. A `klarch` installed on the machine at the new version could have printed it, which
 nobody has tried in that situation.
 
+The binary that 0.12 scaffolded does not compile against 0.13 either, since functions it calls are gone. A change like that belongs with the
+step that moves the pin, and its entry says where to find the changelog file without the tool.
+
 ### A retired setting must not hide the changelog
 
 A manifest that the new version cannot read has the same effect. The command stops before it prints the entry that explains the
-change. Before 0.13.0 two retired settings did this, and a reader found it before the release. When you retire a setting, keep reading it and
+change. While we prepared 0.13.0, `[history] base` and `search-whole-for` did this. A reader found it before the release. When you retire a setting, keep reading it and
 let `check` report it with its repair. Every other command then still runs.
 
 ## When should an upgrade preserve an earlier way of working? `subject:capability-cost-before-migration`

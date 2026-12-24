@@ -152,8 +152,14 @@ pub(crate) fn move_commits(
         Destination::Onto(onto) => onto_rewrite(top, &ids, onto)?,
     };
     // `--apply` would change nothing either, so the state of the working tree does not matter, per
-    // `design@cli@exit-code-ladder`.
-    if rewrite.refusals.is_empty() && rewrite.onto == range.merge_base && rewrite.order == ids {
+    // `design@cli@exit-code-ladder`. Two cases only look as if nothing had to move, and go on to be
+    // refused. During a rebase HEAD is detached on commits already in place while the branch is not.
+    // In a range with a merge, neighbours in Git's list need not follow each other.
+    let (branch, head_ref) = rewrite::head(top)?;
+    let on_a_branch = rewrite::head_refusal(branch.as_deref(), head_ref.as_deref()).is_none();
+    let linear = old.iter().all(|(_, c)| c.parents().len() == 1);
+    let in_place = rewrite.onto == range.merge_base && rewrite.order == ids;
+    if rewrite.refusals.is_empty() && in_place && on_a_branch && linear {
         outln!("{base_line}");
         outln!("range: {}..{}", range.merge_base, range.head);
         outln!("nothing to move: the commits are already in place");
