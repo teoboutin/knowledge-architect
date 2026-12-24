@@ -112,8 +112,8 @@ where the search goes past it. A submodule without a manifest is refused.
 question for every other command and compares top levels. Those commands read the files of one worktree, and
 the pool belongs to all of them.
 
-A scratch directory without a repository of its own still belongs to the principal checkout.
-`issue@worktree-pool@git-in-scratch-reaches-the-principal-checkout` covers that.
+A scratch directory is a repository of its own, so a pool command there is refused as well. See
+`design@worktree-pool@git-stays-in-scratch`.
 
 ### What the pool does not serve
 

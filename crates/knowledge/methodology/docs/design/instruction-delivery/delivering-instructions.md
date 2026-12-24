@@ -120,6 +120,18 @@ We generate only for these two. Another harness can use the published role.
 - `relies-on` `grounding@harnesses@native-delivery-trial`
   Claude Code and Codex delivered every definition whole to real agents.
 
+### Why are methods plain pages when roles are native agents?
+
+Before 0.13 the methods were skills of the harness. The owner explained on 24 December 2026 why the two differ now.
+
+| | What the harness adds | What it costs us |
+| --- | --- | --- |
+| A method as a skill | Another way to deliver and find a page of documentation. The result is the same. The settings of each harness restrict access more than they help. | A form for each harness |
+| A role as a native agent | A context of its own, messages to a running agent and other means to communicate | A form for each harness |
+
+So the same cost buys something only for roles. Each harness would also need its own copy of every method. Someone who meets several copies has to find out
+which one counts. The handbook is one set of pages in one place. Keep this difference if someone proposes one mechanism for both. If a harness comes to offer something for methods that a page cannot, look again.
+
 ### What a definition leaves out
 
 Leave out AGENTS.md. The harness normally supplies it, and it would more
@@ -175,9 +187,9 @@ appear. Tell the agent to stop when a directory change fails, and to check
 that a trial has its own repository before using Git. Scratch directories
 lie inside the principal checkout. Allow edits only in a pool slot or in
 scratch, since an investigator may be given the author's own checkout. All
-of this still depends on the agent. Placing scratch outside every
-repository would remove one of the two mechanisms. See
-`issue@worktree-pool@git-in-scratch-reaches-the-principal-checkout`.
+of this still depends on the agent. A scratch directory of the pool is now a
+repository of its own, per `design@worktree-pool@git-stays-in-scratch`. A failed
+directory change can still leave an agent in a live checkout.
 
 A role insists on a report file because the harness tells agents not to
 write one. We tried the alternatives. Main sessions told to save each report

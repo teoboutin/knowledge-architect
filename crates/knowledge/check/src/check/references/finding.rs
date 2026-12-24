@@ -173,6 +173,8 @@ pub enum LinkRepair {
     },
     /// Anywhere else, in a goals home: the goals home's repair.
     GoalsHome,
+    /// In another working document, cited by its identity.
+    WorkingDocument(String),
     /// Anywhere else, or past the root: no link can name it.
     Outside,
 }
@@ -370,6 +372,9 @@ impl ReferencesFinding {
                         target.find('#').map_or("", |at| &target[at..])
                     ),
                     LinkRepair::GoalsHome => GOALS_HOME_REPAIR.to_string(),
+                    LinkRepair::WorkingDocument(name) => {
+                        format!("cite it as `work@{name}`, and name a file inside it in prose")
+                    }
                     LinkRepair::Outside => "a link reaches only a target under this file's \
                                             directory: point to this one with a backticked \
                                             `path@<anchor>@<path>` reference"

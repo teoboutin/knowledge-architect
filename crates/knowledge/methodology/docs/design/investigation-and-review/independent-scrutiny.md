@@ -36,7 +36,7 @@ We have not measured whether a general reader finds less.
 
 The general reviewer is meant for very small changes. We found no definition of very small that holds, so the method gives an example on each side and says to send the
 specialists in doubt. We had proposed that the main specialist could also take a question the change barely touches. The owner agreed to the proposal and added that they would
-"rather keep a stricter version". We took that to exclude the exception, which would also have left the same judgement to the author.
+"rather keep a stricter version", and later confirmed that it has no exception. Ours would have left the same judgement to the author.
 
 Reviewers do not see each other's findings, because those who share a list "converge on it", as the 0.12 skill said. The transcript reviewer is the exception and goes last,
 since only that reader sees whether the findings were acted on. We had dropped this order by oversight, and a reader of the record found it in 0.12.

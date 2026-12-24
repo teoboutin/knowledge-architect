@@ -62,9 +62,8 @@ the consequence, we changed a tracked file named tracked without
 staging it. During a commit with the -a option under Git 2.53.0, the
 pre-commit hook ran `git show :tracked` with and without GIT_INDEX_FILE.
 Only the first reading matched the new commit. This explains the
-treatment of the variable. Why the owner required hook support
-remains open. See
-`issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook`.
+treatment of the variable. Why the check has to run in a hook at all is
+a question of its own, answered in `design@check@staged-tree-source`.
 
 Git gives readers a familiar tool even when they have never written
 a hook. Teaching only failure cases could lead writers to invent a

@@ -1236,7 +1236,7 @@ fn the_git_rule_holds_at_its_edges() {
 
     // A machine whose configuration sets `safe.directory = *` makes git trust every repository, so
     // the refusal is reached only with the machine's configuration kept out,
-    // per `issue@check@the-tests-read-the-machine-s-git-configuration`.
+    // per `design@knowledge-architect@tests-apart-from-the-callers-git`.
     scratch.write("empty.gitconfig", "");
     let empty_config = scratch.path("empty.gitconfig");
     let (out, err, code) = klarch_env(

@@ -44,7 +44,5 @@ that needs a migrated record. The items below follow.
 - `issue@model@the-ignore-questions-of-the-walk-on-one-branch`
 - `issue@methodology@a-head-s-measurement-says-nothing-of-its-magnitude`
 - `issue@check@manifest-table-exposes-the-toml-crate`
-- `issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook`
-- `issue@check@the-tests-read-the-machine-s-git-configuration`
 - `issue@mutate@a-mutation-of-several-files`
 - `issue@xtask@the-merge-predicate-has-no-command`

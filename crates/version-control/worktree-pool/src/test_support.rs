@@ -4,7 +4,7 @@
 //! ignore file and drops the variables that name another repository, over a repository whose own
 //! configuration sets the identity, `commit.gpgsign` off and `core.hooksPath` to a directory that
 //! holds no hook, so a machine's global signing or hooks reach no test, per
-//! `issue@check@the-tests-read-the-machine-s-git-configuration`.
+//! `design@knowledge-architect@tests-apart-from-the-callers-git`.
 
 use crate::agent::parse_agent;
 use crate::lease::Holder;

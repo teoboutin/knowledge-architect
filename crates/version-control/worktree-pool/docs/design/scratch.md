@@ -44,12 +44,29 @@ The owner suggested one at the top of the scratch directories. Cargo writes
 each new package into it. We tried it, and once `prune` had deleted one listed
 package, every build under every other take failed.
 
-### Git and our own commands look upwards too
+This settles it for Cargo alone.
 
-This settles it for Cargo alone. A Git command in scratch reaches the principal checkout,
-per `issue@worktree-pool@git-in-scratch-reaches-the-principal-checkout`. A
-pool command run in a trial repository is
-`design@worktree-pool@the-pool-is-the-repository-s-own`.
+## What does Git run in a scratch directory act on? `subject:git-stays-in-scratch`
+
+Git looks upwards for a repository as well. From a scratch directory it found the principal checkout, where `git add -A` stages whatever someone left
+unfinished. Two reviewers did that when their trial project had failed to appear, see `grounding@harnesses@failed-directory-changes`. The checkout was clean both
+times. In 0.12 the directories lay inside `.git`, where Git refuses.
+
+### Each scratch directory is an empty repository
+
+A take runs `git init` in it. We tried what changes.
+
+| Command | Before | Now |
+| --- | --- | --- |
+| `git add -A` in scratch | Stages files of the principal checkout | Stays there |
+| `git clean -xdf` in the principal checkout | Deletes every scratch directory with its reports | Skips them. With `-f` given twice it still deletes them. |
+| `klarch init` in a subdirectory of scratch | Refused, since Git ignores the place | Works. The project belongs to the repository of the scratch directory. |
+| Other `klarch` commands in scratch | Reached the project around it | Refused, with the reason. Run them in the slot. |
+
+Scratch outside every checkout would do the same, but the sandbox of an agent may allow the project's directory alone. An agent that makes a
+directory of its own elsewhere in a checkout is not protected.
+
+A pool command run in a trial repository is `design@worktree-pool@the-pool-is-the-repository-s-own`.
 
 ## When can a report left in scratch disappear? `subject:take-deletes-no-scratch`
 
@@ -67,6 +84,4 @@ No report is known to have been lost by deletion.
 
 ### Scratch is not an archive
 
-Copy a report worth keeping beside the plan it serves. `git clean -xdf` in the
-principal checkout deletes every scratch directory, per
-`issue@worktree-pool@git-clean-in-the-principal-checkout-deletes-reports`.
+Copy a report worth keeping beside the plan it serves.

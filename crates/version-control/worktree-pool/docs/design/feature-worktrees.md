@@ -72,5 +72,5 @@ old one, and had to reset it. Give `--at` when you are not in the principal chec
 preferred the session's judgement and one instruction to a command. A check could not rely
 on `git cherry`, which reports a commit as missing once a conflict was
 resolved in it, per `grounding@version-control@patch-ids`. Removing a worktree deletes
-its ignored files, per
-`issue@worktree-pool@removing-a-feature-worktree-deletes-ignored-files`.
+its ignored files, such as a `.env`, and edits hidden by `skip-worktree`, without a word. Contribute asks to look
+first. Nobody has reported a loss, so there is no command for it.

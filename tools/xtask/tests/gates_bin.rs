@@ -79,7 +79,7 @@ fn with_history(project: &Path, origin_at: &str) {
     };
     git(&["init", "-q"]);
     // The repository's own configuration sets each setting of the machine's that would reach the
-    // run, per `issue@check@the-tests-read-the-machine-s-git-configuration`: `core.ignoreStat`
+    // run, per `design@knowledge-architect@tests-apart-from-the-callers-git`: `core.ignoreStat`
     // among them, under which each entry git writes into the index reads as hidden to the clean gate.
     let hooks = project.join(".git").join("no-hooks");
     for (key, value) in [

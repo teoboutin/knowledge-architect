@@ -5,7 +5,7 @@ kind: defect
 
 On Unix the listings carry a path as git's bytes, per `design@git@a-path-is-bytes`, but `object_name` in
 `path@git@src/snapshot.rs`, `ignore_query` in `path@git@src/listing.rs` and `last_changed` in
-`path@git@src/history.rs` decode one, and the path they answer
+`path@git@src/history.rs` (for names that are not UTF-8, accents work since December 2026) decode one, and the path they answer
 for no longer matches the path the listing gave. On the other systems the listings decode one too,
 and a listed name that is not UTF-8, or that holds `\` on Windows, is lost.
 
@@ -21,10 +21,8 @@ Reproduced by the adversarial reviewer of the work that created the git Componen
   object id" for a path the snapshot holds.
 - `ignore_query` builds the query with `to_string_lossy`, so the same name is asked as
   `re\u{fffd}ad.md`.
-- `last_changed` reads `git log --name-only` without `-z`, so git quotes every name holding a byte
-  outside ASCII: over `docs` holding `café.md` and `plain.md` it answers the key
-  `"docs/caf\303\251.md"`, quotes included, so a lookup of the path docs/café.md finds no date though git
-  has one.
+- `last_changed` reads `git log --name-only` without `-z` and decodes it, so a name that is not UTF-8, or that holds
+  a quote or a control character, finds no date though git has one.
 
 Outside Unix, `as_path` decodes each name of a listing with `String::from_utf8_lossy`. An index can
 hold a name that is not UTF-8, where it was committed on Linux: such a name is listed with a

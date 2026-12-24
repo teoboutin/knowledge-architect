@@ -1242,6 +1242,56 @@ fn no_range_judges_a_root_commit() {
     assert!(!outcome.failed(), "{:#?}", outcome.findings);
 }
 
+// Git gives the commits it holds and no error, and `commits` would pass over the others.
+#[test]
+fn a_shallow_clone_that_cuts_the_range_refuses_the_run() {
+    let history = History::new("commits-shallow");
+    tiny_project(&history, false);
+    history.commit("The project is created\n");
+    history.git(&["tag", "base"]);
+    for n in ["one", "two", "three"] {
+        std::fs::write(history.dir.join("notes.txt"), n).expect("a file");
+        history.commit(&format!("Write {n}\n"));
+    }
+    let into = tempfile::TempDir::with_prefix("klarch-commits-shallow-").expect("a directory");
+    let url = format!("file://{}", history.dir.display());
+    let clone = |depth: &str| {
+        let to = into.path().join(depth);
+        let made = Command::new("git")
+            .args(["clone", "-q", "--depth", depth, &url])
+            .arg(&to)
+            .output()
+            .expect("git runs");
+        assert!(made.status.success(), "{made:?}");
+        let fetched = Command::new("git")
+            .args(["fetch", "-q", "--depth", "1", "origin", "tag", "base"])
+            .current_dir(&to)
+            .output()
+            .expect("git runs");
+        assert!(fetched.status.success(), "{fetched:?}");
+        to
+    };
+    let err = runner::commits_over(&clone("2"), Some("base..HEAD"), None).expect_err("cut short");
+    assert!(err.contains("git fetch --unshallow"), "{err}");
+    // The base is the last commit here, so the range is whole.
+    let whole = runner::commits_over(&clone("4"), Some("base..HEAD"), None).expect("it runs");
+    assert_eq!(whole.commits.len(), 3, "{:#?}", whole.commits);
+}
+
+// An empty variable in a script gives the first. Git reads both as no commit, and that passed.
+#[test]
+fn a_range_without_a_start_is_refused() {
+    let history = History::new("commits-no-start");
+    tiny_project(&history, false);
+    history.commit("The project is created\n");
+    for range in ["..HEAD", "^HEAD"] {
+        let err = runner::commits_over(&history.dir, Some(range), None).expect_err(range);
+        assert!(err.contains("give both ends"), "{err}");
+    }
+    let err = runner::commits_over(&history.dir, Some("--stdin"), None).expect_err("an option");
+    assert!(err.contains("does not resolve"), "{err}");
+}
+
 /// The claim: under `refuse-branch-shas`, a base that names no commit, and a base that shares no
 /// history with HEAD, refuse the run, exit 2, the second naming both causes, a shallow clone and an
 /// unrelated base, per `design@history@range-and-base`, rather than

@@ -222,9 +222,8 @@ documents, first try caching inside the extension.
 - It reads its manifest table as a value of the `toml` crate and must use a
   compatible version of that crate. Whether we want that coupling is open in
   `issue@check@manifest-table-exposes-the-toml-crate`.
-- It gives one fixed repair for each file it generates, even though a stale
-  file in the index needs a different command from one on disk. See
-  `issue@check@an-extension-s-generated-file-names-one-repair-whatever-tree-is-judged`.
+- It gives one fixed text for each file it generates. The checker puts the command in front, since a stale
+  file in the index needs a different one from a file on disk.
 
 These are limits an author meets today. They are no promise that the
 interface will stay this narrow.

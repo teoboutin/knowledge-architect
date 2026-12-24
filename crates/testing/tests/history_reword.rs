@@ -16,7 +16,7 @@ use support::run_in;
 /// A git repository with no manifest, in a scratch directory removed when dropped, whose own
 /// configuration sets the identity, signing off, a hooks directory that holds no hook and no line
 /// ending conversion, so the machine's configuration reaches no commit, per
-/// `issue@check@the-tests-read-the-machine-s-git-configuration`.
+/// `design@knowledge-architect@tests-apart-from-the-callers-git`.
 struct Repo {
     _scratch: tempfile::TempDir,
     dir: PathBuf,

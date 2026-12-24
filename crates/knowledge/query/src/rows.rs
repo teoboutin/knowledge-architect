@@ -74,8 +74,6 @@ pub fn issues(
             [
                 r.metadata.clone().unwrap_or_else(|| "-".to_string()),
                 r.anchor.clone(),
-                r.id.clone(),
-                r.title.clone(),
                 // No commit is `uncommitted`; git answering nothing at all is `-`, and the two
                 // are different facts: the first is a new file, the second is no history to ask.
                 match changed.get(&r.site.file) {
@@ -83,10 +81,12 @@ pub fn issues(
                     None if changed.is_empty() => "-".to_string(),
                     None => "uncommitted".to_string(),
                 },
+                r.id.clone(),
+                r.title.clone(),
             ]
         })
         .collect();
-    print_rows(&["kind", "anchor", "id", "title", "last change"], &table);
+    print_rows(&["kind", "anchor", "last change", "id", "title"], &table);
     Ok(if table.is_empty() && filtered {
         ExitCode::FAILURE
     } else {
@@ -113,7 +113,8 @@ fn split_terms<'a>(terms: &'a [String], anchors: &Anchors) -> (Option<&'a str>, 
     (anchor, needle)
 }
 
-/// A table with its header, each column as wide as its widest cell.
+/// A table with its header and a closing count. The last two columns hold the long texts and are not
+/// padded, since one long title would widen every row.
 ///
 /// The header prints over an empty table too: a listing with no row has to say what it looked
 /// for, or a filter that matched nothing reads as a project with nothing in it.
@@ -132,7 +133,7 @@ fn print_rows<const N: usize>(header: &[&str; N], rows: &[[String; N]]) {
             .iter()
             .enumerate()
             .map(|(i, c)| {
-                if i + 1 == N {
+                if i + 2 >= N {
                     c.clone()
                 } else {
                     format!("{c:<w$}", w = width[i])
@@ -148,5 +149,7 @@ fn print_rows<const N: usize>(header: &[&str; N], rows: &[[String; N]]) {
     }
     if rows.is_empty() {
         outln!("(no entry)");
+    } else {
+        outln!("{} in all", rows.len());
     }
 }

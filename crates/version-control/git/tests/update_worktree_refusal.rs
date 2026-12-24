@@ -40,7 +40,7 @@ fn update_worktree_refuses_while_git_index_file_is_set_and_writes_no_index() {
     // Line endings pinned off, so the checkout of `reset --hard` writes the bytes committed: a
     // Windows runner of GitHub sets `core.autocrlf` true, and the file would read "old\r\n". The
     // test reads the machine's git configuration otherwise, per
-    // `issue@check@the-tests-read-the-machine-s-git-configuration`.
+    // `design@knowledge-architect@tests-apart-from-the-callers-git`.
     git(repo)
         .args(["config", "core.autocrlf", "false"])
         .output()

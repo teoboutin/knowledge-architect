@@ -59,8 +59,8 @@ mod snapshot;
 mod worktree;
 
 pub use history::{
-    added_blobs, branch_commits, changed_paths, commit_message, commits_with_parents, last_changed,
-    merge_base, rev_list, AddedBlob, AddedPath,
+    added_blobs, branch_commits, changed_paths, commit_message, commits_with_parents, is_cut_short,
+    last_changed, merge_base, rev_list, AddedBlob, AddedPath,
 };
 pub use invocation::{git, Invocation, REPOSITORY_VARIABLES};
 pub use listing::{

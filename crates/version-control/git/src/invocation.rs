@@ -26,8 +26,6 @@ pub struct Invocation {
     stdin: Option<Vec<u8>>,
     /// Environment variables set for this invocation alone.
     env: Vec<(OsString, OsString)>,
-    /// Environment variables removed for this invocation alone.
-    removed: Vec<OsString>,
     /// Exit codes that are answers rather than failures. `git check-ignore` exits 1 to say
     /// "none of these", which is a result and not an error.
     accept: Vec<i32>,
@@ -46,6 +44,15 @@ pub const REPOSITORY_VARIABLES: [&str; 5] = [
     "GIT_ALTERNATE_OBJECT_DIRECTORIES",
 ];
 
+/// The variables that change how git reads a pathspec, as `git help git` lists them.
+/// `git --literal-pathspecs commit` passes one on to a hook.
+const PATHSPEC_VARIABLES: [&str; 4] = [
+    "GIT_LITERAL_PATHSPECS",
+    "GIT_GLOB_PATHSPECS",
+    "GIT_NOGLOB_PATHSPECS",
+    "GIT_ICASE_PATHSPECS",
+];
+
 /// A git invocation rooted at `root`, with nothing asked yet.
 pub fn git(root: &Path) -> Invocation {
     Invocation {
@@ -53,7 +60,6 @@ pub fn git(root: &Path) -> Invocation {
         args: Vec::new(),
         stdin: None,
         env: Vec::new(),
-        removed: Vec::new(),
         accept: vec![0],
     }
 }
@@ -78,12 +84,6 @@ impl Invocation {
     /// Set an environment variable for this invocation alone.
     pub(crate) fn env(mut self, key: &str, value: &str) -> Self {
         self.env.push((key.into(), value.into()));
-        self
-    }
-
-    /// Remove an environment variable for this invocation alone.
-    pub(crate) fn env_remove(mut self, key: &str) -> Self {
-        self.removed.push(key.into());
         self
     }
 
@@ -150,10 +150,7 @@ impl Invocation {
         // pre-commit hook gets it, as `.git/index` or as a lock file of the commit's own, so
         // `check --staged` in a hook judges the tree the commit records. The decisions are
         // `design@git@repository-variables-dropped` and `design@git@index-file-variable-kept`.
-        for variable in REPOSITORY_VARIABLES {
-            command.env_remove(variable);
-        }
-        for variable in &self.removed {
+        for variable in REPOSITORY_VARIABLES.iter().chain(&PATHSPEC_VARIABLES) {
             command.env_remove(variable);
         }
         command
@@ -432,7 +429,7 @@ pub(crate) mod tests {
     /// removed when dropped, whose own configuration sets the identity, `commit.gpgsign` off,
     /// `core.hooksPath` to a directory that holds no hook and `core.autocrlf` off, all through
     /// [`git`], so a machine's signing, hooks or line-ending conversion reach no test of the write
-    /// side, per `issue@check@the-tests-read-the-machine-s-git-configuration`.
+    /// side, per `design@knowledge-architect@tests-apart-from-the-callers-git`.
     pub(crate) fn isolated_repository(tag: &str) -> tempfile::TempDir {
         let scratch = tempfile::TempDir::with_prefix(format!("klarch-git-{tag}-"))
             .expect("a scratch directory");

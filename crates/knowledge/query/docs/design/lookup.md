@@ -61,6 +61,9 @@ words in a title or an identifier, or for a kind of issue, and adds the
 date of the last change. We kept it for that when `show` learned to list
 a single register.
 
+The list of our 200 issues was 69 kB, more than half of it spaces that lined the columns up with the longest title. A harness then shows the first
+2 kB. The long columns now come last and are not padded, and a closing count tells a reader whether the list is whole. It is still too long for one result here, so search by words or anchor.
+
 ### Damaged registers get different answers `tag:implementation-gap`
 
 These listings were also meant to help someone repair a register. We have

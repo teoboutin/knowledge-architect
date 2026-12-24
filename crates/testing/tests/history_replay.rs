@@ -7,7 +7,7 @@
 //! generated listing, and each entry a crate's changelog gains changes the assembled file.
 //!
 //! Each project is a copy of `core`, configured in its own repository so the machine's
-//! configuration reaches no commit, per `issue@check@the-tests-read-the-machine-s-git-configuration`.
+//! configuration reaches no commit, per `design@knowledge-architect@tests-apart-from-the-callers-git`.
 
 mod support;
 

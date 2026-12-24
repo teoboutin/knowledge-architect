@@ -13,8 +13,8 @@ old location after a move, and must be repaired by hand.
 
 - The head says of that form: "a reference that names a location, which a move is expected to
   break". It is an exception the head states to its own property.
-- Whether the exception is a defect depends on a bound no head argues: that a relocation must cost
-  mechanical edits alone, per `issue@check@the-cost-of-a-relocation-is-bounded-by-no-argued-head`.
+- An old goal said that a relocation must cost mechanical edits alone. Nothing claims that any more, so this is
+  an inconvenience and not a broken promise.
 - `grep -rhoE 'path@knowledge-architect@(crates|tools)/[a-z-]+/' --include=*.md --include=*.rs .`
   finds no such reference in this repository's tree, so no move here has met it yet.
 
@@ -25,7 +25,5 @@ exception against the cost of a new spelling. It strains `design@check@deepest-a
 
 ## Possible resolution
 
-The discussion that `issue@check@the-cost-of-a-relocation-is-bounded-by-no-argued-head` names argues the bound.
-Under a bound that admits no such exception, the checker gains a spelling of an anchor's own directory under its own
-name, and the head and the primer's form change with it, under design guidance. Under one that
-admits it, the head's sentence stands and this entry closes.
+If someone meets it, the checker could gain a spelling of an anchor's own directory under its own
+name.

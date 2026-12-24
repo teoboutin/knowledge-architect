@@ -1,7 +1,7 @@
 //! Operations restricted to a caller-verified disposable, detached worktree.
 //! Ordinary feature checkouts keep the conservative worktree operations.
 
-use super::{git, refuse_index_file, rev_parse_path, PATHSPEC_VARIABLES};
+use super::{git, refuse_index_file, rev_parse_path};
 use std::{
     io,
     path::{Path, PathBuf},
@@ -121,13 +121,7 @@ pub fn clean_slot(path: &Path, kept: &str) -> io::Result<()> {
         pattern.push(c);
     }
     pattern.push('/');
-    let clean = || {
-        let mut cmd = git(path);
-        for var in PATHSPEC_VARIABLES {
-            cmd = cmd.env_remove(var);
-        }
-        cmd.args(["clean", "-ffdx", "-e", &pattern])
-    };
+    let clean = || git(path).args(["clean", "-ffdx", "-e", &pattern]);
     clean().args(["--quiet", "--", ":/"]).output()?;
     if !clean().args(["--dry-run", "--", ":/"]).output()?.is_empty() {
         return Err(io::Error::other("slot still holds untracked experiments"));

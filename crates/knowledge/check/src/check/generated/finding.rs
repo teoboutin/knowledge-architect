@@ -48,8 +48,8 @@ pub enum GeneratedFinding {
 /// What writes a generated file again, by who generates it.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum GeneratedRepair {
-    /// A file an extension generates: the action the extension gave in
-    /// [`Generated::action`](crate::extension::Generated), as it gave it.
+    /// A file an extension generates: the command that writes it, which depends on the tree judged,
+    /// then the action the extension gave in [`Generated::action`](crate::extension::Generated).
     Extension(&'static str),
     /// The generated root introduction or a page of the handbook.
     Handbook,
@@ -64,7 +64,9 @@ impl GeneratedRepair {
     /// The repair, as the run that judged `context`'s tree prints it.
     fn text(&self, context: &RenderContext) -> String {
         match self {
-            GeneratedRepair::Extension(action) => (*action).to_string(),
+            GeneratedRepair::Extension(action) => {
+                format!("{}. {action}", super::index_repair(context))
+            }
             GeneratedRepair::Index | GeneratedRepair::Handbook => super::index_repair(context),
             GeneratedRepair::MoveAwayThenIndex => format!(
                 "move the file away, or set `[changelog] assembled` to another path, then {}: \
