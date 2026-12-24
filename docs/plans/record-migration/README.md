@@ -315,3 +315,16 @@ the principles of the root.
 
 `design@version-control@git-tools-stand-alone` says that nobody weighed it as a lasting rule. The subjects on
 components at the root still argue from it as if someone had. Reconsider them with the root part.
+
+### The root
+
+Its subjects are divided by the question a reader brings. Each stage has the same two
+investigators as before.
+
+| Stage | Question | Where the old text is |
+| --- | --- | --- |
+| 1 | How does work get from a branch to main, and to a release? | `design-area@knowledge-architect@reaching-main`, `design-area@knowledge-architect@versions-and-releases` |
+| 2 | How is the code divided, and what may users rely on? | `design-area@knowledge-architect@components`, `design-area@knowledge-architect@naming-and-packaging` |
+| 3 | How does the workspace build, and what do our tools share? | the three other areas, recovered in part already |
+
+The investigators of stages 1 and 2 are at work, with take 20261224-084919.

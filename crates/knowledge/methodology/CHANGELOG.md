@@ -41,6 +41,11 @@ Versions with no category and no class: 0.1.0.
   integration. Reviewing repairs is left to judgement. Launch reviewers
   as agents of Claude Code or Codex, always without the conversation
   that produced the work, each in its own worktree slot.
+- Workflow, minor: A session launches agents of its own harness without asking,
+  and is told that a long search usually costs less in one. It asks before launching more than
+  about ten at once, and for workers with a separate bill. If your project's
+  instructions discourage launching agents because of their cost, look at them again. Agents
+  may otherwise do a review or an investigation themselves.
 - Workflow, minor: The contribute method asks sessions to clear what their work
   left behind once the result is confirmed, such as the backup of a history rewrite.
 - Workflow, major: Published roles no longer repeat AGENTS.md. Someone who

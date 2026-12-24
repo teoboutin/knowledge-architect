@@ -172,13 +172,18 @@ can help you find an independent comparison.
 Use `cargo klarch` for project tools. Check the setup reference if the
 build is unavailable.
 
-Paid worker launches and irreversible actions need appropriate authority.
-You may launch your harness's own agents without asking when a method
-calls for them, such as a reviewer or an investigator. Workers from another
-harness or billed separately still need permission.
-Access to a tool alone grants no authority to act. Check the
-request and standing instructions to establish which decisions
-and actions the project has entrusted to you.
+As the main session, launch your harness's own agents whenever a method
+calls for them or you judge that they help. You need not ask. Their work
+costs no more than yours. A long search usually costs less in an agent,
+because everything you read yourself stays in your context for the rest
+of the session. Ask the owner before launching more than about ten at
+the same time. That concerns one large launch and sets no limit on a
+whole task. Workers from another harness, or billed separately, need
+permission.
+
+Irreversible actions need appropriate authority. Access to a tool alone
+grants no authority to act. Check the request and standing instructions
+to establish which decisions and actions the project has entrusted to you.
 
 ## Before changing the project
 

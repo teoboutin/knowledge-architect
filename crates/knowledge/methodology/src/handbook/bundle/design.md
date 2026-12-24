@@ -413,18 +413,18 @@ through each participant to the result the caller uses. What does
 each participant know, who decides and what changes outside the
 program?
 
-Suppose a coordinator starts a paid worker, saves its report and
+Suppose a service starts a paid simulation in the cloud, saves its report and
 returns it to the caller. Now interrupt the operation. The caller
 never receives the answer. Where could the interruption have happened?
 
 - If the report survives, how can the caller identify and retrieve it?
-- If the worker started but no report is visible, who can establish
+- If the simulation started but no report is visible, who can establish
   whether it is still running? What evidence survives a restart?
 - If we cannot tell what happened, could a retry pay for the work
   twice? What can we safely offer the caller?
 
 Check which observations the real backend can supply after an
-interruption. A simulated worker might tell you more than a real one.
+interruption. A stand-in for it might tell you more than a real one.
 
 The missing answer alone cannot settle whether to launch again.
 The interface might need separate operations for retrieving a result

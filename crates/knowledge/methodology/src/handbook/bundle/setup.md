@@ -118,7 +118,7 @@ instructions](handbook:references/handbook.md) before relying on them.
 
 Choose the actual command with `--command`. Inspect existing paths and
 preserve local work before adopting. Establish who can decide on
-publication, paid work, pushes and merges. Put standing reservations in
+publication, services billed separately, pushes and merges. Put standing reservations in
 the project introduction. Resolve uncertain ownership with
 the owner before an irreversible change.
 

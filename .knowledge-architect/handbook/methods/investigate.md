@@ -501,7 +501,10 @@ Prefer delegating a substantial search when you can give someone
 the context they need and use their findings without following every
 step. A survey, tracing an unfamiliar subsystem, exploring an alternative
 design or recovering earlier reasoning can involve many reads that
-would displace the discussion you need to keep in mind.
+would displace the discussion you need to keep in mind. You would also
+carry them through every later turn, when you need only the conclusions.
+So such a search usually costs less in an agent. For a few lookups, briefing
+someone costs more.
 
 Try describing what you will do with the answer. If you need to reason
 about the same details throughout the next step, investigating directly
