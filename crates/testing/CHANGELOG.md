@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.13.0
+
 - New features, patch: the crate documentation says which four files a mock project needs, and its example
   compares the findings of your extension alone. The earlier example expected a report with no finding, so
   a release that changed a handbook page could fail your test with nothing wrong in your extension.

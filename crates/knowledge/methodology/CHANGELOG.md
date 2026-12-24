@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.13.0
+
 - Workflow, major: Complete refactor of the documentation structure,
   instruction delivery and development methodology.
 - Workflow, major: Independent review follows a table of questions. Someone

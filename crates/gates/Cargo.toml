@@ -14,7 +14,7 @@ include = ["/src/**", "/Cargo.toml", "/README.md", "/LICENSE-MIT", "/LICENSE-APA
 # The gates' flags derive clap's `Args`, so a project's own binary flattens them into its command.
 clap = { version = "4", features = ["derive"] }
 # The clean tree is asked of git through the git library, per `principle@git-is-reached-through-the-shared-library`.
-knowledge-architect-git = { path = "../version-control/git", version = "=0.12.0" }
+knowledge-architect-git = { path = "../version-control/git", version = "=0.13.0" }
 
 [lints]
 workspace = true
