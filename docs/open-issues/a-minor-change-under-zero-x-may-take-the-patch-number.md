@@ -1,55 +1,26 @@
 ---
 kind: question
 ---
-# A minor change under 0.x may take the patch number, as the Cargo book admits, where this project and its bump check take the second number
+# Under 0.x, may a minor change take the third number?
 
-Under `0.y.z`, this repository's versioning policy and the changelog's bump check give a minor
-change the second number, `0.(y+1).0`. The Cargo book also admits the third: releases under
-"0.y.z" can treat a change of `y` as major and a change of `z` as minor. The owner reported having
-chosen the second number believing it the usual practice, and asked for a discussion of whether to
-follow the book's reading here and in the check.
+We go from 0.12.3 to 0.13.0 for a minor change. The Cargo book also allows 0.12.4. Below 1.0.0 it lets a project
+"treat changes in "y" as a major release, and "z" as a minor release", as `grounding@check@version-compatibility` quotes.
 
-## Context
+The owner chose our numbering in the belief that it was the usual one. When they learned otherwise in November 2026 they kept it for the time being and asked for
+a discussion. It has not taken place.
 
-- Under `design@knowledge-architect@versioning-policy` the classes major and minor both move the second
-  number while at 0.x, and a patch moves the third.
-- `design@check@changelog-bump-check` applies the same reading to every project that declares
-  `[changelog]`: a release whose highest class is minor must follow its predecessor `0.y.z` as
-  `0.(y+1).0`, and `0.y.(z+1)` with a minor entry is a finding.
-- The Cargo book's semver chapter, as `grounding@check@version-compatibility` quotes it:
-  releases starting with "0.y.z" "can treat changes in "y" as a major release, and "z" as a minor
-  release". Under that reading a minor change gives `0.y.(z+1)`.
-- The owner reported, at the ruling on D14 of the milestone on per-crate changelogs, having
-  chosen the second number for this project believing it standard practice, without knowing that
-  the usual 0.x practice may put a minor change in the patch number; the owner kept the built
-  reading for now and asked for this discussion.
+## Who meets it
 
-The question: does this project's versioning policy, the bump check, or both, take the book's
-reading, admit both readings, or let a project choose one?
+- This project, under `design@knowledge-architect@versioning-policy`.
+- Any project that turns on the changelog, since `design@check@changelog-bump-check` applies the same reading. A project that numbers
+  the other way gets a finding at each minor release. We know of none.
 
-## Why it matters
+## The choices so far
 
-It strains `design@check@changelog-bump-check`: an adopter that numbers its 0.x releases as the
-book admits gets a finding on every minor release once it declares `[changelog]`, which bears on
-`design@knowledge-architect@adopter-upgrades`. The check is opt-in, so no adopter meets it until it
-declares the table. It also bears on
-`design@knowledge-architect@versioning-policy`, whose reading the check takes; a change there changes how this project numbers its own
-releases.
+1. Keep the second number, here and in the check.
+2. Take the third number in both.
+3. Let the check accept both, and keep our own policy.
+4. Let a project name its reading in `[changelog]`.
 
-## Possible resolution
-
-A design discussion reading the Cargo book's semver
-chapter and the resolver's reading of a `0.y` requirement, with the shapes so far:
-
-1. keep the second number for a minor change, here and in the check;
-2. the book's reading, a minor change in the third number, here and in the check;
-3. the check admits both `0.y.(z+1)` and `0.(y+1).0` for a minor change, and this project keeps its
-   own policy;
-4. a key of `[changelog]` names the reading a project follows.
-
-The discussion picks one; the outcome rewrites `design@check@changelog-bump-check`, and
-`design@knowledge-architect@versioning-policy` where the project's own numbering
-changes, or records why both stay.
-
-Re-entry point: a design discussion the owner opens on it, or the next change to the bump check's
-rule, whichever comes first.
+Our numbering keeps minor changes away from users who asked for any 0.12 version. The other reaches them without a change to their
+pin.

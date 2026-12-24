@@ -40,4 +40,4 @@ Compare accepting several targets in one lookup with deriving them
 from changed subjects in a revision range. Preserve the target each
 site names even when grouping results by enclosing entry. A test could
 combine two citations in one subject with a comment outside any subject.
-See `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+See `issue@knowledge@which-relations-should-guide-knowledge-selection`.

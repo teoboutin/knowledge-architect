@@ -19,7 +19,7 @@ delivery. Use a component or level-two heading to group related design
 subjects into a broader design area for now. Each subject should answer
 its own question intelligibly, including the local consequences of shared
 premises. Leave the exact mechanics of assembling a wider explanation
-to `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+to `issue@knowledge@which-relations-should-guide-knowledge-selection`.
 
 How much must a reader load to answer
 one question? Which wider accounts can we assemble and what connects the

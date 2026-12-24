@@ -1,72 +1,75 @@
 # Project scope and adoption
 
-## Distinguish the development workflow from independently useful tools `subject:development-scope`
+## Who do we build this for? `subject:development-scope`
 
-Design the workflow for agents and owners maintaining primarily Rust and
-Cargo projects, including mixed-language builds. A compatible extension can serve
-other projects. The absence of a current user alone cannot establish that
-a supported use can safely disappear.
+The owner builds knowledge-architect for their own Rust projects. They want to use "a single, common toolchain as
+much as possible, because this allows me to centralize agentic instructions and mechanical tools, and be more
+efficient in each of my projects". Anyone may use it for theirs.
 
-Let existing projects start with gaps in their documentation. They decide
-how to recover missing knowledge and assess the result. An existing file
-at a required path can make adoption work necessary. Explain how to migrate
-it and preserve the adopter's bytes. A hypothetical collision alone cannot
-veto a useful convention.
+### Design for Rust projects developed by agents
+
+`goal@rust-projects` includes projects with parts in other languages. That focus is a preference. The owner
+sees extending it as "too much effort", for something built for personal projects.
+
+What today's projects happen to need limits nothing. A supported use without a current user is still
+supported, and a new convention need not suit every habit of the projects that exist.
+
+### What if a project has little documentation, or a file in our way?
+
+It can start with gaps. Recovering what an old project knows is its own responsibility, since the owner finds that
+"far too hard to "provide"".
+
+A project may already have a file at a path we require. Explain how to migrate it, and keep what it holds. That some project
+could have one is no argument against a useful convention. This too is the owner's rule.
 
 ### What can the shared methods rely on?
 
-Design the methods for projects using our documentation structure
-and klarch tools. Under `goal@methods-and-project-knowledge` we want
-contributors to use what earlier work established and leave the next
-contributor better informed. A method can therefore direct readers to
-a particular register or use a lookup to find affected decisions.
-A project still building its record may find the register empty.
+They can rely on our documentation structure and on the klarch tools. A method can send readers to a register, or
+use a lookup to find affected decisions. A project still building its record may find the register empty.
 
-Projects can copy and adapt the methods for use without that structure.
-They take responsibility for making the adaptations work. We do not
-support that configuration or ask method authors to provide a parallel
-way to carry out every activity without the model and tools.
+A project may copy the methods and adapt them to work without that structure. The owner does not forbid it, and
+"We certainly can't provide support to such a project". So a method needs no second way for a
+project without the tools.
 
-The gates and mutation libraries have independent consumers. The CLI
-also offers history operations without a knowledge-architect manifest.
-Check each operation's requirements before relying on it.
+### Which tools stand alone?
+
+| Tool | Why the owner wants it usable by itself |
+| --- | --- |
+| Gates | When agents write a project, its tests "get all over the place". In an earlier project "only the agents knew how to launch the test suite with all the correct requirements". |
+| Mutation testing | They know of no other tool that does this, and it needs nothing else of ours. |
+| Git history commands | They have klarch installed on most of their machines, and expect to use it in projects that do not follow the workflow. |
+
+Two others were considered and dropped in December 2026. The owner doubts that the documentation model is usable without agents, since
+"what makes it possible to maintain such a documentation is only agents". And a tool of a project does
+not need our help to print its own instructions, because "a detailed --help would achieve that".
+
+Check what each operation requires before you rely on it. A tool that stands alone can need less than the workflow does.
 
 ### Projects using the development workflow keep their work in Git `assumption:git-development`
 
-Our development workflow relies on Git to identify revisions, compare
-changes, provide independent checkouts and recover earlier material.
-A project without Git would need other means of supplying those capabilities.
+Our workflow uses Git to identify revisions, compare changes, give each session a checkout and find
+earlier material. The checker asks Git which files belong to the project.
 
-File discovery also depends on Git. The checker needs to know which
-files the project tracks even when an ignore rule matches them.
-If we take on a project without Git, revisit that selection alongside
-planning, review, worker isolation and historical investigation.
-An independently useful tool can have narrower requirements.
+The owner stated this condition "so that design would not get argued as wrong because it would not work outside
+these conditions". It bounds what we have to think of. It does not say that other projects are
+unwelcome. The owner would merge a contribution that lifts it, if it did not conflict with the rest.
+
+If that happens, look again at how the checker finds files, and at planning, review, isolation of workers and historical
+investigation. An independently useful tool can have narrower requirements.
 
 ### The ordinary development history is linear `assumption:linear-development-history`
 
-We expect changes to reach the main branch in a linear sequence. This lets
-us design the ordinary integration and review procedures around that sequence.
+We expect changes to reach the main branch one after the other. The procedures for integration and review
+are written for that.
 
-Some operations have stricter requirements on the particular range they
-handle. For example, rewriting a sequence of commits can require each commit
-to have exactly one parent even where an inspection tool can read a merge.
-Each operation needs to establish the conditions it relies on before it
-changes history.
+The owner prefers to work this way, and stated it as a condition for the same reason as Git. We used to require it because
+one uniform way of working saves writing the procedures again in each project. The owner finds
+it the one debatable requirement among those, and suggested an option in the manifest. See
+`issue@knowledge-architect@linear-history-could-be-an-option`.
 
-If merge-based development becomes a use we want to support, reexamine
-how we identify the changes under review, check their history and prepare
-them for integration. A merge elsewhere in the repository need not affect
-those operations.
-
-### Which guarantee does a caller have?
-
-A project can produce linear history by squashing. Here we also want
-reviewers to be able to follow the individual contributions after
-integration. Our ruleset requires a pull request and we use rebase
-merge for the reasons in `design@knowledge-architect@rebase-merge-alone`.
-Even that policy gives a rewrite tool no guarantee about the ancestry
-of an arbitrary range a caller selects.
+An operation still has to check the range it works on. A rewrite can need commits with one parent each, whatever
+the project usually does. A merge elsewhere in the repository need not matter to it. If merge-based development becomes
+a use we support, look again at how we identify the changes under review, check their history and integrate them.
 
 ### Routine agent operations can proceed independently `assumption:routine-agent-access`
 
@@ -83,10 +86,9 @@ whether the operation asks for more access than its purpose warrants.
 ### What remains our responsibility?
 
 A project can permit routine operations and still expect us to prevent
-two workers from using a checkout at once. Conversely, making a worker
+two workers from using a checkout at once, as `design@worktree-pool@slot-lease` does. Conversely, making a worker
 reliable cannot grant it access to a private dependency. Diagnose the
-missing permission separately from a failure to release resources.
-See `design@knowledge-architect@resource-handoff`.
+missing permission separately from a checkout that is still in use.
 
 ## Who brings the work together across a handoff? `subject:work-coordination`
 
@@ -126,20 +128,32 @@ discussion across sessions when a review depends on what the owner
 heard. The harness keeps the transcripts, and `klarch transcript` finds them
 until it deletes them.
 
-## The owner sets supported scope and decides which capabilities to share `subject:shared-product-scope`
+## What do we ship, and what stays in one project? `subject:shared-product-scope`
 
-Look for recurring work that we can do better once across projects.
-Separate reusable mechanisms and methods from local decisions, data and
-conventions. Keep project particulars with the adopter. The owner decides
-whether and when to take a capability into this product. A task in a
-method or a use in this repository is a reason to investigate its wider
-value. It does not by itself commit us to shipping it.
+While working in one project the owner sets up a tool or a procedure that could serve the others. They want such
+things generalised here, "so that they can start applying in my other projects when it makes sense".
 
-Only open support for another harness when the owner initiates that work.
-See `design@knowledge-architect@supported-clients` for current support.
-Changes to the intended audience and conditions of support need the owner's
-direction. A new means of meeting an existing requirement can be decided on
-technical grounds.
+### What is worth sharing
+
+We ship a tool when it applies to developing software and keeping its knowledge in general, or to working with our
+own tools. The owner gave that test in December 2026. They also recommend looking for tools that projects would otherwise each build from
+scratch.
+
+Separate the mechanism or the method from the decisions and data of one project, which stay there. How a project numbers its versions
+and publishes them is an example the owner gave.
+
+### The owner decides what is taken in
+
+A use in this repository, or a step in a method, is a reason to look at the wider value. It does not commit us to
+shipping anything. Changes to the intended audience and to the conditions of support need the owner too. So does
+another harness, under `design@knowledge-architect@supported-clients`. A new way to meet an existing requirement
+can be decided on technical grounds.
+
+### The way of working is shared too
+
+The owner wants "how the work is done" to be "uniform and default behavior of target projects". Otherwise each project defines again how to use
+Git, run the gates, merge, and share a checkout between sessions. That wish is `goal@common-development-workflow`, and
+`issue@methodology@the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow` holds what is missing.
 
 ### Design for adopting projects and account separately for developing klarch itself `principle:start-from-adopter-needs`
 
@@ -158,17 +172,17 @@ migrating unfinished operations.
 
 ## Who pays for work our product repeats? `subject:recurring-work`
 
-A single command can launch several paid workers. Giving each one
-a narrow assignment can still make every worker reconstruct the
-same project context. Conversely, asking an owner to prepare that
-context by hand can make the operation look cheap while adding work
-to every use. The interface alone reveals little about the cost.
+A session can launch several agents with one narrow assignment each, and
+every one still reconstructs the same project context. Conversely, asking an
+owner to prepare that context by hand can make the operation look cheap while
+adding work to every use. What the owner wants kept low is less the cost of one session
+than "the work that every session will need to repeat at the start".
 
 ### Account for the recurring cost of our tools and workflow `principle:lifetime-cost-of-work`
 
-Follow a task across sessions, workers and owners. Look for paid
-launches, investigations each session repeats and work
-someone has to do to prepare or interpret a result. When a change
+Follow a task across sessions, workers and owners. Look for
+investigations each session repeats, text that every session carries
+and work someone has to do to prepare or interpret a result. When a change
 saves one participant effort, check where that work went.
 
 Try a maintained operation for predictable steps. For a follow-up
@@ -343,20 +357,43 @@ the result before integration also stands independently of who made
 the decision. Merging first would take away the opportunity to
 intervene that the owner explicitly requested.
 
-## State what an adopter must supply where the dependency arises `subject:ask-by-reliance`
+## What do we ask of a project, and where do we say so? `subject:ask-by-reliance`
 
-Distinguish two sources of requirements. The owner chooses the supported
-scope. An individual tool or method can also rely on a condition without
-which it fails or gives an unreliable answer. Identify which use depends
-on it, whether another supported route works without it, and why we rely
-on it. Explain it where the adopter makes that choice. This avoids
-silently imposing a particular tool's prerequisites on every project.
+A project that adopts our tools has to arrange a few things, such as an ignore rule for `target/`. Without the rule a command
+refuses or gives a wrong answer. The skill that listed these things went away in December 2026, and for a while no page did.
 
-## Check a prerequisite mechanically when doing so can settle it cheaply `subject:ask-checked-where-cheaper`
+### Something is asked when a tool or a method relies on it
 
-Prefer a mechanical check where the property matters, checking costs less
-than repeated reading and the result actually establishes the property.
-Otherwise explain what remains for a contributor to examine. A command
-with an expected name may do something else. Its presence alone cannot
-establish which tests the project runs. Some checks belong at the point
-of use because their answer can change after setup.
+A tool we merely offer asks nothing, and a project can drop it. Before December 2026 every tool that judges quality counted as an
+ask once we shipped it. An agent argued that this only labelled tools whose absence changed nothing, and the owner agreed to the present rule.
+
+Explain an ask where the project meets it. A refusal that names the rule to add helps more than a page. Also add it to the
+table in `path@methodology@src/handbook/bundle/setup.md`, which is the one list an adopter sees. For instance `worktree`, the gate `clean` and the history
+commands all need `target/` ignored. The first two name the rule when they refuse, and the reason is in
+`design@worktree-pool@build-output-is-ignored`.
+
+### The conditions under which a tool works are asks too
+
+A history rewrite can expect that nobody else is writing the refs it rewrites. The owner distinguishes such a condition from what we
+assume about owners. Agents use the tools, "Hence the agents doing the work can follow it. They can't have any impact on
+how the owner chooses to act though."
+
+There is no list of conditions that holds for every tool. Whether a tool has to cope with something that changes while it runs is, for
+the owner, "something to decide per component and feature we (or a target project) ship". An agent once drafted a common one, that no other process changes refs, the index or files. The worktree pool, which exists for several agents
+in one clone, would have been outside its own conditions.
+
+When a reviewer finds a failure outside the stated conditions, ask whether ordinary use reaches it. The conditions may have excluded
+something we meant to support. If the intended use is unclear, ask the owner.
+
+### Check it by a program where that is cheaper and cannot be fooled
+
+An ask belongs in `check` "if it is easier to check mechanically than by an agent reviewing the project". That is the
+owner's rule, and so is the example. Whether a project offers `cargo x mutate` cannot be checked that way, because "There are too many possible
+shapes" and any check could be escaped. An agent sees it by reading in five seconds.
+
+The rules that `check` enforces are one ask together. The owner did not want them listed one by one.
+
+### When does someone read the others?
+
+At adoption, and when a new version adds one, which its changelog says under Migration. `init` arranges most of them for a new project. Nobody looks again in
+between. An agent proposed it so, and we know of no ask that lapsed. The point of use is a good place for one that can.

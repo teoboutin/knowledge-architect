@@ -10,17 +10,17 @@ Declared applications show direct reliance. Authors may leave reliance implicit.
 
 ### Projects using the development workflow keep their work in Git `assumption@git-development`
 
-From Distinguish the development workflow from independently useful tools `design@knowledge-architect@development-scope`
+From Who do we build this for? `design@knowledge-architect@development-scope`
 
-Our development workflow relies on Git to identify revisions, compare
-changes, provide independent checkouts and recover earlier material.
-A project without Git would need other means of supplying those capabilities.
+Our workflow uses Git to identify revisions, compare changes, give each session a checkout and find
+earlier material. The checker asks Git which files belong to the project.
 
-File discovery also depends on Git. The checker needs to know which
-files the project tracks even when an ignore rule matches them.
-If we take on a project without Git, revisit that selection alongside
-planning, review, worker isolation and historical investigation.
-An independently useful tool can have narrower requirements.
+The owner stated this condition "so that design would not get argued as wrong because it would not work outside
+these conditions". It bounds what we have to think of. It does not say that other projects are
+unwelcome. The owner would merge a contribution that lifts it, if it did not conflict with the rest.
+
+If that happens, look again at how the checker finds files, and at planning, review, isolation of workers and historical
+investigation. An independently useful tool can have narrower requirements.
 
 **Declared applications**
 
@@ -28,25 +28,23 @@ An independently useful tool can have narrower requirements.
 
 ### The ordinary development history is linear `assumption@linear-development-history`
 
-From Distinguish the development workflow from independently useful tools `design@knowledge-architect@development-scope`
+From Who do we build this for? `design@knowledge-architect@development-scope`
 
-We expect changes to reach the main branch in a linear sequence. This lets
-us design the ordinary integration and review procedures around that sequence.
+We expect changes to reach the main branch one after the other. The procedures for integration and review
+are written for that.
 
-Some operations have stricter requirements on the particular range they
-handle. For example, rewriting a sequence of commits can require each commit
-to have exactly one parent even where an inspection tool can read a merge.
-Each operation needs to establish the conditions it relies on before it
-changes history.
+The owner prefers to work this way, and stated it as a condition for the same reason as Git. We used to require it because
+one uniform way of working saves writing the procedures again in each project. The owner finds
+it the one debatable requirement among those, and suggested an option in the manifest. See
+`issue@knowledge-architect@linear-history-could-be-an-option`.
 
-If merge-based development becomes a use we want to support, reexamine
-how we identify the changes under review, check their history and prepare
-them for integration. A merge elsewhere in the repository need not affect
-those operations.
+An operation still has to check the range it works on. A rewrite can need commits with one parent each, whatever
+the project usually does. A merge elsewhere in the repository need not matter to it. If merge-based development becomes
+a use we support, look again at how we identify the changes under review, check their history and integrate them.
 
 ### Routine agent operations can proceed independently `assumption@routine-agent-access`
 
-From Distinguish the development workflow from independently useful tools `design@knowledge-architect@development-scope`
+From Who do we build this for? `design@knowledge-architect@development-scope`
 
 We expect adopters to provide working conditions in which agents can
 investigate, edit and verify software without waiting for a person to

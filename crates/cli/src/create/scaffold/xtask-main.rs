@@ -46,7 +46,11 @@ fn main() -> ExitCode {
                 package: "xtask",
                 prefix: &["klarch"],
             };
-            knowledge_architect_gates::run(&root, &rust_project(checker, "main"), &args)
+            // The branch that changes are compared with is `[project] base`. A manifest that cannot
+            // be read gives `main`, so that the gates still run and `check` reports it.
+            let manifest = cli::locate().ok();
+            let base = manifest.as_ref().and_then(|m| m.base()).unwrap_or("main");
+            knowledge_architect_gates::run(&root, &rust_project(checker, base), &args)
         }
         Command::Klarch { command } => {
             let own = Path::new(env!("CARGO_MANIFEST_DIR"));

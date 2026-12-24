@@ -5,12 +5,10 @@ concurrent sessions share a principal checkout and its linked worktrees.
 Two independent clones could each accept a change without seeing the
 other's contribution.
 
-From the feature worktree, check whether the branch includes current main.
-
-```sh
-git merge-base --is-ancestor main HEAD
-```
-
+Main is the branch that `base` names under `[project]` in
+knowledge-architect.toml. From the feature worktree, check whether your
+branch includes its current state with
+`git merge-base --is-ancestor {{base}} HEAD`.
 Exit 1 means you need to rebase your feature branch onto local main.
 Investigate other errors. Resolve conflicts and inspect the combined
 result before asking anyone to review it.

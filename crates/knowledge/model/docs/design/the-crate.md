@@ -332,7 +332,7 @@ even report a false pass. The command line does it for every command.
 Another entry point has to take care of it. A verdict on the model is
 likewise valid only for the contribution it was built with. The risk is
 examined in
-`issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`.
+`issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 
 - `relies-on` `design@check@an-extension-plugs-in-through-phased-hooks`
 

@@ -45,8 +45,6 @@ We run the `git` program. Nobody weighed that against a library such as libgit2 
 gitoxide. It gives people the same behaviour as the Git they use by hand. If starting
 a process per question becomes too slow somewhere, the comparison is still to be made.
 
-- `relies-on` `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
-
 ## Which repository does Git answer about? `subject:repository-variables-dropped`
 
 A check must judge the project it was run in. `GIT_DIR` and a few other

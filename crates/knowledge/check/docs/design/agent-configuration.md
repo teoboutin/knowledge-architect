@@ -152,9 +152,9 @@ has often seen agents commit every file without a second look. A reminder
 when the file is created comes too late for them. Ask for the ignore rules
 in advance, even while the files do not exist. Git can answer cheaply, which
 is the case for a check under
-`design@knowledge-architect@ask-checked-where-cheaper`.
+`design@knowledge-architect@ask-by-reliance`.
 
-- `relies-on` `design@knowledge-architect@ask-checked-where-cheaper`
+- `relies-on` `design@knowledge-architect@ask-by-reliance`
 
 ### The pool causes trouble before anyone commits it
 

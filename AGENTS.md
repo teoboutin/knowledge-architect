@@ -284,7 +284,7 @@ Keep the principal checkout available for other sessions. Each task
 needs its own working files, index and branch.
 
 Use the feature worktree assigned to this task. If you need a new one,
-run `cargo klarch worktree feature <branch> --at main` from the principal
+run `cargo klarch worktree feature <branch> --at origin/main` from the principal
 checkout. This requires an initial commit. For a new repository, follow
 [setup](.knowledge-architect/handbook/references/setup.md) first.
 

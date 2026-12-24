@@ -49,10 +49,6 @@ Versions with no category and no class: 0.1.0.
   may otherwise do a review or an investigation themselves.
 - Workflow, minor: The contribute method asks sessions to clear what their work
   left behind once the result is confirmed, such as the backup of a history rewrite.
-- Workflow, minor: The setup reference has a route for a project without
-  Rust. The one for an existing Cargo workspace now covers the checkout
-  variable of .cargo/config.toml and the place of xtask on the project map.
-
 - Workflow, minor: The design method explains why "nobody uses it" is an argument for
   removing a feature and not enough to conclude. During your migration, ask what a feature
   was for and whether anyone was told about it before you drop it.
@@ -61,6 +57,12 @@ Versions with no category and no class: 0.1.0.
   again. The recording method shows where each kind of answer belongs, and the design
   method asks agents to look for an earlier answer first. If you know facts about your users
   that only live in conversations, a migration is a good moment to record them.
+- Workflow, minor: AGENTS.md and Contribute print the branch that `base` names
+  under `[project]`, or `main` without that key. Before, they said `main` in every project.
+- Workflow, minor: An agent may remove free worktree slots once it has looked at
+  `worktree list`, and asks before deleting a scratch directory that another session made.
+- Workflow, minor: The setup reference lists in one table what a project has to
+  arrange. Go through it when you upgrade.
 - Workflow, major: Published roles no longer repeat AGENTS.md. Someone who
   hands a role to a worker without AGENTS.md should have it read that file
   in its checkout. The methods find and save discussions with `transcript`.

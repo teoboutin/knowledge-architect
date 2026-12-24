@@ -280,8 +280,9 @@ a neighbouring test file had to be rewritten to name the new location
 and expression, while the assertions stayed as they were. Some quoted
 expressions also matched their own comment, so the mutation tool found
 two places to edit and refused. No command reports a quotation that has
-left the source, and a reviewer has found stale ones. See
-`issue@knowledge-architect@no-command-finds-a-recorded-mutation-whose-code-left-the-source`.
+left the source. On 10 November 2026 a reviewer wrote a script of twenty
+lines that did, and found two. One recipe claimed a result the code no
+longer gave. We build no command for it, since we no longer ask for recipes.
 
 ### Who needs to repeat the experiment?
 

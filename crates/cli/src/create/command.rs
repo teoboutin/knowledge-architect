@@ -1284,7 +1284,7 @@ fn ignored_file(rel: &Path) -> String {
 
 /// The manifest `init` writes: the minimal one, named, pinned, and listing the
 /// Components it creates, each a project-relative path with `/` separators and its description,
-/// one inline table a line.
+/// one inline table a line. The base is the branch a repository made by `init` starts on.
 fn manifest_text(name: &str, command: Option<&str>, components: &[(String, String)]) -> String {
     let command = command
         .map(|c| format!("command = {}\n", toml_string(c)))
@@ -1308,6 +1308,7 @@ fn manifest_text(name: &str, command: Option<&str>, components: &[(String, Strin
          checker-version = {}\n\
          handbook = \"v1\"\n\
          {command}\
+         base = \"main\"\n\
          components = [{components}]\n\
          \n\
          [walk]\n\

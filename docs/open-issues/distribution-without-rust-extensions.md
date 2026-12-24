@@ -43,11 +43,11 @@ Keeping the current arrangement is a possible outcome.
 
 - Examine Thaum's actual citation rules. Try declaring which destinations
   require a verbatim quotation and how to verify it. Coordinate with
-  `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+  `issue@knowledge@which-relations-should-guide-knowledge-selection`.
 - Distinguish extending the checker from using the documentation model
   in a project's own Rust tools. The latter can remain useful independently.
-- Compare version selection with the existing risk of drifting pins in
+- Today the pins of our three crates can drift apart unseen, per
   `issue@knowledge-architect@nothing-compares-the-pins-of-the-checker-and-its-two-libraries`.
-  Check which build concerns from
-  `issue@knowledge-architect@a-cargo-run-rebuilds-or-replaces-a-binary-by-the-system`
-  still apply to supported uses.
+- The first `cargo klarch check` of a new project took 68 seconds in December 2026, nearly all of it to build the tools.
+- Running through Cargo has effects of its own on macOS and Windows, per
+  `grounding@knowledge-architect@cargo-run-elsewhere-than-linux`.

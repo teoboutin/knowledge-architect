@@ -17,15 +17,17 @@ Decide which historical guarantees justify their cost and whether projects shoul
 
 ## Why it matters
 
-The owner traced the practice to Thaum, where checking verbatim quotations against the rules
-could establish that a historical claim quoted its source accurately. A reference resolving in
-a past tree establishes that a reader could find its target. It leaves the claim about that
-target open. A passing range check alone tells little about the correctness of a refactor.
+The owner doubts the check, and more so here than elsewhere.
 
-Keeping intermediate documents navigable can help a reader follow a branch. Rewriting history
-solely to satisfy a later checker can also obscure that work. Weigh both effects against
-`goal@branch-work-shaped-for-review`. The cost of preserving an old representation matters
-especially when replacing installed instructions and the references they define.
+- On 17 December 2026: "Passing the history checker is never very valuable, it is not a very good ground of "correctness"." It came from
+  Thaum, "where it was much more useful, as there it was also checking that verbatim citations were correct".
+- On 21 December: "this is a check that makes little sense to enforce overall, especially onto ourselves, where it is often more
+  problematic than truly useful". They named a defect, that "it does not show the same behavior once on main than on the brannch". In another project
+  it makes more sense to them, because there it passes for every commit between two versions of our tools.
+
+A citation that resolves in a past tree shows that a reader could find its target, and nothing about the claim. Intermediate documents that can be
+followed do help someone who reads a branch. Rewriting history only to satisfy a later checker can also hide that work. Weigh both against
+`goal@branch-work-shaped-for-review`.
 
 ## Possible resolution
 

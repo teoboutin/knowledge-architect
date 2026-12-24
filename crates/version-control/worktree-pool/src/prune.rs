@@ -16,8 +16,7 @@ use std::process::ExitCode;
 #[derive(Clone, Debug)]
 pub struct PruneArgs {
     /// The days a free slot or a take directory has gone unused before it is removed; no default,
-    /// since a take directory can hold a report's only copy, so the owner, or a session on the
-    /// owner's word, states the age.
+    /// since a take directory can hold a report's only copy and nobody would have chosen its age.
     pub unused_for_days: u64,
 }
 

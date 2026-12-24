@@ -73,13 +73,13 @@ as that of `path@xtask@tests/gates_bin.rs`, which copies its program elsewhere, 
 one copy, in a crate that the six depend on for their tests. It has no place to be: no crate depends on
 `testing`, per `design@knowledge-architect@testing-crate`; making a link is no operation
 on a repository, so it is none of `git`'s, per
-`design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`; and a crate of its own takes no decision, and
+`design@git@one-tested-way-to-use-git`; and a crate of its own takes no decision, and
 owes a Component's documents, for two short functions, against
 components guidance. The cost is a copy in six packages,
 which a change of one leaves behind in the others.
 
 - `relies-on` `design@knowledge-architect@testing-crate`
-- `relies-on` `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
+- `relies-on` `design@git@one-tested-way-to-use-git`
 
 ## Every text file of this repository is checked out with LF, and one added with CRLF is committed with LF `subject:line-endings-of-this-repository`
 
@@ -234,7 +234,7 @@ gathers little once a guard removes the files, which the prefix gathers without 
 ### Limits of the evidence
 
 Removal can fail silently. See
-`issue@knowledge-architect@a-directory-a-test-holds-may-stay-on-windows`.
+`issue@testing@a-directory-a-test-holds-may-stay-on-windows`.
 
 In a trial with a `TMPDIR` that names a new directory, `cargo test --workspace` leaves that
 directory empty, and a run of the tests of `testing` in which some are made to fail leaves it empty

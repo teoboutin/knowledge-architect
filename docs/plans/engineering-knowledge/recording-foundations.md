@@ -452,7 +452,7 @@ to the owner.
 Implement and the correctness role distinguish rare supported inputs,
 unsupported conditions and guarantees that hold across both. See
 `design@methodology@adverse-conditions`. Preserve the product choice
-in `design@knowledge-architect@no-root-operating-condition`. A single
+in a root subject, now part of `design@knowledge-architect@ask-by-reliance`. A single
 assumption about concurrent edits could exclude situations a tool
 specifically exists to handle. The three former uses of the general
 principle in the root design now stand on the actual tool conditions.
@@ -508,8 +508,8 @@ investigation results. No query behaviour changed.
   the attempt can still hold the only copy of a report.
 - Retire the former principle *permissions-and-authority* at the switch. The shared
   introduction and Design already distinguish execution permission
-  from authority. The new draft in
-  `design@knowledge-architect@resource-handoff` concerns the lifetime
+  from authority. The new draft on handing a resource over, since retired
+  in favour of `design@methodology@worker-lifetime-delivery`, concerns the lifetime
   of resources our tools control, including after an interruption.
   Adopters choose isolation policy.
 - Keep `principle@test-scratch-lifetime` in

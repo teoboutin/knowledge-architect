@@ -15,7 +15,7 @@ include = ["/src/**", "/Cargo.toml", "/README.md", "/CRATES-IO.md", "/LICENSE-MI
 # The slot state, the take record and the output of `--json` are JSON.
 serde_json = "1"
 # Every question to git and every worktree operation, per
-# `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`; pinned exactly, as every crate of the
+# `design@git@one-tested-way-to-use-git`; pinned exactly, as every crate of the
 # workspace carries one version, per `design@knowledge-architect@version-lockstep`.
 knowledge-architect-git = { path = "../git", version = "=0.12.0" }
 

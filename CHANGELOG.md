@@ -96,8 +96,7 @@
 - major: Remove `--rust` from `klarch init` commands. Rust is
   now the default. Add `--docs-only` to keep creating just the handbook
   and records, including inside existing Cargo projects. New repositories
-  start on `main` without a commit. Newly generated gates use local
-  `main` as their base. Existing maintenance crates stay unchanged.
+  start on `main` without a commit. Existing maintenance crates stay unchanged.
 - major: `klarch init` no longer takes `--command`. If a script
   passes it, drop the option. After `init`, set `command = "<your command>"`
   under `[project]` in knowledge-architect.toml and run `generate`, which
@@ -438,6 +437,14 @@
   CLAUDE.md in the project or above it keeps Claude Code from reading
   AGENTS.md. It writes the manifest last, so a run that breaks off
   leaves nothing that passes for a project.
+- minor: `init` writes `base = "main"` under `[project]`, and the
+  gates it sets up compare the branch with that key. Before, they
+  compared with `main` whatever the manifest said. In an existing xtask/src/main.rs,
+  replace the second argument of `rust_project`. With
+  `let manifest = cli::locate().ok();` it is
+  `manifest.as_ref().and_then(|m| m.base()).unwrap_or("main")`.
+  A manifest that cannot be read then gives `main`, so the gates still run
+  and `check` reports it.
 - minor: use `klarch mutate run` and `klarch mutate restore`
   without a documentation manifest. Paths and commands start at the root of the project, as with
   `cargo x mutate`, and at the top of the Git worktree where there is no project.
@@ -553,9 +560,6 @@
   may otherwise do a review or an investigation themselves.
 - minor: The contribute method asks sessions to clear what their work
   left behind once the result is confirmed, such as the backup of a history rewrite.
-- minor: The setup reference has a route for a project without
-  Rust. The one for an existing Cargo workspace now covers the checkout
-  variable of .cargo/config.toml and the place of xtask on the project map.
 - minor: The design method explains why "nobody uses it" is an argument for
   removing a feature and not enough to conclude. During your migration, ask what a feature
   was for and whether anyone was told about it before you drop it.
@@ -564,6 +568,12 @@
   again. The recording method shows where each kind of answer belongs, and the design
   method asks agents to look for an earlier answer first. If you know facts about your users
   that only live in conversations, a migration is a good moment to record them.
+- minor: AGENTS.md and Contribute print the branch that `base` names
+  under `[project]`, or `main` without that key. Before, they said `main` in every project.
+- minor: An agent may remove free worktree slots once it has looked at
+  `worktree list`, and asks before deleting a scratch directory that another session made.
+- minor: The setup reference lists in one table what a project has to
+  arrange. Go through it when you upgrade.
 - major: Published roles no longer repeat AGENTS.md. Someone who
   hands a role to a worker without AGENTS.md should have it read that file
   in its checkout. The methods find and save discussions with `transcript`.

@@ -42,6 +42,14 @@ the behaviour change it enables? Keep useful divisions. Where project
 rules permit a rewrite, consider regrouping changes that only make
 sense together.
 
+%% These commands were written because `git rebase -i` needs an editor. See `design@history@changing-past-commits`.
+`git rebase -i` is hard to use without an editor. `{{command}} history`
+does the usual steps in one call each. `reword` replaces messages,
+`squash-scattered` gathers commits or folds fixups, and `move-commits`
+changes their order. Each prints its plan first and changes something
+only with `--apply`. Before you push, `list-large-paths` shows large files the
+branch would leave in the history. Plain Git works too.
+
 Preserve historical work documents through integration. A plan and
 its reports can disappear if you combine the commits that introduced
 and retired them. Comparing the final trees would miss that loss.
@@ -72,8 +80,14 @@ own work created.
 - **Slots and temporary branches.** Copy a report worth keeping from its scratch
   directory to a place beside the work it supports. Release the slots once nothing
   runs in them.
-- **Scratch directories.** Leave them. `cargo klarch worktree prune` clears those of
-  every session, and the owner decides when to run it.
+- **Scratch directories.** Delete your own once you have copied what is worth
+  keeping. Ask the owner before deleting one that another session made. It can hold
+  the only copy of a report.
+- **Slots that nobody uses.** Each keeps a build on disk. You may remove free
+  ones when space runs short. `{{command}} worktree prune --unused-for <days>`
+  does it at once, and also deletes every scratch directory unused that long.
+  Look at the ages in `{{command}} worktree list` first. If a scratch directory
+  of another session would go too, ask the owner.
 - **Notes and files made for one trial.** Keep what someone would need to repeat
   a finding, with the finding.
 

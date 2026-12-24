@@ -112,9 +112,10 @@ default tools, create a separate example outside your workspace with
    Inspect generated changes and commit them with the workspace
    lockfile. Then run `cargo x gates`.
 
-Check which branch actually receives contributions. Adapt the gates
-base if it differs from main. A CI checkout must have the selected
-base available when running the gates.
+Check which branch actually receives contributions. If it is not main,
+change `base` under `[project]` in knowledge-architect.toml and run
+`cargo klarch generate`. A CI checkout must have that base available
+when running the gates.
 
 ### Decide where contributions meet
 
@@ -155,6 +156,29 @@ checker, give `Checker` the binary's package and the arguments that come
 before a checker command, such as `klarch`. A project can
 configure the gates library independently. Keep checkout-sensitive builds
 separate or arrange for Cargo to rebuild when the checkout changes.
+
+%% The one list an adopter sees. See `design@knowledge-architect@ask-by-reliance`.
+## What does a project have to arrange?
+
+`klarch init` arranges most of this for a new project. Go through it when you
+adopt in an existing one, and again when a changelog names a new requirement.
+
+| Arrange | What needs it | Without it |
+| --- | --- | --- |
+| Git 2.43 or newer | Every command | An older Git can fail with a message of its own |
+| A first commit | `worktree`, `commits`, `history` and the gates | They refuse or fail |
+| knowledge-architect.toml, with `checker-version` equal to the version you run | Every command except `init`, `history` and `mutate` | They refuse and say how to move the pin |
+| `base` under `[project]`, the branch your work merges into, such as `main` or `origin/main` | `history`, the gates, and the commands printed in AGENTS.md and Contribute | They compare with `main`, and `history` asks for `--base` |
+| The same name for that remote in every clone | The same | The base is not found in the clone that differs |
+| Git ignores `target/`, also in a project without Cargo | `worktree`, the gate `clean`, rewriting history | They refuse. Add `/target` to .gitignore. |
+| Git ignores the worktrees/ directory under .knowledge-architect/ | `worktree`, `check` | They refuse or report it. If the project is in a subdirectory of its repository, add the rule at the top too, since the worktrees go there. |
+| One version for `knowledge-architect`, `knowledge-architect-gates` and `knowledge-architect-mutate` in xtask/Cargo.toml | The gates and mutation testing | Nothing tells you. An older gates library can lack a gate and still pass. |
+| Commits with one parent on your branch | Rewriting history | It refuses |
+| Linux, for the development workflow | The advice in the methods | The tools build and the gates run on Windows and macOS too. Some advice, such as how to find a process left behind, works on Linux alone. |
+| A harness that delivers AGENTS.md and lets agents write to their scratch directory | Every method | See [Can agents work in this environment?](#can-agents-work-in-this-environment) |
+
+Some projects check out in CI with little history. The gates then need the
+base as well, and enough history to find where the branch left it.
 
 ## Can the harness see a failed check?
 

@@ -383,7 +383,7 @@ the phrase “design home” used in the records. The owner found it odd to read
 and preferred `register`. The remaining cost is that someone reading the text
 without the tools sees which register is meant and not which file to open.
 Rendering the records as a site could turn these citations into links, as
-`issue@knowledge-architect@the-documents-do-not-render-as-a-site` discusses.
+`issue@knowledge@the-documents-do-not-render-as-a-site` discusses.
 
 - `relies-on` `design@check@heading-register-two-shapes`
 - `relies-on` `design@model@trailing-slash-claims-directory`

@@ -443,7 +443,7 @@ instruction to repair incoming references.
 
 ### Give temporary discrepancies an end
 
-Read `issue@knowledge-architect@when-should-a-refactor-share-one-branch`,
+Read `issue@methodology@when-should-a-refactor-share-one-branch`,
 especially the consumer exercises and final coverage. On a long branch
 a new reader may accept both forms while the writer still emits the old
 one. Explain what remains intentionally inconsistent, what would make

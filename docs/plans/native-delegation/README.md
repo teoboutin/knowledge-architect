@@ -98,7 +98,7 @@ Codex `followup_task`. Teach this in the review method in place of
 - Recovery after an interruption and the clone-wide limit on workers. The
   harness that launches the agents is responsible for them.
 - Leases tied to a worker's processes. Our pool still hands out checkouts,
-  so `principle@managed-resource-lifetime` still applies. The incidents in
+  so accounting for who still uses one still matters. The incidents in
   `design@methodology@worker-lifetime-delivery` happened with native agents,
   which now become the usual route. The review method has to say who
   releases a slot and what to check first.

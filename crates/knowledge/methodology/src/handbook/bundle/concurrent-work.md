@@ -1,5 +1,5 @@
 Use the feature worktree assigned to this task. If you need a new one,
-run `{{command}} worktree feature <branch> --at main` from the principal
+run `{{command}} worktree feature <branch> --at {{base}}` from the principal
 checkout. This requires an initial commit. For a new repository, follow
 [setup](handbook:references/setup.md) first.
 
