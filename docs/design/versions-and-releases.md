@@ -31,8 +31,8 @@ is weaker than a preference for it. We found no other way that is clearly better
 
 At each release `path@agent-config@release.md` lists the crates in which nothing changed. There was
 one at 0.11.0, and at 0.12.0 two that were new. If the same crates keep appearing there, or people begin to use one
-alone, look at this again. Nothing compares the pins of the three crates in a project today. See
-`issue@knowledge-architect@nothing-compares-the-pins-of-the-checker-and-its-two-libraries`.
+alone, look at this again. A project still writes the number once for each crate, and `check` reports one that was
+forgotten, per `design@check@library-versions-compared`.
 
 - `relies-on` `design@check@installed-binary-version-check`
 

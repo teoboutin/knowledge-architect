@@ -46,8 +46,8 @@ Keeping the current arrangement is a possible outcome.
   `issue@knowledge@which-relations-should-guide-knowledge-selection`.
 - Distinguish extending the checker from using the documentation model
   in a project's own Rust tools. The latter can remain useful independently.
-- Today the pins of our three crates can drift apart unseen, per
-  `issue@knowledge-architect@nothing-compares-the-pins-of-the-checker-and-its-two-libraries`.
+- Today a project pins three crates of ours and has to move them together. `check` reports one left behind, per
+  `design@check@library-versions-compared`.
 - The first `cargo klarch check` of a new project took 68 seconds in December 2026, nearly all of it to build the tools.
 - Running through Cargo has effects of its own on macOS and Windows, per
   `grounding@knowledge-architect@cargo-run-elsewhere-than-linux`.

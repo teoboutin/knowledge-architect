@@ -148,7 +148,10 @@ fn a_project_written_by_init_rust_builds_and_checks() {
     let check = cargo(&root, &["klarch", "check"]);
     let out = String::from_utf8_lossy(&check.stdout);
     assert!(
-        check.status.success() && out.contains("PASSED: no findings"),
+        check.status.success()
+            && out.contains("PASSED: no findings")
+            // It compared the versions of the tools in the lock file, and they agree.
+            && out.contains(", versions\n"),
         "{out}{}",
         String::from_utf8_lossy(&check.stderr)
     );

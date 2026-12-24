@@ -164,11 +164,12 @@ fn an_extension_written_against_the_public_api_runs_over_a_mock_project() {
     );
     assert_eq!(report.findings[0].line(), Some(line));
     assert!(report.failed(), "a finding fails the run");
-    // `changelog` runs where the manifest declares `[changelog]` alone, which dirhome does not.
+    // `changelog` runs where the manifest declares `[changelog]` alone, which dirhome does not, and
+    // `versions` where a lock file holds our crates.
     let mut checks: Vec<&str> = CHECKS
         .iter()
         .copied()
-        .filter(|c| *c != "changelog")
+        .filter(|c| !["changelog", "versions"].contains(c))
         .collect();
     checks.push("first-heading");
     assert_eq!(

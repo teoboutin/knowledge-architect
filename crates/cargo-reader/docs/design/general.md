@@ -1,6 +1,6 @@
 # Reading Cargo
 
-The checker has to know which components are published crates, and `klarch changelog` has to find
+The checker has to know which components are published crates and which version of our tools a project builds, and `klarch changelog` has to find
 the changelogs of a project's dependencies. Both get their facts about Cargo here. Why this is a crate
 of its own is in `design@knowledge-architect@when-to-make-a-crate`.
 

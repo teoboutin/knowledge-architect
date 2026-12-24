@@ -10,6 +10,7 @@ use super::generated::finding::GeneratedFinding;
 use super::lists::finding::ListsFinding;
 use super::references::finding::ReferencesFinding;
 use super::registers::finding::RegistersFinding;
+use super::versions::VersionsFinding;
 use crate::commands::history::finding::CommitsFinding;
 use crate::model::{Custom, Fix, Found, ModelFinding, RenderContext, Source};
 
@@ -40,6 +41,8 @@ pub enum Finding {
     References(Found<ReferencesFinding>),
     /// A finding of the family `changelog`.
     Changelog(Found<ChangelogFinding>),
+    /// A finding of the family `versions`.
+    Versions(Found<VersionsFinding>),
     /// A finding `commits` raises itself.
     Commits(Found<CommitsFinding>),
     /// A finding whose text its producer wrote: an extension's.
@@ -58,6 +61,7 @@ macro_rules! by_variant {
             Finding::Lists($found) => $body,
             Finding::References($found) => $body,
             Finding::Changelog($found) => $body,
+            Finding::Versions($found) => $body,
             Finding::Commits($found) => $body,
             Finding::Custom($custom) => $on_custom,
         }
@@ -135,6 +139,7 @@ impl Finding {
             Finding::Lists(_) => "lists",
             Finding::References(_) => "references",
             Finding::Changelog(_) => "changelog",
+            Finding::Versions(_) => "versions",
             Finding::Commits(_) => "commits",
             Finding::Custom(custom) => custom.check,
         }
@@ -164,6 +169,7 @@ from_found!(
     ListsFinding => Lists,
     ReferencesFinding => References,
     ChangelogFinding => Changelog,
+    VersionsFinding => Versions,
     CommitsFinding => Commits
 );
 

@@ -67,6 +67,7 @@ pub use check::generated::finding::{GeneratedFinding, GeneratedRepair};
 pub use check::lists::finding::{Label, ListsFinding};
 pub use check::references::finding::{IdForm, LinkRepair, ReferencesFinding};
 pub use check::registers::finding::{Members, RegistersFinding};
+pub use check::versions::VersionsFinding;
 pub use commands::history::finding::{CommitsFinding, GitRead, Link, Unloadable};
 pub use model::{
     CommitId, Custom, Document, FindError, Fix, Found, Judged, Manifest, Model, ModelFinding,

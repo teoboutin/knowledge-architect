@@ -2,7 +2,8 @@
 
 A library that reads what the tools of knowledge-architect need of Cargo: the checker of a
 project's documents reads through it a crate's package name, the fields of each Component's
-`Cargo.toml` that tell whether Cargo would publish it, and whether a package holds a file. A
+`Cargo.toml` that tell whether Cargo would publish it, whether a package holds a file, and the
+versions in a lock file. A
 project that uses knowledge-architect names the package `knowledge-architect` alone, which depends
 on this one, and never names this crate. It is internal, not intended for use outside knowledge-architect, per
 `design@knowledge-architect@this-repository-s-consumer-interface`; its API is at
@@ -16,6 +17,7 @@ on this one, and never names this crate. It is internal, not intended for use ou
   no `[package]`; a field set to a table whose `workspace` is `true` takes the value of the
   workspace's `[workspace.package]` when the caller hands that table in; and a `[workspace]`
   table's `members`, `exclude` and `[workspace.package]`.
+- **A `Cargo.lock`'s text**: the name and the version of each package.
 - **Whether a package's patterns package a file**, compared with what `cargo package --list` prints: `include_matches` over the `include` patterns, and `exclude_matches` over the `exclude`
   patterns of a package that sets no `include`. Each answers for the patterns alone: the files
   Cargo packages whatever the patterns say, such as the `Cargo.toml` and the files `license-file`
@@ -26,7 +28,7 @@ on this one, and never names this crate. It is internal, not intended for use ou
 
 ## What it needs and guarantees
 
-- **Reading a manifest touches no file and runs nothing.** The caller reads the text, and finds the
+- **Reading a manifest or a lock file touches no file and runs nothing.** The caller reads the text, and finds the
   workspace's manifest a package inherits from.
 - **Running `cargo metadata` needs Cargo**: the one the variable `CARGO` names, which Cargo sets for
   the programs it runs, or else `cargo` on the path. The run inherits the caller's environment, and

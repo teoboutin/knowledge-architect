@@ -501,11 +501,11 @@ pub fn commits(
 }
 
 /// The rank of a finding's family, in the order a run calls the families: phases 1 to 3, then the
-/// six of the last phase, then the findings `commits` raises itself, then each extension in
+/// seven of the last phase, then the findings `commits` raises itself, then each extension in
 /// registration order, its rank found by the check that raised it among `checks`.
 fn family_rank(finding: &Finding, checks: &[&[&'static str]]) -> usize {
     use crate::model::ModelFinding;
-    const EXTENSIONS: usize = 10;
+    const EXTENSIONS: usize = 11;
     let extension = |check: &str| {
         EXTENSIONS
             + checks
@@ -523,7 +523,8 @@ fn family_rank(finding: &Finding, checks: &[&[&'static str]]) -> usize {
         Finding::Lists(_) => 6,
         Finding::References(_) => 7,
         Finding::Changelog(_) => 8,
-        Finding::Commits(_) => 9,
+        Finding::Versions(_) => 9,
+        Finding::Commits(_) => 10,
         Finding::Custom(custom) => extension(custom.check),
     }
 }

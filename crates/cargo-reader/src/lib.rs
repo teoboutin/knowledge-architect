@@ -1,7 +1,7 @@
 //! A library that reads what the tools of knowledge-architect need of Cargo.
 //!
 //! Group facts by Cargo format. Manifest fields belong in manifest, package
-//! patterns in include and command output in metadata. Give a new format its
+//! patterns in include, locked versions in lock and command output in metadata. Give a new format its
 //! own module and record the Cargo book passage or command measurement in
 //! `register@cargo-reader@grounding`.
 //!
@@ -15,6 +15,7 @@
 //!   as the manifest states it, with [`Package::inherit`] resolving a field set to a table whose
 //!   `workspace` is `true` from the workspace's `[workspace.package]`; and a `[workspace]` table's
 //!   `members`, `exclude` and `[workspace.package]`;
+//! - the text of a `Cargo.lock`, [`read_lock`]: the name and the version of each package;
 //! - the output of `cargo metadata --format-version 1`, [`run_metadata`], which runs it in a
 //!   directory with the flags its caller passes, and [`read_metadata`], which reads its JSON: the
 //!   packages of the workspace and of its resolved dependencies, each with its name, version,
@@ -22,7 +23,7 @@
 //! - the `include` and `exclude` patterns of a package, [`include_matches`] and
 //!   [`exclude_matches`], which say whether they package a file as `cargo package` reads them.
 //!
-//! Reading a manifest touches no file and runs nothing; the caller reads the text, and finds the
+//! Reading a manifest or a lock file touches no file and runs nothing; the caller reads the text, and finds the
 //! workspace's manifest a package inherits from. Running `cargo metadata` needs Cargo, named by the
 //! variable `CARGO` or found on the path. Every failure is an error carrying the reason, never an
 //! empty answer: a manifest that is no TOML or holds a field of a type Cargo refuses, Cargo's own
@@ -50,10 +51,12 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 // One module per external format, so a change of one format, or of the facts the tools read of
 // it, changes one module.
 mod include;
+mod lock;
 mod manifest;
 mod metadata;
 
 pub use include::{exclude_matches, include_matches, PatternError};
+pub use lock::{read_lock, LockError, LockedPackage};
 pub use manifest::{
     read_manifest, Field, Manifest, ManifestError, Package, Publish, Readme, Workspace,
     WorkspacePackage,

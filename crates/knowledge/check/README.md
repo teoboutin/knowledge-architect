@@ -64,7 +64,7 @@ defined twice. Each of these says the model is incomplete, and a finding compute
 afterwards would be unreliable in both directions, so the run prints that phase's findings, says
 which phases were not judged, and exits 1. Phase 4 is every check, over the complete model:
 `check`'s `agents`, `generated`, `registers`, `lists`, `references` and, where the manifest
-declares `[changelog]`, `changelog`, each a module under
+declares `[changelog]`, `changelog`, and, where a lock file holds the tools, `versions`, each a module under
 `path@check@src/check/`, then each registered extension's, per
 `design@check@an-extension-plugs-in-through-phased-hooks`. `agents` checks that the project
 has adopted the handbook, private paths and their ignore rules. A tree from
@@ -126,6 +126,19 @@ internal headings of subjects. A check the tree
 gives no input to is printed as not run rather than counted. There is no way to select a subset:
 the checks cross the phases, and a run over a passing tree costs under a second. The argument is
 `design@check@no-check-selected`.
+
+**`versions` compares the tools a project builds with the version it pins.** It reads
+`knowledge-architect` and its libraries for gates, mutation and tests in each Cargo.lock
+of the tree being judged, and reports a version other than `checker-version`:
+
+```text
+Cargo.lock  `knowledge-architect-gates` is 0.11.0, and checker-version in knowledge-architect.toml is 0.12.0
+    → require version `=0.12.0` in the Cargo.toml that `cargo tree -i knowledge-architect-gates@0.11.0` names, run `cargo fetch`, and commit both files
+```
+
+It says nothing without a lock file, or where the pin is `"self"` or `"fixture"`. To keep
+another version on purpose, list the lock file under `skip-files` in `[walk]`. None of its crates is then
+compared, and extensions do not receive the file. See `design@check@library-versions-compared`.
 
 **A project that keeps one changelog per published crate declares `[changelog]`**, and the check
 `changelog` judges them; a project that declares none is asked nothing:
