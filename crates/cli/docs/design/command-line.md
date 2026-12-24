@@ -186,13 +186,18 @@ A selection by kind or by words turns a list into a search. `issues` gives 0 for
 no such selection. Its issues are a collection that `show` lists too, so an empty one gives 0. A kind or a group that does not exist gives 2 with the names that do, since a
 typing mistake otherwise looks like an answer.
 
+Other misspelled names still look like one. `issues` takes a first word that names no anchor as text to search for, and `show` gives 1 for a
+well-formed reference to nothing.
+
+`history move-commits` gives 0 when the commits are already in place, so a script can bring a branch up to date without asking first
+whether it is. It still refuses in the middle of a rebase, where HEAD already sits on the new base and the branch does not.
+
 Two commands stay at 1 with nothing to show or do. The owner agreed to both.
 
 - `transcript list`, because a 0 would hide that part of the history could not be read. See
   `issue@transcript@an-unreadable-store-leaves-a-success-exit`.
 - `history reword` when the new message equals the old one. Three scripted rewords once changed nothing and nobody was told, per
-  `design@history@changing-past-commits`. `move-commits` gives 0 when the commits are already in place, so a script can bring a branch up to date
-  without asking first whether it is.
+  `design@history@changing-past-commits`.
 
 `history list-large-paths` is a search, so it gives 1 for a branch with no large file, which is the good case in a gate. Turning
 it round would break whoever reads it as a search.

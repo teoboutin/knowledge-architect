@@ -1,7 +1,7 @@
 ---
 kind: question
 ---
-# Should `show` succeed on a register whose directory is missing?
+# What should `show` answer for a missing register and for the anchor `elsewhere`?
 
 After staging removal of the design directory, `anchors` reported a missing home and exited 1. Showing the declared design register
 described the absent home and exited 0. Both identified the absence. Decide whether displaying a declaration should succeed in this case

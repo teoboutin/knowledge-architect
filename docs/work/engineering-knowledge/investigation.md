@@ -153,7 +153,7 @@ surveys, including where a worker can get sources outside its checkout.
 ### What can we learn elsewhere?
 
 Q951–955 agreed. The initial draft underplayed this subject. Compare
-the issue on surveying prior art, closed since,
+the issue `no-installed-procedure-runs-a-survey-of-prior-art`, closed since,
 with v0.12.0 design/SKILL.md lines 680–700. That version taught when
 to propose a survey and required the owner's word. Today's chapter
 mentions checking a dependency but lacks even that survey trigger.

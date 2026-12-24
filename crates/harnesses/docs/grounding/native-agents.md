@@ -139,6 +139,12 @@ Giving Git the scratch directory explicitly would have changed nothing in
 the first case. A trial project needs a repository of its own before any
 Git command. The advice given to the second reviewer covered neither case.
 
+### An empty variable led to the home directory
+
+On 24 December 2026 a third reviewer ran a trial with `cd $Z || exit 1`, and the variable was empty. That `cd` succeeds and goes to the home
+directory, where the trial made four directories. The reviewer deleted them after checking that they were its own. With quotes, `cd "$Z"` fails in Bash 5.3.
+We did not try older versions.
+
 ### `set -e` did not stop the script
 
 The second attempt began with `set -eu` and tested its directory before

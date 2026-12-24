@@ -35,8 +35,8 @@
 //! branch back and then the files.
 //!
 //! **A rewriting command, and `backups`, prints its plan and moves no ref without `apply`**: it
-//! exits 1 where it finds a refusal, and 0 otherwise, where `apply` would succeed or, for
-//! [`Selection::Fixups`], has nothing to fold. `reword` and
+//! exits 1 where it finds a refusal, and 0 otherwise, where `apply` would succeed or there
+//! is nothing to fold or to move. `reword` and
 //! `backups` write nothing then; `move-commits` and `squash-scattered` write the objects of the
 //! replay, which no ref reaches. With `apply`, a rewrite keeps the old head in a backup ref,
 //! `refs/klarch-history/<command>/<branch>/<UTC YYYYMMDDTHHMMSSZ>`, a name that exists taking the

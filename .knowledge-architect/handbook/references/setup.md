@@ -315,7 +315,7 @@ revision a fresh task will see after a merge on the host.
 Read intervening migration notes. Once the pin is edited and `cargo fetch` has
 run, `cargo klarch changelog knowledge-architect --from <old version>` prints
 them. If the project's own tools no longer compile, read CHANGELOG.md in the
-source of the package, which `cargo fetch` put under `registry/src` in Cargo's
+source of each package, which `cargo fetch` put under `registry/src` in Cargo's
 home directory. Check which consumers, generated files and old data are affected. Align the executable, project pin, maintenance
 dependencies and lockfile. Finish active operations before an incompatible
 state change. Run `cargo klarch setup --handbook` to preview adoption of

@@ -164,11 +164,13 @@
      `Commands::Check(command) => embedding.dispatch(command, &mut extensions),`.
   3. If the binary has commands of its own that read the project, call `cli::locate`,
      `cli::refuse_a_foreign_build` and `cli::refuse_another_version` for those alone.
+  In the xtask that `init --rust` wrote with 0.12, build the `embedding` in the arm `Command::Klarch`. Then replace the whole
+  `match command` there, so that the line reads `let outcome = embedding.dispatch(command, &mut []);`.
   The crate documentation shows the whole program. A binary that calls `cli::init`,
   `cli::locate` and `cli::run` itself still compiles.
   Dispatch also gives it `mutate` and `history` in repositories without a manifest.
-  Until this is done your binary does not compile and cannot print these notes. The package holds them as CHANGELOG.md, which you can read
-  where `cargo fetch` put it, under `registry/src` in Cargo's home directory.
+  Until this is done your binary does not compile and cannot print these notes. Each of our packages holds its own as CHANGELOG.md, which you can read
+  where `cargo fetch` put it, under `registry/src` in Cargo's home directory. Start with the one of `knowledge-architect`.
 - major: (step 4) preview `setup --handbook` in place of
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
   AGENTS.md says that the titles of the goals are missing until you have converted
@@ -402,13 +404,13 @@
   longer looks for contradicting options, which only a parse refuses.
 - major: (step 8) four commands change their exit code when they find nothing or have nothing to do.
   Look for scripts that read it. The rule is that a search exits 1 when it finds nothing, that an empty list or
-  nothing to do gives 0, and that a name which does not exist is a mistake and gives 2.
-  - `klarch issues`, alone or with one anchor, exits 0 instead of 1 when there is no issue. With a text, `--kind` or `--group` it is a
-    search and still exits 1. It exits 2 for a kind or a group that does not exist, for an anchor that never holds issues, and when no issue can be
+  nothing to do gives 0.
+  - `klarch issues`, alone or with one anchor, exits 0 instead of 1 when there is no issue. With a text or `--kind` it is a
+    search and still exits 1. It exits 2 for a kind that does not exist, for a group that no issue is in, for an anchor alone that never holds issues, and when no issue can be
     listed because of an unusable file name.
   - `klarch partition <register> --anchor <anchor>` exits 0 instead of 2 when the anchor holds the register and no entry.
   - `klarch history squash-scattered --fixups` exits 0 instead of 1 with nothing to fold.
-  - `klarch history move-commits` exits 0 instead of 1 when the commits are already in place, whatever the state of the working tree.
+  - `klarch history move-commits` exits 0 instead of 1 when the commits are already in place, whatever the state of the working tree. It still refuses when HEAD is on no branch, as during a rebase.
   The README has the code of each command under "Exit codes".
 - minor: (step 8) `commits` refuses a range that a shallow clone cuts short, and one without a
   start, such as `..HEAD` from an empty variable. Both passed without judging every commit. If your CI

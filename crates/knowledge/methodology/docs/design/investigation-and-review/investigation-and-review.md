@@ -441,6 +441,12 @@ same technique to replacements inside a project. A commissioned port
 and a search for ideas can examine identical code with different
 questions about what must be preserved.
 
+### Why is there no separate procedure for a survey?
+
+The owner had plans for one. They wanted a place for its results and more teaching on how to investigate. Grounding is now that place and the
+Investigate method teaches the rest. Another project had added a register of its own for this, with one file for each external project. It
+said what nobody had read and was revised when a later survey read the same project again. A grounding subject can do the same.
+
 ## Find the knowledge behind a proposed repair `subject:code-change-reads-its-record`
 
 ### Where diagnosis stops helping

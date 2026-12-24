@@ -883,6 +883,38 @@ fn a_move_in_place_does_nothing_and_an_empty_amend_is_refused() {
     }
     assert_eq!(refs(repo), before);
 
+    // Cases that only look in place are refused, or a script would carry on with a wrong branch:
+    // a commit moved after itself, HEAD detached as in the middle of a rebase, and two commits that
+    // a merge brings side by side.
+    git_in(repo, &["checkout", "-q", "--", "b.md"]);
+    let refused = |commits: Vec<&str>, destination: Destination| {
+        let command = Command::MoveCommits(MoveCommitsArgs {
+            commits: commits.into_iter().map(str::to_string).collect(),
+            destination,
+            base: Some(base.as_str().to_string()),
+            apply: false,
+        });
+        let code = run(repo, &command, None, None).expect("ran");
+        assert_eq!(code, ExitCode::from(1));
+    };
+    let after = |id: &ObjectId| Destination::After(id.as_str().to_string());
+    refused(vec![added.as_str()], after(&added));
+    git_in(repo, &["checkout", "-q", "--detach"]);
+    refused(vec![], Destination::Onto(base.as_str().to_string()));
+    git_in(repo, &["checkout", "-q", "-B", "side", base.as_str()]);
+    let side = commit(repo, &[("c.md", "c\n")], "Add c");
+    git_in(
+        repo,
+        &["merge", "-q", "--no-ff", "-m", "Merge b", added.as_str()],
+    );
+    let listed = git_in(
+        repo,
+        &["rev-list", "--topo-order", "--reverse", "HEAD~1..HEAD"],
+    );
+    assert!(listed.contains(added.as_str()), "{listed}");
+    refused(vec![added.as_str()], after(&side));
+    refused(vec![side.as_str()], after(&added));
+
     let scratch = repository("empty-amend");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");

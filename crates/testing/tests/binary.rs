@@ -646,6 +646,9 @@ fn issues_group_filter_keeps_the_entries_of_the_group_it_names() {
     assert!(!grouped.contains("an-ungrouped-entry"), "{grouped}");
 
     // A group that no issue is in is a mistake, and the message names those that exist.
+    let (none, stderr, code) = run("planted", &["issues", "m-one"]);
+    assert_eq!(code, 2, "a working document never holds issues: {none}");
+    assert!(stderr.contains("no such register"), "{stderr}");
     let (none, stderr, code) = run("dirhome", &["issues", "--group", "no-such-group"]);
     assert_eq!(code, 2, "{none}");
     assert!(
