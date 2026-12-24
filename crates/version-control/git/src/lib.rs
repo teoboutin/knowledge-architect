@@ -62,7 +62,7 @@ pub use history::{
     added_blobs, branch_commits, changed_paths, commit_message, commits_with_parents, last_changed,
     merge_base, rev_list, AddedBlob, AddedPath,
 };
-pub use invocation::{git, Invocation};
+pub use invocation::{git, Invocation, REPOSITORY_VARIABLES};
 pub use listing::{
     anchored_ignore_rule, entries, gitignore_files_cover, ignore_query, ignored, ignores,
     indexed_under, nested_negation, tracked_and_ignored, tracked_at, Entry, EntryKind,

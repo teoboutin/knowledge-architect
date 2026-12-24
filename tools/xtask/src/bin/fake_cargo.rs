@@ -6,7 +6,7 @@
 //! for use outside that repository, so it changes with no changelog, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! It prints its arguments and the value of each variable a test reads, waits briefly so that the caller
+//! It prints its arguments, the value of each variable a test reads and every variable of Git's, waits briefly so that the caller
 //! can act while gates still run, and fails when `FAIL_ON` names a part of its arguments. `ALTERNATE` asks
 //! for that many pairs of lines, one on each stream, and `CARGO_TERM_COLOR` for a coloured failure.
 
@@ -21,8 +21,13 @@ fn main() -> ExitCode {
     std::thread::sleep(std::time::Duration::from_millis(200));
     let args = std::env::args().skip(1).collect::<Vec<_>>().join(" ");
     let var = |name: &str| std::env::var(name).unwrap_or_default();
+    let git = std::env::vars()
+        .filter(|(name, _)| name.starts_with("GIT_"))
+        .map(|(name, value)| format!("{name}={value}"))
+        .collect::<Vec<_>>()
+        .join(" ");
     println!(
-        "fake cargo: {args} bootstrap=[{}] rustdocflags=[{}]",
+        "fake cargo: {args} bootstrap=[{}] rustdocflags=[{}] git=[{git}]",
         var("RUSTC_BOOTSTRAP"),
         var("CARGO_ENCODED_RUSTDOCFLAGS"),
     );

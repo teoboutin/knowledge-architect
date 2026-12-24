@@ -3,7 +3,7 @@ kind: opportunity
 ---
 # Some of our code still starts Git without the library
 
-`git grep -l 'Command::new("git")'` finds it in 29 files, all tests but two. Those two
+`git grep -l 'Command::new("git")' -- '*.rs'` lists the files. Beside the library itself, all are tests but two. Those two
 are `path@mutate@src/run.rs` and `path@mutate@src/harness.rs`.
 
 What the library does for every call is then missing or copied. `mutate` keeps its own
@@ -23,6 +23,7 @@ do with Git.
 ## Leads
 
 - Move the two calls of `mutate` first. They are the ones that ran in a real
-  repository.
+  repository. Its list of variables goes with them. Importing only the list, which the library
+  now exports for the gates, would add the dependency and leave the second wrapper.
 - A test that checks the library or a command built on it is better off without it. For the others, ask what a test needs before
   opening more of `Invocation`.

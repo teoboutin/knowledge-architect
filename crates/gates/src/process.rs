@@ -1,12 +1,15 @@
 //! Spawning a child and capturing what it said. The gates use it, and a project's own commands
 //! may too: a new command calls this and never edits it.
 
+use knowledge_architect_git::REPOSITORY_VARIABLES;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
 
-/// What to spawn. `envs` are set beside the inherited environment: a variable of the same name as
-/// an inherited one replaces its value.
+/// What to spawn. The child inherits the environment, except `RUSTC_BOOTSTRAP` and the variables by which
+/// Git names a repository or its index: `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`,
+/// `GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES` and `GIT_INDEX_FILE`. A command that needs
+/// one of them sets it in `envs`.
 pub struct Spec<'a> {
     /// The program to run.
     pub program: &'a str,
@@ -59,7 +62,14 @@ pub(crate) fn capture(spec: &Spec, live: bool) -> std::io::Result<(Vec<u8>, Exit
         .args(spec.args)
         // A stable toolchain accepts unstable features under this variable, and CI does not have
         // it. See `design@gates@gates-scrub-rustc-bootstrap`. A spec that needs it sets it in `envs`.
-        .env_remove("RUSTC_BOOTSTRAP")
+        .env_remove("RUSTC_BOOTSTRAP");
+    // Git sets them for a hook and below `git rebase -x`. A test that makes a repository would then write
+    // into the caller's. Same design, and `envs` comes after them for the same reason.
+    for variable in REPOSITORY_VARIABLES {
+        command.env_remove(variable);
+    }
+    command
+        .env_remove("GIT_INDEX_FILE")
         .envs(spec.envs.iter().copied())
         .current_dir(spec.cwd)
         .stdin(Stdio::null())

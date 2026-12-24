@@ -5,7 +5,8 @@ use crate::process::Completed;
 use std::path::Path;
 
 /// Asks git about the whole worktree `root` lies in, from its top. It goes through the git library, so
-/// a variable such as `GIT_DIR` in the caller's shell cannot point it at another repository.
+/// a variable such as `GIT_DIR` in the caller's shell cannot point it at another repository. The library
+/// refuses while `GIT_INDEX_FILE` is set, and `design@gates@gates-scrub-rustc-bootstrap` says why that stays.
 pub(crate) fn clean_tree(root: &Path) -> Completed {
     let answer = knowledge_architect_git::worktree_prefix(root).and_then(|prefix| {
         let listed = knowledge_architect_git::worktree_clean(root)?;

@@ -273,6 +273,66 @@ fn gate_children_never_inherit_a_caller_exported_bootstrap() {
     );
 }
 
+/// The variables by which Git names a repository. A hook sets some of them, and a project's test that
+/// makes a repository would then write into the caller's.
+const NAMES_A_REPOSITORY: [&str; 6] = [
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_COMMON_DIR",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_INDEX_FILE",
+];
+
+/// What people set for Git on purpose stays, such as the key with which Cargo fetches a private
+/// dependency. See `design@gates@gates-scrub-rustc-bootstrap`.
+#[test]
+fn a_gate_loses_the_callers_repository_and_keeps_their_other_settings_for_git() {
+    let scratch = fake_project("callers-repository");
+    let project = scratch.path();
+    let mut exported = NAMES_A_REPOSITORY.map(|name| (name, "/nowhere")).to_vec();
+    exported.push(("GIT_SSH_COMMAND", "ssh -i key"));
+    let (status, stdout, _) = gates_output_with(project, "", &[], &exported);
+    assert!(status.success(), "{stdout}");
+    let log = std::fs::read_to_string(project.join("target/gates/test.log")).expect("the log");
+    assert!(!log.contains("/nowhere"), "{log}");
+    assert!(log.contains("GIT_SSH_COMMAND=ssh -i key"), "{log}");
+}
+
+/// As a gate of `check --staged` for a pre-commit hook does with `GIT_INDEX_FILE`.
+#[test]
+fn a_command_can_set_for_itself_what_it_does_not_inherit() {
+    let envs = NAMES_A_REPOSITORY.map(|name| (name, "its-own"));
+    let spec = knowledge_architect_gates::process::Spec {
+        program: env!("CARGO_BIN_EXE_fake-cargo"),
+        args: &[],
+        envs: &envs,
+        cwd: Path::new("."),
+    };
+    let done = knowledge_architect_gates::process::run_captured(&spec, false).expect("it starts");
+    let output = String::from_utf8_lossy(&done.output);
+    for name in NAMES_A_REPOSITORY {
+        assert!(output.contains(&format!("{name}=its-own")), "{output}");
+    }
+}
+
+/// `rebased` starts Git itself. With `GIT_DIR` it used to pass on the history of another repository.
+#[test]
+fn rebased_judges_the_project_whatever_repository_the_caller_names() {
+    let scratch = fake_project("judged");
+    let project = scratch.path();
+    with_history(project, "side");
+    let other = fake_project("named");
+    with_history(other.path(), "base");
+    let named = other.path().join(".git");
+    let named = named.to_str().expect("a UTF-8 path");
+    let (status, stdout, _) =
+        gates_output_with(project, "", &["--merge-ready"], &[("GIT_DIR", named)]);
+    assert!(!status.success(), "{stdout}");
+    assert!(stdout.contains("rebased    FAILED"), "{stdout}");
+    assert!(stdout.contains("clean      ok"), "{stdout}");
+}
+
 /// A flag the caller exported must not switch off the denial of the doc gate. See
 /// `design@gates@doc-gate-denial`.
 #[test]

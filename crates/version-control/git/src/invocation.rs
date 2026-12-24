@@ -36,8 +36,9 @@ pub struct Invocation {
 /// The variables that make git read another repository's files than the one it finds from its
 /// working directory, removed from every invocation. They are the members of
 /// `git rev-parse --local-env-vars` that select a repository, its work tree or its object store;
-/// that list's other members, the configuration and the index among them, are kept.
-const REPOSITORY_VARIABLES: [&str; 5] = [
+/// that list's other members, the configuration and the index among them, are kept. The gates remove
+/// them from what they run too, with `GIT_INDEX_FILE`, per `design@gates@gates-scrub-rustc-bootstrap`.
+pub const REPOSITORY_VARIABLES: [&str; 5] = [
     "GIT_DIR",
     "GIT_WORK_TREE",
     "GIT_COMMON_DIR",
