@@ -7,8 +7,10 @@
 use crate::lease::Lease;
 use crate::output::outln;
 use crate::pool::Pool;
+use crate::processes;
 use crate::time::{now, parse_take_id};
 use knowledge_architect_git::unlock_worktree;
+use std::io::Write;
 use std::process::ExitCode;
 
 /// What `worktree release` ends.
@@ -42,6 +44,9 @@ pub(crate) struct Ended {
 /// each slot's state and into the record of each take that then holds no lease. The slots, their
 /// `target/` and the scratch directories stay.
 ///
+/// A warning on stderr names each program that still works in a slot it ends the lease of, or says
+/// that it could not see them all. The leases end all the same, and the exit code does not change.
+///
 /// Exit 0 where it ended a lease; exit 1 where it ended none, the take's leases or the named slots'
 /// being already free. A slot named twice is ended and printed once.
 ///
@@ -60,7 +65,12 @@ pub(crate) struct Ended {
 /// removed, a slot state or a take record cannot be written, or the directory of the slots cannot
 /// be read for the question whether a take still holds a lease.
 pub fn release(root: &std::path::Path, args: &ReleaseArgs) -> Result<ExitCode, String> {
-    let ended = release_leases(root, args, now())?;
+    let mut warnings = Vec::new();
+    let ended = release_leases(root, args, now(), &mut warnings);
+    for warning in &warnings {
+        let _ = writeln!(std::io::stderr(), "warning: {warning}");
+    }
+    let ended = ended?;
     if ended.is_empty() {
         outln!("no lease was ended: the slots named are free");
         return Ok(ExitCode::from(1));
@@ -71,11 +81,12 @@ pub fn release(root: &std::path::Path, args: &ReleaseArgs) -> Result<ExitCode, S
     Ok(ExitCode::SUCCESS)
 }
 
-/// The release itself, at `now`: each lease ended.
+/// The release itself, at `now`: each lease ended. `warnings` gains what still works in the slots.
 pub(crate) fn release_leases(
     root: &std::path::Path,
     args: &ReleaseArgs,
     now: u64,
+    warnings: &mut Vec<String>,
 ) -> Result<Vec<Ended>, String> {
     // A take id of another shape could name a directory of the pool that is no take's, such as
     // `..` the pool's own, which would pass the test of a take's existence below.
@@ -152,6 +163,19 @@ pub(crate) fn release_leases(
             }
         }
     }
+    // Before the first lease ends. A program seen afterwards could belong to the next holder.
+    if !to_end.is_empty() {
+        let search = processes::search();
+        for (n, ..) in &to_end {
+            if let Some(programs) = search.working_in(&pool.slot_path(*n)) {
+                warnings.push(format!(
+                    "programs still work in slot {n} and can write under its next holder. Stop \
+                     those you started and ask about the others:{programs}"
+                ));
+            }
+        }
+        warnings.extend(search.blind.map(str::to_string));
+    }
     let mut ended = Vec::new();
     let mut takes = Vec::new();
     for (n, lease, holder) in to_end {
@@ -183,6 +207,14 @@ pub(crate) fn release_leases(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn release_leases(
+        root: &std::path::Path,
+        args: &ReleaseArgs,
+        now: u64,
+    ) -> Result<Vec<Ended>, String> {
+        super::release_leases(root, args, now, &mut Vec::new())
+    }
     use crate::test_support::*;
 
     fn by_take(take: &str, slots: &[u32]) -> ReleaseArgs {
@@ -315,5 +347,42 @@ mod tests {
         );
         let again = release_leases(&repo.root(), &by_take(&taken.take, &[]), NOW + 180);
         assert_eq!(again, Ok(vec![]), "a second release ends nothing");
+    }
+
+    /// A command left behind in one slot of a take is named with its slot, and every slot is
+    /// released. A free slot is not searched.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_command_left_in_a_slot_is_named_and_the_slot_released() {
+        struct Stopped(std::process::Child);
+        impl Drop for Stopped {
+            fn drop(&mut self) {
+                let _ = self.0.kill();
+                let _ = self.0.wait();
+            }
+        }
+        let repo = Repo::new("release-leftover");
+        let taken = repo.take(&["a", "b"], NOW).expect("a take");
+        let left = Stopped(
+            std::process::Command::new("sleep")
+                .arg("300")
+                .current_dir(&taken.slots[1].path)
+                .spawn()
+                .expect("a command"),
+        );
+        let mut warnings = Vec::new();
+        let args = by_take(&taken.take, &[]);
+        let ended = super::release_leases(&repo.root(), &args, NOW + 60, &mut warnings);
+        assert_eq!(ended.expect("released").len(), 2);
+        let named: Vec<_> = warnings.iter().filter(|w| w.contains("in slot")).collect();
+        assert_eq!(named.len(), 1, "{warnings:?}");
+        assert!(named[0].contains("in slot 2 "), "{warnings:?}");
+        assert!(
+            named[0].contains(&format!("\n  {}  sleep 300", left.0.id())),
+            "{warnings:?}"
+        );
+        warnings.clear();
+        let again = super::release_leases(&repo.root(), &args, NOW + 90, &mut warnings);
+        assert_eq!((again, warnings), (Ok(vec![]), vec![]));
     }
 }

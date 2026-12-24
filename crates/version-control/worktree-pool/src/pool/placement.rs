@@ -56,7 +56,9 @@ fn a_checkout_made_by_hand_is_never_cleaned() {
     let taken = repo.take(&["one"], NOW).unwrap();
     assert_eq!(slot_numbers(&taken), [2]);
     repo.release_all(&taken);
-    let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 1).unwrap();
+    let pruned =
+        crate::prune::prune_pool(&repo.root(), &crate::test_support::unused_for(0), NOW + 1)
+            .unwrap();
     assert_eq!(pruned.slots, [2]);
     assert!(note.exists());
 }
@@ -73,7 +75,8 @@ fn tracked_scratch_is_never_pruned() {
         .args(["add", ".knowledge-architect/worktrees/scratch"])
         .output()
         .unwrap();
-    let result = crate::prune::prune_pool(&repo.root(), 0, NOW + 1);
+    let result =
+        crate::prune::prune_pool(&repo.root(), &crate::test_support::unused_for(0), NOW + 1);
     assert!(taken.slots[0].scratch.is_dir());
     assert!(result.is_err());
 }
@@ -194,7 +197,9 @@ fn dirty_after_checkout_blocks_delivery() {
         "{warnings:?}"
     );
     // The slot the refused take made can still be cleared by its age.
-    let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 1).unwrap();
+    let pruned =
+        crate::prune::prune_pool(&repo.root(), &crate::test_support::unused_for(0), NOW + 1)
+            .unwrap();
     assert_eq!(pruned.slots, [1], "{:?}", pruned.skipped);
 }
 

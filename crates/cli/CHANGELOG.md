@@ -456,6 +456,15 @@ Versions with no category and no class: 0.1.0.
   that ends a sentence. With `paths-outside-project` it also finds `PATH=/opt/acme`.
   The last line says what was not looked for.
 
+- New features, minor: `worktree prune --slots-only --unused-for <days>` removes
+  old free slots and leaves every scratch directory, so an agent can recover
+  disk space without risk to a report. `--dry-run` shows what a prune would remove,
+  with sizes. On Linux a prune leaves a slot where one of your programs still works, and names it.
+
+- New features, minor: on Linux `worktree release` warns on standard error about your programs that still work in a
+  slot, with their number and command. It releases the slot all the same and exits 0. It
+  says so where it cannot see every program, as in a sandbox or on another system.
+
 - New features, minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
 
 - New features, minor: `commits` with no range judges HEAD alone, the commit just made, and

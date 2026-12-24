@@ -100,6 +100,47 @@ takes are chosen the same way.
 wrong therefore cannot end someone else's lease. If any slot named with the id belongs to
 another take, nothing is released.
 
+## What still runs in a slot when it is released? `subject:release-names-what-still-runs`
+
+A command can outlive the agent that started it. If its slot goes to someone else, it
+writes into a checkout they are using. The session that releases the slot had to
+remember to search for such commands.
+
+### `release` names them and releases all the same
+
+On Linux it lists the programs whose working directory is in a slot it is about to free, with their
+number and command, on standard error. The exit code stays 0. Other slots of the take are
+released as usual.
+
+We weighed a refusal that an option would pass. It would protect the next holder better, since another
+take can get the slot before anyone reads the warning. We chose the warning for these reasons.
+
+- The search also finds harmless programs, such as the `tail` of `release … | tail` typed in the slot, or a shell someone left
+  open there. A refusal would leave those slots leased until someone passed the option.
+- `--force` could not be that option. It ends anybody's lease, and the owner decides on it.
+- A release that passes would look like proof that nothing runs, which the search cannot give.
+
+If a leftover command does harm a next holder in spite of the warning, reconsider. A take could
+also pass over a free slot where a program still works.
+
+### `prune` leaves the slot instead
+
+Nobody waits for a slot that `prune` leaves, so skipping it costs only disk space.
+
+### It says when it could not look
+
+Silence would be read as an empty slot. So both commands say so on a system without `/proc`, and in a
+sandbox or container, where they see only what runs inside. They recognise those by their process or user
+namespace, per `grounding@knowledge-architect@termination-evidence`. A container that holds the whole project gets the
+line at every release too.
+
+The search leaves out the command itself and the programs that started it, so releasing from inside the slot names no shell of
+yours. It cannot see an agent of the harness, a program that uses the slot from
+elsewhere, or one of another user. The review method therefore asks the harness first.
+
+- `relies-on` `grounding@knowledge-architect@termination-evidence`
+- `relies-on` `design@worktree-pool@release-relinquishes-the-slot`
+
 ## What if the holder of a slot never releases it? `subject:no-timeout-frees-a-lease`
 
 A session can end without releasing its slots. From outside, it looks the same
@@ -247,13 +288,21 @@ its build. For each take it shows the age. These are the ages `prune` compares.
 
 It removes free slots whole, and the scratch directories of takes that ended
 that long ago. It leaves a slot or a take that is still held. It skips a slot
-it cannot identify, and says so.
+it cannot identify, or one where a program still works, and says so.
+
+Agents prune without asking, and a program can outlive the release of its slot. In a trial one was left
+in a deleted directory. `prune` uses the search of
+`design@worktree-pool@release-names-what-still-runs`. Where that cannot see everything, it says so and
+prunes, since a sandbox would otherwise never free a slot.
 
 The caller states the age. With a default, someone who left the option out would delete
 reports nobody had chosen to delete.
 
-It acts at once, without showing a plan first as the `history` commands do. Up to December 2026 nobody had
-run it on a pool in use.
+`--slots-only` leaves every scratch directory. The ages stay recorded, so a later `prune` can still
+clear them.
+
+It acts at once, unlike the `history` commands, which show a plan first. `--dry-run` names what would go, with sizes and the place of each scratch directory, for
+whoever has to be asked. `list` shows no size for scratch.
 
 ### Who may run it?
 
@@ -265,9 +314,10 @@ Before that, our texts said that only the owner could decide to prune. No one ha
 command itself, in a proposal that did not say who may run it, and agents derived the rest. The owner's own comparison was with
 a scratchpad cleared on a timer.
 
-One age applies to slots and to scratch directories, and every take leaves a scratch directory. So
-in a pool in use, removing old slots usually means asking as well. See
-`issue@worktree-pool@prune-cannot-remove-slots-alone`.
+Every take leaves a scratch directory. With one age for both, removing old slots usually meant
+asking as well, although nearly all of the disk space is in the slots. `--slots-only` separates the two. Plain
+`prune` still does both, because projects on 0.12 know it that way. Someone who forgets the option can therefore
+delete reports, so the texts for agents give the command with it.
 
 ### A take that starts meanwhile wins
 
@@ -277,4 +327,5 @@ removal, the removal fails. The build, the private Git directory and the commits
 only its HEAD reached go with the slot.
 
 If a directory in the slot cannot be deleted, Git forgets the slot all the
-same, per `grounding@version-control@worktree-records`. `prune` then says what is left to delete by hand.
+same, per `grounding@version-control@worktree-records`. `prune` then says what is left to delete by hand. It asks
+Git whether the slot is forgotten, because a `.git` file can be left in the directory too.

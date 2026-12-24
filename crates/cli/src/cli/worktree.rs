@@ -32,15 +32,19 @@ pub enum WorktreeVerb {
     /// Give back the slots of a take, or some of them, with everything in them.
     ///
     /// The next take or prune discards them unrecoverably. The scratch directories stay. Release
-    /// only once every command started in the slot has stopped.
+    /// only once the agent in the slot has ended. On Linux a warning
+    /// names your programs whose working directory is in the slot, and the slot is released all the
+    /// same, so stop them promptly. It cannot see an agent, or a program that uses the slot from elsewhere.
     Release(WorktreeReleaseArgs),
     /// List the slots, who holds them and their size, and the scratch directories with their age.
     List(WorktreeListArgs),
     /// Delete the free slots and the scratch directories unused for a number of days.
     ///
-    /// A slot goes with whatever a released lease left in it. Look at `list` first. A scratch
-    /// directory can hold the only copy of a report, so ask the owner before deleting one that
-    /// another session made.
+    /// A slot goes with whatever a released lease left in it. Look at `list` first, or add
+    /// `--dry-run`. A scratch directory can hold the only copy of a report, so ask the owner before
+    /// deleting one that another session made, or keep them all with `--slots-only`.
+    ///
+    /// On Linux a slot where one of your programs still works is left and the program named.
     Prune(WorktreePruneArgs),
     /// Make a worktree on a new branch, for work that has to last.
     ///
@@ -105,6 +109,12 @@ pub struct WorktreePruneArgs {
     /// The days a free slot or a take directory has gone unused before it is removed; no default.
     #[arg(long = "unused-for", value_name = "DAYS")]
     pub unused_for: u64,
+    /// Remove slots alone, and leave every scratch directory.
+    #[arg(long)]
+    pub slots_only: bool,
+    /// Print what would be removed, with its size, and remove nothing.
+    #[arg(long)]
+    pub dry_run: bool,
 }
 
 /// The arguments of `worktree feature`.
@@ -151,6 +161,8 @@ impl WorktreeVerb {
             WorktreeVerb::List(a) => Typed::List(ListArgs { json: a.json }),
             WorktreeVerb::Prune(a) => Typed::Prune(PruneArgs {
                 unused_for_days: a.unused_for,
+                slots_only: a.slots_only,
+                dry_run: a.dry_run,
             }),
             WorktreeVerb::Feature(a) => Typed::Feature(FeatureArgs {
                 branch: a.branch.clone(),
@@ -226,11 +238,18 @@ mod tests {
             panic!("not a list")
         };
         assert!(l.json);
-        let Typed::Prune(p) = WorktreeVerb::Prune(WorktreePruneArgs { unused_for: 14 }).typed()
-        else {
-            panic!("not a prune")
-        };
-        assert_eq!(p.unused_for_days, 14);
+        for (slots_only, dry_run) in [(true, false), (false, true)] {
+            let verb = WorktreeVerb::Prune(WorktreePruneArgs {
+                unused_for: 14,
+                slots_only,
+                dry_run,
+            });
+            let Typed::Prune(p) = verb.typed() else {
+                panic!("not a prune")
+            };
+            assert_eq!(p.unused_for_days, 14);
+            assert_eq!((p.slots_only, p.dry_run), (slots_only, dry_run));
+        }
     }
 
     /// The claim: each field of `worktree feature` reaches the typed function. Mutation checked,

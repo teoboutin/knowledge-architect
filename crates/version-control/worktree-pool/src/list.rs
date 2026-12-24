@@ -202,7 +202,7 @@ fn listing_json(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Value {
 }
 
 /// The bytes of the files under `dir`, links not followed; what cannot be read counts nothing.
-fn size_of(dir: &Path) -> u64 {
+pub(crate) fn size_of(dir: &Path) -> u64 {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return 0;
     };

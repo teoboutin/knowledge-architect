@@ -78,6 +78,18 @@ it finds itself. An empty answer can still be wrong.
   printed nothing and exited 0 while a command started outside was running
   there. Outside, it listed that command.
 
+### Recognising a sandbox that hides processes
+
+Linux gives its first namespaces fixed numbers. Outside a sandbox `readlink
+/proc/self/ns/pid` printed `pid:[4026531836]` and `/proc/self/ns/user` printed
+`user:[4026531837]`. On 24 December 2026, on Linux 7.0, the first differed inside the sandbox of
+Codex 0.179.0 and under `bwrap --unshare-pid`. Under `bwrap --unshare-user`
+every process was listed, and the working directory of none outside could be
+read. There the second number differed and the first did not. A sandbox that restricts such reads
+without a namespace of its own would not show. We have not met one.
+
+### Descendants and locks
+
 A systemd scope accounts for every descendant, since a process cannot leave
 its control group by forking. `systemctl --user is-active <name>.scope` stays
 `active` until the last one ends. It also says `inactive` for a name that never

@@ -78,16 +78,17 @@ own work created.
   session in this clone. Each name contains its branch. Drop your own by name,
   since an age alone would take other people's too.
 - **Slots and temporary branches.** Copy a report worth keeping from its scratch
-  directory to a place beside the work it supports. Release the slots once nothing
-  runs in them.
+  directory to a place beside the work it supports. Release the slots once their
+  agents have ended. If the release names a program that still works in one, stop
+  it promptly if it is yours. The slot is already free for others.
 - **Scratch directories.** Delete your own once you have copied what is worth
   keeping. Ask the owner before deleting one that another session made. It can hold
   the only copy of a report.
 - **Slots that nobody uses.** Each keeps a build on disk. You may remove free
-  ones when space runs short. `{{command}} worktree prune --unused-for <days>`
-  does it at once, and also deletes every scratch directory unused that long.
-  Look at the ages in `{{command}} worktree list` first. If a scratch directory
-  of another session would go too, ask the owner.
+  ones when space runs short. Look at `{{command}} worktree list`, then run
+  `{{command}} worktree prune --slots-only --unused-for <days>`. Without
+  `--slots-only` it also deletes scratch directories. `--dry-run` lists what
+  would go, to show the owner when you ask.
 - **Notes and files made for one trial.** Keep what someone would need to repeat
   a finding, with the finding.
 
