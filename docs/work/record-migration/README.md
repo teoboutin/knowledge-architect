@@ -350,7 +350,7 @@ Four issues closed with it.
 | Issue | Why |
 | --- | --- |
 | The publish order is spelled by hand | A test now compares it with the workspace. |
-| A session cannot discard its own draft | It can, after looking. We decided it from the owner's proposal and told them. They have not answered yet. |
+| A session cannot discard its own draft | It can, after looking. We decided it from the owner's proposal, and they agreed (Q1536). |
 | The workflow tests drop text that CI runs | Those tests are gone. An escaped job name or an invisible space could still pass the new ones. Nobody would write either by accident. |
 | The Git section of the guide repeats its designs | It is a third shorter and gives the steps, with the reasons left to one page. |
 
@@ -428,7 +428,7 @@ The owner answered seven questions on the same day, with "Yes to all".
 
 | Question | Answer |
 | --- | --- |
-| Q1480, remove `legacy-records` before the release? | Yes. No release had it, and an upgrade from 0.12 ends in the same tree without it. We corrected the cost afterwards, and they have not replied to that. |
+| Q1480, remove `legacy-records` before the release? | Yes. No release had it, and an upgrade from 0.12 ends in the same tree without it. We corrected the cost afterwards, and they confirmed it. |
 | Q1509, give the owner's quota as the reason to ask above about ten agents? | Yes |
 | Q1510, docs/work in 0.13, with `work@<id>` and `register@work`? | Yes, so that adopters move their documents once |
 | Q1511, make `locate_typed`, `history` and `history_without_manifest` internal? | Yes. `Embedding::dispatch` replaces them. |
@@ -453,7 +453,7 @@ Later the same day they answered these.
 They also asked to add, before the release, how participation of the owner and autonomy of agents are linked. "the autonomy of agents
 is not really supposed to exist from scratch, it is something that builds up over time and accumulation of knowledge". The instructions
 for recording "have to explain this intent". It is in two goals, in `design@methodology@autonomy-builds-on-recorded-answers`, and in
-the recording and design methods. The owner read the added sentence of the goal on participation and agreed to the changes. Show them the sentence on familiarity with the pull request.
+the recording and design methods. The owner read the added sentence of the goal on participation and agreed to the changes. They confirmed the one on familiarity later (Q1535).
 
 Then they warned about removals. "past use is not always indicative of future use". It is "far from sufficient to conclude removal is the right
 solution". That is `principle@non-use-is-not-uselessness`. An [investigator](material/review/removals.md) went back over what this branch removed for
@@ -467,8 +467,8 @@ Transcript review is mandatory once choices are settled with the owner. From 23 
 and the owner was not told. The method asks for it as a discussion concludes, and a session that goes on for days never seems to. Two readers then
 compared the [first half](material/review/exchange-first-half.md) and the [second half](material/review/exchange-second-half.md) of what had been left out. The record followed the
 exchange closely. The repairs concern Q1492, Q1480, Q1502 with Q1524, a quotation that was not the owner's, and two remarks
-cut too short. Three points wait for the owner. They have not replied to the corrected cost of Q1480, confirmed
-the sentence on familiarity in `goal@owner-participation-in-design`, or confirmed how an agent may discard its own draft.
+cut too short. Three points went back to the owner, who agreed to all of them. `legacy-records` stays out of 0.13 at its real cost (Q1480). The sentence on familiarity
+in `goal@owner-participation-in-design` is right as a goal (Q1535). An agent may discard its own draft after looking, without telling them each time (Q1536).
 
 ### Six more improvements before the release
 
@@ -506,11 +506,31 @@ The owner feared most for independent examination at the proper moments and for 
 They added: "I think we removed quite a bit of weight on proposing alternatives, for good reasons overall because this tended to manufacture them, but
 proposing alternatives is still fairly important to design, and showing them to me is important for my involvement."
 
-Five readers start from different places. Two compare the text with the goals, one of them on the goals about owners and agents only. One reads
+Five readers started from different places. [Their findings](material/review/assessment-findings.md) are on one page. Two compare the text with the goals, one of them on the goals about owners and agents only. One reads
 everything in the order a new session meets it. Two look at real sessions, on design discussions and on review and recording. Agents that a session of Claude Code launches
 receive the owner's messages, so all five know these suspicions, and their agreement with them proves less. Whether to
 try the handbook against no handbook is decided with the owner once these five are compared.
 
+The two who read all of the text or most of it found that it holds together. Three of the five found that it hardly said what to show the owner. The owner then named the 0.12 design skill as the best part
+of the old workflow for that. So its exchange is back in the Design method, `design@methodology@structure-the-flow` says why, and
+`issue@methodology@does-the-design-exchange-work` keeps the trial that only the owner can do. A [reader of the instructions](material/review/design-exchange-instructions.md) found that
+an agent could still take silence on one of several choices for agreement. A [reader of the record](material/review/design-exchange-record.md)
+found that we had left out what spoke against our account. The method grew by several hundred words, although we had told the owner it should not. What could be cut instead
+is in `issue@methodology@passages-that-say-the-same-thing-twice`.
+
+| Question | Answer of the owner |
+| --- | --- |
+| Q1531, what must an agent show before asking for a choice that matters? | No direct answer to the wording. They pointed to the 0.12 design skill, and "The cost of longer messages is needed for better involvement". |
+| Q1532, when is the comparison with the exchange due? | "agreed, before a merge" |
+| Q1533, did the named threads and summary tables of 0.12 help? | The numbered questions are better, "especially for iterative design". The old structure was "noisy and too much rigid". |
+| Q1534, does the new section describe the design partner they want? | "yes that looks right overall. I'll judge the details later on" |
+
+Later that day the owner added that alternatives in the old discussions were "nonetheless useful", even when a bit forced, and that "our record rules clearly manufactured them". The method had
+warned against weak alternatives more than it asked for good ones, and now asks for real effort.
+
 The assessment also found that Contribute contradicted itself for a project whose `base` is `origin/main`. The procedure now covers it. A
 [reader](material/review/shared-main.md) followed it in two projects while someone else integrated, and nothing was lost. The first version no
 longer said which branch it called main.
+
+A [transcript reader](material/review/exchange-today.md) compared all this with the owner's words before the merge, under the new rule. It found a repair that we had
+promised and forgotten, a sentence that small tasks may use the methods lightly.

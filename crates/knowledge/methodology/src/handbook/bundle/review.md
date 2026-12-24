@@ -40,7 +40,7 @@ repeating the routine gate run.
 | In these circumstances | Someone independent has to ask | Reviewer |
 | --- | --- | --- |
 | Someone will act on a plan or guide without having seen the discussion | Could they start with only this? | [cold reader](handbook:roles/cold.md) |
-| You settled something with the owner, or carried out substantial work without them | Does the result, and what they were told, match what happened? | [transcript](handbook:roles/transcript.md) |
+| You and the owner weighed a choice or settled what the project should do, or you carried out substantial work without them | Does the result, and what they were told, match what happened? | [transcript](handbook:roles/transcript.md) |
 | The project claims to follow an external specification here | What does the source require, before seeing our reading of it? | [spec-first](handbook:roles/specification.md) |
 
 Any work beyond a trivial correction gets at least one reader, even if
@@ -335,10 +335,12 @@ examining ambiguous responsibilities and conflicting requirements.
 ## Protect what the owner understands
 
 Did you and the owner weigh alternatives or settle what the project
-should do? Transcript review is then mandatory as the discussion concludes,
-even if the only result is an issue or a small fix. A decision to keep
-the current behaviour can settle a design question too. One transcript
-review can cover several related choices. You need no separate reading after each reply.
+should do? Transcript review is then mandatory before you integrate the
+work that rests on it, even if the only result is an issue or a small fix.
+A decision to keep the current behaviour can settle a design question too.
+One review can cover all the choices behind a contribution, so you need no
+separate reading after each reply. A session that lasts for days never
+seems to conclude, so go by the integration and not by the end of the talk.
 
 It is mandatory after substantial work carried out without the owner too.
 Ask what someone inspecting the result alone could miss. For example,

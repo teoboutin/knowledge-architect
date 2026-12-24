@@ -7,6 +7,11 @@ change, including documentation edits and repairs during review. Use
 them also when asked whether an existing design fits its purpose, even
 without a request to change it.
 
+That holds for a small change too, since you learn how small it is by
+looking. Then use the methods lightly. A short repair needs few of their
+techniques, and leaving one out is no failure. The essential
+responsibilities still apply.
+
 An **activity** is a kind of work that a handbook method addresses.
 Several activities can be in progress together. For example, while
 designing a change you may continue investigating and start recording

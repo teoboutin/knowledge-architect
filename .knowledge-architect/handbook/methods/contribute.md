@@ -23,7 +23,8 @@ exception, for the case at hand or as a standing one recorded with its scope.
 - Confirm that someone independent answered each
   [question the work raises](../methods/review.md#which-questions-does-the-work-raise)
   and looked at how the parts fit together. Work beyond a trivial correction
-  needs a reader even if you saw no question.
+  needs a reader even if you saw no question. Remember what you settled with
+  the owner. The diff does not show it.
   Work added since the review raises its own. Whether a repair or a rebase
   deserves another reading is a matter of judgement.
 - Establish what the owner has authorised you to integrate and publish.

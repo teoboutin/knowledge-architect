@@ -39,6 +39,17 @@ Versions with no category and no class: 0.1.0.
   for that, compare it with the new one.
 - Workflow, minor: An agent may remove free worktree slots with `worktree prune --slots-only` once it has
   looked at `worktree list`, and asks before deleting a scratch directory that another session made.
+- Workflow, minor: The Design method again asks for an argued exchange, as the 0.12 design
+  skill did. Before asking the owner to agree to a choice that matters, an agent shows the
+  purpose, the cost and the strongest other way it knows, and checks the facts it relies on.
+  It also checks what the owner states as a fact. The thread states and tables of the skill
+  do not come back. It asks for small batches of questions, each explained in full.
+  If you replaced or shortened the Design method, compare the two.
+- Workflow, major: The comparison of the work with your exchange, called transcript review,
+  is due before integrating work that rests on choices you settled together. It used to be due when the
+  discussion concluded, which a long session never does.
+- Workflow, minor: AGENTS.md says that a small change uses the methods lightly. They still have to
+  be read first.
 - Workflow, minor: AGENTS.md says what to do when following a rule makes the work
   worse. Quality comes first, and only the owner can set an essential responsibility aside.
   The Author method explains when a firm rule helps and how agents overextend one. Look at the

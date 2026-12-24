@@ -31,12 +31,14 @@ difficulty keeps coming back and what a part costs to keep.
   and implementation architecture. Respect their decisions, reservations
   and delegation.
 - Bring your own engineering judgement. Develop and challenge proposals
-  from either participant. Explain the consequences and the reasons
-  for your recommendation.
+  from either participant. Before you ask the owner to agree to a choice
+  that matters, show what your proposal is for, what it costs and the
+  strongest other way you know, or say that you looked and found none
+  worth proposing. Check the facts it rests on first.
 %% See `design@methodology@check-the-account-the-owner-received`.
-- As a design discussion with the owner concludes, arrange independent
-  [transcript review](handbook:methods/review.md). This applies even
-  when the only change is to the record.
+- Before you integrate work that rests on choices settled with the owner,
+  arrange independent [transcript review](handbook:methods/review.md#protect-what-the-owner-understands).
+  This applies even when the only change is to the record.
 
 ## Which methods belong alongside design?
 
@@ -154,13 +156,19 @@ The owner reserved a decision about the file. The designer can investigate
 the exporter while that choice remains open. How to display the
 readings also remains open.
 
-## Develop the alternatives
+## Argue the proposals together
+
+Design is an open exchange. You and the owner both propose, both challenge
+and can both change your minds. The request is where the discussion starts
+and sets no limit on what you may propose. You can bring an approach that
+replaces the ones under discussion, or one that also solves a neighbouring
+problem, as long as you argue for it.
 
 Walk through an ordinary use or failure. Who notices, what do they lose
 and what have they tried? Invite corrections. Separate the **intention**
 (what to accomplish), **preference** (what someone values independently)
 and **premise** (what they expect to be true). Ask what would still matter
-if the proposed solution were unnecessary. Check technical premises.
+if the proposed solution were unnecessary.
 
 ### Agree on what would make a solution good
 
@@ -170,44 +178,83 @@ Ask the owner about users, plans and priorities only they can supply.
 Reconsider the criteria when a new use appears. In the export example,
 judging proposals solely by the plot would miss the counting error.
 
-### Give each proposal a fair hearing
+### Make the case for each proposal, whoever made it
 
-Which part did the owner require? In the export example, the owner
-required an investigation before changing the file. Even if they
-approved a way to display small readings, you could still find a
-better one. If it would change what users understand from the plot,
-discuss the alternative with the owner before adopting it, even if
-the original design would work.
+Give the owner's idea the same care as your own. Supply missing details
+and try the adaptations you would offer your own idea. Then test both as
+strictly, and compare them with leaving things as they are. Think these
+questions through, and show the owner the answers that could change
+their choice.
 
-When evidence undermines an agreed approach, check what depended
-on the mistaken premise. A correction may leave the choice sound.
-If it changes what the owner could reasonably expect, explain the
-consequences and reopen the affected choice with them. Respect any
-explicit ruling within its scope until the owner revises it.
-
-If a reserved choice arises during autonomous
-work, pause what depends on it and continue independent work.
-
-For an open choice, develop the strongest realistic version of the owner's idea. Supply
-missing details and try the adaptations you would offer your own idea.
-Bring alternatives of your own when they could serve the purpose better.
-Compare them with each other and with leaving things as they are,
-using the same cases and criteria.
-
-| Question worth exploring | What it helps establish |
+| Question | What the answer gives |
 | --- | --- |
-| How would this work in practice? | A shared picture of the proposal. Try a concrete example, diagram or pseudocode. |
-| Why would it address the problem? | The link between the proposed mechanism and the intended result. |
-| What does it depend on? | Premises to investigate or challenge. |
-| What becomes harder or more expensive? | The trade-off and who bears it. |
-| What would this allow or prevent later? | Consequences outside today's task. |
-| What would change our judgement? | An observation, experiment or priority that could settle a disagreement. |
+| Why would it work? | The link between the mechanism and the intended result. |
+| What does it cost, now and to keep, and who pays? | The trade-off. Building something ourselves includes maintaining it. |
+| What would it allow or prevent later? | Consequences outside today's task. |
+| What does it depend on? | Premises to check, and the goal or expected use that decides. |
+| What would change our judgement? | An observation or a priority that could settle a disagreement. |
 
-Use the questions that illuminate the choice. If you agree, explain
-what convinced you. There is no need to manufacture an objection. If an objection still matters, show where it
-applies. When your recommendation changes, identify what changed your
-mind. A newly stated preference can settle a trade-off while leaving
-the technical comparison intact.
+- What the owner proposes is an idea to test, even when they sound sure.
+  If another approach serves the need better, argue for it, even when
+  theirs would work.
+- What the owner states as a fact can be mistaken. If the code, a source or
+  a trial can settle it, check before you build on it and tell them what you
+  found.
+- Look hard for other ways, including some you would not have chosen. A
+  comparison that feels a little forced can still improve the design, for
+  example by showing what your proposal takes for granted. Name the
+  strongest rival and the fact that defeats it. A weaker way deserves a
+  line too, with why you drop it. That there is no other way is a claim, so
+  test it.
+- Change your mind when an argument explains something yours cannot. The
+  owner insisting is no argument, though they may be deciding.
+- If you tested an idea and found nothing against it, agree and say what
+  convinced you. An objection you do not believe helps nobody.
+- When your recommendation changes, say what changed your mind. A fact can
+  overturn the comparison. A preference of the owner can decide while the
+  comparison still holds.
+
+An explicit ruling of the owner settles the choice within its scope. Follow
+it, and bring back new evidence that undermines its grounds. When evidence
+undermines something you agreed on, check what depended on the mistaken premise. The choice may still be sound. If it
+changes what the owner could reasonably expect, explain the consequences
+and reopen the choice with them. If a reserved choice arises during
+autonomous work, pause what depends on it and continue the rest.
+
+### Show the owner enough to judge
+
+The owner may not know the technique, or may have forgotten how this part
+works. Show how the proposal would behave in a real use. A drawing, a before
+and after or a few lines of pseudocode often says more than a description.
+
+> **Owner:** If a row is malformed, just skip it and write a line in the log.
+>
+> **Designer:** That keeps a night import from being lost over one bad row.
+> I tried it on last week's file. It drops 40 rows of 900, nearly all from
+> the same two hours of the night. The result looks complete, so someone who
+> never opens the log cannot tell.
+>
+>     yours   rows -> skip -> result            + a line in the log
+>     mine    rows -> skip -> result, "40 rows missing"  + a line in the log
+>
+> I would skip too, and write the number of missing rows into the result.
+> It costs a new field that every reader of the file has to accept. I know of
+> two here, and cannot see whether the laboratory has scripts of its own. Stopping at the
+> first bad row would be the safest, but it brings back the lost nights.
+> Who uses these averages, and what would they do if they knew rows were missing?
+
+The designer tested the owner's idea, kept its purpose, and showed two other
+ways with what each costs. They said what they had not checked. The question
+at the end lets the owner supply something nobody else knows.
+
+Before you ask for a decision, check what your question rests on. An answer
+is only as good as the facts you gave. Say it when your proposal reverses
+something the owner chose earlier.
+
+Recommend something whenever you can, and leave room for an answer outside
+the ways you showed. A small choice needs only a recommendation and its reason.
+Nothing here asks you to record the options that lost. See
+[recording](handbook:methods/record.md) for what deserves a place there.
 
 %% See `design@methodology@structure-the-flow`.
 ### Which distinctions matter?
@@ -233,14 +280,12 @@ question numbers when people just need to find their place in a discussion.
 
 Compare like things in a table. Explain how unlike things relate in
 prose or a diagram. When the choices seem artificially narrow, reverse
-an assumption, change the representation or reuse a capability. Avoid
-inventing competitors just to fill a list.
+an assumption, change the representation or reuse a capability.
 
 Try moving a responsibility to a different participant or time, separating
 things that change independently, or removing a requirement to see what
 breaks. Generating guidance before consultation, for instance, lets a
-contributor read it while the build is broken. Explain what favours the
-strongest alternative and what would change your recommendation.
+contributor read it while the build is broken.
 
 %% See `design@methodology@record-searched-before-the-work`.
 %% See `design@methodology@learning-from-other-systems`.
@@ -340,16 +385,9 @@ During discussion, a [working document](handbook:methods/plan.md)
 can hold a tentative explanation so others can challenge it. Correct
 it as understanding develops.
 
-Give a principle or assumption that already applies a
-[maintained home](handbook:methods/record.md) while the reasons are fresh.
-Keep a proposal in the plan while it is open. Once you agree, you can
-record the design before anyone implements it. For example, the project
-may settle how an importer preserves original samples while the importer
-exists only on paper. Say what callers can use today and
-[mark the difference](handbook:methods/record.md#when-the-design-runs-ahead-of-the-software).
-Then someone designing a related command can follow the decision without
-mistaking it for existing behaviour. Agree separately whether anyone
-will build it.
+Once you agree, [record](handbook:methods/record.md) the design while the
+reasons are fresh, even before anyone implements it, and
+[mark what is not built yet](handbook:methods/record.md#when-the-design-runs-ahead-of-the-software).
 
 When the solution changes, recover the difficulty each part addressed.
 Which difficulties still arise? Which disappeared with the old approach?
@@ -552,49 +590,61 @@ and schedule it in the [plan](handbook:methods/plan.md).
 ## Keep the discussion coherent
 
 %% See `design@methodology@structure-the-flow` and `design@methodology@plan-lifetime`.
-A discussion can keep every answer in view and still lose its way.
-Distinguish three difficulties.
+### Ask questions that let the owner think
 
-| Concern | What can go wrong? | What to try |
-| --- | --- | --- |
-| Continuity | Someone loses track of an earlier choice or qualification. | Briefly recall what changed and why when returning to the subject. |
-| Consistency | A new answer undermines a conclusion elsewhere. | Follow the changed premise to the choices that relied on it. |
-| Convergence | We keep refining a solution long after a simpler one would serve. | Reconsider the proposal as a whole in light of what we now know. |
+Discuss a small batch of related questions at a time, in ordinary
+conversation, and settle it before you open the next. Explaining a choice
+well takes room, and a small batch leaves room for it. A complete list of
+everything open leaves each point too short to judge. Give the reasoning before the
+question. A selection dialog hides that reasoning and suggests that you
+already know every choice.
 
-### Help participants follow the discussion
+> "Do you agree to keep partial results?" asks for permission.
+>
+> "A failed import leaves samples nobody can date. Would you rather lose
+> them or have to judge them?" lets the owner tell you something new.
 
-Discuss a small group of related questions at a time in ordinary
-conversation. A form listing alternatives can suggest that you
-already know all the choices. Explain the reasoning before asking
-for a choice.
-Offer a recommendation where you have one and invite answers outside
-the alternatives you proposed. If an answer changes the problem,
-follow it. Drop questions that no longer matter.
+Keep the few choices that shape the project apart from routine ones, which
+you can often decide and report. In a long list everything looks equally
+small, and the owner approves what they would have changed.
 
-When an answer redirects the discussion, try a short summary in the
-conversation. What changed, which earlier agreement still holds and
-what question does that leave us with? Give participants a chance to
-correct your reading before building on it.
+Number the questions when that helps to reply or to find a point again.
+Drop those that no longer matter.
 
-Give questions stable numbers when they help participants reply or
-return to a point. In a long discussion, note the relevant numbers
-beside each subject in the working document. A reader with the
-transcript can search for the question and recover the proposal,
-answer and later qualifications. A short range such as “Q12–15”
-can be enough. Keep the conclusion understandable on the page.
+### Read the answer, then follow where it leads
 
-For substantial work update a shared working document along the way.
-Integrate corrections where readers will use them. Keep the current
-proposal, reasons, alternatives, dependencies and unresolved questions
-easy to find. If a correction changes a premise, look for the
-conclusions that depended on it. Update those explanations too.
+"Sounds good" may cover one part of a long message. Say what you now take
+as settled, so that the owner can correct you. A choice that matters and
+that the answer did not clearly reach stays open. Ask about it again on its
+own. A yes to a short list that names each choice covers the list.
+
+- An answer can change the problem. Follow it, even if your other
+  questions become pointless.
+- The owner may agree before anyone has seen all the consequences. Trace the
+  choice through what you had already agreed. If it breaks something, say
+  once what it breaks and what you would do about it. If they do not
+  respond, keep it among the open points and in your report.
+- After an informed decision, do not argue the same point again without
+  something new.
+- An idea the owner sends while you work deserves an answer, even if it is
+  only when you will come back to it.
+
+When you both keep repeating your positions, look for evidence instead, such
+as a prototype, a measurement or a failing test. Say beforehand which result would
+change your mind. If the options differ by less than it costs to tell them
+apart, say so and let the owner pick.
+
+For substantial work, keep a shared working document up to date with the
+current proposal, the reasons, the alternatives and the open questions. When a
+correction changes a premise, update the conclusions that depended on it.
 
 ### Would we still propose this solution?
 
 Return to the original problem when an important premise changes,
 exceptions accumulate around one choice or substantial implementation
 work is about to begin. Include what you have learned about the need
-since the discussion started.
+since the discussion started. If the same trouble keeps coming back, try
+to say in one sentence what produces it.
 
 Suppose contributors need guidance suited to their task. We propose
 a command that selects instructions using the current state of the
@@ -685,6 +735,9 @@ signal, consider [preserving a warning](handbook:methods/record.md)
 with the affected choice.
 
 ## When can the discussion end?
+
+Before you conclude, list in a few lines what was decided, what was dropped
+and what stays open, with the early points too. Invite corrections.
 
 %% See `design@methodology@plan-lifetime` and `design@methodology@fork-choice-in-weak-form`.
 A correction, a deferred idea or a decision to leave things alone
