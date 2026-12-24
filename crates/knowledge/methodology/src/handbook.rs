@@ -301,7 +301,9 @@ pub struct Orientation<'a> {
 /// commitments. See `design@knowledge@goal-titles-on-arrival`.
 fn goals_passage(titles: &str, command: &str) -> String {
     if titles.is_empty() {
-        return "The project has recorded no goals yet.\n".into();
+        return "The project has recorded no goals yet. Ask the owner what it must achieve before a\n\
+                choice that depends on it, and see the foundations reference below.\n"
+            .into();
     }
     format!(
         "Use these titles to notice which goals your task touches. A title can\n\

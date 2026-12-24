@@ -26,7 +26,6 @@ that needs a migrated record. The items below follow.
    Use real misses to decide what an explicit relationship should mean.
    Then try the Assessment method on a few subjects at a time. Prune obsolete claims,
    investigate the remainder and iterate on both the record and the method.
-   See `issue@methodology@this-repository-s-heads-await-the-design-record-axis`.
 2. Exercise the new methods on real work. The owner suggested a Claude
    implementation of the remaining `work@history-commands` work
    and a separate Codex design discussion about

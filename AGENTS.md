@@ -215,7 +215,9 @@ any missing ranges before relying on the chapter.
 After context compaction, identify the activities you are continuing.
 Restore the applicable methods unless their full text is still present.
 A summary may preserve a decision while omitting the conditions under
-which you should reconsider it.
+which you should reconsider it. It may also keep the owner's “yes” without the
+question. Before you rely on one, read the exchange with
+`cargo klarch transcript show SESSION --conversation`.
 
 Use references for deeper help as needed. For example, if a test
 repeats the calculation it checks, [test oracles](.knowledge-architect/handbook/references/oracles.md)
@@ -304,7 +306,8 @@ Decide separately whether to pursue one in this assignment.
 
 ## Before editing
 
-Keep the principal checkout available for other sessions. Each task
+The **principal checkout** is the first that `git worktree list` shows. Keep it
+available for other sessions. Each task
 needs its own working files, index and branch.
 
 Use the feature worktree assigned to this task. If you need a new one,

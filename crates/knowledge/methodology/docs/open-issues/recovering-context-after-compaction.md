@@ -23,6 +23,9 @@ and the latest instructions governing the current activity. Distinguish an injec
 summary or a quoted earlier turn from a new instruction. Where the exchange cannot be
 recovered, make the gap explicit before relying on the inferred ruling.
 
+AGENTS.md now tells a session to read the exchange before it relies on such an answer. On 24 December 2026 a running session of Claude Code could be read this way. Codex was not
+tried, and nobody has seen whether sessions do it.
+
 ## Why it matters
 
 A session that cannot recover the exchange may act on a ruling wider than the owner gave.
