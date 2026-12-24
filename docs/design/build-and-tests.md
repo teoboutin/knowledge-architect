@@ -18,8 +18,8 @@ compile there. The owner set the aim:
 > when depending on knowledge-architect, and use its gates command to test itself there too, without having to duplicate the
 > logic that decides what to run there.
 
-macOS came along because the work was similar. We know of nobody who uses it there. In December 2026 the owner kept its runs
-for quality and stopped requiring them for a release, per `design@knowledge-architect@blocking-jobs`.
+macOS came along because the work was similar. We know of nobody who uses it there. In December 2026 the owner
+stopped requiring its runs for a release, per `design@knowledge-architect@blocking-jobs`.
 
 ### Developing under our workflow is supported on Linux alone
 

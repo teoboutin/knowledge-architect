@@ -196,7 +196,7 @@ touched paths or processes. You can still choose that for such a branch.
 
 After the merge, read the result once it is there. Nobody else will know as well
 what the change did. Of 88 pull requests merged in December, six had failed on Windows or macOS. Small
-branches repaired five. The code of the sixth was deleted. A failure does not stop other merges. It does stop the
+branches repaired five. The code of the sixth was deleted. A failure does not stop other merges. On Windows it does stop the
 next release. Repair the code or the test, and do not skip the test on that system without the reasons
 in `design@knowledge-architect@platform-skips`. If you cannot repair it now, open an issue.
 
@@ -222,13 +222,14 @@ At 0.12.0 it took about half an hour, ten minutes of it waiting for a Mac.
 ### A release does not wait for macOS
 
 It did until 0.13.0. On the release branch the macOS job was then cancelled after a quarter of an hour without
-a machine, and the same could have happened after the tag. The owner decided: "We can't get stuck on releasing the project due to GitHub
-lack of runners." They have no means to provide a machine of their own and do not need macOS themselves. They run these jobs "for
-quality", and expect little reason for macOS alone to fail.
+a machine, and the same could have happened after the tag. The owner proposed to stop requiring it if no run would start: "We can't get stuck on
+releasing the project due to GitHub lack of runners." They have no means to provide a machine of their own, do not need macOS themselves and
+have "no strong need" for these jobs, which they run mostly "for quality". A machine found that day would have said nothing about the day of the
+tag, so we changed the workflow while one more attempt was waiting. The owner then asked to keep the change even if that attempt worked.
 
-So a version can appear that no Mac has tried. Tell the owner before they approve whether macOS passed, failed or never got
-a machine. A real failure does not block either, and the owner decides what to do about it. If someone turns out to use the tools on
-macOS, or a machine becomes easy to have, reconsider.
+So a version can appear that no Mac has tried. Tell the owner before they approve whether macOS passed, failed, is still waiting or
+never got a machine. That a real failure does not block either follows from how we built it. We told the owner so before they asked to
+keep it. They decide what to do about such a failure. If someone turns out to use the tools on macOS, or a machine becomes easy to have, reconsider.
 
 ### CI failed on something you did not touch
 
