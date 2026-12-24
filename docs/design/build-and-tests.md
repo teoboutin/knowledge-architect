@@ -38,10 +38,7 @@ or in what it tests.
 
 - **Development workflow** is what a person or an agent does while developing a project, such as the
   hand mutation, the transcript reader, the work list of the record search and a pre-commit hook.
-  Building a project, running its gates and what the gates run are not, but for the refusal of a pipe on
-  stdout, per `design@gates@gates-refuse-a-pipe`: it holds only outside GitHub Actions, where it protects
-  a person or an agent who pipes the output by hand, and a run on Windows outside Actions is a
-  developer's. A test of it may be left out on
+  Building a project, running its gates and what the gates run are not. A test of development workflow may be left out on
   Windows, and only there. The owner reported that development workflow would not happen on Windows yet,
   and that the owner wants it to be followable there later. So what such a test covers is outstanding, and its
   mark names the issue that holds it: `#[cfg_attr(windows, ignore = "...")]`, under which the test still

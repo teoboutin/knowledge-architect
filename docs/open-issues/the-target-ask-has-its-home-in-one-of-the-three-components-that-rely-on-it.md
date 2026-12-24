@@ -9,7 +9,7 @@ a clean tree. Someone who meets their refusal has no reason to look in the pool.
 
 ## Leads
 
-- `design@gates@the-clean-gate` relies on the pool's subject, although `gates` does
+- `design@gates@merge-checks-behind-one-flag` relies on the pool's subject, although `gates` does
   not use the pool.
 - `design@knowledge-architect@ask-by-reliance` names the three tools together. The
   explanation could move beside it. Decide with the root part of

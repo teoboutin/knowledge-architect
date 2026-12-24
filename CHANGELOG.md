@@ -17,6 +17,12 @@
   `RegistersFinding::HeadingMissing` has neither `level` nor `under`. A home of the
   retired registers is a `RegistersFinding::RetiredHome`.
 
+#### knowledge-architect-gates
+
+- patch: the lines of the report changed. A gate's line also gives its duration and, for a failed
+  command, how it ended. The report ends with a new line that starts with `gates ok` or `gates FAILED`. A script that
+  compares whole lines has to follow. One that reads the exit code does not.
+
 #### knowledge-architect-mutate
 
 - minor: the line of a verdict goes on with its evidence, as in
@@ -388,6 +394,19 @@
   protects nothing you still need.
 
 ### New features
+
+#### knowledge-architect-gates
+
+- minor: the last line of the report names the gates that failed and those that did not run. A report without
+  it comes from a run that was stopped.
+- minor: a run accepts a pipe as its output. It used to exit 2 there, which also refused every
+  run started by Codex. A shell without `pipefail` reports the exit code of the last program of a pipeline, so read the
+  last line of the report or run the gates alone before a push.
+- minor: before a merge, the gate `clean` names the ignored files in the places where Cargo looks for
+  sources and tests. It still passes. The commit lacks such a file, and a build elsewhere fails if it needs it.
+- patch: the report of failed tests no longer names the wrong test binary, and it shows causes
+  it used to drop, such as a stack overflow, or any failure under `CARGO_TERM_COLOR=always`.
+- patch: the logs of an earlier run are removed at the start, so a gate that did not run has no log.
 
 #### knowledge-architect-mutate
 

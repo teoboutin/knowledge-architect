@@ -3,7 +3,7 @@
 # ONE STEP RUNS THE GATES: `cargo x gates`, whose list in tools/xtask/src/gates.rs is the one
 # gate list, per `design@xtask@gates-list-primary-home`. Why each flag is CI's is
 # `design@xtask@ci-differs-by-flags`; the log groups and the error annotation are
-# `design@gates@annotations-under-actions`.
+# `design@gates@distill-over-full-logs`.
 #
 # The job `check` runs that step on Linux, the system the project is developed on, which alone
 # blocks a merge, per `design@knowledge-architect@blocking-jobs`; it is the one status context that
@@ -84,7 +84,7 @@ jobs:
       - name: gates
         # `cargo --locked x`: the `x` alias resolves the workspace before the tool starts, and
         # without cargo's own flag it rewrites a drifted Cargo.lock before any gate sees it, per
-        # `design@xtask@ci-passes-locked-ahead-of-the-alias`. The command is gates.yml's with this
+        # `design@xtask@ci-differs-by-flags`. The command is gates.yml's with this
         # job's own flag, `--merge-ready`, which a test of tools/xtask/tests/workflows.rs
         # checks.
         run: cargo --locked x gates --locked --fail-fast --merge-ready --full --ci

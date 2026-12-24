@@ -1,11 +1,6 @@
-//! A project's merge gates as one command: every check a branch must pass before it merges, run
-//! in order, each one's complete output kept in a log, a distilled extract of what failed, and
-//! one verdict taken from the gates' own results, never from their output.
-//!
-//! Running the real gates from a workspace test recursively invokes the suite.
-//! Exercise the functions directly, use short child processes for spawning and
-//! reserve end-to-end runs for the fake project in `path@xtask@tests/gates_bin.rs`.
-//! Use say and complain for output so a closed pipe cannot cause a panic.
+//! The checks a change has to pass before it is merged, as one command. Each check is called a gate. They
+//! run in order, the complete output of each is kept in a log, and the report shows the useful part of what
+//! failed. The exit code comes from the gates themselves, never from their output.
 //!
 //! Part of knowledge-architect's consumer interface, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
@@ -51,6 +46,10 @@
 //!
 //! [`process`] is the spawn helper the gates use, for a project's other commands.
 
+// Never run the real gates from a test of this workspace, since the test gate would run the suite again. The
+// runs from end to end are in `path@xtask@tests/gates_bin.rs`, over a fake project. Print with `say` and
+// `complain`, so that a closed pipe causes no panic.
+
 // A `pub` item no user can reach is refused, per `design@knowledge-architect@api-facade`.
 #![warn(unreachable_pub)]
 
@@ -61,9 +60,11 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 mod clean;
 mod cross;
+mod distill;
 mod gates;
 pub mod process;
 
 pub use cross::cross_clippy;
-pub use gates::{run, rust_project, Check, Checker, Distiller, Gate, GatesArgs, CI_VAR};
+pub use distill::Distiller;
+pub use gates::{run, rust_project, Check, Checker, Gate, GatesArgs, CI_VAR};
 pub use process::project_root;

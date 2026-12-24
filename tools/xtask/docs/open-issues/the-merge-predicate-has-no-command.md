@@ -1,70 +1,20 @@
 ---
 kind: opportunity
 ---
-# The merge predicate has no command of the tool
+# Waiting for CI and merging has no command
 
-Our integration procedure combines checks of the local branch with
-queries about the pull request and CI. A command tied to this
-repository's branch and required GitHub checks would belong in xtask
-under `design@xtask@a-local-task-is-the-maintenance-tool-s`. The
-decision whether the work is ready still depends on review.
+`path@agent-config@handbook-src/integration.md` gives the steps of a merge as commands to copy. The longest is a loop of fifteen lines
+that waits for the check of the commit you pushed. Another waits for Windows.
 
-## Context
+Sessions that wrote such a loop themselves got it wrong many times. They stopped on a skipped run or on one still in progress, took an
+error of GitHub's server for a failed check, or waited 22 minutes for a run that a conflict with main had prevented. The loop we give handles these cases.
+`design@knowledge-architect@ci-trigger-shape` lists the questions that mislead. A command would carry the same conditions with tests, and nobody would have to copy it.
 
-`path@agent-config@handbook-src/integration.md`, **the merge predicate**:
-fetch `origin/main`, check that it is an ancestor of HEAD, then merge with `gh pr merge` and the
-option `--match-head-commit`. GitHub refuses the rest. What a command would still take over is mostly the wait
-for CI, a script of fifteen lines. Its result depends on GitHub's
-state as well as the tree. Right after a push, the head's run does not exist yet or is in progress,
-so the predicate owes a wait: the pull request watch, a sequence of commands with no command of its
-own, then the `success` test.
+The owner asked to record this idea and not to build it with the change that wrote the loop.
 
-The commands in `path@xtask@src/` cover gates, mutation testing and
-transcript inventories. None coordinates those integration checks.
+## Leads
 
-**A lead for the wait on CI**, under `design@knowledge-architect@ci-trigger-shape`, which has a
-session watch the run of `ci.yml` on the head commit rather than the latest run: a command
-such as `cargo x ci-watch` that resolves `git rev-parse HEAD`, waits for the latest run of `ci.yml`
-on that commit to exist, follows it, and exits with its verdict, so that the right command is also
-the easiest one to run. The risk it would remove is a session that runs
-`gh run watch` with no run id, which a non-interactive shell refuses and an interactive one answers
-with a prompt among the runs in progress, or `gh pr checks --watch`, which counts a skipped job as
-passing. The owner asked that this be recorded here, not built in the work that wrote the watch.
-
-A further lead for the same wait, met by the decision-record review of that work: `gh run watch
---help` on the owner's machine, 2026-12-02, says that to wait for checks to finish without
-polling, `gh event listen` with the event `com.github.pull_request.check_suite.status.changed.v1`
-reports each check suite, such as a workflow run, when it completes. Not verified against gh's
-documentation, nor run here.
-
-Found by the whole-set review of this repository's goals on the branch that brought them to the
-goal standard, whose reviewers reported it in every layout round.
-
-Instances of the wait on CI, from the retrospective files received at the intake of 2026-11-07, in
-three sessions: the closing of seven transcript issues, 2026-10-31, whose first wait loop stopped on
-the skipped run; the narrowing of the goals, 2026-11-01, which wrote a polling loop twice, the first
-stopping while a run was in progress; and the session that closed about twenty issues before a
-release, 2026-11-01.
-
-Three more failures of the commands the root's points 4 and 5 give, from the retrospective files
-received at the intake of seventy-nine files, each met by a loop its session wrote: the watch of
-point 4 polled for 22 minutes on a pull request that conflicted with main, on which GitHub started
-no run (P1 of 2026-12-06-knowledge-architect-history-slice-1); `gh run watch` exited non-zero on
-"failed to get run: HTTP 502: Server Error" while the run was in progress, which reads as a failed
-CI (P1 of 2026-12-07-knowledge-architect-feature-worktree-entry-by-cd); and point 5's read of the
-run of `platforms.yml` has no wait, and two loops written for it exited while the Windows job was
-`IN_PROGRESS` (P1 of 2026-12-05-knowledge-architect-goal-case-answer-by-layer). The commands of
-the root carry an exit on the conflict, a second watch after an error of `gh`, and a wait before
-the platforms read since the intake's branch; a command of the tool would carry the same
-conditions with tests.
-
-## Why it matters
-
-The procedure is run by hand at each merge, and a step missed loses a check: a wait that stops on
-a skipped or an in-progress run reads a verdict that is not the head's.
-
-## Possible resolution
-
-A command of the tool for the merge predicate. Where the tool keeps a command of its own for the
-reword or the fold, it calls `klarch history reword` or `klarch history squash-scattered --fixups`
-and keeps only this repository's part.
+- `cargo x ci-watch` could find the commit, wait for its check and exit with the result.
+- GitHub refuses a merge that lacks the check or a part of main, so the command need not repeat that. Whether the work is ready still
+  depends on the review.
+- `gh run watch --help` mentioned an event for the end of a check suite on 2 December 2026, in place of asking again and again. We have not tried it.

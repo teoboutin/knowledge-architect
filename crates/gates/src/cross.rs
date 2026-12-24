@@ -1,10 +1,11 @@
 //! Clippy for another system than the machine's, as a gate a project adds to its list.
 //!
-//! A module of its own: its ground is how the `cc` crate and clippy behave for a target the machine
-//! cannot link, which nothing else of the gates rests on, per `design@gates@cross-clippy-stub`. Why it
-//! is offered, and outside the recommended list, is `design@gates@cross-clippy-gate`.
+//! It rests on how the `cc` crate and clippy behave for a target the machine cannot link, per
+//! `grounding@knowledge-architect@clippy-for-another-system`. Why it is offered, and outside the
+//! recommended list, is `design@gates@cross-clippy-gate`.
 
-use crate::gates::{Check, Distiller, Gate};
+use crate::distill::Distiller;
+use crate::gates::{Check, Gate};
 
 /// The program named as the compiler and the archiver of the target: it succeeds and makes nothing.
 const STUB: &str = "true";
@@ -97,11 +98,6 @@ fn system(target: &str) -> Option<&'static str> {
 mod tests {
     use super::*;
 
-    /// The claim: the gate is named for its target, runs clippy for it with warnings denied over every
-    /// cargo target, resolves dependencies, and sets the compilers and the archiver in both spellings
-    /// that name the target, and no wrapper. Mutations checked: `AR` dropped; the spelling with
-    /// hyphens dropped, and the one with underscores; `RUSTC_WRAPPER` dropped; `-D warnings` dropped;
-    /// each caught.
     #[test]
     fn the_gate_runs_clippy_for_the_target_under_the_stub() {
         let gate = gate_on("x86_64-pc-windows-gnu", "linux").expect("a gate");
@@ -146,8 +142,6 @@ mod tests {
         assert_eq!(gate.distiller, Distiller::WithoutProgress);
     }
 
-    /// The claim: the machine asked about is the one that runs. Mutation checked: `gate_on(target, "windows")`
-    /// and `gate_on(target, "")` in `cross_clippy`; caught on Linux.
     #[test]
     fn the_gate_is_asked_for_the_machine_that_runs() {
         for (target, own) in [
@@ -159,9 +153,6 @@ mod tests {
         }
     }
 
-    /// The claim: the gate is absent exactly on a machine of the target's own system, and present on
-    /// every machine for a target of no such system. Mutation checked: the exclusion of `android`
-    /// removed; caught.
     #[test]
     fn the_gate_is_absent_on_a_machine_of_the_target_s_system_alone() {
         for (target, own) in [

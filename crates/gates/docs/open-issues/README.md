@@ -1,6 +1,3 @@
 # Open issues — gates
 
-What is outstanding in the gates library. Entry shape, kinds and the cold-reader standard are in the guidance for issues; read the entries before concluding that a behaviour
-here is a new problem. **An entry leaves when it closes.**
-
-One file per entry, its kind in the frontmatter.
+What is outstanding in the library that runs a project's gates.

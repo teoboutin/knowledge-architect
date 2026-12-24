@@ -1,182 +1,103 @@
-# xtask — design
+# This repository's own maintenance commands
 
-Workflow automation for this repository. One subcommand per workflow. `mutate`
-tries one mutation with the published library, per `design@knowledge-architect@one-program-for-the-tools`;
-`transcript-kinds`, which counts the line kinds of Claude Code and Codex transcripts before a value of their
-format is classed; and `gates`, which runs this repository's gate list through the published gates
-library, `register@gates@design`. Which workflows belong here is
-`design@xtask@a-local-task-is-the-maintenance-tool-s`.
-
-How its arguments parse is not a decision of this tool's: it parses through clap and tests its
-declaration, as `design@cli@arguments-parse-through-clap` argues for the checker's binaries.
+`cargo x <command>` runs tools/xtask, which is never published. `gates` runs our list of checks through the library that
+other projects use, `register@gates@design`. `mutate` runs our mutation library over this repository.
+`transcript-kinds` counts the kinds of lines in harness transcripts, which we need when their format changes.
 
 ## Which commands belong in xtask? `subject:a-local-task-is-the-maintenance-tool-s`
 
-Keep a command here when it performs work specific to maintaining this
-repository. A task performed once can still justify a command. Conversely,
-repeating a task here says little about who else would benefit.
+The owner said it this way. "A local task related to the project that agents have to routinely perform should be automated. The xtask
+component we ask is the intended destination of such tasks."
 
-The distinction can run through a single command. Our gate list belongs
-here because it describes this workspace. The runner is shared so other
-projects can supply their own lists. See
-`design@knowledge-architect@shared-product-scope` for who decides
-whether to offer a common operation to adopters.
+### Ask whom it serves
 
-For example, the inventory in `design@transcript@format-classed-on-the-inventory`
-helps us maintain transcript readers. Shipping it in the CLI would give
-every adopter a maintenance command for our readers. Keeping transcript
-consultation here would leave adopters without the tool their reviewers
-need. See `design@transcript@transcript-command-reads-any-project`.
+- **Work that only this repository has** goes here, such as a check before our releases.
+- **Something other projects would do too** goes in a published tool, usually as a command of `klarch`. See
+  `design@knowledge-architect@one-program-for-the-tools`. The owner decides whether we offer it, per
+  `design@knowledge-architect@shared-product-scope`.
 
-## One module per subcommand, sharing only what every subcommand needs `subject:one-module-per-subcommand`
+One command can hold both. Our list of gates is here, and the program that runs a list is a library. Counting kinds of transcript lines helps only
+those who maintain the reader. Reading a transcript helps every project, so that is in `klarch`.
 
-A subcommand is one module owning everything it is, plus one variant in `path@xtask@src/main.rs`'s
-command enum. Code is shared only when every subcommand needs it. What that admits today: the gates
-library's output helper `complain`, which `design@gates@one-spawn-helper` keeps in its process
-module; its `project_root`; and the name of the manifest. Adding a workflow adds its module and
-its variant and edits no other module of this tool. This is what keeps later workflows independent
-of each other and of `gates`.
+### One command, one module
 
-## The gate list lives here, and CI runs it `subject:gates-list-primary-home`
+`path@xtask@src/main.rs` names the commands, and each has its own module. This keeps a new command away from the others. It was the
+design of the agent that wrote the tool.
 
-The list in `path@xtask@src/gates.rs` is the one home of what the project's gates are: the
-recommended list of the gates library, `design@gates@recommended-gate-list`, except for the
-range check discussed in `design@xtask@checking-contribution-history`, with this
-repository's own package as the checker, and, after `clippy`, clippy for Windows, per
-`design@gates@cross-clippy-gate`, its target `x86_64-pc-windows-gnu`, since the stub of
-`design@gates@cross-clippy-stub` fails for an `-msvc` one. No code here is particular to macOS, so no
-gate is for it.
+## Which gates run in this repository, and where? `subject:gates-list-primary-home`
 
-A local run is `cargo x gates`, and CI runs the same tool in one step, on each system of
-`design@knowledge-architect@platforms-served`: in the job `check` of
-`path@knowledge-architect@.github/workflows/ci.yml` on Linux, and in the job `gates` of
-`path@knowledge-architect@.github/workflows/gates.yml` on Windows for a pull request, and on the
-three systems at a release tag and on main to save the build caches, when `design@knowledge-architect@blocking-jobs` and
-`design@knowledge-architect@weekly-cache-fill-on-main` say. The flags each run passes are
-`design@xtask@ci-differs-by-flags`, and which run passes the merge flag is
-`design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`. The step names no gate. A list restated as workflow steps drifts from this one, and a gate added to one list
-and not the other makes a local run pass what CI fails, or the reverse. A subset of the gates named for the two
-other systems, the nearest rival there, is such a second list. What it would save is small: on each
-system the gates other than `test` take less time together than `test` alone, and the jobs run in
-parallel, as the times between the groups that `gh run view <run id> --log | grep '##\[group\]'`
-prints re-take. Gates that come to take as long as `test` there would reopen the subset. `cargo test` run directly in place of
-the tool hides what the tool itself does on that system.
+The list is in `path@xtask@src/gates.rs`, and `path@xtask@README.md` shows each command. It is the list the library recommends,
+`design@gates@a-project-holds-its-gate-list`, with two changes.
 
-The job UI names the failing gate through
-`design@gates@annotations-under-actions`, and the logs reach the reader as the workflow's
-artifact `gate-logs-<system>`, uploaded when the job of that system fails.
+- `commits` is left out. See `design@xtask@checking-contribution-history`.
+- Clippy also runs for Windows, on machines that run something else. See `design@gates@cross-clippy-gate`. Nothing in our
+  code is particular to macOS, so there is no gate for it.
 
-- `relies-on` `design@gates@cross-clippy-stub`
+### CI runs the same list in one step
 
-## CI and a local run differ in what they run by flags alone `subject:ci-differs-by-flags`
+No workflow names a gate, so a gate added to the list runs everywhere. `design@knowledge-architect@blocking-jobs` says which
+systems run when. If a run fails, GitHub keeps the logs as an artifact named after the system.
 
-Where CI and a local run differ in what they run, the difference is a flag that CI passes and a
-local run does not: a flag of the gates library, per `design@gates@the-library-owns-the-flags`, or
-cargo's own `--locked`, per `design@xtask@ci-passes-locked-ahead-of-the-alias`. The nearest rival, a
-run that reads a variable CI sets, loses: the command copied from CI then no longer reproduces CI's
-verdict exactly, a possible source of unexpected results, as
-`design@gates@ci-flag-for-ci-only-requirements` argues of the variable `CI` for `--ci`. How many
-flags carry the differences is that head's question. A gate that the list leaves out on a machine of
-one system, as clippy for another target on a machine of that target's own system, is left out in CI
-and locally alike, so it is no difference between them. How the
-run reports also differs with no flag, beside `--full`: under Actions the library accepts a pipe on
-stdout and wraps each gate in workflow commands, per `design@gates@gates-refuse-a-pipe` and
-`design@gates@annotations-under-actions`, which change no gate and no verdict.
+We run every gate on each system, although only the tests have failed on Windows. The owner first asked to run fewer there and then
+considered "retracting my earlier ask", because the purpose is to have as few differences as possible. The other gates together take less time
+than the tests.
 
-`--locked`: locally a
-legitimately updated `Cargo.lock` must not fail a gate, while in CI lock drift is exactly what
-must fail. `--fail-fast`: CI's deliverable is a verdict, a local run's is the complete work list,
-per `design@gates@gates-run-all`. `--merge-ready`, per `design@gates@merge-checks-behind-one-flag`: the merge predicate in the
-Contribute method asks the same ancestry question with git before the merge, and CI's full-depth
-checkout has fetched origin/main before the gate `rebased` reads it; the session assumed that the gate
-`clean` passes on a fresh checkout of CI's, which writes the branch's head alone, its build under the
-ignored target/, an assumption each run of the job `check` tests. The job `check` keeps the tool's
-`--locked` beside `--merge-ready`, which implies it, so its command and that of
-`path@knowledge-architect@.github/workflows/gates.yml` differ by `--merge-ready` alone, which
-`path@xtask@tests/workflows.rs` checks. Which CI run passes `--merge-ready` is
-`design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`.
-`--full`: the library writes a gate's log and its extract once the gate ends, so of a gate that hangs
-until the job's time limit, the job's log holds the output under this flag alone. Which gate it is, the
-group line says without it, per `design@gates@annotations-under-actions`. `--ci`, per
-`design@gates@ci-flag-for-ci-only-requirements`, sets KNOWLEDGE_ARCHITECT_CI=1 for command gates.
+- `relies-on` `design@gates@a-project-holds-its-gate-list`
+- `relies-on` `design@gates@cross-clippy-gate`
 
-## Only the CI run a merge waits for passes `--merge-ready` `subject:only-the-run-a-merge-waits-for-passes-merge-ready`
+## Why does CI pass options that I do not? `subject:ci-differs-by-flags`
 
-The job `check` of `path@knowledge-architect@.github/workflows/ci.yml` alone passes
-`--merge-ready`: its run is the verdict a merge waits for, and the ruleset of
-`design@knowledge-architect@main-is-guarded-by-a-ruleset` merges a branch only once it is up to date
-with main, so the rebase and the clean tree are judged there. The run on Windows passes none: its workflow
-blocks no merge, per `design@knowledge-architect@blocking-jobs`, so its job can
-start after the merge, once main holds the branch's commits under new SHAs, and the gate `rebased`
-would then fail with no verdict on the code; the gate `clean` would add nothing there, on the
-assumption `design@xtask@ci-differs-by-flags` states of a fresh checkout. CI's run at a release tag passes none: a tag is judged
-and is no branch, and the commit it names is on main, which the release's job `verify` checks. The
-run that saves the build caches passes none: it runs on main's head, which is no pull request's
-branch. So `path@knowledge-architect@.github/workflows/gates.yml`, which each of those calls, takes
-no flag.
+Everything CI does differently is written in its command, so you can copy it to repeat a run. The workflows are
+`path@knowledge-architect@.github/workflows/ci.yml` and `path@knowledge-architect@.github/workflows/gates.yml`.
 
-The nearest rival, the flag kept on Windows and a late job run again, loses: a run again
-checks out the same commit and fails the same way while main is ahead of it. A flag passed only
-while the pull request is open loses too: it would judge nothing the job `check` does not; the
-session assumed, besides, that GitHub gives a job no reliable view of whether the pull request
-merged before the job started. A failure of Windows that main's newer commits alone cause
-shows on the run of the rebased head of the pull request that brought those commits, since the
-ruleset merges no branch behind main, and the release gate of
-`design@knowledge-architect@blocking-jobs` judges every published version on the three
-systems.
+| Option | Why CI passes it | Why you usually do not |
+| --- | --- | --- |
+| `--locked` before `x` | A `Cargo.lock` that needs a change must fail | You may be changing dependencies |
+| `--fail-fast` | The question is whether the branch passes | You want the whole list of what to repair |
+| `--full` | If a gate hangs until the time limit, the job still shows what it said | The log is on your disk |
+| `--merge-ready` | See below | You run it once, before the merge |
+| `--ci` | See `design@gates@ci-flag-for-ci-only-requirements` | You may lack a tool that CI has |
 
-- `relies-on` `design@knowledge-architect@main-is-guarded-by-a-ruleset`
+In GitHub Actions each gate also becomes a section of the log.
+
+### The second `--locked` adds almost nothing
+
+CI passes it to the tool as well. We tried both. With the one before `x`, Cargo stops before the tool starts. Without that one, Cargo has already
+rewritten the file when the tool passes its own. See `grounding@knowledge-architect@lock-rewritten-by-an-alias`. The second can only catch a
+change made while the gates run. `--merge-ready` implies it.
+
+### Only the check that a merge waits for passes `--merge-ready`
+
+That is the job `check` on Linux. The run on Windows can start after the merge. Main then has the commits under new names, so the
+branch no longer contains main, and `rebased` fails although the code is fine. This happened to a macOS job on 2 December 2026.
+Running it again would not help. The runs on main and at a release tag judge no branch, so the question makes no
+sense there. A test in `path@xtask@tests/workflows.rs` checks that the two commands differ by this option alone.
+
 - `relies-on` `design@knowledge-architect@blocking-jobs`
+- `relies-on` `grounding@knowledge-architect@lock-rewritten-by-an-alias`
 
-## CI passes `--locked` to cargo ahead of the `x` alias, as well as to the tool `subject:ci-passes-locked-ahead-of-the-alias`
+## Which commits of a branch does anything check? `subject:checking-contribution-history`
 
-In CI lock drift must fail, per `design@xtask@ci-differs-by-flags`. The tool's flag alone, the
-nearest rival, reaches its children alone: the `x` alias resolves the workspace
-before the tool starts and rewrites a drifted lock, so CI also passes cargo's own `--locked`
-ahead of the alias. Re-taken by deleting one package block from `Cargo.lock`: `cargo x --help`
-exits 0 and restores the block, and `cargo --locked x --help` exits 101.
+The gates and CI judge the files at the tip. Nothing builds or tests the commits before it, and nothing repeats the check
+of their messages. You run `cargo klarch commits` on each commit before you push it.
 
-- `relies-on` `design@xtask@ci-differs-by-flags`
+### Why the gate `commits` is not in our list
 
-## When should a commit meet the checker’s rules? `subject:checking-contribution-history`
+It judges every commit of the branch with the checker at the tip. Here a branch often changes the checker. In December 2026 one had 246 commits, and 220 of
+them broke rules that were made after them. Reordering sound commits to satisfy later rules would hide how the work developed. The owner agreed to
+remove the gate here and leave it in the recommended list, since a project normally keeps one checker over a whole branch. They also agreed to
+check each commit when it is written, and not to build each commit's own checker.
 
-### A moving standard
+### After a rewrite, check the new commits again
 
-The range check reads each tree with the checker at the tip
-(`design@check@every-commit-judged-by-the-tip-checker`). Consumers normally
-keep one version throughout a branch. Here a change to the checker can
-make the record it replaced unreadable. For instance, requiring nested
-areas would reject earlier contributions using the old layout. Reordering
-or folding sound commits to satisfy later rules can obscure how a change
-developed. See also `issue@check@moved-checker-sources-in-history`.
+A message can cite an issue that the new base has closed, and the rebase shows no conflict. Checking only the newest commit
+misses that. If the checker changed in the middle of the range, check each part with the checker of its time.
 
-### What we verify
+### What gets through
 
-Keep the library default for consumers. In this repository check each
-new commit's tree and message with the checkout's checker while that
-commit is current, before pushing it
-(`design@knowledge-architect@rebase-merge-alone`).
-
-Recheck after rewriting history. A clean rebase can still invalidate a
-message citing an issue that the new base has already closed. Checking
-only the newest commit misses that failure earlier in the rewritten range.
-Split the check at incompatible changes to the checker.
-
-Local gates and CI check the contribution tree. Neither certifies every
-intermediate revision. A missed push check can therefore leave a bad
-message undetected. It can also leave a citation of a branch commit
-in the final tree. Only `commits` checks those identities against Git
-history, and a rebase merge changes them. See
-`design@check@branch-shas-are-refused`.
-
-Rebuilding the checker at each revision would give
-independent verification at a cost that grows with branch length and
-checker changes. We accept the gap here.
-
-## CI builds and tests the branch's tip alone `subject:ci-builds-the-tip-alone`
-
-CI compiles and tests the tip because the suite takes minutes per run on the runners, and a range holds several commits. The
-jobs' step times re-take it, `gh api 'repos/{owner}/{repo}/actions/runs/<run id>/jobs' --jq '.jobs[] | .name as $job | .steps[] | [$job, .name, .started_at, .completed_at]'`,
-where the `gates` step of a job holds every gate that job runs. A
-commit before the tip that does not compile passes CI, and is found only by whoever builds it
-later.
+- **A commit you forgot to check.** Its message cannot be corrected once it is on main. See `design@knowledge-architect@rebase-merge-alone`.
+- **A document that cites a commit of the branch.** Only `commits` compares such a citation with the history, and the merge gives every commit a new
+  name. See `design@check@branch-shas-are-refused`.
+- **A commit in the middle that does not compile.** Whoever builds it later finds out, for example during a bisection. A test
+  run for each commit takes minutes each. Nobody has measured a plain build of each, or weighed it.
+  `issue@gates@run-the-gates-on-each-commit-of-a-branch` has the one branch that wanted it.

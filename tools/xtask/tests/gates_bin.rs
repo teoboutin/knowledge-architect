@@ -9,9 +9,8 @@ const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-/// A directory holding the checker's manifest (so the tool accepts it as a project root) and,
-/// in its `bin`, the program fake-cargo under the name `cargo`, which `path@xtask@src/bin/fake_cargo.rs`
-/// says what it does.
+/// A directory with the checker's manifest, so that the tool accepts it as a project, and in its `bin`
+/// the program of `path@xtask@src/bin/fake_cargo.rs` under the name `cargo`.
 fn fake_project(name: &str) -> tempfile::TempDir {
     let scratch = tempfile::TempDir::with_prefix(format!("klarch-gates-bin-{name}-"))
         .expect("a scratch directory");
@@ -21,10 +20,9 @@ fn fake_project(name: &str) -> tempfile::TempDir {
     std::fs::write(dir.join("knowledge-architect.toml"), "")
         .expect("the root marker can be written");
     let cargo = bin.join(format!("cargo{}", std::env::consts::EXE_SUFFIX));
-    // A link where a test may make one: a program this process wrote cannot run while another thread's
-    // child still holds it open for writing, per
-    // `issue@xtask@gates-binary-tests-fail-when-a-fake-program-they-wrote-is-busy`. Windows has no such
-    // refusal.
+    // A link, never a program this process has just written. Linux refuses to run a file that some
+    // process holds open for writing, and a child started by another thread can still hold it. Tests
+    // failed at random on that. Windows has no such refusal, and a link there needs a right.
     #[cfg(unix)]
     std::os::unix::fs::symlink(env!("CARGO_BIN_EXE_fake-cargo"), cargo).expect("the fake cargo");
     #[cfg(not(unix))]
@@ -44,10 +42,9 @@ fn xtask_in(project: &Path, fail_on: &str) -> Command {
         .current_dir(project)
         .env("PATH", path)
         .env("FAIL_ON", fail_on)
-        // Hostile on purpose: every test asserts the tool scrubs it from its children.
+        // A gate must not inherit it, which a test looks at.
         .env("RUSTC_BOOTSTRAP", "1")
-        // CI runs this suite under Actions, and the variable turns the pipe refusal off and
-        // the annotations on; a test that wants either sets it back explicitly.
+        // CI runs this suite under Actions, and the variable turns the annotations on.
         .env_remove("GITHUB_ACTIONS")
         // Set only by `--ci`, which a test asserts reaches every gate.
         .env_remove("KNOWLEDGE_ARCHITECT_CI")
@@ -112,9 +109,8 @@ fn with_history(project: &Path, origin_at: &str) {
     git(&["update-ref", "refs/remotes/origin/main", &target]);
 }
 
-// The claim, per `design@gates@a-refusal-exits-two`: outside a project the gates never start,
-// and the run exits 2, not the 1 of a failed gate. Mutation check: `ExitCode::from(2)` in xtask's
-// `abort` made `ExitCode::FAILURE` fails it.
+/// A caller has to tell a run that never started from a gate that failed. See
+/// `design@gates@verdict-from-each-gate-s-own-result`.
 #[test]
 fn outside_a_project_the_gates_exit_two() {
     let scratch = fake_project("outside");
@@ -128,65 +124,108 @@ fn outside_a_project_the_gates_exit_two() {
     assert!(stderr.contains("not inside the project"), "{stderr}");
 }
 
-// The claim behind `design@gates@gates-refuse-a-pipe`: a pipe on stdout is
-// refused before any gate runs, because the pipe's reader would replace the exit code the run
-// exists to deliver. A harness capturing through a pipe is exactly that shape, so this is the
-// one test that captures through one. Mutation check: dropping the refusal makes every fake
-// gate run and pass, and both assertions name it.
-// Left out on Windows, per `design@knowledge-architect@platform-skips`:
-// `issue@gates@no-pipe-is-refused-outside-unix`.
+/// Codex gives every command a pipe, and so does GitHub Actions. Whoever filters the report still reads the
+/// verdict at its end. See `design@gates@a-pipe-on-the-report`.
 #[test]
-#[cfg_attr(
-    windows,
-    ignore = "no pipe is refused on Windows, where the refusal protects development alone"
-)]
-fn a_piped_stdout_is_refused_before_any_gate_runs() {
+fn a_piped_report_ends_with_the_verdict() {
     let scratch = fake_project("pipe");
     let project = scratch.path();
-    let output = xtask_in(project, "")
-        .stdout(Stdio::piped())
-        .output()
-        .expect("the built xtask binary runs");
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(
-        output.status.code() == Some(2) && stderr.contains("does not write its report into a pipe"),
-        "the pipe must be refused as a run that could not start, exit 2, with the reason: \
-         {status:?} {stderr}",
-        status = output.status
-    );
-    assert!(
-        !project.join("target/gates/fmt.log").is_file(),
-        "no gate may run before the refusal"
-    );
+    for (fail_on, code, end) in [("", 0, "gates ok: "), ("doc", 1, "gates FAILED: doc")] {
+        let output = xtask_in(project, fail_on)
+            .stdout(Stdio::piped())
+            .output()
+            .expect("the built xtask binary runs");
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert_eq!(output.status.code(), Some(code), "{stdout}");
+        let last = stdout.lines().last().unwrap_or_default();
+        assert!(last.starts_with(end), "{stdout}");
+    }
 }
 
-// The claim: a failing gate fails the run while the gates after it still run and log —
-// the run-all default, end to end. Mutation check: inverting the verdict or skipping
-// later gates is caught by the exit assertion and the test.log presence.
 #[test]
 fn a_failing_gate_fails_the_run_and_the_rest_still_log() {
     let scratch = fake_project("redgate");
     let project = scratch.path();
-    let (status, stdout, _) = gates_output(project, "clippy");
+    let (status, stdout, _) = gates_output(project, "doc");
     assert!(!status.success());
-    assert!(stdout.contains("clippy     FAILED"));
+    assert!(stdout.contains("doc        FAILED"));
     assert!(stdout.contains("induced failure"), "the extract is shown");
     assert!(project.join("target/gates/test.log").is_file());
+    assert!(
+        stdout.ends_with("\ngates FAILED: doc\n"),
+        "agents read the end of a saved report: {stdout}"
+    );
 }
 
-// The claim: a gate's child never inherits a caller-exported RUSTC_BOOTSTRAP either — a
-// local `cargo x gates` under that export would otherwise pass nightly-gated code that CI
-// rejects, the false-green class the verdict run exists to exclude. Mutation check:
-// dropping the `env_remove` in the gates library's spawn helper is caught by the bootstrap=[] assertion, since
-// `xtask_in` exports the hostile value.
+/// Without its program a gate has no exit code to fail with, and the run must not pass for that.
+#[test]
+fn a_gate_whose_program_is_missing_fails_the_run() {
+    let scratch = fake_project("no-cargo");
+    let project = scratch.path();
+    let empty = project.join("empty");
+    std::fs::create_dir(&empty).expect("an empty directory");
+    let empty = empty.to_str().expect("a UTF-8 path");
+    let (status, stdout, _) = gates_output_with(project, "", &[], &[("PATH", empty)]);
+    assert_eq!(status.code(), Some(1), "{stdout}");
+    assert!(stdout.contains("fmt        could not run"), "{stdout}");
+    let end = stdout.lines().last().unwrap_or_default();
+    assert!(
+        end.starts_with("gates FAILED: fmt (could not run), check (could not run)"),
+        "{stdout}"
+    );
+}
+
+/// Cargo names a test binary on stderr and libtest reports its failures on stdout. If the order is
+/// lost, the report names the wrong binary. See `design@gates@distill-over-full-logs`.
+#[test]
+fn a_log_keeps_the_order_in_which_the_two_streams_were_written() {
+    let scratch = fake_project("order");
+    let project = scratch.path();
+    let (status, stdout, _) = gates_output_with(project, "", &[], &[("ALTERNATE", "500")]);
+    assert!(status.success(), "{stdout}");
+    let log = std::fs::read_to_string(project.join("target/gates/test.log")).expect("the log");
+    let written: Vec<&str> = log.lines().filter(|l| l.starts_with("line ")).collect();
+    let expected: Vec<String> = (0..500)
+        .flat_map(|i| [format!("line {i} out"), format!("line {i} err")])
+        .collect();
+    assert!(written == expected, "{log}");
+}
+
+/// After `--fail-fast`, a log of an earlier run would look like the result of a gate that this run never
+/// reached.
+#[test]
+fn a_gate_that_did_not_run_has_no_log() {
+    let scratch = fake_project("stale");
+    let project = scratch.path();
+    let (status, stdout, _) = gates_output(project, "");
+    assert!(status.success(), "{stdout}");
+    assert!(project.join("target/gates/test.log").is_file());
+    let (_, stdout, _) = gates_output_with(project, "clippy", &["--fail-fast"], &[]);
+    assert!(project.join("target/gates/clippy.log").is_file());
+    assert!(!project.join("target/gates/test.log").exists());
+    let end = stdout.lines().last().unwrap_or_default();
+    assert!(end.starts_with("gates FAILED: clippy; not run: "), "{end}");
+    assert!(end.ends_with("doc, test"), "{end}");
+}
+
+/// CI passes `--full`, so that the log of a job shows what a gate said before it hung.
+#[test]
+fn full_streams_a_gate_s_output_beside_the_extract() {
+    let scratch = fake_project("full");
+    let (_, stdout, _) = gates_output_with(scratch.path(), "doc", &["--full"], &[]);
+    let streamed = stdout.find("induced failure").expect("the output");
+    let verdict = stdout.find("doc        FAILED").expect("a verdict");
+    assert!(streamed < verdict, "{stdout}");
+    assert_eq!(stdout.matches("induced failure").count(), 2, "{stdout}");
+}
+
+/// See `design@gates@gates-scrub-rustc-bootstrap`.
 #[test]
 fn gate_children_never_inherit_a_caller_exported_bootstrap() {
     let scratch = fake_project("scrubbed");
     let project = scratch.path();
     let (status, stdout, stderr) = gates_output(project, "");
-    // The run failed once in a full gates run and never on demand, per
-    // `issue@xtask@gates-binary-tests-fail-when-a-fake-program-they-wrote-is-busy`: a failure prints
-    // what the run said and every gate log it left, so the next one can be read.
+    // A failure prints what the run said and every log it left.
     assert!(
         status.success(),
         "{status:?}\nstdout:\n{stdout}\nstderr:\n{stderr}\nlogs:\n{}",
@@ -200,12 +239,8 @@ fn gate_children_never_inherit_a_caller_exported_bootstrap() {
     );
 }
 
-// The claim, per the doc comment of `Check::Command`'s `envs`: a gate's own variable replaces one of the same
-// name the caller exported, so an exported `CARGO_ENCODED_RUSTDOCFLAGS` cannot drop the doc gate's
-// deny, per `design@gates@doc-gate-denial`; a gate that sets no such variable inherits the export.
-// Mutation check: in `run_captured` of `path@gates@src/process.rs`,
-// `.envs(spec.envs.iter().copied())` filtered to the keys the caller did not export fails the
-// assertion on the doc gate's log.
+/// A flag the caller exported must not switch off the denial of the doc gate. See
+/// `design@gates@doc-gate-denial`.
 #[test]
 fn a_gate_s_own_variable_replaces_a_caller_exported_one() {
     let scratch = fake_project("replaced");
@@ -234,10 +269,6 @@ fn a_gate_s_own_variable_replaces_a_caller_exported_one() {
     );
 }
 
-// The claim: `--locked` reaches every gate that resolves dependencies, before any `--`, and
-// no other. The fake cargo prints its arguments into each gate's log. Mutation check:
-// appending the flag after `--` puts it in the child's own arguments and fails the
-// check and clippy assertions; dropping it from one gate fails that gate's assertion.
 #[test]
 fn locked_reaches_every_gate_that_resolves_dependencies() {
     let scratch = fake_project("locked");
@@ -276,28 +307,6 @@ fn locked_reaches_every_gate_that_resolves_dependencies() {
     assert!(!log("test").contains("--locked"), "{}", log("test"));
 }
 
-// The claim: `run` prints a verdict padded to cover the announce line it replaces on a terminal, so one
-// of a short name ends with spaces. Mutation check: the line printed from `verdict_line` itself in
-// `run` of `path@gates@src/gates.rs`.
-#[test]
-fn a_verdict_is_padded_over_its_announce_line() {
-    let scratch = fake_project("padded");
-    let (status, stdout, _) = gates_output_with(scratch.path(), "", &[], &[]);
-    assert!(status.success(), "{stdout}");
-    let verdict = |name: &str| {
-        stdout
-            .lines()
-            .find(|l| l.split_whitespace().eq([name, "ok"]))
-            .unwrap_or_else(|| panic!("no verdict of {name} in {stdout}"))
-            .len()
-    };
-    assert!(verdict("doc") > "doc        ok".len(), "{stdout:?}");
-}
-
-// The claim: `--ci` sets `KNOWLEDGE_ARCHITECT_CI` in every gate's environment, the test gate's
-// among them, which the parse test of the saved workflows reads, and without the flag no gate has
-// it. Mutation check: in `run` of `path@gates@src/gates.rs`, `if args.ci {` made `if false {`
-// fails the assertion on `ci=[1]` in the loop over the gates.
 #[test]
 fn ci_reaches_every_gate() {
     let scratch = fake_project("ci");
@@ -318,10 +327,6 @@ fn ci_reaches_every_gate() {
     }
 }
 
-// The claim: under `--merge-ready`, a HEAD that does not contain origin/main fails the
-// `rebased` gate, and one that does passes it, and a fresh history with nothing uncommitted passes
-// `clean`. Mutation check: inverting the ancestry arguments
-// passes the unrebased case and fails the rebased one.
 #[test]
 fn merge_ready_fails_a_branch_main_has_moved_past() {
     let scratch = fake_project("unrebased");
@@ -344,9 +349,6 @@ fn merge_ready_fails_a_branch_main_has_moved_past() {
     assert!(stdout.contains("clean      ok"), "{stdout}");
 }
 
-// The claim: without `--merge-ready` neither merge check runs, on a branch that fails both.
-// Mutation check: `|| true` added to the filter of `selected` in `path@gates@src/gates.rs`;
-// caught.
 #[test]
 fn without_merge_ready_no_merge_check_runs() {
     let scratch = fake_project("nomerge");
@@ -355,16 +357,15 @@ fn without_merge_ready_no_merge_check_runs() {
     std::fs::write(project.join("untracked.rs"), "").expect("an untracked file");
     let (status, stdout, _) = gates_output_with(project, "", &[], &[]);
     assert!(status.success(), "{stdout}");
-    assert!(!stdout.contains("rebased"), "{stdout}");
-    assert!(!stdout.contains("clean"), "{stdout}");
+    let end = stdout.lines().last().unwrap_or_default();
+    assert!(
+        end.ends_with("; without --merge-ready, rebased and clean did not run"),
+        "{stdout}"
+    );
     assert!(!project.join("target/gates/rebased.log").exists());
     assert!(!project.join("target/gates/clean.log").exists());
 }
 
-// The claim: under `--merge-ready`, an untracked file no ignore rule covers, a modified tracked
-// file, and an edit hidden by an assume-unchanged mark each fail the `clean` gate, whose extract
-// names the path; the gates after it still run. Mutation check: in `clean_tree` of
-// `path@gates@src/clean.rs`, the hidden entries replaced by an empty list passes the hidden case.
 #[test]
 fn merge_ready_fails_a_tree_that_holds_what_head_does_not() {
     for (case, prepare) in [
@@ -395,10 +396,6 @@ fn merge_ready_fails_a_tree_that_holds_what_head_does_not() {
     }
 }
 
-// The claim: under `--full`, a failing `clean`, which streams nothing, prints its output once it
-// completes, and its extract, so each path shows twice. Mutation check: in `run` of
-// `path@gates@src/gates.rs`, the echo of the clean gate's output under `--full` guarded by
-// `args.full && false`; caught.
 #[test]
 fn full_prints_a_failing_clean_gate_s_output_and_its_extract() {
     let scratch = fake_project("full-clean");
@@ -410,10 +407,25 @@ fn full_prints_a_failing_clean_gate_s_output_and_its_extract() {
     assert_eq!(stdout.matches("  untracked.rs\n").count(), 2, "{stdout}");
 }
 
-// The claim: where no ignore rule covers the project's `target/`, `clean` fails on the run's own
-// logs and names the rule to add, spelled for the project's `.gitignore` and for the exclude file.
-// Mutation check: in `clean_tree` of `path@gates@src/clean.rs`, `prefix.into_bytes()` made
-// `prefix.len().to_string().into_bytes()`; caught.
+/// A source that Git ignores passes here and is missing from the commit. A build in a fresh clone then
+/// fails. See `design@gates@merge-checks-behind-one-flag`.
+#[test]
+fn merge_ready_reports_an_ignored_source() {
+    let scratch = fake_project("ignored");
+    let project = scratch.path();
+    with_history(project, "base");
+    std::fs::create_dir(project.join("src")).expect("src/");
+    std::fs::create_dir_all(project.join("tests/empty")).expect("an empty directory");
+    std::fs::write(project.join("src/local.rs"), "").expect("a source");
+    std::fs::write(project.join(".git/info/exclude"), "local.rs\n").expect("a rule");
+    let (status, stdout, _) = gates_output_with(project, "", &["--merge-ready"], &[]);
+    assert!(status.success(), "{stdout}");
+    assert!(stdout.contains("Git ignores these files"), "{stdout}");
+    assert!(stdout.contains("  src/"), "{stdout}");
+    assert!(!stdout.contains("tests/"), "{stdout}");
+    assert!(!stdout.contains("bin/"), "{stdout}");
+}
+
 #[test]
 fn clean_names_the_rule_for_the_run_s_own_logs() {
     let scratch = fake_project("clean-target");
@@ -442,9 +454,6 @@ fn clean_names_the_rule_for_the_run_s_own_logs() {
     );
 }
 
-// The claim: `--merge-ready` passes `--locked` to every gate that resolves dependencies, as
-// `--locked` does. Mutation check: in `locked` of `path@gates@src/gates.rs`,
-// `args.locked || args.merge_ready` made `args.locked || (args.merge_ready && false)`; caught.
 #[test]
 fn merge_ready_passes_locked() {
     let scratch = fake_project("merge-locked");
@@ -461,50 +470,6 @@ fn merge_ready_passes_locked() {
     assert!(!fmt.contains("--locked"), "{fmt}");
 }
 
-// The claim: the variable must say `true`; any other value leaves the refusal in place.
-// Mutation check: reading the variable's presence alone is caught here.
-// Left out on Windows, per `design@knowledge-architect@platform-skips`:
-// `issue@gates@no-pipe-is-refused-outside-unix`.
-#[test]
-#[cfg_attr(
-    windows,
-    ignore = "no pipe is refused on Windows, where the refusal protects development alone"
-)]
-fn a_piped_stdout_is_refused_when_the_actions_variable_is_not_true() {
-    let scratch = fake_project("actions-false");
-    let project = scratch.path();
-    let output = xtask_in(project, "")
-        .env("GITHUB_ACTIONS", "false")
-        .stdout(Stdio::piped())
-        .output()
-        .expect("the built xtask binary runs");
-    assert!(!output.status.success());
-    assert!(!project.join("target/gates/fmt.log").is_file());
-}
-
-// The claim: under Actions, a pipe on stdout is accepted, because the reader there is the
-// runner, which takes the verdict from the exit code. Mutation check: dropping the
-// `under_actions` condition from the refusal is caught by the success assertion.
-#[test]
-fn a_piped_stdout_is_accepted_under_actions() {
-    let scratch = fake_project("actions-pipe");
-    let project = scratch.path();
-    let output = xtask_in(project, "")
-        .env("GITHUB_ACTIONS", "true")
-        .stdout(Stdio::piped())
-        .output()
-        .expect("the built xtask binary runs");
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    assert!(project.join("target/gates/test.log").is_file());
-}
-
-// The claim: under Actions each gate is wrapped in a group and a failed gate prints one error
-// annotation naming it; outside Actions neither appears. Mutation check: printing the
-// annotations unconditionally is caught by the second half.
 #[test]
 fn annotations_appear_under_actions_alone() {
     let scratch = fake_project("annotations");
@@ -539,8 +504,7 @@ fn gate_logs(project: &Path) -> String {
         .collect()
 }
 
-/// One `gates` run with stdout redirected to a file, as a caller who wants the text does it:
-/// the subcommand refuses a pipe on stdout, so a harness reads it back from a regular file.
+/// One `gates` run with stdout redirected to a file, as agents usually do it.
 /// Returns the exit status, stdout's text and stderr's text.
 fn gates_output(project: &Path, fail_on: &str) -> (std::process::ExitStatus, String, String) {
     gates_output_with(project, fail_on, &[], &[])

@@ -84,23 +84,19 @@ The project's one gates command is:
 cargo x gates
 ```
 
-Which gates it runs is `design@xtask@gates-list-primary-home`, and the flags CI passes are
-`design@xtask@ci-differs-by-flags`, each read whole before relying on it; `path@xtask@README.md` is
-the usage, with the command of each gate.
+Which gates it runs is `design@xtask@gates-list-primary-home`. `path@xtask@README.md` has the command of each.
 CI runs the same tool on every push to an open pull request. On Linux the command is
 `cargo --locked x gates --locked --fail-fast --merge-ready --full --ci`, and a merge waits for it. Windows runs
 the same without `--merge-ready` and holds nothing, and macOS runs each week and before a release, per
-`design@knowledge-architect@blocking-jobs`.
-It does not stop at a
-failure unless `--fail-fast` asks for it, per `design@gates@gates-run-all`. It writes each gate's
-complete output under `path@knowledge-architect@target/gates/`, and prints one verdict line per
-gate plus a distilled extract per failure; when the extract is not enough, the named log holds
-every byte, per `design@gates@distill-over-full-logs`.
+`design@knowledge-architect@blocking-jobs`. `design@xtask@ci-differs-by-flags` explains the options.
 
-On Unix, `cargo x gates` refuses a pipe on stdout outside GitHub Actions, per
-`design@gates@gates-refuse-a-pipe`. When the text is wanted, redirect it to a
-file under the ignored `target/` or outside the tree, as `path@xtask@README.md` shows: the gate `clean` counts
-any other file no ignore rule covers, per `design@gates@the-clean-gate`.
+Every gate runs, even after a failure, unless you pass `--fail-fast`. The last line of the report says
+`gates ok` or `gates FAILED` and names what failed. If it is missing, the run was stopped. When the report does not explain a
+failure, read the complete output in `path@knowledge-architect@target/gates/`.
+
+Redirect the report to a file under the ignored `target/` or outside the tree, as `path@xtask@README.md` shows. The gate
+`clean` counts a new file anywhere else. After a pipe the exit code is usually that of the reader, so keep a push or a merge
+out of such a command. See `design@gates@a-pipe-on-the-report`.
 
 `cargo klarch` runs the checker built from this checkout, in release mode. A single gate is still
 run by hand when that is cheaper, by its command in the table "The gates, in cost order" of

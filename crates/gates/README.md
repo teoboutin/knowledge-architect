@@ -1,49 +1,73 @@
 # knowledge-architect-gates
 
-Runs a project's merge gates as one command: every check a branch must pass before it merges, run
-in order, each one's complete output kept under target/gates/, a distilled extract of what
-failed, and one verdict taken from the gates' own results, never from their output.
+Runs the checks a change has to pass before it is merged, as one command. Each check is called a gate. They run in
+order, the complete output of each is kept in a file, and the report shows the useful part of what failed.
 
-A project calls it from its own maintenance binary, conventionally a crate named `xtask` run
-through the cargo alias `cargo x`. The binary holds the project's gate list, usually the
-recommended list of a Rust project that uses knowledge-architect, and hands it to the library with
-the flags it parsed. Use setup guidance for configuration. See the library's interface is at <https://docs.rs/knowledge-architect-gates>.
+A project calls the library from a small program of its own, usually a crate named `xtask` that is run
+through the Cargo alias `cargo x`. The program holds the list of gates. Most start from the list we recommend for a
+Rust project that uses knowledge-architect. The checker is not required, and a gate can be any command. The library's
+interface is at <https://docs.rs/knowledge-architect-gates>, with an example of such a program.
 
 ## What a run produces
 
-- **stdout**: one verdict line per gate, and for each failed gate a distilled extract, headed by
-  the path of its log. A run refuses to write into a pipe outside GitHub Actions: a pipe's reader
-  replaces the exit code, and a filter drops lines. Redirect to a file under the ignored `target/` or
-  outside the working tree when the text is wanted: `clean` counts any other file no ignore rule
-  covers.
-- **`target/gates/<gate>.log`**: the gate's complete output, a command gate's two streams or the
-  clean gate's own lines, always written.
-- **A slow-tests line** whenever libtest warned that a test ran over 60 seconds.
-- **Exit code**: 0 exactly when every gate ran and passed, 1 when a gate failed or could not be
-  started, and 2 when the run could not start, refused before any gate ran. Output handling never
-  changes it.
+```text
+fmt        ok        0.6s
+clippy     FAILED    12.3s, exit status: 101, full log: target/gates/clippy.log
+test       ok        41.0s
 
-Under GitHub Actions, each gate is wrapped in a `::group::`, and a failed gate adds one `::error`
-line naming it.
+── clippy ── full log: target/gates/clippy.log
+error: unused variable: `x`
+...
 
-## The flags
+gates FAILED: clippy
+```
 
-| flag | effect |
+- **The last line** starts with `gates ok` or `gates FAILED` and names what failed and what did not run. If it is missing, the run was
+  stopped before its end.
+- **`target/gates/<gate>.log`** holds everything a gate printed. Read it when the report does not explain a failure. Logs of an
+  earlier run are removed at the start.
+- **A line on slow tests** names those that ran over 60 seconds.
+- **The exit code** is 0 when every gate ran and passed, 1 when one failed or could not be started, and 2 when nothing ran, for example outside a
+  project. If Cargo cannot build your program, the code is Cargo's own 101.
+
+After `cargo x gates | tail` the shell gives you the exit code of `tail`, unless its option `pipefail` is on. Do not put a push or a
+merge behind such a command. The last line of the report still tells you the result.
+
+In GitHub Actions each gate is a section of the log that can be folded, and a failed gate adds an error to the summary.
+
+## The options
+
+| Option | Effect |
 | --- | --- |
-| `--fail-fast` | stop at the first failing gate; by default every gate runs |
-| `--full` | stream each command gate's raw output live as well, and print the clean gate's output once it completes |
-| `--locked` | pass `--locked` to every gate that resolves dependencies |
-| `--merge-ready` | the run before a merge: add the gates marked `merge_ready_only`, in the recommended list `rebased`, HEAD containing the main branch, and `clean`, the tree holding only what HEAD holds; and pass `--locked` as that flag does. Run it as `cargo --locked x gates --merge-ready`, the outer `--locked` being cargo's, which the alias needs |
-| `--ci` | set `KNOWLEDGE_ARCHITECT_CI=1` in every command gate's environment, `CI_VAR`, so a test that needs a tool a machine may lack fails without it instead of skipping |
+| `--fail-fast` | Stop at the first gate that fails. Without it every gate runs, so that you get the whole list of what to repair. |
+| `--full` | Also show the output of each gate while it runs |
+| `--locked` | Pass `--locked` to every Cargo command that reads `Cargo.lock` |
+| `--merge-ready` | The run before a merge, described below |
+| `--ci` | Set `KNOWLEDGE_ARCHITECT_CI=1` for every gate. A test that needs a tool some machines lack can fail without it there, and skip elsewhere. |
 
-The gate `clean` reads the whole worktree the project lies in, from its top, and asks of a project:
+## Before a merge
 
-- an ignore rule covering `target/`, in the project's ignore files or the clone's
-  `.git/info/exclude`, since each gate that runs before `clean`, as `rebased` does in the
-  recommended list, writes its log there; without one, `clean` fails on those logs and names the
-  rule to add, and in a list that runs it first, on the logs of an earlier run alone;
-- no `GIT_INDEX_FILE` set, which it refuses;
-- no file that only the per-user ignore file ignores, a file it counts as untracked.
+```sh
+git fetch origin main
+cargo --locked x gates --merge-ready
+```
+
+This adds two gates and implies `--locked`.
+
+- **`rebased`** requires that your branch contains the main branch, as your clone knows it. Fetch first.
+- **`clean`** requires that Git reports no change, so that you do not forget to add a file.
+
+The first `--locked` is for Cargo. Without it `cargo x` can change `Cargo.lock` before the gates start.
+
+**An ignored file can still be missing from your commit.** If a rule ignores a source file, the gates read it and pass, and a clone does not
+build. `clean` names the ignored files under `src`, `tests`, `benches` and `examples`, and any `build.rs`, at the end of the
+report. To be sure, run the gates in a fresh checkout, as CI does.
+
+`clean` looks at the whole worktree and needs a few things from the project.
+
+- Ignore `target/`, since the logs go there. Otherwise `clean` fails and gives the rule to add.
+- Put that rule in the project or in `.git/info/exclude`. A rule in your personal ignore file does not count.
+- A sparse checkout always fails, because Git then hides the state of the files it leaves out.
 
 ## Clippy for another system
 
@@ -56,37 +80,26 @@ let mut gates = rust_project(checker, "origin/main");
 gates.extend(cross_clippy("x86_64-pc-windows-gnu"));
 ```
 
-It gives the gate `clippy-<target>`, or nothing on a machine whose own system is the target's. It is a gate
-for another system alone: another architecture or another C library of the machine's own system, such as
-`aarch64-unknown-linux-gnu` or `x86_64-unknown-linux-musl` on an `x86_64` Linux machine, gets nothing. The
-target's standard library must be in the toolchain: `rustup target add <target>`, or `targets` in the project's
-`rust-toolchain.toml`, which rustup installs on first use.
+The gate is named `clippy-<target>`. On a machine that already runs that system you get nothing, even for another processor or C library. Install the
+target's standard library with `rustup target add <target>`, or list it under `targets` in the project's `rust-toolchain.toml`.
 
-What it reports is compile errors and lints, and no failure of a test. Its limits:
+It reports what does not compile and what Clippy finds. It runs no test. Its limits:
 
-- **It names a program that does nothing as the target's C compiler, C++ compiler and archiver**, per
-  `design@gates@cross-clippy-stub`, so a build script for which that is not enough fails the gate, such as
-  those behind `openssl` and `aws-lc-rs`.
-- **A build script that runs the compiler to choose a feature can be answered wrongly**, so the code the
-  gate judges can differ from what the target builds. CI on that system judges the rest.
-- **An `-msvc` target fails**, so code particular to `-msvc` is not judged: name the `-gnu` target.
-- The gate empties `RUSTC_WRAPPER`, so its builds use no wrapper's cache.
-- Every toolchain that reads the project's `targets` downloads the target, CI's jobs included; each target
-  directory holds a build for the target; and a lint in code the systems share is reported twice.
+- **C code is not compiled.** The gate names a program that does nothing as the C compiler of the target. Some dependencies do not accept
+  that, such as `openssl` and `aws-lc-rs`. If you have a real cross compiler, remove the variables from the gate's `envs`.
+- **A build script that asks the compiler what it supports can get a wrong answer.** CI on that system judges the rest.
+- **An `-msvc` target fails.** Use the `-gnu` one.
+- **`RUSTC_WRAPPER` is empty for this gate**, so a cache such as `sccache` does not help it.
+- Every machine that builds the project downloads the target if you list it under `targets`. A finding in code that all systems share is reported twice.
 
-Why it is offered beside the list is `design@gates@cross-clippy-gate`. A project for which it comes to fail
-on something of its own build drops the gate from its list, and one
-with a real cross compiler removes the variables from the gate's `envs`.
+`design@gates@cross-clippy-gate` explains why it is not in the recommended list.
 
 ## On Windows and macOS
 
-The gates run on Linux, Windows and macOS, with the same command. The cargo alias `cargo x` runs the
-maintenance crate in the release profile, `run -q --release -p xtask --`, and must: in the dev profile a gate
-can replace the program that runs the gates, which Windows refuses. A gate that runs the maintenance crate itself, as `check` and
-`commits` do in the scaffold's list, leaves that program in place while the gate's cargo reads the inputs of
-the cargo that built it: a `RUSTC_BOOTSTRAP` that the caller exports, and a profile setting given by
-`--config` to one of the two, break that, and the gate fails there on Windows. Developing a project on Windows is
-not covered yet: a run does not refuse a pipe on stdout there.
+The gates run there with the same command. The alias `cargo x` has to run your program in the release profile, as
+`run -q --release -p xtask --`. In the dev profile a gate can rebuild the program that is running the gates, and Windows refuses to replace it.
+If `check` still fails on Windows with such an error, look for a variable `RUSTC_BOOTSTRAP` or a `--config` with a profile
+setting. Either one makes Cargo build the program again.
 
 ## License
 

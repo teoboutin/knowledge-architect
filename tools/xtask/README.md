@@ -1,18 +1,19 @@
 # xtask
 
-Workflow automation for this repository. `mutate` tries one mutation, as `path@mutate@README.md` explains, over this
-repository, `transcript-kinds` counts the line kinds of every project's Claude Code or Codex transcripts, and
-`gates` runs the project's gates
-(what CI runs) through the published gates library, `path@gates@README.md`, keeps every byte they
-emit, and prints only what needs acting on. The gate list in `path@xtask@src/gates.rs` is the
-primary home of what the gates are, per `design@xtask@gates-list-primary-home`.
+The commands that maintain this repository.
+
+- `gates` runs our checks through the library of `path@gates@README.md`. Which ones, and why, is
+  `design@xtask@gates-list-primary-home`.
+- `mutate` applies a change to the code and tells whether a command notices it. See `path@mutate@README.md`.
+- `transcript-kinds` counts the kinds of lines in the transcripts of Claude Code or Codex. Run it before you decide how to read a new
+  one.
 
 ## Usage
 
 ```sh
-cargo x gates                     # run the gates, distilled output; refuses a pipe on stdout
+cargo x gates                     # run every gate and report what failed
 cargo x gates --fail-fast         # stop at the first failing gate
-cargo x gates --full              # additionally stream raw output live
+cargo x gates --full              # also show the output of each gate while it runs
 cargo x gates --locked            # pass --locked to every gate that resolves dependencies
 cargo --locked x gates --merge-ready   # before a merge: add the rebased and clean gates, imply --locked
 cargo x gates --ci                # hold CI's requirements: set KNOWLEDGE_ARCHITECT_CI=1
@@ -30,7 +31,7 @@ The gates, in cost order:
 | gate | command |
 | --- | --- |
 | `rebased` | `git merge-base --is-ancestor origin/main HEAD`, under `--merge-ready` only |
-| `clean` | no path `git status --porcelain --untracked-files=all --ignore-submodules=untracked` lists, and no index entry marked assume-unchanged or skip-worktree, read by the gates library through the git library, under `--merge-ready` only |
+| `clean` | Git reports no change and hides none, under `--merge-ready` only. By hand, `git status` shows most of it. |
 | `fmt` | `cargo fmt --all --check` |
 | `check` | `cargo run -q --release -p knowledge-architect -- check` |
 | `clippy` | `cargo clippy --workspace --all-targets -- -D warnings` |
@@ -38,9 +39,8 @@ The gates, in cost order:
 | `doc` | `cargo doc --workspace --no-deps`, with `CARGO_ENCODED_RUSTDOCFLAGS` set to `-D` and `warnings` joined by the byte 0x1f; by hand, `CARGO_ENCODED_RUSTDOCFLAGS="$(printf '%s\037%s' -D warnings)" cargo doc --workspace --no-deps` |
 | `test` | `cargo test --workspace --no-fail-fast` |
 
-Run `cargo klarch commits` after each commit and before pushing it.
-The local gate list omits the library's range check because this project
-changes the checker itself. See `design@xtask@checking-contribution-history`.
+Run `cargo klarch commits` after each commit and before pushing it. No gate does it here, because this project changes
+the checker itself. See `design@xtask@checking-contribution-history`.
 
 ## Before mutating a build input
 
@@ -73,35 +73,24 @@ If the run is interrupted and Cargo cannot rebuild xtask, run the saved
 executable with `mutate restore` from the same project root. See
 `path@mutate@README.md` for a file that someone edited meanwhile.
 
-## What a run produces
+## Reading the result of the gates
 
-**Stdout must be a terminal or a file.** `gates` refuses to start when stdout is a pipe, per
-`design@gates@gates-refuse-a-pipe`: a pipe's reader replaces the exit code and a filter drops
-lines. To save the text in a fresh checkout, create the destination first.
-Run `mkdir -p target/gates && cargo x gates > target/gates/run.txt 2>&1`. Under
-GitHub Actions (`GITHUB_ACTIONS=true`) a pipe is accepted, since the runner reads the exit code
-itself, and each gate is wrapped in `::group::` and, when it fails, one `::error` line, per
-`design@gates@annotations-under-actions`.
+Save the report in a file, then look at its last line.
 
-- **stdout**: one verdict line per gate. Each failed gate adds a distilled extract, headed by
-  the path of its log.
-- **`target/gates/<gate>.log`**: the gate's complete output, a command gate's two streams or the
-  clean gate's own lines, always written.
-  When the distilled view is not enough, read the log; nothing is ever only on stdout.
-- **A slow-tests line** whenever libtest warned that a test ran over 60 seconds, naming the
-  tests.
-- **Exit code**: 0 exactly when every gate ran and passed, 1 when a gate failed or could not be
-  started, and 2 when the run could not start, refused before any gate ran, per
-  `design@gates@a-refusal-exits-two`. Output handling never changes it,
-  per `design@gates@verdict-from-each-gate-s-own-result` — so scripts and sessions can trust the code without
-  reading anything.
+```sh
+mkdir -p target/gates && cargo x gates > target/gates/run.txt 2>&1; tail -n 1 target/gates/run.txt
+```
 
-## What to respect
+It says `gates ok` or `gates FAILED` and names what failed. If the line is missing, the run was stopped. The part above it shows why a gate
+failed, and `target/gates/<gate>.log` has everything that gate printed.
 
-- All gates run by default, even after a failure; the report is a complete work list. On a
-  broken build the test gate repeats clippy's compile errors — pass `--fail-fast` when that
-  wait is not worth it.
-- The tool must be run from inside the checkout: it locates the project root by walking up to
-  `knowledge-architect.toml`, and runs every gate from there.
-- A closed stdout is safe: when the reader closes it, what is printed truncates and nothing
-  changes about the run, the logs or the exit code.
+The exit code is 0 when all gates passed, 1 when one failed and 2 when nothing ran. In a script use it, and not the text.
+After `;` as above, the shell reports the code of `tail`, and
+usually after a pipe too, per `design@gates@a-pipe-on-the-report`. `design@gates@verdict-from-each-gate-s-own-result` says what a pass does
+not tell you.
+
+## Good to know
+
+- A build error is reported by `clippy`, `doc` and `test` alike. `--fail-fast` saves the wait.
+- Run it anywhere inside the checkout. It looks for `knowledge-architect.toml` in the directories above and runs every gate from there.
+- If the reader of the output goes away, the run continues and its exit code is the same.

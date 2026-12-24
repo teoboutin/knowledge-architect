@@ -6,14 +6,15 @@
 //! for use outside that repository, so it changes with no changelog, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! It prints one line per invocation, its arguments and the value of each variable a test reads, sleeps
-//! briefly so the caller can act while gates are still running, and fails when `FAIL_ON` names a
-//! substring of its arguments.
+//! It prints its arguments and the value of each variable a test reads, waits briefly so that the caller
+//! can act while gates still run, and fails when `FAIL_ON` names a part of its arguments. `ALTERNATE` asks
+//! for that many pairs of lines, one on each stream.
 
 // Read so that cargo rebuilds this target when the checkout building it changes, per
 // `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
+use std::io::Write;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
@@ -26,6 +27,10 @@ fn main() -> ExitCode {
         var("KNOWLEDGE_ARCHITECT_CI"),
         var("CARGO_ENCODED_RUSTDOCFLAGS"),
     );
+    for i in 0..var("ALTERNATE").parse().unwrap_or(0) {
+        println!("line {i} out");
+        let _ = writeln!(std::io::stderr(), "line {i} err");
+    }
     let fail_on = var("FAIL_ON");
     if !fail_on.is_empty() && args.contains(&fail_on) {
         println!("induced failure");

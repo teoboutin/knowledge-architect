@@ -126,7 +126,8 @@ A project's gates are its own choice, written in Rust in its maintenance crate. 
 and add no configuration language (Q573). What the owner wants from it is in `goal@common-verification-gates`. In earlier projects "only the agents
 knew how to launch the test suite with all the correct requirements". The same checks should also run on every machine, locally and in CI.
 
-As a library it also runs when the manifest is broken, which is something the gates have to report.
+The owner also argued that someone can use it without `klarch`. As a library it runs even when the manifest is broken, which is
+something the gates have to report.
 
 ### `mutate` is both
 

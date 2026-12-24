@@ -1,8 +1,7 @@
 //! The `gates` subcommand: this repository's gate list, run by the published gates library.
 //!
-//! The list below is the primary home of what this repository's gates are, per
-//! `design@xtask@gates-list-primary-home`. How they run is the library's,
-//! `register@gates@design`.
+//! Which gates run here and why is `design@xtask@gates-list-primary-home`. How they run is the
+//! library's, `register@gates@design`.
 
 use crate::MANIFEST_NAME;
 use knowledge_architect_gates::GatesArgs;
@@ -16,13 +15,8 @@ use std::process::ExitCode;
 /// `design@xtask@gates-list-primary-home`.
 const WINDOWS: &str = "x86_64-pc-windows-gnu";
 
-/// We omit the range check from the recommended Rust list and build our checker locally.
-/// Outside Windows we also run clippy for Windows after native clippy. CI runs the list on a
-/// pull request through `cargo --locked x gates --locked --fail-fast --merge-ready --full --ci`
-/// on Linux, and on Windows, weekly on main and at a release tag through the same command without
-/// `--merge-ready`: `--locked` is a
-/// flag because locally a legitimately updated `Cargo.lock` must not fail a gate, while in CI lock
-/// drift is exactly what must fail, per `design@xtask@ci-differs-by-flags`.
+/// The recommended list without the check of a branch's commits, and with clippy for Windows on every
+/// other system. See `design@xtask@gates-list-primary-home`.
 fn gates() -> Vec<Gate> {
     let mut gates = rust_project(
         Checker {
@@ -56,7 +50,7 @@ pub fn run(args: &GatesArgs) -> ExitCode {
 }
 
 /// A run that could not start exits 2, as the library's own refusals do, per
-/// `design@gates@a-refusal-exits-two`.
+/// `design@gates@verdict-from-each-gate-s-own-result`.
 fn abort(message: &str) -> ExitCode {
     complain(&format!("xtask: {message}"));
     ExitCode::from(2)
@@ -102,8 +96,7 @@ mod tests {
         );
     }
 
-    /// The claim: the toolchain file declares the cross gate's target, or the gate fails on a machine
-    /// whose toolchain does not hold it, which CI's are. Mutation checked: `targets = []`; caught.
+    /// Otherwise that gate fails on every machine that has not installed the target by hand.
     #[test]
     fn the_toolchain_file_declares_the_cross_gate_s_target() {
         let toolchain = include_str!("../../../rust-toolchain.toml");
@@ -111,12 +104,8 @@ mod tests {
         assert!(toolchain.lines().any(|l| l == line), "no `{line}`");
     }
 
-    /// The claim: the alias `x` runs the maintenance crate in release, here and in the configuration a
-    /// project is given, so no gate replaces the binary that runs the gates where the gate's cargo
-    /// reads the inputs of the cargo that built it, which a caller's `RUSTC_BOOTSTRAP` changes, since
-    /// the gates library removes it from every child it starts, as .cargo/config.toml explains. The snippet is no TOML
-    /// before its placeholder is filled, so the lines are read. Mutations checked: `--release` removed
-    /// from either; each caught.
+    /// In the dev profile a gate could replace the program that runs the gates, which Windows refuses.
+    /// .cargo/config.toml explains it.
     #[test]
     fn the_x_alias_runs_the_maintenance_crate_in_release() {
         for (file, text) in [
