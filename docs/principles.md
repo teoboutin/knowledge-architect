@@ -477,6 +477,24 @@ useful technique into a requirement.
 
 ## `design-area@knowledge@methodological-knowledge/guidance`
 
+### Teach the method and leave the choice `principle@teach-methods-before-rules`
+
+From What do agents do with a rigid rule? `design@knowledge@agents-stretch-rigid-rules`
+
+For how software is developed, explain what a method achieves, when it helps and
+where it stops helping. Leave the choice to the agent. It can then handle the case that the author did not
+think of. The owner expects this to become more reliable as agents become more capable.
+
+Use a rule where the result itself must never be missing, or where a mistake
+cannot be undone. Then say three things.
+
+- What the rule is for, so that a reader can tell when a case is outside it.
+- What is enough. Without that, more always looks safer.
+- What stays open to judgement, usually how to do it.
+
+A mechanical check or a tool can be strict about a form it
+can verify. This principle is about how people and agents work.
+
 ### Put the quality of the work before a rigid rule `principle@rules-serve-quality`
 
 From What gives way when a rule makes the work worse? `design@knowledge@rules-that-work-against-their-purpose`

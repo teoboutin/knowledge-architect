@@ -284,6 +284,23 @@ candidates for delegation. The owner reported difficulties with the
 broader approach. The costs of briefing, repeating investigation and
 checking reports remain uncertain. See `grounding@methodology@intake-reliability`.
 
+### Tokens are no reason to keep a search in the main session
+
+The project introduction used to speak of paid worker launches next to irreversible
+actions. The owner found that we insisted too much on the cost. Agents "already refrain far too much"
+from launching others without hearing it, and could end up investigating or even reviewing by themselves.
+See `design@knowledge@agents-stretch-rigid-rules`.
+
+An agent's work is paid like the main session's. What the session reads itself stays in its context
+and is sent again with each later turn. Ten reviewers and investigators in December 2026 finished with
+158,000 to 565,000 tokens of context each, and returned a summary. We have not compared the
+total price of the same search done both ways.
+
+A large launch can still surprise someone. An earlier search over the whole record
+took "2 to 3%" of the owner's weekly quota, "sometimes up to 5%", at every new decision. So the introduction asks
+for agreement above about ten agents at the same time. The number is the owner's suggestion, and no measured limit.
+Another harness or a service with its own bill needs agreement at any size, since that is another budget.
+
 A quick lookup rarely repays briefing someone else. Where each finding
 could redirect discussion with the owner, separate out a narrower
 question or work directly. See `design@methodology@session-carries-its-own-work`.
@@ -389,8 +406,7 @@ Reading an implementation to understand a specification differs from
 checking what a particular dependency actually does.
 
 Consulting an outside source alone calls for no special approval.
-A substantial expansion of the work or cost deserves discussion.
-Authority over paid dispatch remains separate. Limit the investigation
+A substantial expansion of the work or cost deserves discussion. Limit the investigation
 without discarding useful incidental discoveries.
 
 ### A predecessor can reveal a requirement

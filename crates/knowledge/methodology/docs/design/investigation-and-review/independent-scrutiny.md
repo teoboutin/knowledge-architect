@@ -40,7 +40,7 @@ not establish that an earlier run happened.
 Leave routine checks with the implementer. Their result is the same
 whoever runs them, and a reviewer's attention is better spent on judgement
 and exploration. Reviewers choose focused experiments. An expensive
-workspace run or paid delegation needs justification and authority.
+workspace run needs a reason, and a reviewer leaves further dispatch to its caller.
 
 ### How can a reviewer get beyond initial agreement?
 
@@ -620,9 +620,8 @@ changed. We have not measured it. Faults found later in unreviewed repairs
 would be a reason to reconsider.
 
 A session must be able to do what the methods ask. The owner lets it launch
-the harness's own agents without asking whenever a method calls for one,
-which includes an investigator or a second look at a repair. A worker from
-another harness, or billed separately, still needs permission.
+the harness's own agents without asking, for an investigation or a second look at a
+repair as well. `design@methodology@delegating-investigations` explains when it asks first.
 
 An author who believes that nothing changed sees no question to ask. That
 belief is what an independent reader would test, so work beyond a trivial

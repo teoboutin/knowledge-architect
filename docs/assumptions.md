@@ -127,6 +127,7 @@ leave to them and how we divide work between agents and tools.
 
 **Declared applications**
 
+- What do agents do with a rigid rule? `design@knowledge@agents-stretch-rigid-rules`
 - Choose the main session for judgement `design@methodology@main-session-model`
 
 ## `design-area@methodology@participation/design-discussion-with-the-owner`

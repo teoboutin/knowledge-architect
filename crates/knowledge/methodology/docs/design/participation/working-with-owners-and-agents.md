@@ -79,7 +79,7 @@ the owner to grant more.
 | Has the project entrusted this decision to the agent? | The owner, through the request and standing reservations |
 
 A shell that can publish a release may belong to a project whose owner
-has reserved the decision to release. A tool that starts a paid worker
+has reserved the decision to release. A tool that starts a service with its own bill
 says nothing about whether anyone agreed to the expense. Teach
 contributors to check the authority for the action separately.
 

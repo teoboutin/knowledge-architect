@@ -24,3 +24,6 @@ themselves, which their agents then generalise.
   permission to skip an essential responsibility.
 - The migration of our own record will show how often the principle is used,
   and whether agents use it to avoid work.
+- Someone who writes a rule for their project could be told what agents do with it, per
+  `principle@teach-methods-before-rules`. Say what the rule is for, what is enough and what
+  stays open. The Author method would be the place.

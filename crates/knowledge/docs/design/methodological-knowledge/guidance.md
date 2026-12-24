@@ -250,6 +250,57 @@ or treating illustrative plan details as requirements. Whether giving
 the premise and purpose of a step helps preserve both gains remains
 an open empirical question.
 
+## What do agents do with a rigid rule? `subject:agents-stretch-rigid-rules`
+
+They follow it, and then apply it where nobody meant it to go. The owner has watched
+this over many sessions. Agents are "quite prone to over applying it and generalising it to cases that
+are beyond the initially intended application", and the effect can be the opposite of what the rule was for.
+
+### What it looked like
+
+| What we wrote | What followed |
+| --- | --- |
+| Nothing lands on main unreviewed. | Reviews of repairs, then of the repairs of those, without end. The rule also fought with opening an issue, which needs little or no review. |
+| Each claim needs a test that was seen to catch a mistake. | A mutation of `Cargo.toml`. See `design@knowledge@value-of-guidance`. |
+| Launching paid workers needs authority. | The owner fears that a session then investigates or even reviews by itself, against the rule that reviews are independent. Agents already launch too few without being told that it costs something. |
+
+These are the owner's observations and ours. We have not counted how often it happens.
+
+### A good method turns into a bad rule
+
+The owner described on 18 December 2026 how we got there. A method works in one case and looks
+generic, so we require it for every piece of work. Then it meets a case it does not fit. We bend the method until it applies,
+which can break it, or we add conditions on when it applies, which nobody can interpret any more.
+
+### Teach the method and leave the choice `principle:teach-methods-before-rules`
+
+For how software is developed, explain what a method achieves, when it helps and
+where it stops helping. Leave the choice to the agent. It can then handle the case that the author did not
+think of. The owner expects this to become more reliable as agents become more capable.
+
+Use a rule where the result itself must never be missing, or where a mistake
+cannot be undone. Then say three things.
+
+- What the rule is for, so that a reader can tell when a case is outside it.
+- What is enough. Without that, more always looks safer.
+- What stays open to judgement, usually how to do it.
+
+A mechanical check or a tool can be strict about a form it
+can verify. This principle is about how people and agents work.
+
+### Too little is a failure as well
+
+Reviews show both sides. With light instructions, agents skip them or keep them
+superficial. With the old rule they never stopped. So one part is now mandatory and has an
+end. Each question the work raises is answered once by someone independent. Who
+answers, when, and whether a repair is read again is left to the agent. See
+`design@methodology@review-repair-appended-or-folded`.
+
+If agents keep skipping something that a method only recommends, find out first whether
+they saw it and understood why it helps. A new rule is the last remedy.
+
+- `relies-on` `assumption@independent-engineering-judgement`
+
 ## What gives way when a rule makes the work worse? `subject:rules-that-work-against-their-purpose`
 
 Our rules are there to improve the project. One can still ask for something
@@ -262,6 +313,7 @@ The owner sees this as the main failure of that release. In their account
 the "rigidity and overly procedural shape of our instructions" led agents,
 over the long term, to manufacture arguments, tests and work practices. Agents
 then generalised rigid rules to other parts of the project, which made it worse.
+See `design@knowledge@agents-stretch-rigid-rules`.
 
 The rules show how that could happen. When a decision had no argument, no rival
 and no cost behind it, the recording skill said to search for them and record
@@ -313,7 +365,8 @@ someone has worked on the text.
 A clear rule spares each contributor the same decision, and a check catches
 what nobody would notice by reading. The principle therefore asks what a rule
 protects before setting it aside.
-`principle@preserve-opportunities-for-judgement` helps decide whether to add a
+`principle@teach-methods-before-rules` and
+`principle@preserve-opportunities-for-judgement` help decide whether to add a
 requirement at all. This one applies once the requirement exists. Where a step
 only costs effort, use `principle@lifetime-cost-of-work`.
 
