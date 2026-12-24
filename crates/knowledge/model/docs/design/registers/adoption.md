@@ -9,7 +9,8 @@ someone had done that. We removed it before any release had it.
 
 ### What the setting could not do
 
-We upgraded a project of 95 decisions and 40 old entries with the setting and without it. The
+We cut a project out of our own at version 0.12.0, with 95 decisions and 40 old entries. A script upgraded
+it with the setting and without it, and judged no argument. The
 layout of design, plans, principles and grounding had to change first in both,
 and `check` showed only part of the work until then. After the squash the tree
 no longer had the setting, so `commits` read the old parent in the same way.
@@ -17,6 +18,14 @@ no longer had the setting, so `commits` read the old parent in the same way.
 What it did help with was reading. Without it, each old entry stopped `check`
 before it judged a citation, and `generate` refused. The remedy was to stop
 treating an old entry as damage.
+
+### What we gave up
+
+With the setting the same project passed `check` once its layout was converted, with the 40 old
+entries and 95 subjects without internal headings still to do. It could have been merged in that state. Now it cannot pass
+until someone has judged them all. The main branch stays on 0.12 until then, or its checks fail.
+That is a real cost for a project that cannot keep a long branch open. The owner recommends such a branch for the migration
+anyway. If an adopter cannot work that way, look at this again.
 
 ### An old home is reported and hides nothing
 

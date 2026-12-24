@@ -26,11 +26,7 @@ fn counted(r: &Redaction) -> [usize; 8] {
     r.counts
 }
 
-/// The claim: each row writes its placeholder and counts it under its own row, in the order of the
-/// mapping. Mutations checked in `Redaction::text`, one row at a time: the call of `prefix` over
-/// the plain roots removed, and over the plain homes; the call of `apply` with `other_homes`
-/// removed, and with `addresses`; `self.user.clone()` made `None::<String>`; the loops over the
-/// hosts and over the terms made to run over an empty list; each caught.
+/// One of each, counted under its own name.
 #[test]
 fn each_row_writes_its_placeholder_and_counts_it() {
     let mut r = redaction(Config {
@@ -44,7 +40,7 @@ fn each_row_writes_its_placeholder_and_counts_it() {
         "a <project>/src/a.rs b ~/notes c <home>/x d /tmp/<user>/y e <host> f <email> g <redacted>"
     );
     assert_eq!(counted(&r), [1, 0, 1, 1, 1, 1, 1, 1]);
-    let (object, line) = r.counts_line();
+    let (object, [line, note]) = r.closing();
     assert_eq!(
         line,
         "# redacted: project 1, outside the project 0, home 1, other homes 1, user 1, email 1, \
@@ -52,30 +48,24 @@ fn each_row_writes_its_placeholder_and_counts_it() {
     );
     assert_eq!(object["redacted"].as_object().map(|m| m.len()), Some(8));
     assert_eq!(object["redacted"]["other homes"], 1);
+    // `terms 0` can mean that nobody listed any, so the note says which it is.
+    assert!(!note.contains("lists none"), "{note}");
+    assert!(plain().closing().1[1].contains("lists none"));
 }
 
-/// The claim: a root under the home directory is written `<project>`, not `~`, since the roots
-/// apply first. Mutation checked: the loops of the plain homes moved before those of the roots in
-/// `Redaction::text`; caught.
+/// A project usually sits under the home directory, and a worktree can sit inside the project. The
+/// longest name wins.
 #[test]
 fn a_root_under_the_home_is_the_project() {
-    let mut r = Redaction::new(
-        &one("/h/alice/dev/proj"),
-        &one("/h/alice"),
-        None,
-        None,
-        Config::default(),
-    );
+    let roots = ["/h/alice/dev/proj", "/h/alice/dev/proj/wt"].map(String::from);
+    let mut r = Redaction::new(&roots, &one("/h/alice"), None, None, Config::default());
     assert_eq!(
-        r.text("/h/alice/dev/proj/x and /h/alice/dev/other"),
-        "<project>/x and ~/dev/other"
+        r.text("/h/alice/dev/proj/x /h/alice/dev/proj/wt/x /h/alice/dev/other"),
+        "<project>/x <project>/x ~/dev/other"
     );
 }
 
-/// The claim: the encoded forms of the root and of the home are replaced, the `-` after the
-/// encoded home kept, and the encoded root, applied first, wins over the encoded home it holds.
-/// Mutations checked in `Redaction::text`: the loop over the encoded roots removed, and the loop
-/// over the encoded homes removed; each caught.
+/// Claude Code names a directory after the path of the project, each `/` written `-`.
 #[test]
 fn the_encoded_forms_are_replaced() {
     let mut r = Redaction::new(
@@ -92,10 +82,7 @@ fn the_encoded_forms_are_replaced() {
     assert_eq!(counted(&r), [1, 0, 1, 0, 0, 0, 0, 0]);
 }
 
-/// The claim: a home or a root matches only where the path segment ends: `/h/alice` does not
-/// rewrite `/h/alicex/`, nor `/r/proj` its sibling `/r/proj-old/`, in the plain form, and in the
-/// encoded form the home does not rewrite `-h-alicex` nor the root `-r-projx`. Mutations checked in
-/// `Redaction::prefix`: the plain arm made `true`, and the encoded arm made `true`; each caught.
+/// `/h/alicex` is another directory than `/h/alice`.
 #[test]
 fn a_prefix_matches_only_where_its_segment_ends() {
     let mut r = plain();
@@ -107,13 +94,8 @@ fn a_prefix_matches_only_where_its_segment_ends() {
     );
 }
 
-/// The claim: a home, a root and another user's home each match only where the character before
-/// them continues no path segment: after `=`, `:`, `/` or a space, as in `PATH=`, `file:///` or a
-/// list of paths, they are replaced; inside a longer path or a longer name, as
-/// `/mnt/backup/h/alice` or `--root` for the encoded home `-root`, they are not. Mutations checked:
-/// in `Redaction::prefix`, `prev.is_none_or(|c| !continues_segment(c))` made
-/// `true || prev.is_none()`; in
-/// `other_homes`, the same bound made `prev.is_none_or(opens_a_path)`; each caught.
+/// Another user's home was once kept after `=` and `:`, and a home of `/root` turned the option
+/// `--root` into `-~`.
 #[test]
 fn a_prefix_matches_only_where_a_path_opens() {
     let mut r = plain();
@@ -128,6 +110,10 @@ fn a_prefix_matches_only_where_a_path_opens() {
         r.text("/mnt/backup/h/alice/x /mnt/home/fred/u/ /old/r/proj/x"),
         "/mnt/backup/h/<user>/x /mnt/home/fred/u/ /old/r/proj/x"
     );
+    assert_eq!(
+        r.text(r#"ls /home/bob; in /home/bob. "/home/bob", "a/b" /home/ C:\Users\bob"#),
+        r#"ls <home>; in <home>. "<home>", "a/b" /home/ <home>"#
+    );
     let mut root = Redaction::new(&one("/app"), &one("/root"), None, None, Config::default());
     let kept = "cargo install --root /opt/x, a non-root user, sub-root. web-app";
     assert_eq!(root.text(kept), kept);
@@ -137,9 +123,7 @@ fn a_prefix_matches_only_where_a_path_opens() {
     );
 }
 
-/// The claim: a root and a home are matched as written and as their canonical form, so a text
-/// holding the directory a link reaches is redacted. Mutation checked in `spellings`:
-/// `.chain(canonical)` removed; caught.
+/// A home or a checkout reached through a link is known by both paths.
 #[test]
 fn a_canonical_form_is_matched_too() {
     let roots = spellings(Path::new("/link/proj"), Some(Path::new("/real/proj")));
@@ -152,11 +136,8 @@ fn a_canonical_form_is_matched_too() {
     );
 }
 
-/// The claim: a path is spelled as the transcript writes it, with no verbatim prefix `\\?\` and no
-/// trailing separator, each spelling once, and a path with no component, such as `/` or `C:\`, is
-/// left out, since it would match every separator. Mutations checked in `spelled`: the
-/// `strip_prefix` of the verbatim prefix removed, and the `trim_end_matches` removed; in
-/// `spellings`, `has_component &&` removed; each caught.
+/// Windows prefixes a canonical path with `\\?\`, which no transcript holds. A path with no
+/// component, such as `/`, would match every separator.
 #[test]
 fn a_path_is_spelled_as_the_transcript_writes_it() {
     assert_eq!(
@@ -188,10 +169,6 @@ fn os(s: &str) -> Option<OsString> {
     Some(OsString::from(s))
 }
 
-/// The claim: the home directory is `HOME`, or on Windows `USERPROFILE` where `HOME` is unset or
-/// empty, and is refused, naming the variables, where none is set and not empty. Mutations checked
-/// in `home_dir`: `set(machine.home.clone())` made `machine.home.clone()`, and the Windows arm's
-/// `machine.windows` made `false`; each caught.
 #[test]
 fn the_home_is_home_or_on_windows_userprofile() {
     let mut m = machine(false);
@@ -208,13 +185,8 @@ fn the_home_is_home_or_on_windows_userprofile() {
         .contains("neither HOME nor USERPROFILE"));
 }
 
-/// The claim: `redact.toml` is under `$XDG_CONFIG_HOME/knowledge-architect`, or under
-/// `.config/knowledge-architect` of the home where `XDG_CONFIG_HOME` is unset, empty or relative,
-/// as the XDG Base Directory specification asks of a relative path; on Windows
-/// under `%APPDATA%\knowledge-architect`, refused naming `APPDATA` where it is unset or empty.
-/// Mutations checked in `config_path`: `home.join(".config")` made `home.join(".cfg")`, and
-/// `set(machine.xdg_config_home.clone())` made `machine.xdg_config_home.clone()`, and
-/// `.filter(|base| base.is_absolute())` removed; each caught.
+/// A relative `XDG_CONFIG_HOME` is ignored, as `grounding@transcript@configuration-root` asks. Read
+/// from the working directory, it would let a project supply the file.
 #[test]
 fn the_file_sits_under_the_xdg_base_or_appdata() {
     let home = Path::new("/h/alice");
@@ -236,9 +208,6 @@ fn the_file_sits_under_the_xdg_base_or_appdata() {
     assert_eq!(config_path(&m, home), Ok(Path::new("/a").join(&tail)));
 }
 
-/// The claim: the user name is `USER`, or on Windows `USERNAME`, each where set and not empty, or
-/// else the last component of the home directory. Mutations checked in `user_name`: the last
-/// `.or_else` over the home's file name removed, and `machine.windows` made `true`; each caught.
 #[test]
 fn the_user_is_user_or_username_or_the_home_s_last_component() {
     let home = Path::new("/h/alice");
@@ -254,21 +223,21 @@ fn the_user_is_user_or_username_or_the_home_s_last_component() {
     assert_eq!(user_name(&m, home).as_deref(), Some("bob"));
 }
 
-/// The claim: a reference of the checker, with a second `@`, and one with one `@` and no `.` after
-/// it, are no addresses, and an address beside them is replaced. Mutation checked in `addresses`:
-/// `< 2` made `< 3`; caught.
+/// A citation of our record ends like an address. Recipients in a list and in compact JSON have two
+/// `@` in one run of characters as well, and both have to go.
 #[test]
-fn a_token_with_a_second_at_is_no_address() {
+fn a_citation_is_no_address_and_a_list_holds_several() {
     let mut r = plain();
     assert_eq!(
         r.text("`path@agent-skills@CLAUDE.md` `skill@knowledge-architect-design` x@y.org"),
         "`path@agent-skills@CLAUDE.md` `skill@knowledge-architect-design` <email>"
     );
+    assert_eq!(
+        r.text(r#"a@x.org,b@y.org <a@x.org>;<b@y.org> {"to":"a@x.org","cc":"b@y.org"}"#),
+        r#"<email>,<email> <<email>>;<<email>> {"to":"<email>","cc":"<email>"}"#
+    );
 }
 
-/// The claim: an address whose local part or domain holds a letter outside ASCII is replaced
-/// whole. Mutation checked in `addresses`: the pattern's `\p{L}\p{N}` made `A-Za-z0-9` and its
-/// `\p{L}{2,}` made `[A-Za-z]{2,}`, the ASCII pattern; caught.
 #[test]
 fn an_address_outside_ascii_is_replaced_whole() {
     let mut r = plain();
@@ -278,11 +247,7 @@ fn an_address_outside_ascii_is_replaced_whole() {
     );
 }
 
-/// The claim: the user name in prose is kept, and as a whole path segment replaced, a final
-/// segment included: at the end of the text, or before a character that cannot continue a
-/// segment. Mutations checked in `Redaction::text`: the user's bound before,
-/// `matches!(prev, Some('/' | '\\'))`, made `true`, and the bound after made
-/// `next.is_some_and(|c| matches!(c, '/' | '\\'))`; each caught.
+/// In prose a user name can be a common word, and the owner's words stay as they are.
 #[test]
 fn the_user_name_is_replaced_as_a_path_segment_alone() {
     let mut r = plain();
@@ -296,11 +261,7 @@ fn the_user_name_is_replaced_as_a_path_segment_alone() {
     );
 }
 
-/// The claim: the hostname is a whole word bounded by any character that is no ASCII letter or
-/// digit, `_` and `.` included and a letter outside ASCII too, case-sensitive, inside a longer word
-/// not; its full name and its first label are each replaced. Mutations checked: in
-/// `Redaction::text`, the host's bound made `true`, and `!c.is_ascii_alphanumeric()` made
-/// `!c.is_alphanumeric()`; in `Redaction::new`, the first label not pushed; each caught.
+/// A shell prompt prints the first label of a longer name.
 #[test]
 fn the_hostname_is_a_whole_word() {
     let mut r = plain();
@@ -311,11 +272,8 @@ fn the_hostname_is_a_whole_word() {
     assert_eq!(counted(&r)[HOST], 4);
 }
 
-/// The claim: an address is replaced before a term and the hostname, and a term before the
-/// hostname, so an address whose domain holds the hostname is written `<email>` whole, a term that
-/// holds the hostname as a word matches, and a term inside an address leaves it `<email>`.
-/// Mutations checked in `Redaction::text`: the loop over the hosts moved before the call of
-/// `apply` with `addresses`, and moved between that call and the loop over the terms; each caught.
+/// The hostname was once replaced first. It cut an address in two and left a person's name, and it
+/// cut a term so that the rest was printed.
 #[test]
 fn an_address_then_a_term_then_the_hostname() {
     let mut r = redaction(Config {
@@ -329,11 +287,7 @@ fn an_address_then_a_term_then_the_hostname() {
     assert_eq!(counted(&r), [0, 0, 0, 0, 0, 1, 2, 1]);
 }
 
-/// The claim: a term matches literally, a character of a regular expression in it included, and
-/// case-insensitively by Unicode, a term outside ASCII included, and no
-/// term rewrites a placeholder an earlier row wrote. Mutation checked in `Redaction::new`:
-/// `.case_insensitive(true)` made `false`, and
-/// `regex::escape(t)` made `t`; each caught.
+/// A term is a name and no pattern. It cannot damage a placeholder.
 #[test]
 fn a_term_folds_case_and_leaves_the_placeholders() {
     let mut r = redaction(Config {
@@ -356,13 +310,79 @@ fn a_term_folds_case_and_leaves_the_placeholders() {
     );
 }
 
-/// The claim: without the opt-in a system path is kept; with it, a path of two components or more
-/// outside the project is written `<outside the project>`, a home path and another user's home
-/// included and counted under that row alone, while `/clear`, a lone `/` and a path under the
-/// project are kept; a drive counts as no component, so `C:\a` is kept, and a path opens after a
-/// quote, a backtick or an opening bracket. Mutations checked in `outside_paths`: `components >= 2`
-/// made `>= 1`, `prev.is_none_or(opens_a_path)` made `true`, and the drive's `&path[2..]` made
-/// `path`; in `opens_a_path`, its set made the backtick alone; each caught.
+/// A client's directory is the natural thing to hide, and its path begins with the home. The home
+/// was replaced first and the term never matched. A term with the checkout or an address in it had
+/// the same trouble.
+#[test]
+fn a_term_can_hold_a_path_or_an_address() {
+    for (term, text, expected) in [
+        (
+            "/h/alice/clients/zed",
+            "in /h/alice/clients/zed/x",
+            "in <redacted>/x",
+        ),
+        (
+            "~/clients/zed",
+            "in /h/alice/clients/zed or ~/clients/zed",
+            "in <redacted> or <redacted>",
+        ),
+        (
+            "/r/proj/zed",
+            "in /r/proj/zed/x and /r/proj/y",
+            "in <redacted>/x and <project>/y",
+        ),
+        ("/home/bob/zed", "in /home/bob/zed/x", "in <redacted>/x"),
+        ("/srv/alice/zed", "in /srv/alice/zed/x", "in <redacted>/x"),
+        ("Zed <zed@x.org>", "from Zed <zed@x.org>", "from <redacted>"),
+    ] {
+        let mut r = redaction(Config {
+            terms: vec![term.to_string()],
+            ..Config::default()
+        });
+        assert_eq!(r.text(text), expected, "{term}");
+    }
+    let mut windows = Redaction::new(
+        &[],
+        &one(r"C:\h\alice"),
+        None,
+        None,
+        Config {
+            terms: vec!["~/clients/zed".to_string()],
+            ..Config::default()
+        },
+    );
+    assert_eq!(windows.text(r"C:\h\alice\clients\zed\x"), r"<redacted>\x");
+}
+
+/// A call's input is printed as JSON. A path on the second line of a command follows a backslash and
+/// an `n`, and a Windows path has each backslash twice. Quoted text that is not JSON is read as it
+/// stands, and nothing is rewritten where nothing is replaced.
+#[test]
+fn a_path_behind_an_escape_is_replaced() {
+    let mut r = redaction(Config {
+        terms: vec![r"D:\acme".to_string()],
+        ..Config::default()
+    });
+    assert_eq!(
+        r.text(r#"Bash {"command":"ls\n/home/bob/z\n\t/r/proj/x\nbox\n/h/alice"}"#),
+        r#"Bash {"command":"ls\n<home>/z\n\t<project>/x\n<host>\n~"}"#
+    );
+    assert_eq!(
+        r.text(r#"Read {"file_path":"C:\\Users\\bob\\b", "in":"D:\\Acme\\x"}"#),
+        r#"Read {"file_path":"<home>\\b", "in":"<redacted>\\x"}"#
+    );
+    // JSON inside JSON, as when a command sends some.
+    assert_eq!(
+        r.text(r#"{"command":"echo '{\"a\":\"b\\n/home/bob/z\"}'"}"#),
+        r#"{"command":"echo '{\"a\":\"b\\n<home>/z\"}'"}"#
+    );
+    assert_eq!(counted(&r), [1, 0, 1, 3, 0, 0, 1, 1]);
+    assert_eq!(r.text(r#"in "C:\Users\bob\x""#), r#"in "<home>\x""#);
+    let kept = r#"{"a":"\u00e9\n\/x"} and "\d+\n""#;
+    assert_eq!(r.text(kept), kept);
+}
+
+/// A slash command such as `/clear` is no path. A system path stays without the opt-in.
 #[test]
 fn the_opt_in_writes_every_path_outside_the_project() {
     let text = "run /usr/bin/grep on /h/alice/x and `/home/bob/y`, ~/z, C:\\a\\b; /clear / \
@@ -385,11 +405,7 @@ fn the_opt_in_writes_every_path_outside_the_project() {
     );
 }
 
-/// The claim: under the opt-in, a path that holds the encoded root, such as a transcript's path
-/// under `projects/`, is written `<outside the project>` whole, while an encoded root in no path,
-/// and a path under the plain root, are still written `<project>`. Mutation checked in
-/// `Redaction::text`: the opt-in's call of `apply` moved after the loop over the encoded roots;
-/// caught.
+/// A path into the transcript directory was once replaced in two pieces.
 #[test]
 fn the_opt_in_takes_a_path_that_holds_the_encoded_root() {
     let mut on = redaction(Config {
@@ -403,9 +419,7 @@ fn the_opt_in_takes_a_path_that_holds_the_encoded_root() {
     assert_eq!(counted(&on), [2, 2, 0, 0, 0, 0, 0, 0]);
 }
 
-/// The claim: in a JSON value, each string is redacted before it is serialised, so a Windows path,
-/// whose backslashes the serialisation escapes, is replaced. Mutation checked in
-/// `Redaction::value`: the `Value::String` arm returning the string unchanged; caught.
+/// The escapes of JSON would hide a Windows path.
 #[test]
 fn a_json_value_is_redacted_before_it_is_serialised() {
     let mut r = plain();
@@ -416,18 +430,15 @@ fn a_json_value_is_redacted_before_it_is_serialised() {
     );
 }
 
-/// The claim: `redact.toml` takes both keys, skips and names a key it does not know, and refuses
-/// a text that is no TOML, a key of the wrong type, and an empty term or one of whitespace alone,
-/// naming the problem. Mutation checked in `parse_config`: `term.trim().is_empty()` made
-/// `term.is_empty()`; caught.
+/// A slip in the file has to stop the run. Printed with a warning, the term would be in the output
+/// already. The message must not quote the key, which can be the term.
 #[test]
 fn the_file_takes_its_keys_and_refuses_what_it_cannot_read() {
     assert_eq!(
-        parse_config("terms = [\"a\"]\npaths-outside-project = true\nlater = 1\n"),
+        parse_config("terms = [\"a \"]\npaths-outside-project = true\n"),
         Ok(Config {
             terms: vec!["a".to_string()],
             paths_outside_project: true,
-            unknown_keys: vec!["later".to_string()],
         })
     );
     assert_eq!(parse_config(""), Ok(Config::default()));
@@ -441,28 +452,16 @@ fn the_file_takes_its_keys_and_refuses_what_it_cannot_read() {
         ),
         ("terms = [\"\"]", "empty or whitespace alone"),
         ("terms = [\" \t\"]", "empty or whitespace alone"),
+        ("term = [\"acme\"]", "a key this version does not know"),
+        ("Terms = [\"acme\"]", "a key this version does not know"),
+        (
+            "[redact]\nterms = [\"acme\"]",
+            "a key this version does not know",
+        ),
+        ("acme = true", "a key this version does not know"),
     ] {
         let err = parse_config(text).expect_err(text);
         assert!(err.contains(says), "{text}: {err}");
+        assert!(!err.contains("acme"), "{text}: {err}");
     }
-}
-
-/// The claim: each key the file skips is a header line naming it, as the JSON object `--json`
-/// prints, a header of its own kind, and as the text otherwise. The integrated tests run the text
-/// alone. Mutation checked in `Redaction::notes`: `"header": "redact-unknown-key"` made
-/// `"header": "unknown-key"`; caught.
-#[test]
-fn an_unknown_key_is_a_header_line() {
-    let r = redaction(Config {
-        unknown_keys: vec!["later".to_string()],
-        ..Config::default()
-    });
-    let notes = r.notes();
-    assert_eq!(notes.len(), 1);
-    let text = "redact.toml: the key \"later\" is ignored by this version of the binary";
-    assert_eq!(
-        notes[0].0,
-        json!({"header": "redact-unknown-key", "key": "later", "text": text})
-    );
-    assert_eq!(notes[0].1, format!("# {text}"));
 }

@@ -31,7 +31,7 @@ usually needs the problem and surrounding argument to make sense.
 Try discovering components and register homes through the same interface
 as issue discovery. Preserve useful restrictions by component, kind, group
 and search text when evaluating replacements for `anchors` and `issues`.
-Examine `tripwires` too. Check whether contributors still need `id` to
+Check whether contributors still need `id` to
 distinguish an invalid spelling, an available identifier and an identifier
 used in several places. A search returning no rows cannot alone answer
 that question. Revisit help, handbook directions and other callers together.

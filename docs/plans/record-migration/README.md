@@ -1,7 +1,7 @@
 # Recover the reasoning in the rest of our record
 
-Our own record still uses `legacy-records`. `cargo klarch migration` lists 294
-design subjects with no internal heading, in twelve components. The
+When this plan began our own record used `legacy-records`, and 294
+design subjects in twelve components had no internal heading. The
 `knowledge` component and the four below it were migrated in depth already.
 This plan does the same for the rest before we release 0.13. The owner wants to
 "smoke test seriously on real work inside this project" first, "which only makes
@@ -145,16 +145,16 @@ starts after that.
 - Keep other work on main small meanwhile.
 - A squash erases what was added and deleted inside the branch. Keep this plan
   and its reports in the tree at the merge, and retire them later.
-- Before the changelog recommends this, try a squashed migration on a tool
-  without the mode. `commits` reads the parent of a migrated commit with old
-  definitions, and that code would be gone. See
-  `design@model@record-migration-window`.
+- A squashed migration was tried without the mode, and `commits` passed as it does with it. See
+  the [study](material/parts/legacy-removal.md).
+- Keep the commit that takes the key `legacy-records` out of our manifest separate and first. The program can no longer read a
+  tree that has the key, so the message of any other commit on top of it could not cite what that commit retires.
 
 ## What comes after?
 
-1. Remove `legacy-records`. We proposed to do it here, so that the tests below
-   run on a project in full order. The owner is considering it and has not
-   settled it (Q1480).
+1. `legacy-records` is removed (Q1480). We had told the owner that `generate` would refuse until the last old
+   entry was converted. The removal avoided that, and has another cost, which we told them afterwards. A project can
+   no longer pass `check` with half of its record converted.
 2. Take the remaining items of `plan@plans@engineering-knowledge`.
 3. The owner runs the first test, on the two history commands, once
    everything else is mostly ready for the release (Q1487). It asks whether agents

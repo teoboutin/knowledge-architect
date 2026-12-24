@@ -124,8 +124,8 @@ deletion each horizon waited for had already happened, in the migration commit, 
 the standing-state reviewer found it. The session rewrote the twelve paths by a text substitution
 to the plain path of each plan's directory, again beside that issue. The file proposes a check over
 every `**Watches until:**` line reporting a path-shaped span the tree does not hold, a scoped form
-of the question this entry's closing names; it meets `design@check@tripwire-horizon-unchecked` and
-`design@check@unanchored-path-first-segment-here`.
+of the question this entry's closing names; it meets
+`design@check@unanchored-path-first-segment-here`. Tripwires have retired since, so nothing is left for that check to read.
 
 ## Why it matters
 

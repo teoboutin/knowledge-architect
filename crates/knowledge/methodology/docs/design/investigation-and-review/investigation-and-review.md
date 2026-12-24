@@ -265,16 +265,24 @@ the underlying problem and their own judgement of what still matters.
 
 ### Why teach readers to doubt a well-written record?
 
-The recording skill of 0.6 to 0.12 told an agent with no argument for a
-choice to search for some and record them. The development skill asked for a test
-of every claim. The owner suspected both of producing inventions, and
-migrating our own record confirmed it.
+From 0.6 to 0.12 the recording skill told an agent with no argument for a
+choice to search for some and record them. Up to 0.12 our skills also asked for a test
+of every claim. The owner suspected both of producing inventions. We
+have shown it for one entry so far, the ranking in `design@knowledge@rules-that-work-against-their-purpose`.
 
 The owner required that projects migrating to 0.13 learn this together
 with the reason. A changelog entry alone would be read once. Projects written
 under other rigid instructions can have the same problem, so the page describes
 how to recognise it and gives our old rules as the example.
 See `design@knowledge@agents-stretch-rigid-rules`.
+
+### The doubt can destroy knowledge too
+
+A reader tried a first version of that page on four entries of our record at 0.12. It led them to
+write that nobody had weighed a choice, when the owner had argued for it in a
+discussion the entry did not mention. It also advised dropping an alternative because nobody
+had proposed it, although an agent is likely to. So the page now asks for evidence outside
+the entry first, and keeps "the reason is unknown" apart from "nobody weighed it".
 
 ## When does delegating investigation help? `subject:delegating-investigations`
 

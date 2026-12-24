@@ -118,7 +118,7 @@ lines in order with their labels and each line's number, its header and its last
 no session or more than one, or `--from`, `--from-line`, `--to` or `--to-line` reaches no line; 2 when the transcript
 directory, a file, a regular expression or a date cannot be read, or `--redact` refuses: no home
 directory, on Windows no `APPDATA`, or a `redact.toml` it cannot read or refuses, per
-`design@transcript@redaction-refuses-before-printing`.
+`design@transcript@user-level-redaction-file`.
 
 The review before a merge needs the
 sessions of a branch, and `list --containing` computes the session holding the message where a
@@ -463,7 +463,7 @@ a scan of top-level files on the development machine all 118 such
 results had these fields (116 Bash, two Grep). Report incomplete
 opening evidence as uncertain. Never parse a second marker inside
 a preview. Apply the same redaction to pointers as to message text,
-including `design@transcript@paths-outside-the-project`.
+including `design@transcript@user-level-redaction-file`.
 
 It serves the transcript reviewer, which reads a cut report as whole where nothing says it is cut,
 against `design@transcript@transcript-format-tolerated-and-reported`, which has every run report

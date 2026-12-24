@@ -136,6 +136,15 @@ and numbered questions, and most do not.
 - **Quote the next sentence too.** The owner's remark against a criterion was followed by "is not wrong though". An investigator had
   copied both, and the first draft kept one.
 
+- **Compare the record with the owner's exact sentence.** "The owner ranked" a name, said our record. The owner had written only which
+  name to use, and the agent had answered with a reason of its own. The transcript showed all three within a minute.
+- **Try advice about doubt on real entries.** Our first page on invented arguments made a reader call a choice unweighed that the
+  owner had argued for.
+- **When the work removes a cost, look for the new one.** We asked the owner about the removal of a setting with one cost in mind.
+  The work avoided that one and brought another, and only a reviewer noticed that nobody had told them.
+- **Follow a printed instruction in its order.** The first steps for a new project had the gates before the first commit, and
+  the gates need one. Only running it showed that.
+
 ## Costs so far
 
 | Work | Time and size |

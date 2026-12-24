@@ -37,7 +37,7 @@ Opening an area prints its own text after the introductions around it.
 The list of goals used to leave out everything around them. A reader could
 go through all the titles and never learn that one purpose yields to
 another, or that a group is meant to be usable on its own. The owner
-asked for the introductions here as well as in the lookup of one goal,
+suggested showing the introductions here,
 because reading the goals is important. They stand where the author wrote
 them, by the rules of `design@model@shared-text-of-a-heading-register`.
 

@@ -107,7 +107,8 @@ fn listing_lines(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Vec<Strin
     lines
 }
 
-/// The rows of the pool at `now`: its directory, its slots and its takes.
+/// The rows of the pool at `now`: the directory that holds the slots and scratch directories, then
+/// its slots and its takes.
 pub(crate) fn listing(
     root: &Path,
     now: u64,
@@ -167,7 +168,7 @@ pub(crate) fn listing(
             take,
         });
     }
-    Ok((pool.dir, slots, takes))
+    Ok((pool.working, slots, takes))
 }
 
 fn listing_json(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Value {
@@ -226,7 +227,7 @@ mod tests {
         let slots = vec![
             SlotRow {
                 slot: 1,
-                path: PathBuf::from("/p/klarch/worktrees/1"),
+                path: PathBuf::from("/p/worktrees/slots/1"),
                 lease: Some(("take t1, agent a, since x".to_string(), Some(7200))),
                 last_take: Some("t1".to_string()),
                 last_use: Some(NOW),
@@ -235,7 +236,7 @@ mod tests {
             },
             SlotRow {
                 slot: 2,
-                path: PathBuf::from("/p/klarch/worktrees/2"),
+                path: PathBuf::from("/p/worktrees/slots/2"),
                 lease: None,
                 last_take: None,
                 last_use: None,
@@ -244,7 +245,7 @@ mod tests {
             },
             SlotRow {
                 slot: 3,
-                path: PathBuf::from("/p/klarch/worktrees/3"),
+                path: PathBuf::from("/p/worktrees/slots/3"),
                 lease: Some(("another tool: by hand".to_string(), None)),
                 last_take: Some("t0".to_string()),
                 last_use: Some(NOW),
@@ -255,13 +256,13 @@ mod tests {
         let takes = vec![
             TakeRow {
                 take: "t1".to_string(),
-                scratch: PathBuf::from("/p/klarch/scratch/t1"),
+                scratch: PathBuf::from("/p/worktrees/scratch/t1"),
                 age: Some(90_000),
                 leased: true,
             },
             TakeRow {
                 take: "t2".to_string(),
-                scratch: PathBuf::from("/p/klarch/scratch/t2"),
+                scratch: PathBuf::from("/p/worktrees/scratch/t2"),
                 age: None,
                 leased: false,
             },
@@ -279,25 +280,25 @@ mod tests {
     #[test]
     fn the_lines_of_list_show_each_slot_and_each_take() {
         let (slots, takes) = rows();
-        let lines = listing_lines(Path::new("/p/klarch"), &slots, &takes);
+        let lines = listing_lines(Path::new("/p/worktrees"), &slots, &takes);
         assert_eq!(
             lines,
             vec![
-                "3 slots and 2 takes, under /p/klarch".to_string(),
+                "3 slots and 2 takes, under /p/worktrees".to_string(),
                 format!(
-                    "slot 1  /p/klarch/worktrees/1  leased by take t1, agent a, since x, 2 h ago  \
+                    "slot 1  /p/worktrees/slots/1  leased by take t1, agent a, since x, 2 h ago  \
                      last take t1, last use {}  target 3 MB",
                     utc_time(NOW)
                 ),
-                "slot 2  /p/klarch/worktrees/2  free  no slot state  target 0 MB".to_string(),
+                "slot 2  /p/worktrees/slots/2  free  no slot state  target 0 MB".to_string(),
                 format!(
-                    "slot 3  /p/klarch/worktrees/3  leased by another tool: by hand  last take t0, \
+                    "slot 3  /p/worktrees/slots/3  leased by another tool: by hand  last take t0, \
                      last use {}  target 0 MB",
                     utc_time(NOW)
                 ),
                 "        unusable: it is on `fix`".to_string(),
-                "take t1  /p/klarch/scratch/t1  1 d old  holds a lease".to_string(),
-                "take t2  /p/klarch/scratch/t2  no record".to_string(),
+                "take t1  /p/worktrees/scratch/t1  1 d old  holds a lease".to_string(),
+                "take t2  /p/worktrees/scratch/t2  no record".to_string(),
             ]
         );
     }
@@ -310,11 +311,11 @@ mod tests {
     #[test]
     fn the_json_of_list_holds_each_field() {
         let (slots, takes) = rows();
-        let value = listing_json(Path::new("/p/klarch"), &slots, &takes);
-        assert_eq!(value["pool"], "/p/klarch");
+        let value = listing_json(Path::new("/p/worktrees"), &slots, &takes);
+        assert_eq!(value["pool"], "/p/worktrees");
         let first = &value["slots"][0];
         assert_eq!(first["slot"], 1);
-        assert_eq!(first["path"], "/p/klarch/worktrees/1");
+        assert_eq!(first["path"], "/p/worktrees/slots/1");
         assert_eq!(first["holder"], "take t1, agent a, since x");
         assert_eq!(first["lease_age_seconds"], 7200);
         assert_eq!(first["last_take"], "t1");
@@ -326,7 +327,7 @@ mod tests {
         }
         assert!(value["slots"][2]["lease_age_seconds"].is_null());
         assert_eq!(value["takes"][0]["take"], "t1");
-        assert_eq!(value["takes"][0]["scratch"], "/p/klarch/scratch/t1");
+        assert_eq!(value["takes"][0]["scratch"], "/p/worktrees/scratch/t1");
         assert_eq!(value["takes"][0]["age_seconds"], 90_000);
         assert_eq!(value["takes"][0]["leased"], true);
         assert!(value["takes"][1]["age_seconds"].is_null());

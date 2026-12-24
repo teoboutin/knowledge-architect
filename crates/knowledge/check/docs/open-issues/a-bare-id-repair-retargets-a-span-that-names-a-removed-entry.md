@@ -36,8 +36,7 @@ with `id`", no rule gives a thread's slug to an entry, per
 planning guidance, so the case no longer arises by rule. It
 still arises: `klarch id` leaves to its reader which collision matters, per
 `design@query@id-lookup-command`, a new design entry is refused only for a collision with a design
-or a `rejected` entry of its Component, per
-recording guidance, so it can take a thread's id,
+of its Component, per recording guidance, so it can take a thread's id,
 and the heads and plans written before that commit keep their shared ids.
 
 Ruled out: the difference the same session measured, the bare slug accepted inside a quotation and

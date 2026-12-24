@@ -336,8 +336,12 @@ skill wanted a test for each claim, seen failing first or paired with a mutation
 it catches. Each rule had a sensible aim. An agent with nothing to say could still
 satisfy both by inventing something.
 
-We have not yet shown a particular argument or test to be invented, nor measured
-how many are. `plan@plans@record-migration` looks for them.
+One entry shows it. On 5 December 2026 the owner answered a proposal for a name with "hmm call it worktree-pool
+and klarch worktree as the command". The agent replied that the owner had chosen "to separate
+the pool from the worktree operations". The record then said "the owner ranked a crate's name that sets the
+pool apart" above one that shares a word with its command, "which no goal ranks". The owner had
+given no reason. We have not counted how many entries are like this.
+`plan@plans@record-migration` holds the investigators' suspicions.
 `design@methodology@choosing-verification` keeps the owner's observation on
 mutations and what else may explain it.
 

@@ -8,7 +8,7 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
-- Migration, major: do not take records and tests written under 0.6 to
+- Migration, major: do not take records and tests written up to
   0.12 at face value when you migrate them. The handbook page
   references/knowledge/recovery.md shows how to judge them. Its rules could produce arguments
   and tests that answer no real need. For a decision with no argument, rival
@@ -32,8 +32,8 @@ Versions with no category and no class: 0.1.0.
   We believe the main cause was how rigid and procedural our instructions
   were. In our experience agents then apply the form of a rule where it was
   never meant to go, such as asking for a mutation of a configuration file. So look
-  at your working practices and at the instructions you wrote yourself under
-  0.12. Find out what each one protects. Change or remove one that
+  at your working practices and at the instructions you wrote yourself in
+  that time. Find out what each one protects. Change or remove one that
   protects nothing you still need.
 - Workflow, major: Complete refactor of the documentation structure,
   instruction delivery and development methodology.

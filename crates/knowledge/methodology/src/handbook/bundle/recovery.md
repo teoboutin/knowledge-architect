@@ -138,27 +138,45 @@ reason or a test in a fixed form. An agent that has none to give will
 usually produce one. Suspect it when many entries argue in the same
 pattern, or when a record was written to satisfy a checklist.
 
-Versions 0.6 to 0.12 of knowledge-architect did this. For a decision with
-no argument behind it, the recording skill said to search for arguments
-and rivals "and record what the search finds". The development skill
+Knowledge-architect did this up to version 0.12. From 0.6 on, the recording
+skill said of a decision with no argument behind it to search for arguments
+and rivals "and record what the search finds". Since the first version, our skills
 asked for a test that could refute each claim. The result can be a reason nobody
 had, and a test for a claim nobody relies on. If your project used
-those versions, expect some of both. They sit beside real
-knowledge that cost someone effort, and look the same.
+those versions, expect some of both.
 
-### Look at what happened before you read the argument
+An owner once named a tool with "hmm call it worktree-pool and klarch worktree
+as the command", and gave no reason. The agent answered with one of its own,
+"You chose to separate the pool from the worktree operations in `git` instead."
+The record then said that "the owner ranked" the name for that. To a later
+reader the invented reason looks like a requirement of the owner.
 
-Read the old account last if you can. It is persuasive, and it tells you what
-to look for. Start with the owner's own words, incidents, measurements,
-defects that were repaired and the uses people make of the software today.
-Then see how much of the account they explain.
+Such entries sit beside real knowledge that cost someone effort, and look
+the same.
+
+### Look for evidence outside the entry
+
+An entry cannot tell you by itself whether it was invented. Take the
+subject and the identifier from it, and set its argument aside for a moment.
+Then look at the following, and see how much of the argument they explain.
+
+1. The commit that wrote the entry, found with `git log -S` and its
+   identifier. The message often says more than the entry does.
+2. The owner's own words about the subject, in saved discussions or with
+   `{{command}} transcript search`.
+3. Incidents, measurements and defects that were repaired.
+4. The uses people make of the software today.
+
+Search as far as the consequences deserve. For an entry that could change
+a decision, try all four. If you skip the search, leave the entry's claim as
+you found it and say that nobody has checked it.
 
 | What seems to support the account | What to ask |
 | --- | --- |
 | The record, the plan and the commit message agree | Did one agent write all three? Then they are one source. |
 | "The owner approved" | What was the question? A batch of defaults approved together gives no reason for any of them. Look for remarks that limited the approval, too. |
-| "Measured" or "reproduced" | Did somebody have the problem, or was it built to show that it is possible? The behaviour may be worth keeping as grounding while the argument goes. |
-| A rejected alternative | Did anyone propose it? An alternative written down only to be refused explains little. |
+| "Measured" or "reproduced" | Did somebody have the problem, or was it built to show that it is possible? Keep the behaviour as grounding either way. A problem nobody has met yet can still be a good reason, if you can say who would meet it and what it would cost. |
+| A rejected alternative | Could somebody propose it again, and would this account help them? That matters more than whether anyone proposed it then. |
 | A long argument about a loss | Who lost something, and when? What has the protection itself stopped people from doing? |
 
 In knowledge-architect a command refused to delete the backup of a rewritten
@@ -173,12 +191,18 @@ command would not delete.
 | --- | --- |
 | Evidence supports the reason | Keep it, with its source and its limits. |
 | The choice serves a need you can show today, and the old reason has no support | Explain the need you can show. Say it is today's reason. |
-| The choice matters and you find no reason | Say that nobody has weighed it. A later reader is then free to. |
-| Neither the choice nor the argument matters to anyone | Remove both. Follow the argument into the code, which may exist only to keep it true. |
+| The choice matters and you find no reason | Say that the reason is unknown and where you looked. |
+| You find evidence that nobody weighed the choice, such as a default approved in a batch | Say that. A later reader is then free to weigh it. |
+| You searched, and neither the choice nor the argument matters to anyone | Remove both. Follow the argument into the code, which may exist only to keep it true. |
 
 Rewording an unsupported argument makes it harder to recognise. A weak
 argument does not make the choice wrong either, so judge the two separately.
 If the owner may remember, a short question can settle more than a long search.
+
+Two entries from our own record looked equally empty. One refused an option without
+saying who wanted it. A saved discussion showed that the owner had suggested it, for a
+reason that still holds. The other refused an option because of a doubt. The history
+showed nobody who had asked for it or met the problem. Only the search told them apart.
 
 ### Judge the tests in the same way
 
