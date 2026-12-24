@@ -121,7 +121,7 @@ all go here, and one can grow into another.
 | --- | --- |
 | List the working documents | `cargo klarch show register@work` |
 | Cite one, from anywhere | `work@<id>` |
-| Cite one heading, from a working document | `work@<id>@<slug>`, after ending the heading with two hash signs and the slug in backticks |
+| Cite one heading, from a working document | `work@<id>@<slug>`, after ending the heading with `##<slug>`, backticks included |
 | Lead from one file to another in the same directory | A relative link |
 | Name a file the work will create | `planned@<component>@<path>` |
 

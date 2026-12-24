@@ -68,6 +68,9 @@ Use a version that includes the capabilities this project needs.
 | New, in Rust | [Start a new Rust workspace](#start-a-new-rust-workspace) |
 | Already has a Cargo.toml | [Adopt in an existing Cargo workspace](#adopt-in-an-existing-cargo-workspace) |
 
+We do not support projects without Rust. You can try the tools there with
+`klarch init --docs-only`, at your own risk.
+
 `klarch init` refuses a directory that Git ignores, such as one for
 trials inside another project. Pass `--vcs git` to give the new
 project a repository of its own there.
@@ -176,7 +179,7 @@ adopt in an existing one, and again when a changelog names a new requirement.
 | --- | --- | --- |
 | Git 2.43 or newer | Every command | An older Git can fail with a message of its own |
 | A first commit | `worktree`, `commits`, `history` and the gates | They refuse or fail |
-| knowledge-architect.toml, with `checker-version` equal to the version you run | Every command except `init`, `history` and `mutate` | They refuse and say how to move the pin |
+| knowledge-architect.toml, with `checker-version` equal to the version you run | Every command except `init` and `mutate`. `history` also works in a repository with no such file. | They refuse and say how to move the pin |
 | `base` under `[project]`, the branch your work merges into, such as `main`. With `origin/main`, also replace the integration procedure. | `history`, the gates, `commits` with `refuse-branch-shas`, and the commands printed in AGENTS.md and Contribute | They compare with `main`, and `history` asks for `--base` |
 | The same name for that remote in every clone | The same | The base is not found in the clone that differs |
 | Git ignores `target/`, also in a project without Cargo | `worktree`, the gate `clean`, rewriting history | They refuse. Add `/target` to .gitignore. |
@@ -193,10 +196,10 @@ base as well, and enough history to find where the branch left it.
 
 Optimise the dependencies in any case, with `opt-level = 1` under `[profile.dev.package."*"]` in the root
 Cargo.toml, as `klarch init` does. An edit of your own does not rebuild them. Your own crates are worth optimising
-if the tests do heavy work in Rust code, and not if they mostly start other programs. Once in a while,
-compare the two on your project. Edit inside a function, then time the build of the tests and one run of them, with
+if the tests do heavy work in Rust code, and not if they mostly start other programs. If the tests feel slow, or have changed much,
+you can compare the two. Edit inside a function, then time the build of the tests and one run of them, with
 `CARGO_PROFILE_DEV_OPT_LEVEL=1` in the environment and without it, each with a target directory of
-its own. If CI builds your crates from nothing each time, look at its time too. Nothing depends on doing this.
+its own. If CI builds your crates from nothing each time, look at its time too.
 
 ## Can the harness see a failed check?
 

@@ -152,12 +152,17 @@ starts after that.
 
 ## What comes after?
 
-1. Release 0.13 as soon as this branch has merged, once the owner authorises it. They want it by the end of 24 December and accept limited
-   trials of how agents behave. "fine tune the instructions over the next version", they wrote.
-2. Migrate thaum on the same scale, the first project to follow the new upgrade notes. The owner asked the session that carried this
+1. Merge this branch. "Current branch is already very large", the owner wrote, and smaller contributions are safer once it has merged.
+2. The six improvements below, each on a branch of its own.
+3. Assess the methodology we ship against our goals, as an adopting project receives it. The owner asked for this before the release: "We
+   have designed all of it without taking a proper look over the complete result". Agree on the questions with them first.
+4. Release 0.13, once the owner authorises it. They accept limited
+   trials of how agents behave. "fine tune the instructions over the next version", they wrote. They had hoped for 24 December, and later added
+   that they should not worry too much about the time.
+5. Migrate thaum on the same scale, the first project to follow the new upgrade notes. The owner asked the session that carried this
    migration to orchestrate that one too, because of what it learned here. A fresh session in thaum would start with the
    old instructions in its context. Agents launched from here receive our AGENTS.md, so each brief has to send them to thaum's own goals and rules.
-3. Take the remaining items of `work@engineering-knowledge`, and the test on the two history commands (Q1487), which the owner starts
+6. Take the remaining items of `work@engineering-knowledge`, and the test on the two history commands (Q1487), which the owner starts
    when they are available. Neither holds the release.
 
 `legacy-records` is removed (Q1480). A project can therefore no longer pass `check` with half of its record converted, which we told the
@@ -458,7 +463,7 @@ goals and principles](material/review/foundations.md) then found several stateme
 
 ### Six more improvements before the release
 
-The owner had quota left and proposed to "bundle a few more improvements in the release". They agreed to all six we offered (Q1525).
+The owner had quota left and proposed to "bundle a few more improvements in the release". They agreed to all six we offered (Q1525), each on a branch of its own after this one has merged.
 
 | | Contribution | Issue it answers |
 | --- | --- | --- |

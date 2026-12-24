@@ -155,7 +155,7 @@ build is unavailable.
 
 As the main session, launch your harness's own agents whenever a method
 calls for them or you judge that they help. You need not ask. Their work
-costs no more than yours. A long search usually costs less in an agent,
+is paid for in the same way as yours. A long search usually costs less in an agent,
 because everything you read yourself stays in your context for the rest
 of the session. Ask the owner before launching more than about ten at
 the same time, since a large launch can use a noticeable part of their
