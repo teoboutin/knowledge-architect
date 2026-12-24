@@ -8,6 +8,7 @@
 //! replay, its checks and the move are the replay module's.
 
 use crate::encoding::{self, Encoding};
+use crate::output::outln;
 use crate::range::{self, Range};
 use crate::replay::{self, Rewrite, TreeFixer};
 use crate::rewrite;
@@ -187,9 +188,10 @@ fn piece_refusal(target: &Source, source: &Source, piece: &[u8]) -> Option<Strin
 /// first in range order; else, where it holds no space, a commit id of four digits or more, or the
 /// beginning of one; else the beginning of a commit's subject, the first in range order. A fixup
 /// of a fixup is folded into the first one's target. An `amend!` replaces the message while no
-/// `squash!` of its target came before it, and is appended as a `squash!` is after one. A range
-/// with nothing to fold, a fold whose message the `amend!` leaves empty, and one whose message
-/// holds text its target's `encoding` header would misread, are refusals too.
+/// `squash!` of its target came before it, and is appended as a `squash!` is after one. A fold whose
+/// message the `amend!` leaves empty, and one whose message holds text its target's `encoding`
+/// header would misread, are refusals too. A range with nothing to fold gives neither a fold nor a
+/// refusal.
 fn fixups(commits: &[Source]) -> (Vec<Fold>, Vec<String>) {
     let mut folds: Vec<Fold> = Vec::new();
     let mut refusals = Vec::new();
@@ -284,12 +286,6 @@ fn fixups(commits: &[Source]) -> (Vec<Fold>, Vec<String>) {
             }
         }
     }
-    if folds.is_empty() && refusals.is_empty() {
-        refusals.push(
-            "the range holds no `fixup!`, `amend!` or `squash!` commit: nothing to fold"
-                .to_string(),
-        );
-    }
     for fold in &folds {
         if fold.message.iter().all(u8::is_ascii_whitespace) {
             refusals.push(format!(
@@ -359,6 +355,14 @@ pub(crate) fn squash_scattered(
             message,
         } => named_rewrite(top, &range, &old, commits, anchor, message, file)?,
     };
+    // Only `--fixups` can select nothing. `--apply` would then change nothing either, so the state
+    // of the working tree does not matter, per `design@cli@exit-code-ladder`.
+    if rewrite.folds.is_empty() && rewrite.refusals.is_empty() {
+        outln!("{base_line}");
+        outln!("range: {}..{}", range.merge_base, range.head);
+        outln!("nothing to fold: the range holds no `fixup!`, `amend!` or `squash!` commit");
+        return Ok(ExitCode::SUCCESS);
+    }
     replay::run(top, &range, &base_line, &rewrite, args.apply, hook)
 }
 
@@ -560,12 +564,12 @@ mod tests {
     /// outermost; a commit id of four digits or more, or its prefix, names its commit, after a
     /// subject whole; the subject is the first paragraph; a subject that is the beginning of
     /// another's goes to the first such commit; several matches go to the first; a fixup of a fixup
-    /// goes to the first one's target; a target after the fixup, no target, nothing to fold and an
-    /// emptied message are refused. Mutations checked, in `fixups`, each caught:
+    /// goes to the first one's target; a target after the fixup, no target and an emptied message
+    /// are refused, and a range with no fixup gives nothing. Mutations checked, in `fixups`, each caught:
     /// `Kind::Amend if !squashed[target] =>` made `Kind::Amend if true =>`;
     /// `let target = into[found].unwrap_or(found);` made `let target = found;`;
     /// `&& wanted.len() >= 4` made `&& wanted.len() >= 1`; the title search made `.find(|_| false)`;
-    /// the test of nothing to fold, and that of an emptied message, each made `if false {`.
+    /// the test of an emptied message made `if false {`.
     #[test]
     fn the_fixups_follow_git_s_autosquash_convention_row_by_row() {
         let r = range(&["T\n\nbody\n", "fixup! T\n"]);
@@ -607,9 +611,7 @@ mod tests {
         assert!(refused[0].contains("names no commit"), "{refused:?}");
 
         let r = range(&["T\n", "Other\n"]);
-        let (folds, refused) = fixups(&r);
-        assert!(folds.is_empty());
-        assert!(refused[0].contains("nothing to fold"), "{refused:?}");
+        assert_eq!(fixups(&r), (vec![], vec![]));
 
         let r = range(&["T\n", "fixup! T\n", "squash! T\n\nb\n"]);
         assert_eq!(fixups(&r), (vec![fold(0, &[1, 2], "T\n\nb\n")], vec![]));

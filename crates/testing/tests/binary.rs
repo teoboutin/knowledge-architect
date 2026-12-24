@@ -292,13 +292,46 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
     assert_eq!(searched.lines().count(), 2, "{searched}");
     assert!(searched.contains("the-second-thing"), "{searched}");
 
-    // No row is a negative answer, and the header still says what was looked for.
+    // A search without a row is a negative answer, and the header still says what was looked for.
     let (none, _, code) = sandbox.run(&["issues", "nothing-matches-this"]);
     assert_eq!(code, 1, "{none}");
     assert!(
         none.contains("kind") && none.contains("(no entry)"),
         "{none}"
     );
+
+    // The whole list exits 0 when it is empty, per `design@cli@exit-code-ladder`. Each filter still
+    // makes it a search.
+    for entry in [
+        "docs/open-issues/the-first-thing.md",
+        "docs/open-issues/the-second-thing.md",
+        "notes/open-issues/two-kinds.md",
+    ] {
+        std::fs::remove_file(sandbox.path(entry)).expect("an entry");
+    }
+    sandbox.stage();
+    for (args, expected) in [
+        (&["issues"][..], 0),
+        (&["issues", "notes"], 1),
+        (&["issues", "--kind", "task"], 1),
+        (&["issues", "--group", "housekeeping"], 1),
+    ] {
+        let (none, stderr, code) = sandbox.run(args);
+        assert_eq!(code, expected, "{args:?}: {none}{stderr}");
+        assert!(none.contains("(no entry)"), "{none}");
+    }
+
+    // An issue whose file name is no identifier gets no row. The list is then not empty, and an
+    // exit 0 would hide the issue.
+    let nameless = sandbox.path("docs/open-issues/nameless.md");
+    for content in [FIRST_ISSUE.as_bytes(), b"# Not UTF-8 \xff\n"] {
+        std::fs::write(&nameless, content).expect("an issue");
+        sandbox.stage();
+        let (out, stderr, code) = sandbox.run(&["issues"]);
+        assert_eq!(code, 2, "{out}{stderr}");
+        assert!(out.is_empty(), "{out}");
+        assert!(stderr.contains("docs/open-issues/nameless.md"), "{stderr}");
+    }
 }
 
 /// `anchors` prints every anchor a project has, of every kind, each register a declared anchor

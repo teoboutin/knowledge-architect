@@ -1,33 +1,28 @@
 ---
 kind: question
 ---
-# Which exit code should a command give when it finds nothing?
+# Which commands should still follow the rule for finding nothing?
 
-It depends on the command today. `path@cli@README.md` has the list. Nobody decided it as a whole, and we know of no
-script that was misled. The codes are promised to users, so a change needs the owner's agreement and a
-changelog entry.
+`path@cli@README.md` states the rule, which the owner agreed to for three commands. The cases below are close to
+it and were not put to them. Each keeps its old code until they decide, since the codes are promised to users. We know of no script
+that was misled.
 
-## Where someone could be misled
+| Case | Code today | Why it is open |
+| --- | ---: | --- |
+| `issues <anchor>` and nothing else, for a component without issues | 1 | `show register@<anchor>@issue` lists the same collection and gives 0 |
+| `partition <register> --anchor <anchor>` without entries there | 2 | The same collection again. The whole register gives 0. |
+| `transcript list` without a filter, for a project without sessions | 1 | It lists everything, but leaves out sessions without a message from the owner, and a file may have been unreadable |
+| `issues --kind` or `--group` with a name that does not exist | 1 | A typing mistake looks like an empty answer. `partition` refuses an unknown name with 2. |
+| `history move-commits` when the commits already sit where they should go | 1 | It has nothing to do, and calls that a refusal |
 
-- `partition` ends with 2, as if it could not run, when the register has no entry. The commands that
-  search give 1.
-- `history list-large-paths` gives 1 for a branch without large files. In a gate that is the good result.
-- `issues` gives 1 in a project with no open issue, and `show` gives 0 for the same empty register.
-- `issues --kind` with a kind that does not exist gives the same answer as a kind with no issue. `partition` names what exists.
+## Leads
 
-## Proposal
+- Give 0 for the first two. A narrower collection is still a whole one. `partition --heading` with no match can stay at 2, since the
+  heading may be misspelled.
+- Leave `transcript list` at 1 until `issue@transcript@an-unreadable-store-leaves-a-success-exit` is settled. A 0 would hide that a part of the
+  history could not be read.
+- Let `issues` refuse an unknown kind or group with 2 and name those that exist.
+- Give 0 for `move-commits`. A script that brings a branch up to date must today first ask whether it already is.
 
-Keep the rule that `grep` has taught everyone. A command that searches gives 0 if it found something and 1 if not. A command
-that shows a whole collection or acts on nothing gives 0.
-
-Three cases break that rule today.
-
-| Case | Now | By the rule |
-| --- | ---: | ---: |
-| `partition` of a register without entries | 2 | 0, since it divides a whole collection |
-| `issues` without a filter in a project with none | 1 | 0, like `show` of the same register |
-| `history squash-scattered --fixups` with nothing to fold | 1 | 0, since it had nothing to do |
-
-`list-large-paths` is a search and follows it. Its help now says
-that 1 means none. Turning it round would suit a gate and break anyone who reads it as a search. Let `issues` refuse a kind or a
-group that the project does not have, with the names that exist.
+`history reword` also gives 1 when the new message equals the old one. We would keep that. Three scripted rewords once changed nothing
+and nobody was told, per `design@history@changing-past-commits`.

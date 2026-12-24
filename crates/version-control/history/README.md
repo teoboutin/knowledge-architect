@@ -24,7 +24,7 @@ works.
 
 | Result | Meaning |
 | --- | --- |
-| Exit code 0 | It did what was asked, or a plan says that `--apply` would |
+| Exit code 0 | It did what was asked, a plan says that `--apply` would, or `--fixups` had nothing to fold |
 | Exit code 1 | A refusal, or a failure after a backup was made. The output says which. |
 | An `Err` | It could not tell. No ref has moved. The caller prints it and exits 2. |
 

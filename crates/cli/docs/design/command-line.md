@@ -170,12 +170,23 @@ ended at the first line it printed, with AGENTS.md out of date.
 We once moved failures from 1 to 2 in bulk. `mutate restore` then ended with 2 while the mutation was still in the file.
 Ask of each failure what the caller should look at next.
 
-### Finding nothing is not one answer
+### Finding nothing is not always a negative answer
 
-`path@cli@README.md` lists what each command returns when there is nothing to show. The commands that search give 1, as `grep`
-does. Nobody chose this as a rule for all of them. `partition` gives 2, and
-`history list-large-paths` gives 1 for a branch with no large file, which is the good case. If you call one of these from
-a script, read the list first. `issue@cli@which-code-when-nothing-is-found` has a proposal.
+`path@cli@README.md` has the rule and the code of each command. Read it before you call one from a script or add a
+command. A search that finds nothing gives 1, as people know it from `grep`. An empty list and a job
+with nothing to do give 0. The owner agreed to this for `issues`, `partition` and
+`history squash-scattered --fixups`. Before, each command had its own answer. `issues` gave 1 and `show` gave 0 for
+the same empty register.
+
+That 0 has to mean that the register was read and is empty. A reader found that both `issues` and `partition` called a
+register empty when its only file could not be read or its only entry had no usable identifier. They now give 2 and name the place.
+If other entries can be listed, the code stays 0 and nothing on the output says that one is missing. Run `check` for that.
+
+A selection turns a list into a search. `issues` gives 0 for an empty project and 1 for a kind without issues.
+`issue@cli@which-code-when-nothing-is-found` has the cases that nobody has decided.
+
+`history list-large-paths` is a search, so it gives 1 for a branch with no large file, which is the good case in a gate. Turning
+it round would break whoever reads it as a search.
 
 `mutate` does not use the 1 for a negative answer. It returns 0 for a mutation that no test noticed, as
 `design@mutate@report-not-gate` explains.

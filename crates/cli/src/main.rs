@@ -17,7 +17,7 @@ const AFTER_HELP: &str = "\
 Start with `check`, then `show register@goal` and `issues`. Add --help to any command.
 
 Exit codes: 0, the command ran. 1, it ran and the answer is negative, such as findings \
-or nothing found. 2, it could not run, or could not finish printing. The guide says more:
+or a search without a result. 2, it could not run, or could not finish printing. The guide says more:
 https://github.com/teoboutin/knowledge-architect/blob/main/crates/cli/README.md#exit-codes";
 
 #[derive(Parser)]
