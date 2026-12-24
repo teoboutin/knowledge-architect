@@ -8,16 +8,27 @@ use knowledge_architect_model::declared::Pin;
 /// What the program that offers these commands knows about its own build. It parses its arguments,
 /// adds its extensions, and leaves to [`Embedding::dispatch`] the search for the project and the
 /// checks before a command runs.
+///
+/// The fields are private, so that a later fact about the build changes no program that makes one.
 pub struct Embedding<'a> {
-    /// Libraries checked against copies in other worktrees.
-    pub libraries: &'a [Library],
-    /// Packages linked from the current workspace.
-    pub packages: &'a [&'a str],
-    /// Source directories the checker treats as its own.
-    pub checker: &'a [&'a Path],
+    libraries: &'a [Library],
+    packages: &'a [&'a str],
+    checker: &'a [&'a Path],
 }
 
-impl Embedding<'_> {
+impl<'a> Embedding<'a> {
+    /// `libraries` are compared with their copies in other worktrees, `packages` are those linked from
+    /// the current workspace, and `checker` holds the source directories that the checker treats as its
+    /// own.
+    #[must_use]
+    pub fn new(libraries: &'a [Library], packages: &'a [&'a str], checker: &'a [&'a Path]) -> Self {
+        Self {
+            libraries,
+            packages,
+            checker,
+        }
+    }
+
     /// Run any parsed klarch command, including those that need no project.
     ///
     /// # Errors

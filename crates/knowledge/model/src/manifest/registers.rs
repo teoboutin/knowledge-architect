@@ -218,6 +218,8 @@ pub(crate) struct RegisterDecl {
     pub carries: Option<Vec<String>>,
     pub components: Option<Vec<String>>,
     pub discovery: Option<Discovery>,
+    /// Retired in 0.13, and a complaint for the reason that [`super::HistoryDecl`] gives.
+    search_whole_for: Option<toml::Value>,
 }
 
 /// Reader-facing information for one custom register kind.
@@ -339,6 +341,11 @@ pub(super) fn build_registers(
     let mut complaints = Complaints(complaints);
     for (name, decl) in declared {
         let register = || name.clone();
+        if decl.search_whole_for.is_some() {
+            complaints.push(ManifestFinding::RetiredSearchWholeFor {
+                register: register(),
+            });
+        }
         if Registers::is_retired(name) {
             complaints.push(ManifestFinding::ReservedKindRegister { name: register() });
             continue;

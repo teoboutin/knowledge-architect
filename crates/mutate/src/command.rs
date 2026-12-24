@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+use crate::harness::REPOSITORY_VARIABLES;
 use crate::interrupt::Interrupt;
 use crate::output::{Output, Stream};
 
@@ -63,7 +64,14 @@ pub(crate) fn run(
     interrupt: &Interrupt,
 ) -> Result<Finished, String> {
     let cannot = |e: std::io::Error| format!("cannot run {:?}: {e}", command[0]);
-    let mut child = Command::new(&command[0])
+    let mut child = Command::new(&command[0]);
+    // As the gates do, since the command is usually the same tests: one that makes a repository would
+    // otherwise write into the one that Git names for a hook. See `design@gates@gates-scrub-rustc-bootstrap`.
+    for variable in REPOSITORY_VARIABLES {
+        child.env_remove(variable);
+    }
+    let mut child = child
+        .env_remove("GIT_INDEX_FILE")
         .args(&command[1..])
         .current_dir(root)
         .stdout(Stdio::piped())

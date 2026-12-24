@@ -206,6 +206,9 @@ At the root of the project, wherever you are inside it. The root is the nearest 
 `cargo x mutate` always used the project's root, and `klarch mutate` the top of the repository. In a project below the top they mutated different files, and nothing said
 so when both had a `README.md`. Nobody reported having met it. `klarch` now follows the older rule, which projects already used.
 
+They still differ in a repository without a project that lies inside another project. `klarch mutate` stops there, and `cargo x mutate` of our own `xtask` takes the project around it.
+New projects get no `cargo x mutate` any more, since `cargo klarch mutate` is in the same program. Ours stays, because it can still be built when a mutation breaks the checker.
+
 ### Why not the directory you are in?
 
 A shell completes a path from there, so many people will type that. One rule for the file, the patch and the command is easier to

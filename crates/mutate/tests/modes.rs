@@ -1674,6 +1674,25 @@ fn the_record_stays_with_the_file_whatever_git_dir_says() {
     assert!(text.contains("SURVIVED"), "{text}");
 }
 
+// A test that makes a repository would otherwise write into the one a hook names.
+#[test]
+fn the_command_does_not_receive_the_callers_repository() {
+    let s = Sandbox::new("env");
+    s.write(FILE, BODY);
+    let elsewhere = Sandbox::new("env-other");
+    let script = "test -z \"$GIT_DIR$GIT_INDEX_FILE\"";
+    let out = child(
+        s.root(),
+        &args(&["--no-baseline", "--", "sh", "-c", script]),
+    )
+    .env("GIT_DIR", elsewhere.root().join(".git"))
+    .env("GIT_INDEX_FILE", elsewhere.root().join(".git/index"))
+    .output()
+    .expect("running the child");
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("SURVIVED"), "{text}");
+}
+
 /// Lets a run in `project` be refused its restore by an edit of `file`, runs the first command it
 /// prints there, and checks that this took out the mutation and kept the edit.
 fn reverses_as_printed(project: &str, file: &str, mutation: &[&str], patch: &str) {

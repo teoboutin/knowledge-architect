@@ -150,6 +150,13 @@ pub enum ManifestFinding {
         /// The base as declared.
         base: String,
     },
+    /// `[history]` declares `base`, where 0.12 kept it.
+    RetiredHistoryBase,
+    /// A register declares `search-whole-for`, a key of 0.12.
+    RetiredSearchWholeFor {
+        /// The register.
+        register: String,
+    },
     /// `[project] checker-version` is absent.
     PinAbsent,
     /// `[project] checker-version` is no version, `"fixture"` or `"self"`.
@@ -805,6 +812,17 @@ impl ManifestFinding {
                 ),
                 "declare the revision the project's branches merge into, such as \"origin/main\", \
                  or name a ref whose short name opens with `-` by its full name"
+                    .into(),
+            ),
+            ManifestFinding::RetiredHistoryBase => (
+                "[history] base has no effect any more: the base is declared under [project]"
+                    .into(),
+                "move the key to [project], keeping its value".into(),
+            ),
+            ManifestFinding::RetiredSearchWholeFor { register } => (
+                format!("[registers.{register}] search-whole-for has no effect any more: the command that read it is gone"),
+                "remove the key; where that register has to be read whole, say so in the project's \
+                 investigation method"
                     .into(),
             ),
             ManifestFinding::PinAbsent => (

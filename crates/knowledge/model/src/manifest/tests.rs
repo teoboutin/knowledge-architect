@@ -144,7 +144,7 @@ fn branch_shas_are_refused_only_where_the_manifest_turns_it_on() {
 }
 
 /// The claim: `[history]` is a built-in table, which
-/// holds no key and refuses every key, `base` among them; a manifest holding it passes phase 1
+/// holds no key and refuses every key; a manifest holding it passes phase 1
 /// with no extension claiming it; and an extension that registers a table of that name is told it
 /// is missing. Mutation checked, in `Declared`: `#[serde(skip)]` put before
 /// `history: Option<HistoryDecl>,`, which reads the table into `tables`; caught.
@@ -169,9 +169,29 @@ fn the_history_table_is_built_in_and_holds_no_key() {
         }]
     );
     let text = "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"p\"\ncomponents = []\n\n\
-                [history]\nbase = \"main\"\n\n\
+                [history]\nno-such-key = \"main\"\n\n\
                 [walk]\nskip-dirs = []\nskip-files = []\n";
     assert!(Manifest::parse(Path::new("/nowhere"), text).is_err());
+}
+
+// A project that has just moved its pin from 0.12 has to be able to print the changelog.
+#[test]
+fn the_keys_that_0_12_read_are_complaints_and_the_manifest_is_read() {
+    let declared = with_agents(
+        "[history]\nbase = \"origin/main\"\n\n[registers.trial]\nscope = \"component\"\n\
+         shape = \"file\"\ndir = \"trials\"\nsearch-whole-for = [\"a\"]\n",
+    );
+    let register = "trial".to_string();
+    let found = kinds(&declared);
+    assert!(
+        found.contains(&ManifestFinding::RetiredHistoryBase),
+        "{found:?}"
+    );
+    assert!(
+        found.contains(&ManifestFinding::RetiredSearchWholeFor { register }),
+        "{found:?}"
+    );
+    assert_eq!(declared.base(), None);
 }
 
 /// A manifest whose `[project]` table holds `extra` beside its required keys.

@@ -120,24 +120,10 @@ fn a_project_written_by_init_rust_builds_and_checks() {
         "{}",
         String::from_utf8_lossy(&help.stderr)
     );
-    // The `mutate` command carries the mutation library's modes: with none it prints them and
-    // exits 2, as clap does for a missing subcommand.
-    let mutate = cargo(&root, &["x", "mutate"]);
-    assert_eq!(
-        mutate.status.code(),
-        Some(2),
-        "{}",
-        String::from_utf8_lossy(&mutate.stderr)
-    );
-    assert!(
-        String::from_utf8_lossy(&mutate.stderr).contains("restore"),
-        "{}",
-        String::from_utf8_lossy(&mutate.stderr)
-    );
-    // And it reaches the library's `run`: from a subdirectory, `restore` finds the project's root
-    // and reports no record.
+    // `mutate` is a command of `klarch`. From a subdirectory it finds the project's root and reports no
+    // record.
     let sub = root.join("xtask");
-    let restore = cargo(&sub, &["x", "mutate", "restore"]);
+    let restore = cargo(&sub, &["klarch", "mutate", "restore"]);
     assert!(
         restore.status.success()
             && String::from_utf8_lossy(&restore.stdout).contains("no mutation record"),
