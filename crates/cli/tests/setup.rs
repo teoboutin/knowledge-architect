@@ -240,7 +240,7 @@ fn old_and_new() {
     git(root, &["add", "."]);
     let stale = run(root, &["check", "--fix"], 1);
     assert!(
-        stale.contains("no longer a documentation entity"),
+        stale.contains("no longer an entry of the record"),
         "{stale}"
     );
     assert!(fs::read_to_string(root.join("README.md"))

@@ -181,9 +181,8 @@ keeps the invented arguments and gives them a current look.
 | The same, steps 3 to 7 | A branch for the whole migration, `commits` ignored on it, one commit at the end, and old rejected designs and tripwires read before they go |
 | The handbook page on recovering knowledge | Teaches the technique to someone who meets old records later, with one invented reason from our own record |
 
-A cold reader is trying these on a copy of a real 0.12 project. The question to them was the following.
-
-What would you do with one of your own records and one test?
+A [cold reader](material/review/upgrade-trial.md) followed the notes on a copy of a real 0.12 project. The order held and six gaps are repaired. The
+question on five old entries was what they would do with each. Reading the lesson first changed three of their answers.
 
 ## Progress
 

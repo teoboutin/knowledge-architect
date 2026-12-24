@@ -933,9 +933,10 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
     }
     if anchors.sections == SectionPolicy::Retired && HARNESS_KINDS.contains(&head) {
         return Candidate::Malformed {
-            why: "shared methodology is no longer a documentation entity",
+            why: "a skill, an agent or an instruction file is no longer an entry of the record",
             repair:
-                "route to the relevant activity or cite a project record that makes the argument",
+                "for one that knowledge-architect installed, name the handbook's method or say \
+                     it in words; cite a file of your own by its path, as `path@<anchor>@<path>`",
         };
     }
     let Some(kind) = anchors.kind(head) else {

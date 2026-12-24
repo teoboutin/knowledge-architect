@@ -161,7 +161,9 @@ subject and the identifier from it, and set its argument aside for a moment.
 Then look at the following, and see how much of the argument they explain.
 
 1. The commit that wrote the entry, found with `git log -S` and its
-   identifier. The message often says more than the entry does.
+   identifier. The message often says more than the entry does. If that commit
+   converted the record to another format, the entry is older. Search again
+   for a phrase of its argument.
 2. The owner's own words about the subject, in saved discussions or with
    `{{command}} transcript search`.
 3. Incidents, measurements and defects that were repaired.
