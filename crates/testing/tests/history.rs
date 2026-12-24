@@ -129,27 +129,6 @@ fn history_runs_with_no_manifest_where_check_is_refused() {
     assert!(err.contains("lies in no git work tree"), "{err}");
 }
 
-/// The claim (C10): where no manifest is found, a binary built from another checkout is refused,
-/// the comparison made over the top level of the repository the working directory is in, run from
-/// a subdirectory that holds no copy itself.
-#[test]
-fn a_foreign_build_is_refused_over_the_top_level_where_no_manifest_is_found() {
-    let repo = Repo::new("foreign");
-    repo.write(
-        "crates/cli/Cargo.toml",
-        b"[package]\nname = \"knowledge-architect\"\n",
-    );
-    repo.write("sub/a.md", b"# a\n");
-    repo.commit("a copy of the tool");
-    let (out, err, code) = run_in(
-        &repo.dir.join("sub"),
-        &["history", "list-large-paths", "--base", "HEAD"],
-    );
-    assert_eq!(code, 2, "{out}{err}");
-    assert!(err.contains("built from another checkout"), "{err}");
-    assert!(out.is_empty(), "nothing ran: {out}");
-}
-
 /// A copy of `minimal` with one commit, its manifest's text replaced by `edit` of the pinned text.
 fn committed_project(tag: &str, edit: impl Fn(&str) -> String) -> Sandbox {
     let sandbox = Sandbox::new(tag, "minimal");

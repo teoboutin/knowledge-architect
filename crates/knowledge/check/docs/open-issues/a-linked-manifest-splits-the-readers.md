@@ -9,6 +9,9 @@ passes. `check --staged` and `commits` read a snapshot and refuse the tree, tell
 replace the link with the manifest file. The staged comparison of `check --fix` finds no manifest
 file in the index and skips itself in silence.
 
+A test once compared `check` with `check --staged` over a Cargo.toml held as a link. It was removed in December 2026, since the answer it
+protected was hardly what such a project wants. The refusal below would settle that case as well.
+
 The owner reported a proposed fix, to confirm in a design discussion: symbolic links are refused
 project-wide, early, before or at the walk, under every condition, with no `skip-files` or `exclude`
 row to silence one. This is work for a later branch, and it reverses part of
@@ -68,8 +71,7 @@ project is asked to do.
   a symlink at a generated path in `declarations` of `path@model@src/tree.rs`.
 - That the owner's projects build on Windows needs no goal of its own: it is read
   from `goal@accessible-adoption` and `design@knowledge-architect@development-scope`, neither of
-  which excludes a platform. That reading, with its rival, is argued in
-  `design@knowledge-architect@platforms-served`.
+  which excludes a platform. The owner said so in `design@knowledge-architect@platforms-served`.
 
 ## Why it matters
 

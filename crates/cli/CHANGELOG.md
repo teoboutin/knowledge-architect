@@ -259,6 +259,12 @@ Versions with no category and no class: 0.1.0.
   term you meant to hide still in it. The keys are `terms` and
   `paths-outside-project`, outside any table. Correct a file that is refused.
 
+- New features, minor: a `klarch` built from another checkout of the same
+  repository is refused only by commands that judge the project or write into
+  it, such as `check`, `commits`, `generate` and a move of commits.
+  `show`, `issues`, `transcript`, `worktree` and the others that read now run. A program
+  with commands of its own can leave out `cli::refuse_a_foreign_build` where a
+  command only reads.
 - New features, minor: use `klarch mutate run` and `klarch mutate restore`
   without a documentation manifest. Paths and commands start at the root of the project, as with
   `cargo x mutate`, and at the top of the Git worktree where there is no project.

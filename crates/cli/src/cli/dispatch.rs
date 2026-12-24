@@ -23,8 +23,8 @@ impl Embedding<'_> {
     ///
     /// The command could not run, and the program exits 2 with the message. Among the causes are no
     /// project at or above the working directory, a project that belongs to another Git work tree,
-    /// a build from another checkout, a manifest that pins another version, and what the command
-    /// itself refuses.
+    /// a build from another checkout where the command judges the project or writes from what the
+    /// build holds, a manifest that pins another version, and what the command itself refuses.
     pub fn dispatch(
         &self,
         command: Command,
@@ -34,9 +34,7 @@ impl Embedding<'_> {
         // `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
         let command = match command {
             Command::Mutate { command } => {
-                let root = mutation_root()?;
-                self.refuse_a_foreign_build(&root)?;
-                return Ok(knowledge_architect_mutate::run(&root, &command));
+                return Ok(knowledge_architect_mutate::run(&mutation_root()?, &command));
             }
             Command::Init(args) => {
                 return init(
@@ -53,7 +51,6 @@ impl Embedding<'_> {
         let command = match command {
             Command::History(args) if history_without_manifest(&found) => {
                 let top = work_tree_top("history")?;
-                self.refuse_a_foreign_build(&top)?;
                 // Without a manifest there is no declared base, and nothing says which files are
                 // generated, so a rewrite regenerates none and any conflict stops it.
                 return knowledge_architect_history::run(&top, &args.verb.typed()?, None, None);
@@ -66,13 +63,41 @@ impl Embedding<'_> {
             _ => Reach::WorkTree,
         };
         refuse_an_enclosing_project(&root, reach)?;
-        self.refuse_a_foreign_build(&root)?;
+        if speaks_for_the_build(&command) {
+            refuse_a_foreign_build(&root, self.libraries, self.packages)?;
+        }
         let manifest = Manifest::load(&root)?;
         refuse_another_version(&manifest, self.checker)?;
         run(command, &manifest, self.checker, extensions)
     }
+}
 
-    fn refuse_a_foreign_build(&self, root: &Path) -> Result<(), String> {
-        refuse_a_foreign_build(root, self.libraries, self.packages)
+/// Whether the result of `command` depends on the rules, the texts or the templates of the build that
+/// runs it: it judges the project, or writes into it. Such a command refuses a build from another
+/// checkout, per `design@check@a-foreign-build-is-refused`.
+fn speaks_for_the_build(command: &Command) -> bool {
+    match command {
+        Command::Check(_)
+        | Command::Commits(_)
+        | Command::Model
+        | Command::Generate(_)
+        | Command::Setup { .. }
+        | Command::Migration { .. }
+        | Command::NewComponent(_)
+        | Command::Init(_) => true,
+        // In a project, these two write the generated files of each commit again.
+        Command::History(args) => matches!(
+            args.verb,
+            HistoryVerb::MoveCommits(_) | HistoryVerb::SquashScattered(_)
+        ),
+        Command::Show(_)
+        | Command::Id(_)
+        | Command::Issues(_)
+        | Command::Anchors
+        | Command::Partition { .. }
+        | Command::Changelog(_)
+        | Command::Transcript(_)
+        | Command::Worktree(_)
+        | Command::Mutate { .. } => false,
     }
 }

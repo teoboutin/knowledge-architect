@@ -31,7 +31,7 @@ we should keep this order ourselves (Q570).
 ### Commands of the project's own
 
 A program may have commands that we know nothing about. For those it calls `cli::locate`, then
-`refuse_a_foreign_build` and `refuse_another_version`, which is what `dispatch` does for ours. One project does
+`refuse_a_foreign_build` where the command judges the project or writes into it, and `refuse_another_version`. That is what `dispatch` does for ours. One project does
 this today. Nobody has asked for a single call that does all three.
 
 ### This may serve less one day
@@ -84,7 +84,7 @@ up cannot be searched. See `design@model@the-manifest-walk-stops-at-what-it-cann
 
 `mutate` works in any Git work tree and takes everything it needs from its arguments (Q572). It only looks where the nearest
 manifest of this work tree is, because its paths start there. It does not read it. `init` creates the manifest.
-Both still refuse a program that was built from another checkout of the tool.
+`init` still refuses a program that was built from another checkout of the tool, per `design@check@a-foreign-build-is-refused`.
 
 ### The version is compared before the rest of the manifest is judged
 
