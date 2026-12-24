@@ -13,7 +13,8 @@ slot with a small build and wait, while a full one stands free. The owner raised
 
 Version 0.12 let an agent give a kind of work, and a slot last used for the same kind was tried first. The review
 instructions explained it until 17 December, when the handbook replaced them without mentioning it. Until then 19 of the 42
-agents that built everything here gave a kind. Afterwards 5 of 282 agents did, all with a word that separated nothing.
+agents that built everything here gave a kind, if we take those named as adversarial readers for the ones that built everything. Counting
+all agents, it was 23 of 597 before that day and 5 of 282 after, the latter with a word that separated nothing.
 The option was removed for 0.13. On 24 December the owner learned that agents had no longer been told of it, and agreed to leave it out of
 that release and keep the need here.
 
