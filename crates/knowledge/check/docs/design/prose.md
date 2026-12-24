@@ -207,7 +207,7 @@ that an upgrade is needed.
 
 ## What if a project moves the checker and forgets the gates library? `subject:library-versions-compared`
 
-xtask/Cargo.toml names three crates of ours, the checker, the gates library and the mutation
+xtask/Cargo.toml names several crates of ours, the checker, the gates library and in older projects the mutation
 library. A crate with an extension can name the test library too. Each has its own line. In a trial in December 2026 the checker was at 0.12.0 and the gates library at
 0.10.0, which has no gate `doc`. The project built and `cargo x gates` passed. Nobody had reported
 such a drift. A missing gate prints nothing, so a project could have one without knowing.

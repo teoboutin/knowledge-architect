@@ -27,7 +27,8 @@ cargo --locked x gates --merge-ready
 ```
 
 Read the result before you go on. A command after `;` runs whatever the check
-found, so a failed contribution can still be committed or pushed. Use `&&` or a separate call.
+found, so a failed contribution can still be committed or pushed. Use `&&` or a separate call,
+and leave the check out of a pipe. `check | tail && git push` can push after a failure.
 
 Resolve failures and check what [independent scrutiny](handbook:methods/review.md)
 the result still needs.

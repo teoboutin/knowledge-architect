@@ -114,8 +114,8 @@ reported success for a project that no clone would contain. Both commands now as
 included. They leave out the ignore file a person keeps for all their projects, as all our tools do, per
 `design@git@per-user-ignore-file-pinned`. A rule there can still keep a file out of the first commit without a word.
 
-Our own agents often meet this refusal, because they try things in a scratch directory that Git
-ignores. Eleven of their sessions show it in three days of December 2026, though some may have provoked it on purpose. The message then advised
+Our own agents often met this refusal, because they tried things in a scratch directory that Git
+ignored. A scratch directory of the pool is now a repository of its own, so other ignored places remain. Eleven of their sessions show it in three days of December 2026, though some may have provoked it on purpose. The message then advised
 to remove the rule or go elsewhere, and neither was what they needed. We believe it led to two accidents, where the
 next commands staged files in the principal checkout instead. Nothing was lost. The message now names `--vcs git`,
 which gives the trial a repository of its own.

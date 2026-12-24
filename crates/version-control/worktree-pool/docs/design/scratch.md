@@ -60,11 +60,14 @@ A take runs `git init` in it. We tried what changes.
 | --- | --- | --- |
 | `git add -A` in scratch | Stages files of the principal checkout | Stays there |
 | `git clean -xdf` in the principal checkout | Deletes every scratch directory with its reports | Skips them. With `-f` given twice it still deletes them. |
-| `klarch init` in a subdirectory of scratch | Refused, since Git ignores the place | Works. The project belongs to the repository of the scratch directory. |
+| `klarch init` in a subdirectory of scratch | Refused, since Git ignores the place | With `--docs-only` it works, and the project belongs to the repository of the scratch directory. Otherwise the `Cargo.toml` there refuses it. |
 | Other `klarch` commands in scratch | Reached the project around it | Refused, with the reason. Run them in the slot. |
 
 Scratch outside every checkout would do the same, but the sandbox of an agent may allow the project's directory alone. An agent that makes a
 directory of its own elsewhere in a checkout is not protected.
+
+Several trial projects in one scratch directory share its repository, so `git add -A` in one stages the others and the report. `init --vcs git` or
+`git init` gives a trial a repository of its own.
 
 A pool command run in a trial repository is `design@worktree-pool@the-pool-is-the-repository-s-own`.
 

@@ -1,7 +1,8 @@
 # Plan around the work
 
-This page adds no essential responsibility. Those in AGENTS.md apply here as
-everywhere, and the rest is guidance.
+The techniques on this page are guidance. The essential responsibilities in
+AGENTS.md and in the other methods you use still apply, and so does anything
+that the project requires.
 
 %% See `design@methodology@plan-lifetime`.
 ## What would someone lose without a plan?

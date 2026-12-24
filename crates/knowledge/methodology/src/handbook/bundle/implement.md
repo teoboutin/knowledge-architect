@@ -1,7 +1,8 @@
 # Implement and verify a change
 
-This page adds no essential responsibility. Those in AGENTS.md apply here as
-everywhere, and the rest is guidance.
+The techniques on this page are guidance. The essential responsibilities in
+AGENTS.md and in the other methods you use still apply, and so does anything
+that the project requires.
 
 Establish what should change, what must keep working, the conditions
 where those expectations hold and how users would notice a mistake.

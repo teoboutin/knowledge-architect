@@ -83,7 +83,8 @@ pub(crate) struct Taken {
 /// Releasing a verified slot makes its edits, detached commits, ignored files
 /// and mutation records disposable. Only the assigned target cache survives
 /// ordinary reuse. A failed reset skips the slot. Each scratch directory
-/// is new, and holds one file, a `Cargo.toml` that holds `[workspace]` and `resolver = "2"` alone, so
+/// is new. It is an empty Git repository, so Git run there does not reach the principal checkout. Its
+/// one file is a `Cargo.toml` that holds `[workspace]` and `resolver = "2"` alone, so
 /// a package made under it joins that workspace rather than one Cargo finds above it, and a cargo
 /// command run there that names a package of the project refuses. No scratch directory of any take
 /// is deleted.

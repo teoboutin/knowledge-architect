@@ -88,7 +88,7 @@ one.
 
 ## What does a shallow clone hide? `subject:shallow-clones`
 
-### The range of a linear branch is whole or absent
+### From its merge base, the range of a linear branch is whole or absent
 
 We cloned a branch of three commits, cut from a main branch that had moved on, at several
 depths. Where the clone was too shallow to hold the common ancestor, `git
@@ -97,6 +97,11 @@ three commits. So the merge base never came out as a wrong commit. (S1)
 
 This holds for a linear branch. A branch that merged main could hold a merge
 base and still miss commits. We did not try one.
+
+### A range that starts at a branch can be cut without a word
+
+In a clone of depth 2 of a linear branch of three commits, `git rev-list origin/main..HEAD` listed two and exited 0, while `git merge-base` exited 1. The
+commit where the clone was cut appears to have no parent. `commits` refuses such a range, per `design@check@one-command-judges-messages-after-the-commit`. (24 December 2026)
 
 ### A fresh clone has no history of its remote refs
 

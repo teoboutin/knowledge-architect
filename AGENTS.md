@@ -216,8 +216,8 @@ After context compaction, identify the activities you are continuing.
 Restore the applicable methods unless their full text is still present.
 A summary may preserve a decision while omitting the conditions under
 which you should reconsider it. It may also keep the owner's “yes” without the
-question. Before you rely on one, read the exchange with
-`cargo klarch transcript show SESSION --conversation`.
+question. Before you rely on one, [find the exchange](.knowledge-architect/handbook/methods/record.md#save-the-discussion-while-you-have-it)
+in the transcript.
 
 Use references for deeper help as needed. For example, if a test
 repeats the calculation it checks, [test oracles](.knowledge-architect/handbook/references/oracles.md)

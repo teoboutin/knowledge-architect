@@ -271,7 +271,7 @@ pub(crate) struct CommitsDecl {
 /// beside `[project] base`. A built-in table, so no extension claims the name; it holds no key yet,
 /// and refuses every key. 0.12 kept the base here. That key is a complaint with its repair and no
 /// parse error, since a program that cannot read the manifest cannot print the changelog that
-/// explains the move. It is kept while empty because the owner reported further keys of it
+/// explains the move, per `design@knowledge-architect@adopter-upgrades`. The table is kept while empty because the owner reported further keys of it
 /// planned, such as the default size of
 /// `issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`: removing it would
 /// refuse, until they land, a table those keys bring back.
