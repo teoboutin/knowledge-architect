@@ -21,7 +21,12 @@ Versions with no category and no class: 0.1.0.
   last line of the output, as with a full disk.
 
 - New features, minor: Ctrl-C and SIGTERM put the file back. Before, the mutation stayed in it without
-  a word. `mutate restore` is still needed after SIGKILL or a closed terminal.
+  a word. `mutate restore` is still needed after SIGKILL or a closed terminal. It now also repairs a file
+  that a full disk cut short while it was being restored.
+
+- New features, minor: in a project below the top of its repository, the printed `git apply -R` takes out a mutation made with
+  `--patch`. It could do nothing and succeed, so that the next printed step dropped the only copy of the original.
+  `--file ./src/view.rs` and a file with a space in its name now work with a patch.
 
 - New features, minor: a refused `--replace` prints the lines on which the text occurs, and `--replace` and `--with`
   take a value that begins with a dash. Where another file of the same relative path could be meant, the run says which one it takes.

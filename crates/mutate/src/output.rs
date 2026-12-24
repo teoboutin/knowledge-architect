@@ -11,6 +11,8 @@ const LINE_LIMIT: usize = 64 * 1024;
 const QUOTE_LIMIT: usize = 200;
 /// Failed tests named in a verdict.
 const NAMES_SHOWN: usize = 3;
+/// Names kept, a bound for output that only looks like a list of them.
+const NAMES_LIMIT: usize = 10_000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Stream {
@@ -28,6 +30,10 @@ pub(crate) struct Output {
     summaries: usize,
     passed: usize,
     failed: usize,
+    /// Tests that exist and that the command left out by their name.
+    filtered: usize,
+    /// Part of the output was never read.
+    cut_short: bool,
     failed_names: Vec<String>,
     /// The names since a line `failures:`, which are the failed tests if a summary follows.
     listing: Option<Vec<String>>,
@@ -51,8 +57,10 @@ impl Output {
         }
     }
 
-    /// Takes what is left of the last lines, where they have no line ending.
-    pub(crate) fn finish(&mut self) {
+    /// Takes what is left of the last lines, where they have no line ending. `cut_short` says that
+    /// more was to come.
+    pub(crate) fn finish(&mut self, cut_short: bool) {
+        self.cut_short = cut_short;
         for line in std::mem::take(&mut self.partial) {
             self.line(&line);
         }
@@ -68,7 +76,8 @@ impl Output {
             self.listing = Some(Vec::new());
         } else if let Some(names) = &mut self.listing {
             match text.strip_prefix("    ") {
-                Some(name) => names.push(name.to_string()),
+                Some(name) if names.len() < NAMES_LIMIT => names.push(name.to_string()),
+                Some(_) => {}
                 None if text.is_empty() || text.starts_with("test result: ") => {}
                 None => self.listing = None,
             }
@@ -99,6 +108,7 @@ impl Output {
             self.summaries += 1;
             self.passed += count_before(counts, "passed");
             self.failed += count_before(counts, "failed");
+            self.filtered += count_before(counts, "filtered");
             self.failed_names
                 .extend(self.listing.take().unwrap_or_default());
         }
@@ -112,12 +122,24 @@ impl Output {
     /// Whether every test binary reported, and none of them ran a test. A harness of the project's
     /// own that prints no summary leaves the question open. So does a failed command, since a
     /// binary that dies in a test prints none either, unless nextest gave this as the reason.
+    ///
+    /// Under `--quiet` Cargo announces no binary, and one with its own harness stays unseen. Then
+    /// only tests left out by their name show that the command looked for one and missed it.
     pub(crate) fn shows_no_test_ran(&self, succeeded: bool) -> bool {
+        let all_seen = if self.nextest {
+            true
+        } else if self.announced == 0 {
+            self.filtered > 0
+        } else {
+            self.summaries >= self.announced
+        };
         self.nextest_found_none
-            || (succeeded
-                && self.summaries > 0
-                && self.summaries >= self.announced
-                && self.passed + self.failed == 0)
+            || (succeeded && !self.cut_short && all_seen && self.counts_no_test())
+    }
+
+    /// Whether there are summaries, and they add up to no test at all.
+    fn counts_no_test(&self) -> bool {
+        self.summaries > 0 && self.passed + self.failed == 0
     }
 
     pub(crate) fn saw_a_failed_test(&self) -> bool {
@@ -132,8 +154,8 @@ impl Output {
                 "but the output says that {}. A pipe can hide the exit code of a failed command",
                 self.failures()
             )
-        } else if self.shows_no_test_ran(true) {
-            "but the output shows that no test ran".to_string()
+        } else if self.nextest_found_none || self.counts_no_test() {
+            "but the output counts no test that ran".to_string()
         } else if self.passed > 0 {
             format!("{} ran and passed", tests(self.passed))
         } else {
@@ -241,16 +263,29 @@ fn without_colours(text: &str) -> String {
 /// Whether `command` starts Rust tests itself, with `cargo test` or `cargo nextest`. A script or
 /// another tool may do more than run tests, so nothing is assumed about one.
 pub(crate) fn runs_rust_tests(command: &[String]) -> bool {
-    let Some((program, args)) = command.split_first() else {
-        return false;
-    };
-    if std::path::Path::new(program)
-        .file_stem()
-        .is_none_or(|name| name != "cargo")
-    {
-        return false;
+    let mut args = command.iter().map(String::as_str).peekable();
+    loop {
+        let program = args.next().map(std::path::Path::new);
+        match program.and_then(|p| p.file_stem()).and_then(|p| p.to_str()) {
+            Some("cargo") => break,
+            Some("env") => {
+                while args
+                    .next_if(|a| a.starts_with('-') || a.contains('='))
+                    .is_some()
+                {}
+            }
+            Some("timeout") => {
+                while let Some(option) = args.next_if(|a| a.starts_with('-')) {
+                    if matches!(option, "-k" | "-s") {
+                        args.next();
+                    }
+                }
+                // The limit itself.
+                args.next();
+            }
+            _ => return false,
+        }
     }
-    let mut args = args.iter().map(String::as_str);
     while let Some(arg) = args.next() {
         match arg {
             "--config" | "--color" | "-C" | "-Z" => {
@@ -286,7 +321,7 @@ mod tests {
                 output.take(stream, piece);
             }
         }
-        output.finish();
+        output.finish(false);
         output
     }
 
@@ -347,6 +382,15 @@ mod tests {
         // The second binary has a harness of its own and prints no summary.
         let two = "     Running unittests src/lib.rs (a)\n     Running tests/own.rs (b)\n";
         assert!(!read(NONE, two).shows_no_test_ran(true));
+        // The same under `-q`, which hides those lines. No test was left out by its name.
+        let empty = NONE.replace("3 filtered", "0 filtered");
+        assert!(!read(&empty, "").shows_no_test_ran(true));
+        assert!(read(&empty, "").of_success().contains("no test that ran"));
+        assert!(read(&empty, "     Running tests/a.rs (a)\n").shows_no_test_ran(true));
+        // The rest was never read.
+        let mut cut = read(NONE, "");
+        cut.finish(true);
+        assert!(!cut.shows_no_test_ran(true));
         // Under `-v` Cargo also prints the command lines it runs.
         let verbose = "     Running `rustc --test`\n     Running `target/debug/deps/a`\n";
         assert!(read(NONE, verbose).shows_no_test_ran(true));
@@ -370,7 +414,7 @@ mod tests {
     #[test]
     fn a_success_says_how_many_tests_ran() {
         assert_eq!(read(PASSED, "").of_success(), "4 tests ran and passed");
-        assert!(read(NONE, "").of_success().contains("no test ran"));
+        assert!(read(NONE, "").of_success().contains("no test that ran"));
         assert_eq!(
             read("", "").of_success(),
             "the command succeeded. It printed nothing"
@@ -393,6 +437,8 @@ mod tests {
             "/usr/bin/cargo +nightly --locked t",
             "cargo --config net.offline=true test",
             "cargo nextest run",
+            "timeout 60 cargo test",
+            "timeout -k 5 --foreground 1m env -i A=1 cargo test",
         ] {
             assert!(is(line), "{line}");
         }
@@ -401,6 +447,7 @@ mod tests {
             "cargo x test",
             "sh -c cargo",
             "test cargo",
+            "timeout 60 sh cargo test",
             "cargo",
         ] {
             assert!(!is(line), "{line}");

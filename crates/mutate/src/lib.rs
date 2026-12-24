@@ -74,11 +74,11 @@ pub enum MutateCommand {
 ///
 /// `--replace` and `--with` are one form and travel together; `--patch` is the other. The group
 /// makes one of the two required and both together impossible.
-#[derive(Args, Debug)]
+#[derive(Args, Debug, Clone)]
 #[command(group = ArgGroup::new("form").required(true).args(["replace", "patch"]))]
 pub struct RunArgs {
-    /// The file to mutate. Its path starts where the command starts, wherever you run it from: the
-    /// top of the Git worktree for `klarch mutate`, the project's root for a project's own program.
+    /// The file to mutate. Its path starts at the root of the project, wherever you run it from, or
+    /// at the top of the Git worktree where there is no project.
     #[arg(long, value_name = "FILE")]
     pub file: String,
     /// The text to substitute. Refused unless it occurs exactly once.

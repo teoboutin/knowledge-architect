@@ -161,3 +161,33 @@ fn a_build_from_another_checkout_is_refused() {
     assert!(why.contains("built from another checkout"), "{why}");
     assert!(!top.join("ran").exists());
 }
+
+/// A repository can lie inside a project, as a trial in its scratch directory does. The project
+/// around it has files of the same names.
+#[test]
+fn a_project_around_the_repository_is_left_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let outer = dir.path().canonicalize().unwrap();
+    let inner = outer.join("trial");
+    fs::create_dir(&inner).unwrap();
+    fs::write(outer.join("knowledge-architect.toml"), "").unwrap();
+    for repository in [&outer, &inner] {
+        fs::write(repository.join("sample"), "original\n").unwrap();
+        assert!(Command::new("git")
+            .current_dir(repository)
+            .args(["init", "-q"])
+            .status()
+            .unwrap()
+            .success());
+    }
+    let out = Command::new(env!("CARGO_BIN_EXE_klarch"))
+        .current_dir(&inner)
+        .args(["mutate", "run", "--no-baseline", "--file", "sample"])
+        .args(["--replace", "original", "--with", "changed"])
+        .args(["--", "grep", "-q", "original", "../sample"])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    assert!(text.contains("SURVIVED"), "{text}");
+}

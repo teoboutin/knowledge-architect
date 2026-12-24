@@ -42,7 +42,8 @@ crates/mutate/src/harness.rs: caught, 1 of 32 tests failed: plan_replace_refuses
 | `no verdict` | The result would mean nothing. The line says why. | Repair the cause and run again. |
 
 - **Evidence.** The names and numbers come from the output of `cargo test` or nextest. For another command you see its first error and last line. `cargo test`
-  with a name that selects no test is refused.
+  with a name that selects no test is refused. With `--quiet`, Cargo does not say which test programs it starts. The tool then refuses only if tests exist and
+  the name left them all out. Otherwise look at the number of tests.
 - **Pass `--build` when the mutant might not compile.** Let it build everything the command builds, such as `cargo test --no-run` before
   `cargo test`. Doc tests are not part of that build. It is run without a shell and split at spaces.
 - **The original has to pass.** The command runs over it first. `--no-baseline` skips this when you know why it fails. Every mutation then
@@ -60,7 +61,8 @@ crates/mutate/src/harness.rs: caught, 1 of 32 tests failed: plan_replace_refuses
 - **The built program is still the mutant's** until the next build. Do not start it directly after a run.
 - **One run at a time** in each worktree.
 
-If the command was started by a run that was killed, it may still be going. Stop it yourself.
+The programs that the command started can go on after a run that was stopped or killed, such as a test in an endless loop. Stop them yourself. After Ctrl-C in a
+terminal they have usually ended too. If the command deletes the file, it comes back with default permissions.
 
 ## Which file do I name?
 
@@ -68,7 +70,8 @@ Paths start at the root of the project, from any directory in it. That is the ne
 worktree if there is none. The command starts there too.
 
 - `--replace` needs a text that occurs once. Take in some of what surrounds it, or write a patch.
-- `--patch` takes the output of `git diff`, for a change in several places. It has to change the file that `--file` names and no other.
+- `--patch` takes the output of `git diff`, for a change in several places. It has to change the file that `--file` names and no other. In a project below the
+  top of the repository use `git diff --relative`. Names without `a/` and `b/`, or with other prefixes, are refused.
 - The file has to exist, be text and be reached without a symbolic link. A patch cannot create or delete it, and a change of its mode is ignored.
 
 The tool also refuses a patch that removes a line beginning with `-- ` or adds one beginning with `++ `, and it misreads one that replaces the file by a

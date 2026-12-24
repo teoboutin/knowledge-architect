@@ -38,6 +38,10 @@ struct Planned {
 }
 
 pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
+    let args = &RunArgs {
+        file: as_git_spells_it(&args.file),
+        ..args.clone()
+    };
     let file = args.file.as_str();
     // An empty probe names no command; refused before anything is claimed, as a bad argument.
     let probe = args.build.as_deref().map(probe_words);
@@ -85,7 +89,7 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
         }
     };
 
-    if let Err(e) = fs::write(&target, &mutant) {
+    if let Err(e) = record.write_target(&target, &mutant) {
         complain!("cannot write the mutant: {e}");
         // A write that fails before opening the file, as on a read-only target, leaves it as it
         // was, and the record then protects nothing and would block every later run. A write that
@@ -195,7 +199,7 @@ fn plan(
     let path = root.join(path);
     let patch = fs::read_to_string(&path)
         .map_err(|e| format!("cannot read the patch {}: {e}", path.display()))?;
-    if let Some(other) = patch_paths(&patch).into_iter().find(|p| p != file) {
+    if let Some(other) = patch_paths(&patch, file).into_iter().find(|p| p != file) {
         return Err(format!(
             "the patch names {other}, which is not {file}; a mutation changes the one file --file \
              names"
@@ -210,7 +214,36 @@ fn plan(
             "the patch does not change {file}; the run would measure the unmutated tree"
         ));
     }
-    Ok((mutant, Some(patch)))
+    Ok((mutant, Some(without_git_headers(&patch))))
+}
+
+/// `file` without `.` in it and with `/` between its parts, as a patch names it.
+fn as_git_spells_it(file: &str) -> String {
+    let path = Path::new(file);
+    if path.is_absolute() {
+        return file.to_string();
+    }
+    let parts: Vec<_> = path
+        .components()
+        .filter(|part| *part != std::path::Component::CurDir)
+        .map(|part| part.as_os_str().to_string_lossy())
+        .collect();
+    parts.join("/")
+}
+
+/// `patch` with only its `---` and `+++` lines and its hunks, for a reversal by hand.
+///
+/// Under a `diff --git` line, Git takes the paths from the top of the repository. In a project
+/// below it, `git apply -R` then skips the file as one outside the directory, says nothing and
+/// succeeds, with the mutation still there.
+fn without_git_headers(patch: &str) -> String {
+    patch
+        .split_inclusive('\n')
+        .filter(|line| {
+            line.starts_with([' ', '+', '-', '@', '\\'])
+                || line.trim_end_matches(['\r', '\n']).is_empty()
+        })
+        .collect()
 }
 
 /// Runs the probe and the command over the original. Over a command that already fails, every
@@ -403,8 +436,8 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> Left {
             return Left::Unrestored;
         }
     };
-    let current = match fs::read_to_string(target) {
-        Ok(s) => s,
+    let current = match fs::read(target) {
+        Ok(bytes) => bytes,
         // The command deleted the target. Writing the pre-image back cannot remove anything,
         // because there is nothing there to remove, and refusing would strand the record and
         // block every later run.
@@ -419,8 +452,7 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> Left {
                 );
                 return Left::Unrestored;
             }
-            // A rename can preserve an old timestamp and leave Cargo running the mutant.
-            match fs::write(target, &recorded.pre_image) {
+            match record.write_target(target, &recorded.pre_image) {
                 Ok(()) => {
                     let _ = record.clear();
                     say!("{file} was gone; its pre-image has been written back");
@@ -444,7 +476,16 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> Left {
             return Left::Unrestored;
         }
     };
-    match restore_verdict(&current, &recorded.mutant, &recorded.pre_image) {
+    let unfinished = record.left_unfinished(&current, &recorded);
+    let verdict = match std::str::from_utf8(&current) {
+        Ok(text) => restore_verdict(text, &recorded.mutant, &recorded.pre_image),
+        Err(_) => RestoreVerdict::FileChanged,
+    };
+    let verdict = match verdict {
+        RestoreVerdict::FileChanged if unfinished => RestoreVerdict::Safe,
+        verdict => verdict,
+    };
+    match verdict {
         RestoreVerdict::Safe => {
             // The command may have replaced the path with a symlink since the run began, and
             // `fs::write` follows one — over whatever sits at the far end, which has included
@@ -457,9 +498,13 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> Left {
                 );
                 return Left::Unrestored;
             }
-            // A rename can preserve an old timestamp and leave Cargo running the mutant.
-            if let Err(e) = fs::write(target, &recorded.pre_image) {
-                complain!("cannot restore {file}: {e}");
+            if let Err(e) = record.write_target(target, &recorded.pre_image) {
+                complain!(
+                    "cannot restore {file}: {e}\n\
+                     It may hold only a part of its content. The original is at {}/pre-image. Once \
+                     the cause is gone, such as a full disk, `mutate restore` writes it back.",
+                    record.dir.display()
+                );
                 return Left::Unrestored;
             }
             let _ = record.clear();
@@ -494,12 +539,13 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> Left {
                 // or more lines away; an edit adjacent to the mutation, or on it, reverses under
                 // neither, as `design@mutate@restore-by-comparison` records the measurement.
                 complain!(
-                    "To reverse just the mutation, keeping your edit:\n  \
+                    "To reverse just the mutation, keeping your edit, in {}:\n  \
                      git apply -R {shown}\n\
                      If that refuses because your edit is inside the patch's context:\n  \
                      git apply -R -C1 {shown}\n\
                      Then, once you have checked the mutation is gone:\n  \
-                     mutate restore --discard"
+                     mutate restore --discard",
+                    root.display()
                 );
             }
             Left::Unrestored
@@ -609,10 +655,12 @@ fn apply_to_scratch(
 }
 
 /// The paths a patch names in its `---`, `+++` and `diff --git` lines, without their `a/` and `b/`
-/// prefixes, `/dev/null` left out.
-fn patch_paths(patch: &str) -> Vec<String> {
+/// prefixes, `/dev/null` left out. A `diff --git` line separates its two names by a space, which
+/// `file` can hold too, so a line that names it twice is recognised whole.
+fn patch_paths(patch: &str, file: &str) -> Vec<String> {
     let mut paths = Vec::new();
-    for line in patch.lines() {
+    let both = format!("diff --git a/{file} b/{file}");
+    for line in patch.lines().filter(|line| *line != both) {
         let names: Vec<&str> = if let Some(rest) = line.strip_prefix("diff --git ") {
             rest.split_whitespace().collect()
         } else if let Some(rest) = line.strip_prefix("--- ").or(line.strip_prefix("+++ ")) {
@@ -704,7 +752,7 @@ mod tests {
         let finished = |end: End, text: &str| {
             let mut output = crate::output::Output::default();
             output.take(crate::output::Stream::Out, text.as_bytes());
-            output.finish();
+            output.finish(false);
             Finished { end, output }
         };
         let none = "test result: ok. 0 passed; 0 failed; 3 filtered out\n";
@@ -715,7 +763,10 @@ mod tests {
         // Another tool may have checked more than what it printed about Rust tests.
         let verdict = judge(&words("just check"), true, &finished(End::Success, none));
         assert!(verdict.to_string().starts_with("SURVIVED, "), "{verdict}");
-        assert!(verdict.to_string().contains("no test ran"), "{verdict}");
+        assert!(
+            verdict.to_string().contains("no test that ran"),
+            "{verdict}"
+        );
         // The binary that held the test died before its summary.
         let failure = || End::Failure("exit status: 101".to_string());
         let verdict = judge(&cargo, true, &finished(failure(), none));
