@@ -464,6 +464,13 @@
   home path or an address, another user's home with nothing behind it, and a path
   that ends a sentence. With `paths-outside-project` it also finds `PATH=/opt/acme`.
   The last line says what was not looked for.
+- minor: `worktree prune --slots-only --unused-for <days>` removes
+  old free slots and leaves every scratch directory, so an agent can recover
+  disk space without risk to a report. `--dry-run` shows what a prune would remove,
+  with sizes. On Linux a prune leaves a slot where one of your programs still works, and names it.
+- minor: on Linux `worktree release` warns on standard error about your programs that still work in a
+  slot, with their number and command. It releases the slot all the same and exits 0. It
+  says so where it cannot see every program, as in a sandbox or on another system.
 - minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
 - minor: `commits` with no range judges HEAD alone, the commit just made, and
   `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.
@@ -585,8 +592,8 @@
   that only live in conversations, a migration is a good moment to record them.
 - minor: AGENTS.md and Contribute print the branch that `base` names
   under `[project]`, or `main` without that key. Before, they said `main` in every project.
-- minor: An agent may remove free worktree slots once it has looked at
-  `worktree list`, and asks before deleting a scratch directory that another session made.
+- minor: An agent may remove free worktree slots with `worktree prune --slots-only` once it has
+  looked at `worktree list`, and asks before deleting a scratch directory that another session made.
 - minor: AGENTS.md says what to do when following a rule makes the work
   worse. Quality comes first, and only the owner can set an essential responsibility aside.
   The Author method explains when a firm rule helps and how agents overextend one. Look at the

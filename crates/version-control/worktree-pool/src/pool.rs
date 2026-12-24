@@ -494,7 +494,12 @@ mod tests {
             take: taken.take,
             slots: Vec::new(),
         };
-        assert_eq!(release_leases(&repo.root(), &args, NOW).unwrap().len(), 1);
+        assert_eq!(
+            release_leases(&repo.root(), &args, NOW, &mut Vec::new())
+                .unwrap()
+                .len(),
+            1
+        );
         assert!(holder(&slots[0].path).is_none());
         assert!(taken.slots[0].scratch.is_dir());
     }
@@ -588,7 +593,9 @@ mod tests {
         let report = first.slots[0].scratch.join("report.md");
         std::fs::write(&report, "the only copy").unwrap();
         knowledge_architect_git::unlock_worktree(&first.slots[1].path).unwrap();
-        let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 5).unwrap();
+        let pruned =
+            crate::prune::prune_pool(&repo.root(), &crate::test_support::unused_for(0), NOW + 5)
+                .unwrap();
         assert!(!pruned.takes.contains(&first.take), "{:?}", pruned.takes);
         assert_eq!(pruned.slots, [2]);
         assert!(report.is_file());
@@ -598,7 +605,9 @@ mod tests {
         let why = rows[0].unusable.as_deref().unwrap();
         assert!(why.contains("git switch --detach"), "{why}");
         repo.release_all(&second);
-        let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 10).unwrap();
+        let pruned =
+            crate::prune::prune_pool(&repo.root(), &crate::test_support::unused_for(0), NOW + 10)
+                .unwrap();
         assert_eq!(pruned.slots, [3]);
         assert_eq!(pruned.skipped.len(), 1);
         assert!(slot.is_dir());
@@ -627,7 +636,7 @@ mod tests {
                 take: take.to_string(),
                 slots: Vec::new(),
             };
-            release_leases(&repo.root(), &args, NOW + 3)
+            release_leases(&repo.root(), &args, NOW + 3, &mut Vec::new())
         };
         assert_eq!(release(&other.take).unwrap().len(), 1);
         let why = release(&gone.take).unwrap_err();
@@ -658,7 +667,9 @@ mod tests {
         }
         repo.release_all(&repo.take(&["b"], NOW + 1).unwrap());
         crate::list::listing(&repo.root(), NOW).unwrap();
-        let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 10).unwrap();
+        let pruned =
+            crate::prune::prune_pool(&repo.root(), &crate::test_support::unused_for(0), NOW + 10)
+                .unwrap();
         assert_eq!(pruned.takes.len(), 2, "{:?}", pruned.takes);
         assert!(strays.iter().all(|stray| stray.is_dir()));
     }
@@ -698,7 +709,7 @@ mod tests {
             take: taken.take,
             slots: Vec::new(),
         };
-        assert!(release_leases(&repo.root(), &args, NOW + 1).is_err());
+        assert!(release_leases(&repo.root(), &args, NOW + 1, &mut Vec::new()).is_err());
         assert_eq!(std::fs::read(&other).unwrap(), before);
         assert!(holder(&taken.slots[0].path).is_some());
     }

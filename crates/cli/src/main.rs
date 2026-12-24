@@ -229,6 +229,8 @@ mod tests {
         assert!(parse(&["release", ""]).is_err());
         assert!(parse(&["list", "--json"]).is_ok());
         assert!(parse(&["prune", "--unused-for", "14"]).is_ok());
+        assert!(parse(&["prune", "--slots-only", "--unused-for", "0", "--dry-run"]).is_ok());
+        assert!(parse(&["prune", "--slots-only"]).is_err());
         assert!(parse(&["prune"]).is_err());
     }
 

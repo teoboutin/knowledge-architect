@@ -193,7 +193,7 @@ fn a_take_with_json_prints_one_object() {
 /// `path@cli@src/cli/worktree.rs`: `Typed::List(args) => pool::list(root, args),` made
 /// `Typed::List(args) => pool::list(root, &ListArgs { json: !args.json }),`; caught.
 /// `Typed::Prune(args) => pool::prune(root, args),` made
-/// `Typed::Prune(_) => pool::prune(root, &PruneArgs { unused_for_days: 0 }),`; caught.
+/// `Typed::Prune(_) => pool::prune(root, &PruneArgs { unused_for_days: 0, ..*args }),`; caught.
 #[test]
 fn list_and_prune_reach_the_pool_with_their_values() {
     let sandbox = committed("worktree-list-prune");
@@ -217,6 +217,64 @@ fn list_and_prune_reach_the_pool_with_their_values() {
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("nothing was unused for 1 days"), "{out}");
     assert!(slot.join(".git").is_file(), "the fresh slot stays");
+}
+
+/// A program outlives the agent that started it. The release names it and still frees the slot, exit
+/// 0. A prune, dry or not, then leaves that slot and names the program, exit 1, removes the other
+/// slot, and removes this one once the program has ended.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_program_left_in_a_slot_is_named_by_release_and_keeps_the_slot_from_prune() {
+    struct Stopped(std::process::Child);
+    impl Drop for Stopped {
+        fn drop(&mut self) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+    let sandbox = committed("worktree-leftover");
+    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "a", "--agent", "b"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let take = out.split_whitespace().nth(1).expect("a take id");
+    let slot = pool(&sandbox).join("slots/1");
+    let left = Stopped(
+        std::process::Command::new("sleep")
+            .arg("300")
+            .current_dir(&slot)
+            .spawn()
+            .expect("a program"),
+    );
+    let named = format!("\n  {}  sleep 300\n", left.0.id());
+
+    let (out, err, code) = sandbox.run(&["worktree", "release", take]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(
+        err.contains("warning: programs still work in slot 1 "),
+        "{err}"
+    );
+    assert!(err.contains(&named), "{err}");
+    assert_eq!(out.matches("released slot").count(), 2, "{out}");
+
+    let prune = ["worktree", "prune", "--slots-only", "--unused-for", "0"];
+    let dry = [&prune[..], &["--dry-run"]].concat();
+    for (args, other) in [
+        (&dry[..], "would remove slot 2"),
+        (&prune, "removed slot 2"),
+    ] {
+        let (out, err, code) = sandbox.run(args);
+        assert_eq!(code, 1, "{out}{err}");
+        assert!(out.contains(other), "{out}");
+        assert!(
+            out.contains("skipped slot 1: programs still work in it:"),
+            "{out}"
+        );
+        assert!(out.contains(&named), "{out}");
+        assert!(slot.join(".git").is_file(), "{out}");
+    }
+    drop(left);
+    let (out, err, code) = sandbox.run(&prune);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(!slot.exists(), "{out}");
 }
 
 /// The claims: `feature` through the binary, in the located project, prints the feature worktree's

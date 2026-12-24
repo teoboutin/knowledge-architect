@@ -78,12 +78,13 @@ cargo klarch worktree take --agent <name>… [--at <commit>] [--json]
                                        a reused slot's contents are discarded, its target kept
 cargo klarch worktree release <take id> [<slot>…]
                                        end the leases of that take, or of the named slots of it; the next take or prune
-                                       discards everything in a released slot
+                                       discards everything in a released slot; on Linux, warn about programs still working there
 cargo klarch worktree release --force <slot>…
                                        end the named slots' leases, whatever take holds them; the owner's
 cargo klarch worktree list [--json]    each slot, its lease and last use, and each take directory
-cargo klarch worktree prune --unused-for <days>
-                                       remove the free slots and take directories unused that long; look at `list` first
+cargo klarch worktree prune --unused-for <days> [--slots-only] [--dry-run]
+                                       remove the free slots and take directories unused that long, or the slots alone;
+                                       with --dry-run, show what would go and its size
 cargo klarch worktree feature <branch> [--at <commit>]
                                        make a feature worktree on a new branch, and print its path, then its branch and commit
 klarch mutate run --file <file> (--replace <old> --with <new> | --patch <diff>) [--build <probe>] -- <command>…
@@ -716,20 +717,37 @@ klarch init . --docs-only
 ### `release` gives up what the slot holds
 
 Edits, commits made in the slot and ignored files are gone with the next take.
-Only `target/` and the scratch directories stay. Save what you want to keep first, and check that no
-command still runs there. `release <take id>` ends the whole take, and slot numbers after the id
-end part of it.
+Only `target/` and the scratch directories stay. Save what you want to keep first. `release
+<take id>` ends the whole take, and slot numbers after the id end part of it.
+
+On Linux it warns on standard error about your programs whose working directory is in the slot. It
+frees the slot all the same and exits 0. Another agent can take the slot at once, so stop the
+program promptly.
+
+```console
+$ klarch worktree release 20261224-112957
+warning: programs still work in slot 2 and can write under its next holder. Stop those you started and ask about the others:
+  40289  cargo test --workspace
+released slot 1, held by take 20261224-112957, agent a, since 2026-12-24 11:29:57 UTC
+released slot 2, held by take 20261224-112957, agent b, since 2026-12-24 11:29:57 UTC
+```
+
+Without a warning something can still be running. The search cannot see an agent of Claude Code or
+Codex, a program that uses the slot from another directory, or one of another user. On another
+system, or in a sandbox or container, `release` says that it could not see everything.
 
 ### `list` and `prune`
 
 `list` shows each slot with its holder, last use and build size, and each take
 with its age. A line `unusable:` says why no take can use a slot. `prune
 --unused-for <days>` removes free slots and scratch directories unused that long, whatever
-they hold.
+they hold. With `--slots-only` every scratch directory stays, and an agent may do that without
+asking. Nearly all of the disk space is in the slots.
 
-Look at `list` before `prune`, which acts at once. An agent may remove free slots
-this way. A scratch directory can hold the only copy of a report, so ask the owner before
-deleting one that another session made. The owner decides on `release --force`, which can free a
+`prune` acts at once. Look at `list` first, or add `--dry-run` to see what would go, with sizes. On
+Linux it leaves a slot where one of your programs still works, names the program and exits 1. A
+scratch directory can hold the only copy of a report, so ask the owner before deleting one that
+another session made. The owner decides on `release --force`, which can free a
 slot while its holder still runs.
 
 ### `feature` makes a worktree for a branch

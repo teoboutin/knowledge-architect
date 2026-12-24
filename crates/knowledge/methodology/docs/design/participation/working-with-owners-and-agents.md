@@ -132,9 +132,9 @@ running.
 
 The incidents above happened with agents launched by the harness, the usual
 route for reviews. Such an agent is asked to stop what it started, and the
-main session checks before it releases the slot. Looking for processes that
-work in the slot finds most survivors, as
-`grounding@knowledge-architect@termination-evidence` describes. It misses one
+main session asks the harness before it releases the slot. The release then names the
+processes that work there, per `design@worktree-pool@release-names-what-still-runs`.
+That finds most survivors. It misses one
 that uses the slot from another directory, and a service on another host.
 
 Our own launcher once gave each worker a systemd scope, which accounts for

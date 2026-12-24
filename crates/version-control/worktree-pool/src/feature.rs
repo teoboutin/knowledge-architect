@@ -554,7 +554,12 @@ mod tests {
 
         let (_, slots, _) = listing(&repo.root(), NOW).expect("a listing");
         assert_eq!(slots.iter().map(|s| s.slot).collect::<Vec<_>>(), vec![1]);
-        let pruned = prune_pool(&repo.root(), 7, NOW + 10 * DAY).expect("pruned");
+        let pruned = prune_pool(
+            &repo.root(),
+            &crate::test_support::unused_for(7),
+            NOW + 10 * DAY,
+        )
+        .expect("pruned");
         assert_eq!(pruned.slots, vec![1]);
         assert!(
             made.path.join(".git").is_file(),

@@ -20,9 +20,10 @@
 //!   A lease protects a checkout until release. Reuse discards experiments,
 //!   including ignored files and mutation records, keeping its build cache.
 //! - [`release`] ends the leases of one take, or of named slots, and leaves the slots and the
-//!   scratch directories as they are.
+//!   scratch directories as they are. It warns about programs that still work in them.
 //! - [`list`] shows each slot and each take directory.
-//! - [`prune`] removes the free slots and the take directories unused for a number of days.
+//! - [`prune`] removes the free slots and the take directories unused for a number of days, or the
+//!   slots alone, or says what it would remove.
 //! - [`feature`] makes a feature worktree on a new branch, for a session's branch work, and prints
 //!   its path; no other verb reads `features/`.
 //!
@@ -74,6 +75,7 @@ mod lease;
 mod list;
 mod output;
 mod pool;
+mod processes;
 mod prune;
 mod release;
 mod take;

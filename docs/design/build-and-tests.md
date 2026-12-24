@@ -310,7 +310,7 @@ The cost is disk. In December 2026 single slots held 18 and 23 GB. `design@workt
 | --- | --- |
 | The checkout you work in | You, with `cargo clean`, while nothing else runs there |
 | A slot you hold | You. The next holder then builds from nothing, so do it only when the build is broken or disk is short. |
-| A free slot | `cargo klarch worktree prune` removes the whole slot. See `design@worktree-pool@slot-pruning`. |
+| A free slot | Anyone, with `cargo klarch worktree prune --slots-only`, which removes the whole slot. See `design@worktree-pool@slot-pruning`. |
 | Another session's worktree | That session. A build may be running, and its programs would disappear. |
 
 This table follows from the rest of the page. The owner has not been asked about it.

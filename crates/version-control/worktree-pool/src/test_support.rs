@@ -8,6 +8,7 @@
 
 use crate::agent::parse_agent;
 use crate::lease::Holder;
+use crate::prune::PruneArgs;
 use crate::take::{take_slots, TakeArgs, Taken};
 use knowledge_architect_git::{commit_of, git, git_path, unlock_worktree, worktree_lock_holder};
 use std::path::{Path, PathBuf};
@@ -130,6 +131,15 @@ impl Repo {
         for s in &taken.slots {
             unlock_worktree(&s.path).expect("unlocked");
         }
+    }
+}
+
+/// The arguments of a prune with an age and no option.
+pub(crate) fn unused_for(days: u64) -> PruneArgs {
+    PruneArgs {
+        unused_for_days: days,
+        slots_only: false,
+        dry_run: false,
     }
 }
 
