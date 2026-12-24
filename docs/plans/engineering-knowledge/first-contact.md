@@ -269,13 +269,12 @@ option when rewriting would be costly. It cannot be assumed to contain
 unseen work or every effect of a command.
 
 Reconsider the broad prohibitions and routine Git tutorials alongside
-`design@knowledge-architect@no-operation-loses-content` and
-`design@knowledge-architect@history-edited-only-with-a-clean-tree`.
+`design@knowledge-architect@git-typed-by-hand`, which has replaced them since.
 Separate the value of protecting existing work from particular precautions.
 Check what the tools cover and what still calls for a project-specific
 decision. The owner favours substantial removal. Revisit the old guide
 drift question in
-`issue@agent-config@the-root-git-section-restates-its-heads-in-more-than-one-sentence`.
+the issue, since closed, on the Git section restating its designs.
 
 The owner asked why check after merge. The guide places two different
 checks there. Looking for uncommitted changes or valuable local files
@@ -283,7 +282,7 @@ protects material before removing a worktree. It cannot establish that
 everything intended made it into the merged contribution. Reading
 nonblocking platform CI is meant to catch a regression while it can
 still be attributed to the change, per
-`design@knowledge-architect@post-merge-platform-read`. Discuss the
+`design@knowledge-architect@blocking-jobs`. Discuss the
 occasion and cost of each separately before changing either.
 
 ## What belongs before the first method?

@@ -786,7 +786,7 @@ project's tests, so it is no command of `klarch`, per
 `design@knowledge-architect@build-or-test-tools-outside-klarch`, as the gates are not. A crate of its
 own stands on these two facts. It serves `goal@targeted-mutation-testing`,
 whose generic part ships as a published crate. It costs one more crate in the
-publish order, after the gates library and before `cli`, per `design@knowledge-architect@partial-publish-rerun`.
+publish order, after the gates library and before `cli`, per `design@knowledge-architect@publish-after-merge`.
 
 Against the default Component criteria: its one purpose, the hand mutation, one mutation a
 session writes, per `design@mutate@mutation-command`, pays because a project's maintenance crate

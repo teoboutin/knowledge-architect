@@ -51,8 +51,7 @@ A local run is `cargo x gates`, and CI runs the same tool in one step, on each s
 `design@knowledge-architect@platforms-served`: in the job `check` of
 `path@knowledge-architect@.github/workflows/ci.yml` on Linux, and in the job `gates` of
 `path@knowledge-architect@.github/workflows/gates.yml` on Windows for a pull request, and on the
-three systems at a release tag and on main to save the build caches, when `design@knowledge-architect@other-systems-on-each-pull-request`,
-`design@knowledge-architect@release-platform-check` and
+three systems at a release tag and on main to save the build caches, when `design@knowledge-architect@blocking-jobs` and
 `design@knowledge-architect@weekly-cache-fill-on-main` say. The flags each run passes are
 `design@xtask@ci-differs-by-flags`, and which run passes the merge flag is
 `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`. The step names no gate. A list restated as workflow steps drifts from this one, and a gate added to one list
@@ -107,7 +106,7 @@ The job `check` of `path@knowledge-architect@.github/workflows/ci.yml` alone pas
 `--merge-ready`: its run is the verdict a merge waits for, and the ruleset of
 `design@knowledge-architect@main-is-guarded-by-a-ruleset` merges a branch only once it is up to date
 with main, so the rebase and the clean tree are judged there. The run on Windows passes none: its workflow
-blocks no merge, per `design@knowledge-architect@other-systems-on-each-pull-request`, so its job can
+blocks no merge, per `design@knowledge-architect@blocking-jobs`, so its job can
 start after the merge, once main holds the branch's commits under new SHAs, and the gate `rebased`
 would then fail with no verdict on the code; the gate `clean` would add nothing there, on the
 assumption `design@xtask@ci-differs-by-flags` states of a fresh checkout. CI's run at a release tag passes none: a tag is judged
@@ -123,11 +122,11 @@ session assumed, besides, that GitHub gives a job no reliable view of whether th
 merged before the job started. A failure of Windows that main's newer commits alone cause
 shows on the run of the rebased head of the pull request that brought those commits, since the
 ruleset merges no branch behind main, and the release gate of
-`design@knowledge-architect@release-platform-check` judges every published version on the three
+`design@knowledge-architect@blocking-jobs` judges every published version on the three
 systems.
 
 - `relies-on` `design@knowledge-architect@main-is-guarded-by-a-ruleset`
-- `relies-on` `design@knowledge-architect@other-systems-on-each-pull-request`
+- `relies-on` `design@knowledge-architect@blocking-jobs`
 
 ## CI passes `--locked` to cargo ahead of the `x` alias, as well as to the tool `subject:ci-passes-locked-ahead-of-the-alias`
 
@@ -156,7 +155,7 @@ developed. See also `issue@check@moved-checker-sources-in-history`.
 Keep the library default for consumers. In this repository check each
 new commit's tree and message with the checkout's checker while that
 commit is current, before pushing it
-(`design@knowledge-architect@push-after-the-commits-check`).
+(`design@knowledge-architect@rebase-merge-alone`).
 
 Recheck after rewriting history. A clean rebase can still invalidate a
 message citing an issue that the new base has already closed. Checking

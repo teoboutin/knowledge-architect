@@ -20,9 +20,7 @@ the sibling's purpose. Several inventories describe a crate without naming its p
    counts and foreign builds under `path@testing@tests/` and run the affected tests.
    Trace re-exports to consumer paths and back. Update the defining README's interface
    map, `path@cli@tests/public_paths.rs` and the downstream import test for new public paths.
-4. Find both ordered lists with `git grep -n 'for c in' -- .github/workflows/release.yml
-   tools/xtask/tests/workflows.rs`. Update verification, publishing, the explanatory
-   comment and both fixtures. Compare the order with `cargo tree -p <package> --depth 1`.
-   Exercise the packaged sources and the workflow tests. Review
-   `design@knowledge-architect@placeholder-at-the-merge-of-its-crate` and
-   `design@knowledge-architect@owner-confirms-the-trusted-publisher` before integration.
+4. Add the crate to the list in the `publish` job of .github/workflows/release.yml, after the
+   crates it depends on. `cargo test -p xtask --test workflows` compares the list and its order with
+   the workspace. Exercise the packaged sources with `cargo publish --workspace --dry-run`. Before integration, review
+   `design@knowledge-architect@new-crate-placeholder`, since the owner has to publish the crate's first version by hand.

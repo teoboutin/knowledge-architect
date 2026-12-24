@@ -45,7 +45,7 @@ targets at the time or excluding historical files from publication.
 
 Each crate's changelog is matched by a glob of the citation-free level `all` in
 knowledge-architect.toml, so it holds no reference and its spans name entries in words, per
-`design@knowledge-architect@changelogs-hold-no-citation`. A rendered changelog whose spans are
+`design@knowledge-architect@changelog-section-fixed-at-release`. A rendered changelog whose spans are
 links needs its references back: the glob moves to another level, or out of `[walk.citation-free]`,
 one line of the manifest. That head's two facts stand against it: a released section's content is
 fixed at its release, per `design@knowledge-architect@changelog-section-fixed-at-release`, so a

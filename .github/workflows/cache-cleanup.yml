@@ -1,15 +1,20 @@
-# Deletes a pull request's build caches once it is closed, merged or not, per
-# `design@knowledge-architect@weekly-cache-fill-on-main`: no later run reads them.
+# Deletes the build caches of closed pull requests and deleted branches, which no later run
+# reads, per `design@knowledge-architect@weekly-cache-fill-on-main`.
 #
 name: cache-cleanup
 
 on:
-  pull_request:
-    types: [closed]
+  # At the next push to main rather than when the pull request closes: the job on Windows often
+  # ends after the merge and saves its cache then.
+  push:
+    branches: [main]
+  workflow_dispatch:
 
-# Deleting a cache needs `actions: write`; nothing else is written.
+# Deleting a cache needs `actions: write`. The rest reads which branches and pull requests exist.
 permissions:
   actions: write
+  contents: read
+  pull-requests: read
 
 jobs:
   cleanup:
@@ -17,16 +22,21 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
+        # A listing that fails stops the step before it deletes anything.
         shell: bash
     steps:
-      - name: delete the pull request's caches
-        # A cache the eviction removed meanwhile fails its delete, which leaves nothing to do.
+      - name: delete the caches no run can read any more
         run: |
-          ids=$(gh cache list --ref "$REF" --limit 100 --json id --jq '.[].id')
-          for id in $ids; do
-            gh cache delete "$id" || true
-          done
+          branches=$(gh api --paginate "repos/$GH_REPO/branches?per_page=100" --jq '.[] | "refs/heads/\(.name)"')
+          pulls=$(gh api --paginate "repos/$GH_REPO/pulls?state=open&per_page=100" --jq '.[] | "refs/pull/\(.number)/merge"')
+          caches=$(gh api --paginate "repos/$GH_REPO/actions/caches?per_page=100" --jq '.actions_caches[] | "\(.id) \(.ref)"')
+          while read -r id ref; do
+            if [ -n "$id" ] && ! grep -qxF -- "$ref" <<< "$branches"$'\n'"$pulls"; then
+              echo "deleting $id of $ref"
+              # The eviction may have removed it meanwhile.
+              gh cache delete "$id" || true
+            fi
+          done <<< "$caches"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          REF: refs/pull/${{ github.event.pull_request.number }}/merge

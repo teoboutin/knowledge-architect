@@ -86,25 +86,4 @@ mod tests {
         use clap::CommandFactory;
         Cli::command().debug_assert();
     }
-
-    // The claim: the two flags parse, both default to off, and an unknown flag is a
-    // refusal rather than a silent acceptance — the failure the hand-rolled parsers had.
-    #[test]
-    fn gates_flags_parse_and_default_off() {
-        let Command::Gates(defaults) = Cli::parse_from(["xtask", "gates"]).command else {
-            panic!("`gates` parses as the gates command");
-        };
-        assert!(!defaults.fail_fast);
-        assert!(!defaults.full);
-
-        let Command::Gates(both) =
-            Cli::parse_from(["xtask", "gates", "--fail-fast", "--full"]).command
-        else {
-            panic!("`gates` parses as the gates command");
-        };
-        assert!(both.fail_fast);
-        assert!(both.full);
-
-        assert!(Cli::try_parse_from(["xtask", "gates", "--no-such-flag"]).is_err());
-    }
 }

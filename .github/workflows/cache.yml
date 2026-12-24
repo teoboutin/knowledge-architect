@@ -1,7 +1,7 @@
 # The build caches on main that a pull request's first run restores, its triggers and its call of
 # gates.yml on the three systems, per `design@knowledge-architect@weekly-cache-fill-on-main`.
 # It is also the only run on macOS between two releases, per
-# `design@knowledge-architect@other-systems-on-each-pull-request`.
+# `design@knowledge-architect@blocking-jobs`.
 #
 name: cache
 
@@ -17,9 +17,10 @@ on:
 permissions:
   contents: read
 
-# One run at a time: a later run saves the same caches.
+# One run at a time on a branch: a later run saves the same caches. The run started by hand on a
+# release branch and the weekly one on main must not cancel each other.
 concurrency:
-  group: cache
+  group: cache-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

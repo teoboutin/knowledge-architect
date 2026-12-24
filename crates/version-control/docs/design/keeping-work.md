@@ -11,7 +11,7 @@ every mistake has a cost too, and we have paid both.
 | What happened | What answers it |
 | --- | --- |
 | The owner reported that agents kept losing commits while editing history, and that getting them back from the reflog was painful. | The `history` commands show their plan, keep the old head and print one command to go back. See `design@history@old-head-kept`. |
-| Agents destroyed their own unsaved edits with `git checkout`, `git rm -f` and `git reset --hard`. We found five cases between October and December 2026. In three the work had to be redone. | No tool of ours. The agents typed Git commands themselves. Point 2 of `path@agent-config@guide.md` says what not to run over uncommitted changes. |
+| Agents destroyed their own unsaved edits with `git checkout`, `git rm -f` and `git reset --hard`. We found five cases between October and December 2026. In three the work had to be redone. | No tool of ours. The agents typed Git commands themselves. `design@knowledge-architect@git-typed-by-hand` says what to look at before a command that discards. |
 | Agents sharing a directory overwrote each other's files. Others changed the principal checkout from a scratch directory. | Each agent has a slot and a scratch directory of its own. See `design@worktree-pool@scratch-per-agent-of-a-take`. |
 | Slots were kept because they might hold something. One rule skipped all 14 free slots on 5 December. The next day the owner had to say what to do with three others. | A released slot is disposable. See `design@worktree-pool@release-relinquishes-the-slot`. |
 

@@ -377,7 +377,7 @@ uncertainty and verifying claims before reliance. Keep the reasons in
 `design@methodology@reuse-investigations`.
 
 One incoming use illustrates why the distinction matters. In
-`design@knowledge-architect@owner-confirms-the-trusted-publisher`,
+`design@knowledge-architect@new-crate-placeholder`,
 the account describes a public field indicating whether a crate requires
 trusted publishing. It cannot confirm which publisher was configured.
 Preserve the two questions, the evidence available for each and the

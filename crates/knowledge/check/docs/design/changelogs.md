@@ -43,7 +43,7 @@ reported earlier, like any other in the manifest.
 The last row could be checked against the tag of the release. We decided against
 looking that far back in `design@knowledge-architect@no-history-beyond-the-branch`.
 This project reviews its entries before publishing, as described in
-`design@knowledge-architect@changelog-reviewed-at-the-release`.
+`design@knowledge-architect@changelog-entries`.
 
 ## Does a version match the changes it announces? `subject:changelog-bump-check`
 
@@ -71,7 +71,7 @@ Leaving 0.x is accepted for a major release and never asked for.
 One cell is our own choice. For a minor change from 0.2.3, the Cargo book would
 also accept 0.2.4. We require 0.3.0, which keeps minor changes away from users who
 asked for any 0.2 version. This is how this repository numbers its releases, under
-`design@knowledge-architect@zero-x-minor-takes-the-second-number`, and the check
+`design@knowledge-architect@versioning-policy`, and the check
 applies it to every project that turns it on. A project following the other custom
 will get a finding for each minor release. The owner kept the present choice and
 asked for a discussion, which

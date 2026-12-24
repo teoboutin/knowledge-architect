@@ -252,8 +252,8 @@ an open empirical question.
 
 ## What do agents do with a rigid rule? `subject:agents-stretch-rigid-rules`
 
-They follow it, and then apply it where nobody meant it to go. The owner has watched
-this over many sessions. Agents are "quite prone to over applying it and generalising it to cases that
+They follow it, and then apply it where nobody meant it to go. The owner has seen
+this in our own work. Agents are "quite prone to over applying it and generalising it to cases that
 are beyond the initially intended application", and the effect can be the opposite of what the rule was for.
 
 ### What it looked like
@@ -264,40 +264,54 @@ are beyond the initially intended application", and the effect can be the opposi
 | Each claim needs a test that was seen to catch a mistake. | A mutation of `Cargo.toml`. See `design@knowledge@value-of-guidance`. |
 | Launching paid workers needs authority. | The owner fears that a session then investigates or even reviews by itself, against the rule that reviews are independent. Agents already launch too few without being told that it costs something. |
 
-These are the owner's observations and ours. We have not counted how often it happens.
+The first two are the owner's observations and ours. The third is a fear. We have not counted how often
+any of it happens.
 
-### A good method turns into a bad rule
+### How a good method may turn into a bad rule
 
-The owner described on 18 December 2026 how we got there. A method works in one case and looks
+On 18 December 2026 the owner thought about how we got there. They had "not measured", and found it
+probable that this had happened several times. A method works in one case and looks
 generic, so we require it for every piece of work. Then it meets a case it does not fit. We bend the method until it applies,
 which can break it, or we add conditions on when it applies, which nobody can interpret any more.
 
 ### Teach the method and leave the choice `principle:teach-methods-before-rules`
 
-For how software is developed, explain what a method achieves, when it helps and
-where it stops helping. Leave the choice to the agent. It can then handle the case that the author did not
-think of. The owner expects this to become more reliable as agents become more capable.
+This is for whoever writes or revises guidance on how to develop software. Explain
+what a method achieves, when it helps and where it stops helping, and leave the choice to
+the agent. It can then handle the case that the author did not think of. The owner prefers this and expects it to
+become more reliable as agents become more capable.
 
-Use a rule where the result itself must never be missing, or where a mistake
-cannot be undone. Then say three things.
+The more a rule costs and rules out, the stronger its reason has to be. The cases below are our
+reading, not the owner's words.
 
-- What the rule is for, so that a reader can tell when a case is outside it.
-- What is enough. Without that, more always looks safer.
-- What stays open to judgement, usually how to do it.
+| A rule often earns its place when | For example |
+| --- | --- |
+| The result must never be missing | An independent reader before integration |
+| A mistake cannot be undone | Publishing a version |
+| Its value is that everyone does the same | One worktree for each task |
+| The choice is the owner's | Asking before launching more than about ten agents at once |
 
-A mechanical check or a tool can be strict about a form it
-can verify. This principle is about how people and agents work.
+Then say what the rule is for, what is enough, and what stays open to judgement. Without
+the second, more always looks safer. That a tool could check something is no reason to require it. A line that names a
+mutation in each test is easy to check and would bring back invented ones.
+
+For someone who meets an existing rule, this changes nothing. An essential responsibility
+stays mandatory, and only the owner makes an exception. See `principle@rules-serve-quality` when a
+rule makes the work worse.
 
 ### Too little is a failure as well
 
 Reviews show both sides. With light instructions, agents skip them or keep them
 superficial. With the old rule they never stopped. So one part is now mandatory and has an
-end. Each question the work raises is answered once by someone independent. Who
-answers, when, and whether a repair is read again is left to the agent. See
+end. Before integration, each question the work raises is answered once by someone independent. Who
+answers, when before that, and whether a repair is read again is left to the agent. See
 `design@methodology@review-repair-appended-or-folded`.
 
 If agents keep skipping something that a method only recommends, find out first whether
-they saw it and understood why it helps. A new rule is the last remedy.
+they saw it and understood why it helps. That is often cheaper to repair than a rule is to live with.
+
+A worker with less ability, or without the context, may need the choice made for it. The brief
+can do that for one task without making a rule of it.
 
 - `relies-on` `assumption@independent-engineering-judgement`
 

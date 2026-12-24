@@ -31,7 +31,7 @@ does not is not established.
 
 In this repository the test run now has a purpose of its own. No pull request runs
 macOS, so the weekly run is the only routine test there, per
-`design@knowledge-architect@other-systems-on-each-pull-request`. A flag that skips the tests
+`design@knowledge-architect@blocking-jobs`. A flag that skips the tests
 would suit other projects, or our Linux and Windows jobs.
 
 ## Why it matters

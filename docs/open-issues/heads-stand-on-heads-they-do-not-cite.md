@@ -10,8 +10,8 @@ use slashes between their parts.
 The conformance pass marked only dependencies already cited in prose because the
 checker then required both citations. Its agents identified thirteen more possible
 dependencies. A list item alone now suffices. Reassess the examples against the
-current arguments before adding anything. The entry is the root's: its lines name heads of six Components,
-`agent-skills`, `model`, `check`, `create`, `git` and the root, so no one Component's register owns
+current arguments before adding anything. The entry is the root's: its lines name heads of five Components,
+`agent-skills`, `model`, `check`, `create` and `git`, so no one Component's register owns
 it.
 
 ## Context
@@ -36,24 +36,9 @@ Each line: the head, the head it stands on, and the sentence of its body that sh
   every path names its anchor.
 - The installation prefix example no longer applies. The installer
   that held a namespace has gone. See `design@create@init-refuses-the-installer-s-prefix`.
-- `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head` on
-  `design@knowledge-architect@main-is-guarded-by-a-ruleset`: the check it reads is "the context the
-  ruleset requires".
-- `design@knowledge-architect@no-branch-sha-is-cited` on `design@knowledge-architect@rebase-merge-alone`:
-  "GitHub's rebase merge gives the branch's commits new SHAs".
-- `design@knowledge-architect@a-record-rides-on-a-commit-that-changes-a-file` on
-  `design@knowledge-architect@rebase-merge-alone`: "GitHub's rebase merge drops it" is its ground.
-- `design@knowledge-architect@post-merge-platform-read` on
-  `design@knowledge-architect@other-systems-on-each-pull-request`: "that read is the only one that
-  ties a failure of Windows to the pull request that caused it before a release", a run that
-  exists because that head runs Windows on each pull request.
 - design / agent-skills / session-removes-an-excluded-tripwire on
   `design@methodology@tripwire-admission-test`: "The session removes a recorded tripwire that a
   condition of the standard excludes", the conditions being that head's.
-- `design@knowledge-architect@owner-confirms-the-trusted-publisher` on
-  `design@knowledge-architect@publish-credential`: "The field verifies that the crate requires
-  trusted publishing, so that a publish with no configured publisher fails", the setting that head
-  turns on.
 - `design@git@per-user-ignore-file-pinned` on `design@model@git-supplies-the-walk`: "a line there
   would otherwise take an untracked live document out of every check on one clone and not on
   another", a harm that holds because the walk is git's listing.

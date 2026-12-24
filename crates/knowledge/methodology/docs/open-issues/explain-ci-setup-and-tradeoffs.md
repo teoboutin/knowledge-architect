@@ -24,9 +24,7 @@ procedure assumes no particular host.
   together. See `design@create@init-writes-no-ci-workflow`.
 - Compare blocking jobs, early feedback from additional platforms
   and checks at release. What happens when a runner is unavailable?
-  See `design@knowledge-architect@blocking-jobs`,
-  `design@knowledge-architect@other-systems-on-each-pull-request`
-  and `design@knowledge-architect@release-platform-check`.
+  See `design@knowledge-architect@blocking-jobs`.
 - Trace a cache from a build on the main branch to the first run on a
   pull request and subsequent runs. Explain which inputs invalidate
   it and when maintaining it costs more than rebuilding. Start with

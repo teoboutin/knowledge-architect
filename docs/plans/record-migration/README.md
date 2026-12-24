@@ -228,14 +228,10 @@ eight others. The nine replace 18 older ones.
 
 What Git does is now in `grounding-area@version-control@files-and-index` and
 `grounding-area@version-control@refs-and-collection`. The code follows Q1494 and
-Q1495. The root still has `design@knowledge-architect@no-operation-loses-content`, which
-other designs rely on. Reconsider it with the root part, since the owner replaced that
-rule for these tools (Q1493). Two more passages disagree with the new text.
-
-| Passage | What it says | What we found |
-| --- | --- | --- |
-| `design@knowledge-architect@history-edited-only-with-a-clean-tree`, first reason | A history edit writes over uncommitted content | Git refuses to overwrite an edited tracked file. It does overwrite an ignored one. A hand rebase or `reset --hard` differs from our commands here. |
-| `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` | Only the owner can authorise pruning | An agent derived that. The owner never asked for it. |
+Q1495. The root's rule that nothing may ever be lost is gone too, replaced by
+`design@knowledge-architect@git-typed-by-hand`. One passage of the root still disagrees with
+the new text. `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` says that only
+the owner can authorise pruning. An agent derived that, and the owner never asked for it. It belongs to stage 3.
 
 The 156 backups from before the change were deleted with the owner's agreement
 (Q1497). The owner agreed to wait before letting a rewrite drop old
@@ -327,4 +323,59 @@ investigators as before.
 | 2 | How is the code divided, and what may users rely on? | `design-area@knowledge-architect@components`, `design-area@knowledge-architect@naming-and-packaging` |
 | 3 | How does the workspace build, and what do our tools share? | the three other areas, recovered in part already |
 
-The investigators of stages 1 and 2 are at work, with take 20261224-084919.
+Stage 1 is written, from the reports on [its history](material/root/main-history.md) and [what happens
+today](material/root/main-today.md). Its 39 subjects are 14 now, in half the words, and
+five findings on GitHub and crates.io moved from arguments to the grounding.
+
+| Where to start | What it answers |
+| --- | --- |
+| `design-area@knowledge-architect@reaching-main` | What GitHub enforces, what a merge does to commits, what to wait for, and how not to destroy work with Git |
+| `design-area@knowledge-architect@versions-and-releases` | What a version number and a changelog tell, and how a release goes out |
+
+Changes that came with it:
+
+- Caches of closed pull requests are deleted at the next push to main. Before, the clean-up ran too early and missed 24.
+- A test compares the crates that release.yml publishes, and their order, with the workspace. It replaces copies of whole
+  workflows that passed with a crate missing. release.yml reads the versions it checks from the workspace.
+- The wait for CI has an end, and a cancelled run no longer counts as passed.
+- An agent may discard its own draft after looking at it. The owner had proposed that exception on 30 November, and it
+  had waited in an issue.
+- release.md no longer asks to edit a section that README.md lacks.
+
+Four issues closed with it.
+
+| Issue | Why |
+| --- | --- |
+| The publish order is spelled by hand | A test now compares it with the workspace. |
+| A session cannot discard its own draft | It can, after looking. We decided it from the owner's proposal and told them. They have not answered yet. |
+| The workflow tests drop text that CI runs | Those tests are gone. An escaped job name or an invisible space could still pass the new ones. Nobody would write either by accident. |
+| The Git section of the guide repeats its designs | It is a third shorter and gives the steps, with the reasons left to one page. |
+
+Three readers examined this stage.
+
+- The [record reader](material/review/root1-record.md) found the policy of crates.io shortened into a misreading that the owner had
+  corrected before, a sentence of theirs stretched to cover a known failure, and a wrong fact about another project.
+- The [code reader](material/review/root1-code.md) found that the wait for CI called a cancelled run a success, and that the new
+  tests let through a condition that skips the check.
+- The [instructions reader](material/review/root1-instructions.md) lost staged work by following our advice to look first. A plain
+  `git diff` does not show it. The record reader found the same.
+
+All of that is repaired.
+
+Left for later:
+
+- `issue@knowledge-architect@retired-crates-remain-on-crates-io`, which waits for the owner
+- `issue@testing@a-withdrawn-dependency-fails-the-scaffold-test`
+- Three tests of the checker that today's report doubts, in its section 5. Judge them when we reach `check`.
+
+Stage 2 has its reports too, on [the history of the crates](material/root/crates-history.md) and [the crates
+today](material/root/crates-today.md). It has questions for the owner before anything is written.
+
+The owner asked for two more things on 24 December. What agents do with a rigid rule is now
+`principle@teach-methods-before-rules`, and the methods no longer discourage launching agents. The
+owner read the new text of AGENTS.md and called it exactly what they had in mind (Q1505).
+
+A [foundations reader](material/review/two-principles.md) examined that principle and the one on Git. The first could have been
+read as permission to skip a mandatory review, and its test for when to write a rule was presented as
+the owner's. The second claimed a repair that `mutate` has only in part. Both are corrected. The owner has not commented on the
+wording of either.

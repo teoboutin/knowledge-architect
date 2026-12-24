@@ -4,7 +4,7 @@ A project that moves to a newer version of its tools has to find out which
 changes require something of it. The published packages already contain the
 answer. These subjects explain how `klarch changelog` collects it and when
 the result can be trusted. For why an upgrade reads the packages at
-all, see `design@knowledge-architect@changelog-the-pin-reads`.
+all, see `design@knowledge-architect@adopter-upgrades`.
 
 ## Which changelogs does an upgrade need? `subject:changelog-selects-by-repository`
 

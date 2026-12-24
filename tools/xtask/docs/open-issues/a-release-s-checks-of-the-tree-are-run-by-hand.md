@@ -39,7 +39,7 @@ release preflight command could compute all of them".
 At each release the session repeats comparisons across crates. A misread package list ships a version with a file missing or
 added, and a published version never changes; a crate missed in the crates.io queries, such as one
 another account holds, fails its upload after the crates before it in the order of
-`design@knowledge-architect@partial-publish-rerun` are published.
+`design@knowledge-architect@publish-after-merge` are published.
 
 ## Possible resolution
 

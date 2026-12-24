@@ -21,7 +21,7 @@ document, with "its subject line, its blank line and its body".
 ## Why it matters
 
 This project names a commit by its subject in its documents, per
-`design@knowledge-architect@no-branch-sha-is-cited`, and a subject of several lines cannot be named by its
+`design@knowledge-architect@rebase-merge-alone`, and a subject of several lines cannot be named by its
 first line. A document that does so finds nothing in `git log --format=%s`.
 
 ## Possible resolution

@@ -51,8 +51,8 @@ measurement and the decision are in the message of the commit on main "[agent-sk
 knowledge-architect] The dev profile builds the dependencies at opt-level 1, here and in the
 workspace the setup guidance shows".
 
-A merge does not wait for the Windows job, per `design@knowledge-architect@blocking-jobs`; a release
-does, per `design@knowledge-architect@release-platform-check`, and every pull request still runs it.
+A merge does not wait for the Windows job and a release does, per
+`design@knowledge-architect@blocking-jobs`, and every pull request still runs it.
 
 **Leads, not measured.** `scaffold.rs` builds into a fresh target directory, a
 `tempfile::TempDir` under `CARGO_TARGET_TMPDIR` removed when the test ends, so each run compiles the

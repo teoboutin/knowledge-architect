@@ -128,7 +128,7 @@ anyone could still run `git commit` directly.
 Run `commits` with no range after committing. It judges HEAD. A finding can be
 repaired by amending or, if the working directory holds other edits, with
 `klarch history reword`, as
-`design@knowledge-architect@history-edited-only-with-a-clean-tree` explains.
+`design@knowledge-architect@git-typed-by-hand` explains.
 
 Judging the whole branch by default would repeat work on every commit, with a cost
 that grows with the branch. Judging only what has not been pushed needs an upstream

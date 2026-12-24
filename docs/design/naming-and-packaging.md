@@ -113,7 +113,7 @@ the premise of one version does not hold for them, and the shared guidance has a
 on each form listed.
 
 **A change of an internal form that changes what agents do in a project still takes its changelog
-entry**, as a change of guidance does, per `design@knowledge-architect@skill-change-is-a-patch`: it
+entry**, as a change of guidance does, per `design@knowledge-architect@changelog-entries`: it
 is owed for what agents do, not for the form. Data a consumer needs is offered by the Rust library, as the finding types are, per
 `design@knowledge-architect@a-finding-is-an-enum-of-kinds`, and
 no machine-readable form of the checker's output, such as JSON, is consumer interface: no goal
@@ -125,7 +125,7 @@ The nearest rival names each form the shared guidance has an agent read and act 
 of such a form would change what a project's agents do. It loses because the form and the text ship
 in one version, so that change reaches a project only with the text that reads it, and the
 changelog entry such a change needs is owed under the row of what agents do differently, per
-`design@knowledge-architect@skill-change-is-a-patch`. The owner reported, as a judgement of expected use, that a command's
+`design@knowledge-architect@changelog-entries`. The owner reported, as a judgement of expected use, that a command's
 output is usually no stable interface, with documented exceptions left open, which agrees; the
 verdict line is one such exception.
 
@@ -200,7 +200,7 @@ and `extension::Resolution`. Every other public enum and struct is exhaustive on
   `design@check@an-extension-reads-a-snapshot`, which records the cost.
 - **The attribute's gain is the library's:** a variant added to an enum without it is a breaking
   change under Rust's semver rules. Under 0.x that gain is nil, because major and minor both
-  bump 0.MINOR, per `design@knowledge-architect@zero-x-minor-takes-the-second-number`. Every variant now foreseen
+  bump 0.MINOR, per `design@knowledge-architect@versioning-policy`. Every variant now foreseen
   comes with a change that already bumps 0.MINOR: a stricter or added check, a new command, a
   new run mode.
 - So the attribute goes only where no consumer can usefully match or build a literal: a binary
@@ -212,13 +212,13 @@ and `extension::Resolution`. Every other public enum and struct is exhaustive on
 
 After 1.0 the attribute decides minor against major for every added variant, so this decision is
 re-examined before the project leaves 0.x. When it leaves is
-`design@knowledge-architect@stays-at-zero-x`.
+`design@knowledge-architect@versioning-policy`.
 
 The nearest rival, `#[non_exhaustive]` on every public enum expected to grow, assumed the attribute
 prevents breakage: it relabels a break that hits only the consumers who opted into an exhaustive
 match, and removes that option from every consumer.
 
-- `relies-on` `design@knowledge-architect@zero-x-minor-takes-the-second-number`
+- `relies-on` `design@knowledge-architect@versioning-policy`
 
 ## A finding is an enum of kinds whose text the crate holding the kind builds from its bricks `subject:a-finding-is-an-enum-of-kinds`
 
@@ -299,7 +299,7 @@ under crates/ here, holds a CHANGELOG.md in its directory, listed in its `includ
 then each released version with an entry in that crate, per `design@model@absent-version-section`;
 an internal crate keeps its file, with no section for a version with no entry, since a change no
 consumer meets has none.
-An entry goes to the crates that `design@knowledge-architect@entry-owning-component` names. The
+An entry goes to the crates that `design@knowledge-architect@changelog-entries` names. The
 changelog of the whole project is one file, CHANGELOG.md at the root, generated from the crates'
 files, per `design@model@assembled-changelog-location`; no package holds it, and no second copy of
 it exists.
@@ -328,7 +328,7 @@ before every reader. A copy of the
 whole project's changelog in one package alone, the binary's, as its CHANGELOG.md or as a second
 file beside it, keeps the crates' own files and loses on the second fact: it is a second copy of a
 file that grows with every release, and the pin move does not read it, per
-`design@knowledge-architect@changelog-the-pin-reads`. The cost: an entry that concerns several
+`design@knowledge-architect@adopter-upgrades`. The cost: an entry that concerns several
 crates is written once in each.
 
 - `relies-on` `design@knowledge-architect@changelog-section-fixed-at-release`

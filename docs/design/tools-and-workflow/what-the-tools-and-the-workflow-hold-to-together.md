@@ -34,7 +34,7 @@ path, and a finding's text can hold `\` as a character of its own.
 Verify the prerequisites that `design@knowledge-architect@ask-checked-where-cheaper` leaves to
 reading at adoption and again at each pin move. Setup reads the configuration
 and consumer record. Crossed Migration entries identify changed requirements
-under `design@knowledge-architect@changelog-the-pin-reads`. An unchanged
+under `design@knowledge-architect@adopter-upgrades`. An unchanged
 requirement can also lapse while a project stays on one version.
 
 The two occasions over a standing audit axis that verifies every ask again: the session ranked the
@@ -42,7 +42,7 @@ reading such an axis costs in every audit above the cost of an ask that lapses a
 unseen, which no goal ranks.
 
 - `relies-on` `design@knowledge-architect@ask-checked-where-cheaper`
-- `relies-on` `design@knowledge-architect@changelog-the-pin-reads`
+- `relies-on` `design@knowledge-architect@adopter-upgrades`
 
 ## Why do operating conditions differ between tools? `subject:no-root-operating-condition`
 

@@ -70,3 +70,32 @@ the source of https://crates.io/policies.
   that do not comply with the policies on this document. In larger cases of squatting attacks this
   may happen without prior notification to the author, but in most cases the team will first give
   the author the chance to justify the purpose of the crate."
+
+## Who may publish a version, and with what? `subject:trusted-publishing`
+
+### A crate can refuse everything but its workflow
+
+A **trusted publisher** is a repository, a workflow file and an environment that a crate names on
+crates.io. A run that matches receives a token for a short time. We read crates.io's documentation in
+October 2026. It said that the token expires after 30 minutes and that the first version of a crate needs an ordinary API
+token. The page is built by a script and we could not quote it again in December.
+
+With the setting "Require trusted publishing for all new versions", crates.io refuses an API
+token for that crate. We have read this and never tried it.
+
+### What a visitor can see
+
+`https://crates.io/api/v1/crates/<crate>` shows `trustpub_only`, which is that setting. Which publisher is
+configured needs a login. Without one,
+`https://crates.io/api/v1/trusted_publishing/github_configs?crate=<crate>` answers HTTP 403 with "this
+action requires authentication".
+
+## Can a crate be published before a version it needs? `subject:unpublished-dependency`
+
+### Cargo refuses the package
+
+Measured with cargo 1.98.0. A crate that requires `knowledge-architect-agent-skills = "=0.99.0"`, which does not
+exist, was packaged with `cargo publish --dry-run --no-verify` outside any workspace. Cargo stops with
+"failed to select a version for the requirement" and exit 101.
+
+`cargo publish --workspace --dry-run` does package crates that need one another at a new version.

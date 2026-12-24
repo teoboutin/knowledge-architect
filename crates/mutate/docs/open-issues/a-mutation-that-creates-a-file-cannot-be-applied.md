@@ -25,7 +25,7 @@ pre-image: the record, its comparison and its restore are per existing file, per
 `design@mutate@one-file-per-run`, and an absent file has no pre-image to restore.
 
 The case met: the adversarial reviewer of the branch on CI for ready pull requests could not add a
-workflow to show that `no_workflow_but_ci_names_a_job_check` of `path@xtask@tests/workflows.rs`
+workflow to show that `ci_yml_alone_reports_the_check_a_merge_waits_for` of `path@xtask@tests/workflows.rs`
 judges a file added later, and showed the defect it found on an existing file instead.
 
 ## A mutation that adds lines after the last line is reported with no line number

@@ -30,7 +30,7 @@ There is one useful reminder for a dispatcher on a release branch.
 The change relative to main can omit most of the work that users will
 receive. The release procedure already requires the comparison from
 the previous release tag to the candidate, including a reading of
-the net effect. See `design@knowledge-architect@changelog-reviewed-at-the-release`.
+the net effect. See `design@knowledge-architect@changelog-entries`.
 
 Q1203. We removed the duplicate addition. When revisiting release
 work, consider how the dispatcher should give the reader

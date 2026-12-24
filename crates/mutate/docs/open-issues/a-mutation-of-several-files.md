@@ -15,7 +15,8 @@ compares and writes back one file. A wrong implementation across two files can b
 only by mutating one of them, which may not build, or not at all.
 
 A case met: in the branch that made `path@knowledge-architect@.github/workflows/platforms.yml` pass
-no `--require-rebased`, a first version of the test `platforms_runs_the_gates_on_windows`
+no `--require-rebased`, a first version of the test `platforms_runs_the_gates_on_windows`, since
+removed,
 of `path@xtask@tests/workflows.rs` compared the workflow whole with an expected text, then asserted
 that the workflow's `flags:` line held no `--require-rebased`. A change to the workflow alone fails
 the whole-file comparison first, so only a change to the workflow and to the test's expected text

@@ -182,6 +182,6 @@ answer.
 
 **Declared applications**
 
-- The owner's word to publish through the release workflow is the approval of its deployment `design@knowledge-architect@owner-word-mechanism`
+- How does a version get published, and what can still be undone? `design@knowledge-architect@publish-after-merge`
 - Put the whole role in the context of a native agent `design@methodology@agent-definitions`
   With every permission, only the agent's conduct keeps it to its task.
