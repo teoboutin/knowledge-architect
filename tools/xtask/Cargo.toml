@@ -22,7 +22,7 @@ path = "src/bin/fake_cargo.rs"
 clap = { version = "4", features = ["derive"] }
 # The gates' runner, which this repository publishes for other projects and uses itself.
 knowledge-architect-gates = { path = "../../crates/gates" }
-# The hand mutation, `cargo x mutate`, which this repository publishes for other projects and uses
+# The library behind `cargo x mutate`, which this repository publishes for other projects and uses
 # itself.
 knowledge-architect-mutate = { path = "../../crates/mutate" }
 # What the transcript reader's own files, which `cargo x transcript-kinds` includes, depend on.

@@ -73,7 +73,7 @@ groups and nobody compared them with a flat list. They could merge if one of the
 | --- | --- |
 | `klarch` | The exit codes of `design@cli@exit-code-ladder`. The last line of `check` and `commits`: `PASSED: no findings`, `FAILED: 1 finding above` or `FAILED: <n> findings above`. |
 | A project's gates command | Its exit code, and the full output of each gate under target/gates/ |
-| `mutate run` | The verdict `caught`, `SURVIVED` or `unmutatable here`, the exit codes, and the line `mutation applied to <file>, first changed line <n>` |
+| `mutate run` | The exit codes, the line `mutation applied to <file>, first changed line <n>`, and the line `<file>: <verdict>, <evidence>`. The verdict is `caught`, `SURVIVED`, `unmutatable here` or `no verdict`. The evidence can change. |
 
 Everything else can change without notice, JSON included. The owner decided that we "build nothing for someone
 relying on" our printed text. A finding says how to repair something, and that wording has to be free to improve.

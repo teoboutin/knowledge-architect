@@ -87,7 +87,7 @@ pub(super) fn refuse_an_enclosing_project(root: &Path, reach: Reach) -> Result<(
     ))
 }
 
-/// The top level of the Git work tree the working directory lies in. `history` and `mutate` start
+/// The top level of the Git work tree the working directory lies in. `history` starts
 /// there, never from the manifest's root: a commit can change a path outside the project's
 /// directory where the manifest sits below the top level.
 pub(super) fn work_tree_top(command: &str) -> Result<PathBuf, String> {
@@ -99,6 +99,20 @@ pub(super) fn work_tree_top(command: &str) -> Result<PathBuf, String> {
             cwd.display()
         )
     })
+}
+
+/// The directory where the paths of `mutate` start: the project the working directory is in, as in a
+/// maintenance binary, and the top of the Git work tree where there is no project. A project outside
+/// this work tree says nothing about it.
+pub(super) fn mutation_root() -> Result<PathBuf, String> {
+    let top = work_tree_top("mutate")?;
+    let end = canonical(&top);
+    let project = canonical(&working_directory()?)
+        .ancestors()
+        .take_while(|dir| dir.starts_with(&end))
+        .find(|dir| dir.join(crate::MANIFEST_NAME).is_file())
+        .map(Path::to_path_buf);
+    Ok(project.unwrap_or(top))
 }
 
 fn working_directory() -> Result<PathBuf, String> {

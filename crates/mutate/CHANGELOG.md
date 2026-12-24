@@ -8,6 +8,24 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, minor: the line of a verdict goes on with its evidence, as in
+  `src/view.rs: caught, 1 of 14 tests failed: view::tests::loses_visibility`. A script that compared the
+  whole line, or its end, now looks for `: caught, `, `: SURVIVED, ` or `: unmutatable here, `. There is a
+  fourth form, `: no verdict, `, with exit code 1. The command under test writes to a pipe and no longer to the
+  terminal, so Cargo shows no progress bar, and a command that wants a terminal fails.
+
+- New features, minor: a run no longer calls a mutation caught or surviving where it cannot
+  know. It gives no verdict if a signal ended the command, or if the file did not hold the mutant any more when the command
+  ended. `cargo test` or nextest that selects no test is refused before the mutation is applied.
+  Look at the evidence beside each verdict. It names the failed tests, or shows the first error and the
+  last line of the output, as with a full disk.
+
+- New features, minor: Ctrl-C and SIGTERM put the file back. Before, the mutation stayed in it without
+  a word. `mutate restore` is still needed after SIGKILL or a closed terminal.
+
+- New features, minor: a refused `--replace` prints the lines on which the text occurs, and `--replace` and `--with`
+  take a value that begins with a dash. Where another file of the same relative path could be meant, the run says which one it takes.
+
 ## 0.10.0
 
 - New features, minor: the published crate `knowledge-architect-mutate`, the hand mutation: `run`

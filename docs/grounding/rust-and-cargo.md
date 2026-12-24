@@ -47,6 +47,31 @@ This comes from our work of November 2026. `path@testing@tests/support/mod.rs` d
 - `cargo package --workspace` can build packages that depend on each other before any of them is published.
 - A package cannot include a file above its own directory, so each needs its own copy of a licence. That one is from October 2026.
 
+## A test name that matches nothing can pass `subject:test-selection`
+
+### Observed on Linux on 24 December 2026
+
+| Command, with a name that no test has | Exit code | What it prints |
+| --- | --- | --- |
+| `cargo test`, Cargo 1.98.0 | 0 | `running 0 tests`, then `0 passed` for each test binary |
+| `cargo nextest run`, version 0.9.154 | 4 | `error: no tests to run` |
+| The same with `--no-tests=pass` | 0 | `0 tests run` in its summary |
+
+`cargo test` does the same with `--exact`, which we saw in November 2026. When a test binary ends by a signal, it prints no
+summary at all. Cargo then exits with 101 and names the signal. A test harness of a project's own may print
+no summary either.
+
+## Cargo goes by the time of a file, not its content `subject:rebuild-by-time`
+
+### Observed with Cargo 1.98.0 on 24 December 2026
+
+We copied a source file with `cp -p`, which keeps the time, changed the original, ran `cargo run`, and moved the copy
+back. The source was right again and `cargo run` still ran the changed program. After `touch` it built again. A
+file written anew has a new time and causes no such problem.
+
+A build script can name the files it depends on with `rerun-if-changed`. If it reads another file, a change to
+that one causes no build.
+
 ## Lints that watch a public interface `subject:lints-on-a-facade`
 
 ### Which mistakes they notice

@@ -1,7 +1,7 @@
 # xtask — design
 
 Workflow automation for this repository. One subcommand per workflow. `mutate`
-runs the published hand mutation, per `design@knowledge-architect@one-program-for-the-tools`;
+tries one mutation with the published library, per `design@knowledge-architect@one-program-for-the-tools`;
 `transcript-kinds`, which counts the line kinds of Claude Code and Codex transcripts before a value of their
 format is classed; and `gates`, which runs this repository's gate list through the published gates
 library, `register@gates@design`. Which workflows belong here is

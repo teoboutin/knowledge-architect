@@ -250,7 +250,8 @@ Versions with no category and no class: 0.1.0.
   `paths-outside-project`, outside any table. Correct a file that is refused.
 
 - New features, minor: use `klarch mutate run` and `klarch mutate restore`
-  without a documentation manifest. Paths and commands start at the Git worktree root.
+  without a documentation manifest. Paths and commands start at the root of the project, as with
+  `cargo x mutate`, and at the top of the Git worktree where there is no project.
 
 - Migration, major: `cli::locate_typed`, `cli::history` and
   `cli::history_without_manifest` are gone. `cli::Embedding::dispatch` does what a binary

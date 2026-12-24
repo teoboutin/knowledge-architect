@@ -1,123 +1,102 @@
 # knowledge-architect-mutate
 
-The hand mutation: apply one mutation you write, run a command against it, report whether the
-command noticed, and put the file back. It is the check that a test discriminates, performed over
-work that is not committed yet. A project's maintenance crate runs it as `cargo x mutate`, per the
-setup guidance on a Rust project; why the tool is shaped this way is `register@mutate@design`.
+Would a test notice this mistake? Introduce the mistake, run the test and look. `klarch mutate` does this with one
+change that you write. It checks that the change is in the file, runs your command, puts the file back and says what happened, with
+uncommitted work in the file or not.
 
-In a Git repository without the maintenance crate or a project manifest,
-use the standalone binary. Substitute `klarch mutate` for `cargo x mutate`
-in the commands below, including `klarch mutate restore` for recovery.
+In a Git repository `klarch mutate` needs no project of ours. A project with a maintenance crate can have the same command as
+`cargo x mutate`. The reasons behind it are in `register@mutate@design`.
 
 ```sh
-cargo x mutate run --file <F> --replace <OLD> --with <NEW> [opts] -- <command>
-cargo x mutate run --file <F> --patch <P.diff>            [opts] -- <command>
-    --build "<command>"   probe that the mutant builds
-    --no-baseline         skip the check that <command> passes over the unmutated tree
-cargo x mutate restore              # unwind a run that was killed
-cargo x mutate restore --discard    # drop the record, writing no file
+klarch mutate run --file <FILE> --replace <OLD> --with <NEW> [options] -- <command>
+klarch mutate run --file <FILE> --patch <PATCH>              [options] -- <command>
+    --build "<command>"   check first that the mutant builds
+    --no-baseline         do not run <command> over the original first
+klarch mutate restore              # after a run that was killed
+klarch mutate restore --discard    # forget that run and change no file
 ```
 
-**The verdict is the exit code of the command after `--`**, run from the project's root: nonzero is
-`caught`, zero is `SURVIVED`. Check the output to establish which tests ran
-and why the command failed. A filter can select zero tests, and an unrelated
-build failure can produce `caught`. It is never the exit code of
-`cargo x mutate run`, whose table is the crate-level documentation of `path@mutate@src/lib.rs`, with
-"no project" added by the maintenance crate:
-
-| code | meaning | what to do |
-| ---- | ------- | ---------- |
-| `0` | the run completed | read the verdict it printed |
-| `1` | it acted and something is owed on the tree | look at the tree: no verdict was reached, the target was left mutated, or a record still stands |
-| `2` | it never started | a bad argument, no project or no git repository, or a precondition that refused before the target was written |
-
-`1` does not by itself say the tree was changed: a command that could not be spawned reaches no
-verdict and exits 1 over a tree the tool restored.
-
 ```
-$ cargo x mutate run --file crates/mutate/src/harness.rs \
+$ klarch mutate run --file crates/mutate/src/harness.rs \
     --replace '0 => Err(PlanError::NotFound),' --with '0 => Ok(source.to_string()),' \
     --build 'cargo test -p knowledge-architect-mutate --no-run --quiet' \
-    -- cargo test -p knowledge-architect-mutate --quiet
+    -- cargo test -p knowledge-architect-mutate --quiet --test harness
 baseline: build probe: cargo test -p knowledge-architect-mutate --no-run --quiet
 baseline: running the command over the unmutated tree
-mutation applied to crates/mutate/src/harness.rs, first changed line 65
+...
+mutation applied to crates/mutate/src/harness.rs, first changed line 71
 build probe: cargo test -p knowledge-architect-mutate --no-run --quiet
-running: cargo test -p knowledge-architect-mutate --quiet
+running: cargo test -p knowledge-architect-mutate --quiet --test harness
 ...
 crates/mutate/src/harness.rs restored
-crates/mutate/src/harness.rs: caught
+crates/mutate/src/harness.rs: caught, 1 of 32 tests failed: plan_replace_refuses_an_absent_pattern
 ```
+
+## What does the verdict tell me?
+
+| Verdict | What happened | What to check |
+| --- | --- | --- |
+| `caught` | The command failed. | Is the failed test the one you meant? If the line names no test, something else failed, such as the build or a full disk. |
+| `SURVIVED` | The command succeeded. | Did the number of tests include yours? Did the change reach the program? |
+| `unmutatable here` | The mutant does not build. | Try another mutation. |
+| `no verdict` | The result would mean nothing. The line says why. | Repair the cause and run again. |
+
+- **Evidence.** The names and numbers come from the output of `cargo test` or nextest. For another command you see its first error and last line. `cargo test`
+  with a name that selects no test is refused.
+- **Pass `--build` when the mutant might not compile.** Let it build everything the command builds, such as `cargo test --no-run` before
+  `cargo test`. Doc tests are not part of that build. It is run without a shell and split at spaces.
+- **The original has to pass.** The command runs over it first. `--no-baseline` skips this when you know why it fails. Every mutation then
+  reads as caught.
+- **A mutant can loop.** The tool sets no limit. Put one in the command, as in `-- timeout 60 cargo test`. A `caught` with exit status 124 is then the limit.
+- **A pipe hides a failure.** `-- sh -c 'cargo test | tail'` has the exit code of `tail`.
+
+## Is my file safe?
+
+- **It comes back exactly**, also after Ctrl-C. You never need `git checkout` or a reset, which would discard your other edits too. If someone changed it during the run, the tool leaves it alone, gives no verdict and prints the
+  commands that take out the mutation and keep the edit.
+- **After a run that was killed**, `klarch mutate restore` puts it back. The original is in Git's directory, where
+  `git rev-parse --git-path knowledge-architect-mutate` points. The next run is refused until you do this. If you repaired the file yourself, use `--discard`.
+- **Only this file comes back.** Other files that the command wrote stay as they are. After a mutation of `Cargo.toml`, look at `Cargo.lock`.
+- **The built program is still the mutant's** until the next build. Do not start it directly after a run.
+- **One run at a time** in each worktree.
+
+If the command was started by a run that was killed, it may still be going. Stop it yourself.
+
+## Which file do I name?
+
+Paths start at the root of the project, from any directory in it. That is the nearest directory with a knowledge-architect.toml, or the top of the Git
+worktree if there is none. The command starts there too.
+
+- `--replace` needs a text that occurs once. Take in some of what surrounds it, or write a patch.
+- `--patch` takes the output of `git diff`, for a change in several places. It has to change the file that `--file` names and no other.
+- The file has to exist, be text and be reached without a symbolic link. A patch cannot create or delete it, and a change of its mode is ignored.
+
+The tool also refuses a patch that removes a line beginning with `-- ` or adds one beginning with `++ `, and it misreads one that replaces the file by a
+symbolic link.
 
 ## Could the mutation change the experiment itself?
 
-**Cargo configuration.** Suppose you remove a setting from .cargo/config.toml
-in a worktree nested inside another checkout. Cargo also reads configuration
-from ancestor directories. The outer checkout can supply the very setting
-you removed. Run this experiment outside the other checkout and check what
-the build actually receives, including settings from the user's environment.
+**Cargo configuration.** Cargo also reads the .cargo/config.toml of enclosing directories. In a worktree inside another checkout, a setting you
+remove can still come from there. Run such an experiment outside, and check what the build really uses.
 
-**The command running the experiment.** Check whether the project builds
-the mutation runner from code you intend to change. The running process
-keeps its original code. A second Cargo invocation during the mutation
-can rebuild the tool with the change, including when you need to run
-`restore` after an interruption. If the change could prevent rebuilding,
-keep a working copy of the runner outside the build directory and check
-how to invoke it from the project root before starting.
+**A build script.** Cargo runs it again only when a file it names has changed. A mutation of another file it reads survives, because nothing is built.
 
-## What to respect
+**The tool itself.** `cargo x mutate` is built from the project. If the mutation breaks that build, `restore` cannot start. Keep a copy of the program outside the
+build directory first, and try that it starts.
 
-- **The two input forms differ only in what they can express.** `--replace` refuses unless the
-  pattern occurs exactly once, the assertion a `str.replace` or a `sed` cannot make. `--patch`
-  expresses a mutation that is not one substitution, a deleted block or reordered lines, and
-  `git apply` refusing is that form's assertion.
-- **The mutation is shown present before the command runs.** The tool reads the file back and
-  compares it with what it wrote. Without the line `mutation applied to …`, no verdict below it
-  means anything.
-- **Pass `--build` whenever the mutant might not compile.** A mutant that fails to build makes the
-  command fail for a reason that is no test noticing, and with no probe that reads as `caught`.
-  With a probe the verdict is `unmutatable here` instead. The probe runs with no shell: it is
-  split on whitespace, so `&&`, a pipe or a quote reaches the program as an argument. Give one
-  command; a build of several packages names them all with `-p`. A probe that cannot be spawned
-  over the mutant gives no verdict, and an empty one is refused.
-- **The baseline runs by default.** The command runs once over the unmutated tree first, and a
-  failure there refuses the run, since over a red base every mutation reads as `caught`. With
-  `--build`, the probe runs before it, so a command that builds nothing, such as a script calling
-  a built binary, takes its baseline on the unmutated build; a probe that fails or cannot be
-  spawned there refuses the run too.
-  `--no-baseline` skips it when the failure is expected and understood. A change saved to the file
-  while the baseline runs refuses the run, which writes nothing.
-- **A run over uncommitted work is safe.** The restore writes the pre-image only when the file is
-  byte-identical to the mutant the tool wrote. When something else edited the file meanwhile, it
-  writes nothing and prints the `git apply -R` that reverses the hunk alone, and the `-C1` form,
-  which recovers an edit two or more lines from the mutation. An edit adjacent to the mutated line,
-  or on it, reverses under neither, and the pre-image in the record is then the way back.
-- **A killed run is recovered with `cargo x mutate restore`.** The record, the pre-image among it,
-  is on disk before the target is touched, in the git directory, at the path
-  `git rev-parse --git-path knowledge-architect-mutate` names, where neither `cargo clean` nor
-  `git clean` reaches it. The project must therefore lie inside a git working tree.
-- **Discharging a record is your word, not the tool's.** After you have unwound a mutation by hand,
-  `cargo x mutate restore --discard` drops the record; it writes no file.
-- **One mutation at a time.** A `run` claims the record by creating its directory, so of two
-  concurrent runs exactly one proceeds. `restore` refuses while the run that claimed the record is
-  alive, since putting the pre-image back underneath it would have its command measured over
-  unmutated code; the owner is read from `/proc` on Linux and with `kill -0` on every other
-  system, and where neither answers a run reads as gone.
-- **The target is one regular file of the working tree, reached through no symlink.** An absolute
-  path, a path holding `..`, a path through a symlink, a path inside the git directory and a file
-  that is not regular are refused. A `--patch` that names any other file is refused, and so is one
-  that changes nothing.
-- **A command that deletes the target gets the pre-image written back**, since there is nothing
-  there to lose and refusing would strand the record; a symlink left in its place is not written
-  through.
-- **A mutant that cannot be written in full leaves the record standing** when the file no longer
-  holds its content, and the run exits 1.
-- **A hard kill leaves the command running**, since the tool waits on it without owning its process
-  group; `restore` still puts the file back, per `design@mutate@hard-kill-leaves-the-command`. Stop
-  a long command a killed run started by hand.
+## Exit codes
+
+They say whether the run worked. They are never the verdict.
+
+| Code | Meaning |
+| --- | --- |
+| `0` | The run completed. Read the verdict. |
+| `1` | There is no verdict, or the file could not be put back. The output says which. |
+| `2` | It never started, and changed no file. |
+
+A run that Ctrl-C or SIGTERM ends restores the file and then ends by that signal, so that a loop around it stops too.
 
 ## The library
 
-A maintenance binary carries the two modes under a command of its own and hands the parsed value to
-`knowledge_architect_mutate::run` with the project's root, which it finds itself. The crate-level
-documentation, rendered on docs.rs, describes the API.
+A maintenance crate takes `MutateCommand` into its own command line and passes it to `knowledge_architect_mutate::run` with the root of the project. The
+documentation of the crate, on docs.rs, describes it.

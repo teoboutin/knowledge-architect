@@ -1,6 +1,5 @@
-//! The harness: each function establishes one of the two properties a hand mutation cannot
-//! establish for itself, that the mutation reached the code that ran, and that removing it removes
-//! nothing else, or carries them across a kill, as the recovery record does.
+//! The harness: planning a mutation that names one place in one file, and removing it again
+//! without removing anything else, also after a kill.
 
 use std::fs;
 use std::io;
@@ -68,37 +67,35 @@ pub fn plan_replace(source: &str, old: &str, new: &str) -> Result<String, PlanEr
     if old == new {
         return Err(PlanError::NoChange);
     }
-    match count_placements(source, old) {
+    match placements(source, old).len() {
         0 => Err(PlanError::NotFound),
         1 => Ok(source.replacen(old, new, 1)),
         n => Err(PlanError::NotUnique(n)),
     }
 }
 
-/// How many positions `pat` occurs at, counting overlapping ones.
-///
-/// `str::matches` counts non-overlapping matches, so it reports `AAAA` as holding one `AAA`. The
-/// claim this function serves is that the caller named **one site**, and `AAAA` offers two, so the
-/// non-overlapping count would let an ambiguous mutation through with a verdict about whichever
-/// placement `replacen` happened to take.
-fn count_placements(source: &str, pat: &str) -> usize {
-    if pat.is_empty() {
-        return 0;
+/// The byte positions `pat` occurs at, overlapping ones included. `AAAA` offers two places for
+/// `AAA`, where `str::matches` reports one.
+fn placements(source: &str, pat: &str) -> Vec<usize> {
+    source
+        .char_indices()
+        .map(|(at, _)| at)
+        .filter(|at| source[*at..].starts_with(pat))
+        .collect()
+}
+
+/// The numbers of the lines on which `pat` starts, for a message. The first ten.
+pub(crate) fn lines_of(source: &str, pat: &str) -> String {
+    let all = placements(source, pat);
+    let mut lines: Vec<String> = all
+        .iter()
+        .take(10)
+        .map(|at| (source[..*at].matches('\n').count() + 1).to_string())
+        .collect();
+    if all.len() > lines.len() {
+        lines.push("...".to_string());
     }
-    let mut found = 0;
-    let mut from = 0;
-    while let Some(i) = source[from..].find(pat) {
-        found += 1;
-        from += i + 1;
-        // `find` panics on a slice that starts inside a character, so step to the next boundary.
-        while from < source.len() && !source.is_char_boundary(from) {
-            from += 1;
-        }
-        if from >= source.len() {
-            break;
-        }
-    }
-    found
+    lines.join(", ")
 }
 
 /// Lines without their terminators, plus whether the text ended with one.
@@ -412,22 +409,42 @@ impl Record {
 /// checker's walk never lists it, and each worktree of a repository gets its own. `None` when git
 /// cannot answer, as outside a repository.
 ///
-/// The literal `knowledge-architect-mutate` is spelled again by `MUTATE_RECORD` of
-/// `path@worktree-pool@src/lib.rs`, whose `take` and `prune` skip a slot that holds a record: a
-/// rename here is made there too, or the skip goes blind.
+/// `MUTATE_RECORD` of `path@worktree-pool@src/lib.rs` repeats the name, so that a slot's next holder
+/// does not inherit a record. A test there compares the two.
 pub fn record_dir(root: &Path) -> Option<PathBuf> {
-    let out = Command::new("git")
-        .args(["rev-parse", "--git-path", "knowledge-architect-mutate"])
-        .current_dir(root)
-        .output()
-        .ok()?;
+    let path = git_answer(
+        root,
+        &["rev-parse", "--git-path", "knowledge-architect-mutate"],
+    )?;
+    // git answers relative to the directory it ran in, unless the git directory is elsewhere.
+    Some(root.join(path))
+}
+
+/// The variables that point git at another repository's files, the list of
+/// `design@git@repository-variables-dropped`, whose wrapper these calls are past, per
+/// `issue@git@tools-run-git-past-the-wrapper`.
+pub(crate) const REPOSITORY_VARIABLES: [&str; 5] = [
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_COMMON_DIR",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+];
+
+/// What git prints about the repository that holds `root`, whichever repository the environment
+/// names. `None` where it cannot answer.
+pub(crate) fn git_answer(root: &Path, args: &[&str]) -> Option<String> {
+    let mut command = Command::new("git");
+    command.args(args).current_dir(root);
+    for variable in REPOSITORY_VARIABLES {
+        command.env_remove(variable);
+    }
+    let out = command.output().ok()?;
     if !out.status.success() {
         return None;
     }
-    let path = String::from_utf8(out.stdout).ok()?;
-    let path = Path::new(path.trim_end_matches(['\n', '\r']));
-    // git answers relative to the directory it ran in, unless the git directory is elsewhere.
-    Some(root.join(path))
+    let text = String::from_utf8(out.stdout).ok()?;
+    Some(text.trim_end_matches(['\n', '\r']).to_string())
 }
 
 /// Whether a process with this pid is running. On Linux `/proc` answers; on every other system,

@@ -27,8 +27,8 @@ The facts a design starts from:
 
 - A fresh worktree carries no `target/` directory, measured in
   former rejected / mutate / worktree-holds-the-mutation, so the first build in it is a cold build.
-- Parallel target directories filled a shared tmpfs, per
-  `issue@mutate@an-environment-failure-reads-as-caught`.
+- Parallel target directories filled a shared tmpfs in November 2026. Eleven reviewers
+  each had one of 0.7 to 2.3 GB.
 - Agents sharing one tree are safe only while their parts touch disjoint files: an amend, a rebase
   or a restore by one loses another's uncommitted content, as
   `design@knowledge-architect@git-typed-by-hand` warns. A worktree per agent removes the

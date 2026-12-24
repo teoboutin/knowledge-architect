@@ -1,25 +1,25 @@
-//! The hand mutation: apply one mutation the caller writes, run a command against it, and put the
-//! file back, over a working tree that may hold uncommitted work.
+//! Applies one mutation the caller writes, runs a command against it and puts the file back, over a
+//! working tree that may hold uncommitted work.
 //!
 //! Part of knowledge-architect's consumer interface, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! A project's maintenance binary exposes it as `cargo x mutate`: it carries [`MutateCommand`]
-//! as a subcommand of its own command line and hands the parsed value to [`run`] with the project's root, which
-//! it finds itself. What each mode does and what a caller must respect is the crate's README; why
-//! the tool is shaped this way is its design home.
+//! A program carries [`MutateCommand`] as a subcommand of its own command line and hands the parsed
+//! value to [`run`] with the project's root, which it finds itself. The crate's README explains the
+//! two modes and how far to trust a verdict.
 //!
-//! **A verdict is never an exit code.** The verdict is the exit code of the caller's command:
-//! nonzero reads `caught`, zero reads `SURVIVED`. [`run`] returns, whatever the verdict:
+//! **A verdict is never an exit code.** It is printed, with its evidence, as
+//! `<file>: <verdict>, <evidence>`. [`run`] returns, whatever the verdict:
 //!
 //! | code | meaning |
 //! | ---- | ------- |
 //! | 0 | the run completed |
-//! | 1 | the tool acted and something is owed on the tree: no verdict was reached, the target was left mutated, or a record still stands |
+//! | 1 | the run gave no verdict, or the target could not be put back and the record still stands |
 //! | 2 | the run never started: a bad argument, no repository, or a precondition that refused before the target was written |
 //!
-//! The functions of the harness, which establish that the mutation reached the code that ran and
-//! that removing it removes nothing else, are public for a caller that composes its own run.
+//! The harness is public for a caller that composes its own run. It establishes that the mutation is
+//! in the file and that removing it removes nothing else. Whether the program under test was built
+//! from that file is for the caller to find out.
 
 // A `pub` item no user can reach is refused, per `design@knowledge-architect@api-facade`.
 #![warn(unreachable_pub)]
@@ -37,7 +37,10 @@ pub const CRATE_DIR: &str = env!("CARGO_MANIFEST_DIR");
 #[doc(hidden)]
 pub const PACKAGE: &str = env!("CARGO_PKG_NAME");
 
+mod command;
 mod harness;
+mod interrupt;
+mod output;
 mod print;
 mod run;
 
@@ -63,7 +66,7 @@ pub use harness::{
 pub enum MutateCommand {
     /// Apply one mutation you write, run a command against it, and put the file back.
     Run(RunArgs),
-    /// Unwind a run that was killed.
+    /// Put the file back after a run that was killed.
     Restore(RestoreArgs),
 }
 
@@ -79,22 +82,32 @@ pub struct RunArgs {
     #[arg(long, value_name = "FILE")]
     pub file: String,
     /// The text to substitute. Refused unless it occurs exactly once.
-    #[arg(long, value_name = "OLD", requires = "with", conflicts_with = "patch")]
+    #[arg(
+        long,
+        value_name = "OLD",
+        requires = "with",
+        conflicts_with = "patch",
+        allow_hyphen_values = true
+    )]
     pub replace: Option<String>,
     /// What to substitute for it.
-    #[arg(long, value_name = "NEW", requires = "replace")]
+    #[arg(
+        long,
+        value_name = "NEW",
+        requires = "replace",
+        allow_hyphen_values = true
+    )]
     pub with: Option<String>,
     /// A file with a diff, for a mutation that is not one substitution. Its path starts where that
     /// of `--file` does.
     #[arg(long, value_name = "PATCH", conflicts_with = "with")]
     pub patch: Option<PathBuf>,
-    /// Probe that the mutant builds, split on whitespace and run with no shell; without it a
-    /// compile failure reads as caught. Unless `--no-baseline`, it also runs over the unmutated
-    /// tree before the baseline, and a probe that fails or cannot start there refuses the run.
+    /// Check first that the mutant builds; without this a compile failure reads as caught. Split on
+    /// whitespace and run with no shell. It has to pass over the original too, unless
+    /// `--no-baseline`.
     #[arg(long, value_name = "COMMAND")]
     pub build: Option<String>,
-    /// Skip the check that the command passes over the unmutated tree, and the build probe's run
-    /// before it.
+    /// Do not check that the command, and the build probe before it, pass over the original.
     #[arg(long)]
     pub no_baseline: bool,
     /// The command that should notice the mutation, run from where the path of `--file` starts.
@@ -117,6 +130,10 @@ pub struct RestoreArgs {
 /// binary passes the project's root, found by the checker's manifest name. The recovery record
 /// lives in the git directory of the repository that holds `root`, per [`record_dir`], so `root`
 /// must lie inside a git working tree.
+///
+/// While a mutation runs, SIGINT and SIGTERM are caught, so that the file is put back first. The
+/// function then does not return: it ends the process as the signal would have. A caller that goes
+/// on after a run which nothing interrupted has to end by its own means on a later signal.
 pub fn run(root: &Path, command: &MutateCommand) -> ExitCode {
     match command {
         MutateCommand::Run(args) => run::run_hand_mutation(root, args),
@@ -142,8 +159,7 @@ mod tests {
         Cli::command().debug_assert();
     }
 
-    // The claim: every shape the declaration means to refuse is refused at parse time, so the
-    // match in `run_hand_mutation` has no reachable third arm.
+    // The code after the parse relies on these refusals.
     #[test]
     fn every_shape_the_declaration_rejects_is_refused_at_parse_time() {
         let refused: &[&[&str]] = &[
@@ -230,6 +246,25 @@ mod tests {
         assert!(args.replace.is_none() && args.with.is_none());
         assert!(!args.no_baseline, "the baseline runs by default");
         assert!(args.build.is_none());
+
+        // A mutation of a command line often starts with a dash.
+        let cli = Cli::parse_from([
+            "t",
+            "run",
+            "--file",
+            "f",
+            "--replace",
+            "--old x",
+            "--with",
+            "-n",
+            "--",
+            "true",
+        ]);
+        let MutateCommand::Run(args) = cli.command else {
+            panic!("`run` parses as the run mode");
+        };
+        assert_eq!(args.replace.as_deref(), Some("--old x"));
+        assert_eq!(args.with.as_deref(), Some("-n"));
 
         let cli = Cli::parse_from(["t", "restore", "--discard"]);
         let MutateCommand::Restore(args) = cli.command else {

@@ -124,30 +124,6 @@ fn a_failing_command_reads_as_caught() {
 }
 
 #[test]
-fn a_non_unique_pattern_refuses_and_touches_nothing() {
-    let s = Sandbox::new("nonunique");
-    s.write(FILE, "x\nx\n");
-    let (ok, out) = s.run(&[
-        "run",
-        "--file",
-        FILE,
-        "--replace",
-        "x",
-        "--with",
-        "y",
-        "--",
-        "true",
-    ]);
-    assert!(!ok, "{out}");
-    assert!(out.contains("occurs 2 times"), "{out}");
-    assert_eq!(s.read(FILE), "x\nx\n");
-    assert!(
-        !s.record().exists(),
-        "a refusal must not leave a record blocking later runs"
-    );
-}
-
-#[test]
 fn an_absolute_target_is_refused() {
     let s = Sandbox::new("abs");
     let outside = s.write("outside.txt", "outside\n");
@@ -188,35 +164,8 @@ fn a_symlinked_target_is_refused() {
     assert_eq!(s.read("real.txt"), "real\n");
 }
 
-#[test]
-fn a_red_baseline_refuses_before_anything_is_written() {
-    let s = Sandbox::new("baseline");
-    s.write(FILE, BODY);
-    let (ok, out) = s.run(&[
-        "run",
-        "--file",
-        FILE,
-        "--replace",
-        "SITE",
-        "--with",
-        "MUT",
-        "--",
-        "false",
-    ]);
-    assert!(!ok, "{out}");
-    assert!(
-        out.contains("already fails over the unmutated tree"),
-        "{out}"
-    );
-    assert_eq!(s.read(FILE), BODY);
-    assert!(!s.record().exists());
-}
-
-/// The claim, per `design@mutate@baseline-runs-by-default`: with `--build`, the baseline runs the
-/// probe over the unmutated tree before the command, so a command that builds nothing takes its
-/// baseline on the unmutated build, not on a previous run's mutant left in place. The build here
-/// copies the file to `built`, and the command reads `built` alone. Mutation checked: the probe
-/// before the baseline removed makes the baseline read the stale mutant and refuse the run.
+/// A command that builds nothing must not take its baseline on the build of a previous mutant. The
+/// probe here copies the file to `built`, and the command reads `built` alone.
 #[test]
 fn the_baseline_runs_the_build_probe_over_the_unmutated_tree() {
     let s = Sandbox::new("baseline-build");
@@ -244,10 +193,6 @@ fn the_baseline_runs_the_build_probe_over_the_unmutated_tree() {
     assert_eq!(s.read(FILE), BODY);
 }
 
-/// The claim: a build probe that fails, or cannot be spawned, over the unmutated tree refuses the
-/// run before the target is written, exit 2, as a red baseline does. Mutations checked: the
-/// refusal's arm of a failing probe made a no-op, and that of a probe that cannot start made a
-/// no-op, each runs the mutation.
 #[test]
 fn a_build_probe_failing_over_the_unmutated_tree_refuses_the_run() {
     for probe in ["false", "no-such-program-of-this-test"] {
@@ -318,7 +263,7 @@ fn without_a_build_probe_the_caught_verdict_says_what_it_cannot_tell() {
         "--",
         "false",
     ]);
-    assert!(out.contains("no --build probe ran"), "{out}");
+    assert!(out.contains("No --build probe ran"), "{out}");
 }
 
 #[test]
@@ -340,6 +285,8 @@ fn a_command_that_edits_the_file_stops_the_restore_and_keeps_both_changes() {
         "printf 'appended\\n' >> src/f.rs",
     ]);
     assert!(!ok, "an incomplete unwind must not exit 0: {out}");
+    assert!(out.contains("no verdict, "), "{out}");
+    assert!(!out.contains("SURVIVED"), "{out}");
     assert!(out.contains("Nothing has been written"), "{out}");
     let after = s.read(FILE);
     assert!(after.contains("MUT"), "the mutation stays: {after}");
@@ -394,20 +341,9 @@ fn a_duplicated_region_does_not_discharge_the_record() {
 fn a_command_that_deletes_the_target_gets_the_pre_image_written_back() {
     let s = Sandbox::new("deleted");
     s.write(FILE, BODY);
-    let (_, out) = s.run(&[
-        "run",
-        "--file",
-        FILE,
-        "--replace",
-        "SITE",
-        "--with",
-        "MUT",
-        "--no-baseline",
-        "--",
-        "sh",
-        "-c",
-        "rm src/f.rs",
-    ]);
+    let (_, out, code) = s.run_coded(&args(&["--no-baseline", "--", "rm", "src/f.rs"]));
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("no verdict, "), "{out}");
     assert!(out.contains("was gone"), "{out}");
     assert_eq!(
         s.read(FILE),
@@ -549,9 +485,7 @@ fn an_incomplete_record_is_reported_rather_than_restored() {
 
 /// The claim: an argument the declaration does not admit exits 2 and touches nothing.
 ///
-/// 2 rather than merely nonzero, because `run`'s 1 means its run did not complete and the tree
-/// or the record is owed a look. While a usage error shared that code, that signal could not be
-/// read. Both halves are the table of the crate's documentation.
+/// While a usage error shared the code 1, nobody could read from it that the file needs a look.
 #[test]
 fn an_argument_the_declaration_does_not_admit_exits_two() {
     let s = Sandbox::new("usage");
@@ -601,7 +535,7 @@ fn an_argument_the_declaration_does_not_admit_exits_two() {
     assert_eq!(code, 2);
 }
 
-// ---- the child process, and the claims of the spec this crate's slice landed ----
+// ---- the child process ----
 
 /// The variable that tells this test executable it was started as a mode's child, and carries the
 /// arguments, separated by the unit separator.
@@ -705,7 +639,11 @@ fn a_run_killed_mid_mutation_is_restored_byte_for_byte() {
 fn a_pattern_that_does_not_occur_once_exits_two_and_claims_nothing() {
     let s = Sandbox::new("refused");
     s.write(FILE, "x\nx\n");
-    for (pattern, says) in [("x", "occurs 2 times"), ("absent", "does not occur")] {
+    for (pattern, says) in [
+        ("x", "occurs 2 times"),
+        ("x", "on lines 1, 2"),
+        ("absent", "does not occur"),
+    ] {
         let (_, out, code) = s.run_coded(&[
             "run",
             "--file",
@@ -744,6 +682,11 @@ fn a_red_baseline_exits_two_before_the_target_is_written() {
         "cat src/f.rs >> seen; false",
     ]);
     assert_eq!(code, 2, "{out}");
+    assert!(
+        out.contains("already fails over the unmutated tree"),
+        "{out}"
+    );
+    assert!(!s.record().exists());
     assert_eq!(
         s.read("seen"),
         BODY,
@@ -987,10 +930,7 @@ fn blob(root: &Path, file: &str) -> String {
 // Windows sets it, or by the machine's attributes or the target's own, where it is a `.gitattributes`;
 // a keyword, a filter's content and an encoding by the machine's attributes; the trailing spaces of a
 // patch's line by `apply.whitespace`; and a context line that differs by its spaces, by
-// `apply.ignoreWhitespace`. Both ways: LF stays, and CRLF does. Mutations checked, each caught: `-text` of
-// `ATTRIBUTES` dropped, made `text=auto`, and made `text eol=lf`; `-ident`, `-filter` and
-// `-working-tree-encoding` dropped, each alone; the file of attributes written elsewhere;
-// `apply.whitespace=nowarn` made `fix`; the line of `apply.ignoreWhitespace` dropped.
+// `apply.ignoreWhitespace`. Both ways: LF stays, and CRLF does.
 #[test]
 fn a_patch_run_converts_nothing_that_the_machine_s_git_is_set_to_convert() {
     let crlf = BODY.replace('\n', "\r\n");
@@ -1350,8 +1290,6 @@ fn a_probe_that_cannot_run_gives_no_verdict_and_an_empty_one_never_starts() {
     assert!(!s.record().exists(), "{out}");
 }
 
-// ---- the claims of the review's repairs ----
-
 const RUN_MUT: [&str; 7] = ["run", "--file", FILE, "--replace", "SITE", "--with", "MUT"];
 
 fn args<'a>(rest: &[&'a str]) -> Vec<&'a str> {
@@ -1494,19 +1432,14 @@ fn the_restore_writes_through_no_symlink_the_command_left() {
     assert!(t.record().join("pre-image").is_file());
 }
 
-// The claim: a failing command under a passing probe reads `caught`, with no caveat; a command
-// that cannot be spawned reaches no verdict and exits 1 over a restored file.
 #[test]
 fn a_probe_makes_a_failure_a_catch_and_an_unspawnable_command_no_verdict() {
     let s = Sandbox::new("verdicts");
     s.write(FILE, BODY);
     let (_, out, code) = s.run_coded(&args(&["--no-baseline", "--build", "true", "--", "false"]));
     assert_eq!(code, 0, "{out}");
-    assert!(
-        out.contains("src/f.rs: caught\n") || out.ends_with("src/f.rs: caught"),
-        "{out}"
-    );
-    assert!(!out.contains("no --build probe"), "{out}");
+    assert!(out.contains("src/f.rs: caught, "), "{out}");
+    assert!(!out.contains("--build"), "{out}");
 
     let (_, out, code) = s.run_coded(&args(&["--no-baseline", "--", "no-such-program-to-run"]));
     assert_eq!(code, 1, "{out}");
@@ -1528,10 +1461,18 @@ fn a_refusal_before_the_write_leaves_no_record() {
     assert!(!s.record().exists(), "unspawnable baseline: {out}");
 
     // Windows has no Unix mode bits, so the two modes are for the systems that have them, per
-    // `design@knowledge-architect@platform-skips`.
+    // `design@knowledge-architect@platform-skips`. Root reads and writes a file whatever its mode,
+    // as in a container, so nothing is refused there.
     #[cfg(unix)]
     for mode in [0o000, 0o444] {
         use std::os::unix::fs::PermissionsExt;
+        let probe = s.write("probe", "");
+        fs::set_permissions(&probe, fs::Permissions::from_mode(mode)).expect("chmod");
+        let opened = fs::OpenOptions::new().read(true).write(true).open(&probe);
+        fs::set_permissions(&probe, fs::Permissions::from_mode(0o644)).expect("chmod");
+        if opened.is_ok() {
+            continue;
+        }
         fs::set_permissions(s.root().join(FILE), fs::Permissions::from_mode(mode)).expect("chmod");
         let (_, out, code) = s.run_coded(&args(&["--no-baseline", "--", "true"]));
         fs::set_permissions(s.root().join(FILE), fs::Permissions::from_mode(0o644)).expect("chmod");
@@ -1612,4 +1553,203 @@ fn a_patch_run_records_its_patch_for_the_reverse() {
         ],
         "{out}"
     );
+}
+
+// Something can put the original back while the command runs, as an editor that saves an old buffer
+// or a `git checkout`. The command may then have read either text.
+#[test]
+fn a_file_put_back_during_the_run_gives_no_verdict() {
+    let s = Sandbox::new("put-back");
+    s.write(FILE, BODY);
+    s.write("original", BODY);
+    for script in ["cp original src/f.rs", "cp original src/f.rs; false"] {
+        let (_, out, code) = s.run_coded(&args(&["--no-baseline", "--", "sh", "-c", script]));
+        assert_eq!(code, 1, "{out}");
+        assert!(out.contains("src/f.rs: no verdict, "), "{out}");
+        assert!(
+            !out.contains("SURVIVED") && !out.contains("caught"),
+            "{out}"
+        );
+        assert_eq!(s.read(FILE), BODY);
+        assert!(!s.record().exists(), "{out}");
+    }
+}
+
+// Cargo decides from the time of the file whether to build again. With the old time back, it would
+// go on running the mutant.
+#[test]
+fn a_restored_file_is_newer_than_before_the_run() {
+    let s = Sandbox::new("time");
+    let path = s.write(FILE, BODY);
+    let old = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+    let file = fs::File::options().write(true).open(&path).expect("open");
+    file.set_modified(old).expect("setting the time");
+    drop(file);
+    let (ok, out) = s.run(&args(&["--no-baseline", "--", "true"]));
+    assert!(ok, "{out}");
+    let now = fs::metadata(&path)
+        .and_then(|m| m.modified())
+        .expect("the time");
+    assert!(now > old + std::time::Duration::from_secs(1800), "{now:?}");
+}
+
+// As under `| head`. A panic on the write would leave the mutant in the file.
+#[test]
+fn a_reader_that_goes_away_does_not_stop_the_restore() {
+    let s = Sandbox::new("closed");
+    s.write(FILE, BODY);
+    let script = "touch started; while [ ! -e gone ]; do sleep 0.01; done; \
+                  echo b; echo c >&2; grep -q MUT src/f.rs && touch ran";
+    let mut run = child(
+        s.root(),
+        &args(&["--no-baseline", "--", "sh", "-c", script]),
+    )
+    .stdout(std::process::Stdio::piped())
+    .stderr(std::process::Stdio::piped())
+    .spawn()
+    .expect("starting the run");
+    // The test harness of the child prints before the run starts, and would panic.
+    while !s.root().join("started").exists() {
+        assert!(run.try_wait().expect("asking").is_none(), "the run ended");
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    drop((run.stdout.take(), run.stderr.take()));
+    s.write("gone", "");
+    let status = run.wait().expect("the run ends");
+    assert_eq!(status.code(), Some(0));
+    assert!(s.root().join("ran").exists());
+    assert_eq!(s.read(FILE), BODY);
+}
+
+// A process left in the background keeps the output open, and the run does not wait for it.
+#[test]
+fn a_process_left_in_the_background_does_not_hold_the_run() {
+    let s = Sandbox::new("background");
+    s.write(FILE, BODY);
+    let start = std::time::Instant::now();
+    let script = "sleep 20 & echo $! > pid; echo done";
+    let (ok, out) = s.run(&args(&["--no-baseline", "--", "sh", "-c", script]));
+    assert!(ok, "{out}");
+    assert!(out.contains("Last line: done"), "{out}");
+    assert!(start.elapsed().as_secs() < 15, "{out}");
+    let _ = Command::new("kill").arg(s.read("pid").trim()).status();
+}
+
+// A hook or `git rebase -x` names its own repository in the environment.
+#[test]
+fn the_record_stays_with_the_file_whatever_git_dir_says() {
+    let s = Sandbox::new("git-dir");
+    let other = Sandbox::new("git-dir-other");
+    s.write(FILE, BODY);
+    let holds = [
+        "--no-baseline",
+        "--",
+        "test",
+        "-d",
+        ".git/knowledge-architect-mutate",
+    ];
+    let out = child(s.root(), &args(&holds))
+        .env("GIT_DIR", other.root().join(".git"))
+        .output()
+        .expect("running the child");
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("SURVIVED"), "{text}");
+}
+
+/// The commands that tell signals and programs apart, which Windows does not have.
+#[cfg(unix)]
+mod unix {
+    use super::*;
+    use std::os::unix::process::{CommandExt, ExitStatusExt};
+
+    #[test]
+    fn a_command_ended_by_a_signal_gives_no_verdict() {
+        let s = Sandbox::new("signal");
+        s.write(FILE, BODY);
+        let killed = ["--no-baseline", "--", "sh", "-c", "kill -9 $$"];
+        let (_, out, code) = s.run_coded(&args(&killed));
+        assert_eq!(code, 1, "{out}");
+        assert!(
+            out.contains("no verdict, the command was ended by signal 9"),
+            "{out}"
+        );
+        assert!(!out.contains("caught"), "{out}");
+        assert_eq!(s.read(FILE), BODY);
+    }
+
+    /// Stops a run while `waits_on` is in the file, and checks that it cleaned up after itself.
+    /// Ctrl-C reaches every process of the terminal's group. A harness that stops a command may
+    /// signal this process alone.
+    fn interrupted(signal: i32, group: bool, waits_on: &str) {
+        let case = format!("{signal} {group} {waits_on}");
+        let s = Sandbox::new("interrupted");
+        s.write(FILE, BODY);
+        let script = format!("grep -q {waits_on} src/f.rs || exit 0; touch waiting; exec sleep 20");
+        let mut run = child(s.root(), &args(&["--", "sh", "-c", &script]))
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .process_group(0)
+            .spawn()
+            .expect("starting the run");
+        let start = std::time::Instant::now();
+        while !s.root().join("waiting").exists() {
+            assert!(
+                start.elapsed().as_secs() < 30,
+                "{case}: the command never ran"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        let whom = format!("{}{}", if group { "-" } else { "" }, run.id());
+        let sent = Command::new("kill")
+            .args(["-s", &signal.to_string(), "--", &whom])
+            .status()
+            .expect("kill runs");
+        assert!(sent.success(), "{case}");
+        let status = run.wait().expect("the run ends");
+        // A shell goes on with its loop after a program that exits by itself.
+        assert_eq!(status.signal(), Some(signal), "{case}");
+        assert!(
+            start.elapsed().as_secs() < 15,
+            "{case}: it waited for the command"
+        );
+        assert_eq!(s.read(FILE), BODY, "{case}");
+        assert!(!s.record().exists(), "{case}");
+    }
+
+    #[test]
+    fn an_interrupted_run_puts_the_file_back_and_ends_by_the_signal() {
+        for waits_on in ["SITE", "MUT"] {
+            interrupted(2, true, waits_on);
+            interrupted(15, false, waits_on);
+        }
+    }
+
+    // A script stands for cargo, since a real one would build inside the test.
+    #[test]
+    fn cargo_test_that_selects_no_test_is_refused_or_gives_no_verdict() {
+        let s = Sandbox::new("no-test");
+        s.write(FILE, BODY);
+        s.write(
+            "stand-in",
+            "#!/bin/sh\nn=0; [ \"$2\" = right ] && grep -q SITE src/f.rs && n=1\n\
+             echo \"test result: ok. $n passed; 0 failed; 0 ignored\"\n",
+        );
+        // Copied by another process, since a program this one has open for writing cannot be run.
+        let made = Command::new("sh")
+            .args(["-c", "cp stand-in cargo && chmod +x cargo"])
+            .current_dir(s.root())
+            .status()
+            .expect("running sh");
+        assert!(made.success());
+
+        let (_, out, code) = s.run_coded(&args(&["--", "./cargo", "test", "wrong"]));
+        assert_eq!(code, 2, "{out}");
+        assert!(out.contains("runs no test"), "{out}");
+        assert!(!out.contains("mutation applied"), "{out}");
+        // The mutation itself can take the test away.
+        let (_, out, code) = s.run_coded(&args(&["--", "./cargo", "test", "right"]));
+        assert_eq!(code, 1, "{out}");
+        assert!(out.contains("no verdict, the command ran no test"), "{out}");
+        assert_eq!(s.read(FILE), BODY);
+    }
 }

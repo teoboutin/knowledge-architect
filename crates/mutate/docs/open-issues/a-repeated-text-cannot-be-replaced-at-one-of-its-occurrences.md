@@ -1,45 +1,18 @@
 ---
 kind: opportunity
 ---
-# `cargo x mutate run --replace` takes only a text that occurs once in the file
+# `--replace` cannot take the second of two equal texts
 
-`--replace` refuses a text that occurs more than once. A site whose text repeats in the file is
-reached only by `--patch`, a patch the session writes by hand each time, though the patch follows
-from the file and the occurrence's number with no judgement. An option naming the occurrence would
-take the site.
+`--replace` refuses a text that occurs more than once. Replacing all of them would be another mutation, and
+taking the first would be a guess. The author often knows which one they mean and has no way to say it.
 
-## Context
+## How often
 
-- The argument's doc comment in `path@mutate@src/lib.rs`: "The text to substitute. Refused unless
-  it occurs exactly once."
-- `plan_replace` in `path@mutate@src/harness.rs` refuses a count above one with
-  `PlanError::NotUnique`, whose comment gives the reason: "Replacing all of them is a different
-  mutation from the one the author described, and replacing the first is a coin toss." A named
-  occurrence is neither: the author names the one site.
-- `path@mutate@README.md`, "The two input forms", gives `--patch` the mutations that are not one
-  substitution.
+It is the refusal met most, 36 calls in this project from 24 November to 24 December 2026. In most of them more of the surrounding text made it
+unique. It did not on 12 November 2026, when two declarations differed only three lines away. The session wrote two patches by hand. Since
+then the refusal prints the lines on which the text starts.
 
-The instance: the slice on value checks while parsing in this repository, 2026-11-12, C1 of its
-workflow file. Two declarations in one file carried the same text, `value_parser = since`, and each
-had to be mutated apart. For each, the session wrote a patch by hand with `awk` and `diff -u` and
-passed it with `--patch`, two extra steps per mutation. Ruled out by the file: a longer `--replace`
-text spanning lines until it is unique, which failed where the two neighbourhoods differed only in a
-field name three lines away.
+## Lead
 
-The proposal: `--occurrence <n>` beside `--replace`, which picks the n-th occurrence and refuses an
-n past the last. It keeps `design@mutate@one-command-owns-the-interval`, each apply and restore
-inside the command, and `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`,
-since the restore compares bytes; no head changes.
-
-## Why it matters
-
-The author already knows which occurrence to change. Preparing the
-patch by hand adds work and an opportunity to mutate the wrong site.
-The single reported instance gives little indication of frequency.
-
-## Possible resolution
-
-The option built under this project's development guidance, with a test in `path@mutate@tests/modes.rs` of a
-file holding the text twice, mutated at its second occurrence, and of an n past the last refused;
-the comment at `PlanError::NotUnique`, the argument's doc comment and the README's "The two input
-forms" reworded with it.
+An option such as `--line <n>` or `--occurrence <n>` beside `--replace`. A line number can be read
+from the refusal. A stored mutation could not rely on either for long.

@@ -26,8 +26,8 @@ enum Command {
         #[command(subcommand)]
         command: cli::Command,
     },
-    /// The hand mutation: apply one mutation you write and run a command against it, or restore
-    /// a run that was killed.
+    /// Apply one mutation you write and run a command against it, or put the file back after a run
+    /// that was killed.
     Mutate {
         #[command(subcommand)]
         command: knowledge_architect_mutate::MutateCommand,

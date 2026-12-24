@@ -145,7 +145,8 @@ pub enum Command {
     Worktree(WorktreeArgs),
     /// Break some code on purpose and see whether a test command notices.
     ///
-    /// Paths and commands start at the top of the Git worktree. No project manifest is needed.
+    /// Paths and commands start at the project's root, or at the top of the Git worktree where
+    /// there is no project. No manifest is needed.
     Mutate {
         #[command(subcommand)]
         /// Apply one mutation or recover from an interrupted run.
@@ -515,7 +516,7 @@ pub fn run(
         }
         Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()),
         Command::Mutate { command } => Ok(knowledge_architect_mutate::run(
-            &project::work_tree_top("mutate")?,
+            &project::mutation_root()?,
             &command,
         )),
         Command::History(args) => {

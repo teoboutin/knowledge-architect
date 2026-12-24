@@ -249,7 +249,7 @@ too. An entry left by either, or by a failed test of any package, reopens the de
 
 A full temporary directory fails the builds and the tests of every session on the machine, and a
 mutation run reads such a failure as `caught`, per
-`issue@mutate@an-environment-failure-reads-as-caught`. Leaving the cleaning to the machine loses to
+`design@mutate@report-not-gate`. Leaving the cleaning to the machine loses to
 the failure met: directories of the suite's accumulated until the inode table of a temporary
 directory was full, and builds failed there for lack of space. Every scratch directory in the target
 directory, `CARGO_TARGET_TMPDIR`, fails for a test whose project must lie outside every worktree,
@@ -269,8 +269,8 @@ The nearest rival is `tempfile` as a normal dependency of `mutate`, for the one 
 those builds that could make a directory in the temporary directory: the scratch in which a `--patch`
 run plans its mutant. The scratch is inside the recovery record that the run claims before it makes
 one, `path@mutate@src/run.rs`, in the git directory, per
-`design@mutate@record-lives-in-the-git-directory`, so a run killed there, or one that panics, leaves it in a claim that
-`restore --discard` drops, per `design@mutate@discard-is-the-callers-word`. `tempfile` would remove its
+`design@mutate@restore-by-comparison`, so a run killed there, or one that panics, leaves it in a claim that
+`restore --discard` drops. `tempfile` would remove its
 directory on a panic and leave it in the temporary directory after a kill.
 
 That argument covers that one site. Other code that needs a directory is not decided here, nor is a
@@ -278,7 +278,7 @@ package outside those builds: a site with no directory of its own to write in is
 
 - `relies-on` `design@knowledge-architect@testing-crate`
 - `relies-on` `design@knowledge-architect@one-program-for-the-tools`
-- `relies-on` `design@mutate@record-lives-in-the-git-directory`
+- `relies-on` `design@mutate@restore-by-comparison`
 
 ## Nothing of this repository sweeps what a killed test run leaves `subject:nothing-sweeps-a-killed-run`
 

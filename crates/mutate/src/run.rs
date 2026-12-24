@@ -1,16 +1,17 @@
-//! The two modes: the hand mutation, `run`, and the recovery, `restore`.
-//!
-//! The exit codes are the table of the crate's documentation: 2 where the run never started, 1 where
-//! it acted and something is owed on the tree, 0 for any completed run whatever its verdict.
+//! The two modes: `run`, which applies a mutation, and `restore`, which recovers from a run that
+//! was killed. The exit codes are the table of the crate's documentation.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
+use crate::command::{self, End, Finished};
 use crate::harness::{
-    plan_replace, record_dir, restore_verdict, single_hunk_diff, target_is_mutable, Record,
-    RestoreVerdict,
+    git_answer, lines_of, plan_replace, record_dir, restore_verdict, single_hunk_diff,
+    target_is_mutable, PlanError, Record, RestoreVerdict, REPOSITORY_VARIABLES,
 };
+use crate::interrupt::Interrupt;
+use crate::output::runs_rust_tests;
 use crate::print::{complain, say};
 use crate::RunArgs;
 
@@ -30,57 +31,42 @@ fn locate_record(root: &Path) -> Option<Record> {
     }
 }
 
-/// How the caller described the mutation. Both forms end at the same place — the mutant's bytes,
-/// known before anything is written to the target.
-enum Form {
-    Replace { old: String, new: String },
-    Patch { path: PathBuf },
+/// A mutation ready to be written, with everything needed to undo it already on disk.
+struct Planned {
+    pre_image: String,
+    mutant: String,
 }
 
 pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
-    let file = args.file.clone();
-    let build = args.build.clone();
-    let baseline = !args.no_baseline;
-    let command = args.command.clone();
-    // clap's `form` group makes exactly one of `--replace` and `--patch` present, and
-    // `requires` binds `--with` to `--replace`, so no other combination reaches here from a
-    // command line. `cli_declaration_is_consistent` is what checks that the declaration says so.
-    let form = match (&args.replace, &args.with, &args.patch) {
-        (Some(old), Some(new), None) => Form::Replace {
-            old: old.clone(),
-            new: new.clone(),
-        },
-        (None, None, Some(patch)) => Form::Patch {
-            path: root.join(patch),
-        },
-        _ => unreachable!("the `form` argument group admits no other combination"),
-    };
-
+    let file = args.file.as_str();
     // An empty probe names no command; refused before anything is claimed, as a bad argument.
-    if build.as_deref().is_some_and(|b| build_parts(b).is_empty()) {
+    let probe = args.build.as_deref().map(probe_words);
+    if probe.as_ref().is_some_and(Vec::is_empty) {
         complain!("--build was given an empty command");
         return ExitCode::from(2);
     }
-
-    let target = match target_is_mutable(root, &file) {
-        Ok(t) => t,
+    let target = match target_is_mutable(root, file) {
+        Ok(target) => target,
         Err(e) => {
-            complain!("{e}");
+            complain!("{e}{}", where_else(root, file).unwrap_or_default());
             return ExitCode::from(2);
         }
     };
+    if let Some(note) = where_else(root, file) {
+        say!("note: --file starts at {}{note}", root.display());
+    }
 
     let Some(record) = locate_record(root) else {
         return ExitCode::from(2);
     };
+    let interrupt = Interrupt::watch();
     // Claiming the directory is atomic, so of two runs racing here exactly one proceeds. Checking
     // for a record and then writing one is not the same thing: both runs pass the check, both
-    // write, and the files left behind mix the two runs — a restore then compares against one
-    // run's mutant and writes the other run's pre-image into it.
+    // write, and the files left behind mix the two runs.
     if let Err(e) = record.claim() {
         complain!(
             "cannot claim the mutation record at {}: {e}\n\
-             A run already holds it, or a previous one did not unwind. \
+             A run already holds it, or a previous one was killed. \
              `mutate restore` puts that run's file back; \
              `mutate restore --discard` drops the record without writing anything.",
             record.dir.display()
@@ -88,135 +74,17 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
         return ExitCode::from(2);
     }
 
-    // A project binary may work below the Git root. Both entry points
-    // share one record, but a relative target can name different files.
-    if let Err(e) = root
-        .canonicalize()
-        .and_then(|path| fs::write(record.dir.join("root"), path.as_os_str().as_encoded_bytes()))
-    {
-        complain!("cannot identify the mutation root: {e}");
-        let _ = record.clear();
-        return ExitCode::from(2);
-    }
-    let pre_image = match fs::read_to_string(&target) {
-        Ok(s) => s,
-        Err(e) => {
-            complain!("cannot read {file}: {e}");
+    let planned = prepare(root, args, probe.as_deref(), &target, &record, &interrupt);
+    let Planned { pre_image, mutant } = match planned {
+        Ok(planned) => planned,
+        Err(reason) => {
+            complain!("{reason}");
             let _ = record.clear();
+            interrupt.end_if_received();
             return ExitCode::from(2);
         }
     };
 
-    let (mutant, patch_text) = match &form {
-        Form::Replace { old, new } => match plan_replace(&pre_image, old, new) {
-            Ok(m) => {
-                let p = single_hunk_diff(&pre_image, &m, &file);
-                (m, p)
-            }
-            Err(e) => {
-                complain!("{file}: {e}");
-                let _ = record.clear();
-                return ExitCode::from(2);
-            }
-        },
-        Form::Patch { path } => {
-            let text = match fs::read_to_string(path) {
-                Ok(s) => s,
-                Err(e) => {
-                    complain!("cannot read the patch {}: {e}", path.display());
-                    let _ = record.clear();
-                    return ExitCode::from(2);
-                }
-            };
-            // Learn the mutant by applying the patch to a scratch copy, so the record is
-            // complete before the real file is touched. `git apply` refusing here is the
-            // patch form's assertion that the mutation is the one described: a patch whose context moved
-            // never reaches the tree.
-            if let Some(other) = patch_paths(&text).into_iter().find(|p| p != &file) {
-                complain!(
-                    "the patch names {other}, which is not {file}; a mutation changes the one \
-                     file --file names"
-                );
-                let _ = record.clear();
-                return ExitCode::from(2);
-            }
-            match apply_to_scratch(&record, &pre_image, &file, &text) {
-                Ok(m) if m == pre_image => {
-                    complain!("the patch does not change {file}; the run would measure the unmutated tree");
-                    let _ = record.clear();
-                    return ExitCode::from(2);
-                }
-                Ok(m) => (m, Some(text)),
-                Err(e) => {
-                    complain!("the patch does not apply to {file}:\n{e}");
-                    let _ = record.clear();
-                    return ExitCode::from(2);
-                }
-            }
-        }
-    };
-
-    // Every verdict below is an exit code of the caller's command, so over a base that already
-    // fails, each mutation reads as caught, whatever command the caller chose.
-    if baseline {
-        // **The probe builds the unmutated tree before its baseline.** A command that builds
-        // nothing, such as a script calling a built binary, would otherwise run on whatever
-        // build the target directory holds, a previous run's mutant included, and the baseline
-        // would answer for code that is not the tree's.
-        if let Some(b) = build.as_deref() {
-            say!("baseline: build probe: {b}");
-            match run_command(root, &build_parts(b)) {
-                Some(true) => {}
-                Some(false) => {
-                    complain!(
-                        "the build probe already fails over the unmutated tree, so no mutant could \
-                         be told from it. Fix the build first."
-                    );
-                    let _ = record.clear();
-                    return ExitCode::from(2);
-                }
-                None => {
-                    let _ = record.clear();
-                    return ExitCode::from(2);
-                }
-            }
-        }
-        say!("baseline: running the command over the unmutated tree");
-        match run_command(root, &command) {
-            Some(true) => {}
-            Some(false) => {
-                complain!(
-                    "the command already fails over the unmutated tree, so every mutation would \
-                     read as caught. Fix that first, or pass --no-baseline when the failure is \
-                     expected and understood."
-                );
-                let _ = record.clear();
-                return ExitCode::from(2);
-            }
-            None => {
-                let _ = record.clear();
-                return ExitCode::from(2);
-            }
-        }
-    }
-
-    // The baseline can run for minutes, and an editor or a formatter may save the file meanwhile.
-    // The mutant was planned from the content read before it, so writing it now would replace
-    // that save; the run refuses instead, having written nothing.
-    if baseline && fs::read_to_string(&target).ok().as_deref() != Some(pre_image.as_str()) {
-        complain!(
-            "{file} changed while the baseline ran; nothing was written. Run again over the file as \
-             it is now."
-        );
-        let _ = record.clear();
-        return ExitCode::from(2);
-    }
-
-    if let Err(e) = record.write(&file, &pre_image, &mutant, patch_text.as_deref()) {
-        complain!("cannot write the recovery record: {e}");
-        let _ = record.clear();
-        return ExitCode::from(2);
-    }
     if let Err(e) = fs::write(&target, &mutant) {
         complain!("cannot write the mutant: {e}");
         // A write that fails before opening the file, as on a read-only target, leaves it as it
@@ -234,105 +102,305 @@ pub(crate) fn run_hand_mutation(root: &Path, args: &RunArgs) -> ExitCode {
         );
         return ExitCode::FAILURE;
     }
+    say!(
+        "mutation applied to {file}, first changed line {}",
+        first_changed_line(&pre_image, &mutant)
+    );
 
-    // The mutation is shown present by reading back what the run will actually compile, not by
-    // trusting that the write did what it said. This is the assertion whose absence let three of
-    // five checks in one unit report on unmutated code.
-    match fs::read_to_string(&target) {
-        Ok(on_disk) if on_disk == mutant && on_disk != pre_image => {
-            let lines = pre_image
-                .lines()
-                .zip(mutant.lines())
-                .position(|(a, b)| a != b)
-                .map(|n| n + 1);
-            match lines {
-                Some(n) => say!("mutation applied to {file}, first changed line {n}"),
-                None => say!("mutation applied to {file}"),
-            }
-        }
-        Ok(_) => {
-            complain!("{file} does not hold the mutant after writing it; refusing to run");
-            unwind(root, &record, &target, &file);
-            return ExitCode::FAILURE;
-        }
-        Err(e) => {
-            complain!("cannot read {file} back: {e}");
-            unwind(root, &record, &target, &file);
-            return ExitCode::FAILURE;
-        }
-    }
-
-    // A mutant that does not build makes the command fail for a reason that is not a test
-    // noticing anything, and reported as `caught` it overstates coverage. A probe such as
-    // `cargo test --no-run` separates the two; the caller names it, because the command is
-    // theirs, and the tool cannot know which build the command implies.
-    // A probe that could not be spawned reached no verdict on the build, so the run reaches
-    // none either: it is no catch and no proof the mutant is unbuildable.
-    let build_probe: Option<Option<bool>> = build.as_deref().map(|b| {
-        say!("build probe: {b}");
-        run_command(root, &build_parts(b))
-    });
-
-    let verdict: Option<String> = if build_probe == Some(None) {
-        None
-    } else if build_probe == Some(Some(false)) {
-        Some("unmutatable here (the mutant does not build); owed a different mutation".to_string())
-    } else {
-        say!("running: {}", command.join(" "));
-        match run_command(root, &command) {
-            Some(true) => Some("SURVIVED — no test distinguished the mutation".to_string()),
-            Some(false) if build_probe.is_some() => Some("caught".to_string()),
-            // With no probe, a command that failed because the mutant did not compile is
-            // indistinguishable from one that failed because a test noticed. The verdict says so
-            // rather than claiming the stronger of the two.
-            Some(false) => Some(
-                "caught — no --build probe ran, so a mutant that failed to compile would read \
-                 the same"
-                    .to_string(),
-            ),
-            None => None,
-        }
+    let verdict = observe(root, args, probe.as_deref(), &interrupt);
+    let left = unwind(root, &record, &target, file);
+    let verdict = match left {
+        Left::Mutant => verdict,
+        // Nobody knows which text the command read.
+        Left::Other => Verdict::None(format!(
+            "{file} did not hold the mutant any more when the command ended"
+        )),
+        Left::Unrestored => Verdict::None(format!(
+            "{file} could not be put back, for the reason above. It needs a look"
+        )),
     };
-
-    let unwound = unwind(root, &record, &target, &file);
-    if let Some(v) = &verdict {
-        say!("{file}: {v}");
+    say!("{file}: {verdict}");
+    interrupt.end_if_received();
+    match (verdict, left) {
+        (Verdict::None(_), _) | (_, Left::Unrestored) => ExitCode::FAILURE,
+        _ => ExitCode::SUCCESS,
     }
-    match (verdict, unwound) {
-        (Some(_), true) => ExitCode::SUCCESS,
-        _ => ExitCode::FAILURE,
+}
+
+/// Everything before the target is written: the mutant, the baseline and the record on disk. An
+/// error is the reason the run stops, and the caller drops the claim.
+fn prepare(
+    root: &Path,
+    args: &RunArgs,
+    probe: Option<&[String]>,
+    target: &Path,
+    record: &Record,
+    interrupt: &Interrupt,
+) -> Result<Planned, String> {
+    let file = args.file.as_str();
+    // A nested project shares the record of its repository, and the same relative path names
+    // another file from another root.
+    root.canonicalize()
+        .and_then(|path| fs::write(record.dir.join("root"), path.as_os_str().as_encoded_bytes()))
+        .map_err(|e| format!("cannot identify the mutation root: {e}"))?;
+    let pre_image = fs::read_to_string(target).map_err(|e| format!("cannot read {file}: {e}"))?;
+    let (mutant, patch) = plan(root, args, record, &pre_image)?;
+
+    if !args.no_baseline {
+        baseline(root, args, probe, interrupt)?;
+        // The baseline can run for minutes, and an editor or a formatter may save the file
+        // meanwhile. The mutant was planned from the content read before it, so writing it now
+        // would replace that save.
+        if fs::read_to_string(target).ok().as_deref() != Some(pre_image.as_str()) {
+            return Err(format!(
+                "{file} changed while the baseline ran; nothing was written. Run again over the \
+                 file as it is now."
+            ));
+        }
+    }
+    record
+        .write(file, &pre_image, &mutant, patch.as_deref())
+        .map_err(|e| format!("cannot write the recovery record: {e}"))?;
+    if interrupt.received() {
+        return Err(INTERRUPTED.to_string());
+    }
+    Ok(Planned { pre_image, mutant })
+}
+
+const INTERRUPTED: &str = "interrupted before the mutation was applied; no file was changed";
+
+/// The mutant, and the patch that a reverse by hand would use.
+fn plan(
+    root: &Path,
+    args: &RunArgs,
+    record: &Record,
+    pre_image: &str,
+) -> Result<(String, Option<String>), String> {
+    let file = args.file.as_str();
+    // The declaration of the arguments admits exactly one of the two forms.
+    let Some(path) = &args.patch else {
+        let old = args.replace.as_deref().unwrap_or_default();
+        let new = args.with.as_deref().unwrap_or_default();
+        let mutant = plan_replace(pre_image, old, new).map_err(|e| match e {
+            PlanError::NotUnique(_) => format!(
+                "{file}: {e}. It starts on lines {}. Take in more of the text around the one you \
+                 mean, or write a --patch.",
+                lines_of(pre_image, old)
+            ),
+            e => format!("{file}: {e}"),
+        })?;
+        let patch = single_hunk_diff(pre_image, &mutant, file);
+        return Ok((mutant, patch));
+    };
+    let path = root.join(path);
+    let patch = fs::read_to_string(&path)
+        .map_err(|e| format!("cannot read the patch {}: {e}", path.display()))?;
+    if let Some(other) = patch_paths(&patch).into_iter().find(|p| p != file) {
+        return Err(format!(
+            "the patch names {other}, which is not {file}; a mutation changes the one file --file \
+             names"
+        ));
+    }
+    // Applied to a scratch copy, so that a patch whose context moved never reaches the tree and
+    // the record is complete before the file is touched.
+    let mutant = apply_to_scratch(record, pre_image, file, &patch)
+        .map_err(|e| format!("the patch does not apply to {file}:\n{e}"))?;
+    if mutant == pre_image {
+        return Err(format!(
+            "the patch does not change {file}; the run would measure the unmutated tree"
+        ));
+    }
+    Ok((mutant, Some(patch)))
+}
+
+/// Runs the probe and the command over the original. Over a command that already fails, every
+/// mutation would read as caught.
+fn baseline(
+    root: &Path,
+    args: &RunArgs,
+    probe: Option<&[String]>,
+    interrupt: &Interrupt,
+) -> Result<(), String> {
+    // The probe goes first. A command that builds nothing, such as a script calling a built binary,
+    // would otherwise run on whatever the target directory holds, a previous mutant included.
+    if let Some(probe) = probe {
+        say!("baseline: build probe: {}", probe.join(" "));
+        let finished = command::run(root, probe, interrupt)?;
+        succeeded(&finished).map_err(|how| {
+            format!(
+                "the build probe already fails over the unmutated tree, so no mutant could be told \
+                 from it: {how}"
+            )
+        })?;
+    }
+    say!("baseline: running the command over the unmutated tree");
+    let finished = command::run(root, &args.command, interrupt)?;
+    if ran_no_test(&args.command, &finished) {
+        return Err(
+            "the command runs no test, so no mutation could be caught. Check the name of the test \
+             and the package."
+                .to_string(),
+        );
+    }
+    succeeded(&finished).map_err(|how| {
+        format!(
+            "the command already fails over the unmutated tree, so every mutation would read as \
+             caught: {how}\nFix that first, or pass --no-baseline when the failure is expected and \
+             understood."
+        )
+    })?;
+    Ok(())
+}
+
+/// Whether `cargo test` or nextest ran and selected no test at all.
+fn ran_no_test(command: &[String], finished: &Finished) -> bool {
+    let succeeded = match finished.end {
+        End::Success => true,
+        End::Failure(_) => false,
+        End::Signal(_) | End::Interrupted => return false,
+    };
+    runs_rust_tests(command) && finished.output.shows_no_test_ran(succeeded)
+}
+
+fn succeeded(finished: &Finished) -> Result<(), String> {
+    match &finished.end {
+        End::Success => Ok(()),
+        End::Failure(status) => Err(finished.output.of_failure(status)),
+        End::Signal(status) => Err(format!("it was ended by {status}")),
+        End::Interrupted => Err(INTERRUPTED.to_string()),
+    }
+}
+
+/// What a run found out, and the evidence shown beside it.
+#[derive(Debug, PartialEq, Eq)]
+enum Verdict {
+    Caught(String),
+    Survived(String),
+    Unmutatable(String),
+    /// The run cannot say, for the reason given.
+    None(String),
+}
+
+impl std::fmt::Display for Verdict {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Verdict::Caught(evidence) => write!(f, "caught, {evidence}"),
+            Verdict::Survived(evidence) => write!(f, "SURVIVED, {evidence}"),
+            Verdict::Unmutatable(evidence) => write!(
+                f,
+                "unmutatable here, the build probe failed over the mutant: {evidence}"
+            ),
+            Verdict::None(reason) => write!(f, "no verdict, {reason}"),
+        }
+    }
+}
+
+/// Runs the probe and the command over the mutant.
+fn observe(
+    root: &Path,
+    args: &RunArgs,
+    probe: Option<&[String]>,
+    interrupt: &Interrupt,
+) -> Verdict {
+    if let Some(probe) = probe {
+        say!("build probe: {}", probe.join(" "));
+        match command::run(root, probe, interrupt) {
+            Ok(finished) => match finished.end {
+                End::Success => {}
+                End::Failure(status) => {
+                    return Verdict::Unmutatable(finished.output.of_failure(&status))
+                }
+                End::Signal(status) => {
+                    return Verdict::None(format!("the build probe was ended by {status}"))
+                }
+                End::Interrupted => return Verdict::None("the run was interrupted".to_string()),
+            },
+            Err(e) => return Verdict::None(e),
+        }
+    }
+    say!("running: {}", args.command.join(" "));
+    match command::run(root, &args.command, interrupt) {
+        Ok(finished) => judge(&args.command, probe.is_some(), &finished),
+        Err(e) => Verdict::None(e),
+    }
+}
+
+/// Reads the result of the command over the mutant.
+fn judge(command: &[String], probed: bool, finished: &Finished) -> Verdict {
+    if ran_no_test(command, finished) {
+        return Verdict::None("the command ran no test".to_string());
+    }
+    let output = &finished.output;
+    match &finished.end {
+        End::Success => Verdict::Survived(output.of_success()),
+        End::Failure(status) => {
+            let evidence = output.of_failure(status);
+            Verdict::Caught(if probed || output.saw_a_failed_test() {
+                evidence
+            } else {
+                format!("{evidence}. No --build probe ran, so the mutant may not even compile")
+            })
+        }
+        End::Signal(status) => Verdict::None(format!("the command was ended by {status}")),
+        End::Interrupted => Verdict::None("the run was interrupted".to_string()),
     }
 }
 
 /// The probe's words: `--build` runs with no shell, split on whitespace.
-fn build_parts(build: &str) -> Vec<String> {
+fn probe_words(build: &str) -> Vec<String> {
     build.split_whitespace().map(String::from).collect()
 }
 
-/// Runs one command from the project's root. `None` when it could not be spawned at all, which
-/// is not a verdict about the mutation and must not be reported as one.
-fn run_command(root: &Path, command: &[String]) -> Option<bool> {
-    match Command::new(&command[0])
-        .args(&command[1..])
-        .current_dir(root)
-        .status()
-    {
-        Ok(s) => Some(s.success()),
-        Err(e) => {
-            complain!("cannot run {:?}: {e}", command[0]);
-            None
-        }
-    }
+/// The number of the first line that differs, line endings included. Lines added after the last
+/// one start at the line after it.
+fn first_changed_line(before: &str, after: &str) -> usize {
+    let same = before
+        .split_inclusive('\n')
+        .zip(after.split_inclusive('\n'))
+        .take_while(|(a, b)| a == b)
+        .count();
+    same + 1
 }
 
-/// Puts the target back, or refuses and says what to run. Returns whether the tree is clean of
-/// the mutation.
-fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> bool {
+/// Says that another file could be meant by `file`, seen from the working directory or from the top
+/// of the repository. The path is always taken from `root`.
+fn where_else(root: &Path, file: &str) -> Option<String> {
+    let root = root.canonicalize().ok()?;
+    let target = root.join(file).canonicalize().ok();
+    let here = std::env::current_dir().ok();
+    let top = git_answer(&root, &["rev-parse", "--show-toplevel"]).map(PathBuf::from);
+    [here, top]
+        .into_iter()
+        .flatten()
+        .filter_map(|dir| dir.join(file).canonicalize().ok())
+        .find(|other| other.is_file() && Some(other) != target.as_ref())
+        .map(|other| match other.strip_prefix(&root) {
+            Ok(inside) => format!(
+                ". For the file in the working directory, pass --file {}",
+                inside.display()
+            ),
+            Err(_) => format!(". {} is another file", other.display()),
+        })
+}
+
+/// What the target held when the command had ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Left {
+    /// The mutant. The original is back.
+    Mutant,
+    /// The original already, or nothing. The original is there now.
+    Other,
+    /// Something this tool does not overwrite. The record stands.
+    Unrestored,
+}
+
+/// Puts the target back, or refuses and says what to run.
+fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> Left {
     let recorded = match record.read() {
         Ok(r) => r,
         Err(e) => {
             complain!("cannot read the recovery record: {e}");
-            return false;
+            return Left::Unrestored;
         }
     };
     let current = match fs::read_to_string(target) {
@@ -349,14 +417,14 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> bool {
                      is at {}/pre-image.",
                     record.dir.display()
                 );
-                return false;
+                return Left::Unrestored;
             }
             // A rename can preserve an old timestamp and leave Cargo running the mutant.
             match fs::write(target, &recorded.pre_image) {
                 Ok(()) => {
                     let _ = record.clear();
                     say!("{file} was gone; its pre-image has been written back");
-                    return true;
+                    return Left::Other;
                 }
                 Err(e) => {
                     complain!(
@@ -364,7 +432,7 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> bool {
                          The pre-image is at {}/pre-image.",
                         record.dir.display()
                     );
-                    return false;
+                    return Left::Unrestored;
                 }
             }
         }
@@ -373,7 +441,7 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> bool {
                 "cannot read {file} to restore it: {e}\nThe pre-image is at {}/pre-image.",
                 record.dir.display()
             );
-            return false;
+            return Left::Unrestored;
         }
     };
     match restore_verdict(&current, &recorded.mutant, &recorded.pre_image) {
@@ -387,21 +455,21 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> bool {
                      {}/pre-image.",
                     record.dir.display()
                 );
-                return false;
+                return Left::Unrestored;
             }
             // A rename can preserve an old timestamp and leave Cargo running the mutant.
             if let Err(e) = fs::write(target, &recorded.pre_image) {
                 complain!("cannot restore {file}: {e}");
-                return false;
+                return Left::Unrestored;
             }
             let _ = record.clear();
             say!("{file} restored");
-            true
+            Left::Mutant
         }
         RestoreVerdict::AlreadyRestored => {
             let _ = record.clear();
             say!("{file} already held its pre-image; nothing to restore");
-            true
+            Left::Other
         }
         RestoreVerdict::FileChanged => {
             // Writing the pre-image here would take the concurrent edit with it. The record stays
@@ -434,7 +502,7 @@ fn unwind(root: &Path, record: &Record, target: &Path, file: &str) -> bool {
                      mutate restore --discard"
                 );
             }
-            false
+            Left::Unrestored
         }
     }
 }
@@ -493,8 +561,15 @@ pub(crate) fn restore_record(root: &Path, discard: bool) -> ExitCode {
                 .canonicalize()
                 .is_ok_and(|p| p.as_os_str().as_encoded_bytes() == saved) => {}
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => (), // earlier record format
-        _ => {
-            complain!("the mutation root cannot be matched to {}. Use the same entry point and project directory as the original run.",root.display());
+        saved => {
+            complain!(
+                "the record is of a run whose paths start at {}, and here they start at {}. Run \
+                 `mutate restore` from there.",
+                saved.map_or("another directory".into(), |s| {
+                    String::from_utf8_lossy(&s).into_owned()
+                }),
+                root.display()
+            );
             return ExitCode::from(2);
         }
     }
@@ -509,10 +584,9 @@ pub(crate) fn restore_record(root: &Path, discard: bool) -> ExitCode {
         }
     };
     let target = root.join(&recorded.target);
-    if unwind(root, &record, &target, &recorded.target) {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::FAILURE
+    match unwind(root, &record, &target, &recorded.target) {
+        Left::Mutant | Left::Other => ExitCode::SUCCESS,
+        Left::Unrestored => ExitCode::FAILURE,
     }
 }
 
@@ -585,17 +659,6 @@ fn apply_in(dir: &Path, pre_image: &str, rel_path: &str, patch: &str) -> Result<
     fs::read_to_string(&staged).map_err(|e| e.to_string())
 }
 
-/// The variables that point git at another repository's files, the list of
-/// `design@git@repository-variables-dropped`, whose wrapper this call is past, per
-/// `issue@git@tools-run-git-past-the-wrapper`.
-const REPOSITORY_VARIABLES: [&str; 5] = [
-    "GIT_DIR",
-    "GIT_WORK_TREE",
-    "GIT_COMMON_DIR",
-    "GIT_OBJECT_DIRECTORY",
-    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-];
-
 /// The attributes of the scratch's repository: every file is the bytes it holds, with no conversion. A file that is
 /// no text takes none under `core.autocrlf` either.
 const ATTRIBUTES: &str = "* -text -ident -filter -working-tree-encoding\n";
@@ -635,10 +698,55 @@ fn git_in(dir: &Path, args: &[&str]) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    // The claim: a target whose path is the patch file's own name, at the root or as a
-    // directory, applies like any other target. Mutation checked: the repository back at the
-    // scratch's own directory, `let tree = dir.to_path_buf();` with the patch applied as
-    // `m.patch`, refuses the first target, `m.patch`, where the test stops; caught.
+    #[test]
+    fn a_success_or_a_failure_without_a_test_is_told_apart_by_the_command() {
+        let words = |line: &str| line.split(' ').map(String::from).collect::<Vec<_>>();
+        let finished = |end: End, text: &str| {
+            let mut output = crate::output::Output::default();
+            output.take(crate::output::Stream::Out, text.as_bytes());
+            output.finish();
+            Finished { end, output }
+        };
+        let none = "test result: ok. 0 passed; 0 failed; 3 filtered out\n";
+        let cargo = words("cargo test wrong_name");
+
+        let verdict = judge(&cargo, true, &finished(End::Success, none));
+        assert!(matches!(verdict, Verdict::None(_)), "{verdict}");
+        // Another tool may have checked more than what it printed about Rust tests.
+        let verdict = judge(&words("just check"), true, &finished(End::Success, none));
+        assert!(verdict.to_string().starts_with("SURVIVED, "), "{verdict}");
+        assert!(verdict.to_string().contains("no test ran"), "{verdict}");
+        // The binary that held the test died before its summary.
+        let failure = || End::Failure("exit status: 101".to_string());
+        let verdict = judge(&cargo, true, &finished(failure(), none));
+        assert!(matches!(verdict, Verdict::Caught(_)), "{verdict}");
+
+        // Once a test failed, the mutant certainly compiled.
+        let failed = "test result: FAILED. 0 passed; 1 failed\n";
+        let caught = |text, probed| judge(&cargo, probed, &finished(failure(), text)).to_string();
+        assert!(!caught(failed, false).contains("--build"));
+        assert!(caught("", false).contains("No --build probe ran"));
+        assert!(!caught("", true).contains("--build"));
+    }
+
+    #[test]
+    fn the_first_changed_line_is_found_at_the_end_of_the_file_too() {
+        for (before, after, line) in [
+            ("a\nb\n", "a\nB\n", 2),
+            ("a\nb\n", "a\nb\nc\n", 3),
+            ("a\nb\n", "a\n", 2),
+            ("a\nb\n", "a\r\nb\n", 1),
+            ("a", "a\n", 1),
+        ] {
+            assert_eq!(
+                first_changed_line(before, after),
+                line,
+                "{before:?} {after:?}"
+            );
+        }
+    }
+
+    // A target can have the name of the patch file in the scratch.
     #[test]
     fn a_target_named_as_the_patch_applies() {
         let base =
@@ -652,8 +760,7 @@ mod tests {
         }
     }
 
-    // The claim: the scratch goes whether the patch applies or not. A failed plan clears the whole
-    // record after it, so only the function itself shows that the removal is its own.
+    // A failed plan clears the whole record after it, so only the function itself can show this.
     #[test]
     fn the_scratch_is_removed_whether_the_patch_applies_or_not() {
         let base =
