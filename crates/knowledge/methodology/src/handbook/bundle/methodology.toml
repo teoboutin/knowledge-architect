@@ -187,5 +187,5 @@ source = "contribute.md"
 
 [[reference]]
 id = "knowledge/recovery"
-description = "Use when a missing reason could change what you preserve or when tracing a choice through earlier records and corrections."
+description = "Use when a missing reason could change what you preserve or when tracing a choice through earlier records and corrections. Read it before migrating a record written under earlier instructions."
 source = "recovery.md"

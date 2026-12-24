@@ -1,4 +1,4 @@
-//! Show an entry and inbound references, optionally abbreviating an issue supplement,
+//! Show an entry with the text it shares and inbound references, optionally abbreviating an issue supplement,
 //! or the headings carrying a tag.
 
 use std::path::Path;
@@ -31,7 +31,8 @@ pub enum ShowView {
     },
 }
 
-/// One recorded entry, whole, and every reference to it; with [`ShowView::WithoutSupplement`], an issue
+/// One recorded entry, whole, after the introductions that apply to it, and every reference to it;
+/// a register, as its introductions and the titles of its entries in reading order; with [`ShowView::WithoutSupplement`], an issue
 /// entry up to its `## Supplement`, followed by one line in its place: the words it omits, every
 /// reference they hold, and the command that prints the entry whole.
 ///
@@ -106,11 +107,6 @@ pub fn show(
                 anchors.kinds_listed()
             ));
         }
-        Candidate::LegacyInstruction(_) => {
-            return Err(format!(
-                "{reference} is a historical instruction pointer with no live target"
-            ));
-        }
         Candidate::NotOne => {
             return Err(format!(
                 "{reference} is not a reference: write <kind>@<anchor>@<id>, the kind one of {}",
@@ -175,6 +171,16 @@ pub fn show(
         // A path's entity is the tree's, so it is shown from the walked document where there is
         // one and from the survey where there is not: a directory and an unwalked file both
         // exist and are both worth resolving, and neither has a body to print.
+        if anchor == EVERY_ANCHOR {
+            return show_every_copy(
+                manifest,
+                &model,
+                &anchors,
+                (&kind, id),
+                reference,
+                &index.lookup(&key),
+            );
+        }
         let Some(a) = anchors.by_name(anchor) else {
             outln!(
                 "no anchor is named {anchor}; the anchors are {}",
@@ -315,6 +321,12 @@ pub fn show(
             let inventory = RegisterInventory::read(&model, &anchors, a, register);
             summary(inventory.entries.len(), &inventory.unreadable);
             if anchor != EVERY_ANCHOR {
+                // The introductions could make the list pass for the register.
+                if !inventory.entries.is_empty()
+                    && register.shape == crate::model::declared::Shape::Heading
+                {
+                    outln!("Entries are listed by title. Read {held} for their text.");
+                }
                 print_entries(&inventory, id, &a.name);
             }
         }
@@ -347,6 +359,20 @@ pub fn show(
                     .collect();
                 crate::premises::append(&mut text, uses.iter());
                 text
+            } else if let Some(home) = anchors
+                .registers()
+                .by_name(register)
+                .filter(|r| r.shape == crate::model::declared::Shape::Heading)
+                .zip(anchors.by_name(anchor))
+                .map(|(r, a)| RegisterInventory::read(&model, &anchors, a, r))
+            {
+                let mut parts: Vec<_> = home
+                    .context_of(&record.site)
+                    .into_iter()
+                    .map(crate::subjects::passage)
+                    .collect();
+                parts.push(body.into());
+                parts.join("\n\n")
             } else {
                 body
             };
@@ -361,6 +387,66 @@ pub fn show(
 
     let incoming = index.lookup(&key);
     outln!("\n{}", crate::reverse::render(&incoming));
+    Ok(ExitCode::SUCCESS)
+}
+
+/// A path written for every component. Name each copy by its own citation, which a
+/// reader can open, and list the passages that speak of them all.
+/// See `design@query@show-a-path-of-every-component`.
+fn show_every_copy(
+    manifest: &Manifest,
+    model: &crate::Model,
+    anchors: &Anchors,
+    (kind, id): (&Kind, &str),
+    reference: &str,
+    incoming: &crate::reverse::ReverseLookup<'_>,
+) -> Result<ExitCode, String> {
+    let survey = crate::model::listing::survey(manifest, model).map_err(|e| e.to_string())?;
+    let resolved = if kind.is_planned() {
+        crate::model::resolve::planned_target(EVERY_ANCHOR, id, anchors).map(|_| ())
+    } else {
+        // The listing holds no ignored file, so there is no ignored copy to pass over.
+        let tree = crate::model::foundation::TreeInputs {
+            present: &survey.present,
+            directories: &survey.directories,
+            outside: &survey.outside,
+            ignored: &std::collections::HashSet::new(),
+            tracked_and_ignored: &[],
+            refused: &survey.refused,
+            links: &survey.links,
+        };
+        crate::model::resolve::path(Path::new(""), EVERY_ANCHOR, id, anchors, &tree).map(|_| ())
+    };
+    if let Err(cause) = resolved {
+        let (what, action) = cause.texts(reference);
+        outln!("{reference} resolves to nothing: {what}");
+        outln!("  → {action}");
+        return Ok(ExitCode::FAILURE);
+    }
+    let copies: Vec<_> = anchors
+        .all()
+        .iter()
+        .filter(|a| a.is_component && crate::reverse::is_own_copy(anchors, a, id))
+        .map(|a| (a, a.path.join(id.trim_end_matches('/'))))
+        .filter(|(_, rel)| {
+            survey.present.contains(rel) && survey.directories.contains(rel) == id.ends_with('/')
+        })
+        .collect();
+    let noun = if copies.len() == 1 {
+        "component has"
+    } else {
+        "components have"
+    };
+    outln!("{reference}  {} {noun} it", copies.len());
+    outln!();
+    for (component, rel) in &copies {
+        outln!(
+            "- {} — {}",
+            spelled(kind.name(), &component.name, id),
+            slashed(rel)
+        );
+    }
+    outln!("\n{}", crate::reverse::render(incoming));
     Ok(ExitCode::SUCCESS)
 }
 
@@ -476,7 +562,17 @@ fn outline(rows: &[crate::subjects::Row<'_>], register: &str, anchor: &str) -> V
 /// Keep the source visible even when two rows have the same spelling.
 /// The reference alone cannot identify both occurrences.
 fn print_entries(inventory: &RegisterInventory, kind: &str, anchor: &str) {
-    for entry in &inventory.entries {
+    let mut passages = inventory.passages.iter().peekable();
+    let introduce = |passage| outln!("\n{}", crate::subjects::passage(passage));
+    for (position, entry) in inventory.entries.iter().enumerate() {
+        let mut introduced = false;
+        while let Some(passage) = passages.next_if(|p| p.position <= position) {
+            introduce(passage);
+            introduced = true;
+        }
+        if introduced {
+            outln!();
+        }
         let reference = entry.id.as_deref().map_or_else(
             || "[missing slug]".to_string(),
             |id| spelled(kind, anchor, id),
@@ -497,6 +593,7 @@ fn print_entries(inventory: &RegisterInventory, kind: &str, anchor: &str) {
             outln!("  {}", fields.join("  "));
         }
     }
+    passages.for_each(introduce);
 }
 
 /// A register entry's reference and site, a blank line, then `body`: the one layout `show` prints

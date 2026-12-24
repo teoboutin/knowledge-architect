@@ -8,8 +8,9 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
-- Migration, major: do not take records and tests written under 0.12
-  at face value when you migrate them. Its rules could produce arguments
+- Migration, major: do not take records and tests written under 0.6 to
+  0.12 at face value when you migrate them. The handbook page
+  references/knowledge/recovery.md shows how to judge them. Its rules could produce arguments
   and tests that answer no real need. For a decision with no argument, rival
   or cost behind it, "such as a default approved in a batch", the recording
   skill said to "search for the arguments for and against it, its costs

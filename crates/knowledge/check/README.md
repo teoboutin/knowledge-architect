@@ -219,13 +219,10 @@ A file differing by line endings alone is current.
 ## Registers
 
 Every component carries `design`, `grounding` and `issue`. A missing
-grounding directory represents an empty register. During an upgrade set
-`legacy-records = true` in `[project]` to keep existing `rejected` and
-`tripwire` homes readable while moving arguments into the decisions they inform.
-Each home can disappear independently. Update its callers and remove obsolete
-location opt-ins before removing the flag. The flag also accepts old instruction
-pointers for migration. They supply no active guidance or checked dependency.
-The checker reads this setting from the tree being checked, including the Git index.
+grounding directory represents an empty register. The registers `rejected` and
+`tripwire` of version 0.12.0 have retired. The checker names a home that
+is still there, so that someone reads it before deleting it, and reports
+citations into it. Their entries define nothing.
 
 The root holds the goals. Cite a goal as `goal@<id>` and the register as
 `register@goal`. Principles and assumptions live in design subjects in
@@ -239,10 +236,6 @@ at the point of use. An optional explanation follows on lines indented
 two spaces. A bullet within an embedded declaration belongs to it.
 Elsewhere it belongs to the subject. The checker reports malformed,
 duplicate and self-directed claims and unresolved citations.
-
-During migration, `rejected` holds the designs a Component did not keep,
-per `design@check@rejected-register`, each cited by the design entries whose argument covers it, and an entry that no design entry, no
-principle and no assumption cites is a finding, per `design@check@orphan-rejected-entry`.
 
 A plan is a directory of documents. Give a heading an item identifier
 when another plan or document within the plans needs to cite it.
@@ -337,7 +330,7 @@ A **heading register** keeps its entries as slugged headings, in `<dir>.md` or i
 a `README.md` that links every subdocument. It declares `level`, from 2 to 6: every heading at that
 level in its home is an entry and carries a slug, per
 `design@model@an-entry-is-a-heading-at-the-register-level`, and a slug at any other level defines
-nothing, per `design@model@a-slug-elsewhere-defines-nothing`. Goals use level 3. During migration `rejected` uses level 3 and `tripwire` level 2. A heading is a line that opens with `#` marks, at most
+nothing, per `design@model@a-slug-elsewhere-defines-nothing`. Goals use level 3. A heading is a line that opens with `#` marks, at most
 three spaces in, followed by a space or a tab and text. A setext heading, a heading after a list or
 block-quote marker on its line, and a heading with no text are reported in any markdown document,
 per `design@model@headings-open-with-hash-marks`.
@@ -391,8 +384,7 @@ give the qualification its own heading inside it.
    and docs/assumptions/ directories as well as single files. Preserve
    useful context and move authored originals aside. `klarch generate`
    owns docs/principles.md and docs/assumptions.md once marked. Run
-   `klarch check` to find broken references. For Design, `legacy-records = true`
-   only defers missing internal headings. Use `klarch migration` to locate them.
+   `klarch check` to find broken references.
 
 A **file register** takes no `level`. It keeps one file per entry under `<dir>/`, beside an
 optional `README.md` and an optional `register.toml` declaring the
@@ -401,9 +393,8 @@ level-one title, then the declared sections.
 
 For an `issue`, give a `kind` and write an introduction immediately below the title.
 The introduction can stand alone. Further sections are optional and freely named.
-During migration `legacy-records = true` also accepts the old Summary and Details
-format with its required subsections, and original kinds. The old defaults
-`todo`, `deferred` and `design` are available only for old bodies. Explicit kind lists still replace the defaults.
+Version 0.12.0 began an issue with a Summary section. Move that text under the
+title. Its kinds `todo`, `deferred` and `design` are gone.
 
 An issue may end with a `## Supplement`,
 which holds what a reader fixing the issue needs and a reader judging it against a piece of work

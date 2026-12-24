@@ -14,7 +14,6 @@ fn project(files: &[(&str, &str)]) -> (Model, Anchors) {
 handbook = 'v1'
 checker-version = "fixture"
 name = "sample"
-legacy-records = true
 components = []
 [walk]
 skip-dirs = []

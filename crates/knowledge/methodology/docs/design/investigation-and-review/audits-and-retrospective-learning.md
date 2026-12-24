@@ -76,8 +76,8 @@ what to investigate, try, preserve or set aside as understanding grows.
 An issue can carry the result without committing anyone to implement it.
 The danger of generalising from a small selection remains. When the
 answer depends on covering an entire collection, identify that collection
-and establish actual coverage. A tool such as the inventory discussed
-in `design@query@audit-inventory` addresses that narrower need.
+and establish actual coverage. A tool such as the partitions of
+`design@query@register-partitions` addresses that narrower need.
 
 
 ### How far to develop an opportunity

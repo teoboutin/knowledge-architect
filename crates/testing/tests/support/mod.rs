@@ -163,16 +163,14 @@ impl Sandbox {
         Sandbox { scratch, dir }
     }
 
-    /// A copy of `core` that is migrating the records of version 0.12.0, with one of each: a
+    /// A copy of `core` that still holds records of version 0.12.0, with one of each: a
     /// rejected design `other-way`, which the decision cites, an empty tripwire home, an issue
     /// `an-old-issue` in the shape with sections, and the two listings that version generated.
     ///
-    /// **For a test about the migration window, and no other.** Every mock is in the current
-    /// format, so a test elsewhere judges what a new project gets. What uses this or
-    /// `open_migration_window` goes with the window, per `issue@model@retiring-legacy-records`.
+    /// **For a test about upgrading, and no other.** Every mock is in the current format, so a test
+    /// elsewhere judges what a new project gets.
     pub fn with_old_records(tag: &str) -> Self {
         let sandbox = Self::new(tag, "core");
-        sandbox.open_migration_window();
         let listing = "**Generated — do not edit.** `klarch index`\n\n0 entries\n";
         for (rel, text) in [
             (
@@ -199,16 +197,6 @@ impl Sandbox {
         }
         sandbox.stage();
         sandbox
-    }
-
-    /// Set `legacy-records` in the copy's manifest.
-    pub fn open_migration_window(&self) {
-        let manifest = std::fs::read_to_string(self.path("knowledge-architect.toml"))
-            .expect("the copy's manifest");
-        self.write(
-            "knowledge-architect.toml",
-            &manifest.replacen("[project]\n", "[project]\nlegacy-records = true\n", 1),
-        );
     }
 
     /// Stage whatever the copy holds now.

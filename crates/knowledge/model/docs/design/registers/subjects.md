@@ -86,11 +86,8 @@ makes reading harder, report it and go on.
 
 In a trial conversion to this layout, 598 of our 643 design subjects had
 no internal heading, and 265 of those held a single block of prose.
-Forcing headings then would have repeated titles just to pass.
-`legacy-records` keeps the finding quiet for design. Grounding and custom
-registers get no such allowance. Older grounding had no identified
-subjects, so converting it already calls for an editorial decision, and a
-custom register that chooses the subject shape starts with the convention.
+Forcing headings then would have repeated titles just to pass. The finding asks
+for one that helps a reader, and nothing else waits for it.
 
 ### What a valid hierarchy leaves open
 

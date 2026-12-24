@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- Migration, major: `tripwires` and `TripwiresFilter` are gone with the register they listed.
+
 - Migration, major: Design partitions follow the area map and include
   enclosing introductions. Repair missing or ambiguous subject identifiers
   in the selection and extra area titles before partitioning.

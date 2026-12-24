@@ -34,7 +34,6 @@ conditions of the development workflow.
 The Git history commands also work without adopting the workflow.
 
 ```sh
-cargo klarch migration [--staged]      inventory compatibility uses during migration
 cargo klarch migration registers [--apply]  preview or remove verified old register indexes
 cargo klarch check                     every check, over one walk, in four phases
 cargo klarch check --fix               apply the admitted safe fixes, list each, then every check
@@ -47,8 +46,6 @@ cargo klarch show <register or area> --tag <tag> [--bodies]
 cargo klarch id <id>…                  whether each id is free, or every entity defined under it
 cargo klarch issues [anchor] [--kind k] [--group g] [text …]
                                        every issue entry, one row each
-cargo klarch tripwires [anchor] [--guarding <ref>] [text …]
-                                       legacy tripwire entries and what each guards
 cargo klarch generate                     refresh the handbook, changelog and extension outputs
 cargo klarch generate --staged            stage the generated files the tree git's index would commit needs
 cargo klarch model                     every observation the walk produced
@@ -118,7 +115,7 @@ Three, per `design@cli@exit-code-ladder`, and the third is what makes the other 
 are refused before the project is located, so `--help` answers from anywhere and a mistyped
 invocation costs no walk.
 
-## `show`, `issues` and `tripwires`
+## `show` and `issues`
 
 These commands explore the record. If the record may be broken, run `check` first
 and repair the reported problems. An unreadable source can silently disappear from
@@ -131,13 +128,19 @@ Other references can still lead to dependencies.
 
 - a file register's entry is printed **whole**, frontmatter included;
 - a heading register's entry is printed as **its section** — the heading through to the next
-  heading at the same level or shallower;
+  heading at the same level or shallower. The opening of the register and the introduction of
+  the group around it come first, so `klarch show goal@<id>` brings the priorities and conditions
+  that govern the goal;
 - `path@<anchor>@<path>` prints the walked document's text, or says the path is outside the walk;
-  its inbound list includes the `planned` citations of the same path.
+  its inbound list includes the `planned` citations of the same path, and those written for
+  every component with `*`.
+- `klarch show 'path@*@<path>'` lists the components that have the file and the passages that
+  cite it in this form.
 - `planned@<anchor>@<path>` says whether the tree's listing holds the target yet, and lists the
   plans that cite it, with or without the trailing slash; one the check refuses resolves to nothing.
 - `register@<anchor>@<register>` lists entries in that home, with their sources,
-  groups and declared metadata where applicable. For instance, try
+  groups and declared metadata where applicable. A heading register also shows its introductions,
+  in reading order. For instance, try
   `klarch show register@plans@plan` or `klarch show register@goal`. A missing title,
   slug or metadata value is marked. A register of subjects shows the internal
   headings under each title. Multiple rows can share an identifier during
@@ -171,16 +174,11 @@ of reference or a selected register that needs repair is refused with exit 2.
 with the grammar named, and a reference the grammar accepts that names nothing is exit 1.
 
 **`issues [anchor] [--kind k] [--group g] [text …]`** prints one row per issue entry — kind,
-anchor, id, title, last change — sorted by kind then id. With legacy records enabled,
-**`tripwires [anchor] [--guarding <ref>]
-[text …]`** prints one row per tripwire entry — anchor, id, title, and every reference the
-entry carries to what it guards — sorted by anchor then id. What a tripwire guards is an entry of
-any register but `issue`, `tripwire` and `rejected`: a decision, a goal, or an entry of a register
-the manifest declares, per `design@query@tripwire-guards-no-rejected-entry`. For both, the
+anchor, id, title, last change — sorted by kind then id. The
 text keeps the rows whose id or title contains it, case-insensitively, and **no row is exit 1**.
 
 **The first positional argument is an anchor when something declares that name**, and text
-otherwise, which is what lets one positional list mean both. A search for a word that is also an
+otherwise, which lets one positional list mean both. A search for a word that is also an
 anchor name is written with the anchor before it.
 
 **The last-change column is git's**, taken in one `git log` for every issue instance at once. An

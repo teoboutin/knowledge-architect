@@ -1,6 +1,7 @@
 //! Incoming references to one entry. See `design@query@reverse-lookup`.
 use crate::model::table::{
-    append_applications, Anchors, Application, Entities, EntryKey, Foundations, Inbound, Site,
+    append_applications, Anchor, Anchors, Application, Entities, EntryKey, Foundations, Inbound,
+    Site,
 };
 use std::collections::HashSet;
 
@@ -101,10 +102,16 @@ fn inbound_text(sites: &[Site]) -> String {
     out
 }
 
+/// Whether a component's path stays in that component. One that reaches into a
+/// nested component or location names their file, which `*` counts as theirs.
+pub(crate) fn is_own_copy(anchors: &Anchors, a: &Anchor, path: &str) -> bool {
+    anchors.owning(&a.path.join(path)).path == a.path
+}
+
 /// Every site that cites an entity, as `show` lists them.
 ///
-/// A component's home of a register is cited through `*` too, and a change of that home's shape
-/// concerns every such citation, so the list holds them with the named ones.
+/// A component's home of a register and its own copy of a path are cited through `*` too. Moving
+/// one concerns every such citation, so the list holds them with the named ones.
 fn cited_at(
     index: &crate::model::table::Inbound,
     anchors: &Anchors,
@@ -113,7 +120,10 @@ fn cited_at(
     id: &str,
 ) -> Vec<Site> {
     let mut sites = index.of(kind, anchor, id);
-    if kind.is_register() && anchors.by_name(anchor).is_some_and(|a| a.is_component) {
+    let generic = anchors.by_name(anchor).is_some_and(|a| {
+        a.is_component && (kind.is_register() || kind.is_path() && is_own_copy(anchors, a, id))
+    });
+    if generic {
         sites.extend(index.of(kind, crate::model::table::EVERY_ANCHOR, id));
         sites.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));
     }

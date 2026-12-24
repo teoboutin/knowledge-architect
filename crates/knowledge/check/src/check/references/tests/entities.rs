@@ -27,16 +27,15 @@ fn a_reference_resolves_against_the_anchor_and_register_it_names() {
 
 #[test]
 fn each_kind_resolves_in_its_own_register_and_not_in_another() {
-    // The same word in the goals and tripwires homes, and a reference of each kind. A
-    // design reference to the word is dangling: the register is part of the key. The
-    // tripwires home exists only in the record migration window.
-    let (found, _) = checked_legacy(
+    // The same word in the goals and alarms homes, and a reference of each kind. A
+    // design reference to the word is dangling: the register is part of the key.
+    let (found, _) = checked_declaring(
         vec![
             ("docs/goals.md", "### What it is for `##shared-word`\n"),
-            ("docs/tripwires.md", "## Guarding it `##shared-word`\n"),
+            ("docs/alarms.md", "## Guarding it `##shared-word`\n"),
             (
                 "notes/a.md",
-                "`goal@shared-word` and `tripwire@a-project@shared-word` resolve;\n\
+                "`goal@shared-word` and `alarm@a-project@shared-word` resolve;\n\
                      `design@a-project@shared-word` does not.\n",
             ),
         ],
@@ -623,4 +622,74 @@ fn the_counts_are_entities_reference_occurrences_and_links() {
         (2, 3, 1),
         "the area and its subject are entities"
     );
+}
+
+/// The claim: the plain-word finding's repair for a word meant as an ordinary term asks the
+/// entry to be renamed so that its slug is not an ordinary word, whatever its kind, a design
+/// head included, per `design@check@plain-word-lint`; a goal's renaming is the owner's,
+/// through goal-setting, per `goal@owner-direction-and-authority`. Mutations: the repair text replaced by
+/// the one that asked a design head's slug to state its decision fails the design case, the
+/// first the test reaches; the goal clause's test `forms.iter().any(|f| f.starts_with("goal@"))`
+/// replaced by `false` fails the goal's case, and by `true` the design entry's; and the bare
+/// form given the goal clause, `IdForm::Bare => String::new(),` replaced by
+/// `IdForm::Bare => goal.to_string(),`, fails the bare goal's case, since the clause answers a
+/// plain word alone.
+#[test]
+fn the_plain_word_repair_is_one_rename_whatever_the_kind_of_the_entry() {
+    let (found, _) = checked_docs(
+        &manifest(),
+        vec![
+            (
+                "docs/design/decisions.md",
+                "# Design\n\n## The decision `subject:a-decision`\n\nIt holds.\n\n\
+                     ## Another decision `subject:a-mixed-slug`\n\nIt holds.\n",
+            ),
+            ("docs/open-issues/an-issue.md", "# An issue\n\nIt holds.\n"),
+            ("docs/open-issues/a-mixed-slug.md", "# Mixed\n\nIt holds.\n"),
+            ("docs/goals.md", "# Goals\n\n### A goal `##a-plain-goal`\n\nIt holds.\n"),
+            (
+                "docs/notes.md",
+                "# Notes\n\nThe a-decision word.\n\nThe an-issue word.\n\nThe a-mixed-slug word.\n\n\
+                     The a-plain-goal word.\n\nThe bare `a-plain-goal`.\n",
+            ),
+        ],
+        &[],
+    );
+    let plain = |id: &str| {
+        found
+            .iter()
+            .find(|f| f.contains(&format!("`{id}` is written as a plain word")))
+            .unwrap_or_else(|| panic!("{found:#?}"))
+            .clone()
+    };
+    let rename = "rename what it names so that its slug is not an ordinary word";
+    let design = plain("a-decision");
+    assert!(design.contains(rename), "{design}");
+    assert!(!design.contains("its decision"), "{design}");
+    assert!(!design.contains("goal-setting"), "{design}");
+    let issue = plain("an-issue");
+    assert!(issue.contains(rename), "{issue}");
+    assert!(!issue.contains("its decision"), "{issue}");
+    assert!(!issue.contains("goal-setting"), "{issue}");
+    // A bare id's repair is its reference form alone: the renaming, and a goal's clause with
+    // it, answer a word meant as an ordinary term, which a span in backticks is not.
+    let bare = found
+        .iter()
+        .find(|f| f.contains("`a-plain-goal` is written in backticks without its kind"))
+        .unwrap_or_else(|| panic!("{found:#?}"));
+    assert!(bare.ends_with("→ write `goal@a-plain-goal`"), "{bare}");
+    let goal = plain("a-plain-goal");
+    assert!(
+        goal.contains(
+            "so that its slug is not an ordinary word; a goal is renamed by the \
+                 owner, through its project's goal-setting"
+        ),
+        "{goal}"
+    );
+    let mixed = plain("a-mixed-slug");
+    assert!(
+        mixed.contains(rename),
+        "one repair where the forms mix kinds: {mixed}"
+    );
+    assert!(!mixed.contains("its decision"), "{mixed}");
 }

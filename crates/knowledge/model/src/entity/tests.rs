@@ -40,11 +40,11 @@ fn anchors() -> Anchors {
     Anchors::declared(&Manifest::parse(Path::new("/nowhere"), text).expect("a declaration"))
 }
 
-/// The project of [`anchors`] under `[project] legacy-records = true`, over a tree holding
-/// `paths`: the retiring tripwire and rejected registers exist, and an anchor carries one of
-/// them only where the tree holds its home.
-fn legacy_anchors(paths: &[&str]) -> Anchors {
-    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\nlegacy-records = true\ncomponents = [\"parts/a-part\"]\n\n\
+/// The project of [`anchors`] with two heading registers of its own, `alarm` at level two and
+/// `refusal` at level three, over a tree holding `paths`.
+fn declaring_anchors(paths: &[&str]) -> Anchors {
+    let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n\
+         [registers.alarm]\nscope = \"component\"\nshape = \"heading\"\ndir = \"alarms\"\nlevel = 2\n\n[registers.refusal]\nscope = \"component\"\nshape = \"heading\"\ndir = \"refusals\"\nlevel = 3\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          ";
     let manifest = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
@@ -56,15 +56,15 @@ fn table(docs: Vec<(&str, &str)>) -> Entities {
     table_under(docs, &anchors())
 }
 
-/// The table of `docs` under [`legacy_anchors`] read off the documents' own paths.
-fn legacy_table(docs: Vec<(&str, &str)>) -> Entities {
+/// The table of `docs` under [`declaring_anchors`] read off the documents' own paths.
+fn declaring_table(docs: Vec<(&str, &str)>) -> Entities {
     let paths: Vec<&str> = docs.iter().map(|(p, _)| *p).collect();
-    let anchors = legacy_anchors(&paths);
+    let anchors = declaring_anchors(&paths);
     table_under(docs, &anchors)
 }
 
-fn legacy_findings(docs: Vec<(&str, &str)>) -> Vec<(String, EntityFinding)> {
-    located(&legacy_table(docs))
+fn declaring_findings(docs: Vec<(&str, &str)>) -> Vec<(String, EntityFinding)> {
+    located(&declaring_table(docs))
 }
 
 fn table_under(docs: Vec<(&str, &str)>, anchors: &Anchors) -> Entities {
@@ -209,8 +209,7 @@ fn findings(docs: Vec<(&str, &str)>) -> Vec<(String, EntityFinding)> {
 #[test]
 fn a_slug_in_each_register_home_defines_an_entity_of_that_kind() {
     // A design subject and an entry of each heading register, all of one word: four
-    // entities beside the design area, because the register is part of the key. The two
-    // retiring registers exist under `legacy-records` alone.
+    // entities beside the design area, because the register is part of the key.
     let docs = vec![
         MAP,
         (
@@ -218,24 +217,24 @@ fn a_slug_in_each_register_home_defines_an_entity_of_that_kind() {
             "# General\n\n## A decision `subject:same-slug`\n### Details\n",
         ),
         ("docs/goals.md", "### A goal `##same-slug`\n"),
-        ("docs/tripwires.md", "## Guarding it `##same-slug`\n"),
-        ("docs/rejected.md", "### A design not kept `##same-slug`\n"),
+        ("docs/alarms.md", "## Guarding it `##same-slug`\n"),
+        ("docs/refusals.md", "### A design not kept `##same-slug`\n"),
     ];
-    let a = legacy_anchors(&docs.iter().map(|(p, _)| *p).collect::<Vec<_>>());
+    let a = declaring_anchors(&docs.iter().map(|(p, _)| *p).collect::<Vec<_>>());
     let e = table_under(docs, &a);
     assert_eq!(e.len(), 5);
     assert!(e.defines(&Kind::new("design-area"), "a-project", "general"));
     assert!(e.definition_findings().is_empty(), "{:#?}", e.findings);
-    // A level-three heading of the rejected home is an entry, so one with no slug is
-    // reported, per `design@check@rejected-register`.
-    let unslugged = legacy_table(vec![("docs/rejected.md", "### A design not kept\n")]);
+    // A level-three heading of the refusals home is an entry, so one with no slug is
+    // reported.
+    let unslugged = declaring_table(vec![("docs/refusals.md", "### A design not kept\n")]);
     assert_eq!(
         unslugged.definition_findings().len(),
         1,
         "{:#?}",
         unslugged.findings
     );
-    for kind in ["design", "goal", "tripwire", "rejected"] {
+    for kind in ["design", "goal", "alarm", "refusal"] {
         assert_eq!(
             e.resolve(&a, &Kind::new(kind), "a-project", "same-slug"),
             Resolution::Resolved,
@@ -401,17 +400,14 @@ fn a_slug_at_the_wrong_heading_level_or_at_a_line_head_is_misplaced_even_in_a_ho
 #[test]
 fn a_slug_is_judged_against_the_level_of_the_register_whose_home_holds_it() {
     // The same level-three heading defines in the goals home and is misplaced in the
-    // tripwires home, whose level is two; the reverse holds for a level-two heading.
-    let e = legacy_table(vec![
+    // alarms home, whose level is two; the reverse holds for a level-two heading.
+    let e = declaring_table(vec![
         ("docs/goals.md", "### A goal `##at-three`\n"),
-        ("docs/tripwires.md", "## Guarding it `##at-two`\n"),
+        ("docs/alarms.md", "## Guarding it `##at-two`\n"),
     ]);
     assert_eq!(e.len(), 2);
     assert!(e.definition_findings().is_empty(), "{:#?}", e.findings);
-    let e = legacy_table(vec![(
-        "docs/tripwires.md",
-        "### Guarding it `##at-three`\n",
-    )]);
+    let e = declaring_table(vec![("docs/alarms.md", "### Guarding it `##at-three`\n")]);
     assert_eq!(e.len(), 0);
     let found = whats(&e);
     assert_eq!(found.len(), 1, "{found:#?}");
@@ -423,7 +419,7 @@ fn a_slug_is_judged_against_the_level_of_the_register_whose_home_holds_it() {
     assert!(
         homes
             .iter()
-            .any(|h| h.register == "tripwire" && h.level == Some(2)),
+            .any(|h| h.register == "alarm" && h.level == Some(2)),
         "{found:#?}"
     );
     // A goal sits at level three, so a level-two heading in the goals home is a group heading:
@@ -455,28 +451,28 @@ fn a_heading_at_the_register_level_with_no_slug_is_a_finding_and_no_other_is() {
         if site == "docs/goals.md:2" && register == "goal"),
         "{goals:#?}"
     );
-    // The reproduction of the issue this closes: a tripwire written without a slug.
-    let found = legacy_findings(vec![("docs/tripwires.md", "## Guarding it\n")]);
+    // The reproduction of the issue this closes: an alarm written without a slug.
+    let found = declaring_findings(vec![("docs/alarms.md", "## Guarding it\n")]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert_eq!(
         found[0],
         (
-            "docs/tripwires.md:1".to_string(),
+            "docs/alarms.md:1".to_string(),
             EntityFinding::UnsluggedEntry {
                 level: 2,
                 text: "Guarding it".to_string(),
-                register: "tripwire".to_string(),
+                register: "alarm".to_string(),
             }
         )
     );
     // The text the variant renders from its bricks names the heading and the register's home.
     let w = what(&found[0].1);
     assert!(
-        w.contains("heading \"Guarding it\"") && w.contains("in a tripwire home carries no slug"),
+        w.contains("heading \"Guarding it\"") && w.contains("in a alarm home carries no slug"),
         "{found:#?}"
     );
     assert_eq!(
-        legacy_table(vec![("docs/tripwires.md", "## Guarding it\n")]).len(),
+        declaring_table(vec![("docs/alarms.md", "## Guarding it\n")]).len(),
         0
     );
     // In a design area, level two owes a subject identifier, and the title and the headings
@@ -527,17 +523,17 @@ fn an_indented_heading_is_judged_like_any_other() {
 
 #[test]
 fn a_reference_on_an_unslugged_heading_is_not_its_slug() {
-    // The shape a tripwire takes: its heading names what it guards. A reference span on
+    // The shape an alarm takes: its heading names what it guards. A reference span on
     // the line is no slug, so the heading is still unslugged.
-    let found = legacy_findings(vec![(
-        "docs/tripwires.md",
+    let found = declaring_findings(vec![(
+        "docs/alarms.md",
         "## Guarding `design@a-project@a-decision`\n",
     )]);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
         matches!(
             &found[0].1,
-            EntityFinding::UnsluggedEntry { level: 2, register, .. } if register == "tripwire"
+            EntityFinding::UnsluggedEntry { level: 2, register, .. } if register == "alarm"
         ),
         "{found:#?}"
     );
@@ -591,10 +587,7 @@ fn the_readme_of_a_directory_home_owes_no_slug() {
     let found = findings(vec![
         ("docs/goals/README.md", "# Goals\n\n### How to read them\n"),
         ("docs/design/README.md", "# Design\n\n### How to read it\n"),
-        (
-            "docs/tripwires/README.md",
-            "# Tripwires\n\n## How to read them\n",
-        ),
+        ("docs/alarms/README.md", "# Alarms\n\n## How to read them\n"),
     ]);
     assert!(found.is_empty(), "{found:#?}");
     // A file that is no home owes nothing either.
@@ -985,7 +978,7 @@ fn a_declared_register_becomes_a_kind_the_candidate_rule_admits() {
     // a project that declares a register makes its name spellable in kind position.
     let text =
         "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
-         [locations.notes]\npath = \"notes\"\nregisters = [\"reading\", \"tripwire\"]\n\n\
+         [locations.notes]\npath = \"notes\"\nregisters = [\"reading\", \"alarm\"]\n\n\
          [registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"readings\"\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          ";
@@ -1019,30 +1012,29 @@ fn a_declared_register_becomes_a_kind_the_candidate_rule_admits() {
 #[test]
 fn a_location_inside_a_component_owns_the_documents_under_it() {
     // The location sits under the root component, so the deepest anchor is the location
-    // and its heading home is its own. Read as the component's, the tripwire document
+    // and its heading home is its own. Read as the component's, the alarm document
     // under the location is no register home of the root, and every entry in it is
     // reported as misplaced.
     // Mutation checked: filtering `owning` to components alone leaves this file with no
     // home and the entity count at zero.
-    // The tripwire register exists under `legacy-records` alone, and the location carries it
-    // while the tree holds its home.
     let text =
-        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\nlegacy-records = true\ncomponents = []\n\n\
-         [locations.notes]\npath = \"notes\"\nregisters = [\"tripwire\"]\n\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
+         [locations.notes]\npath = \"notes\"\nregisters = [\"alarm\"]\n\n\
+         [registers.alarm]\nscope = \"component\"\nshape = \"heading\"\ndir = \"alarms\"\nlevel = 2\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n\
          ";
     let m = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
     let a = Anchors::of(
         &m,
         &[
-            PathBuf::from("notes/tripwires.md"),
-            PathBuf::from("docs/tripwires.md"),
+            PathBuf::from("notes/alarms.md"),
+            PathBuf::from("docs/alarms.md"),
         ],
     );
     let e = table_under(
         vec![
-            ("notes/tripwires.md", "## Guarding it `##a-tripwire`\n"),
-            ("docs/tripwires.md", "# Tripwires\n"),
+            ("notes/alarms.md", "## Guarding it `##an-alarm`\n"),
+            ("docs/alarms.md", "# Alarms\n"),
         ],
         &a,
     );
@@ -1052,12 +1044,12 @@ fn a_location_inside_a_component_owns_the_documents_under_it() {
         e.definition_findings()
     );
     assert_eq!(
-        e.resolve(&a, &Kind::new("tripwire"), "notes", "a-tripwire"),
+        e.resolve(&a, &Kind::new("alarm"), "notes", "an-alarm"),
         Resolution::Resolved
     );
     // And not the root's: the two anchors are separate instances of one register.
     assert_eq!(
-        e.resolve(&a, &Kind::new("tripwire"), "a-project", "a-tripwire"),
+        e.resolve(&a, &Kind::new("alarm"), "a-project", "an-alarm"),
         Resolution::Undefined
     );
 }
@@ -1097,7 +1089,7 @@ fn each_way_a_reference_resolves_to_nothing_is_told_apart() {
     // component has: the anchor is stated directly, the shape a location takes.
     let base = anchors();
     let root = base.by_name("a-project").expect("the root").clone();
-    let bare = Anchor::location("bare", Path::new("bare"), vec!["tripwire".to_string()]);
+    let bare = Anchor::location("bare", Path::new("bare"), vec!["alarm".to_string()]);
     let a = Anchors::from_list(vec![root, bare], base.registers().clone());
     let e = table_under(
         vec![
@@ -1134,18 +1126,18 @@ fn each_way_a_reference_resolves_to_nothing_is_told_apart() {
 #[test]
 fn the_required_document_set_carries_each_shape_with_its_kind() {
     // Optional introductions and retired listings no longer qualify.
-    let a = legacy_anchors(&[]);
+    let a = declaring_anchors(&[]);
     assert_eq!(a.required_kind("README.md"), Some(false));
-    assert_eq!(a.required_kind("docs/rejected-alternatives.md"), None);
+    assert_eq!(a.required_kind("docs/refusals-elsewhere.md"), None);
     assert_eq!(a.required_kind("docs/open-issues/README.md"), None);
     assert_eq!(a.required_kind("docs/open-issues/index.md"), None);
     for home in [
-        "docs/rejected.md",
-        "docs/rejected",
-        "docs/tripwires.md",
+        "docs/refusals.md",
+        "docs/refusals",
+        "docs/alarms.md",
         "docs/design",
         "docs/open-issues",
-        "docs/tripwires/README.md",
+        "docs/alarms/README.md",
     ] {
         assert_eq!(a.required_kind(home), None, "{home}");
         assert!(a.generic_home_target(home).is_some(), "{home}");

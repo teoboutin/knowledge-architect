@@ -73,7 +73,7 @@ fn findings(manifest: &Manifest) -> Vec<Finding> {
 fn the_conformant_mocks_report_nothing_over_every_built_in_check() {
     for name in ["minimal", "dirhome", "core"] {
         // The copy publishes the handbook alone, so any other committed generated file that has
-        // gone stale fails here, and so does a former register index the migration window stops
+        // gone stale fails here, and so does a former register index the check stops
         // tolerating.
         let (_scratch, manifest) = copy(name, name, |_| {});
         let model = Model::build(&manifest, &[]).expect("a model");
@@ -1086,80 +1086,6 @@ mod planted {
         }
     }
 
-    /// Set `legacy-records` in the manifest of the copy at `dir`. The mocks are in the current
-    /// format, and what calls this goes with the window.
-    fn open_migration_window(dir: &Path) {
-        let path = dir.join("knowledge-architect.toml");
-        let text = std::fs::read_to_string(&path).expect("the manifest");
-        let text = text.replacen("[project]\n", "[project]\nlegacy-records = true\n", 1);
-        std::fs::write(&path, text).expect("the manifest rewritten");
-    }
-
-    /// The claim, of the record migration window `legacy-records` opens: a register index left
-    /// from before, in the shape it was generated in or edited by hand since, is tolerated and
-    /// never generated, compared or read as an entry, so a copy holding a former listing at the
-    /// reserved path of every home reports exactly what a copy holding none reports.
-    ///
-    /// The listings are written here in the retired shape rather than rendered, since no writer
-    /// of that shape remains; the edited one carries a row linking an entry, which a walk reading
-    /// it would take for a document without a title.
-    #[test]
-    fn a_former_register_index_is_tolerated_and_never_generated_in_the_migration_window() {
-        let widget = PathBuf::from("parts/widget/docs/open-issues/index.md");
-        let (_scratch, manifest) = copy("former-indexes", "planted", |dir| {
-            open_migration_window(dir);
-            let manifest = Manifest::load(dir).expect("the manifest");
-            let model = Model::build(&manifest, &[]).expect("a model");
-            let reserved = km::generated::register_index_paths(&manifest, model.listing());
-            let mut homes: Vec<&PathBuf> = reserved.iter().collect();
-            homes.sort();
-            assert_eq!(
-                homes,
-                [
-                    "agent-config/open-issues/index.md",
-                    "docs/open-issues/index.md",
-                    "docs/plans/index.md",
-                    "parts/gizmo/docs/open-issues/index.md",
-                    "parts/widget/docs/open-issues/index.md",
-                ]
-                .map(Path::new)
-            );
-            let mut former: HashMap<PathBuf, String> = reserved
-                .into_iter()
-                .map(|rel| {
-                    (
-                        rel,
-                        s("**Generated — do not edit.** `klarch index`\n\n0 entries\n"),
-                    )
-                })
-                .collect();
-            // One edited by hand since: a row added, its kind changed from the entry's.
-            former.insert(
-                widget.clone(),
-                s("**Generated — do not edit.** `klarch index`\n\n1 entry\n\n\
-                   | Entry | Kind |\n| --- | --- |\n\
-                   | [An entry in a home with no introduction](a-widget-entry.md) | defect |\n"),
-            );
-            former.extend(current_generated(&manifest));
-            write_all(dir, &former);
-        });
-        assert!(manifest.root().join(&widget).exists());
-        let with: Vec<Finding> = super::findings(&manifest)
-            .into_iter()
-            .map(comparable)
-            .collect();
-        let (_scratch, manifest) = copy("no-former-index", "planted", |dir| {
-            open_migration_window(dir);
-            let manifest = Manifest::load(dir).expect("the manifest");
-            write_all(dir, &current_generated(&manifest));
-        });
-        let without: Vec<Finding> = super::findings(&manifest)
-            .into_iter()
-            .map(comparable)
-            .collect();
-        assert_eq!(with, without);
-    }
-
     /// The findings of `found` that say a generated file is out of date.
     fn out_of_date(found: &[Finding]) -> Vec<&Finding> {
         found
@@ -1338,23 +1264,18 @@ mod planted {
         }
     }
 
-    /// The claim: a subject with no internal heading is tolerated while the migration window is
-    /// open, and is a finding at its heading once the window closes. The subjects that hold one
-    /// are silent in both.
+    /// The claim: a subject with no internal heading is a finding at its heading, and the subjects
+    /// that hold one are silent.
     #[test]
-    fn only_the_migration_window_admits_a_subject_with_no_internal_heading() {
-        let structure = |tag: &str, open: bool| {
+    fn a_subject_with_no_internal_heading_is_reported() {
+        let structure = |tag: &str| {
             let (_scratch, manifest) = copy(tag, "planted", |dir| {
-                if open {
-                    open_migration_window(dir);
-                }
                 let path = dir.join(RECORDED);
                 let text = std::fs::read_to_string(&path).expect("the design area");
                 let heading = "### Where its other defects are\n\n";
                 assert_eq!(text.matches(heading).count(), 1, "{text}");
                 std::fs::write(&path, text.replace(heading, "")).expect("a heading removed");
             });
-            assert_eq!(manifest.legacy_records(), open);
             super::findings(&manifest)
                 .iter()
                 .filter_map(|f| match f {
@@ -1367,8 +1288,7 @@ mod planted {
                 })
                 .collect::<Vec<_>>()
         };
-        assert_eq!(structure("window-open", true), []);
-        assert_eq!(structure("window-closed", false), [line(RECORDED, 3)]);
+        assert_eq!(structure("no-heading"), [line(RECORDED, 3)]);
     }
 
     /// `design@model@plan-document-kinds`: a plan document is cited by its kind, so each `path`

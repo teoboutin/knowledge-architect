@@ -263,6 +263,19 @@ be worth preserving even when the evidence cannot establish what
 someone intended. Teach readers to distinguish events, motives,
 the underlying problem and their own judgement of what still matters.
 
+### Why teach readers to doubt a well-written record?
+
+The recording skill of 0.6 to 0.12 told an agent with no argument for a
+choice to search for some and record them. The development skill asked for a test
+of every claim. The owner suspected both of producing inventions, and
+migrating our own record confirmed it.
+
+The owner required that projects migrating to 0.13 learn this together
+with the reason. A changelog entry alone would be read once. Projects written
+under other rigid instructions can have the same problem, so the page describes
+how to recognise it and gives our old rules as the example.
+See `design@knowledge@agents-stretch-rigid-rules`.
+
 ## When does delegating investigation help? `subject:delegating-investigations`
 
 ### What makes the cost of a separate investigator worthwhile?

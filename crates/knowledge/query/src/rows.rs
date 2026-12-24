@@ -1,9 +1,9 @@
-//! `issues` and `tripwires`: the standing entries, one row each.
+//! `issues`: the standing entries, one row each.
 
 use std::path::Path;
 use std::process::ExitCode;
 
-use crate::model::declared::{ISSUE_REGISTER, TRIPWIRE_REGISTER};
+use crate::model::declared::ISSUE_REGISTER;
 use crate::model::table::{Anchors, Entities, Kind};
 use crate::output::outln;
 use crate::Manifest;
@@ -15,15 +15,6 @@ pub struct IssuesFilter {
     pub kind: Option<String>,
     /// Only the entries in this group subdirectory.
     pub group: Option<String>,
-    /// An anchor to list, then text every row's id or title must contain.
-    pub terms: Vec<String>,
-}
-
-#[derive(Clone, Debug, Default)]
-/// What `tripwires` lists.
-pub struct TripwiresFilter {
-    /// Only the entries guarding this entry.
-    pub guarding: Option<String>,
     /// An anchor to list, then text every row's id or title must contain.
     pub terms: Vec<String>,
 }
@@ -90,56 +81,6 @@ pub fn issues(
         })
         .collect();
     print_rows(&["kind", "anchor", "id", "title", "last change"], &table);
-    Ok(if table.is_empty() {
-        ExitCode::FAILURE
-    } else {
-        ExitCode::SUCCESS
-    })
-}
-
-/// Every tripwire entry, one row each: exit 1 when no row is left, `Err` when the project cannot be
-/// read.
-///
-/// # Errors
-///
-/// An `Err` where the project cannot be read: its root cannot be resolved, or git cannot list
-/// it. The message carries the reason, and `klarch` reports it with exit 2.
-pub fn tripwires(
-    manifest: &Manifest,
-    args: &TripwiresFilter,
-    checker: &[&Path],
-) -> Result<ExitCode, String> {
-    let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    let anchors = Anchors::of(manifest, model.listing());
-    let kind = Kind::new(TRIPWIRE_REGISTER);
-    let (anchor, needle) = split_terms(&args.terms, &anchors);
-    let guarding = args
-        .guarding
-        .as_ref()
-        .map(|g| g.trim_matches('`').to_string());
-    let mut rows =
-        crate::model::table::records(&model, &anchors, &Entities::build(&model, &anchors), &kind);
-    rows.retain(|r| {
-        anchor.is_none_or(|a| r.anchor == a)
-            && guarding
-                .as_ref()
-                .is_none_or(|g| r.guards.iter().any(|c| c == g))
-            && needle.as_ref().is_none_or(|t| r.matches(t))
-    });
-    rows.sort_by(|a, b| (&a.anchor, &a.id).cmp(&(&b.anchor, &b.id)));
-
-    let table: Vec<[String; 4]> = rows
-        .iter()
-        .map(|r| {
-            [
-                r.anchor.clone(),
-                r.id.clone(),
-                r.title.clone(),
-                r.guarding(),
-            ]
-        })
-        .collect();
-    print_rows(&["anchor", "id", "title", "guarding"], &table);
     Ok(if table.is_empty() {
         ExitCode::FAILURE
     } else {

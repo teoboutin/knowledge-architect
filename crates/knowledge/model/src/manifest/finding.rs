@@ -632,9 +632,9 @@ impl ManifestFinding {
                     "remove it from the register list and declare it within a design subject".into(),
                 ),
             ManifestFinding::LocationUnknownRegister { location, register, .. }
-                if super::Registers::is_legacy(register) => (
+                if super::Registers::is_retired(register) => (
                     format!("{} names the retired register `{register}`", locations(location)),
-                    "Remove this opt-in after migration, or enable legacy-records during the transition".into(),
+                    format!("remove `{register}` from its registers. The next run says what to do with the entries, which have to be read before they are deleted"),
                 ),
             ManifestFinding::LocationUnknownRegister {
                 location,
@@ -879,7 +879,7 @@ impl ManifestFinding {
                  harness's entity and never reaches the register"
                     .into(),
             ),
-            ManifestFinding::ReservedKindRegister { name } if super::Registers::is_legacy(name) => {
+            ManifestFinding::ReservedKindRegister { name } if super::Registers::is_retired(name) => {
                 (
                     format!("The retired register name `{name}` remains reserved"),
                     "Choose a different name so that old citations keep their meaning".into(),

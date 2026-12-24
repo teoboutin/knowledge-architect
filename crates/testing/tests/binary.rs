@@ -172,15 +172,6 @@ fn with_rules(tag: &str) -> Sandbox {
     sandbox
 }
 
-const ONE_TRIPWIRE: &str = "\
-# Tripwires
-
-## Guarding the fixture's own decision `##a-fixture-tripwire`
-
-**Fires when:** a condition the fixture names is met, guarding `design@minimal@mock-anchor`.
-**Response:** reopen it.
-";
-
 /// The `walk: n file(s)` count out of a summary block.
 fn walked_count(stdout: &str) -> usize {
     let line = stdout
@@ -588,44 +579,6 @@ fn issues_group_filter_keeps_the_entries_of_the_group_it_names() {
     assert!(!none.contains("a-grouped-entry"), "{none}");
 }
 
-/// The claim: `tripwires` prints the references each entry carries, `--guarding` keeps the rows
-/// carrying one, and no issue appears among them.
-#[test]
-fn tripwires_lists_the_decisions_each_entry_guards() {
-    let sandbox = Sandbox::new("tripwires", "minimal");
-    sandbox.open_migration_window();
-    sandbox.write("docs/tripwires.md", ONE_TRIPWIRE);
-
-    let (all, stderr, code) = sandbox.run(&["tripwires"]);
-    assert_eq!(code, 0, "{stderr}");
-    assert_eq!(
-        all.lines()
-            .next()
-            .map(|l| l.split_whitespace().collect::<Vec<_>>()),
-        Some(vec!["anchor", "id", "title", "guarding"]),
-        "{all}"
-    );
-    let row = all.lines().nth(1).expect("one tripwire");
-    // The title loses the slug that defines the entry, and the guarded decision is a column.
-    assert!(row.contains("a-fixture-tripwire"), "{row}");
-    assert!(row.contains("Guarding the fixture's own decision"), "{row}");
-    assert!(!row.contains("##a-fixture-tripwire"), "{row}");
-    assert!(
-        row.trim_end().ends_with("design@minimal@mock-anchor"),
-        "{row}"
-    );
-    assert!(!all.contains("The mock has one issue"), "{all}");
-
-    let (kept, _, code) = sandbox.run(&["tripwires", "--guarding", "design@minimal@mock-anchor"]);
-    assert_eq!(code, 0, "{kept}");
-    assert_eq!(kept.lines().count(), 2, "{kept}");
-
-    let (dropped, _, code) =
-        sandbox.run(&["tripwires", "--guarding", "design@minimal@mock-anchor-2"]);
-    assert_eq!(code, 1, "{dropped}");
-    assert!(dropped.contains("(no entry)"), "{dropped}");
-}
-
 /// The claim: `show` prints a file entry whole and a heading entry's section, lists every inbound
 /// reference as `file:line`, exits 1 on a reference that resolves to nothing and 2 on an argument
 /// that is not reference-shaped.
@@ -644,13 +597,13 @@ fn show_prints_the_entry_and_what_points_at_it() {
         "{entry}"
     );
 
-    // A heading entry: that heading's section and not the whole file.
+    // A heading entry: that heading's section after the opening it shares, and not the whole file.
     let (heading, _, code) = sandbox.run(&["show", "goal@mock-goal"]);
     assert_eq!(code, 0, "{heading}");
     assert!(heading.contains("`##mock-goal`"), "{heading}");
     assert!(
-        !heading.contains("# Goals"),
-        "the level-one head is another section: {heading}"
+        heading.contains("(docs/goals.md:1)"),
+        "the opening names its source: {heading}"
     );
 
     // The inbound half: a note names a decision, and that decision's `show` finds it.
@@ -777,6 +730,82 @@ fn show_design_context_tracks_the_requested_scope() {
         ],
     );
     assert!(!area.contains("Unrelated premise."));
+}
+
+/// A reader of one goal receives the opening and the group around it, never the condition of
+/// another group. The register shows both groups where they apply and says that it lists titles.
+#[test]
+fn a_goal_comes_with_the_commitments_it_shares() {
+    let sandbox = Sandbox::seeded(
+        "goal-context",
+        "minimal",
+        &[(
+            "docs/goals.md",
+            "# Goals\n\nSafety before speed.\n\n### Ungrouped `##mock-goal`\n\nIt stands alone.\n\n\
+             ## Tools\n\nEach works without the others.\n\n### Cut `##cut-things`\n\nIt cuts.\n\n\
+             ## Service\n\nOnly while online.\n\n### Sync `##sync-things`\n\nIt syncs.\n",
+        )],
+    );
+    let show = |reference: &str| {
+        let (out, err, code) = sandbox.run(&["show", reference]);
+        assert_eq!(code, 0, "{out}{err}");
+        out
+    };
+    let holds = |out: &str, parts: &[&str], absent: &[&str]| {
+        let mut rest = out;
+        for part in parts {
+            rest = rest
+                .split_once(part)
+                .unwrap_or_else(|| panic!("{part} is missing or out of order in {out}"))
+                .1;
+        }
+        for part in absent {
+            assert!(!out.contains(part), "{part} in {out}");
+        }
+    };
+    holds(
+        &show("goal@cut-things"),
+        &["Safety before speed.", "## Tools", "Each works", "It cuts."],
+        &["Only while online.", "It syncs.", "It stands alone."],
+    );
+    holds(
+        &show("goal@mock-goal"),
+        &["Safety before speed.", "It stands alone."],
+        &["Each works", "Only while online."],
+    );
+    holds(
+        &show("register@goal"),
+        &[
+            "Read docs/goals.md",
+            "Safety before speed.",
+            "goal@mock-goal",
+            "Each works",
+            "goal@cut-things",
+            "Only while online.",
+            "goal@sync-things",
+        ],
+        &["It cuts."],
+    );
+}
+
+/// A file cited through `*` has readers who never wrote its component's name. Someone moving it
+/// has to find them, and the generic citation has to lead to the files it speaks about.
+#[test]
+fn show_connects_a_path_of_every_component_with_each_copy() {
+    let sandbox = with_rules("show-every-path");
+    sandbox.write("docs/notes.md", "# Notes\n\nSee `path@*@README.md`.\n");
+    sandbox.stage();
+    let (copy, err, code) = sandbox.run(&["show", "path@dirhome@README.md"]);
+    assert_eq!(code, 0, "{copy}{err}");
+    assert!(copy.contains("docs/notes.md:3"), "{copy}");
+    let (every, err, code) = sandbox.run(&["show", "path@*@README.md"]);
+    assert_eq!(code, 0, "{every}{err}");
+    assert!(every.contains("path@dirhome@README.md"), "{every}");
+    assert!(every.contains("docs/notes.md:3"), "{every}");
+    // The check refuses a path no component has, and so does the lookup.
+    let (none, err, code) = sandbox.run(&["show", "path@*@nowhere.md"]);
+    assert_eq!(code, 1, "{none}{err}");
+    assert!(none.contains("resolves in no component"), "{none}");
 }
 
 /// The claim, per `design@query@show-prints-whole-unless-asked-without-supplement`: `show` prints an
@@ -2519,14 +2548,6 @@ fn a_command_missing_a_required_argument_is_refused() {
     refused_with_an_untouched_tree(&sandbox, &["show"]);
 }
 
-/// The claim: `tripwires` takes the text it filters on.
-#[test]
-fn tripwires_filter_on_their_terms() {
-    let sandbox = Sandbox::new("tripwires-terms", "dirhome");
-    let (out, stderr, code) = sandbox.run(&["tripwires", "no-row-holds-this-text"]);
-    assert_eq!(code, 1, "{out}{stderr}");
-}
-
 // --- the register `goal` is the root's alone, and is cited with no anchor ----------------------
 
 /// The claim: `show` resolves a goal and the root's goals home in the forms with no anchor, as the
@@ -2718,69 +2739,6 @@ fn anchors_takes_no_file_at_a_home_s_other_path_for_the_home() {
             .any(|l| l.split_whitespace().eq(["rule", "docs/rules.md"])),
         "{out}"
     );
-}
-
-/// The claim: `tripwires` lists its rows by anchor then id; a first term naming an anchor keeps
-/// that anchor's rows, and the terms after it keep the rows whose id or title holds them; and
-/// `--guarding` takes a reference in backticks. Mutations checked, in `tripwires` of
-/// `path@query@src/rows.rs`: `anchor.is_none_or(|a| r.anchor == a)` made `true`, which keeps the
-/// root's row under `part`; the test of `needle` removed, which keeps both of `part`'s rows; and
-/// `.map(|g| g.trim_matches('`').to_string())` made `.map(|g| g.to_string())`, which keeps no row;
-/// each caught. The sort by anchor then id is a regression guard: the entity table is a map
-/// ordered by kind, anchor and id, so removing the sort changes no order today, and survives.
-#[test]
-fn tripwires_filters_by_anchor_and_text_and_takes_a_reference_in_backticks() {
-    let sandbox = core_with_a_part(
-        "tripwires-filters",
-        &[
-            (
-                "docs/tripwires.md",
-                "# Tripwires — core-mock\n\n\
-                 ## Guarding `design@core-mock@one-decision`: the root's premise `##root-premise`\n\n\
-                 **Fires when:** x.\n",
-            ),
-            (
-                "part/docs/tripwires.md",
-                "# part — tripwires\n\n\
-                 ## Guarding `design@core-mock@one-decision`: a later premise `##zeta-premise`\n\n\
-                 **Fires when:** x.\n\n\
-                 ## Guarding `design@core-mock@one-decision`: an earlier premise `##alpha-premise`\n\n\
-                 **Fires when:** x.\n",
-            ),
-        ],
-    );
-    sandbox.open_migration_window();
-    let ids = |out: &str| -> Vec<String> {
-        out.lines()
-            .skip(1)
-            .map(|l| l.split_whitespace().take(2).collect::<Vec<_>>().join(" "))
-            .collect()
-    };
-    let (all, err, code) = sandbox.run(&["tripwires"]);
-    assert_eq!(code, 0, "{all}{err}");
-    assert_eq!(
-        ids(&all),
-        [
-            "core-mock root-premise",
-            "part alpha-premise",
-            "part zeta-premise"
-        ],
-        "{all}"
-    );
-    let (part, _, code) = sandbox.run(&["tripwires", "part"]);
-    assert_eq!(code, 0, "{part}");
-    assert_eq!(
-        ids(&part),
-        ["part alpha-premise", "part zeta-premise"],
-        "{part}"
-    );
-    let (later, _, code) = sandbox.run(&["tripwires", "part", "later"]);
-    assert_eq!(code, 0, "{later}");
-    assert_eq!(ids(&later), ["part zeta-premise"], "{later}");
-    let (guarding, _, code) =
-        sandbox.run(&["tripwires", "--guarding", "`design@core-mock@one-decision`"]);
-    assert_eq!(code, 0, "{guarding}");
-    assert_eq!(ids(&guarding).len(), 3, "{guarding}");
 }
 
 /// The claim: `show` takes a reference in backticks, as one is written in a document; a path

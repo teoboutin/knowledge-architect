@@ -16,7 +16,7 @@ fn with_entry(body: &str) -> (Vec<String>, Model) {
 
 /// The findings of the issue instance holding one entry whose text is `body`.
 fn entry_findings(body: &str) -> Vec<(String, RegistersFinding)> {
-    let manifest = declaring_full("", "legacy-records = true\n", "[]", "[]", "[]", "[]");
+    let manifest = declaring("");
     let (present, model) = with_entry(body);
     kinds_over(&manifest, &present, model, &[])
 }
@@ -24,33 +24,18 @@ fn entry_findings(body: &str) -> Vec<(String, RegistersFinding)> {
 /// Where the entry of [`with_entry`] is.
 const AT: &str = "docs/open-issues/an-entry.md";
 
-/// The finding of the entry of [`with_entry`] missing the owed heading `name` of `level`.
-fn issue_heading_missing(level: OwedLevel, name: &str) -> (String, RegistersFinding) {
-    let (owed, under) = match level {
-        OwedLevel::Section => (vec!["Summary".into(), "Details".into()], None),
-        OwedLevel::Subsection => (
-            ["What", "Why it matters", "What would close it"]
-                .map(String::from)
-                .to_vec(),
-            Some("Details".to_string()),
-        ),
-    };
-    (
-        AT.to_string(),
-        RegistersFinding::HeadingMissing {
-            register: "issue".to_string(),
-            level,
-            name: name.to_string(),
-            owed,
-            under,
-        },
-    )
-}
-
 /// A well-formed issue entry, which every case below breaks in exactly one way.
-const ENTRY: &str = "---\nkind: defect\n---\n# The title\n\n## Summary\n\nWhat it is.\n\n\
-                         ## Details\n\n### What\n\nOne.\n\n### Why it matters\n\nTwo.\n\n\
-                         ### What would close it\n\nThree.\n";
+const ENTRY: &str = "---
+kind: defect
+---
+# The title
+
+What it is.
+
+## Details
+
+More of it.
+";
 
 /// The claim: an issue entry's `## Supplement` is its last section, and a heading of level two or
 /// one after it is a finding naming the first such heading; a level-three heading under it, or a
@@ -108,16 +93,9 @@ fn an_entry_owes_its_declared_metadata_with_a_declared_value() {
         key: "kind".to_string(),
         value: "nonesuch".to_string(),
         register: issue(),
-        accepted: [
-            "defect",
-            "observation",
-            "question",
-            "todo",
-            "deferred",
-            "design",
-        ]
-        .map(String::from)
-        .to_vec(),
+        accepted: ["defect", "observation", "question", "opportunity", "task"]
+            .map(String::from)
+            .to_vec(),
     };
     assert_eq!(wrong, [at(unaccepted.clone())]);
     let unknown = |key: &str| RegistersFinding::UnknownKey {
@@ -144,12 +122,9 @@ fn an_entry_owes_its_declared_metadata_with_a_declared_value() {
     );
 }
 
-/// The claim: an entry owes a level-one title, its sections in order and the subsections its
-/// kind owes, each missing one a finding of its own. Mutation: `RegistersFinding::texts`'
-/// `OwedLevel::Subsection => "level-three subsection",` given
-/// `OwedLevel::Subsection => "level-two subsection",`, caught.
+/// The claim: an entry owes a level-one title.
 #[test]
-fn an_entry_owes_a_level_one_title_its_sections_in_order_and_the_subsections_its_kind_owes() {
+fn an_entry_owes_a_level_one_title() {
     let no_title = entry_findings(&ENTRY.replace("# The title", "## The title"));
     assert!(
         no_title.contains(&(
@@ -159,75 +134,6 @@ fn an_entry_owes_a_level_one_title_its_sections_in_order_and_the_subsections_its
             }
         )),
         "{no_title:#?}"
-    );
-    let no_section = entry_findings(&ENTRY.replace("## Summary", "## Overview"));
-    assert_eq!(
-        no_section,
-        [(AT.to_string(), RegistersFinding::MissingIntroduction)]
-    );
-    let no_sub = entry_findings(&ENTRY.replace("### Why it matters", "### Why"));
-    let missing = issue_heading_missing(OwedLevel::Subsection, "Why it matters");
-    assert!(no_sub.contains(&missing), "{no_sub:#?}");
-    // The text the variant renders from its bricks, compared whole as a unit of the renderer.
-    assert_eq!(
-        texts(&missing.1).0,
-        "this issue entry carries no level-three subsection `Why it matters` after the ones \
-             before it"
-    );
-}
-
-/// The claim: an issue's owed subsections are looked for under its last declared section
-/// alone, and each one missing there is a finding naming that section. Mutation: `in_order`'s
-/// `under: under.map(str::to_string),` given `under: None,`, caught.
-#[test]
-fn the_owed_subsections_are_asserted_under_the_last_declared_section_and_nowhere_else() {
-    // All three present, all three under the summary, and the section that owes them
-    // left empty. Read over the whole document the entry passes, which is the shape a
-    // reader would call a defect.
-    let misplaced = "---\nkind: defect\n---\n# The title\n\n## Summary\n\n\
-                         ### What\n\nOne.\n\n### Why it matters\n\nTwo.\n\n\
-                         ### What would close it\n\nThree.\n\n## Details\n\nNothing here.\n";
-    let found = entry_findings(misplaced);
-    let subsections = ["What", "Why it matters", "What would close it"]
-        .map(|name| issue_heading_missing(OwedLevel::Subsection, name));
-    assert_eq!(found, subsections);
-    // And the section itself absent: the subsections are owed and none is found, beside
-    // the finding naming the missing section.
-    let no_section = "---\nkind: defect\n---\n# The title\n\n## Summary\n\nWhat it is.\n";
-    let found = entry_findings(no_section);
-    let mut owed = vec![issue_heading_missing(OwedLevel::Section, "Details")];
-    owed.extend(subsections);
-    assert_eq!(found, owed);
-}
-
-#[test]
-fn a_deferred_entry_owes_a_trigger_where_the_others_owe_a_closure() {
-    // The kind decides the last owed subsection, which is what makes the kind list worth
-    // being closed: an unknown kind would silently owe the wrong three.
-    let deferred = ENTRY
-        .replace("kind: defect", "kind: deferred")
-        .replace("### What would close it", "### Trigger");
-    assert!(
-        entry_findings(&deferred).is_empty(),
-        "{:#?}",
-        entry_findings(&deferred)
-    );
-    let wrong = ENTRY.replace("kind: defect", "kind: deferred");
-    let found = entry_findings(&wrong);
-    assert_eq!(
-        found,
-        [(
-            AT.to_string(),
-            RegistersFinding::HeadingMissing {
-                register: "issue".to_string(),
-                level: OwedLevel::Subsection,
-                name: "Trigger".to_string(),
-                owed: ["What", "Why it matters", "Trigger"]
-                    .map(String::from)
-                    .to_vec(),
-                under: Some("Details".to_string()),
-            }
-        )]
     );
 }
 
@@ -415,11 +321,10 @@ fn a_frontmatter_that_does_not_parse_in_a_built_in_register_names_its_deletion()
     assert_eq!(texts(&kind).1, "delete the block");
 }
 
-/// The claims: an entry whose block holds a blank line is read as carrying none, and the
-/// repair names the shape that is read; owed subsections found under another section name
-/// the section they go under. Mutations: the old action of each fails its case.
+/// The claim: an entry whose block holds a blank line is read as carrying none, and the repair names
+/// the shape that is read.
 #[test]
-fn a_misshapen_block_and_misplaced_subsections_name_where_the_shape_fails() {
+fn a_misshapen_block_names_the_shape_that_is_read() {
     // The block's closing `---` then reads as a heading's underline, which phase 2 reports
     // beside this family's finding.
     let (present, model) = with_entry(&ENTRY.replace("kind: defect", "\nkind: defect"));
@@ -433,21 +338,10 @@ fn a_misshapen_block_and_misplaced_subsections_name_where_the_shape_fails() {
         "{found:#?}"
     );
     assert!(texts(&kind).1.contains("no blank line"), "{kind:?}");
-    let misplaced = "---\nkind: defect\n---\n# The title\n\n## Summary\n\n\
-                         ### What\n\nOne.\n\n### Why it matters\n\nTwo.\n\n\
-                         ### What would close it\n\nThree.\n\n## Details\n\nNothing here.\n";
-    let found = entry_findings(misplaced);
-    assert_eq!(found.len(), 3, "{found:#?}");
-    assert!(
-        found.iter().all(|(_, kind)| texts(kind).1
-            == "the owed level-three subsections, in this order, under `## Details`: What, \
-                    Why it matters, What would close it"),
-        "{found:#?}"
-    );
 }
 
 #[test]
-fn an_issue_introduces_itself_before_any_sections_in_both_modes() {
+fn an_issue_introduces_itself_before_any_sections() {
     let findings = |extra: &str, body: &str| {
         let manifest = declaring_full("", extra, "[]", "[]", "[]", "[]");
         let (present, model) = with_entry(body);
@@ -455,7 +349,7 @@ fn an_issue_introduces_itself_before_any_sections_in_both_modes() {
     };
     let issue = |text: &str| format!("---\nkind: opportunity\n---\n# Faster lookup\n\n{text}\n");
     let missing = vec![(AT.to_string(), RegistersFinding::MissingIntroduction)];
-    for mode in ["", "legacy-records = true\n"] {
+    {
         for intro in [
             "",
             "   ",
@@ -464,7 +358,7 @@ fn an_issue_introduces_itself_before_any_sections_in_both_modes() {
             "~~~\n## Example\n~~~",
             "<!-- pending -->",
         ] {
-            assert_eq!(findings(mode, &issue(intro)), missing, "{intro}");
+            assert_eq!(findings("", &issue(intro)), missing, "{intro}");
         }
         for text in [
             "Use an index.",
@@ -472,11 +366,11 @@ fn an_issue_introduces_itself_before_any_sections_in_both_modes() {
             "```md\n## Example\n```\nUse an index.\n\n## Supplement\nStats.",
         ] {
             let body = issue(text);
-            assert_eq!(findings(mode, &body), vec![]);
-            assert_eq!(findings(mode, &body.replace("opportunity", "task")), vec![]);
+            assert_eq!(findings("", &body), vec![]);
+            assert_eq!(findings("", &body.replace("opportunity", "task")), vec![]);
         }
         assert!(matches!(
-            findings(mode, &issue("Index.\n## Supplement\nStats.\n## Costs")).as_slice(),
+            findings("", &issue("Index.\n## Supplement\nStats.\n## Costs")).as_slice(),
             [(_, RegistersFinding::SupplementNotLast { .. })]
         ));
     }
@@ -487,23 +381,20 @@ fn an_issue_introduces_itself_before_any_sections_in_both_modes() {
             [(_, RegistersFinding::UnacceptedValue { .. })]
         ));
     }
-    assert!(matches!(
-        entry_findings(&ENTRY.replace("defect", "task")).as_slice(),
-        [(_, RegistersFinding::UnacceptedValue { .. })]
-    ));
-    let custom = "legacy-records = true\n[registers.issue]\nkinds = [\"survey\"]";
-    assert!(findings(custom, &ENTRY.replace("defect", "survey")).is_empty());
-    assert!(findings(custom, &issue("Read it.").replace("opportunity", "survey")).is_empty());
-    assert!(matches!(
-        findings(custom, &ENTRY.replace("defect", "todo")).as_slice(),
-        [(_, RegistersFinding::UnacceptedValue { .. })]
-    ));
-    assert_eq!(
-        entry_findings(&ENTRY.replace("## Summary", "## Details\n## Summary")),
-        missing
-    );
-    assert_eq!(findings("", ENTRY), missing);
-    assert_eq!(entry_findings(ENTRY), vec![]);
+    let old = "---
+kind: defect
+---
+# Old
+
+## Summary
+
+It fails.
+
+## Details
+
+More.
+";
+    assert_eq!(findings("", old), missing);
     assert_eq!(
         findings(
             "[registers.issue]\nkinds = [\"survey\"]",

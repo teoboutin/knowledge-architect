@@ -444,7 +444,6 @@ mod phase_tests {
         // The shape the cascade entry was about: a location at the root's `docs/`, refused for
         // holding the root's homes, and a slug in the goals home that it would have owned. The
         // refusal is the one finding; nothing reports the slug misplaced against the location.
-        // With no `legacy-records`, the retiring tripwire and rejected registers are no homes.
         let m = manifest("[locations.papers]\npath = \"docs\"\nregisters = [\"issue\"]\n");
         let model = designed(
             SOUND,

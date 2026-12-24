@@ -8,16 +8,17 @@ fn register_project() -> (Manifest, Anchors) {
     register_project_with(false, &[])
 }
 
-/// The same project, opting into the record migration window when `legacy`, its anchors
-/// observed over the plan documents and `homes`, through which alone a legacy home exists.
-fn register_project_with(legacy: bool, homes: &[&str]) -> (Manifest, Anchors) {
-    let flag = if legacy {
-        "legacy-records = true\n"
+/// The same project with two heading registers of its own when `declaring`, its anchors read over
+/// the plan documents and `homes`.
+fn register_project_with(declaring: bool, homes: &[&str]) -> (Manifest, Anchors) {
+    let flag = if declaring {
+        "[registers.alarm]\nscope = \"component\"\nshape = \"heading\"\ndir = \"alarms\"\nlevel = 2\n\n\
+         [registers.refusal]\nscope = \"component\"\nshape = \"heading\"\ndir = \"refusals\"\nlevel = 3\n\n"
     } else {
         ""
     };
     let text = format!(
-        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n{flag}\n\
+        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n{flag}\
              [locations.notes]\npath = \"notes\"\nregisters = [\"issue\"]\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n"
     );
@@ -37,9 +38,8 @@ fn register_checked(text: &str) -> Vec<String> {
     checked_under(vec![("prose/p.md", text)], &[], &anchors).0
 }
 
-/// The same, in the register project's record migration window with its legacy `homes`
-/// observed.
-fn legacy_register_checked(homes: &[&str], text: &str) -> Vec<String> {
+/// The same, in the project with heading registers of its own.
+fn declaring_register_checked(homes: &[&str], text: &str) -> Vec<String> {
     let (_, anchors) = register_project_with(true, homes);
     checked_under(vec![("prose/p.md", text)], &[], &anchors).0
 }
@@ -47,14 +47,13 @@ fn legacy_register_checked(homes: &[&str], text: &str) -> Vec<String> {
 /// The claim: a `register` reference resolves for every anchor that carries the register with a
 /// home of its own, the root, a component, a location, `plans` and `*`, whether or not the home
 /// exists in either shape. Mutation checked, and caught: the `is_register` branch of `judge_part`
-/// disabled, so the kind reaches `table`. The legacy `tripwire` register exists only in the
-/// record migration window; under `*` it resolves by its scope, with no home observed.
+/// disabled, so the kind reaches `table`. Under `*` it resolves by its scope, with no home observed.
 #[test]
 fn a_register_reference_resolves_at_every_anchor_that_carries_the_register() {
-    let found = legacy_register_checked(
+    let found = declaring_register_checked(
         &[],
         "`register@a-project@design`, `register@goal`, `register@notes@issue`, \
-             `register@plans@plan`, `register@*@tripwire`, \
+             `register@plans@plan`, `register@*@alarm`, \
              `register@*@issue`.\n",
     );
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
@@ -141,24 +140,21 @@ fn a_path_to_a_register_home_names_the_register_form() {
         ("path@a-part@docs/design/", "register@a-part@design"),
         ("path@a-part@docs/design", "register@a-part@design"),
         (
-            "path@a-part@docs/rejected/README.md",
-            "register@a-part@rejected",
+            "path@a-part@docs/refusals/README.md",
+            "register@a-part@refusal",
         ),
         ("path@a-project@docs/goals/README.md", "register@goal"),
         ("path@a-part@docs/open-issues/", "register@a-part@issue"),
-        (
-            "path@a-project@docs/tripwires.md/",
-            "register@a-project@tripwire",
-        ),
+        ("path@a-project@docs/alarms.md/", "register@a-project@alarm"),
         ("path@notes@open-issues/", "register@notes@issue"),
         (
             "path@a-project@parts/a-part/docs/design/",
             "register@a-part@design",
         ),
     ];
-    let homes = ["parts/a-part/docs/rejected/README.md", "docs/tripwires.md"];
+    let homes = ["parts/a-part/docs/refusals/README.md", "docs/alarms.md"];
     for (span, form) in cases {
-        let found = legacy_register_checked(&homes, &format!("See `{span}`.\n"));
+        let found = declaring_register_checked(&homes, &format!("See `{span}`.\n"));
         assert_eq!(found.len(), 1, "{span}: {found:#?}");
         assert!(found[0].contains("by its path"), "{span}: {found:#?}");
         assert!(
@@ -177,12 +173,11 @@ fn a_generic_path_to_a_register_home_names_the_generic_register_form() {
     for (span, form) in [
         ("path@*@docs/design/", "register@*@design"),
         ("path@*@docs/design/README.md", "register@*@design"),
-        ("path@*@docs/tripwires.md/", "register@*@tripwire"),
-        ("path@*@docs/tripwires/README.md", "register@*@tripwire"),
+        ("path@*@docs/alarms.md/", "register@*@alarm"),
+        ("path@*@docs/alarms/README.md", "register@*@alarm"),
         ("path@*@docs/open-issues/", "register@*@issue"),
     ] {
-        // The legacy `tripwire` register exists only in the record migration window.
-        let found = legacy_register_checked(&[], &format!("See `{span}`.\n"));
+        let found = declaring_register_checked(&[], &format!("See `{span}`.\n"));
         assert_eq!(found.len(), 1, "{span}: {found:#?}");
         assert!(
             found[0].contains(&format!("`{form}`")),
@@ -241,10 +236,9 @@ fn a_suffixed_home_target_is_named_and_told_to_drop_the_suffix() {
         "path@a-project@docs/goals.md#a-heading",
         "path@a-project@docs/goals.md#1-intro",
         "path@a-project@docs/goals.md:3#a",
-        "path@*@docs/rejected.md:3-9",
+        "path@*@docs/refusals.md:3-9",
     ] {
-        // The legacy `rejected` register exists only in the record migration window.
-        let found = legacy_register_checked(&[], &format!("See `{span}`.\n"));
+        let found = declaring_register_checked(&[], &format!("See `{span}`.\n"));
         assert_eq!(found.len(), 1, "{span}: {found:#?}");
         assert!(found[0].contains("register@"), "{span}: {found:#?}");
         assert!(
@@ -305,21 +299,19 @@ fn a_path_to_the_root_s_goals_home_names_it_with_no_anchor() {
 /// points into an existing home, and the escape on a home this tree holds.
 #[test]
 fn a_repair_that_lands_on_a_home_names_the_register_form() {
-    // The legacy `rejected` home of `a-part` is one only in the record migration window and
-    // where the tree holds it, so the anchors observe what the listing holds.
-    let listed = ["parts/a-part/docs/rejected.md", "docs/goals.md"];
+    let listed = ["parts/a-part/docs/refusals.md", "docs/goals.md"];
     let (_, anchors) = register_project_with(true, &listed);
     let present: Vec<String> = listed.iter().map(|p| p.to_string()).collect();
     for (at, text, form) in [
         (
             "docs/plans/a-plan/README.md",
-            "Creates `planned@a-part@docs/rejected.md`.\n",
-            "`register@a-part@rejected`",
+            "Creates `planned@a-part@docs/refusals.md`.\n",
+            "`register@a-part@refusal`",
         ),
         (
             "docs/plans/a-plan/README.md",
-            "Edits `planned@a-part@docs/rejected.md:4`.\n",
-            "`register@a-part@rejected`",
+            "Edits `planned@a-part@docs/refusals.md:4`.\n",
+            "`register@a-part@refusal`",
         ),
         (
             "prose/p.md",
@@ -350,7 +342,7 @@ fn a_planned_path_and_a_plan_document_keep_their_own_findings() {
     let (found, _) = checked_under(
         vec![(
             "docs/plans/a-plan/README.md",
-            "Creates `planned@a-part@docs/rejected.md`.\n",
+            "Creates `planned@a-part@docs/refusals.md`.\n",
         )],
         &[],
         &anchors,

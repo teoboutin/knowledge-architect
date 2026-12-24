@@ -92,12 +92,10 @@ pub const PRINCIPLE_REGISTER: &str = "principle";
 /// Reserved citation kind for operating assumptions embedded in design subjects.
 pub const ASSUMPTION_REGISTER: &str = "assumption";
 
-/// The built-in heading register of evidence that would flip a decision, by the name a
-/// reference spells in kind position.
-pub const TRIPWIRE_REGISTER: &str = "tripwire";
+/// The retired register of evidence that would flip a decision. Its name stays reserved.
+pub(crate) const TRIPWIRE_REGISTER: &str = "tripwire";
 
-/// The built-in heading register of designs a project did not keep, each cited by the design
-/// entries whose argument covers it, per `design@check@rejected-register`.
+/// The retired register of designs a project did not keep. Its name stays reserved.
 pub const REJECTED_REGISTER: &str = "rejected";
 
 /// Plans identified by the directory holding their README.
@@ -119,22 +117,6 @@ pub(crate) const CARRIER_DIR: &str = ".";
 /// The issue register's compiled kind list. Closed: an unknown kind is a finding naming it.
 pub(crate) const ISSUE_KINDS: [&str; 5] =
     ["defect", "observation", "question", "opportunity", "task"];
-
-/// Obsolete built-in names retain their original meaning during migration.
-pub(crate) const LEGACY_ISSUE_KINDS: [&str; 6] = [
-    "defect",
-    "observation",
-    "question",
-    "todo",
-    "deferred",
-    "design",
-];
-
-/// The level-three subsections an issue owes under `## Details`, in order.
-pub(crate) const ISSUE_SUBSECTIONS: [&str; 3] = ["What", "Why it matters", "What would close it"];
-
-/// The same for a `deferred` entry, which states its trigger where the others state closure.
-pub(crate) const DEFERRED_SUBSECTIONS: [&str; 3] = ["What", "Why it matters", "Trigger"];
 
 /// A named directory carrying a declared subset of the registers.
 #[derive(Debug, Clone, Deserialize)]
@@ -210,9 +192,6 @@ pub(crate) struct Project {
     /// Explicit grant of ownership over the root entry and handbook.
     #[serde(default)]
     pub handbook: Option<HandbookLayout>,
-    /// Temporary compatibility for records being migrated, independent of instruction layout.
-    #[serde(default)]
-    pub legacy_records: Option<bool>,
     /// What a reference names the component at the root by.
     pub name: String,
     /// One row per component below the root, in declaration order.
@@ -598,52 +577,9 @@ impl Manifest {
     /// that refuses one. A declaration that deserialises and is then refused is no error: it is
     /// held as a complaint, which [`Manifest::complaints`] returns.
     pub fn parse(root: &Path, text: &str) -> Result<Self, String> {
-        Self::parse_records(root, text, false)
-    }
-
-    /// Reparse a changed declaration for the same tree.
-    ///
-    /// # Errors
-    ///
-    /// The same declaration errors as [`Self::parse`].
-    pub fn reparse(&self, text: &str) -> Result<Self, String> {
-        Self::parse(&self.root, text)
-    }
-
-    /// The project explicitly selected the generated handbook layout.
-    pub fn handbook(&self) -> bool {
-        self.declared.project.handbook.is_some()
-    }
-
-    /// Whether this tree has the files version 0.12.0 and earlier installed for Claude: the project
-    /// serves `claude` and has not adopted the handbook.
-    pub fn installed_suite(&self) -> bool {
-        !self.handbook() && self.serves_claude()
-    }
-
-    /// Whether this tree explicitly opts into the record migration window.
-    pub fn legacy_records(&self) -> bool {
-        self.declared.project.legacy_records.unwrap_or(false)
-    }
-
-    /// Recover old register definitions solely for message lookup in the parent
-    /// of an upgrade. This never grants a checked tree compatibility by default.
-    ///
-    /// # Errors
-    ///
-    /// The same declaration errors as [`Self::parse`].
-    pub fn parse_upgrade_parent(root: &Path, text: &str) -> Result<Self, String> {
-        Self::parse_records(root, text, true)
-    }
-
-    fn parse_records(root: &Path, text: &str, upgrade_parent: bool) -> Result<Self, String> {
         let mut declared: Declared = toml::from_str(text).map_err(|e| e.to_string())?;
         let mut complaints = Vec::new();
-        let mut registers = build_registers(
-            &declared.registers,
-            declared.project.legacy_records.unwrap_or(upgrade_parent),
-            &mut complaints,
-        );
+        let mut registers = build_registers(&declared.registers, &mut complaints);
         resolve_registers(&mut registers, &mut complaints);
         resolve_discovery(&mut declared, &mut complaints);
         normalise_paths(&mut declared, &mut complaints)?;
@@ -688,6 +624,26 @@ impl Manifest {
         // The family `manifest` is collected here, so it is put in the order a run prints it.
         crate::finding::sort_by_source(&mut manifest.complaints, ModelFinding::source);
         Ok(manifest)
+    }
+
+    /// Reparse a changed declaration for the same tree.
+    ///
+    /// # Errors
+    ///
+    /// The same declaration errors as [`Self::parse`].
+    pub fn reparse(&self, text: &str) -> Result<Self, String> {
+        Self::parse(&self.root, text)
+    }
+
+    /// The project explicitly selected the generated handbook layout.
+    pub fn handbook(&self) -> bool {
+        self.declared.project.handbook.is_some()
+    }
+
+    /// Whether this tree has the files version 0.12.0 and earlier installed for Claude: the project
+    /// serves `claude` and has not adopted the handbook.
+    pub fn installed_suite(&self) -> bool {
+        !self.handbook() && self.serves_claude()
     }
 
     /// The project's root: the directory `find` or `load` read the manifest from, or the root

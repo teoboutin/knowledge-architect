@@ -20,7 +20,7 @@ use clap::{Args, Subcommand};
 use knowledge_architect_model::changelog::Version;
 use knowledge_architect_model::table::DesignTag;
 use knowledge_architect_query::{
-    self as query, ChangelogRequest, IssuesFilter, ShowView, TripwiresFilter, VersionRange,
+    self as query, ChangelogRequest, IssuesFilter, ShowView, VersionRange,
 };
 
 use crate::check::commands::{self, CheckMode, IndexMode};
@@ -75,15 +75,11 @@ pub fn this_library() -> Library {
 pub enum Command {
     /// Every check, over one walk, in four phases.
     Check(CheckArgs),
-    /// List legacy records without changing files, or select a migration.
-    #[command(args_conflicts_with_subcommands = true)]
+    /// Convert what an older version left, where that takes no judgement.
     Migration {
-        /// Work on a specific layout in the working tree.
+        /// What to convert in the working tree.
         #[command(subcommand)]
-        action: Option<MigrationAction>,
-        /// Inspect the index, including its own declaration of compatibility.
-        #[arg(long)]
-        staged: bool,
+        action: MigrationAction,
     },
     /// Read an entry, register inventory, principles or assumptions. Use * for a summary across components.
     Show(ShowArgs),
@@ -92,8 +88,6 @@ pub enum Command {
     Id(IdArgs),
     /// Every issue entry, one row each.
     Issues(IssuesArgs),
-    /// Every tripwire entry, one row each.
-    Tripwires(TripwiresArgs),
     /// Regenerate the handbook, assembled changelog and extension outputs.
     Generate(GenerateArgs),
     /// Every observation the walk produced: file, line, kind, value.
@@ -416,18 +410,6 @@ pub struct IssuesArgs {
     pub terms: Vec<String>,
 }
 
-/// The arguments of `tripwires`.
-#[derive(Args)]
-pub struct TripwiresArgs {
-    /// Only the entries guarding this entry: a decision, a goal or a declared register's
-    /// entry, as the `guarding` column lists them.
-    #[arg(long, value_name = "REF")]
-    pub guarding: Option<String>,
-    /// An anchor to list, then text every row's id or title must contain.
-    #[arg(value_name = "ANCHOR|TEXT")]
-    pub terms: Vec<String>,
-}
-
 /// Run one of `check`'s commands over `manifest`.
 ///
 /// `checker` is every directory of the running binary's own source, compiled into it, per
@@ -455,17 +437,10 @@ pub fn run(
     match command {
         Command::Check(args) => commands::check(manifest, check_mode(&args), checker, extensions)
             .map(|o| commands::render(&o.into())),
-        Command::Migration { staged, action } => match action {
-            None => commands::migration(manifest, staged, checker, extensions)
-                .map(|report| commands::render(&commands::Outcome::Migration(report))),
-            Some(_) if staged => {
-                Err("migration registers operates only on the working tree".into())
-            }
-            Some(MigrationAction::Registers { apply }) => {
-                commands::migrate_registers(manifest, checker, apply)
-                    .map(|report| commands::render(&commands::Outcome::Registers(report)))
-            }
-        },
+        Command::Migration {
+            action: MigrationAction::Registers { apply },
+        } => commands::migrate_registers(manifest, checker, apply)
+            .map(|report| commands::render(&commands::Outcome::Registers(report))),
         Command::Show(args) => query::show(manifest, &args.reference, show_view(&args), checker),
         Command::Id(args) => query::id(manifest, &args.ids, checker),
         Command::Issues(args) => query::issues(
@@ -473,14 +448,6 @@ pub fn run(
             &IssuesFilter {
                 kind: args.kind,
                 group: args.group,
-                terms: args.terms,
-            },
-            checker,
-        ),
-        Command::Tripwires(args) => query::tripwires(
-            manifest,
-            &TripwiresFilter {
-                guarding: args.guarding,
                 terms: args.terms,
             },
             checker,

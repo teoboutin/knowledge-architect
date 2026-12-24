@@ -296,7 +296,8 @@ limited set of priorities for this project. For instance, savings
 must preserve the quality and continuity of development. Turning
 that comparison into a separate outcome would obscure when it
 applies. Keep it with the collection and read it when weighing a
-compromise. An individual goal lookup can omit that context.
+compromise. `design@knowledge@reading-in-context` explains how a lookup of
+one goal delivers it.
 
 An independent purpose can also hide in an introduction. Ours
 explained two kinds of knowledge in a table and described how

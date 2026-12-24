@@ -39,17 +39,14 @@ ordinary old installation with a retired design layout fails earlier.
 | Tree | What a citation headed by one of them does |
 | --- | --- |
 | One that declares the handbook | It is reported. |
-| Any tree with `legacy-records` on | `migration` lists it as work to do, provided its form is valid. |
 | One with neither, with the Claude files installed | It resolves against that tree's files. |
 | One with neither, whose project serves no Claude | It is ordinary text. |
 
 The last two describe version 0.12.0. They hold for an old commit and for
-a project that has not adopted the handbook yet. That version did not know
-`legacy-records`, so a tree that sets it is being migrated.
+a project that has not adopted the handbook yet.
 
 The choice of workers has no part in this. A project that launches Claude
-today still has no skills to cite. The migration case is explained in
-`design@model@record-migration-window`.
+today still has no skills to cite.
 
 ### Why these were never registers
 
@@ -121,9 +118,7 @@ accepts today.
 Checking old ranges motivated this reading. Today's legacy tests
 combine a modern layout with old installed files. They show that a
 partially converted project can still use the reading. They do not
-establish support for a version 0.12.0 tree. Even with legacy mode,
-a retired design file stops the check before it resolves citations.
-See `issue@model@retiring-legacy-records` for the remaining question.
+establish support for a version 0.12.0 tree. A retired design file stops the check before it resolves citations.
 
 The reserved words should outlast them, because an old citation copied into
 a new document would still be misread.

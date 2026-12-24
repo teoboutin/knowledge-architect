@@ -145,7 +145,6 @@ struct FromTree {
 fn read_tree(
     root: &Path,
     source: Source,
-    depth: Depth,
     generated_extra: &[PathBuf],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<FromTree, Unloadable> {
@@ -195,12 +194,8 @@ fn read_tree(
     let Some(text) = declaration.get(&manifest_rel) else {
         return Err(Unloadable::ManifestAbsent);
     };
-    let mut manifest = if depth == Depth::UpgradeParent {
-        Manifest::parse_upgrade_parent(root, text)
-    } else {
-        Manifest::parse(root, text)
-    }
-    .map_err(|reason| Unloadable::ManifestRefused { reason })?;
+    let mut manifest =
+        Manifest::parse(root, text).map_err(|reason| Unloadable::ManifestRefused { reason })?;
     // Configured against this commit's own manifest, so the files its extensions generate
     // are left out of its walk and read as committed, and a table it refuses is its phase 1.
     crate::extension::configure(&mut manifest, extensions);
@@ -270,8 +265,6 @@ fn read_tree(
 pub(super) enum Depth {
     /// The entity table and the path facts. Nothing is judged.
     References,
-    /// Reference lookup only, at the boundary with a pre-migration parent.
-    UpgradeParent,
     /// Everything: every check of `check`, and each extension prepared for the snapshot with the
     /// caller's purpose.
     Judged,
@@ -299,7 +292,7 @@ pub(super) fn commit_tree(
     depth: Depth,
     purpose: Purpose,
 ) -> Result<Assembly, Unloadable> {
-    let read = read_tree(root, source, depth, &[], extensions)?;
+    let read = read_tree(root, source, &[], extensions)?;
     let judging = matches!(depth, Depth::Judged | Depth::Gated);
     let manifest = read.manifest;
     if !manifest.complaints().is_empty() {
@@ -647,27 +640,6 @@ pub(in crate::commands) fn check_staged(
             judged: crate::model::Judged::Index,
         },
     ))
-}
-
-/// Read the index without requiring a fully migrated or passing tree.
-pub(in crate::commands) fn migration_tree(
-    root: &Path,
-    checker: &[&Path],
-    extensions: &mut [Box<dyn Extension>],
-) -> Result<(Manifest, Model, Survey), String> {
-    let (inside, _) = crate::model::listing::snapshot_checker_dirs(root, checker)
-        .map_err(|e| format!("cannot read the project root: {e}"))?;
-    let inside: Vec<_> = inside.iter().map(PathBuf::as_path).collect();
-    let tree = commit_tree(
-        root,
-        Source::Index,
-        &inside,
-        extensions,
-        Depth::References,
-        Purpose::Check,
-    )
-    .map_err(|e| e.refusal("cannot inventory the staged tree", check::Judged::Index))?;
-    Ok((tree.manifest, tree.model, tree.survey))
 }
 
 /// `generate --staged`: write each generated file the tree git's index would commit needs into the
@@ -1104,7 +1076,7 @@ mod tests {
         };
         run(&["rm", "-q", "--cached", MANIFEST_NAME]);
         run(&["add", "-N", MANIFEST_NAME]);
-        let refused = read_tree(repo, Source::Index, Depth::Judged, &[], &mut [])
+        let refused = read_tree(repo, Source::Index, &[], &mut [])
             .err()
             .expect("no manifest is staged");
         assert_eq!(refused, Unloadable::ManifestAbsent);
@@ -1153,7 +1125,7 @@ mod tests {
         run(&["commit", "-qm", "base"]);
         let head = crate::git::rev_parse(repo, "HEAD").expect("a commit");
 
-        let staged = read_tree(repo, Source::Index, Depth::Judged, &[], &mut [])
+        let staged = read_tree(repo, Source::Index, &[], &mut [])
             .err()
             .expect("a linked manifest is refused");
         assert_eq!(
@@ -1170,7 +1142,7 @@ mod tests {
             staged.repair(check::Judged::Index),
             "replace the link with the manifest file itself, and stage it"
         );
-        let committed = read_tree(repo, Source::Commit(&head), Depth::Judged, &[], &mut [])
+        let committed = read_tree(repo, Source::Commit(&head), &[], &mut [])
             .err()
             .expect("a linked manifest is refused");
         assert_eq!(committed, staged);
@@ -1186,7 +1158,7 @@ mod tests {
         run(&["rm", "-q", "--cached", MANIFEST_NAME]);
         let gitlink = format!("160000,{head},{MANIFEST_NAME}");
         run(&["update-index", "--add", "--cacheinfo", &gitlink]);
-        let submodule = read_tree(repo, Source::Index, Depth::Judged, &[], &mut [])
+        let submodule = read_tree(repo, Source::Index, &[], &mut [])
             .err()
             .expect("a gitlink manifest is refused");
         assert_eq!(
@@ -1213,7 +1185,7 @@ mod tests {
             .args(["add", MANIFEST_NAME])
             .output()
             .expect("git");
-        let refused = read_tree(repo, Source::Index, Depth::Judged, &[], &mut [])
+        let refused = read_tree(repo, Source::Index, &[], &mut [])
             .err()
             .expect("the manifest is refused");
         assert!(
@@ -1252,8 +1224,6 @@ mod tests {
             ("CLAUDE.md", "# tiny\n\nNothing holds of any code.\n"),
             ("docs/design/README.md", "# tiny: design\n\nNo decision.\n"),
             ("docs/goals.md", "# Goals: tiny\n\nNo goal.\n"),
-            ("docs/tripwires.md", "# Tripwires: tiny\n\nNone.\n"),
-            ("docs/rejected.md", "# tiny: rejected designs\n\nNone.\n"),
             ("docs/open-issues/README.md", "# Open issues\n\nNone.\n"),
             ("docs/plans/README.md", "# Plans\n\nNone.\n"),
         ] {
@@ -1560,7 +1530,7 @@ mod tests {
             run(&["commit", "-qm", text.trim()]);
         }
         run(&["merge", "-q", "side"]);
-        let refused = read_tree(repo, Source::Index, Depth::Judged, &[], &mut [])
+        let refused = read_tree(repo, Source::Index, &[], &mut [])
             .err()
             .expect("an unmerged index is refused");
         assert_eq!(

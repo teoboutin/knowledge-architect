@@ -18,7 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use crate::entity::{candidate, Anchors, Candidate, Entities, Kind, Site};
-use crate::manifest::{Registers, Shape, ISSUE_REGISTER, REJECTED_REGISTER, TRIPWIRE_REGISTER};
+use crate::manifest::{Shape, ISSUE_REGISTER};
 use crate::model::{Document, Model};
 use crate::scan::Observation;
 
@@ -33,8 +33,6 @@ pub enum IssueBody {
         /// Last line of introductory prose.
         last: u32,
     },
-    /// A leading Summary section. During migration the checker verifies the old Details structure.
-    LegacySummary,
     /// The first heading is absent or not a title.
     MissingTitle,
     /// No introductory prose precedes the first section or the end of the document.
@@ -69,11 +67,7 @@ impl IssueBody {
                 last: prose.last().unwrap_or(first),
             };
         }
-        if matches!(next, Some((_, (2, "Summary")))) {
-            Self::LegacySummary
-        } else {
-            Self::MissingIntroduction
-        }
+        Self::MissingIntroduction
     }
 }
 
@@ -99,9 +93,6 @@ pub struct Record {
     /// `None` covers both an entry that declares no value and one whose frontmatter was
     /// refused, which are the same thing to a listing and each a `registers` finding.
     pub metadata: Option<String>,
-    /// Every reference to a guarded kind the entry's body carries, as written, in the order
-    /// they appear. `guarded` says which kinds those are.
-    pub guards: Vec<String>,
     /// An issue entry's `## Supplement`, where it carries one; `None` for every other entry.
     pub supplement: Option<Supplement>,
 }
@@ -119,22 +110,6 @@ pub struct Supplement {
     /// Every reference written from the heading to the end of the entry, as written, once each, in
     /// the order they appear: a backticked span the reference grammar reads as one.
     pub references: Vec<String>,
-}
-
-/// Whether a reference of this kind names something a tripwire guards.
-///
-/// A tripwire guards what is recorded as settled: a decision, a goal, or the entry of a
-/// register a project declares, such as a reading of a specification. Every register kind but
-/// three, then. An `issue` reference in a tripwire names what its response opens, a `tripwire`
-/// reference names another guard, and a `rejected` reference names a design the project did not
-/// keep, which is no decision, per `design@query@tripwire-guards-no-rejected-entry`; none is
-/// guarded. `path` is no register.
-pub(crate) fn guarded(registers: &Registers, kind: &str) -> bool {
-    kind != ISSUE_REGISTER
-        && kind != TRIPWIRE_REGISTER
-        && kind != REJECTED_REGISTER
-        && (registers.by_name(kind).is_some()
-            || crate::design::DeclarationKind::named(kind).is_some())
 }
 
 /// Every entry of one register kind, in `(anchor, id)` order.
@@ -165,13 +140,13 @@ pub fn records(model: &Model, anchors: &Anchors, entities: &Entities, kind: &Kin
                 Record {
                     body: doc.text.clone(),
                     title: heading_text(doc, 1).unwrap_or_else(|| id.to_string()),
-                    ..heading_record(anchors, anchor_name, id, site, doc)
+                    ..heading_record(anchor_name, id, site, doc)
                 }
             }
             _ if shape == Some(Shape::Subject)
                 || crate::design::DeclarationKind::named(kind.name()).is_some() =>
             {
-                let mut record = heading_record(anchors, anchor_name, id, site, doc);
+                let mut record = heading_record(anchor_name, id, site, doc);
                 if let Some((title, _)) = crate::design::marker(&record.title, "") {
                     record.title = title.into();
                 }
@@ -183,7 +158,7 @@ pub fn records(model: &Model, anchors: &Anchors, entities: &Entities, kind: &Kin
                 group: None,
                 ..file_record(anchors, kind, anchor_name, id, site, doc)
             },
-            _ => heading_record(anchors, anchor_name, id, site, doc),
+            _ => heading_record(anchor_name, id, site, doc),
         };
         out.push(record);
     }
@@ -221,7 +196,6 @@ fn file_record(
         group,
         body: doc.text.clone(),
         metadata: key.and_then(|k| value_of(doc, &k)),
-        guards: guards(anchors.registers(), doc, 1, u32::MAX),
         supplement: (kind.name() == ISSUE_REGISTER)
             .then(|| supplement(anchors, doc))
             .flatten(),
@@ -266,13 +240,7 @@ fn supplement(anchors: &Anchors, doc: &Document) -> Option<Supplement> {
 }
 
 /// A heading register's entry: the heading's own section.
-fn heading_record(
-    anchors: &Anchors,
-    anchor: &str,
-    id: &str,
-    site: &Site,
-    doc: &Document,
-) -> Record {
+fn heading_record(anchor: &str, id: &str, site: &Site, doc: &Document) -> Record {
     let (from, to) = section(doc, site.line);
     Record {
         anchor: anchor.to_string(),
@@ -282,7 +250,6 @@ fn heading_record(
         group: None,
         body: lines(doc, from, to),
         metadata: None,
-        guards: guards(anchors.registers(), doc, from, to),
         supplement: None,
     }
 }
@@ -309,15 +276,6 @@ impl Record {
         match &self.supplement {
             Some(_) => self.body[self.before_supplement().len()..].trim(),
             None => "",
-        }
-    }
-
-    /// The row a listing prints for a tripwire: the references it carries, joined.
-    pub fn guarding(&self) -> String {
-        if self.guards.is_empty() {
-            "-".to_string()
-        } else {
-            self.guards.join(" ")
         }
     }
 
@@ -396,50 +354,6 @@ impl Inbound {
         out.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));
         out
     }
-}
-
-/// The `(anchor, id)` of every entry of kind `cited` that some entry of kind `within` cites
-/// inside its own section, its heading and the body under it.
-///
-/// A reference counts only where it is written: in a design entry's or a principle's section, for
-/// the orphan check of `design@check@orphan-rejected-entry`, and not in the citing register's
-/// home outside any entry, nor in any other document. The anchor is the one the span writes,
-/// which is the entry's own, since an entity belongs to its anchor.
-pub fn cited_within(
-    model: &Model,
-    anchors: &Anchors,
-    entities: &Entities,
-    within: &Kind,
-    cited: &Kind,
-) -> BTreeSet<(String, String)> {
-    let by_path: BTreeMap<&Path, &Document> = model
-        .documents()
-        .iter()
-        .map(|d| (d.rel.as_path(), d))
-        .collect();
-    let mut out = BTreeSet::new();
-    for (_, _, sites) in entities.of_kind(within) {
-        for site in sites {
-            let Some(doc) = by_path.get(site.file.as_path()) else {
-                continue;
-            };
-            let (from, to) = section(doc, site.line);
-            for l in &doc.observations {
-                if l.line < from || l.line > to {
-                    continue;
-                }
-                let Observation::Span(span) = &l.what else {
-                    continue;
-                };
-                if let Candidate::Reference { kind, anchor, id } = candidate(span, anchors) {
-                    if &kind == cited {
-                        out.insert((anchor.to_string(), id.to_string()));
-                    }
-                }
-            }
-        }
-    }
-    out
 }
 
 /// The scope of a principle or assumption, alone on its line.
@@ -856,27 +770,6 @@ pub(crate) fn value_of(doc: &Document, key: &str) -> Option<String> {
         .map(|(_, v)| v.clone())
 }
 
-/// Every span of a [`guarded`] kind written between `from` and `to`, as written.
-///
-/// Read off the scanner's spans rather than off the text, so a rule about what is a reference
-/// lives in one place.
-fn guards(registers: &Registers, doc: &Document, from: u32, to: u32) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    for l in &doc.observations {
-        if l.line < from || l.line > to {
-            continue;
-        }
-        let Observation::Span(span) = &l.what else {
-            continue;
-        };
-        let kind = span.split('@').next().unwrap_or_default();
-        if guarded(registers, kind) && !out.contains(span) {
-            out.push(span.clone());
-        }
-    }
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -908,15 +801,6 @@ mod tests {
 
     fn rows(docs: Vec<(&str, &str)>, kind: &str) -> Vec<Record> {
         rows_under(docs, kind, &anchors())
-    }
-
-    /// The rows of `docs` under `[project] legacy-records = true`, the anchors read off the
-    /// documents' own paths: a retiring register's home is an anchor's only where the tree
-    /// holds it.
-    fn legacy_rows(docs: Vec<(&str, &str)>, kind: &str) -> Vec<Record> {
-        let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
-        let anchors = Anchors::of(&manifest("legacy-records = true\n"), &paths);
-        rows_under(docs, kind, &anchors)
     }
 
     fn rows_under(docs: Vec<(&str, &str)>, kind: &str, anchors: &Anchors) -> Vec<Record> {
@@ -1041,18 +925,18 @@ mod tests {
 
     #[test]
     fn a_heading_entry_is_its_own_section_and_loses_the_slug_from_its_title() {
-        let home = "# Tripwires\n\n\
-                    ## The first one `##first-one`\n\n\
-                    **Fires when:** it fires, guarding `design@a-project@a-decision`, and see \
-                    `path@a-project@docs/design.md` and `issue@notes@a-thing`.\n\n\
-                    **Response:** reopen `design@a-project@a-decision`, and read \
-                    `design@a-project@another-one`, `reading@notes@a-reading`, \
-                    `goal@a-goal`, `tripwire@a-project@second-one` and \
-                    `rejected@a-project@not-kept`.\n\n\
-                    ## The second one `##second-one`\n\n\
-                    **Fires when:** something else.\n";
-        // The tripwire register exists under `legacy-records` alone.
-        let found = legacy_rows(vec![("docs/tripwires.md", home)], "tripwire");
+        let home = "# Goals
+
+### The first one `##first-one`
+
+It fires.
+
+\
+                    ### The second one `##second-one`
+
+Something else.
+";
+        let found = rows(vec![("docs/goals.md", home)], "goal");
         assert_eq!(found.len(), 2, "{found:#?}");
         let first = found
             .iter()
@@ -1062,35 +946,9 @@ mod tests {
         assert_eq!(first.site.line, 3);
         // The section stops at the next heading of the same level, so the second entry's body
         // is not in the first's.
-        assert!(first.body.contains("it fires"), "{}", first.body);
-        assert!(!first.body.contains("something else"), "{}", first.body);
-        assert!(!first.body.contains("# Tripwires"), "{}", first.body);
-        // Every guarded kind, a declared register's included: a path, an issue, a tripwire and a
-        // `rejected` reference sit beside them and are not what this tripwire guards, a `rejected`
-        // entry being no decision, per `design@query@tripwire-guards-no-rejected-entry`. Mutation
-        // checked: the `rejected` exclusion removed from `guarded` lists the `rejected` reference.
-        // The first is written twice in the section and appears once, in the order the entry names
-        // them.
-        assert_eq!(
-            first.guards,
-            vec![
-                "design@a-project@a-decision".to_string(),
-                "design@a-project@another-one".to_string(),
-                "reading@notes@a-reading".to_string(),
-                "goal@a-goal".to_string(),
-            ]
-        );
-        assert_eq!(
-            first.guarding(),
-            "design@a-project@a-decision design@a-project@another-one \
-             reading@notes@a-reading goal@a-goal"
-        );
-        let second = found
-            .iter()
-            .find(|r| r.id == "second-one")
-            .expect("the second");
-        assert!(second.guards.is_empty(), "{second:#?}");
-        assert_eq!(second.guarding(), "-");
+        assert!(first.body.contains("It fires"), "{}", first.body);
+        assert!(!first.body.contains("Something else"), "{}", first.body);
+        assert!(!first.body.contains("# Goals"), "{}", first.body);
     }
 
     #[test]

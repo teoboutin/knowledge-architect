@@ -75,37 +75,15 @@ impl Register {
             base.join(&self.dir)
         }
     }
-
-    /// Subsections required under Details in a legacy issue only.
-    pub fn legacy_subsections(&self, kind: Option<&str>) -> &'static [&'static str] {
-        if self.name != ISSUE_REGISTER {
-            return &[];
-        }
-        match kind {
-            Some("deferred") => &DEFERRED_SUBSECTIONS,
-            _ => &ISSUE_SUBSECTIONS,
-        }
-    }
 }
 
 /// Every register of a project: the built-in ones, then the declared ones by name.
 #[derive(Debug, Clone)]
 pub struct Registers {
     pub(super) entries: Vec<Register>,
-    legacy_issue_kinds: Option<Vec<String>>,
 }
 
 impl Registers {
-    /// Whether this tree admits legacy records, including during upgrade parent lookup.
-    pub fn legacy_records(&self) -> bool {
-        self.legacy_issue_kinds.is_some()
-    }
-
-    /// The kind vocabulary for a Summary and Details issue, if migration is enabled.
-    pub fn legacy_issue_kinds(&self) -> Option<&[String]> {
-        self.legacy_issue_kinds.as_deref()
-    }
-
     /// Every register, the built-in ones first, then the declared ones by name.
     pub fn all(&self) -> &[Register] {
         &self.entries
@@ -164,20 +142,18 @@ impl Registers {
     }
 
     /// These names remain reserved so an old citation cannot silently change meaning.
-    pub fn is_legacy(name: &str) -> bool {
-        matches!(name, TRIPWIRE_REGISTER | REJECTED_REGISTER)
+    pub fn is_retired(name: &str) -> bool {
+        Self::RETIRED.iter().any(|(retired, _)| *retired == name)
     }
 
+    /// Each retired register, with the basename its home had.
+    pub const RETIRED: [(&'static str, &'static str); 2] = [
+        (REJECTED_REGISTER, "rejected"),
+        (TRIPWIRE_REGISTER, "tripwires"),
+    ];
+
     /// The compiled-in registers, before any declaration is read.
-    pub(super) fn built_in(legacy_records: bool) -> Vec<Register> {
-        let mut kinds: Vec<_> = ISSUE_KINDS.into_iter().map(String::from).collect();
-        if legacy_records {
-            for kind in LEGACY_ISSUE_KINDS {
-                if !ISSUE_KINDS.contains(&kind) {
-                    kinds.push(kind.into());
-                }
-            }
-        }
+    pub(super) fn built_in() -> Vec<Register> {
         let heading = |name: &str, dir: &str, level: u8| Register {
             name: name.to_string(),
             scope: Scope::Component,
@@ -199,22 +175,18 @@ impl Registers {
             level: None,
             ..heading(name, name, 2)
         }));
-        out.extend([
-            heading(TRIPWIRE_REGISTER, "tripwires", 2),
-            heading(REJECTED_REGISTER, "rejected", 3),
-            Register {
-                name: ISSUE_REGISTER.to_string(),
-                scope: Scope::Component,
-                shape: Shape::File,
-                dir: "open-issues".to_string(),
-                level: None,
-                sections: Vec::new(),
-                metadata: vec![("kind".to_string(), ISSUE_KINDS.map(String::from).to_vec())],
-                kinds,
-                components: Vec::new(),
-                built_in: true,
-            },
-        ]);
+        out.extend([Register {
+            name: ISSUE_REGISTER.to_string(),
+            scope: Scope::Component,
+            shape: Shape::File,
+            dir: "open-issues".to_string(),
+            level: None,
+            sections: Vec::new(),
+            metadata: vec![("kind".to_string(), ISSUE_KINDS.map(String::from).to_vec())],
+            kinds: ISSUE_KINDS.map(String::from).to_vec(),
+            components: Vec::new(),
+            built_in: true,
+        }]);
         out.push(plan(PLAN_REGISTER, Shape::Plan));
         out.push(plan(ITEM_REGISTER, Shape::Section));
         out
@@ -383,17 +355,13 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
 /// Fold the declarations into the compiled-in registers, and say what each one got wrong.
 pub(super) fn build_registers(
     declared: &BTreeMap<String, RegisterDecl>,
-    legacy_records: bool,
     complaints: &mut Vec<ModelFinding>,
 ) -> Registers {
-    let mut out = Registers::built_in(legacy_records);
-    if !legacy_records {
-        out.retain(|r| !Registers::is_legacy(&r.name));
-    }
+    let mut out = Registers::built_in();
     let mut complaints = Complaints(complaints);
     for (name, decl) in declared {
         let register = || name.clone();
-        if !legacy_records && Registers::is_legacy(name) {
+        if Registers::is_retired(name) {
             complaints.push(ManifestFinding::ReservedKindRegister { name: register() });
             continue;
         }
@@ -560,16 +528,7 @@ pub(super) fn build_registers(
             built_in: false,
         });
     }
-    let legacy_kinds = legacy_records.then(|| {
-        declared
-            .get(ISSUE_REGISTER)
-            .and_then(|decl| decl.kinds.clone())
-            .unwrap_or_else(|| LEGACY_ISSUE_KINDS.map(String::from).to_vec())
-    });
-    Registers {
-        entries: out,
-        legacy_issue_kinds: legacy_kinds,
-    }
+    Registers { entries: out }
 }
 
 /// The register complaints, each a finding on the manifest.

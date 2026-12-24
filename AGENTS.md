@@ -57,19 +57,19 @@ contributor.
 A **register** collects one kind of knowledge. A **citation** gives you
 a way to find an entry or a whole register.
 
-To find a goal, run
-`cargo klarch show register@goal`. This lists the recorded goals with
-their titles, citations and source locations. A new project may have
-no goals recorded yet.
-
 To understand what the project promises, read docs/goals.md or the
-files in docs/goals/ directly. A goal lookup can omit priorities in
-the opening and conditions shared by a group.
+files in docs/goals/ with your file reader. Do this before a decision
+the goals should guide. A new project may have no goals recorded yet.
 
-To read an entry, pass its citation to `cargo klarch show`. For a subject,
-this includes the register opening and the introductions to enclosing
-areas. If you open the source file directly, check the parent README
-files for qualifications that apply throughout the collection.
+To find a goal, run `cargo klarch show register@goal`. This lists the
+titles and citations of the goals with the introductions they share.
+It leaves out what each goal says.
+
+To read an entry, pass its citation to `cargo klarch show`. For a subject
+or a goal, this includes the register opening and the introductions to
+the enclosing areas or group. If you open the source file directly,
+check the parent README files for qualifications that apply throughout
+the collection.
 
 | Citation form | How to read it |
 | --- | --- |
@@ -364,7 +364,7 @@ agent-config  .knowledge-architect  [issue]  — Issues with this repository’s
 - [knowledge/design-examples](.knowledge-architect/handbook/references/knowledge/design-examples.md) — Use when explaining a failure that could recur after a redesign or several choices that seem inconsistent.
 - [knowledge/grounding](.knowledge-architect/handbook/references/knowledge/grounding.md) — Use when documenting evidence, organising a survey or relying on another finding with limits.
 - [knowledge/organisation](.knowledge-architect/handbook/references/knowledge/organisation.md) — Use when splitting or combining subjects, writing shared introductions or maintaining a premise across several explanations.
-- [knowledge/recovery](.knowledge-architect/handbook/references/knowledge/recovery.md) — Use when a missing reason could change what you preserve or when tracing a choice through earlier records and corrections.
+- [knowledge/recovery](.knowledge-architect/handbook/references/knowledge/recovery.md) — Use when a missing reason could change what you preserve or when tracing a choice through earlier records and corrections. Read it before migrating a record written under earlier instructions.
 - [oracles](.knowledge-architect/handbook/references/oracles.md) — Use when deciding how a test could detect a mistake, checking whether it does or investigating a surviving mutation.
 - [project/published-crate](.knowledge-architect/handbook/references/project/published-crate.md) — Use when adding a published crate to knowledge-architect, before choosing its dependencies or preparing release checks.
 - [prose](.knowledge-architect/handbook/references/prose.md) — Use when structuring technical explanations, comparing alternatives or communicating evidence and uncertainty.

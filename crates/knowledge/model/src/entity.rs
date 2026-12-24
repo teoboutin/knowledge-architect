@@ -42,6 +42,7 @@ mod sections;
 pub use finding::{
     EntityFinding, EntryRefusal, HarnessKind, HeadingHome, Misplacement, SectionFile,
 };
+pub(crate) use sections::frontmatter_end;
 use sections::SectionHome;
 
 /// A kind that is not a register: a file or directory, defined by the tree itself.
@@ -184,7 +185,7 @@ pub(crate) fn is_kind_name(word: &str, registers: &Registers) -> bool {
         || word == PLANNED_KIND
         || word == REGISTER_KIND
         || HARNESS_KINDS.contains(&word)
-        || Registers::is_legacy(word)
+        || Registers::is_retired(word)
         || registers.area_register(word).is_some()
         || registers.by_name(word).is_some()
 }
@@ -387,7 +388,7 @@ pub struct Anchors {
     // contain only unscanned material, so documents alone cannot decide.
     present_subjects: std::collections::HashSet<PathBuf>,
     registers: Registers,
-    /// Historical definitions, historical silence, or actionable migration findings.
+    /// Historical definitions, historical silence, or a finding on each pointer.
     sections: SectionPolicy,
     handbook: bool,
 }
@@ -396,7 +397,6 @@ pub struct Anchors {
 enum SectionPolicy {
     Installed,
     Absent,
-    Migration,
     Retired,
 }
 
@@ -433,27 +433,6 @@ impl Anchors {
         for entry in placed.iter().filter(|e| e.refusal.is_none()) {
             list.push(Anchor::plan(&entry.name, &entry.path));
         }
-        // A retiring home belongs to the observed tree only while it exists. Keep
-        // partial and malformed homes visible so the tree checks can diagnose them.
-        // Explicit opt-ins remain in Manifest::locations even after a home is gone.
-        if registers.legacy_records() {
-            let present: std::collections::HashSet<_> =
-                paths.iter().flat_map(|path| path.ancestors()).collect();
-            for register in registers
-                .all()
-                .iter()
-                .filter(|r| Registers::is_legacy(&r.name))
-            {
-                for anchor in &mut list {
-                    let home = anchor.home_of(register);
-                    if !present.contains(home.file.as_path())
-                        && !present.contains(home.dir.as_path())
-                    {
-                        anchor.registers.retain(|name| name != &register.name);
-                    }
-                }
-            }
-        }
         let mut present_subjects = std::collections::HashSet::new();
         for r in registers.all().iter().filter(|r| r.shape == Shape::Subject) {
             for a in list.iter().filter(|a| a.registers.contains(&r.name)) {
@@ -468,9 +447,7 @@ impl Anchors {
             registers,
             present_subjects,
             handbook: manifest.handbook(),
-            sections: if manifest.legacy_records() {
-                SectionPolicy::Migration
-            } else if manifest.handbook() {
+            sections: if manifest.handbook() {
                 SectionPolicy::Retired
             } else if manifest.installed_suite() {
                 SectionPolicy::Installed
@@ -509,6 +486,26 @@ impl Anchors {
         &self.list
     }
 
+    /// Where the homes of the retired registers stood, one row per anchor and register: the
+    /// register's name, its file and its directory. A listing says which of them are still there.
+    pub fn retired_homes(&self) -> impl Iterator<Item = (&'static str, PathBuf, PathBuf)> + '_ {
+        self.list
+            .iter()
+            .filter(|a| a.constructed.is_none())
+            .flat_map(|a| {
+                Registers::RETIRED.iter().map(|(name, dir)| {
+                    let dir = a.home_base.join(dir);
+                    (*name, dir.with_extension("md"), dir)
+                })
+            })
+    }
+
+    /// Whether `rel` is a document of a retired register's home.
+    pub(crate) fn in_retired_home(&self, rel: &Path) -> bool {
+        self.retired_homes()
+            .any(|(_, file, dir)| rel == file || rel.starts_with(dir))
+    }
+
     /// Every register of the manifest the anchors were built from.
     pub fn registers(&self) -> &Registers {
         &self.registers
@@ -545,7 +542,6 @@ impl Anchors {
             .registers
             .all()
             .iter()
-            .filter(|r| !Registers::is_legacy(&r.name))
             .map(|r| r.name.as_str())
             .collect();
         let areas: Vec<_> = self
@@ -863,9 +859,6 @@ pub enum Candidate<'a> {
         /// The first segment, as written.
         head: &'a str,
     },
-    /// A well-formed old instruction pointer awaiting migration. The original
-    /// span names its target for the inventory, never a live entity.
-    LegacyInstruction(Kind),
     /// The head is neither a kind nor an anchor. Not a reference; silent.
     NotOne,
     /// A well-formed reference of a harness kind, which names no anchor. `owner` is the skill
@@ -929,12 +922,6 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
             repair: GENERIC_REPAIR,
         };
     }
-    if anchors.sections == SectionPolicy::Migration && HARNESS_KINDS.contains(&head) {
-        return match harness_candidate(Kind::new(head), rest) {
-            Candidate::Harness { kind, .. } => Candidate::LegacyInstruction(kind),
-            malformed => malformed,
-        };
-    }
     if anchors.sections == SectionPolicy::Retired && HARNESS_KINDS.contains(&head) {
         return Candidate::Malformed {
             why: "shared methodology is no longer a documentation entity",
@@ -963,7 +950,7 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
                 repair: "cite the full area path as `design-area@<anchor>@<path>` or the specific design subject",
             };
         }
-        if Registers::is_legacy(head) {
+        if Registers::is_retired(head) {
             return Candidate::Malformed {
                 why: "this register has retired",
                 repair: "reconsider what this citation explained. Cite the surviving argument or remove a pointer that no longer helps",
@@ -1277,6 +1264,11 @@ impl Entities {
             // A section home of the harness is read by `harness_definitions`: its sections are
             // the harness kinds', whatever anchor holds the file.
             if anchors.serves_harness() && SectionHome::of(&doc.rel, &doc.text).is_some() {
+                continue;
+            }
+            // `check` reports a retired home as a whole. Its entries define nothing, and saying
+            // so of each would hide the rest of the record from every command.
+            if anchors.in_retired_home(&doc.rel) {
                 continue;
             }
             // Two passes produce this document's findings, and a reader walks it top to

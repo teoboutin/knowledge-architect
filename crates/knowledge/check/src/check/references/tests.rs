@@ -8,7 +8,6 @@ mod links;
 mod paths;
 mod planned;
 mod registers;
-mod rejected;
 
 use super::finding::GOALS_HOME_REPAIR;
 use super::*;
@@ -186,35 +185,26 @@ fn manifest() -> Manifest {
     Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration")
 }
 
-/// The same historical manifest, opting into the record migration window, so its legacy
-/// registers exist wherever their homes are observed.
-fn legacy_manifest() -> Manifest {
+/// The same manifest with two heading registers of its own.
+fn declaring_manifest() -> Manifest {
     let text = "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\
-             legacy-records = true\n\n\
+             \n\
+             [registers.alarm]\nscope = \"component\"\nshape = \"heading\"\ndir = \"alarms\"\nlevel = 2\n\n[registers.refusal]\nscope = \"component\"\nshape = \"heading\"\ndir = \"refusals\"\nlevel = 3\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n\n\
              ";
     Manifest::parse(std::path::Path::new("/nowhere"), text).expect("a declaration")
 }
 
-/// The anchors of `manifest` over the paths of `docs`, through which alone a legacy home is
-/// observed.
+/// The anchors of `manifest` over the paths of `docs`.
 fn observed(manifest: &Manifest, docs: &[(&str, &str)]) -> Anchors {
     let paths: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
     Anchors::of(manifest, &paths)
 }
 
-/// The findings and counts over documents under the legacy manifest, its legacy homes
-/// observed through the documents' paths.
-fn checked_legacy(docs: Vec<(&str, &str)>, present: &[String]) -> (Vec<String>, Counts) {
-    let anchors = observed(&legacy_manifest(), &docs);
+/// The findings and counts over documents under [`declaring_manifest`].
+fn checked_declaring(docs: Vec<(&str, &str)>, present: &[String]) -> (Vec<String>, Counts) {
+    let anchors = observed(&declaring_manifest(), &docs);
     checked_under(docs, present, &anchors)
-}
-
-/// The findings themselves, and the counts, over documents under the legacy manifest, its
-/// legacy homes observed through the documents' paths.
-fn found_legacy(docs: Vec<(&str, &str)>, present: &[String]) -> (Vec<Finding>, Counts) {
-    let anchors = observed(&legacy_manifest(), &docs);
-    found_under(docs, present, &[], &anchors, &CitationFree::default())
 }
 
 /// The findings and counts over documents, against a listing.
@@ -228,23 +218,6 @@ fn checked_docs(
         present,
         &Anchors::of(manifest, &[] as &[std::path::PathBuf]),
     )
-}
-
-/// The findings of an orphan `rejected` entry among `found`, in order.
-fn orphans(found: &[Finding]) -> Vec<Finding> {
-    found
-        .iter()
-        .filter(|f| {
-            matches!(
-                f,
-                Finding::References(Found {
-                    kind: ReferencesFinding::OrphanRejected { .. },
-                    ..
-                })
-            )
-        })
-        .cloned()
-        .collect()
 }
 
 /// The same, over a stated anchor list.

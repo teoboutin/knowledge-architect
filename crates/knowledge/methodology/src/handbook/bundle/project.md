@@ -32,20 +32,21 @@ contributor.
 A **register** collects one kind of knowledge. A **citation** gives you
 a way to find an entry or a whole register.
 
+%% Keep the direct read first. Command output is truncated more often than a file read.
 %% See `design@knowledge@reading-in-context` and `issue@knowledge@goal-context`.
-To find a goal, run
-`{{command}} show register@goal`. This lists the recorded goals with
-their titles, citations and source locations. A new project may have
-no goals recorded yet.
-
 To understand what the project promises, read docs/goals.md or the
-files in docs/goals/ directly. A goal lookup can omit priorities in
-the opening and conditions shared by a group.
+files in docs/goals/ with your file reader. Do this before a decision
+the goals should guide. A new project may have no goals recorded yet.
 
-To read an entry, pass its citation to `{{command}} show`. For a subject,
-this includes the register opening and the introductions to enclosing
-areas. If you open the source file directly, check the parent README
-files for qualifications that apply throughout the collection.
+To find a goal, run `{{command}} show register@goal`. This lists the
+titles and citations of the goals with the introductions they share.
+It leaves out what each goal says.
+
+To read an entry, pass its citation to `{{command}} show`. For a subject
+or a goal, this includes the register opening and the introductions to
+the enclosing areas or group. If you open the source file directly,
+check the parent README files for qualifications that apply throughout
+the collection.
 
 | Citation form | How to read it |
 | --- | --- |

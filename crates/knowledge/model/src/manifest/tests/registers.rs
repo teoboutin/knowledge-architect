@@ -82,14 +82,6 @@ fn a_register_named_register_is_refused_as_a_reserved_kind() {
     assert!(m.registers().by_name("register").is_none());
 }
 
-/// A declaration naming no component, under `[project] legacy-records = true`.
-fn declaring_legacy() -> Manifest {
-    let text = "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\n\
-         legacy-records = true\ncomponents = []\n\n\
-         [walk]\nskip-dirs = []\nskip-files = []\n";
-    Manifest::parse(Path::new("/nowhere"), text).expect("a declaration")
-}
-
 #[test]
 fn the_built_in_registers_exist_before_anything_is_declared() {
     let names = |m: &Manifest| -> Vec<String> {
@@ -100,23 +92,6 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
         names(&m),
         vec!["goal", "design", "grounding", "issue", "plan", "item"]
     );
-    // The retiring tripwire and rejected registers exist under `legacy-records` alone, in
-    // their places among the heading registers.
-    let legacy = declaring_legacy();
-    assert_eq!(
-        names(&legacy),
-        vec![
-            "goal",
-            "design",
-            "grounding",
-            "tripwire",
-            "rejected",
-            "issue",
-            "plan",
-            "item"
-        ]
-    );
-    assert!(kinds(&legacy).is_empty(), "{:?}", kinds(&legacy));
     let item = m.registers().by_name("item").unwrap();
     assert_eq!(
         (item.shape, item.scope, item.level),
@@ -131,7 +106,7 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
     assert!(m.plans());
     // Principles and assumptions are declared inside design subjects, whose areas nest.
     for kind in ["principle", "assumption"] {
-        assert!(legacy.registers().by_name(kind).is_none(), "{kind}");
+        assert!(m.registers().by_name(kind).is_none(), "{kind}");
     }
     for name in ["design", "grounding"] {
         let register = m.registers().by_name(name).unwrap();
@@ -146,15 +121,9 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
     assert_eq!(issue.dir, "open-issues");
     assert!(issue.sections.is_empty());
     assert_eq!(issue.kinds, ISSUE_KINDS);
-    assert!(m.registers().by_name("tripwire").is_none());
-    assert_eq!(
-        legacy
-            .registers()
-            .by_name("tripwire")
-            .expect("the tripwire register")
-            .shape,
-        Shape::Heading
-    );
+    for retired in ["tripwire", "rejected"] {
+        assert!(m.registers().by_name(retired).is_none(), "{retired}");
+    }
     assert!(kinds(&m).is_empty());
 }
 
@@ -337,13 +306,10 @@ fn a_built_in_register_accepts_kinds_on_issue_and_nothing_anywhere_else() {
 }
 
 #[test]
-fn the_built_in_heading_registers_carry_their_entry_level_and_issue_none() {
-    // The retiring tripwire and rejected registers exist under `legacy-records` alone.
-    let m = declaring_legacy();
+fn the_built_in_heading_register_carries_its_entry_level_and_issue_none() {
+    let m = declaring("");
     let level = |name: &str| m.registers().by_name(name).expect("a register").level;
     assert_eq!(level("goal"), Some(3));
-    assert_eq!(level("tripwire"), Some(2));
-    assert_eq!(level("rejected"), Some(3));
     // An area's structure fixes where a subject starts, and an issue is a file.
     assert_eq!(level("design"), None);
     assert_eq!(level("issue"), None);

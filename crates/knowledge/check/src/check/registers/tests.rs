@@ -3,6 +3,7 @@ use crate::model::{
     EntityFinding, Misplacement, ModelFinding, RenderContext, TreeFinding, WalkList, MANIFEST_NAME,
 };
 use std::collections::HashMap;
+use std::collections::HashSet;
 use std::path::PathBuf;
 
 // Every fixture is written as the bytes it means: the checker reads no string literal of
@@ -182,13 +183,7 @@ fn all_of(dir: &str) -> Vec<String> {
         .map(|n| at(n))
         .collect();
     out.push(at("docs"));
-    for name in [
-        "design",
-        "design/README.md",
-        "goals.md",
-        "tripwires.md",
-        "rejected.md",
-    ] {
+    for name in ["design", "design/README.md", "goals.md"] {
         out.push(at(&format!("docs/{name}")));
     }
     // An introduction is optional, and kept here as a project would keep an authored one; the

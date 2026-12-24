@@ -210,9 +210,9 @@ check whether the owner wants that condition to change with it.
 
 When judging a proposal against one goal, read the register opening
 and any introduction to its group. A priority or shared qualification
-can change which compromise the owner would accept. Read the source
+can change which compromise the owner would accept. A lookup of the goal
+with `cargo klarch show` includes both. To weigh several goals, read the source
 files directly as described in [Investigation](../methods/investigate.md).
-An individual lookup can omit that context.
 
 ### Read the commitments together
 

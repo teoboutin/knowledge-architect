@@ -15,18 +15,13 @@ Take up `issue@knowledge@working-documents` separately from the
 Assessment method. Settle the directory and citation forms together
 so projects can follow one set of migration instructions.
 
-Address `issue@knowledge@goal-context` before release. A reader can
-retrieve a complete goal entry and still miss a promise that governs
-the whole group. Decide how agents should discover and read goals
-while revisiting what the lookup delivers.
+Answer `issue@knowledge@goal-context` before release. A lookup of a goal
+now brings the promises that govern it. What remains is whether AGENTS.md
+should list the titles of the goals, which changes the introduction of every
+project. The issue has the measurements and a recommendation.
 
 ### Proposed release priorities for exploration
 
-- Fix the generic path lookup in
-  `issue@query@show-answers-otherwise-than-the-check-on-some-references`
-  before release. A concrete file can appear uncited on a passing tree.
-  Contributors following the recommended checks still miss a caller.
-  The unrelated issue dates can wait.
 - Schedule `issue@knowledge@validate-record-for-exploration` separately.
   The reproduced unreadable input already fails the checker. A project
   repairing a migration can use diagnostics and ordinary file tools

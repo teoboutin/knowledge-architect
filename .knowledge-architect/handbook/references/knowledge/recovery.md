@@ -127,6 +127,71 @@ real opportunity to decide it then. Try that reasoning in another
 situation before proposing it as a principle. Give the original
 participants credit only for conclusions you can attribute to them.
 
+## Could the record itself have been invented?
+
+An account can be well written, cited from several places and wrong
+about why anything was done. This happens when instructions ask for a
+reason or a test in a fixed form. An agent that has none to give will
+usually produce one. Suspect it when many entries argue in the same
+pattern, or when a record was written to satisfy a checklist.
+
+Versions 0.6 to 0.12 of knowledge-architect did this. For a decision with
+no argument behind it, the recording skill said to search for arguments
+and rivals "and record what the search finds". The development skill
+asked for a test that could refute each claim. The result can be a reason nobody
+had, and a test for a claim nobody relies on. If your project used
+those versions, expect some of both. They sit beside real
+knowledge that cost someone effort, and look the same.
+
+### Look at what happened before you read the argument
+
+Read the old account last if you can. It is persuasive, and it tells you what
+to look for. Start with the owner's own words, incidents, measurements,
+defects that were repaired and the uses people make of the software today.
+Then see how much of the account they explain.
+
+| What seems to support the account | What to ask |
+| --- | --- |
+| The record, the plan and the commit message agree | Did one agent write all three? Then they are one source. |
+| "The owner approved" | What was the question? A batch of defaults approved together gives no reason for any of them. Look for remarks that limited the approval, too. |
+| "Measured" or "reproduced" | Did somebody have the problem, or was it built to show that it is possible? The behaviour may be worth keeping as grounding while the argument goes. |
+| A rejected alternative | Did anyone propose it? An alternative written down only to be refused explains little. |
+| A long argument about a loss | Who lost something, and when? What has the protection itself stopped people from doing? |
+
+In knowledge-architect a command refused to delete the backup of a rewritten
+history unless another branch still held its commits. The record defended this at
+length. The owner had said that such backups were not worth keeping for long,
+and that remark was missing from the record. Meanwhile 156 backups had piled up that the
+command would not delete.
+
+### Decide what to do with each argument
+
+| What you established | What to write |
+| --- | --- |
+| Evidence supports the reason | Keep it, with its source and its limits. |
+| The choice serves a need you can show today, and the old reason has no support | Explain the need you can show. Say it is today's reason. |
+| The choice matters and you find no reason | Say that nobody has weighed it. A later reader is then free to. |
+| Neither the choice nor the argument matters to anyone | Remove both. Follow the argument into the code, which may exist only to keep it true. |
+
+Rewording an unsupported argument makes it harder to recognise. A weak
+argument does not make the choice wrong either, so judge the two separately.
+If the owner may remember, a short question can settle more than a long search.
+
+### Judge the tests in the same way
+
+Ask which realistic mistake a test would expose and who would notice
+that mistake. Six of our tests compared a workflow with a copy of
+itself, so leaving something out of both passed. Before removing a test that looks
+pointless, find the change that added it. An odd input can come from
+a defect somebody met.
+
+### Look at the habits that remain
+
+Agents tend to apply the form of a rule where it was never meant to
+go. A practice in your scripts, comments or own instructions
+can come from an old rule even though none asked for it. Ask what each
+protects. Keep the ones with an answer.
+
 ## Leave an answer someone can examine
 
 Lead with what the caller can decide and what might change it. Give

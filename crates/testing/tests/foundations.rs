@@ -1,7 +1,7 @@
 //! What design subjects, their embedded principles and assumptions, and the older record formats
 //! ask of a project, run through `klarch` as a caller runs it: the structure of a design area, one
 //! identity per declaration across the project, reliance declared where it is used, reading copies
-//! that never replace authored text, and the migration window.
+//! that never replace authored text, and records of version 0.12.0.
 //!
 //! Most tests run in a copy of the mock `core`, whose design map lists the area `choices`, with a
 //! second area, `premises`, that the test writes.
@@ -630,47 +630,6 @@ fn a_reliance_keeps_every_requirement() {
     );
 }
 
-/// The issue that takes over the assumption's citation of the rejected entry.
-const CITING_ISSUE: &str = "---\nkind: observation\n---\n# An issue citing the lost design\n\n\
-## Summary\n\nIt names `rejected@core-mock@other-way`.\n\n## Details\n\n### What\n\nIt.\n\n\
-### Why it matters\n\nIt.\n\n### What would close it\n\nIt.\n";
-
-/// The claim: a `rejected` entry that an embedded assumption alone cites is no orphan; once the
-/// citation moves into an issue, it is.
-#[test]
-fn a_rejected_entry_an_assumption_alone_cites_is_no_orphan() {
-    let choices = "# Choices\n\n## One decision `subject:one-decision`\n\n### Why\n\nIt.\n";
-    let area = |body: &str| {
-        format!(
-            "# Premises\n\n## A topic `subject:a-topic`\n\n\
-             ### A premise `assumption:a-premise`\n\n{body}\n"
-        )
-    };
-    let project = sandbox(
-        "rejected-cited-by-an-assumption",
-        &area("It holds, so `rejected@core-mock@other-way` lost."),
-        &[("docs/design/choices.md", choices)],
-    );
-    project.open_migration_window();
-    project.write(
-        "docs/rejected.md",
-        "# Rejected designs\n\n### Deciding the other way `##other-way`\n\n`live`. It lost.\n",
-    );
-    project.stage();
-    run(&project, &["generate"], 0);
-    run(&project, &["check"], 0);
-
-    project.write(PREMISES, &area("It holds."));
-    project.write("docs/open-issues/an-issue-citing.md", CITING_ISSUE);
-    run(&project, &["generate"], 0);
-    project.stage();
-    let out = run(&project, &["check"], 1);
-    assert!(
-        out.contains("the `rejected` entry `other-way` of `core-mock` is cited by no"),
-        "{out}"
-    );
-}
-
 /// The claim: `init` supplies current reading copies; a second `init` refuses at the existing
 /// manifest and changes no byte; and prose already at a copy's path is kept, by the later
 /// generation too. The reserved word is refused as a project name.
@@ -761,189 +720,6 @@ fn goal_lookup_stops_at_the_next_group() {
     }
 }
 
-/// A parent without the flag can still supply a design subject that lacks an internal
-/// heading, which its own check would refuse. Each subsequent tree owns its own migration flag, including the parent of the closing commit.
-#[test]
-fn record_compatibility_belongs_to_the_selected_tree() {
-    use support::fixtures::commit_all;
-    let project = Sandbox::with_old_records("migration");
-    let manifest = "knowledge-architect.toml";
-    let choices = "docs/design/choices.md";
-    let old = std::fs::read_to_string(project.path(manifest)).unwrap();
-    let strict = old.replace("legacy-records = true\n", "");
-    std::fs::remove_file(project.path("docs/open-issues/an-old-issue.md")).unwrap();
-    let check = |args: &[&str], expected: i32| {
-        let (out, err, code) = project.run(args);
-        assert_eq!(code, expected, "{args:?}\n{out}{err}");
-        out
-    };
-    project.write(manifest, &strict);
-    project.write(
-        choices,
-        "# Choices\n\n## Old `subject:old-decision`\n\nOriginal.\n",
-    );
-    project.write(
-        "docs/tripwires.md",
-        "# Tripwires\n\n## Earlier `##former-risk`\n\nRisk.\n",
-    );
-    // An upgrade parent can still use the old layout. Reading unrelated
-    // definitions there must not depend on accepting that layout today.
-    project.write("docs/plans/specs/README.md", "# Specs\n");
-    project.write("docs/plans/specs/an-old-plan/README.md", "# An old plan\n");
-    project.write("docs/plans/milestones/README.md", "# Milestones\n");
-    std::fs::remove_file(project.path("docs/plans/index.md")).unwrap();
-    commit_all(&project, "Before transition");
-    project.git(&["mv", "docs/plans/specs", "docs/plans/previous-plans"]);
-    std::fs::create_dir(project.path("docs/plans/previous-plans/material")).unwrap();
-    project.git(&[
-        "mv",
-        "docs/plans/previous-plans/an-old-plan",
-        "docs/plans/previous-plans/material/previous",
-    ]);
-    project.git(&["rm", "docs/plans/milestones/README.md"]);
-    project.write("docs/tripwires.md", "# Tripwires\n");
-
-    project.write(manifest, &old);
-    project.write(
-        choices,
-        "# Choices\n\n## New `subject:new-decision`\n\nSee `rejected@core-mock@other-way`.\n",
-    );
-    let historical = "# Notes\n\n`skill@former-skill@part-one` and `instructions@old-section`.\n";
-    project.write("notes.md", historical);
-    project.stage();
-    check(&["migration", "registers", "--apply"], 0);
-    check(&["generate"], 0);
-    commit_all(
-        &project,
-        "Replace `design@core-mock@old-decision` and `tripwire@core-mock@former-risk`",
-    );
-    std::fs::remove_file(project.path("docs/tripwires.md")).unwrap();
-    commit_all(&project, "Retire the empty home");
-    project.write(manifest, &strict);
-    check(&["check", "--staged"], 0);
-    let out = check(&["check"], 1);
-    assert!(
-        out.contains("docs/rejected.md:3") && out.contains("defines nothing"),
-        "{out}"
-    );
-    // The slug is a problem of the model, so the heading of the subject is not judged yet.
-    assert!(!out.contains("internal heading"), "{out}");
-
-    project.write(
-        choices,
-        "# Choices\n\n## New `subject:new-decision`\n\n### Why\n\nDecision.\n",
-    );
-    std::fs::remove_file(project.path("docs/rejected.md")).unwrap();
-    std::fs::remove_file(project.path("notes.md")).unwrap();
-    commit_all(&project, "Retire `rejected@core-mock@other-way`");
-    check(&["commits", "HEAD~3..HEAD"], 0);
-    project.write(
-        "notes.md",
-        &format!(
-            "{historical}\n`tripwire@core-mock@old-alarm` and `rejected@core-mock@other-way`.\n"
-        ),
-    );
-    project.stage();
-    project.write(manifest, &old);
-    let out = check(&["check", "--staged"], 1);
-    assert_eq!(out.matches("this register has retired").count(), 2, "{out}");
-    assert_eq!(
-        out.matches("shared methodology is no longer").count(),
-        2,
-        "{out}"
-    );
-    let out = check(&["check"], 1);
-    assert!(
-        !out.contains("has retired") && !out.contains("shared methodology is no longer"),
-        "{out}"
-    );
-    assert!(
-        out.contains("old-alarm") && out.contains("other-way"),
-        "{out}"
-    );
-}
-
-/// An explicit opt-in can keep its own old home after the root has retired it.
-#[test]
-fn partial_migration_keeps_location_definitions_and_diagnostics() {
-    let project = Sandbox::with_old_records("legacy-location");
-    let manifest = "knowledge-architect.toml";
-    let text = std::fs::read_to_string(project.path(manifest)).unwrap();
-    let declared = format!("{text}\n[locations.rules]\ndescription = \"Test rules records\"\npath = 'rules'\nregisters = ['tripwire']\n");
-    project.write(manifest, &declared);
-    std::fs::remove_file(project.path("docs/tripwires.md")).unwrap();
-    let home = "rules/tripwires.md";
-    let entry = "## Watch `##rules-alarm`\n\nCondition.\n";
-    project.write(home, &format!("# Tripwires\n\n{entry}"));
-    project.write("notes.md", "See `tripwire@rules@rules-alarm`.\n");
-    project.stage();
-    let (out, err, code) = project.run(&["check"]);
-    assert_eq!(code, 0, "{out}{err}");
-    project.write(home, &format!("# Tripwires\n\n{entry}\n{entry}"));
-    let (out, err, code) = project.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains("rules/tripwires.md:3") && out.contains("rules/tripwires.md:7"),
-        "{out}"
-    );
-    project.write(
-        manifest,
-        &declared.replace("legacy-records = true", "legacy-records = false"),
-    );
-    let (out, err, code) = project.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains("retired register `tripwire`") && out.contains("rules"),
-        "{out}"
-    );
-}
-
-#[test]
-fn old_instruction_pointers_keep_their_grammar_and_file_restrictions() {
-    let project = Sandbox::with_old_records("migration-instructions");
-    let manifest = "knowledge-architect.toml";
-    let old = std::fs::read_to_string(project.path(manifest)).unwrap();
-    project.write(
-        manifest,
-        &format!("{old}\n[walk.citation-free]\nall = ['manual.md']\nentries = ['public.md']\n"),
-    );
-    project.write("manual.md", "See `skill@an-old-skill`.\n");
-    project.write("public.md", "See `instructions@a-section`.\n");
-    project.write(
-        "ordinary.md",
-        "See `agent@@a-section`.\nSee `primer@a-section@bad`.\n",
-    );
-    project.stage();
-    let (out, err, code) = project.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    for site in [
-        "ordinary.md:1",
-        "ordinary.md:2",
-        "manual.md:1",
-        "public.md:1",
-    ] {
-        assert!(reported(&out, site, &[]), "{site}\n{out}");
-    }
-}
-
-/// An old listing holds a row per plan, and its ids are plain words. Neither the working tree
-/// nor the staged one reads the listing in the migration window, so neither reports them.
-#[test]
-fn a_former_listing_with_rows_passes_in_both_trees_in_the_migration_window() {
-    let project = Sandbox::new("former-listing-rows", "dirhome");
-    project.open_migration_window();
-    project.write(
-        "docs/plans/index.md",
-        "**Generated — do not edit.** `klarch index`\n\n1 entry\n\n\
-         | Entry | Title |\n| --- | --- |\n| a-milestone | A milestone |\n",
-    );
-    project.stage();
-    for args in [&["check"][..], &["check", "--staged"]] {
-        let (out, err, code) = project.run(args);
-        assert_eq!(code, 0, "{args:?}\n{out}{err}");
-    }
-}
-
 /// A register that declares `sections` has each of them checked in every entry.
 #[test]
 fn an_entry_missing_a_section_its_register_declares_is_reported() {
@@ -1002,108 +778,80 @@ fn a_plan_owns_its_documents_and_links_to_unchecked_material() {
     assert!(out.contains("survey.md") && out.contains(steps), "{out}");
 }
 
-/// The stdout of `klarch migration` with `args`, which succeeds and leaves the working files
-/// and git's index as they were.
-fn migration(project: &Sandbox, args: &[&str]) -> String {
-    use support::fixtures::{index_lines, working_files};
-    let files = working_files(project);
-    let index = index_lines(project);
-    let mut all = vec!["migration"];
-    all.extend_from_slice(args);
-    let (out, err, code) = project.run(&all);
-    assert_eq!(code, 0, "{all:?}\n{out}{err}");
-    assert_eq!(working_files(project), files, "{all:?} changed a file");
-    assert_eq!(index_lines(project), index, "{all:?} changed the index");
-    out
-}
-
-/// The claim: `migration --staged` reads the index and `migration` the working tree, so a
-/// legacy home whose deletion is staged and whose file is back in the working tree is reported
-/// by the second alone; the other legacy home is reported by both.
+/// The claim: the records of version 0.12.0 hide nothing. One run names each retired home, each
+/// citation into it, the old issue and whatever else is wrong, and the other commands work. A home
+/// without entries is still named, since its text was meant for the designs.
 #[test]
-fn migration_reads_the_staged_or_the_working_tree() {
-    let project = Sandbox::with_old_records("migration-staged");
-    let home = "docs/tripwires.md";
-    let text = std::fs::read_to_string(project.path(home)).unwrap();
-    std::fs::remove_file(project.path(home)).unwrap();
-    project.stage();
-    project.write(home, &text);
-    let staged = migration(&project, &["--staged"]);
-    assert!(!staged.contains(home), "{staged}");
-    assert!(staged.contains("docs/rejected.md"), "{staged}");
-    let working = migration(&project, &[]);
-    assert!(
-        working.contains(home) && working.contains("docs/rejected.md"),
-        "{working}"
-    );
-}
-
-/// The claim: a location's explicit opt-in to a legacy register is reported even when its home
-/// holds no entry.
-#[test]
-fn migration_reports_an_empty_location_opt_in() {
-    let project = Sandbox::with_old_records("migration-location");
-    let manifest = "knowledge-architect.toml";
-    let text = std::fs::read_to_string(project.path(manifest)).unwrap();
-    project.write(
-        manifest,
-        &format!("{text}\n[locations.rules]\ndescription = \"Test rules records\"\npath = 'rules'\nregisters = ['tripwire']\n"),
-    );
-    std::fs::remove_file(project.path("docs/tripwires.md")).unwrap();
-    project.write("rules/tripwires.md", "# Tripwires\n");
-    project.stage();
-    let out = migration(&project, &[]);
-    assert!(
-        out.lines()
-            .any(|l| l.contains(manifest) && l.contains("rules") && l.contains("tripwire")),
-        "{out}"
-    );
-    assert!(!out.contains("docs/tripwires.md"), "{out}");
-}
-
-/// The claim: old instruction references are grouped by target, each target named once with
-/// the `file:line` of every use.
-#[test]
-fn migration_groups_old_instruction_references_by_target() {
-    let project = Sandbox::with_old_records("migration-references");
+fn old_records_are_reported_with_everything_else() {
+    use support::fixtures::commit_all;
+    let project = Sandbox::with_old_records("old-records");
+    std::fs::remove_file(project.path("docs/open-issues/index.md")).unwrap();
+    std::fs::remove_file(project.path("docs/plans/index.md")).unwrap();
     project.write(
         "notes.md",
-        "# Notes\n\nSee `skill@former-skill@part-one`.\nAnd `instructions@old-section`.\n",
-    );
-    project.write(
-        "guide/usage.md",
-        "# Usage\n\n`skill@former-skill@part-one` again.\n",
+        "See `design@core-mock@no-such-design`.
+",
     );
     project.stage();
-    let out = migration(&project, &[]);
-    for target in ["skill@former-skill@part-one", "instructions@old-section"] {
-        assert_eq!(out.matches(target).count(), 1, "{target}\n{out}");
+    run(&project, &["generate"], 0);
+    project.stage();
+    commit_all(&project, "Before the migration");
+    let out = run(&project, &["check"], 1);
+    for (site, text) in [
+        (
+            "docs/rejected.md",
+            "read what it holds before you delete it",
+        ),
+        (
+            "docs/tripwires.md",
+            "read what it holds before you delete it",
+        ),
+        ("docs/open-issues/an-old-issue.md", "no introduction"),
+        ("docs/design/choices.md:7", "this register has retired"),
+        ("notes.md:1", "no-such-design"),
+    ] {
+        assert!(
+            reported(&out, site, &[]) && out.contains(text),
+            "{site}
+{out}"
+        );
     }
-    for site in ["notes.md:3", "guide/usage.md:3", "notes.md:4"] {
-        assert!(out.contains(site), "{site}\n{out}");
-    }
-}
+    run(&project, &["show", "design@core-mock@one-decision"], 0);
+    project.write(
+        "docs/rejected.md",
+        "# Rejected designs
 
-/// The claim: a project still on the layout of version 0.12.0 finds the same work once it opens the
-/// migration window, whether or not a definition is still installed. Mutation checked: the window's
-/// policy in `Anchors::of` of `path@model@src/entity.rs` asked of `manifest.handbook()` too; caught.
-#[test]
-fn migration_lists_instruction_references_before_the_handbook_is_adopted() {
-    let project = Sandbox::with_old_records("migration-before-adoption");
-    to_the_old_layout(&project);
-    project.write(
-        ".claude/skills/knowledge-architect-plan/SKILL.md",
-        "---\nname: knowledge-architect-plan\ndescription: Plan\n---\n\n# Plan\n",
+Too slow.
+",
     );
-    project.write(
+    let out = run(&project, &["check"], 1);
+    assert!(reported(&out, "docs/rejected.md", &[]), "{out}");
+
+    let choices = "# Choices
+
+## One decision `subject:one-decision`
+
+### What was set aside
+
+Too slow.
+";
+    project.write("docs/design/choices.md", choices);
+    for old in [
+        "docs/rejected.md",
+        "docs/tripwires.md",
+        "docs/open-issues/an-old-issue.md",
         "notes.md",
-        "# Notes\n\n`skill@knowledge-architect-plan` and `skill@former-skill`.\n",
-    );
-    project.stage();
-    let out = migration(&project, &[]);
-    for target in ["skill@knowledge-architect-plan", "skill@former-skill"] {
-        assert!(out.contains(target), "{target}\n{out}");
+    ] {
+        std::fs::remove_file(project.path(old)).unwrap();
     }
+    // The message can name what left in words. A citation of it resolves on neither side.
+    commit_all(&project, "Move the rejected design into the decision");
+    run(&project, &["check"], 0);
+    run(&project, &["commits"], 0);
+    let message = "Move `rejected@core-mock@other-way` into the decision";
+    project.git(&["commit", "-q", "--amend", "-m", message]);
+    let out = run(&project, &["commits"], 1);
+    assert!(out.contains("this register has retired"), "{out}");
 }
 
 /// The claim: a project that deletes the old CLAUDE.md before it adopts the handbook is told to
@@ -1135,60 +883,6 @@ fn to_the_old_layout(project: &Sandbox) {
     project.stage();
 }
 
-/// The claim: an issue in the legacy Summary and Details shape is reported, and an issue in the
-/// current shape beside it is not.
-#[test]
-fn migration_reports_a_legacy_issue_and_not_a_new_one() {
-    let project = Sandbox::with_old_records("migration-issues");
-    project.write(
-        "docs/open-issues/a-new-entry.md",
-        "---\nkind: task\n---\n# A new entry\n\nIt is current.\n",
-    );
-    project.stage();
-    let out = migration(&project, &[]);
-    assert!(out.contains("an-old-issue"), "{out}");
-    assert!(!out.contains("a-new-entry"), "{out}");
-}
-
-/// An unreadable source can hide references. Preserve the rest of the report.
-#[test]
-fn migration_reports_incomplete_scans() {
-    let project = Sandbox::with_old_records("migration-gap");
-    std::fs::write(project.path("broken.md"), [0xff]).unwrap();
-    project.stage();
-    for args in [vec!["migration"], vec!["migration", "--staged"]] {
-        let (out, err, code) = project.run(&args);
-        assert_eq!(code, 1, "{out}{err}");
-        assert!(
-            out.contains("Scan incomplete")
-                && out.contains("broken.md")
-                && out.contains("docs/rejected.md"),
-            "{out}"
-        );
-    }
-}
-
-/// A caller of a retiring definition and a link that will break when its home
-/// disappears are both useful to an adopter, for different reasons.
-#[test]
-fn migration_distinguishes_citations_and_navigation() {
-    let project = Sandbox::with_old_records("migration-callers");
-    project.write(
-        "README.md",
-        "# Core\n\n[Alternatives](docs/rejected.md)\n\n`rejected@core-mock@other-way`\n",
-    );
-    let out = migration(&project, &[]);
-    assert!(
-        out.contains("docs/rejected.md:3  defines other-way"),
-        "{out}"
-    );
-    assert!(
-        out.contains("README.md:5  cites rejected@core-mock@other-way"),
-        "{out}"
-    );
-    assert!(out.contains("README.md:3  docs/rejected.md"), "{out}");
-}
-
 /// Only clean committed listings of declared homes can leave. Staged content has its
 /// own lifetime, even when a working copy has already been migrated.
 #[test]
@@ -1213,17 +907,11 @@ fn register_migration_leaves_unverified_and_archived_files_alone() {
     assert!(out.contains(&format!("inspect  {plans}")), "{out}");
     assert!(!out.contains(archive), "{out}");
     assert_eq!(working_files(&project), files);
-    let (_, _, code) = project.run(&["migration", "--staged", "registers", "--apply"]);
-    assert_eq!(code, 2);
-    assert_eq!(working_files(&project), files);
     let (out, err, code) = project.run(&["migration", "registers", "--apply"]);
     assert_eq!(code, 1, "{out}{err}");
     assert!(out.contains(&format!("removed  {issues}")), "{out}");
     assert!(!project.path(issues).exists());
     assert_eq!(index_lines(&project), staged);
-    assert!(migration(&project, &["--staged"]).contains(issues));
-    let working = migration(&project, &[]);
-    assert!(!working.contains(issues), "{working}");
     let (out, err, code) = project.run(&["migration", "registers", "--apply"]);
     assert_eq!(code, 1, "{out}{err}");
     assert!(!out.contains(issues), "{out}");
@@ -1630,10 +1318,9 @@ fn a_subject_without_an_internal_heading_hides_nothing_else() {
     run(&project, &["generate"], 0);
 }
 
-/// `legacy-records` quiets the finding for design alone. Grounding and a custom register that chose
-/// the subject shape owe their headings from the start.
+/// Design, grounding and a custom register that chose the subject shape owe their headings.
 #[test]
-fn the_window_quiets_missing_headings_in_design_alone() {
+fn every_subject_register_owes_internal_headings() {
     let project = Sandbox::new("bare-registers", "core");
     let manifest = "knowledge-architect.toml";
     let text = std::fs::read_to_string(project.path(manifest))
@@ -1654,84 +1341,10 @@ fn the_window_quiets_missing_headings_in_design_alone() {
         project.write(&format!("{home}/first.md"), area);
     }
     let bare = |kind: &str| format!("this {kind} subject has no internal heading");
-    for (open, design) in [(false, true), (true, false)] {
-        let setting = if open {
-            "[project]\nlegacy-records = true\n"
-        } else {
-            "[project]\n"
-        };
-        project.write(manifest, &text.replacen("[project]\n", setting, 1));
-        project.stage();
-        let out = run(&project, &["check"], 1);
-        assert_eq!(out.contains(&bare("design")), design, "{out}");
-        for kind in ["grounding", "methods"] {
-            assert!(out.contains(&bare(kind)), "{out}");
-        }
-    }
-}
-
-/// The claim: `legacy-records` tolerates a subject with no internal heading and nothing else of
-/// the design layout. The inventory lists that subject where the strict checker reports it, and
-/// there is no converter to run.
-#[test]
-fn the_window_defers_only_the_internal_heading() {
-    let project = Sandbox::with_old_records("design-window");
-    let manifest = "knowledge-architect.toml";
-    let choices = "docs/design/choices.md";
-    let old = std::fs::read_to_string(project.path(manifest)).unwrap();
-    let strict = old.replace("legacy-records = true\n", "");
-    // The heading in the fence is an illustration and gives the reader no landmark.
-    let bare = "# Choices\n\n## One decision `subject:one-decision`\n\nIt.\n\n\
-                ```\n### Shown only\n```\n";
-    project.write(choices, bare);
-    for file in [
-        "docs/tripwires.md",
-        "docs/rejected.md",
-        "docs/open-issues/an-old-issue.md",
-    ] {
-        std::fs::remove_file(project.path(file)).unwrap();
-    }
-    for file in ["docs/open-issues/index.md", "docs/plans/index.md"] {
-        std::fs::remove_file(project.path(file)).unwrap();
-    }
-    project.stage();
-    run(&project, &["check"], 0);
-    for args in [&[][..], &["--staged"]] {
-        let listed = migration(&project, args);
-        assert!(
-            listed.contains(&format!("  {choices}:3")) && listed.contains("internal heading"),
-            "{listed}"
-        );
-    }
-    run(&project, &["migration", "design"], 2);
-
-    project.write(manifest, &strict);
-    let out = run(&project, &["check"], 1);
-    assert!(
-        out.contains(&format!(
-            "{choices}:3  this design subject has no internal heading"
-        )),
-        "{out}"
-    );
-    assert!(out.contains("FAILED: 1 finding above"), "{out}");
-    project.write(choices, &bare.replace("It.\n\n", "### Why\n\nIt.\n\n"));
-    run(&project, &["check"], 0);
-
-    project.write(manifest, &old);
-    project.write(choices, "# Choices\n\n### Old `##one-decision`\n\nIt.\n");
-    let out = run(&project, &["check"], 1);
-    assert!(reported(&out, &format!("{choices}:3"), &[]), "{out}");
-    let out = run(&project, &["migration"], 1);
-    assert!(
-        out.contains("Scan incomplete") && out.contains(&format!("{choices}:3")),
-        "{out}"
-    );
-    std::fs::remove_dir_all(project.path("docs/design")).unwrap();
-    project.write(
-        "docs/design.md",
-        "# Design\n\n### Old `##one-decision`\n\nIt.\n",
-    );
+    project.write(manifest, &text);
     project.stage();
     let out = run(&project, &["check"], 1);
-    assert!(reported(&out, "docs/design.md", &["retired"]), "{out}");
+    for kind in ["design", "grounding", "methods"] {
+        assert!(out.contains(&bare(kind)), "{out}");
+    }
 }

@@ -1,27 +1,11 @@
 ---
 kind: defect
 ---
-# Generic path references disappear from lookup and new issue dates depend on unrelated history
+# New issue dates depend on unrelated history
 
-A reader following a citation accepted by the checker can miss the
-document that used it. Separately, a contributor cannot reliably
-distinguish a new issue from unavailable history in the issue list.
-
-## Generic paths
-
-In a fresh documentation project named trial, put the generic path
-reference to README.md in that file and stage it. The checker accepted
-one reference. Asking `show` for the generic reference reported that
-no anchor was named `*`. Asking for the concrete root path printed
-the file and “referenced by nothing”. See
-`design@model@generic-anchor-names-every-component-copy` for the
-intended meaning. The path branch in `path@query@src/show.rs` looks
-up a single named anchor.
-
-Consider separately what to display for several possible targets
-and which incoming uses to report for each concrete target. A reader
-checking the impact of moving one file needs the latter even when
-the generic reference would still resolve elsewhere.
+A contributor cannot reliably distinguish a new issue from unavailable
+history in the issue list. The generic paths this issue also described are
+resolved by `design@query@show-a-path-of-every-component`.
 
 ## Issue dates
 
@@ -46,3 +30,6 @@ which distinctions the column should promise before changing the lookup.
   before treating different exit codes as a defect.
 - The old section and skill examples concern retired instruction
   references. They supply no current reproduction.
+- `show` answers that no anchor is named `elsewhere` for a path citation
+  the checker accepts under that word. Nothing in the tree can be printed for
+  it. Consider listing the passages that cite it.

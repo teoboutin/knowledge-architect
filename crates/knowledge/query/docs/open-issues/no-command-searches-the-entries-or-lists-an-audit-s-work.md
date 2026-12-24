@@ -12,7 +12,7 @@ The owner wanted a more efficient search than a grep of the project. Which keywo
 and how to measure closeness remain open.
 
 The other lead the owner named here, computing the work lists that an audit builds by hand,
-now has inventories for the design-record and tripwire passes under `design@query@audit-inventory`.
+is served by `klarch partition design`, which refuses a register with a missing identifier.
 Whether a separate command to list them would serve any further need remains to be seen.
 
 A search of the entries bears on the record search: the owner reported expecting such a search to

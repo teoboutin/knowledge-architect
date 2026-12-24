@@ -168,7 +168,7 @@ A reference using one of the retired kinds, such as `spec` or
 `thread`, could mean a standalone document, a step of a milestone or an
 argument in a deliberation. The checker reports it and cannot choose
 the replacement. Decide which part of the continuing work each reader
-needs. The migration setting never makes the old kinds resolve, for the
+needs. No setting makes the old kinds resolve, for the
 reasons in `design@model@record-migration-window`.
 
 ## When does part of a plan deserve its own citation? `subject:plan-item-scope`

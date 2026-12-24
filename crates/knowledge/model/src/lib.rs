@@ -77,6 +77,7 @@ mod index;
 mod inventory;
 mod manifest;
 mod model;
+mod passages;
 mod phases;
 mod plan;
 mod project_map;
@@ -120,7 +121,6 @@ pub mod declared {
         Register, Registers, Scope, Shape, Walk, AGENT_DOCUMENT, ASSUMPTION_REGISTER,
         COMPONENT_DOCUMENTS, GOAL_REGISTER, HARNESSES, ISSUE_REGISTER, ITEM_REGISTER,
         LOCAL_AGENT_DOCUMENT, OWNED_PREFIX, PLAN_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTER,
-        TRIPWIRE_REGISTER,
     };
 }
 
@@ -166,11 +166,11 @@ pub mod table {
     };
     pub use crate::inventory::{InventoryEntry, RegisterInventory};
     pub use crate::model::DumpRow;
+    pub use crate::passages::{linked_documents, Passage};
     pub use crate::records::{
-        cited_within, edges, labelled_lists, labelled_lists_in, near_labels, records,
-        supplement_heading, EntryKey, Inbound, IssueBody, LabelledList, ListItem, Record,
-        Supplement, APPLIES_TO_LABEL, RELIES_ON_LABEL, RETIRED_CONSTRAINS_LABEL,
-        SUPPLEMENT_SECTION,
+        edges, labelled_lists, labelled_lists_in, near_labels, records, supplement_heading,
+        EntryKey, Inbound, IssueBody, LabelledList, ListItem, Record, Supplement, APPLIES_TO_LABEL,
+        RELIES_ON_LABEL, RETIRED_CONSTRAINS_LABEL, SUPPLEMENT_SECTION,
     };
     pub use crate::reliance::{DirectReliance, DirectReliances, RelianceProblem, RelianceReason};
     pub use crate::subjects::{

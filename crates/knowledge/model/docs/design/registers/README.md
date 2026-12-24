@@ -10,4 +10,4 @@ For when a body of knowledge deserves a register of its own see
 
 - `design-area@model@registers/homes` — Declaring a register and locating its entries
 - `design-area@model@registers/subjects` — Area boundaries, declarations and their scope
-- `design-area@model@registers/adoption` — Reading a partially converted record
+- `design-area@model@registers/adoption` — What becomes of the records of version 0.12.0

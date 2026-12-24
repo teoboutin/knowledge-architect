@@ -10,8 +10,7 @@ version produced it before relying on version-specific advice.
 Keep standing project instructions in the repository. Disable autonomous
 harness memory for contracts that could change unnoticed. When upgrading
 from docs/plans/milestones/ or docs/plans/specs/, follow the release's
-plan migration instructions. Move each continuing plan separately,
-even with legacy record support enabled.
+plan migration instructions. Move each continuing plan separately.
 
 For projects with generated register listings, preview their retirement
 with `{{command}} migration registers`. Update links and repeat with
@@ -256,9 +255,9 @@ for duplicate headings and stale instructions.
 
 Distinguish mechanical conversion from judgement. For instance, inventory
 old rejected alternatives and references, then ask which tradeoffs explain
-a current choice. Use `{{command}} migration` during the compatibility
-window. Inspect converted material and repair references before retiring
-a legacy home. Run `{{command}} generate`, inspect differences and run
+a current choice. `{{command}} check` names each old home until it is
+gone. Read what it holds before you delete it. Inspect converted
+material and repair references. Run `{{command}} generate`, inspect differences and run
 `{{command}} check`. Verify affected behaviour from the consumer's side.
 Reread the generated introduction and changed methods you are using.
 A session already in progress may still be following the previous

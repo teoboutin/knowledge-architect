@@ -37,14 +37,6 @@ pub enum ReferencesFinding {
         /// The repair the file's level gives it.
         level: LevelRepair,
     },
-    /// A `rejected` entry no design subject cites, at its definition
-    /// site.
-    OrphanRejected {
-        /// The entry's id.
-        id: String,
-        /// The anchor that defines it.
-        anchor: String,
-    },
     /// A span of a known kind with the wrong segments.
     Malformed {
         /// The span as written.
@@ -215,7 +207,7 @@ impl ReferencesFinding {
             | WrappedSpan { span, .. }
             | GoalsHomeCitation { span, .. }
             | RefusedByLevel { span, .. } => span,
-            UncitableId { id, .. } | IdOutsideForm { id, .. } | OrphanRejected { id, .. } => id,
+            UncitableId { id, .. } | IdOutsideForm { id, .. } => id,
             UnquotedReference { token, .. } => token,
             LinkOutsideNavigation { target, .. } | LinkRefused { target, .. } => target,
         }
@@ -236,7 +228,7 @@ impl ReferencesFinding {
             | IdOutsideForm { level, .. }
             | LinkOutsideNavigation { level, .. }
             | LinkRefused { level, .. } => Some(level),
-            OrphanRejected { .. } | RefusedByLevel { .. } => None,
+            RefusedByLevel { .. } => None,
         }
     }
 
@@ -255,7 +247,7 @@ impl ReferencesFinding {
             | IdOutsideForm { level, .. }
             | LinkOutsideNavigation { level, .. }
             | LinkRefused { level, .. } => Some(level),
-            OrphanRejected { .. } | RefusedByLevel { .. } => None,
+            RefusedByLevel { .. } => None,
         }
     }
 
@@ -276,13 +268,6 @@ impl ReferencesFinding {
                     cause.texts_at(span, Some(file))
                 }
             }
-            OrphanRejected { id, anchor } => (
-                format!("the `rejected` entry `{id}` of `{anchor}` is cited by no design subject"),
-                "check remaining callers, integrate useful reasoning with the relevant \
-                 subject and retire the separate entry, or restore a missing citation \
-                 from a design subject during migration"
-                    .to_string(),
-            ),
             Malformed {
                 span,
                 why,

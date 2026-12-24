@@ -8,7 +8,7 @@
 //! of `design@check@heading-register-two-shapes`: the single file, or the directory whose `README.md`
 //! links every subdocument. A file register has one home, a directory holding one file per
 //! entry beside an optional hand-written `README.md` and an optional `register.toml`; the
-//! entries' frontmatter, title, sections and owed subsections are asserted here, per
+//! entries' frontmatter, title and sections are asserted here, per
 //! `design@check@a-file-register-is-a-directory-of-entries` and
 //! `design@model@frontmatter-subset`. In the plans home, docs/plans, each plan is a directory
 //! whose `README.md` opens with its title. A plan owes no section; what else it holds is its
@@ -16,8 +16,7 @@
 //!
 //! **A file or plan home owes no navigation file.** Its introduction is optional, and
 //! a directory at the introduction's path is still refused. Its generated `index.md` is retired:
-//! the path stays reserved at the root of the home, refused unless the record migration window
-//! tolerates an index left from before, and never read as an entry: a former index read as one
+//! the path stays reserved at the root of the home, refused there and never read as an entry: a former index read as one
 //! would be judged as an entry with no title. `migration registers` removes a verified one.
 //! Such a home may also be absent until its first entry; phase 2 judges that.
 //!
@@ -28,19 +27,21 @@
 
 pub(crate) mod finding;
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
 use crate::model::declared::{Register, Shape, ISSUE_REGISTER};
 use crate::model::document::Observation;
-use crate::model::table::{supplement_heading, Anchor, Anchors, Entities, Home, IssueBody};
+use crate::model::table::{
+    linked_documents, supplement_heading, Anchor, Anchors, Entities, Home, IssueBody,
+};
 use crate::model::Found;
 use crate::model::Manifest;
 use crate::model::{Document, Model};
 use crate::Finding;
-use finding::{Members, OwedLevel, RegistersFinding};
+use finding::{Members, RegistersFinding};
 
 use super::Inputs;
 
@@ -83,7 +84,6 @@ pub(crate) fn check_under(
 
     // Whether an anchor and its homes EXIST is phase 2's question, judged before this
     // phase runs; what is asserted here is the shape of what is there.
-    let legacy = manifest.legacy_records();
     for anchor in anchors.all() {
         for name in &anchor.registers {
             let Some(register) = anchors.registers().by_name(name) else {
@@ -96,9 +96,8 @@ pub(crate) fn check_under(
                     heading_home(&mut out, anchor, register, &home, model, anchors, inputs)
                 }
                 Shape::File => {
-                    counts.entries += file_home(
-                        &mut out, anchor, register, &home, model, anchors, inputs, legacy,
-                    );
+                    counts.entries +=
+                        file_home(&mut out, anchor, register, &home, model, anchors, inputs);
                 }
                 // An item is a heading of a plan's documents, judged where it is defined, in the
                 // entity table; its home is the plan's documents, which the plans home judges.
@@ -106,9 +105,23 @@ pub(crate) fn check_under(
                 // internal heading by `internal_headings`.
                 Shape::Subject | Shape::Section => {}
                 Shape::Plan => {
-                    counts.entries +=
-                        plan_home(&mut out, register, &home, model, anchors, inputs, legacy);
+                    counts.entries += plan_home(&mut out, register, &home, model, anchors, inputs);
                 }
+            }
+        }
+    }
+
+    // A retired register is carried by no anchor, so its home is read by its path. The file is
+    // reported whether or not it still holds entries, since a reader has to decide what becomes
+    // of its reasoning.
+    for (register, file, dir) in anchors.retired_homes() {
+        for home in [file, dir] {
+            if inputs.present.contains(&home) || inputs.directories.contains(&home) {
+                let found = RegistersFinding::RetiredHome {
+                    register,
+                    home: home.clone(),
+                };
+                out.push(Found::in_file(found, &home).into());
             }
         }
     }
@@ -116,16 +129,13 @@ pub(crate) fn check_under(
     (out, counts)
 }
 
-/// Each subject with no internal heading, which the migration window tolerates in Design.
+/// Each subject with no internal heading.
 ///
 /// The hierarchy reads such a subject whole, so this is judged beside the other content and
 /// keeps no reader from the record, per `design@model@establish-subject-structure`.
 pub(crate) fn internal_headings(entities: &Entities, anchors: &Anchors) -> Vec<Finding> {
     let mut out = Vec::new();
     for (anchor, register, _) in anchors.instances() {
-        if register.name == "design" && anchors.registers().legacy_records() {
-            continue;
-        }
         let Some(subjects) = entities.subjects(&anchor.name, &register.name) else {
             continue;
         };
@@ -176,7 +186,7 @@ fn heading_home(
     if !dir_home || !headed {
         return;
     }
-    let linked = links(model, &home.readme, &home.dir);
+    let linked = linked_documents(model, &home.readme, &home.dir);
     // Enumerated from the model rather than from the listing: a subdocument is what
     // the walk covers, so a gitignored scratch file owes no naming, a directory is
     // never one, and a document owned by an anchor nested under this directory is
@@ -221,14 +231,13 @@ fn file_home(
     model: &Model,
     anchors: &Anchors,
     inputs: &Inputs,
-    legacy: bool,
 ) -> usize {
     // An empty register's directory may be absent, and anything else there is phase 2's; there
     // is no shape to assert in none.
     if !inputs.directories.contains(&home.dir) {
         return 0;
     }
-    reserved(out, register, home, inputs, legacy);
+    reserved(out, register, home, inputs);
 
     // `None` where the options could not be read: the declared groups are unknown, and a
     // finding that follows only from them would name a repair the file may already hold.
@@ -246,13 +255,7 @@ fn file_home(
             continue;
         }
         judged += 1;
-        entry(
-            out,
-            register,
-            &anchor.sections_of(register),
-            doc,
-            anchors.registers().legacy_issue_kinds(),
-        );
+        entry(out, register, &anchor.sections_of(register), doc);
     }
     judged
 }
@@ -271,12 +274,11 @@ fn plan_home(
     model: &Model,
     anchors: &Anchors,
     inputs: &Inputs,
-    legacy: bool,
 ) -> usize {
     if !inputs.directories.contains(&home.dir) {
         return 0;
     }
-    reserved(out, register, home, inputs, legacy);
+    reserved(out, register, home, inputs);
     let mut readmes: Vec<PathBuf> = anchors
         .all()
         .iter()
@@ -319,17 +321,9 @@ fn headings(doc: &Document) -> Vec<(u8, &str)> {
 /// The two paths a file or plan home reserves at its root: its optional introduction,
 /// which may be absent but is no directory, and its retired index.
 ///
-/// `legacy` is the record migration window, which tolerates an index file left from before
-/// without generating or comparing it. Outside it, anything at the index's path is refused, so
-/// a listing nobody regenerates cannot drift from its entries unnoticed. A directory there is
-/// refused in both modes, since no index was ever one.
-fn reserved(
-    out: &mut Vec<Finding>,
-    register: &Register,
-    home: &Home,
-    inputs: &Inputs,
-    legacy: bool,
-) {
+/// Anything at the index's path is refused, so a listing nobody regenerates cannot drift from
+/// its entries unnoticed.
+fn reserved(out: &mut Vec<Finding>, register: &Register, home: &Home, inputs: &Inputs) {
     if inputs.directories.contains(&home.readme) {
         out.push(
             Found::in_file(
@@ -343,7 +337,7 @@ fn reserved(
         );
     }
     let directory = inputs.directories.contains(&home.index);
-    if directory || (!legacy && inputs.present.contains(&home.index)) {
+    if directory || inputs.present.contains(&home.index) {
         out.push(
             Found::in_file(
                 RegistersFinding::RetiredIndex {
@@ -508,17 +502,9 @@ fn is_entry(rel: &Path, home: &Home) -> bool {
 ///
 /// `sections` are the level-two sections the entry owes at its anchor, per
 /// `Anchor::sections_of`.
-fn entry(
-    out: &mut Vec<Finding>,
-    register: &Register,
-    sections: &[String],
-    doc: &Document,
-    legacy_kinds: Option<&[String]>,
-) {
+fn entry(out: &mut Vec<Finding>, register: &Register, sections: &[String], doc: &Document) {
     let declared: Vec<String> = register.metadata.iter().map(|(k, _)| k.clone()).collect();
     let issue = (register.name == ISSUE_REGISTER).then(|| IssueBody::read(doc));
-    let old = legacy_kinds.filter(|_| issue == Some(IssueBody::LegacySummary));
-    let mut kind = None;
     let name = || register.name.clone();
     let mut push = |kind: RegistersFinding| out.push(Found::in_file(kind, &doc.rel).into());
     // A built-in register's metadata is compiled in, and a declaration of it is refused, per
@@ -549,7 +535,7 @@ fn entry(
                     .metadata
                     .iter()
                     .find(|(k, _)| k == key)
-                    .map(|(_, values)| old.unwrap_or(values))
+                    .map(|(_, values)| values)
                 {
                     None => push(RegistersFinding::UnknownKey {
                         key: key.clone(),
@@ -565,11 +551,7 @@ fn entry(
                             accepted: accepted.to_vec(),
                         })
                     }
-                    Some(_) => {
-                        if key == "kind" {
-                            kind = Some(value.as_str());
-                        }
-                    }
+                    Some(_) => {}
                 }
             }
             for (key, _) in &register.metadata {
@@ -593,10 +575,8 @@ fn entry(
         out,
         doc,
         register,
-        OwedLevel::Section,
         &sections.iter().map(String::as_str).collect::<Vec<_>>(),
         &headings,
-        None,
     );
     // An issue's `## Supplement` is its last level-two section: the record search and `show
     // --without-supplement` give the entry up to that heading alone, so a section after it would
@@ -624,66 +604,23 @@ fn entry(
     }
     match issue {
         IssueBody::MissingTitle | IssueBody::Introduction { .. } => {}
-        IssueBody::LegacySummary if old.is_some() => {
-            in_order(
-                out,
-                doc,
-                register,
-                OwedLevel::Section,
-                &["Summary", "Details"],
-                &headings,
-                None,
-            );
-            in_order(
-                out,
-                doc,
-                register,
-                OwedLevel::Subsection,
-                register.legacy_subsections(kind),
-                under_details(&headings),
-                Some("Details"),
-            );
-        }
-        IssueBody::LegacySummary | IssueBody::MissingIntroduction => {
+        IssueBody::MissingIntroduction => {
             out.push(Found::in_file(RegistersFinding::MissingIntroduction, &doc.rel).into());
         }
     }
 }
 
-/// Keep old subsection requirements local to the Details section.
-fn under_details<'a>(headings: &'a [(u8, &'a str)]) -> &'a [(u8, &'a str)] {
-    let Some(from) = headings
-        .iter()
-        .position(|(l, t)| *l == 2 && *t == "Details")
-    else {
-        return &[];
-    };
-    let rest = &headings[from + 1..];
-    let to = rest.iter().position(|(l, _)| *l <= 2).unwrap_or(rest.len());
-    &rest[..to]
-}
-
-/// Every owed heading of one level, a section's or a subsection's, is present in the declared
-/// order, among `headings`; `under` names the section that holds them, where the caller passed
-/// only its headings.
+/// Every owed level-two section is present in the declared order, among `headings`.
 fn in_order(
     out: &mut Vec<Finding>,
     doc: &Document,
     register: &Register,
-    level: OwedLevel,
     owed: &[&str],
     headings: &[(u8, &str)],
-    under: Option<&str>,
 ) {
-    let depth = match level {
-        OwedLevel::Section => 2,
-        OwedLevel::Subsection => 3,
-    };
-    // A heading found under another section is reported as absent, since `headings` holds only
-    // those under `under`, so the repair names where they go.
     let present: Vec<&str> = headings
         .iter()
-        .filter(|(l, _)| *l == depth)
+        .filter(|(l, _)| *l == 2)
         .map(|(_, t)| *t)
         .collect();
     let mut at = 0usize;
@@ -694,10 +631,8 @@ fn in_order(
                 Found::in_file(
                     RegistersFinding::HeadingMissing {
                         register: register.name.clone(),
-                        level,
                         name: name.to_string(),
                         owed: owed.iter().map(|o| o.to_string()).collect(),
-                        under: under.map(str::to_string),
                     },
                     &doc.rel,
                 )
@@ -705,35 +640,6 @@ fn in_order(
             ),
         }
     }
-}
-
-/// Every path the README's markdown links resolve to.
-///
-/// A link's target resolves against the README's own directory, the way a renderer follows
-/// it. A URL, a bare fragment and an absolute path are not index rows and are passed over; a
-/// fragment on a file target is dropped before resolution. Whether each link RESOLVES is
-/// `check::references`' assertion — what is asserted here is the other direction, that every
-/// subdocument has a row. Backticked paths are the pointer forms of prose and do not name a
-/// subdocument: the index is made of links a reader can follow.
-fn links(model: &Model, readme: &PathBuf, dir: &Path) -> HashSet<PathBuf> {
-    let Some(doc) = model.documents().iter().find(|d| d.rel == *readme) else {
-        return HashSet::new();
-    };
-    let mut resolved = HashSet::new();
-    for l in &doc.observations {
-        let Observation::Link(target) = &l.what else {
-            continue;
-        };
-        if target.starts_with('#') {
-            continue;
-        }
-        let file_part = target.split('#').next().unwrap_or(target);
-        if crate::model::resolve::has_scheme(file_part) || file_part.starts_with('/') {
-            continue;
-        }
-        resolved.insert(dir.join(file_part));
-    }
-    resolved
 }
 
 // The tests are a file of their own, a child module, which keeps every item's reach, so that

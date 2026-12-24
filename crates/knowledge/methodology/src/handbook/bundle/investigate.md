@@ -99,7 +99,9 @@ assumptions in full. A title can hide the condition that makes a rule
 relevant. Reuse complete, current readings already in context.
 
 - Read docs/goals.md or, for a split register, the files in docs/goals/.
-  `{{command}} show register@goal` gives an index.
+  Use your file reader, since a harness is more likely to shorten the
+  output of a command. `{{command}} show register@goal` gives the
+  introductions and an index of titles.
 - Read docs/principles.md and docs/assumptions.md separately. If the
   generated copies are missing or stale, use `{{command}} show principles`
   and `{{command}} show assumptions` in separate calls. Recover any

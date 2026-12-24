@@ -50,16 +50,6 @@ fn each_missing_home_is_reported_at_the_path_it_belongs_at() {
         what(&kind),
         "the component `a-project` carries no README.md"
     );
-    // A legacy home is owed by neither mode: an anchor carries a legacy register only where
-    // the record migration window is open and the tree holds its home, so a missing one is
-    // no finding.
-    let legacy = declaring_full("", "legacy-records = true\n", "[]", "[]", "[]", "[]");
-    let mut present = all_of("");
-    present.retain(|p| p != "docs/rejected.md");
-    for manifest in [&manifest, &legacy] {
-        let found = tree_findings(manifest, &present);
-        assert!(found.is_empty(), "{found:#?}");
-    }
 }
 
 #[test]
@@ -133,18 +123,18 @@ fn a_file_register_without_an_introduction_owes_none() {
 }
 
 /// The claims: a directory standing where a file, directory or plan register's introduction
-/// would be is one finding, whichever mode, naming its removal and no second finding reading it
+/// would be is one finding naming its removal and no second finding reading it
 /// as a group; and the statement names the path. Mutations: `reserved`'s README test given
 /// `if false {`, and `directory_contents`'s skip `if *path == home.readme || *path ==
 /// home.index {` given `if *path == home.index {`, each caught.
 #[test]
 fn a_directory_at_the_introduction_s_path_is_refused() {
-    let legacy = declaring_full("", "legacy-records = true\n", "[]", "[]", "[]", "[]");
     for (readme, register) in [
         ("docs/open-issues/README.md", "issue"),
         ("docs/plans/README.md", "plan"),
     ] {
-        for manifest in [&declaring(""), &legacy] {
+        {
+            let manifest = &declaring("");
             let mut present = all_of("");
             present.push(format!("{readme}/a.md"));
             let found = shapes_over(manifest, &present, Model::from_documents(Vec::new()));
@@ -166,13 +156,10 @@ fn a_directory_at_the_introduction_s_path_is_refused() {
     }
 }
 
-/// The claims: an index at the root of a file or plan register is refused outside the record
-/// migration window and tolerated inside it, and the refusal names the migration; a directory at
-/// that path is refused in both modes, with its removal as the repair. Mutations: `reserved`'s
-/// `!legacy &&` dropped, or the `directory ||` dropped, each caught.
+/// The claims: an index at the root of a file or plan register is refused and the refusal names the
+/// migration; a directory at that path is refused with its removal as the repair.
 #[test]
-fn a_retired_index_is_refused_unless_the_migration_window_tolerates_it() {
-    let legacy = declaring_full("", "legacy-records = true\n", "[]", "[]", "[]", "[]");
+fn a_retired_index_is_refused() {
     for (index, register) in [
         ("docs/open-issues/index.md", "issue"),
         ("docs/plans/index.md", "plan"),
@@ -186,16 +173,16 @@ fn a_retired_index_is_refused_unless_the_migration_window_tolerates_it() {
         file.push(index.to_string());
         let found = shapes_over(&declaring(""), &file, Model::from_documents(Vec::new()));
         assert_eq!(found, [(index.to_string(), retired(false))], "{index}");
-        let found = shapes_over(&legacy, &file, Model::from_documents(Vec::new()));
-        assert!(found.is_empty(), "{index}: {found:#?}");
 
         let mut directory = all_of("");
         directory.push(index.to_string());
         directory.push(format!("{index}/a.md"));
-        for manifest in [&declaring(""), &legacy] {
-            let found = shapes_over(manifest, &directory, Model::from_documents(Vec::new()));
-            assert_eq!(found, [(index.to_string(), retired(true))], "{index}");
-        }
+        let found = shapes_over(
+            &declaring(""),
+            &directory,
+            Model::from_documents(Vec::new()),
+        );
+        assert_eq!(found, [(index.to_string(), retired(true))], "{index}");
         assert_eq!(
             texts(&retired(false)).0,
             format!(
@@ -211,12 +198,62 @@ fn a_retired_index_is_refused_unless_the_migration_window_tolerates_it() {
     }
 }
 
-/// The claim: a former index, tolerated or refused, is never read as an entry, so it raises no
+/// The home of a retired register is reported by its path, as a file or a directory, at a component
+/// and at a location. It is one finding whether or not it still holds entries, and none of its
+/// entries is a finding, since that would stop the run before the rest of the record is judged.
+#[test]
+fn the_home_of_a_retired_register_is_reported_once_and_hides_nothing() {
+    let manifest = declaring_full(
+        "",
+        "[locations.papers]\npath = \"papers\"\nregisters = [\"issue\"]\n\n",
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+    );
+    let retired = |register, home: &str| {
+        let home = PathBuf::from(home);
+        (
+            home.display().to_string(),
+            RegistersFinding::RetiredHome { register, home },
+        )
+    };
+    for text in [
+        "# Rejected\n\n### A way `##another-way`\n\nToo slow.\n\n### Without an id\n",
+        "# Rejected\n",
+    ] {
+        let mut present = all_of("");
+        present.extend(
+            [
+                "docs/rejected.md",
+                "papers",
+                "papers/tripwires",
+                "papers/tripwires/README.md",
+            ]
+            .map(String::from),
+        );
+        let model =
+            Model::from_documents(vec![(PathBuf::from("docs/rejected.md"), text.to_string())]);
+        assert_eq!(
+            kinds_over(&manifest, &present, model, &[]),
+            [
+                retired("rejected", "docs/rejected.md"),
+                retired("tripwire", "papers/tripwires"),
+            ]
+        );
+    }
+    let (_, action) = texts(&retired("rejected", "docs/rejected.md").1);
+    assert!(
+        action.contains("read what it holds before you delete it"),
+        "{action}"
+    );
+}
+
+/// The claim: a former index is never read as an entry, so it raises no
 /// finding of an entry's shape. Mutation: `is_entry`'s `&& *rel != home.index` dropped, caught by
 /// the title and introduction owed by an issue.
 #[test]
 fn a_former_index_is_never_read_as_an_entry() {
-    let legacy = declaring_full("", "legacy-records = true\n", "[]", "[]", "[]", "[]");
     let index = "docs/open-issues/index.md";
     let mut present = all_of("");
     present.push(index.to_string());
@@ -226,7 +263,6 @@ fn a_former_index_is_never_read_as_an_entry() {
             "<!-- generated -->\n\n- [An issue](an-issue.md)\n".to_string(),
         )])
     };
-    assert!(shapes_over(&legacy, &present, model()).is_empty());
     let found = shapes_over(&declaring(""), &present, model());
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
@@ -292,9 +328,9 @@ fn a_heading_register_carries_exactly_one_home_shape() {
     );
     // The directory shape alone, headed by its README: nothing is owed.
     let mut present = all_of("");
-    present.retain(|p| p != "docs/tripwires.md");
-    present.push("docs/tripwires".to_string());
-    present.push("docs/tripwires/README.md".to_string());
+    present.retain(|p| p != "docs/goals.md");
+    present.push("docs/goals".to_string());
+    present.push("docs/goals/README.md".to_string());
     assert!(findings(&manifest, &present).is_empty());
 }
 

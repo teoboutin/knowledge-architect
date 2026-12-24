@@ -283,19 +283,11 @@ fn a_changelog_line_the_parse_cannot_read_stops_the_rewrite() {
 }
 
 /// The files that make `lib` a Component of the `core` copy, beside its declaration.
-const LIB: [(&str, &str); 5] = [
+const LIB: [(&str, &str); 3] = [
     ("lib/README.md", "# lib\n\nThe library.\n"),
     (
         "lib/docs/design/README.md",
         "# lib — design\n\nNo decision recorded yet.\n",
-    ),
-    (
-        "lib/docs/rejected.md",
-        "# lib — rejected designs\n\nNo design rejected yet.\n",
-    ),
-    (
-        "lib/docs/tripwires.md",
-        "# Tripwires — lib\n\nNo tripwire yet.\n",
     ),
     (
         "lib/docs/open-issues/README.md",

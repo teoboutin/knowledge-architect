@@ -1,5 +1,5 @@
 //! Tools over a project's record, or the changelogs of its dependencies, as a library: the logic of the
-//! commands `show`, `issues`, `tripwires`, `anchors`, `id`, `partition` and `changelog` of `klarch`,
+//! commands `show`, `issues`, `anchors`, `id`, `partition` and `changelog` of `klarch`,
 //! behind typed functions with no argument parser in them. They read the model, or, for
 //! `changelog`, the changelogs of the project's dependencies through `cargo metadata`, run no check,
 //! and depend on nothing of the checks.
@@ -55,7 +55,6 @@ use knowledge_architect_model as model;
 use model::{Manifest, Model};
 
 mod anchors;
-mod audit;
 mod changelog;
 mod id;
 mod output;
@@ -69,10 +68,9 @@ mod subjects;
 mod tagged;
 
 pub use anchors::anchors;
-pub use audit::audit_inventory;
 pub use changelog::{changelog, ChangelogRequest, VersionRange};
 pub use id::id;
-pub use rows::{issues, tripwires, IssuesFilter, TripwiresFilter};
+pub use rows::{issues, IssuesFilter};
 pub use show::{show, ShowView};
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at
 /// build time.
