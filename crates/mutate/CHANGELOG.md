@@ -14,6 +14,9 @@ Versions with no category and no class: 0.1.0.
   fourth form, `: no verdict, `, with exit code 1. The command under test writes to a pipe and no longer to the
   terminal, so Cargo shows no progress bar, and a command that wants a terminal fails.
 
+- Migration, minor: the command under test no longer receives `GIT_DIR`, `GIT_INDEX_FILE` and the other
+  variables by which Git names a repository, as with the gates. If it needs one, set it within the command.
+
 - New features, minor: a run no longer calls a mutation caught or surviving where it cannot
   know. It gives no verdict if a signal ended the command, or if the file did not hold the mutant any more when the command
   ended. `cargo test` or nextest that selects no test is refused before the mutation is applied.

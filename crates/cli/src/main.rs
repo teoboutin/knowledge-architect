@@ -131,12 +131,8 @@ fn main() -> ExitCode {
         linked.iter().map(|(library, _)| library.clone()).collect();
     let packages: Vec<&str> = libraries.iter().map(|library| library.package).collect();
     let dirs: Vec<&Path> = linked.iter().map(|(_, dir)| dir.as_path()).collect();
-    let outcome = knowledge_architect::cli::Embedding {
-        libraries: &libraries,
-        packages: &packages,
-        checker: &dirs,
-    }
-    .dispatch(cli.command, &mut []);
+    let outcome = knowledge_architect::cli::Embedding::new(&libraries, &packages, &dirs)
+        .dispatch(cli.command, &mut []);
     match outcome {
         Ok(code) => code,
         Err(e) => {

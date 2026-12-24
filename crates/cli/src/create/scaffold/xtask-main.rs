@@ -26,12 +26,6 @@ enum Command {
         #[command(subcommand)]
         command: cli::Command,
     },
-    /// Apply one mutation you write and run a command against it, or put the file back after a run
-    /// that was killed.
-    Mutate {
-        #[command(subcommand)]
-        command: knowledge_architect_mutate::MutateCommand,
-    },
 }
 
 fn main() -> ExitCode {
@@ -62,24 +56,12 @@ fn main() -> ExitCode {
                 },
             ];
             let packages = [env!("CARGO_PKG_NAME")];
-            let outcome = cli::Embedding {
-                libraries: &libraries,
-                packages: &packages,
-                checker: &[own],
-            }
-            .dispatch(command, &mut []);
+            let outcome =
+                cli::Embedding::new(&libraries, &packages, &[own]).dispatch(command, &mut []);
             outcome.unwrap_or_else(|e| {
                 let _ = writeln!(std::io::stderr(), "error: {e}");
                 ExitCode::from(2)
             })
-        }
-        Command::Mutate { command } => {
-            let cwd = std::env::current_dir().expect("a working directory");
-            let Some(root) = project_root(&cwd, knowledge_architect::MANIFEST_NAME) else {
-                let _ = writeln!(std::io::stderr(), "xtask: not inside the project");
-                return ExitCode::from(2);
-            };
-            knowledge_architect_mutate::run(&root, &command)
         }
     }
 }

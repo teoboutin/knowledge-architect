@@ -269,13 +269,18 @@ pub(crate) struct CommitsDecl {
 
 /// The `[history]` table: what the commands of `knowledge-architect-history` read of the manifest,
 /// beside `[project] base`. A built-in table, so no extension claims the name; it holds no key yet,
-/// and refuses every key. It is kept while empty because the owner reported further keys of it
+/// and refuses every key. 0.12 kept the base here. That key is a complaint with its repair and no
+/// parse error, since a program that cannot read the manifest cannot print the changelog that
+/// explains the move. It is kept while empty because the owner reported further keys of it
 /// planned, such as the default size of
 /// `issue@history@list-large-paths-lacks-lfs-pointers-and-a-manifest-default`: removing it would
 /// refuse, until they land, a table those keys bring back.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "kebab-case")]
-pub(crate) struct HistoryDecl {}
+pub(crate) struct HistoryDecl {
+    #[serde(default)]
+    base: Option<toml::Value>,
+}
 
 /// One component: a directory carrying its own documents, every component register, and each
 /// `opt-in` register attached to it.
@@ -409,10 +414,6 @@ struct Declared {
     changelog: Option<crate::changelogs::Declared>,
     /// `[history]`, opt-in and holding no key. A built-in table, so no extension claims the name.
     #[serde(default)]
-    #[expect(
-        dead_code,
-        reason = "parsed so the table is accepted and an unknown key in it refused; no key is read yet"
-    )]
     history: Option<HistoryDecl>,
     #[serde(flatten)]
     tables: BTreeMap<String, toml::Value>,
@@ -604,6 +605,9 @@ impl Manifest {
     pub fn parse(root: &Path, text: &str) -> Result<Self, String> {
         let mut declared: Declared = toml::from_str(text).map_err(|e| e.to_string())?;
         let mut complaints = Vec::new();
+        if declared.history.as_ref().is_some_and(|h| h.base.is_some()) {
+            complaints.push(ManifestFinding::RetiredHistoryBase.on_manifest());
+        }
         let mut registers = build_registers(&declared.registers, &mut complaints);
         resolve_registers(&mut registers, &mut complaints);
         resolve_discovery(&mut declared, &mut complaints);

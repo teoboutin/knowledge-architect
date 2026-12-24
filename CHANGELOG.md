@@ -26,6 +26,8 @@
   whole line, or its end, now looks for `: caught, `, `: SURVIVED, ` or `: unmutatable here, `. There is a
   fourth form, `: no verdict, `, with exit code 1. The command under test writes to a pipe and no longer to the
   terminal, so Cargo shows no progress bar, and a command that wants a terminal fails.
+- minor: the command under test no longer receives `GIT_DIR`, `GIT_INDEX_FILE` and the other
+  variables by which Git names a repository, as with the gates. If it needs one, set it within the command.
 
 #### knowledge-architect
 
@@ -90,6 +92,8 @@
 - major: (step 2) Git 2.43 or newer is needed on every machine, CI
   included. Ubuntu 24.04 has it. Debian 12 does not.
 - major: (step 2) clear the worktree pool with 0.12 before you upgrade.
+  You may have moved the pin to print these notes. Put the old pin back for step 2, or build 0.12
+  elsewhere.
   The new version keeps its pool elsewhere and does not see the old one,
   which can take many gigabytes. Do this once for each clone, when no
   session is using it.
@@ -130,7 +134,7 @@
   Add a description to each location too. Keep register attachment lists
   unchanged, except that `rejected` and `tripwire` have to leave them.
 - major: (step 3) the base of the history commands moves from `[history] base` to
-  `[project] base`, and a manifest that declares `base` in `[history]` is refused: move the key to
+  `[project] base`, and `check` reports a `base` in `[history]`, which has no effect any more: move the key to
   `[project]`, keeping its value. `[history]` holds no key. The library reads it as
   `Manifest::base` in place of `Manifest::history_base`. If you had none, declare the branch
   your work merges into, such as `main`, or the `origin/main` that the gates of 0.12
@@ -166,7 +170,8 @@
   directory ignored after all rules apply. For a nested project add the line at the
   repository root too. New slots, scratch directories and feature worktrees live under
   that directory in the principal checkout. Use the paths printed by `klarch worktree`
-  in scripts that assumed a path under Git's common directory.
+  in scripts that assumed a path under Git's common directory. `git clean -xdf` in the principal
+  checkout now deletes the scratch directories, reports included.
 - major: (step 4) remove what an earlier version installed under
   .claude/. `setup` leaves it in place. Stage the deletions here and in the
   following steps, since `check` reads Git's list of files.
@@ -331,7 +336,9 @@
 - minor: (step 8) `init` and `new-component` refuse a file or a component
   that Git ignores, before they write anything. Until now `init` could
   report success for a manifest that no clone would contain. For a trial in
-  an ignored directory, pass `--vcs git`.
+  an ignored directory, pass `--vcs git`. A trial with Rust needs a place outside every Cargo project.
+- minor: (step 8) `new-component` needs `--description "<purpose>"`, and `init --component` takes
+  the purpose after the directory. Change a script or a skill that calls either.
 - major: (step 8) releasing a slot now gives up everything in it except
   `target/`. The next take or `prune` deletes it. In 0.12 both skipped a slot with an edit or
   a commit of its own, and a take left ignored files in place. Put work that
@@ -351,7 +358,7 @@
   used them for, and a later command that needs no project will ask for no change in your
   code. A binary written after the example of 0.12 changes in three steps.
   1. Before the `match` on the parsed command, build
-     `let embedding = cli::Embedding { libraries: &libraries, packages: &packages, checker: &[own] };`
+     `let checker = [own];` and `let embedding = cli::Embedding::new(&libraries, &packages, &checker);`
      from the values the binary already has.
   2. Replace the arm of `cli::Command::Init`, the arm of `cli::Command::History` and the call of
      `cli::run` by one arm,

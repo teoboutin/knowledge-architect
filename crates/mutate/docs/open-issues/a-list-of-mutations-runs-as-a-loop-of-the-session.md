@@ -27,6 +27,8 @@ the wait is over.
 
 - **Which outcome is expected.** With the expected tests recorded, a run can compare them with the failed tests it now recognises. A mutation caught by
   another test is then visible too.
+- **Which failed tests count.** If a failed test itself runs tests and prints their failures, `mutate` counts and names those too. A reviewer provoked it: 3 of 11 failed in place of 1 of 2.
+  The gates already tell the two apart, in `path@gates@src/distill.rs`. Nobody has met it and the verdict is right, so we left it until names are compared.
 - **How a stored mutation goes stale.** The text it replaces can change, move or occur twice, and the test can be renamed. None of these is
   a surviving mutation, and a report has to keep them apart.
 - **Where it is stored.** A mutation quoted in a comment of the same file makes its text occur twice, so the tool refuses it. That has happened.

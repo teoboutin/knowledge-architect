@@ -80,11 +80,8 @@
 //!     ];
 //!     // The packages of the project's own workspace that the binary links.
 //!     let packages = [env!("CARGO_PKG_NAME")];
-//!     let embedding = cli::Embedding {
-//!         libraries: &libraries,
-//!         packages: &packages,
-//!         checker: &[own],
-//!     };
+//!     let checker = [own];
+//!     let embedding = cli::Embedding::new(&libraries, &packages, &checker);
 //!     let outcome = match parsed.command {
 //!         Commands::Check(command) => embedding.dispatch(command, &mut extensions),
 //!         // Handle extension-specific commands here.
