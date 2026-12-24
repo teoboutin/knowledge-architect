@@ -35,7 +35,7 @@ use Implementation and the repository guide.
    Keep the empty Next release section above it. Never add an empty version section.
    Run `cargo klarch generate` to regenerate the root CHANGELOG.md. The highest bump
    class across all crates determines the version, a patch at least. Check it with
-   `cargo klarch check`.
+   `cargo klarch check`, which does not notice a skipped patch number.
 3. Run `cargo klarch check`. Commit
    before packaging because Cargo expects a clean tree. Push the branch. Open the
    pull request when ready under the project's Git rules.

@@ -159,7 +159,7 @@ can be decided on technical grounds.
 
 The owner wants "how the work is done" to be "uniform and default behavior of target projects". Otherwise each project defines again how to use
 Git, run the gates, merge, and share a checkout between sessions. That wish is `goal@common-development-workflow`, and
-`issue@methodology@the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow` holds what is missing.
+`issue@gates@rework-how-the-gates-are-started` holds what is missing.
 
 ### Design for adopting projects and account separately for developing klarch itself `principle:start-from-adopter-needs`
 

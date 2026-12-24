@@ -455,7 +455,7 @@ every project supplies its own Git, verification and integration
 procedures, the owner has to design and maintain them repeatedly.
 A contributor cannot carry even the ordinary commands from project
 to project, and the handbook cannot rely on them. See
-`issue@methodology@the-branch-and-merge-procedures-are-not-yet-a-fixed-part-of-the-workflow`.
+`issue@gates@rework-how-the-gates-are-started`.
 The Rust scaffold already supplies cargo x gates. The issue suggests
 one merge-ready invocation for both local fast-forward integration and
 pull requests with CI. Neither route grants permission to push or merge.

@@ -171,7 +171,8 @@ Workflow = ["methodology"]
 - **Each released version follows the next lower one by its highest class**, as Cargo's semver
   reads the three numbers, per `design@check@changelog-bump-check`: under `0.y.z`, major and minor
   both bump `y`, and under `0.0.z` every class bumps `z`, a major release also admitting `1.0.0`,
-  and `0.1.0` from `0.0.z`. Where every changelog crate sets
+  and `0.1.0` from `0.0.z`. Where the step is `z`, a higher `z` follows too, since a patch released without an
+  entry has no section. Where every changelog crate sets
   `version.workspace = true`, the versions of every file are judged together, and a crate's file
   may skip a version. An `unclassed` version, and the oldest, are not judged.
 - **With two changelog crates or more, the assembled file** at `assembled` is a generated file,
