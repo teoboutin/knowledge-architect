@@ -2,7 +2,7 @@
 //!
 //! **It writes where no project exists yet**, so it runs before a binary locates a project and before the
 //! version refusal, which read a manifest it is about to write. Every binary that dispatches
-//! it hands it here first, per `design@cli@init-is-handed-over-before-a-project-is-located`.
+//! it hands it here first, per `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
 //! Every refusal comes before the first write and exits 2, per
 //! `design@cli@init-asks-no-confirmation`. Once it has written, a failure exits 1. A stdout closed
 //! early still exits 2, as in every command, and `check --fix` completes that run.

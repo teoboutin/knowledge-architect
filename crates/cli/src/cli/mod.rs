@@ -9,8 +9,7 @@
 //! refuse contradicting options, and nothing after the parse looks again.
 //!
 //! Arguments are declared, never parsed by hand, per `design@cli@arguments-parse-through-clap`, and
-//! the exit codes are `design@cli@exit-code-ladder`: 0 ran-and-clean, 1 ran-and-negative, 2
-//! could-not-run.
+//! the exit codes are `design@cli@exit-code-ladder`.
 
 use std::path::Path;
 use std::process::ExitCode;
@@ -25,7 +24,7 @@ use knowledge_architect_query::{
 
 use crate::check::commands::{self, CheckMode, IndexMode};
 use crate::extension::Extension;
-use crate::{FindError, Manifest};
+use crate::Manifest;
 
 mod dispatch;
 pub use dispatch::Embedding;
@@ -35,6 +34,8 @@ pub use history::{
     HistoryArgs, HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryMoveCommitsArgs,
     HistoryRewordArgs, HistorySquashScatteredArgs, HistoryVerb,
 };
+mod project;
+pub use project::locate;
 mod transcript;
 pub use transcript::{
     TranscriptArgs, TranscriptLimit, TranscriptListArgs, TranscriptSearchArgs, TranscriptShowArgs,
@@ -73,7 +74,7 @@ pub fn this_library() -> Library {
 #[command(about = None, long_about = None)]
 #[non_exhaustive]
 pub enum Command {
-    /// Every check, over one walk, in four phases.
+    /// Judge the project's record: its structure, its citations and its generated files.
     Check(CheckArgs),
     /// Convert what an older version left, where that takes no judgement.
     Migration {
@@ -83,24 +84,25 @@ pub enum Command {
     },
     /// Read an entry, register inventory, principles or assumptions. Use * for a summary across components.
     Show(ShowArgs),
-    /// Whether each id is free: every entity the project defines under it, or `free`, or that it
-    /// is no id.
+    /// Say whether an id is free, or everything the project defines under it.
     Id(IdArgs),
-    /// Every issue entry, one row each.
+    /// List the open issues, one row each.
     Issues(IssuesArgs),
     /// Regenerate the handbook, assembled changelog and extension outputs.
     Generate(GenerateArgs),
-    /// Every observation the walk produced: file, line, kind, value.
+    /// Print what the checker read in each file, such as headings and citations, to diagnose the
+    /// checker itself.
     Model,
-    /// Every anchor of the project, with its kind, its path, and each register's home.
+    /// List the names citations use for components and locations, with the paths of their registers.
     Anchors,
-    /// The changelogs of the project's dependencies over a range of versions, read from the
-    /// sources cargo fetched, in the layout of an assembled changelog: the packages of the named
-    /// package's `repository`, or the named set. It runs `cargo metadata --locked --offline`, so
-    /// it writes nothing and reaches no network; after a pin's edit, run `cargo fetch` first.
+    /// Print what changed in a dependency between two versions.
+    ///
+    /// The text comes from the changelogs in the sources Cargo fetched, for the named package and
+    /// every other dependency from the same repository, or for the packages you name. It writes
+    /// nothing and reaches no network. After editing a version in Cargo.toml, run `cargo fetch`
+    /// first.
     Changelog(ChangelogArgs),
-    /// Judge every commit of a range, its message and its tree, each message against its own
-    /// commit's tree.
+    /// Judge each commit of a range, its message and its files, or HEAD alone.
     Commits(CommitsArgs),
     /// Preview the ignore rules and the adoption of the handbook.
     Setup {
@@ -135,22 +137,24 @@ pub enum Command {
     },
     /// List, show or search local Claude Code and Codex sessions for this project.
     Transcript(TranscriptArgs),
-    /// The worktrees a clone shares across checkouts: a pool of permanent detached
-    /// worktrees, one slot leased per agent of a batch, at one commit, with a scratch directory and
-    /// a target directory, the leases released, the slots listed, the unused
-    /// ones pruned; and a feature worktree made on a new branch for a session's work.
+    /// Give each agent a checkout of its own, or make a worktree for a new branch.
+    ///
+    /// A clone keeps a pool of reusable checkouts, called slots. `take` lends one to each agent,
+    /// with a scratch directory, and `release` gives it back. `feature` makes a worktree for
+    /// lasting work on a branch.
     Worktree(WorktreeArgs),
-    /// Run or restore a targeted mutation. Paths and commands start at the Git worktree root.
-    /// No project manifest is needed.
+    /// Break some code on purpose and see whether a test command notices.
+    ///
+    /// Paths and commands start at the top of the Git worktree. No project manifest is needed.
     Mutate {
         #[command(subcommand)]
         /// Apply one mutation or recover from an interrupted run.
         command: knowledge_architect_mutate::MutateCommand,
     },
-    /// The commands over a branch's git history, which also run in a repository with no
-    /// manifest: the blobs the branch adds at or above a size, each path alive or dead at HEAD;
-    /// the messages of commits replaced, every tree kept; commits moved, gathered or folded into
-    /// their targets by a merge replay; and the backup refs a rewrite leaves.
+    /// Rewrite the commits of a branch, or find the large files it adds.
+    ///
+    /// These commands also run in a repository with no manifest. A rewrite prints its plan, and
+    /// changes something only with `--apply`. It then keeps the old branch in a backup.
     // Named `history`, as the crate is: the name covers rewrites of a branch's history and queries
     // over it, such as `list-large-paths`, which rewrites nothing. The rival, `rewrite`, names the
     // rewrites alone; `git` is the name of the library that wraps git.
@@ -173,7 +177,7 @@ pub struct ChangelogArgs {
 
 /// The declaration of `changelog`'s arguments, which [`ChangelogArgs`] parses through: clap
 /// declares no rule across two values, so the range is refused in the conversion, where clap's
-/// parse fails with a usage error, exit 2, per `design@cli@a-refusal-by-arguments-writes-nothing`.
+/// parse fails with a usage error, exit 2, per `design@cli@arguments-parse-through-clap`.
 #[derive(Args)]
 struct ChangelogDeclared {
     /// The package whose changelog to read first, as the project's resolved dependency graph
@@ -339,12 +343,11 @@ pub struct CommitsArgs {
     /// ancestor of HEAD.
     #[arg(value_name = "RANGE")]
     pub range: Option<String>,
-    /// The base of the branch whose SHAs `[commits] refuse-branch-shas` refuses,
-    /// `merge-base(<BASE>, <tip>)..<tip>`, `<tip>` the newest commit judged, a revision such as
-    /// `origin/main`. It overrides the manifest's `[project] base` where a judged commit's
-    /// manifest turns the option on, and stands in for no absent key: the option with no
-    /// `[project] base` stops that commit's tree in phase 1. A base that names no commit, or that
-    /// has no merge base with the tip, refuses the run, exit 2.
+    /// The revision the branch started from, such as `origin/main`, in place of `[project] base`.
+    /// It matters only where the manifest sets `[commits] refuse-branch-shas`, which refuses a
+    /// citation of a commit between that point and the newest commit judged. A base that names no
+    /// commit, or shares no history with the branch, then ends the run with exit 2. The manifest
+    /// still needs a base of its own.
     #[arg(long, value_name = "BASE")]
     pub base: Option<String>,
 }
@@ -352,7 +355,11 @@ pub struct CommitsArgs {
 /// The arguments of `show`.
 #[derive(Args)]
 pub struct ShowArgs {
-    /// A checked reference, or `principles` or `assumptions` for the live collection.
+    /// What to read. `design@<component>@<id>` names one entry, and so do the kinds `grounding` and
+    /// `issue`. `goal@<id>`, `principle@<id>` and `assumption@<id>` need no component.
+    /// `register@<component>@design` lists a register, and `register@*@design` counts its entries
+    /// in every component. `principles` and `assumptions` print all of them. `anchors` lists the
+    /// component names.
     #[arg(value_name = "REF")]
     pub reference: String,
     /// Print an issue entry up to its `## Supplement`, followed by one line giving the words
@@ -408,7 +415,8 @@ pub struct IssuesArgs {
     pub terms: Vec<String>,
 }
 
-/// Run one of `check`'s commands over `manifest`.
+/// Run a command over the project at `manifest`. [`Embedding::dispatch`] calls this after it has
+/// found the project and refused a wrong build or version. This function does neither.
 ///
 /// `checker` is every directory of the running binary's own source, compiled into it, per
 /// `design@check@checker-directories-are-compiled-in`. The exit code is
@@ -505,24 +513,21 @@ pub fn run(
             let verb = with_branch_worktrees(manifest.root(), args.verb.into())?;
             knowledge_architect_transcript::transcript(manifest.root(), &verb)
         }
-        Command::Worktree(args) => {
-            refuse_an_enclosing_project(manifest.root())?;
-            worktree::run(manifest.root(), &args.verb.typed())
-        }
-        Command::Mutate { command } => {
-            Ok(knowledge_architect_mutate::run(&mutation_root()?, &command))
-        }
+        Command::Worktree(args) => worktree::run(manifest.root(), &args.verb.typed()),
+        Command::Mutate { command } => Ok(knowledge_architect_mutate::run(
+            &project::work_tree_top("mutate")?,
+            &command,
+        )),
         Command::History(args) => {
-            let top = work_tree_top()?;
+            let top = project::work_tree_top("history")?;
             let command = args.verb.typed()?;
             // The hook, built where the manifest is found, runs on each new commit's tree of a
             // rewrite that changes trees.
             let hook = generated_files::GeneratedFiles::new(manifest.root(), checker, extensions)?;
             knowledge_architect_history::run(&top, &command, manifest.base(), Some(&hook))
         }
-        // A binary hands `init` to [`init`] before it locates a project, since `init` is what
-        // makes one, per `design@cli@init-is-handed-over-before-a-project-is-located`; reaching
-        // here means the binary skipped that step, inside a project.
+        // `init` makes the project, so `Embedding::dispatch` never sends it here. A program that
+        // calls `run` itself can.
         Command::Init(_) => Err(format!(
             "`init` creates a project, and {} already holds one; a binary dispatches `init` to \
              `cli::init` before it locates a project",
@@ -578,7 +583,7 @@ fn changelog_request(args: &ChangelogArgs) -> Result<ChangelogRequest, String> {
 
 /// Create a knowledge-architect project at `args.path`, as `klarch init` does.
 ///
-/// A binary calls this before [`locate`], with the same `libraries` and `packages` it hands
+/// [`Embedding::dispatch`] calls this. A program that does so itself calls it before [`locate`], with the same `libraries` and `packages` it hands
 /// [`refuse_a_foreign_build`] and the same `checker` and `extensions` it hands [`run`]. After the
 /// first write, a failure is exit 1 with the files in place, and a closed stdout still ends the
 /// process with exit 2.
@@ -617,160 +622,6 @@ pub fn init(
         vcs: args.vcs,
     };
     crate::create::init(options, libraries, packages, checker, extensions)
-}
-
-/// Run `history` where no manifest of the repository lies at or above the working directory, as
-/// `klarch history` does, per
-/// `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
-///
-/// A binary calls this where [`history_without_manifest`] answers `true` for what
-/// [`locate_typed`] found, with the same `libraries` and `packages` it hands
-/// [`refuse_a_foreign_build`]. Otherwise `history` goes to [`run`] after the refusals, like every
-/// other command. It refuses a build from another checkout over the top level of the git work tree
-/// the working directory lies in, then runs the history crate with the base its arguments give
-/// alone, since no manifest of the repository declares one.
-///
-/// # Errors
-///
-/// Returns a could-not-run message, which the binary prints before it exits 2, nothing written:
-/// a working directory that cannot be read, or
-/// that lies in no git work tree; git failing to say
-/// where the top level is; a binary built from another checkout of the tool; a commit of
-/// `--message-for` that is not UTF-8, which no revision is; and every refusal of the history
-/// crate's own entry.
-///
-/// It hands the history crate no hook, since no manifest says which files are generated: under it
-/// `move-commits` and `squash-scattered` regenerate nothing, and any conflict stops them.
-pub fn history(
-    args: HistoryArgs,
-    libraries: &[Library],
-    packages: &[&str],
-) -> Result<ExitCode, String> {
-    let top = work_tree_top()?;
-    refuse_a_foreign_build(&top, libraries, packages)?;
-    knowledge_architect_history::run(&top, &args.verb.typed()?, None, None)
-}
-
-/// Whether a binary hands `history` to [`history`], given what [`locate_typed`] found, rather than
-/// through the refusals to [`run`], or refused as every command is.
-///
-/// `true` where no manifest is found, and where the manifest found lies above the top level of the
-/// git work tree the working directory is in, or the working directory lies in no work tree: such
-/// a manifest is another repository's, as a project's directory holding a repository of its own
-/// that is no submodule, a mock project or a vendored one; its `[project] base` names a ref of its
-/// own repository, and its pin guards that project's records, none of which this repository holds.
-/// `false` where the manifest found lies at or below the
-/// top level, and where it cannot be read, which every command refuses.
-///
-/// Where git cannot say where the top level is, the answer is `true`, and [`history`] refuses the
-/// run with git's reason.
-pub fn history_without_manifest(found: &Result<Manifest, FindError>) -> bool {
-    // The decision reads the process's working directory and git's top level
-    // in its arms, with no pure core tested apart: each arm's input is a fact of the process a
-    // pure core would take as an argument, and the only logic left beside the match is the
-    // comparison in `in_the_work_tree`, which needs both paths canonicalised on the file system.
-    // A unit test would build a `Manifest` from a file and a work tree, the setup of the tests
-    // through the binary in `path@testing@tests/history.rs`, which drive each arm as a consumer
-    // sees it, which way `history` goes, and record a mutation of each.
-    match found {
-        Err(FindError::NotFound { .. }) => true,
-        Err(FindError::Unreadable(_)) => false,
-        Ok(manifest) => !in_the_work_tree(manifest.root()),
-    }
-}
-
-fn mutation_root() -> Result<std::path::PathBuf, String> {
-    let cwd = std::env::current_dir().map_err(|e| e.to_string())?;
-    knowledge_architect_git::top_level(&cwd)
-        .map_err(|e| e.to_string())?
-        .ok_or_else(|| "mutate requires a Git worktree".into())
-}
-
-/// Whether `root` lies at or below the top level of the git work tree the working directory is
-/// in; `false` where the working directory lies in no work tree, or where it or git cannot say.
-/// Both sides are canonicalised, since git gives the top level with its symbolic links resolved.
-fn in_the_work_tree(root: &std::path::Path) -> bool {
-    let canonical = |p: &std::path::Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
-    match work_tree_top() {
-        Ok(top) => canonical(root).starts_with(canonical(&top)),
-        Err(_) => false,
-    }
-}
-
-/// The top level of the git work tree the working directory lies in, which `history` reads its
-/// range, its refs and its paths from, never the manifest's root: a commit can change a path
-/// outside the project's directory where the manifest sits below the top level.
-fn work_tree_top() -> Result<std::path::PathBuf, String> {
-    let cwd =
-        std::env::current_dir().map_err(|e| format!("cannot read the working directory: {e}"))?;
-    knowledge_architect_git::top_level(&cwd)
-        .map_err(|e| format!("cannot read the top level of the git work tree: {e}"))?
-        .ok_or_else(|| {
-            format!(
-                "{} lies in no git work tree: `history` reads the history of the repository the \
-                 working directory is in",
-                cwd.display()
-            )
-        })
-}
-
-/// Refuse where the working directory lies in another repository than the project at `root`. A
-/// trial repository with no manifest finds the project around it, and `worktree prune` would then
-/// delete that project's reports, per `design@worktree-pool@the-pool-is-the-repository-s-own`.
-///
-/// The common directory decides, since every worktree of a repository shares its pool.
-/// [`in_the_work_tree`] compares top levels for `history`, which works on one worktree.
-fn refuse_an_enclosing_project(root: &std::path::Path) -> Result<(), String> {
-    let cwd =
-        std::env::current_dir().map_err(|e| format!("cannot read the working directory: {e}"))?;
-    // The verb refuses this variable itself and names what to run without it.
-    if std::env::var_os("GIT_INDEX_FILE").is_some() {
-        return Ok(());
-    }
-    let common = |dir: &std::path::Path| {
-        knowledge_architect_git::common_dir(dir)
-            .map(|path| path.canonicalize().unwrap_or(path))
-            .map_err(|e| format!("cannot read git's common directory: {e}"))
-    };
-    let here = common(&cwd)?;
-    if here == common(root)? {
-        return Ok(());
-    }
-    Err(format!(
-        "this directory is in the repository of {}, and the nearest project is {}, in another one. \
-         Nothing was done. For that project's pool, run the command there. For a pool here, \
-         the repository needs a manifest of its own",
-        here.display(),
-        root.display()
-    ))
-}
-
-/// The project is whatever declares itself one at or above the working directory.
-///
-/// Nothing about any particular repository is compiled in, so pointing the tool at a copy of a mock
-/// project needs no flag and no special case.
-///
-/// # Errors
-///
-/// Returns the text of [`locate_typed`]'s error.
-pub fn locate() -> Result<Manifest, String> {
-    locate_typed().map_err(|e| e.to_string())
-}
-
-/// The project at or above the working directory, as [`locate`] finds it, its error typed, so a
-/// binary hands `history` to [`history`] where no manifest is found, per
-/// `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
-///
-/// # Errors
-///
-/// [`FindError::NotFound`] where no manifest lies at or above the working directory;
-/// [`FindError::Unreadable`] where the working directory cannot be read, or where
-/// [`Manifest::find_typed`] finds a manifest that cannot be read or parsed, or a directory it
-/// cannot search.
-pub fn locate_typed() -> Result<Manifest, FindError> {
-    let cwd = std::env::current_dir()
-        .map_err(|e| FindError::Unreadable(format!("cannot read the working directory: {e}")))?;
-    Manifest::find_typed(&cwd)
 }
 
 #[cfg(test)]

@@ -25,7 +25,8 @@ path = "src/main.rs"
 [dependencies]
 # The commands are declared here, so a binary that registers an extension flattens them into its
 # own, per `design@cli@the-commands-are-a-library-module`.
-clap = { version = "4", features = ["derive"] }
+# `wrap_help` breaks the help between words. A program built on this crate gets it too.
+clap = { version = "4", features = ["derive", "wrap_help"] }
 # The checks, the logic of the commands that run them, and what an extension is written against. Pinned exactly, as every crate of
 # the workspace carries one version, per `design@knowledge-architect@version-lockstep`.
 knowledge-architect-check = { path = "../knowledge/check", version = "=0.12.0" }

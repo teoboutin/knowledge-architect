@@ -1853,6 +1853,59 @@ fn a_foreign_build_is_refused_before_its_pin_is_read() {
     assert!(!stderr.contains("the manifest pins"), "{stderr}");
 }
 
+/// A manifest written for a later version can hold a key this one does not know. The reader has to
+/// learn that the program is too old, and not only that a field is wrong.
+#[test]
+fn a_manifest_of_a_later_version_is_refused_by_its_version_first() {
+    let sandbox = Sandbox::new("pin-later", "minimal");
+    let manifest = std::fs::read_to_string(sandbox.path("knowledge-architect.toml")).unwrap();
+    sandbox.write(
+        "knowledge-architect.toml",
+        &manifest.replacen("[project]\n", "[project]\nfrom-the-future = true\n", 1),
+    );
+    pin_copy_to(&sandbox, "99.0.0");
+    let (out, err, code) = sandbox.run(&["check"]);
+    assert_eq!(code, 2, "{out}{err}");
+    let version = err.find("older than the 99.0.0 the manifest pins");
+    let field = err.find("unknown field `from-the-future`");
+    assert!(version.is_some() && version < field, "{err}");
+}
+
+/// Someone tries something in a repository of its own inside a project. The search for a manifest
+/// finds the project around it. `check --fix` once wrote there, and `commits` said PASSED about the
+/// newest commit of that project, per
+/// `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
+#[test]
+fn no_command_acts_on_the_project_around_another_repository() {
+    let sandbox = Sandbox::new("around", "core");
+    sandbox.git(&["commit", "-qm", "the project"]);
+    let trial = sandbox.path("trial");
+    std::fs::create_dir(&trial).unwrap();
+    sandbox.git(&["init", "-q", "trial"]);
+    let before = tree_bytes(&sandbox.dir);
+    for args in [
+        &["check", "--fix"][..],
+        &["commits"],
+        &["generate"],
+        &["setup", "--apply"],
+        &["new-component", "part", "--description", "A part"],
+        &["show", "register@goal"],
+        &["transcript", "list"],
+        &["worktree", "list"],
+    ] {
+        for dir in [&trial, &trial.join(".git")] {
+            let (out, err, code) = run_in(dir, args);
+            assert_eq!(code, 2, "{args:?} in {dir:?}: {out}{err}");
+            assert!(err.contains("another Git work tree"), "{args:?}: {err}");
+            assert_eq!(out, "", "{args:?}");
+        }
+    }
+    assert_eq!(before, tree_bytes(&sandbox.dir));
+    // The project's own `.git` directory is no other repository.
+    let (out, err, code) = run_in(&sandbox.path(".git"), &["show", "register@goal"]);
+    assert_eq!(code, 0, "{out}{err}");
+}
+
 /// The claim: a commit made through `Sandbox::git` carries the sandbox's identity, not the
 /// machine's, so no test's git command depends on the identity of the machine it runs on.
 #[test]
@@ -2525,7 +2578,7 @@ fn leaves(command: &clap::Command, path: Vec<String>, out: &mut Vec<Vec<String>>
     }
 }
 
-/// The claim of `design@cli@a-refusal-by-arguments-writes-nothing`, over every command the declaration
+/// The claim of `design@cli@arguments-parse-through-clap`, over every command the declaration
 /// holds, a future one included: an argument the command does not declare is exit 2, and the
 /// project is left as it was.
 #[test]

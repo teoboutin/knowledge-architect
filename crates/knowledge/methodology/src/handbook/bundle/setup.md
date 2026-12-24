@@ -66,7 +66,6 @@ Use a version that includes the capabilities this project needs.
 | --- | --- |
 | New, in Rust | [Start a new Rust workspace](#start-a-new-rust-workspace) |
 | Already has a Cargo.toml | [Adopt in an existing Cargo workspace](#adopt-in-an-existing-cargo-workspace) |
-| Has no Rust | [Adopt in a project without Rust](#adopt-in-a-project-without-rust) |
 
 `klarch init` refuses a directory that Git ignores, such as one for
 trials inside another project. Pass `--vcs git` to give the new
@@ -116,26 +115,6 @@ default tools, create a separate example outside your workspace with
 Check which branch actually receives contributions. Adapt the gates
 base if it differs from main. A CI checkout must have the selected
 base available when running the gates.
-
-### Adopt in a project without Rust
-
-The tools are developed for Rust projects. Another project can use the
-handbook, the project record and the feature worktrees. It has to supply
-the rest itself.
-
-1. Run `klarch init --docs-only PATH`. Without that option `init` writes
-   a Cargo workspace.
-2. Everyone who works on the project, and its CI, installs the version
-   that knowledge-architect.toml pins. Another version refuses to run.
-   Say so in handbook-src/project.md.
-3. There are no gates. Write in handbook-src/project.md which commands
-   verify a change and add `klarch check` to them. Where a method asks
-   for the project's gates, contributors run those.
-4. Read [Contribute](handbook:methods/contribute.md) for steps that
-   assume Cargo and replace them as described below.
-5. `klarch changelog` reads the project's Cargo dependencies and stops
-   without a Cargo.toml. Before moving to a newer version, read the
-   CHANGELOG.md in the repository of knowledge-architect.
 
 ### Decide where contributions meet
 

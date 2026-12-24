@@ -107,3 +107,30 @@ points to. It then writes Cargo.toml beside the link and fails with exit code 10
 
 To keep every byte outside an edit, take the position of the value from `toml_edit::Document` and replace that part of
 the text.
+
+## How clap lays out a help page `subject:clap-help-layout`
+
+Tried with clap 4.6 on Linux on 24 December 2026.
+
+### Lines are broken only with the feature `wrap_help`
+
+Without it a description stays one line, however long, and a terminal breaks it anywhere. We saw 677 characters.
+
+| Where the help is printed, with the feature | Width |
+| --- | --- |
+| A terminal | That of the terminal, tried at 60, 100 and 180 columns |
+| A pipe | `COLUMNS` if it is set, otherwise 100 |
+
+`max_term_width` sets a limit for wide terminals. Version 4 has none unless you ask. Usage lines are never broken. Cargo builds a crate once with all requested features, so a program that uses a library with
+`wrap_help` gets it as well.
+
+### The list of commands shows the first paragraph
+
+clap takes a doc comment up to the first empty line as the short description, and the list uses that. A comment with
+one paragraph appears whole. When a command has a longer description, `-h` and `--help` differ, and `--help` puts each
+option's text on a line of its own below the option.
+
+### A mistake in a declaration waits for a command line that reaches it
+
+Two options with one name, or a conflict with an option that does not exist, panic only when someone types that command, and only
+in a development build. `Command::debug_assert` in a test checks the whole declaration.

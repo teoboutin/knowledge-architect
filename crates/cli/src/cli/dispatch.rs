@@ -1,8 +1,11 @@
+use super::project::{
+    history_without_manifest, nearest, refuse_an_enclosing_project, work_tree_top, Reach,
+};
 use super::*;
 
-/// Build inventory and extensions supplied by the embedding program.
-/// The executable owns argument parsing. Knowledge-architect owns project
-/// discovery and the order in which the checks apply.
+/// What the program that offers these commands knows about its own build. It parses its arguments,
+/// adds its extensions, and leaves to [`Embedding::dispatch`] the search for the project and the
+/// checks before a command runs.
 pub struct Embedding<'a> {
     /// Libraries checked against copies in other worktrees.
     pub libraries: &'a [Library],
@@ -13,20 +16,26 @@ pub struct Embedding<'a> {
 }
 
 impl Embedding<'_> {
-    /// Dispatch any parsed klarch command, including setup.
+    /// Run any parsed klarch command, including those that need no project.
     ///
     /// # Errors
-    /// A required project or compatible build is unavailable, or execution failed.
+    ///
+    /// The command could not run, and the program exits 2 with the message. Among the causes are no
+    /// project at or above the working directory, a project that belongs to another Git work tree,
+    /// a build from another checkout, a manifest that pins another version, and what the command
+    /// itself refuses.
     pub fn dispatch(
         &self,
         command: Command,
         extensions: &mut [Box<dyn Extension>],
     ) -> Result<ExitCode, String> {
-        match command {
+        // Which commands run without a project, and why, is
+        // `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
+        let command = match command {
             Command::Mutate { command } => {
-                let root = mutation_root()?;
-                refuse_a_foreign_build(&root, self.libraries, self.packages)?;
-                return Ok(knowledge_architect_mutate::run(&root, &command));
+                let top = work_tree_top("mutate")?;
+                self.refuse_a_foreign_build(&top)?;
+                return Ok(knowledge_architect_mutate::run(&top, &command));
             }
             Command::Init(args) => {
                 return init(
@@ -37,18 +46,31 @@ impl Embedding<'_> {
                     extensions,
                 )
             }
-            _ => (),
-        }
-        let found = locate_typed();
+            other => other,
+        };
+        let found = nearest();
         let command = match command {
             Command::History(args) if history_without_manifest(&found) => {
-                return history(args, self.libraries, self.packages);
+                let top = work_tree_top("history")?;
+                self.refuse_a_foreign_build(&top)?;
+                // Without a manifest there is no declared base, and nothing says which files are
+                // generated, so a rewrite regenerates none and any conflict stops it.
+                return knowledge_architect_history::run(&top, &args.verb.typed()?, None, None);
             }
             other => other,
         };
         let manifest = found.map_err(|e| e.to_string())?;
-        refuse_a_foreign_build(manifest.root(), self.libraries, self.packages)?;
+        let reach = match command {
+            Command::Worktree(_) => Reach::Repository,
+            _ => Reach::WorkTree,
+        };
+        refuse_an_enclosing_project(manifest.root(), reach)?;
+        self.refuse_a_foreign_build(manifest.root())?;
         refuse_another_version(&manifest, self.checker)?;
         run(command, &manifest, self.checker, extensions)
+    }
+
+    fn refuse_a_foreign_build(&self, root: &Path) -> Result<(), String> {
+        refuse_a_foreign_build(root, self.libraries, self.packages)
     }
 }

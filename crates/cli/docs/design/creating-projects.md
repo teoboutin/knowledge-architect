@@ -192,7 +192,7 @@ without gates for a complete one.
 
 So `init` in a Python project writes a Cargo workspace unless told otherwise. The owner has said that a project without
 Rust is no longer something "we officially support and cater to", and is free to use the tools "at its own risk". Setup
-has a short route for it.
+gives no route for it. The owner confirmed that on 24 December 2026.
 
 ### It refuses to join an existing workspace
 
