@@ -391,6 +391,15 @@
   `cli::Command` and hands it on whole needs no change. Code
   that builds such a value can parse a command line instead. `cli::run` no
   longer looks for contradicting options, which only a parse refuses.
+- major: (step 8) two commands now exit 0 instead of 1 when they
+  find nothing. They are `klarch issues` without an argument in a project with
+  no issue, and `klarch history squash-scattered --fixups` with nothing to fold.
+  Look for scripts that read their exit code. `klarch issues` with an anchor, a
+  text, `--kind` or `--group` is a search and still exits 1. Without them it
+  exits 2 when no issue can be listed because of an unusable file name. The rule
+  is that a search exits 1 when it finds nothing, and that an empty list, or
+  nothing to do, gives 0.
+  The README has the code of each command under "Exit codes".
 - patch: (step 8) `history reword COMMIT --message-for OTHER FILE` is refused.
   Before, it reworded only the second commit and said nothing of the first.
 - minor: (step 8) in a Git repository inside a project, every command that needs a

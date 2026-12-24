@@ -19,12 +19,14 @@ pub struct IssuesFilter {
     pub terms: Vec<String>,
 }
 
-/// Every issue entry, one row each: exit 1 when no row is left, `Err` when the project cannot be read.
+/// Every issue entry, one row each. With no filter an empty list exits 0. With one it exits 1 when
+/// no row is left, per `design@cli@exit-code-ladder`.
 ///
 /// # Errors
 ///
 /// An `Err` where the project cannot be read: its root cannot be resolved, or git cannot list
-/// it. The message carries the reason, and `klarch` reports it with exit 2. A failure of git asked
+/// it. So is a list with no filter that would come out empty while an issue file has no usable
+/// identifier. The message carries the reason, and `klarch` reports it with exit 2. A failure of git asked
 /// when each entry last changed is no `Err`: the column reads `-`.
 pub fn issues(
     manifest: &Manifest,
@@ -49,6 +51,10 @@ pub fn issues(
                 .is_none_or(|g| r.group.as_deref() == Some(g.as_str()))
             && needle.as_ref().is_none_or(|t| r.matches(t))
     });
+    let filtered = args.kind.is_some() || args.group.is_some() || !args.terms.is_empty();
+    if rows.is_empty() && !filtered {
+        crate::unread::confirm_empty(&model, &anchors, ISSUE_REGISTER)?;
+    }
     // Kind then id, so entries of one kind read together whatever anchor they sit under.
     rows.sort_by(|a, b| (&a.metadata, &a.id).cmp(&(&b.metadata, &b.id)));
 
@@ -81,7 +87,7 @@ pub fn issues(
         })
         .collect();
     print_rows(&["kind", "anchor", "id", "title", "last change"], &table);
-    Ok(if table.is_empty() {
+    Ok(if table.is_empty() && filtered {
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS

@@ -38,6 +38,6 @@ fn a_project_inside_a_linked_library_passes_the_pin_with_fixture() {
         .expect("the binary runs");
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(!err.contains("checker-version"), "{err}");
-    // `issues` ran: 0 with a row, 1 with none. A refusal is 2, and a panic is neither.
-    assert!(matches!(out.status.code(), Some(0 | 1)), "{err}");
+    // `issues` ran, and the project has none. A refusal is 2.
+    assert_eq!(out.status.code(), Some(0), "{err}");
 }

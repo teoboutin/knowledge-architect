@@ -547,6 +547,32 @@ fn the_fixups_fold_into_their_targets_with_the_tree_at_head_unchanged() {
     assert_eq!(git_in(repo, &["show", "HEAD~1:b.md"]), "b fixed");
 }
 
+/// With no commit to fold, `--fixups` exits 0 and moves no ref, in a plan as with `--apply`, even
+/// where a rewrite would refuse the working tree. See `design@cli@exit-code-ladder`. A fixup without
+/// a target is still refused, so a script does not take it for a clean branch.
+#[test]
+fn fixups_with_nothing_to_fold_succeed_and_move_nothing() {
+    let scratch = repository("no-fixups");
+    let repo = scratch.path();
+    let base = commit(repo, &[("a.md", "a\n")], "base");
+    commit(repo, &[("b.md", "b\n")], "Add b");
+    std::fs::write(repo.join("b.md"), "an edit\n").expect("a dirty tree");
+    let before = refs(repo);
+    for apply in [false, true] {
+        let code = run(repo, &fixups(&base, apply), None, None).expect("ran");
+        assert_eq!(code, ExitCode::SUCCESS, "apply {apply}");
+    }
+    assert_eq!(refs(repo), before);
+    assert_eq!(
+        std::fs::read_to_string(repo.join("b.md")).expect("kept"),
+        "an edit\n"
+    );
+
+    commit(repo, &[], "fixup! Add something else");
+    let code = run(repo, &fixups(&base, false), None, None).expect("ran");
+    assert_eq!(code, ExitCode::from(1));
+}
+
 /// The claim (C14): a commit the rewrite would empty is refused, naming it: a target whose fixup
 /// undoes its change, and with `--onto` a commit whose change the new base holds. Mutation
 /// checked, in `replay` of `path@history@src/replay.rs`: `if step.closes && tree ==

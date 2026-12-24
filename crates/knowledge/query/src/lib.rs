@@ -59,13 +59,14 @@ mod changelog;
 mod id;
 mod output;
 mod partition;
-pub use partition::{partitions, Partition};
+pub use partition::{partitions, print_no_partition, Partition};
 mod premises;
 mod reverse;
 mod rows;
 mod show;
 mod subjects;
 mod tagged;
+mod unread;
 
 pub use anchors::anchors;
 pub use changelog::{changelog, ChangelogRequest, VersionRange};

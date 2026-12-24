@@ -113,7 +113,8 @@ It gives no sign of the following.
 - A premise with no target, unless the caller asks for the bodies. It is
   then listed as unavailable.
 
-The portion alone cannot establish that the wider record is sound.
+The portion alone cannot establish that the wider record is sound. Only when nothing at all
+could be selected does the command refuse and name the unreadable file or the entry without an identifier.
 Run `klarch check` before dispatching. See
 `issue@knowledge@validate-record-for-exploration`.
 

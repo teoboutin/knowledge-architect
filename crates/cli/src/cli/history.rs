@@ -49,7 +49,8 @@ pub enum HistoryVerb {
     MoveCommits(HistoryMoveCommitsArgs),
     /// Gather commits of the branch into one, or fold each `fixup!` commit into its target.
     ///
-    /// `--fixups` also folds `amend!` and `squash!` commits. Without `--apply` it prints the plan.
+    /// `--fixups` also folds `amend!` and `squash!` commits, and exits 0 when there is none. Without
+    /// `--apply` it prints the plan.
     SquashScattered(HistorySquashScatteredArgs),
 }
 

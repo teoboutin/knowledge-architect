@@ -87,6 +87,8 @@ pub enum Command {
     /// Say whether an id is free, or everything the project defines under it.
     Id(IdArgs),
     /// List the open issues, one row each.
+    ///
+    /// Exits 1 when an anchor or a filter leaves no row. Without them it exits 0.
     Issues(IssuesArgs),
     /// Regenerate the handbook, assembled changelog and extension outputs.
     Generate(GenerateArgs),
@@ -498,14 +500,18 @@ pub fn run(
             partitions,
             bodies,
         } => {
-            for part in query::partitions(
+            let parts = query::partitions(
                 manifest,
                 checker,
                 &register,
                 anchor.as_deref(),
                 heading.as_deref(),
                 partitions,
-            )? {
+            )?;
+            if parts.is_empty() {
+                query::print_no_partition(&register);
+            }
+            for part in parts {
                 part.print(bodies);
             }
             Ok(ExitCode::SUCCESS)

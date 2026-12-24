@@ -8,7 +8,7 @@ read in any case, "to avoid mistakes".
 ### `--apply` writes, and nothing else does
 
 Without it a command prints what it would do, and says whether `--apply` would
-succeed. The exit code is 0 if it would and 1 if it would refuse. Code 2 means that the
+succeed. The exit code is 0 if it would and 1 if it would refuse. It is also 0 when `--fixups` finds nothing to fold. Code 2 means that the
 command could not tell, and that no ref has moved.
 
 Agents act on that answer. Many run the plan and `--apply` in one command. So the plan

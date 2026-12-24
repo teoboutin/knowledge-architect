@@ -126,19 +126,33 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 
 ### When there is nothing to show
 
+- A command that **searches** gives `0` if it found something and `1` if not, like `grep`.
+- A command that **lists a whole collection**, or has **nothing to do**, gives `0`.
+- `issues` and `partition` give `2` instead of an empty list when the register holds something and no entry of it could be
+  read. They name the file on stderr. `show` marks it in the listing and gives `0`.
+
 | Command | Code |
 | --- | ---: |
-| `issues`, `transcript list`, `transcript search`, `show <register> --tag <tag>` | `1` |
+| `issues` with an anchor, a text, `--kind` or `--group` | `1` |
+| `transcript search`, `show <register> --tag <tag>` | `1` |
 | `show` with a reference that names nothing | `1` |
-| `show` with an empty register, `principles` or `assumptions` | `0` |
 | `history list-large-paths` when the branch adds no large file | `1` |
-| `history squash-scattered --fixups` with nothing to fold | `1` |
-| `partition` with no entry to divide | `2` |
+| `issues` alone, `partition <register>` alone | `0` |
+| `show` with an empty register, `principles` or `assumptions` | `0` |
+| `history squash-scattered --fixups` with nothing to fold | `0` |
 | `history backups`, `worktree list`, `worktree prune`, `migration registers`, `mutate restore` | `0` |
-| `commits` with an empty range | `0` |
+| `commits` or `changelog` with an empty range | `0` |
 
 In a gate that looks for large files, `1` is therefore the good answer. `issues --kind` and `--group` do not
 say whether the kind or the group exists.
+
+A few commands do not follow the rule yet. `issue@cli@which-code-when-nothing-is-found` discusses them.
+
+| Command | Code |
+| --- | ---: |
+| `transcript list`, with or without a filter | `1` |
+| `partition` with `--anchor` or `--heading` that leaves no entry | `2` |
+| `history move-commits` when the commits are already in place | `1` |
 
 ### Where a command runs
 
@@ -212,7 +226,8 @@ with the grammar named, and a reference the grammar accepts that names nothing i
 
 **`issues [anchor] [--kind k] [--group g] [text …]`** prints one row per issue entry — kind,
 anchor, id, title, last change — sorted by kind then id. The
-text keeps the rows whose id or title contains it, case-insensitively, and **no row is exit 1**.
+text keeps the rows whose id or title contains it, case-insensitively. **No row is exit 1 if you
+gave an anchor or a filter**, and exit 0 for the whole list.
 
 **The first positional argument is an anchor when something declares that name**, and text
 otherwise, which lets one positional list mean both. A search for a word that is also an
@@ -777,8 +792,8 @@ A rewrite needs a branch checked out. The commands look at the commits it adds, 
 ### Read the plan, then add `--apply`
 
 Without `--apply` a rewrite prints the commits it would replace, the signatures it would drop and
-the notes it would leave behind. It moves nothing. It exits with 0 if `--apply` would succeed, and
-with 1 if it would refuse and why. The plan of `reword` shows only the first line of each message.
+the notes it would leave behind. It moves nothing. It exits with 0 if `--apply` would succeed or there is
+nothing to fold, and with 1 if it would refuse and why. The plan of `reword` shows only the first line of each message.
 
 With `--apply` it keeps the old head in a backup and moves the branch. It then prints two Git
 commands. One goes back to the old branch. The other drops the backup. Run that once you have checked the
