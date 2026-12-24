@@ -435,10 +435,11 @@
 
 - minor: `init` ends with what to do next. It also says when a
   CLAUDE.md in the project or above it keeps Claude Code from reading
-  AGENTS.md. It writes the manifest last, so a run that breaks off
-  leaves nothing that passes for a project.
-- minor: `init` writes `base = "main"` under `[project]`, and the
-  gates it sets up compare the branch with that key. Before, they
+  AGENTS.md. A run that breaks off leaves nothing that passes for a
+  project, and says how to go on without losing a file of yours.
+- minor: `init` writes `base = "main"` under `[project]`, or in
+  a repository without `main` the branch it finds instead, and the
+  gates it sets up compare with that key. Before, they
   compared with `main` whatever the manifest said. In an existing xtask/src/main.rs,
   replace the second argument of `rust_project`. With
   `let manifest = cli::locate().ok();` it is

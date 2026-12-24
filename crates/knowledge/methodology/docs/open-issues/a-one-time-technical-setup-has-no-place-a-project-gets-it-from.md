@@ -40,7 +40,7 @@ problem appears, since neither is read then.
 
 - the section skill “knowledge-architect-setup / rust-project”, which asks lints, the documentation
   ones per decision “documentation-lints-asked-where-the-review-relies”, and is read at a setup;
-- the files `klarch init --rust` writes, per `design@cli@rust-scaffold`, into a project
+- the files `klarch init` writes, per `design@cli@rust-scaffold`, into a project
   with no `Cargo.toml` alone;
 - the Migration entries of each published crate's changelog, per
   `design@knowledge-architect@changelog-entries`, read through `klarch changelog` when a pin moves,
@@ -57,13 +57,13 @@ A later instance: the work that had the gates run on Windows and macOS carried t
 runs clippy for another system and the alias `cargo x` in the release profile. A project meets the gate in
 `path@gates@README.md`, in the documentation of `cross_clippy` and in the changelog, so it finds it where it
 looks for a gate, and not when code for another system first fails; it meets the alias in the snippet that
-`klarch init --rust` writes, in the setup skill and in a Migration entry. The work weighed a sentence on the
+`klarch init` writes, in the setup skill and in a Migration entry. The work weighed a sentence on the
 gate in the setup skill and wrote none, on `former goal only-needed-instructions`.
 
 A third instance: the dev profile, in two halves that meet the question differently. The
 dependencies at opt-level 1, decision “shipped-dev-profile”, answer no problem met later,
 since their one cost, the clean build, does not grow with the project's code: they are carried by
-the precedent's places alone, the workspace's Cargo.toml that `klarch init --rust` writes, the setup
+the precedent's places alone, the workspace's Cargo.toml that `klarch init` writes, the setup
 skill's section for a Rust project, and a changelog entry for a project set up before it. The
 workspace's own crates at opt-level 1, decision “workspace-opt-level-measured”, answer a
 question whose answer moves as the project grows, and that half has a moment: every pin move

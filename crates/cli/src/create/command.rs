@@ -217,9 +217,14 @@ pub(crate) fn init(
         components.push((XTASK_DIR.to_string(), XTASK_DESCRIPTION.to_string()));
     }
     let command = args.rust.then_some("cargo klarch");
-    let manifest = manifest_text(&name, command, &components);
-    let parsed = Manifest::parse(&root, &manifest)
-        .map_err(|e| format!("the manifest `init` would write does not parse: {e}"))?;
+    // The base is not known before Git has been asked, which comes after the refusals on names.
+    let described = |base: &str| {
+        let manifest = manifest_text(&name, command, &components, base);
+        let parsed = Manifest::parse(&root, &manifest)
+            .map_err(|e| format!("the manifest `init` would write does not parse: {e}"))?;
+        Ok::<_, String>((manifest, parsed))
+    };
+    let (_, parsed) = described("main")?;
     if let Some(what) = first_complaint(&parsed) {
         return Err(format!(
             "the manifest `init` would write is refused: {what}. Pass another --name or \
@@ -249,6 +254,12 @@ pub(crate) fn init(
     } else {
         refuse_ignored(&root, &dirs)?
     };
+    // A new repository starts on `main`.
+    let base = match repository {
+        Some(existing) => integration_branch(existing)?,
+        None => "main".to_string(),
+    };
+    let (manifest, parsed) = described(&base)?;
     let mut documents = owed_documents(&parsed, &root, |_| true)?;
     if args.rust {
         // The scaffold's own README, in place of the one that asks a contributor to write it.
@@ -269,6 +280,14 @@ pub(crate) fn init(
     destinations.push(PathBuf::from(MANIFEST_NAME));
     destinations.push(PathBuf::from(".gitignore"));
     destinations.extend(edition.iter().map(|edit| edit.path.clone()));
+    // Written after the project exists, by the check and by the first build.
+    destinations.extend(
+        knowledge_architect_model::table::DeclarationKind::ALL
+            .map(|kind| PathBuf::from(kind.path())),
+    );
+    if args.rust {
+        destinations.push(PathBuf::from("Cargo.lock"));
+    }
     refuse_overlaps(&destinations)?;
     if let Some(existing) = repository {
         if let Some(rel) = ignored_destination(&root, existing, &destinations)? {
@@ -287,13 +306,15 @@ pub(crate) fn init(
     // per `design@cli@init-asks-no-confirmation`. Their lines are printed once every document
     // is written, since a stdout closed early ends the process with 2, as in every command, per
     // `design@cli@exit-code-ladder`, and `check --fix` can complete a run stopped after them.
-    // The manifest comes last, since it is what makes the directory a project. With it written
-    // first, an interrupted run left a project that passed the check with files missing. The
-    // AGENTS.md of the project is replaced just before it, once its text is in its new place.
+    // The manifest makes the directory a project. With it written first, an interrupted run left
+    // a project that passed the check with files missing. AGENTS.md comes after it, being the one
+    // file of the project's own that is replaced. Until the manifest stands, every line of the
+    // log that says `wrote` names a new file, so the advice to remove them loses nothing.
     let mut log = vec![format!(
         "creating a knowledge-architect project `{name}` in {}",
         root.display()
     )];
+    let mut is_project = false;
     let written = (|| -> Result<(), String> {
         std::fs::create_dir_all(&root)
             .map_err(|e| format!("cannot create {}: {e}", root.display()))?;
@@ -329,15 +350,16 @@ pub(crate) fn init(
         let in_repository = run_git
             || knowledge_architect_git::inside_work_tree(&root).map_err(|e| e.to_string())?;
         write_ignore_rules(&root, ignore, &rules, in_repository, &mut log)?;
-        for edit in entry {
-            apply(edit, &mut log)?;
-        }
         create_new(&root.join(MANIFEST_NAME), &manifest)?
             .then_some(())
             .ok_or_else(|| {
                 format!("{MANIFEST_NAME} appeared during the run: it is left as found")
             })?;
         log.push(format!("wrote    {MANIFEST_NAME}"));
+        is_project = true;
+        for edit in entry {
+            apply(edit, &mut log)?;
+        }
         Ok(())
     })();
     for line in &log {
@@ -350,11 +372,21 @@ pub(crate) fn init(
         );
     }
     if let Err(e) = written {
-        let _ = writeln!(
-            std::io::stderr(),
-            "error: {e}\nThis is no project yet, since {MANIFEST_NAME} was not written. Repair the \
-             cause, remove what is listed above as written, and run `init` again."
-        );
+        let next = if is_project {
+            format!(
+                "The project exists and lacks only the new AGENTS.md. The text of an earlier one is \
+                 in .knowledge-architect/handbook-src/introduction.md. Repair the cause and run \
+                 `{} check --fix`.",
+                command.unwrap_or("klarch")
+            )
+        } else {
+            format!(
+                "This is no project yet, since {MANIFEST_NAME} was not written. Repair the cause, \
+                 remove the files listed above as `wrote`, and run `init` again. Leave the others, \
+                 which are yours."
+            )
+        };
+        let _ = writeln!(std::io::stderr(), "error: {e}\n{next}");
         return Ok(ExitCode::FAILURE);
     }
     let manifest = match Manifest::load(&root) {
@@ -367,7 +399,7 @@ pub(crate) fn init(
     let command = manifest.command().to_string();
     let code = finish(manifest, checker, extensions)?;
     // Last, so that the report of the check does not push them out of sight.
-    outln!("\n{}", next_steps(&command, args.rust, imported));
+    outln!("\n{}", next_steps(&command, args.rust, imported, &base));
     if let Some(note) = hiding {
         outln!("\n{note}");
     }
@@ -376,7 +408,9 @@ pub(crate) fn init(
 
 /// What a person or an agent does with a new project. `imported` says that the project had an
 /// AGENTS.md, whose text the run moved.
-fn next_steps(command: &str, rust: bool, imported: bool) -> String {
+///
+/// `base` is the branch that work comes together on, as the manifest declares it.
+fn next_steps(command: &str, rust: bool, imported: bool, base: &str) -> String {
     let import = if imported {
         " Your earlier AGENTS.md is now introduction.md beside it, which directs the main session. \
          Move what every agent needs to project.md."
@@ -389,6 +423,14 @@ fn next_steps(command: &str, rust: bool, imported: bool) -> String {
         "Say in project.md how contributors verify a change. `--docs-only` sets up no gates."
     };
     let lock = if rust { ", Cargo.lock included" } else { "" };
+    let branch = if base == "main" {
+        String::new()
+    } else {
+        format!(
+            "\nYour work seems to come together on `{base}`, so the manifest declares it as `base`. \
+             If another branch is meant, change it there and run `{command} generate`."
+        )
+    };
     format!(
         "Next:\n\
          1. Describe who uses this project and what it helps them do in \
@@ -396,15 +438,38 @@ fn next_steps(command: &str, rust: bool, imported: bool) -> String {
          2. Run `{command} generate` from the project root and read the opening of AGENTS.md.\n\
          3. Commit everything{lock}. A feature worktree starts from a commit.\n\
          4. {verify}\n\
-         .knowledge-architect/handbook/references/setup.md continues from here."
+         .knowledge-architect/handbook/references/setup.md continues from here.{branch}"
     )
+}
+
+/// The branch that work comes together on in an existing repository, for the manifest to declare
+/// as `base`: `main` or `master` where there is one, or else the current branch. A name that would
+/// need quoting in a command the handbook prints gives `main`.
+fn integration_branch(root: &Path) -> Result<String, String> {
+    for name in ["main", "master"] {
+        let full = format!("refs/heads/{name}");
+        let refs = knowledge_architect_git::list_refs(root, &full).map_err(|e| e.to_string())?;
+        if refs.iter().any(|found| found.name == full) {
+            return Ok(name.to_string());
+        }
+    }
+    let current = knowledge_architect_git::current_branch(root).map_err(|e| e.to_string())?;
+    Ok(current
+        .as_deref()
+        .and_then(|full| full.strip_prefix("refs/heads/"))
+        .filter(|name| {
+            name.chars()
+                .all(|c| c.is_ascii_alphanumeric() || "-_./".contains(c))
+        })
+        .unwrap_or("main")
+        .to_string())
 }
 
 /// The note for a project whose AGENTS.md Claude Code would not read, because of a file of its
 /// own in the project or above it, per `grounding@harnesses@agents-file-hidden`. A file of the
 /// project that imports AGENTS.md hides nothing.
 fn hiding_agents(root: &Path) -> Option<String> {
-    let names = ["CLAUDE.md", "CLAUDE.local.md"];
+    let names = ["CLAUDE.md", "CLAUDE.local.md", ".claude/CLAUDE.md"];
     for name in names {
         let path = root.join(name);
         if std::fs::read_link(&path).is_ok_and(|to| to == Path::new("AGENTS.md")) {
@@ -413,21 +478,30 @@ fn hiding_agents(root: &Path) -> Option<String> {
                  link, since the check reads no file through one."
             ));
         }
+        // As a word of its own. In backticks it is no import.
+        let import = if name.starts_with(".claude/") {
+            "@../AGENTS.md"
+        } else {
+            "@AGENTS.md"
+        };
         let imports = std::fs::read_to_string(&path)
-            .is_ok_and(|text| text.lines().any(|line| line.contains("@AGENTS.md")));
+            .is_ok_and(|text| text.split_whitespace().any(|word| word == import));
         if path.is_file() && !imports {
             return Some(format!(
                 "note: Claude Code reads {name} instead of AGENTS.md, so its sessions start without \
                  this handbook. Move what {name} says to .knowledge-architect/handbook-src/ and \
-                 remove it, or add a line `@AGENTS.md` to it."
+                 remove it, or add a line `{import}` to it."
             ));
         }
     }
+    // The user's own file under their home reaches every session and hides nothing.
+    let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"));
+    let personal = home.map(|home| Path::new(&home).join(".claude/CLAUDE.md"));
     let above = root
         .ancestors()
         .skip(1)
         .flat_map(|dir| names.map(|name| dir.join(name)))
-        .find(|path| path.is_file())?;
+        .find(|path| path.is_file() && Some(path) != personal.as_ref())?;
     Some(format!(
         "note: {} keeps Claude Code from reading AGENTS.md here, so its sessions start without this \
          handbook. Other projects may use that file. A CLAUDE.md in this project holding the line \
@@ -618,10 +692,11 @@ fn create_new(path: &Path, text: &str) -> Result<bool, String> {
         .create_new(true)
         .open(path)
     {
-        Ok(mut file) => file
-            .write_all(text.as_bytes())
-            .map(|()| true)
-            .map_err(|e| format!("cannot write {}: {e}", path.display())),
+        Ok(mut file) => file.write_all(text.as_bytes()).map(|()| true).map_err(|e| {
+            // A next run would keep the truncated file as one of the project's own.
+            let _ = std::fs::remove_file(path);
+            format!("cannot write {}: {e}", path.display())
+        }),
         Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(false),
         Err(e) => Err(format!("cannot write {}: {e}", path.display())),
     }
@@ -682,7 +757,7 @@ const XTASK_DESCRIPTION: &str =
     "Maintenance crate that runs the project's tools, `cargo klarch` among them";
 
 /// The files the Rust scaffold writes, each a scaffold template with its placeholders filled: the
-/// version this binary is, and the project's checkout variable. An existing one refuses the run,
+/// version this binary is and the project's checkout variable. An existing one refuses the run,
 /// per `design@cli@rust-scaffold`, and so does an unwritable one.
 fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
     let checkout = name
@@ -712,6 +787,12 @@ fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
     .map(|(rel, file)| {
         let path = root.join(rel);
         refuse_unwritable(root, &path)?;
+        // Cargo reads the older name instead, and would find no `cargo klarch`, per
+        // `grounding@knowledge-architect@cargo-config-names`.
+        let path = match path.with_extension("") {
+            older if rel == ".cargo/config.toml" && older.exists() => older,
+            _ => path,
+        };
         // Kept, the file would leave the project with a manifest declaring `cargo klarch` that an
         // older configuration may not define: the setup is the project's own, as a Cargo.toml is.
         if std::fs::symlink_metadata(&path).is_ok() {
@@ -829,8 +910,14 @@ fn write_ignore_rules(
     };
     match ignore_file_text(existing.as_deref(), rules, covered.as_deref()) {
         Some(text) => {
+            // Its own word, since a file listed as `wrote` is new and can be removed.
+            let done = if existing.is_some() {
+                "extended"
+            } else {
+                "wrote   "
+            };
             super::setup::update(root, ".gitignore", existing, text)?;
-            log.push("wrote    .gitignore".to_string());
+            log.push(format!("{done} .gitignore"));
         }
         None if existing.is_some() => log.push("kept     .gitignore".to_string()),
         None => {}
@@ -1284,8 +1371,13 @@ fn ignored_file(rel: &Path) -> String {
 
 /// The manifest `init` writes: the minimal one, named, pinned, and listing the
 /// Components it creates, each a project-relative path with `/` separators and its description,
-/// one inline table a line. The base is the branch a repository made by `init` starts on.
-fn manifest_text(name: &str, command: Option<&str>, components: &[(String, String)]) -> String {
+/// one inline table a line. `base` is the branch that work comes together on.
+fn manifest_text(
+    name: &str,
+    command: Option<&str>,
+    components: &[(String, String)],
+    base: &str,
+) -> String {
     let command = command
         .map(|c| format!("command = {}\n", toml_string(c)))
         .unwrap_or_default();
@@ -1308,7 +1400,7 @@ fn manifest_text(name: &str, command: Option<&str>, components: &[(String, Strin
          checker-version = {}\n\
          handbook = \"v1\"\n\
          {command}\
-         base = \"main\"\n\
+         base = {}\n\
          components = [{components}]\n\
          \n\
          [walk]\n\
@@ -1317,6 +1409,7 @@ fn manifest_text(name: &str, command: Option<&str>, components: &[(String, Strin
          exclude = []\n",
         toml_string(name),
         toml_string(crate::check::CHECKER_VERSION),
+        toml_string(base),
     )
 }
 
@@ -1353,7 +1446,7 @@ mod tests {
         let root = tempfile::TempDir::with_prefix("klarch-old-manifest-").unwrap();
         let m = Manifest::parse(
             root.path(),
-            &manifest_text("example", None, &[]).replace("handbook = \"v1\"\n", ""),
+            &manifest_text("example", None, &[], "main").replace("handbook = \"v1\"\n", ""),
         )
         .unwrap();
         let error = new_component(&m, Path::new("service"), "A service", &[], &mut []).unwrap_err();
@@ -1368,7 +1461,7 @@ mod tests {
     #[test]
     fn a_new_project_owes_no_placeholder_for_an_empty_register_of_entries() {
         let root = tempfile::TempDir::with_prefix("klarch-plans-home-").unwrap();
-        let m = Manifest::parse(root.path(), &manifest_text("example", None, &[])).unwrap();
+        let m = Manifest::parse(root.path(), &manifest_text("example", None, &[], "main")).unwrap();
         let owed = owed_documents(&m, root.path(), |_| true).unwrap();
         let rels: Vec<&PathBuf> = owed.iter().map(|d| &d.rel).collect();
         let anchors = Anchors::of(&m, &[] as &[PathBuf]);

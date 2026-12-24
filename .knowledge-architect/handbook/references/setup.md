@@ -70,9 +70,10 @@ Use a version that includes the capabilities this project needs.
 trials inside another project. Pass `--vcs git` to give the new
 project a repository of its own there.
 
-If `init` stops part way, the directory is no project yet. Repair the
-cause it names, remove the files it lists as written and run it again.
-In a repository, `git status` shows what is new.
+If `init` stops part way, follow its last message. Remove only files it
+lists as `wrote`. It lists a file of yours as `kept` or `extended`.
+If the run was killed and printed no list, look at each file before you remove it.
+Your AGENTS.md and .gitignore are still in place.
 
 ### Start a new Rust workspace
 
@@ -85,7 +86,9 @@ Run `cargo klarch check` in the new workspace. Inspect the files and
 include Cargo.lock in the initial commit. Then run `cargo x gates`.
 Both the gates and feature worktrees need a commit to start from. The
 generated gates use local main as the base for checking contributions,
-even if you later add a remote.
+even if you later add a remote. In an existing repository without a
+main branch, `init` chooses another and says which. It is `base`
+under `[project]` in knowledge-architect.toml.
 
 ### Adopt in an existing Cargo workspace
 
