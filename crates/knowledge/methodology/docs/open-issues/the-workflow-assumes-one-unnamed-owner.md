@@ -18,6 +18,30 @@ prompted a wider question about identifying people in project records.
 The owner wanted to discuss referring to contributors by name and had
 a proposal to bring to that discussion.
 
+## Our methods would serve a team poorly
+
+On 24 December 2026 the owner called this the main flaw left in
+knowledge-architect: it would not work very well on a project with a team
+of human contributors. They left the design for later.
+
+A consumer project showed some of it that day. Two people work on it with
+the same authority.
+
+- Its records say "the owner" for both. For the part that the second
+  person built, the text alone does not tell whose decision it holds. Only
+  the authors of the commits give a hint.
+- A session does not know which of the two it is talking to unless it
+  reads the Git configuration, which no method asks for.
+- What each of them knows differs, so the best person to ask depends on
+  the question.
+- We proposed that agents hold one of them to certain subjects. The owner
+  refused: people settle between themselves who may change what, and agents
+  need not judge it.
+
+That project now names both people in its own guide, with what each brings,
+and asks for the name of whoever made a decision. We have not yet seen how
+well this works.
+
 ## Which questions remain separate?
 
 - Who can settle the question now? See `assumption@identifiable-authority`.
@@ -31,6 +55,7 @@ Knowing one identity would leave the other question open.
 
 ## Re-entry
 
-Return to this question when the owner brings the proposal to design.
+Return to this question when the owner takes up work for teams or brings
+the proposal to design.
 Examine cases involving several contributors before choosing what
 to record or how to represent it.
