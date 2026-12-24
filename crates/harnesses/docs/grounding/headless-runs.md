@@ -171,6 +171,7 @@ Both programs accept a local server in place of the model, through
 A script of forty lines that answers with fixed text was enough for most of
 what this area calls probed. Give the program a HOME of its own and a dummy
 key. Our scripts are examples to adapt. They expect small project directories
-that we did not keep. The two servers work as they are. Look in
-docs/work/native-delegation/material/removal/probes/, or find them later with
-`git log --all --oneline -- '**/removal/probes/server.py'`.
+that we did not keep. The two servers work as they are. They left the tree with the plan
+that used them. Find the commits with
+`git log --all --oneline -- '**/removal/probes/server.py'`, then use `git show <commit>^:<path>` on the
+newest one.
