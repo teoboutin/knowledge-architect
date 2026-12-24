@@ -726,3 +726,115 @@ fn an_unreadable_agent_file_hides_nothing_else() {
         "{out}"
     );
 }
+
+/// `show` opens the files that could hold a session and still answers as if it had read them all.
+/// A fork's file has another name and comes first, so its copy takes the plain handle. A session
+/// with the same first characters moves the numbers too, even when the name given is longer.
+#[test]
+fn a_session_opens_under_the_handle_that_the_list_gives_it() {
+    let original = "cccccccc-0000-0000-0000-000000000001";
+    let copy = transcript_line("one", original, "copied words")
+        + &transcript_line(
+            "two",
+            "bbbbbbbb-0000-0000-0000-000000000002",
+            "forked words",
+        );
+    let (sandbox, config) = transcript_config(
+        "open-one",
+        &[
+            ("projects/-p/bbbbbbbb.jsonl", &copy),
+            (
+                "projects/-p/cccccccc-0.jsonl",
+                &transcript_line("one", original, "original words"),
+            ),
+            (
+                "projects/-p/cccccccc-1.jsonl",
+                &transcript_line("one", "cccccccc-1111", "words of a third"),
+            ),
+        ],
+    );
+    let run = |args: &[&str], expected| {
+        let args = [&["transcript"], args].concat();
+        let (out, err, code) = run_with_env(&sandbox.dir, &args, &[("CLAUDE_CONFIG_DIR", &config)]);
+        assert_eq!(code, expected, "{out}{err}");
+        out
+    };
+    for (name, handle, words) in [
+        ("cccccccc", "cccccccc", "copied words"),
+        ("cccccccc#2", "cccccccc#2", "original words"),
+        ("claude:cccccccc-1", "cccccccc#3", "words of a third"),
+        ("bb", "bbbbbbbb", "forked words"),
+    ] {
+        let out = run(&["show", name], 0);
+        assert!(
+            out.contains(&format!("# session {handle}: ")) && out.contains(words),
+            "{name}: {out}"
+        );
+        let out = run(&["search", "words", "--session", name], 0);
+        let hits: Vec<&str> = out.lines().filter(|l| l.contains(" L")).collect();
+        assert!(
+            matches!(hits[..], [hit] if hit.starts_with(&format!("{handle} L")) && hit.contains(words)),
+            "{name}: {out}"
+        );
+    }
+    // A refusal covers every file, since the session could be in one that failed.
+    let out = run(&["search", "words", "--session", original], 1);
+    assert!(
+        out.contains("names 2 sessions") && out.contains("files read: 3"),
+        "{out}"
+    );
+}
+
+/// A search in one session takes the names that `show` takes. Empty, it says that the rest was not
+/// searched, and a name it does not know is no empty search.
+#[test]
+fn a_search_stays_in_the_session_or_the_agent_it_names() {
+    let search = |tag: &str, args: &[&str], expected| {
+        let args = [&["search"], args].concat();
+        let (out, err, code) = transcript("labels", tag, &args);
+        assert_eq!(code, expected, "{out}{err}");
+        (out, err)
+    };
+    let (out, _) = search("one-agent", &[".", "--session", "eeeeeeee/f00dcafe0001"], 0);
+    let hits: Vec<&str> = out.lines().filter(|l| !l.starts_with('#')).collect();
+    assert!(
+        !hits.is_empty() && hits.iter().all(|l| l.starts_with("eeeeeeee/f00dcafe L")),
+        "{out}"
+    );
+    let session = ["--session", "eeeeeeee"];
+    let (out, _) = search("one-alone", &[&["."], &session[..]].concat(), 0);
+    assert!(!out.contains("eeeeeeee/"), "{out}");
+    let (out, _) = search(
+        "one-with-agents",
+        &[&[".", "--subagents"], &session[..]].concat(),
+        0,
+    );
+    assert!(
+        out.contains("\neeeeeeee L") && out.contains("\neeeeeeee/f00dcafe L"),
+        "{out}"
+    );
+
+    let (out, _) = search("one-empty", &[&["nowhere"], &session[..]].concat(), 1);
+    for left_out in ["only the session eeeeeeee was", "--tools", "--subagents"] {
+        assert!(out.contains(left_out), "{left_out}: {out}");
+    }
+    let agent = ["nowhere", "--session", "eeeeeeee/f00dcafe0001"];
+    let (out, _) = search("one-agent-empty", &agent, 1);
+    assert!(
+        out.contains("only the agent eeeeeeee/f00dcafe was") && !out.contains("--subagents"),
+        "{out}"
+    );
+    let (out, _) = search("one-unknown", &[".", "--session", "zzzz"], 1);
+    assert!(
+        out.contains("no session is named \"zzzz\"") && !out.contains("no line matches"),
+        "{out}"
+    );
+    // The two others choose sessions, and a session they rejected would look searched.
+    for (tag, other) in [
+        ("one-branch", ["--branch", "main"]),
+        ("one-since", ["--since", "2026-01-01"]),
+    ] {
+        let (out, err) = search(tag, &[&["."], &session[..], &other[..]].concat(), 2);
+        assert!(out.is_empty() && err.contains(other[0]), "{out}{err}");
+    }
+}

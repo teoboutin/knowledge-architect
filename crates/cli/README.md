@@ -70,9 +70,9 @@ cargo klarch transcript show <session> [--from t | --from-line n] [--to t | --to
                          [--subagents] [--tools] [--conversation] [--full]
                          [--all-projects] [--redact]
                                        one session's lines, each labelled by what the harness recorded
-cargo klarch transcript search <regex> [--role r]… [--tool n] [--tools] [--branch b] [--since d]
-                         [--subagents] [--all-projects]
-                                       every line whose text matches
+cargo klarch transcript search <regex> [--role r]… [--tool n] [--tools] [--subagents] [--all-projects]
+                         [--session s | [--branch b] [--since d]]
+                                       every line whose text matches, in all sessions or in one
 cargo klarch worktree take --agent <name>… [--at <commit>] [--json]
                                        lease one slot per agent at one commit, and print each slot, target and scratch;
                                        a reused slot's contents are discarded, its target kept

@@ -126,7 +126,7 @@ question into the places where people use that knowledge too.
 
 The conversations behind recent work may still be on this machine.
 
-- `cargo klarch transcript search '(?i)term'` finds a word, ignoring case.
+- `cargo klarch transcript search '(?i)term'` finds a word, ignoring case. Add `--session SESSION` to stay in one session.
 - `cargo klarch transcript list --containing 'words the owner typed'` finds a session.
 - `cargo klarch transcript show SESSION --from-line N` reads around a result.
 

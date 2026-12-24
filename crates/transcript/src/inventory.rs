@@ -160,6 +160,9 @@ const KNOWN_ATTACHMENT_TYPES: &[&str] = &[
     // file holds, so the line delivers no message. `tasks` was empty on all 10 lines of the machine
     // on 2026-12-24. What a non-empty one holds is not known.
     "session_cron_carry",
+    // `routine_fire`, one line, 2026-12-24, harness 2.1.354, holds `firedAt` and `triggerId`: the
+    // notice that a scheduled task fired. The text it sends is on the next line, which is labelled.
+    "routine_fire",
     // The two below, measured with `cargo x transcript-kinds` over every project's files of one
     // machine, 2026-12-14, 5312 files read, harness 2.1.337, each read whole with a `python3 -I`
     // script. `agent_ask_notice`, 2 lines, none in a subagent's file, holds `lines`, a list of
