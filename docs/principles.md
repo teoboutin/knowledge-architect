@@ -511,3 +511,13 @@ headings help a reader find their way. In a trial conversion of our record, 265
 subjects held a single block of prose. Making them pass at once would have meant
 repeating their titles as headings. The checker lets a project put the requirement off until
 someone has worked on the text.
+
+## `design-area@git@calling-git`
+
+### Reach Git through the shared library `principle@git-is-reached-through-the-shared-library`
+
+From How do our tools use Git without each writing a wrapper? `design@git@one-tested-way-to-use-git`
+
+When a tool needs something from Git, use the library, and add the operation there
+if it is missing. The owner asked for a principle here, so that future work follows it. A
+second way to start Git misses what the first has learned.

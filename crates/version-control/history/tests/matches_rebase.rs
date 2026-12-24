@@ -453,3 +453,72 @@ fn the_replay_gives_what_a_scripted_rebase_with_the_same_todo_gives() {
         Expect::Same,
     );
 }
+
+/// A branch carried onto a base that renamed a file it edits, or that already holds a part of one
+/// of its changes, and an edit moved before the rename it followed. `git rebase` does all three. A
+/// check that compared each change with the one the old commit made refused them, since the paths or
+/// the lines differ although nothing is lost.
+#[test]
+fn a_rename_and_a_change_partly_upstream_are_carried_as_a_rebase_carries_them() {
+    let text = |lines: &[(usize, &str)]| -> String {
+        (1..=30)
+            .map(|n| {
+                let line = lines.iter().find(|(at, _)| *at == n);
+                line.map_or_else(|| format!("line {n}\n"), |(_, l)| format!("{l}\n"))
+            })
+            .collect()
+    };
+    let scratch = repository("onto-rename");
+    let repo = scratch.path();
+    history(
+        repo,
+        &[("old.md", &text(&[]))],
+        &[
+            (&[("old.md", &text(&[(5, "five")]))], "edit the old name"),
+            (
+                &[(
+                    "old.md",
+                    &text(&[(5, "five"), (15, "fifteen"), (25, "both")]),
+                )],
+                "a change partly upstream",
+            ),
+        ],
+    );
+    git_in(repo, &["checkout", "-q", "-b", "upstream", "base"]);
+    git_in(repo, &["mv", "old.md", "new.md"]);
+    commit(repo, &[("new.md", &text(&[(25, "both")]))], "rename");
+    git_in(repo, &["checkout", "-q", "-B", "scripted", "feature"]);
+    git::git(repo)
+        .args(["rebase", "-q", "upstream"])
+        .output()
+        .expect("git rebases it");
+    git_in(repo, &["checkout", "-q", "feature"]);
+    let onto = Command::MoveCommits(MoveCommitsArgs {
+        commits: Vec::new(),
+        destination: Destination::Onto("upstream".to_string()),
+        base: None,
+        apply: true,
+    });
+    assert_eq!(
+        replayed(repo, &onto),
+        Outcome::Trees(trees(repo, "scripted"))
+    );
+    assert!(repo.join("new.md").exists() && !repo.join("old.md").exists());
+
+    let scratch = repository("reorder-rename");
+    let repo = scratch.path();
+    commit(repo, &[("old.md", &text(&[]))], "base");
+    git_in(repo, &["tag", "base"]);
+    git_in(repo, &["mv", "old.md", "new.md"]);
+    let rename = commit(repo, &[], "rename");
+    let edit = commit(repo, &[("new.md", &text(&[(5, "five")]))], "edit");
+    let expected = rebased(repo, &format!("pick {edit}\npick {rename}\n"));
+    assert!(matches!(&expected, Outcome::Trees(t) if t.len() == 2));
+    let reorder = Command::MoveCommits(MoveCommitsArgs {
+        commits: vec![edit.to_string()],
+        destination: Destination::After("base".to_string()),
+        base: None,
+        apply: true,
+    });
+    assert_eq!(replayed(repo, &reorder), expected);
+}

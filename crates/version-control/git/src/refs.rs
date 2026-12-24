@@ -3,15 +3,7 @@
 //! name of the ref a revision names, the objects a notes ref annotates, the branch HEAD is on, and
 //! when a ref last moved.
 //!
-//! Why the operations sit in modules by domain, each asking git through `Invocation`:
-//! `design@git@operations-in-modules-by-domain`.
-//!
-//! **Every invocation here that creates, moves or deletes a ref carries `-c gc.auto=0`**: a
-//! rewriter may write objects and refs and may not reorganise the caller's repository, which an
-//! automatic `git gc` started by a write would do. Each is built unrun by a private function of
-//! this module, which the tests read.
-//!
-//! **Each of them also carries `--no-deref`, so it writes the ref it names and never the ref a
+//! **Every invocation here that creates, moves or deletes a ref carries `--no-deref`, so it writes the ref it names and never the ref a
 //! symbolic ref of that name points to**: without it, `update-ref -d` of a symbolic ref deletes
 //! its target, and a create through a dangling symbolic ref creates the ref it points to,
 //! measured with git 2.53.0. A caller that means a branch HEAD is on names it, as
@@ -23,7 +15,7 @@
 //! caller's word never reaches git as an option. `full_ref_name` takes a revision, which it hands
 //! git after `--end-of-options`, and `current_branch` takes none. Every read answers a failure of git as an `Err`
 //! carrying git's reason, per `design@git@failed-git-is-an-error`: an empty list of refs read from
-//! a failed git would read as no other holder of a commit.
+//! a failed git would say that no such ref exists.
 
 use crate::invocation::{git, Invocation};
 use crate::objects::{printed_id, ObjectId};
@@ -42,17 +34,9 @@ fn full_name(name: &str) -> io::Result<&str> {
     }
 }
 
-/// `git update-ref --no-deref <name> <new> <old>`, unrun, with `gc.auto=0`.
+/// `git update-ref --no-deref <name> <new> <old>`, unrun.
 fn move_ref_invocation(root: &Path, name: &str, new: &ObjectId, old: &ObjectId) -> Invocation {
-    git(root).args([
-        "-c",
-        "gc.auto=0",
-        "update-ref",
-        "--no-deref",
-        name,
-        new.as_str(),
-        old.as_str(),
-    ])
+    git(root).args(["update-ref", "--no-deref", name, new.as_str(), old.as_str()])
 }
 
 /// Move the ref `name` to `new`, only where it is at `old`, in one compare-and-swap of git's.
@@ -72,24 +56,16 @@ pub fn move_ref(root: &Path, name: &str, new: &ObjectId, old: &ObjectId) -> io::
         .map(|_| ())
 }
 
-/// `git update-ref --no-deref <name> <id> ""`, unrun, with `gc.auto=0`: the empty old value is
+/// `git update-ref --no-deref <name> <id> ""`, unrun: the empty old value is
 /// git's "must not exist".
 fn create_ref_invocation(root: &Path, name: &str, id: &ObjectId) -> Invocation {
-    git(root).args([
-        "-c",
-        "gc.auto=0",
-        "update-ref",
-        "--no-deref",
-        name,
-        id.as_str(),
-        "",
-    ])
+    git(root).args(["update-ref", "--no-deref", name, id.as_str(), ""])
 }
 
 /// Create the ref `name` at `id`, only where no ref of that name exists: git's create refuses a
 /// ref of that name, and a symbolic ref of that name is refused first, by a read of its own, per
-/// `design@git@a-ref-write-never-reaches-a-symbolic-ref-s-target`, which says on which git a symbolic
-/// ref made between the read and the create is still replaced.
+/// `design@git@ref-writes-never-overwrite-another-writer`. A symbolic ref made between the read and
+/// the create is still replaced on some versions, per `grounding@version-control@writing-refs`.
 ///
 /// # Errors
 ///
@@ -97,7 +73,7 @@ fn create_ref_invocation(root: &Path, name: &str, id: &ObjectId) -> Invocation {
 /// - a symbolic ref of that name exists, its target existing or not, which stays as it was;
 /// - a ref of that name exists, which stays as it was, or git fails, with git's reason, as
 ///   [`Invocation::output`] says.
-pub fn create_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<()> {
+pub(crate) fn create_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<()> {
     let name = full_name(name)?;
     if is_symbolic_ref(root, name)? {
         return Err(io::Error::other(format!(
@@ -122,9 +98,10 @@ fn is_symbolic_ref(root: &Path, name: &str) -> io::Result<bool> {
 /// Create a ref at `id` named `name`, or, where that name exists, `<name>-<n>` with the smallest
 /// `n` from 2 that names no ref, and give the name created.
 ///
-/// Each attempt is [`create_ref`]'s create, so no existing ref changes, whatever another writer
-/// creates meanwhile, but in the race [`create_ref`] names: a name taken between the check and the
-/// create is passed over for the next.
+/// Each attempt is a create that refuses an existing ref, so none changes, whatever another writer
+/// creates meanwhile, except a symbolic ref made between the check and the create, which some
+/// versions of git replace, per `grounding@version-control@writing-refs`. A name taken in between is
+/// passed over for the next.
 ///
 /// # Errors
 ///
@@ -132,7 +109,7 @@ fn is_symbolic_ref(root: &Path, name: &str) -> io::Result<bool> {
 /// - git fails asked whether a name exists, or fails to create a name that does not exist, with
 ///   git's reason, as [`Invocation::output`] says; no ref is then created. A dangling symbolic
 ///   ref at a candidate name is such a name: `git show-ref --verify` reads it as no ref, and
-///   [`create_ref`] refuses it, so the run ends there rather than passing over it, and nothing is
+///   the create refuses it, so the run ends there rather than passing over it, and nothing is
 ///   lost.
 pub fn create_unique_ref(root: &Path, name: &str, id: &ObjectId) -> io::Result<String> {
     let name = full_name(name)?;
@@ -165,17 +142,9 @@ fn ref_exists(root: &Path, name: &str) -> io::Result<bool> {
     Ok(code == 0)
 }
 
-/// `git update-ref --no-deref -d <name> <old>`, unrun, with `gc.auto=0`.
+/// `git update-ref --no-deref -d <name> <old>`, unrun.
 fn delete_ref_invocation(root: &Path, name: &str, old: &ObjectId) -> Invocation {
-    git(root).args([
-        "-c",
-        "gc.auto=0",
-        "update-ref",
-        "--no-deref",
-        "-d",
-        name,
-        old.as_str(),
-    ])
+    git(root).args(["update-ref", "--no-deref", "-d", name, old.as_str()])
 }
 
 /// Delete the ref `name`, only where it is at `old`, with its reflog. A symbolic ref of that name
@@ -199,19 +168,11 @@ pub struct ListedRef {
     pub name: String,
     /// The object it names, a symbolic ref's being its target's.
     pub id: ObjectId,
-    /// The type of that object, as git names it: `commit`, `tree`, `blob` or `tag`, an annotated
-    /// tag being `tag` and never peeled.
-    pub object_type: String,
-    /// The full name of the ref at the end of its chain of symbolic refs, where it is a symbolic
-    /// ref, as `%(symref)` of `git for-each-ref` prints it, measured with git 2.53.0 over a chain
-    /// of two; `None` otherwise.
-    pub symref: Option<String>,
 }
 
 /// Every ref under `prefix`, a full ref name or a part of one ending at a `/`, such as
-/// `refs/heads/`, with the object it names, that object's type, and the ref it points to where it
-/// is a symbolic ref, sorted by name: `git for-each-ref`, which matches a prefix by whole
-/// segments, and lists no symbolic ref whose target does not exist. `refs/` lists every ref.
+/// `refs/heads/`, with the object it names, sorted by name: `git for-each-ref`, which matches a
+/// prefix by whole segments. `refs/` lists every ref.
 ///
 /// # Errors
 ///
@@ -221,24 +182,18 @@ pub fn list_refs(root: &Path, prefix: &str) -> io::Result<Vec<ListedRef>> {
     let out = git(root)
         .args([
             "for-each-ref",
-            "--format=%(objectname) %(objecttype) %(refname) %(symref)",
+            "--format=%(objectname) %(refname)",
             full_name(prefix)?,
         ])
         .output()?;
-    // A ref name holds no space and no newline, which git refuses in one, and an object type is
-    // one word; `%(symref)` is empty for a ref that is not symbolic.
     String::from_utf8_lossy(&out)
         .lines()
         .filter(|l| !l.is_empty())
         .map(|line| {
-            let mut fields = line.splitn(4, ' ');
-            let mut field = || fields.next().unwrap_or_default();
-            let (id, object_type, name, symref) = (field(), field(), field(), field());
+            let (id, name) = line.split_once(' ').unwrap_or_default();
             Ok(ListedRef {
                 name: name.to_string(),
                 id: printed_id(id.as_bytes(), "`git for-each-ref`")?,
-                object_type: object_type.to_string(),
-                symref: (!symref.is_empty()).then(|| symref.to_string()),
             })
         })
         .collect()
@@ -298,8 +253,7 @@ pub fn ref_last_moved(root: &Path, name: &str) -> io::Result<Option<SystemTime>>
 /// names; `None` where `revision` names an object and no ref, such as a hex object name, `HEAD~1`
 /// or a detached HEAD, where it names a pseudo-ref outside `refs/`, such as `ORIG_HEAD`, and where
 /// it names more than one ref, which git reports on stderr. A
-/// revision that starts with `-` is read as a revision, never as an option. Needs `git` 2.30 or
-/// newer, which reads `--end-of-options` in `rev-parse`.
+/// revision that starts with `-` is read as a revision, never as an option.
 ///
 /// # Errors
 ///
@@ -496,74 +450,9 @@ mod tests {
             assert!(list_refs(root, refused).is_err(), "{refused}");
         }
     }
-
-    /// The claim (C5, refs): every invocation of this module that creates, moves or deletes a ref
-    /// carries `-c gc.auto=0` before its subcommand, and `--no-deref`, with the old value of a move
-    /// and of a delete.
-    /// Mutation checked: `"gc.auto=0",` removed from `delete_ref_invocation`; caught.
-    #[test]
-    fn every_writing_invocation_of_the_refs_turns_automatic_gc_off() {
-        let root = Path::new(".");
-        let new = ObjectId::from_hex(&"a".repeat(40)).expect("an id");
-        let old = ObjectId::from_hex(&"b".repeat(40)).expect("an id");
-        let (a, b) = (new.as_str(), old.as_str());
-        let expected: [(&str, Invocation, Vec<&str>); 3] = [
-            (
-                "move_ref",
-                move_ref_invocation(root, "refs/heads/x", &new, &old),
-                vec![
-                    "-c",
-                    "gc.auto=0",
-                    "update-ref",
-                    "--no-deref",
-                    "refs/heads/x",
-                    a,
-                    b,
-                ],
-            ),
-            (
-                "create_ref",
-                create_ref_invocation(root, "refs/heads/x", &new),
-                vec![
-                    "-c",
-                    "gc.auto=0",
-                    "update-ref",
-                    "--no-deref",
-                    "refs/heads/x",
-                    a,
-                    "",
-                ],
-            ),
-            (
-                "delete_ref",
-                delete_ref_invocation(root, "refs/heads/x", &old),
-                vec![
-                    "-c",
-                    "gc.auto=0",
-                    "update-ref",
-                    "--no-deref",
-                    "-d",
-                    "refs/heads/x",
-                    b,
-                ],
-            ),
-        ];
-        for (function, invocation, args) in expected {
-            assert_eq!(invocation.arguments(), args, "{function}");
-        }
-    }
-
-    /// The claim (B1 of the adversarial review of `backups`): a delete, a move and a create of a
-    /// name that is a symbolic ref write that name alone, never the ref it points to, and
-    /// `list_refs` lists each ref's object type and the target of a symbolic ref; a create of a
-    /// dangling symbolic ref's name is refused by the library itself, whatever git's version.
-    /// Mutations checked: `"--no-deref",` removed from `delete_ref_invocation`, which deletes the
-    /// target; from `move_ref_invocation`, which moves it; in `create_ref`, `if
-    /// is_symbolic_ref(root, name)? {` made `if false && is_symbolic_ref(root, name)? {`; and in
-    /// `list_refs`, `symref: (!symref.is_empty()).then(|| symref.to_string()),` made `symref:
-    /// None,`; each caught. `"--no-deref",` removed from `create_ref_invocation` is caught by
-    /// `every_writing_invocation_of_the_refs_turns_automatic_gc_off`, since the library's refusal
-    /// comes first here.
+    /// A delete, a move and a create of a name that is a symbolic ref write that name alone, never
+    /// the ref it points to. The library refuses the create itself, and git's option covers the
+    /// moment between that check and the write.
     #[test]
     fn a_write_of_a_symbolic_ref_never_reaches_its_target() {
         let scratch = isolated_repository("symbolic");
@@ -581,16 +470,6 @@ mod tests {
         };
         let link = "refs/klarch-test/link";
         symbolic(link, "refs/heads/side");
-        let listed = list_refs(root, "refs/").expect("a listing");
-        let found = listed.iter().find(|r| r.name == link).expect("listed");
-        assert_eq!(found.symref.as_deref(), Some("refs/heads/side"));
-        assert_eq!(found.object_type, "commit");
-        let side = listed
-            .iter()
-            .find(|r| r.name == "refs/heads/side")
-            .expect("listed");
-        assert_eq!(side.symref, None);
-
         move_ref(root, link, &second, &first).expect("moved");
         assert_eq!(at(root, "refs/heads/side").as_deref(), Some(first.as_str()));
         assert_eq!(at(root, link).as_deref(), Some(second.as_str()));
@@ -606,6 +485,8 @@ mod tests {
             refused.to_string().contains("is a symbolic ref"),
             "the library's own refusal: {refused}"
         );
+        // Git 2.40.0 and 2.43.0 replace the link and 2.53.0 refuses. Neither writes the target.
+        let _ = create_ref_invocation(root, link, &first).output();
         assert_eq!(at(root, "refs/heads/nowhere"), None);
     }
 

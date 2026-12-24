@@ -1,7 +1,7 @@
 ---
 kind: defect
 ---
-# `worktree_prefix` decodes git's bytes, so a directory whose name is no UTF-8 loses its prefix
+# A project in a directory whose name is not UTF-8 cannot use some commands
 
 `worktree_prefix` of `path@git@src/repository.rs` rejects a non-UTF-8
 prefix. A checkout can hold a project under such a directory on Linux.
@@ -16,13 +16,13 @@ returns an error. On the macOS runner the create itself returned EILSEQ,
 so only that filename case runs on Linux.
 
 The clean gate in `path@gates@src/clean.rs` propagates a failure to
-obtain the prefix. Inspect the worktree pool, Work store, generated
-files command and review snapshot callers as well when changing the
-return type. Full consumer behaviour for such projects remains untested.
+obtain the prefix. Look at the worktree pool and the generated
+files command as well when changing the return type. Full consumer behaviour for such projects remains untested.
 
 ## Why it matters
 
-It strains `design@git@a-path-is-bytes`, under which a path git prints is read as its bytes.
+Every rewrite that changes files exits 2 in such a project. `design@git@a-path-is-bytes`
+says that a path is kept as Git's bytes.
 
 ## Possible resolution
 

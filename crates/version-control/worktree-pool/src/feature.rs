@@ -2,7 +2,7 @@
 //! `.knowledge-architect/worktrees/features/<name>` on a new branch, beside the slots and never one of them.
 //!
 //! Every refusal of the arguments comes before the first write to the worktree's place, the
-//! reservation of its name followed by exclusive creation of its directory; a refusal of git after it removes that directory, still empty.
+//! exclusive creation of its directory; a refusal of git after it removes that directory, still empty.
 //! A run that fails once git has made the worktree, git failing after the checkout, its `target/`
 //! not ignored at the commit or its output not written, removes the worktree, and the branch while
 //! it still points at the commit it was made at, so a failed run leaves neither, but where a
@@ -119,60 +119,19 @@ pub(crate) fn dir_name(branch: &str) -> String {
     branch.replace('/', "+")
 }
 
-/// The verified registered feature or its prospective current path. For a
-/// session that can outlive a worktree, use [`feature_paths`] instead.
+/// Where the feature worktree of `branch` is, or was before someone removed it. `None` for a name
+/// that no feature worktree can have.
 ///
 /// # Errors
 ///
-/// When `branch` is a name [`feature`] refuses, since such a name, `..` or the empty name, would
-/// give a path that is no feature worktree's, such as the pool's own directory; and when git cannot
-/// answer, with git's message.
-pub fn feature_path(root: &Path, branch: &str) -> Result<PathBuf, String> {
-    let candidates = feature_paths(root, branch)?;
-    let Some(current) = candidates.first() else {
-        return Err(format!("`{branch}` names no feature worktree"));
-    };
-    let registry =
-        knowledge_architect_git::registered_worktrees(root).map_err(|e| e.to_string())?;
-    let mut found = None;
-    for row in registry
-        .linked
-        .iter()
-        .filter(|row| candidates.contains(&row.path))
-    {
-        if found.is_some()
-            || row.branch.as_deref() != Some(format!("refs/heads/{branch}").as_bytes())
-        {
-            return Err(format!("ambiguous feature worktree for {branch}"));
-        }
-        row.verify(&knowledge_architect_git::common_dir(root).map_err(|e| e.to_string())?)
-            .map_err(|e| e.to_string())?;
-        found = Some(row.path.clone());
-    }
-    Ok(found.unwrap_or_else(|| current.clone()))
-}
-
-/// Both possible historical paths, even for a worktree removed since the session.
-/// A label that cannot name a feature has no candidate paths.
-///
-/// # Errors
-///
-/// Returns Git discovery failures so a search cannot silently omit sessions.
-pub fn feature_paths(root: &Path, branch: &str) -> Result<Vec<PathBuf>, String> {
+/// Git cannot answer, so that a search by path does not silently omit sessions.
+pub fn feature_path(root: &Path, branch: &str) -> Result<Option<PathBuf>, String> {
     let valid = is_branch_name(root, branch)
         .map_err(|e| format!("cannot ask git whether `{branch}` is a branch name: {e}"))?;
     if !valid || dir_name(branch) == "@" {
-        return Ok(Vec::new());
+        return Ok(None);
     }
-    let pool = Pool::open(root)?;
-    Ok(vec![
-        features_path(&pool, branch),
-        pool.legacy_features().join(dir_name(branch)),
-    ])
-}
-
-fn features_path(pool: &Pool, branch: &str) -> PathBuf {
-    pool.features().join(dir_name(branch))
+    Ok(Some(Pool::open(root)?.features().join(dir_name(branch))))
 }
 
 /// The worktree [`feature`] makes, and its refusals, with nothing printed.
@@ -228,22 +187,7 @@ pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, 
     let pool = Pool::open(root)?;
     pool.require_allocation()?;
     let features = pool.features();
-    let path = features_path(&pool, branch);
-
-    let old = pool.legacy_features().join(dir_name(branch));
-    if path.try_exists().map_err(|e| e.to_string())?
-        || knowledge_architect_git::registered_worktrees(root)
-            .map_err(|e| e.to_string())?
-            .linked
-            .iter()
-            .any(|r| r.path == old || r.path == path)
-        || !pool.reserve_feature(&dir_name(branch))?
-    {
-        return Err(format!(
-            "a feature worktree already exists for {}",
-            dir_name(branch)
-        ));
-    }
+    let path = features.join(dir_name(branch));
     // Create the worktree directory exclusively, as `take` creates a slot,
     // since git accepts an existing empty directory, so two runs never share one.
     std::fs::create_dir_all(&features)
@@ -252,8 +196,9 @@ pub(crate) fn feature_worktree(root: &Path, args: &FeatureArgs) -> Result<Made, 
         Ok(()) => {}
         Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
             return Err(format!(
-                "{} already exists: another feature worktree, or a branch whose name differs only \
-                 by `/` and `+`, has it.",
+                "{} already exists. It belongs to another feature worktree, whose branch can \
+                 differ from `{branch}` by `/` and `+` alone, or someone made it. Nothing was \
+                 written.",
                 path.display()
             ));
         }
@@ -355,20 +300,18 @@ mod tests {
             .any(|r| r.name == full)
     }
 
-    /// The claim: `feature_path` gives the path `feature` makes for a branch, and refuses a name
+    /// The claim: `feature_path` gives the path `feature` makes for a branch, and none for a name
     /// `feature` refuses, whose path would be no feature worktree's: `..`, the pool's own directory,
     /// and the empty name, `features/` itself. Mutation checked, in `feature_path`:
     /// `if !valid || dir_name(branch) == "@" {` made `if dir_name(branch) == "@" {`; caught.
     #[test]
-    fn feature_path_is_the_feature_worktree_s_and_refuses_a_name_feature_refuses() {
+    fn feature_path_is_the_feature_worktree_s_and_none_for_a_name_feature_refuses() {
         let repo = Repo::new("feature-path");
-        let path = feature_path(&repo.root(), "feat/x").expect("a path");
+        let path = feature_path(&repo.root(), "feat/x").expect("an answer");
+        let path = path.expect("a path");
         assert_eq!(path, repo.working_dir().join("features").join("feat+x"));
         for name in ["..", "", "@"] {
-            assert!(
-                feature_path(&repo.root(), name).is_err(),
-                "{name:?} refused"
-            );
+            assert_eq!(feature_path(&repo.root(), name), Ok(None), "{name:?}");
         }
     }
 
@@ -599,14 +542,9 @@ mod tests {
     fn the_pool_is_shared_from_a_feature_worktree_and_never_counts_one_as_a_slot() {
         let repo = Repo::new("feature-pool");
         let made = feature_worktree(&repo.root(), &args("feat", None)).expect("made");
-        let taken = crate::take::take_slots(
-            &made.path,
-            &repo.args(&["a"], None),
-            NOW,
-            4,
-            &mut Vec::new(),
-        )
-        .expect("a take from the feature worktree");
+        let taken =
+            crate::take::take_slots(&made.path, &repo.args(&["a"], None), NOW, &mut Vec::new())
+                .expect("a take from the feature worktree");
         let worktrees = repo.working_dir().join("slots");
         assert_eq!(
             taken.slots[0].path.canonicalize().expect("the slot"),

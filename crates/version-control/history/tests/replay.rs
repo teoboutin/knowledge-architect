@@ -336,6 +336,92 @@ fn a_conflict_confined_to_generated_files_is_resolved_by_the_regeneration() {
     assert_eq!(git_in(repo, &["status", "--porcelain=v2"]), "");
 }
 
+/// Main moves the files of a directory to two places, and a commit of the branch adds a file to it.
+/// Git reports a conflict and names no path for it, and `git rebase` stops. We once took that for a
+/// clean merge. The generated file conflicts too, and settling it does not settle the other.
+#[test]
+fn a_file_added_to_a_directory_that_main_split_stops_the_run() {
+    for index in ["\n", "a\nb\n"] {
+        let scratch = repository("split");
+        let repo = scratch.path();
+        let files: Vec<(String, String)> = (0..4)
+            .map(|i| (format!("d/f{i}"), format!("{i}\n").repeat(40)))
+            .collect();
+        let files: Vec<(&str, &str)> = files.iter().map(|(p, t)| (&**p, &**t)).collect();
+        commit(repo, &files, "files");
+        let base = commit(repo, &[("index.md", "\n")], "base");
+        commit(repo, &[("d/added", "new\n"), ("index.md", "d\n")], "one");
+        git_in(repo, &["checkout", "-q", "-b", "upstream", base.as_str()]);
+        for dir in ["a", "b"] {
+            std::fs::create_dir(repo.join(dir)).expect("a directory");
+        }
+        git_in(repo, &["mv", "d/f0", "d/f1", "a/"]);
+        git_in(repo, &["mv", "d/f2", "d/f3", "b/"]);
+        commit(repo, &[("index.md", index)], "split");
+        git_in(repo, &["checkout", "-q", "main"]);
+        let before = refs(repo);
+        for apply in [false, true] {
+            let command = Command::MoveCommits(MoveCommitsArgs {
+                commits: Vec::new(),
+                destination: Destination::Onto("upstream".to_string()),
+                base: Some(base.as_str().to_string()),
+                apply,
+            });
+            let code = run(repo, &command, None, Some(&Index)).expect("ran");
+            assert_eq!(code, ExitCode::from(1));
+            assert_eq!(refs(repo), before);
+        }
+    }
+}
+
+/// Two fixups of one commit, with another commit between them and their target. The first conflicts
+/// in the generated file alone, so the hook has to run inside the fold as well.
+#[test]
+fn a_fold_settles_a_generated_file_at_a_step_inside_it() {
+    let scratch = repository("inside");
+    let repo = scratch.path();
+    let base = commit(repo, &[("index.md", "\n")], "base");
+    let mut index = String::new();
+    for (name, subject) in [
+        ("b.md", "one"),
+        ("c.md", "two"),
+        ("d.md", "fixup! one"),
+        ("e.md", "fixup! one"),
+    ] {
+        index += &format!("{name}\n");
+        commit(repo, &[(name, "x\n"), ("index.md", &index)], subject);
+    }
+    let code = run(repo, &fixups(&base, true), None, Some(&Index)).expect("ran");
+    assert_eq!(code, ExitCode::SUCCESS);
+    assert_eq!(subjects(repo, base.as_str()), ["one", "two"]);
+    assert_eq!(
+        git_in(repo, &["show", "HEAD~1:index.md"]),
+        "b.md\nd.md\ne.md"
+    );
+}
+
+/// Folding a repair into the commit that needed it is an ordinary use, and the generator cannot
+/// read the commit before the repair joins it. It is asked for the folded commit alone, whether the
+/// repair comes next or the fold has further steps after it.
+#[test]
+fn a_fixup_repairs_a_commit_the_hook_cannot_read() {
+    let scratch = repository("repair");
+    let repo = scratch.path();
+    let base = commit(repo, &[("index.md", "\n")], "base");
+    commit(repo, &[("refuse.md", "x\n"), ("b.md", "b\n")], "one");
+    git_in(repo, &["rm", "-q", "refuse.md"]);
+    commit(repo, &[("index.md", "b.md\n")], "fixup! one");
+    commit(
+        repo,
+        &[("c.md", "c\n"), ("index.md", "b.md\nc.md\n")],
+        "fixup! one",
+    );
+    let code = run(repo, &fixups(&base, true), None, Some(&Index)).expect("ran");
+    assert_eq!(code, ExitCode::SUCCESS);
+    assert_eq!(subjects(repo, base.as_str()), ["one"]);
+    assert_eq!(git_in(repo, &["show", "HEAD:index.md"]), "b.md\nc.md");
+}
+
 /// The claim (C16): a commit's tree the hook refuses stops the run, exit 1 in the plan and with
 /// `--apply`, no ref moved. Mutation checked, in `replay` of `path@history@src/replay.rs`: the arm
 /// of `FixError::Refused` made `Err(FixError::Refused(_)) => tree.clone(),`, which keeps the merged
@@ -679,7 +765,7 @@ fn a_gather_takes_the_anchor_named_and_the_message_asked() {
     assert_eq!(messages(repo, &base), ["gathered\n\nfrom a file", "two"]);
 }
 
-/// The claim, `design@history@a-fold-writes-no-message-its-header-misreads`: through `run`, with
+/// The claim, `design@history@messages-in-another-encoding`: through `run`, with
 /// `--apply`, a gather that would join UTF-8 text under an anchor's ISO-8859-1 header, a message
 /// file for that anchor, a message file that is not UTF-8, and a `squash!` of UTF-8 text into that
 /// target are each refused, exit 1, no ref moved; two commits that both declare ISO-8859-1 are

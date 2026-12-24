@@ -1,3 +1,8 @@
-# Design of history
+# Design of the history commands
 
-- `design-area@history@general`
+These commands let an agent change commits it has already made, without an editor
+and without a rebase left half done.
+
+- `design-area@history@what-they-are-for` — What do agents need when they change past commits?
+- `design-area@history@running-one` — What happens before, during and after a rewrite?
+- `design-area@history@messages` — How is a commit message replaced?

@@ -1,66 +1,38 @@
 ---
-kind: opportunity
+kind: question
 ---
-# The options of tcfd's `reword` that `klarch history reword` drops wait for a triage of need
+# Should `reword` be able to edit a message, not only replace it?
 
-`klarch history reword` takes each new message whole, from a file: `--message-for <commit> <file>`,
-repeatable, or `--message-file <file>` with one named commit. The port drops every other way tcfd's
-`reword` has to say a message, per `design@history@reword-takes-each-message-from-a-file`, and the two
-options that lift a refusal `klarch history reword` does not make. Each dropped option waits here
-for a triage of whether a caller needs it.
+`reword` takes each new message whole, from a file. To change one word in ten
+messages, an agent writes ten files.
 
-## Context
+The tool these commands were ported from, `tcfd history`, could also edit in place.
+The owner agreed to leave that out "for this slice" and asked for this list. They added:
+"I do think at least filter and replace would actually be useful to agents. The tcfd shape
+of this command was designed specifically with agents in mind".
 
-The options of tcfd's `reword`, in
-`path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/reword/command.py`, that the port drops:
+## What use shows
 
-- `-m`, `--message`: the whole new message of the one target, given on the command line;
-- `--subject`: a new subject line, the body kept;
-- `--append`: text appended to the message;
-- `--replace`: a literal edit of the message, one match required;
-- `--all`: the one-match rule of the `--replace` or `--replace-re` before it lifted;
-- `--replace-re`: an edit by a regular expression;
-- `--filter`: a command the caller names, run on each message;
-- `--allow-other-refs`: a rewrite of a range into which another ref points, which tcfd refuses
-  without the option. `klarch history reword` refuses no such range, per
-  `design@history@reword-refuses-no-range-another-ref-points-into`, so the option has nothing to
-  lift. Its plan names no such ref, and no decision rules on that: whether the plan should name each
-  such ref, with no refusal, is open. The plan already names each rewritten commit that carries a
-  note, with no refusal, the case of `--allow-detached-notes` below; naming such a ref costs a
-  listing of every ref on each run and a longer plan, and leaving it unnamed leaves a branch
-  stacked on the range on the old commits with no line of the plan saying so;
-- `--allow-detached-notes`: a rewrite of a commit that carries a note, which tcfd refuses without
-  the option, since the note stays on the old commit, which only the backup ref keeps.
-  `klarch history reword` names each such commit in its plan and refuses nothing, so the option has
-  nothing to lift.
+In December 2026, 157 of 275 `reword` calls also ran a script or a substitution in the
+same command, and 68 printed the old message there first. So agents do edit, and build
+the means each time. One such procedure added a blank line to every message, per
+`issue@history@the-plan-of-a-reword-shows-subjects-alone`.
 
-The options of tcfd's `move-commits` and `squash-scattered`, in
-`path@elsewhere@triocfd/tools/triocfd-cli/src/triocfd_cli/gather/`, that the port drops for the
-commands of the same names:
+## The options
 
-- `--confined-to <dir>...`: the commits selected by the paths they touch, rather than named, which
-  gathers commits scattered through the branch into one block;
-- `--allow-other-refs` and `--allow-detached-notes`, each lifting the refusal of the same name, as
-  for `reword` above: neither command refuses a range another ref points into, and each names in its
-  plan each rewritten commit that carries a note, so neither option has anything to lift.
+| Option | What it did |
+| --- | --- |
+| `--replace`, `--replace-re` | Replace a text or a pattern. Exactly one match is required, unless `--all` stands before it. |
+| `--filter` | Run each message through a command |
+| `--subject`, `--append` | Replace the first line, or add at the end |
+| `-m` | Give the whole message on the command line, where the shell can change it |
+| `--confined-to`, for `move-commits` and `squash-scattered` | Choose commits by the paths they touch |
 
-The owner reported that at least `--filter` and `--replace` would be useful to agents; tcfd's shape
-was designed for agents. `--filter` runs a command the caller names, which the milestone
-holds outside its work, so its triage meets that decision. The rival D5 weighed: the literal edits
-kept, for a tag fixed across a range in one call, at the cost of an order-preserving parse of the
-options and about twenty tests.
+They are in the directory tools/triocfd-cli/src/triocfd_cli/ of the triocfd repository.
 
-## Why it matters
+## A separate question
 
-A caller that would fix one word across the messages of a range writes one file per commit
-instead. Without
-the list, a later session does not know which of tcfd's options were weighed and dropped, and
-which were never read.
-
-## Possible resolution
-
-Each option judged under design guidance: built in its command, with its tests, or
-recorded as a decision against it in `register@history@design` with its reason; `--filter`'s judgement
-reading the decision that holds a command the caller names outside the history commands; and the
-question of `--allow-other-refs`'s bullet, whether the plan names each other ref into the range,
-decided under the same skill.
+A branch or a tag inside the range keeps the old commits. `tcfd` refused such a range without
+`--allow-other-refs`. The owner ruled that refusal out here, per
+`design@history@range-and-base`. The plan could still name such a ref, and it does not. A
+branch started from the old commits brings them back when it is rebased.

@@ -113,7 +113,7 @@ impl Repo {
         now: u64,
         warnings: &mut Vec<String>,
     ) -> Result<Taken, String> {
-        take_slots(&self.root(), &self.args(agents, None), now, 4, warnings)
+        take_slots(&self.root(), &self.args(agents, None), now, warnings)
     }
 
     pub(crate) fn take_at(&self, agents: &[&str], at: &str, now: u64) -> Result<Taken, String> {
@@ -121,7 +121,6 @@ impl Repo {
             &self.root(),
             &self.args(agents, Some(at)),
             now,
-            4,
             &mut Vec::new(),
         )
     }

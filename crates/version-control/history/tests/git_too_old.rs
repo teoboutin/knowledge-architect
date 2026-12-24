@@ -1,18 +1,13 @@
-//! The merge replay under a git older than 2.40. A test binary of its own, since the test sets
+//! The merge replay under a git older than 2.43. A test binary of its own, since the test sets
 //! `PATH` for its whole process, and a test running beside it in the same process would run its
 //! git.
 
-/// The claim (C2 of slice 2): below git 2.40, `move-commits --apply` is refused as a run that could
-/// not answer, exit 2, naming the version found and the floor, no ref moved: a `git` first on `PATH`
-/// answers `git --version` with `git version 2.39.5` and runs the real git for every other call.
-/// `git`'s `merge_tree` alone, which a second caller may run, refuses the same git with
-/// `MergeTreeError::GitTooOld`. Mutations checked, in `path@git@src/rewrite.rs`: in `check_floor`,
-/// `found < MERGE_TREE_FLOOR` made `found < (GitVersion { major: 2, minor: 39, patch: 0 })`, which
-/// admits 2.39.5; in `merge_tree`, its line `check_floor(version(root).map_err(MergeTreeError::Git)?)?;`
-/// removed; each caught.
+/// Below the oldest git these tools support, `move-commits --apply` could not answer: exit 2,
+/// naming the version found and the one needed, no ref moved. A `git` first on `PATH` answers
+/// `git --version` with an older version and runs the real git for every other call.
 #[cfg(unix)]
 #[test]
-fn below_git_2_40_the_merge_replay_is_refused_naming_the_floor() {
+fn below_git_2_43_the_merge_replay_is_refused_naming_the_floor() {
     use knowledge_architect_git as git;
     use knowledge_architect_history::{run, Command, Destination, MoveCommitsArgs};
     use std::os::unix::fs::PermissionsExt;
@@ -61,7 +56,7 @@ fn below_git_2_40_the_merge_replay_is_refused_naming_the_floor() {
     std::fs::write(
         &fake,
         format!(
-            "#!/bin/sh\nfor a in \"$@\"; do [ \"$a\" = --version ] && {{ echo 'git version 2.39.5'; exit 0; }}; done\nexec '{}' \"$@\"\n",
+            "#!/bin/sh\nfor a in \"$@\"; do [ \"$a\" = --version ] && {{ echo 'git version 2.42.9'; exit 0; }}; done\nexec '{}' \"$@\"\n",
             real.display()
         ),
     )
@@ -79,17 +74,9 @@ fn below_git_2_40_the_merge_replay_is_refused_naming_the_floor() {
         apply: true,
     });
     let refused = run(&repo, &command, None, None);
-    let head =
-        git::ObjectId::from_hex(&git::rev_parse(&repo, "HEAD").expect("HEAD")).expect("an id");
-    let merged = git::merge_tree(&repo, &head, &head, &head);
     std::env::set_var("PATH", path);
-    assert!(
-        matches!(merged, Err(git::MergeTreeError::GitTooOld(_))),
-        "{merged:?}"
-    );
-
     let refused = refused.expect_err("refused, exit 2");
-    assert!(refused.contains("git 2.39.5"), "{refused}");
-    assert!(refused.contains("2.40.0"), "{refused}");
+    assert!(refused.contains("git 2.42.9"), "{refused}");
+    assert!(refused.contains("2.43.0"), "{refused}");
     assert_eq!(refs(), before);
 }

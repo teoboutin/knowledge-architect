@@ -1,7 +1,4 @@
 //! The listing a walk reads, and the ignore rules a path is asked against.
-//!
-//! Why the operations sit in modules by domain, each asking git through `Invocation`:
-//! `design@git@operations-in-modules-by-domain`.
 
 #[cfg(doc)]
 use crate::invocation::Invocation;
@@ -234,7 +231,7 @@ pub(crate) fn mode_and_path(line: &[u8]) -> Option<Entry> {
 /// # Errors
 ///
 /// Returns Git's error when the index cannot be listed.
-pub fn indexed_paths(root: &Path) -> io::Result<Vec<PathBuf>> {
+pub(crate) fn indexed_paths(root: &Path) -> io::Result<Vec<PathBuf>> {
     git(root).args(["ls-files", "-z", "--cached"]).paths()
 }
 
@@ -252,6 +249,18 @@ pub fn indexed_under(root: &Path, directory: &Path) -> io::Result<Option<PathBuf
                 .is_some_and(|p| p.as_os_str().eq_ignore_ascii_case(part.as_os_str()))
         })
     }))
+}
+
+/// Whether `commit` records anything at `path`, a file or a directory, named from `root`.
+///
+/// # Errors
+///
+/// Returns Git's error when `commit` names no commit.
+pub fn tracked_at(root: &Path, commit: &str, path: &str) -> io::Result<bool> {
+    git(root)
+        .args(["ls-tree", "--name-only", "-z", commit, "--", path])
+        .output()
+        .map(|out| !out.is_empty())
 }
 
 /// The files git both tracks and ignores.
@@ -283,7 +292,7 @@ pub fn tracked_and_ignored(root: &Path) -> io::Result<Vec<PathBuf>> {
 /// Asking by the claim rather than by what is on disk is what makes the answer identical on a
 /// fresh clone and a built tree.
 ///
-/// On Windows the path is named with `/`, per `design@git@paths-to-git-with-slashes`. A name that is not
+/// On Windows the path is named with `/`, per `design@git@a-path-is-bytes`. A name that is not
 /// UTF-8 is decoded with replacement characters.
 pub fn ignore_query(target: &Path, claims_dir: bool) -> String {
     let mut out = named(target);

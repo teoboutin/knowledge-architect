@@ -224,15 +224,16 @@ adversarial reviewer runs mutations in, or a slot of `cargo klarch worktree` fro
   These comparisons alone cannot establish that historical documents survived.
   Follow Contribute to retrieve retired plans and reports from the proposed
   history and check the pointers people received. Keep the original commits
-  reachable under the no-loss rule above.
+  reachable until you have made this check. After it, dropping the backup of the
+  rewrite is no loss under the rule above.
 - **To reword the message of a commit of the branch**, other than by an amend of the newest commit
   with a clean tree: write each new message to a file, run
   `cargo klarch history reword --message-for <commit> <file>`, the option
   repeated for each commit, which prints its plan and writes nothing, then the same command with
   `--apply`. It replaces only the messages it names, keeps every tree, checks that the tree at HEAD
   is unchanged, and keeps the old head in a backup ref, which it prints with the command that undoes
-  the move. It leaves the index and the working tree untouched, so it runs while uncommitted changes
-  exist, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`.
+  the move and the one that drops the backup. Drop it once you have checked the result. It leaves the index
+  and the working tree untouched, so it runs while uncommitted changes exist, per `design@knowledge-architect@history-edited-only-with-a-clean-tree`.
 - **main's history is never rewritten**: the ruleset of
   `design@knowledge-architect@main-is-guarded-by-a-ruleset` blocks force pushes to main. It is the
   shared trunk. A pushed branch of your own may
@@ -260,7 +261,7 @@ git merge-base --is-ancestor origin/main HEAD    # if false, rebase
 
 **The rebase is `cargo klarch history move-commits --onto origin/main`**, its
 plan run, then the same command with `--apply` where the plan run exits 0, per
-`design@history@fold-and-rebase-are-modes`. It regenerates a
+`design@history@when-a-rewrite-stops`. It regenerates a
 generated file in conflict that the commit's own regeneration writes. Where it refuses, exit 1,
 moving nothing, as it does on any other conflict, the rebase is a hand rebase, `git rebase origin/main`.
 

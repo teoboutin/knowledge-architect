@@ -311,7 +311,7 @@ documents prevent the message from being judged, so the author learns of both at
 - A project that skips `commits` gets no warning from `check`.
 
 - `relies-on` `design@check@a-commit-message-is-a-document`
-- `relies-on` `design@history@no-merge-base-refused-naming-both-causes`
+- `relies-on` `design@history@range-and-base`
 - `relies-on` `design@knowledge-architect@the-base-key-names-a-whole-revision`
 - `relies-on` `design@knowledge-architect@the-branch-base-is-one-project-key`
 - `relies-on` `design@knowledge-architect@no-history-beyond-the-branch`

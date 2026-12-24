@@ -128,11 +128,10 @@ A private invocation can silently bypass the rules that keep callers
 in agreement about which repository and index they are operating on.
 ```
 
-This is an illustration. Preserve the open question of scope for test
-fixtures and maintenance tools in
-`issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head`.
+This is an illustration. Whether test fixtures and maintenance tools should
+use the library too is `issue@git@tools-run-git-past-the-wrapper`.
 A second reciprocal pair connects the crate choice to
-`design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`.
+`design@version-control@git-tools-stand-alone`.
 Check whether that local constraint follows from the same argument.
 The details of how an invocation selects the right index still answer
 a separate question. The similar split between

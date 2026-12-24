@@ -11,7 +11,7 @@
 //! [`Prepared`] per tree it judges, because `commits` judges several trees in one run and a
 //! message is judged against what its own commit's tree holds. One run can configure it more than
 //! once: every command configures it over the working tree's manifest, and a command that judges a
-//! tree git holds, `commits`, `check --staged`, `index --staged` and `check --fix`, configures it
+//! tree git holds, `commits`, `check --staged`, `generate --staged` and `check --fix`, configures it
 //! again over each such tree's own manifest. So keep nothing from one configuration to the next.
 
 use std::collections::BTreeMap;
@@ -47,7 +47,7 @@ pub enum Purpose {
     /// tree cannot supply is a finding of the tree rather than a could-not-run.
     Commit,
     /// `index`: what the extension generates, and nothing fetched over the network. Over
-    /// [`Tree::Snapshot`] it is `index --staged`, or `check --fix` computing what the tree git's
+    /// [`Tree::Snapshot`] it is `generate --staged`, or `check --fix` computing what the tree git's
     /// index would commit needs; an extension that refuses a snapshot there makes `--fix` refuse
     /// a partial commit rather than compare nothing.
     Index,
@@ -65,7 +65,7 @@ pub enum Tree<'a> {
     /// as a vendored corpus is filesystem state, per `design@check@model-then-checks`.
     Checkout(&'a Path),
     /// A tree read from git objects only: one commit's, under `commits`, or the one git's index
-    /// would commit, under `check --staged`, `index --staged` and the comparison `check --fix`
+    /// would commit, under `check --staged`, `generate --staged` and the comparison `check --fix`
     /// makes before it writes. Nothing under the working directory is its content.
     Snapshot(&'a Snapshot),
 }

@@ -1,0 +1,237 @@
+# Running a rewrite
+
+## Why print a plan first? `subject:report-before-apply`
+
+The commits named may not be the ones meant. The owner asked that the plan be
+read in any case, "to avoid mistakes".
+
+### `--apply` writes, and nothing else does
+
+Without it a command prints what it would do, and says whether `--apply` would
+succeed. The exit code is 0 if it would and 1 if it would refuse. Code 2 means that the
+command could not tell, and that no ref has moved.
+
+Agents act on that answer. Many run the plan and `--apply` in one command. So the plan
+makes the checks that `--apply` makes. For a change of files it has to write
+commits to do that, which no ref reaches and Git deletes later.
+
+### One case it does not foresee
+
+Git refuses to write a commit whose author line is malformed. Only an import from another
+system leaves such a line. The plan says yes, and `--apply` then stops with
+nothing moved. We used to try each commit first. The owner had called such cases "fairly implausible".
+
+### Read the messages yourself
+
+The plan of `reword` shows only the first line of each message. Twice in December a
+rewrite had to be undone because the body was damaged, per
+`design@history@old-head-kept`. See
+`issue@history@the-plan-of-a-reword-shows-subjects-alone`.
+
+- `relies-on` `design@cli@exit-code-ladder`
+
+## Which commits does a command work on? `subject:range-and-base`
+
+It works on the commits of the branch that the base does not have,
+`merge-base(<base>, HEAD)..HEAD`.
+
+### The base comes from the project
+
+The owner wanted it declared once in the manifest, as `[project] base`, and
+`--base` replaces it for one run. We do not guess from `origin/HEAD`. A clone may not have one,
+or it may name another branch than the one the project merges into.
+
+### An old base shows in the plan
+
+If nobody has fetched for a while, `origin/main` is behind and the range holds commits that have
+landed since. The plan says when the ref last moved. A fresh clone cannot
+tell, per `grounding@version-control@shallow-clones`.
+
+### No common commit is a refusal
+
+A shallow clone may not reach far enough back, or the two histories may be unrelated. The command names both causes,
+and gives `git fetch --unshallow` in a shallow clone. Where a merge base exists, a linear
+range is complete, so a shallow clone is no reason to refuse by itself.
+
+### Another branch or tag in the range does not stop it
+
+It keeps the old commits. If a branch was started from one of them, move it with
+`move-commits --onto <new branch> --base <old commit>`, or the old commits
+come back with it. The tool these commands were ported from refused here. The owner ruled that out, since
+slots of the pool usually sit on commits of the branch. The plan does not mention
+such a ref, per `issue@history@the-dropped-options-of-reword-wait-for-triage`.
+
+- `relies-on` `design@knowledge-architect@the-branch-base-is-one-project-key`
+- `relies-on` `grounding@version-control@shallow-clones`
+
+## What stops a rewrite, and what then? `subject:when-a-rewrite-stops`
+
+`move-commits` and `squash-scattered` apply each commit's change to another
+parent. That can fail, or succeed with a result nobody wanted. In each case
+below the command exits 1 and moves nothing.
+
+| It stops when | What to do |
+| --- | --- |
+| Two changes touch the same lines | Rebase by hand and resolve it, or choose another order |
+| Main has split a directory to which a commit adds a file | Rebase by hand and put the file where it belongs. Git names no conflicting file for this, per `grounding@version-control@merge-tree`, and until December 2026 we took it for a clean merge. |
+| A commit would end up changing nothing | Its change is already there, or was undone. Fold it into another, or leave it out by hand. GitHub's rebase merge would drop it, and its message with it. A commit that was empty from the start is kept. |
+| The generator cannot read the files of a commit | Fold the repair into that commit with `--fixups` first. With `--onto`, a repair in a later commit comes too late. |
+| The files at HEAD would differ afterwards | The message names them. Reordering and folding must not change the result. If they are generated files, the ones at HEAD were stale. Commit them first. |
+| The range holds a merge | Give `--base` a commit above the merge, or rebase by hand |
+| Files are not committed | Commit or move them, per `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip` |
+
+### After a rebase by hand
+
+Git can merge a generated file without a conflict and leave it wrong. After one hand rebase in December 2026,
+all 41 commits failed `commits` for that. Write the generated files again in each commit, and run
+`commits` over the range.
+
+### A merge without conflict can still go wrong
+
+Gathering commits can carry a change across another one that touched the same
+place. Git may merge each step cleanly and end with other files. So the last
+tree is compared, for every command but a move onto a new base.
+
+### We do not check that each commit still makes the same change
+
+We did, by comparing patch ids. It refused correct results. Rebasing over a
+renamed file changes the path in the patch, and a change that is partly there already
+becomes smaller. In December 2026 the check would have stopped work that `git
+rebase` did in a third of a second, with a message that named no file.
+
+It caught one thing we know of. A merge driver configured to keep our side drops the
+other change without a word, per `grounding@version-control@merge-tree`.
+Git does the same in a rebase, and the project asked for it.
+
+- `relies-on` `design@git@replay-and-fold-answer-one-commit-at-a-time`
+
+## What happens to generated files during a rewrite? `subject:generated-files-regenerated-through-a-hook`
+
+Two commits that each add an entry to a different changelog both change the assembled
+one. Swapping them is a conflict there, although nobody wrote that file. The owner
+expected most conflicts here to come from generated files, and asked that they always be written again.
+Otherwise the new commits would not pass the project's own checks.
+
+### Write them again for each new commit
+
+After each merge the generated files are computed from the rest of that commit's files. A
+conflict that touches nothing else is settled. It has worked in at least three real rewrites.
+It takes about half a second per commit here, and prints nothing until the end.
+
+A file counts as generated only if this commit's own configuration generates
+it. Another commit's list could cover a file that is written by hand here.
+
+### Inside a fold, only the result counts
+
+A fixup can repair the very mistake that keeps the generator from reading the
+files, such as a malformed changelog line. We used to generate after every step, and refused
+such a fold at its first one. That stopped real work twice on 18 December 2026 and once
+in another project. Now only the last step is generated, or one that has a conflict
+to settle.
+
+### A conflict in the handbook still needs someone
+
+AGENTS.md is generated, but from the version of our tool as well. Writing it again in an old
+commit could teach a method its author never had. See
+`design@check@check-publishes-the-generated-files-of-a-commit`.
+
+### The commands do not know the checker
+
+`cli` passes in the function that generates, `TreeFixer`. In a repository without our
+manifest there is none, and any conflict stops the rewrite.
+
+- `relies-on` `design@check@generated-files-are-pure`
+- `relies-on` `design@check@check-publishes-the-generated-files-of-a-commit`
+
+## Why does a rewrite that changes files need a clean tree? `subject:a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`
+
+`move-commits` and `squash-scattered` move the branch, then bring the index
+and the files to the new tip. They refuse to start while anything is
+uncommitted, untracked files included, and name each path.
+
+### Refuse before the branch moves
+
+Git would not overwrite an edited tracked file. It would refuse, but only
+after the branch had moved, and leave the person with a branch at one commit
+and files at another. Refusing at the start avoids that. It also lets them
+compare the result with what they had, without their own edits mixed in.
+
+The files are updated as `design@git@worktree-brought-to-the-new-tip-after-the-branch-moves`
+explains. If that fails all the same, the run exits 1 and prints the backup and
+the way back, per `design@history@old-head-kept`.
+
+### An ignored file is the case Git would overwrite
+
+`git status` does not show an ignored file, and Git replaces it without a word
+where the new tip tracks the same path, per
+`grounding@version-control@what-git-overwrites-silently`. `git rebase` does the same.
+We refuse, because the check is cheap and such a file, for example local
+settings, can have no other copy. Nobody is known to have lost one.
+
+### `reword` needs no clean tree
+
+It changes no file, so uncommitted work stays valid and is left alone. For the
+same reason the way back it prints moves only the branch.
+
+### An edit hidden from Git's status still gets through
+
+A file marked `assume-unchanged` or `skip-worktree` can hold an edit the check
+does not see. The edit survives, but the update fails after the move. See
+`issue@history@a-hidden-edit-passes-the-clean-tree-check`.
+
+- `relies-on` `grounding@version-control@what-git-overwrites-silently`
+
+## How does someone get back to the branch they had? `subject:old-head-kept`
+
+A rewrite replaces commits, and the result can be wrong in ways no check
+sees. In December 2026 sessions undid a rewrite at least three times. One had
+reworded the wrong commit. In the other two the shell had expanded backticks
+inside the new message. Each noticed within a minute or so and ran the command
+the rewrite had printed.
+
+### A backup, and one command to return
+
+Before it moves the branch, a rewrite creates a ref at the old head,
+`refs/klarch-history/<command>/<branch>/<UTC time>`. It then prints the name of that
+ref, the command that goes back and the command that drops the backup. Both are plain
+Git. A project can give our tool another name, and an older `klarch` may be the one
+installed.
+
+The remote is no substitute, since the branch may never have been pushed. The
+reflog keeps the old head too, but the owner reported that recovering from it was
+painful. Its entries for a rewrite carry no message to recognise them by, per
+`grounding@version-control@when-an-unreferenced-commit-goes`.
+
+### The way back must not destroy newer work
+
+- It moves the branch only if the branch is still where the rewrite left it.
+  Someone who has committed since gets a refusal.
+- After a rewrite that changed files, it brings them back with `git read-tree`.
+  Git refuses to write over a file edited since. `git reset --hard` would
+  replace it, and is how agents have lost edits.
+- It is a single command line. When it was two, the second half still ran
+  after the first had refused, and staged a reversal of the newer commits.
+
+If the files could not be updated after the rewrite, the printed command moves
+only the branch, since the files never changed. The way back can still
+overwrite an ignored file, per
+`issue@history@the-printed-undo-overwrites-an-ignored-file`.
+
+### A backup is meant to be short-lived
+
+Whoever made the rewrite drops the backup once they have looked at the
+result. `backups` lists those that were forgotten and drops them by age or
+by name. It does not ask whether anything else holds the old commits. After that,
+Git's collection may delete them, and it can be the next `git gc`. In a trial
+one removed commits over two weeks old as soon as their backup was gone. The listing prints the
+commit of each backup, so a mistake noticed in time can be repaired.
+
+It used to refuse to drop a backup unless some other ref held its commits. A
+rebase merge gives every commit a new identity, so nothing ever did. On 23
+December 2026 this clone held 156 backups of 43 branches, and 42 of the branches
+were gone. The owner had said on 18 December that backups "are not worth
+preserving on time scales where such a thing truly matters". The question then was
+about a backup that only a slot held.
+
+No rewrite deletes an older backup by itself. If they pile up again, consider
+whether a rewrite should drop those past a certain age.

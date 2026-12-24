@@ -1,0 +1,93 @@
+# What changes Git's answers from one caller to another
+
+The same command can answer differently in a hook, in a subdirectory, in a
+shallow clone or on another developer's machine. We ran these on Linux with Git
+2.43.0 and 2.53.0 unless another version is named. material/rewriting-facts.sh
+runs them again. The letters in brackets are its labels.
+
+## What does Git give a pre-commit hook? `subject:hook-environment`
+
+A hook runs inside a commit that does not exist yet. Git names the index
+that commit will record.
+
+| Commit being made | `GIT_INDEX_FILE` | `GIT_DIR` |
+| --- | --- | --- |
+| Of what is staged, or one that ends a merge | `.git/index`, relative | Not set |
+| With `-a` | The absolute path of `.git/index.lock` | Not set |
+| Of named paths | The absolute path of `.git/next-index-<pid>.lock` | Not set |
+| In a linked worktree | The absolute path of that worktree's index | The worktree's own Git directory |
+
+### `.git/index` can be the wrong one
+
+With `-a` or named paths, `.git/index` still holds what was staged before. Only the file
+in the variable holds what will be committed. (H1 to H4. The merge case was
+tried with 2.53.0 only.)
+
+### A relative value counts from the top of the work tree
+
+It does not count from the current directory. (I1)
+
+## Which settings change the form of an answer? `subject:configuration-changes-output`
+
+A program that reads Git's text can lose or misname entries when a user has
+one of these set. We found them by setting them on purpose. Nobody reported
+one.
+
+### Settings and the option that overrides each
+
+| Setting or default | Effect | What fixes the form |
+| --- | --- | --- |
+| `log.diffMerges` as `combined`, `remerge` or `off` | `git log -m --raw` leaves out what a merge brings along its first parent (L1) | `--diff-merges=first-parent` |
+| `diff.relative=true` | In a subdirectory, `git log --raw` names only the paths below it, relative to it (L2) | `--no-relative`. `diff-tree` is not affected. |
+| `log.showSignature=true` | GPG's lines come before the record of a signed commit. Tried with 2.53.0 and a false signature. | `-c log.showSignature=false`. `rev-list` prints the id alone. |
+| Commits dated before their parents | `rev-list --reverse` can list a child before its parent. Tried with 2.53.0. | `--topo-order` |
+| `core.ignorecase=true` | `check-ignore Build/x` matches a rule for `build/` (V2) | |
+| Any `GIT_*_PATHSPECS=1` variable | `check-ignore --stdin` exits 128 (V1) | Unset it |
+
+### Two commands that answer more or less than expected
+
+- `git rev-parse --symbolic-full-name --end-of-options <rev>` prints
+  `--end-of-options` as its first line. With `--verify` it does not. (P1)
+- `git rev-list --objects` names a blob once, even when a range added it under
+  several paths. (L3)
+
+## How do you tell "no" from "Git failed"? `subject:exit-codes`
+
+### The exit code can be the same for both
+
+- `git rev-parse --show-toplevel` exits 128 in a bare repository and outside
+  any repository. `--is-inside-work-tree` prints `false` in the first and exits
+  128 in the second. (T1)
+- `git merge-base` exits 1 when two commits have no common ancestor.
+- `git check-ignore target` does not match a rule `/target/` while the directory
+  is absent. `target/` does. When `target` is a link the question fails with 128.
+  (material/worktree-facts.sh, I1 and I2)
+
+## What does a shallow clone hide? `subject:shallow-clones`
+
+### The range of a linear branch is whole or absent
+
+We cloned a branch of three commits, cut from a main branch that had moved on, at several
+depths. Where the clone was too shallow to hold the common ancestor, `git
+merge-base` exited 1. From the first depth that held it, the range had all
+three commits. So the merge base never came out as a wrong commit. (S1)
+
+This holds for a linear branch. A branch that merged main could hold a merge
+base and still miss commits. We did not try one.
+
+### A fresh clone has no history of its remote refs
+
+`git reflog show origin/main` prints nothing after a clone. The first fetch
+that moves the ref adds an entry. (S2)
+
+## What do replace refs and grafts hide? `subject:replaced-objects`
+
+### Reading the raw object shows the stored parents
+
+| Reading | Under `git replace --graft` | Under a line in `.git/info/grafts` |
+| --- | --- | --- |
+| `git cat-file commit` | Shows the replacement | Shows the stored parents |
+| The same with `--no-replace-objects` | Shows the stored parents | Shows the stored parents |
+| `rev-list --parents --no-replace-objects` | Shows the stored parents | Still hides them |
+
+Git calls the grafts file deprecated each time it reads it. (G1, G2)

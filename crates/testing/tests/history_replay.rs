@@ -147,8 +147,7 @@ fn stdout(sandbox: &Sandbox, args: &[&str]) -> String {
 /// `knowledge_architect_history::run(&top, &command, manifest.base(), None)`, which stops
 /// the plan at the first conflict; in `regenerate` of `path@cli@src/cli/generated_files.rs`,
 /// `git::write_tree(root, Some(&tree), &changes)` made `git::write_tree(root, Some(&tree), &[])`,
-/// which keeps the conflicted file; in `report_move` of `path@history@src/rewrite.rs`, the line
-/// printing `backup::undo_worktree` removed; in `GeneratedFiles::new` of
+/// which keeps the conflicted file; in `GeneratedFiles::new` of
 /// `path@cli@src/cli/generated_files.rs`,
 /// `prefix: prefix.into_bytes(),` made `prefix: Vec::new(),`, which writes the nested project's
 /// generated file at the top; each caught.
@@ -447,33 +446,99 @@ fn commits_with_no_manifest_are_reordered_with_the_hook() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// The claim (C4 of the verification, with the hook `cli` builds): the patch-id that checks a
-/// commit's change leaves out the generated files its regeneration wrote, so a commit that left the
-/// assembled changelog stale, moved after one that refreshes it, passes the verification although
-/// its regenerated assembled file changes more than its own commit did. Mutations checked, in
-/// `path@history@src/replay.rs`: in `change_id`, `.filter(|p| generated.contains(p))` made
-/// `.filter(|_| false)`; in `replay`, `.insert(named.clone(), regenerated.generated);` made
-/// `.insert(named.clone(), Vec::new());`; each caught, the plan run refused by the verification.
+/// What the lines of a run tell its reader: a note is announced for a commit the rewrite replaces
+/// and not for one it leaves in place, the count is of commits written, and a rewrite refused
+/// because HEAD held a stale generated file names that file, which is what the reader has to
+/// commit first.
 #[test]
-fn a_commit_whose_assembled_changelog_was_stale_passes_the_verification_once_regenerated() {
-    let sandbox = based_on_two_crates("history-stale-assembled", true, false);
+fn a_rewrite_says_which_commits_and_which_files_it_touches() {
+    let sandbox = based_on_two_crates("history-report", true, false);
+    for name in ["a", "b", "c"] {
+        sandbox.write(&format!("{name}.txt"), "x\n");
+        let id = commit_generated(&sandbox, name);
+        sandbox.git(&["notes", "add", "-m", "seen", &id]);
+    }
+    let ids = stdout(&sandbox, &["log", "--reverse", "--format=%H", "base..HEAD"]);
+    let ids: Vec<&str> = ids.lines().collect();
+    let args = [
+        "history",
+        "move-commits",
+        ids[2],
+        "--after",
+        ids[0],
+        "--base",
+        "base",
+        "--apply",
+    ];
+    let (out, err, code) = sandbox.run(&args);
+    assert_eq!(code, 0, "{out}{err}");
+    for (id, announced) in ids.iter().zip([false, true, true]) {
+        assert_eq!(out.contains(&format!("note: {id} ")), announced, "{out}");
+    }
+    assert!(
+        out.contains("applied: 2 commit(s) written, 1 left as they were; tree at HEAD unchanged"),
+        "{out}"
+    );
+
+    let sandbox = based_on_two_crates("history-stale", true, false);
+    sandbox.write("a.txt", "x\n");
+    let first = commit_generated(&sandbox, "a");
     sandbox.write(
         "lib/CHANGELOG.md",
         &changelog("core-lib", "- New features, patch: alpha adds.\n"),
     );
     sandbox.stage();
-    sandbox.git(&["commit", "-q", "-m", "alpha, assembled file stale"]);
-    sandbox.write("b.txt", "b\n");
-    let b = commit_generated(&sandbox, "b, assembled file refreshed");
+    sandbox.git(&["commit", "-q", "-m", "assembled file stale"]);
     let (out, err, code) = sandbox.run(&[
         "history",
         "move-commits",
-        &b,
+        &first,
+        "--after",
+        "HEAD",
+        "--base",
+        "base",
+    ]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(
+        out.contains("the files at HEAD would differ from what they are now, at ALL-CHANGES.md"),
+        "{out}"
+    );
+}
+
+/// Agents read the order in the plan before they add `--apply`, so it has to be the order that is
+/// written. Two commits share a subject, and each keeps its own change.
+#[test]
+fn the_plan_lists_the_commits_in_the_order_that_is_written() {
+    let sandbox = based_on_two_crates("history-order", true, false);
+    let mut ids = Vec::new();
+    for name in ["a", "b", "c"] {
+        sandbox.write(&format!("{name}.txt"), "x\n");
+        ids.push(commit_generated(&sandbox, "same"));
+    }
+    let args = [
+        "history",
+        "move-commits",
+        &ids[2],
         "--after",
         "base",
         "--base",
         "base",
-    ]);
+    ];
+    let (out, err, code) = sandbox.run(&args);
     assert_eq!(code, 0, "{out}{err}");
-    assert!(out.contains("--apply would succeed"), "{out}");
+    let planned: Vec<&str> = out
+        .lines()
+        .filter(|l| l.contains(" same"))
+        .filter_map(|l| ids.iter().find(|id| l.contains(&id[..7])))
+        .map(String::as_str)
+        .collect();
+    assert_eq!(planned, [&*ids[2], &*ids[0], &*ids[1]], "{out}");
+    let (out, err, code) = sandbox.run(&[&args[..], &["--apply"]].concat());
+    assert_eq!(code, 0, "{out}{err}");
+    for (at, file) in [("HEAD~2", "c.txt"), ("HEAD~1", "a.txt"), ("HEAD", "b.txt")] {
+        assert_eq!(
+            stdout(&sandbox, &["show", "--format=", "--name-only", at]),
+            file
+        );
+    }
 }

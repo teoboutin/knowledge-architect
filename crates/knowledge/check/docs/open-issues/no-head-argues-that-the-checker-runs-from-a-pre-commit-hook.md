@@ -13,8 +13,7 @@ The statement nobody has argued, with what it bound:
 
 - "A project can run the checker from its git pre-commit hook, the hook git runs before it records a commit, to judge
   the tree that commit records, before the commit exists." It bound the checker to run under the variables git gives
-  a hook. `design@git@index-file-variable-kept` rules its rival out by it: refusing to run with `GIT_INDEX_FILE` set
-  "leaves a pre-commit hook unable to run the checker at all". `design@git@repository-variables-dropped` takes from
+  a hook. `design@git@index-file-variable-kept` keeps `GIT_INDEX_FILE` for that reason. `design@git@repository-variables-dropped` takes from
   it the project a hook covers.
 
 The instances seen: those two heads. `design@check@staged-tree-source` gives the motive of `check --staged`, a

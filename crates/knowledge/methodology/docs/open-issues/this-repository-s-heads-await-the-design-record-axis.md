@@ -82,13 +82,6 @@ transcript, which the history keeps after the milestone left,
 milestone's first slice names them as that measurement's instances; no issue entry held the doubt
 before this one:
 
-- `design@history@a-stale-base-shows-in-the-plan`, split in pull request 114: fails test 1, since
-  `design@history@history-output-shape` declares that output no contract; the gate's case of a tool's behaviour at best.
-- `design@history@no-reflog-entry-holds-a-backup-ref-s-commits`, split in pull request 114: test 2
-  "at no site" at best.
-- `design@worktree-pool@clean-needs-no-owner-word`, split in pull request 108: a reading of a goal;
-  test 2 "at none" at best.
-
 ### The four entries that rest on a count judged item by item
 
 - decision “title-states-the-rule”, 27 of the 189 design heads at commit eee5176f, whose
@@ -113,17 +106,6 @@ for f in $(git ls-files 'docs/design/*.md' 'docs/rejected.md' 'docs/principles/*
     print "$ARGV $n\n" if $n' "$f"
 done
 ```
-
-### The older debt the transcript review found
-
-The older debt of one head that the transcript review of slice 2 of the milestone of the consumer
-interface found, which that slice's repairs touched by attributing its assumption alone:
-
-- `design@history@history-prints-text-alone` cites no goal: its rival, a JSON output, loses on
-  "a second form of the same lines, which, the session assumed, no reader asks for", and no goal is
-  argued for it in the record; `design@knowledge-architect@printed-output-internal-unless-named`
-  states that no machine-readable form of what `klarch` prints is built, data a consumer needs being
-  offered by the Rust library, which the head can then cite in place of the assumption.
 
 ### The command that lists the `rejected` entries kept for an interface
 

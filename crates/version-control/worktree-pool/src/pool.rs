@@ -1,38 +1,11 @@
 //! One pool per clone. Git's common directory holds lease metadata and the
-//! principal checkout holds new working files. See `design@worktree-pool@pool-location`.
+//! principal checkout holds the working files. See `design@worktree-pool@pool-location`.
 
-use crate::agent::AgentEntry;
 use crate::lease::{Holder, Lease};
 use knowledge_architect_git::{common_dir, registered_worktrees, worktree_lock_holder};
 use serde_json::{json, Value};
 use std::io;
 use std::path::{Path, PathBuf};
-
-/// Working files have a placement independent of the slot and take records.
-struct WorkingPaths {
-    slots: PathBuf,
-    features: PathBuf,
-    scratch: PathBuf,
-}
-
-impl WorkingPaths {
-    fn current(principal: &Path) -> Self {
-        let base = principal.join(".knowledge-architect/worktrees");
-        Self {
-            slots: base.join("slots"),
-            features: base.join("features"),
-            scratch: base.join("scratch"),
-        }
-    }
-
-    fn legacy(metadata: &Path) -> Self {
-        Self {
-            slots: metadata.join("worktrees"),
-            features: metadata.join("features"),
-            scratch: metadata.join("scratch"),
-        }
-    }
-}
 
 /// The registered slots of a pool, in ascending order.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -60,8 +33,8 @@ pub(crate) struct Pool {
     /// `<common>/klarch`.
     pub(crate) dir: PathBuf,
     principal: PathBuf,
-    working: WorkingPaths,
-    legacy: WorkingPaths,
+    /// The directory `path@agent-config@worktrees/` of the principal checkout.
+    working: PathBuf,
 }
 
 impl Pool {
@@ -77,19 +50,15 @@ impl Pool {
         let principal = registered_worktrees(root)
             .map_err(|e| format!("cannot list worktrees: {e}"))?
             .principal;
-        let working = WorkingPaths::current(&principal);
-        let legacy = WorkingPaths::legacy(&dir);
         let parent = principal.join(".knowledge-architect");
+        let working = parent.join("worktrees");
         for path in [
             &dir,
             &parent,
-            &parent.join("worktrees"),
-            &working.slots,
-            &working.features,
-            &working.scratch,
-            &legacy.slots,
-            &legacy.features,
-            &legacy.scratch,
+            &working,
+            &working.join("slots"),
+            &working.join("features"),
+            &working.join("scratch"),
         ] {
             plain_directory(path)?;
         }
@@ -103,7 +72,6 @@ impl Pool {
         Ok(Pool {
             root: root.to_path_buf(),
             principal,
-            legacy,
             working,
             dir,
         })
@@ -138,73 +106,38 @@ impl Pool {
         Ok(())
     }
 
-    pub(crate) fn reserve_take(&self, id: &str) -> Result<bool, String> {
-        if unredirected(&self.take_path(id))?.is_some() {
-            return Ok(false);
-        }
-        reserve(&self.legacy.scratch, id)
-    }
-
-    /// Even a missing old directory can retain a registration. Keep it
-    /// separate from the current layout until Git forgets the old path.
-    pub(crate) fn legacy_numbers(&self) -> Result<std::collections::BTreeSet<u32>, String> {
-        let registry = registered_worktrees(&self.root).map_err(|e| e.to_string())?;
-        Ok(registry
-            .linked
-            .iter()
-            .filter(|r| r.path.parent() == Some(&self.legacy.slots))
-            .filter_map(|r| r.path.file_name()?.to_str()?.parse().ok())
-            .collect())
-    }
-
-    pub(crate) fn reserve_slot(&self, n: u32) -> Result<bool, String> {
-        reserve(&self.legacy.slots, &n.to_string())
-    }
-
-    /// The number reservation persists after prune. The second marker goes
-    /// away with this particular worktree's Git administration directory.
+    /// Mark the worktree of slot `n` as made by the pool. The marker goes away with this
+    /// particular worktree's private Git directory, so a checkout someone puts at the same path
+    /// is never taken for a slot.
     pub(crate) fn mark_slot(&self, n: u32) -> Result<(), String> {
         let marker = slot_marker(&self.slot_path(n), n)?;
-        use std::io::Write;
         std::fs::File::create_new(&marker)
-            .and_then(|mut file| file.write_all(RESERVED))
+            .map(|_| ())
             .map_err(|e| format!("cannot mark slot {n} at {}: {e}", marker.display()))
     }
 
     pub(crate) fn verify_owner(&self, path: &Path, n: u32) -> Result<(), String> {
-        if path.parent() == Some(&self.legacy.slots) {
-            if self.state(n).is_none() {
-                return Err(format!("legacy slot {n} has no readable slot state"));
-            }
-            return Ok(());
+        if unredirected(&slot_marker(path, n)?)?.is_some_and(|meta| meta.is_file()) {
+            Ok(())
+        } else {
+            Err(format!(
+                "{} was not made by the pool, so its contents are left alone",
+                path.display()
+            ))
         }
-        require_reservation(&slot_marker(path, n)?)
-    }
-
-    pub(crate) fn reserve_feature(&self, name: &str) -> Result<bool, String> {
-        reserve(&self.legacy.features, name)
-    }
-
-    pub(crate) fn legacy_features(&self) -> &Path {
-        &self.legacy.features
     }
 
     pub(crate) fn worktrees(&self) -> PathBuf {
-        self.working.slots.clone()
+        self.working.join("slots")
     }
 
-    /// New feature worktrees live separately from numbered slots.
+    /// Feature worktrees live separately from numbered slots.
     pub(crate) fn features(&self) -> PathBuf {
-        self.working.features.clone()
+        self.working.join("features")
     }
 
     pub(crate) fn slot_path(&self, n: u32) -> PathBuf {
-        let old = self.legacy.slots.join(n.to_string());
-        if old.is_dir() {
-            old
-        } else {
-            self.worktrees().join(n.to_string())
-        }
+        self.worktrees().join(n.to_string())
     }
 
     fn state_path(&self, n: u32) -> PathBuf {
@@ -216,16 +149,11 @@ impl Pool {
     }
 
     pub(crate) fn scratch_root(&self) -> PathBuf {
-        self.working.scratch.clone()
+        self.working.join("scratch")
     }
 
     pub(crate) fn scratch_of(&self, take: &str) -> PathBuf {
-        let old = self.legacy.scratch.join(take);
-        if old.is_dir() {
-            old
-        } else {
-            self.scratch_root().join(take)
-        }
+        self.scratch_root().join(take)
     }
 
     /// Visit only registered detached slots. A concurrent creator can hold a
@@ -239,10 +167,8 @@ impl Pool {
         // Discover registrations after that read before deciding to delete scratch.
         let registry =
             registered_worktrees(&self.root).map_err(|e| format!("cannot list worktrees: {e}"))?;
-        let mut seen = std::collections::BTreeSet::new();
         for row in &registry.linked {
-            let legacy = row.path.parent() == Some(&self.legacy.slots);
-            if !legacy && row.path.parent() != Some(&self.working.slots) {
+            if row.path.parent() != Some(&self.worktrees()) {
                 continue;
             }
             let Some(n) = row
@@ -253,14 +179,8 @@ impl Pool {
             else {
                 continue;
             };
-            let name = n.to_string();
-            let other = if legacy {
-                unredirected(&self.working.slots.join(&name))?.is_some()
-            } else {
-                legacy_directory(&self.legacy.slots.join(&name))?
-            };
-            if n == 0 || other || !seen.insert(n) || row.path.file_name() != Some(name.as_ref()) {
-                return Err(format!("ambiguous slot number at {}", row.path.display()));
+            if n == 0 || row.path.file_name() != Some(n.to_string().as_ref()) {
+                continue;
             }
             let judge = || -> Result<bool, String> {
                 if !plain_directory(&row.path)? {
@@ -291,9 +211,6 @@ impl Pool {
                 if row.prunable {
                     return Err(format!("git finds no worktree at {}", row.path.display()));
                 }
-                if !legacy {
-                    require_reservation(&self.legacy.slots.join(&name))?;
-                }
                 row.verify(self.dir.parent().expect("metadata has a parent"))
                     .map_err(|e| format!("cannot verify {}: {e}", row.path.display()))?;
                 Ok(true)
@@ -309,27 +226,13 @@ impl Pool {
         Ok(slots)
     }
 
-    /// The ids of every take the pool holds a scratch directory or a record of, ascending.
-    ///
-    /// Anything in the scratch root that the pool did not make is left out, whatever its name, so
-    /// `prune` never deletes it and it stops no verb.
+    /// The ids of every take the pool holds a scratch directory or a record of, ascending. A
+    /// directory in the scratch root whose name is no take id is someone else's and left out.
+    /// `prune` deletes only what a record describes.
     pub(crate) fn takes(&self) -> Result<Vec<String>, String> {
-        let (mut takes, foreign): (Vec<String>, Vec<String>) = read_names(&self.scratch_root())?
-            .into_iter()
-            .partition(|take| {
-                plain_directory(&self.working.scratch.join(take)).is_ok()
-                    && require_reservation(&self.legacy.scratch.join(take)).is_ok()
-            });
-        for name in read_names(&self.legacy.scratch)? {
-            if legacy_directory(&self.legacy.scratch.join(&name))? {
-                if unredirected(&self.working.scratch.join(&name))?.is_some() {
-                    return Err(format!("ambiguous scratch directory for take {name}"));
-                }
-                takes.push(name);
-            }
-        }
+        let mut takes = read_names(&self.scratch_root())?;
         takes.extend(read_names(&self.dir.join("takes"))?);
-        takes.retain(|take| !foreign.contains(take));
+        takes.retain(|take| crate::parse_take_id(take).is_ok());
         takes.sort();
         takes.dedup();
         Ok(takes)
@@ -390,66 +293,8 @@ impl Pool {
     }
 }
 
-// Older binaries reserve names with create_dir. An exclusive file blocks that
-// operation even when two versions start together. Keep the reservation across
-// reuse. Concurrent new binaries arbitrate with create_dir at the current path.
-const RESERVED: &[u8] = b"klarch: reserved in principal checkout\n";
-
-fn reserve(root: &Path, name: &str) -> Result<bool, String> {
-    use std::io::Write;
-    let path = root.join(name);
-    std::fs::create_dir_all(root).map_err(|e| format!("cannot create {}: {e}", root.display()))?;
-    match std::fs::File::create_new(&path) {
-        Ok(mut f) => f
-            .write_all(RESERVED)
-            .map(|()| true)
-            .map_err(|e| format!("cannot reserve {}: {e}", path.display())),
-        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
-            Ok(!legacy_directory(&path)? && reserved(&path))
-        }
-        // Windows reports access denied for exclusive file creation
-        // over a directory. Only a verified old directory explains
-        // that collision. Keep real permission failures visible.
-        Err(e) if e.kind() == io::ErrorKind::PermissionDenied && legacy_directory(&path)? => {
-            Ok(false)
-        }
-        Err(e) => Err(format!("cannot reserve {}: {e}", path.display())),
-    }
-}
-
 fn slot_marker(path: &Path, n: u32) -> Result<PathBuf, String> {
     knowledge_architect_git::git_path(path, &format!("klarch-slot-{n}")).map_err(|e| e.to_string())
-}
-
-fn reserved(path: &Path) -> bool {
-    std::fs::read(path).is_ok_and(|bytes| bytes == RESERVED)
-}
-
-fn require_reservation(path: &Path) -> Result<(), String> {
-    if unredirected(path)?.is_some_and(|meta| meta.is_file() && meta.len() == RESERVED.len() as u64)
-        && reserved(path)
-    {
-        Ok(())
-    } else {
-        Err(format!("missing pool reservation at {}", path.display()))
-    }
-}
-
-fn legacy_directory(path: &Path) -> Result<bool, String> {
-    let Some(meta) = unredirected(path)? else {
-        return Ok(false);
-    };
-    if meta.is_dir() {
-        return Ok(true);
-    }
-    if meta.is_file()
-        && meta.len() <= RESERVED.len() as u64
-        && std::fs::read(path).is_ok_and(|bytes| RESERVED.starts_with(&bytes))
-    {
-        // A concurrent creator may still be writing its reservation.
-        return Ok(false);
-    }
-    Err(format!("unexpected file at {}", path.display()))
 }
 
 /// A missing directory can be created. Never follow a redirected working root.
@@ -526,12 +371,11 @@ fn remove_file(path: &Path) -> Result<(), String> {
     }
 }
 
-/// The pool's own state of one slot: its last take id and kind, and the times of its last take and
+/// The pool's own state of one slot: its last take id, and the times of its last take and
 /// its last release, in seconds since the Unix epoch.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct SlotState {
     pub(crate) take: String,
-    pub(crate) kind: Option<String>,
     pub(crate) taken: u64,
     pub(crate) released: Option<u64>,
 }
@@ -545,7 +389,6 @@ impl SlotState {
     fn to_json(&self) -> Value {
         json!({
             "take": self.take,
-            "kind": self.kind,
             "taken": self.taken,
             "released": self.released,
         })
@@ -554,23 +397,19 @@ impl SlotState {
     fn from_json(value: &Value) -> Option<SlotState> {
         Some(SlotState {
             take: value.get("take")?.as_str()?.to_string(),
-            kind: value
-                .get("kind")
-                .and_then(Value::as_str)
-                .map(str::to_string),
             taken: value.get("taken")?.as_u64()?,
             released: value.get("released").and_then(Value::as_u64),
         })
     }
 }
 
-/// The record of one take: its time, its commit, each agent with its kind and its slot, and the
+/// The record of one take: its time, its commit, each agent with its slot, and the
 /// time `release` ended its last lease, in seconds since the Unix epoch.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct TakeRecord {
     pub(crate) time: u64,
     pub(crate) commit: String,
-    pub(crate) agents: Vec<(AgentEntry, u32)>,
+    pub(crate) agents: Vec<(String, u32)>,
     pub(crate) released: Option<u64>,
 }
 
@@ -585,7 +424,7 @@ impl TakeRecord {
         let agents: Vec<Value> = self
             .agents
             .iter()
-            .map(|(entry, slot)| json!({"agent": entry.name, "kind": entry.kind, "slot": slot}))
+            .map(|(agent, slot)| json!({"agent": agent, "slot": slot}))
             .collect();
         json!({
             "time": self.time,
@@ -598,15 +437,9 @@ impl TakeRecord {
     fn from_json(value: &Value) -> Option<TakeRecord> {
         let mut agents = Vec::new();
         for agent in value.get("agents")?.as_array()? {
-            let entry = AgentEntry {
-                name: agent.get("agent")?.as_str()?.to_string(),
-                kind: agent
-                    .get("kind")
-                    .and_then(Value::as_str)
-                    .map(str::to_string),
-            };
+            let name = agent.get("agent")?.as_str()?.to_string();
             let slot = u32::try_from(agent.get("slot")?.as_u64()?).ok()?;
-            agents.push((entry, slot));
+            agents.push((name, slot));
         }
         Some(TakeRecord {
             time: value.get("time")?.as_u64()?,
@@ -636,14 +469,8 @@ mod tests {
         let outside = tempfile::TempDir::with_prefix("klarch-linked-").unwrap();
         let linked = outside.path().join("feature");
         add_branch_worktree(&repo.root(), &linked, "a-feature", &repo.head()).unwrap();
-        let taken = take_slots(
-            &linked,
-            &repo.args(&["reader"], None),
-            NOW,
-            1,
-            &mut Vec::new(),
-        )
-        .unwrap();
+        let taken =
+            take_slots(&linked, &repo.args(&["reader"], None), NOW, &mut Vec::new()).unwrap();
         let (metadata, slots, takes) = listing(&repo.root(), NOW).unwrap();
         assert_eq!(slots.len(), 1);
         assert_eq!(takes.len(), 1);
@@ -817,32 +644,23 @@ mod tests {
         );
     }
 
-    /// Someone unpacks a file into the scratch root. The pool did not make it, so no verb stops at
-    /// it and prune deletes neither it nor what a record of the same name would point to.
+    /// Someone keeps a directory of their own in the scratch root. No verb stops at it and prune
+    /// leaves it, also when its name looks like a take that has no record.
     #[test]
     fn what_the_pool_did_not_make_in_scratch_is_left_alone() {
         use crate::test_support::{Repo, NOW};
         let repo = Repo::new("stray-scratch");
         repo.release_all(&repo.take(&["a"], NOW).unwrap());
-        let pool = Pool::open(&repo.root()).unwrap();
-        let stray = pool.scratch_root().join("20260101-000000");
-        std::fs::create_dir(&stray).unwrap();
-        std::fs::write(stray.join("notes"), "kept").unwrap();
-        let record = TakeRecord {
-            time: 1,
-            commit: repo.head(),
-            agents: Vec::new(),
-            released: Some(1),
-        };
-        pool.write_take_record("20260101-000000", &record).unwrap();
+        let root = Pool::open(&repo.root()).unwrap().scratch_root();
+        let strays = [root.join("notes"), root.join("20260101-000000")];
+        for stray in &strays {
+            std::fs::create_dir(stray).unwrap();
+        }
         repo.release_all(&repo.take(&["b"], NOW + 1).unwrap());
         crate::list::listing(&repo.root(), NOW).unwrap();
         let pruned = crate::prune::prune_pool(&repo.root(), 0, NOW + 10).unwrap();
         assert_eq!(pruned.takes.len(), 2, "{:?}", pruned.takes);
-        assert_eq!(
-            std::fs::read_to_string(stray.join("notes")).unwrap(),
-            "kept"
-        );
+        assert!(strays.iter().all(|stray| stray.is_dir()));
     }
 
     /// Mutation caught by dropping the plain directory check in `Pool::open`.
@@ -889,7 +707,7 @@ mod tests {
     /// An independent repository at a numbered path is outside the clone's registry.
     /// Its directory still occupies the number for exclusive creation.
     #[test]
-    fn unregistered_directory_is_reserved_and_untouched() {
+    fn unregistered_directory_is_untouched() {
         use crate::test_support::{slot_numbers, Repo, NOW};
         let repo = Repo::new("unregistered-slot");
         let pool = Pool::open(&repo.root()).unwrap();

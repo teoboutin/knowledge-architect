@@ -1,5 +1,5 @@
 //! Every git invocation of the library is run by `Invocation::run`, in this module, per
-//! `design@git@git-is-asked-through-invocation`: the operations of the other modules each build an
+//! `design@git@one-tested-way-to-use-git`: the operations of the other modules each build an
 //! `Invocation`, and read its answer through the decoders and the path spellings they share here.
 //!
 //! **A git failure is an error carrying git's reason, never an empty answer**, for every
@@ -126,13 +126,6 @@ impl Invocation {
     /// stdout.
     pub(crate) fn code_and_output(self) -> io::Result<(i32, Vec<u8>)> {
         self.run()
-    }
-
-    /// The arguments it carries after the ones every invocation carries, in order: a test reads
-    /// them from an invocation a private function builds unrun.
-    #[cfg(test)]
-    pub(crate) fn arguments(&self) -> &[OsString] {
-        &self.args
     }
 
     fn run(self) -> io::Result<(i32, Vec<u8>)> {
@@ -309,7 +302,7 @@ pub(crate) fn named(path: &Path) -> String {
 /// listing there can give such a name, committed on another system, and this spells it as another
 /// file's, per `issue@git@paths-are-decoded-outside-the-listings`. On the other systems `\` is a
 /// character of a name, and the text stays byte for byte. The decision is
-/// `design@git@paths-to-git-with-slashes`.
+/// `design@git@a-path-is-bytes`.
 fn named_to_git(text: &str, windows: bool) -> String {
     if windows {
         text.replace('\\', "/")

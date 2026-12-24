@@ -142,8 +142,8 @@ pub enum Command {
     /// List, show or search local Claude Code and Codex sessions for this project.
     Transcript(TranscriptArgs),
     /// The worktrees a clone shares across checkouts: a pool of permanent detached
-    /// worktrees, one slot leased per agent of a batch, at one commit, with a scratch directory, a
-    /// target directory and a build job count, the leases released, the slots listed, the unused
+    /// worktrees, one slot leased per agent of a batch, at one commit, with a scratch directory and
+    /// a target directory, the leases released, the slots listed, the unused
     /// ones pruned; and a feature worktree made on a new branch for a session's work.
     Worktree(WorktreeArgs),
     /// Run or restore a targeted mutation. Paths and commands start at the Git worktree root.
@@ -578,8 +578,6 @@ pub fn run(
             Ok(knowledge_architect_mutate::run(&mutation_root()?, &command))
         }
         Command::History(args) => {
-            // Before the top level is asked of git, as the history crate refuses before git runs.
-            knowledge_architect_history::refuse_index_file()?;
             let top = work_tree_top()?;
             let command = args.verb.typed()?;
             // The hook, built where the manifest is found, runs on each new commit's tree of a
@@ -609,7 +607,7 @@ fn check_mode(args: &CheckArgs) -> Result<CheckMode, String> {
     }
 }
 
-/// Supply the current and historical paths for a branch. A failed lookup can hide
+/// Supply the path of a branch's feature worktree. A failed lookup can hide
 /// sessions whose only evidence is a directory change, per
 /// `design@transcript@branch-sessions-by-git-branch-or-worktree`.
 fn with_branch_worktrees(
@@ -623,8 +621,10 @@ fn with_branch_worktrees(
         Typed::Show(_) => return Ok(verb),
     };
     if let Some(branch) = branch {
-        *worktrees = knowledge_architect_worktree_pool::feature_paths(root, branch)
-            .map_err(|e| format!("cannot locate feature worktrees for `{branch}`: {e}"))?;
+        *worktrees = knowledge_architect_worktree_pool::feature_path(root, branch)
+            .map_err(|e| format!("cannot locate the feature worktree of `{branch}`: {e}"))?
+            .into_iter()
+            .collect();
     }
     Ok(verb)
 }
@@ -703,7 +703,7 @@ pub fn init(
 /// # Errors
 ///
 /// Returns a could-not-run message, which the binary prints before it exits 2, nothing written:
-/// `GIT_INDEX_FILE` set, refused before any git runs; a working directory that cannot be read, or
+/// a working directory that cannot be read, or
 /// that lies in no git work tree; git failing to say
 /// where the top level is; a binary built from another checkout of the tool; a commit of
 /// `--message-for` that is not UTF-8, which no revision is; and every refusal of the history
@@ -716,8 +716,6 @@ pub fn history(
     libraries: &[Library],
     packages: &[&str],
 ) -> Result<ExitCode, String> {
-    // Before the top level is asked of git, as the history crate refuses before git runs.
-    knowledge_architect_history::refuse_index_file()?;
     let top = work_tree_top()?;
     refuse_a_foreign_build(&top, libraries, packages)?;
     knowledge_architect_history::run(&top, &args.verb.typed()?, None, None)
@@ -731,14 +729,13 @@ pub fn history(
 /// a manifest is another repository's, as a project's directory holding a repository of its own
 /// that is no submodule, a mock project or a vendored one; its `[project] base` names a ref of its
 /// own repository, and its pin guards that project's records, none of which this repository holds.
-/// `true` also while `GIT_INDEX_FILE` is set, answered without asking git, since [`history`]
-/// refuses the variable before any git runs. `false` where the manifest found lies at or below the
+/// `false` where the manifest found lies at or below the
 /// top level, and where it cannot be read, which every command refuses.
 ///
 /// Where git cannot say where the top level is, the answer is `true`, and [`history`] refuses the
 /// run with git's reason.
 pub fn history_without_manifest(found: &Result<Manifest, FindError>) -> bool {
-    // The decision reads the process's environment, its working directory and git's top level
+    // The decision reads the process's working directory and git's top level
     // in its arms, with no pure core tested apart: each arm's input is a fact of the process a
     // pure core would take as an argument, and the only logic left beside the match is the
     // comparison in `in_the_work_tree`, which needs both paths canonicalised on the file system.
@@ -748,7 +745,6 @@ pub fn history_without_manifest(found: &Result<Manifest, FindError>) -> bool {
     match found {
         Err(FindError::NotFound { .. }) => true,
         Err(FindError::Unreadable(_)) => false,
-        Ok(_) if knowledge_architect_history::refuse_index_file().is_err() => true,
         Ok(manifest) => !in_the_work_tree(manifest.root()),
     }
 }

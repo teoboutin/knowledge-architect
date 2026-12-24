@@ -1,4 +1,4 @@
-//! `list`: each slot with its lease, its last take, kind and use, and the size of its `target/`;
+//! `list`: each slot with its lease, its last take and use, and the size of its `target/`;
 //! each take directory with its age. It writes nothing.
 
 use crate::lease::Lease;
@@ -24,7 +24,6 @@ pub(crate) struct SlotRow {
     /// The lease's holder as it reads, and its age in seconds where the pool wrote it.
     pub(crate) lease: Option<(String, Option<u64>)>,
     pub(crate) last_take: Option<String>,
-    pub(crate) last_kind: Option<String>,
     pub(crate) last_use: Option<u64>,
     pub(crate) target_bytes: u64,
     /// Why no take can use the slot, where something is wrong with it.
@@ -41,7 +40,7 @@ pub(crate) struct TakeRow {
     pub(crate) leased: bool,
 }
 
-/// Print the pool's directory, then each slot, its lease's holder and age, its last take, kind and
+/// Print the pool's directory, then each slot, its lease's holder and age, its last take and
 /// use, and the size of its `target/`, then each take directory with its age and whether its take
 /// holds a lease; with `json`, one object, `{"pool", "slots": [...], "takes": [...]}`. Every path is
 /// absolute, as the system writes it.
@@ -81,11 +80,7 @@ fn listing_lines(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Vec<Strin
             None => "free".to_string(),
         };
         let last = match (&s.last_take, s.last_use) {
-            (Some(take), Some(at)) => format!(
-                "last take {take}, kind {}, last use {}",
-                s.last_kind.as_deref().unwrap_or("none"),
-                utc_time(at)
-            ),
+            (Some(take), Some(at)) => format!("last take {take}, last use {}", utc_time(at)),
             _ => "no slot state".to_string(),
         };
         lines.push(format!(
@@ -122,9 +117,16 @@ pub(crate) fn listing(
     let mut active = std::collections::BTreeSet::new();
     let mut slots = Vec::new();
     let known = pool.slots()?;
+    // The project's build lies under its own directory where the project is in a subdirectory.
+    let prefix = knowledge_architect_git::worktree_prefix(root)
+        .map_err(|e| format!("cannot ask git where {} lies: {e}", root.display()))?;
     for n in known.numbers() {
         let path = pool.slot_path(n);
-        let unusable = known.unusable.iter().find(|(at, _)| *at == n);
+        let unusable = known
+            .unusable
+            .iter()
+            .find(|(at, _)| *at == n)
+            .map(|(_, why)| why.clone());
         let lease = match pool.lease(n) {
             Ok(lease) => lease.map(|lease| match lease {
                 Lease::Pool(h) => {
@@ -138,16 +140,20 @@ pub(crate) fn listing(
             Err(why) if unusable.is_some() => Some((why, None)),
             Err(why) => return Err(why),
         };
+        // What a take or a prune would refuse of a free slot.
+        let unusable = match (&unusable, &lease) {
+            (None, None) => crate::unrecorded::verify_slot(&pool, n).err(),
+            _ => unusable,
+        };
         let state = pool.state(n);
         slots.push(SlotRow {
             slot: n,
-            target_bytes: size_of(&path.join("target")),
+            target_bytes: size_of(&path.join(&prefix).join("target")),
             path,
             lease,
             last_take: state.as_ref().map(|s| s.take.clone()),
-            last_kind: state.as_ref().and_then(|s| s.kind.clone()),
             last_use: state.as_ref().map(|s| s.last_use()),
-            unusable: unusable.map(|(_, why)| why.clone()),
+            unusable,
         });
     }
     let mut takes = Vec::new();
@@ -174,7 +180,6 @@ fn listing_json(pool: &Path, slots: &[SlotRow], takes: &[TakeRow]) -> Value {
                 "holder": s.lease.as_ref().map(|(h, _)| h),
                 "lease_age_seconds": s.lease.as_ref().and_then(|(_, a)| *a),
                 "last_take": s.last_take,
-                "last_kind": s.last_kind,
                 "last_use": s.last_use,
                 "target_bytes": s.target_bytes,
                 "unusable": s.unusable,
@@ -224,7 +229,6 @@ mod tests {
                 path: PathBuf::from("/p/klarch/worktrees/1"),
                 lease: Some(("take t1, agent a, since x".to_string(), Some(7200))),
                 last_take: Some("t1".to_string()),
-                last_kind: Some("full".to_string()),
                 last_use: Some(NOW),
                 target_bytes: 3_500_000,
                 unusable: None,
@@ -234,7 +238,6 @@ mod tests {
                 path: PathBuf::from("/p/klarch/worktrees/2"),
                 lease: None,
                 last_take: None,
-                last_kind: None,
                 last_use: None,
                 target_bytes: 0,
                 unusable: None,
@@ -244,7 +247,6 @@ mod tests {
                 path: PathBuf::from("/p/klarch/worktrees/3"),
                 lease: Some(("another tool: by hand".to_string(), None)),
                 last_take: Some("t0".to_string()),
-                last_kind: None,
                 last_use: Some(NOW),
                 target_bytes: 0,
                 unusable: Some("it is on `fix`".to_string()),
@@ -268,7 +270,7 @@ mod tests {
     }
 
     /// The claim: the lines of `list` give the counts and the pool, then per slot its lease with
-    /// its age, or "free", or another tool's lock without an age, its last take, kind and use or
+    /// its age, or "free", or another tool's lock without an age, its last take and use or
     /// "no slot state", and its target in MB, then per take its age or "no record" and whether it
     /// holds a lease. Mutations checked, in `listing_lines`: `Some((holder, Some(secs))) =>
     /// format!("leased by {holder}, {} ago", age(*secs)),` made `Some((holder, Some(_secs))) =>
@@ -284,13 +286,13 @@ mod tests {
                 "3 slots and 2 takes, under /p/klarch".to_string(),
                 format!(
                     "slot 1  /p/klarch/worktrees/1  leased by take t1, agent a, since x, 2 h ago  \
-                     last take t1, kind full, last use {}  target 3 MB",
+                     last take t1, last use {}  target 3 MB",
                     utc_time(NOW)
                 ),
                 "slot 2  /p/klarch/worktrees/2  free  no slot state  target 0 MB".to_string(),
                 format!(
                     "slot 3  /p/klarch/worktrees/3  leased by another tool: by hand  last take t0, \
-                     kind none, last use {}  target 0 MB",
+                     last use {}  target 0 MB",
                     utc_time(NOW)
                 ),
                 "        unusable: it is on `fix`".to_string(),
@@ -301,7 +303,7 @@ mod tests {
     }
 
     /// The claim: `list --json` is one object holding the pool, each slot with its holder, the
-    /// lease's age, its last take, kind and use and its target's bytes, and each take with its
+    /// lease's age, its last take and use and its target's bytes, and each take with its
     /// scratch, its age and whether it holds a lease, a missing value as `null`. Mutation checked,
     /// in `listing_json`: `"lease_age_seconds": s.lease.as_ref().and_then(|(_, a)| *a),` made
     /// `"lease_age_seconds": None::<u64>,`; caught.
@@ -316,17 +318,10 @@ mod tests {
         assert_eq!(first["holder"], "take t1, agent a, since x");
         assert_eq!(first["lease_age_seconds"], 7200);
         assert_eq!(first["last_take"], "t1");
-        assert_eq!(first["last_kind"], "full");
         assert_eq!(first["last_use"], NOW);
         assert_eq!(first["target_bytes"], 3_500_000);
         let free = &value["slots"][1];
-        for key in [
-            "holder",
-            "lease_age_seconds",
-            "last_take",
-            "last_kind",
-            "last_use",
-        ] {
+        for key in ["holder", "lease_age_seconds", "last_take", "last_use"] {
             assert!(free[key].is_null(), "{key}: {free}");
         }
         assert!(value["slots"][2]["lease_age_seconds"].is_null());
@@ -338,7 +333,7 @@ mod tests {
     }
 
     /// Mutation caught by setting the `leased` field to false.
-    /// The claim: `list` shows each slot with its lease's holder and age, its last take and kind,
+    /// The claim: `list` shows each slot with its lease's holder and age, its last take
     /// and the size of its `target/`, and each take with whether it holds a lease, and, once
     /// released, its age from the end of its last lease. Mutation checked, in `listing`:
     /// `.map(|r| now.saturating_sub(r.last_use()))` made `.map(|r| now.saturating_sub(r.time))`;
@@ -346,14 +341,13 @@ mod tests {
     #[test]
     fn list_shows_each_slot_and_each_take() {
         let repo = Repo::new("list");
-        let first = repo.take(&["a=full"], NOW).expect("a take");
+        let first = repo.take(&["a"], NOW).expect("a take");
         write(&first.slots[0].path, "target/debug/b", "12345");
         let (_, slots, takes) = listing(&repo.root(), NOW + 7200).expect("a listing");
         assert_eq!(slots.len(), 1);
         let (holder, age) = slots[0].lease.clone().expect("leased");
         assert!(holder.contains("agent a"), "{holder}");
         assert_eq!(age, Some(7200));
-        assert_eq!(slots[0].last_kind.as_deref(), Some("full"));
         assert_eq!(slots[0].target_bytes, 5);
         assert_eq!(takes.len(), 1);
         assert!(takes[0].leased);
@@ -370,5 +364,23 @@ mod tests {
         let (_, _, takes) = listing(&repo.root(), NOW + 7200).expect("a listing");
         assert_eq!(takes[0].age, Some(3600));
         assert!(!takes[0].leased);
+    }
+
+    /// A free slot that a take would refuse says so, and a project in a subdirectory shows the size
+    /// of its own build.
+    #[test]
+    fn list_shows_a_slot_no_take_can_use_and_the_build_of_a_nested_project() {
+        let repo = Repo::with_files("list-nested", &[("sub/.gitignore", "/target/\n")]);
+        let project = repo.root().join("sub");
+        let args = repo.args(&["a"], None);
+        let taken = crate::take::take_slots(&project, &args, NOW, &mut Vec::new()).unwrap();
+        write(&taken.slots[0].target, "b", "12345");
+        repo.release_all(&taken);
+        let row = || listing(&project, NOW).expect("a listing").1.remove(0);
+        assert_eq!(row().target_bytes, 5);
+        assert_eq!(row().unusable, None);
+        let lock = knowledge_architect_git::git_path(&taken.slots[0].path, "index.lock").unwrap();
+        std::fs::write(lock, "").unwrap();
+        assert!(row().unusable.expect("a reason").contains("index.lock"));
     }
 }

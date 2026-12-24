@@ -44,9 +44,7 @@ Shared dispatch calls `cli::locate_typed` and hands `history` to
 `cli::history` where `cli::history_without_manifest` answers `true` for
 what it found: no manifest, a manifest whose root lies above the top level of the git work tree the working directory
 is in, per `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`, or a working directory in no work tree,
-which `cli::history` then refuses with its reason; and `true` while `GIT_INDEX_FILE` is set, asking git nothing, since
-`cli::history` refuses the variable before any git runs, per
-`design@history@every-command-refuses-the-index-file-variable-at-the-entry`. Otherwise `history` goes through the
+which `cli::history` then refuses with its reason. Otherwise `history` goes through the
 refusals and `cli::run` like every other command. `cli::history` refuses a build from another checkout over the top
 level of the repository the working directory is in and calls the history crate, so a binary links that crate through
 `cli` alone and the setup snippet gains no dependency; the rival, each binary calling the history crate itself, adds
@@ -60,7 +58,6 @@ refuse it with no manifest in every other binary, since each flattens the same c
 
 - `relies-on` `design@check@installed-binary-version-check`
 - `relies-on` `design@cli@the-commands-are-a-library-module`
-- `relies-on` `design@history@every-command-refuses-the-index-file-variable-at-the-entry`
 
 ## A manifest whose root lies above the git work tree's top level is no manifest of the repository for `history` `subject:a-manifest-above-the-work-tree-is-another-repository-s`
 

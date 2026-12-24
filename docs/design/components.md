@@ -6,7 +6,7 @@ The library code of `check`, of `model`, of `query`, of `transcript`, of `create
 question one asks git, and every operation on a repository one needs, is a function of the `git` crate, called by the code that gathers what a run reads,
 prints a listing or carries out a command, never by a check, per `design@check@model-then-checks`. So the set of things the checker's tools
 ask git is the crate's public functions, each an `Invocation` run by `Invocation::run`, per
-`design@git@git-is-asked-through-invocation`, and the environment the crate sets there,
+`design@git@one-tested-way-to-use-git`, and the environment the crate sets there,
 `design@git@repository-variables-dropped` and `design@git@index-file-variable-kept`, reaches every
 question the checker's verdict depends on. For example, an inherited
 `GIT_DIR` could send a walk to another repository. Keep the choice
@@ -15,13 +15,13 @@ of index separate. A commit hook may need the temporary index that
 `transcript`'s one question, the operations of `worktree-pool` and the reads and writes of `history` move no verdict: they hold to
 the same crate, which `design@knowledge-architect@git-crate` makes the wrapper of git for these crates, so the same environment
 reaches them, a worktree the pool resets is cleaned under the same rules of ignore as the walk reads, and a commit `history`
-writes goes through the writer whose refusals `git` holds; that no tool needs a wrapper of git of its own is argued by no head, which
-`issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head` holds. A test of the checker may run git itself to build
+writes goes through the writer whose refusals `git` holds. Why no tool keeps a wrapper of its own is
+`design@git@one-tested-way-to-use-git`. A test of the checker may run git itself to build
 its fixture.
 
 
 - `relies-on` `design@check@model-then-checks`
-- `relies-on` `design@git@git-is-asked-through-invocation`
+- `relies-on` `design@git@one-tested-way-to-use-git`
 - `relies-on` `design@knowledge-architect@git-crate`
 
 ## Why give readers a common model outside the checker? `subject:model-crate`
@@ -106,18 +106,15 @@ and trees written raw, refs moved by compare-and-swap and the reword of a range'
 takes decisions of its own, `register@git@design`. It is one unit with one purpose, the
 direction `design@methodology@component-cut-grounds` gives the parts of a
 project. The crate is internal, what `cli` re-exports of it being interface at `cli`'s path, per
-`design@knowledge-architect@this-repository-s-consumer-interface`; which code of the project beyond
-these crates asks git through it, and that no tool needs a wrapper of git of its own, are argued by
-no head, which
-`issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head` holds. The nearest rival, the checker's git
+`design@knowledge-architect@this-repository-s-consumer-interface`. Why tools share it, and why none
+keeps a wrapper of its own, is `design@git@one-tested-way-to-use-git`. The nearest rival, the checker's git
 module made public, puts the checker's own dependencies into the build of every tool that needs
 git.
 
 Against the default Component criteria: its one purpose, asking git in git's own terms
 for the checker's tools, pays because the environment it sets reaches every question the checker's
 verdict depends on, per `design@knowledge-architect@checker-asks-git-through-the-crate`. Its
-interface changes with git, as a floor on git's version, `design@git@git-floor-for-commit-trees`
-and the floor of the merge replay, which `merge_tree` checks itself, `design@git@merge-replay-needs-git-2-40`,
+interface changes with git, as a floor on git's version, `design@version-control@git-floor`,
 or an operation in git's terms a tool needs, per
 `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`, and stays as it is when a check or the
 model changes. Its own tests sit beside its modules, in `path@git@src/`, with three test binaries of
@@ -126,7 +123,7 @@ of the floor on its version, is caught in the one crate that asks git. It takes 
 domain, how git is asked, in `register@git@design`, which pays because the environment and the
 version floor every question needs are decided once, not by each tool that asks git. Of the signals
 of components guidance: it depends on no crate of the
-workspace, per `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`,
+workspace, per `design@version-control@git-tools-stand-alone`,
 and each crate of the checker's tools depends on it, so no cycle forms; its dependents are not the
 signal of many new dependencies, since a crate that asks git adds one dependency, on this crate,
 where the rival, the checker's git module made public, would give each such crate a dependency on
@@ -135,7 +132,7 @@ boundary as a function on one side and its call on the other, and a change of gi
 this crate alone.
 
 - `relies-on` `design@knowledge-architect@checker-asks-git-through-the-crate`
-- `relies-on` `design@git@the-library-brings-no-parse-of-the-model-into-a-tool-s-build`
+- `relies-on` `design@version-control@git-tools-stand-alone`
 
 ## Cargo is read by a crate of its own rather than by a module of the model `subject:cargo-reader-crate`
 
@@ -327,12 +324,11 @@ can read the same instructions without starting a harness.
 `knowledge-architect-worktree-pool`, in crates/version-control/worktree-pool, manages the worktrees
 a clone shares across sessions. It places new working files under the principal
 checkout and keeps slot state and take records in Git's common directory. It chooses
-and leases detached slots, resets them, assigns scratch directories and build job
-counts, lists the pool and prunes it. It also creates a worktree on a new branch for
+and leases detached slots, resets them, assigns scratch directories, lists the pool and prunes it. It also creates a worktree on a new branch for
 a session, per `design@worktree-pool@feature-worktree-verb`. Each verb has a typed
 function. The crate depends on
 `git`, by path and by exact version, and on no other crate of the workspace, per
-`design@worktree-pool@pool-depends-on-git-alone`, and asks git through it alone, per
+`design@version-control@git-tools-stand-alone`, and asks git through it alone, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`. `cli` depends on it, and offers the command
 `klarch worktree`, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`. It
 handles the creation and reuse of worktrees and scratch directories
@@ -341,14 +337,13 @@ a session's feature worktree.
 
 Against the default Component criteria: its one
 purpose, managing the worktrees of one clone, pays because their location is decided once, in
-`design@worktree-pool@pool-location` and, for the feature worktrees,
-`design@worktree-pool@feature-worktrees-under-the-common-directory`, and computed once, and the decisions of a slot's life, from its take to its prune,
+`design@worktree-pool@pool-location`, and computed once, and the decisions of a slot's life, from its take to its prune,
 change together and apart from every other crate's. It is cut out on the domain ground: no existing Component's purpose covers the pool,
 `check`, `query` and `create` taking decisions about a project's documents and `git` holding no function that decides for a
 tool's matter, per `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`, which keeps the worktree operations the pool
 composes in `git` and the choices among them here. The use ground does not hold, since `cli` is its one user. The
 dependency ground holds against three of the would-be holders: `check`, `query` and `create` depend on `model`, a dependency
-the pool must not have, per `design@worktree-pool@pool-depends-on-git-alone`; it fails against `git`, which the pool depends
+the pool does without today, per `design@version-control@git-tools-stand-alone`; it fails against `git`, which the pool depends
 on, so the domain ground alone keeps the pool out of `git`. Its own tests are
 the unit tests of its verbs over scratch repositories, each verb's logic taking the time as an argument, and
 `path@worktree-pool@tests/closed_stdout.rs`, which pays because a race of two takes, a lease's age or a prune's skip is judged
@@ -369,7 +364,7 @@ of tasks, not one purpose. The pool's logic in `check`,
 
 - `relies-on` `design@knowledge-architect@one-program-for-the-tools`
 - `relies-on` `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
-- `relies-on` `design@worktree-pool@pool-depends-on-git-alone`
+- `relies-on` `design@version-control@git-tools-stand-alone`
 
 ## The pool's crate is `worktree-pool` and its command `klarch worktree` `subject:worktree-pool-and-klarch-worktree-names`
 
@@ -388,7 +383,7 @@ the pool apart from the worktree operations that stay in `git` above a crate and
 over it, `klarch history <subcommand>`: the range and its base, the plan and `--apply`, the verification after a rewrite,
 the backup ref and the compare-and-swap move of the branch that every rewrite shares, and each command, behind one typed
 function per command. It depends on `git`, by path and by exact version, and on no other crate of the workspace, per
-`design@history@history-depends-on-git-alone`, and asks git through it alone, per
+`design@version-control@git-tools-stand-alone`, and asks git through it alone, per
 `design@knowledge-architect@checker-asks-git-through-the-crate`. `cli` depends on it, and offers the command
 `klarch history`, per `design@knowledge-architect@cli-crate` and `design@knowledge-architect@one-program-for-the-tools`.
 No other crate does: `cli` implements its hook, which writes a commit's generated files again, over the function `check`
@@ -410,7 +405,7 @@ decisions about a project's documents; and `git` holds no function that decides 
 not hold, since `cli` is its one user. The dependency ground holds too: the commands run in a repository no
 manifest governs, per `design@check@installed-binary-version-check`, so the crate builds and runs without the model,
 which a module of `check` or `query` would bring into its build. Its own tests are the unit tests beside its modules over
-scratch repositories and `path@history@tests/index_file.rs`, with the tests of `path@testing@tests/` that drive the
+scratch repositories and those of `path@history@tests/`, with the tests of `path@testing@tests/` that drive the
 binary, which pays because a rewrite's plan, its refusals and its verification are judged with none of the checker
 built. It takes the decisions of one domain, how a branch's history is rewritten and read safely for an agent, in
 `register@history@design`, which pays because what every rewrite keeps, the old head and the tree at HEAD among it, is
@@ -637,7 +632,7 @@ holds stays in the tool's crate: the declaration spells it, as a value parser th
 ## A crate of commands that may not depend on the checks holds a copy of the writer to stdout, rather than a crate of its own holding it `subject:a-copy-of-the-writer-per-crate`
 
 Whatever prints a command's output, the command as it works or a renderer, needs what ends a run
-with exit 2 on a closed stdout, per `design@cli@exit-code-ladder`. `query`, `transcript`, `worktree-pool` and `history` may depend on nothing of the checks, per `design@query@query-depends-on-no-check`, `design@knowledge-architect@transcript-crate`, `design@worktree-pool@pool-depends-on-git-alone` and `design@history@history-depends-on-git-alone`, and the one crate
+with exit 2 on a closed stdout, per `design@cli@exit-code-ladder`. `query`, `transcript`, `worktree-pool` and `history` depend on nothing of the checks, per `design@query@query-depends-on-no-check`, `design@knowledge-architect@transcript-crate` and `design@version-control@git-tools-stand-alone`, and the one crate
 below them is `git`, which `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s` keeps to operations stated in git's own terms. So `check`, whose copy is its renderer's, `query`, `transcript`, `worktree-pool` and `history` each hold the writer, with a test per copy, and `create`, which
 depends on `check`, a macro over `check`'s.
 
@@ -653,8 +648,7 @@ when those commands return outcomes, per `design@knowledge-architect@a-typed-com
 - `relies-on` `design@cli@exit-code-ladder`
 - `relies-on` `design@query@query-depends-on-no-check`
 - `relies-on` `design@knowledge-architect@transcript-crate`
-- `relies-on` `design@worktree-pool@pool-depends-on-git-alone`
-- `relies-on` `design@history@history-depends-on-git-alone`
+- `relies-on` `design@version-control@git-tools-stand-alone`
 - `relies-on` `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 
 ## No binary restores `SIGPIPE`'s default action, so each write handles a closed pipe itself `subject:sigpipe-stays-ignored`

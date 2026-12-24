@@ -1,4 +1,4 @@
-//! The writers' refusal: whether `index`, `index --staged` and `check --fix` may write the
+//! The writers' refusal: whether `generate`, `generate --staged` and `check --fix` may write the
 //! assembled changelog over the tree each writes.
 //!
 //! A module of its own, not `super::render`: its reference is what a writer may lose,
@@ -60,7 +60,7 @@ pub fn hand_written(text: &str) -> bool {
         .starts_with(GENERATED_HEADER)
 }
 
-/// Whether a writer of the generated files, `index`, `index --staged` or `check --fix`, may write
+/// Whether a writer of the generated files, `generate`, `generate --staged` or `check --fix`, may write
 /// the assembled file of the tree it writes, or why not, per
 /// `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`,
 /// `design@check@fixes-after-a-full-check` and `design@model@assembled-file-not-overwritten`: one

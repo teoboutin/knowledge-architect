@@ -29,7 +29,7 @@ to the binary's version, with one line appended to its README, then `git init` a
   findings`, exit 0, where `zz/gen.md` under the same rule, and `:/gen.md` with no rule, each give the finding that the target does
   not exist, exit 1. git echoes the spelling back as ignored, judged against the repository's top.
 
-Each failure stops every command that reads the ignore answers: `index`, `index --staged`, `check --fix` and `check --staged`
+Each failure stops every command that reads the ignore answers: `generate`, `generate --staged`, `check --fix` and `check --staged`
 exit 2, and `commits` reports that the commit's tree does not load under the tip checker. A
 commit message's span asks git in a batch of its own, which fails its commit alone, the message
 then judged with no ignore answer.

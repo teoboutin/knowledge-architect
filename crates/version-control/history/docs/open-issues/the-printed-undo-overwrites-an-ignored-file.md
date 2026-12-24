@@ -5,7 +5,7 @@ kind: defect
 
 After `--apply` of `move-commits` or `squash-scattered`,
 the rewrite prints an undo, per
-`design@history@a-replay-is-undone-by-a-compare-and-swap-and-a-tree-update`: the compare-and-swap
+`design@history@old-head-kept`: the compare-and-swap
 of the branch back to the old head, then `git read-tree -u -m <new> <old>`. That update overwrites
 an untracked file an ignore rule covers, at a path the old head tracks and the new tip does not,
 with exit 0. The forward update is guarded against the same overwrite by the refusal of

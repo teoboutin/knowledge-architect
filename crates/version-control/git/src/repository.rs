@@ -1,12 +1,9 @@
 //! What git says of the repository a directory lies in: whether the directory is inside a work
-//! tree, the top of that work tree, the repository's creation, the directory's path from its worktree's top, the main
-//! worktree's path, the commit a revision names, alone or with the full name of the ref it names,
+//! tree, the top of that work tree, the repository's creation, the directory's path from its worktree's top,
+//! the commit a revision names, alone or with the full name of the ref it names,
 //! whether the clone is shallow, the paths of its worktree that are not clean, the index entries
 //! git status does not report, and the version of
 //! the git that serves it.
-//!
-//! Why the operations sit in modules by domain, each asking git through `Invocation`:
-//! `design@git@operations-in-modules-by-domain`.
 
 use crate::invocation::git;
 #[cfg(doc)]
@@ -95,7 +92,7 @@ pub fn is_shallow(root: &Path) -> io::Result<bool> {
 /// ignore file it pins among them, as the crate documentation says.
 ///
 /// `--no-optional-locks`, since a plain `git status` rewrites the index when its cached stat data
-/// is stale, as `grounding@version-control@status-writes` reads git's documentation, and a question writes
+/// is stale, as `grounding@version-control@hidden-index-state` reads git's documentation, and a question writes
 /// nothing. `--ignore-submodules=untracked`, so a submodule counts
 /// where its commit or its tracked files differ, whatever the configuration says, and an untracked
 /// file inside it does not.
@@ -149,6 +146,22 @@ pub fn hidden_index_entries(root: &Path) -> io::Result<Vec<Vec<u8>>> {
     })?;
     let out = git(&top).args(["ls-files", "-v", "-z"]).output()?;
     hidden_paths(&out)
+}
+
+/// Those of [`hidden_index_entries`] that exist on disk, so that can hold an edit Git does not
+/// report. A sparse checkout hides the entries of the files it leaves out, which hold none.
+///
+/// # Errors
+///
+/// Those of [`hidden_index_entries`].
+pub fn hidden_files(root: &Path) -> io::Result<Vec<PathBuf>> {
+    let hidden = hidden_index_entries(root)?;
+    let top = top_level(root)?.unwrap_or_else(|| root.to_owned());
+    Ok(hidden
+        .iter()
+        .map(|entry| top.join(crate::invocation::as_path(entry)))
+        .filter(|path| path.symlink_metadata().is_ok())
+        .collect())
 }
 
 /// The paths of the entries of `git ls-files -v -z` whose tag marks them assume-unchanged, a tag
@@ -254,7 +267,7 @@ pub(crate) fn parse_version(line: &str) -> Option<GitVersion> {
 ///
 /// git cannot start or fails, as [`Invocation::output`] says, or it prints a line
 /// [`GitVersion`] cannot be read from: an `Err` naming the line.
-pub fn version(root: &Path) -> io::Result<GitVersion> {
+pub(crate) fn version(root: &Path) -> io::Result<GitVersion> {
     let out = git(root).args(["--version"]).output()?;
     let line = String::from_utf8_lossy(&out);
     parse_version(&line).ok_or_else(|| {
@@ -280,7 +293,7 @@ pub fn init_repository(dir: &Path) -> io::Result<()> {
 
 /// The full object name of the one commit `revision` names, any revision git reads as one object,
 /// `:/<text>` and a tag included. A revision that starts with `-` is read as a revision, never as
-/// an option. Needs `git` 2.30 or newer, which reads `--end-of-options` in `rev-parse`.
+/// an option.
 ///
 /// # Errors
 ///
@@ -404,32 +417,6 @@ pub fn worktree_prefix(dir: &Path) -> io::Result<String> {
     let out = git(dir).args(["rev-parse", "--show-prefix"]).output()?;
     let bytes = out.strip_suffix(b"\n").unwrap_or(&out);
     String::from_utf8(bytes.to_vec()).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
-}
-
-/// Where `root` sits in the repository's main working tree, when `root` lies in a linked worktree:
-/// the same path relative to the main working tree's top, or `None` in the main working tree, in a
-/// repository whose common directory is not a `.git` directory, or where git cannot say.
-pub fn main_worktree_path(root: &Path) -> Option<PathBuf> {
-    let ask = |what: &str| {
-        let out = git(root)
-            .args(["rev-parse", "--path-format=absolute", what])
-            .output()
-            .ok()?;
-        let text = String::from_utf8_lossy(&out).trim().to_string();
-        (!text.is_empty()).then(|| PathBuf::from(text))
-    };
-    let top = ask("--show-toplevel")?;
-    let common = ask("--git-common-dir")?;
-    if common.file_name()? != ".git" {
-        return None;
-    }
-    let main = common.parent()?;
-    if main == top {
-        return None;
-    }
-    let root = root.canonicalize().ok()?;
-    let top = top.canonicalize().ok()?;
-    Some(main.join(root.strip_prefix(&top).ok()?))
 }
 
 /// What one revision expression resolves to, or `None` when it names nothing.
@@ -659,19 +646,6 @@ mod tests {
             std::fs::create_dir(repo.join(name)).unwrap();
             assert!(worktree_prefix(&repo.join(name)).is_err());
         }
-    }
-
-    /// The claim: in the main working tree there is no other checkout to point at, so the answer
-    /// is `None`, in its top and in a directory below it, and never the directory itself.
-    #[test]
-    fn the_main_working_tree_has_no_main_worktree_path() {
-        let scratch = tempfile::TempDir::with_prefix("klarch-git-main-worktree-")
-            .expect("a scratch directory");
-        let dir = scratch.path();
-        std::fs::create_dir_all(dir.join("sub")).expect("a temporary directory");
-        init_repository(dir).expect("git init");
-        assert_eq!(main_worktree_path(dir), None);
-        assert_eq!(main_worktree_path(&dir.join("sub")), None);
     }
 
     /// The claim: `commit_of` gives the commit a revision names, `:/<text>` included, and refuses

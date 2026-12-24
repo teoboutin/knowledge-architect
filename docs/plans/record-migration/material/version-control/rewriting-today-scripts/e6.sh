@@ -1,0 +1,11 @@
+. "$(dirname "$0")/lib.sh"
+q() { h "$@" | grep -vE '^(undo|clean up|backup|base:|range:)'; }
+echo m>$S/exp/m
+new merge-below; echo a>a; ci -m a; git switch -qc t; echo b>b; ci -m b; git switch -q main; echo u>u; ci -m u; git switch -q t; git merge -q -m merge main; echo c>c; ci -m c; echo d>d; ci -m d; q reword HEAD~1 --message-file $S/exp/m --base main~1; q reword HEAD~1 --message-file $S/exp/m --base HEAD~2 --apply
+new authors; echo a>a; ci -m a; git switch -qc t; echo b>b; ci -m b; echo b2>b; GIT_AUTHOR_NAME=bob ci -m b2 -m "Co-authored-by: X <x@e>"; q squash-scattered HEAD HEAD~1 --base main --apply; git log -1 --format='%an%n%B'
+new fixup-out; echo a>a; ci -m "Add a"; git switch -qc t; echo b>b; ci -m b; echo a2>a; ci -m "fixup! Add a"; q squash-scattered --fixups --base main
+new two-problems; echo 1 >f; ci -m base; git switch -qc t; for i in 2 3 4 5; do echo $i >f; ci -m $i; done; q move-commits HEAD --after main --base main
+new other-branch; echo a>a; ci -m a; git switch -qc t; echo b>b; ci -m b; echo c>c; ci -m c; git branch stacked; git tag v1 HEAD~1; q reword HEAD~1 --message-file $S/exp/m --base main --apply; git log --oneline --all --graph | cat
+new crlf; printf 'a\r\n' >f; echo '* text=auto' >.gitattributes; ci -m base; git switch -qc t; echo b>b; ci -m b; echo c>c; ci -m c; git switch -q main; printf 'z\r\n' >>f; ci -m up; git switch -q t; git config core.autocrlf true; rm f; git checkout f; q move-commits --onto main --base main --apply; git status --short
+new submodule; echo a>a; ci -m a; git init -q sub; (cd sub; echo x>x; git add x; git commit -qm x); git add sub 2>/dev/null; git commit -qm sub; git switch -qc t; echo b>b; ci -m b; echo c>c; ci -m c; echo dirt>sub/un; q move-commits HEAD --after HEAD~2 --base main; echo y>sub/x;  q move-commits HEAD --after HEAD~2 --base main
+new perf; echo a>a; ci -m a; for i in $(seq 200); do echo $i>f$i; git add f$i; git commit -qm "c$i"; done; time q reword HEAD~199 --message-file $S/exp/m --base HEAD~200 >/dev/null; time q move-commits HEAD --after HEAD~200 --base HEAD~200 >/dev/null;  git branch up HEAD~200; git switch -q up; echo z>z; ci -m z; git switch -q main; cp -r . ../perf2; time q move-commits --onto up --base up~1 >/dev/null; cd ../perf2; time git rebase -q up

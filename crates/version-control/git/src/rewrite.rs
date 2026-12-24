@@ -1,18 +1,14 @@
 //! The rewrites of a range of commits, composed of the objects and refs of the library: the reword,
 //! which replaces the messages of commits and keeps every tree, and the merge replay, which writes
 //! each commit again onto a new parent, by [`replay`], or folds commits into others, by [`fold`],
-//! each step merged by [`merge_tree`].
+//! each step merged by `git merge-tree`.
 //!
-//! Why the operations sit in modules by domain, each asking git through `Invocation`:
-//! `design@git@operations-in-modules-by-domain`. A rewrite writes objects through
-//! `path@git@src/objects.rs`, whose writing invocations carry `-c gc.auto=0`, and moves no ref:
+//! A rewrite writes objects through
+//! `path@git@src/objects.rs` and moves no ref:
 //! which ref moves, and when, is its caller's.
 
-use crate::invocation::{git, Invocation};
-use crate::objects::{
-    check_commit_object, read_commit_object, write_commit_object, CommitCheck, CommitObject,
-    ObjectId,
-};
+use crate::invocation::git;
+use crate::objects::{read_commit_object, write_commit_object, CommitObject, ObjectId};
 use crate::repository::{version, GitVersion};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt;
@@ -47,10 +43,8 @@ impl std::error::Error for MessageError {}
 
 /// Whether `message` can be a commit's message: an `Err` where it holds a NUL byte.
 ///
-/// Pure: it runs no git and writes nothing, so a plan that writes nothing refuses the message too.
-/// It holds on every git version, where git's own check of a commit, from git 2.40, refuses such a
-/// message only as it writes it, and an older git writes it. [`reword`] runs it on every message
-/// before any write.
+/// Pure, so a plan that writes nothing refuses the message too, where git refuses it only as it
+/// writes the commit. [`reword`] runs it on every message before any write.
 ///
 /// # Errors
 ///
@@ -205,73 +199,9 @@ pub fn reword(
     if let Some(refused) = reword_refusals(base, &objects, messages).into_iter().next() {
         return Err(refused);
     }
-    rewrite_each(base, &objects, messages, |_, new| {
-        write_commit_object(root, new).map_err(RewordError::Git)
-    })
-}
-
-/// The first commit of `commits`, oldest first, each with its raw object, whose new object, as
-/// [`reword`] would write it over `base` with `messages`, git's own object check refuses, with
-/// git's reason; `None` where git accepts every one. Nothing is written: each new object is hashed
-/// without `-w`, which makes the check [`write_commit_object`] makes, and its id is the next
-/// commit's parent, as in the replay, so the check runs over the objects [`reword`] would write.
-/// The commits after a refused one are not checked, since their parent has no id; [`reword`]
-/// stops at the same commit.
-///
-/// The caller has found no refusal of [`reword_refusals`] over the same arguments, which
-/// [`reword`] makes before it writes; over a range those refuse, the answer is that of a replay
-/// [`reword`] never runs. The check is git's: from git 2.40 it refuses, among others, an author or
-/// committer line with no email and a message holding a NUL byte.
-///
-/// # Errors
-///
-/// An `Err` carrying git's reason where git fails, as distinct from refusing an object.
-///
-/// # Panics
-///
-/// When the operating system cannot create the thread that writes git's input, as
-/// [`crate::Invocation::output`] says.
-pub fn reword_object_refusal(
-    root: &Path,
-    base: &ObjectId,
-    commits: &[(ObjectId, CommitObject)],
-    messages: &BTreeMap<ObjectId, Vec<u8>>,
-) -> io::Result<Option<(ObjectId, String)>> {
-    let stopped = rewrite_each(
-        base,
-        commits,
-        messages,
-        |commit, new| match check_commit_object(root, new).map_err(Stop::Git)? {
-            CommitCheck::Accepted(id) => Ok(id),
-            CommitCheck::Refused(reason) => Err(Stop::Refused(commit.clone(), reason)),
-        },
-    );
-    match stopped {
-        Ok(_) => Ok(None),
-        Err(Stop::Refused(commit, reason)) => Ok(Some((commit, reason))),
-        Err(Stop::Git(e)) => Err(e),
-    }
-}
-
-/// Why [`reword_object_refusal`] stopped its replay.
-enum Stop {
-    Refused(ObjectId, String),
-    Git(io::Error),
-}
-
-/// Each of `commits`, oldest first, written again over `base` by [`CommitObject::rewritten`] with
-/// its tree, its new parent and the message `messages` gives it or its own, `hash` giving the id
-/// of each object that differs from the old, its old commit beside it; a commit that does not
-/// differ keeps its id. The one replay [`reword`] writes and [`reword_object_refusal`] checks.
-fn rewrite_each<E>(
-    base: &ObjectId,
-    commits: &[(ObjectId, CommitObject)],
-    messages: &BTreeMap<ObjectId, Vec<u8>>,
-    mut hash: impl FnMut(&ObjectId, &CommitObject) -> Result<ObjectId, E>,
-) -> Result<Rewritten, E> {
     let mut parent = base.clone();
     let mut signatures_dropped = Vec::new();
-    for (commit, object) in commits {
+    for (commit, object) in &objects {
         let message = messages.get(commit).map_or(object.message(), Vec::as_slice);
         let new = object.rewritten(&object.tree(), std::slice::from_ref(&parent), message);
         parent = if new == *object {
@@ -280,7 +210,7 @@ fn rewrite_each<E>(
             if object.is_signed() {
                 signatures_dropped.push(commit.clone());
             }
-            hash(commit, &new)?
+            write_commit_object(root, &new).map_err(RewordError::Git)?
         };
     }
     Ok(Rewritten {
@@ -289,15 +219,15 @@ fn rewrite_each<E>(
     })
 }
 
-/// The first version of git whose `merge-tree` takes `--merge-base`, which every step of the merge
-/// replay passes, per the release notes of git 2.40.0.
-pub const MERGE_TREE_FLOOR: GitVersion = GitVersion {
+/// The oldest git these tools support, per `design@version-control@git-floor`. The merge replay
+/// checks it, since an older one can lack `merge-tree --merge-base` and answer with its usage.
+const GIT_FLOOR: GitVersion = GitVersion {
     major: 2,
-    minor: 40,
+    minor: 43,
     patch: 0,
 };
 
-/// What [`merge_tree`] wrote: the merged tree, or a tree holding git's conflict markers with the
+/// What the merge of one step wrote: the merged tree, or a tree holding git's conflict markers with the
 /// paths in conflict.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Merged {
@@ -310,6 +240,10 @@ pub enum Merged {
         tree: ObjectId,
         /// The paths in conflict.
         paths: Vec<Vec<u8>>,
+        /// What git says of each conflict that concerns none of `paths`, such as a file added to a
+        /// directory whose files the other side moved to several places. Settling every path
+        /// leaves these open.
+        elsewhere: Vec<String>,
     },
 }
 
@@ -322,115 +256,77 @@ impl Merged {
     }
 }
 
-/// Why [`merge_tree`] merged nothing.
-#[derive(Debug)]
-pub enum MergeTreeError {
-    /// The git that serves the repository is older than [`MERGE_TREE_FLOOR`]; the version found.
-    GitTooOld(GitVersion),
-    /// git failed, with its reason.
-    Git(io::Error),
-}
-
-impl fmt::Display for MergeTreeError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            MergeTreeError::GitTooOld(found) => write!(
-                f,
-                "git {found} serves the repository, and the merge replay needs git \
-                 {MERGE_TREE_FLOOR} or newer, whose `merge-tree` takes `--merge-base`"
-            ),
-            MergeTreeError::Git(e) => e.fmt(f),
-        }
-    }
-}
-
-impl std::error::Error for MergeTreeError {}
-
-/// `Ok` where `found` is [`MERGE_TREE_FLOOR`] or newer, [`MergeTreeError::GitTooOld`] otherwise.
-/// Pure, so the floor is tested over any version.
-fn check_floor(found: GitVersion) -> Result<(), MergeTreeError> {
-    if found < MERGE_TREE_FLOOR {
-        return Err(MergeTreeError::GitTooOld(found));
-    }
-    Ok(())
-}
-
 /// Merge the commits `ours` and `theirs` over the commit `base`, as
-/// `git merge-tree --write-tree --merge-base=<base> <ours> <theirs>` does, and give the tree it
-/// writes: [`Merged::Clean`], or [`Merged::Conflicted`] with the paths in conflict. Applying the
-/// change of a commit `C` onto `N` is the merge of `N` and `C` over `C`'s parent. Nothing is
-/// written but objects, which no ref reaches; the index and the working tree are not read.
-///
-/// The version of git is asked first, by [`version`]: `--merge-base` needs [`MERGE_TREE_FLOOR`].
+/// `git merge-tree --write-tree --merge-base=<base> <ours> <theirs>` does. Applying the change of a
+/// commit `C` onto `N` is the merge of `N` and `C` over `C`'s parent. Nothing is written but
+/// objects, which no ref reaches; the index and the working tree are not read.
 ///
 /// # Errors
 ///
-/// - [`MergeTreeError::GitTooOld`] below [`MERGE_TREE_FLOOR`], before any merge runs;
-/// - [`MergeTreeError::Git`] where git fails, as distinct from meeting a conflict, with git's
-///   reason, as [`crate::Invocation::output`] says.
-pub fn merge_tree(
-    root: &Path,
-    base: &ObjectId,
-    ours: &ObjectId,
-    theirs: &ObjectId,
-) -> Result<Merged, MergeTreeError> {
-    check_floor(version(root).map_err(MergeTreeError::Git)?)?;
-    merge_tree_unchecked(root, base, ours, theirs).map_err(MergeTreeError::Git)
-}
-
-/// [`merge_tree`] without its version check, for a caller that made it once.
-fn merge_tree_unchecked(
+/// git fails, as distinct from meeting a conflict, with its reason.
+fn merge_tree(
     root: &Path,
     base: &ObjectId,
     ours: &ObjectId,
     theirs: &ObjectId,
 ) -> io::Result<Merged> {
-    let (code, out) = merge_tree_invocation(root, base, ours, theirs).code_and_output()?;
-    parse_merge_tree(code, &out)
-}
-
-/// The invocation [`merge_tree_unchecked`] runs, built unrun so a test reads its arguments, per
-/// `design@git@writes-turn-automatic-gc-off`.
-fn merge_tree_invocation(
-    root: &Path,
-    base: &ObjectId,
-    ours: &ObjectId,
-    theirs: &ObjectId,
-) -> Invocation {
-    git(root)
-        .args(["-c", "gc.auto=0", "merge-tree", "--write-tree", "-z"])
-        .args(["--name-only", "--no-messages"])
+    let (code, out) = git(root)
+        .args(["merge-tree", "--write-tree", "-z"])
+        .args(["--name-only", "--messages"])
         .args([format!("--merge-base={base}")])
         .args([ours.as_str(), theirs.as_str()])
         // git exits 1 where the merge met a conflict, having written its tree.
         .accept(1)
+        .code_and_output()?;
+    parse_merge_tree(code, &out)
 }
 
-/// The output of `git merge-tree --write-tree -z --name-only --no-messages`, which exited `code`:
-/// the tree's id ending in a NUL byte, then, after a conflict, each conflicted path ending in one,
-/// a path named once per stage it holds.
+/// The output of `git merge-tree --write-tree -z --name-only --messages`, which exited `code`: the
+/// tree's id, then, after a conflict, each conflicted path, an empty field, and the messages. A
+/// message is the number of its paths, the paths, its type and its text. Every field ends in a NUL
+/// byte. The types are the same in every language, and that of a conflict starts with `CONFLICT`.
 fn parse_merge_tree(code: i32, out: &[u8]) -> io::Result<Merged> {
-    let mut fields = out.split(|b| *b == 0).filter(|f| !f.is_empty());
+    let unread = || {
+        io::Error::other(format!(
+            "`git merge-tree` printed `{}`, which cannot be read",
+            String::from_utf8_lossy(out)
+        ))
+    };
+    let mut fields = out.split(|b| *b == 0);
     let tree = fields
         .next()
         .and_then(|f| std::str::from_utf8(f).ok())
         .and_then(ObjectId::from_hex)
-        .ok_or_else(|| {
-            io::Error::other(format!(
-                "`git merge-tree` printed `{}`, which names no tree",
-                String::from_utf8_lossy(out)
-            ))
-        })?;
+        .ok_or_else(unread)?;
     if code == 0 {
         return Ok(Merged::Clean(tree));
     }
-    let mut paths: Vec<Vec<u8>> = Vec::new();
-    for path in fields {
-        if paths.last().map(Vec::as_slice) != Some(path) {
-            paths.push(path.to_vec());
+    let paths: Vec<Vec<u8>> = fields
+        .by_ref()
+        .take_while(|f| !f.is_empty())
+        .map(<[u8]>::to_vec)
+        .collect();
+    let mut elsewhere = Vec::new();
+    while let Some(count) = fields.next().filter(|f| !f.is_empty()) {
+        let count: usize = std::str::from_utf8(count)
+            .ok()
+            .and_then(|n| n.trim().parse().ok())
+            .ok_or_else(unread)?;
+        let about: Vec<&[u8]> = fields.by_ref().take(count).collect();
+        let kind = fields.next().ok_or_else(unread)?;
+        let text = fields.next().ok_or_else(unread)?;
+        if kind.starts_with(b"CONFLICT") && !paths.iter().any(|p| about.contains(&p.as_slice())) {
+            elsewhere.push(String::from_utf8_lossy(text).trim().to_string());
         }
     }
-    Ok(Merged::Conflicted { tree, paths })
+    if paths.is_empty() && elsewhere.is_empty() {
+        elsewhere.push("git reports a conflict and does not say where".to_string());
+    }
+    Ok(Merged::Conflicted {
+        tree,
+        paths,
+        elsewhere,
+    })
 }
 
 /// One fold of [`fold`]: the commits `fixups` folded into the commit `target`, which takes the
@@ -449,7 +345,7 @@ pub struct Fold {
 /// Why [`replay`] or [`fold`] wrote nothing.
 #[derive(Debug)]
 pub enum ReplayError {
-    /// The git that serves the repository is older than [`MERGE_TREE_FLOOR`]; the version found.
+    /// The git that serves the repository is older than 2.43.0; the version found.
     GitTooOld(GitVersion),
     /// `commit` does not have exactly one parent: a merge, or a root commit. `parents` is what its
     /// own object names, whatever a replace ref or a grafts file says.
@@ -477,7 +373,10 @@ pub enum ReplayError {
 impl fmt::Display for ReplayError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ReplayError::GitTooOld(found) => MergeTreeError::GitTooOld(*found).fmt(f),
+            ReplayError::GitTooOld(found) => write!(
+                f,
+                "git {found} serves the repository, and these tools need git {GIT_FLOOR} or newer"
+            ),
             ReplayError::NotOneParent { commit, parents } => write!(
                 f,
                 "commit {commit} names {} parent(s), and the merge replay replays only commits \
@@ -568,7 +467,7 @@ pub struct Replay {
 ///
 /// # Errors
 ///
-/// Before any write: [`ReplayError::GitTooOld`], as [`merge_tree`] refuses;
+/// Before any write: [`ReplayError::GitTooOld`];
 /// [`ReplayError::NotOneParent`] for a merge or a root commit; [`ReplayError::Git`] where git fails
 /// to read a commit or its version.
 pub fn replay(root: &Path, onto: &ObjectId, commits: &[ObjectId]) -> Result<Replay, ReplayError> {
@@ -609,7 +508,9 @@ pub fn fold(
         })?;
     }
     let found = version(root).map_err(ReplayError::Git)?;
-    check_floor(found).map_err(|_| ReplayError::GitTooOld(found))?;
+    if found < GIT_FLOOR {
+        return Err(ReplayError::GitTooOld(found));
+    }
     let read = |commit: &ObjectId| -> Result<(CommitObject, ObjectId), ReplayError> {
         let object = read_commit_object(root, commit).map_err(ReplayError::Git)?;
         match &object.parents()[..] {
@@ -709,7 +610,7 @@ impl Replay {
             let merged = if onto_tip {
                 Merged::Clean(change.object.tree())
             } else {
-                match merge_tree_unchecked(&self.root, &change.parent, &self.tip, &change.commit) {
+                match merge_tree(&self.root, &change.parent, &self.tip, &change.commit) {
                     Ok(merged) => merged,
                     Err(e) => return Some(Err(e)),
                 }
@@ -815,39 +716,6 @@ impl Replay {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// The claim (`design@git@writes-turn-automatic-gc-off`): the invocation `merge_tree` runs turns
-    /// automatic gc off. Mutation checked, in `merge_tree_invocation`: `"gc.auto=0"` made `"gc.auto=1"`; caught.
-    #[test]
-    fn the_merge_runs_with_automatic_gc_off() {
-        let a = ObjectId::from_hex("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa").expect("an id");
-        let b = ObjectId::from_hex("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb").expect("an id");
-        let args: Vec<String> = merge_tree_invocation(
-            Path::new("."),
-            &a,
-            &b,
-            &ObjectId::from_hex("cccccccccccccccccccccccccccccccccccccccc").expect("an id"),
-        )
-        .arguments()
-        .iter()
-        .map(|a| a.to_string_lossy().into_owned())
-        .collect();
-        assert_eq!(
-            args,
-            [
-                "-c",
-                "gc.auto=0",
-                "merge-tree",
-                "--write-tree",
-                "-z",
-                "--name-only",
-                "--no-messages",
-                "--merge-base=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-                "cccccccccccccccccccccccccccccccccccccccc"
-            ]
-        );
-    }
     use crate::invocation::tests::{
         commit_all, hash_raw, isolated_repository, object_counts, write,
     };
@@ -855,7 +723,7 @@ mod tests {
     /// A tree holding one file `a.md` with `text`.
     fn tree_of(repo: &Path, text: &str) -> ObjectId {
         let blob = hash_raw(repo, "blob", text.as_bytes());
-        crate::make_tree(
+        crate::objects::make_tree(
             repo,
             &[crate::TreeEntry {
                 mode: "100644".to_string(),
@@ -1138,79 +1006,6 @@ mod tests {
         );
     }
 
-    /// The claim (finding F5 of the decision-record re-review of the repairs after the harvest of
-    /// slice 1): `reword_object_refusal` names the first commit whose new object git's own object
-    /// check refuses, with git's reason, here a commit after the one reworded whose author line
-    /// names no email, written with `--literally`; it answers `None` where git accepts every new
-    /// object, a commit before the one reworded not hashed since it does not change; it writes no
-    /// object either way; and a failed git, a root that is no directory, is an `Err`, never a
-    /// refusal. Mutations checked: in `check_commit_object` of `path@git@src/objects.rs`,
-    /// `hashed(true)?;` removed, which reads every failure as a refusal; in
-    /// `reword_object_refusal`, `CommitCheck::Refused(reason) => Err(Stop::Refused(commit.clone(),
-    /// reason)),` made `CommitCheck::Refused(_) => Ok(commit.clone()),`; each caught.
-    #[test]
-    fn git_s_object_check_is_made_over_the_new_objects_with_nothing_written() {
-        let scratch = isolated_repository("object-check");
-        let repo = scratch.path();
-        write(repo, "a.md", "base\n");
-        let base = commit_all(repo, "base");
-        write(repo, "a.md", "one\n");
-        let one = commit_all(repo, "one");
-        let tree = crate::read_commit_object(repo, &one).expect("one").tree();
-        let raw = format!(
-            "tree {tree}\nparent {one}\nauthor no-email 1000000000 +0000\n\
-             committer C <c@x> 1000000000 +0000\n\nbad\n"
-        );
-        let out = git(repo)
-            .args([
-                "hash-object",
-                "-t",
-                "commit",
-                "-w",
-                "--literally",
-                "--stdin",
-            ])
-            .stdin(raw.into_bytes())
-            .output()
-            .expect("a malformed commit written");
-        let bad = ObjectId::from_hex(String::from_utf8_lossy(&out).trim()).expect("an id");
-        let objects = |ids: &[&ObjectId]| -> Vec<(ObjectId, CommitObject)> {
-            ids.iter()
-                .map(|id| {
-                    let object = crate::read_commit_object(repo, id).expect("a commit");
-                    ((*id).clone(), object)
-                })
-                .collect()
-        };
-        let chain = objects(&[&one, &bad]);
-        let counts = object_counts(repo);
-
-        let reworded = BTreeMap::from([(one.clone(), b"one, reworded\n".to_vec())]);
-        let (refused, reason) = reword_object_refusal(repo, &base, &chain, &reworded)
-            .expect("checked")
-            .expect("a refusal");
-        assert_eq!(refused, bad);
-        assert!(reason.contains("missingEmail"), "{reason}");
-
-        let good = objects(&[&one]);
-        assert_eq!(
-            reword_object_refusal(repo, &base, &good, &reworded).expect("checked"),
-            None
-        );
-        let unchanged = BTreeMap::from([(bad.clone(), b"bad\n".to_vec())]);
-        assert_eq!(
-            reword_object_refusal(repo, &base, &chain, &unchanged).expect("checked"),
-            None,
-            "a commit that does not change is not hashed"
-        );
-        assert_eq!(object_counts(repo), counts, "an object was written");
-
-        assert!(
-            reword_object_refusal(&repo.join("no-such-directory"), &base, &chain, &reworded)
-                .is_err()
-        );
-    }
-
     /// Write `text` into `file` of `repo` and commit every change with `message`.
     fn change(repo: &Path, file: &str, text: &str, message: &str) -> ObjectId {
         write(repo, file, text);
@@ -1232,28 +1027,8 @@ mod tests {
         read_commit_object(repo, id).expect("a commit")
     }
 
-    /// The claim (C2, the floor): every version below 2.40.0 is refused, naming the version found,
-    /// and 2.40.0 and every later one pass. Mutation checked: `found < MERGE_TREE_FLOOR` made
-    /// `found <= MERGE_TREE_FLOOR`; caught.
-    #[test]
-    fn the_merge_replay_needs_git_2_40() {
-        let v = |major, minor, patch| GitVersion {
-            major,
-            minor,
-            patch,
-        };
-        assert!(matches!(
-            check_floor(v(2, 39, 9)),
-            Err(MergeTreeError::GitTooOld(found)) if found == v(2, 39, 9)
-        ));
-        assert!(check_floor(v(1, 99, 0)).is_err());
-        assert!(check_floor(v(2, 40, 0)).is_ok());
-        assert!(check_floor(v(3, 0, 0)).is_ok());
-    }
-
     /// The claim (C2, the answer): a clean merge is its tree, and a conflict is its tree with each
-    /// conflicted path once, whatever number of stages git names it with. Mutation checked: the
-    /// check against the last path pushed removed, which keeps each stage's line; caught.
+    /// conflicted path.
     #[test]
     fn the_output_of_merge_tree_is_a_tree_or_the_conflicted_paths() {
         let tree = "1234567890123456789012345678901234567890";
@@ -1263,11 +1038,21 @@ mod tests {
             Merged::Clean(id.clone())
         );
         assert_eq!(
-            parse_merge_tree(1, format!("{tree}\0a.md\0a.md\0a.md\0b.md\0").as_bytes())
-                .expect("conflicted"),
+            parse_merge_tree(
+                1,
+                format!(
+                    "{tree}\0a.md\0b.md\0\0\
+                     1\0d\0CONFLICT(directory rename unclear split)\0Unclear where to rename d to\n\0\
+                     1\0a.md\0Auto-merging\0Auto-merging a.md\n\0\
+                     1\0a.md\0CONFLICT (contents)\0Merge conflict in a.md\n\0"
+                )
+                .as_bytes()
+            )
+            .expect("conflicted"),
             Merged::Conflicted {
                 tree: id,
                 paths: vec![b"a.md".to_vec(), b"b.md".to_vec()],
+                elsewhere: vec!["Unclear where to rename d to".to_string()],
             }
         );
         assert!(parse_merge_tree(0, b"no tree\0").is_err());

@@ -119,12 +119,12 @@ solution from separate uses of the same evidence. If cleanup also
 promises to honour a recovery policy, that promise supplies a real
 dependency even if the two explanations use entirely different words.
 
-Our own case illustrates that second arrangement.
-`design@history@no-reflog-entry-holds-a-backup-ref-s-commits`
-explicitly relies on `design@history@old-head-kept`. Recovery solely
-through a reflog counts as loss under the project's policy. The owner
-also reported difficulty recovering commits that way. Expiry alone
-would give an incomplete account of our reasons.
+Our own record had such a case until December 2026. The rule for cleaning up
+backups of a rewrite did not count a reflog entry as keeping a commit. It relied on
+the subject that explains why a rewrite makes a backup at all, now
+`design@history@old-head-kept`. The project's policy counted recovery from
+a reflog as a loss, and the owner had reported how difficult it was. Expiry alone
+would have given an incomplete account of our reasons.
 
 Preserve a shared investigation when its evidence, scope or cost of
 rediscovery warrants it. Give readers a route to those grounds from

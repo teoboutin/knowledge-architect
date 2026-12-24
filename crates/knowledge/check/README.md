@@ -15,18 +15,17 @@ We focus on substantial Rust and Cargo projects, including mixed-language
 projects. See `design@knowledge-architect@development-scope` for the
 conditions of the development workflow.
 
-**It needs `git` 2.38 or newer on the path, and a project inside a git worktree.** What the tool reads is what
+**It needs `git` 2.43 or newer on the path, and a project inside a git worktree.** What the tool reads is what
 `git ls-files` reports from the project root, so every pattern git honours decides the walk,
 nested `.gitignore` files included, and a file git tracks is read whatever the ignore rules say.
 A file whose name holds a line break, or a name Windows cannot create, is read by nothing and
 reported once with the reason, any line break escaped: name it in `[walk] skip-files` or in an
 ignore rule to keep it.
 Neither failure is silent: no binary and no worktree are both exit 2 naming the reason, never an
-empty walk. `commits` reads a commit's tree through `cat-file --batch -z`, which is where the
-version floor comes from. `check --staged` reads the tree git's index would commit the same way:
+empty walk. `check --staged` reads the tree git's index would commit the same way:
 HEAD's tree with the staged changes, a file added with `git add -N` left out, as `git commit`
 leaves it out. The decisions are `design@model@git-supplies-the-walk`,
-`design@git@failed-git-is-an-error`, `design@git@git-floor-for-commit-trees` and
+`design@git@failed-git-is-an-error`, `design@version-control@git-floor` and
 `design@check@staged-tree-source`.
 Git is asked about the repository the project's directory lies in, whatever `GIT_DIR`,
 `GIT_WORK_TREE` or a variable like them names in the environment, and through the index

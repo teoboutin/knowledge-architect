@@ -350,7 +350,7 @@ fn listing_project(tag: &str) -> (tempfile::TempDir, Manifest, Vec<Box<dyn Exten
     (scratch, manifest, extensions)
 }
 
-/// The claim: `index --staged` says in its outcome what it did with an extension's generated
+/// The claim: `generate --staged` says in its outcome what it did with an extension's generated
 /// file, staged and its working copy out of date on a first run, then already current. Mutation
 /// checked: `(rel, IndexState::Staged)` made `(rel, IndexState::Rewritten)` where `index_staged`
 /// extends its files; caught.
@@ -862,7 +862,7 @@ fn check_fix_refuses_when_the_staged_side_cannot_be_computed() {
     );
 }
 
-/// The claim: `index --staged` refuses, staging nothing, a generated file whose directory the
+/// The claim: `generate --staged` refuses, staging nothing, a generated file whose directory the
 /// staged tree does not hold, as `index` refuses one the working tree does not hold.
 #[test]
 fn index_staged_refuses_a_destination_whose_directory_is_not_staged() {

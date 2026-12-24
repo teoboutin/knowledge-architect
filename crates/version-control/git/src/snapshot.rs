@@ -1,8 +1,5 @@
 //! The tree a commit records or git's index would commit: its entries, its blobs, whether the
 //! index differs from HEAD, its unmerged paths, and the staging of generated files into it.
-//!
-//! Why the operations sit in modules by domain, each asking git through `Invocation`:
-//! `design@git@operations-in-modules-by-domain`.
 
 #[cfg(doc)]
 use crate::invocation::Invocation;
@@ -239,54 +236,18 @@ pub fn unmerged(root: &Path) -> io::Result<Vec<PathBuf>> {
     Ok(out)
 }
 
-/// Stage each generated file's bytes as the index's entry at its path, the entries in one locked
-/// write, and touch no working-tree file.
+/// Stage writes and retirements together. Only named regular files can be retired. Disk contents
+/// remain untouched, including unstaged edits.
 ///
-/// Each file's bytes become a blob first, with `hash-object -w`; then ONE `update-index -z
-/// --index-info` call sets every entry, so the entries change for all of them or for none: git
-/// takes its lock once, and a held lock fails the call with the index as it was. A refused run can
-/// leave the blobs it wrote in the object store, unreachable, which `git gc` removes.
-///
-/// An entry the index holds keeps its mode and its skip-worktree bit; a new one is a regular file.
-/// The bit is set again by a second write, so a failure between the two leaves it cleared.
-/// `--index-info` reads a
-/// path from the repository's root, not from the working directory, so each project-relative
-/// path is prefixed with the project's place in the repository.
-///
-/// **It refuses, staging nothing, a path the index holds as anything but a regular file**: a
-/// symlink or a gitlink, whose mode the text would be put under, and a directory, whose entries
-/// `--index-info` would replace. It asks the index itself rather than a listing a walk row can
-/// filter. Each refusal's message ends with the change to the index that lifts it; a failure of
-/// git carries git's own reason, which names its repair, as for a held index lock.
-///
-/// It is [`stage_edition`] with nothing retired, which also refuses a path named twice and a path
-/// under another the edition writes or the index holds.
+/// An entry the index holds keeps its mode and its skip-worktree bit, and a new one is a regular
+/// file. The bit is set again by a second write, so a failure between the two leaves it cleared.
 ///
 /// # Errors
 ///
-/// - a path the index holds as a directory, a symlink or a gitlink, with nothing staged;
-/// - a path named twice, a path under another of `files`, or a path under an entry the index
-///   holds, with nothing staged, as [`stage_edition`] says;
-/// - a failure of any git invocation, carrying git's reason, as [`Invocation::output`] says.
-///   Before the `--index-info` write, nothing is staged; a failure of the second write, which
-///   sets the skip-worktree bit again, leaves the entries staged and the bit cleared.
-///
-/// An empty `files` spawns nothing and never fails.
-///
-/// # Panics
-///
-/// When the operating system cannot create the thread that writes git's input, as
-/// [`Invocation::output`] says.
-pub fn stage_generated(root: &Path, files: &[(PathBuf, String)]) -> io::Result<()> {
-    stage_edition(root, files, &[])
-}
-
-/// Stage writes and retirements together. Only named regular files can
-/// be retired. Disk contents remain untouched, including unstaged edits.
-///
-/// # Errors
-/// Conflicting paths, missing or nonregular retirements, or an error
-/// staging bytes as described in [`stage_generated`].
+/// - Conflicting paths, or a missing or nonregular retirement;
+/// - a written path the index holds as a directory, a symlink or a gitlink, which the write would
+///   replace. Nothing is staged, and the message ends with the change to the index that lifts it;
+/// - a failure of git, with its reason.
 ///
 /// # Panics
 /// When the OS cannot create the thread writing Git input.
@@ -501,7 +462,7 @@ pub fn stage_edition(
 /// from the repository root. The first is what a project-relative path needs. `:./<path>` names
 /// the index's stage-0 blob the same way.
 ///
-/// On Windows the path is named with `/`, per `design@git@paths-to-git-with-slashes`, so a name that holds
+/// On Windows the path is named with `/`, per `design@git@a-path-is-bytes`, so a name that holds
 /// `\` as a character is named as another. A name that is not UTF-8 is decoded with replacement
 /// characters.
 pub fn object_name(source: Source, rel: &Path) -> String {
@@ -579,13 +540,13 @@ pub fn blobs(
 /// The bytes of many blobs of one snapshot, in one process, as [`blobs`] reads them and
 /// with no decoding. A path the snapshot does not hold contributes no entry.
 ///
-/// On Windows a path is named to git with `/`, per `design@git@paths-to-git-with-slashes`, so one that
+/// On Windows a path is named to git with `/`, per `design@git@a-path-is-bytes`, so one that
 /// holds `\` as a character is given the bytes of the path that `/` spells, where the snapshot holds it.
 ///
 /// # Errors
 ///
-/// An `Err` carrying git's reason where `git cat-file` fails, as a git older than 2.38 refuses
-/// `-z`, as [`Invocation::output`] says. An empty `paths` spawns nothing and never fails.
+/// An `Err` carrying git's reason where `git cat-file` fails, as
+/// [`Invocation::output`] says. An empty `paths` spawns nothing and never fails.
 ///
 /// A [`Source::Commit`] that names no commit is no `Err`: git answers every path as missing, and
 /// the map comes back empty.
@@ -611,17 +572,14 @@ pub fn blob_bytes(
         stdin.extend_from_slice(&path_bytes(rel));
         stdin.push(0);
     }
-    // **`-z`, so a request is NUL-terminated.** A tracked filename may hold a newline; under
-    // the newline-terminated input that name becomes two requests, git answers both, and every
-    // later answer is paired with the wrong path — silently, because the map still comes back
-    // full. `-z` on `cat-file --batch` needs git 2.38 or newer, and an older git refuses the
-    // flag loudly, which this module already returns as an error carrying git's reason, per
-    // `design@git@git-floor-for-commit-trees`.
+    // `-Z` ends each request and each answer with a NUL. A tracked name may hold a newline: ended by
+    // one, that name is two requests, and a miss echoes it in two lines. Either pairs every later
+    // answer with the wrong path, silently, because the map still comes back full.
     let raw = git(root)
-        .args(["cat-file", "--batch", "-z"])
+        .args(["cat-file", "--batch", "-Z"])
         .stdin(stdin)
         .output()?;
-    Ok(read_batch(&raw, prefix.as_bytes(), paths))
+    Ok(read_batch(&raw, paths))
 }
 
 /// `cat-file --batch`'s answers, paired with the requests they answer in order.
@@ -631,29 +589,15 @@ pub fn blob_bytes(
 /// it wrong shifts every later answer onto the wrong path — which is a silent shape, since
 /// the map still comes back full.
 ///
-/// `--batch` answers each request as `<oid> <type> <size>` for a hit and `<request> missing`
-/// for a miss, and a hit's body is followed by one newline. The size is read rather than a
-/// separator scanned for, because a blob may hold any byte, newlines included. Each request is
-/// `prefix` and then a path's bytes, as [`blob_bytes`] writes it.
-fn read_batch(raw: &[u8], prefix: &[u8], paths: &[PathBuf]) -> BTreeMap<PathBuf, Vec<u8>> {
+/// `--batch -Z` answers each request as `<oid> <type> <size>` for a hit and `<request> missing` for
+/// a miss, each ended by a NUL, and a hit's body is followed by one more. The size is read rather
+/// than a separator scanned for, because a blob may hold any byte.
+fn read_batch(raw: &[u8], paths: &[PathBuf]) -> BTreeMap<PathBuf, Vec<u8>> {
     let mut out = BTreeMap::new();
     let mut at = 0usize;
-    let mut wanted = paths.iter().peekable();
+    let mut wanted = paths.iter();
     while at < raw.len() {
-        // A miss echoes the request, which may hold a newline, so it is matched whole against
-        // the request sent rather than cut at the first newline: cut there, the rest of the
-        // name would be read as the next answer's header, and every later answer shifted.
-        // `-Z`, which ends every answer with a NUL as well, would remove the hazard, but it
-        // needs git 2.42, above the floor `design@git@git-floor-for-commit-trees` sets.
-        if let Some(rel) = wanted.peek() {
-            let miss = [prefix, &path_bytes(rel)[..], b" missing\n"].concat();
-            if raw[at..].starts_with(&miss) {
-                at += miss.len();
-                wanted.next();
-                continue;
-            }
-        }
-        let end = match raw[at..].iter().position(|b| *b == b'\n') {
+        let end = match raw[at..].iter().position(|b| *b == 0) {
             Some(i) => at + i,
             None => break,
         };
@@ -666,14 +610,12 @@ fn read_batch(raw: &[u8], prefix: &[u8], paths: &[PathBuf]) -> BTreeMap<PathBuf,
             .and_then(|n| n.parse::<usize>().ok())
             .filter(|_| !header.ends_with(" missing"))
         else {
-            // A header that states no size carries no body, so nothing is consumed past it. Every
-            // miss git answers under `-z` is taken by the match above; this keeps a header of
-            // another shape from consuming the bytes of the next answer.
+            // A miss carries no body, so nothing is consumed past it.
             continue;
         };
         let body_end = (at + size).min(raw.len());
         out.insert(rel.clone(), raw[at..body_end].to_vec());
-        // The trailing newline `--batch` writes after every body.
+        // The NUL that ends the body.
         at = (body_end + 1).min(raw.len());
     }
     out
@@ -743,11 +685,11 @@ mod tests {
         let first = "# A\n\nTwo lines.\n";
         let third = "# C\n";
         let raw = format!(
-            "aaaa blob {}\n{first}\nb.md missing\ncccc blob {}\n{third}\n",
+            "aaaa blob {}\0{first}\0b.md missing\0cccc blob {}\0{third}\0",
             first.len(),
             third.len()
         );
-        let found = read_batch(raw.as_bytes(), b"", &paths);
+        let found = read_batch(raw.as_bytes(), &paths);
         assert_eq!(
             found.get(Path::new("a.md")).map(Vec::as_slice),
             Some(first.as_bytes())
@@ -759,40 +701,10 @@ mod tests {
         );
     }
 
-    /// The claim: a missing request whose name holds a newline shifts no answer after it.
-    ///
-    /// git echoes a missing request whole, its newline included, so a header cut at the first
-    /// newline reads the rest of the name as the next answer's header, and each held path after
-    /// it gets the bytes of the one before. Mutation checked: removing the match of a miss
-    /// against its request answers `y.md` with `x.md`'s bytes and loses `x.md`.
-    #[test]
-    fn a_missing_name_holding_a_newline_shifts_no_answer_after_it() {
-        let paths = vec![
-            PathBuf::from("a\nb.md"),
-            PathBuf::from("x.md"),
-            PathBuf::from("y.md"),
-        ];
-        let raw = "HEAD:./a\nb.md missing\nxxxx blob 2\nXX\nyyyy blob 2\nYY\n";
-        let found = read_batch(raw.as_bytes(), b"HEAD:./", &paths);
-        assert_eq!(
-            found.get(Path::new("a\nb.md")),
-            None,
-            "a miss carries no body"
-        );
-        assert_eq!(
-            found.get(Path::new("x.md")).map(Vec::as_slice),
-            Some(&b"XX"[..])
-        );
-        assert_eq!(
-            found.get(Path::new("y.md")).map(Vec::as_slice),
-            Some(&b"YY"[..])
-        );
-    }
-
     #[test]
     fn a_batch_with_nothing_in_it_answers_nothing() {
-        assert!(read_batch(b"", b"", &[PathBuf::from("a.md")]).is_empty());
-        assert!(read_batch(b"aaaa blob 2\nhi\n", b"", &[]).is_empty());
+        assert!(read_batch(b"", &[PathBuf::from("a.md")]).is_empty());
+        assert!(read_batch(b"aaaa blob 2\0hi\0", &[]).is_empty());
     }
 
     /// The claim: a tracked filename holding a newline does not shift every later answer.
@@ -834,9 +746,8 @@ mod tests {
             "the answer after the odd name is still its own"
         );
 
-        // A missing name holding a newline, asked before the two held ones, which git answers by
-        // echoing the request whole: each held name still gets its own bytes, read through the
-        // prefix `blob_bytes` sends.
+        // A miss echoes the request whole, its newline included, and the two held names asked after
+        // it still get their own bytes.
         let missing = PathBuf::from("mm\nnn.md");
         for source in [Source::Commit(&sha), Source::Index] {
             let read = blobs(repo, source, &[missing.clone(), odd.clone(), plain.clone()])
@@ -979,7 +890,7 @@ mod tests {
             .output()
             .expect("a listing");
         let refusal = |rel: &str| {
-            stage_generated(repo, &[(PathBuf::from(rel), "# New\n".to_string())])
+            stage_edition(repo, &[(PathBuf::from(rel), "# New\n".to_string())], &[])
                 .expect_err("refused")
                 .to_string()
         };
@@ -1030,13 +941,14 @@ mod tests {
         ] {
             git(repo).args(args).output().expect("a flagged entry");
         }
-        stage_generated(
+        stage_edition(
             &project,
             &[
                 (PathBuf::from("docs/g.md"), "# New\n".to_string()),
                 (PathBuf::from("docs/h.md"), "# New\n".to_string()),
                 (PathBuf::from("docs/both.md"), "# New\n".to_string()),
             ],
+            &[],
         )
         .expect("staged");
         let tagged = String::from_utf8(
@@ -1072,12 +984,13 @@ mod tests {
             .args(["update-index", "--chmod=+x", "proj/docs/g.md"])
             .output()
             .expect("an executable entry");
-        stage_generated(
+        stage_edition(
             &project,
             &[
                 (PathBuf::from("docs/g.md"), "# New\n".to_string()),
                 (PathBuf::from("docs/added.md"), "# Added\n".to_string()),
             ],
+            &[],
         )
         .expect("staged");
         let listed = String::from_utf8(

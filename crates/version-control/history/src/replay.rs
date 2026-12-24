@@ -2,10 +2,9 @@
 //! refusal of a dirty tree, the loop over `git`'s step API that decides which conflicts the hook
 //! resolves and runs the hook on each new commit's tree, the plan's refusals, the verification
 //! before the move, the backup ref, the move, and the working tree brought to the new tip, per
-//! `design@history@a-tree-changing-rewrite-replays-by-merge-tree`,
 //! `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`,
-//! `design@history@a-replay-is-verified-before-the-move`,
-//! `design@history@a-replay-is-undone-by-a-compare-and-swap-and-a-tree-update`,
+//! `design@history@when-a-rewrite-stops`,
+//! `design@history@old-head-kept`,
 //! `design@history@generated-files-regenerated-through-a-hook` and
 //! `design@history@report-before-apply`.
 //!
@@ -22,9 +21,7 @@ use crate::backup;
 use crate::output::outln;
 use crate::range::Range;
 use crate::rewrite;
-use knowledge_architect_git::{
-    self as git, CommitObject, Fold, Merged, ObjectId, ReplayError, TreeChange,
-};
+use knowledge_architect_git::{self as git, CommitObject, Fold, Merged, ObjectId, ReplayError};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::process::ExitCode;
@@ -106,8 +103,6 @@ struct Outcome {
     signatures_dropped: Vec<ObjectId>,
     /// Each commit, or fold target, with the conflicted paths the regeneration resolved.
     resolved: Vec<(ObjectId, Vec<Vec<u8>>)>,
-    /// Each commit, or fold target, with the paths of the generated files its regeneration wrote.
-    generated: BTreeMap<ObjectId, Vec<Vec<u8>>>,
 }
 
 /// The commit the plan names for a step of `commit`: the target of the fold it belongs to, or
@@ -233,7 +228,6 @@ pub(crate) fn run(
     refusals.extend(dirty_refusal(&dirty));
     refusals.extend(rewrite.refusals.iter().cloned());
     let old = rewrite::commits(top, &range.merge_base, &range.head)?;
-    let noted = rewrite::notes(top)?;
     let outcome = if rewrite.refusals.is_empty() {
         replay(top, rewrite, &range.merge_base, &old, hook)?
     } else {
@@ -252,14 +246,6 @@ pub(crate) fn run(
     outln!("range: {}..{} on {head}", range.merge_base, range.head);
     for id in &outcome.signatures_dropped {
         outln!("signature dropped: {id}, whose signature a rewrite cannot keep");
-    }
-    for (id, _) in &old {
-        if let Some(refs) = noted.get(id) {
-            outln!(
-                "note: {id} carries a note in {}, which stays on the old commit",
-                refs.join(", ")
-            );
-        }
     }
     for (id, paths) in &outcome.resolved {
         outln!(
@@ -287,7 +273,17 @@ pub(crate) fn run(
     // The plan run verifies too, since it wrote the same commits `--apply` writes: an exit 0 of
     // the plan promises an `--apply` that moves the branch, per `design@history@report-before-apply`.
     let new = rewrite::commits(top, &rewrite.onto, &new_head)?;
-    let problems = verify(top, rewrite, &old, &new, &outcome)?;
+    let kept: BTreeSet<&ObjectId> = new.iter().map(|(id, _)| id).collect();
+    let noted = rewrite::notes(top)?;
+    for (id, _) in old.iter().filter(|(id, _)| !kept.contains(id)) {
+        if let Some(refs) = noted.get(id) {
+            outln!(
+                "note: {id} carries a note in {}, which stays on the old commit",
+                refs.join(", ")
+            );
+        }
+    }
+    let problems = verify(top, rewrite, &old, &new)?;
     if !problems.is_empty() {
         for problem in &problems {
             outln!("verification failed: {problem}");
@@ -342,13 +338,15 @@ pub(crate) fn run(
             return Ok(ExitCode::from(1));
         }
     }
+    let before: BTreeSet<&ObjectId> = old.iter().map(|(id, _)| id).collect();
     let applied = format!(
-        "applied: {} commit(s) written; {}; messages and authors kept",
-        new.len(),
+        "applied: {} commit(s) written, {} left as they were{}",
+        kept.difference(&before).count(),
+        kept.intersection(&before).count(),
         if rewrite.keeps_head_tree {
-            "tree at HEAD unchanged"
+            "; tree at HEAD unchanged"
         } else {
-            "each commit's change carried onto the new base"
+            ""
         }
     );
     Ok(rewrite::report_move(
@@ -364,7 +362,8 @@ pub(crate) fn run(
 
 /// The loop of the merge replay over `old`, the range's commits with their objects: each step
 /// merged, its conflict resolved by the hook where every conflicted path is generated, and refused
-/// otherwise, the hook run on its tree, and its commit written; a closing step whose tree is its
+/// otherwise, the hook run on the tree of each commit of the new history, and its commit written; a
+/// closing step whose tree is its
 /// parent's, for a commit that changed something, is a commit the rewrite empties, refused.
 fn replay(
     top: &Path,
@@ -397,10 +396,22 @@ fn replay(
         let named = named_as(&step.commit, &rewrite.folds).clone();
         let mut tree = step.merged.tree().clone();
         let conflicted: &[Vec<u8>] = match &step.merged {
+            // No regeneration can settle these, whatever it does with the paths.
+            Merged::Conflicted { elsewhere, .. } if !elsewhere.is_empty() => {
+                outcome.refusals.push(format!(
+                    "commit {named}: git cannot tell where its change goes: {}. Rebase by hand and \
+                     decide it there",
+                    elsewhere.join(" ")
+                ));
+                return Ok(outcome);
+            }
             Merged::Conflicted { paths, .. } => paths,
             Merged::Clean(_) => &[],
         };
-        if let Some(hook) = hook {
+        // Inside a fold only the last step writes a commit someone will read. An earlier one may hold
+        // the very mistake a later one repairs, such as a changelog line the generator cannot read,
+        // so its generated files are written again only where that resolves a conflict.
+        if let Some(hook) = hook.filter(|_| step.closes || !conflicted.is_empty()) {
             let object = objects
                 .get(&step.commit)
                 .expect("each step is a commit of the range");
@@ -417,9 +428,6 @@ fn replay(
                     if !conflicted.is_empty() {
                         outcome.resolved.push((named.clone(), conflicted.to_vec()));
                     }
-                    outcome
-                        .generated
-                        .insert(named.clone(), regenerated.generated);
                     regenerated.tree
                 }
                 Err(FixError::Refused(reason)) => {
@@ -462,21 +470,20 @@ fn replay(
 }
 
 /// What differs between what the replay wrote, `new`, the commits of `onto..<new head>`, and what
-/// it planned from `old`, the range's commits, each checked byte for byte, per `design@history@a-replay-is-verified-before-the-move`:
-/// the tree at HEAD, where the rewrite keeps it; the count of commits; each commit's `author`,
-/// `committer` and `encoding` headers, and its message, the fold's for a target; and, for each
-/// commit that is no fold target and met no conflict, the patch-id of its change over the paths
-/// other than the generated files its regeneration wrote. Empty where the replay kept everything it must.
+/// it planned from `old`, the range's commits: a commit lost or repeated, or, where the rewrite
+/// keeps it, another tree at HEAD. Git can merge each step without a conflict and still end with
+/// another tree, as when a gather moves content across a commit, so the last one is not implied by
+/// the replay having finished. Empty where nothing differs. Whether each commit still makes the
+/// change it made is not checked, per `design@history@when-a-rewrite-stops`.
 ///
 /// # Errors
 ///
-/// git fails to read a tree or a commit, with git's reason.
+/// git fails to compare the two trees, with git's reason.
 fn verify(
     top: &Path,
     rewrite: &Rewrite,
     old: &[(ObjectId, CommitObject)],
     new: &[(ObjectId, CommitObject)],
-    outcome: &Outcome,
 ) -> Result<Vec<String>, String> {
     // The order is checked against the range, not against itself, so an order that drops or
     // repeats a commit cannot certify the result it planned.
@@ -490,101 +497,32 @@ fn verify(
         ]);
     }
     let fixups: BTreeSet<&ObjectId> = rewrite.folds.iter().flat_map(|f| &f.fixups).collect();
-    let planned: Vec<&ObjectId> = rewrite
-        .order
-        .iter()
-        .filter(|c| !fixups.contains(c))
-        .collect();
-    if planned.len() != new.len() {
+    let planned = ordered.len() - fixups.len();
+    if planned != new.len() {
         return Ok(vec![format!(
-            "the result holds {} commit(s) where the plan writes {}",
+            "the result holds {} commit(s) where the plan writes {planned}",
             new.len(),
-            planned.len()
         )]);
     }
-    let mut problems = Vec::new();
-    let objects: BTreeMap<&ObjectId, &CommitObject> = old.iter().map(|(id, o)| (id, o)).collect();
     if rewrite.keeps_head_tree {
-        let (Some((_, was)), Some((_, now))) = (old.last(), new.last()) else {
-            return Ok(problems);
-        };
-        if was.tree() != now.tree() {
-            problems.push("the tree at HEAD changed".to_string());
-        }
-    }
-    let resolved: BTreeSet<&ObjectId> = outcome.resolved.iter().map(|(id, _)| id).collect();
-    let tree_of = |id: &ObjectId| -> Result<ObjectId, String> {
-        git::read_commit_object(top, id)
-            .map(|o| o.tree())
-            .map_err(|e| format!("cannot read commit {id}: {e}"))
-    };
-    for (old_id, (new_id, now)) in planned.into_iter().zip(new) {
-        let was = objects[old_id];
-        for header in ["author", "committer", "encoding"] {
-            if was.header(header) != now.header(header) {
-                problems.push(format!(
-                    "{old_id} -> {new_id}: its `{header}` header changed"
-                ));
+        if let (Some((_, was)), Some((_, now))) = (old.last(), new.last()) {
+            if was.tree() != now.tree() {
+                let paths = git::changed_paths(top, &was.tree(), &now.tree()).map_err(|e| {
+                    format!("cannot compare the tree at HEAD with the new one: {e}")
+                })?;
+                return Ok(vec![format!(
+                    "the files at HEAD would differ from what they are now, at {}",
+                    printed(&paths)
+                )]);
             }
         }
-        let fold = rewrite.folds.iter().find(|f| f.target == *old_id);
-        let wanted = fold.map_or(was.message(), |f| f.message.as_slice());
-        if now.message() != wanted {
-            problems.push(format!(
-                "{old_id} -> {new_id}: its message is not the one planned"
-            ));
-        }
-        if fold.is_some() || resolved.contains(old_id) {
-            continue;
-        }
-        let old_parent = tree_of(&was.parents()[0])?;
-        let new_parent = tree_of(&now.parents()[0])?;
-        let generated = outcome.generated.get(old_id).map_or(&[][..], Vec::as_slice);
-        let before = change_id(top, &old_parent, &was.tree(), generated)?;
-        let after = change_id(top, &new_parent, &now.tree(), generated)?;
-        if before != after {
-            problems.push(format!(
-                "{old_id} -> {new_id}: its change is not the one it made, by its patch-id"
-            ));
-        }
     }
-    Ok(problems)
-}
-
-/// The patch-id of the change from the tree `from` to the tree `to`, the paths of `generated`, the
-/// generated files the new commit's regeneration wrote, left out of both, since the regeneration
-/// changes them by design; `None` for no change.
-fn change_id(
-    top: &Path,
-    from: &ObjectId,
-    to: &ObjectId,
-    generated: &[Vec<u8>],
-) -> Result<Option<String>, String> {
-    let failed = |e: std::io::Error| format!("cannot read the change from {from} to {to}: {e}");
-    let left_out: Vec<TreeChange> = if generated.is_empty() {
-        Vec::new()
-    } else {
-        git::changed_paths(top, from, to)
-            .map_err(failed)?
-            .into_iter()
-            .filter(|p| generated.contains(p))
-            .map(|path| TreeChange::Remove { path })
-            .collect()
-    };
-    if left_out.is_empty() {
-        return git::patch_id(top, from, to).map_err(failed);
-    }
-    let from = git::write_tree(top, Some(from), &left_out).map_err(failed)?;
-    let to = git::write_tree(top, Some(to), &left_out).map_err(failed)?;
-    git::patch_id(top, &from, &to).map_err(failed)
+    Ok(Vec::new())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// A list of commits with their objects.
-    type Commits = Vec<(ObjectId, CommitObject)>;
 
     /// The claim (C11, `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`): an untracked
     /// entry is overwritten where a changed path is that entry, lies under that directory, or
@@ -607,107 +545,40 @@ mod tests {
         assert!(overwritten(&v(&["local.md.bak", "targets", "notes.md"]), &untracked).is_empty());
     }
 
-    /// A repository with `base`, then on `main` two commits by `fixture`, and on `other` the same
-    /// two changes, the second by another author and the first making another change; each list
-    /// read back with its objects.
-    fn histories() -> (tempfile::TempDir, ObjectId, Commits, Commits) {
+    /// The verification reads its plan as a claim to check: an order that drops a commit, and a
+    /// result with fewer commits than planned, are each named, whatever built them.
+    #[test]
+    fn a_commit_lost_by_the_order_or_by_the_result_is_named() {
         let dir = tempfile::TempDir::with_prefix("klarch-history-verify-").expect("a directory");
         let top = dir.path();
-        git::init_repository(top).expect("a repository");
-        let run = |args: &[&str]| {
-            git::git(top).args(args).output().expect("git runs");
+        let id = |c: char| ObjectId::from_hex(&c.to_string().repeat(40)).expect("an id");
+        let object = |c: char| {
+            let raw = format!(
+                "tree {}\nauthor A <a@x> 1 +0000\ncommitter A <a@x> 1 +0000\n\n{c}\n",
+                id('f')
+            );
+            (
+                id(c),
+                CommitObject::parse(raw.into_bytes()).expect("a commit"),
+            )
         };
-        run(&["config", "user.name", "fixture"]);
-        run(&["config", "user.email", "fixture@example.invalid"]);
-        run(&["config", "commit.gpgsign", "false"]);
-        let commit = |path: &str, text: &str, message: &str, author: &str| {
-            std::fs::write(top.join(path), text).expect("a file");
-            run(&["add", "-A"]);
-            run(&[
-                "-c",
-                &format!("user.name={author}"),
-                "commit",
-                "-q",
-                "-m",
-                message,
-            ]);
-        };
-        commit("a.md", "a\n", "base", "fixture");
-        let base = rewrite::resolve(top, "HEAD").expect("base");
-        run(&["branch", "other"]);
-        commit("b.md", "b\n", "one", "fixture");
-        commit("c.md", "c\n", "two", "fixture");
-        let main = rewrite::resolve(top, "HEAD").expect("main");
-        run(&["checkout", "-q", "other"]);
-        commit("b.md", "B\n", "one", "fixture");
-        commit("c.md", "c\n", "two", "another");
-        let other = rewrite::resolve(top, "HEAD").expect("other");
-        let old = rewrite::commits(top, &base, &main).expect("old");
-        let new = rewrite::commits(top, &base, &other).expect("new");
-        (dir, base, old, new)
-    }
-
-    /// The claim (C17): the verification before the move names each departure from the plan: a
-    /// commit whose author, committer, encoding or message changed, one whose change is not its own
-    /// by its patch-id, and a count of commits other than planned; it names none for the history
-    /// the plan wrote. Mutations checked, in `verify`: `for header in ["author", "committer",
-    /// "encoding"]` made `for header in ["encoding"]`, made `["author", "encoding"]` and made
-    /// `["author", "committer"]`; `if now.message() != wanted {` made `if false {`;
-    /// `if before != after {` made `if false {`; each caught.
-    #[test]
-    fn the_verification_names_each_departure_from_the_plan() {
-        let (dir, base, old, new) = histories();
-        let top = dir.path();
-        let rewrite = Rewrite {
+        let old = vec![object('1'), object('2')];
+        let planned = |order: Vec<ObjectId>| Rewrite {
             command: "move-commits",
-            onto: base,
-            order: old.iter().map(|(id, _)| id.clone()).collect(),
+            onto: id('0'),
+            order,
             folds: Vec::new(),
-            keeps_head_tree: false,
+            keeps_head_tree: true,
             lines: Vec::new(),
             refusals: Vec::new(),
         };
-        let outcome = Outcome::default();
-        assert!(verify(top, &rewrite, &old, &old, &outcome)
+        let whole = planned(vec![id('2'), id('1')]);
+        assert!(verify(top, &whole, &old, &old)
             .expect("verified")
             .is_empty());
-        let problems = verify(top, &rewrite, &old, &new, &outcome).expect("verified");
-        let text = problems.join("\n");
-        assert!(text.contains("`author` header changed"), "{text}");
-        assert!(text.contains("by its patch-id"), "{text}");
-        let fewer = verify(top, &rewrite, &old, &new[..1], &outcome).expect("verified");
-        assert!(
-            fewer[0].contains("holds 1 commit(s) where the plan writes 2"),
-            "{fewer:?}"
-        );
-        let dropped = Rewrite {
-            order: vec![old[0].0.clone()],
-            ..rewrite.clone()
-        };
-        let lost = verify(top, &dropped, &old, &old[..1], &outcome).expect("verified");
-        assert!(
-            lost[0].contains("does not hold each commit of the range exactly once"),
-            "{lost:?}"
-        );
-        // The first commit's object, its committer, its encoding or its message changed alone.
-        let raw = String::from_utf8(old[0].1.raw().to_vec()).expect("UTF-8");
-        for (changed, wanted) in [
-            (
-                raw.replacen("committer fixture", "committer another", 1),
-                "`committer` header changed",
-            ),
-            (
-                raw.replacen("\n\n", "\nencoding ISO-8859-1\n\n", 1),
-                "`encoding` header changed",
-            ),
-            (format!("{raw}more\n"), "its message is not the one planned"),
-        ] {
-            let object = CommitObject::parse(changed.into_bytes()).expect("a commit");
-            let mut departed = old.clone();
-            departed[0].1 = object;
-            let problems = verify(top, &rewrite, &old, &departed, &outcome).expect("verified");
-            assert_eq!(problems.len(), 1, "{problems:?}");
-            assert!(problems[0].contains(wanted), "{problems:?}");
-        }
+        let fewer = verify(top, &whole, &old, &old[..1]).expect("verified");
+        assert!(fewer[0].contains("holds 1 commit(s) where the plan writes 2"));
+        let lost = verify(top, &planned(vec![id('1')]), &old, &old[..1]).expect("verified");
+        assert!(lost[0].contains("does not hold each commit of the range exactly once"));
     }
 }

@@ -207,9 +207,9 @@ had already identified the danger of separating a rule and its exception.
 Consider a detached worktree. Counting only ordinary refs misses a
 commit its HEAD keeps alive. Counting every HEAD can admit a prunable
 worktree or a symbolic chain ending at the very backup being removed.
-Today `design@history@a-holder-reaches-the-commits-through-no-backup-ref`
-and `design@history@a-worktree-head-holds-a-backup-ref-s-commits`
-send readers to each other. A reflog can expire. Two backups cannot
+At the time a-holder-reaches-the-commits-through-no-backup-ref
+and a-worktree-head-holds-a-backup-ref-s-commits, both since retired from the design of `history`
+sent readers to each other. A reflog can expire. Two backups cannot
 vouch for one another when both may disappear in one run.
 
 Try keeping the cleanup policy and the meaning of a holder separately

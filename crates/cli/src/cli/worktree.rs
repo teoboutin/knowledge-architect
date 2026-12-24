@@ -23,7 +23,7 @@ pub struct WorktreeArgs {
 #[derive(Subcommand)]
 pub enum WorktreeVerb {
     /// Lease one slot per agent, at one commit, and print the take id, then each agent's slot, its
-    /// path, its target directory, its scratch directory and its build job count. A free slot is
+    /// path, its target directory and its scratch directory. A free slot is
     /// reset first: its edits, staging, detached commits, mutation records and untracked or
     /// ignored files are discarded, its target directory alone kept as a build cache. A slot
     /// holds no durable work: keep findings in the take's scratch and project work on a branch.
@@ -32,7 +32,7 @@ pub enum WorktreeVerb {
     /// whole contents to the next take or prune, which discards them unrecoverably; the scratch
     /// directories stay. Release only once every command started in the slot has stopped.
     Release(WorktreeReleaseArgs),
-    /// Each slot, its lease, its last take, kind and use, and the size of its target directory;
+    /// Each slot, its lease, its last take and use, and the size of its target directory;
     /// each take directory and its age.
     List(WorktreeListArgs),
     /// Remove the free slots and the take directories unused for a number of days, a slot with
@@ -53,10 +53,9 @@ pub enum WorktreeVerb {
 /// The arguments of `worktree take`.
 #[derive(Args)]
 pub struct WorktreeTakeArgs {
-    /// An agent to lease a slot to, repeatable, at least one: its name, then `=` and a kind where
-    /// it prefers a free slot whose last take had that kind. A name and a kind are each one or more
-    /// ASCII letters, digits, `-` and `_`.
-    #[arg(long = "agent", value_name = "NAME[=KIND]", required = true, value_parser = agent)]
+    /// An agent to lease a slot to, repeatable, at least one: a name of ASCII letters, digits,
+    /// `-` and `_`.
+    #[arg(long = "agent", value_name = "NAME", required = true, value_parser = parse_agent)]
     pub agents: Vec<String>,
     /// The commit every slot is detached at; HEAD of the worktree the command runs in by default.
     #[arg(long, value_name = "COMMIT")]
@@ -114,12 +113,6 @@ pub struct WorktreeFeatureArgs {
     /// The commit the branch starts at; HEAD of the worktree the command runs in by default.
     #[arg(long, value_name = "COMMIT")]
     pub at: Option<String>,
-}
-
-/// An agent of `take`, checked by the pool's rule while parsing, per
-/// `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
-fn agent(value: &str) -> Result<String, String> {
-    parse_agent(value).map(|_| value.to_string())
 }
 
 /// One verb as the pool's typed functions take it.
@@ -187,24 +180,18 @@ pub(super) fn run(root: &Path, typed: &Typed) -> Result<ExitCode, String> {
 mod tests {
     use super::*;
 
-    /// The claim: each field of `worktree take` reaches the typed function, an agent's kind
-    /// included.
+    /// The claim: each field of `worktree take` reaches the typed function, the agents in order.
     #[test]
     fn take_converts_every_field() {
         let verb = WorktreeVerb::Take(WorktreeTakeArgs {
-            agents: vec!["a".to_string(), "b=full".to_string()],
+            agents: vec!["a".to_string(), "b".to_string()],
             at: Some("HEAD~1".to_string()),
             json: true,
         });
         let Ok(Typed::Take(t)) = verb.typed() else {
             panic!("not a take")
         };
-        let agents: Vec<(&str, Option<&str>)> = t
-            .agents
-            .iter()
-            .map(|e| (e.name.as_str(), e.kind.as_deref()))
-            .collect();
-        assert_eq!(agents, [("a", None), ("b", Some("full"))]);
+        assert_eq!(t.agents, ["a", "b"]);
         assert_eq!(t.at.as_deref(), Some("HEAD~1"));
         assert!(t.json);
     }

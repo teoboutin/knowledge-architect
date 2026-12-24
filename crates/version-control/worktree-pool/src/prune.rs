@@ -9,7 +9,7 @@ use crate::output::outln;
 use crate::pool::Pool;
 use crate::time::now;
 use crate::unrecorded::verify_slot;
-use knowledge_architect_git::{prune_worktrees, remove_slot};
+use knowledge_architect_git::remove_slot;
 use std::process::ExitCode;
 
 /// What `worktree prune` removes.
@@ -29,8 +29,7 @@ pub(crate) struct Pruned {
     pub(crate) takes: Vec<String>,
 }
 
-/// Remove each free slot whose last use is older than `unused_for_days`, then git's records of
-/// removed worktrees, and each take directory and take record as old whose take holds no lease;
+/// Remove each free slot whose last use is older than `unused_for_days`, and each take directory and take record as old whose take holds no lease;
 /// print one line per removal and per slot skipped. A slot's last use is the later of its last take
 /// and its last release; a take directory's age counts from the end of its take's last lease.
 ///
@@ -46,7 +45,7 @@ pub(crate) struct Pruned {
 ///
 /// An `Err`, the command could not run, where `root` lies in no repository, `GIT_INDEX_FILE` is
 /// set, a directory of the pool or a lease cannot be read, a slot state, a take directory or a take
-/// record cannot be removed, or `git worktree prune` fails. Every one but the first two can come
+/// record cannot be removed. Every one but the first two can come
 /// after slots or take directories were already removed, which stay removed.
 pub fn prune(root: &std::path::Path, args: &PruneArgs) -> Result<ExitCode, String> {
     let pruned = prune_pool(root, args.unused_for_days, now())?;
@@ -117,17 +116,22 @@ pub(crate) fn prune_pool(root: &std::path::Path, days: u64, now: u64) -> Result<
             continue;
         }
         if let Err(e) = remove_slot(&pool.root, &path) {
+            // Git forgets a worktree before it deletes the files, so a file it cannot delete
+            // leaves a directory that no verb lists any more.
+            let forgotten = !path.join(".git").exists();
+            let next = if forgotten {
+                let shown = path.display();
+                format!(". Git no longer lists it. Delete what is left in {shown} yourself")
+            } else {
+                String::new()
+            };
             pruned
                 .skipped
-                .push((n, format!("git refuses to remove it: {e}")));
+                .push((n, format!("git could not remove it: {e}{next}")));
             continue;
         }
         pool.remove_state(n)?;
         pruned.slots.push(n);
-    }
-    if !pruned.slots.is_empty() {
-        prune_worktrees(&pool.root)
-            .map_err(|e| format!("cannot prune git's worktree records: {e}"))?;
     }
     for take in takes {
         let Some(record) = pool.take_record(&take) else {

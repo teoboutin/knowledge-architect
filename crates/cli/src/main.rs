@@ -227,7 +227,7 @@ mod tests {
     #[test]
     fn worktree_combinations_are_refused_while_parsing() {
         let parse = |args: &[&str]| Cli::try_parse_from([&["klarch", "worktree"], args].concat());
-        assert!(parse(&["take", "--agent", "a", "--agent", "b=full", "--at", "HEAD"]).is_ok());
+        assert!(parse(&["take", "--agent", "a", "--agent", "b", "--at", "HEAD"]).is_ok());
         assert!(parse(&["take"]).is_err());
         assert!(parse(&["take", "--agent", "../a"]).is_err());
         assert!(parse(&["take", "--agent", "a=b=c"]).is_err());

@@ -33,8 +33,8 @@ pub enum HistoryVerb {
     /// every tree kept, uncommitted changes admitted and untouched; the plan alone without
     /// `--apply`.
     Reword(HistoryRewordArgs),
-    /// List every backup ref a rewrite left, each marked where it holds a commit no other ref
-    /// holds, and drop, with `--apply`, only those whose commits another ref holds.
+    /// List every backup ref a rewrite left, with its age, and drop, with `--apply`, those selected
+    /// by age or by name. A dropped backup leaves its old commits to git's collection.
     Backups(HistoryBackupsArgs),
     /// Move named commits of the branch right after a destination, or, with `--onto`, every
     /// commit of the branch onto a new base; trees are merged, a conflict confined to the
@@ -66,10 +66,11 @@ pub struct HistoryListLargePathsArgs {
 #[command(group(clap::ArgGroup::new("messages").required(true).args(["message_for", "message_file"])))]
 pub struct HistoryRewordArgs {
     /// A commit of the branch and the file its new message is read from, byte for byte; repeat it
-    /// for each commit. Held flat, each commit followed by its file, as clap gives two values per
-    /// occurrence, each read as the operating system gives it, so a file whose name is not UTF-8
-    /// is taken here as `--message-file` takes it; a commit that is not UTF-8 is refused by
-    /// the conversion to the history crate's command, as clap refuses such a `<COMMIT>`.
+    /// for each commit
+    // Held flat, each commit followed by its file, as clap gives two values per occurrence, each
+    // read as the operating system gives it, so a file whose name is not UTF-8 is taken here as
+    // `--message-file` takes it. The conversion to the history crate's command refuses a commit
+    // that is not UTF-8, as clap refuses such a `<COMMIT>`.
     #[arg(
         long = "message-for",
         num_args = 2,
@@ -96,11 +97,10 @@ pub struct HistoryRewordArgs {
 /// The arguments of `history backups`.
 #[derive(Args)]
 pub struct HistoryBackupsArgs {
-    /// Select the backup refs older than this many days, as `30d`, whose commits another ref holds.
+    /// Select the backup refs older than this many days, as `30d`.
     #[arg(long = "older-than", value_name = "AGE", value_parser = parse_days)]
     pub older_than: Option<u64>,
-    /// Select a backup ref by its full name, whose commits another ref holds; one naming a backup
-    /// ref that holds a commit no other ref holds refuses the run. Repeat it for each ref.
+    /// Select a backup ref by its full name, whatever its age. Repeat it for each ref.
     #[arg(long, value_name = "REF")]
     pub drop: Vec<String>,
     /// Drop what is selected; without it, the listing alone.

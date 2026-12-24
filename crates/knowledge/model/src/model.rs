@@ -611,7 +611,7 @@ mod tests {
         let disk = Model::build(&manifest, &[&root.join("left")]).unwrap();
         // Change just the checkout after staging. An accidental live read in the
         // snapshot path would lose the right-to-left edge.
-        crate::git::stage_generated(root, &docs).unwrap();
+        crate::git::stage_edition(root, &docs, &[]).unwrap();
         std::fs::write(root.join("right/docs/design/general.md"), "# Removed\n").unwrap();
         let paths: Vec<_> = docs.iter().map(|(rel, _)| rel.clone()).collect();
         let staged = crate::git::blobs(root, crate::git::Source::Index, &paths).unwrap();
