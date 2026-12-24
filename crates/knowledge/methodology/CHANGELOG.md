@@ -53,6 +53,9 @@ Versions with no category and no class: 0.1.0.
   Rust. The one for an existing Cargo workspace now covers the checkout
   variable of .cargo/config.toml and the place of xtask on the project map.
 
+- Workflow, minor: The design method explains why "nobody uses it" is an argument for
+  removing a feature and not enough to conclude. During your migration, ask what a feature
+  was for and whether anyone was told about it before you drop it.
 - Workflow, minor: The methods explain how agents become more autonomous in a
   project. Answers of the owner that are recorded need not be asked for
   again. The recording method shows where each kind of answer belongs, and the design

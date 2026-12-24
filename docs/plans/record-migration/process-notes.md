@@ -92,7 +92,9 @@ and numbered questions, and most do not.
 - **Ask who uses each thing before keeping its explanation.** Slot kinds had 28 uses
   in 837, the job count had been agreed away for another tool, and nobody had met the
   collision that a compatibility layer prevented. All three went. So did several
-  guards and library functions copied from an earlier tool, with no caller here.
+  guards and library functions copied from an earlier tool, with no caller here. We later learned that this question is not enough.
+  The option `--ci` had no use either, and the owner knew a purpose that no document gave. See
+  `principle@non-use-is-not-uselessness`.
 - **Code can exist to keep a text true.** A check on patch ids followed from a
   sentence that each commit keeps its change. The sentence sounded right, and the check
   stopped correct rebases. Try the tool beside plain Git on an ordinary case.

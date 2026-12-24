@@ -452,3 +452,6 @@ They also asked to add, before the release, how participation of the owner and a
 is not really supposed to exist from scratch, it is something that builds up over time and accumulation of knowledge". The instructions
 for recording "have to explain this intent". It is in two goals, in `design@methodology@autonomy-builds-on-recorded-answers`, and in
 the recording and design methods. The owner read the wording of both goals and agreed.
+
+Then they warned about removals. "past use is not always indicative of future use". It is "far from sufficient to conclude removal is the right
+solution". That is `principle@non-use-is-not-uselessness`. An investigator goes back over what this branch removed for lack of use.
