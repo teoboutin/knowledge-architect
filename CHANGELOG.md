@@ -536,6 +536,11 @@
 - minor: The setup reference has a route for a project without
   Rust. The one for an existing Cargo workspace now covers the checkout
   variable of .cargo/config.toml and the place of xtask on the project map.
+- minor: The methods explain how agents become more autonomous in a
+  project. Answers of the owner that are recorded need not be asked for
+  again. The recording method shows where each kind of answer belongs, and the design
+  method asks agents to look for an earlier answer first. If you know facts about your users
+  that only live in conversations, a migration is a good moment to record them.
 - major: Published roles no longer repeat AGENTS.md. Someone who
   hands a role to a worker without AGENTS.md should have it read that file
   in its checkout. The methods find and save discussions with `transcript`.

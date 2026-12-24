@@ -51,6 +51,12 @@ Free owners to direct the project and work on the problems it exists to
 solve. For example, researchers should be able to spend more time on their
 scientific models without having to supervise routine software maintenance.
 
+This autonomy is not expected from the start. It builds up as knowledge
+accumulates. To decide well, an agent needs facts that only the owner can
+give, such as who uses the software, for what and under which assumptions.
+Once such an answer is recorded where later agents find it, they can act on
+it without asking again.
+
 ### Make development economical over the project's lifetime `##lifetime-economy`
 
 Reduce the human effort, inference costs, repeated investigation and maintenance
@@ -87,6 +93,8 @@ be built can reveal a better way for it to work. Participation helps owners
 understand what they are building and discover whether their goals are
 leading in the right direction. It also gives them the familiarity they
 need to propose a different approach when the present one is the problem.
+What owners explain along the way also lets agents take more decisions by
+themselves later, provided it is recorded.
 
 The understanding they need depends on the application. It can include how
 responsibilities are divided, what interfaces components expose, how they

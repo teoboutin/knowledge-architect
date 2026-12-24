@@ -1,0 +1,22 @@
+---
+kind: question
+---
+# Is there knowledge from owners that our registers cannot hold well?
+
+Agents become more autonomous as the answers of an owner accumulate in the record, per
+`design@methodology@autonomy-builds-on-recorded-answers`. The owner of this project believes that goals,
+assumptions, principles and grounding are the right tools for it. They added that we "might uncover other
+shapes that are not yet covered", needed to make this knowledge easy to record and to find.
+
+Collect real cases here. For each, say what the owner told an agent, where it was
+put or why it was not, and whether a later agent found it.
+
+## Leads
+
+- **A standing permission**, such as merging without waiting for one of the CI jobs. It is neither a goal nor a
+  reason. Today it goes into the project's instructions, where every agent pays for reading it.
+- **A fact about users that matters to several components.** An assumption is declared in one design subject. Does an agent working
+  elsewhere meet it?
+- **What the owner does not want**, such as a kind of project we do not serve. Goals state what to achieve, and
+  an exclusion is easy to miss there.
+- **A preference that is not firm.** Recorded as a rule it would be stretched. Left out, it is asked for again.

@@ -446,3 +446,8 @@ Later the same day they answered these.
 | Q1521, suggest that projects compare optimisation levels now and then? | Yes |
 | Q1522, run most `klarch` tests inside the test process? | "agreed", as a direction to carry out after the release |
 | Q1523, refuse a `redact.toml` with an unknown key? | "agreed" |
+
+They also asked to add, before the release, how participation of the owner and autonomy of agents are linked. "the autonomy of agents
+is not really supposed to exist from scratch, it is something that builds up over time and accumulation of knowledge". The instructions
+for recording "have to explain this intent". It is in two goals, in `design@methodology@autonomy-builds-on-recorded-answers`, and in
+the recording and design methods. The owner still has to confirm the wording of the goals.
