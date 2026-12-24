@@ -46,6 +46,7 @@ fn xtask_in(project: &Path, fail_on: &str) -> Command {
         .env("RUSTC_BOOTSTRAP", "1")
         // CI runs this suite under Actions, and the variable turns the annotations on.
         .env_remove("GITHUB_ACTIONS")
+        .env_remove("CARGO_TERM_COLOR")
         // A suite run from a commit hook inherits them, and the run would read another repository.
         .env_remove("GIT_DIR")
         .env_remove("GIT_INDEX_FILE")
@@ -215,6 +216,41 @@ fn full_streams_a_gate_s_output_beside_the_extract() {
     let verdict = stdout.find("doc        FAILED").expect("a verdict");
     assert!(streamed < verdict, "{stdout}");
     assert_eq!(stdout.matches("induced failure").count(), 2, "{stdout}");
+}
+
+/// Colours would sit inside the words by which the report recognises a line. The log keeps them.
+#[test]
+fn the_report_of_a_coloured_failure_is_plain() {
+    let scratch = fake_project("coloured");
+    let project = scratch.path();
+    let envs = [("CARGO_TERM_COLOR", "always")];
+    let (_, stdout, _) = gates_output_with(project, "doc", &[], &envs);
+    assert!(stdout.contains("induced failure"), "{stdout}");
+    let log = std::fs::read_to_string(project.join("target/gates/doc.log")).expect("the log");
+    assert!(log.contains("\u{1b}[31minduced\u{1b}[0m failure"), "{log}");
+}
+
+/// The reader of a pipe can go away, as `head` does. A panic there would end the run before the later
+/// gates and replace the exit code. With `--full` the output of a gate goes the same way.
+#[test]
+fn a_reader_that_goes_away_changes_nothing_but_the_report() {
+    let scratch = fake_project("closed");
+    let project = scratch.path();
+    for (fail_on, code) in [("", 0), ("fmt", 1)] {
+        let mut run = xtask_in(project, fail_on)
+            .arg("--full")
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .expect("the built xtask binary runs");
+        drop(run.stdout.take());
+        let output = run.wait_with_output().expect("the run ends");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert_eq!(output.status.code(), Some(code), "{stderr}");
+        let log = std::fs::read_to_string(project.join("target/gates/test.log"));
+        assert!(log.expect("the last log").contains("fake cargo: test"));
+        std::fs::remove_dir_all(project.join("target")).expect("the logs removed");
+    }
 }
 
 /// See `design@gates@gates-scrub-rustc-bootstrap`.

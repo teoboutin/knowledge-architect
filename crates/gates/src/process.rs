@@ -132,6 +132,26 @@ pub fn project_root(start: &Path, marker: &str) -> Option<PathBuf> {
 mod tests {
     use super::*;
 
+    /// The gates themselves use `capture`, so no run of the whole program reaches this function. The
+    /// child is this test program, which refuses an option it does not have.
+    #[test]
+    fn a_child_that_fails_is_reported_as_failed() {
+        let program = std::env::current_exe().expect("the test program");
+        let run = |option| {
+            let spec = Spec {
+                program: program.to_str().expect("a UTF-8 path"),
+                args: &[option],
+                envs: &[],
+                cwd: Path::new("."),
+            };
+            run_captured(&spec, false).expect("the test program starts")
+        };
+        let refused = run("--no-such-option");
+        assert!(!refused.success);
+        assert!(!refused.output.is_empty(), "its message is captured");
+        assert!(run("--help").success);
+    }
+
     #[test]
     fn a_missing_program_is_an_error_not_a_failed_gate() {
         let spec = Spec {

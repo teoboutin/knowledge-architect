@@ -69,39 +69,84 @@ pub(crate) fn distill_test(text: &str) -> String {
     // What one test binary printed, or what Cargo printed before the first of them.
     let mut header: Option<&str> = None;
     let mut section: Vec<&str> = Vec::new();
-    let mut reported = false;
+    // Where the lines begin that belong to no finished report.
+    let mut loose = 0;
+    let mut report: Option<Report> = None;
     for line in text.lines() {
-        let trimmed = line.trim_start();
-        let names_a_binary = trimmed.starts_with("Running ") || trimmed.starts_with("Doc-tests ");
+        // A failed test can have printed anything, the output of another test run included. So
+        // nothing inside a report is interpreted or left out.
+        if let Some(open) = &mut report {
+            section.push(line);
+            if open.ends_with(line) {
+                // libtest does not capture what a test writes to the stream directly, and that can
+                // be hundreds of lines. Without captured output, those lines hold the panics.
+                const SHOWN: usize = 20;
+                if open.first.is_some() && open.start - loose > SHOWN {
+                    let left_out = "[earlier lines of this binary are in the log]";
+                    section.splice(loose..open.start - SHOWN, [left_out]);
+                }
+                loose = section.len();
+                report = None;
+            }
+            continue;
+        }
+        let names_a_binary = names_a_binary(line);
         // Cargo's closing list of the targets that failed belongs to no binary.
         if names_a_binary || (line.starts_with("error: ") && line.ends_with(" failed:")) {
             push_section(&mut kept, header, &section);
             section.clear();
-            reported = false;
+            loose = 0;
             header = names_a_binary.then_some(line);
         }
-        if names_a_binary || is_progress(line) || is_passing(line) {
-            // libtest does not capture what a test writes to the stream directly. Once the binary
-            // has passed, those lines are of no use.
-            if line.starts_with("test result: ok.") && !reported {
-                section.clear();
+        if line.starts_with("test result: ok.") {
+            // These tests passed, so what they wrote directly is of no use.
+            section.truncate(loose);
+        } else if !names_a_binary && !is_progress(line) && !is_passing(line) {
+            if line == "failures:" {
+                report = Some(Report {
+                    start: section.len(),
+                    first: None,
+                    listed: false,
+                });
             }
-            continue;
+            section.push(line);
         }
-        if line == "failures:" && !reported {
-            reported = true;
-            // The same lines before a failure can be hundreds. The last ones stay, because they are
-            // the panic message when a test has printed the output of another test run.
-            const SHOWN: usize = 20;
-            if section.len() > SHOWN {
-                section.drain(..section.len() - SHOWN);
-                section.insert(0, "[earlier lines of this binary are in the log]");
-            }
-        }
-        section.push(line);
     }
     push_section(&mut kept, header, &section);
     kept
+}
+
+/// libtest's account of the tests that failed in one binary. It has the output of each, then their
+/// names, then the result.
+struct Report<'a> {
+    /// The line of the section where it starts.
+    start: usize,
+    /// The test whose output comes first. No output of another run can come before it.
+    first: Option<&'a str>,
+    /// Whether that test has been listed by name, which tells this report's own end from the end of
+    /// one that a test printed.
+    listed: bool,
+}
+
+impl<'a> Report<'a> {
+    /// Reads the next line, and answers whether the report ends with it.
+    fn ends_with(&mut self, line: &'a str) -> bool {
+        let output_of = line
+            .strip_prefix("---- ")
+            .and_then(|rest| rest.strip_suffix(" stdout ----"));
+        if self.first.is_none() {
+            self.first = output_of;
+        } else if line.strip_prefix("    ") == self.first {
+            self.listed = true;
+        }
+        line.starts_with("test result: ") && (self.first.is_none() || self.listed)
+    }
+}
+
+/// Whether Cargo names the next test binary, as `     Running tests/a.rs (target/debug/deps/a-1)` or
+/// `   Doc-tests name`. Cargo aligns the verb, and a test that prints such a word rarely does.
+fn names_a_binary(line: &str) -> bool {
+    line.starts_with("   Doc-tests ") || (line.starts_with("     Running ") && line.ends_with(')'))
 }
 
 /// Adds the lines of one test binary under its name, unless they are all blank.
@@ -244,8 +289,8 @@ mod tests {
         assert!(!kept.contains("Compiling"), "{kept}");
     }
 
-    const FAILING_SUITE: &str = "\
-     Running unittests src/lib.rs (target/debug/deps/thaum_engine-abc123)
+    const FAILING_SUITE: &str =
+        "     Running unittests src/lib.rs (target/debug/deps/thaum_engine-abc123)
 
 running 3 tests
 test turn::tests::cr_500_1_phases_in_order ... ok
@@ -293,8 +338,7 @@ error: test failed, to rerun pass `-p thaum-engine --lib`
     // The output of `cargo test --no-fail-fast`, taken with cargo 1.98.0 over two test binaries,
     // `a` aborted by a signal and `b` with a failing test, cut to them, with a third binary `c`
     // written in `b`'s shape, and the target list and the paths edited to match.
-    const NO_FAIL_FAST_SUITE: &str = "\
-     Running tests/a.rs (target/debug/deps/a-2e7c767c0d7db909)
+    const NO_FAIL_FAST_SUITE: &str = "     Running tests/a.rs (target/debug/deps/a-2e7c767c0d7db909)
 
 running 1 test
 error: test failed, to rerun pass `--test a`
@@ -396,8 +440,7 @@ error: a line quoting \"test x has been running for over 60 seconds\" mid-senten
     /// failure. Every cause was once dropped because the output held a `failures:` block.
     #[test]
     fn test_extract_keeps_causes_that_libtest_does_not_report() {
-        let text = "\
-     Running tests/deep.rs (target/debug/deps/deep-1)
+        let text = "     Running tests/deep.rs (target/debug/deps/deep-1)
 
 running 1 test
 
@@ -465,6 +508,51 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
         assert_eq!(kept.matches("noise ").count(), 19, "{kept}");
         assert!(kept.contains("[earlier lines"), "{kept}");
         assert!(kept.contains("first_strike_damage"), "{kept}");
+    }
+
+    /// What a failed test printed can look like a new binary, or be a whole test run. The report was
+    /// once cut there, and lost the panics of the tests before it.
+    #[test]
+    fn test_extract_keeps_every_panic_whatever_the_tests_printed() {
+        let inner = "     Running tests/inner.rs (target/debug/deps/inner-1)\n\n\
+                     running 1 test\ntest i ... FAILED\n\nfailures:\n\n---- i stdout ----\n\
+                     inner message\n\nfailures:\n    i\n\n\
+                     test result: FAILED. 0 passed; 1 failed\n\n\
+                     error: test failed, to rerun pass `--test inner`\n\
+                     error: 1 target failed:\n    `--test inner`\n";
+        for printed in ["Running migration 3\n", "     Running step (3)\n", inner] {
+            let mut text = "     Running tests/a.rs (target/debug/deps/a-1)\n\nrunning 13 tests\n\
+                            \nfailures:\n\n"
+                .to_owned();
+            for i in 0..13 {
+                text.push_str(&format!("---- t{i} stdout ----\n"));
+                text.push_str(if i == 7 { printed } else { "" });
+                text.push_str(&format!("\nthread 't{i}' panicked:\npanic {i}.\nnote\n\n"));
+            }
+            text.push_str("\nfailures:\n");
+            (0..13).for_each(|i| text.push_str(&format!("    t{i}\n")));
+            text.push_str("\ntest result: FAILED. 0 passed; 13 failed\n\n");
+            text.push_str("     Running tests/b.rs (target/debug/deps/b-1)\n\nrunning 1 test\n");
+            text.push_str("test fine ... ok\n\ntest result: ok. 1 passed; 0 failed\n");
+            let kept = distill_test(&text);
+            for i in 0..13 {
+                assert!(kept.contains(&format!("panic {i}.")), "{i} in:\n{kept}");
+            }
+            assert!(kept.contains(printed), "{kept}");
+            assert!(
+                !kept.contains("tests/b.rs"),
+                "the report has ended:\n{kept}"
+            );
+        }
+    }
+
+    /// Under `RUST_TEST_NOCAPTURE` the panics come before the report, which has no output to show.
+    #[test]
+    fn test_extract_keeps_panics_that_were_not_captured() {
+        let lines: String = (0..30).map(|i| format!("panic {i}.\n")).collect();
+        let text =
+            format!("{lines}\nfailures:\n\nfailures:\n    t\n\ntest result: FAILED. 0 passed\n");
+        assert!(distill_test(&text).contains("panic 0."));
     }
 
     #[test]

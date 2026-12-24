@@ -190,7 +190,11 @@ We kept the blocks in which libtest lists failures and dropped the rest. Beside 
 - any test binary that had died, when `CARGO_TERM_COLOR=always` put colours inside the words we looked for
 
 We tried these four, and nobody had reported one. A test that writes to its output directly, past libtest, can add hundreds of lines before a failure.
-Of those we show the last twenty and say so. Someone who adds a way to shorten output should drop only what they know to be useless. The log has every byte, so read it when the
+Of those we show the last twenty and say so. From the first line of libtest's own report to its result, nothing is left out, since a failed
+test can have printed anything. We once read a test's line "Running migration 3" as the name of the next binary, and the report then
+showed 4 panics of 13.
+
+Someone who adds a way to shorten output should drop only what they know to be useless. The log has every byte, so read it when the
 report does not explain a failure. If you do so often, improve what is shown.
 
 ### Both streams of a command share one pipe
