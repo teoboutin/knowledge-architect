@@ -28,6 +28,7 @@ Versions with no category and no class: 0.1.0.
 
 - New features, minor: in a project below the top of its repository, the printed `git apply -R` takes out a mutation made with
   `--patch`. It could do nothing and succeed, so that the next printed step dropped the only copy of the original.
+  It leaves the line endings of the file alone on Windows too.
   The command also works for `pkg/pkg/m.py` in a project `pkg`, where Git looked for another file.
   `--file ./src/view.rs` and a file with a space in its name now work with a patch.
 

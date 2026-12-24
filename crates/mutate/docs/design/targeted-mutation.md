@@ -219,6 +219,10 @@ changes line endings by default, and other settings strip spaces or rewrite cont
 constructed a case where the mutant was not the one in the patch, and another where a patch that changes nothing gave `SURVIVED`.
 Nobody met either in use.
 
+The command the tool prints to reverse a mutation runs in the caller's repository. With the default of
+Git for Windows it also gave every line of the file a Windows ending, so the printed command turns that
+setting off. A test on GitHub's machine showed it.
+
 ### In a repository of its own, with every conversion off
 
 The tool applies the patch to a copy, in a new repository inside the record. The attributes and options it sets there are in `path@mutate@src/run.rs`, with a test for each. A

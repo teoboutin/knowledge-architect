@@ -12,8 +12,9 @@ Nobody has developed with it there. The line endings and one printed path were o
 | `/src/f.rs` without a drive as `--file` | It is not recognised as an absolute path. |
 | `.GIT/HEAD`, on a disk that ignores case. macOS too. | The refusal of files inside Git's directory misses it. |
 | `cargo.cmd` or `bash` as the command | Windows does not find a `.cmd` by its bare name, and finds the `bash` of WSL before that of Git |
-| The printed `git apply -R` command | Its path mixes `\` and `/`, which a Unix shell misreads. Seen on GitHub's machine. |
+| The printed command that reverses a mutation | Its path mixes `\` and `/`, which a Unix shell misreads. Seen on GitHub's machine. |
 | `--with '/ 2'` in Git Bash | The shell may rewrite it into a path before we see it |
+| A process that the command leaves in the background | It inherits our own output too. The run ends in time, and a program that reads our output through a pipe waits until that process ends. Deduced from a test on GitHub's machine that took longer than 15 seconds. |
 | Ctrl-C | The run should restore the file and end, as on Linux. Compiled for Windows and never tried. |
 
 ## Tests

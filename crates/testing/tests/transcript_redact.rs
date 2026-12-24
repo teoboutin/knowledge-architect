@@ -579,14 +579,16 @@ fn transcript_redact_refusal_messages_are_redacted_and_counted() {
     r.session("-p", &["words"]);
     let home = r.home();
     let missing = format!("{home}/no\\where");
+    // On Windows a slash after the home would separate a session from its agent.
+    let session = format!("{home}\\no\\where");
     for (args, says) in [
         (
             vec!["d0d0d0d0", "--from", missing.as_str()],
             "no line the owner typed in d0d0d0d0 contains \"~/no\\where\"",
         ),
         (
-            vec![missing.as_str()],
-            "no session is named \"~/no\\where\"",
+            vec![session.as_str()],
+            "no session is named \"~\\no\\where\"",
         ),
     ] {
         let (stdout, stderr, code) =
