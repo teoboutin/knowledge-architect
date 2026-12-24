@@ -93,9 +93,11 @@ They had added it out of fear that an excessive record would bloat the
 documentation. They fear this much less now that the methods teach what makes
 a record useful. What gets written is then "much more likely to actually be
 useful to future readers", and such records are "usually worth preserving".
-That confidence rests on the teaching. It reaches less far for records written
-up to 0.12, whose rules could produce arguments nobody had. If bloat returns,
-look first at what the methods teach before limiting what may be written.
+
+We draw two consequences that the owner has not ruled on. That confidence rests
+on the teaching, so it reaches less far for records written up to 0.12, whose
+rules could produce arguments nobody had. If bloat returns, look first at what
+the methods teach before limiting what may be written.
 
 ### Correcting a stale statement can keep one that teaches nothing
 
@@ -115,8 +117,9 @@ edit. See "Before a statement that no longer matches the project" in
 for the reasons above, and the prompt went with it. The owner wanted the
 behaviour corrected and found the old instructions too rigid.
 
-We considered listing the kinds of statement to remove, with past behaviour
-among them. The owner objected that it "should not lead to drop useful
+We first proposed a table that told what to do with each kind of statement. An
+account of how the code used to work was to be removed unless it explained a
+mistake someone could repeat. The owner objected that it "should not lead to drop useful
 things". "This function used to do that" is rarely useful, while the same
 sentence with the reason it failed is. So is a pointer to where an old
 behaviour can be found.
@@ -125,8 +128,9 @@ The owner asked that updating a statement follow no other rule than writing
 one, wherever it stands. We therefore ask one question: what will a reader
 learn from it? In the owner's words, it should bring them "higher knowledge than they would have just by reading what
 stands in the current project implementation". Taken alone, that phrase can be
-read as the old test. It is about what a reader would understand, notice or be
-spared from working out again, and the Record method says so beside the
+read as the old test. We asked whether they meant what a reader would understand
+or notice, and not that whatever the code shows is useless, and they confirmed
+it. A reviewer added the effort of working something out again. The Record method says so beside the
 question. Its examples show that the answer can be to keep, to rewrite or to
 remove. They are no test for admission, which
 `design@methodology@recognise-valuable-knowledge` explains would let in almost
