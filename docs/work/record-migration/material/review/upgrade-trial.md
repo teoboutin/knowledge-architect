@@ -98,7 +98,7 @@ the project's own instructions are 36 KB. That matters only with Codex.
 
 ## What a script can do
 
-All scripts are in scripts/ and took seconds. 01 and 06 hold texts of this project. The others can be reused.
+The scripts took seconds. They are not in this repository, because some hold text of the other project. 01 and 06 hold texts of this project. The others can be reused.
 
 | Script | Did |
 | --- | --- |
