@@ -64,9 +64,8 @@ fn query(project: &Sandbox, home: &Path, args: &[&str], expected: i32) -> String
     out
 }
 
-/// Project scope includes a descendant and excludes a sibling. A
-/// collision requires a provider, even with no configured harness.
-/// Mutation probes remove qualification or require an exact root.
+/// Project scope includes a descendant and excludes a sibling. A collision requires a provider,
+/// even with no configured harness.
 #[test]
 fn mixed_history() {
     let (project, home) = mixed("mixed");
@@ -123,9 +122,8 @@ fn conversation_keeps_an_aborted_turn() {
     );
 }
 
-/// Preserve physical lines and distinct repeated owner messages. A
-/// copied parent action cannot become a child's. Mutation probe removes
-/// the child boundary and another treats peer text as owner input.
+/// Preserve physical lines and distinct repeated owner messages. A copied parent action cannot
+/// become a child's.
 #[test]
 fn child_and_evidence() {
     let (project, home) = mixed("codex-evidence");
@@ -176,8 +174,8 @@ fn child_and_evidence() {
     assert!(redacted.contains("child report") && !redacted.contains("private-marker"));
 }
 
-/// Dropping an output, replaying an ordinal and damaging a record
-/// cannot yield a clean transcript. Mutation probe ignores pending calls.
+/// Dropping an output, replaying an ordinal and leaving a record half written cannot yield a clean
+/// transcript. A session still running looks like this too, so none of it asks for a report.
 #[test]
 fn missing_and_repeated() {
     let (project, home) = mixed("codex-gaps");
@@ -193,16 +191,19 @@ fn missing_and_repeated() {
         "missing ordinal",
         "call without recorded result",
         "repeated or reversed ordinal",
-        "# not JSON",
+        "# unfinished last line",
     ] {
         assert!(out.contains(marker), "{out}");
     }
+    assert!(!out.contains("is a gap of this command"), "{out}");
+    std::fs::write(&path, lines.join("\n") + "\n").unwrap();
+    let out = query(&project, &home, &["show", CODEX], 0);
+    assert!(out.contains("# not JSON"), "{out}");
     assert_eq!(out.matches("same words").count(), 3);
 }
 
-/// Only live registrations connect separate checkouts. A stale
-/// registration pointing at a reused directory cannot import history.
-/// Mutation probe accepts every linked registration.
+/// Only live registrations connect separate checkouts. A stale registration pointing at a reused
+/// directory cannot import history.
 #[test]
 fn verified_linked_history() {
     let (project, home) = mixed("linked-codex");
@@ -236,8 +237,7 @@ fn verified_linked_history() {
     assert!(!rows.contains("same words"), "{rows}");
 }
 
-/// Neither an orphan nor a foreign task start supplies evidence of
-/// ownership. Mutation probe lets a foreign start release the guard.
+/// Neither an orphan nor a foreign task start supplies evidence of ownership.
 #[test]
 fn orphaned_history() {
     let (project, home) = mixed("codex-orphan");
@@ -266,7 +266,6 @@ fn orphaned_history() {
 }
 
 /// The active and archived files cannot silently compete for a handle.
-/// Mutation probe retains the first file.
 #[test]
 fn duplicate_thread() {
     let (project, home) = mixed("codex-duplicate");
@@ -281,20 +280,23 @@ fn duplicate_thread() {
     assert!(out.contains("duplicate thread id") && !out.contains("same words"));
 }
 
-/// Missing, empty and unreadable stores have distinct outcomes. The
-/// other available reader survives failure. Mutation probe counts
-/// an empty store as missing.
+/// Missing, empty and unreadable stores have distinct outcomes. The other available reader survives
+/// failure.
 #[test]
 fn independent_stores() {
     let (project, home) = mixed("codex-storage");
     std::fs::rename(home.join("projects"), home.join("saved")).unwrap();
     let out = query(&project, &home, &["list"], 0);
     assert!(
-        out.contains(CODEX) && !out.contains("unavailable history"),
+        out.contains(CODEX) && !out.contains("could not be read"),
         "{out}"
     );
     std::fs::write(home.join("projects"), "").unwrap();
-    assert!(query(&project, &home, &["list"], 0).contains("unavailable history"));
+    let out = query(&project, &home, &["list"], 0);
+    assert!(
+        out.contains("the history of Claude Code: ") && out.contains("is not a directory"),
+        "{out}"
+    );
     std::fs::rename(home.join("sessions"), home.join("backed-up")).unwrap();
     std::fs::create_dir(home.join("sessions")).unwrap();
     query(&project, &home, &["list"], 1);
@@ -306,11 +308,9 @@ fn independent_stores() {
 }
 
 /// Codex records one answer in up to three event types. It is one entry. A call of an MCP tool is a
-/// single completed item that holds the request and the result, and both are kept. Private reasoning
-/// is left out in both its forms, and none of these ordinary records is reported as a gap. Mutation
-/// checked, in `reader/codex.rs`: `task_complete` decoded as an agent message, `"arguments"` dropped
-/// from the fields of `McpToolCall`, `reasoning` shown as an agent message in either form, and
-/// `task_complete` or `reasoning` left unclassified; each caught.
+/// single completed item that holds the request and the result, and both are kept. Private
+/// reasoning is left out in both its forms, and none of these ordinary records is reported as a
+/// gap.
 #[test]
 fn one_answer_and_the_whole_mcp_call() {
     let (project, home) = mixed("codex-mcp");
@@ -329,7 +329,10 @@ fn one_answer_and_the_whole_mcp_call() {
     let out = query(&project, &home, &["show", CODEX, "--tools", "--json"], 0);
     assert_eq!(out.matches("the answer").count(), 1, "{out}");
     assert!(!out.contains("private-thought"), "{out}");
-    assert!(!out.contains("unclassified"), "{out}");
+    assert!(
+        !out.contains("# unrecognised") && !out.contains("# new kinds"),
+        "{out}"
+    );
     let call: serde_json::Value = out
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
@@ -343,4 +346,14 @@ fn one_answer_and_the_whole_mcp_call() {
     assert_eq!(call["label"], "tool inspect");
     assert_eq!(call["actor"], "Tool");
     assert_eq!(call["is_error"], false);
+}
+
+#[test]
+fn a_codex_agent_opens_by_name() {
+    let (project, home) = mixed("codex-agent");
+    let out = query(&project, &home, &["show", "codex:aaaaaaaa-new/child"], 0);
+    assert!(
+        out.contains("child report") && !out.contains("same words"),
+        "{out}"
+    );
 }

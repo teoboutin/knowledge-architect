@@ -34,13 +34,12 @@ fn transcript_sessions_are_cut_at_a_new_id_and_a_root_that_is_no_compaction() {
 }
 
 /// The claim: `list --branch` and `search --branch` keep a session that moved into the branch's
-/// feature worktree by `cd`, whose lines carry `gitBranch` `main`, then `HEAD`, as the harness
-/// can write them, and a `cwd` there; and not one whose `cwd` lies in the worktree of another branch
+/// feature worktree by `cd`, whose lines carry `gitBranch` `main`, then `HEAD`, as the harness can
+/// write them, and a `cwd` there; and not one whose `cwd` lies in the worktree of another branch
 /// whose directory name extends this one's, per
-/// `design@transcript@branch-sessions-by-git-branch-or-worktree`.
-/// The worktree need not exist any more. Failed discovery
-/// returns an error before a partial list or search result can reach the caller.
-/// Mutation caught by requiring both a branch label and a matching worktree.
+/// `design@transcript@branch-sessions-by-git-branch-or-worktree`. The worktree need not exist any
+/// more. Failed discovery returns an error before a partial list or search result can reach the
+/// caller.
 #[test]
 fn transcript_branch_keeps_a_session_that_moved_into_the_branch_s_feature_worktree() {
     let (sandbox, config) = transcript_case("worktree", "worktree-branch");
@@ -239,9 +238,9 @@ fn transcript_a_linked_worktree_reads_the_sessions_of_its_main_checkout() {
     assert!(!stdout.contains("99999999 "), "another project:\n{stdout}");
 }
 
-/// The claim: from a subdirectory, the sessions are those of the project, not of the working directory:
-/// `cli::run` hands `transcript` the project's root, per `design@transcript@transcript-directory-resolution`.
-/// Mutation checked: `Path::new(".")` handed in for `manifest.root()`.
+/// From a subdirectory, the sessions are those of the project, not of the working directory:
+/// `cli::run` hands `transcript` the project's root, per
+/// `design@transcript@transcript-query-verbs`.
 #[test]
 fn transcript_from_a_subdirectory_reads_the_sessions_of_the_project() {
     let sandbox = Sandbox::new("transcript-subdirectory", "core");
@@ -265,8 +264,8 @@ fn transcript_from_a_subdirectory_reads_the_sessions_of_the_project() {
     );
 }
 
-/// The claim: a file whose first chain line holds no `cwd` is left out of a run over one project,
-/// and the header names it as a gap; a run over every project reads it.
+/// A file whose first chain line holds no `cwd` is left out of a run over one project, and the
+/// header names it as a gap; a run over every project reads it.
 #[test]
 fn transcript_a_file_with_no_cwd_is_reported_where_it_is_left_out() {
     let (stdout, _, code) = transcript("gaps", "gaps-nocwd", &["list"]);
@@ -285,8 +284,8 @@ fn transcript_a_file_with_no_cwd_is_reported_where_it_is_left_out() {
     assert!(!stdout.contains("no cwd"), "{stdout}");
 }
 
-/// The claim: two `sessionId`s sharing their first 8 characters give two handles, each of which
-/// `show` resolves; a session it cannot name is refused after the header.
+/// Two `sessionId`s sharing their first 8 characters give two handles, each of which `show`
+/// resolves; a session it cannot name is refused after the header.
 #[test]
 fn transcript_two_session_ids_sharing_a_prefix_give_two_handles() {
     let (stdout, _, code) = transcript("gaps", "gaps-twohandles", &["list"]);
@@ -308,8 +307,8 @@ fn transcript_two_session_ids_sharing_a_prefix_give_two_handles() {
     );
 }
 
-/// The claim: a file whose `cwd` reaches the project's root through a symbolic link is the
-/// project's, since both sides are canonicalised before they are compared.
+/// A file whose `cwd` reaches the project's root through a symbolic link is the project's, since
+/// both sides are canonicalised before they are compared.
 #[test]
 fn transcript_a_cwd_through_a_symlink_is_the_project_s() {
     let sandbox = project("core");
@@ -337,13 +336,9 @@ fn transcript_a_cwd_through_a_symlink_is_the_project_s() {
     assert!(stdout.contains("5e5e5e5e "), "{stdout}");
 }
 
-/// The claim: the walk reads a `.jsonl` file of a project's directory and passes over what is none:
-/// a file beside the project directories, a file of another extension, a directory named like a
-/// transcript, and a file under `subagents/` whose name does not open with `agent-`. Mutations
-/// checked in `path@transcript@src/reader/claude.rs`: in `top_level_files`, the `continue` over a
-/// non-directory removed, `path.is_file() &&` removed, and the test of the `jsonl` extension
-/// removed; in `collect_agent_files`, `.is_some_and(|n| n.starts_with("agent-"))` made
-/// `.is_some()`; each caught.
+/// The walk reads a `.jsonl` file of a project's directory and passes over what is none: a file
+/// beside the project directories, a file of another extension, a directory named like a
+/// transcript, and a file under `subagents/` whose name does not open with `agent-`.
 #[test]
 fn transcript_the_walk_passes_over_what_is_no_transcript() {
     let id = "a7a7a7a7-0000-0000-0000-000000000041";
@@ -376,10 +371,8 @@ fn transcript_the_walk_passes_over_what_is_no_transcript() {
     assert!(row.contains("subagents 0"), "{row}");
 }
 
-/// The claim: a subagent file whose `sessionId` no session of its parent file carries is attached
-/// to that file's last session, per `design@transcript@subagent-file-attached-to-its-dispatcher`.
-/// Mutation checked in `attach_subagents` of `path@transcript@src/reader/corpus.rs`: the fallback to the
-/// file's last session, `last.or_else(..)`, removed; caught.
+/// A subagent file whose `sessionId` no session of its parent file carries is attached to that
+/// file's last session, per `design@transcript@transcript-session-split`.
 #[test]
 fn transcript_a_subagent_no_session_carries_goes_to_its_file_s_last_session() {
     let id = "f1f1f1f1-0000-0000-0000-000000000040";
@@ -410,11 +403,9 @@ fn transcript_a_subagent_no_session_carries_goes_to_its_file_s_last_session() {
     assert!(stdout.contains("the brief of the stray agent"), "{stdout}");
 }
 
-/// The claim: an empty `CLAUDE_CONFIG_DIR` reads as unset, so the transcripts are those under
-/// `.claude` of `HOME`, and an empty `HOME` as unset too, so with both empty no directory is
-/// looked for and the refusal names both. Mutations checked in `transcript_dir` of
-/// `path@transcript@src/reader/claude.rs`: `Some(dir) if !dir.is_empty() =>` made `Some(dir) =>`, and
-/// `Some(home) if !home.is_empty() =>` made `Some(home) =>`; each caught.
+/// An empty `CLAUDE_CONFIG_DIR` reads as unset, so the transcripts are those under `.claude` of
+/// `HOME`, and an empty `HOME` as unset too, so with both empty no directory is looked for and the
+/// refusal names both.
 #[test]
 fn transcript_an_empty_config_dir_or_home_reads_as_unset() {
     let id = "b8b8b8b8-0000-0000-0000-000000000043";
@@ -447,9 +438,8 @@ fn transcript_an_empty_config_dir_or_home_reads_as_unset() {
     );
 }
 
-/// Only the fork with a matching parent edge joins two handles. A
-/// repeated id cannot put inherited words in the continuation.
-/// Mutation probes ignore the edge or accept a clear as a fork.
+/// Only the fork with a matching parent edge joins two handles. A repeated id cannot put inherited
+/// words in the continuation.
 #[test]
 fn fork_continuation() {
     let meta = r#"{"type":"derived-from","v":1,"sessionId":"bbbbbbbb","sessions":[{"type":"claude_code_session","via":"fork","id":"aaaaaaaa"}]}"#;
@@ -538,8 +528,7 @@ fn a_list_shows_the_most_recent_and_says_how_many_there_are() {
 
 /// The claim: `list` leaves out a session without a message from the owner and counts it, and
 /// `--agent-runs` prints it. One whose line no field places stays, since the owner may have typed
-/// it. Mutation checked: `|| e.label == Label::Unlabelled` removed from `may_be_owner` of
-/// `path@transcript@src/command.rs`; caught.
+/// it.
 #[test]
 fn a_list_leaves_out_what_the_owner_took_no_part_in() {
     let line = |id: &str, extra: &str| {
@@ -602,8 +591,8 @@ fn a_list_leaves_out_what_the_owner_took_no_part_in() {
     );
 }
 
-/// The claim: without a limit named, `list` prints 20 sessions of 21, ordered by their last line,
-/// so the session opened first and still in use leads. `--json` gives both counts.
+/// Without a limit named, `list` prints 20 sessions of 21, ordered by their last line, so the
+/// session opened first and still in use leads. `--json` gives both counts.
 #[test]
 fn a_list_leads_with_the_session_last_in_use() {
     let line = |id: &str, n: usize, parent: &str, at: &str| {
@@ -642,5 +631,65 @@ fn a_list_leads_with_the_session_last_in_use() {
     assert!(
         json.contains(r#""found":21"#) && json.contains(r#""shown":20"#),
         "{json}"
+    );
+}
+
+/// Readers took an empty answer to mean that nobody had said it. It says what was not searched and
+/// drops what the caller did search.
+#[test]
+fn an_empty_answer_says_what_was_not_searched() {
+    let empty = |tag: &str, args: &[&str]| {
+        let (stdout, _, code) = transcript("labels", tag, args);
+        assert_eq!(code, 1, "{stdout}");
+        stdout
+    };
+    let out = empty("empty-search", &["search", "nowhere at all"]);
+    for option in ["--tools", "--subagents", "--all-projects", "(?i)"] {
+        assert!(out.contains(option), "{option}: {out}");
+    }
+    let wide = ["--tools", "--subagents", "--all-projects"];
+    let out = empty(
+        "empty-wide",
+        &[&["search", "nowhere at all"], &wide[..]].concat(),
+    );
+    for option in wide {
+        assert!(!out.contains(option), "{option}: {out}");
+    }
+    let out = empty("empty-list", &["list", "--containing", "nowhere at all"]);
+    assert!(
+        out.contains("--role owner-answer") && out.contains("--all-projects"),
+        "{out}"
+    );
+    let out = empty(
+        "empty-show",
+        &["show", "eeeeeeee", "--from", "nowhere at all"],
+    );
+    assert!(out.contains("`search` finds the number"), "{out}");
+}
+
+/// An agent's file that cannot be opened is named. The sessions around it are still searched.
+#[test]
+fn an_unreadable_agent_file_hides_nothing_else() {
+    let line = |id: &str| transcript_line(id, id, "the words looked for");
+    let (project, config) = transcript_config(
+        "unreadable",
+        &[
+            ("projects/-p/one.jsonl", &line("aaaaaaaa-1")),
+            ("projects/-p/two.jsonl", &line("bbbbbbbb-1")),
+            ("projects/-p/one/subagents/agent-ok.jsonl", ""),
+        ],
+    );
+    let broken = config.join("projects/-p/one/subagents/agent-broken.jsonl");
+    link_dir("nowhere", &broken);
+    let args = ["transcript", "search", "looked for", "--subagents"];
+    let (out, err, code) = run_with_env(&project.dir, &args, &[("CLAUDE_CONFIG_DIR", &config)]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(
+        out.contains("aaaaaaaa L1 ") && out.contains("bbbbbbbb L1 "),
+        "{out}"
+    );
+    assert!(
+        out.contains("could not be read") && out.contains("agent-broken.jsonl"),
+        "{out}"
     );
 }

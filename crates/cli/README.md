@@ -518,8 +518,11 @@ Codex uses `sessions` and `archived_sessions` under `$CODEX_HOME` or
 `~/.codex`. No model runs. Use the handle from `list`. A Codex handle
 is `codex:<thread-id>`. If short ids collide across providers, use
 `claude:<handle>` or `codex:<prefix>`. Check the opening message before
-extracting a discussion. A gap in the header means a negative result
-can be incomplete.
+extracting a discussion.
+
+An empty answer says what was not searched, such as tool results, agents or other
+projects, and names the option that adds it. A project that moved keeps its older sessions under
+the old path, which `--all-projects` reads.
 
 - **A Codex session** follows a thread. Completed user messages in interactive
   sessions provide owner input. A user role alone can also carry context.
@@ -548,7 +551,8 @@ can be incomplete.
   A linked fork shows the adjacent handle (`forked_from` or `continued_by` in JSON).
   Follow that handle to inspect the other run. The filter matches each run separately.
 - **`show <session>`** prints the session's lines in order, each with its line number and its label;
-  `<session>` is a handle or a prefix of a `sessionId` that names one session. `--from` starts at a
+  `<session>` is a handle or a prefix of a `sessionId` that names one session. `show <session>/<agent>` prints one
+  agent, by the name `search --subagents` gives it, and line numbers then count in the agent's own file. `--from` starts at a
   text the owner typed, `--from-line <n>` at the first kept line of the session's own file numbered `n` or
   above, such as the agent's line where a piece of work begins; `--to` ends after the first line the
   owner typed, after the first line printed, that holds a text, so `--from` and `--to` with the same
@@ -569,8 +573,8 @@ can be incomplete.
 labelled `owner`, `owner-queued` (typed while the session was busy), `owner-answer` (an answer to a
 question tool) and `owner-command` (a command such as `/clear`); `owner-interrupt` is the owner's
 interrupt of a turn and `owner-shell` a shell command the owner ran with the `!` prefix; `injected`
-lines are what the harness or another agent delivered, with their kind, the command's output and a
-fork's inherited context included; `agent` is the session's own text, `dispatch` the text a subagent
+lines are what the harness or another agent delivered, with their kind, the command's output, a
+fork's inherited context and an error of the API included; `agent` is the session's own text, `dispatch` the text a subagent
 received, `tool` a tool call or its result. A message line no field places is labelled by its text
 only where the harness writes that text whole, as an interrupt's, or writes a tag first, as a shell
 command's or a command's such as `/compact`; a recognised top-level SDK prompt
@@ -582,15 +586,18 @@ With `--json`, tool rows in `show` and `search` carry `tool_id` and
 the transcript gives no flag. A call alone leaves the outcome unknown.
 
 **The format is the harness's own, which it documents as internal and liable to change between
-versions.** The command never fails on what it does not know: its header names, before the rows,
-every line type and every value it does not recognise, with its count and its first file and line,
-the count of lines it could not label, every line that is no JSON, and every file a run over one
-project leaves out because its first chain line holds no `cwd`. Each is a gap of this command, to
-report as a finding on the checker in the retrospective. The header names omissions in the selected
-sessions even when tools are hidden. It gives the location, a count of
-omitted characters or the size of the original output, and any path to
-the saved result. The command never opens that file. A possible cut
-means the output might simply quote a marker.
+versions.** The command goes on when it meets something it does not know. The header, before the rows, says what that was.
+
+| The header | What to do |
+| --- | --- |
+| `unrecognised`, `unlabelled lines` or `not JSON`, followed by a request to report it | A message or its author could be hidden there. Report it as a finding on the checker in the retrospective. |
+| `new kinds of line without a text` | Nothing. They hold no message. |
+| `could not be read` | That file or history is missing from the answer. The others were read. |
+| `unfinished last line` or a Codex note such as `call without recorded result` | Usually a session that is still running. |
+
+**A text the harness cut** carries a note in `show`, with the size of the original and the file that holds the whole. The
+command never opens that file. A note that says "possibly" means that the text might only quote the mark of a cut. The header counts the cuts that are not
+shown. Results shortened by Codex say so in their own text and are not counted.
 
 **`show --redact` replaces private data of the machine** in everything it prints, errors included.
 Read the result before you publish it. It is a help and no guarantee.
@@ -621,11 +628,13 @@ List your own terms in `redact.toml`. It is a file of the user, in `$XDG_CONFIG_
 
 ```toml
 terms = ["acme", "~/clients/zed"]   # each prints <redacted>, in any case
-paths-outside-project = true        # every path outside the project prints <outside the project>
+paths-outside-project = true        # other paths print <outside the project>
 ```
 
 A term is plain text. `acme corp` does not find `acme-corp`, so list the shortest word that is distinctive.
-The option leaves a path with a single component alone, since `/clear` is a command, and prints the end of a path that holds a space.
+`paths-outside-project` finds a path that begins with `/`, `~/` or a drive, also after `=`, `:` or a comma. It leaves a path
+with a single component alone, since `/clear` is a command. It also leaves relative paths and `-I/opt/acme`, and prints the end
+of a path that holds a space. List a name you must hide as a term too.
 
 An unknown key, a value of the wrong type, an empty term and a file that cannot be read are refused with exit 2
 before anything is printed. So are an unset home directory and, on Windows, an unset `APPDATA`. See

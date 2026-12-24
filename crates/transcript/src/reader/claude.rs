@@ -91,6 +91,8 @@ fn projects_dir(config: &Path) -> Result<PathBuf, String> {
 pub(crate) enum Raw {
     Json(Value),
     Malformed,
+    /// The last line, neither JSON nor ended by a line break: the harness may still be writing it.
+    Unfinished,
     /// A line of whitespace alone: no line at all, so neither read nor reported.
     Blank,
 }
@@ -103,11 +105,10 @@ pub(crate) struct File {
 }
 
 impl File {
-    fn read(path: &Path) -> Result<File, String> {
-        let text =
-            std::fs::read(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+    fn read(path: &Path) -> std::io::Result<File> {
+        let text = std::fs::read(path)?;
         let text = String::from_utf8_lossy(&text);
-        let lines = text
+        let mut lines: Vec<Raw> = text
             .lines()
             .map(|line| match serde_json::from_str::<Value>(line) {
                 Ok(value) if value.is_object() => Raw::Json(value),
@@ -115,6 +116,9 @@ impl File {
                 _ => Raw::Malformed,
             })
             .collect();
+        if let (Some(last @ Raw::Malformed), false) = (lines.last_mut(), text.ends_with('\n')) {
+            *last = Raw::Unfinished;
+        }
         Ok(File {
             path: path.to_path_buf(),
             lines,
@@ -124,7 +128,7 @@ impl File {
     fn json(&self, index: usize) -> Option<&Value> {
         match &self.lines[index] {
             Raw::Json(value) => Some(value),
-            Raw::Malformed | Raw::Blank => None,
+            Raw::Malformed | Raw::Unfinished | Raw::Blank => None,
         }
     }
 
@@ -176,30 +180,42 @@ enum FirstCwd {
     Missing(usize),
 }
 
-/// The `cwd` of the first chain line of a file, read without parsing the rest.
-fn first_cwd(path: &Path) -> Result<FirstCwd, String> {
+/// The `cwd` of the first chain line of a file.
+fn first_cwd(path: &Path) -> std::io::Result<FirstCwd> {
+    Ok(match first_chain_line(path)? {
+        None => FirstCwd::NoChain,
+        Some((line, value)) => match str_field(&value, "cwd") {
+            Some(cwd) => FirstCwd::Cwd(cwd.to_string()),
+            None => FirstCwd::Missing(line),
+        },
+    })
+}
+
+/// The first chain line of a file with its number, read without parsing the rest.
+fn first_chain_line(path: &Path) -> std::io::Result<Option<(usize, Value)>> {
     use std::io::BufRead;
-    let file =
-        std::fs::File::open(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+    let file = std::fs::File::open(path)?;
     // Read as bytes and decoded lossily, as `File::read` does, so a line of bytes that are no
     // UTF-8 is a line that is no JSON in this mode too, not a file that cannot be read.
     for (i, line) in std::io::BufReader::new(file).split(b'\n').enumerate() {
-        let line = line.map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+        let line = line?;
         let line = String::from_utf8_lossy(&line);
         if let Ok(value) = serde_json::from_str::<Value>(&line) {
             if is_chain(&value) {
-                return Ok(match str_field(&value, "cwd") {
-                    Some(cwd) => FirstCwd::Cwd(cwd.to_string()),
-                    None => FirstCwd::Missing(i + 1),
-                });
+                return Ok(Some((i + 1, value)));
             }
         }
     }
-    Ok(FirstCwd::NoChain)
+    Ok(None)
 }
 
+/// The files and directories that could not be read, each with the reason. One of them must not
+/// hide the sessions of the others, per
+/// `design@transcript@transcript-format-tolerated-and-reported`.
+pub(crate) type Unreadable = Vec<(PathBuf, String)>;
+
 /// The top-level `.jsonl` files of every project directory under `dir`, sorted.
-pub(crate) fn top_level_files(dir: &Path) -> Result<Vec<PathBuf>, String> {
+fn top_level_files(dir: &Path, unreadable: &mut Unreadable) -> Result<Vec<PathBuf>, String> {
     let mut files = Vec::new();
     let projects =
         std::fs::read_dir(dir).map_err(|e| format!("cannot read {}: {e}", dir.display()))?;
@@ -208,12 +224,7 @@ pub(crate) fn top_level_files(dir: &Path) -> Result<Vec<PathBuf>, String> {
         if !project.path().is_dir() {
             continue;
         }
-        let entries = std::fs::read_dir(project.path())
-            .map_err(|e| format!("cannot read {}: {e}", project.path().display()))?;
-        for entry in entries {
-            let entry =
-                entry.map_err(|e| format!("cannot read {}: {e}", project.path().display()))?;
-            let path = entry.path();
+        for path in entries_of(&project.path(), unreadable) {
             if path.is_file() && path.extension().is_some_and(|e| e == "jsonl") {
                 files.push(path);
             }
@@ -223,12 +234,30 @@ pub(crate) fn top_level_files(dir: &Path) -> Result<Vec<PathBuf>, String> {
     Ok(files)
 }
 
+/// The paths in a directory. What fails joins `unreadable`.
+fn entries_of(dir: &Path, unreadable: &mut Unreadable) -> Vec<PathBuf> {
+    let mut paths = Vec::new();
+    match std::fs::read_dir(dir) {
+        Err(e) => unreadable.push((dir.to_path_buf(), e.to_string())),
+        Ok(entries) => {
+            for entry in entries {
+                match entry {
+                    Ok(entry) => paths.push(entry.path()),
+                    Err(e) => unreadable.push((dir.to_path_buf(), e.to_string())),
+                }
+            }
+        }
+    }
+    paths
+}
+
 /// The top-level files a verb reads, and those it left out for want of a `cwd`.
 pub(crate) struct ProjectFiles {
     pub(crate) files: Vec<PathBuf>,
     /// Each top-level file whose first chain line holds no `cwd`, with that line's number: no
     /// project can be told for it, so a run over one project leaves it out, and its header says so.
     pub(crate) no_cwd: Vec<(PathBuf, usize)>,
+    pub(crate) unreadable: Unreadable,
 }
 
 /// The top-level files whose first chain line's `cwd` is one of `roots` or a path under one, or
@@ -239,11 +268,13 @@ pub(crate) struct ProjectFiles {
 /// works in a worktree changes its `cwd` mid-file, and the directory it started in is what names its
 /// project.
 pub(crate) fn project_files(dir: &Path, roots: Option<&[PathBuf]>) -> Result<ProjectFiles, String> {
-    let files = top_level_files(dir)?;
+    let mut unreadable = Vec::new();
+    let files = top_level_files(dir, &mut unreadable)?;
     let Some(roots) = roots else {
         return Ok(ProjectFiles {
             files,
             no_cwd: Vec::new(),
+            unreadable,
         });
     };
     let roots: Vec<PathBuf> = roots
@@ -253,15 +284,20 @@ pub(crate) fn project_files(dir: &Path, roots: Option<&[PathBuf]>) -> Result<Pro
     let mut kept = ProjectFiles {
         files: Vec::new(),
         no_cwd: Vec::new(),
+        unreadable,
     };
     for path in files {
-        let cwd = match first_cwd(&path)? {
-            FirstCwd::NoChain => continue,
-            FirstCwd::Missing(line) => {
+        let cwd = match first_cwd(&path) {
+            Ok(FirstCwd::NoChain) => continue,
+            Ok(FirstCwd::Missing(line)) => {
                 kept.no_cwd.push((path, line));
                 continue;
             }
-            FirstCwd::Cwd(cwd) => PathBuf::from(cwd),
+            Ok(FirstCwd::Cwd(cwd)) => PathBuf::from(cwd),
+            Err(e) => {
+                kept.unreadable.push((path, e.to_string()));
+                continue;
+            }
         };
         if cwd
             .components()
@@ -284,7 +320,7 @@ pub(crate) use corpus::*;
 
 /// The marker the harness writes where it cuts a long result of a subagent or a workflow, on a line
 /// of its own: `... (truncated <N> chars)`, or with `, full result in <path>` before the parenthesis
-/// closes, per `design@transcript@cut-text-reported`. It is read only in a text whose fields already
+/// closes, per `design@transcript@conversation-view`. It is read only in a text whose fields already
 /// label it `injected` or `tool`, and it chooses no label, per
 /// `design@transcript@transcript-labels-in-code`; the line break and the three dots before it keep
 /// out a quotation of the marker, which an agent writes inside a sentence.
@@ -386,17 +422,10 @@ fn command_text(text: &str) -> String {
     }
 }
 
-fn collect_agent_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
-    let entries = match std::fs::read_dir(dir) {
-        Ok(entries) => entries,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
-        Err(e) => return Err(format!("cannot read {}: {e}", dir.display())),
-    };
-    for entry in entries {
-        let entry = entry.map_err(|e| format!("cannot read {}: {e}", dir.display()))?;
-        let path = entry.path();
+fn collect_agent_files(dir: &Path, out: &mut Vec<PathBuf>, unreadable: &mut Unreadable) {
+    for path in entries_of(dir, unreadable) {
         if path.is_dir() {
-            collect_agent_files(&path, out)?;
+            collect_agent_files(&path, out, unreadable);
         } else if path.extension().is_some_and(|e| e == "jsonl")
             && path
                 .file_name()
@@ -406,7 +435,27 @@ fn collect_agent_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String>
             out.push(path);
         }
     }
-    Ok(())
+}
+
+/// Whether a queued command is a message of the session that the harness copied to an agent. The
+/// original is in the session's own file, where its author is recorded.
+pub(crate) fn is_copied_message(attachment: &Value) -> bool {
+    attachment
+        .get("forwardedIntent")
+        .is_some_and(Value::is_object)
+}
+
+/// The label of an `assistant` line's text. The harness reports its own errors as if the model had
+/// spoken, under a model of this name.
+fn assistant_label(value: &Value) -> Label {
+    let model = value.get("message").and_then(|m| str_field(m, "model"));
+    if value.get("isApiErrorMessage").and_then(Value::as_bool) == Some(true) {
+        Label::Injected("api-error".to_string())
+    } else if model == Some("<synthetic>") {
+        Label::Injected("harness-notice".to_string())
+    } else {
+        Label::Agent
+    }
 }
 
 /// The entry of a forked subagent's `fork-context-ref` line, which names the line of the parent's
@@ -553,7 +602,7 @@ impl Labelling<'_> {
                     for item in items.into_iter().flatten() {
                         match str_field(item, "type") {
                             Some("text") => entries.push(entry(
-                                Label::Agent,
+                                assistant_label(value),
                                 str_field(item, "text").unwrap_or("").to_string(),
                                 None,
                             )),
@@ -583,6 +632,9 @@ impl Labelling<'_> {
                     }
                     let prompt = text_of(attachment.get("prompt"));
                     let label = match origin_kind(attachment.get("origin")) {
+                        _ if is_copied_message(attachment) => {
+                            Label::Injected("copied-message".to_string())
+                        }
                         Some("human") => Label::OwnerQueued,
                         Some(kind) if KNOWN_ORIGIN_KINDS.contains(&kind) => {
                             Label::Injected(kind.to_string())
@@ -650,11 +702,14 @@ impl Labelling<'_> {
                             entries.push(entry(Label::OwnerCommand, text, None));
                         }
                     }
-                    Some("model_refusal_no_fallback") => {
+                    Some("model_refusal_no_fallback" | "model_refusal_fallback") => {
                         let category = str_field(value, "apiRefusalCategory").unwrap_or("unknown");
+                        let then = str_field(value, "fallbackModel")
+                            .map(|m| format!(", continued with {m}"))
+                            .unwrap_or_default();
                         entries.push(entry(
                             Label::Injected("model-refusal".to_string()),
-                            format!("model refusal, category {category}"),
+                            format!("model refusal, category {category}{then}"),
                             None,
                         ));
                     }
@@ -766,7 +821,7 @@ impl Labelling<'_> {
             && value.get("isCompactSummary").is_none()
             && value.get("origin").is_none();
         // An interrupt is placed by its `interruptedMessageId`, or, on a line no field places, by its
-        // whole text, as `design@transcript@transcript-labels-in-code` measures, and this row comes
+        // whole text, as `grounding@harnesses@recorded-authorship` found, and this row comes
         // first so that one in a subagent file is the owner's, not read as the dispatcher's text by
         // the row after it.
         let text_row = if fieldless {
@@ -789,8 +844,8 @@ impl Labelling<'_> {
             label
         } else if self.in_subagent && fieldless {
             // In a subagent file, a `user` line that carries none of the three fields is its
-            // dispatcher's or its workflow's text, as `design@transcript@transcript-labels-in-code`
-            // measures.
+            // dispatcher's or its workflow's text, as `grounding@harnesses@recorded-authorship`
+            // found.
             Label::Dispatch
         } else if compact {
             Label::Injected("compact-summary".to_string())

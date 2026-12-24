@@ -150,10 +150,8 @@ fn transcript_search_role_tool_keeps_the_tool_lines() {
     assert_eq!(code, 1, "{stdout}");
 }
 
-/// The claim: `show --subagents` prints a subagent's tool calls and results under `--tools`
-/// alone, as it does the session's own. Mutations checked in `show` of
-/// `path@transcript@src/command.rs`, on the filter of a subagent's entries: made `|_| true`, and
-/// its `args.tools ||` removed; each caught.
+/// The claim: `show --subagents` prints a subagent's tool calls and results under `--tools` alone,
+/// as it does the session's own.
 #[test]
 fn transcript_a_subagent_s_tool_lines_show_under_tools_alone() {
     let call = "[c0ffee00 L2 tool Bash ";
@@ -175,7 +173,6 @@ fn transcript_a_subagent_s_tool_lines_show_under_tools_alone() {
 }
 
 /// Only one of two identical messages is attributable owner input.
-/// Mutation probe labels the compact summary as an owner message.
 #[test]
 fn summary_is_not_owner_input() {
     let owner = transcript_line("a", "aaaaaaaa", "the chosen direction");
@@ -197,11 +194,8 @@ fn summary_is_not_owner_input() {
 }
 
 /// The claim: `--conversation` leaves out the texts the harness or another agent inserted, in the
-/// session and in its subagents, and counts them. It keeps the owner's answers and queued words,
-/// a subagent's assignment, and every line whose author the reader could not place. Mutations
-/// checked: `"unknown"` removed from `Label::in_conversation` in `path@transcript@src/reader.rs`,
-/// and the test on `in_conversation` in `show_in` of `path@transcript@src/command.rs` made
-/// `false`; each caught.
+/// session and in its subagents, and counts them. It keeps the owner's answers and queued words, a
+/// subagent's assignment, and every line whose author the reader could not place.
 #[test]
 fn transcript_show_conversation_leaves_out_what_was_inserted_and_counts_it() {
     let args = ["show", "eeeeeeee", "--subagents", "--conversation"];
@@ -265,4 +259,45 @@ fn transcript_show_conversation_leaves_out_what_was_inserted_and_counts_it() {
     let (stdout, _, _) = transcript("labels", "conversation-off", &args[..3]);
     assert!(!stdout.contains("# left out"), "{stdout}");
     assert!(stdout.contains("[L7 injected peer "), "{stdout}");
+}
+
+/// An agent opens by the name `search` prints. Its lines are numbered in its own file, and the
+/// bounds follow them. Before, a reader had to print every agent of the session.
+#[test]
+fn an_agent_opens_by_the_name_search_prints() {
+    let (stdout, _, code) = transcript("labels", "agent-one", &["show", "eeeeeeee/f00dcafe0001"]);
+    assert_eq!(code, 0, "{stdout}");
+    assert!(
+        stdout.contains("# subagent eeeeeeee/f00dcafe: "),
+        "{stdout}"
+    );
+    assert!(stdout.contains("[f00dcafe L2 agent "), "{stdout}");
+    assert!(
+        !stdout.contains("[L1 owner") && !stdout.contains("[Workflow harness"),
+        "{stdout}"
+    );
+    let range = ["show", "eeeeeeee/f00dcafe0001", "--from-line", "2"];
+    let (stdout, _, _) = transcript("labels", "agent-range", &range);
+    assert_eq!(
+        printed_lines(&stdout).first().map(String::as_str),
+        Some("[f00dcafe")
+    );
+    assert!(!stdout.contains(" L1 "), "{stdout}");
+
+    // Two agents of the fixture share the short form, so the answer gives their whole ids.
+    let (stdout, _, code) = transcript("labels", "agent-two", &["show", "eeeeeeee/f00dcafe"]);
+    assert_eq!(code, 1, "{stdout}");
+    assert!(
+        stdout.contains("names 2 agents: f00dcafe0001, f00dcafe0002"),
+        "{stdout}"
+    );
+    let (stdout, _, code) = transcript("labels", "agent-none", &["show", "eeeeeeee/zz"]);
+    assert_eq!(code, 1, "{stdout}");
+    assert!(
+        stdout.contains("in session eeeeeeee, no agent is named \"zz\""),
+        "{stdout}"
+    );
+    let both = ["show", "eeeeeeee/f00dcafe0001", "--subagents"];
+    let (stdout, stderr, code) = transcript("labels", "agent-both", &both);
+    assert_eq!((code, stdout.as_str()), (2, ""), "{stderr}");
 }

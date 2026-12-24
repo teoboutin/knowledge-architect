@@ -32,8 +32,8 @@ pub(crate) enum Label {
     Agent,
     Dispatch,
     /// Injected text, with its kind: a known `origin.kind`, `unknown`, `skill`, `meta`,
-    /// `compact-summary`, `compact-boundary`, `model-refusal`, `shell-output`, `command-output` or
-    /// `fork-context`.
+    /// `compact-summary`, `compact-boundary`, `model-refusal`, `api-error`, `harness-notice`,
+    /// `copied-message`, `shell-output`, `command-output` or `fork-context`.
     Injected(String),
     /// A tool call or its result, with the tool's name where it is known.
     Tool(String, ToolEvent),
@@ -104,8 +104,9 @@ impl Label {
         match self {
             Label::Injected(kind) => matches!(
                 kind.as_str(),
-                // Codex records that a turn stopped without saying who stopped it.
-                "unknown" | "compact-boundary" | "turn-aborted"
+                // Codex records that a turn stopped without saying who stopped it. An error of
+                // Claude's API ended a turn in the middle too.
+                "unknown" | "compact-boundary" | "turn-aborted" | "api-error"
             ),
             _ => true,
         }
@@ -158,6 +159,8 @@ pub(crate) struct Session {
     pub(crate) continued_by: Option<String>,
     pub(crate) entries: Vec<Entry>,
     pub(crate) subagents: Vec<Child>,
+    /// How many more agents the session started, whose files were only counted.
+    pub(crate) counted_subagents: usize,
     pub(crate) branches: Vec<String>,
     pub(crate) cwds: Vec<String>,
     pub(crate) first_timestamp: String,
@@ -169,7 +172,9 @@ pub(crate) struct Session {
 
 pub(crate) struct Child {
     pub(crate) file: String,
+    /// The id as printed after the session's handle, which can be shortened.
     pub(crate) agent_id: String,
+    pub(crate) full_id: String,
     pub(crate) agent_type: String,
     pub(crate) description: String,
     pub(crate) entries: Vec<Entry>,

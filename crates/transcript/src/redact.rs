@@ -260,6 +260,17 @@ fn continues_segment(c: char) -> bool {
     c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.')
 }
 
+/// The character that follows a match, given the text behind it. The full stop of a sentence is
+/// passed over, since `in /srv/alice.` names the same directory. The one in `/srv/alice.bak` is not.
+fn following(rest: &str, after: Option<char>) -> Option<char> {
+    let behind = rest.trim_start_matches('.').chars().next().or(after);
+    if behind.is_some_and(continues_segment) {
+        rest.chars().next().or(after)
+    } else {
+        behind
+    }
+}
+
 /// The redaction of one run of `show --redact`, with its counts.
 pub(crate) struct Redaction {
     /// The project roots, plain, longest first.
@@ -553,7 +564,7 @@ impl Redaction {
                 let start = from + at;
                 let end = start + prefix.len();
                 let prev = s[..start].chars().next_back().or(before);
-                let next = s[end..].chars().next().or(after);
+                let next = following(&s[end..], after);
                 let opens = prev.is_none_or(|c| !continues_segment(c));
                 let whole = opens
                     && match next {
@@ -625,7 +636,7 @@ fn bounded(
         let start = from + at;
         let end = start + word.len();
         let prev = s[..start].chars().next_back().or(before);
-        let next = s[end..].chars().next().or(after);
+        let next = following(&s[end..], after);
         if bound(prev, next) {
             found.push((start, end));
             from = end;
@@ -658,9 +669,15 @@ fn other_homes(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(usiz
         .collect()
 }
 
-/// A character after which a path can open: whitespace, a quote, a backtick or an opening bracket.
+/// A character after which a path can open: whitespace, a quote, an opening bracket, or what
+/// separates paths in a list or a value from its name, as in `PATH=/opt/a:/opt/b`. A `>` is none,
+/// since it ends each placeholder.
 fn opens_a_path(c: char) -> bool {
-    c.is_whitespace() || matches!(c, '"' | '\'' | '`' | '(' | '[' | '{' | '<')
+    c.is_whitespace()
+        || matches!(
+            c,
+            '"' | '\'' | '`' | '(' | '[' | '{' | '<' | '=' | ':' | ',' | ';' | '|'
+        )
 }
 
 /// A character that ends a path: whitespace, a quote, a backtick or a bracket.
@@ -673,7 +690,7 @@ fn ends_a_path(c: char) -> bool {
 }
 
 /// Every path of the opt-in: one that opens at `/`, `~/` or a drive `<letter>:\`, at the start of
-/// a token or after a quote, a backtick or an opening bracket, runs to whitespace, a quote, a
+/// the text or where [`opens_a_path`] allows, runs to whitespace, a quote, a
 /// backtick or a bracket, and holds at least two path components, `~` counting as one and a drive
 /// as none, so a slash command such as `/clear` and a lone `/` are no paths.
 fn outside_paths(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(usize, usize)> {
@@ -683,6 +700,12 @@ fn outside_paths(s: &str, before: Option<char>, _after: Option<char>) -> Vec<(us
     while i < s.len() {
         let rest = &s[i..];
         let c = rest.chars().next().expect("inside the text");
+        // The address of a web page is no path. That of a file is, from its third slash.
+        if prev == Some(':') && rest.starts_with("//") {
+            i += 2;
+            prev = Some(if rest.starts_with("///") { ':' } else { '/' });
+            continue;
+        }
         let opens = prev.is_none_or(opens_a_path)
             && (rest.starts_with('/') || rest.starts_with("~/") || drive(rest));
         if opens {

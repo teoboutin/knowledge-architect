@@ -28,7 +28,7 @@ Someone opening the project needs its purpose, its map and its methods
 whether or not they can dispatch a reviewer. AGENTS.md and the handbook
 are therefore required under every selection, the empty one included.
 Reading past sessions is independent too, as explained in
-`design@transcript@transcript-runs-whatever-the-declared-harness`.
+`design@transcript@transcript-command-reads-any-project`.
 
 Before the instructions were shared, an empty list meant that the project
 had no agent files at all and nothing about them was checked. A reader of

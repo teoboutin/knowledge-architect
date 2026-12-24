@@ -9,7 +9,7 @@
 //! per `design@knowledge-architect@internals-included-not-exported`.
 
 use crate::kinds::{count_last_file, KindRows};
-use crate::reader::claude::{project_files, transcript_dir, Corpus};
+use crate::reader::claude::{project_files, transcript_dir, Children, Corpus};
 use crate::reader::thin;
 use knowledge_architect_gates::process::{complain, say};
 use std::process::ExitCode;
@@ -46,17 +46,20 @@ pub fn run(json: bool, codex: bool) -> ExitCode {
         }
         corpus.release_last_lines();
     };
-    let corpus = match transcript_dir()
-        .and_then(|dir| Ok((project_files(&dir, None)?, dir)))
-        .and_then(|(found, dir)| Corpus::read_each(&dir, &found.files, true, &mut finish))
-    {
+    let read = transcript_dir().and_then(|dir| {
+        let found = project_files(&dir, None)?;
+        let mut corpus = Corpus::read_each(&dir, &found.files, Children::All, &mut finish);
+        corpus.note_left_out(found);
+        Ok(corpus)
+    });
+    let corpus = match read {
         Ok(corpus) => corpus,
         Err(why) => {
             complain(&format!("xtask: {why}"));
             return ExitCode::from(2);
         }
     };
-    for (object, text) in corpus.inventory.header_lines(cuts.iter()) {
+    for (object, text) in corpus.inventory.header_lines("files read") {
         say(&format!(
             "{}\n",
             if json { object.to_string() } else { text }

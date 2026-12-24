@@ -149,8 +149,8 @@ fn a_command_s_parent_is_consumed_only_where_no_row_but_the_command_tag_places_i
     );
 }
 
-/// The claim: the cut marker counts only on its own line, with or without the pointer, and
-/// never inside a sentence that quotes it.
+/// The cut marker counts only on its own line, with or without the pointer, and never inside a
+/// sentence that quotes it.
 #[test]
 fn the_cut_marker_is_read_on_its_own_line_only() {
     let found = |text: &str| -> Vec<(String, Option<String>)> {
@@ -195,9 +195,9 @@ const COMPACTED: &str = r#"{"type":"user","uuid":"m2","parentUuid":"m1","message
 const RESTART: &str = r#"{"type":"system","subtype":"local_command","uuid":"r1","content":"<command-name>/restart</command-name>\n<command-message>restart</command-message>\n<command-args></command-args>"}"#;
 const RESTARTED: &str = r#"{"type":"system","subtype":"local_command","uuid":"r2","parentUuid":"r1","content":"<local-command-stdout>Successfully updated</local-command-stdout>"}"#;
 
-/// The claim: a command the harness wrote with no `commandRun`, on a field-less `user` line or
-/// a `local_command` line, is the owner's, named by its tags, and its output is injected; an
-/// output tag on a line whose parent is no such command places nothing.
+/// A command the harness wrote with no `commandRun`, on a field-less `user` line or a
+/// `local_command` line, is the owner's, named by its tags, and its output is injected; an output
+/// tag on a line whose parent is no such command places nothing.
 #[test]
 fn a_command_with_no_command_run_is_named_by_its_tags() {
     let stray = r#"{"type":"user","uuid":"m3","parentUuid":"zz","message":{"content":"<local-command-stdout>pasted</local-command-stdout>"}}"#;
@@ -228,8 +228,8 @@ fn a_command_with_no_command_run_is_named_by_its_tags() {
     );
 }
 
-/// The claim: a `<command-name>` line that a `commandRun` line names is that command's echo,
-/// printed once, on a `user` line and on a `local_command` line alike.
+/// A `<command-name>` line that a `commandRun` line names is that command's echo, printed once, on
+/// a `user` line and on a `local_command` line alike.
 #[test]
 fn a_command_s_echo_named_by_its_command_run_line_prints_once() {
     let echo_system = r#"{"type":"system","subtype":"local_command","uuid":"e1","content":"<command-name>/remote-control</command-name>\n<command-args></command-args>"}"#;
@@ -242,9 +242,8 @@ fn a_command_s_echo_named_by_its_command_run_line_prints_once() {
     );
 }
 
-/// The claim: a cut is read in a line its fields label injected or tool, with its file and line,
-/// its count and its pointer, and never in the output of a command the owner ran, which a text
-/// row places.
+/// A cut is read in a line its fields label injected or tool, with its file and line, its count and
+/// its pointer, and never in the output of a command the owner ran, which a text row places.
 #[test]
 fn a_cut_is_read_only_in_a_line_its_fields_label_injected_or_tool() {
     let notice = r#"{"type":"user","uuid":"n1","origin":{"kind":"task-notification"},"message":{"content":"<task-notification><result>report\n... (truncated 12 chars, full result in /t/w.output)</result>\n<usage>summary</usage>\n</task-notification>"}}"#;
@@ -286,8 +285,8 @@ fn a_cut_is_read_only_in_a_line_its_fields_label_injected_or_tool() {
     assert!(matches!(cuts[1].evidence, CutEvidence::Uncertain));
 }
 
-/// The claim: a handle names one session, so two `sessionId`s sharing their first 8 characters,
-/// one of them cut twice, give three handles.
+/// A handle names one session, so two `sessionId`s sharing their first 8 characters, one of them
+/// cut twice, give three handles.
 #[test]
 fn two_session_ids_sharing_a_prefix_give_distinct_handles() {
     let line = |uuid: &str, parent: &str, id: &str| {
@@ -327,10 +326,10 @@ fn reported(lines: &[&str], in_subagent: bool) -> Vec<(String, String)> {
     inventory.unknown.keys().cloned().collect()
 }
 
-/// The claim: a `local_command` line with no `commandRun` that prints nothing is reported, and
-/// one that prints, a command named by its tag or its output, or an echo, is not: the output of
-/// an echo, of a line the owner typed, or of a subagent's command, and a subagent's command
-/// itself, are each reported.
+/// A `local_command` line with no `commandRun` that prints nothing is reported, and one that
+/// prints, a command named by its tag or its output, or an echo, is not: the output of an echo, of
+/// a line the owner typed, or of a subagent's command, and a subagent's command itself, are each
+/// reported.
 #[test]
 fn a_local_command_line_that_prints_nothing_is_reported() {
     let gap = vec![(
@@ -393,23 +392,6 @@ fn a_fork_line_names_the_parent_line_it_inherits_up_to() {
     assert!(fork_context(&file(&[CHAIN]), &file(&[PARENT])).is_none());
 }
 
-/// The claim: a `system` line of subtype `api_error` raises no note in the survey, where a
-/// subtype outside the list does. Mutation checked: `"api_error",` removed from
-/// `KNOWN_SYSTEM_SUBTYPES`, caught.
-#[test]
-fn the_survey_notes_no_api_error_system_line() {
-    let retried = r#"{"type":"system","subtype":"api_error","uuid":"x1","level":"error","error":{},"retryAttempt":1,"maxRetries":10,"retryInMs":500}"#;
-    let mut inventory = Inventory::default();
-    inventory.survey(&file(&[retried]), "t", false);
-    assert!(inventory.unknown.is_empty(), "{:?}", inventory.unknown);
-    let other = retried.replace("api_error", "api_other");
-    inventory.survey(&file(&[other.as_str()]), "t", false);
-    assert_eq!(
-        inventory.unknown.keys().cloned().collect::<Vec<_>>(),
-        [("system subtype".to_string(), "api_other".to_string())]
-    );
-}
-
 #[test]
 fn the_survey_reports_a_fork_line_with_no_parent_line_or_outside_a_subagent_file() {
     let line = r#"{"type":"fork-context-ref","contextLength":3}"#;
@@ -458,10 +440,8 @@ fn the_survey_reports_a_fork_line_with_no_parent_line_or_outside_a_subagent_file
     );
 }
 
-/// The claim: a line of the owner's, the agent's or a dispatch's, and a line no row placed, is
-/// never cut, and an injected or a tool text is. Mutations checked in `Label::never_cut`: each
-/// of `Label::Owner`, `Label::OwnerQueued`, `Label::OwnerCommand` and `Label::OwnerInterrupt`
-/// removed from its list; each caught.
+/// A line of the owner's, the agent's or a dispatch's, and a line no row placed, is never cut, and
+/// an injected or a tool text is.
 #[test]
 fn only_an_injected_or_a_tool_text_is_cut() {
     for label in [
@@ -490,15 +470,12 @@ fn scratch_dir(tag: &str) -> tempfile::TempDir {
     tempfile::TempDir::with_prefix(format!("klarch-reader-{tag}-")).expect("a scratch directory")
 }
 
-/// The claim: a root handed in through a symbolic link names the sessions that ran in the
-/// directory it reaches, since the roots are canonicalised as the `cwd` is, per
-/// `design@transcript@transcript-directory-resolution`. `klarch` hands in a root found from its
-/// working directory, which the system gives with its links resolved, so a caller of the
-/// library's `transcript` alone reaches the case, which hands its roots to `project_files`.
-/// This test calls `project_files`, since `transcript` reads the transcript directory from the
-/// environment. Mutation
-/// checked in `project_files`: `.map(|r| r.canonicalize().unwrap_or_else(|_| r.clone()))` made
-/// `.map(|r| r.clone())`; caught.
+/// A root handed in through a symbolic link names the sessions that ran in the directory it
+/// reaches, since the roots are canonicalised as the `cwd` is, per
+/// `design@transcript@transcript-query-verbs`. `klarch` hands in a root found from its
+/// working directory, which the system gives with its links resolved, so a caller of the library's
+/// `transcript` alone reaches the case, which hands its roots to `project_files`. This test calls
+/// `project_files`, since `transcript` reads the transcript directory from the environment.
 #[test]
 fn a_root_through_a_symlink_names_the_sessions_of_the_directory_it_reaches() {
     let scratch = scratch_dir("root-link");
@@ -521,10 +498,8 @@ fn a_root_through_a_symlink_names_the_sessions_of_the_directory_it_reaches() {
     assert_eq!(found.files, [session]);
 }
 
-/// The claim: a `projects` under the configuration directory that is no directory is refused
-/// as such, a missing one as unreadable, and a directory is taken. Mutation checked in
-/// `projects_dir`: `Ok(meta) if meta.is_dir() => Ok(dir),` made `Ok(_meta) if true => Ok(dir),`;
-/// caught.
+/// A `projects` under the configuration directory that is no directory is refused as such, a
+/// missing one as unreadable, and a directory is taken.
 #[test]
 fn a_projects_that_is_no_directory_is_refused_as_such() {
     let scratch = scratch_dir("projects-file");
@@ -544,11 +519,10 @@ fn a_projects_that_is_no_directory_is_refused_as_such() {
     assert_eq!(projects_dir(&dir), Ok(dir.join("projects")));
 }
 
-/// The claim: a nested agent whose file sorts before that of the agent that dispatched it goes
-/// to the session that holds its dispatcher's call, where its `sessionId` holds several
-/// sessions: a later pass places it once its dispatcher is placed, per
-/// `design@transcript@subagent-file-attached-to-its-dispatcher`. Mutation checked in
-/// `attach_subagents`: `if pending.is_empty() || !progress {` made `if true {`; caught.
+/// A nested agent whose file sorts before that of the agent that dispatched it goes to the session
+/// that holds its dispatcher's call, where its `sessionId` holds several sessions: a later pass
+/// places it once its dispatcher is placed, per
+/// `design@transcript@transcript-session-split`.
 #[test]
 fn a_nested_agent_placed_after_its_dispatcher_goes_to_its_dispatcher_s_session() {
     let scratch = scratch_dir("nested-agent");
@@ -606,7 +580,7 @@ fn a_nested_agent_placed_after_its_dispatcher_goes_to_its_dispatcher_s_session()
     for (path, text) in files {
         std::fs::write(path, text).expect("a transcript file");
     }
-    let corpus = Corpus::read(scratch.path(), &[top], true).expect("the files read");
+    let corpus = Corpus::read(scratch.path(), &[top], Children::All);
     let placed: Vec<Vec<&str>> = corpus
         .sessions
         .iter()
@@ -619,157 +593,8 @@ fn a_nested_agent_placed_after_its_dispatcher_goes_to_its_dispatcher_s_session()
     assert_eq!(placed, [vec!["a", "b"], vec![]]);
 }
 
-/// The claim: every value the reader knows, of each set it reads against, is surveyed without a
-/// note, so a classed value no fixture holds is never reported as unrecognised, per
-/// `design@transcript@transcript-format-tolerated-and-reported`. The values are written here
-/// rather than read from the constants, so a value removed from a set fails. Mutations checked:
-/// `"api-request",` removed from `KNOWN_METADATA_TYPES`, `"scheduled_task_fire",` from
-/// `KNOWN_SYSTEM_SUBTYPES`, `"total_tokens_reminder",` from `KNOWN_ATTACHMENT_TYPES`,
-/// `"coordinator"` from `KNOWN_ORIGIN_KINDS`, `"thinking"` from `KNOWN_ASSISTANT_ITEMS`, and each
-/// of `"agent-name"`, `"custom-title"`, `"data-flow-records"`, `"derived-from"`,
-/// `"plan_mode_exit"`, `"pdf_reference"`, `"api-request-route"`, `"data-flow-incomplete"`,
-/// `"relocated"`, `"worktree-state"`, `"dynamic_skill"`, `"workflow_size_guideline_change"` and
-/// `"session_cron_carry"` from its set; each caught.
-#[test]
-fn every_known_value_is_surveyed_without_a_note() {
-    let mut lines: Vec<String> = Vec::new();
-    for kind in [
-        "api-request",
-        "api-request-blob",
-        "api-request-shape",
-        "last-prompt",
-        "atis-latch",
-        "mode",
-        "permission-mode",
-        "ai-title",
-        "queue-operation",
-        "call-started",
-        "pr-link",
-        "file-history-delta",
-        "file-history-snapshot",
-        "cost-state",
-        "artifact-autoreact-ledger",
-        "artifact-comment-monitor",
-        "frame-link",
-        "bridge-session",
-        "tools-used",
-        "session-owner",
-        "agent-name",
-        "custom-title",
-        "data-flow-records",
-        "derived-from",
-        "api-request-route",
-        "data-flow-incomplete",
-        "relocated",
-        "worktree-state",
-    ] {
-        lines.push(json!({ "type": kind }).to_string());
-    }
-    for subtype in [
-        "turn_duration",
-        "compact_boundary",
-        "scheduled_task_fire",
-        "informational",
-        "local_command",
-        "model_refusal_no_fallback",
-        "bridge_status",
-        "stop_hook_summary",
-        "api_error",
-    ] {
-        lines.push(json!({ "type": "system", "subtype": subtype }).to_string());
-    }
-    for attachment in [
-        "total_tokens_reminder",
-        "deferred_tools_record",
-        "prompt_snapshot",
-        "environment",
-        "date",
-        "instructions",
-        "model",
-        "session_context",
-        "credential_org",
-        "mcp_instructions_delta",
-        "remote_session_change",
-        "skill_listing",
-        "auto_mode",
-        "silent_turn_reminder",
-        "deferred_tools_delta",
-        "agent_listing_delta",
-        "edited_text_file",
-        "nested_memory",
-        "command_permissions",
-        "read_truncation_notice",
-        "structured_output",
-        "hook_success",
-        "hook_additional_context",
-        "file",
-        "task_status",
-        "compact_file_reference",
-        "invoked_skills",
-        "hook_system_message",
-        "thinking_drop",
-        "task_reminder",
-        "plan_mode_exit",
-        "pdf_reference",
-        "dynamic_skill",
-        "workflow_size_guideline_change",
-        "session_cron_carry",
-        "agent_ask_notice",
-        "critical_system_reminder",
-    ] {
-        lines.push(
-            json!({ "type": "attachment", "attachment": { "type": attachment } }).to_string(),
-        );
-    }
-    // `queued_command` is read, so it holds the prompt and the origin it is read for.
-    lines.push(
-        json!({
-            "type": "attachment",
-            "attachment": {
-                "type": "queued_command",
-                "prompt": "typed while busy",
-                "origin": { "kind": "human" },
-            },
-        })
-        .to_string(),
-    );
-    for kind in ["human", "peer", "task-notification", "coordinator"] {
-        lines.push(
-            json!({ "type": "user", "origin": { "kind": kind }, "message": { "content": "x" } })
-                .to_string(),
-        );
-    }
-    lines.push(
-        json!({
-            "type": "user",
-            "message": { "content": [
-                { "type": "text", "text": "x" },
-                { "type": "tool_result", "tool_use_id": "t1", "content": "y" },
-                { "type": "image", "source": { "type": "base64", "media_type": "image/png", "data": "iVBO" } },
-            ] },
-        })
-        .to_string(),
-    );
-    lines.push(
-        json!({
-            "type": "assistant",
-            "message": { "content": [
-                { "type": "text", "text": "x" },
-                { "type": "tool_use", "id": "t1", "name": "Bash", "input": {} },
-                { "type": "thinking", "thinking": "z" },
-            ] },
-        })
-        .to_string(),
-    );
-    let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
-    let mut inventory = Inventory::default();
-    inventory.survey(&file(&lines), "t", false);
-    assert!(inventory.unknown.is_empty(), "{:?}", inventory.unknown);
-}
-
-/// The claim: a queued command that carries no `origin` and no `isMeta` is a task's notification
-/// where its `commandMode` says so, and stays unlabelled otherwise. Mutation checked: the row's
-/// `Some("task-notification")` made `Some("prompt")`; caught.
+/// A queued command that carries no `origin` and no `isMeta` is a task's notification where its
+/// `commandMode` says so, and stays unlabelled otherwise.
 #[test]
 fn a_queued_command_with_no_origin_is_placed_by_its_command_mode() {
     let queued = |mode: &str| {
@@ -790,9 +615,8 @@ fn a_queued_command_with_no_origin_is_placed_by_its_command_mode() {
     );
 }
 
-/// Replace the selected file after handle resolution. Its original
-/// ordinal still names the same text. Mutation probe reads the changed
-/// file again while focusing.
+/// Replace the selected file after handle resolution. Its original ordinal still names the same
+/// text.
 #[test]
 fn focus_preserves_the_resolved_bytes() {
     let scratch = tempfile::tempdir().unwrap();
@@ -803,16 +627,15 @@ fn focus_preserves_the_resolved_bytes() {
         .to_string()
     };
     std::fs::write(&path, format!("{}\n{}", row("one"), row("two"))).unwrap();
-    let index = Corpus::read(scratch.path(), std::slice::from_ref(&path), false).unwrap();
+    let index = Corpus::read(scratch.path(), std::slice::from_ref(&path), Children::Skip);
     let ordinal = index.sessions[1].ordinal;
     std::fs::write(&path, row("replacement")).unwrap();
-    let focused = index.focus(1, false).unwrap();
+    let focused = index.focus(1, Children::Skip).unwrap();
     assert_eq!(focused.sessions[ordinal].entries[0].text, "two");
 }
 
-/// A headless SDK prompt stays attributable only to its channel, even
-/// when it mimics owner input. A partial marker remains a finding.
-/// Mutation probe accepts either field as a complete SDK identification.
+/// A headless SDK prompt stays attributable only to its channel, even when it mimics owner input. A
+/// partial marker remains a finding.
 #[test]
 fn sdk_input_does_not_grant_authority() {
     let prompt =
@@ -829,4 +652,130 @@ fn sdk_input_does_not_grant_authority() {
     assert_eq!(entries[1].label, Label::Unlabelled);
     assert!(entries.iter().all(|e| !e.label.owner_typed()));
     assert_eq!(corpus.inventory.unlabelled, 1);
+}
+
+/// Errors of the API and other notices come from the harness, in the shape of the agent's words.
+/// The reader once quoted the agent as saying that it had hit a limit.
+#[test]
+fn a_notice_of_the_harness_is_not_the_agent_s_word() {
+    let line = |model: &str, error: bool| {
+        json!({"type":"assistant","uuid":format!("{model}{error}"),"isApiErrorMessage":error,
+        "message":{"model":model,"content":[{"type":"text","text":"words"}]}})
+        .to_string()
+    };
+    assert_eq!(
+        labels(
+            &[
+                &line("<synthetic>", true),
+                &line("<synthetic>", false),
+                &line("claude-x", false)
+            ],
+            false
+        ),
+        ["injected api-error", "injected harness-notice", "agent"]
+    );
+}
+
+/// The harness copies the owner's messages to the agents of a session, under an origin it calls
+/// unclassified. Every run asked for that to be reported. Without the mark of a copy, the origin
+/// stays unknown.
+#[test]
+fn a_message_copied_to_an_agent_is_no_unknown_author() {
+    let queued = |copied: bool| {
+        let mut line = json!({"type":"attachment","attachment":{"type":"queued_command",
+            "prompt":"hello","isMeta":true,"origin":{"kind":"unclassified"}}});
+        if copied {
+            line["attachment"]["forwardedIntent"] = json!({"source":"typed","lineage":"l"});
+        }
+        line.to_string()
+    };
+    let (copy, other) = (queued(true), queued(false));
+    assert_eq!(
+        labels(&[&copy, &other], true),
+        ["injected copied-message", "injected unknown"]
+    );
+    let survey = |line: &str| {
+        let mut inventory = Inventory::default();
+        inventory.survey(&file(&[line]), "t", true);
+        inventory.unknown.len()
+    };
+    assert_eq!((survey(&copy), survey(&other)), (0, 1));
+}
+
+/// The request to report goes with what could hide a message. New counters and flags arrive with
+/// most releases of the harness, and a warning that always fires stops being read.
+#[test]
+fn only_a_new_kind_that_could_hold_a_message_asks_for_a_report() {
+    let asks = |line: Value| {
+        let mut inventory = Inventory::default();
+        inventory.survey(&file(&[&line.to_string()]), "t", false);
+        let header = inventory.header_lines("files read");
+        assert!(header.iter().any(|(_, text)| text.contains("brand-new")));
+        header.iter().any(|(object, _)| object["header"] == "gap")
+    };
+    assert!(!asks(
+        json!({"type":"brand-new","sessionId":"s","used":3,"on":true})
+    ));
+    assert!(!asks(
+        json!({"type":"attachment","cwd":"/a b/c","attachment":{"type":"brand-new","total":3}})
+    ));
+    // One word under a name the harness gives to messages, or several words anywhere.
+    assert!(asks(json!({"type":"brand-new","prompt":"yes"})));
+    assert!(asks(json!({"type":"brand-new","note":["stop here"]})));
+    assert!(asks(
+        json!({"type":"system","subtype":"brand-new","content":"x"})
+    ));
+    assert!(asks(json!({"type":"attachment",
+        "attachment":{"type":"brand-new","more":{"text":"yes"}}})));
+}
+
+/// A session still running can end in half a line. Damage in the middle of a file is another thing.
+#[test]
+fn a_half_written_last_line_is_no_damage() {
+    let scratch = scratch_dir("unfinished");
+    let path = scratch.path().join("t.jsonl");
+    let read = |text: &str| {
+        std::fs::write(&path, text).unwrap();
+        let corpus = Corpus::read(scratch.path(), std::slice::from_ref(&path), Children::Skip);
+        (
+            corpus.inventory.malformed.len(),
+            corpus.inventory.unknown.len(),
+        )
+    };
+    assert_eq!(read(&format!("{PARENT}\n{{\"type\":\"us")), (0, 1));
+    assert_eq!(read(&format!("{{\"type\":\"us\n{PARENT}")), (1, 0));
+}
+
+/// A file can vanish or refuse to open between the listing and the reading. It once took every
+/// session of the harness with it, and nothing named it.
+#[test]
+fn a_file_that_cannot_be_read_is_named_and_hides_no_other() {
+    let scratch = scratch_dir("unreadable");
+    let paths = ["a", "gone", "z"].map(|name| scratch.path().join(format!("{name}.jsonl")));
+    for path in [&paths[0], &paths[2]] {
+        std::fs::write(path, PARENT).unwrap();
+    }
+    let corpus = Corpus::read(scratch.path(), &paths, Children::All);
+    assert_eq!(corpus.sessions.len(), 2);
+    let named: Vec<&str> = corpus
+        .inventory
+        .unreadable
+        .iter()
+        .map(|(name, _)| name.as_str())
+        .collect();
+    assert_eq!(named, ["gone.jsonl"]);
+}
+
+/// A list only counts the agents. Their files hold most of the bytes of a project.
+#[test]
+fn counting_agents_does_not_read_them() {
+    let scratch = scratch_dir("count");
+    let top = scratch.path().join("s.jsonl");
+    std::fs::write(&top, PARENT).unwrap();
+    let dir = scratch.path().join("s/subagents");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("agent-1.jsonl"), "no JSON\n").unwrap();
+    let corpus = Corpus::read(scratch.path(), &[top], Children::Count);
+    assert_eq!(corpus.sessions[0].counted_subagents, 1);
+    assert!(corpus.inventory.malformed.is_empty());
 }

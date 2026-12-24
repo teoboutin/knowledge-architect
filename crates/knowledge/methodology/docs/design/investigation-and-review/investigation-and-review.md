@@ -217,7 +217,7 @@ the observation still holds and silently accept the explanation.
 
 ### What a reader needs to judge applicability
 
-The measurements in `grounding@transcript@codex-history-discovery`
+The measurements in `grounding@harnesses@codex-history-discovery`
 distinguish listing child conversations from reading them by known
 identifier. A failed listing did not establish that direct access would
 fail. The installation, versions and comparison explain both the value

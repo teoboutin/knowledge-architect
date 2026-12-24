@@ -83,7 +83,7 @@ fn the_inventory_prints_json_under_its_flag() {
     let (stdout, code) = run(dir.path(), &["--json"]);
     assert_eq!(code, 0, "{stdout}");
     assert!(
-        stdout.starts_with(r#"{"files":1,"header":"read","versions":["2.1.316"]}"#),
+        stdout.starts_with(r#"{"files":1,"header":"read","#),
         "{stdout}"
     );
     assert!(

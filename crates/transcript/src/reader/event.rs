@@ -62,10 +62,9 @@ impl Evidence {
 mod tests {
     use super::*;
 
-    /// The claim: a user channel supplies no evidence that the owner spoke. An interruption notice,
-    /// a tool's result and an unattributed prompt can all carry the recorded role `user`, which is
-    /// kept beside the author. Mutation checked: `OwnerInterrupt` and `Unattributed` made
-    /// `Actor::Owner`; each caught.
+    /// A user channel supplies no evidence that the owner spoke. An interruption notice, a
+    /// tool's result and an unattributed prompt can all carry the recorded role `user`, which
+    /// is kept beside the author.
     #[test]
     fn a_recorded_user_role_is_no_attribution() {
         let result = Label::Tool(String::new(), ToolEvent::Result { is_error: None });

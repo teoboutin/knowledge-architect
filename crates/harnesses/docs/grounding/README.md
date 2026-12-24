@@ -18,3 +18,4 @@ again before building on it.
 - `grounding-area@harnesses@claude-worktrees` — Claude Code worktree names, working directories and historical session evidence
 - `grounding-area@harnesses@mcp-clients` — How both harnesses use an MCP server
 - `grounding-area@harnesses@web-access` — Access to external evidence from a worker
+- `grounding-area@harnesses@stored-sessions` — The files that hold sessions: where they are, who wrote a line and what is missing

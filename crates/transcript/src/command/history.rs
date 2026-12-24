@@ -1,13 +1,14 @@
 //! Combine captured provider histories before selecting a session.
 //! Keep each reader's source coordinates and its own diagnostics.
 use super::*;
-use crate::reader::{codex, thin, Child};
+use crate::inventory::Weight;
+use crate::reader::{codex, thin};
 use std::collections::{BTreeMap, HashSet};
 
 pub(super) struct History {
     pub(super) sessions: Vec<Session>,
     pub(super) inventory: Inventory,
-    claude: Option<(Corpus, Vec<(PathBuf, usize)>)>,
+    claude: Option<Corpus>,
     codex: Vec<Inventory>,
     discovery: Inventory,
 }
@@ -92,11 +93,13 @@ fn extract(corpus: &mut Corpus) -> Vec<Session> {
                 .map(|a| Child {
                     file: relative(&a.file.path),
                     agent_id: short(&a.agent_id),
+                    full_id: a.agent_id,
                     agent_type: a.agent_type,
                     description: a.description,
                     entries: a.entries,
                 })
                 .collect(),
+            counted_subagents: s.counted_subagents,
             branches: std::mem::take(&mut s.branches),
             cwds: std::mem::take(&mut s.cwds),
             first_timestamp: std::mem::take(&mut s.first_timestamp),
@@ -107,26 +110,20 @@ fn extract(corpus: &mut Corpus) -> Vec<Session> {
         .collect()
 }
 
-fn merge(into: &mut Inventory, other: &Inventory) {
-    into.files += other.files;
-    into.versions.extend(other.versions.iter().cloned());
-    into.malformed.extend(other.malformed.iter().cloned());
-    into.unlabelled += other.unlabelled;
-    into.repeated_uuids += other.repeated_uuids;
-    for (k, (count, at)) in &other.unknown {
-        into.unknown.entry(k.clone()).or_insert((0, at.clone())).0 += count;
-    }
-}
-
 impl History {
     pub(super) fn read(
         root: &Path,
         all: bool,
-        children: bool,
+        children: Children<'_>,
         keep: &Keep<'_>,
     ) -> Result<Self, String> {
         // A chosen Claude session gets its children once it is resolved.
-        let surveyed = children && matches!(keep, Keep::Entries(_));
+        let surveyed = match keep {
+            Keep::Entries(_) => children,
+            Keep::Sessions(_) => Children::Skip,
+        };
+        // A Codex child names its parent, so all are read before any is placed.
+        let children = !matches!(children, Children::Skip);
         let roots = (!all).then(|| project_roots(root)).transpose()?;
         let claude = transcript_dir()
             .and_then(|dir| read_index(&dir, roots.as_deref(), surveyed, |c| keep.claude(c)));
@@ -155,20 +152,28 @@ impl History {
                                     slot.insert(t);
                                 } else {
                                     duplicates.insert(id.clone());
-                                    discovery.note_unknown("Codex", "duplicate thread id", id);
+                                    discovery.note(
+                                        "Codex",
+                                        "duplicate thread id",
+                                        id,
+                                        Weight::Named,
+                                    );
                                 }
                             }
                             Ok(None) => {}
-                            Err(_) => discovery.note_unknown(
-                                "Codex",
-                                "unreadable history",
-                                "local store".into(),
-                            ),
+                            Err(reason) => {
+                                let name = path.strip_prefix(&home).unwrap_or(&path);
+                                discovery
+                                    .unreadable
+                                    .push((name.display().to_string(), reason));
+                            }
                         }
                     }
                 }
                 Err(reason) if claude.is_err() => return Err(reason),
-                Err(reason) => discovery.note_unknown("Codex", &reason, "local store".into()),
+                Err(reason) => discovery
+                    .unreadable
+                    .push(("the history of Codex".to_string(), reason)),
             }
         }
         threads.retain(|id, _| !duplicates.contains(id));
@@ -184,24 +189,26 @@ impl History {
             {
                 None
             }
-            Err(_) => {
-                discovery.note_unknown("Claude", "unavailable history", "local store".into());
+            Err(reason) => {
+                discovery
+                    .unreadable
+                    .push(("the history of Claude Code".to_string(), reason));
                 None
             }
         };
         let mut inventory = Inventory::default();
         let mut sessions = Vec::new();
-        if let Some((c, _)) = &mut claude {
-            merge(&mut inventory, &c.inventory);
+        if let Some(c) = &mut claude {
+            inventory.merge(&c.inventory);
             sessions = extract(c);
         }
         let mut codex = Vec::new();
         for t in attach(threads, children, &mut discovery) {
-            merge(&mut inventory, &t.inventory);
+            inventory.merge(&t.inventory);
             codex.push(t.inventory);
             sessions.push(t.session);
         }
-        merge(&mut inventory, &discovery);
+        inventory.merge(&discovery);
         qualify(&mut sessions);
         Ok(Self {
             sessions,
@@ -216,8 +223,9 @@ impl History {
         if branch.is_some() {
             for s in &self.sessions {
                 if s.branches.is_empty() && s.handle.starts_with("codex:") {
+                    let at = s.file.clone();
                     self.inventory
-                        .note_unknown("Codex", "missing branch evidence", s.file.clone());
+                        .note("Codex", "missing branch evidence", at, Weight::Named);
                 }
             }
         }
@@ -226,21 +234,22 @@ impl History {
     pub(super) fn focus(
         mut self,
         chosen: usize,
-        children: bool,
+        children: Children<'_>,
     ) -> Result<(Session, Inventory), String> {
         let mut session = self.sessions.swap_remove(chosen);
-        let count = self.claude.as_ref().map_or(0, |(c, _)| c.sessions.len());
-        let mut inventory = if chosen < count {
-            let (index, omitted) = self.claude.take().expect("selected Claude file");
+        let count = self.claude.as_ref().map_or(0, |c| c.sessions.len());
+        let inventory = if chosen < count {
+            let index = self.claude.take().expect("selected Claude file");
             let ordinal = index.sessions[chosen].ordinal;
             let mut focused = index.focus(chosen, children)?;
-            note_no_cwd(&mut focused, &omitted);
             session.subagents = extract(&mut focused).swap_remove(ordinal).subagents;
             focused.inventory
         } else {
-            self.codex.swap_remove(chosen - count)
+            // A file that failed or lost its parent can be an agent of this session.
+            let mut inventory = self.codex.swap_remove(chosen - count);
+            inventory.merge(&self.discovery);
+            inventory
         };
-        merge(&mut inventory, &self.discovery);
         Ok((session, inventory))
     }
 }
@@ -261,7 +270,8 @@ fn attach(
         let mut at = parent;
         loop {
             if !seen.insert(at) || !threads.contains_key(at) {
-                gaps.note_unknown("Codex", "unresolved parent", thread.session.file.clone());
+                let at = thread.session.file.clone();
+                gaps.note("Codex", "unresolved parent", at, Weight::Named);
                 break;
             }
             if let Some(next) = &threads[at].parent {
@@ -276,11 +286,12 @@ fn attach(
         let child = threads.remove(&id).expect("known child");
         if children {
             let t = threads.get_mut(&root).expect("top level");
-            merge(&mut t.inventory, &child.inventory);
+            t.inventory.merge(&child.inventory);
             t.session.cuts.extend(child.session.cuts);
             t.session.subagents.push(Child {
                 file: child.session.file,
-                agent_id: id,
+                agent_id: id.clone(),
+                full_id: id,
                 agent_type: "codex".into(),
                 description: format!("parent {parent}"),
                 entries: child.session.entries,
@@ -333,8 +344,7 @@ mod tests {
             .collect()
     }
 
-    /// The claim: a survey holds no line of a file it has finished, and only the entries asked
-    /// for. Mutation checked: `release_last_lines` removed from `Keep::claude`; caught.
+    /// A survey holds no line of a file it has finished, and only the entries asked for.
     #[test]
     fn a_survey_lets_go_of_each_file() {
         let scratch = tempfile::tempdir().unwrap();
@@ -344,32 +354,29 @@ mod tests {
         std::fs::create_dir_all(&children).unwrap();
         std::fs::copy(&paths[1], children.join("agent-x.jsonl")).unwrap();
         let mut held = Vec::new();
-        let corpus = Corpus::read_each(scratch.path(), &paths, true, |c| {
+        let corpus = Corpus::read_each(scratch.path(), &paths, Children::All, |c| {
             keep.claude(c);
             let agents = c.sessions.iter().flat_map(|s| &s.subagents);
             let files = c.files.iter().chain(agents.map(|a| &a.file));
             held.push(files.map(|f| f.lines.len()).sum::<usize>());
-        })
-        .unwrap();
+        });
         assert_eq!(held, [0, 0]);
         let kept: Vec<usize> = corpus.sessions.iter().map(|s| s.entries.len()).collect();
         assert_eq!(kept, [1, 1]);
     }
 
-    /// The claim: a file is opened only once the file before it is finished, so their lines are
-    /// never held together. The second file changes while the first is handled, and is read as it
-    /// then is.
+    /// A file is opened only once the file before it is finished, so their lines are never held
+    /// together. The second file changes while the first is handled, and is read as it then is.
     #[test]
     fn the_next_file_is_read_after_the_last_is_finished() {
         let scratch = tempfile::tempdir().unwrap();
         let paths = stored(scratch.path());
-        let corpus = Corpus::read_each(scratch.path(), &paths, false, |c| {
+        let corpus = Corpus::read_each(scratch.path(), &paths, Children::Skip, |c| {
             if c.files.len() == 1 {
                 let text = std::fs::read_to_string(&paths[1]).unwrap();
                 std::fs::write(&paths[1], text.replace("two", "new")).unwrap();
             }
-        })
-        .unwrap();
+        });
         assert_eq!(corpus.sessions[1].session_id, "new");
     }
 
@@ -381,13 +388,12 @@ mod tests {
         let paths = stored(scratch.path());
         for name in ["two", "claude:two", "tw"] {
             let read = || {
-                Corpus::read_each(scratch.path(), &paths, false, |c| {
+                Corpus::read_each(scratch.path(), &paths, Children::Skip, |c| {
                     Keep::Sessions(&[name]).claude(c);
                 })
-                .unwrap()
             };
-            assert!(read().focus(0, false).is_err(), "{name}");
-            let focused = read().focus(1, false).unwrap();
+            assert!(read().focus(0, Children::Skip).is_err(), "{name}");
+            let focused = read().focus(1, Children::Skip).unwrap();
             assert_eq!(focused.sessions[0].entries.len(), 2, "{name}");
         }
     }

@@ -1,528 +1,299 @@
-# The transcripts
+# Reading the transcripts
 
-## One command, `transcript`, reads the agent harness's session transcripts over a project, so every binary offers it `subject:transcript-command-reads-any-project`
+A transcript is the file in which Claude Code or Codex keeps one conversation with its agent.
+How they store it is in `grounding-area@harnesses@stored-sessions`. These subjects explain what we make of it.
 
-`klarch transcript` reads the transcripts the agent harness writes on disk, for the transcript
-reviewer, the assembly of a plan document and any survey of past sessions. It is a variant of
-`cli`'s command enum, so every binary that flattens it offers the command, per
-`design@cli@the-commands-are-a-library-module`. Its function takes the project's root, and shares its readers
-with the nonprinting review operation.
+## What is `transcript` for, and where does it work? `subject:transcript-command-reads-any-project`
 
-Keep harness-specific discovery, chain construction and attribution
-behind the reader. Each session supplies ordered entries with source
-coordinates. List, show and search select from those entries. Match raw
-text before display, keeping tool inclusion independent of abbreviation.
-The reviewer needs to find overlooked work, check claims about the
-owner's words and identify actions the owner should know about. That
-requires distinguishing a request from a result and preserving evidence
-of omissions across providers. A planning excerpt may leave out tools.
-See review guidance.
+An agent reports its own work. To find out what the owner really said, or what was found and
+then forgotten, someone else has to read the conversation. The owner called this review "probably the single best idea I got in this project".
+Their three reasons are in `design@methodology@check-the-account-the-owner-received`.
 
-The owner chose to make transcript consultation available to adopting
-projects. Keeping it in our maintenance tool would leave each project
-to reconstruct how to read provider formats and recognise missing
-information. See `design@xtask@a-local-task-is-the-maintenance-tool-s`.
+Before October 2026 each reviewer wrote its own script. The owner: "this is a lot of work, and prone to mistakes". An earlier one had dropped
+a message of theirs. They asked for a command that also serves other uses, "including surveys of past behaviors for example". In
+about four weeks agents here ran it some two thousand times.
 
-We once kept a journal of our own commands and workers beside the
-transcripts. After five days it held 4,734 entries, almost all copies of what
-the transcripts had, and not one note. Reviewers still lacked the id of a tool
-call and every agent launched directly. Start from what a reviewer has to
-find out, and add to this reader before opening a second store.
+### What each reader needs from it
 
-- `relies-on` `design@cli@the-commands-are-a-library-module`
-- `relies-on` `design@xtask@a-local-task-is-the-maintenance-tool-s`
+| Someone who | Needs |
+| --- | --- |
+| reviews what the owner was told | Who wrote each line, and a warning where something is missing |
+| looks for why a choice was made | A way to find words in months of sessions |
+| saves a discussion in Git | The exchange, without what surrounds it |
+| surveys how agents behave | Every session, tool calls included |
 
-## `transcript` runs in a project whatever its `[agents] harness` declares, an empty list included `subject:transcript-runs-whatever-the-declared-harness`
+### It is part of the product
 
-`klarch transcript` runs inside a project, after the version refusal of
-`design@check@installed-binary-version-check`, whatever the project's `[agents] harness`, per
-`design@check@agents-table`: the transcripts are the harness's own, whether or not the project
-installs the workflow. A project can change execution settings or uninstall a harness
-without losing the need to review prior decisions. Search the available
-Claude Code and Codex stores together, even with no configured harness.
-A failed store leaves a visible gap when another can answer. A missing
-store contributes no evidence. An existing empty store can answer an
-empty query. Refuse when neither source can be read.
+Every project that uses our methods needs these readings. In our own maintenance tool it would have served this repository alone.
 
-## Read local Codex events for action evidence and child discovery `subject:codex-history-source`
+### It works whatever harness a project declares
 
-In a comparison with stored events, the app-server projection helped
-check the conversation. Even with
-all source kinds selected the listing missed children, and the item
-projection did not preserve the request ids of the outer tool calls.
-Use stored events as the source for the Codex adapter. Use the API
-as a control during investigation. Combining both streams would count
-some events twice. Reconsider the direct reader when the interface
-recovers these relationships and outcomes.
+The setting `[agents] harness` says which agent definitions to generate. Someone who has stopped using a harness can still
+need its old sessions. So the command reads both stores. A missing one is passed over. Nobody weighed whether searching both should be the default.
 
-- `relies-on` `grounding@transcript@codex-history-discovery`
+It has to run inside a project of ours, although it needs little of one. See `issue@transcript@transcript-outside-a-project-of-ours`.
 
-Keep file identity from the opening metadata. In a child history the
-next line can be the parent's metadata followed by inherited events.
-Do not attribute that prefix to the child. Keep unknown records and
-partial writes visible as gaps. Exclude private reasoning and never
-emit raw metadata or parse diagnostics containing user content.
+### Add to this reader before keeping a second record
 
-An interactive CLI or editor thread's completed UserMessage supplies
-owner text. Its user-role messages alone also carry environment context.
-Use completed AgentMessage items for agent text. A noninteractive
-prompt remains unattributed. Keep messages between agents as dispatch
-or peer evidence and never read encrypted content. Attach children by
-parent id, keeping the immediate parent when displaying a nested report.
-Ignore a child's inherited prefix before its own first task start.
-Report unresolved parentage and mismatched thread ids.
+In December 2026 we also kept a journal of our own commands and workers. After five days it held 4,734 entries, almost all copies of what the
+transcripts had. It lacked the agents a session had started directly. The owner judged that it was "overengineered due to unsufficient thought
+put into what are the responsibilities and tools of a transcript reviewer". Start from what a reader has to find out.
 
-Preserve Codex physical lines, completed item ids and call ids. Keep
-the local request and result separate. An execution inside a tool can
-have an exit code independent of the outer response. Preserve these
-outcomes separately. A repeated ordinal or completed id cannot add
-a second owner instruction. Missing ordinals and unmatched calls
-raise warnings. The local reader never requests another API page.
+### Following the formats has a cost
 
-## Resolve and display from one captured file `subject:session-snapshot`
+The owner called this reader "quite the burden", since new kinds of metadata arrive "close to weekly, often more". They accept it, and expect it to shrink once
+harnesses offer a stable interface. In December 2026 neither did. See `design@transcript@codex-history-source`.
 
-Resolve handles over the project, then compute the selected file's
-inventory from the bytes used in resolution. Preserve the handle from
-the project and select the session by its file-local ordinal. Read child
-files only when requested. A file can contain several roots with the
-same session id under `design@transcript@transcript-session-split`.
-Reopening the file can select another root or leave no session at the
-chosen position. A test replaced two sessions with one between resolution
-and display and caught the second read. This does not assume a provider
-normally rewrites its files.
+## How does someone find a session, and what can an answer miss? `subject:transcript-query-verbs`
 
-- `relies-on` `design@transcript@transcript-session-split`
+`list` finds sessions, `search` finds lines and `show` prints a conversation. `list --containing` takes words the owner typed.
+It is the way our reviewers use most to find a session.
 
-## The lists a session reads from a project's transcripts, for the workflow's procedures and for a survey of past sessions, are verbs of `transcript`, computed from the transcripts `subject:transcript-query-verbs`
+### Which files belong to the project?
 
-Three verbs are built. `list` prints one row per session of the project, the most recently active first, with its handle, its first and last
-time, its git branches, its count of lines the owner typed, of compactions and of subagents, and its
-first message from the owner; `--branch`, `--containing`, `--since` and `--before` filter, `--branch` as
-`design@transcript@branch-sessions-by-git-branch-or-worktree` says. `show` prints one
-session's kept lines in file order, each with its line number and its label, from `--from` a text
-the owner typed or from `--from-line` a line number it prints, which excludes `--from`, to `--to` a
-text the owner typed after the first line printed or to `--to-line` a line number, which excludes
-`--to`, with `--subagents`, `--tools`, `--conversation`, per `design@transcript@conversation-view`, `--full`, and `--redact`, per
-`design@transcript@show-bounds-by-the-owner-s-typed-text` and
-`design@transcript@show-redacts-private-data`. `search` prints each kept line whose text matches a regular
-expression, with `--role`, `--tool` and `--tools`; the role `tool` keeps the tool lines, as `--tools`
-does. Each prints a header first, a refusal of `show` included, per
-`design@transcript@transcript-format-tolerated-and-reported`, and `--json` prints one object per row
-or line instead. The output is internal, per
-`design@knowledge-architect@printed-output-internal-unless-named`, which makes no machine-readable
-form stable, so the JSON of `--json` is internal too; so are the forms workflow guidance reads,
-each session's handle that `list` prints, each line's number that `search` prints, and `show`'s
-lines in order with their labels and each line's number, its header and its last line under
-`--redact`. The exit codes are
-`design@cli@exit-code-ladder`'s: 1 when a verb finds nothing to print, or `show`'s argument names
-no session or more than one, or `--from`, `--from-line`, `--to` or `--to-line` reaches no line; 2 when the transcript
-directory, a file, a regular expression or a date cannot be read, or `--redact` refuses: no home
-directory, on Windows no `APPDATA`, or a `redact.toml` it cannot read or refuses, per
-`design@transcript@user-level-redaction-file`.
+Those of sessions that started in the project, below it or in one of its worktrees. A reviewer working in a worktree has to find the sessions of the
+main checkout. The last reviewer of the first version did not. We compare the directory that the session recorded. The name of its storage directory follows a rule of
+Claude Code that can change. A worktree counts while Git confirms it, since another project can later stand at an old path.
 
-The review before a merge needs the
-sessions of a branch, and `list --containing` computes the session holding the message where a
-piece of work begins. The
-nearest rival, one verb that prints a whole extraction, leaves those two lists and every survey to a
-script each session writes again. The inventory of the transcripts' line kinds, the measurement taken before a value of the
-format is classed, is no list for a survey of past sessions: it serves the reader's maintainers
-alone, so it is `cargo x transcript-kinds`, per `design@xtask@a-local-task-is-the-maintenance-tool-s`,
-and not a verb.
+A project that moved leaves its sessions under the old path. This repository did, and a search for the owner's
+words missed most of them. `--all-projects` finds them.
 
-- `relies-on` `design@xtask@a-local-task-is-the-maintenance-tool-s`
+### An empty answer says what was not searched
 
-### How many sessions should a list show?
+"Nobody said it" is a tempting reading of an empty result. It can also mean that the words are in a tool's result, in an agent's
+file, in a dialog, in another case or under an old path. `list` and `search` now name what they left out, with the option that adds it.
+`--from` and `--to` read only what the owner typed and say so.
 
-Someone usually looks for a recent session. This project had 521 when the
-owner asked for a limit and the most recent first. `list` prints 20 and says
-how many the filters kept, so nobody takes a shortened list for a whole
-one. `--limit all --agent-runs` serves a review that needs every session of a
-branch. The
-order follows the last line, since a session opened days ago can be the one
-in use.
+A space matches a non-breaking space. The owner's message once held one, and the search found nothing.
 
-Leave out sessions without a message from the owner, and count them. The
-sessions worth reviewing or keeping in history are those where the owner
-took part, and the owner asked to give them the most visibility. Reviewers
-launched from a shell had filled nearly the whole list.
+On Windows the command can miss everything. See `issue@transcript@the-transcripts-of-a-windows-machine-can-be-missed`.
 
-An answer in a dialog, a command or an interrupt shows that the owner took
-part, even in a session where they typed nothing else. A line of unknown
-author, `unlabelled` or `injected unknown`, keeps its session too. A new
-format could make the owner's messages unknown to the reader, and their
-sessions would then disappear. A prompt sent through the SDK or
-`codex exec` is left out, although a person can have written it. The filter
-reads what the harness recorded and cannot prove who was there.
+### The list is short and puts the owner first
 
-## Select branch candidates from recorded branches and feature paths `subject:branch-sessions-by-git-branch-or-worktree`
+This project had 521 sessions when the owner asked for "only the few most recent sessions first". `list` prints 20, by the date of the last line, and says how
+many there are. The number is a guess. The order is by last line because a session opened days ago can be the one in use.
 
-Use the recorded Git branch and working directories in Codex history.
-Report absent branch evidence on a filtered query. In Claude Code,
-`list --branch` and `search --branch` take the `gitBranch` field a chain
-line carries, or a `cwd` inside the branch's feature worktree, whose path the caller computes
-through worktree-pool and hands in, per `design@worktree-pool@feature-worktree-verb`, since this
-crate depends on git alone.
+Sessions without a message from the owner are left out and counted. In the owner's words, "The sessions worth accessing for transcript reviews and for
+keeping in history are main sessions that exchanged with me so we should give those the most visibility." A command, an interrupt or an answer in a dialog
+shows that they took part. A session with a line of unknown author stays too, because a new format could otherwise hide it.
 
-In a Claude Code transcript examined after a move by `cd`, the recorded
-branch was `HEAD` until the first push even though `cwd` already named
-the feature worktree. This explains why a branch-only search can miss
-older sessions. The observation establishes no general rule about when
-the field changes.
+### An agent opens by the name that `search` prints
+
+`show <session>/<agent>` prints one agent, and bounds count in its own file. Before, a reader had to print all of a session's agents, 89 in one case.
+If two share the short form, the answer gives their whole identifiers.
+
+### What `list` does not read
+
+It counts the files of agents and does not open them. They hold most of the bytes. Without them a list here took 4 seconds in place of 29. Something new in
+such a file is therefore named by `show --subagents` and `search --subagents`, and not by `list`.
+
+- `relies-on` `grounding@harnesses@session-files`
+
+## Which sessions worked on a branch? `subject:branch-sessions-by-git-branch-or-worktree`
+
+A review before a merge has to find every session behind the branch. Nothing in a stored session says so directly. `--branch` gives candidates.
+
+### Two signs, and each can mislead
+
+| Sign | When it is wrong |
+| --- | --- |
+| A line names the branch | The field gives the branch of the checkout. A session that only shared the checkout is listed. |
+| A line was written in the feature worktree of the branch | Two branches such as `feat/x` and `feat+x` can use the same directory, one after the other. |
+
+Either sign is enough. The second was added after a move by `cd` had left the branch field on `HEAD`. A
+session that worked in some other worktree can carry neither and is missed. `issue@transcript@the-branch-filter-lists-and-misses-sessions` has the
+cases met. They became rarer when sessions got a worktree each.
+
+### A worktree can be gone
+
+The worktree's path counts after its removal, and so does the path that older versions used. If Git cannot tell these paths, the command fails. Going on with the
+branch field alone could lose a session without a word.
+
+A Codex session without any branch is named, since the filter cannot judge it.
 
 - `relies-on` `grounding@harnesses@claude-worktree-transcript`
+- `relies-on` `design@worktree-pool@feature-worktree-verb`
 
-The caller supplies both the current path under the principal checkout and the older
-path under the common Git directory. A session can outlive its worktree and the switch
-of layouts. Both paths remain evidence after removal. A branch label with no possible
-feature path can still match `gitBranch`. Failure to discover the paths is an error
-because falling back to that field alone can silently lose a session.
+## Reading one conversation: where to start, and what is missing from it `subject:conversation-view`
 
-The match gives candidates for review. The branch names `feat/x` and `feat+x` can
-both produce the directory `feat+x`. A later registration alone cannot identify
-which branch an old session used, as recorded in
-`issue@transcript@list-branch-lists-a-session-that-did-no-work-on-the-branch`.
+A long session is read in parts, by several readers. A reader who does not know that something was left out takes a part for the whole.
 
-## `show` starts and ends at a text the owner typed, or at a line number where the line is none the owner typed `subject:show-bounds-by-the-owner-s-typed-text`
+### Start and end at the owner's words or at a line
 
-`show --from-line` starts where a piece of work begins at a
-line the owner did not type, such as the agent's after a merge, at the number `search` prints: a
-`--from` that matched any line's text would start at an earlier line quoting the same words.
-`show --to` ends where a design discussion ends, at the owner's word on its last checkpoint, for the
-committed transcript of planning guidance, after the first line the owner
-typed that holds its words, as `--from` starts; it searches after the first line printed, so the
-same words given to both end at their next occurrence and not at the start. `--to-line` ends at a
-line the owner did not type, as `--from-line` starts at one.
+`--from` and `--to` take words the owner typed. A discussion usually begins and ends with them. `--from-line` and `--to-line` take the number that `search` prints. They came later, when a
+reviewer had to extract 12,209 lines because the work began at a line of the agent.
 
-## `show --conversation` reads the exchange without what was inserted around it `subject:conversation-view`
+### `--conversation` leaves out what was inserted
 
-Someone checking what the owner agreed to, or storing a discussion in
-history, wants the exchange between owner and agent. Reports from
-subagents, task notifications and compaction summaries surround it. In
-one session that used many reviewers they made up nearly three quarters
-of what `show` printed.
+The owner asked for "A version with only the texts that were shown to owners, and not tool calls", to save a discussion. Reports of agents,
+notifications and summaries made up nearly three quarters of one session. The option leaves them out and
+ends with a count of each kind.
 
-`--conversation` leaves those texts out and prints how many it left out
-of each kind, so a reader knows when to look at the rest. It counts the
-tool lines too. A plan put to the owner for approval, or a refusal in which
-they say what to do instead, is stored as a tool call or its result. See
-`issue@transcript@owner-words-in-a-refused-tool-call`.
+It keeps what might matter to the exchange:
 
-### Why not choose the speakers one by one?
+- a line whose author we do not know, since the owner may have written it
+- a compaction, since the agent may have forgotten what came before
+- an aborted turn or an error of the API. Otherwise the agent's last words read as something it went on to do.
+- an agent's assignment, which opens its conversation
 
-`search --role` takes roles by name, and `show` could do the same. The
-owner's words arrive under several roles. An answer given in a question
-dialog is `owner-answer` and a message typed while the agent works is
-`owner-queued`. Someone listing `owner` and `agent` would lose both, and
-nothing in the output would say so.
+We could have offered a choice of speakers. The owner's words come under several labels, such as `owner-answer` for a dialog and `owner-queued` for a message
+typed while the agent works. Someone who listed `owner` and `agent` would lose the others and see no sign of it.
 
-### Which doubtful lines stay?
+### What the harness cut is marked where it stands
 
-A line the reader cannot place may be the owner's, so `unlabelled`,
-`unattributed` and `injected unknown` stay. So does the mark of a
-compaction, because the agent may have lost part of the exchange there.
-Codex records that a turn was aborted without saying by whom. That stays
-too, or the agent's last words would read as something it went on to do.
-In a subagent's file the assignment stays, since it opens that
-conversation.
+Three reports once reached a session as previews of 2 KB. The transcript showed no sign of it. A reviewer found the
+whole files, and one held what became its first major finding. So each cut text now carries a note, with its original size and the file that holds the rest.
+We do not open that file. It can lie outside the transcripts and may be gone.
 
-### Why leave out text stored as thinking?
+These notes used to stand at the top, one line for each cut of the session. In December 2026 a single message was printed under 60 of them, and an
+agent whose output is shortened saw 2,609 notices and no session. Now the top gives a count.
 
-Claude Code 2.1.354 stores some short progress messages in blocks of type
-`thinking`, which the reader drops. In one session of 23 December 2026,
-31 of 167 such blocks held text. Asked whether they see these messages,
-the owner answered that they see some progress messages but not all, and
-thinks that `show` is right as it is (Q1477). Nobody has compared a screen
-with its file. Look again if someone remembers a message that `show` lacks.
+A command can print the mark of a cut from another file. Where the surroundings do not confirm it, the note says "possibly".
 
-### How it combines with the other options
+### What stays hidden without a sign
 
-`--tools` still adds the tool calls. The bounds of `--from-line` and
-`--to-line` apply first, so a line number from `search` works with or
-without the option.
+- **Cuts by Codex** are visible only in the text itself. See `issue@transcript@cuts-by-codex-are-not-counted`.
+- **Progress messages stored as thinking** are dropped. Asked about them, the owner said "I see some of them but not all. I think the current show should be right" (Q1477).
+- **Replies of a workflow's agents** are in a file we do not read. See `grounding@harnesses@claude-workflows`.
+- **The owner's words in a refusal** count as a tool's result. See `issue@transcript@owner-words-in-a-refused-tool-call`.
 
-## A Claude transcript file is cut into sessions where the `sessionId` changes and where a root that is no compaction opens `subject:transcript-session-split`
+- `relies-on` `grounding@harnesses@texts-cut-from-a-session`
 
-A session opens at the first chain line of a top-level `.jsonl` file, at a chain line whose
-`sessionId` differs from the previous one's, and at a chain line whose `parentUuid` is null or absent that
-is no `compact_boundary` line. A compaction and a resumed process stay in their session.
+## Who wrote a line, and how do we know? `subject:transcript-labels-in-code`
 
-The rule turns on how the harness writes, measured over every transcript of the machine it was
-designed on, Claude Code 2.1.306 to 2.1.310, on 2026-10-25: a compaction writes a boundary with a
-null parent and keeps its file and its `sessionId`, in 7 of 7; a resumed session appends to its file
-under its `sessionId`, its first new line with a parent, in 3 of 3; `/clear` starts a new file under
-a new `sessionId`, while the process keeps the earlier id in its paths, in the owner's test of it.
-Re-take it with `klarch transcript list --all-projects --limit all --agent-runs --json`, whose rows name each session's
-`file` and count its `compactions`, and with
-`jq -r 'select(.sessionId) | .sessionId' <file> | sort -u` over a file. The nearest rival, one
-session per file, agrees with every file measured; the rule is kept because the format is
-internal, per `design@transcript@transcript-format-tolerated-and-reported`, and a file holding two
-sessions would read as one with nothing reporting it.
+Someone who quotes the owner relies on this. In the stored file most lines marked `user` are a tool's result or a text of the harness.
+Each line we print carries a label.
 
-A fork can copy an earlier conversation and then continue under a
-different id. A reviewer looking up the opening message missed work in
-the continuation. Link both handles in the listing when a version one
-`derived-from` names a Claude session via `fork` and the continuation's
-first chain line points to the last copied uuid in that file. In both
-observed forks an earlier root also had the continuation's id. Ids alone
-would link the wrong run. Preserve the split and match each run's own
-words. Never treat a clear or compaction as evidence of a fork.
+| Label | Who wrote it |
+| --- | --- |
+| `owner`, `owner-queued`, `owner-answer`, `owner-command`, `owner-shell`, `owner-interrupt` | The person: a message, one sent while the agent worked, an answer in a dialog, a command, a command after `!`, a stop |
+| `agent` | The agent of this file |
+| `dispatch` | Whoever gave an agent its task |
+| `injected <kind>` | The harness or another agent |
+| `tool <name>` | A call or its result |
+| `unattributed` | A prompt from a program such as `claude -p`. A person or a script can have written it. |
+| `unlabelled` | We do not know. |
 
-## A Claude subagent file belongs to the session that dispatched it, found by its `sessionId` and the call its `meta.json` names `subject:subagent-file-attached-to-its-dispatcher`
+### Use the fields, and text only where there is none
 
-A subagent file, under the parent file's directory `subagents/`, is attached to the session of its
-parent file whose `sessionId` its lines carry, and where that id holds several sessions, to the one
-holding the `tool_use` its `meta.json` names as `toolUseId`, searched through the top-level file and
-the other subagent files, and otherwise to the last of them, or to the file's last session; a
-subagent file whose top-level file holds no session is still read and counted. Measured over every
-subagent file of the owner's machine on 2026-11-12, 2573 files, with the script in the message of
-"[review] Repairs of the fourth round: the subagent attachment takes a head of its own, and the
-rivals and measurements the heads omitted": the lines of each carry the `sessionId` its parent file
-is named by, the `meta.json` of 2058 names a `toolUseId` and of 515 none, and the `sessionId` of
-each holds one session of its parent file, so no file measured needs the call or the fallbacks. The
-rule keeps the call because the cut of `design@transcript@transcript-session-split` can give one
-`sessionId` several sessions, and the call `meta.json` names is then the one record of which
-session dispatched the file; its rival, the last of those sessions, would read the file as
-dispatched by a session that did not dispatch it, with nothing reporting it. The rival of the whole
-rule, the subagent files read apart from every session, leaves `show --subagents` unable to
-print a session's subagents after its lines, and the transcript reviewer to read what a session
-dispatched.
+A script that filtered by text dropped a message of the owner. Counting compactions by their marker also counted the messages that quoted it. So a
+line takes the label that the harness's own fields give it. An owner who pastes `<system-reminder>` remains the owner.
 
-- `relies-on` `design@transcript@transcript-session-split`
+Some lines have no such field, for instance many interrupts, commands with `!`, and `/compact`. There we read the whole text or the tag that the harness
+writes first. Before saying that a field is missing, count the keys with `cargo x transcript-kinds`. An
+issue once said that nothing marked an interrupt, and a count found the field.
 
-## Preserve unambiguous Claude handles and qualify provider collisions `subject:one-handle-per-session`
+### `owner` does not always mean the owner's own words
 
-Use the full Codex thread id with a `codex:` prefix. A duplicate id across
-active and archived files gives no basis to choose one. Exclude both and
-report the ambiguity. If a Claude handle matches a Codex prefix, qualify
-that handle with `claude:` before filtering. The unqualified prefix must
-leave the caller a choice.
+They may have accepted a suggestion, or edited a message whose first version is still there. The label does not show it. See
+`issue@transcript@an-owner-line-may-not-be-the-owner-s-final-words` before you quote a ruling.
 
-A Claude session's handle is its `sessionId`'s first 8 characters, with `#2` and on for a later session
-whose handle those characters already give, of the same id or of another sharing them, and a number
-already given, as by a `sessionId` that holds `#`, is passed over. The count runs over every file
-the run reads, so every handle `list` prints names one session, which `show` resolves, and the
-the transcript reviewer needs stable session names from `list`. The nearest rival, numbering per `sessionId`,
-gives two ids sharing their first 8 characters one handle; a refusal of that handle naming both ids
-leaves a session no argument reaches where one of the ids holds a second session, since its id then
-names two sessions, and a refusal naming a form that resolves needs an argument form of its own for
-what a handle already is.
+### The harness speaks in the agent's place
 
-## Every kept line of a transcript is labelled by its fields, and a line no field places by a whole text or a leading tag the harness writes, never by a substring of its text `subject:transcript-labels-in-code`
+"You've hit your weekly limit" is stored like a reply of the agent, and we used to print it as one. It is `injected api-error` now. A message of the owner that the harness copied to an agent is
+`injected copied-message`. The original is in the session's own file.
 
-Each kept line takes the label of the first row of the mapping it meets, over `type`, `isMeta`,
-`isCompactSummary`, `origin.kind`, `interruptedMessageId`, `toolUseResult`, `attachment.type`,
-`attachment.origin.kind`, a queued command's `attachment.commandMode` where it carries no origin, the `system` subtypes, and whether the line sits in a subagent file. The
-owner's words are the lines labelled `owner`, `owner-queued`, `owner-answer` (an answer to a
-question tool) and `owner-command` (a command such as `/clear`, read from its `local_command`
-line's `commandRun`, or, where the harness writes none, from the leading `<command-name>` tag of its
-line); `owner-interrupt` is the owner's interrupt of a turn and `owner-shell` a
-command the owner ran with the `!` prefix, acts of the owner and no words; `injected` carries the
-kind of what the harness or another agent delivered, a model's refusal of a turn, a shell command's
-or a command's output and a fork's inherited context included; `agent` is the session's text; `dispatch` is a
-field-less `user` line of a subagent file that no row above it places, the text its dispatcher or
-its workflow wrote; `tool` is a tool call or its result; a line no row places is `unlabelled`,
-printed and counted, in a file none of whose `user` lines carries a field as in any other.
+### In Codex the role alone says too little
 
-The role a harness records and the author are two questions. A line recorded
-as `user` can hold a dispatch, a notice of interruption or a tool's result. So
-`--json` prints the recorded role beside the author we establish. An
-interactive channel alone is no evidence that the owner spoke.
+A message with the role `user` can be a description of the environment. The completed `UserMessage` of an interactive session is the owner's. The history that an agent
+inherits from its parent is not shown as the agent's own work.
 
-A tool request is evidence of an attempt. Only the result supplies an
-outcome, and only where the provider recorded one. Preserve the tool
-identifier and direction separately for each item, even on a shared line.
-A result alone cannot establish where an agent was dispatched. Use calls
-when connecting children to their dispatchers.
+### A request is no result
 
-A field-less `user` line, one that carries none of `isMeta`, `isCompactSummary` and `origin`, is
-read by its text in five rows, each before the `dispatch` row: its whole text equal to one of the
-interrupt texts the harness writes is `owner-interrupt`, where `interruptedMessageId` is absent; and,
-in a top-level file, a text that opens with the harness's `<bash-input>` tag is `owner-shell`, and one
-that opens with `<bash-stdout>`, on the child of such a line, is `injected shell-output`; a text
-that opens with `<command-name>` is `owner-command`, and one that opens with
-`<local-command-stdout>`, on the child of such a line, is `injected command-output`, so a
-message that opens with a pasted output tag, and that no field places, stays unlabelled. A
-`<command-name>` line that a line carrying `commandRun` names as its parent is that command's
-echo, printed once by the `commandRun` line. A forked subagent's file opens with a
-`fork-context-ref` line, outside the chain, which is shown as `injected fork-context` with the line of
-the parent's file, found by its `parentLastUuid`, up to which the fork inherits its context; the
-copy of the parent's dispatching call and of its result that the fork's file holds next is not
-shown, since the parent's file shows the call, and shown again it would read as one the fork made.
+A call shows what was tried. Only the result says what happened, and only if the harness recorded it. `--json` keeps them apart, and gives the recorded
+role beside the author.
 
-The rule is learned from a failure: a filter on text substrings once dropped one of the owner's
-messages from a review, and an owner's message that opens with a pasted tag reads as injected text
-to any tag test. So no text row reads a line its fields place: an owner's typed message carries
-`origin.kind` `human`, and keeps its label whatever its text; and a row reads a whole text or a
-leading tag the harness writes, never a substring. The lines they read are those no field places, which
-would otherwise be unlabelled or read as `dispatch`, so a text row moves no line out of an owner's
-label, and in a subagent file a shell tag or a command tag places nothing, since no owner types
-there. What is excluded, labelling a line the owner typed by a phrase in its text, reaches a test
-that reads what a line means in the discussion, and not a tag the harness writes around the owner's
-command. The texts the field rows read are the prefix that names a skill's body, inside a line
-its fields already mark injected, and the leading `<command-name>` and `<local-command-stdout>` tags
-of a `local_command` line that carries no `commandRun`, in a top-level file, which its subtype
-already places as a command: each chooses a kind or a command, never a side. The header reads the marker of a cut text, inside a line
-its fields already label injected or tool, per `design@transcript@cut-text-reported`: it chooses no
-label. The command holds the rule, per
-planning guidance, with a test over a fixture of each
-row.
+- `relies-on` `grounding@harnesses@recorded-authorship`
 
-The text rows exist because no field places those lines. A reader of fields alone would read the
-owner's interrupt in a subagent file as its dispatcher's text, and every run over such a session
-would ask for an unlabelled line to be reported that no release of the reader can place. Naming the
-shapes in the transcript reviewer's text instead would leave each session to apply a text rule by
-its own reading, which planning guidance refuses. Measured over every transcript of the owner's
-machine, Claude Code 2.1.306 to 2.1.316, on 2026-11-07: an interrupt with no
-`interruptedMessageId`, at top level or in a subagent file, a `<bash-input>` line, and a subagent
-file's dispatcher lines carry the same key beyond those of every chain line, `promptId`, and every
-other interrupt carries the id. Measured on 2026-11-11 over the same transcripts: at Claude Code
-2.1.321, `/compact` writes a field-less `user` line opening with `<command-name>` and its
-`<local-command-stdout>` child, and `/restart` writes the same two as `local_command` lines, none
-of them carrying `commandRun` nor named by a line that does; every other `<command-name>` line is an
-echo a `commandRun` line names. The `local_command` half is re-taken with the script in the message
-of "[transcript] A command the harness writes with no `commandRun` is the owner's, named by its
-leading `<command-name>` tag", and the `user` half with the rows `top user owner-command (no field)`
-and `top user injected command-output (no field)` of `cargo x transcript-kinds`. The keys of the `user` lines, one row per place and label they take, the
-lines that carry no field the mapping reads in rows of their own, are re-taken with
-`cargo x transcript-kinds`, whose rows count each key over the lines of their row.
-A top-level prompt with no other attribution fields and both `turnOrigin` and
-`promptSource` equal to `sdk` is `unattributed`. The channel identifies neither
-a person nor a script. Check it before interrupt and command text. A partial SDK
-marker remains unlabelled. Two sessions spent findings on known headless prompts.
-Counting those as unknown format made the warning fire even when every line was
-understood. The inventory placed all 31 such lines across versions 2.1.337 and
-2.1.347 with both fields. Keep warning about unknown shapes.
+## What happens when the format changes? `subject:transcript-format-tolerated-and-reported`
 
-## The transcript reader tolerates every line it does not know, and every run reports each one `subject:transcript-format-tolerated-and-reported`
+New kinds of line arrive with most releases of Claude Code. Stopping at the first one would break the command every week. Passing over it in silence could lose a message.
+The owner asked to rely on the general shape "as long as we report anything not recognized so no one misses one such item".
 
-The reader knows, and marks as used or ignored on purpose, the top-level types, the `system`
-subtypes, the `attachment.type` values, the content item types and the `origin.kind` values the
-harness writes, as measured. A value outside them is counted, never a failure:
-every verb's header names each with its count and its first file and line, with the count of
-`unlabelled` lines, each line that is no JSON and each file a run over one project leaves out
-because its first chain line holds no `cwd`, and ends, where any of them is non-zero, with the line asking for it to be reported as a finding
-on the checker in the retrospective. It serves `goal@the-workflow-improves-through-real-use`
-by that route, per retrospective guidance.
+### Ask for a report only where a message could hide
 
-The harness documents the format as internal: "The entry format is internal to Claude Code and
-changes between versions, so scripts that parse these files directly can break on any release", at
-https://code.claude.com/docs/en/sessions. Over the window measured, each version added types or
-keys and none removed or renamed one the labels use; each line type, with the versions that wrote
-it and its keys, is listed by `cargo x transcript-kinds`, over every project's files the reader
-reads, the subagent files included, where a metadata line, which carries no `version`, shows
-`versions none`, and the header of `klarch transcript list --all-projects` names any value outside
-the sets, and a value is classed on that measurement, per
-`design@transcript@format-classed-on-the-inventory`. A strict reader,
-refusing a line type or a value it does not know, would fail on each release that adds a type: over
-the transcripts of the machine the reader was designed on, Claude Code 2.1.306 to 2.1.310, each
-version added a line type, an attachment type or a key with the feature it shipped. A third-party
-parser, claude-code-log, printed a warning on every line of the new types, its issue 116 reporting
-that "Claude Code 2.1.x emits a few new top-level JSONL types" it did not recognise. A silent
-tolerant one hides a renamed field, against `design@model@a-failed-parse-is-loud`.
+Until December 2026 every new kind asked for a report. Of 150 retrospectives, 41 carried one. Most of these kinds turned out to hold no message. Some reports did matter. They revealed the owner's
+`!` commands, a model's refusals and the start of a fork. The owner agreed to ask only where a line could hold a message or its author is unknown (Q1513).
 
-- `relies-on` `design@model@a-failed-parse-is-loud`
+| What was met | What the header does |
+| --- | --- |
+| A new kind that holds a text, an unknown author, a line without a label, a damaged line, a file that does not say where it ran | Names it with its place and asks for a report |
+| A new kind without a text | Counts it in one line with the others |
+| A hole in the file, such as a call without a result or a last line half written | Names it. A session still running looks like this. |
 
-## A value of the transcripts' format is classed on the inventory the reader's own files take, never on a pipeline written for the occasion `subject:format-classed-on-the-inventory`
+A text means several words, or anything under a name such as `content` or `prompt`. This asks too often rather than too rarely. A new field on a known line goes unnoticed, which is
+how the marks of an accepted suggestion escaped us.
 
-Before a value outside the known sets is classed, its line kind is measured with
-`cargo x transcript-kinds`: per place and kind, its count, its harness versions and each key with
-its count, over every project's files the reader reads, labelled by the reader's own rows. The
-nearest rival, a `find` and `jq` pipeline written for the occasion, is code no test runs: a `find`
-with global depth options reads 42 of the 963 files the reader reads, the subagent files missed, as
-the message of "[core] The line-type command of the transcript format head reads the subagent files
-too" measured on the owner's machine on 2026-10-31. The inventory is the maintenance tool's, per
-`design@xtask@a-local-task-is-the-maintenance-tool-s`.
+`design@methodology@unrecognised-entries-reach-upstream` says why the request stands with the finding.
 
-## Report omissions in the selected sessions and leave the saved files unopened `subject:cut-text-reported`
+### One bad file must not hide the others
 
-`show` names each cut by file and line. `list` and `search` count the cuts
-of the sessions selected by branch, date and owner text and send the reader
-to `show`. They once named each. In a project with 521 sessions, 2609 notices
-came before the first row, and an agent whose harness shortens output saw no
-session at all. `--json` still names each. Include their children when read. Keep these
-notices when the query hides tools, bounds a display or matches only a few
-lines. A notice in an unrelated session led reviewers to investigate the
-wrong file. Attach each notice to its source event. Keep reader failures
-across the files surveyed since a failure can prevent selection itself.
-A cut alone raises no request to report a reader gap.
+A single file without permission once removed the whole history of Claude Code from the answer. The command exited with 0 and
+named neither the file nor the reason. Now each file that fails is named and the others are read. Whether the exit code should tell is open,
+in `issue@transcript@an-unreadable-store-leaves-a-success-exit`.
 
-Claude writes `... (truncated <N> chars)` on a new line, sometimes with
-`, full result in <path>` inside the parentheses. Report the count and
-any pointer at the end of an agent or workflow result or task notification.
-Usage and diagnostics may follow the closing result tag. A command that displayed test fixtures once caused the header to name
-their fictitious paths. Mark ambiguous matches as possible cuts without
-promoting quoted paths to evidence. Ignore command inputs and the output
-tags of owner shell commands. These rules never choose the message label,
-per `design@transcript@transcript-labels-in-code`.
+### Measure a new kind before calling it known
 
-A Claude tool result beginning with `<persisted-output>`, a size, a
-“Full output saved to” path in that session's tool-results directory
-and a “Preview (first 2KB)” heading carries only a preview. Report
-the original size and pointer even if the closing tag is missing. In
-a scan of top-level files on the development machine all 118 such
-results had these fields (116 Bash, two Grep). Report incomplete
-opening evidence as uncertain. Never parse a second marker inside
-a preview. Apply the same redaction to pointers as to message text,
-including `design@transcript@user-level-redaction-file`.
+`cargo x transcript-kinds` counts every kind with its keys and versions, using the reader itself. A pipeline of `find` and `jq`
+written for one occasion had read 42 of 963 files. The inventory serves the maintainers of this reader alone, so it stays in our own tool, as
+`design@xtask@a-local-task-is-the-maintenance-tool-s` says.
 
-It serves the transcript reviewer, which reads a cut report as whole where nothing says it is cut,
-against `design@transcript@transcript-format-tolerated-and-reported`, which has every run report
-what it holds less of. The nearest rival, `show` printing the file the path names, reads outside the
-transcript directory `design@transcript@transcript-directory-resolution` resolves, in the harness's
-temporary task directory, where the file may be gone when the reviewer reads; told of the cut and
-the path, the reviewer reads the file where it exists.
+- `relies-on` `grounding@harnesses@recorded-authorship`
 
-- `relies-on` `design@transcript@transcript-format-tolerated-and-reported`
+## What is one session, and which agents belong to it? `subject:transcript-session-split`
 
-## Hold the lines of one history file at a time `subject:one-file-in-memory`
+One file is one session, except after a fork. We still look for boundaries inside a file.
 
-One project had 4 GB of Claude Code transcripts. Parsed, all of them took
-12.9 GB, and listing the sessions once ended the owner's own session when
-the machine ran out of memory. The lines of all the files grow without
-limit, and a list or a search uses little of them.
+### Where a session begins inside a file
 
-Read each file, take from it what the verb will use and let the rest go
-before opening the next. `list` keeps what the owner typed and `search` the
-entries that match. Every entry's cuts stay, because the header counts
-them. The same two commands then peaked at 1.1 GB and 0.3 GB, most of it
-for one file of 261 MB, and printed the same lines as before.
+It begins where the session id changes, and at a line without a parent that is no compaction. We built this because the owner believed that `/clear` went on in the same
+file. A test showed that it does not, and the rule stayed since it is right in both cases. It proved useful for forks, whose file starts with a copy of the earlier conversation.
 
-`cargo x transcript-kinds` counts the lines of every project and reads the
-same way. It is the command to run before classing a value, so it must not
-exhaust the machine either.
+A reviewer once missed the work done after a fork. The words it searched for were in the copy, and nothing pointed to the rest. `list` now links the two parts, if the file declares
+the fork and the first new line continues the last copied one. The ids alone would also join unrelated parts. A copy still appears as a session of its own, next to the original.
 
-### What does `show` have to keep?
+### Names
 
-It displays the bytes that resolved the handle, per
-`design@transcript@session-snapshot`. Whether a handle is ambiguous is
-known only once every file is read. Keep the lines of each file with a
-session the name could still mean, and of no other. A test on the name may
-keep too much and never too little. Choosing a session whose lines are gone
-is an error.
+A session of Claude Code goes by the first eight characters of its id. If several share them, the later ones get `#2` and so on. A Codex session has `codex:` and its whole
+id. In November 2026 no two ids on the machine began alike.
 
-Children of a Codex session are found by their parent, which can be read
-later, so `--subagents` keeps the entries of every child.
+### Agents
 
-- `relies-on` `design@transcript@session-snapshot`
+An agent belongs to the session whose id its file carries. If a file holds several sessions with that id, the call that started the agent decides. No file
+we measured needed that. Codex names the parent, and an agent started by another agent is shown with its immediate parent. One whose parent is missing is named and listed alone.
 
-## A project's transcripts are the files whose first line ran in the project's root or under it `subject:transcript-directory-resolution`
+- `relies-on` `grounding@harnesses@session-files`
 
-Include the principal checkout and verified live linked worktrees.
-A registration alone can survive a removed checkout and name a directory
-another project now occupies. Reject traversal in recorded directories.
-For Codex, check the opening metadata's working directory before decoding
-the body. Walk rollout files in sessions and archived_sessions under
-CODEX_HOME or the home directory's .codex. The common query checks
-descendants because a session can start inside a crate.
+## Why does a command hold one file at a time? `subject:one-file-in-memory`
 
-The Claude Code transcript directory is `$CLAUDE_CONFIG_DIR/projects/`, or `~/.claude/projects/` where the
-variable is unset. A top-level file belongs to the project when the `cwd` of its first chain line is
-the project's root or a path under it, both canonicalised where they exist, so a session started in
-a worktree under the root is the project's; from a linked worktree, the same path in the
-repository's main checkout counts too, since a reviewer reads from a worktree of its own the
-sessions that ran in the main checkout; `--all-projects` reads every file. The harness names
-each project's directory by a rule of its own, "your working directory path with non-alphanumeric
-characters replaced by `-`", truncated at 200 characters with an undocumented hash and overridden by
-`CLAUDE_CODE_PROJECT_DIR_NAME`, on the same page of its documentation: the nearest rival, recomputing
-that name from the root, reproduces an internal rule and misses a worktree's sessions, which sit in
-another directory.
+On 23 December 2026 two reviewers ran `transcript list` within half a second of each other. Each kept every line of 4 GB of
+transcripts. The machine ran out of memory, and the owner's session of the day before ended with the terminal. The owner asked for this repair "in priority".
+
+### Keep what the command will use, and let the rest go
+
+Read a file, take from it what will be printed or counted, and drop its lines before opening the next. The list then went from 12.9 GB to 1.1, with the
+same output. The peak follows the largest single file. `cargo x transcript-kinds` reads the same way, since it is run over every project.
+
+### `show` prints the bytes it chose from
+
+Whether a name is ambiguous is known only after all files were read. `show` keeps the lines of each file that the name could still mean. It does not open the chosen file
+again, since a file that changed in between could hold another session at that place. We know of no case, only of a test that provoked it.
+
+This also means that each `show` reads the project's sessions once. See `issue@transcript@reading-one-session-reads-the-whole-project`.
+
+- `relies-on` `grounding@knowledge-architect@memory-exhaustion`
+
+## Why do we read Codex's files rather than its interface? `subject:codex-history-source`
+
+Codex offers an interface for stored sessions. In December 2026 we hoped to use it and leave the files alone.
+
+### The interface left out what a review needs
+
+It did not list the agents of a session, and it did not give the identifiers that join a call with its result. The conversation
+itself agreed with the files. So we read the files. Combining both would count some events twice.
+
+### When to look again
+
+Once the interface gives agents and calls, prefer it. It would take over the work of following the format. Compare it with the files on one long session first.
+
+- `relies-on` `grounding@harnesses@codex-history-discovery`

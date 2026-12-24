@@ -17,8 +17,7 @@ conditions of the development workflow.
 ## What a program does with it
 
 Call `transcript` with the project's root and a verb, `List`, `Show` or `Search`. It prints as it works and returns its exit
-code. It reads the directory of Claude Code's transcripts, and from a linked worktree it also reads the sessions of the same
-path in the main checkout. Under `Show` with `redact` set, it also reads, before it prints anything, the home directory,
+code. It reads the sessions that Claude Code and Codex stored for the project, its main checkout and its live worktrees. Under `Show` with `redact` set, it also reads, before it prints anything, the home directory,
 the user name and the hostname of the machine, and the user-level file `redact.toml`, and it returns an error where the
 home directory is unset, the file's location cannot be found, or the file cannot be read or is refused; the documentation
 of `ShowOptions::redact` says what it reads and what it replaces.

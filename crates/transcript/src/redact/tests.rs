@@ -405,6 +405,45 @@ fn the_opt_in_writes_every_path_outside_the_project() {
     );
 }
 
+/// An employer's directory is often in a variable, a list or the address of a file. A web address
+/// and a relative path stay.
+#[test]
+fn the_opt_in_finds_a_path_behind_a_separator() {
+    let mut on = redaction(Config {
+        paths_outside_project: true,
+        ..Config::default()
+    });
+    for (text, expected) in [
+        ("PATH=/opt/acme x", "PATH=<outside the project> x"),
+        ("a:/opt/acme", "a:<outside the project>"),
+        ("a,/opt/acme", "a,<outside the project>"),
+        ("file:///opt/acme/x", "file://<outside the project>"),
+        ("C:/work/acme/x", "C:<outside the project>"),
+        (
+            "PATH=/r/proj/a:/opt/acme",
+            "PATH=<project>/a:<outside the project>",
+        ),
+        (
+            "https://x.org/a/b and ../acme/x",
+            "https://x.org/a/b and ../acme/x",
+        ),
+    ] {
+        assert_eq!(on.text(text), expected);
+    }
+}
+
+/// A path often ends a sentence. `/h/alice.bak` is another directory.
+#[test]
+fn a_full_stop_ends_a_path() {
+    let mut r = plain();
+    assert_eq!(
+        r.text(
+            "In /h/alice. In /r/proj. (See /tmp/alice.) Or /h/alice... /h/alice.bak /r/proj.old/x"
+        ),
+        "In ~. In <project>. (See /tmp/<user>.) Or ~... /h/alice.bak /r/proj.old/x"
+    );
+}
+
 /// A path into the transcript directory was once replaced in two pieces.
 #[test]
 fn the_opt_in_takes_a_path_that_holds_the_encoded_root() {
