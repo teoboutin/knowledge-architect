@@ -1216,8 +1216,8 @@ There is no general expectation to vary every configuration setting.
   including the middle, and the effort to recover omissions. Our server
   is gone. See `issue@query@record-queries-through-mcp`. Check which worktree a long-lived
   server reads after the agent starts work in a feature checkout.
-- Settled. The owner removed our orchestration and its two goals, as
-  `work@native-delegation` explains. This entry had parked the
+- Settled. The owner removed our orchestration and its two goals, because
+  the harnesses and other tools do it better than we can afford to. This entry had parked the
   question. Compare focused native delegation with the actual uses
   of independent checkouts, resumption and mechanical work between
   agents.

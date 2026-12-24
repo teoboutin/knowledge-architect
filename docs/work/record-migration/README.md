@@ -152,34 +152,33 @@ starts after that.
 
 ## What comes after?
 
-1. `legacy-records` is removed (Q1480). We had told the owner that `generate` would refuse until the last old
-   entry was converted. The removal avoided that, and has another cost, which we told them afterwards. A project can
-   no longer pass `check` with half of its record converted.
-2. Take the remaining items of `work@engineering-knowledge`.
-3. The owner runs the first test, on the two history commands, once
-   everything else is mostly ready for the release (Q1487). It asks whether agents
-   behave as the owner expects on a new feature in a conformant project, from design
-   through planning and implementation to review. The owner plans more tests on other
-   subjects "later on", and has not tied them to the release.
-4. Pass on what we learned, as below.
-5. Release 0.13, once the owner authorises it.
+1. Release 0.13 as soon as this branch has merged, once the owner authorises it. They want it by the end of 24 December and accept limited
+   trials of how agents behave. "fine tune the instructions over the next version", they wrote.
+2. Migrate thaum on the same scale, the first project to follow the new upgrade notes. The owner asked the session that carried this
+   migration to orchestrate that one too, because of what it learned here. A fresh session in thaum would start with the
+   old instructions in its context. Agents launched from here receive our AGENTS.md, so each brief has to send them to thaum's own goals and rules.
+3. Take the remaining items of `work@engineering-knowledge`, and the test on the two history commands (Q1487), which the owner starts
+   when they are available. Neither holds the release.
+
+`legacy-records` is removed (Q1480). A project can therefore no longer pass `check` with half of its record converted, which we told the
+owner after they had agreed.
 
 ### What must reach migrating projects before the release
 
 The owner requires that the lessons on manufactured records and tests reach
 migrating projects properly at the release, with the reason they exist.
-The release waits for this. A project that converts its files without them
+A project that converts its files without them
 keeps the invented arguments and gives them a current look.
 
-| Where | What it has to do | State |
-| --- | --- | --- |
-| The changelog of `methodology`, first entry under Migration | Say what the old rules asked for, what that produced and how to judge a record or a test | Drafted. Revise it with what the pilot and the other parts show. |
-| The changelog, on how to run the migration | A long-lived branch, `commits` ignored on it, a squash at the end, and reading old rejected designs and tripwires before deleting them | Waits for our own trial |
-| The handbook, in setup under upgrading and in recovering knowledge from history | Teach the technique to someone who meets old records later, after the upgrade | To write from the process notes |
-| An example from our own record | Show one argument that had no support, how we found out and what replaced it | Choose one from the pilot |
+| Where | What it does |
+| --- | --- |
+| The changelog of `cli`, step 1 of the upgrade | Says what the old rules asked for, what that produced and how to judge a record or a test |
+| The same, steps 3 to 7 | A branch for the whole migration, `commits` ignored on it, one commit at the end, and old rejected designs and tripwires read before they go |
+| The handbook page on recovering knowledge | Teaches the technique to someone who meets old records later, with one invented reason from our own record |
 
-Give these to a cold reader who plays a project on 0.12 and has never seen
-this plan. Ask what they would do with one of their own records and one test.
+A cold reader is trying these on a copy of a real 0.12 project. The question to them was the following.
+
+What would you do with one of your own records and one test?
 
 ## Progress
 

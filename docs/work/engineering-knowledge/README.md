@@ -34,8 +34,8 @@ integrated Foundations and Assessment. On 22 December 2026 we compared
 this plan with the project and proposed the following order. The owner
 took up the first item. The rest awaits discussion.
 
-1. **Orchestration.** `work@native-delegation` carries the decision
-   to leave delegation to the harnesses. Then the owner put the recovery of the
+1. **Orchestration.** Done. Agents are launched by the harnesses, per
+   `goal@independent-review`. Then the owner put the recovery of the
    rest of our own record before the items below, in `work@record-migration`.
 2. **How knowledge reaches readers.** Record queries through MCP. Goal context is
    built, see `design@knowledge@goal-titles-on-arrival`.
@@ -64,8 +64,8 @@ Most Git precautions the owner wanted gone went with the first parts of
 `work@record-migration`. The obsolete step of the release
 instructions is gone too.
 
-The
-two reports on this plan, linked at the end of `work@native-delegation`,
+Two reports on this plan, the [first part](material/open-items-a.md) and the
+[second](material/open-items-b.md),
 list the remaining items and the passages here that describe finished
 work as pending.
 

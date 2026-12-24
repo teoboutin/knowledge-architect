@@ -16,6 +16,9 @@ a subject left out by accident leaves no trace.
 component or one area, and returns portions that together contain every
 entry selected. A worker assignment can receive the same portions.
 
+Whether it is worth keeping is undecided. The owner finds it arguable, and added that it can still have other uses. A few real
+assessments should show whether anyone needs it.
+
 ### A portion says where to look
 
 The owner made this point when we separated the command from the old record
