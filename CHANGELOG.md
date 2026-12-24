@@ -141,6 +141,13 @@
 - major: (step 3) remove `search-whole-for` from register
   declarations. The command `worklist` that read it is gone. If a register has
   to be read whole in some case, say so in your project's investigation method.
+- minor: (step 3) give `knowledge-architect`, `knowledge-architect-gates` and
+  `knowledge-architect-mutate` the version of `checker-version`. `check` now reads them in
+  Cargo.lock, with `knowledge-architect-testing`, and reports one that differs. An older
+  gates library can lack a gate, and the run still passed. `check` tells you only
+  once steps 5 and 6 are done, so change all of them with the pin. If you need
+  another version on purpose, list Cargo.lock under `skip-files` in `[walk]`.
+  Extensions then do not receive that file.
 - major: (step 4) preview `setup --handbook` in place of
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
   AGENTS.md says that the titles of the goals are missing until you have converted

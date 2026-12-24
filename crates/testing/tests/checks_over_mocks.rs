@@ -972,8 +972,9 @@ mod planted {
         // Read off `CHECKS` rather than off the table, so a check added to the library with no
         // planted defect fails here instead of being absent from both.
         for name in CHECKS {
-            // Its findings are tested in separate copies.
-            if name == "agents" {
+            // Their findings are tested in separate copies. `versions` compares nothing here, since
+            // a mock pins "fixture".
+            if name == "agents" || name == "versions" {
                 continue;
             }
             assert!(

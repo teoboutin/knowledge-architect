@@ -187,6 +187,9 @@ and runs tests without judging the record.
 
 ### What the comparison does not cover
 
+It compares the program that runs. The other tools a project builds are the subject of
+`design@check@library-versions-compared`.
+
 It reads the manifest on disk. `check --staged` and `commits` do not compare a
 version stored in the tree they judge, so changing the pin does not invalidate
 earlier commits. See `design@check@every-commit-judged-by-the-tip-checker`.
@@ -201,6 +204,60 @@ up to 0.12 report the key alone. They stop safely, and the message does not expl
 that an upgrade is needed.
 
 - `relies-on` `design@knowledge-architect@adopter-upgrades`
+
+## What if a project moves the checker and forgets the gates library? `subject:library-versions-compared`
+
+xtask/Cargo.toml names three crates of ours, the checker, the gates library and the mutation
+library. A crate with an extension can name the test library too. Each has its own line. In a trial in December 2026 the checker was at 0.12.0 and the gates library at
+0.10.0, which has no gate `doc`. The project built and `cargo x gates` passed. Nobody had reported
+such a drift. A missing gate prints nothing, so a project could have one without knowing.
+
+### Compare what the lock file holds with the pin
+
+`check` reads each Cargo.lock of the project and compares these four crates in it with
+`checker-version`. The lock file says which version is built. A Cargo.toml may name a range or
+inherit the version from the workspace. The finding is on the lock file and gives the `cargo tree` command
+that names the Cargo.toml to change. Our first version found the line itself. That took about 350 more lines, tests included, and
+a project usually has one such file.
+
+Cargo ignores the lock file of a crate that belongs to a workspace above it, as
+`grounding@cargo-reader@locked-packages` shows. To recognise one we would have to work out the members of the workspace as Cargo does.
+A finding below the root says instead that the file may be one to delete.
+
+Reading the file needs no build and no network. In December 2026 a lock file of 17,000 lines added about 10
+milliseconds to a run.
+
+| Alternative | Why not |
+| --- | --- |
+| Ask `cargo metadata` | It needs files on disk, and `check --staged` and `commits` judge trees in Git. |
+| Let the libraries compare themselves | They read no manifest, and the gates have to run when it is broken. An older library would not have the comparison either. |
+| Bring all in through one dependency | Only one line would be left to forget. Every project would have to change its xtask. We have not explored it further. |
+
+### Each tree is compared with its own pin
+
+`check --staged` and `commits` take both the lock file and the pin from the tree they judge. A commit made before an
+upgrade holds an older pin and older tools that agree with it, so it passes. This differs from
+`design@check@installed-binary-version-check`, which concerns the program that runs.
+
+### When it says nothing
+
+- The pin is `"self"` or `"fixture"`, so there is no version to compare with.
+- No lock file is in the tree. Git may ignore it, or the workspace's root may be above the project.
+- The lock file cannot be parsed, as during a merge conflict. Cargo then refuses to build.
+- An earlier phase of `check` has findings. During an upgrade the comparison therefore comes late.
+
+`versions` appears in the `checked:` line only if something was compared.
+
+### A project that wants another version
+
+One could need a repair in a newer gates library before it can move the checker. Nobody has asked for this. It can
+list its Cargo.lock under `skip-files` in `[walk]`. The manifest then shows the choice, as
+`design@check@the-regime-has-no-opt-out` asks. The cost is that the other crates of that lock file are not
+compared either, and that an extension no longer receives the file. If projects come to need this often, reconsider the finding.
+
+- `relies-on` `design@knowledge-architect@version-lockstep`
+- `relies-on` `design@check@model-then-checks`
+- `relies-on` `grounding@cargo-reader@locked-packages`
 
 ## Which projects can leave out the version number? `subject:checked-sentinel-values`
 

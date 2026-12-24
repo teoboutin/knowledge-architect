@@ -13,6 +13,7 @@ pub(crate) mod handbook;
 pub(crate) mod lists;
 pub(crate) mod references;
 pub(crate) mod registers;
+pub(crate) mod versions;
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -208,15 +209,16 @@ impl<'a> Inputs<'a> {
 /// One per module under `check/` that runs in the last phase. Every one runs on every run that
 /// reaches the last phase, but `changelog`, which runs where the manifest declares `[changelog]`
 /// alone and is otherwise left out of a report's checks, since a project that declares none is
-/// asked nothing. An extension adds its own, per
-/// `design@check@extensions-compiled-into-the-binary`.
-pub const CHECKS: [&str; 6] = [
+/// asked nothing, and `versions`, which is left out where no lock file holds a crate it compares.
+/// An extension adds its own, per `design@check@extensions-compiled-into-the-binary`.
+pub const CHECKS: [&str; 7] = [
     "agents",
     "generated",
     "registers",
     "lists",
     "references",
     "changelog",
+    "versions",
 ];
 
 /// Run `check`'s checks of the last phase, over a model `foundation` found complete, with
@@ -257,6 +259,9 @@ pub(crate) fn run(
         structure.links = c.links;
     }
     findings.extend(family(changelog::check(model, manifest, inputs)));
+    let versions = versions::check(manifest, inputs);
+    let compared_versions = versions.is_some();
+    findings.extend(family(versions.unwrap_or_default()));
     structure.walked = model.documents().len();
     structure.checker_sources = model.checker_sources().to_vec();
     structure.checker_files = model.checker_files();
@@ -268,7 +273,11 @@ pub(crate) fn run(
         checks: CHECKS
             .iter()
             .copied()
-            .filter(|c| *c != "changelog" || manifest.changelog().is_some())
+            .filter(|c| match *c {
+                "changelog" => manifest.changelog().is_some(),
+                "versions" => compared_versions,
+                _ => true,
+            })
             .collect(),
         // A commit from before the handbook, of a project that serves no harness, gives the family
         // nothing to read.
