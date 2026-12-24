@@ -28,7 +28,8 @@ Versions with no category and no class: 0.1.0.
   6. Judge what the record says. This is the long part. `check` now lists
      the old files, the citations into them and the subjects without
      an internal heading in one run. Expect a long list. That trial left 1,900
-     findings, and nearly all needed someone to read a text.
+     findings, and nearly all needed someone to read a text. For each, ask what a
+     reader will learn from it, as the entry on records and tests below explains.
   7. Run `generate` and `check`. Squash the branch into one commit, then run
      `commits`. It checks the whole tree of each commit, so a commit for each
      part you converted would fail.
@@ -39,7 +40,8 @@ Versions with no category and no class: 0.1.0.
   agree with whoever else works on the project what may still change on it.
 
   The mock projects your tests keep are records too. Bring each through the
-  same steps, or its tests fail. If an extension of yours reads files that the walk
+  same steps, or its tests fail. Their text is the input of a test, so do not remove
+  a sentence there because it teaches nothing. If an extension of yours reads files that the walk
   leaves out, give the new places of old material to its exclusions.
 
 - Migration, major: (step 1) do not take records and tests written up to
@@ -61,11 +63,14 @@ Versions with no category and no class: 0.1.0.
   would notice. Find out why it was added before removing it, since an odd
   test can guard an old defect. A weak argument does not make the
   decision wrong.
-  For any statement you convert, comments in the code included, ask what a reader will learn from it
-  before you bring its facts up to date. 0.12 also told agents to leave out what a developer
-  could tell by reading the files. That was a mistake, since another reader may
-  conclude something else or never think to look. Useful reasons may be missing
-  for that cause, so look for them in the history. After step 4 the Record method has examples of both.
+  For any statement you convert, and any comment you meet in the code on the way, ask what a reader
+  will learn from it before you bring its facts up to date. After step 4 the Record method has examples.
+  0.12 also told agents to leave out what a developer could tell by reading the
+  files. That was a mistake, since another reader may conclude something else or never think to look. It also
+  left out the reasons of a choice nobody seemed likely to reverse. Useful reasons may be missing
+  for that cause. Look at what was deleted from the record and from comments since your project moved to
+  0.12, above all in the audits its notes asked for. A reason the files did not show may be in the message of the commit
+  that made the choice.
   We believe the main cause was how rigid and procedural our instructions
   were. In our experience agents then apply the form of a rule where it was
   never meant to go, such as asking for a mutation of a configuration file. So look

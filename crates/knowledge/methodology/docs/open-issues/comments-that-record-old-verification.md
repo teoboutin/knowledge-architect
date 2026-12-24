@@ -16,6 +16,10 @@ cleaning this up important and wants to discuss it first.
 - Do we clean up in one pass, or as files are touched? The second
   leaves many misleading examples in place for long.
 
+Since 0.13 an agent asks what a reader will learn from a comment when its change
+makes that comment outdated, see `design@knowledge@preserving-understanding`. That settles nothing
+for the comments nobody touches.
+
 `design@methodology@reasoning-behind-tests` holds the current advice for new comments. In
 December 2026 the parts of the record we migrated also removed the comments and tests
 that only served an old text, so look at what is left.

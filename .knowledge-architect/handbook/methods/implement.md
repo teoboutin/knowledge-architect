@@ -140,12 +140,12 @@ using common examples to detect disagreement between implementations.
 
 | Reader's question | Likely home |
 | --- | --- |
-| What does this operation do? | Names, types and structure |
+| What does this operation do? | Names, types and structure, with a comment for what a reader could still miss |
 | What must a caller know? | API documentation |
 | Why does this mechanism work? | Nearby explanation |
 | Why was it chosen? | Local explanation or shared design record |
 | Which project-wide constraints matter? | Goals, principles and assumptions |
-| How did it evolve? | History |
+| How did it evolve? | History, with a comment where an earlier attempt failed for a reason worth knowing |
 
 ## Who relies on this interface?
 
@@ -210,9 +210,7 @@ at once.
 Look for places where someone could simplify away behaviour the
 project needs. Explain the local danger beside the code. If a design
 subject explains the wider constraint, cite it there. Keep the contract
-a caller needs in the API documentation. When you write a comment or your
-change makes one outdated, ask
-[what a reader will learn from it](../methods/record.md#what-will-a-reader-learn-from-this-statement).
+a caller needs in the API documentation.
 
 For example, suppose an importer checks for an empty field before
 parsing a number. The parser already rejects an empty field. Why keep
@@ -224,6 +222,9 @@ in this Rust example, keeping the backticks.
 // An empty field means no reading. Letting the parser reject it
 // would count a gap as corrupt data. See `design@<component>@<id>`.
 ```
+
+When you write a comment, or your change makes one outdated, ask
+[what a reader will learn from it](../methods/record.md#what-will-a-reader-learn-from-this-statement).
 
 A test for the distinction can cite that same subject. Someone changing
 the policy can then find the test even if it lives in another component.
