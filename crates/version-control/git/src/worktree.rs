@@ -355,6 +355,8 @@ pub fn unlock_worktree(worktree: &Path) -> io::Result<bool> {
 pub fn remove_worktree(root: &Path, path: &Path) -> io::Result<()> {
     refuse_index_file("removing a worktree")?;
     git(root)
+        // Git asks its own `status` for untracked files, which a user's configuration can silence.
+        .args(["-c", "status.showUntrackedFiles=normal"])
         .args(["worktree", "remove", "--"])
         .args([path.as_os_str()])
         .output()
@@ -709,14 +711,16 @@ mod tests {
         assert!(tracked_differs_from_head(&slot).expect("a modified submodule"));
     }
 
-    /// The claim: `git worktree remove` without `--force` refuses a worktree holding an untracked
-    /// file no ignore rule covers, and leaves it and the file. Mutation checked, in
-    /// `remove_worktree`: `.args(["worktree", "remove", "--"])` made
-    /// `.args(["worktree", "remove", "--force", "--"])`; caught.
+    /// An untracked file that no ignore rule covers may be somebody's only copy. Some people set
+    /// `status.showUntrackedFiles` to `no`, and Git alone would then delete the file unseen.
     #[test]
     fn a_worktree_holding_an_untracked_unignored_file_is_not_removed() {
         let (scratch, slot) =
             repository_with_slot("worktree-remove-untracked", &[("a.md", "# A\n")]);
+        git(scratch.path())
+            .args(["config", "status.showUntrackedFiles", "no"])
+            .output()
+            .expect("configured");
         write(&slot, "notes.txt", "an untracked file\n");
         let e = remove_worktree(scratch.path(), &slot)
             .expect_err("an untracked file")
