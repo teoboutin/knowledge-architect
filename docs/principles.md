@@ -260,11 +260,13 @@ Say which places are disposable, and then treat them so.
 | Disposable | Because |
 | --- | --- |
 | Generated files | The sources can make them again. Tell people so before they edit one. |
+| Anything else in a directory that holds only generated files | The directory belongs to the generator, which removes what it does not know. Nothing can bring back a file of someone's put there, so `check` names it first. |
 | What a run wrote itself, while nobody has changed it since | The run knows what was there before. |
 | A slot of the pool after its release | Its holder gave it up. |
 
 Beyond that, be no stricter than Git. Before adding a guard, ask who lost something this way, or how someone would in ordinary use. A
-guard costs too. A place kept in case it holds something can no longer be used, and somebody has to go and look.
+guard costs too. A place kept in case it holds something can no longer be used, and somebody has to go and look. For a guard that
+exists and never stopped anyone, `principle@non-use-is-not-uselessness` applies as well.
 
 When a tool cannot tell whether something may go, it leaves it and names it. An agent can often find out. If it is someone else's and
 cannot be made again, ask the owner. They put the division as "mechanical to tools, judgement to agents, irreversible decisions
@@ -520,8 +522,8 @@ apply it to work it was never meant for.
 For example, we require an internal heading in every design subject, because
 headings help a reader find their way. In a trial conversion of our record, 265
 subjects held a single block of prose. Making them pass at once would have meant
-repeating their titles as headings. The checker lets a project put the requirement off until
-someone has worked on the text.
+repeating their titles as headings. So we convert the record on a branch, where `check` may fail
+until someone has worked on each text. A title repeated as a heading would pass sooner and help nobody.
 
 ## `design-area@git@calling-git`
 
@@ -543,7 +545,7 @@ when it checks the library or a command built on it, since a fault in the librar
 
 ## `design-area@methodology@participation/design-discussion-with-the-owner`
 
-### Past use says little about future use `principle@non-use-is-not-uselessness`
+### Past use does not always tell you about future use `principle@non-use-is-not-uselessness`
 
 From Nobody used it. Is that a reason to remove it? `design@methodology@removing-what-nobody-used`
 
@@ -560,4 +562,5 @@ was not used. If nobody knew about it, try telling them first. The cost of keepi
 every change harder needs a better reason to stay than one that costs nothing.
 
 This holds for features, options, checks, instructions and tools. It does not protect code that nothing can reach, such as a function with
-no caller inside a program, since no user could ever have met it. A library function that others may call is different.
+no caller inside a program or in a crate we promise to nobody, since no user could ever have met it. A library function that
+others may call is different. `design@knowledge-architect@this-repository-s-consumer-interface` says which of our crates are which.

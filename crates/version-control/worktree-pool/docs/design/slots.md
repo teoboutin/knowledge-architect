@@ -75,11 +75,9 @@ A take uses the lowest free number and adds a slot only when none is free.
 
 ### A free slot may hold a small build or a large one
 
-Reviewers who need only a part of the project build less than others. For a
-while an agent could ask for a slot whose last user did the same kind of work.
-28 of 837 agents did here, and the option is gone. If someone waits
-for a whole build because a slot last built a small part, consider letting the
-tool look at what each slot holds.
+Reviewers who need only a part of the project build less than others. The owner proposed a "separation into whole builds vs partial
+builds". For a while an agent could ask for a slot whose last user did the same kind of work. That option is gone, and a take
+does not look at what a slot holds. See `issue@worktree-pool@a-full-build-may-get-a-slot-with-a-small-one`.
 
 ## How do we keep two agents out of one slot? `subject:slot-lease`
 

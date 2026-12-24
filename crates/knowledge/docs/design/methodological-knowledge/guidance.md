@@ -375,8 +375,8 @@ apply it to work it was never meant for.
 For example, we require an internal heading in every design subject, because
 headings help a reader find their way. In a trial conversion of our record, 265
 subjects held a single block of prose. Making them pass at once would have meant
-repeating their titles as headings. The checker lets a project put the requirement off until
-someone has worked on the text.
+repeating their titles as headings. So we convert the record on a branch, where `check` may fail
+until someone has worked on each text. A title repeated as a heading would pass sooner and help nobody.
 
 ### Why not settle for fewer rules?
 

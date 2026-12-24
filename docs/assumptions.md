@@ -33,9 +33,9 @@ From Who do we build this for? `design@knowledge-architect@development-scope`
 We expect changes to reach the main branch one after the other. The procedures for integration and review
 are written for that.
 
-The owner prefers to work this way, and stated it as a condition for the same reason as Git. We used to require it because
+The owner prefers to work this way, and stated it as a condition for the same reason as Git. We require it because
 one uniform way of working saves writing the procedures again in each project. The owner finds
-it the one debatable requirement among those, and suggested an option in the manifest. See
+it the one debatable requirement among our shared procedures for Git, gates and merging, and suggested an option in the manifest. See
 `issue@knowledge-architect@linear-history-could-be-an-option`.
 
 An operation still has to check the range it works on. A rewrite can need commits with one parent each, whatever

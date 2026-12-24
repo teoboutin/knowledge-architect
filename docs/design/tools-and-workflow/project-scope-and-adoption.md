@@ -8,8 +8,12 @@ efficient in each of my projects". Anyone may use it for theirs.
 
 ### Design for Rust projects developed by agents
 
-`goal@rust-projects` includes projects with parts in other languages. That focus is a preference. The owner
+`goal@rust-projects` includes projects with parts in other languages. The owner
 sees extending it as "too much effort", for something built for personal projects.
+
+A project with no Rust at all is not something "we officially support and cater to", in the owner's words. Write no setup
+route or special handling for one. Nothing forbids using the tools there, at the project's own risk. The owner confirmed this on 24
+December 2026, when an agent had written such a guide.
 
 What today's projects happen to need limits nothing. A supported use without a current user is still
 supported, and a new convention need not suit every habit of the projects that exist.
@@ -62,9 +66,9 @@ investigation. An independently useful tool can have narrower requirements.
 We expect changes to reach the main branch one after the other. The procedures for integration and review
 are written for that.
 
-The owner prefers to work this way, and stated it as a condition for the same reason as Git. We used to require it because
+The owner prefers to work this way, and stated it as a condition for the same reason as Git. We require it because
 one uniform way of working saves writing the procedures again in each project. The owner finds
-it the one debatable requirement among those, and suggested an option in the manifest. See
+it the one debatable requirement among our shared procedures for Git, gates and merging, and suggested an option in the manifest. See
 `issue@knowledge-architect@linear-history-could-be-an-option`.
 
 An operation still has to check the range it works on. A rewrite can need commits with one parent each, whatever

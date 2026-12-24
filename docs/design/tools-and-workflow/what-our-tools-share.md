@@ -182,11 +182,13 @@ Say which places are disposable, and then treat them so.
 | Disposable | Because |
 | --- | --- |
 | Generated files | The sources can make them again. Tell people so before they edit one. |
+| Anything else in a directory that holds only generated files | The directory belongs to the generator, which removes what it does not know. Nothing can bring back a file of someone's put there, so `check` names it first. |
 | What a run wrote itself, while nobody has changed it since | The run knows what was there before. |
 | A slot of the pool after its release | Its holder gave it up. |
 
 Beyond that, be no stricter than Git. Before adding a guard, ask who lost something this way, or how someone would in ordinary use. A
-guard costs too. A place kept in case it holds something can no longer be used, and somebody has to go and look.
+guard costs too. A place kept in case it holds something can no longer be used, and somebody has to go and look. For a guard that
+exists and never stopped anyone, `principle@non-use-is-not-uselessness` applies as well.
 
 When a tool cannot tell whether something may go, it leaves it and names it. An agent can often find out. If it is someone else's and
 cannot be made again, ask the owner. They put the division as "mechanical to tools, judgement to agents, irreversible decisions

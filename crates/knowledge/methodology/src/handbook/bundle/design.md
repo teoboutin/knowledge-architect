@@ -617,7 +617,7 @@ before removing it.
 
 Suppose you search the code and the history for an option, and find no
 use. That is an argument for removing it, and not enough to conclude. Past
-use does not tell you about future use. Ask why nobody used it.
+use does not always tell you about future use. Ask why nobody used it.
 
 | What you may find | What to do |
 | --- | --- |
