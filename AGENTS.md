@@ -210,7 +210,7 @@ build is unavailable.
 
 As the main session, launch your harness's own agents whenever a method
 calls for them or you judge that they help. You need not ask. Their work
-costs no more than yours. A long search usually costs less in an agent,
+is paid for in the same way as yours. A long search usually costs less in an agent,
 because everything you read yourself stays in your context for the rest
 of the session. Ask the owner before launching more than about ten at
 the same time, since a large launch can use a noticeable part of their
@@ -334,8 +334,8 @@ exception, for the case at hand or as a standing one recorded with its scope.
   still shape and understand the result. Sometimes investigation shows
   that nothing needs discussion.
 - Preserve what future contributors will need to understand, use or
-  reconsider the work. Include what the owner tells you about users,
-  conditions and priorities. Later agents can then decide without asking again.
+  reconsider the work. That includes what the owner tells you about users,
+  conditions and priorities, where it would help someone decide later.
 - Identify opportunities for improvement as you work. Ask what
   would make similar work easier or more reliable next time.
 - Verify the result against its intended use. Choose checks that can

@@ -168,8 +168,9 @@ Then look at the following, and see how much of the argument they explain.
 4. The uses people make of the software today.
 
 Search as far as the consequences deserve. For an entry that could change
-a decision, try all four. If you skip the search, leave the entry's claim as
-you found it and say that nobody has checked it.
+a decision, try all four. If you skip the search, leave the claim as
+you found it. One note for all such entries is enough, for instance in the
+plan of the migration.
 
 | What seems to support the account | What to ask |
 | --- | --- |

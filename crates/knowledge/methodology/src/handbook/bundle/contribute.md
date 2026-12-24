@@ -74,7 +74,7 @@ own work created.
   rewrite, while the old branch is still there to compare. Check the files and
   the [historical documents](#prepare-a-history-others-can-follow). Then run the
   command the rewrite printed to drop its backup.
-- **A backup you missed.** `cargo klarch history backups` lists those of every
+- **A backup you missed.** `{{command}} history backups` lists those of every
   session in this clone. Each name contains its branch. Drop your own by name,
   since an age alone would take other people's too.
 - **Slots and temporary branches.** Copy a report worth keeping from its scratch
