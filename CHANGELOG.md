@@ -565,6 +565,8 @@
   a project with 4 GB of transcripts took 12.9 GB of memory and now takes 1.1.
 - patch: the finding on a generated file of an extension gives the `generate` command before the extension's own
   text. If your extension's `action` names that command, take it out. A link into another working document is told to become `work@<id>`.
+- patch: `check` accepts a patch release that skips a patch number. A release without an entry has no section, and the
+  next one was reported as wrong.
 - patch: `check --staged` works in a hook below `git --literal-pathspecs`.
 - minor: `transcript show <session>/<agent>` prints one agent,
   by the name `transcript search --subagents` gives it.

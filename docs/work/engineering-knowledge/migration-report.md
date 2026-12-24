@@ -322,14 +322,8 @@ and individual subject identities still work.
 
 ## Release history can lose information
 
-The [release investigation](material/migration/release.md) reproduces
-a skipped version that makes the next correct bump fail. See
-`issue@check@release-without-entries`. I would settle whether the tool
-can assume every release has an entry before altering the check.
-Weakening the comparison would also hide mistakes. Comparing Cargo's
-version to the latest heading would answer a different question.
-
-The trials also showed that rebasing an unreleased entry can silently
+The [release investigation](material/migration/release.md) showed
+that rebasing an unreleased entry can silently
 place it under a released heading, and changing today's ignore rules
 can mask a missing path in yesterday's message. The latter corrects
 an assurance in both the design and a source comment. Keep the former

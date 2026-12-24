@@ -220,16 +220,13 @@ next. See `design@check@changelog-bump-check`.
 ### A release nobody wrote about
 
 A release can go out without an entry in any crate. Nothing in the files then
-shows that it happened. In a trial a project released 0.2.0, then 0.2.1 without
-an entry, then 0.2.2 with a patch entry. The checker expected 0.2.1 where it
-found 0.2.2 and suggested renumbering a version that had already been published.
-A project whose crates have separate versions meets this whenever one crate is
-released without an entry of its own.
+shows that it happened. A project whose crates have separate versions meets this
+whenever one crate is released without an entry of its own. The version check
+accepts the gap if the silent release was a patch.
 
-Until this changes, give every released version an entry somewhere, or expect the
-next one to be questioned. Allowing an empty section would record such a release.
-It would also bring back the empty headings this design avoids, unless it were
-limited to versions no crate has an entry for.
+Allowing an empty section would record such a release. It would also bring back
+the empty headings this design avoids, unless it were limited to versions no
+crate has an entry for.
 
 - `relies-on` `design@check@changelog-bump-check`
 

@@ -9,7 +9,8 @@
 //! crate's file may skip a version; otherwise each crate's file is judged alone. A version
 //! `[changelog] unclassed` lists, and the oldest, are not judged, and `Next release` carries no
 //! version. A release follows where its version is one of those its class admits after the next
-//! lower version, `Version::successors`.
+//! lower version, `Version::successors`, or a higher patch where that is a patch: a patch released
+//! without an entry has no heading, so the number after it is no mistake.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -84,7 +85,12 @@ pub(super) fn check(
             };
             let class = *class;
             let admitted = previous.successors(class);
-            if !admitted.contains(version) {
+            // A release that announces nothing leaves no heading, and is a patch.
+            let after_silent_patches = admitted.iter().any(|a| {
+                let series = |v: &Version| (v.major, v.minor);
+                series(a) == series(previous) && series(version) == series(a)
+            });
+            if !admitted.contains(version) && !after_silent_patches {
                 out.push(
                     Found::at(
                         ChangelogFinding::Bump {
@@ -280,6 +286,38 @@ mod tests {
                 &["1.3.0"]
             )]
         );
+    }
+
+    /// The claim: a patch released without an entry leaves no heading, so a later patch may skip its
+    /// number, as may any class under `0.0.z`, whose step is the third number. A minor or a major
+    /// step skips none. Mutations checked, each caught: `!after_silent_patches` made `true`; and
+    /// `series(a) == series(previous)` made `true`, which lets 1.3.1 follow 1.2.4 by minor.
+    #[test]
+    fn a_patch_may_skip_the_numbers_of_releases_without_an_entry() {
+        let a = crate_("a", true);
+        let after = |class: &str, version: &str, previous: &str| {
+            let log = format!(
+                "# a\n\n## {version}\n\n- M, {class}: a change\n\n## {previous}\n\n- M, patch: the oldest\n"
+            );
+            found(&[(&a, parse(&log))]).len()
+        };
+        for (class, version, previous) in [
+            ("patch", "0.2.2", "0.2.0"),
+            ("patch", "1.2.9", "1.2.4"),
+            ("minor", "0.0.5", "0.0.3"),
+            ("major", "0.0.5", "0.0.3"),
+            ("minor", "1.3.0", "1.2.4"),
+        ] {
+            assert_eq!(after(class, version, previous), 0, "{version}");
+        }
+        for (class, version, previous) in [
+            ("patch", "0.3.1", "0.2.0"),
+            ("minor", "1.3.1", "1.2.4"),
+            ("minor", "1.2.6", "1.2.4"),
+            ("major", "4.0.0", "2.0.0"),
+        ] {
+            assert_eq!(after(class, version, previous), 1, "{version}");
+        }
     }
 
     /// The claim, the oldest version and an unclassed one are not judged: 0.0.9, the oldest, has

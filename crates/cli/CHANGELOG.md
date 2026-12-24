@@ -578,6 +578,9 @@ Versions with no category and no class: 0.1.0.
 - New features, patch: the finding on a generated file of an extension gives the `generate` command before the extension's own
   text. If your extension's `action` names that command, take it out. A link into another working document is told to become `work@<id>`.
 
+- New features, patch: `check` accepts a patch release that skips a patch number. A release without an entry has no section, and the
+  next one was reported as wrong.
+
 - New features, patch: `check --staged` works in a hook below `git --literal-pathspecs`.
 
 - New features, minor: `transcript show <session>/<agent>` prints one agent,

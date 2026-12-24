@@ -293,7 +293,16 @@ fn bump_texts(
     } else {
         admitted
             .iter()
-            .map(|v| format!("`{v}`"))
+            .map(|v| {
+                // A patch released without an entry has no heading, so this number may be taken.
+                let same_series = (v.major, v.minor) == (previous.major, previous.minor);
+                let higher = if same_series {
+                    ", or a higher patch number"
+                } else {
+                    ""
+                };
+                format!("`{v}`{higher}")
+            })
             .collect::<Vec<_>>()
             .join(" or ")
     };
@@ -508,5 +517,9 @@ mod tests {
              version, since the number it bumps is the largest a version holds"
         );
         assert!(!action.contains("every changelog crate"), "{action}");
+        // The number that a patch gives may belong to a release without an entry.
+        let patch = [v("0.2.1")];
+        let (what, _) = bump_texts(v("0.3.0"), v("0.2.0"), Class::Patch, None, &patch);
+        assert!(what.ends_with("gives `0.2.1`, or a higher patch number"));
     }
 }

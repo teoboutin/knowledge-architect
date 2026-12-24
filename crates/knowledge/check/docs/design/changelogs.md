@@ -64,6 +64,9 @@ that version with the one below it.
 | 0.2.3 | 0.2.4 | 0.3.0 | 0.3.0 or 1.0.0 |
 | 0.0.3 | 0.0.4 | 0.0.4 | 0.0.4, 0.1.0 or 1.0.0 |
 
+A step that raises only the third number may also raise it further, as from 1.2.3 to 1.2.5. The reason is under
+“A release without any entry”.
+
 These steps follow the way Cargo decides which updates are compatible. Below
 1.0.0 it treats a change in the first number that is not zero as incompatible.
 Leaving 0.x is accepted for a major release and never asked for.
@@ -98,8 +101,13 @@ already recorded. The comparison for a new release happens once its entries are
 moved under its version. The release process has to make sure that this heading,
 the packages and the tag agree.
 
-A release without any entry is invisible here, and the next one appears to skip a
-number. See `design@model@absent-version-section`.
+### A release without any entry
+
+It has no heading, so the next one appears to skip a number, per `design@model@absent-version-section`. Calling that next one wrong would tell a project to
+renumber a version it has already published. We take a release that announces nothing for a patch, as
+`design@knowledge-architect@changelog-entries` does here. So where the third number was due to rise, any higher one is accepted. A patch number
+skipped by mistake then passes, which the owner preferred. The next patch is still reported after a minor release
+without an entry. That happens to a crate that shares its version with some of the changelog crates but not all, since each is then judged alone. Listing that patch under `[changelog] unclassed` silences it.
 
 - `relies-on` `grounding@check@version-compatibility`
 - `relies-on` `design@knowledge-architect@no-history-beyond-the-branch`
