@@ -388,9 +388,13 @@ protects before setting it aside.
 requirement at all. This one applies once the requirement exists. Where a step
 only costs effort, use `principle@lifetime-cost-of-work`.
 
-Adopting projects do not receive this principle. They could meet the same
-difficulty with our methods or with rules of their own. See
-`issue@methodology@teach-that-rules-serve-quality`.
+### What do adopting projects receive?
+
+They can meet the same difficulty with our methods or with rules of their own.
+AGENTS.md tells whoever follows a rule what to do when it makes the work worse. The Author
+method tells whoever writes one what agents may do with it. AGENTS.md keeps the limit that matters
+most, that nobody sets aside an essential responsibility without the owner. We do not know yet whether agents will use
+the advice to avoid work. Someone who studies real sessions could look for that.
 
 ## What can a reader outside this project know? `subject:adopter-context`
 

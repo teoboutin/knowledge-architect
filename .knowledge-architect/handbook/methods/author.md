@@ -349,6 +349,30 @@ A project addition can give its own requirements a separate heading where
 it appears. If it replaces a suggested technique, say when the local
 approach applies and what it still has to accomplish.
 
+### What will agents do with a firm rule?
+
+They follow it, and may also apply it where you never meant it to go.
+We required a review of everything that reached the main branch. Repairs
+were then reviewed, then the repairs of those repairs, without end. We
+also required, for each claim, a test that was seen to catch a mistake. An
+agent then ran a mutation on a package manifest, which told nobody
+anything useful. We do not know why it did.
+
+Teaching a method often serves better. Explain what it achieves, when it
+helps and where it stops helping. The reader can then handle the case
+you did not think of. A rule tends to earn its place in cases like these.
+
+| Why require it | Example |
+| --- | --- |
+| The result must never be missing. | Someone independent examines the work before integration. |
+| A mistake cannot be undone. | Ask before publishing a version. |
+| It helps because everyone does the same. | Each task has its own worktree. |
+| The choice belongs to the owner. | Ask before adding a paid service. |
+
+Then say what the rule is for, what is enough and what stays open. If you
+leave out what is enough, doing more always looks safer. That a tool could check something
+is no reason to require it.
+
 ## How much can the reader decide?
 
 **Precision** concerns how clearly an instruction communicates what
