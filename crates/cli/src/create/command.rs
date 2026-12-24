@@ -209,7 +209,8 @@ pub(crate) fn init(
             return Err(format!(
                 "{} exists: the Rust scaffold writes a Cargo workspace of its own, and adding the \
                  maintenance crate to an existing workspace or package is left to the project. \
-                 Use `init --docs-only` and follow the handbook setup reference. \
+                 Use `init --docs-only` and follow the handbook setup reference. If an `init` that \
+                 was stopped left this file, remove what it wrote and run this again. \
                  Nothing was written.",
                 cargo.display()
             ));
@@ -442,11 +443,17 @@ fn next_steps(command: &str, rust: bool, imported: bool, base: &str) -> String {
 }
 
 /// The branch that work comes together on in an existing repository, for the manifest to declare
-/// as `base`: `main` or `master` where there is one, or else the current branch. A name that would
+/// as `base`: `main` or `master` where there is one, here or on `origin`, or else the current branch. A name that would
 /// need quoting in a command the handbook prints gives `main`.
 fn integration_branch(root: &Path) -> Result<String, String> {
-    for name in ["main", "master"] {
-        let full = format!("refs/heads/{name}");
+    // A clone of one feature branch has the usual one on its remote alone.
+    for (prefix, name) in [
+        ("refs/heads/", "main"),
+        ("refs/heads/", "master"),
+        ("refs/remotes/", "origin/main"),
+        ("refs/remotes/", "origin/master"),
+    ] {
+        let full = format!("{prefix}{name}");
         let refs = knowledge_architect_git::list_refs(root, &full).map_err(|e| e.to_string())?;
         if refs.iter().any(|found| found.name == full) {
             return Ok(name.to_string());
@@ -458,7 +465,7 @@ fn integration_branch(root: &Path) -> Result<String, String> {
         .and_then(|full| full.strip_prefix("refs/heads/"))
         .filter(|name| {
             name.chars()
-                .all(|c| c.is_ascii_alphanumeric() || "-_./".contains(c))
+                .all(|c| c.is_ascii_alphanumeric() || "-_./#+@,=".contains(c))
         })
         .unwrap_or("main")
         .to_string())

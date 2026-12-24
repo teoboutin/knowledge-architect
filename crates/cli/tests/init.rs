@@ -1321,6 +1321,32 @@ fn rust_refuses_what_it_would_overwrite_or_nest_in() {
     );
 }
 
+/// A clone of one feature branch has no `main` of its own. Compared with the feature branch itself, the gates would
+/// pass whatever it lacks.
+#[test]
+fn the_base_of_a_clone_of_one_branch_is_the_usual_one_on_its_remote() {
+    let scratch = Scratch::new("base-clone");
+    scratch.write("origin/notes.txt", "mine\n");
+    let origin = scratch.path("origin");
+    git(&origin, &["init", "-q", "-b", "main"]);
+    git(&origin, &["add", "-A"]);
+    let commit = "-c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm all";
+    git(&origin, &commit.split(' ').collect::<Vec<_>>());
+    git(&origin, &["branch", "feature/x"]);
+    git(
+        scratch.dir(),
+        &["clone", "-q", "-b", "feature/x", "origin", "clone"],
+    );
+    let (out, err, code) = klarch(scratch.dir(), &["init", "clone", "--docs-only"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let manifest = std::fs::read_to_string(scratch.path("clone/knowledge-architect.toml")).unwrap();
+    assert!(
+        manifest.contains("\nbase = \"origin/main\"\n"),
+        "{manifest}"
+    );
+    assert!(out.contains("is meant"), "{out}");
+}
+
 /// The gates compare a branch with the one that work comes together on. `origin/main` once stood
 /// there and stopped a project that had no remote, and `main` stops one that lives on `master`.
 #[test]
