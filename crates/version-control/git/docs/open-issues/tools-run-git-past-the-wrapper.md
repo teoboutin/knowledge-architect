@@ -25,5 +25,5 @@ do with Git.
 
 - Move the two calls of `mutate` first. They are the ones that ran in a real
   repository.
-- The owner admitted tests as users of the library. Ask what a test needs before
+- A test that checks the library or a command built on it is better off without it. For the others, ask what a test needs before
   opening more of `Invocation`.

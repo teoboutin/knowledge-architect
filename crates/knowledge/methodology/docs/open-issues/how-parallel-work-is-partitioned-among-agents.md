@@ -30,12 +30,11 @@ The facts a design starts from:
 - Parallel target directories filled a shared tmpfs, per
   `issue@mutate@an-environment-failure-reads-as-caught`.
 - Agents sharing one tree are safe only while their parts touch disjoint files: an amend, a rebase
-  or a restore by one loses another's uncommitted content, which
-  `design@knowledge-architect@no-operation-loses-content` forbids. A worktree per agent removes the
+  or a restore by one loses another's uncommitted content, as
+  `design@knowledge-architect@git-typed-by-hand` warns. A worktree per agent removes the
   condition, at the cost of a merge.
-- A worktree that holds an agent's durable part of the work is not a scratch worktree, so
-  `design@knowledge-architect@scratch-worktree-outside-git-rules` does not exempt it from the rules
-  of git.
+- A worktree that holds an agent's durable part of the work is no slot. The freedom that
+  `design@knowledge-architect@git-typed-by-hand` gives an experiment in a slot does not extend to it.
 - skill “knowledge-architect-review / review-invariants” gives a worktree to a subagent that judges a
   commit and runs the checker, a test, a mutation or a built program, and to no other.
 - decision “step-is-no-commit” gives the number of commits to "the implementing

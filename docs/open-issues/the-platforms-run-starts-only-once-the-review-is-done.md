@@ -15,8 +15,8 @@ The texts, on main at `v0.11.0-412`:
 
 - the root CLAUDE.md at that revision, `## Git` point 4: "Once the branch is rebased and the
   repairs are pushed, open its pull request, not as a draft"; point 5 reads the platforms run after
-  the merge, per `design@knowledge-architect@post-merge-platform-read`.
-- `design@knowledge-architect@ci-trigger-shape`: "so a run judges the work as it reaches main,
+  the merge, per `design@knowledge-architect@blocking-jobs`.
+- the design of that time: "so a run judges the work as it reaches main,
   never a state in the middle of the work, whose verdict has little value and is one more thing an
   agent watches".
 
@@ -49,8 +49,9 @@ The shapes, none ranked by the record:
 - point 5's read of the platforms run moves before the merge for a branch the platforms could
   judge, which `design@knowledge-architect@blocking-jobs` and the post-merge read decide against
   today;
-- no change, the owner directing the order when a branch looks platform-sensitive, as on this
-  branch.
+- the order stays and a branch that looks sensitive to the system opens its pull request earlier.
+  The owner directed that on this branch and twice after it, and the design now advises it to
+  whoever does the work. Whether agents recognise such a branch is not established.
 
 A run started by a dispatch rather than a pull request satisfies no required check, per
 `design@knowledge-architect@ci-trigger-shape`, and making every system block a merge
@@ -71,5 +72,5 @@ strains `design@knowledge-architect@ci-trigger-shape`, whose premise the instanc
 ## Possible resolution
 
 A decision under design guidance on when a branch's pull request opens, or when
-the platforms run is read, written in `design@knowledge-architect@ci-trigger-shape`, in the heads
-it reaches and in `## Git` points 4 and 5; or a ruling that the order stays, with the reason.
+the platforms run is read, written in `design@knowledge-architect@ci-trigger-shape`
+and in the integration instructions; or a ruling that the order stays, with the reason.

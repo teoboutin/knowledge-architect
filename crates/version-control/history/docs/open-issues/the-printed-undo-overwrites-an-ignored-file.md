@@ -26,8 +26,8 @@ crate run the undo with the refusal the forward update makes.
 
 ## Why it matters
 
-The overwritten bytes are held by no commit, the working tree or the index, so the undo loses them,
-which `design@knowledge-architect@no-operation-loses-content` forbids, and
+The overwritten bytes are held by no commit, the working tree or the index, so the undo loses them.
+`design@version-control@work-worth-protecting` lists this among the ways work can still be lost, and
 `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` gives an ignored file a writer must not
 lose.
 

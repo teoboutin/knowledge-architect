@@ -8,17 +8,23 @@ that as the reason for this library. They described its purpose as flexible acce
 
 ### Reach Git through the shared library `principle:git-is-reached-through-the-shared-library`
 
-When a tool needs something from Git, use the library, and add the operation there
-if it is missing. The owner asked for a principle here, so that future work follows it. A
-second way to start Git misses what the first has learned.
+When Rust code of our tools needs something from Git, use the library. If the operation
+is missing and can be stated in Git's own terms, add it there. A private call can disagree with
+the others about which repository and which index it works on, and nobody notices. The owner asked
+for a principle here, so that future work follows it.
+
+What to do with the answer stays with the tool. A shell script or a workflow can call Git. A test may do so too
+when it checks the library or a command built on it, since a fault in the library could otherwise hide in both.
 
 ### A second wrapper repeats old mistakes
 
-`mutate` once ran Git by itself, with whatever variables its caller had set. A
+`mutate` runs Git by itself, and did so with whatever variables its caller had set. A
 reviewer had Git start a mutation run in a linked worktree, in November 2026. The run
 makes a repository to try a patch in. Git had set `GIT_DIR`, so its `git
 init` acted on the real repository and left it with `core.bare = true`. `git status`
-then failed there. The library removes those variables from every call.
+then failed there. The library removes those variables from every call. `mutate` now removes them in
+one of its two calls, with a list of its own. They are the only calls outside the library in what we
+ship. See `issue@git@tools-run-git-past-the-wrapper`.
 
 ### One place starts Git
 
@@ -38,9 +44,6 @@ can go.
 We run the `git` program. Nobody weighed that against a library such as libgit2 or
 gitoxide. It gives people the same behaviour as the Git they use by hand. If starting
 a process per question becomes too slow somewhere, the comparison is still to be made.
-
-Some code still starts Git without the library, mostly tests, per
-`issue@git@tools-run-git-past-the-wrapper`.
 
 - `relies-on` `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 

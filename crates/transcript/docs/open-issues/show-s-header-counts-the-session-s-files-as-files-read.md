@@ -39,7 +39,7 @@ installed text reads, and it is internal, as `design@transcript@transcript-query
 `design@knowledge-architect@printed-output-internal-unless-named` say, so a new label changes no
 named form. A new label changes what a session concludes from the header, so it takes a changelog
 entry of the `cli` crate, the crate a consumer meets `klarch transcript` through, per
-`design@knowledge-architect@entry-owning-component`, as the printed-output head owes for a change
+`design@knowledge-architect@changelog-entries`, as the printed-output head owes for a change
 of an internal form that changes what agents do.
 
 A fix built as bounded work, which printed "# files of the

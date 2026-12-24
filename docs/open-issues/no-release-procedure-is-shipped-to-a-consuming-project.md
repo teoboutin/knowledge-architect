@@ -45,8 +45,8 @@ The rule of the consumer interface does not depend on such a procedure.
 The owner reported an intention to share the generic parts of the
 publishing method. Until then a consuming
 project that declares `[changelog]` gets the checks of its changelogs and writes its release
-procedure by hand, which `issue@knowledge-architect@the-publish-order-is-spelled-by-hand` shows
-drifting in this repository.
+procedure by hand. In this repository four sessions met a hand-written list of crates that had
+drifted, before a test compared it with the workspace.
 
 ## Possible resolution
 

@@ -35,8 +35,8 @@ level `all`, or report one that no glob of that level matches?
 
 ## Why it matters
 
-`design@knowledge-architect@changelogs-hold-no-citation` states that each crate's changelog is
-matched by a glob of the level `all`, since a changelog is read where no reference resolves. That
+`design@knowledge-architect@changelog-section-fixed-at-release` keeps the changelogs free of
+citations by a glob of the level `all`, since a changelog is read where no reference resolves. That
 holds of this repository's crates by the layout alone. A changelog crate outside the glob ships a
 reference that names nothing to a consumer, and no check reports it.
 

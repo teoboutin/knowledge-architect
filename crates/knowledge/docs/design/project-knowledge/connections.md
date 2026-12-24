@@ -51,7 +51,7 @@ automatic upgrades.
 For each use, ask what the reader still needs from the retired account.
 Follow a surviving premise to its current home. For instance, the
 numbering comparison in
-`design@knowledge-architect@zero-x-minor-takes-the-second-number`
+`design@knowledge-architect@versioning-policy`
 needs the dependency requirement in the Rust scaffold. Refusing to
 run an incompatible binary is a different protection. When a premise
 has gone away, reconsider the argument that used it.

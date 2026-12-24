@@ -11,9 +11,8 @@ follow the book's reading here and in the check.
 
 ## Context
 
-- `design@knowledge-architect@zero-x-minor-takes-the-second-number`: "while at 0.x, the classes
-  major and minor of `design@knowledge-architect@versioning-policy` both bump 0.MINOR, and patch
-  bumps 0.x.PATCH".
+- Under `design@knowledge-architect@versioning-policy` the classes major and minor both move the second
+  number while at 0.x, and a patch moves the third.
 - `design@check@changelog-bump-check` applies the same reading to every project that declares
   `[changelog]`: a release whose highest class is minor must follow its predecessor `0.y.z` as
   `0.(y+1).0`, and `0.y.(z+1)` with a minor entry is a finding.
@@ -34,7 +33,7 @@ It strains `design@check@changelog-bump-check`: an adopter that numbers its 0.x 
 book admits gets a finding on every minor release once it declares `[changelog]`, which bears on
 `design@knowledge-architect@adopter-upgrades`. The check is opt-in, so no adopter meets it until it
 declares the table. It also bears on
-`design@knowledge-architect@zero-x-minor-takes-the-second-number`, whose reading the check takes; a change there changes how this project numbers its own
+`design@knowledge-architect@versioning-policy`, whose reading the check takes; a change there changes how this project numbers its own
 releases.
 
 ## Possible resolution
@@ -49,7 +48,7 @@ chapter and the resolver's reading of a `0.y` requirement, with the shapes so fa
 4. a key of `[changelog]` names the reading a project follows.
 
 The discussion picks one; the outcome rewrites `design@check@changelog-bump-check`, and
-`design@knowledge-architect@zero-x-minor-takes-the-second-number` where the project's own numbering
+`design@knowledge-architect@versioning-policy` where the project's own numbering
 changes, or records why both stay.
 
 Re-entry point: a design discussion the owner opens on it, or the next change to the bump check's

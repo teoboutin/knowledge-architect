@@ -5,11 +5,8 @@
 # on main and the version of every crate, and the gates passed at that commit on the three systems
 # of `design@knowledge-architect@platforms-served`, so no published version carries a failure of
 # one of them. The decisions are
-# `design@knowledge-architect@publish-after-merge`,
-# `design@knowledge-architect@release-platform-check`,
-# `design@knowledge-architect@owner-word-mechanism`,
-# `design@knowledge-architect@publish-credential` and
-# `design@knowledge-architect@partial-publish-rerun`; the procedure around it is
+# `design@knowledge-architect@publish-after-merge` and
+# `design@knowledge-architect@blocking-jobs`; the procedure around it is
 # `path@agent-config@release.md`.
 #
 name: release
@@ -40,17 +37,22 @@ jobs:
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
 
       - name: the tag is the version of every published crate
+        # `bash` named, so that `pipefail` stops the step when `cargo metadata` fails.
+        shell: bash
         run: |
-          for c in knowledge-architect-git knowledge-architect-cargo-reader knowledge-architect-model knowledge-architect-methodology knowledge-architect-check knowledge-architect-testing knowledge-architect-query knowledge-architect-transcript knowledge-architect-worktree-pool knowledge-architect-history knowledge-architect-create knowledge-architect-gates knowledge-architect-mutate knowledge-architect; do
-            v=$(cargo metadata --no-deps --format-version 1 --locked \
-              | jq -r --arg c "$c" '.packages[] | select(.name == $c) | .version')
-            test "v$v" = "$GITHUB_REF_NAME" || { echo "::error::$c is $v, the tag is $GITHUB_REF_NAME"; exit 1; }
-          done
+          wrong=$(cargo metadata --no-deps --format-version 1 --locked \
+            | jq -r --arg tag "$GITHUB_REF_NAME" \
+              '.packages[] | select(.publish != [] and "v" + .version != $tag) | "\(.name) \(.version)"')
+          if [ -n "$wrong" ]; then
+            echo "::error::the tag is $GITHUB_REF_NAME, and these crates have another version:"
+            echo "$wrong"
+            exit 1
+          fi
 
   gates:
     # The gates on the three systems, at the commit the tag names, which no pull request's run
     # checked, since the rebase merge gives main new SHAs: a tag whose tree fails on one system never
-    # reaches the approval, per `design@knowledge-architect@release-platform-check`. No
+    # reaches the approval, per `design@knowledge-architect@blocking-jobs`. No
     # `--merge-ready`, which gates.yml never passes: a tag is judged, and is no branch, per
     # `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`.
     # It needs `verify`, so a tag that `verify` refuses runs no system.
@@ -78,11 +80,10 @@ jobs:
         id: auth
 
       - name: publish
-        # One crate at a time, each before the crates that depend on it: the git crate and the
-        # cargo-reader crate first, since neither depends on a crate of the workspace, methodology
-        # before `check`, and every crate
-        # before `cli`; each skipped when crates.io already holds the version, per
-        # `design@knowledge-architect@partial-publish-rerun`.
+        # One crate at a time, each after the crates it depends on. A test of
+        # tools/xtask/tests/workflows.rs compares this list with the workspace. A crate is skipped
+        # when crates.io already holds the version, so that a failed run can be started again, per
+        # `design@knowledge-architect@publish-after-merge`.
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: |

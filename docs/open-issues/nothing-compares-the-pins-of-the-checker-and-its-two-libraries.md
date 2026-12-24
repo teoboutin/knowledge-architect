@@ -52,6 +52,8 @@ not established.
   versions of the git library in one compatible range; gates libraries of different minors resolve
   beside the checker, each with its own git library. Both follow from Cargo's rule that one
   compatible range of a crate resolves to one version (`not established` here by a build).
+- **Tried on 24 December 2026:** Cargo resolves the checker at 0.12.0 beside `gates` at 0.10.0
+  or 0.11.0. Nobody built that project.
 - **Not established:** whether a maintenance crate pinning the checker at 0.10.0 and `gates` at
   0.8.0 builds and runs, which the reading above predicts it does (an assumption until built); how
   `run` behaves under each version; for every other pair of versions, which differences between
@@ -61,9 +63,8 @@ not established.
 
 ## Why it matters
 
-`design@knowledge-architect@version-lockstep` argues that a project pins one version for all of it,
-and that a version with identical code costs a project no step beyond editing a number it edits
-anyway. Both rest on the three pins moving together, which only the edit of step 1 holds. A drift
+`design@knowledge-architect@version-lockstep` keeps one version so that a project writes one number
+for all its tools. That rests on the three pins moving together, which only the edit of step 1 holds. A drift
 that compiles and runs is silent: the project's gates or hand mutation then behave as another
 version than the installed skills describe, and no check, test or refusal reports it. It bears on
 `design@knowledge-architect@adopter-upgrades`, whose pin-and-move-when-it-chooses the version check

@@ -18,11 +18,11 @@ open question until a shipped changelog procedure is designed.
   above it while no entry is seen leaking into an internal Component's changelog, which no goal
   ranks: the session's ranking.
 - Where an entry is written in this repository is
-  `design@knowledge-architect@entry-owning-component`, which sends a change no consumer meets to no
+  `design@knowledge-architect@changelog-entries`, which sends a change no consumer meets to no
   changelog; the changelog reviewer of a release, the klarch changelog reviewer role, reports an
   entry written in an internal crate as wrong. No check does.
 - Not established: how often an entry leaks into an internal crate's changelog under the rule of
-  `design@knowledge-architect@entry-owning-component`; no leak is recorded yet.
+  `design@knowledge-architect@changelog-entries`; no leak is recorded yet.
 
 ## Why it matters
 

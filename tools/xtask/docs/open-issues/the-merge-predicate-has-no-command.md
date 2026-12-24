@@ -12,9 +12,9 @@ decision whether the work is ready still depends on review.
 ## Context
 
 `path@agent-config@handbook-src/integration.md`, **the merge predicate**:
-fetch `origin/main`, check that it is an ancestor of HEAD, read `headRefOid` with `gh pr view`,
-check in its `statusCheckRollup` that the check `check` of `ci.yml` on the head succeeded, then
-merge with `gh pr merge`. Its result depends on GitHub's
+fetch `origin/main`, check that it is an ancestor of HEAD, then merge with `gh pr merge` and the
+option `--match-head-commit`. GitHub refuses the rest. What a command would still take over is mostly the wait
+for CI, a script of fifteen lines. Its result depends on GitHub's
 state as well as the tree. Right after a push, the head's run does not exist yet or is in progress,
 so the predicate owes a wait: the pull request watch, a sequence of commands with no command of its
 own, then the `success` test.
@@ -22,7 +22,7 @@ own, then the `success` test.
 The commands in `path@xtask@src/` cover gates, mutation testing and
 transcript inventories. None coordinates those integration checks.
 
-**A lead for the wait on CI**, under `design@knowledge-architect@watch-the-head-run`, which has a
+**A lead for the wait on CI**, under `design@knowledge-architect@ci-trigger-shape`, which has a
 session watch the run of `ci.yml` on the head commit rather than the latest run: a command
 such as `cargo x ci-watch` that resolves `git rev-parse HEAD`, waits for the latest run of `ci.yml`
 on that commit to exist, follows it, and exits with its verdict, so that the right command is also
@@ -35,8 +35,7 @@ A further lead for the same wait, met by the decision-record review of that work
 --help` on the owner's machine, 2026-12-02, says that to wait for checks to finish without
 polling, `gh event listen` with the event `com.github.pull_request.check_suite.status.changed.v1`
 reports each check suite, such as a workflow run, when it completes. Not verified against gh's
-documentation, nor run here; a rival of the watch of
-`design@knowledge-architect@watch-the-head-run` that the head does not weigh.
+documentation, nor run here.
 
 Found by the whole-set review of this repository's goals on the branch that brought them to the
 goal standard, whose reviewers reported it in every layout round.

@@ -3,6 +3,7 @@
 Findings established outside this project, in GitHub's documentation, on how a workflow is started,
 how a job's check is reported, and which checks a branch ruleset counts.
 Recheck each finding at the source it names before a decision relies on it.
+Some were measured in this repository instead, and say so.
 The source is the repository github/docs, read with
 `gh api repos/github/docs/contents/<path>?ref=<commit>` at the commit 25e3666845c5 of its main
 branch, on 2026-12-02. A page is named by its path in that repository, under the name `docs`.
@@ -31,6 +32,8 @@ branch, on 2026-12-02. A page is named by its path in that repository, under the
   `path@elsewhere@docs/data/reusables/actions/actions-group-concurrency.md`: "if another job or workflow using the same
   concurrency group in the repository is in progress, the queued job or workflow will be
   `pending`".
+- **A scheduled run can start hours late.** The run of `cache.yml` scheduled for 04:17 UTC on
+  21 December 2026 started at 11:47.
 - **A pull request that conflicts with its base starts no `pull_request` workflow.**
   `path@elsewhere@docs/content/actions/reference/workflows-and-actions/events-that-trigger-workflows.md`,
   section `pull_request`: "Workflows will not run on `pull_request` activity if the pull request has
@@ -54,8 +57,8 @@ branch, on 2026-12-02. A page is named by its path in that repository, under the
   by a conditional | The job reports "Success"", and another row: a workflow skipped by path
   filtering, branch filtering or a commit message leaves its checks "in a "Pending" state" that
   blocks merging; it names no filter by activity type.
-- **A run started by `workflow_dispatch` satisfies no required check of a ruleset.** The same
-  troubleshooting page, section "Checks from some workflow jobs are not evaluated": "if a workflow is
+- **A run started by `workflow_dispatch` satisfies no required check of a ruleset.** That same
+  page, `troubleshooting-required-status-checks.md`, section "Checks from some workflow jobs are not evaluated": "if a workflow is
   triggered by `workflow_dispatch` on a pull request's head branch, checks reported by its jobs do
   not appear in the pull request's checks section. Even if the checks pass for the head commit, they
   do not satisfy a required status check in a branch ruleset."
@@ -65,10 +68,68 @@ branch, on 2026-12-02. A page is named by its path in that repository, under the
   each workflow. If the check run is attached to an older workflow run, and the same workflow has a
   newer run on the commit, the check run doesn't count toward the requirement." The section is about
   check runs a workflow creates through the REST API with the `GITHUB_TOKEN`. The reading
-  `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head` takes is the
+  `design@knowledge-architect@ci-trigger-shape` takes is the
   sentence's general clause: a workflow's latest run on a commit is the check suite the requirement
   reads, so an earlier run of the same workflow on that commit is no verdict. That reading is this
   project's, not the page's.
+
+## How do you find the run of a commit? `subject:finding-the-run-of-a-commit`
+
+### The filter by commit can lag by many minutes
+
+Measured on pull request 97 of this repository on 2 December 2026. The run 46921954172 of
+`ci.yml` was created at 16:03:38 UTC. `gh run list --workflow ci.yml --commit <sha>`, and the
+REST filter on `head_sha`, listed it only from 16:15:50. The next run, 46925940930, was created at
+16:29:13 and was still missing from the filter at 16:54:18.
+
+The same list without the filter showed that run after 11 seconds. The field `statusCheckRollup` of
+`gh pr view` showed it at the first look, within 10 seconds.
+
+### What `gh` answers in a script
+
+- `gh run watch` without a run id prints "run ID required when not running interactively" and
+  exits 1 when it has no terminal.
+- One session reported that `gh run watch` ended with an error on an HTTP 502 from GitHub while the
+  run went on. We have not reproduced it.
+- `gh run view <id> --exit-status` exits 0 for a cancelled run, as tried with gh 2.107 on the cancelled
+  run 51390895020 of this repository, where `gh run watch` exits 1.
+- `gh pr checks` counts a skipped job as passing.
+- `gh pr edit` failed with gh 2.46 and changed nothing, in four sessions. Versions from 2.73 are said to
+  work.
+
+## How long can a job wait for a machine? `subject:waiting-for-a-machine`
+
+### On macOS sometimes for ever
+
+Measured in this repository between 29 October and 23 December 2026. Of 231 macOS jobs, 31 waited
+about a quarter of an hour and were cancelled without ever having a machine. The run then
+reads as failed or cancelled, and the job has no `runner_name`. No job on Windows or Linux met this.
+
+When a machine was free, macOS jobs of December waited 0.1 minutes at the median and 11.2 at the longest.
+Linux and Windows never waited a minute.
+
+## What does a rebase merge change in our commits? `subject:rebase-merge-result`
+
+### New identities, the same files
+
+GitHub's page
+[about pull request merges](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges)
+says, as read on 24 December 2026, that a rebase merge "Always updates the committer information
+and creates new commit SHAs". It names three ways to merge and none is a fast-forward.
+
+We tried it in October 2026 in a repository with the same ruleset. An up-to-date pull request
+of two commits reached main with the same files, messages and author, and with new SHAs.
+
+### An empty commit is dropped
+
+A pull request of eight commits, two of them made with `--allow-empty`, gave main six. To see
+it again, compare `gh api repos/<owner>/<repo>/pulls/<n>/commits` with what main received.
+
+### At most 100 commits
+
+The page on [repository limits](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits)
+says that "Merging a pull request using the "Rebase and merge" option is limited to 100 commits."
+A pull request of exactly 100 was merged here. We have not tried more.
 
 ## What determines the shell and its failure behaviour `subject:step-shell`
 
@@ -105,7 +166,11 @@ Swatinem/rust-cache at the commit 6323deb102c3 that the workflows pin,
 - **A cache nobody reads for 7 days is evicted, and a repository holds 10 GB by default.** Section
   "Usage limits and eviction policy": "{% data variables.product.github %} will remove any cache
   entries that have not been accessed in over 7 days." and "By default, the limit is 10 GB per
-  repository".
+  repository". Above the limit it deletes "in order of last access date, from oldest to most recent",
+  as read on 2026-12-24.
+- **A cache saved after the pull request has closed stays.** On 2026-12-24 the caches of 24 jobs of
+  closed pull requests were still there. Each had been saved after the closing, up to 17 minutes later in the
+  cases we compared, because a merge does not stop the running jobs.
 - **The action keys a cache by the job's id unless a shared key replaces it.** "This cache is
   automatically keyed by: the github `job_id` (if `add-job-id-key` is `"true"`), the rustc release /
   host / hash (for all installed toolchains when available)", and, by default, "a hash of all `Cargo.lock` / `Cargo.toml` files found anywhere in

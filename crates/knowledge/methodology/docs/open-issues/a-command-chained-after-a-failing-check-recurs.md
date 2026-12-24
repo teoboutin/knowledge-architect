@@ -16,7 +16,7 @@ is a lapse of a clear instruction; the recurrence is the argument for moving whe
 
 ## Context
 
-The instructions, as they stand:
+The instructions, as they stood when these cases happened. The second is shorter now and says the same:
 
 - the commit, in the installed primer, primer “checker-model”: `cargo klarch check --staged` "Run
   it after staging and before each commit, and repair a failing one before the commit"; and "Never
@@ -29,8 +29,8 @@ The instructions, as they stand:
 - the push, in this repository's root, instructions “git-workflow”: "A commit is pushed only after
   `cargo klarch commits` has passed on it: in a command of its own, or behind `&&` on the bare
   check. A push after `;`, or after a check whose output went through a pipe in a shell without
-  `pipefail`, runs whatever the check found", whose home is
-  `design@knowledge-architect@push-after-the-commits-check`.
+  `pipefail`, runs whatever the check found", explained in
+  `design@knowledge-architect@rebase-merge-alone`.
 
 The instances, as the retrospective workflow and project files of the intake of forty files report
 them, each called a lapse by its file:

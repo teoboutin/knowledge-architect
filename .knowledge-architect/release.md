@@ -26,19 +26,17 @@ Use a separate branch `release-<version>` under this project's Git rules. For co
 use Implementation and the repository guide.
 
 1. Choose the version under `design@knowledge-architect@versioning-policy`. Update
-   `[workspace.package] version`, every exact inter-crate pin `version = "=<version>"`,
-   Cargo.lock (run Cargo without `--locked` to refresh it) and the opening sentence of
-   Status in the root README.md. Check all remaining matches of
+   `[workspace.package] version`, every exact inter-crate pin `version = "=<version>"`
+   and Cargo.lock (run Cargo without `--locked` to refresh it). Check all remaining matches of
    `git grep -nF '<previous version>'`. Keep historical statements, released entries
    and unrelated example versions intact.
-2. Each branch writes its own entries under
-   `design@knowledge-architect@the-branch-writes-its-changelog-entries`. For each
+2. Each branch wrote its own entries. For each
    published crate move all entries under `## Next release` into `## <version>`.
    Keep the empty Next release section above it. Never add an empty version section.
    Run `cargo klarch generate` to regenerate the root CHANGELOG.md. The highest bump
    class across all crates determines the version, a patch at least. Check it with
    `cargo klarch check`.
-3. Follow the project commit checks including `cargo klarch check --staged`. Commit
+3. Run `cargo klarch check`. Commit
    before packaging because Cargo expects a clean tree. Push the branch. Open the
    pull request when ready under the project's Git rules.
 4. Check the shared text that a consumer receives. Inspect the introduction, guidance,
@@ -60,8 +58,8 @@ use Implementation and the repository guide.
    `cargo klarch show 'register@*@design' --tag implementation-gap`. Check that
    the shared text and the changelogs promise nothing these passages say is
    missing. A gap alone does not hold a release.
-5. Check every handoff. Compare methods and commands with `AGENTS.md` and `cargo klarch --help`,
-   `cargo klarch --help` and each command's help. Check crate names against the workspace inventory. Every required
+5. Check every handoff. Compare methods and commands with `AGENTS.md`, `cargo klarch --help`
+   and each command's help. Check crate names against the workspace inventory. Every required
    project document must have a creation route through setup or the supplied guidance.
    Require no local project addition or installed native skill for a shared operation.
 6. Verify that every version is absent and every existing crate belongs to the owner.
@@ -85,9 +83,9 @@ use Implementation and the repository guide.
    each dependency before its consumers. When repeating the dry run for
    changed sources at the same version, use a fresh CARGO_TARGET_DIR for
    packaging. A repeat at integration picked up an earlier local package of
-   the same version and failed to find a method in the new source. Compare both ordered crate lists in
-   `path@knowledge-architect@.github/workflows/release.yml` with the inventory and
-   dependency constraints. A warning about an ignored test is expected for integration
+   the same version and failed to find a method in the new source. A test compares
+   the list of crates in `path@knowledge-architect@.github/workflows/release.yml` and its order with
+   the workspace. A warning about an ignored test is expected for integration
    tests excluded by the whitelist. Check names against
    `git ls-files ':(glob)crates/**/tests/*.rs'`.
 9. Read `design@knowledge-architect@workspace-crates-at-opt-level-0` whole. This
@@ -97,10 +95,10 @@ use Implementation and the repository guide.
    under design guidance. Revisit known risks whose assessment depends on
    a release and record any change at the relevant subject. Open no branch between merge and tag.
 
-   Run `cargo --locked x gates --merge-ready`, push and follow review guidance for
+   Run `cargo --locked x gates --merge-ready`, push and follow Contribute for
    the merge. No pull request runs macOS, so start a run of the three systems on the
    pushed branch and read each job before merging, while a repair can still go on the
-   branch. See `design@knowledge-architect@other-systems-on-each-pull-request`.
+   branch. See `design@knowledge-architect@blocking-jobs`.
 
    ```sh
    gh workflow run cache.yml --ref <release branch>
@@ -118,7 +116,7 @@ use Implementation and the repository guide.
    the exact range in the reader's assignment. When the
    net diff omits necessary evidence, obtain the requested patches and have an
    independent reader check them before treating the gap as closed. Check coverage, class, category and owning crate for every
-   change under `design@knowledge-architect@changelog-reviewed-at-the-release`.
+   change under `design@knowledge-architect@changelog-entries`.
    Divide predicates or subranges among independent readers as useful. Give at least
    one reader the whole range to judge net effects under
    `design@knowledge-architect@changelog-entries`. Follow review guidance for repairs
@@ -127,16 +125,16 @@ use Implementation and the repository guide.
 
 10. Record the reviewed head from `git rev-parse HEAD` in the conversation before
     merging under the project's Git rules. Branch deletion can remove the last ref
-    naming it. Until publication the README on main names an unavailable version.
+    naming it.
 11. Confirm a clean checkout on main. Check each new crate has its placeholder.
     Ask the owner to confirm each trusted publisher configuration since only a
     logged-in request can see it. Also verify `trustpub_only` is true in step 6's
-    crate response. That flag confirms enforcement only. See
-    `design@knowledge-architect@owner-confirms-the-trusted-publisher`.
+    crate response. That flag does not say which publisher is configured. See
+    `design@knowledge-architect@new-crate-placeholder`.
 
     Substitute the actual main checkout and recorded commit below. Run the first two
     commands and stop on failure. Give the last two to the owner. Run those yourself
-    only on explicit request under `design@knowledge-architect@owner-pushes-the-release-tag`.
+    only when the owner asks. See `design@knowledge-architect@publish-after-merge`.
     Pushing the tag starts the release workflow.
 
     ```sh
@@ -151,8 +149,7 @@ use Implementation and the repository guide.
 12. **The owner's approval.** The workflow's `verify` job checks that the tag names a commit on
     main and the version every crate carries, and its `gates` job runs the gates on Linux, Windows
     and macOS at the tagged commit. Its `publish` job waits for both, then for the approval of the
-    environment `release`, which is the owner's word to publish, per
-    `design@knowledge-architect@owner-word-mechanism`. Give the owner the run's address,
+    environment `release`, which is the owner's word to publish. Give the owner the run's address,
     `gh run list --workflow release.yml --branch v<version> --limit 1 --json url,databaseId`. With
     it, give the owner the published crates whose CHANGELOG.md holds no section `## <version>`. The
     release gives them a version with no change their consumers plan for, the cost
@@ -171,15 +168,15 @@ use Implementation and the repository guide.
     Never approve a deployment even when `gh` allows it. Only the owner approves. Then follow the
     run with `gh run watch <run id> --exit-status`, and once it passes, check step 6's first address, the version's, for
     each crate. The version must now be present. The publish credential is a token crates.io issues
-    to the run, per `design@knowledge-architect@publish-credential`, so nobody logs in to crates.io
+    to the run, so nobody logs in to crates.io
     to publish a real version.
 
 ## A new crate's placeholder
 
 A crate crates.io does not hold yet takes a placeholder version, which holds its name until the
-release workflow publishes its real version, per `design@knowledge-architect@new-crate-placeholder`
-and `design@knowledge-architect@placeholder-at-the-merge-of-its-crate`. After the merge of the branch
-that adds a published crate, the owner, never the agent, publishes its placeholder with an API token,
+release workflow publishes its real version, per `design@knowledge-architect@new-crate-placeholder`. After the merge of the branch
+that adds a published crate, the owner, never the agent, publishes its placeholder with an API token.
+They have a script of their own for it. These commands do the same without it,
 from a scratch directory outside every repository, `<directory>` being the crate's directory under
 crates/, including any intermediate directories.
 
@@ -199,7 +196,7 @@ publishing for all new versions". crates.io limits how many new crates one accou
 short time, per `grounding@knowledge-architect@publish-limits`. On HTTP 429 the owner waits until the stated retry time before trying again.
 
 After the merge of a branch that removes a crate whose only version on crates.io is its placeholder,
-the owner deletes that crate on crates.io, which crates.io allows while the crate has one owner, few
+the owner removes it from their script and deletes that crate on crates.io. crates.io allows this while the crate has one owner, few
 downloads and no dependents, per `grounding@knowledge-architect@crate-removal`.
 
 ## When the publish fails
@@ -218,10 +215,8 @@ results with the owner before any tag deletion.
   running `git tag -d v<version>`. Repair on a branch, repeat the affected steps
   named in step 9 and resume at step 9 with the same version.
 - If any crates were uploaded, keep the tag. Run `gh run rerun <run id> --failed`
-  for that tag under `design@knowledge-architect@partial-publish-rerun`. Only the
+  for that tag. It skips what is already published. Only the
   owner grants any renewed approval. If a repair needs code changes, retain the
   uploaded versions and use the next patch version for every published crate under
   `design@knowledge-architect@version-lockstep`. Only consider yanking a broken
   version and leave that decision to the owner.
-- Until recovery the README status on main can be wrong. Route any correction
-  through a branch and pull request.

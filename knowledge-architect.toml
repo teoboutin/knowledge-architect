@@ -79,7 +79,7 @@ exclude = [
 #
 # `all`: each crate's crates.io page, which holds no backticked reference, per
 # `design@knowledge-architect@crates-io-page-file`; and each crate's changelog, which holds no
-# reference, per `design@knowledge-architect@changelogs-hold-no-citation`, so a span there is
+# reference, per `design@knowledge-architect@changelog-section-fixed-at-release`, so a span there is
 # rewritten in words or as a placeholder.
 [walk.citation-free]
 all = ["crates/**/CRATES-IO.md", "crates/**/CHANGELOG.md"]
@@ -88,7 +88,7 @@ all = ["crates/**/CRATES-IO.md", "crates/**/CHANGELOG.md"]
 # per `design@model@changelog-crates-are-listed-or-published`, and the assembled file of the whole
 # project at the root, which `index` and `check --fix` write. Each category's test is
 # `design@knowledge-architect@changelog-entries`; Workflow covers the methods delivered
-# by methodology, per `design@knowledge-architect@entry-owning-component`. The entries of 0.1.0 carry no category and no class. This repository
+# by methodology. The entries of 0.1.0 carry no category and no class. This repository
 # keeps its changelogs in the model this table declares, so the checker judges their shape and their
 # versions: kept out of it, they would lose those checks.
 [changelog]

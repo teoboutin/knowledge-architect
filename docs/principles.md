@@ -481,19 +481,28 @@ useful technique into a requirement.
 
 From What do agents do with a rigid rule? `design@knowledge@agents-stretch-rigid-rules`
 
-For how software is developed, explain what a method achieves, when it helps and
-where it stops helping. Leave the choice to the agent. It can then handle the case that the author did not
-think of. The owner expects this to become more reliable as agents become more capable.
+This is for whoever writes or revises guidance on how to develop software. Explain
+what a method achieves, when it helps and where it stops helping, and leave the choice to
+the agent. It can then handle the case that the author did not think of. The owner prefers this and expects it to
+become more reliable as agents become more capable.
 
-Use a rule where the result itself must never be missing, or where a mistake
-cannot be undone. Then say three things.
+The more a rule costs and rules out, the stronger its reason has to be. The cases below are our
+reading, not the owner's words.
 
-- What the rule is for, so that a reader can tell when a case is outside it.
-- What is enough. Without that, more always looks safer.
-- What stays open to judgement, usually how to do it.
+| A rule often earns its place when | For example |
+| --- | --- |
+| The result must never be missing | An independent reader before integration |
+| A mistake cannot be undone | Publishing a version |
+| Its value is that everyone does the same | One worktree for each task |
+| The choice is the owner's | Asking before launching more than about ten agents at once |
 
-A mechanical check or a tool can be strict about a form it
-can verify. This principle is about how people and agents work.
+Then say what the rule is for, what is enough, and what stays open to judgement. Without
+the second, more always looks safer. That a tool could check something is no reason to require it. A line that names a
+mutation in each test is easy to check and would bring back invented ones.
+
+For someone who meets an existing rule, this changes nothing. An essential responsibility
+stays mandatory, and only the owner makes an exception. See `principle@rules-serve-quality` when a
+rule makes the work worse.
 
 ### Put the quality of the work before a rigid rule `principle@rules-serve-quality`
 
@@ -536,6 +545,10 @@ someone has worked on the text.
 
 From How do our tools use Git without each writing a wrapper? `design@git@one-tested-way-to-use-git`
 
-When a tool needs something from Git, use the library, and add the operation there
-if it is missing. The owner asked for a principle here, so that future work follows it. A
-second way to start Git misses what the first has learned.
+When Rust code of our tools needs something from Git, use the library. If the operation
+is missing and can be stated in Git's own terms, add it there. A private call can disagree with
+the others about which repository and which index it works on, and nobody notices. The owner asked
+for a principle here, so that future work follows it.
+
+What to do with the answer stays with the tool. A shell script or a workflow can call Git. A test may do so too
+when it checks the library or a command built on it, since a fault in the library could otherwise hide in both.

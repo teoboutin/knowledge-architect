@@ -10,11 +10,10 @@ Leave the merits of the changes to the other axes. Rely on `cargo klarch check` 
 preambles, section order, entry grammar, category admission, bump arithmetic, package
 inclusion, generated files and forbidden reference spans. Check the meaning yourself.
 
-Read these five decisions in full before judging entries.
+Read these four decisions in full before judging entries.
 
 - `design@knowledge-architect@this-repository-s-consumer-interface`
 - `design@knowledge-architect@changelog-entries`
-- `design@knowledge-architect@entry-owning-component`
 - `design@knowledge-architect@changelog-section-fixed-at-release`
 - `design@knowledge-architect@versioning-policy`
 

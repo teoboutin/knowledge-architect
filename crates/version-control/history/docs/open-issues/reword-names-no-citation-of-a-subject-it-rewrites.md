@@ -11,7 +11,7 @@ hand. The reword holds both subjects and reads the range, so its plan could name
 ## Context
 
 - This repository names a branch commit by its subject under
-  `design@knowledge-architect@no-branch-sha-is-cited`. The checker does
+  `design@knowledge-architect@rebase-merge-alone`. The checker does
   not resolve such quotations.
 - What the command does: the plan of `history reword`, written by `path@history@src/reword.rs`,
   prints each commit it rewrites with its old subject and its new one, and reads no other message

@@ -9,7 +9,7 @@
 # blocks a merge, per `design@knowledge-architect@blocking-jobs`; it is the one status context that
 # the ruleset on main requires. It runs the step itself rather than calling gates.yml, since GitHub
 # reports a job that calls a reusable workflow under a composed name, `<job> / <called job>`, which
-# is not `check`, per `design@knowledge-architect@one-required-context`. The other systems of
+# is not `check`, per `design@knowledge-architect@ci-trigger-shape`. The other systems of
 # `design@knowledge-architect@platforms-served` run in platforms.yml, which blocks nothing.
 #
 # The merge procedure it serves is in the Contribute method. A pull request is merged through GitHub
@@ -25,11 +25,8 @@ on:
   # draft is checked like any other.
   pull_request:
     # No `push` trigger: `main` receives the tested tree, the branch being up to date with it,
-    # and a push trigger beside this one bills every push to an open pull request twice. None on
-    # a branch with no pull request either: that checks a state in the middle of the work; the
-    # fields of the pull request this file reads, the number and the head, are empty on a push; and
-    # its successful run would be a successful run on the head, which the merge predicate would take
-    # for the merge check.
+    # and a push to a branch with no pull request is a state in the middle of the work. The
+    # fields of the pull request this file reads are empty on a push.
 
 # Read-only: nothing here writes to the repository, comments on the pull request, or
 # publishes anything, so the job is given no token that could.
@@ -39,7 +36,7 @@ permissions:
 # A later push to one pull request cancels the run on the earlier head. A cancelled run
 # reports `cancelled`, not `success`, so the merge predicate, which asks for the latest run on
 # the current head and its conclusion `success`, never counts it, per
-# `design@knowledge-architect@the-merge-waits-for-a-successful-run-on-the-head`.
+# `design@knowledge-architect@ci-trigger-shape`.
 concurrency:
   group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true

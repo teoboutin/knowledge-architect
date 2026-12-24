@@ -77,6 +77,18 @@ prints `+` for a commit that landed after someone resolved a conflict in it.
   deletes its lines that begin with `#`.
 - It runs the `pre-rebase` and `post-rewrite` hooks, per githooks(5).
 
+### After a conflict it can change the message
+
+We stopped a rebase of a commit whose message has a line beginning with `## `,
+resolved the conflict and tried four ways to go on, with Git 2.53.0.
+
+| Command | The message afterwards |
+| --- | --- |
+| `git rebase --continue` | Every line beginning with `#` is gone. |
+| `git -c core.commentChar=';' rebase --continue` | Complete, with Git's notes on the conflict added |
+| `git -c commit.cleanup=verbatim rebase --continue` | Complete, with the notes and the whole editor template added |
+| `git commit -q --cleanup=verbatim -C REBASE_HEAD`, then `git rebase --continue` | The same bytes as before |
+
 ### `git replay` is still experimental
 
 It appeared in 2.44.0 as "a tool meant on the server side without working tree to

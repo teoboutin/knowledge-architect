@@ -113,6 +113,22 @@ and numbered questions, and most do not.
 - **Check the exit code of the test run.** We once counted lines that said
   `ok` and reported success while one test failed.
 
+## The root, first stage
+
+- **A test can protect a copy.** Six tests compared a workflow with a copy of itself. Leaving a crate out of both
+  passed. Ask what has to agree with what, and compare those two.
+- **Ask when an automatic step last did something.** The clean-up of caches had run 29 times, always green, and had
+  missed every cache that mattered. Its result said nothing about its purpose.
+- **An argument can grow around one incident.** One refused push had become a page. Looking at what happened
+  the next two times shortened it to a paragraph.
+- **Look for what the owner said against a choice.** The record defended our version scheme and our merge. The owner
+  had doubts about the first and would prefer something else to the second. Neither was written down.
+- **A shorter quotation can revive an old mistake.** We cut a policy to its strictest words. That very reading had misled an
+  approval in November. Compare a shortened quotation with the full text and with why it was quoted.
+- **Try the advice you write.** "Look at `git diff` first" sounded safe. Two readers staged a file, looked, saw nothing and lost it.
+- **Keep an open question open.** Several texts closed with a ranking that nobody had made. "Nobody has weighed this"
+  is shorter and true.
+
 ## Costs so far
 
 | Work | Time and size |

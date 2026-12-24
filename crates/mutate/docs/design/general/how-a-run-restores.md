@@ -9,7 +9,7 @@ Before restoring, the run reads the target back and compares it with the mutant 
 the pre-image only on equality. When the file differs it writes nothing at all and prints the
 mutation's patch, which reverses the hunk and leaves a concurrent edit standing. The restore can
 never remove content the run did not itself put there, which is what lets a mutation run over
-uncommitted work, per `design@knowledge-architect@no-operation-loses-content`, and what
+uncommitted work, and what
 `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` asks of the crate's own
 writes. Holding the mutation
 in a worktree instead, so that it could never touch uncommitted work, loses on build cost alone: a
@@ -29,7 +29,6 @@ or on it, reverses under neither, as thaum's commit "[mutate] The review's findi
 unsound discharge dropped, and the binary put under test" measured. Byte comparison has no such
 bound. Every failure of either is a refusal that writes nothing.
 
-- `relies-on` `design@knowledge-architect@no-operation-loses-content`
 - `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 
 ## Nothing discharges a recovery record but the caller's `--discard` `subject:discard-is-the-callers-word`
