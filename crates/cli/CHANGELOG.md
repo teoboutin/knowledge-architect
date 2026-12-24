@@ -265,14 +265,15 @@ Versions with no category and no class: 0.1.0.
 
 - New features, minor: `init` writes `base = "main"` under `[project]`, or in
   a repository without `main` the branch it finds instead, and the
-  gates it sets up compare with that key. Before, they
-  compared with `main` whatever the manifest said. In an existing xtask/src/main.rs,
-  replace the second argument of `rust_project`. With
-  `let manifest = cli::locate().ok();` it is
+  gates it sets up compare with that key. Those of 0.12 compared with
+  `origin/main` whatever the manifest said. To let an existing project follow
+  the key, first set `base` to the branch your gates compare with today, such as
+  `origin/main`. Without that step they would silently compare with your local
+  `main`. Then replace the second argument of `rust_project` in
+  xtask/src/main.rs. With `let manifest = cli::locate().ok();` it is
   `manifest.as_ref().and_then(|m| m.base()).unwrap_or("main")`.
-  A manifest that cannot be read then gives `main`, so the gates still run
+  A manifest that cannot be read gives `main`, so the gates still run
   and `check` reports it.
-
 
 - Migration, major: `transcript show --redact` refuses a `redact.toml` with a key
   it does not know. It used to print a warning and then the text, with the

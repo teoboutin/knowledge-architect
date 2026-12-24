@@ -93,6 +93,7 @@ there. The search for a manifest goes upwards and finds the real project.
 | Command | Which project |
 | --- | --- |
 | Most commands | The one with the nearest manifest at or above the current directory. They refuse if it belongs to another Git work tree. |
+| `cargo x gates` | The one whose Cargo configuration defines `cargo x`. In a repository inside it, the gates run on the outer project. |
 | `worktree` | The same, except that any work tree of the repository will do. A trial had deleted the reports of the real project, per `design@worktree-pool@the-pool-is-the-repository-s-own`. |
 | `history` | The repository of the current directory. It uses a manifest only if that lies inside. |
 | `klarch mutate` | The nearest project inside the current work tree, or else the work tree. It needs no manifest. |
@@ -132,8 +133,8 @@ compared them only by counting.
 ### Where a path you give is read from
 
 From the current directory, as for `--message-file` or the directory of `new-component`. Two options count from
-elsewhere. `mutate --file` starts at the project's root under `cargo x` and at the top of the repository
-under `klarch`. `init --component` starts at the project being made.
+elsewhere. `mutate --file` starts at the root of the project, or at the top of the repository where `klarch` finds no
+project. `init --component` starts at the project being made.
 
 - `relies-on` `design@knowledge-architect@platforms-served`
 
@@ -169,7 +170,8 @@ arguably be bad ux".
 
 Agents then made it a rule for every tool, under which nothing could ever be lost. It led to many guards against cases that only a
 reviewer had met. `design@version-control@work-worth-protecting` tells what that cost. In December the owner agreed to a narrower
-rule, which follows.
+rule for the tools that work on Git. Protect unsaved work against ordinary mistakes, "always give a one-command way back" after a rewrite, say
+which places are disposable, and "be no stricter than Git itself". We extended it to all our tools. That extension and the table below are ours.
 
 ### Protect project work when a tool changes state `principle:protect-project-work`
 
@@ -208,7 +210,8 @@ to human owners".
 
 ### An interrupted command can leave half of its work
 
-For most commands, run it again. After `mutate run`, use `mutate restore`, because the mutant is still in your file and no other command mentions it.
+For most commands, run it again. `init` says which files to remove first. `new-component` refuses a second time once the manifest
+names the component. Run `check` then. After `mutate run`, use `mutate restore`, because the mutant is still in your file and no other command mentions it.
 A rewrite killed late is `issue@history@a-rewrite-killed-before-its-files-are-updated-says-nothing`.
 
 - `relies-on` `design@version-control@work-worth-protecting`

@@ -2,7 +2,9 @@
 
 Knowledge-architect helps a small team or a solo developer maintain a
 substantial software project with AI agents. We focus on Rust projects,
-including those that use other languages alongside Rust.
+including those that use other languages alongside Rust. You are free to use
+it elsewhere. Outside a Rust project with a linear Git history, we do not
+guarantee that the checker or the workflow functions properly.
 
 A change can pass every local test and still break a promise another
 component relies on. The agent making the change may never have seen the

@@ -4,7 +4,9 @@
 
 The owner builds knowledge-architect for their own Rust projects. They want to use "a single, common toolchain as
 much as possible, because this allows me to centralize agentic instructions and mechanical tools, and be more
-efficient in each of my projects". Anyone may use it for theirs.
+efficient in each of my projects". Anyone may use it for theirs. In
+their words of 1 November 2026, "if they do not follow the above conditions, the checker and/or the workflow are not guaranteed to
+function properly". The conditions they had named were a Rust project where agents do the work, with a linear history.
 
 ### Design for Rust projects developed by agents
 

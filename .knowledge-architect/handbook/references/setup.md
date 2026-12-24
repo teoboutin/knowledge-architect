@@ -86,10 +86,10 @@ commit to you.
 Run `cargo klarch check` in the new workspace. Inspect the files and
 include Cargo.lock in the initial commit. Then run `cargo x gates`.
 Both the gates and feature worktrees need a commit to start from. The
-generated gates use local main as the base for checking contributions,
-even if you later add a remote. In an existing repository without a
-main branch, `init` chooses another and says which. It is `base`
-under `[project]` in knowledge-architect.toml.
+generated gates compare a contribution with the branch that `base`
+names under `[project]` in knowledge-architect.toml. It is local main in a
+new project. In an existing repository without a main branch, `init`
+chooses another and says which.
 
 ### Adopt in an existing Cargo workspace
 
@@ -119,6 +119,11 @@ Check which branch actually receives contributions. If it is not main,
 change `base` under `[project]` in knowledge-architect.toml and run
 `cargo klarch generate`. A CI checkout must have that base available
 when running the gates.
+
+A base such as `origin/main` means that a host integrates your changes.
+Contribute describes local integration, so it would then tell people to
+advance local main themselves. [Replace that procedure](../references/handbook.md#replace-a-contribution-procedure)
+with yours.
 
 ### Decide where contributions meet
 
@@ -170,7 +175,7 @@ adopt in an existing one, and again when a changelog names a new requirement.
 | Git 2.43 or newer | Every command | An older Git can fail with a message of its own |
 | A first commit | `worktree`, `commits`, `history` and the gates | They refuse or fail |
 | knowledge-architect.toml, with `checker-version` equal to the version you run | Every command except `init`, `history` and `mutate` | They refuse and say how to move the pin |
-| `base` under `[project]`, the branch your work merges into, such as `main` or `origin/main` | `history`, the gates, and the commands printed in AGENTS.md and Contribute | They compare with `main`, and `history` asks for `--base` |
+| `base` under `[project]`, the branch your work merges into, such as `main`. With `origin/main`, also replace the integration procedure. | `history`, the gates, `commits` with `refuse-branch-shas`, and the commands printed in AGENTS.md and Contribute | They compare with `main`, and `history` asks for `--base` |
 | The same name for that remote in every clone | The same | The base is not found in the clone that differs |
 | Git ignores `target/`, also in a project without Cargo | `worktree`, the gate `clean`, rewriting history | They refuse. Add `/target` to .gitignore. |
 | Git ignores the worktrees/ directory under .knowledge-architect/ | `worktree`, `check` | They refuse or report it. If the project is in a subdirectory of its repository, add the rule at the top too, since the worktrees go there. |

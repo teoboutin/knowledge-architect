@@ -5,7 +5,8 @@ kind: opportunity
 
 A project that adopts our changelog format gets the checks for it and then writes its release procedure by hand. Ours is
 `path@agent-config@release.md` with `path@knowledge-architect@.github/workflows/release.yml`, and neither is shipped. On 26 November 2026 the owner said they
-expect "to also start publishing the generic parts of our release procedure to go with that, but later".
+expect "to also start publishing the generic parts of our release procedure to go with that, but later". No other project needed it then. They
+expected that some would within weeks or months.
 
 ## What exists already
 
