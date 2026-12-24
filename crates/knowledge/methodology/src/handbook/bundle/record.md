@@ -530,7 +530,8 @@ agent will look before making that kind of choice.
 
 | What the owner told you | Example | Where it helps |
 | --- | --- | --- |
-| What they want, or do not want to support | "We don't serve hospitals." | A goal, in words the owner confirms |
+| What they want | "A reading must never disappear silently." | A goal, in words the owner confirms |
+| What they do not support | "We don't serve hospitals." | The account of the project's scope, or an assumption if designs rely on it. Say whether they refuse it or only promise nothing. |
 | Who uses the project, how, and what can be taken for granted | "Laboratories often work without a network." | An assumption, in the design that relies on it |
 | How to weigh one thing against another | "I'd rather lose speed than a reading." | A principle, or a goal if it binds |
 | What happens in the world outside | "The instrument was recalibrated in May." | Grounding, with who said it and when |

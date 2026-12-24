@@ -36,8 +36,8 @@ every call needs is added there. No other module starts a process.
 It does if you can state it in Git's terms, however many commands it takes. "Fold
 these fixups" belongs here. Choosing which commits to fold is the tool's
 business. The owner rejected counting how many tools need an operation, since that
-would move design and code after the fact. An operation nobody uses any more
-can go.
+would move design and code after the fact. An operation none of our tools calls any more
+can go, because this crate is internal and nobody else can rely on it.
 
 ### What we did not compare
 

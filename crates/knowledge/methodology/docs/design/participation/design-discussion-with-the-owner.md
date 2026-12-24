@@ -246,7 +246,7 @@ While migrating our own record in December 2026, investigators searched code, hi
 and option. Finding none, they recommended removal. For the option `--ci` of the gates, two of them concluded that it served
 nobody. The owner knew what it was for, and wants it back in a better form. See `design@gates@ci-needs-belong-in-the-command`.
 
-### Past use says little about future use `principle:non-use-is-not-uselessness`
+### Past use does not always tell you about future use `principle:non-use-is-not-uselessness`
 
 The owner put it this way on 24 December 2026.
 
@@ -261,7 +261,8 @@ was not used. If nobody knew about it, try telling them first. The cost of keepi
 every change harder needs a better reason to stay than one that costs nothing.
 
 This holds for features, options, checks, instructions and tools. It does not protect code that nothing can reach, such as a function with
-no caller inside a program, since no user could ever have met it. A library function that others may call is different.
+no caller inside a program or in a crate we promise to nobody, since no user could ever have met it. A library function that
+others may call is different. `design@knowledge-architect@this-repository-s-consumer-interface` says which of our crates are which.
 
 ### Why agents get this wrong
 

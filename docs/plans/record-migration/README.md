@@ -449,8 +449,10 @@ Later the same day they answered these.
 They also asked to add, before the release, how participation of the owner and autonomy of agents are linked. "the autonomy of agents
 is not really supposed to exist from scratch, it is something that builds up over time and accumulation of knowledge". The instructions
 for recording "have to explain this intent". It is in two goals, in `design@methodology@autonomy-builds-on-recorded-answers`, and in
-the recording and design methods. The owner read the wording of both goals and agreed.
+the recording and design methods. The owner read the added sentence of the goal on participation and agreed to the changes. Show them the sentence on familiarity with the pull request.
 
 Then they warned about removals. "past use is not always indicative of future use". It is "far from sufficient to conclude removal is the right
 solution". That is `principle@non-use-is-not-uselessness`. An [investigator](material/review/removals.md) went back over what this branch removed for
-lack of use. One removal goes back to the owner, that of slot kinds (Q1524).
+lack of use. One removal went back to the owner, that of slot kinds (Q1524). They agreed to leave kinds out of 0.13 and to open
+`issue@worktree-pool@a-full-build-may-get-a-slot-with-a-small-one`. The others stand. A [reader of the
+goals and principles](material/review/foundations.md) then found several statements that no longer agreed, now repaired.
