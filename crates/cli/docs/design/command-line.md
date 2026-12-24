@@ -76,8 +76,9 @@ So `history` goes on where the others refuse. With no manifest, or with that of 
 `--base` alone and regenerates no files. The outer manifest would name a branch of another repository and a version
 chosen for another record. The session that built this decided that part, after a reviewer had met it.
 
-A manifest that cannot be read is different. It may well belong to this repository, so `history` refuses.
-`design@model@the-manifest-walk-stops-at-what-it-cannot-read` explains how the search tells the two apart.
+The work trees are compared before the manifest is read. An outer manifest that this version cannot read therefore stops
+nothing here. If the manifest belongs to this repository, `history` refuses, as it does when a directory on the way
+up cannot be searched. See `design@model@the-manifest-walk-stops-at-what-it-cannot-read`.
 
 ### `mutate` and `init` need none
 
@@ -163,8 +164,8 @@ Nothing was written if the arguments were refused, or the command says so. Two o
 command had finished and nobody read its output, as `design@knowledge-architect@output-nobody-reads` describes. Or its first
 write failed, which can leave a damaged file. See `design@check@fix-exit-code-after-a-write`. A failure after completed changes gives 1.
 
-One command departs from this. If the reader of `new-component` goes away, as in `new-component ... | true`, it ends with 2 after it has
-added the component and before it has updated AGENTS.md. `check` then says what is out of date, and `generate` repairs it.
+A command that writes in several steps prints only after the last one. `new-component ... | true` once added the component and
+ended at the first line it printed, with AGENTS.md out of date.
 
 We once moved failures from 1 to 2 in bulk. `mutate restore` then ended with 2 while the mutation was still in the file.
 Ask of each failure what the caller should look at next.

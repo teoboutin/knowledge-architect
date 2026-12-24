@@ -460,6 +460,35 @@ fn holds_no_manifest(path: &Path, error: &std::io::Error) -> bool {
     }
 }
 
+/// The nearest directory at or above `start` that holds a manifest, which is not read: a caller can
+/// then ask whether that project is its own before it depends on what the manifest says. The walk is
+/// that of [`Manifest::find_typed`].
+///
+/// # Errors
+///
+/// Those of [`Manifest::find_typed`], apart from a manifest that cannot be loaded.
+pub fn nearest_root(start: &Path) -> Result<PathBuf, FindError> {
+    // A relative path's own ancestors end at its first component: from `.` the walk would
+    // ask `.` and the empty path alone, and miss a manifest above the working directory.
+    let start = std::path::absolute(start).map_err(|e| {
+        FindError::Unreadable(format!("cannot make {} absolute: {e}", start.display()))
+    })?;
+    for dir in start.ancestors() {
+        let path = dir.join(MANIFEST_NAME);
+        match std::fs::metadata(&path) {
+            Ok(meta) if meta.is_file() => {
+                return Ok(dir.to_path_buf());
+            }
+            Ok(_) => {}
+            Err(e) if holds_no_manifest(&path, &e) => {}
+            Err(e) => {
+                return Err(FindError::Unreadable(format!("{}: {e}", path.display())));
+            }
+        }
+    }
+    Err(FindError::NotFound { start })
+}
+
 /// A project: where its root is, and what it declares.
 #[derive(Debug, Clone)]
 pub struct Manifest {
@@ -530,25 +559,7 @@ impl Manifest {
     /// for another reason, or where the manifest found cannot be loaded, as [`Manifest::load`]
     /// says.
     pub fn find_typed(start: &Path) -> Result<Self, FindError> {
-        // A relative path's own ancestors end at its first component: from `.` the walk would
-        // ask `.` and the empty path alone, and miss a manifest above the working directory.
-        let start = std::path::absolute(start).map_err(|e| {
-            FindError::Unreadable(format!("cannot make {} absolute: {e}", start.display()))
-        })?;
-        for dir in start.ancestors() {
-            let path = dir.join(MANIFEST_NAME);
-            match std::fs::metadata(&path) {
-                Ok(meta) if meta.is_file() => {
-                    return Self::load(dir).map_err(FindError::Unreadable);
-                }
-                Ok(_) => {}
-                Err(e) if holds_no_manifest(&path, &e) => {}
-                Err(e) => {
-                    return Err(FindError::Unreadable(format!("{}: {e}", path.display())));
-                }
-            }
-        }
-        Err(FindError::NotFound { start })
+        Self::load(&nearest_root(start)?).map_err(FindError::Unreadable)
     }
 
     /// Read a manifest from a known root.

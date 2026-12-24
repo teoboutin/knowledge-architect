@@ -60,13 +60,14 @@ impl Embedding<'_> {
             }
             other => other,
         };
-        let manifest = found.map_err(|e| e.to_string())?;
+        let root = found.map_err(|e| e.to_string())?;
         let reach = match command {
             Command::Worktree(_) => Reach::Repository,
             _ => Reach::WorkTree,
         };
-        refuse_an_enclosing_project(manifest.root(), reach)?;
-        self.refuse_a_foreign_build(manifest.root())?;
+        refuse_an_enclosing_project(&root, reach)?;
+        self.refuse_a_foreign_build(&root)?;
+        let manifest = Manifest::load(&root)?;
         refuse_another_version(&manifest, self.checker)?;
         run(command, &manifest, self.checker, extensions)
     }

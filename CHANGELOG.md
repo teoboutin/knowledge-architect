@@ -496,6 +496,8 @@
 - minor: `transcript show --conversation` prints the exchange
   between owner and agent, without the reports, notifications and
   summaries inserted around it. It ends with a count of what it left out.
+- patch: `init` and `new-component` finish their work when nobody reads their
+  output. Before, `new-component ... | true` left AGENTS.md out of date.
 - patch: if a manifest pins another version and cannot be read, the message names the two
   versions first. Before, an older program only reported an unknown field.
 - patch: help fits the width of the terminal, and the list of commands shows one

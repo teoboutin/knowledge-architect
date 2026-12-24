@@ -21,28 +21,31 @@ use crate::{FindError, Manifest};
 /// [`refuse_another_version`]: super::refuse_another_version
 /// [`Embedding::dispatch`]: super::Embedding::dispatch
 pub fn locate() -> Result<Manifest, String> {
-    let manifest = nearest().map_err(|e| e.to_string())?;
-    refuse_an_enclosing_project(manifest.root(), Reach::WorkTree)?;
-    Ok(manifest)
+    let root = nearest().map_err(|e| e.to_string())?;
+    refuse_an_enclosing_project(&root, Reach::WorkTree)?;
+    Manifest::load(&root)
 }
 
-/// The nearest project at or above the working directory, whichever repository it lies in.
-pub(super) fn nearest() -> Result<Manifest, FindError> {
+/// The root of the nearest project at or above the working directory, whichever repository it lies
+/// in. Its manifest is not read yet, since that of another repository may be one this version
+/// cannot read, and is no concern of the caller.
+pub(super) fn nearest() -> Result<PathBuf, FindError> {
     let cwd = working_directory().map_err(FindError::Unreadable)?;
-    Manifest::find_typed(&cwd)
+    knowledge_architect_model::declared::nearest_root(&cwd)
 }
 
 /// Whether `history` runs without what the manifest says, given what [`nearest`] found: none, or
 /// one that belongs to another work tree. Its base would name a ref of that other repository, and
 /// its pin guards records this one does not hold.
 ///
-/// A manifest that cannot be read refuses `history` as it refuses every command. Outside every
+/// Where a directory on the way up cannot be searched, a manifest of this repository may lie
+/// there, and `history` is refused as every command is. Outside every
 /// work tree the answer is `true`, and `history` then says why it cannot run.
-pub(super) fn history_without_manifest(found: &Result<Manifest, FindError>) -> bool {
+pub(super) fn history_without_manifest(found: &Result<PathBuf, FindError>) -> bool {
     match found {
         Err(FindError::NotFound { .. }) => true,
         Err(FindError::Unreadable(_)) => false,
-        Ok(manifest) => !work_tree_top("history").is_ok_and(|top| holds(&top, manifest.root())),
+        Ok(root) => !work_tree_top("history").is_ok_and(|top| holds(&top, root)),
     }
 }
 
@@ -72,8 +75,7 @@ pub(super) fn refuse_an_enclosing_project(root: &Path, reach: Reach) -> Result<(
         if top_level(root)?.is_none() {
             return Ok(());
         }
-        // The pool refuses this variable itself and names what to run without it.
-        if std::env::var_os("GIT_INDEX_FILE").is_some() || same_repository(&cwd, root)? {
+        if same_repository(&cwd, root)? {
             return Ok(());
         }
     }
