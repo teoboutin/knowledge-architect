@@ -5,7 +5,7 @@ use crate::model::{
     handbook::{classify, Files, Kind},
     Manifest, Model,
 };
-use knowledge_architect_methodology::handbook::{assemble, bundled, Edition, Harness};
+use knowledge_architect_methodology::handbook::{assemble, bundled, Edition, Harness, Orientation};
 use std::path::{Path, PathBuf};
 
 pub(crate) fn edition(
@@ -69,8 +69,11 @@ pub(crate) fn edition(
         &files.sources,
         manifest.command(),
         manifest.base(),
-        &manifest.project_map(),
-        &manifest.discovery_rows(),
+        &Orientation {
+            map: &manifest.project_map(),
+            goals: &crate::model::goal_titles(manifest, model),
+            discovery_rows: &manifest.discovery_rows(),
+        },
         &Harness::selected(&manifest.harnesses()),
     )?;
     crate::model::handbook::navigation(&edition, |p| inputs.present.contains(p))?;

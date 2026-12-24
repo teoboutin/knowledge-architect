@@ -15,11 +15,6 @@ Take up `issue@knowledge@working-documents` separately from the
 Assessment method. Settle the directory and citation forms together
 so projects can follow one set of migration instructions.
 
-Answer `issue@knowledge@goal-context` before release. A lookup of a goal
-now brings the promises that govern it. What remains is whether AGENTS.md
-should list the titles of the goals, which changes the introduction of every
-project. The issue has the measurements and a recommendation.
-
 ### Proposed release priorities for exploration
 
 - Schedule `issue@knowledge@validate-record-for-exploration` separately.

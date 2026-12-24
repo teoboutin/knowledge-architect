@@ -134,8 +134,8 @@ for the uncertainty that prompted this discussion.
 A group introduction can govern every entry in it. The reviewer now
 checks the effects of changing a shared condition or moving a goal.
 Individual lookup and the register inventory now include the surrounding
-commitments, and AGENTS.md puts reading the files first. A generated
-title list remains open in `issue@knowledge@goal-context`.
+commitments, and AGENTS.md puts reading the files first. It also lists the
+titles, see `design@knowledge@goal-titles-on-arrival`.
 
 ### Longer-term question · Is the goal register the right shape?
 

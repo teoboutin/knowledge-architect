@@ -147,3 +147,40 @@ fn navigation_uses_the_published_position_and_staged_destinations() {
     }
     ok(&repo, &["check"]);
 }
+
+/// AGENTS.md follows the goals of the tree it is generated for. A title can link to a
+/// document beside the goals, and that link would lead nowhere from the root.
+#[test]
+fn the_introduction_lists_the_goals_of_the_selected_tree() {
+    let goals = "docs/goals.md";
+    let repo = fixture();
+    let entry = || fs::read_to_string(repo.path("AGENTS.md")).unwrap();
+    // Written past the sandbox, which would publish the introduction itself.
+    let edit = |text: &str| fs::write(repo.path(goals), text).unwrap();
+    edit("# Goals\n");
+    ok(&repo, &["generate"]);
+    assert!(entry().contains("recorded no goals yet"));
+    edit("# Goals\n\n### Follow [the notes](design/README.md) `##follow-notes`\n");
+    repo.stage();
+    let (out, _, code) = repo.run(&["check"]);
+    assert!(code == 1 && out.contains("AGENTS.md"), "{out}");
+    edit("# Goals\n\n### Unstaged `##later-idea`\n");
+    ok(&repo, &["generate", "--staged"]);
+    let staged = repo
+        .git_command(&["show", ":AGENTS.md"])
+        .output()
+        .unwrap()
+        .stdout;
+    let staged = String::from_utf8(staged).unwrap();
+    assert!(
+        staged.contains("- Follow the notes · `goal@follow-notes`")
+            && !staged.contains("later-idea"),
+        "{staged}"
+    );
+    // A goal without its slug would be missing from the list, so nothing is written.
+    let before = entry();
+    edit("# Goals\n\n### Unnamed\n");
+    let (out, err, code) = repo.run(&["generate"]);
+    assert!(code != 0, "{out}{err}");
+    assert_eq!(entry(), before);
+}
