@@ -83,7 +83,7 @@ Versions with no category and no class: 0.1.0.
      who holds them and the scratch directories.
   2. Copy the reports you want to keep out of the scratch directories.
      Move commits, edits and ignored files you want out of the slots.
-     Step 4 deletes the rest for good, so the owner confirms what to keep.
+     Item 4 below deletes the rest for good, so the owner confirms what to keep.
   3. Release the takes that are finished with `worktree release <take id>`.
   4. Run `worktree prune --unused-for 0`. It deletes the free slots and all
      scratch directories whose take has ended. It skips a slot that holds an edit, a file Git does
@@ -125,12 +125,20 @@ Versions with no category and no class: 0.1.0.
   your work merges into, such as `main`, or the `origin/main` that the gates of 0.12
   compared with. The Contribute method then explains how to integrate with either. The handbook prints its commands with it.
 
+- Migration, minor: (step 3) under `[commits] refuse-branch-shas = true`, `commits` refuses a citation by
+  SHA of any commit of the branch of the newest commit it judges, `merge-base(<base>, <tip>)..<tip>`,
+  whatever range it judges, where it refused only the commits of that range, and the option with
+  no `[project] base` is a finding of the manifest: a project with the option on declares
+  `base = "origin/main"` in `[project]`, the remote-tracking ref of the branch it merges into,
+  named alike in every clone. A base that is empty, opens with `-` or holds whitespace is a
+  finding of the manifest too.
+
 - Migration, minor: (step 3) rename a component, a location or a register of yours that is called
   `design-area` or `design-group`. Both words are reserved now. The same holds for
   `grounding`, `work`, `principle` and `assumption`, as described below.
 
-- Migration, major: (step 3) remove `search-whole-for` from register
-  declarations. The command `worklist` that read it is gone. If a register has
+- Migration, major: (step 3) the command `worklist` is gone, with the record search it served. Remove it from skills, scripts and
+  Rust code, and `search-whole-for` from register declarations. The Investigate method says how to search. If a register has
   to be read whole in some case, say so in your project's investigation method.
 
 - Migration, minor: (step 3) give `knowledge-architect`, `knowledge-architect-gates` and
@@ -161,6 +169,17 @@ Versions with no category and no class: 0.1.0.
   Until this is done your binary does not compile and cannot print these notes. Each of our packages holds its own as CHANGELOG.md, which you can read
   where `cargo fetch` put it, under `registry/src` in Cargo's home directory. Start with the one of `knowledge-architect`.
 
+- Migration, major: (step 3) from the moment the pin moves, releasing a slot gives up everything in it except
+  `target/`, without a warning. The next take or `prune` deletes it. In 0.12 both skipped a slot with an edit or
+  a commit of its own, and a take left ignored files in place. Put work that
+  has to last on a branch and findings in the scratch directory. If your agents
+  relied on an ignored file in the slot, such as `.env`, have them create it after each take.
+
+- Migration, major: (step 3) a few more changes meet an extension in the library. `extension::Inputs` no longer has `installed` and
+  `shipped`, and `Manifest::required_documents`, `Model::frozen` and `Model::set_frozen` are gone, since we install no files under
+  .claude/ and no plan has frozen parts any more. Remove what used them. `Finding` has the new variant `Versions`, for which a `match`
+  that lists every variant needs an arm.
+
 - Migration, major: (step 4) preview `setup --handbook` in place of
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
   AGENTS.md says that the titles of the goals are missing until you have converted
@@ -174,6 +193,11 @@ Versions with no category and no class: 0.1.0.
   information ignored, with the lines /.knowledge-architect/local.md
   and /.knowledge-architect/worktrees/ in .gitignore. After step 5, check in each harness that
   a new session receives AGENTS.md.
+
+- Migration, major: (step 4) if your work reaches the main branch through pull requests or another host, replace the integration procedure
+  before an agent follows it. With `base = "origin/main"` the Contribute method pushes straight to that branch. Write your procedure in
+  .knowledge-architect/handbook-src/integration.md and add `integration = "integration.md"` under `[replace]` in methodology.toml
+  beside it. The handbook page references/handbook.md says what it has to cover.
 
 - Migration, major: (step 4) add /.knowledge-architect/worktrees/ to the root `.gitignore` of
   every project, including test fixtures and projects with no agent harness. Keep the
@@ -204,6 +228,7 @@ Versions with no category and no class: 0.1.0.
      headings. `check` would report each as a slug that defines nothing.
   5. Components no longer have a CLAUDE.md of ours. Move what such a file says to the
      component's README.md or to its design, then delete it.
+  6. Remove the globs of these files from `[walk.citation-free] entries`, or `check` stops at them.
 
 - Migration, major: (step 4) `generate` publishes an agent for each worker role
   in .claude/agents/knowledge-architect/ and, if `[agents] harness` lists
@@ -285,8 +310,8 @@ Versions with no category and no class: 0.1.0.
   a parent tree that uses the retired shape.
 
 - Migration, major: (step 5) retire generated register indexes with
-  `klarch migration registers --apply` before you edit the entries. Update links
-  to those listings. File and work registers need no introduction or
+  `klarch migration registers --apply` before you edit the entries. Replace links
+  to those listings by the command that lists the register now, `klarch show register@<component>@<register>`. File and work registers need no introduction or
   placeholder directory while empty.
 
 - Migration, minor: (step 5) Move heading definitions out of raw HTML and metadata
@@ -340,6 +365,13 @@ Versions with no category and no class: 0.1.0.
   skill of yours that extended one of ours may serve better as an addition to a handbook method. See
   references/handbook.md.
 
+- Migration, major: (step 6) there are no skills to call by name any more. Ask for the work in words, and the agent opens the method that
+  AGENTS.md lists. `check` cannot see your personal instructions, such as ~/.claude/CLAUDE.md. If they name our skills, replace the names there.
+  - design and bounded-work are now the Design method, decision-recording and issue-tracking are Record, development is Implement,
+    planning and plan-execution are Plan, project-audit is Assessment and agent-configuration is Author.
+  - goal-setting is the reference on foundations and component-creation the one on architecture. Setup and retrospective are references too.
+  - The retrospective intake has no successor.
+
 - Migration, major: (step 7) describe in words what the migration retired, in
   the message of the final commit. A citation in backticks of an old entry
   resolves neither in the new tree nor in the old one.
@@ -364,19 +396,13 @@ Versions with no category and no class: 0.1.0.
   project without Rust, add the line yourself before you use that command.
   A component at or under target/ is refused with `--docs-only` too.
 
-- Migration, minor: (step 8) `init` and `new-component` refuse a file or a component
+- Migration, major: (step 8) `init` and `new-component` refuse a file or a component
   that Git ignores, before they write anything. Until now `init` could
   report success for a manifest that no clone would contain. For a trial in
   an ignored directory, pass `--vcs git`. A trial with Rust needs a place outside every Cargo project.
 
-- Migration, minor: (step 8) `new-component` needs `--description "<purpose>"`, and `init --component` takes
+- Migration, major: (step 8) `new-component` needs `--description "<purpose>"`, and `init --component` takes
   the purpose after the directory. Change a script or a skill that calls either.
-
-- Migration, major: (step 8) releasing a slot now gives up everything in it except
-  `target/`. The next take or `prune` deletes it. In 0.12 both skipped a slot with an edit or
-  a commit of its own, and a take left ignored files in place. Put work that
-  has to last on a branch and findings in the scratch directory. If your agents
-  relied on an ignored file in the slot, such as `.env`, have them create it after each take.
 
 - Migration, major: (step 8) `worktree take` no longer accepts a kind of slot. Write
   `--agent <name>` where a script wrote `--agent <name>=<kind>`. It no longer
@@ -399,14 +425,6 @@ Versions with no category and no class: 0.1.0.
   declares another encoding than the target. A script converts its message files to UTF-8, and
   gathers commits of two encodings at an `--anchor` that declares UTF-8, with a `--message-file`.
 
-- Migration, minor: (step 8) under `[commits] refuse-branch-shas = true`, `commits` refuses a citation by
-  SHA of any commit of the branch of the newest commit it judges, `merge-base(<base>, <tip>)..<tip>`,
-  whatever range it judges, where it refused only the commits of that range, and the option with
-  no `[project] base` is a finding of the manifest: a project with the option on declares
-  `base = "origin/main"` in `[project]`, the remote-tracking ref of the branch it merges into,
-  named alike in every clone. A base that is empty, opens with `-` or holds whitespace is a
-  finding of the manifest too.
-
 - Migration, minor: (step 8) under `[commits] refuse-branch-shas = true`, a base that names no commit, or
   that shares no history with the tip, refuses the run, exit 2, where it judged a shortened range
   and could pass: a CI job that runs `commits` with the option on fetches the whole history of the
@@ -425,13 +443,12 @@ Versions with no category and no class: 0.1.0.
   that builds such a value can parse a command line instead. `cli::run` no
   longer looks for contradicting options, which only a parse refuses.
 
-- Migration, major: (step 8) four commands change their exit code when they find nothing or have nothing to do.
+- Migration, major: (step 8) three commands change their exit code when they find nothing or have nothing to do.
   Look for scripts that read it. The rule is that a search exits 1 when it finds nothing, that an empty list or
   nothing to do gives 0.
   - `klarch issues`, alone or with one anchor, exits 0 instead of 1 when there is no issue. With a text or `--kind` it is a
     search and still exits 1. It exits 2 for a kind that does not exist, for a group that no issue is in, for an anchor alone that never holds issues, and when no issue can be
     listed because of an unusable file name.
-  - `klarch partition <register> --anchor <anchor>` exits 0 instead of 2 when the anchor holds the register and no entry.
   - `klarch history squash-scattered --fixups` exits 0 instead of 1 with nothing to fold.
   - `klarch history move-commits` exits 0 instead of 1 when the commits are already in place, whatever the state of the working tree. It still refuses when HEAD is on no branch, as during a rebase.
   The README has the code of each command under "Exit codes".
@@ -446,7 +463,7 @@ Versions with no category and no class: 0.1.0.
 - Migration, patch: (step 8) `history reword COMMIT --message-for OTHER FILE` is refused.
   Before, it reworded only the second commit and said nothing of the first.
 
-- Migration, minor: (step 8) in a Git repository inside a project, every command that needs a
+- Migration, major: (step 8) in a Git repository inside a project, every command that needs a
   project refuses with exit 2 if that repository has no manifest. Before, it read or changed the
   project around it. `commits` could say `PASSED` about a commit of the outer project. This includes a submodule. Run
   the command in the project itself, or give the inner repository a manifest with
@@ -464,8 +481,8 @@ Versions with no category and no class: 0.1.0.
   AGENTS.md. A run that breaks off leaves nothing that passes for a
   project, and says how to go on without losing a file of yours.
 
-- New features, minor: `init` writes `base = "main"` under `[project]`, or in
-  a repository without `main` the branch it finds instead, and the
+- New features, minor: `init` writes `base` under `[project]`. It takes the default branch
+  of `origin` if the clone knows it, and otherwise `main` or the branch it finds. The
   gates it sets up compare with that key. Those of 0.12 compared with
   `origin/main` whatever the manifest said. To let an existing project follow
   the key, first set `base` to the branch your gates compare with today, such as
@@ -503,7 +520,15 @@ Versions with no category and no class: 0.1.0.
   slot, with their number and command. It releases the slot all the same and exits 0. It
   says so where it cannot see every program, as in a sandbox or on another system.
 
-- New features, minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
+- New features, minor: use Codex beside or in place of Claude Code. List it in `[agents] harness`. AGENTS.md and the agent for each
+  role then reach both, and `transcript` reads the sessions of both.
+
+- New features, minor: `klarch show register@<component>@<register>` lists the entries of a register with their titles, which index.md used to
+  do. `klarch show 'register@*@<register>'` counts them in each component. `klarch show principles` and `klarch show assumptions` print those of
+  the whole project.
+
+- New features, minor: `klarch partition <register>` divides the entries of a register into as many balanced portions as `--partitions` says,
+  such as one for each agent that reads. `--anchor` and `--heading` narrow it, and `--bodies` adds the text.
 
 - New features, minor: `commits` with no range judges HEAD alone, the commit just made, and
   `commits --base <rev>` overrides `[project] base` for the branch whose SHAs it refuses.
@@ -543,7 +568,7 @@ Versions with no category and no class: 0.1.0.
   An explanation can carry `tag:warning`. The inventory of such a register and of grounding
   shows internal headings. The handbook page references/handbook.md
   helps you choose a shape and explains how to show a status such as `ambiguous`,
-  which a file register keeps in its metadata. Entries that keep the register name and their
+  which a file register keeps in its metadata. With a `discovery` table the register gets a row of its own in AGENTS.md. Entries that keep the register name and their
   identifiers keep their citations.
   A register with `shape = "heading"` works as before. We intend to retire that shape for
   explanations in a later release, so avoid it for a new collection. File registers
@@ -600,11 +625,6 @@ Versions with no category and no class: 0.1.0.
   searched and which option adds it. An empty result does not
   show that nobody said something. After `search --role owner` it names the
   other labels that the owner's words can carry.
-
-- New features, patch: `transcript` no longer leaves out Codex sessions whose
-  thread is stored in two files, or a line whose number goes back. Both files
-  are read, the second under a name that ends in `#2`. The words
-  beside an image are kept too.
 
 - New features, patch: A transcript that cannot be read no longer hides all
   others. The header names each file that failed, with the reason.

@@ -22,11 +22,11 @@ Prose where a bullet was owed.
 
 ### A rule that kept its scope `principle:rule-with-a-scope-list`
 
-**Applies to:**
+**Constrains:**
 
 - `*`
 
-### A premise that kept an older scope `assumption:premise-with-a-scope-list`
+### A premise that kept its scope `assumption:premise-with-a-scope-list`
 
 **Constrains:**
 
@@ -34,4 +34,4 @@ Prose where a bullet was owed.
 
 ### A rule whose scope is explained `principle:rule-with-its-scope-in-prose`
 
-Applies to: every Component, in words, which no check reads as a list.
+Constrains: every Component, in words, which no check reads as a list.

@@ -456,16 +456,16 @@ mod planted {
                 vec![
                     // In docs/design/retired-lists.md, a list under each retired label: the
                     // premises, once with items and once with none, a near spelling of that label,
-                    // and both spellings of a scope, on an embedded principle and an embedded
+                    // and the scope, on an embedded principle and an embedded
                     // assumption. The principle after them explains its scope in a sentence, which
                     // is no list.
                     retired(Label::ReliesOn, "**Relies on:**", RETIRED, 7),
                     retired(Label::ReliesOn, "**Relies on:**", RETIRED, 13),
                     retired(Label::ReliesOn, "**Relies on**:", RETIRED, 19),
-                    retired(Label::AppliesTo, "**Applies to:**", RETIRED, 25),
+                    retired(Label::Constrains, "**Constrains:**", RETIRED, 25),
                     retired(Label::Constrains, "**Constrains:**", RETIRED, 31),
                     // In notes/lists.md, outside every entry.
-                    retired(Label::AppliesTo, "**Applies to:**", "notes/lists.md", 5),
+                    retired(Label::Constrains, "**Constrains:**", "notes/lists.md", 5),
                 ],
             ),
             (
@@ -1034,7 +1034,7 @@ mod planted {
                 "kind: task",
             ),
             // A sentence about the scope of a principle, which is no list.
-            (RETIRED, 37, "Applies to: every Component"),
+            (RETIRED, 37, "Constrains: every Component"),
             // Two old forms that nothing reads: an id behind a hash sign, and an entry's number.
             ("notes/structure.md", 17, "`planted#twice-defined`"),
             ("notes/structure.md", 19, "`#twice-defined`"),

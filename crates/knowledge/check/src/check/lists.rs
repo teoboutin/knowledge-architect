@@ -18,7 +18,7 @@ use finding::{Label, ListsFinding};
 pub(crate) fn check(model: &Model) -> Vec<Finding> {
     let mut out = Vec::new();
     for doc in model.documents().iter().filter(|d| d.is_markdown()) {
-        for label in [Label::AppliesTo, Label::Constrains, Label::ReliesOn] {
+        for label in [Label::Constrains, Label::ReliesOn] {
             for line in label_lines(model, doc, label) {
                 let text = doc.text.lines().nth(line as usize - 1).unwrap_or_default();
                 let kind = ListsFinding::RetiredLabel {
@@ -91,7 +91,6 @@ mod tests {
     #[test]
     fn a_retired_label_is_a_finding_wherever_it_stands() {
         for (label, text) in [
-            (Label::AppliesTo, "**Applies to:**"),
             (Label::Constrains, "**Constrains:**"),
             (Label::ReliesOn, "**Relies on:**"),
         ] {
@@ -119,11 +118,11 @@ mod tests {
             [(3, Label::ReliesOn, "**Relies on**:".to_string())]
         );
         assert_eq!(
-            found("README.md", "> **Applies to**:\n>\n> - `a-part`\n"),
-            [(1, Label::AppliesTo, "> **Applies to**:".to_string())]
+            found("README.md", "> **Constrains**:\n>\n> - `a-part`\n"),
+            [(1, Label::Constrains, "> **Constrains**:".to_string())]
         );
         for (path, text) in [
-            ("a.md", "Applies to: any run on Linux.\n\nMore.\n"),
+            ("a.md", "Constrains: any run on Linux.\n\nMore.\n"),
             ("a.md", "```\n**Relies on:**\n\n- an illustration\n```\n"),
             ("src/lib.rs", "//! **Relies on:**\n//!\n//! - a thing\n"),
         ] {
