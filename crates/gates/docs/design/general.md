@@ -241,24 +241,72 @@ that for `tail`. A filter such as `grep error` can still hide it. If sessions mi
 
 ## What does a gate take from my shell? `subject:gates-scrub-rustc-bootstrap`
 
-All of its variables, except `RUSTC_BOOTSTRAP`. A gate can set some for itself, and those win over yours.
+All of its variables, except `RUSTC_BOOTSTRAP` and six by which Git names a repository or its index. A gate can set any for
+itself, and those win over yours.
 
-### Why that one is removed
+### Why `RUSTC_BOOTSTRAP` is removed
 
 It makes a stable compiler accept unstable features, so the gates would pass code that fails for everyone else. The first
 version of the tool set it itself, to get the duration of each test, and a reviewer showed such a test passing. Then the same was found to
 happen when the caller exports it. We know of nobody who did that by accident. See
 `grounding@knowledge-architect@rustc-bootstrap`.
 
+### Why the variables that name a repository are removed
+
+A test that creates a repository would write into yours. We tried a small project on 24 December 2026 with Git 2.53.0, in a linked worktree.
+
+| The gates started by | What the test did to the project |
+| --- | --- |
+| A pre-push hook, or `git rebase -x` | It replaced the index, set `core.bare` and changed `user.name` in the shared configuration. |
+| A pre-commit hook | The same. The commit then deleted every file of the project and added the test's own. |
+
+Every gate passed each time. Our own suite had done the same, per
+`design@knowledge-architect@tests-apart-from-the-callers-git`. `rebased` also judged the repository that `GIT_DIR` named.
+
+We remove the five that the Git library removes, from the same list, and `GIT_INDEX_FILE`. The owner agreed to that last one. A gate works
+on the files on disk and has no use for it. One that runs `check --staged` in a pre-commit hook sets it for itself, as
+`path@gates@README.md` shows.
+
+### Two cases stay outside
+
+- **A project whose repository only `GIT_DIR` or `GIT_WORK_TREE` names.** Inside another repository, `rebased` and `clean` judge that
+  other one. Such projects are unsupported, per `design@git@repository-variables-dropped`.
+- **A pre-receive hook on a server.** Git sets `GIT_QUARANTINE_PATH` there, which we leave. A test that commits then fails with "ref updates
+  forbidden inside quarantine environment", and nothing is damaged.
+
+### Why the gates do not refuse to start instead
+
+The contributor would have to find out how to unset the variables, in a hook that Git started. The Git library made the same choice, since a
+refusal would leave the hook of a linked worktree without a checker, per `design@git@repository-variables-dropped`.
+
+### Why not everything that begins with `GIT_`
+
+The script before our own tests does that. It serves one repository, whose tests need nothing from the caller. A project's gates may.
+People set `GIT_SSH_COMMAND`, `GIT_CONFIG_GLOBAL` or `GIT_CONFIG_COUNT` on purpose, for example so that Cargo can fetch a private
+dependency.
+
+The cost is that the editors and the author that Git sets for a rebase or a commit still arrive. A test that runs `git rebase -i` can fail on
+them, as one of ours did. It fails where you see it and damages nothing. If projects meet that often, remove `GIT_EDITOR` and
+`GIT_SEQUENCE_EDITOR` too, since a gate has no terminal to edit in.
+
+### `clean` still refuses while `GIT_INDEX_FILE` is set
+
+It runs inside the gates' own process, through the Git library, which refuses there per `design@git@index-file-variable-kept`. We kept that. The
+variable means that a commit is being made, and `clean` compares the disk with the commit before it. The answer would be a list of the very files being
+committed. The refusal names the variable and can never let a tree pass. If someone needs `--merge-ready`
+there, give the library's functions an option for the index.
+
 ### Others can change a verdict too
 
-`RUSTFLAGS` can silence Clippy, and `GIT_DIR` can point `rebased` at another repository. We leave them. Someone may need
-`RUSTFLAGS` to build at all, and nobody has met either case. If a verdict differs between two machines, compare the variables first.
+`RUSTFLAGS` can silence Clippy. We leave it. Someone may need it to build at all, and nobody has met the case. If a verdict
+differs between two machines, compare the variables first.
 
 ### Start commands through the library
 
-`run_captured` removes the variable, gives the command an empty input and captures its output in order. A project can use
+`run_captured` removes these variables, gives the command an empty input and captures its output in order. A project can use
 it for its other commands. A command started in another way has none of that. The exception is `clean`, which asks through our Git library.
+
+- `relies-on` `grounding@version-control@variables-git-sets-for-commands`
 
 ## How does the documentation gate refuse a broken link? `subject:doc-gate-denial`
 

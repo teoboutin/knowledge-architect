@@ -469,7 +469,7 @@ The owner had quota left and proposed to "bundle a few more improvements in the 
 | A | Search within one session, and open one without reading the whole project | `issue@transcript@search-cannot-be-limited-to-one-session`, `issue@transcript@reading-one-session-reads-the-whole-project` |
 | B | Prune slots and keep the reports, and name what still runs in a slot at its release | `issue@worktree-pool@prune-cannot-remove-slots-alone`, `issue@worktree-pool@release-could-name-what-still-runs-in-a-slot` |
 | C | `check` reports a gates or mutation library of another version than the checker | `issue@knowledge-architect@nothing-compares-the-pins-of-the-checker-and-its-two-libraries` |
-| D | The gates remove the variables by which Git names a repository, `GIT_INDEX_FILE` included (Q1527). A gate that needs it can set it for itself. | `issue@gates@the-gates-pass-on-the-repository-a-hook-names` |
+| D | The gates remove the variables by which Git names a repository, `GIT_INDEX_FILE` included (Q1527). A gate that needs it can set it for itself. | Done. `design@gates@gates-scrub-rustc-bootstrap`. A [code reader](material/review/gates-git-variables.md) found no blocking defect and four small gaps, now repaired. |
 | E | One rule for exit codes (Q1526). A search gives 0 if it found something and 1 if not. Listing a whole collection, or having nothing to do, gives 0. | `issue@cli@which-code-when-nothing-is-found` |
 | F | Tell adopting projects that quality comes before a rigid rule | An issue of `methodology` on teaching that rules serve quality, now closed. AGENTS.md and the Author method say it. |
 

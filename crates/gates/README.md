@@ -68,6 +68,46 @@ report. To be sure, run the gates in a fresh checkout, as CI does.
 - Put that rule in the project or in `.git/info/exclude`. A rule in your personal ignore file does not count.
 - A sparse checkout always fails, because Git then hides the state of the files it leaves out.
 
+## In a Git hook
+
+You can run the gates from a hook, or on each commit of a branch with `git rebase -x 'cargo x gates' main`. In a linked worktree Git then
+sets `GIT_DIR` for everything it starts, and a test that creates a repository would write into yours. So the gates remove
+the variables by which Git names a repository or its index from what they run: `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`,
+`GIT_OBJECT_DIRECTORY`, `GIT_ALTERNATE_OBJECT_DIRECTORIES` and `GIT_INDEX_FILE`. Your other settings for Git stay, such as
+`GIT_SSH_COMMAND`.
+
+A gate that needs one of them sets it for itself. For example, in a pre-commit hook only `GIT_INDEX_FILE` names the index
+that will be committed. This gate checks the project record there:
+
+```rust
+// Stop on a path that is not UTF-8, which `envs` cannot hold. The gate would judge the usual index without it.
+let index = std::env::var_os("GIT_INDEX_FILE")
+    .map(|path| path.into_string().expect("GIT_INDEX_FILE is not UTF-8"));
+gates.push(Gate {
+    name: "staged".to_owned(),
+    check: Check::Command {
+        program: "cargo".to_owned(),
+        args: ["klarch", "check", "--staged"].map(str::to_owned).to_vec(),
+        envs: index
+            .map(|path| ("GIT_INDEX_FILE".to_owned(), path))
+            .into_iter()
+            .collect(),
+        resolves: false,
+    },
+    merge_ready_only: false,
+    distiller: Distiller::Whole,
+});
+```
+
+- **`cargo test` started without the gates** still gets the variables. In a hook of your own, start the gates.
+- **`--merge-ready` does not belong in a pre-commit hook.** `clean` compares the files with the last commit, and the new one does not exist yet.
+  It fails while `GIT_INDEX_FILE` is set.
+- **The editors stay.** `git rebase -x` also sets `GIT_SEQUENCE_EDITOR`. A test that runs `git rebase -i` with an editor of its own
+  can fail there, unless it sets that variable itself.
+- **A project whose repository only `GIT_DIR` or `GIT_WORK_TREE` names is not supported.** Inside another repository, `rebased` and
+  `clean` look at that other one.
+- **In a pre-receive hook on a server, `GIT_QUARANTINE_PATH` stays**, and Git refuses the commit of a test that makes one.
+
 ## Clippy for another system
 
 The recommended list judges the code of the system it runs on. Beside that list, the library offers

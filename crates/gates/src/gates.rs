@@ -57,7 +57,8 @@ pub enum Check {
         /// Its arguments.
         args: Vec<String>,
         /// Variables set in the child's environment, beside the one it inherits: a variable of the
-        /// same name as an inherited one replaces its value.
+        /// same name as an inherited one replaces its value. What the child does not inherit, such as
+        /// `GIT_INDEX_FILE`, is listed at [`Spec`]. A gate that needs it sets it here.
         envs: Vec<(String, String)>,
         /// Whether the command resolves dependencies, and so takes `--locked` under `--locked` and
         /// under `--merge-ready`.

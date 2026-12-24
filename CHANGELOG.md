@@ -13,6 +13,11 @@
 - patch: the lines of the report changed. A gate's line also gives its duration and, for a failed
   command, how it ended. The report ends with a new line that starts with `gates ok` or `gates FAILED`. A script that
   compares whole lines has to follow. One that reads the exit code does not.
+- major: the gates remove `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`, `GIT_OBJECT_DIRECTORY`,
+  `GIT_ALTERNATE_OBJECT_DIRECTORIES` and `GIT_INDEX_FILE` from the environment of what they run, and so does `run_captured`.
+  Git sets some of them for a hook and below `git rebase -x`. In a linked worktree, a test of yours that creates a repository
+  then wrote into the index and the configuration of your own. If a command needs one of them, set it in its `envs`. A
+  gate that runs `check --staged` in a pre-commit hook needs `GIT_INDEX_FILE`, and the README shows such a gate.
 
 #### knowledge-architect-mutate
 
