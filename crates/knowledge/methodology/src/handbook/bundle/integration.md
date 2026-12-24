@@ -1,15 +1,21 @@
-## Prepare for local integration
+## Prepare to integrate
 
-Local main is the integration point. This procedure is safe only when
-concurrent sessions share a principal checkout and its linked worktrees.
-Two independent clones could each accept a change without seeing the
-other's contribution.
+%% See `design@methodology@procedure-replacement`. Two bases, two meeting points. Following one with the
+%% other's commands checks a stale branch or gets a rejected push.
+Contributions meet on the branch that `base` names under `[project]` in
+knowledge-architect.toml. Here that is `{{base}}`.
 
-Main is the branch that `base` names under `[project]` in
-knowledge-architect.toml. From the feature worktree, check whether your
-branch includes its current state with
-`git merge-base --is-ancestor {{base}} HEAD`.
-Exit 1 means you need to rebase your feature branch onto local main.
+| If it is | Contributions meet | Who can share it |
+| --- | --- | --- |
+| A local branch, such as `main` | In the principal checkout | Only sessions that use this checkout and its linked worktrees. Two clones could each accept a change without seeing the other's. |
+| A branch of a remote, such as `origin/main` | On the remote | Every clone that pushes there. Run `git fetch <remote>` before each check below, or you compare with an old state. |
+
+Below, main means the branch that `base` names, and local main the branch
+of that name in the principal checkout.
+
+From the feature worktree, check whether your branch includes its current
+state with `git merge-base --is-ancestor {{base}} HEAD`.
+Exit 1 means you need to rebase your feature branch onto `{{base}}`.
 Investigate other errors. Resolve conflicts and inspect the combined
 result before asking anyone to review it.
 
@@ -30,20 +36,33 @@ Another session may have integrated changes during review. Check
 ancestry again. If your branch lacks a new contribution, return to
 preparation and reassess the combined result.
 
-From the clean principal checkout on main, fast-forward to the verified
-revision. Substitute the commit you verified for REVISION.
+Substitute the commit you verified for REVISION.
+
+**If the base is a local branch**, fast-forward it from the clean principal
+checkout on main. If Git refuses, check whether main advanced before you
+could integrate. If the project also publishes main, push the result to the
+agreed destination.
 
 ```sh
 git merge --ff-only REVISION
 ```
 
-If Git refuses, check whether main advanced before you could integrate.
-If the project publishes main, push the successful fast-forward to the
-agreed destination.
+**If the base is a branch of a remote**, push first and update the principal
+checkout afterwards. A rejected push then leaves local main as it was. It
+usually means that someone else integrated, so return to preparation. For
+`origin/main`, run the following from the clean principal checkout on main.
+
+```sh
+git push origin REVISION:main && git fetch origin && git merge --ff-only origin/main
+```
+
+If only the last step is refused, your contribution has landed. Local main
+then holds commits that the remote lacks. Find out whose they are.
 
 If publication fails, determine what reached the remote before retrying.
-Independent changes on the remote call the shared checkout assumption
-into question. Coordinate recovery before rewriting shared history.
+If the base is local, independent changes on the remote mean that someone
+works outside this checkout. Coordinate recovery before rewriting shared
+history.
 
 ## Retire the contribution
 

@@ -1,6 +1,7 @@
 Use the feature worktree assigned to this task. If you need a new one,
 run `{{command}} worktree feature <branch> --at {{base}}` from the principal
-checkout. This requires an initial commit. For a new repository, follow
+checkout. If that names a branch of a remote, run `git fetch` first. This
+requires an initial commit. For a new repository, follow
 [setup](handbook:references/setup.md) first.
 
 %% See `design@methodology@procedure-replacement`.

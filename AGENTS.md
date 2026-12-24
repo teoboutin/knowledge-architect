@@ -303,7 +303,8 @@ needs its own working files, index and branch.
 
 Use the feature worktree assigned to this task. If you need a new one,
 run `cargo klarch worktree feature <branch> --at origin/main` from the principal
-checkout. This requires an initial commit. For a new repository, follow
+checkout. If that names a branch of a remote, run `git fetch` first. This
+requires an initial commit. For a new repository, follow
 [setup](.knowledge-architect/handbook/references/setup.md) first.
 
 Make edits and commits, run checks and dispatch workers in the directory

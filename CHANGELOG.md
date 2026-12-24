@@ -134,7 +134,7 @@
   `[project]`, keeping its value. `[history]` holds no key. The library reads it as
   `Manifest::base` in place of `Manifest::history_base`. If you had none, declare the branch
   your work merges into, such as `main`, or the `origin/main` that the gates of 0.12
-  compared with. The handbook prints its commands with it.
+  compared with. The Contribute method then explains how to integrate with either. The handbook prints its commands with it.
 - minor: (step 3) rename a component, a location or a register of yours that is called
   `design-area` or `design-group`. Both words are reserved now. The same holds for
   `grounding`, `work`, `principle` and `assumption`, as described below.
@@ -608,6 +608,8 @@
   that only live in conversations, a migration is a good moment to record them.
 - minor: AGENTS.md and Contribute print the branch that `base` names
   under `[project]`, or `main` without that key. Before, they said `main` in every project.
+  Contribute covers a main shared through a remote too. If you wrote your own procedure only
+  for that, compare it with the new one.
 - minor: An agent may remove free worktree slots with `worktree prune --slots-only` once it has
   looked at `worktree list`, and asks before deleting a scratch directory that another session made.
 - minor: AGENTS.md says what to do when following a rule makes the work

@@ -510,3 +510,7 @@ Five readers start from different places. Two compare the text with the goals, o
 everything in the order a new session meets it. Two look at real sessions, on design discussions and on review and recording. Agents that a session of Claude Code launches
 receive the owner's messages, so all five know these suspicions, and their agreement with them proves less. Whether to
 try the handbook against no handbook is decided with the owner once these five are compared.
+
+The assessment also found that Contribute contradicted itself for a project whose `base` is `origin/main`. The procedure now covers it. A
+[reader](material/review/shared-main.md) followed it in two projects while someone else integrated, and nothing was lost. The first version no
+longer said which branch it called main.
