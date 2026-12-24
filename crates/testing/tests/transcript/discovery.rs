@@ -655,6 +655,39 @@ fn an_empty_answer_says_what_was_not_searched() {
     for option in wide {
         assert!(!out.contains(option), "{option}: {out}");
     }
+    // Someone who asks for `owner` can take it for all that the owner said.
+    let out = empty(
+        "empty-role",
+        &["search", "nowhere at all", "--role", "owner"],
+    );
+    for other in [
+        "only lines labelled owner were",
+        "owner-queued",
+        "owner-answer",
+        "unlabelled",
+        "--role tool",
+    ] {
+        assert!(out.contains(other), "{other}: {out}");
+    }
+    let out = empty("empty-agent", &["search", "nowhere", "--role", "agent"]);
+    assert!(
+        out.contains("labelled agent") && !out.contains("owner-queued"),
+        "{out}"
+    );
+    let out = empty("empty-tool", &["search", "nowhere", "--tool", "Bash"]);
+    assert!(out.contains("only calls of Bash"), "{out}");
+    let narrow = ["--branch", "main", "--since", "2026-01-02"];
+    for (tag, command) in [
+        ("empty-narrow", &["search", "nowhere at all"][..]),
+        ("empty-few", &["list", "--containing", "nowhere at all"][..]),
+    ] {
+        let out = empty(tag, &[command, &narrow[..]].concat());
+        assert!(
+            out.contains("--branch main can miss") && out.contains("before 2026-01-02 were left"),
+            "{out}"
+        );
+        assert!(out.contains("Claude Code keeps 30 days"), "{out}");
+    }
     let out = empty("empty-list", &["list", "--containing", "nowhere at all"]);
     assert!(
         out.contains("--role owner-answer") && out.contains("--all-projects"),

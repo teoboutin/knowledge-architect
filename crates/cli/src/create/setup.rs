@@ -29,6 +29,8 @@ pub(crate) struct Edit {
 #[derive(Default)]
 struct Plan {
     edits: Vec<Edit>,
+    /// What the edits leave for the project to do.
+    note: Option<String>,
 }
 
 fn message(e: impl std::fmt::Display) -> String {
@@ -211,6 +213,9 @@ pub(crate) fn setup(manifest: &Manifest, apply: bool, handbook: bool) -> Result<
     }
     for edit in &plan.edits {
         outln!("Update {}", slashed(&edit.path));
+    }
+    if let Some(note) = &plan.note {
+        outln!("{note}");
     }
     if plan.edits.is_empty() {
         outln!("Already current.");

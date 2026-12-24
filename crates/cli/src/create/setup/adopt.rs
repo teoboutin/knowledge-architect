@@ -133,7 +133,18 @@ fn holds_files(dir: &Path) -> Result<bool, String> {
 pub(super) fn propose(manifest: &Manifest, plan: &mut Plan) -> Result<(), String> {
     let root = manifest.root();
     let model = Model::build(manifest, &[]).map_err(message)?;
-    let goals = goal_titles(manifest, &model);
+    // Goals of 0.12 are converted after this step, with the handbook at hand, so do not refuse.
+    // Never write a list that looks complete and is not.
+    let goals = goal_titles(manifest, &model).unwrap_or_else(|reason| {
+        let command = manifest.command();
+        plan.note = Some(format!(
+            "AGENTS.md does not list the goals yet: {reason}. Repair the goals, then run `{command} generate`."
+        ));
+        format!(
+            "- The titles are missing, because {reason}. Read every goal in the files above, until \
+             `{command} generate` has written this list.\n"
+        )
+    });
     let (files, entry) = files(manifest, Some(root), |_| false, &goals)?;
     plan.edits.extend(files);
     let path = Path::new(MANIFEST_NAME);

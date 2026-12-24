@@ -129,7 +129,6 @@ impl History {
             .and_then(|dir| read_index(&dir, roots.as_deref(), surveyed, |c| keep.claude(c)));
         let mut discovery = Inventory::default();
         let mut threads = BTreeMap::new();
-        let mut duplicates = HashSet::new();
         let mut codex_store = false;
         if let Some(home) = codex::store::home() {
             match codex::store::files(&home) {
@@ -144,21 +143,27 @@ impl History {
                         });
                         match found {
                             Ok(Some(mut t)) => {
-                                keep.codex(&mut t, children);
+                                // Two files can hold one thread, such as an active and an
+                                // archived copy. We cannot tell which is whole, so read both.
                                 let id = t.session.session_id.clone();
-                                if let std::collections::btree_map::Entry::Vacant(slot) =
-                                    threads.entry(id.clone())
-                                {
-                                    slot.insert(t);
-                                } else {
-                                    duplicates.insert(id.clone());
+                                let mut key = id.clone();
+                                for n in 2.. {
+                                    if !threads.contains_key(&key) {
+                                        break;
+                                    }
+                                    key = format!("{id}#{n}");
+                                }
+                                if key != id {
+                                    t.session.handle = format!("codex:{key}");
                                     discovery.note(
                                         "Codex",
-                                        "duplicate thread id",
-                                        id,
+                                        "another file of the same thread, read as well",
+                                        t.session.handle.clone(),
                                         Weight::Named,
                                     );
                                 }
+                                keep.codex(&mut t, children);
+                                threads.insert(key, t);
                             }
                             Ok(None) => {}
                             Err(reason) => {
@@ -176,7 +181,6 @@ impl History {
                     .push(("the history of Codex".to_string(), reason)),
             }
         }
-        threads.retain(|id, _| !duplicates.contains(id));
         let mut claude = match claude {
             Ok(c) => Some(c),
             Err(error) if !codex_store => return Err(error),

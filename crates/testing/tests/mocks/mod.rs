@@ -57,7 +57,8 @@ pub fn publish(root: &Path) {
         manifest.base(),
         &Orientation {
             map: &manifest.project_map(),
-            goals: &goal_titles(&manifest, &goals(root)),
+            // Some mocks have broken goals on purpose. Their run stops before the handbook.
+            goals: &goal_titles(&manifest, &goals(root)).unwrap_or_default(),
             discovery_rows: &manifest.discovery_rows(),
         },
         &Harness::selected(&manifest.harnesses()),
