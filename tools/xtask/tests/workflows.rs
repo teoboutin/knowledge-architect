@@ -126,11 +126,23 @@ fn a_release_publishes_after_the_gates_and_the_owner_s_approval() {
     let publish = job(RELEASE, "publish");
     assert!(publish.contains(&"needs: [verify, gates]"), "{publish:?}");
     assert!(publish.contains(&"environment: release"), "{publish:?}");
-    let systems = r#"systems: '["ubuntu-latest", "windows-latest", "macos-latest"]'"#;
+    let systems = r#"systems: '["ubuntu-latest", "windows-latest"]'"#;
     assert!(
         job(RELEASE, "gates").contains(&systems),
-        "all three systems"
+        "both systems a release waits for"
     );
+}
+
+/// GitHub may never give a macOS job a machine, and a release must not wait for one. It still runs,
+/// so that the owner can read its result. See `design@knowledge-architect@blocking-jobs`.
+#[test]
+fn a_release_runs_macos_and_waits_for_it_nowhere() {
+    let systems = r#"systems: '["macos-latest"]'"#;
+    assert!(job(RELEASE, "macos").contains(&systems));
+    let waits = lines(RELEASE)
+        .map(str::trim_start)
+        .filter(|l| l.starts_with("needs:") && l.contains("macos"));
+    assert_eq!(waits.count(), 0);
 }
 
 /// The list in release.yml is written by hand. A crate missing from it stops the release after

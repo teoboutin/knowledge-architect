@@ -108,7 +108,7 @@ use Implementation and the repository guide.
 
    Read the jobs, since the run also says `failure` when one never got a machine. That
    job is `cancelled` with no runner name. Start it again later with `gh run rerun <run id> --failed`,
-   or tell the owner that macOS is still unchecked. The release runs it once more after the tag.
+   or tell the owner that macOS is still unchecked and go on. A release does not wait for macOS. The release runs it once more after the tag.
 
    Also review changelogs over the separate full range from the previous
    release tag to the exact head at dispatch. Set the comparison baseline to
@@ -147,9 +147,10 @@ use Implementation and the repository guide.
     Once the push has run, run `git ls-remote origin refs/tags/v<version>`, and go on
     only when it prints the tag's line. An absent tag also yields exit 0.
 12. **The owner's approval.** The workflow's `verify` job checks that the tag names a commit on
-    main and the version every crate carries, and its `gates` job runs the gates on Linux, Windows
-    and macOS at the tagged commit. Its `publish` job waits for both, then for the approval of the
-    environment `release`, which is the owner's word to publish. Give the owner the run's address,
+    main and the version every crate carries, and its `gates` job runs the gates on Linux and Windows
+    at the tagged commit. Its `publish` job waits for both, then for the approval of the
+    environment `release`, which is the owner's word to publish. The job `macos` holds nothing. Tell
+    the owner before they approve whether it passed, failed or never got a machine. Give the owner the run's address,
     `gh run list --workflow release.yml --branch v<version> --limit 1 --json url,databaseId`. With
     it, give the owner the published crates whose CHANGELOG.md holds no section `## <version>`. The
     release gives them a version with no change their consumers plan for, the cost
@@ -166,7 +167,7 @@ use Implementation and the repository guide.
     ```
 
     Never approve a deployment even when `gh` allows it. Only the owner approves. Then follow the
-    run with `gh run watch <run id> --exit-status`, and once it passes, check step 6's first address, the version's, for
+    run with `gh run watch <run id>`, and once its `publish` job has passed, check step 6's first address, the version's, for
     each crate. The version must now be present. The publish credential is a token crates.io issues
     to the run, so nobody logs in to crates.io
     to publish a real version.

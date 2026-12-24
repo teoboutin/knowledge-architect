@@ -176,14 +176,14 @@ before each merge kept everyone waiting for the slowest machine.
 | Pull request | Must pass | Runs, blocks nothing | |
 | Each week on main | Runs | Runs | Runs |
 | Release branch, started by hand | Runs | Runs | Runs |
-| Version tag, before the owner is asked to publish | Must pass | Must pass | Must pass |
+| Version tag, before the owner is asked to publish | Must pass | Must pass | Runs, blocks nothing |
 
 ### Only Linux holds a merge
 
 All three did for one week in November 2026. The owner then reversed it. The other systems slowed
 merges "a little bit" and "only really matter at release time". What makes this safe is that nobody
 builds from main but us, on Linux. Someone who uses a published version gets one that passed
-on all three. If contributors begin to work on another system, or a project
+on Linux and Windows. If contributors begin to work on another system, or a project
 begins to follow main, reconsider.
 
 ### May I merge while Windows is red or still running?
@@ -215,9 +215,20 @@ there become common, or someone develops on macOS, bring it back.
 
 ### The release checks the tag itself
 
-`path@knowledge-architect@.github/workflows/release.yml` runs the gates on the three systems at the tag.
+`path@knowledge-architect@.github/workflows/release.yml` runs the gates on the three systems at the tag, and waits for Linux and Windows.
 The run on the release branch cannot replace it, since it is started by hand and can be forgotten.
 At 0.12.0 it took about half an hour, ten minutes of it waiting for a Mac.
+
+### A release does not wait for macOS
+
+It did until 0.13.0. On the release branch the macOS job was then cancelled after a quarter of an hour without
+a machine, and the same could have happened after the tag. The owner decided: "We can't get stuck on releasing the project due to GitHub
+lack of runners." They have no means to provide a machine of their own and do not need macOS themselves. They run these jobs "for
+quality", and expect little reason for macOS alone to fail.
+
+So a version can appear that no Mac has tried. Tell the owner before they approve whether macOS passed, failed or never got
+a machine. A real failure does not block either, and the owner decides what to do about it. If someone turns out to use the tools on
+macOS, or a machine becomes easy to have, reconsider.
 
 ### CI failed on something you did not touch
 

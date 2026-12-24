@@ -281,7 +281,7 @@ the step that cannot be undone comes last.
 | --- | --- | --- |
 | Merge the release branch | The session, after review | Another commit |
 | Push the tag `v<version>` | The owner, or the session when the owner asks | Delete the tag |
-| Check the tag, and run the gates on three systems | GitHub | Repair, and tag again |
+| Check the tag, and run the gates on Linux and Windows, which must pass, and on macOS | GitHub | Repair, and tag again |
 | Approve the environment `release` | The owner | Decline |
 | Upload each crate | GitHub | Too late |
 
