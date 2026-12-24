@@ -191,6 +191,53 @@ are the facts that let someone question the approach. An agent should also try t
 This is one owner's experience with the agents of 2026. If agents come to propose such changes themselves, the owner still needs
 the familiarity to judge them.
 
+## How do agents come to need the owner less? `subject:autonomy-builds-on-recorded-answers`
+
+### It is not there from the start
+
+A new agent can know a language and a domain well and still not know who uses this
+software, what for and what they may take for granted. Without that it asks, or guesses.
+The owner sees the answers as the link between their participation and the autonomy of agents. In
+their words of 24 December 2026:
+
+> If the answers to such questions get properly recorded, agents will be able to fetch such answers from the record
+> and act on it autonomously. So the autonomy of agents is not really supposed to exist from scratch, it is something
+> that builds up over time and accumulation of knowledge
+
+So the two goals `goal@owner-participation-in-design` and `goal@extensive-agent-assistance` do not
+pull against each other. A discussion today pays for decisions that nobody has to bring back later.
+
+### An answer that stays in a conversation is asked for again
+
+In November 2026 the owner said that projects without Rust are not something "we officially support and
+cater to". No page of the record said so. In December an agent had a setup guide written for such
+projects. The sentence was quoted in a report made from the transcripts, and the agent did not notice it there. The
+owner had to answer again, and the guide was removed.
+
+Nobody had refused to record it. It came up in passing, about something else, and did not look like a decision. That is
+the usual case, so the recording method asks what the owner said that a later agent would have to ask for.
+
+### Which answers carry over
+
+The most useful ones are true beyond the question that prompted them. They describe users, conditions of use, the
+outside world or how to weigh one thing against another. Each has a place where agents look before deciding, as a goal, an
+assumption, a principle or grounding. A choice for one case stays with its design.
+
+### What could go wrong
+
+- **An answer gets stretched.** Agents generalise rules easily, per `design@knowledge@agents-stretch-rigid-rules`. A
+  recorded answer needs the question it answered and the conditions the owner attached.
+- **A reason is added.** The record once gave the owner a reason they had never stated. See
+  `design@knowledge@rules-that-work-against-their-purpose`.
+- **It gets old.** The owner may have changed their mind, or the users may have changed. An agent that acts on an old answer
+  should say so when it reports, so that the owner can correct it.
+- **The owner drops out.** Answers replace repeated questions. They do not replace the discussion of a new
+  choice, which the owner needs in order to know the project. See
+  `design@methodology@owner-changes-the-direction`.
+
+We have not measured whether agents ask less as a record grows. `issue@methodology@owner-knowledge-without-a-good-home`
+collects the answers that do not fit the places we have.
+
 ## What can a contributor repair along the way? `subject:incidental-repairs`
 
 ### Small discoveries can disappear between tasks

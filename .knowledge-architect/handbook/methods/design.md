@@ -68,6 +68,14 @@ Several considerations can apply to the same decision.
 | Visibility | Explain consequential uses of discretion, the reasons, effects and remaining doubts. | The owner hears about an edit and misses the guarantee it weakens. |
 | Discretion | Resolve ordinary engineering details and keep independent work moving. | Routine choices turn into a queue of approvals. |
 
+Before asking the owner for a fact or a priority, look for an answer they
+already gave, in the record and then with `cargo klarch transcript search`.
+If one covers your case, act on it and say so in your report, so that they
+can correct it. If it covers only a similar case, ask about the difference.
+[Record](../methods/record.md#what-did-the-owner-tell-you-that-the-next-agent-would-have-to-ask)
+what you learn. This saves the owner from repeated questions. It is no
+reason to skip discussing a new choice with them.
+
 If the owner leaves a proposal unanswered, keep it distinct from
 what they agreed to. For a reserved choice, pause dependent work.
 Within your discretion you can adopt the proposal on its merits.

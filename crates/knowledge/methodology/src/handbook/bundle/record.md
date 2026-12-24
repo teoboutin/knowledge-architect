@@ -514,6 +514,35 @@ complete long after a new caller arrives elsewhere.
 Cite the particular explanation, constraint or evidence. Keep the
 local reasoning a reader needs even when they can follow the link.
 
+%% See `design@methodology@autonomy-builds-on-recorded-answers`.
+### What did the owner tell you that the next agent would have to ask?
+
+Agents can take more decisions by themselves as a project gets older. That
+does not happen on its own. It depends on whether the answers the owner
+already gave can be found. Suppose an owner mentions, while discussing a file
+format, that laboratories often work without a network. The next agent
+considers a feature that needs one. It can decide alone only if that sentence
+left the conversation.
+
+Look back at what the owner said, including remarks made in passing. Ask which
+of them would settle a question that has not come up yet. Then keep each where an
+agent will look before making that kind of choice.
+
+| What the owner told you | Example | Where it helps |
+| --- | --- | --- |
+| What they want, or do not want to support | "We don't serve hospitals." | A goal, in words the owner confirms |
+| Who uses the project, how, and what can be taken for granted | "Laboratories often work without a network." | An assumption, in the design that relies on it |
+| How to weigh one thing against another | "I'd rather lose speed than a reading." | A principle, or a goal if it binds |
+| What happens in the world outside | "The instrument was recalibrated in May." | Grounding, with who said it and when |
+| What to do in this one case | "Keep the old name here." | The design of that case |
+
+- Keep the question with the answer, and any condition the owner attached. An
+  answer about one export says little about the others.
+- Quote the owner where the exact words matter. If they gave no reason, do
+  not supply one.
+- If you cannot tell how far an answer reaches, ask while the owner is there.
+  "Is that true of every laboratory?" costs little now.
+
 %% See `design@methodology@grounds-for-a-choice`.
 ### What did the owner contribute to this choice?
 

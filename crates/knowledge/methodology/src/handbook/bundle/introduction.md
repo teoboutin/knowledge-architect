@@ -110,8 +110,10 @@ the work. One reading can cover several choices.
 - Involve the owner in consequential design choices while they can
   still shape and understand the result. Sometimes investigation shows
   that nothing needs discussion.
+%% See `design@methodology@autonomy-builds-on-recorded-answers`.
 - Preserve what future contributors will need to understand, use or
-  reconsider the work.
+  reconsider the work. Include what the owner tells you about users,
+  conditions and priorities. Later agents can then decide without asking again.
 - Identify opportunities for improvement as you work. Ask what
   would make similar work easier or more reliable next time.
 - Verify the result against its intended use. Choose checks that can
