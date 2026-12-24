@@ -1915,7 +1915,7 @@ fn retired_citations() {
             let Candidate::Malformed { repair, .. } = candidate(span, &a) else {
                 panic!("{agents} allowed {span}")
             };
-            assert!(repair.contains("activity") && !repair.contains("same-name"));
+            assert!(repair.contains("by its path") && !repair.contains("same-name"));
         }
     }
 }

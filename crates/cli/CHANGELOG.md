@@ -16,13 +16,17 @@ Versions with no category and no class: 0.1.0.
      to read again and save your edits of files we installed.
   3. Start a branch for the whole migration and merge it once, at the end. Move
      the pin there and repair the manifest.
-  4. Adopt the new handbook. It teaches the formats that the next steps need.
+  4. Adopt the new handbook with `setup`. It teaches the formats that the next steps
+     need. `check` goes on to report only the old layout.
   5. Convert the layout, that is working documents, design, goals,
      principles, assumptions and grounding. Until then `check` stops early and
-     shows only part of the work, and `generate` refuses.
+     shows only part of the work, and `generate` refuses. The step is done when
+     `generate` works. In a trial scripts did nearly all of it, for a record with
+     424 design subjects.
   6. Judge what the record says. This is the long part. `check` now lists
      the old files, the citations into them and the subjects without
-     an internal heading in one run.
+     an internal heading in one run. Expect a long list. That trial left 1,900
+     findings, and nearly all needed someone to read a text.
   7. Run `generate` and `check`. Squash the branch into one commit, then run
      `commits`. It checks the whole tree of each commit, so a commit for each
      part you converted would fail.
@@ -31,6 +35,10 @@ Versions with no category and no class: 0.1.0.
   `check` cannot pass before step 6 is complete, and `commits` fails on the
   branch until the squash. Ignore both there. Main stays on 0.12 meanwhile, so
   agree with whoever else works on the project what may still change on it.
+
+  The mock projects your tests keep are records too. Bring each through the
+  same steps, or its tests fail. If an extension of yours reads files that the walk
+  leaves out, give the new places of old material to its exclusions.
 
 - Migration, major: (step 1) do not take records and tests written up to
   0.12 at face value. Our rules could produce arguments
@@ -126,13 +134,14 @@ Versions with no category and no class: 0.1.0.
   AGENTS.md says that the titles of the goals are missing until you have converted
   them in step 5 and run `generate`.
   Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated
-  .knowledge-architect/handbook/ directory. Edit the sources and run
-  `generate` to regenerate. The generator retires unlisted handbook files.
-  Review preserved project prose in handbook-src/introduction.md and
-  move context that workers also need to handbook-src/project.md.
-  Replace checked citations to native agent instructions. Keep local
+  .knowledge-architect/handbook/ directory. Later you edit the sources and run
+  `generate`, which works again at the end of step 5. The generator retires unlisted
+  handbook files. The text of an earlier AGENTS.md is now in
+  handbook-src/introduction.md. Move what workers also need to handbook-src/project.md.
+  Keep local
   information ignored, with the lines /.knowledge-architect/local.md
-  and /.knowledge-architect/worktrees/ in .gitignore. Verify startup in each harness.
+  and /.knowledge-architect/worktrees/ in .gitignore. After step 5, check in each harness that
+  a new session receives AGENTS.md.
 
 - Migration, major: (step 4) add /.knowledge-architect/worktrees/ to the root `.gitignore` of
   every project, including test fixtures and projects with no agent harness. Keep the
@@ -150,13 +159,17 @@ Versions with no category and no class: 0.1.0.
      .claude/agents/knowledge-architect/. Two of the old agents, the
      spec-first and the transcript reviewers, share a name with a new one.
      Claude Code would load either without saying which.
-  2. Remove the first line of CLAUDE.md, which imports PRIMER.md. Move what
-     else it says to .knowledge-architect/handbook-src/ and delete it.
+  2. Remove the first line of CLAUDE.md, which imports PRIMER.md. Copy what
+     else it says to .knowledge-architect/handbook-src/. Delete the file at the end
+     of step 5, once `generate` has put your text into AGENTS.md. Until then it is what
+     gives your instructions to a new session.
      Claude Code reads no AGENTS.md beside a CLAUDE.md, unless that file
      imports it with a line `@AGENTS.md`.
   3. Move each machine's CLAUDE.local.md to .knowledge-architect/local.md.
      It hides AGENTS.md too. Check that Git ignores the new path first.
-  4. Components no longer have a CLAUDE.md of ours. Move what such a file says to the
+  4. In your own skills, agents and CLAUDE.md files, remove the `##<slug>` at the end of
+     headings. `check` would report each as a slug that defines nothing.
+  5. Components no longer have a CLAUDE.md of ours. Move what such a file says to the
      component's README.md or to its design, then delete it.
 
 - Migration, major: (step 4) `generate` publishes an agent for each worker role
@@ -205,7 +218,8 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: (step 5) move design to docs/design/ in each component, with
   a README.md map at every level. Give subjects level-two headings ending in
   `subject:<id>` and at least one internal heading each. The checker README
-  shows an example. A subject without an internal heading is a finding of
+  shows an example, and so does the recording method in the new handbook. One area for a
+  component is enough at first. A subject without an internal heading is a finding of
   `check` and hides no other, so you can add these as you read each subject.
 
 - Migration, major: (step 5) move each goal heading from level two to level three
@@ -253,8 +267,8 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: (step 5) Move principles and shared assumptions into the design
   subjects that explain them. Use level-three headings ending in
   `principle:<id>` or `assumption:<id>`. Reserve both kind names.
-  Describe applicability in prose. Replace final reliance lists with
-  direct reliance bullets at their point of use. Inspect both single files and
+  Describe applicability in prose. If no subject explains one, make a subject for it.
+  Leave a reliance list at the end for step 6. Inspect both single files and
   any docs/principles/ or docs/assumptions/ directories, including their
   introductions. Move originals aside before generating docs/principles.md
   and docs/assumptions.md. Check both readings and incoming citations.
@@ -271,7 +285,7 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: (step 6) declare what a subject relies on with a bullet at the
   point of use, such as ``- `relies-on` `design@<component>@<id>` ``. Both parts
   stand in backticks. A line such as `- relies-on: ...` declares nothing and `check`
-  accepts it as prose. Do not convert old reliance lists as they are. Declare a
+  accepts it as prose. Replace each old reliance list that way, and only after reading it. Declare a
   reliance only where a change to one text would make you reconsider the other.
 
 - Migration, major: (step 6) introduce each issue in prose immediately after its title.
@@ -288,6 +302,10 @@ Versions with no category and no class: 0.1.0.
 
 - Migration, major: (step 6) replace pointers to our former skills, agents and
   workflows, which `check` reports, with the handbook's methods or with words.
+  The citation kinds for skills, agents and instructions are gone for your own files too. Cite such a
+  file by its path, for example `path@<location>@skills/<name>/SKILL.md` from a location that holds it. A
+  skill of yours that extended one of ours may serve better as an addition to a handbook method. See
+  references/handbook.md.
 
 - Migration, major: (step 7) describe in words what the migration retired, in
   the message of the final commit. A citation in backticks of an old entry
