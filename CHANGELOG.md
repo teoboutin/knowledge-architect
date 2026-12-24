@@ -21,7 +21,7 @@
 
 #### knowledge-architect-mutate
 
-- minor: the line of a verdict goes on with its evidence, as in
+- major: the line of a verdict goes on with its evidence, as in
   `src/view.rs: caught, 1 of 14 tests failed: view::tests::loses_visibility`. A script that compared the
   whole line, or its end, now looks for `: caught, `, `: SURVIVED, ` or `: unmutatable here, `. There is a
   fourth form, `: no verdict, `, with exit code 1. The command under test writes to a pipe and no longer to the
@@ -183,6 +183,9 @@
   a commit of its own, and a take left ignored files in place. Put work that
   has to last on a branch and findings in the scratch directory. If your agents
   relied on an ignored file in the slot, such as `.env`, have them create it after each take.
+- major: (step 3) `cli::Command` has the new commands `generate`, `migration`, `mutate`, `partition` and `setup`. If your binary
+  flattens it, as in our example, and has a command of the same name, rename or remove yours. It still compiles, but a debug build stops with
+  "command name `...` is duplicated". Your own `mutate` can go, since `klarch mutate` does the same.
 - major: (step 3) a few more changes meet an extension in the library. `extension::Inputs` no longer has `installed` and
   `shipped`, and `Manifest::required_documents`, `Model::frozen` and `Model::set_frozen` are gone, since we install no files under
   .claude/ and no plan has frozen parts any more. Remove what used them. `Finding` has the new variant `Versions`, for which a `match`
@@ -384,7 +387,7 @@
   report success for a manifest that no clone would contain. For a trial in
   an ignored directory, pass `--vcs git`. A trial with Rust needs a place outside every Cargo project.
 - major: (step 8) `new-component` needs `--description "<purpose>"`, and `init --component` takes
-  the purpose after the directory. Change a script or a skill that calls either.
+  the purpose after the directory. The path of the project then has to be given too, such as `.`. Change a script or a skill that calls either.
 - major: (step 8) `worktree take` no longer accepts a kind of slot. Write
   `--agent <name>` where a script wrote `--agent <name>=<kind>`. It no longer
   prints a number of build jobs either, and `--json` has neither `kind` nor
@@ -612,7 +615,7 @@
 - minor: Errors that Claude Code writes in the agent's place, such as
   a usage limit, have the label `injected api-error` and are no longer the
   agent's words. The owner's messages copied to an agent have the label
-  `injected copied-message`.
+  `injected copied-message`. A prompt from a program, such as `claude -p`, is `unattributed` and no longer `unlabelled`.
 - minor: an extension reads the harnesses a project lists with
   `Manifest::harnesses`.
 
