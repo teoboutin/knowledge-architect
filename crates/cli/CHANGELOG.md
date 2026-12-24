@@ -175,6 +175,10 @@ Versions with no category and no class: 0.1.0.
   has to last on a branch and findings in the scratch directory. If your agents
   relied on an ignored file in the slot, such as `.env`, have them create it after each take.
 
+- Migration, major: (step 3) `cli::Command` has the new commands `generate`, `migration`, `mutate`, `partition` and `setup`. If your binary
+  flattens it, as in our example, and has a command of the same name, rename or remove yours. It still compiles, but a debug build stops with
+  "command name `...` is duplicated". Your own `mutate` can go, since `klarch mutate` does the same.
+
 - Migration, major: (step 3) a few more changes meet an extension in the library. `extension::Inputs` no longer has `installed` and
   `shipped`, and `Manifest::required_documents`, `Model::frozen` and `Model::set_frozen` are gone, since we install no files under
   .claude/ and no plan has frozen parts any more. Remove what used them. `Finding` has the new variant `Versions`, for which a `match`
@@ -402,7 +406,7 @@ Versions with no category and no class: 0.1.0.
   an ignored directory, pass `--vcs git`. A trial with Rust needs a place outside every Cargo project.
 
 - Migration, major: (step 8) `new-component` needs `--description "<purpose>"`, and `init --component` takes
-  the purpose after the directory. Change a script or a skill that calls either.
+  the purpose after the directory. The path of the project then has to be given too, such as `.`. Change a script or a skill that calls either.
 
 - Migration, major: (step 8) `worktree take` no longer accepts a kind of slot. Write
   `--agent <name>` where a script wrote `--agent <name>=<kind>`. It no longer
@@ -641,7 +645,7 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: Errors that Claude Code writes in the agent's place, such as
   a usage limit, have the label `injected api-error` and are no longer the
   agent's words. The owner's messages copied to an agent have the label
-  `injected copied-message`.
+  `injected copied-message`. A prompt from a program, such as `claude -p`, is `unattributed` and no longer `unlabelled`.
 
 - New features, minor: an extension reads the harnesses a project lists with
   `Manifest::harnesses`.
