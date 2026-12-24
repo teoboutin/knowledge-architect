@@ -230,7 +230,7 @@ A new project often has no remote. Ventus could not pass its first gates because
 another project had already set `main` by hand. Sessions that share a checkout also merge into local `main` first. The owner agreed (Q938, Q939). A
 project that integrates on a host changes `base` in its manifest.
 
-In an existing repository `init` takes `main` or `master`, or else the current branch, and says so if it is not `main`. With `main`
+In an existing repository `init` takes the default branch that a clone knows from `origin`, or else `main` or `master`, or else the current branch, and says so if it is not `main`. With `main`
 everywhere the first gates failed in a repository on `master`. The manifest declares the branch as `base`, which the
 gates, the history commands and the handbook all follow.
 
