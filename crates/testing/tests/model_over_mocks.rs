@@ -862,8 +862,12 @@ mod unsound {
             // twice, one that is no reference and one whose marker has no backticks. The premises
             // at lines 9, 18 and 19 are sound: an embedded rule may rely on its own subject, and
             // on what that subject relies on.
-            (premises, 3, "only inside a design or grounding subject"),
-            (premises, 10, "rely on a design or grounding subject"),
+            (premises, 3, "only inside a subject"),
+            (
+                premises,
+                10,
+                "rely on a subject, a principle or an assumption",
+            ),
             (premises, 11, "reliance on itself"),
             (premises, 12, "combine the reasons"),
             (premises, 13, "one complete citation in backticks"),

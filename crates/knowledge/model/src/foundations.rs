@@ -66,6 +66,13 @@ struct Source<'a> {
     host: Option<Host<'a>>,
 }
 
+impl<'a> Source<'a> {
+    /// A whole subject speaks for itself, with nothing around it to name.
+    fn subject(title: &'a str) -> Self {
+        Self { title, host: None }
+    }
+}
+
 struct Passage<'a> {
     area: String,
     title: &'a str,
@@ -84,7 +91,9 @@ impl<'a> Foundations<'a> {
         let mut result = Self::default();
         for anchor in anchors.all() {
             let component = &anchor.name;
-            for name in ["design", "grounding"] {
+            // Every register of subjects can hold a claim, a project's own included.
+            for register in anchors.registers().all() {
+                let name = register.name.as_str();
                 let Some(inspection) = entities.subjects(component, name) else {
                     continue;
                 };
@@ -103,13 +112,9 @@ impl<'a> Foundations<'a> {
                                 key: key(&subject.id),
                                 title: &subject.title,
                             };
-                            result.sources.insert(
-                                host.key.clone(),
-                                Source {
-                                    title: host.title,
-                                    host: None,
-                                },
-                            );
+                            result
+                                .sources
+                                .insert(host.key.clone(), Source::subject(host.title));
                             for heading in &subject.headings {
                                 let Some(d) = heading.declaration() else {
                                     continue;
@@ -138,17 +143,19 @@ impl<'a> Foundations<'a> {
                         })
                     }
                     Explanations::Grounding(reg) => {
-                        reg.subjects().into_iter().for_each(|(_, subject)| {
-                            result.sources.insert(
-                                key(&subject.id),
-                                Source {
-                                    title: &subject.title,
-                                    host: None,
-                                },
-                            );
-                        })
+                        for (_, subject) in reg.subjects() {
+                            result
+                                .sources
+                                .insert(key(&subject.id), Source::subject(&subject.title));
+                        }
                     }
-                    Explanations::Custom(_) => continue,
+                    Explanations::Custom(reg) => {
+                        for (_, subject) in reg.subjects() {
+                            result
+                                .sources
+                                .insert(key(&subject.id), Source::subject(&subject.title));
+                        }
+                    }
                 }
                 for usage in &inspection.dependencies.items {
                     result

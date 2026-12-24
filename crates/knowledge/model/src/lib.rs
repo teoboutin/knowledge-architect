@@ -174,8 +174,9 @@ pub mod table {
     };
     pub use crate::reliance::{DirectReliance, DirectReliances, RelianceProblem, RelianceReason};
     pub use crate::subjects::{
-        Area, AreaContents, CustomSubject, Explanations, GroundingAnnotation, GroundingSubject,
-        Landmark, Opening, StructureProblem, Subject, SubjectInspection, SubjectRegister,
+        Area, AreaContents, CustomAnnotation, CustomSubject, Explanations, GroundingAnnotation,
+        GroundingSubject, Landmark, Opening, StructureProblem, Subject, SubjectInspection,
+        SubjectRegister,
     };
 }
 

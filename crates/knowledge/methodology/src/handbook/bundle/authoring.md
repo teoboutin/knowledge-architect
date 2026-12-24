@@ -108,6 +108,56 @@ to `methods/investigate` as described below. Explain what could go
 wrong if a reader misses the connection and when that concern is
 unlikely to apply. Leave investigators room to follow the evidence.
 
+### Which shape suits the collection?
+
+%% See `design@knowledge@custom-registers`.
+Ask what someone will do with one entry.
+
+| Shape | Choose it when | What you get |
+| --- | --- | --- |
+| `subject` | Readers look for an explanation by topic and other arguments build on it. | Areas with shared introductions, `relies-on` in both directions, warnings and an inventory with internal headings. |
+| `file` | Each document has a life of its own, like an issue that someone closes. | One file per entry, metadata values and sections that `check` enforces. |
+
+A third shape, `heading`, still works for registers that use it. We intend to
+retire it for explanations, so choose `subject` for a new collection.
+When you revise an existing one, consider moving it.
+
+To move a register to subjects, keep its name and the identifiers of its
+entries. Citations such as `interpretation@rules@life-totals` then stay valid.
+Paths to the old files do not. Look at what each citing design takes from the
+entry before you declare that it relies on it.
+
+### How far can a reader rely on an explanation?
+
+A register can hold readings of a specification. In one of them the team
+chose between two meanings. In another it chose neither, and code must not
+depend on either. A reader needs to know which before using the entry.
+Subjects have no metadata for this. You can show it with two things
+readers already receive.
+
+1. Define your words in the README of the register, before its first
+   level-two heading and its list of areas. Everyone who opens a subject
+   receives this text.
+2. Open each subject with a heading that says where it stands and what follows.
+   The inventory shows it beside the title.
+
+```markdown
+## What bounds the value of X? `subject:bound-of-x`
+
+### Undecided. Code must not depend on either reading
+```
+
+Use the same first word each time, so that a search of the inventory finds
+them all. `check` does not compare it with your list. If a wrong word would
+do harm, an extension of the checker in your project can report it.
+
+Keep a warning for something else. It names what could show that the
+explanation no longer holds, such as a new case that contradicts it.
+A status changes what people may rely on today. When you change one, open the
+subject with `{{command}} show` and go through the designs that declare
+reliance on it. A design may rely on the question being open, so ask
+authors to say in the explanation of the bullet what they take from it.
+
 ## Add to the handbook
 
 Declare methods, references, roles and additions in methodology.toml.

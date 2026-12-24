@@ -69,15 +69,23 @@ fn sound(leaf: &str) -> Entities {
     ])
 }
 
+fn registers(anchors: Vec<&str>) -> Scope<'_> {
+    Scope {
+        register: "design",
+        anchors,
+        area: None,
+    }
+}
+
 fn found<'a>(selection: &'a Selection<'a>) -> Vec<(&'a str, &'a str, Vec<&'a str>, usize)> {
     selection
         .subjects
         .iter()
         .map(|s| {
             (
-                s.component,
+                s.anchor,
                 s.row.id,
-                s.outline.iter().map(|h| h.title.as_str()).collect(),
+                s.outline.iter().map(|h| h.title).collect(),
                 s.matches,
             )
         })
@@ -88,7 +96,7 @@ fn found<'a>(selection: &'a Selection<'a>) -> Vec<(&'a str, &'a str, Vec<&'a str
 fn matches_keep_authored_order_and_the_headings_around_them() {
     let entities = sound(LEAF);
     let read = |components: &[&'static str], tag| {
-        select(&entities, &Scope::Registers(components.to_vec()), tag)
+        select(&entities, &registers(components.to_vec()), tag)
             .unwrap()
             .unwrap()
     };
@@ -130,9 +138,9 @@ fn an_area_includes_nested_areas_and_leaves_out_similar_names() {
     let read = |path| {
         select(
             &entities,
-            &Scope::Area {
-                component: "solver",
-                path,
+            &Scope {
+                area: Some(path),
+                ..registers(vec!["solver"])
             },
             DesignTag::ImplementationGap,
         )
@@ -157,7 +165,7 @@ fn an_area_includes_nested_areas_and_leaves_out_similar_names() {
 fn a_register_needing_repair_withholds_the_inventory_of_a_wider_scope() {
     let broken = LEAF.replace("`tag:warning`", "`tag:warning` `tag:implementation-gap`");
     let entities = sound(&broken);
-    let read = |components| select(&entities, &Scope::Registers(components), DesignTag::Warning);
+    let read = |components| select(&entities, &registers(components), DesignTag::Warning);
     let error = read(vec!["io", "solver"]).err().unwrap();
     assert!(error.contains("docs/design/time/clock.md:9"), "{error}");
     assert_eq!(read(vec!["io"]).unwrap().unwrap().subjects.len(), 1);
@@ -166,14 +174,14 @@ fn a_register_needing_repair_withholds_the_inventory_of_a_wider_scope() {
 #[test]
 fn the_outline_identifies_component_subject_and_position() {
     let entities = sound(LEAF);
-    let scope = Scope::Area {
-        component: "solver",
-        path: "time/clock",
+    let scope = Scope {
+        area: Some("time/clock"),
+        ..registers(vec!["solver"])
     };
     let tag = DesignTag::ImplementationGap;
     let selection = select(&entities, &scope, tag).unwrap().unwrap();
     assert_eq!(
-        render(&selection, "REF", tag),
+        render(&selection, "design", "REF", tag),
         "REF  headings marked `tag:implementation-gap`: 2, in 1 of 2 subjects
 
 solver

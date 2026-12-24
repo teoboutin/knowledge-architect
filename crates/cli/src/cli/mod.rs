@@ -5,8 +5,8 @@
 //! parsed command to [`Embedding::dispatch`] with the directories of its own source. A check does not find the project
 //! itself: it would have to do it from its own location, and then could not be run against a model
 //! built in memory. The logic of each command is
-//! the typed function of the crate that holds it, such as [`knowledge_architect_check::commands`]; a value of an `*Args` struct holding a combination that
-//! function's type refuses is refused here, before any work, so a value clap never saw is refused.
+//! the typed function of the crate that holds it, such as [`knowledge_architect_check::commands`]. The declarations
+//! refuse contradicting options, and nothing after the parse looks again.
 //!
 //! Arguments are declared, never parsed by hand, per `design@cli@arguments-parse-through-clap`, and
 //! the exit codes are `design@cli@exit-code-ladder`: 0 ran-and-clean, 1 ran-and-negative, 2
@@ -371,11 +371,14 @@ pub struct ShowArgs {
     pub without_supplement: bool,
     /// List the headings carrying this tag, with their subjects. Give a design register, such as
     /// `register@*@design` for every component, or a design area, which includes the areas nested
-    /// in it. Exits 1 when no heading matches.
+    /// in it. With `warning`, a register your project declares with the subject shape works too.
+    /// Exits 1 when no heading matches.
     #[arg(long, value_name = "TAG", value_parser = design_tag(), conflicts_with = "without_supplement")]
     pub tag: Option<DesignTag>,
     /// Follow the outline with each matching subject whole, once, and the introductions it needs.
-    #[arg(long, requires = "tag")]
+    // clap waives `requires = "tag"` where an option that `--tag` conflicts with is given, so the pair is
+    // refused by name.
+    #[arg(long, requires = "tag", conflicts_with = "without_supplement")]
     pub bodies: bool,
 }
 

@@ -5,7 +5,9 @@ mod direct;
 pub use direct::{DirectReliance, DirectReliances};
 
 use crate::entity::{candidate, Anchors, Candidate, Kind, Site};
+use crate::manifest::{Registers, Shape};
 use crate::records::EntryKey;
+
 /// One obstacle to reading a declaration.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RelianceProblem {
@@ -20,7 +22,7 @@ pub struct RelianceProblem {
 pub enum RelianceReason {
     /// A recognizable label with unsupported formatting, its line trimmed.
     NearLabel(String),
-    /// The entry's register does not admit a list.
+    /// No subject or declaration surrounds the bullet.
     Elsewhere,
     /// The item text does not consist of a single reference.
     NotAReference(String),
@@ -32,11 +34,15 @@ pub enum RelianceReason {
     NamedTwice(EntryKey),
 }
 
-impl Kind {
+impl Registers {
     /// Whether an author can name an entry of this kind as a direct premise.
-    pub fn permits_reliance(&self) -> bool {
-        matches!(self.name(), "design" | "grounding")
-            || crate::design::DeclarationKind::named(self.name()).is_some()
+    /// A project's own explanations can support an argument as well as ours,
+    /// so every register of subjects qualifies.
+    pub fn permits_reliance_on(&self, kind: &Kind) -> bool {
+        crate::design::DeclarationKind::named(kind.name()).is_some()
+            || self
+                .by_name(kind.name())
+                .is_some_and(|register| register.shape == Shape::Subject)
     }
 }
 

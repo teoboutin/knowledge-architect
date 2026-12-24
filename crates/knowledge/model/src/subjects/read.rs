@@ -1,7 +1,7 @@
 //! Establish structure from all observed files before consulting authored order.
 use super::{
-    Area, AreaContents, Explanations, GroundingAnnotation, Landmark, Opening, StructureProblem,
-    Subject, SubjectInspection, SubjectRegister,
+    Area, AreaContents, CustomAnnotation, Explanations, GroundingAnnotation, Landmark, Opening,
+    StructureProblem, Subject, SubjectInspection, SubjectRegister,
 };
 use crate::design::{
     marker, sections, DesignDeclaration, DesignHeading, DesignTag, HeadingMeaning, Section,
@@ -283,8 +283,8 @@ impl Explanations {
         };
         for problem in &validation.dependencies.problems {
             let reason = match &problem.reason {
-                RelianceReason::Elsewhere => "declare reliance only inside a design or grounding subject",
-                RelianceReason::WrongKind(_) => "rely on a design or grounding subject, principle or assumption",
+                RelianceReason::Elsewhere => "declare reliance only inside a subject",
+                RelianceReason::WrongKind(_) => "rely on a subject, a principle or an assumption. Cite anything else, such as a goal or an issue, in prose",
                 RelianceReason::NamesItself => "remove the entry’s reliance on itself",
                 RelianceReason::NamedTwice(_) => "combine the reasons for this reliance in one declaration",
                 _ => "start the line with - `relies-on` and one complete citation in backticks. Indent any explanation on following lines by two spaces",
@@ -411,12 +411,10 @@ impl<H> Reader<'_, H> {
                 continue;
             };
             v.define(v.kind, v.anchor, id, site(h.line));
-            if matches!(v.kind, "design" | "grounding") {
-                v.owners.push((
-                    h.line..=h.last,
-                    (Kind::new(v.kind), v.anchor.into(), id.into()),
-                ));
-            }
+            v.owners.push((
+                h.line..=h.last,
+                (Kind::new(v.kind), v.anchor.into(), id.into()),
+            ));
             v.title(&doc.rel, h.line, title);
             let landmarks: Vec<_> = headings[i + 1..]
                 .iter()
@@ -641,13 +639,41 @@ fn grounding_heading(
     }
 }
 
-fn custom_heading(v: &mut Validation, site: Site, h: &Section<'_>, _: &[&str]) -> Landmark<()> {
-    v.title(&site.file, h.line, h.text);
+fn custom_heading(
+    v: &mut Validation,
+    site: Site,
+    h: &Section<'_>,
+    _: &[&str],
+) -> Landmark<CustomAnnotation> {
+    let (title, tag) = marker(h.text, "tag:").map_or((h.text, None), |(t, tag)| (t, Some(tag)));
+    let known = DesignTag::Warning.name();
+    if let Some(other) = tag.filter(|tag| *tag != known) {
+        // A shortfall belongs to the software, and a design explains that.
+        let elsewhere = if other == DesignTag::ImplementationGap.name() {
+            ". Mark the gap in the design subject that applies this explanation"
+        } else {
+            ""
+        };
+        v.report(
+            &site.file,
+            h.line,
+            format!(
+                "tag:{other} has no meaning in the {} register. Use tag:{known}, or no tag \
+                 for an ordinary heading{elsewhere}",
+                v.kind
+            ),
+        );
+    }
+    v.title(&site.file, h.line, title);
     Landmark {
         site,
-        title: h.text.into(),
+        title: title.into(),
         last: h.last,
         level: h.level,
-        annotation: (),
+        annotation: if tag == Some(known) {
+            CustomAnnotation::Warning
+        } else {
+            CustomAnnotation::Ordinary
+        },
     }
 }

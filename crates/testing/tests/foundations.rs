@@ -34,6 +34,17 @@ fn run(project: &Sandbox, args: &[&str], expected: i32) -> String {
     out
 }
 
+/// Add `tables` to the manifest.
+fn declare(project: &Sandbox, tables: &str) {
+    let manifest = "knowledge-architect.toml";
+    let text = std::fs::read_to_string(project.path(manifest)).unwrap();
+    project.write(
+        manifest,
+        &text.replacen("[walk]", &format!("{tables}[walk]"), 1),
+    );
+    project.stage();
+}
+
 /// The line of `text` holding `needle`, counted from one, which is the only one that does.
 fn line_in(text: &str, needle: &str) -> usize {
     let lines: Vec<_> = (1..)
@@ -275,14 +286,15 @@ fn a_goal_cites_no_declaration() {
     assert!(out.contains("FAILED: 2 findings above"), "{out}");
 }
 
-/// The claim: subjects of design and grounding, principles and assumptions each stand on either
-/// side of a reliance. At each target the lookup names the innermost passage
+/// The claim: subjects of design, of grounding and of a register the project declares, principles
+/// and assumptions each stand on either side of a reliance. At each target the lookup names the innermost passage
 /// making the claim and gives the line of each bullet exactly once.
 #[test]
 fn every_ordered_pair_of_kinds_may_rely() {
     let targets = [
         "design@core-mock@design-base",
         "grounding@core-mock@grounding-base",
+        "methods@core-mock@methods-base",
         "principle@principle-base",
         "assumption@assumption-base",
     ];
@@ -302,6 +314,10 @@ fn every_ordered_pair_of_kinds_may_rely() {
         "# Runs\n\n## Grounding base `subject:grounding-base`\n\n### During calibration `tag:applicability`\n\nIt.\n\n\
          ## Grounding source `subject:grounding-source`\n\n### Seen\n\n{reliances}"
     );
+    let methods = format!(
+        "# Methods\n\n## Methods base `subject:methods-base`\n\n### Meaning\n\nIt.\n\n\
+         ## Methods source `subject:methods-source`\n\n### Meaning\n\n{reliances}"
+    );
     let project = sandbox(
         "reliance-pairs",
         &design,
@@ -311,8 +327,16 @@ fn every_ordered_pair_of_kinds_may_rely() {
                 "# Grounding\n\n- `grounding-area@core-mock@runs`\n",
             ),
             ("docs/grounding/runs.md", &grounding),
+            (
+                "docs/methods/README.md",
+                "# Methods\n\n- `methods-area@core-mock@all`\n",
+            ),
+            ("docs/methods/all.md", &methods),
         ],
     );
+    let methods_table = "[registers.methods]\nscope = \"opt-in\"\nshape = \"subject\"\n\
+                         components = [\"core-mock\"]\n\n";
+    declare(&project, methods_table);
     run(&project, &["generate"], 0);
     run(&project, &["check"], 0);
     for source in ["principle@principle-source", "assumption@assumption-source"] {
@@ -334,7 +358,11 @@ fn every_ordered_pair_of_kinds_may_rely() {
         let out = run(&project, &["show", target], 0);
         let bullet = format!("- `relies-on` `{target}`");
         let mut sites = 0;
-        for (file, text) in [(PREMISES, &design), ("docs/grounding/runs.md", &grounding)] {
+        for (file, text) in [
+            (PREMISES, &design),
+            ("docs/grounding/runs.md", &grounding),
+            ("docs/methods/all.md", &methods),
+        ] {
             for (index, _) in text.lines().enumerate().filter(|(_, l)| *l == bullet) {
                 let site = format!("{file}:{}", index + 1);
                 assert!(
@@ -344,13 +372,14 @@ fn every_ordered_pair_of_kinds_may_rely() {
                 sites += 1;
             }
         }
-        assert_eq!(sites, 4, "{target}");
+        assert_eq!(sites, 5, "{target}");
         let (_, uses) = out
             .split_once("**Declared applications**")
             .unwrap_or_else(|| panic!("no application of {target}\n{out}"));
         for source in [
             "- Design source `design@core-mock@design-source`\n",
             "- Grounding source `grounding@core-mock@grounding-source`\n",
+            "- Methods source `methods@core-mock@methods-source`\n",
             "- Principle source `principle@principle-source` in Design source",
             "- Assumption source `assumption@assumption-source` in Design source",
         ] {
@@ -358,6 +387,131 @@ fn every_ordered_pair_of_kinds_may_rely() {
         }
         assert!(!out.contains("referenced by nothing"), "{out}");
     }
+}
+
+/// The claim: a project that keeps its readings of a specification in a register of its own can
+/// find what depends on one before changing it, and see from the inventory which need care. A
+/// reading that goes away is missed where it was used.
+#[test]
+fn a_projects_own_readings_carry_warnings_and_support_designs() {
+    let area = "# Premises\n\n\
+        ## Ask for X `subject:ask-for-x`\n\n### The answer has a width\n\n\
+        - `relies-on` `reading@rules@x-is-open`\n  We rely on the question staying open.\n\n\
+        ## Another bound `subject:another-bound`\n\n### By analogy\n\n\
+        Compare `reading@rules@x-is-open`.\n";
+    let costs = "# Costs\n\n\
+        ## What bounds X `subject:x-is-open`\n\n\
+        ### Undecided. Code must not depend on either reading\n\nIt.\n\n\
+        #### A rule that names the resources would settle it `tag:warning`\n\nIt.\n\n\
+        ## A cost of zero `subject:zero-cost`\n\n### Chosen among two readings\n\nIt.\n";
+    let file = "docs/rules/readings/costs.md";
+    let project = sandbox(
+        "own-readings",
+        area,
+        &[
+            (
+                "docs/rules/readings/README.md",
+                "# Readings\n\nHow we read the rules.\n\n- `reading-area@rules@costs`\n",
+            ),
+            (file, costs),
+            (
+                "docs/rules/cases/one-case.md",
+                "# One case\n\n## Text\n\nIt.\n",
+            ),
+        ],
+    );
+    declare(
+        &project,
+        "[locations.rules]\npath = \"docs/rules\"\ndescription = \"How we read the rules\"\n\
+         registers = [\"reading\", \"case\"]\n\n\
+         [registers.reading]\nscope = \"opt-in\"\nshape = \"subject\"\ndir = \"readings\"\n\n\
+         [registers.case]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"cases\"\n\
+         sections = [\"Text\"]\n\n",
+    );
+    run(&project, &["generate"], 0);
+    run(&project, &["check"], 0);
+
+    let inventory = run(&project, &["show", "register@rules@reading"], 0);
+    let warning = "A rule that names the resources would settle it `tag:warning`";
+    for expected in [
+        "Undecided. Code must not depend on either reading",
+        warning,
+        "Chosen among two readings",
+    ] {
+        assert!(inventory.contains(expected), "{expected}\n{inventory}");
+    }
+
+    let reading = run(&project, &["show", "reading@rules@x-is-open"], 0);
+    let (_, uses) = reading
+        .split_once("**Declared applications**")
+        .expect("the dependent design");
+    let (uses, others) = uses.split_once("Other references").expect("the comparison");
+    assert!(uses.contains("`design@core-mock@ask-for-x`"), "{uses}");
+    assert!(
+        uses.contains("We rely on the question staying open."),
+        "{uses}"
+    );
+    assert_eq!(
+        others.trim(),
+        format!("{PREMISES}:{}", line_in(area, "Compare"))
+    );
+    let design = run(&project, &["show", "design@core-mock@ask-for-x"], 0);
+    assert!(!design.contains("could not be read"), "{design}");
+
+    for scope in ["register@rules@reading", "reading-area@rules@costs"] {
+        let listed = run(&project, &["show", scope, "--tag", "warning"], 0);
+        assert!(listed.contains(": 1, in 1 of 2 subjects"), "{listed}");
+        assert!(listed.contains("`reading@rules@x-is-open`"), "{listed}");
+        assert!(listed.contains(warning), "{listed}");
+    }
+    // The first can never hold the tag, so an empty answer would mislead.
+    for (scope, tag) in [
+        ("register@rules@reading", "implementation-gap"),
+        ("register@rules@case", "warning"),
+    ] {
+        run(&project, &["show", scope, "--tag", tag], 2);
+    }
+
+    // An entry of a file register has no declared uses to follow.
+    project.write(
+        PREMISES,
+        &area.replace(
+            "reading@rules@x-is-open`\n  We",
+            "case@rules@one-case`\n  We",
+        ),
+    );
+    let out = run(&project, &["check"], 1);
+    let claim = format!("{PREMISES}:{}", line_in(area, "relies-on"));
+    assert!(invalid(&out, &claim, "rely on a subject"), "{out}");
+    project.write(PREMISES, area);
+
+    project.write(
+        file,
+        &costs.replace("`tag:warning`", "`tag:implementation-gap`"),
+    );
+    let out = run(&project, &["check"], 1);
+    let heading = format!("{file}:{}", line_in(costs, "tag:warning"));
+    assert!(
+        invalid(&out, &heading, "Mark the gap in the design subject"),
+        "{out}"
+    );
+
+    project.write(file, &costs.replace("x-is-open", "x-is-bounded"));
+    let out = run(&project, &["check"], 1);
+    assert!(
+        reported(
+            &out,
+            &claim,
+            &["`reading@rules@x-is-open`", "is referenced"]
+        ),
+        "{out}"
+    );
+    let design = run(&project, &["show", "design@core-mock@ask-for-x"], 0);
+    let (_, missing) = design
+        .split_once("Direct premises that could not be read")
+        .expect("the lost premise");
+    assert!(missing.contains("`reading@rules@x-is-open`"), "{design}");
+    assert!(!design.contains("Implementation gaps"), "{design}");
 }
 
 /// A related example beside a dependency remains a separate way back
@@ -441,8 +595,8 @@ fn a_reliance_keeps_every_requirement() {
     let project = sandbox("reliance-broken", area, &[]);
     let out = run(&project, &["check"], 1);
     let expected = [
-        (3, "only inside a design or grounding subject"),
-        (7, "rely on a design or grounding subject"),
+        (3, "only inside a subject"),
+        (7, "rely on a subject, a principle or an assumption"),
         (8, "reliance on itself"),
         (10, "one complete citation in backticks"),
         (11, "one complete citation in backticks"),

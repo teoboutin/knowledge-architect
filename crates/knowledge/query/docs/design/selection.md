@@ -127,8 +127,9 @@ and what is known to limit them.
 | A finding | Its title and the headings marked as conditions on its use |
 | A design subject | The headings marked as implementation gaps anywhere in it |
 | A principle or an assumption | Only the gaps marked inside its own section |
+| A subject of a register the project declares | Nothing, unless it cannot be read |
 
-The last row is narrower because the rest of the enclosing subject may
+A principle or an assumption brings less because the rest of the enclosing subject may
 concern another part of the solution. A design premise without a marked gap
 is left out. Its absence is no evidence that everything has been built,
 since an author can forget the mark.
@@ -146,8 +147,8 @@ Both declare the same reliance.
 A premise can have premises of its own. Bringing their limits too would
 suggest that the author relied on all of them, and the list would soon say
 little about the argument in hand. A mere mention brings nothing either.
-Nor does a warning, which may concern a future change or an alternative
-that the argument does not use. A reader who needs to go further can open
+Nor does a warning, in a design or in a project's own register. It may
+concern a future change or an alternative that the argument does not use. A reader who needs to go further can open
 the premise and find its own limits there. The reasons for not
 passing a gap along are in `design@knowledge@design-ahead-of-implementation`.
 
@@ -170,10 +171,10 @@ the citation. A premise can exist and still be unavailable because the
 register is broken or the declaration is ambiguous.
 
 Leaving it out would look like a premise without known limits, so it is
-listed as unavailable. For a design premise the line currently falls under
-a heading about implementation gaps, although a missing target says nothing
-about what has been built. Gaps with the same title can also be hard to
-tell apart in this summary. `issue@query@premise-limit-summary` covers both.
+listed under a heading of its own. It used to appear among the implementation
+gaps, although a missing target says nothing about what has been built.
+Gaps with the same title can still be hard to tell apart in this summary, see
+`issue@query@premise-limit-summary`.
 
 ## Find the passages authors marked `subject:selection-by-tag`
 
@@ -182,7 +183,10 @@ use yet. A search for likely words would find discussions of the idea along
 with real cases. Opening every subject would take longer than the planning.
 `klarch show 'register@*@design' --tag implementation-gap` lists the headings
 their authors marked. The same option works on one component or one area,
-including the areas nested in it, and with `warning` too.
+including the areas nested in it, and with `warning` too. A register the
+project declares with the subject shape answers for `warning` alone. The
+command refuses a tag that no heading of the register could carry, since
+an empty list would look like an answer.
 
 ### A heading is the lead and the subject is the answer
 

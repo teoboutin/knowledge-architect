@@ -152,8 +152,10 @@ shared explanation without having to reconcile two versions.
 
 Use the same arrangement of maps, area files and subjects as for
 grounding. Choose where to keep the collection and
-[help newcomers discover it](../references/handbook.md)
-before they know its name.
+[help newcomers discover it](../references/handbook.md#help-readers-find-a-custom-register)
+before they know its name. A design can declare that it relies on one of
+these explanations. If they need a status, such as a reading nobody has
+settled, see [how to show it](../references/handbook.md#how-far-can-a-reader-rely-on-an-explanation).
 
 ## Preserve an investigation someone else can build on
 
@@ -381,6 +383,10 @@ Give each heading one marker at most. When a second one seems to fit,
 give that point its own heading, nested if it qualifies the first.
 List marked passages with `cargo klarch show register@<component>@design --tag warning`.
 
+In a register of your project's own explanations, a heading can end in
+`tag:warning` too. Mark an implementation gap in the design subject that
+applies the explanation, since the software falls short there.
+
 A subject can cover several choices with different grounds. Explain
 how the parts fit, which properties matter to preserve and why.
 Describing today's mechanism creates no promise to keep it.
@@ -546,8 +552,9 @@ reverse lookup finding a particular use, look up the target with
 As you form an argument, ask what you are taking from another
 passage. A later reader might reach the same conclusion for a
 different reason. Which premise, if withdrawn, would make you
-reconsider? You can mark that direct reliance between design
-subjects, grounding subjects, principles and assumptions.
+reconsider? You can mark that direct reliance between subjects of
+design, grounding or a register your project declares, principles and
+assumptions. An issue or a goal takes an ordinary citation.
 
 ```markdown
 - `relies-on` `assumption@<id>`

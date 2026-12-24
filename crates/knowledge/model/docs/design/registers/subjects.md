@@ -18,7 +18,8 @@ missing navigation line cannot hide a duplicate subject identifier.
 A successful read gives callers one hierarchy in which each area
 contains either subareas or subjects. The type of an internal heading
 depends on the register. A caller examining grounding can find the
-conditions on a finding without interpreting design declarations.
+conditions on a finding without interpreting design declarations. A
+register the project declares has a type of its own, whose only mark is a warning.
 The original text stays available beside those landmarks.
 
 ### A boundary Markdown missed can swallow the next explanation
@@ -155,27 +156,20 @@ The same source can name a premise once. The subject and a declaration
 inside it can each rely on the same finding, since those are two claims
 that can fail separately.
 
-A grounding subject makes its claims as a whole. A heading marked
-for applicability draws attention to a condition and gives it no
-separate identity.
+A subject of grounding or of a register the project declares makes its
+claims as a whole. A heading marked for applicability or as a warning
+draws attention to a condition and gives it no separate identity.
 
 ### Both ends stay visible when the target is missing
 
-Design subjects, grounding subjects, principles and assumptions can
-each make a claim and serve as a premise. Reading the source needs one
+Subjects of any register, principles and assumptions can each make
+a claim and serve as a premise. An entry of a file or heading register
+can do neither. Whether a kind qualifies therefore depends on
+the manifest, and `Registers` answers it. Reading the source needs one
 document while resolving the target needs the whole project. Keep the
 claim with its location and its optional explanation when the target
 is absent, so that a reader can see what the author meant and repair
 it. For what the connection asserts see `design@knowledge@direct-reliance`.
-
-### Custom subjects cannot yet participate in reliance `tag:implementation-gap`
-
-A design that depends on a project's interpretation of a rule cites it
-in prose. The reader reports a claim that names a custom subject as its
-premise, and a claim written inside one. Someone revising the
-interpretation therefore has to read each citation to tell a dependent
-argument from a comparison. For the change we agreed see
-`design@knowledge@custom-registers`.
 
 ## How can readers agree on the scope of a declaration? `subject:foundations-read-typed`
 
@@ -199,8 +193,8 @@ The only recorded use of an assumption can sit in the last component
 read. Gather the direct applications across the project first and then
 render. The live query and the committed copy share that collection,
 so an owner reading the file and an agent running the command see the
-same uses for the same tree. If any design or grounding register is
-malformed, refuse the collection. A shorter list would look like
+same uses for the same tree. If any register of subjects is
+malformed, a project's own included, refuse the collection. A shorter list would look like
 evidence that fewer arguments depend on the claim.
 
 A notice on the first line identifies a generated copy. An older

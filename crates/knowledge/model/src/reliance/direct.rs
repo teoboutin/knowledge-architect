@@ -89,7 +89,7 @@ fn read_target(text: &str, anchors: &Anchors) -> Option<Result<EntryKey, Relianc
         return Some(Err(RelianceReason::NearLabel(text.into())));
     };
     Some(match reference(span, anchors) {
-        Some(key) if key.0.permits_reliance() => Ok(key),
+        Some(key) if anchors.registers().permits_reliance_on(&key.0) => Ok(key),
         Some(_) => Err(RelianceReason::WrongKind(span.into())),
         None => Err(RelianceReason::NotAReference(span.into())),
     })

@@ -249,8 +249,8 @@ give a match context without classifying every child the same way.
 
 | Mark a passage about | What a reader might need | Where the signal reaches readers today |
 | --- | --- | --- |
-| Applicability in grounding | Which difference could invalidate my use of the finding? | The heading travels with a direct grounding premise in a lookup or investigation partition. |
-| A warning in design | What might reveal a failing premise even while ordinary checks pass? | The design register outline shows the marked heading. A selection by tag lists it across components. |
+| Applicability in grounding | Which difference could invalidate my use of the finding? | The heading travels with a direct grounding premise in a lookup or investigation partition. The grounding outline shows it. |
+| A warning in design or a project's own register | What might reveal a failing premise even while ordinary checks pass? | The outline of the register shows the marked heading. A selection by tag lists it, for design across components too. |
 | An implementation gap in design | Which agreed behaviour can I not use yet? | As for a warning. The heading also travels with a direct premise in a lookup or investigation partition. |
 
 Before introducing a classification, identify what a reader could ask
@@ -367,6 +367,9 @@ the principle or its generated copy, because both keep the body.
 Both rebuild the title from its text and its identity, so a second
 marker on that heading would disappear there. A sibling heading would
 be left out altogether.
+
+A heading in a register the project declares is ordinary or a warning.
+`design@knowledge@custom-registers` explains why it takes no other mark.
 
 Headings nest freely within the subject. A child has its own meaning
 and inherits none. A declaration extends over its subsections up to

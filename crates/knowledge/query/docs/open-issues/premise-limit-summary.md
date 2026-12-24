@@ -13,8 +13,3 @@ and `design@knowledge@design-ahead-of-implementation` for why it matters.
 Compare the paths and sites available in a tag selection with the
 titles kept by the premise summary. Consider retaining locations in
 the typed result before deciding what the renderer should show.
-
-Separately, a missing premise can appear under a heading that suggests
-a known implementation gap. An unavailable source establishes no such
-thing. Reassess the need for this case when
-`issue@knowledge@validate-record-for-exploration` is resolved.

@@ -153,8 +153,17 @@ pub enum GroundingAnnotation {
     Applicability,
 }
 
-/// A grouping of independent explanations.
-pub type CustomSubject = Subject<Landmark<()>>;
+/// A heading in a project's own register can draw attention to a risk.
+#[derive(Debug, PartialEq, Eq)]
+pub enum CustomAnnotation {
+    /// Ordinary heading.
+    Ordinary,
+    /// A sign that the explanation may no longer hold.
+    Warning,
+}
+
+/// An explanation in a register the project declares.
+pub type CustomSubject = Subject<Landmark<CustomAnnotation>>;
 /// An account of established findings and their limits.
 pub type GroundingSubject = Subject<Landmark<GroundingAnnotation>>;
 

@@ -4,4 +4,4 @@
 - `grounding-area@knowledge-architect@github-actions` — GitHub Actions and rulesets: what this repository's CI decisions lean on
 - `grounding-area@knowledge-architect@process-supervision` — Processes on Linux: running out of memory, knowing that work has stopped, and SQLite between processes
 - `grounding-area@knowledge-architect@temporary-directory-crates` — Crates that make a temporary directory, and what each removes
-- `grounding-area@knowledge-architect@rust-and-cargo` — Rust and Cargo with several packages: closed pipes, programs run by tests, package contents and lints on a public interface
+- `grounding-area@knowledge-architect@rust-and-cargo` — Rust and Cargo with several packages: closed pipes, programs run by tests, package contents, lints on a public interface and rules between options

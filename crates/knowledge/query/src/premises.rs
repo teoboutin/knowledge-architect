@@ -86,10 +86,14 @@ fn select(
 }
 
 /// Nothing for a design premise without a marked gap. That silence cannot
-/// establish that the implementation is complete.
+/// establish that the implementation is complete. Nothing for a premise the
+/// project keeps in a register of its own either, whose headings mark no
+/// condition on its use. A warning stays with the premise it belongs to.
 fn limits(entities: &Entities, target: &EntryKey) -> Option<Limits> {
     let (kind, anchor, id) = target;
-    let read = if DeclarationKind::named(kind.name()).is_some() {
+    // Outer absence means the premise could not be read. Inner absence
+    // means it was read and marks no limit.
+    let read: Option<Option<Limits>> = if DeclarationKind::named(kind.name()).is_some() {
         entities.declaration(target).map(|(host, heading)| {
             // A sibling section can concern a different part of the solution.
             gaps(&heading.title, host, |line| heading.contains(line))
@@ -108,45 +112,51 @@ fn limits(entities: &Entities, target: &EntryKey) -> Option<Limits> {
                 .subjects()
                 .into_iter()
                 .find(|(_, s)| s.id == *id)
-                .map(|(_, s)| Limits::Finding {
-                    title: s.title.clone(),
-                    conditions: s
-                        .headings
-                        .iter()
-                        .filter(|h| h.annotation == GroundingAnnotation::Applicability)
-                        .map(|h| h.title.clone())
-                        .collect(),
+                .map(|(_, s)| {
+                    Some(Limits::Finding {
+                        title: s.title.clone(),
+                        conditions: s
+                            .headings
+                            .iter()
+                            .filter(|h| h.annotation == GroundingAnnotation::Applicability)
+                            .map(|h| h.title.clone())
+                            .collect(),
+                    })
                 }),
-            Some(Explanations::Custom(_)) | None => None,
+            Some(Explanations::Custom(r)) => r
+                .subjects()
+                .iter()
+                .any(|(_, s)| s.id == *id)
+                .then_some(None),
+            None => None,
         }
     };
-    match read {
-        Some(Limits::Gaps { headings, .. }) if headings.is_empty() => None,
-        Some(limits) => Some(limits),
-        None => Some(Limits::Unavailable),
-    }
+    read.unwrap_or(Some(Limits::Unavailable))
 }
 
-fn gaps(title: &str, host: &DesignSubject, within: impl Fn(u32) -> bool) -> Limits {
-    Limits::Gaps {
+fn gaps(title: &str, host: &DesignSubject, within: impl Fn(u32) -> bool) -> Option<Limits> {
+    let headings: Vec<_> = host
+        .tagged(DesignTag::ImplementationGap)
+        .filter(|h| within(h.site.line))
+        .map(|h| h.title.clone())
+        .collect();
+    (!headings.is_empty()).then(|| Limits::Gaps {
         title: title.into(),
-        headings: host
-            .tagged(DesignTag::ImplementationGap)
-            .filter(|h| within(h.site.line))
-            .map(|h| h.title.clone())
-            .collect(),
-    }
+        headings,
+    })
 }
 
 /// Name each premise once with everything selected here that uses it.
 pub(crate) fn append<'a>(text: &mut String, uses: impl Iterator<Item = &'a PremiseUse>) {
     let mut findings = BTreeMap::new();
     let mut designs = BTreeMap::new();
+    let mut unavailable = BTreeMap::new();
     for usage in uses {
-        let groups = if usage.target.0.name() == "grounding" {
-            &mut findings
-        } else {
-            &mut designs
+        // A missing target says nothing about what has been built.
+        let groups = match usage.limits {
+            Limits::Finding { .. } => &mut findings,
+            Limits::Gaps { .. } => &mut designs,
+            Limits::Unavailable => &mut unavailable,
         };
         groups
             .entry(&usage.target)
@@ -156,6 +166,7 @@ pub(crate) fn append<'a>(text: &mut String, uses: impl Iterator<Item = &'a Premi
     }
     section(text, "Direct grounding premises", findings);
     section(text, "Implementation gaps in direct premises", designs);
+    section(text, "Direct premises that could not be read", unavailable);
 }
 
 fn section(text: &mut String, heading: &str, groups: BTreeMap<&EntryKey, (&Limits, Vec<String>)>) {
