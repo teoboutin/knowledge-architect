@@ -1,29 +1,52 @@
 ---
-kind: observation
+kind: opportunity
 ---
-# The Windows job spends most of its time in two test programs
+# Our tests take about eight times as long on Windows as on Linux
 
-The gates took about ten minutes there against four on Linux. In November 2026 the owner said that this slowed merges a little. Since then a merge does not wait for
-Windows, per `design@knowledge-architect@blocking-jobs`. A release does.
+A merge does not wait for Windows, per `design@knowledge-architect@blocking-jobs`. A release does, for about 20 minutes. The likely causes are that our
+tests start many short programs and write many small files. The owner wants to try both on the transcript tests as well as on those of `klarch`.
 
 ## Measurements
 
-Over 18 runs of CI from 25 November to 1 December 2026, the median job took 10.2 minutes on Windows, 7.4 on macOS and 3.9 on Linux.
-Two of the test programs account for much of it. These are the ranges of runs 46714859812 and 46727147769.
+The same commit on GitHub's machines, on 24 December 2026, in run 51612805845 for Linux and run 51612819099 for Windows.
 
-| Program | Windows | Linux | Where the time goes |
-| --- | --- | --- | --- |
-| `path@testing@tests/scaffold.rs` | 64 to 121 s | 39 to 59 s | Built a new project in release from nothing, then still optimised |
-| `path@testing@tests/binary.rs` | 117 to 173 s | 13 to 36 s | Starts `klarch` many times |
+| | Linux | Windows |
+| --- | --- | --- |
+| Compiling the tests | 30 s | 68 s |
+| Running the tests | 112 s | 849 s |
+| The whole step of the gates | 3 min 20 s | 17 min 10 s |
+| `path@testing@tests/transcript.rs` | 3 s | 98 s |
+| `path@testing@tests/binary.rs` | 6 s | 90 s |
+| `path@testing@tests/check_outcome.rs` | 10 s | 129 s |
+| `path@cli@tests/init.rs` | 11 s | 113 s |
+| `path@testing@tests/scaffold.rs` | 27 s | 24 s |
 
-`gh run view <run id> --log` prints a "finished in" line for each program.
+Another Windows run of the commit needed 988 s for the tests. `scaffold.rs` mostly compiles a new project and takes as long on both, so the machine is not slower in
+general. That programs and small files are what is slow is deduced from this. Nobody has measured how much each costs.
 
-Since 24 December 2026 `scaffold.rs` builds that project without optimisation. On a Linux workstation this more than halved its time, per
-`design@testing@new-project-built-by-a-test`. Windows has not been measured since.
+The Windows job took 10.2 minutes at the median between 25 November and 1 December 2026, and 18 on this day. Two test programs accounted for much of it
+then, and now the time is spread over many. The optimisation level of the development profile did not help.
 
-The optimisation level of the development profile does not help. It cannot reach the first, and changed the second on Linux alone.
+The archive of a run's logs, `gh api repos/{owner}/{repo}/actions/runs/<run id>/logs`, holds a "finished in" line for each test program.
 
 ## Leads
 
-- Run `scaffold.rs` at a release only, as the owner proposed. Its comment holds the limit they accepted, 60 seconds on their workstation.
-- Start fewer processes in `binary.rs`. See `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary`.
+1. Leave the directories of the tests out of the antivirus scan on GitHub's machine. It is cheap to try and shows how much of the time that explains.
+2. Measure what starting programs costs and what creating files costs, since that decides which half matters more.
+3. Start fewer programs, for the transcript reader as well as for `klarch`. The owner agreed to run most `klarch` tests inside the test process. See
+   `issue@testing@a-test-of-what-klarch-does-runs-the-built-binary`.
+4. Generate the fixtures once, enough for the whole suite. The owner proposed this. Tests that write, or need an unusual environment, would keep their own copy.
+5. Use one general driver with oracles over a corpus of inputs, for the transcript reader first. The owner proposed this too. Nobody has yet looked at how
+   far its tests would fit.
+6. Split the Windows tests over several machines. That hides the cost and does not lower it.
+
+## What such a driver has to keep
+
+- **An oracle that does not come from our reader.** Comparing with saved output shows only that something changed, and an agent will tend to update the
+  saved file. The generator knows which messages it wrote and who sent them. Some properties hold for every input, such as that redacted output never contains a
+  private path that was planted.
+- **The odd formats met in real sessions,** each with the reason it is there. A generator produces only what we thought of.
+- **A failure that names its case and what it protects.**
+- **A few tests that start the real `klarch`,** for its arguments, its output and its exit codes.
+
+The owner wants to discuss the design before any test is rewritten.

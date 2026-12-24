@@ -157,16 +157,23 @@ starts after that.
 2. The six improvements below, each on a branch of its own.
 3. Assess the methodology we ship against our goals, as an adopting project receives it. The owner asked for this before the release: "We
    have designed all of it without taking a proper look over the complete result". See the section on it below.
-4. Release 0.13, once the owner authorises it. They accept limited
-   trials of how agents behave. "fine tune the instructions over the next version", they wrote. They had hoped for 24 December, and later added
-   that "precipitation can be worse than wasted resources sometime", about quota they might not use.
+4. Release 0.13, published on 24 December 2026 with the approval of the owner. They accept limited trials of how agents behave.
+   "fine tune the instructions over the next version", they wrote. One test failed on macOS at the tag, because it named a signal by its number, which `kill` refuses
+   there. Whether `mutate` puts the file back after Ctrl-C on macOS is untested until that job runs again.
 5. Migrate thaum on the same scale, the first project to follow the new upgrade notes. The owner asked the session that carried this
    migration to orchestrate that one too, because of what it learned here. A fresh session in thaum would start with the
    old instructions in its context. Agents launched from here receive our AGENTS.md, so each brief has to send them to thaum's own goals and rules.
+   The owner agreed to this order.
+   1. Its goals, principles and operating assumptions, with the owner. Every later step is judged against them. Start from what the owner said, since much
+      of the wording came from sessions and was approved in large batches.
+   2. Its own instructions and extensions, beyond what we used to ship, by the Author method. The owner wants to take part. Settle those that
+      converting agents will receive before the large conversion starts.
+   3. The design records. Read the comments of the code each one covers, since they can hold reasons that the record lacks.
+   4. The comments in its code, which the owner expects to be "quite a bit harder". Try one component first and show the owner what was kept, rewritten and removed.
 6. Take the remaining items of `work@engineering-knowledge`, and the test on the two history commands (Q1487), which the owner starts
    when they are available. Neither holds the release.
-7. Go through our own record and comments for statements that teach nothing, by the question of Q1543. The session proposed this. Ask the
-   owner first, since they have not answered.
+7. Go through our own record and comments for statements that teach nothing, by the question of Q1543. The owner agreed to
+   do it after the thaum migration (Q1545), which will show whether agents remove too much or too little.
 
 `legacy-records` is removed (Q1480). A project can therefore no longer pass `check` with half of its record converted, which we told the
 owner after they had agreed.
