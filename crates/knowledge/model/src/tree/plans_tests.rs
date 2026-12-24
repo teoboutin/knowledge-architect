@@ -270,6 +270,26 @@ fn each_odd_shape_of_the_plans_layout_is_one_phase_two_finding() {
                 listing: "plans".to_string(),
             },
         ),
+        // Each holds several plans, so renaming it would make them one.
+        (
+            vec![
+                "docs/plans/specs/README.md",
+                "docs/plans/specs/s-one/README.md",
+            ],
+            vec![],
+            "docs/plans/specs",
+            TreeFinding::RetiredPlanHome {
+                path: p("docs/plans/specs"),
+            },
+        ),
+        (
+            vec!["docs/plans/milestones/m-one/README.md"],
+            vec![],
+            "docs/plans/milestones",
+            TreeFinding::RetiredPlanHome {
+                path: p("docs/plans/milestones"),
+            },
+        ),
         (
             vec!["docs/plans/side-notes/README.md"],
             vec![],

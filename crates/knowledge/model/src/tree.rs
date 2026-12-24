@@ -238,6 +238,10 @@ fn plan_directory(
     }
 }
 
+/// The directories of docs/plans/ that held the plans of version 0.12. Neither
+/// name can be a plan's, which takes two words or more.
+const RETIRED_PLAN_HOMES: [&str; 2] = ["specs", "milestones"];
+
 /// Check the plans home before inspecting individual plan documents.
 fn plans_layout(
     out: &mut Vec<ModelFinding>,
@@ -275,6 +279,13 @@ fn plans_layout(
             .to_string_lossy()
             .into_owned();
         if inputs.directories.contains(path) {
+            if RETIRED_PLAN_HOMES.contains(&name.as_str()) {
+                out.push(ModelFinding::from(Found::in_file(
+                    TreeFinding::RetiredPlanHome { path: path.clone() },
+                    path,
+                )));
+                continue;
+            }
             match placed(&name) {
                 None => out.push(ModelFinding::from(Found::in_file(
                     TreeFinding::NoEntryReadme {

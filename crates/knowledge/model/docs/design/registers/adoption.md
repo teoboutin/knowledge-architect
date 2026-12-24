@@ -44,6 +44,13 @@ instructions for moving a plan by hand. A plan's material/ directory
 can take the old directory intact, so the cost to an adopter is small
 compared with maintaining a second representation in the model.
 
+The checker recognises docs/plans/specs and docs/plans/milestones by
+name. Both hold several plans, and neither name could belong to a plan now.
+In an upgrade trial it judged each as one misnamed plan and advised
+renaming it. That would have silenced the finding and turned the whole
+collection into a single plan. It now gives the steps of the changelog
+for each plan inside.
+
 ### Retired words stay reserved
 
 After the window closes, `rejected` and `tripwire` still cannot name
