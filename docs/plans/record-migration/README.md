@@ -433,3 +433,16 @@ The owner answered seven questions on the same day, with "Yes to all".
 | Q1512, may an agent run `worktree prune`? | It may remove free slots after looking, and asks before deleting another session's scratch directory. |
 | Q1513, stop asking to report every new kind of metadata line? | Yes. Ask only where a line could hold a message or its author is unknown, and count the rest. |
 | Q1514, drop `init --command`? | Yes |
+
+Later the same day they answered these.
+
+| Question | Answer |
+| --- | --- |
+| Q1515, stop refusing a pipe in `cargo x gates`? | "yes it was not the right approach" |
+| Q1517, what did killed mutation runs cost? | The loss came from elsewhere. "what was losing work was agents trying out mutations manually and hard resetting or using checkout -f to revert, while much more than the mutation was sitting in the file. Mutate was meant to cover for these cases mostly, and overall facilitate the process of mutation testing." |
+| Q1518, list the titles of the goals in AGENTS.md? | "yes I think that'd be good" |
+| Q1519, keep a setup route for projects without Rust? | "remove it" |
+| Q1520, refuse a build of another checkout only for commands that judge the project? | Yes |
+| Q1521, suggest that projects compare optimisation levels now and then? | Yes |
+| Q1522, run most `klarch` tests inside the test process? | "agreed", as a direction to carry out after the release |
+| Q1523, refuse a `redact.toml` with an unknown key? | "agreed" |

@@ -8,9 +8,8 @@
 #![allow(unused_imports)]
 
 use knowledge_architect::cli::{
-    complete_working_tree, history, history_without_manifest, init, locate, locate_typed,
-    output::write, refuse_a_foreign_build, refuse_another_version, run, this_library, Command,
-    Embedding, Gathered, Library,
+    complete_working_tree, init, locate, output::write, refuse_a_foreign_build,
+    refuse_another_version, run, this_library, Command, Embedding, Gathered, Library,
 };
 use knowledge_architect::document::{
     md, rs, Frontmatter, Literals, Located, Observation, Parsed, Prose, Scope, ScopeKind, SlugSite,

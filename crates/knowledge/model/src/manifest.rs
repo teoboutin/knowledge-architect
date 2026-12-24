@@ -29,6 +29,7 @@ use crate::citation_free::CitationFree;
 use crate::finding::{Found, ModelFinding};
 
 mod finding;
+mod pin;
 mod registers;
 mod toml_key;
 
@@ -37,6 +38,7 @@ pub use finding::{
     ManifestFinding, PathRefusal, PreambleKey,
 };
 
+pub use pin::another_version;
 pub(crate) use registers::RegisterDecl;
 use registers::{build_registers, resolve_registers};
 pub use registers::{Register, Registers, Scope, Shape};
@@ -556,13 +558,23 @@ impl Manifest {
     ///
     /// # Errors
     ///
-    /// Returns the reason as text, prefixed with the manifest's path, when the file cannot be
-    /// read, or when its text cannot be parsed, as [`Manifest::parse`] says.
+    /// Returns the reason as text, with the manifest's path, when the file cannot be
+    /// read, or when its text cannot be parsed, as [`Manifest::parse`] says. If the text pins
+    /// another version than this library's, that comes first.
     pub fn load(root: &Path) -> Result<Self, String> {
         let path = root.join(MANIFEST_NAME);
         let text =
             std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        Self::parse(root, &text).map_err(|e| format!("{}: {e}", path.display()))
+        Self::parse(root, &text).map_err(|e| {
+            let unread = format!("{}: {e}", path.display());
+            // Every crate of the workspace carries one version, so this is the program's.
+            match pin::unread_manifest_of_another_version(&text, env!("CARGO_PKG_VERSION")) {
+                Some(refusal) => {
+                    format!("{refusal}\n       this version cannot read the manifest: {unread}")
+                }
+                None => unread,
+            }
+        })
     }
 
     /// Parse a declaration from text, against a root that is not read.

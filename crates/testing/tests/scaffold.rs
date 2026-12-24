@@ -158,7 +158,7 @@ fn a_project_written_by_init_rust_builds_and_checks() {
     let err = String::from_utf8_lossy(&history.stderr);
     assert_eq!(history.status.code(), Some(2), "{err}");
     assert!(err.contains("0.0.1"), "{err}");
-    // It runs where no manifest of the repository is found: in a
+    // It runs where the repository has no manifest: in a
     // repository of its own nested in the project, whose pin it then meets nowhere, and in one
     // outside every project, the binary the alias built run there. Each holds one empty commit,
     // so the range adds nothing and the run exits 1.

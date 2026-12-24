@@ -1,6 +1,6 @@
 //! `klarch history`, run as a caller runs it: in a git repository with no manifest, where `check`
 //! is refused, and in a project whose manifest the binary refuses, per
-//! `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
+//! `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
 //!
 //! A repository with no manifest is built by each test with git, in a directory of its own; a
 //! project with a manifest is a copy of the mock `minimal`.
@@ -89,10 +89,7 @@ fn big(n: usize, tag: u8) -> Vec<u8> {
 
 /// The claim (C10): in a repository with no manifest, `history list-large-paths --base <rev>` runs
 /// and exits 0 over a range that adds a blob at or above the size, from a subdirectory too, while
-/// `check` there is refused as before; outside every repository, `history` exits 2. Mutation
-/// checked, in `history_without_manifest` of `path@cli@src/cli/mod.rs`:
-/// `Err(FindError::NotFound { .. }) => true,` made `Err(FindError::NotFound { .. }) => false,`,
-/// which refuses `history` where no manifest is found; caught.
+/// `check` there is refused; outside every repository, `history` exits 2.
 #[test]
 fn history_runs_with_no_manifest_where_check_is_refused() {
     let repo = Repo::new("no-manifest");
@@ -134,9 +131,7 @@ fn history_runs_with_no_manifest_where_check_is_refused() {
 
 /// The claim (C10): where no manifest is found, a binary built from another checkout is refused,
 /// the comparison made over the top level of the repository the working directory is in, run from
-/// a subdirectory that holds no copy itself. Mutation checked, in `history` of
-/// `path@cli@src/cli/mod.rs`: `refuse_a_foreign_build(&top, libraries, packages)?;` removed;
-/// caught.
+/// a subdirectory that holds no copy itself.
 #[test]
 fn a_foreign_build_is_refused_over_the_top_level_where_no_manifest_is_found() {
     let repo = Repo::new("foreign");
@@ -167,10 +162,7 @@ fn committed_project(tag: &str, edit: impl Fn(&str) -> String) -> Sandbox {
 }
 
 /// The claim (C9, its first site, `klarch`): in a project whose manifest pins another version,
-/// `history` exits 2 with the version refusal, though it would run there otherwise. Mutation
-/// checked, in `main` of `path@cli@src/main.rs`: the guard
-/// `if knowledge_architect::cli::history_without_manifest(&found) =>` made `if true =>`, which
-/// hands `history` to `cli::history` before the refusals in every case; caught.
+/// `history` exits 2 with the version refusal, though it would run there otherwise.
 #[test]
 fn history_is_refused_where_the_manifest_pins_another_version() {
     let pinned = |text: &str| {
@@ -189,12 +181,7 @@ fn history_is_refused_where_the_manifest_pins_another_version() {
 /// design of the dispatch): a git repository of its own nested in a project's directory, with no
 /// manifest of its own, is governed by no manifest: the project's pin of another version refuses
 /// nothing there, the project's `[project] base` is not its base, and `--base` runs it; in the
-/// project itself, the same manifest still refuses. Mutation checked, in
-/// `history_without_manifest` of `path@cli@src/cli/mod.rs`:
-/// `Ok(manifest) => !in_the_work_tree(manifest.root()),` made `Ok(_) => false,`, which governs the
-/// nested repository by the project's manifest; and in `in_the_work_tree`,
-/// `canonical(root).starts_with(canonical(&top))` made `canonical(&top).starts_with(canonical(root))`;
-/// each caught.
+/// project itself, the same manifest still refuses.
 #[test]
 fn a_repository_nested_in_a_project_is_governed_by_no_manifest() {
     let sandbox = committed_project("history-nested", |text| {
@@ -223,10 +210,7 @@ fn a_repository_nested_in_a_project_is_governed_by_no_manifest() {
 }
 
 /// The claim (C11, its refusal): a manifest that cannot be read refuses `history`, exit 2, naming
-/// the manifest, rather than running it as where no manifest is found. Mutation checked, in
-/// `history_without_manifest` of `path@cli@src/cli/mod.rs`:
-/// `Err(FindError::Unreadable(_)) => false,` made `Err(FindError::Unreadable(_)) => true,`, which
-/// runs `history` over an unreadable manifest; caught.
+/// the manifest, rather than running it as where no manifest is found.
 #[test]
 fn a_manifest_that_cannot_be_read_refuses_history() {
     let sandbox = committed_project("history-unreadable", |text| format!("{text}\n[walk\n"));

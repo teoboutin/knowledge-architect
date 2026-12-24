@@ -8,9 +8,12 @@ first know which command offers that inventory. Asking to show a reference
 can give the whole text or just an inventory, depending on its kind.
 Adding a command for each new view makes the top-level help harder to scan.
 
+The owner raised this on 20 December 2026. "I think we have accumulated two many direct subcommands of klarch", which
+makes the help hard to navigate. They added that a redesign "might be out of scope today". It was put off, not rejected.
+
 ## Lead
 
-Try two intentions with the same selectors where they make sense.
+The owner thought of two commands that take much the same arguments, and of moving `anchors` and `issues` below them.
 
 - `klarch list` helps a reader discover what exists. Give compact titles,
   usable identities and provenance. See

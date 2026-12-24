@@ -53,7 +53,7 @@ fn worktree_help_lists_the_five_verbs() {
     }
 }
 
-/// The claim of `design@cli@a-refusal-by-arguments-writes-nothing` on each verb: an argument the verb
+/// The claim of `design@cli@arguments-parse-through-clap` on each verb: an argument the verb
 /// does not declare, beside every argument it requires, is exit 2, and nothing is written, the
 /// ignored pool and its metadata included. The same `take`
 /// without that argument does write the pool, so the absence is the refusal's.
@@ -378,6 +378,10 @@ fn a_slot_at_a_commit_with_no_manifest_still_reaches_its_pool() {
     let slot = Path::new(result["slots"][0]["path"].as_str().unwrap()).to_owned();
     assert!(!slot.join("knowledge-architect.toml").exists());
     let take = result["take"].as_str().unwrap();
+    // The checker reads files, and those it would find are not the ones in the slot.
+    let (out, err, code) = run_in(&slot, &["check"]);
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(err.contains("another Git work tree"), "{err}");
     for args in [&["worktree", "list"][..], &["worktree", "release", take]] {
         let (out, err, code) = run_in(&slot, args);
         assert_eq!(code, 0, "{args:?}: {out}{err}");

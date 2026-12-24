@@ -180,9 +180,10 @@ Two different builds can carry the same version, as happens throughout the
 development of the tool. `design@check@a-foreign-build-is-refused` addresses
 that case in part.
 
-A version old enough to predate the key refuses the manifest because it does not
-know the field. It stops safely, and its message does not explain that an
-upgrade is needed.
+A later version can add a key that this one does not know. If the manifest is still
+valid TOML, the refusal names the two versions first and the unknown key after them. Versions
+up to 0.12 report the key alone. They stop safely, and the message does not explain
+that an upgrade is needed.
 
 - `relies-on` `design@knowledge-architect@adopter-upgrades`
 

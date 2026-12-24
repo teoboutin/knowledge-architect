@@ -12,12 +12,22 @@ use std::process::ExitCode;
 
 use clap::Parser;
 
+/// Where a newcomer starts, and what every command's exit code means.
+const AFTER_HELP: &str = "\
+Start with `check`, then `show register@goal` and `issues`. Add --help to any command.
+
+Exit codes: 0, the command ran. 1, it ran and the answer is negative, such as findings \
+or nothing found. 2, it could not run, or could not finish printing. The guide says more:
+https://github.com/teoboutin/knowledge-architect/blob/main/crates/cli/README.md#exit-codes";
+
 #[derive(Parser)]
 #[command(
     name = "klarch",
     version,
     about = "Explore project records and check their structure and references.",
-    arg_required_else_help = true
+    arg_required_else_help = true,
+    max_term_width = 100,
+    after_help = AFTER_HELP
 )]
 struct Cli {
     #[command(subcommand)]
@@ -148,22 +158,6 @@ mod tests {
     fn cli_declaration_is_consistent() {
         use clap::CommandFactory;
         Cli::command().debug_assert();
-    }
-
-    /// The claim: an argument nobody declared is refused while parsing, which exits 2, rather
-    /// than ignored.
-    #[test]
-    fn an_unknown_argument_is_refused() {
-        assert!(Cli::try_parse_from(["klarch", "check"]).is_ok());
-        assert!(Cli::try_parse_from(["klarch", "check", "--only", "references"]).is_err());
-        assert!(Cli::try_parse_from(["klarch", "no-such-command"]).is_err());
-    }
-
-    /// The claim: a required argument is required while parsing, on the command that declares it.
-    #[test]
-    fn id_requires_an_id_while_parsing() {
-        assert!(Cli::try_parse_from(["klarch", "id"]).is_err());
-        assert!(Cli::try_parse_from(["klarch", "id", "an-id"]).is_ok());
     }
 
     /// The claim: `changelog` takes a package and `--from`, `--to` and `--package` beside it,

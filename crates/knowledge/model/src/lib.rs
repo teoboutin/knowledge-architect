@@ -117,10 +117,11 @@ pub mod declared {
     pub use crate::changelogs::ChangelogTable;
     pub use crate::citation_free::{CitationFree, Glob, Level};
     pub use crate::manifest::{
-        normalise_list, normalise_one, owned_path, Component, Components, LocationDecl, Pin,
-        Register, Registers, Scope, Shape, Walk, AGENT_DOCUMENT, ASSUMPTION_REGISTER,
-        COMPONENT_DOCUMENTS, GOAL_REGISTER, HARNESSES, ISSUE_REGISTER, ITEM_REGISTER,
-        LOCAL_AGENT_DOCUMENT, OWNED_PREFIX, PLAN_REGISTER, PRINCIPLE_REGISTER, REJECTED_REGISTER,
+        another_version, normalise_list, normalise_one, owned_path, Component, Components,
+        LocationDecl, Pin, Register, Registers, Scope, Shape, Walk, AGENT_DOCUMENT,
+        ASSUMPTION_REGISTER, COMPONENT_DOCUMENTS, GOAL_REGISTER, HARNESSES, ISSUE_REGISTER,
+        ITEM_REGISTER, LOCAL_AGENT_DOCUMENT, OWNED_PREFIX, PLAN_REGISTER, PRINCIPLE_REGISTER,
+        REJECTED_REGISTER,
     };
 }
 

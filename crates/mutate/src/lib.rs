@@ -74,7 +74,8 @@ pub enum MutateCommand {
 #[derive(Args, Debug)]
 #[command(group = ArgGroup::new("form").required(true).args(["replace", "patch"]))]
 pub struct RunArgs {
-    /// The file to mutate, relative to the project's root.
+    /// The file to mutate. Its path starts where the command starts, wherever you run it from: the
+    /// top of the Git worktree for `klarch mutate`, the project's root for a project's own program.
     #[arg(long, value_name = "FILE")]
     pub file: String,
     /// The text to substitute. Refused unless it occurs exactly once.
@@ -83,7 +84,8 @@ pub struct RunArgs {
     /// What to substitute for it.
     #[arg(long, value_name = "NEW", requires = "replace")]
     pub with: Option<String>,
-    /// A diff, relative to the project's root, for a mutation that is not one substitution.
+    /// A file with a diff, for a mutation that is not one substitution. Its path starts where that
+    /// of `--file` does.
     #[arg(long, value_name = "PATCH", conflicts_with = "with")]
     pub patch: Option<PathBuf>,
     /// Probe that the mutant builds, split on whitespace and run with no shell; without it a
@@ -95,8 +97,8 @@ pub struct RunArgs {
     /// before it.
     #[arg(long)]
     pub no_baseline: bool,
-    /// The command whose exit code is the verdict, run from the project's root. Everything after
-    /// `--`.
+    /// The command that should notice the mutation, run from where the path of `--file` starts.
+    /// Everything after `--`.
     #[arg(last = true, required = true, num_args = 1.., value_name = "COMMAND")]
     pub command: Vec<String>,
 }

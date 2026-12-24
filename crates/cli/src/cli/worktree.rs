@@ -22,31 +22,34 @@ pub struct WorktreeArgs {
 /// The verbs of `worktree`.
 #[derive(Subcommand)]
 pub enum WorktreeVerb {
-    /// Lease one slot per agent, at one commit, and print the take id, then each agent's slot, its
-    /// path, its target directory and its scratch directory. A free slot is
-    /// reset first: its edits, staging, detached commits, mutation records and untracked or
-    /// ignored files are discarded, its target directory alone kept as a build cache. A slot
-    /// holds no durable work: keep findings in the take's scratch and project work on a branch.
+    /// Lend a slot to each agent, at one commit. What a reused slot held is discarded.
+    ///
+    /// It prints the take id, then for each agent the slot, its path, its target directory and
+    /// its scratch directory. The edits, staging, detached commits, mutation records and untracked
+    /// or ignored files of a reused slot are discarded, and only its target directory stays, as a
+    /// build cache. Keep findings in the scratch directory and work that has to last on a branch.
     Take(WorktreeTakeArgs),
-    /// End the leases of one take, or of named slots of it. Release relinquishes each slot's
-    /// whole contents to the next take or prune, which discards them unrecoverably; the scratch
-    /// directories stay. Release only once every command started in the slot has stopped.
+    /// Give back the slots of a take, or some of them, with everything in them.
+    ///
+    /// The next take or prune discards them unrecoverably. The scratch directories stay. Release
+    /// only once every command started in the slot has stopped.
     Release(WorktreeReleaseArgs),
-    /// Each slot, its lease, its last take and use, and the size of its target directory;
-    /// each take directory and its age.
+    /// List the slots, who holds them and their size, and the scratch directories with their age.
     List(WorktreeListArgs),
-    /// Remove the free slots and the take directories unused for a number of days, a slot with
-    /// whatever a released lease left in it. A take directory can hold a report's only copy: the
-    /// owner decides it.
+    /// Delete the free slots and the scratch directories unused for a number of days.
+    ///
+    /// A slot goes with whatever a released lease left in it. A scratch directory can hold the
+    /// only copy of a report, so the owner decides it.
     Prune(WorktreePruneArgs),
-    /// Make a feature worktree for a session's branch: a linked worktree under
-    /// .knowledge-architect/worktrees/features/, on a new branch, no slot of the pool. Print its absolute path
-    /// alone on the first line, then the branch and its commit. Exit 2 where it cannot make the
-    /// worktree, having removed whatever it made, the error naming anything a removal left: a name
-    /// git refuses as a branch's, or the branch `@`; `GIT_INDEX_FILE` set; `target/` not ignored, in
-    /// the worktree it runs in or in the new one; an `--at` naming no commit; the branch or the path
-    /// existing, two branches differing only by `/` and `+` sharing one path; git refusing or
-    /// failing; or its output not written.
+    /// Make a worktree on a new branch, for work that has to last.
+    ///
+    /// It lies under .knowledge-architect/worktrees/features/ and is no slot of the pool. The first
+    /// line printed is its absolute path alone, and the second gives the branch and its commit. If
+    /// the worktree cannot be made, the command removes what it had created, says what it could not
+    /// remove, and exits 2.
+    ///
+    /// It refuses a branch or a path that exists. Branches that differ only by `/` and `+` share a
+    /// path. `target/` has to be ignored, both here and at the commit the branch starts from.
     Feature(WorktreeFeatureArgs),
 }
 

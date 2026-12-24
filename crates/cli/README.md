@@ -1,10 +1,11 @@
 # The command line of knowledge-architect
 
 The binary `klarch` and its library, the package `knowledge-architect`: the tools of knowledge-architect as one
-program, those whose result needs the project's build or tests apart, parsed here, and the API a binary that registers an extension is written against. A project that runs them
+program, and the API a binary that registers an extension is written against. The gates are a library of their own, since each
+project writes its list. A project that runs `klarch`
 names this package alone of those that make up the program. What the checks hold a project's documents to is
 `path@check@README.md`, which also states how `check` and `commits`
-behave. Every command needs Git 2.43 or newer. A command's logic is the crate that holds it: `check`, `query`, `transcript`, `worktree-pool` or `history`. `init`, `setup` and `new-component` are in this one.
+behave. Every command needs Git 2.43 or newer. A command's logic is the crate that holds it: `check`, `query`, `transcript`, `worktree-pool`, `history` or `mutate`. `init`, `setup` and `new-component` are in this one.
 
 **`klarch`, and a binary per set of extensions.** `klarch` runs every command below with no extension
 registered. A binary that registers extensions runs the same commands unchanged, and its extensions'
@@ -12,8 +13,7 @@ own commands beside them, per `design@cli@the-commands-are-a-library-module`.
 Pass the parsed command and extensions to `cli::Embedding::dispatch`.
 See the compiled example in `path@cli@src/lib.rs`.
 
-Dispatch handles initialization before project discovery and history outside
-a project. Over a manifest
+Over a manifest
 holding a table no extension of the binary claims, the binary reports that table in phase 1, rather
 than skip in silence what the table configures, per
 `design@model@an-extension-claims-its-manifest-tables`. The commands below are written
@@ -84,6 +84,9 @@ cargo klarch worktree prune --unused-for <days>
                                        remove the free slots and take directories unused that long; the owner's
 cargo klarch worktree feature <branch> [--at <commit>]
                                        make a feature worktree on a new branch, and print its path, then its branch and commit
+klarch mutate run --file <file> (--replace <old> --with <new> | --patch <diff>) [--build <probe>] -- <command>…
+                                       apply one mutation, run a command that should notice it, put the file back
+klarch mutate restore [--discard]      recover after a run that was killed
 klarch history list-large-paths [--min-bytes <size>] [--base <rev>]
                                        the blobs the branch adds at or above a size, each path alive or dead at HEAD
 klarch history reword --message-for <commit> <file>… [--base <rev>] [--apply]
@@ -103,17 +106,44 @@ cargo klarch --version                 the version of the checker that runs
 
 ## Exit codes
 
-Three, per `design@cli@exit-code-ladder`, and the third is what makes the other two mean anything.
+A script can act on them without reading the output. `design@cli@exit-code-ladder` has the reasons.
 
 | code | meaning | where it comes from |
 | ---- | ------- | ------------------- |
-| `0` | the command ran and its subject is in order | a clean check, a matching query, or a successful write |
+| `0` | the command ran | a clean check, a matching query, or a successful write |
 | `1` | the command ran and returned a negative answer | findings, an absent entry, a taken identifier or a failure after writing started |
 | `2` | the command could not run | invalid arguments, wrong pin or checkout, missing inputs, an unsafe destination detected before writing or failed output |
 
-**A caller scripting against a run reads the exit code; a person reads the last line.** Arguments
-are refused before the project is located, so `--help` answers from anywhere and a mistyped
-invocation costs no walk.
+`mutate` has codes of its own. It gives `0` for a mutation that no test noticed, so read its verdict.
+
+If `cargo klarch` ends with `101`, Cargo failed before the program started. You may be outside the
+project, or its code does not compile.
+
+A pipe returns the code of its last command. After `cargo klarch check | tail`, read the last line instead.
+
+### When there is nothing to show
+
+| Command | Code |
+| --- | ---: |
+| `issues`, `tripwires`, `transcript list`, `transcript search`, `show <register> --tag <tag>` | `1` |
+| `show` with a reference that names nothing | `1` |
+| `show` with an empty register, `principles` or `assumptions` | `0` |
+| `history list-large-paths` when the branch adds no large file | `1` |
+| `history squash-scattered --fixups` with nothing to fold | `1` |
+| `partition` with no entry to divide | `2` |
+| `history backups`, `worktree list`, `worktree prune`, `migration registers`, `mutate restore` | `0` |
+| `commits` with an empty range | `0` |
+
+In a gate that looks for large files, `1` is therefore the good answer. `issues --kind` and `--group` do not
+say whether the kind or the group exists.
+
+### Where a command runs
+
+A command works on the nearest project at or above the working directory. In a Git repository of its own inside
+a project, such as a trial in a scratch directory, it refuses with `2` until that repository has a manifest.
+`history` and `mutate` run there, since they need none.
+
+Arguments are read before the project is located, so `--help` answers from anywhere.
 
 ## `show` and `issues`
 

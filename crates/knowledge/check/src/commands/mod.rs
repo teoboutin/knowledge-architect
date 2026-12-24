@@ -229,41 +229,11 @@ fn refuse_another_version_built_at(
     let root = manifest.root();
     match pin {
         Pin::Version(pinned) if pinned == version => Ok(()),
-        Pin::Version(pinned) => {
-            let side = match (triple(version), triple(pinned)) {
-                (Some(binary), Some(pin)) if binary < pin => "older than",
-                (Some(_), Some(_)) => "newer than",
-                _ => "another version than",
-            };
-            // Moving the pin to the binary's version is a repair only where that version is three
-            // integers, which the manifest accepts, and later than the pin, which the changelog
-            // can be read up to. A pin no release carries, a typo among them, is told by no
-            // comparison, so its repair is named beside the one that runs the pin.
-            let fix = if side != "newer than" {
-                format!(
-                    "run or build knowledge-architect {pinned}, the version the manifest pins; \
-                     where no release carries {pinned}, set [project] checker-version to the \
-                     version the project runs"
-                )
-            } else {
-                // The order of the pin move, setup guidance; why
-                // the fetch comes before the command is
-                // `design@query@changelog-runs-cargo-locked-and-offline`.
-                let command = manifest.command();
-                format!(
-                    "run knowledge-architect {pinned}, the version the manifest pins, or move the \
-                     pin from {pinned} to {version}: set [project] checker-version = \
-                     \"{version}\" and the versions of the checker's crates the maintenance \
-                     crate depends on, run `cargo fetch`, then run \
-                     `{command} changelog knowledge-architect --from {pinned}` and read what it \
-                     prints, each version's Migration entries above all"
-                )
-            };
-            Err(format!(
-                "this binary runs knowledge-architect {version}, {side} the {pinned} the manifest \
-                 pins\n       {fix}"
-            ))
-        }
+        Pin::Version(pinned) => Err(crate::model::declared::another_version(
+            version,
+            pinned,
+            manifest.command(),
+        )),
         Pin::Fixture if is_a_library_fixture(root, own, checker_dirs) => Ok(()),
         // Two causes, two repairs: a mock project run by a binary that does not link its library,
         // such as an installed binary run over this repository's mocks, needs the binary built
@@ -285,14 +255,6 @@ fn refuse_another_version_built_at(
              checker built from this tree; in any other project, {repair}"
         )),
     }
-}
-
-/// A version's three integers, or `None` for a version that is not three integers that fit in
-/// a `u64`, which only a binary's own version can be: the manifest's is refused at parse.
-fn triple(version: &str) -> Option<(u64, u64, u64)> {
-    let mut parts = version.split('.').map(|p| p.parse::<u64>().ok());
-    let triple = (parts.next()??, parts.next()??, parts.next()??);
-    parts.next().is_none().then_some(triple)
 }
 
 /// A path as the filesystem resolves it, or as written where it cannot, as `foreign_copy` in

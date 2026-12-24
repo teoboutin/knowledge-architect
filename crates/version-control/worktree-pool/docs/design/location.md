@@ -109,7 +109,7 @@ the principal checkout. It keeps its pool even at a commit from before the proje
 where the search goes past it. A submodule without a manifest is refused.
 
 `design@cli@a-manifest-above-the-work-tree-is-another-repository-s` answers a similar
-question for `history` and compares top levels. `history` works on the branch of one worktree, and
+question for every other command and compares top levels. Those commands read the files of one worktree, and
 the pool belongs to all of them.
 
 A scratch directory without a repository of its own still belongs to the principal checkout.

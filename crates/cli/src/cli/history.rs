@@ -26,23 +26,30 @@ pub struct HistoryArgs {
 /// The subcommands of `history`.
 #[derive(Subcommand)]
 pub enum HistoryVerb {
-    /// The blobs the branch adds at or above a size, each with every path it is added under, the
-    /// commits that add it there, and whether HEAD holds a file at that path; writes nothing.
+    /// List the large files the branch adds. Exits 1 when there is none.
+    ///
+    /// Each comes with the paths it was added under, the commits that did, and whether HEAD still
+    /// has a file there. It writes nothing.
     ListLargePaths(HistoryListLargePathsArgs),
-    /// Replace the message of named commits of the branch, each read byte for byte from a file,
-    /// every tree kept, uncommitted changes admitted and untouched; the plan alone without
-    /// `--apply`.
+    /// Replace the messages of commits. The files stay the same.
+    ///
+    /// Each message is read from a file, byte for byte. Uncommitted changes are left alone.
+    /// Without `--apply` it prints the plan.
     Reword(HistoryRewordArgs),
-    /// List every backup ref a rewrite left, with its age, and drop, with `--apply`, those selected
-    /// by age or by name. A dropped backup leaves its old commits to git's collection.
+    /// List the backups that rewrites left, or drop some of them.
+    ///
+    /// Select them by age or by name, and add `--apply` to drop them. Git can then delete the old
+    /// commits.
     Backups(HistoryBackupsArgs),
-    /// Move named commits of the branch right after a destination, or, with `--onto`, every
-    /// commit of the branch onto a new base; trees are merged, a conflict confined to the
-    /// generated files a commit's regeneration writes resolved by writing them again; the plan
-    /// alone without `--apply`.
+    /// Move commits after another one, or the whole branch onto a new base.
+    ///
+    /// In a project with a manifest, generated files are written again for each commit, so they
+    /// cause no conflict. Any other conflict stops the command before anything moves. Without
+    /// `--apply` it prints the plan.
     MoveCommits(HistoryMoveCommitsArgs),
-    /// Gather named commits of the branch into one at an anchor, or, with `--fixups`, fold each
-    /// `fixup!`, `amend!` and `squash!` commit into its target; the plan alone without `--apply`.
+    /// Gather commits of the branch into one, or fold each `fixup!` commit into its target.
+    ///
+    /// `--fixups` also folds `amend!` and `squash!` commits. Without `--apply` it prints the plan.
     SquashScattered(HistorySquashScatteredArgs),
 }
 

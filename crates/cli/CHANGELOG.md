@@ -252,9 +252,21 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: use `klarch mutate run` and `klarch mutate restore`
   without a documentation manifest. Paths and commands start at the Git worktree root.
 
-- New features, minor: use `cli::Embedding::dispatch` in a project binary
-  to share project discovery, startup checks and command handling with
-  klarch.
+- Migration, major: `cli::locate_typed`, `cli::history` and
+  `cli::history_without_manifest` are gone. `cli::Embedding::dispatch` does what a binary
+  used them for, and a later command that needs no project will ask for no change in your
+  code. A binary written after the example of 0.12 changes in three steps.
+  1. Before the `match` on the parsed command, build
+     `let embedding = cli::Embedding { libraries: &libraries, packages: &packages, checker: &[own] };`
+     from the values the binary already has.
+  2. Replace the arm of `cli::Command::Init`, the arm of `cli::Command::History` and the call of
+     `cli::run` by one arm,
+     `Commands::Check(command) => embedding.dispatch(command, &mut extensions),`.
+  3. If the binary has commands of its own that read the project, call `cli::locate`,
+     `cli::refuse_a_foreign_build` and `cli::refuse_another_version` for those alone.
+  The crate documentation shows the whole program. A binary that calls `cli::init`,
+  `cli::locate` and `cli::run` itself still compiles.
+  Dispatch also gives it `mutate` and `history` in repositories without a manifest.
 
 - New features, minor: `transcript show --redact` catches more, above all with
   `--tools`. It now replaces a path after a line break in a tool call, Windows paths
@@ -357,6 +369,18 @@ Versions with no category and no class: 0.1.0.
   longer looks for contradicting options, which only a parse refuses.
 - Migration, patch: `history reword COMMIT --message-for OTHER FILE` is refused.
   Before, it reworded only the second commit and said nothing of the first.
+- Migration, minor: in a Git repository inside a project, every command that needs a
+  project refuses with exit 2 if that repository has no manifest. Before, it read or changed the
+  project around it. `commits` could say `PASSED` about a commit of the outer project. This includes a submodule. Run
+  the command in the project itself, or give the inner repository a manifest with
+  `klarch init`. `history` and `mutate` still run there. `cli::locate` refuses in the
+  same way.
+- New features, patch: if a manifest pins another version and cannot be read, the message names the two
+  versions first. Before, an older program only reported an unknown field.
+- New features, patch: help fits the width of the terminal, and the list of commands shows one
+  sentence for each. The page of `show` explains what REF can be. In a binary of your own
+  the option pages wrap too. Set `max_term_width` on it if you want a limit.
+- New features, patch: `worktree list` names the directory that holds the slots.
 - New features, patch: `transcript` reads one history file at a time. Listing
   a project with 4 GB of transcripts took 12.9 GB of memory and now takes 1.1.
 

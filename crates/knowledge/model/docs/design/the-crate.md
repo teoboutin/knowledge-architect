@@ -392,7 +392,7 @@ still lie there. Treating that as absence would run the command inside a
 project whose pinned version nobody checked. The search therefore stops
 with the path and the reason, and callers can tell the two outcomes apart.
 See
-`design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`.
+`design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
 
 ### Continue past what certainly holds no manifest
 
@@ -411,7 +411,7 @@ literally would miss a manifest one directory above, and the caller would
 be told that no project exists. The starting path is made absolute first,
 without resolving symbolic links.
 
-- `relies-on` `design@cli@history-is-handed-over-where-no-manifest-of-the-repository-is-found`
+- `relies-on` `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`
 
 ## Take what varies between projects from the project itself `subject:nothing-of-a-project-is-compiled-in`
 

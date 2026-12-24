@@ -187,9 +187,24 @@ The checker's commands do it. They return what they found, wrote and refused, an
 exit code. An `Err` means that nothing was done. Keep the order of the reported changes when you separate the two, since a writer can
 stop part way.
 
+### Why it matters to the owner
+
+Nearly every test of a command has to start the real program, because the arguments are parsed in `main` and
+most commands print. On 14 December 2026 the owner asked about the build this requires and wrote:
+
+> The fact that we can't test in process and are forced to use the real binary IMO is a significant architectural
+> issue from the way I see it. I'd consider improving on that. By having Cli::parse be a function, and cli::run pure.
+
+The program would then be a thin layer around those functions, with "a few smoke tests" of its own if we do not simply trust it. They
+added, "This is more work though, not for this session." So the present shape is where we are, not what we want.
+
+Two days later they described the division they have in mind. "Logic takes Model and Input and returns something to
+Render." These are Rust types, and "every one of these concepts is testable on its own by feeding made up inputs".
+
 ### The other commands still print as they work `tag:implementation-gap`
 
-`query`, `transcript`, `worktree-pool`, `history` and project creation do.
+`query`, `transcript`, `worktree-pool`, `history` and project creation do. No command line can be parsed and run without
+the program either.
 `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` describes what is in the way.
 
 - `relies-on` `design@cli@exit-code-ladder`

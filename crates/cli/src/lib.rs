@@ -98,8 +98,8 @@
 //! ```
 //!
 //! [`cli::Embedding::dispatch`] returns `Err` when the command could not run, and the binary exits 2 with it.
-//! Otherwise it returns the command's code: exit 0 when the command ran and found nothing, exit 1
-//! when it ran and found something to report, and exit 2 where a command that writes printed the
+//! Otherwise it returns the command's code: exit 0 when the command ran, exit 1
+//! when it ran and the answer is negative, and exit 2 where a command that writes printed the
 //! reason itself, as `generate` and `check --fix` do of a write that failed with nothing yet written.
 //!
 //! [`cli::refuse_a_foreign_build`] refuses a binary built from another checkout of the project,
@@ -107,11 +107,23 @@
 //! refusal in its own suite, over its own crates.
 //!
 //! [`cli::refuse_another_version`] refuses to run over a project whose manifest pins another
-//! version of the checker in `[project] checker-version`. Dispatch applies this
-//! check after locating a project. Initialization
-//! precedes discovery because it creates the manifest. History commands can also
-//! run in repositories without a manifest. Apply the same checkout and version
-//! checks to extension-specific commands that operate on a project.
+//! version of the checker in `[project] checker-version`.
+//!
+//! Dispatch finds the project and applies both checks. `init`, `mutate` and, in a repository
+//! without a manifest, `history` run without a project. For a command of your own that works on
+//! the project, do the same three steps:
+//!
+//! ```no_run
+//! # use std::path::Path;
+//! # use knowledge_architect::cli;
+//! # fn my_command(manifest: &knowledge_architect::Manifest) -> Result<(), String> { Ok(()) }
+//! # fn run(libraries: &[cli::Library], packages: &[&str], own: &Path) -> Result<(), String> {
+//! let manifest = cli::locate()?;
+//! cli::refuse_a_foreign_build(manifest.root(), libraries, packages)?;
+//! cli::refuse_another_version(&manifest, &[own])?;
+//! my_command(&manifest)
+//! # }
+//! ```
 //!
 //! A mock project inside the extension's crate may say `checker-version = "fixture"`, which this
 //! call accepts because the crate's directory is among the directories it is given. A copy of a
