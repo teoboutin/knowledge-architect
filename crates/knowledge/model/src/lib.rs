@@ -80,7 +80,6 @@ mod manifest;
 mod model;
 mod passages;
 mod phases;
-mod plan;
 mod project_map;
 mod records;
 mod reliance;
@@ -91,15 +90,14 @@ mod subjects;
 mod survey;
 mod tree;
 mod walk;
+mod work;
 
 // Every git invocation is the `git` crate's, per
 // `principle@git-is-reached-through-the-shared-library`. Named `git` here, so the modules that ask it
 // read `crate::git::...`.
 use knowledge_architect_git as git;
 
-pub use entity::{
-    EntityFinding, EntryRefusal, HarnessKind, HeadingHome, Misplacement, SectionFile,
-};
+pub use entity::{EntityFinding, HarnessKind, HeadingHome, Misplacement, SectionFile};
 pub use finding::{
     escaped, finding_lines, slashed, sort_by_source, CommitId, Custom, Fix, Found, Judged,
     ModelFinding, Position, Region, RenderContext, Source,
@@ -122,8 +120,7 @@ pub mod declared {
         another_version, nearest_root, normalise_list, normalise_one, owned_path, Component,
         Components, LocationDecl, Pin, Register, Registers, Scope, Shape, Walk, AGENT_DOCUMENT,
         ASSUMPTION_REGISTER, COMPONENT_DOCUMENTS, GOAL_REGISTER, HARNESSES, ISSUE_REGISTER,
-        ITEM_REGISTER, LOCAL_AGENT_DOCUMENT, OWNED_PREFIX, PLAN_REGISTER, PRINCIPLE_REGISTER,
-        REJECTED_REGISTER,
+        LOCAL_AGENT_DOCUMENT, OWNED_PREFIX, PRINCIPLE_REGISTER, REJECTED_REGISTER, WORK_REGISTER,
     };
 }
 
@@ -145,7 +142,7 @@ pub mod document {
 
 /// What the tree holds beside the walked documents, and how the walk filters it.
 pub mod listing {
-    pub use crate::model::{historical_excerpt, plan_material, snapshot_checker_dirs};
+    pub use crate::model::{historical_excerpt, snapshot_checker_dirs, work_material};
     pub use crate::survey::{from_listing, survey, Outside, Survey};
     pub use crate::walk::{keeping_row, live_files, skipped};
 }
@@ -161,7 +158,7 @@ pub mod table {
     };
     pub use crate::entity::{
         candidate, is_anchor_name, is_entity_id, is_entry_id, is_reserved_anchor, spelled, Anchor,
-        Anchors, Candidate, Constructed, Entities, Home, Kind, Resolution, Site, EVERY_ANCHOR,
+        Anchors, Candidate, Entities, Home, Kind, Resolution, Site, EVERY_ANCHOR,
         INSTRUCTIONS_KIND, REGISTER_KIND,
     };
     pub use crate::foundations::{
@@ -193,9 +190,9 @@ pub mod table {
 /// `rel` names the document that writes the reference.
 pub mod resolve {
     pub use crate::resolver::{
-        assert_target, harness, has_scheme, ignore_queries, in_plans_directory, is_navigation,
-        path, plan_link, planned, planned_target, reference, refused, register, table, Cause,
-        Outcome, PlanLink, Target,
+        assert_target, document_link, harness, has_scheme, ignore_queries, in_work_directory,
+        is_navigation, path, planned, planned_target, reference, refused, register, table, Cause,
+        DocumentLink, Outcome, Target,
     };
 }
 

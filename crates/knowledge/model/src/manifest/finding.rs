@@ -7,7 +7,7 @@
 
 use std::path::PathBuf;
 
-use super::{keyed_table, toml_key, Shape, CARRIER_DIR, HARNESSES, ISSUE_REGISTER, PLANS_DIR};
+use super::{keyed_table, toml_key, Shape, CARRIER_DIR, HARNESSES, ISSUE_REGISTER};
 use crate::citation_free::Level;
 use crate::entity::REGISTER_KIND;
 use crate::finding::{Found, ModelFinding, RenderContext};
@@ -45,15 +45,8 @@ pub enum ManifestFinding {
         location: String,
         /// The name it carries.
         register: String,
-        /// The registers it could name, plan registers left out.
+        /// The registers it could name, those the root alone carries left out.
         known: Vec<String>,
-    },
-    /// A location carries a plan register.
-    LocationPlanRegister {
-        /// The location's key.
-        location: String,
-        /// The register.
-        register: String,
     },
     /// A location carries a register the root alone carries.
     LocationRootRegister {
@@ -213,13 +206,6 @@ pub enum ManifestFinding {
         /// Its directory.
         dir: String,
     },
-    /// A component register's directory makes its root home the plans directory.
-    RegisterHomeAtPlans {
-        /// The register.
-        name: String,
-        /// Its directory.
-        dir: String,
-    },
     /// Two component registers share a home directory.
     RegistersShareDir {
         /// The register refused.
@@ -228,11 +214,6 @@ pub enum ManifestFinding {
         other: String,
         /// The directory.
         dir: String,
-    },
-    /// A table is declared for a plan register.
-    PlanRegisterDeclared {
-        /// The register.
-        register: String,
     },
     /// A table of a built-in register sets keys a built-in register fixes.
     BuiltInSets {
@@ -370,8 +351,6 @@ pub enum ComponentRefusal {
     },
     /// The register's directory is the carrier's own.
     AtCarrierDir,
-    /// The home would be the root's plans directory.
-    AtPlansDir,
     /// The Component keeps another register at the directory.
     DirTaken {
         /// The other register.
@@ -442,8 +421,6 @@ pub struct Anchor {
 pub enum Declaration {
     /// `[project] name`: the project's root.
     Root,
-    /// The anchor `plans`, which the tool constructs.
-    Plans,
     /// A row of `[project] components`.
     ComponentRow {
         /// The row as the manifest writes it.
@@ -460,11 +437,6 @@ impl Anchor {
             self.declared,
             Declaration::Root | Declaration::ComponentRow { .. }
         )
-    }
-
-    /// Whether it is the anchor `plans` the tool constructs.
-    pub(crate) fn tool_built(&self) -> bool {
-        self.declared == Declaration::Plans
     }
 
     /// Whether it is the project's root.
@@ -485,7 +457,6 @@ impl Anchor {
     fn declared_at(&self) -> String {
         match &self.declared {
             Declaration::Root => "[project] name".to_string(),
-            Declaration::Plans => format!("the anchor `plans` the tool constructs at {PLANS_DIR}/"),
             // A refused row is shown as the manifest writes it, per
             // `design@knowledge-architect@printed-paths-with-slashes`, so the reader finds the row to edit; an
             // empty row is shown as the TOML string `""`, since an empty span shows the reader
@@ -509,8 +480,7 @@ impl Anchor {
 
     /// What a finding tells the project to rename so that the anchor takes another name: the name
     /// comes from the project's name, a Component's directory, whose last segment it is, or a
-    /// location's table key, so each is renamed where it is declared. The anchor `plans` the tool
-    /// constructs is never refused by its name, so it is never named here.
+    /// location's table key, so each is renamed where it is declared.
     fn renamed(&self) -> String {
         if self.is_root() {
             "the project in [project] name".to_string()
@@ -604,12 +574,6 @@ impl ManifestFinding {
                          the register by a location, which keeps it at the location's own path"
                             .to_string(),
                     ),
-                    ComponentRefusal::AtPlansDir => (
-                        format!("whose home would be the plans directory {PLANS_DIR}/"),
-                        "give the register another directory; the tool constructs the anchor \
-                         `plans` at that one"
-                            .to_string(),
-                    ),
                     ComponentRefusal::DirTaken { other, dir } => (
                         format!("which keeps the {other} register at docs/{dir}/ already"),
                         format!(
@@ -649,16 +613,6 @@ impl ManifestFinding {
                     "declare or repair it in {}, or name one of {}",
                     registers(register),
                     known.join(", ")
-                ),
-            ),
-            ManifestFinding::LocationPlanRegister { location, register } => (
-                format!(
-                    "{} carries `{register}`, a plan register",
-                    locations(location)
-                ),
-                format!(
-                    "remove it from the row; the plan anchors, which the tool constructs under \
-                     {PLANS_DIR}/, carry it alone"
                 ),
             ),
             ManifestFinding::LocationRootRegister { location, register } => (
@@ -920,15 +874,6 @@ impl ManifestFinding {
                 ),
                 "rename it in lower-case letters and digits, as words joined by hyphens".into(),
             ),
-            ManifestFinding::RegisterHomeAtPlans { name, dir } => (
-                format!(
-                    "the {name} register's directory `{dir}` makes its home at the root \
-                     {PLANS_DIR}/"
-                ),
-                "give the register another directory; the plans directory is the anchor \
-                 `plans`, which the tool constructs, and one directory answers for one anchor"
-                    .into(),
-            ),
             ManifestFinding::RegistersShareDir {
                 register,
                 other,
@@ -936,13 +881,6 @@ impl ManifestFinding {
             } => (
                 format!("the {register} and {other} registers share the home directory `{dir}`"),
                 ONE_HOME_ONE_REGISTER.into(),
-            ),
-            ManifestFinding::PlanRegisterDeclared { register } => (
-                format!("{} declares a plan register", registers(register)),
-                format!(
-                    "delete the table; `{register}` is carried by the plan anchors alone, which \
-                     the tool constructs under {PLANS_DIR}/ with a fixed layout"
-                ),
             ),
             ManifestFinding::BuiltInSets { register, keys } => (
                 format!(

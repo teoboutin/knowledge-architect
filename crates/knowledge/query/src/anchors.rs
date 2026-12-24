@@ -9,7 +9,7 @@ use crate::output::outln;
 use crate::Manifest;
 
 /// Every anchor of the project, as a run builds them, with its kind, its path, and for a
-/// declared anchor or `plans` the home of each register it carries, as the tree holds it, per
+/// declared anchor the home of each register it carries, as the tree holds it, per
 /// `design@query@anchors-listing-command`.
 ///
 /// The output is internal, per `design@knowledge-architect@printed-output-internal-unless-named`.
@@ -22,7 +22,6 @@ use crate::Manifest;
 /// it. The message carries the reason, and `klarch` reports it with exit 2.
 pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, String> {
     use crate::model::declared::Shape;
-    use crate::model::table::Constructed;
     let model = crate::Model::build(manifest, checker).map_err(|e| e.to_string())?;
     let anchors = Anchors::of(manifest, model.listing());
     // The listing names files, so a directory is held where a listed file sits under it, as
@@ -41,18 +40,21 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
         ))
     });
     let other = anchors.all().iter().filter(|a| !a.is_component).map(|a| {
+        // A working document can share a location's name and has no declaration of its own.
         let description = manifest
             .locations()
             .get(&a.name)
+            .filter(|_| !a.is_working_document)
             .map_or("", |l| l.description.as_str());
         (a, "", description)
     });
     for (anchor, prefix, description) in declared.chain(other) {
-        let kind = match anchor.constructed {
-            Some(Constructed::Plans) => "plans",
-            Some(Constructed::Plan) => "plan",
-            None if anchor.is_component => "component",
-            None => "location",
+        let kind = if anchor.is_working_document {
+            "working document"
+        } else if anchor.is_component {
+            "component"
+        } else {
+            "location"
         };
         let path = if anchor.path.as_os_str().is_empty() {
             ".".to_string()
@@ -65,9 +67,8 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
             format!("  — {}", description.trim())
         };
         outln!("{prefix}{}  {kind}  {path}{detail}", anchor.name);
-        // A plan's items have their homes in the plan's own documents: nothing to locate. Any
-        // other entry lists what it carries, each home at the entry's own directory.
-        if anchor.is_plan() {
+        // The headings of a working document live in its own files: nothing to locate.
+        if anchor.is_working_document {
             continue;
         }
         for name in &anchor.registers {
@@ -79,12 +80,12 @@ pub fn anchors(manifest: &Manifest, checker: &[&Path]) -> Result<ExitCode, Strin
             if register.shape == Shape::Heading && listed(&home.file) {
                 held.push(slashed(&home.file));
             }
-            // The declaration locates a file, subject or plan register even before
+            // The declaration locates a file, subject or document register even before
             // its first entry. A file blocking that destination is still an error.
             let dir_held = match register.shape {
                 Shape::Heading => holds_dir(&home.dir),
                 Shape::Subject if register.name == "design" => holds_dir(&home.dir),
-                Shape::Subject | Shape::File | Shape::Plan => !listed(&home.dir),
+                Shape::Subject | Shape::File | Shape::Document => !listed(&home.dir),
                 Shape::Section => continue,
             };
             if dir_held {

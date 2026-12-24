@@ -201,7 +201,7 @@ gets in the way of investigation.
 
 A contributor looking for uses of a design can miss planned
 work just as easily as an existing caller. See
-`design@model@plan-item-scope` for the cost when a cited plan retires.
+`design@model@plan-item-scope` for the cost when a cited document retires.
 
 The scope still matters. An intentionally excluded file contributes
 no citations. A valid record can omit a dependence entirely. Even a

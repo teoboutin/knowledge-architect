@@ -42,7 +42,7 @@ Choose a starting point by the question you need to answer.
 
 | Where to look | What it can tell you | What to check |
 | --- | --- | --- |
-| Working document, often under docs/plans/ | What are people trying, what have they settled and what remains open? | Check for corrections and distinguish a proposal from a result. |
+| Working document, under docs/work/ | What are people trying, what have they settled and what remains open? | Check for corrections and distinguish a proposal from a result. |
 | Maintained project record | What should guide work today, and why? | Identify the kind of claim, its grounds and whether it applies here. |
 | Historical material, including earlier revisions and saved exchanges | How did this understanding develop? | Recover the surrounding question, later corrections and the conditions at that revision. |
 

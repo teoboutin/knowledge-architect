@@ -191,7 +191,7 @@ impl Sandbox {
                  issues.\n\n### What would close it\n\nNothing.\n",
             ),
             ("docs/open-issues/index.md", listing),
-            ("docs/plans/index.md", listing),
+            ("docs/work/index.md", listing),
         ] {
             sandbox.write(rel, text);
         }

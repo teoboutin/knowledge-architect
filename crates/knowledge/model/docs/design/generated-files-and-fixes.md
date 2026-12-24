@@ -32,8 +32,8 @@ justify a committed list again.
 
 A listing left behind by an upgrade is a Markdown file in a directory where
 every Markdown file is an entry. Without a reservation, yesterday's table
-becomes an issue called “index”. The path index.md at the root of a file or
-plan register therefore never holds an entry. The checker reports a file
+becomes an issue called “index”. The path index.md at the root of a file
+register or of docs/work/ therefore never holds an entry. The checker reports a file
 there and nothing regenerates it. The reservation follows the declared
 registers, so an index.md elsewhere is an ordinary document.
 

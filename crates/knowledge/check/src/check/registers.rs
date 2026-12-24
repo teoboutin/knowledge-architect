@@ -4,17 +4,17 @@
 //! directories can wait for the first entry. A named location carries
 //! the registers the project declares there.
 //!
-//! **Heading, file and plan checks.** A heading register has the two homes
+//! **Heading, file and document checks.** A heading register has the two homes
 //! of `design@check@heading-register-two-shapes`: the single file, or the directory whose `README.md`
 //! links every subdocument. A file register has one home, a directory holding one file per
 //! entry beside an optional hand-written `README.md` and an optional `register.toml`; the
 //! entries' frontmatter, title and sections are asserted here, per
 //! `design@check@a-file-register-is-a-directory-of-entries` and
-//! `design@model@frontmatter-subset`. In the plans home, docs/plans, each plan is a directory
-//! whose `README.md` opens with its title. A plan owes no section; what else it holds is its
+//! `design@model@frontmatter-subset`. In docs/work/ each working document is a directory
+//! whose `README.md` opens with its title. It owes no section; what else it holds is its
 //! authors', and its `material/` is read by no check of content.
 //!
-//! **A file or plan home owes no navigation file.** Its introduction is optional, and
+//! **A file or document home owes no navigation file.** Its introduction is optional, and
 //! a directory at the introduction's path is still refused. Its generated `index.md` is retired:
 //! the path stays reserved at the root of the home, refused there and never read as an entry: a former index read as one
 //! would be judged as an entry with no title. `migration registers` removes a verified one.
@@ -99,13 +99,13 @@ pub(crate) fn check_under(
                     counts.entries +=
                         file_home(&mut out, anchor, register, &home, model, anchors, inputs);
                 }
-                // An item is a heading of a plan's documents, judged where it is defined, in the
-                // entity table; its home is the plan's documents, which the plans home judges.
+                // A named heading of a working document is judged where it is defined, in the
+                // entity table.
                 // Subject structure is checked when collecting definition sites, and a missing
                 // internal heading by `internal_headings`.
                 Shape::Subject | Shape::Section => {}
-                Shape::Plan => {
-                    counts.entries += plan_home(&mut out, register, &home, model, anchors, inputs);
+                Shape::Document => {
+                    counts.entries += work_home(&mut out, register, &home, model, anchors, inputs);
                 }
             }
         }
@@ -255,14 +255,15 @@ fn file_home(
     judged
 }
 
-/// The plans home, docs/plans: its reserved files, and the title of each plan's `README.md`.
+/// The directory docs/work/: its reserved files, and the title of each working document's
+/// `README.md`.
 ///
-/// A plan is a plan anchor directly under the home. Which directories are plans, and what else the
-/// home may hold, is phase 2's; a plan with no `README.md` is reported there. A plan owes no
-/// section, and its other documents, nested ones included, are its authors' to shape, so only the
-/// title a listing prints is asserted. An index inside a plan, an archived listing in its
-/// material say, is the plan's own and no reserved path. Returns how many plans were judged.
-fn plan_home(
+/// Which directories are working documents, and what else docs/work/ may hold, is phase 2's; one
+/// with no `README.md` is reported there. A working document owes no section, and its other files,
+/// nested ones included, are its authors' to shape, so only the title a listing prints is asserted.
+/// An index inside one, an archived listing in its material say, is its own and no reserved path.
+/// Returns how many were judged.
+fn work_home(
     out: &mut Vec<Finding>,
     register: &Register,
     home: &Home,
@@ -277,7 +278,7 @@ fn plan_home(
     let mut readmes: Vec<PathBuf> = anchors
         .all()
         .iter()
-        .filter(|a| a.is_plan() && a.path.parent() == Some(home.dir.as_path()))
+        .filter(|a| a.is_working_document)
         .map(|a| a.path.join("README.md"))
         .collect();
     readmes.sort();
@@ -313,7 +314,7 @@ fn headings(doc: &Document) -> Vec<(u8, &str)> {
         .collect()
 }
 
-/// The two paths a file or plan home reserves at its root: its optional introduction,
+/// The two paths a file or document home reserves at its root: its optional introduction,
 /// which may be absent but is no directory, and its retired index.
 ///
 /// Anything at the index's path is refused, so a listing nobody regenerates cannot drift from

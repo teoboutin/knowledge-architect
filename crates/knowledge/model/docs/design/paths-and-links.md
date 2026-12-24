@@ -89,18 +89,17 @@ directory, so renaming that segment does break the citations that use it.
   A path uses the same shape as every other citation, a kind, an owner and an
   identifier.
 
-## Three words in anchor position belong to the tool `subject:reserved-anchors`
+## Two words in anchor position belong to the tool `subject:reserved-anchors`
 
-An anchor is normally a name the project chose. Three words have the same
+An anchor is normally a name the project chose. Two words have the same
 meaning in every project, and no project can declare them.
 
 | Word | What it stands for | Where it is meaningful |
 | --- | --- | --- |
 | `elsewhere` | A place outside this project's files | `path` |
 | `*` | The copy that each component has | `path` and `register` |
-| `plans` | The directory of working documents at docs/plans/ | Plans and the register that holds them |
 
-The first two are described in `design@model@escape-anchor-elsewhere` and
+They are described in `design@model@escape-anchor-elsewhere` and
 `design@model@generic-anchor-names-every-component-copy`.
 
 ### Why intentions need separate visible words
@@ -116,12 +115,13 @@ escape, writing “elswhere” for instance, is reported because the project has
 no anchor of that name. The exemption applies only when the word is spelled
 correctly.
 
-### Why working documents share one reserved name
+### Why working documents need no reserved word
 
-A project has one plans directory. If its citations named the root anchor,
-they would repeat the project's name without telling the reader anything.
-With `plans`, the shared methods can teach `` `plan@plans@<id>` `` and the
-citation has the same form in every project.
+They once had one. The word `plans` stood for the directory, in the citation of
+one document as in that of the list. Working documents belong to the project as a whole, so
+`` `work@<id>` `` and `` `register@work` `` say as much without an anchor and
+have the same form in every project. See `design@model@plan-document-kinds`. A
+project can now use the name `plans` for a place of its own.
 
 ### What happens to a word used where it means nothing
 
@@ -136,7 +136,6 @@ use the word.
 
 - `relies-on` `design@model@escape-anchor-elsewhere`
 - `relies-on` `design@model@generic-anchor-names-every-component-copy`
-- `relies-on` `design@model@plan-register`
 
 ## How do you cite a file this project does not hold? `subject:escape-anchor-elsewhere`
 
@@ -228,7 +227,7 @@ mistake, where a writer uses `*` for a file that belongs to a single
 component. Name that component. If such citations turn up regularly, the
 rule deserves another look.
 
-Locations and plans do not count as holders, since the form speaks about
+Locations and working documents do not count as holders, since the form speaks about
 components. For registers, `*` accepts those that every component carries.
 
 ### Why the word is a star
@@ -302,14 +301,14 @@ recorded in
 - `relies-on` `design@model@every-declared-path-is-checkable`
 - `relies-on` `design@model@trailing-slash-claims-directory`
 
-## How does a plan name a file that its work will create? `subject:planned-path-form`
+## How does a working document name a file that its work will create? `subject:planned-path-form`
 
 A plan needs to say where a new module will live before anyone has written it.
 An ordinary path citation would fail because the file is absent. The escape
 would hide that the path belongs to this project, and would itself be refused
 on the day the file appears.
 
-A plan writes `` `planned@<anchor>@<path>` ``. It follows the rules of a path
+A working document writes `` `planned@<anchor>@<path>` ``. It follows the rules of a path
 citation, including the choice of the owner, and reverses one assertion. The
 target must not exist yet.
 
@@ -324,19 +323,19 @@ The finding cannot judge that description. It compares a path with the tree.
 A target covered by the ignore rules is not judged at all, for the reason
 given in `design@model@ignored-targets-are-not-asserted`.
 
-### Why only plans can use it
+### Why only working documents can use it
 
-Plans describe work that has not happened. In an issue, naming the future
+Working documents describe work that has not happened. In an issue, naming the future
 file tends to settle a remedy where the entry should explain what is missing.
 In code and other records, a planned path could remain long after the
-intention was abandoned. Keeping the form in the plans directory places it
+intention was abandoned. Keeping the form in docs/work/ places it
 where someone follows the work to its end.
 
 A design can now be recorded before its implementation, under
 `design@knowledge@design-ahead-of-implementation`. Such a subject can
 describe the missing behaviour without inventing a file name for it. If
-agreed designs repeatedly need to name future files, the restriction to
-plans should be reconsidered.
+agreed designs repeatedly need to name future files, the restriction
+should be reconsidered.
 
 - `relies-on` `design@model@plan-register`
 - `relies-on` `design@knowledge@plain-text-is-no-repair`
@@ -359,11 +358,12 @@ entries and the places that cite it.
 
 Use the component or the location that carries the register. With `*`, the
 citation speaks about the register in every component. A register that exists
-only at the root needs no anchor, so the goals are `register@goal`. See
+only at the root needs no anchor, so the goals are `register@goal` and the
+working documents `register@work`. See
 `design@model@root-register-reference-has-no-anchor`.
 
-The directory of a plan is already identified by the plan's own citation and
-gets no second name here.
+The directory of one working document is already identified by the document's own
+citation and gets no second name here.
 
 ### What resolution establishes
 
@@ -419,26 +419,26 @@ and a `planned` citation is left alone.
 
 - `relies-on` `design@model@register-home-reference`
 
-## Why can't a plan be cited by its path? `subject:plan-document-path-citation-refused`
+## Why can't a working document be cited by its path? `subject:plan-document-path-citation-refused`
 
-Plans are deleted when their work ends. Before that, someone has to find what
-still refers to them. If some records named the plan and others named its files, a
-single query would miss part of the answer.
+Working documents are deleted when their work ends. Before that, someone has to
+find what still refers to them. If some records named the document and others named
+its files, a single query would miss part of the answer.
 
-From outside, cite the undertaking as `` `plan@plans@<id>` ``. This applies to
+From outside, cite the undertaking as `` `work@<id>` ``. This applies to
 its README and to any other file in its directory, and the finding gives this
-form even when the plan has already disappeared.
+form even when the document has already disappeared.
 
-### Inside the plan, use relative links
+### Inside the document, use relative links
 
-Documents of one plan refer to each other closely, for instance a proposal to
-the measurements behind it. They move and retire together, so the reasons for
+Files of one working document refer to each other closely, for instance a proposal
+to the measurements behind it. They move and retire together, so the reasons for
 naming an owner do not apply. The owner agreed to relative links here for that
-reason. A link may climb as far as the plan's own directory. A link that
-leaves the plan and comes back is refused, because it depends on where the
-plan is kept.
+reason. A link may climb as far as the document's own directory. A link that
+leaves it and comes back is refused, because it depends on where the
+document is kept.
 
-Files placed directly in docs/plans/ belong to no undertaking. An optional
-README there is cited as `path@plans@README.md`.
+Files placed directly in docs/work/ belong to no undertaking. An optional
+README there belongs to the root and is cited as `` `path@<project>@docs/work/README.md` ``.
 
 - `relies-on` `design@model@plan-document-kinds`

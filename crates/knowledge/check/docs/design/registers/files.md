@@ -54,8 +54,8 @@ in every component would only give obsolete advice more places
 to survive.
 
 The former index.md stays a reserved path, as explained in
-`design@model@a-file-register-index-is-rows`. A plan has a layout of its
-own. See `design@model@plan-document-directory`.
+`design@model@a-file-register-index-is-rows`. A working document has a layout
+of its own. See `design@model@plan-document-directory`.
 
 ## How can contributors regroup files without changing citations? `subject:groups-are-subdirectories`
 
@@ -83,7 +83,7 @@ components would offer the groups of one to the others.
 
 ### Other registers group in other ways
 
-Subject registers have areas, and a plan can hold directories without
+Subject registers have areas, and a working document can hold directories without
 declaring them. The checker reports a `register.toml` beside a heading
 register, since it would look like configuration that took effect.
 It does not look beside a design, grounding or custom subject register,

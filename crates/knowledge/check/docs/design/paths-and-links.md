@@ -27,8 +27,8 @@ existing directory is still noticed.
 
 Writers shorten paths in different ways. The first segment is therefore tried
 from the root, from the directory of each anchor and from the directory of the
-document. The directories of plans are left out as starting points because
-plan files cannot be cited by path. A relative link serves inside a plan.
+document. The directories of working documents are left out as starting points because
+their files cannot be cited by path. A relative link serves inside one.
 
 When a file is configured to contain no citations, the finding asks for a
 rewrite in words. A line number or a fragment is dropped in the suggested
@@ -106,9 +106,9 @@ considers whether readers need another way to name the place.
 
 ### Targets with a more specific citation
 
-A plan file or the home of a register may also be below another anchor.
+A file of a working document or the home of a register may also be below another anchor.
 Correcting the owner of the path would lead the writer to a second refusal. The
-finding goes directly to the plan or the register form, as
+finding goes directly to the form for the document or the register, as
 `design@model@plan-document-path-citation-refused` and
 `design@model@path-to-a-home-is-reported` explain.
 
@@ -118,7 +118,7 @@ finding goes directly to the plan or the register form, as
 
 Someone browsing a repository on a forge expects to click from one page to the
 next. They may have none of our tools. A README.md or an index.md serves this
-reader, and so do the authored documents of a plan. Relative links are welcome
+reader, and so do the files of a working document. Relative links are welcome
 there and the checker verifies that their target exists.
 
 In other checked Markdown documents, a relative link to a file is a finding.
@@ -139,15 +139,15 @@ identify knowledge independently of the page. If citations became easy to follow
 in the places where people read, part of the reason for links in the
 record would go.
 
-### Navigation within a plan
+### Navigation within a working document
 
-A plan may put its measurements beside its proposal. Its documents move and
+An undertaking may put its measurements beside its proposal. Its files move and
 retire together, so a relative link remains correct throughout their life. Any
-authored document of the plan can link to another, or to supporting material,
-climbing no higher than the plan's own directory. The target must exist even
+authored file can link to another, or to supporting material,
+climbing no higher than the document's own directory. The target must exist even
 when its contents are not checked.
 
-From elsewhere, the plan is cited by its identity. See
+From elsewhere, the document is cited by its identity. See
 `design@model@plan-document-path-citation-refused`.
 
 ### A register's introduction must lead to its parts

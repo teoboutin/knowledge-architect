@@ -172,5 +172,5 @@ A script of forty lines that answers with fixed text was enough for most of
 what this area calls probed. Give the program a HOME of its own and a dummy
 key. Our scripts are examples to adapt. They expect small project directories
 that we did not keep. The two servers work as they are. Look in
-docs/plans/native-delegation/material/removal/probes/, or find them later with
+docs/work/native-delegation/material/removal/probes/, or find them later with
 `git log --all --oneline -- '**/removal/probes/server.py'`.

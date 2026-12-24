@@ -51,7 +51,7 @@ use finding::{IdForm, LinkRepair, ReferencesFinding};
 use super::citation_free;
 use super::Inputs;
 use crate::model::declared::CitationFree;
-use crate::model::resolve::{self, assert_target, in_plans_directory, is_navigation, refused};
+use crate::model::resolve::{self, assert_target, in_work_directory, is_navigation, refused};
 
 /// The finding at a site for a reference the resolver refuses, in the two texts of its cause as
 /// they read at `rel`, so a repair names a form legal at that site alone where one completes it.
@@ -298,8 +298,8 @@ pub(crate) fn judge_part(
                     if !names_this_tree(span, &doc.rel, anchors, inputs) {
                         continue;
                     }
-                    // In a plan document a path that does not exist yet is usually one the
-                    // plan's work will create, so the repair names the form for it there.
+                    // In a working document a path that does not exist yet is usually one the
+                    // work will create, so the repair names the form for it there.
                     // A path that exists is cited as one, so the planned form is offered only
                     // when nothing at the span's file exists, read as `names_this_tree` reads it.
                     let file = span
@@ -312,7 +312,7 @@ pub(crate) fn judge_part(
                         .chain(doc.rel.parent())
                         .filter_map(|base| followed(base, file))
                         .any(|t| inputs.present.contains(&t));
-                    let planned = !exists && in_plans_directory(&doc.rel, anchors);
+                    let planned = !exists && in_work_directory(&doc.rel);
                     out.push(at(
                         ReferencesFinding::UnanchoredPath {
                             span: span.clone(),

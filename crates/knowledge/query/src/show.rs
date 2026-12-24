@@ -198,7 +198,7 @@ pub fn show(
         };
         if kind.is_planned() {
             // A planned path is valid while it is absent, so it resolves either way, and what is
-            // worth printing is the plans that cite it: the sites a conversion will edit, per
+            // worth printing is the working documents that cite it: the sites a conversion will edit, per
             // `design@model@planned-path-form`. A reference the check refuses resolves to nothing
             // here either. The listing holds no ignored file, so an absent target and an
             // ignored one read the same.
@@ -277,7 +277,7 @@ pub fn show(
                     register.shape,
                     crate::model::declared::Shape::Subject
                         | crate::model::declared::Shape::File
-                        | crate::model::declared::Shape::Plan
+                        | crate::model::declared::Shape::Document
                 ) && !listed(&home.dir))
             {
                 format!("{}/", slashed(&home.dir))

@@ -106,19 +106,19 @@ show at all times, so its absence is a finding.
 
 ### Working documents bring their own anchors
 
-The tools provide the anchor `plans` for docs/plans/ and one anchor for each
-plan directory. The second lets items in several documents of a plan share
-one namespace, as `design@model@plan-document-kinds` explains. Neither has to be
-declared, because the layout fixes the first and contributors create the
-others by starting a plan.
+Each directory of docs/work/ is an anchor of its own. The headings of its
+documents then share one namespace, as `design@model@plan-document-kinds`
+explains. Nobody declares it, because contributors create it by starting
+a working document. The list of working documents belongs to the root,
+like the goals.
 
-The set of plans therefore depends on the revision. When the tools examine a
-commit message, they take the names of plans from that commit. Taking them
-from the working tree would accept citations of plans that did not exist yet
-or reject those that did.
+The set of these anchors therefore depends on the revision. When the tools
+examine a commit message, they take the names of working documents from that
+commit. Taking them from the working tree would accept citations of documents
+that did not exist yet or reject those that did.
 
-A location cannot claim the project goals or a plan register, whose places
-are already fixed.
+A location cannot claim the project goals or the list of working documents,
+whose places are already fixed.
 
 - `relies-on` `design@model@an-entity-belongs-to-its-anchor`
 
@@ -150,8 +150,9 @@ of the configuration, so it owns nothing and produces no further findings. See
 | An anchor above another's register home, such as a location at a component's docs/ | Being deeper than the component, it would take ownership of the component's own records |
 
 When two declarations conflict, the one closer to the root is kept and the
-other is reported. At equal depth a component is kept before a location, and
-`plans` before either, since a project cannot change where plans live.
+other is reported. At equal depth a component is kept before a location. A
+location at docs/work/ or below it is refused as well, since a project cannot
+change where working documents live.
 
 ### Components inside locations
 
@@ -199,20 +200,17 @@ kinds kept from older harness support.
 This means that adding a register can conflict with an existing component. The
 finding appears in the manifest, where both names can be seen.
 
-### Names of plans
+### Names of working documents
 
-A plan's directory supplies its name, and that name is used twice. It
-identifies the plan in `plan@plans@<id>` and serves as the anchor of the items
-within the plan. In a project with a component called `worktree-pool`, a plan
-of the same name would give the word two owners, and the reader of an item
-citation could not tell which was meant. Plan names have at least two words
-joined by hyphens, which already separates them from most components. They
-are also compared with kinds, reserved words and declared anchors.
+A working document may share its name with a component. Its citation always
+begins with the word `work`, so a document called `worktree-pool` cannot be taken
+for the component of that name. An earlier form cited a heading as `item@<plan>@<slug>`, where
+the plan stood in the place of a component. Every name of a plan then had to
+differ from those of components, locations and kinds, and starting a plan could
+fail for a reason that had nothing to do with the work.
 
-These names come from the tree rather than the manifest. They are checked
-against the revision under examination, and the conflict is reported on the
-plan. The contributor who created the directory can rename it, while the
-component keeps its established name.
+The name still has at least two words joined by hyphens. One word rarely tells
+a newcomer what an undertaking is about.
 
 ### Which one has to change
 
@@ -256,7 +254,7 @@ different question and would divide the register's description among them.
 
 Attachment applies to registers the project declares for this purpose. The
 common ones are already present everywhere, the goals belong to the project as a
-whole, and plans have a fixed place.
+whole, and working documents have a fixed place.
 
 An unknown component name is reported. So is a directory that another register
 of the component occupies, or that would make the whole docs/ directory one

@@ -37,7 +37,7 @@ from a few long sessions in this repository.
 - **Which checkout?** An agent that moves to a feature worktree could get
   answers from the old one. See `grounding@harnesses@mcp-caller-identity`.
 - **How does it relate to goal context and to listing before showing?**
-  `plan@plans@engineering-knowledge` holds both open.
+  `work@engineering-knowledge` holds both open.
 
 ## What the first server learnt
 

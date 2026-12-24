@@ -1069,7 +1069,7 @@ fn every_path_to_a_home_at_its_carrier_s_path_names_the_register() {
         "# core-mock\n\nSee `path@core-mock@game-design/`, `path@gdd@README.md` and \
          `path@elsewhere@game-design/README.md`.\n",
     );
-    let plan = "docs/plans/a-plan/README.md";
+    let plan = "docs/work/a-plan/README.md";
     sandbox.write(plan, "# A plan\n\nIt creates `planned@gdd@README.md`.\n");
     sandbox.stage();
     let (found, _) = findings(&sandbox.dir, CheckMode::Working);

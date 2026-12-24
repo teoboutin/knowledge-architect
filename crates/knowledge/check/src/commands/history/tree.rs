@@ -390,7 +390,7 @@ pub(super) fn commit_tree(
         files
             .iter()
             .filter(|f| {
-                crate::model::listing::plan_material(&manifest, f)
+                crate::model::listing::work_material(f)
                     || crate::model::listing::historical_excerpt(f)
             })
             .cloned(),
@@ -1225,7 +1225,7 @@ mod tests {
             ("docs/design/README.md", "# tiny: design\n\nNo decision.\n"),
             ("docs/goals.md", "# Goals: tiny\n\nNo goal.\n"),
             ("docs/open-issues/README.md", "# Open issues\n\nNone.\n"),
-            ("docs/plans/README.md", "# Plans\n\nNone.\n"),
+            ("docs/work/README.md", "# Plans\n\nNone.\n"),
         ] {
             let path = repo.join(rel);
             std::fs::create_dir_all(path.parent().expect("a parent")).expect("a directory");
@@ -1416,7 +1416,7 @@ mod tests {
     fn a_commit_s_tree_walks_no_plan_material_and_still_holds_it() {
         let (scratch, _, _) = committed_project("plan-material");
         let repo = scratch.path();
-        let plan = repo.join("docs/plans/a-plan");
+        let plan = repo.join("docs/work/a-plan");
         std::fs::create_dir_all(plan.join("material")).expect("a directory");
         std::fs::write(
             plan.join("README.md"),
@@ -1442,7 +1442,7 @@ mod tests {
             Purpose::Commit,
         )
         .expect("the commit's tree loads");
-        let material = Path::new("docs/plans/a-plan/material");
+        let material = Path::new("docs/work/a-plan/material");
         assert!(
             tree.model
                 .documents()

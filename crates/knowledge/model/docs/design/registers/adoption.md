@@ -55,13 +55,16 @@ Two mistakes remain possible. A home whose title changed and whose identifiers w
 all removed passes in silence. A live file that happens to be titled “Tripwires” is
 reported, so the finding also offers another name as the way out.
 
-### Collections of plans have old names
+### Working documents and collections of plans have old names
 
-The checker recognises docs/plans/specs and docs/plans/milestones by
-name. Both hold several plans, and neither name could belong to a plan now.
-In an upgrade trial it judged each as one misnamed plan and advised
+The checker reports docs/plans/, where 0.12 kept its working documents, once
+and before anything else about it. See `design@model@plans-dir-fixed`.
+
+It also recognises directories called specs and milestones in docs/work/, where
+moving docs/plans/ whole would put them. Both hold several plans, and neither name
+could belong to a working document. In an upgrade trial it judged each as one misnamed plan and advised
 renaming it. That would have silenced the finding and turned the whole
-collection into a single plan. It now gives the steps of the changelog
+collection into a single plan. Both findings now give the steps of the changelog
 for each plan inside.
 
 ### Retired words stay reserved
@@ -72,6 +75,6 @@ from the check.
 
 ### Old plans have to be moved
 
-A plan's material/ directory can take the old directory intact, so the cost to an
+The material/ directory of a working document can take the old directory intact, so the cost to an
 adopter is small compared with maintaining a second representation in the model.
 The owner preferred instructions for moving a plan by hand.

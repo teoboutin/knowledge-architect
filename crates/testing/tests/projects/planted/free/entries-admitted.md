@@ -4,11 +4,9 @@ A path of no project here: `path@elsewhere@another-project/README.md`.
 
 A path every Component holds: `path@*@README.md`.
 
-A path under the plans directory: `path@plans@README.md`.
-
 A register's home every Component holds: `register@*@design`.
 
-A register's home under the plans directory: `register@plans@plan`.
+The list of working documents: `register@work`.
 
 The goals home: `register@goal`.
 

@@ -77,8 +77,8 @@ are explained in `design@knowledge@citation-purpose`.
 ### Why should an exact match be enough?
 
 The lint reports only names that the project defines and that a citation in
-this document could reach. A plan item is a candidate inside the plans and
-nowhere else. The names of functions, crates and entries of other projects
+this document could reach. A heading of a working document is a candidate
+inside docs/work/ and nowhere else. The names of functions, crates and entries of other projects
 stay silent. Ids of at least two segments, required by
 `design@model@two-segment-ids`, make an accidental match unlikely. Names of
 areas are left out, because an area may be called by an ordinary word.
@@ -216,15 +216,15 @@ unlikely and a slip to be caught in review.
 ### What strains that expectation? `tag:warning`
 
 The old citations are nearly gone, but people still reach for the hash sign
-when they name a heading of a plan. One wrong name of this kind passed every
-check before a reviewer noticed it. The documents of the same plan named one
-of its items this way about 35 times, and the tools reported that nothing
+when they name a heading of a working document. One wrong name of this kind passed every
+check before a reviewer noticed it. The files of the same document named one
+of its headings this way about 35 times, and the tools reported that nothing
 referred to it. The slips on record were caught in review, as the owner
 expected, though they took reviewers' attention that a check could have
 spared.
 
 The choice about old citations says little about this newer habit. A lint
-limited to a plan's own headings inside that plan would not touch other
+limited to a document's own headings inside that document would not touch other
 tools' notation. The question is open in
 `issue@check@a-plain-hash-item-name-is-read-by-nothing`. A name in this form
 that survives review and misleads someone is evidence to add there.
@@ -315,10 +315,11 @@ The level `entries` admits what keeps its meaning elsewhere.
 | Citation | At `entries` |
 | --- | --- |
 | `register@goal` | admitted |
-| A path or register under `*`, `plans` or `elsewhere` | admitted |
+| `register@work` | admitted |
+| A path or register under `*` or `elsewhere` | admitted |
 | A path or register under any anchor belonging to this project | refused |
-| An entry of any register, including a goal or a plan item | refused |
-| A planned path | refused, since only a plan can use one |
+| An entry of any register, including a goal or a working document | refused |
+| A planned path | refused, since only a working document can use one |
 
 An admitted citation is resolved like any other. A refused one is not, since
 correcting its target would only lead to the refusal.

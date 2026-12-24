@@ -158,12 +158,12 @@ fn each_resolution_path_names_the_repair_of_a_suffix() {
 
 /// The claim: a suffixed reference whose written form resolves passes, as it would with no
 /// suffix: a path under a directory the ignore rules cover, whose written spelling git reports
-/// ignored, and a planned path in a plan document whose target does not exist. A planned path
-/// pointing into a file that exists beside them is reported, so the plan document is read; its
+/// ignored, and a planned path in a working document whose target does not exist. A planned path
+/// pointing into a file that exists beside them is reported, so the working document is read; its
 /// cause, `PointsIntoExisting`, carries the file and the form its repair names, per
 /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutations checked, each caught: in `located` of
 /// `path@model@src/resolver.rs`, `written.is_ok() || ` removed, which tells the ignored path to
-/// drop its suffix; and in `planned_in_plans`, the `PointsIntoExisting` cause returned as
+/// drop its suffix; and in `planned_in_work`, the `PointsIntoExisting` cause returned as
 /// `NowExists`, whose repair names no point inside the file.
 #[test]
 fn a_suffixed_reference_whose_written_form_resolves_passes() {
@@ -172,7 +172,7 @@ fn a_suffixed_reference_whose_written_form_resolves_passes() {
     let (_scratch, m) = project(
         "resolves",
         &[
-            ("docs/plans/README.md", plans),
+            ("docs/work/README.md", plans),
             (
                 "notes.md",
                 "# Notes\n\nSee `path@core-mock@gen/out.md:3`.\n",
@@ -181,9 +181,9 @@ fn a_suffixed_reference_whose_written_form_resolves_passes() {
     );
     assert_eq!(findings_in(&m, "notes.md"), []);
     assert_eq!(
-        findings_in(&m, "docs/plans/README.md"),
+        findings_in(&m, "docs/work/README.md"),
         [unresolved(
-            "docs/plans/README.md",
+            "docs/work/README.md",
             4,
             "planned@core-mock@README.md:3",
             Cause::PointsIntoExisting {

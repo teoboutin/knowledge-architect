@@ -40,7 +40,7 @@
 - major: Remove `Shape::Directory`, `Register::carries`,
   `EntryOf`, `Anchor::entry_of`, `Anchor::is_entry_in` and
   `Constructed::Entry` from callers. Walk custom subject areas
-  through the subject reader. Use `Anchor::is_plan` for plans.
+  through the subject reader. Use `Anchor::is_working_document` for plans.
   Drop matches on `CarriedRefusal`, directory entry and carried
   register findings and the resolver causes `CarriedByEntries`,
   `RegisterAtEntry` and `EntryByPath`.
@@ -61,6 +61,15 @@
   `TRIPWIRE_REGISTER`, `Record::guards`, `Record::guarding` and
   `cited_within` are gone. `Anchors::retired_homes` lists the old homes
   still present in a model.
+- major: working documents replace specs and milestones.
+  `Anchor::constructed`, `Constructed`, `PlanKind` and the constants of the
+  old kinds are gone. `WORK_REGISTER` names their list, which the root carries
+  like `goal`, and `Anchors::working_document` finds one by its identifier.
+  `Anchors::by_name` answers with a declared anchor first, since a working document can
+  now share its name. `Shape::Document` is the shape of the list and `Shape::Section` that
+  of the headings. In `resolve`, `in_work_directory`, `document_link` and `DocumentLink` replace
+  `in_plans_directory`, `plan_link` and `PlanLink`. In `listing`, `work_material` says
+  whether a path is evidence that nothing checks. The layout findings name the document instead of the plan.
 
 #### knowledge-architect
 
@@ -72,7 +81,6 @@
   to use the collection's anchor. Where names need separate namespaces,
   declare locations and attach the relevant opt-in register to each.
   Check references after moving the files and review their meaning.
-  Built-in plans keep their own anchors.
   In the version bump message, describe retired entries in prose and
   cite the new entries. The checker cannot resolve citations against
   a parent tree that uses the retired shape.
@@ -123,9 +131,8 @@
   for `--staged`. Update scripts, and Rust code that names
   `Command::Index`, now `Command::Generate`. Retire register indexes
   with `klarch migration registers --apply` before editing the entries.
-  Update links to those listings. File and plan registers need no
-  introduction or placeholder directory while empty. Each plan still
-  needs its own README.
+  Update links to those listings. File registers need no
+  introduction or placeholder directory while empty.
 - major: Repair invalid or ambiguous design subject identifiers
   before using `partition`. Preview the selected subjects and their shared introductions
   with `klarch partition design --bodies`.
@@ -142,17 +149,39 @@
   any docs/principles/ or docs/assumptions/ directories, including their
   introductions. Move originals aside before generating docs/principles.md
   and docs/assumptions.md. Check both readings and incoming citations.
-- major: migrate plans in the first upgrade commit. The old layout and item kinds have retired.
-  1. Inventory continuing plans and references to them, including audit inputs.
-  2. Create docs/plans/<id>/ for each. Move the old directory intact into
-     material/previous/ there. Remove obsolete specs and milestones homes.
-  3. Give each plan a README.md with a level-one title, purpose, progress,
-     remaining work and links to the old evidence. Keep current instructions
-     in authored Markdown outside material/. Assign unique slugs to headings
-     that other plan documents need to cite.
-  4. Update callers to `plan@plans@<id>` or, from plans, `item@<plan>@<slug>`.
-     Check extension inputs
-     for old paths.
+- major: move your specs and milestones to docs/work/ in the first
+  upgrade commit. A directory there is a working document. It accompanies
+  one undertaking and can hold a survey, an assessment, a plan or all three.
+  Nothing asks you to say which, and you organise it as you like.
+  `check` reports docs/plans/ and the old citations until they are gone.
+  1. Inventory the specs and milestones that continue and what cites them,
+     including the inputs of your extensions.
+  2. Create docs/work/<id>/ for each. The identifier has at least two
+     lowercase words joined by hyphens. Move the old directory intact into
+     material/previous/ there, where nothing checks its old citations.
+     Do not rename specs/ or milestones/ itself, which would make one
+     document of all it holds.
+  3. Give each working document a README.md with a level-one title, purpose,
+     progress, remaining work and links to the old evidence. Keep current
+     instructions in authored Markdown outside material/. End a heading that
+     another working document needs to cite with two hash signs and a slug in
+     backticks. The sections and kinds of threads that 0.12 required are gone.
+  4. Remove docs/plans/ with the specs and milestones that are finished.
+     Git keeps them.
+  5. Update the citations.
+
+     | 0.12 | Now |
+     | --- | --- |
+     | `spec@plans@<id>`, `milestone@plans@<id>` | `work@<id>` |
+     | `spec@<milestone>@<slice>`, `thread@<plan>@<slug>`, `argument@<plan>@<slug>` and the other parts of a plan | `work@<id>@<slug>` from docs/work/, `work@<id>` elsewhere |
+     | `klarch show register@plans@spec`, `klarch show register@plans@milestone` | `klarch show register@work` |
+     | `path@plans@<path>` | `work@<id>`, or a relative link between the files of one working document |
+
+  If docs/plans/ holds something else in your project, declare a location
+  there or list it in `[walk] skip-dirs`. If a component or a register of
+  yours is called `work`, rename it. A register cannot keep its entries in the
+  root's docs/work/ either. The words `plans`, `spec`, `milestone`, `thread`
+  and the like are free for your own registers and components.
 - major: introduce each issue in prose immediately after its title.
   Move the old Summary text there and keep useful further sections. Keep
   any Supplement last.

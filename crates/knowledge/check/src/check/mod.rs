@@ -37,7 +37,7 @@ pub struct Structure {
     pub locations: usize,
     /// Anchor-and-register pairs whose home was asserted.
     pub instances: usize,
-    /// The entries of file and plan registers whose shape was asserted.
+    /// The entries of file and document registers whose shape was asserted.
     pub entries: usize,
     /// Distinct entities the table holds.
     pub entities: usize,
@@ -316,8 +316,8 @@ pub(crate) mod testing {
     use std::collections::HashSet;
     use std::path::PathBuf;
 
-    pub(crate) const PLANS_TREE: [&str; 3] =
-        ["docs/plans", "docs/plans/README.md", "docs/plans/index.md"];
+    pub(crate) const WORK_TREE: [&str; 3] =
+        ["docs/work", "docs/work/README.md", "docs/work/index.md"];
 
     /// The directories a flat listing implies: every path with an entry beneath it.
     ///

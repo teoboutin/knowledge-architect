@@ -361,7 +361,7 @@ mod phase_tests {
             "docs/open-issues/index.md",
         ]
         .iter()
-        .chain(testing::PLANS_TREE.iter())
+        .chain(testing::WORK_TREE.iter())
         .map(PathBuf::from)
         .collect()
     }
@@ -457,7 +457,7 @@ mod phase_tests {
                 crate::manifest::tests::kind(&stop.findings[0]),
                 crate::ManifestFinding::AnchorHoldsHomes { inner, registers, .. }
                     if inner.name == "papers"
-                        && registers == ["goal", "design", "grounding", "issue"]
+                        && registers == ["goal", "design", "grounding", "issue", "work"]
             ),
             "{:#?}",
             stop.findings
@@ -626,9 +626,9 @@ pub(crate) mod testing {
     use std::collections::HashSet;
     use std::path::PathBuf;
 
-    /// The plans directory with no active plans.
-    pub(crate) const PLANS_TREE: [&str; 3] =
-        ["docs/plans", "docs/plans/README.md", "docs/plans/index.md"];
+    /// The directory of working documents with none in it.
+    pub(crate) const WORK_TREE: [&str; 3] =
+        ["docs/work", "docs/work/README.md", "docs/work/index.md"];
 
     /// The directories a flat listing implies: every path with an entry beneath it.
     ///

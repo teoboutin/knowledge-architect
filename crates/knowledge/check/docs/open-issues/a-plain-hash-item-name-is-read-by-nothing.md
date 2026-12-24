@@ -1,9 +1,9 @@
 ---
 kind: question
 ---
-# Should we flag a hash followed by a plan item's slug inside its plan?
+# Should we flag a hash followed by a heading's slug inside its working document?
 
-Plan teaches the checked form `item@<id>@<slug>`. A writer can still
+The planning method teaches the checked form `work@<id>@<slug>`. A writer can still
 use a plain or backticked `#<slug>` and expect the same result.
 In a fresh project with one named plan heading, both spellings
 passed checks together and the item had no incoming references.

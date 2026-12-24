@@ -4,7 +4,7 @@ A design entry: `design@planted@twice-defined`.
 
 An issue: `issue@planted@a-well-formed-one`.
 
-A path a plan's work would create: `planned@planted@free/later.md`.
+A path the work would create: `planned@planted@free/later.md`.
 
 A path under a declared Component: `path@planted@notes/p.md`.
 

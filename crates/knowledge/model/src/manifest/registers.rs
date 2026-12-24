@@ -21,10 +21,10 @@ pub enum Shape {
     Subject,
     /// One file per entry with an optional introduction.
     File,
-    /// A named heading within any authored document belonging to one plan.
+    /// A named heading in any authored file of one working document.
     Section,
-    /// A directory holding a titled README and optional additional documents.
-    Plan,
+    /// One directory per entry, holding a titled README and any further documents.
+    Document,
 }
 
 /// Which anchors carry a register.
@@ -33,7 +33,7 @@ pub enum Scope {
     /// Every component carries it.
     Component,
     /// The project's root alone carries it, by a rule compiled into the tool that no declaration
-    /// changes, so a reference to it names no anchor. Only the built-in `goal` has it.
+    /// changes, so a reference to it names no anchor. Only the built-in `goal` and `work` have it.
     Root,
     /// Only the locations that name it carry it.
     OptIn,
@@ -100,12 +100,11 @@ impl Registers {
             .filter(|r| r.shape == Shape::Subject)
     }
 
-    /// Every register a declaration may name, as a finding lists them: all but the plan
-    /// registers, which the plan anchors alone carry.
+    /// Every register a location may name, as a finding lists them: none the root alone carries.
     pub(crate) fn listed(&self) -> Vec<String> {
         self.entries
             .iter()
-            .filter(|r| !Self::is_plan_register(&r.name))
+            .filter(|r| r.scope != Scope::Root && r.shape != Shape::Section)
             .map(|r| r.name.clone())
             .collect()
     }
@@ -138,7 +137,7 @@ impl Registers {
     /// Whether `name` is the name of a register the project's root alone carries. The scope is
     /// the tool's alone to give, to a built-in register, so the name answers with no manifest.
     pub fn is_root_register_name(name: &str) -> bool {
-        name == GOAL_REGISTER
+        matches!(name, GOAL_REGISTER | WORK_REGISTER)
     }
 
     /// These names remain reserved so an old citation cannot silently change meaning.
@@ -187,29 +186,19 @@ impl Registers {
             components: Vec::new(),
             built_in: true,
         }]);
-        out.push(plan(PLAN_REGISTER, Shape::Plan));
-        out.push(plan(ITEM_REGISTER, Shape::Section));
+        out.push(Register {
+            scope: Scope::Root,
+            shape: Shape::Document,
+            level: None,
+            ..heading(WORK_REGISTER, "work", 1)
+        });
+        out.push(Register {
+            scope: Scope::OptIn,
+            shape: Shape::Section,
+            level: None,
+            ..heading(WORK_HEADING, CARRIER_DIR, 1)
+        });
         out
-    }
-
-    /// The two registers reserved for the constructed plan anchors.
-    pub fn is_plan_register(name: &str) -> bool {
-        matches!(name, PLAN_REGISTER | ITEM_REGISTER)
-    }
-}
-
-fn plan(name: &str, shape: Shape) -> Register {
-    Register {
-        name: name.into(),
-        scope: Scope::OptIn,
-        shape,
-        dir: CARRIER_DIR.into(),
-        level: None,
-        sections: Vec::new(),
-        metadata: Vec::new(),
-        kinds: Vec::new(),
-        components: Vec::new(),
-        built_in: true,
     }
 }
 
@@ -254,9 +243,7 @@ pub(crate) struct MetadataDecl {
 /// answers before it ever reaches the register list. Its home is `<home base>/<dir>`, and a `dir`
 /// other than [`CARRIER_DIR`] takes the grammar a register's name takes, which holds no `/` and no
 /// `..` that would put the home somewhere the anchor does not reach; [`CARRIER_DIR`] on a component
-/// register puts the home at every component's `docs/`, and a `dir`
-/// that makes the root's home the plans directory gives one directory two meanings. Each is a
-/// complaint, and the register is not declared. The built-in ones are named and placed by
+/// register puts the home at every component's `docs/`. Each is a complaint, and the register is not declared. The built-in ones are named and placed by
 /// this tool and are never refused here.
 pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<ModelFinding>) {
     registers.entries.retain(|register| {
@@ -284,15 +271,6 @@ pub(super) fn resolve_registers(registers: &mut Registers, complaints: &mut Vec<
             Some(ManifestFinding::ComponentRegisterAtCarrier { name })
         } else if register.dir != CARRIER_DIR && !crate::entity::is_entity_id(&register.dir) {
             Some(ManifestFinding::UnspellableRegisterDir {
-                name,
-                dir: register.dir.clone(),
-            })
-        } else if register.scope == Scope::Component
-            && Path::new("docs").join(&register.dir) == Path::new(PLANS_DIR)
-        {
-            // Every component carries the register, the root included, whose home would then be
-            // the plans directory the tool places the anchor `plans` at.
-            Some(ManifestFinding::RegisterHomeAtPlans {
                 name,
                 dir: register.dir.clone(),
             })
@@ -363,14 +341,6 @@ pub(super) fn build_registers(
         let register = || name.clone();
         if Registers::is_retired(name) {
             complaints.push(ManifestFinding::ReservedKindRegister { name: register() });
-            continue;
-        }
-        // The plan registers' storage is the plans layout, which the tool fixes, so a table
-        // for one changes nothing whatever it sets, and is refused as a whole.
-        if Registers::is_plan_register(name) {
-            complaints.push(ManifestFinding::PlanRegisterDeclared {
-                register: register(),
-            });
             continue;
         }
         let built_in = out.iter().position(|r| r.name == *name);
@@ -503,13 +473,13 @@ pub(super) fn build_registers(
                 None
             }
             // Subject fields were checked together above.
-            (Shape::File | Shape::Section | Shape::Plan, Some(_)) => {
+            (Shape::File | Shape::Section | Shape::Document, Some(_)) => {
                 complaints.push(ManifestFinding::LevelOnFile {
                     register: register(),
                 });
                 None
             }
-            (Shape::Subject, _) | (Shape::File | Shape::Section | Shape::Plan, None) => None,
+            (Shape::Subject, _) | (Shape::File | Shape::Section | Shape::Document, None) => None,
         };
         out.push(Register {
             name: name.clone(),

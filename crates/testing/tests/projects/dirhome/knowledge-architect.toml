@@ -3,7 +3,7 @@
 # shape of a heading home, `docs/goals/`, headed by a README linking its subdocument, a design
 # home whose subject holds a principle and an assumption and declares what each relies on,
 # with both generated reading copies current, the only ISSUE instance in any mock that declares a group, every
-# generated file committed and current, and the plans layout whole: a spec's directory, and a
+# generated file committed and current, and docs/work/ whole: a spec's directory, and a
 # milestone with two live slices and one under harvested/. The spec, the milestone and the live
 # slice a-step each hold a deliberation.md, a search/discussion-1.txt and a transcripts/1.txt,
 # a-step also a search/design-audit-1.txt; the live slice b-step holds its deliberation.md alone;

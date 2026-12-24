@@ -69,7 +69,7 @@ pub enum ReferencesFinding {
     UnanchoredPath {
         /// The span as written; a line suffix or a fragment in it adds the advice to drop it.
         span: String,
-        /// Whether the planned form is offered: in a plan document, where nothing at the span's
+        /// Whether the planned form is offered: in a working document, where nothing at the span's
         /// file exists.
         planned: bool,
         /// Whether it stands in a goals home, whose repair replaces the forms.
@@ -386,7 +386,7 @@ impl ReferencesFinding {
 /// part of the span but no part of a path reference, whose id is the file, the advice to drop it.
 fn unanchored_path_repair(span: &str, planned: bool) -> String {
     let planned = if planned {
-        ", or `planned@<anchor>@<path>` for a path the plan's work will create"
+        ", or `planned@<anchor>@<path>` for a path the work will create"
     } else {
         ""
     };

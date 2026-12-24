@@ -50,6 +50,7 @@ the collection.
 | Citation form | How to read it |
 | --- | --- |
 | `goal@<id>` | The goal with this identifier. Goals belong to the whole project. |
+| `work@<id>` | The working document with this identifier, which follows one undertaking. It starts at docs/work/<id>/README.md. |
 | `design@<component>@<id>` | The design subject with this identifier in the named component. Look up the component in the project map below. |
 | `grounding@<component>@<id>` | The finding with this identifier in the named component, including the conditions under which it was established. |
 
@@ -69,7 +70,7 @@ Start with the question you need to answer. Open the usual path below
 or pass the register citation to `{{command}} show`. For design, grounding and
 issues, start from the component or location in the project map.
 Use `{{command}} anchors` for exact register paths and custom locations.
-Grounding, issue and plan directories can be absent while empty.
+Grounding, issue and work directories can be absent while empty.
 
 | Reader's question | Knowledge | Where to start | When to revisit it |
 | --- | --- | --- | --- |
@@ -79,7 +80,7 @@ Grounding, issue and plan directories can be absent while empty.
 | What did someone observe, measure or report? | Grounding | Component's docs/grounding/README.md · `register@<component>@grounding` | The source changes or conditions differ. [Investigate](handbook:methods/investigate.md) whether the result still applies. |
 | Why do we handle this problem this way? | Design subject | Component's docs/design/README.md · `register@<component>@design` | A premise, use or solution changes. Reopen the [design](handbook:methods/design.md) to see what the old solution protected. |
 | What still needs attention? | Issue | `{{command}} issues` across the project · usually docs/open-issues/ or `register@<anchor>@issue` for one location | New evidence changes the diagnosis or the concern is resolved. [Update the record](handbook:methods/record.md). |
-| What are we trying to do and how far have we got? | Working document | docs/plans/ · `register@plans@plan` | A choice settles or the approach changes. Update the [plan](handbook:methods/plan.md). |
+| What are we trying to do and how far have we got? | Working document | docs/work/ · `register@work` | A choice settles or the approach changes. Update the [plan](handbook:methods/plan.md). |
 {{discovery-rows}}
 
 In the importer example, a survey might establish what the instrument writes.

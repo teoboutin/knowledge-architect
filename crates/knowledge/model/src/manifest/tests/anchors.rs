@@ -482,7 +482,7 @@ fn an_empty_anchor_name_is_stated_in_words_where_it_is_declared() {
 }
 
 /// The claim: every refused `[project] components` row is shown as the manifest writes it, a
-/// row normalising changed included, `./issue` and `plans/`, and a row refused before the row
+/// row normalising changed included, `./issue` and `goal/`, and a row refused before the row
 /// that spells the root leaves that row shown as written, since each row carries its own text.
 /// Mutation checked: in `Anchor::declared_at`,
 /// `format!("[project] components row `{shown}`")` made
@@ -507,11 +507,12 @@ fn every_refused_components_row_is_shown_as_written() {
         .collect()
     };
     assert_eq!(
-        whats("\"./issue\", \"plans/\""),
+        whats("\"./issue\", \"goal/\""),
         [
             "[project] components row `./issue` gives the anchor the name `issue`, which is the \
              name of a kind",
-            "[project] components row `plans/` gives the anchor the reserved name `plans`",
+            "[project] components row `goal/` gives the anchor the name `goal`, which is the name \
+             of a kind",
         ]
     );
     assert_eq!(

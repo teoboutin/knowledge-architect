@@ -150,7 +150,7 @@ fn a_manifest_at_path_refuses_and_one_above_does_not() {
 #[test]
 fn a_refused_name_writes_nothing() {
     let scratch = Scratch::new("names");
-    for name in ["design", "plans", "elsewhere"] {
+    for name in ["design", "work", "elsewhere"] {
         let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--name", name]);
         assert_eq!(code, 2, "{name}: {out}{err}");
         assert!(!scratch.path("p").exists(), "{name}: PATH was created");
@@ -160,7 +160,7 @@ fn a_refused_name_writes_nothing() {
         0
     );
     // A name taken from PATH reaches no declaration, so `init` refuses it itself.
-    for path in ["elsewhere", "plans"] {
+    for path in ["elsewhere", "work"] {
         let (out, err, code) = klarch(scratch.dir(), &["init", path]);
         assert_eq!(code, 2, "{path}: {out}{err}");
         assert!(!scratch.path(path).exists(), "{path}: PATH was created");
@@ -183,7 +183,7 @@ fn a_name_refused_by_its_form_is_refused_while_parsing() {
     let scratch = Scratch::new("name-parse");
     scratch.write("knowledge-architect.toml", "held\n");
     let before = listing(scratch.dir());
-    for name in ["*", "plans"] {
+    for name in ["*", "elsewhere"] {
         let (out, err, code) = klarch(scratch.dir(), &["init", ".", "--name", name]);
         assert_eq!(code, 2, "{name}: {out}{err}");
         assert!(err.starts_with("error: invalid value"), "{name}: {err}");
@@ -393,8 +393,8 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
 }
 
 /// The claim: `init` writes nothing in the homes of the registers of files, directories and
-/// plans, whose directories stay absent until their first entry, and the check passes over them;
-/// the first plan creates the plans directory beside an authored introduction, which survives
+/// working documents, whose directories stay absent until their first entry, and the check passes over
+/// them; the first document creates docs/work/ beside an authored introduction, which survives
 /// `generate`, and no listing is generated. Mutation checked: in `owed_documents` of
 /// `path@cli@src/create/command.rs`, the File, Directory and Plan shapes owing their README again;
 /// caught.
@@ -405,14 +405,14 @@ fn init_supplies_no_empty_register_home_and_accepts_a_short_plan() {
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("PASSED: no findings"), "{out}");
     let root = scratch.path("probe");
-    for dir in ["docs/plans", "docs/open-issues"] {
+    for dir in ["docs/work", "docs/open-issues"] {
         assert!(!root.join(dir).exists(), "{dir}: {out}");
     }
     let introduction = "# Plans\n\nOur own words on what a plan is here.\n";
     let readme = "# A first spec\n";
-    let spec = root.join("docs/plans/a-first-spec");
+    let spec = root.join("docs/work/a-first-spec");
     std::fs::create_dir_all(&spec).expect("the spec's directory");
-    std::fs::write(root.join("docs/plans/README.md"), introduction).expect("the introduction");
+    std::fs::write(root.join("docs/work/README.md"), introduction).expect("the introduction");
     std::fs::write(spec.join("README.md"), readme).expect("the spec");
     std::fs::write(
         spec.join("deliberation.md"),
@@ -424,9 +424,9 @@ fn init_supplies_no_empty_register_home_and_accepts_a_short_plan() {
     assert_eq!(code, 0, "{out}{err}");
     let (out, err, code) = klarch(&root, &["check"]);
     assert_eq!(code, 0, "{out}{err}");
-    assert!(!root.join("docs/plans/index.md").exists());
+    assert!(!root.join("docs/work/index.md").exists());
     assert_eq!(
-        std::fs::read_to_string(root.join("docs/plans/README.md")).unwrap(),
+        std::fs::read_to_string(root.join("docs/work/README.md")).unwrap(),
         introduction
     );
 }
@@ -1656,7 +1656,7 @@ fn init_refuses_every_destination_it_cannot_write_safely() {
 
     for (dir, index) in [
         ("a6", "a6/docs/open-issues/index.md"),
-        ("a7", "a7/docs/plans/index.md"),
+        ("a7", "a7/docs/work/index.md"),
     ] {
         scratch.write(index, "# Our own table\n");
         let (out, err, code) = klarch(scratch.dir(), &["init", dir]);

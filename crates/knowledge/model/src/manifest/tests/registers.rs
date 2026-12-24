@@ -90,20 +90,22 @@ fn the_built_in_registers_exist_before_anything_is_declared() {
     let m = declaring("");
     assert_eq!(
         names(&m),
-        vec!["goal", "design", "grounding", "issue", "plan", "item"]
+        vec!["goal", "design", "grounding", "issue", "work", WORK_HEADING]
     );
-    let item = m.registers().by_name("item").unwrap();
+    let heading = m.registers().by_name(WORK_HEADING).unwrap();
     assert_eq!(
-        (item.shape, item.scope, item.level),
+        (heading.shape, heading.scope, heading.level),
         (Shape::Section, Scope::OptIn, None)
     );
-    let plan = m.registers().by_name("plan").unwrap();
-    assert_eq!((plan.shape, plan.scope), (Shape::Plan, Scope::OptIn));
-    // Each plan the tree places is an anchor carrying the item register, and no other.
-    let anchors = crate::entity::Anchors::of(&m, &[PathBuf::from("docs/plans/a-plan/README.md")]);
-    let placed = anchors.by_name("a-plan").expect("the plan's anchor");
-    assert_eq!(placed.registers, [ITEM_REGISTER]);
-    assert!(m.plans());
+    // No declaration can take that name, which would hide a project's own register behind it.
+    assert!(!crate::entity::is_entity_id(WORK_HEADING));
+    let work = m.registers().by_name("work").unwrap();
+    assert_eq!((work.shape, work.scope), (Shape::Document, Scope::Root));
+    // Each working document the tree places is an anchor carrying its headings, and no other
+    // register.
+    let anchors = crate::entity::Anchors::of(&m, &[PathBuf::from("docs/work/a-plan/README.md")]);
+    let placed = anchors.by_name("a-plan").expect("the document's anchor");
+    assert_eq!(placed.registers, [WORK_HEADING]);
     // Principles and assumptions are declared inside design subjects, whose areas nest.
     for kind in ["principle", "assumption"] {
         assert!(m.registers().by_name(kind).is_none(), "{kind}");
@@ -409,7 +411,7 @@ fn a_directory_shape_is_refused_and_told_of_the_subject_shape() {
 }
 
 /// The claim: no declared register carries another, so `carries` is refused on each shape a
-/// declaration may give, and on a built-in register and a plan register as any key that sets
+/// declaration may give, and on a built-in register and a `work` register as any key that sets
 /// their storage is.
 #[test]
 fn carries_is_refused_on_every_register() {
@@ -429,14 +431,6 @@ fn carries_is_refused_on_every_register() {
             }]
         );
     }
-    let m = with_registers("[registers.plan]\ncarries = [\"design\"]\n");
-    assert!(
-        kinds(&m).contains(&ManifestFinding::PlanRegisterDeclared {
-            register: "plan".to_string()
-        }),
-        "{:?}",
-        kinds(&m)
-    );
     let m = with_registers("[registers.design]\ncarries = [\"goal\"]\n");
     assert!(
         kinds(&m).contains(&ManifestFinding::BuiltInSets {
@@ -666,10 +660,15 @@ fn an_opt_in_register_is_carried_by_the_components_it_names() {
             vec![],
         ),
         (
-            "dir = \"plans\"\ncomponents = [\"game\", \"engine\"]\n",
-            ("game", ComponentRefusal::AtPlansDir),
-            "give the register another directory; the tool constructs the anchor `plans` at \
-             that one",
+            "dir = \"work\"\ncomponents = [\"game\", \"engine\"]\n",
+            (
+                "game",
+                ComponentRefusal::DirTaken {
+                    other: "work".to_string(),
+                    dir: "work".to_string(),
+                },
+            ),
+            "give the lore register another directory; one directory answers for one register",
             vec!["engine"],
         ),
         (

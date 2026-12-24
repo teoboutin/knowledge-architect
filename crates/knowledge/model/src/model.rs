@@ -158,12 +158,12 @@ pub fn historical_excerpt(rel: &Path) -> bool {
         })
 }
 
-/// Whether the file `rel` is material of a plan: any file under a plan's `material/`, where the
-/// project has the anchor `plans`. Material adds no definitions and leaves the content walk
+/// Whether the file `rel` is material of a working document: any file under its `material/`.
+/// Material adds no definitions and leaves the content walk
 /// entirely; it stays in the listing, so a link into it still resolves. `rel` is
 /// project-relative: any other path is never material.
-pub fn plan_material(manifest: &Manifest, rel: &Path) -> bool {
-    manifest.plans() && crate::plan::place(rel).is_some_and(|p| p.material)
+pub fn work_material(rel: &Path) -> bool {
+    crate::work::place(rel).is_some_and(|p| p.material)
 }
 
 /// The checker's directories as the summary block names them: project-relative where one sits
@@ -278,12 +278,12 @@ impl Model {
         generated.extend(retired);
         generated.extend(crate::entity::Anchors::of(manifest, &listing).subject_material(&listing));
         generated.extend(files.iter().filter(|f| manifest.owned(f)).cloned());
-        // A plan's material leaves the walk by construction and is read for nothing; the
+        // A working document's material leaves the walk by construction and is read for nothing; the
         // listing still holds it, so a link into it resolves.
         generated.extend(
             files
                 .iter()
-                .filter(|f| plan_material(manifest, f) || historical_excerpt(f))
+                .filter(|f| work_material(f) || historical_excerpt(f))
                 .cloned(),
         );
         for path in walk::live_files(root, walk_config, &files, &generated) {
@@ -388,7 +388,7 @@ impl Model {
         let docs = docs
             .into_iter()
             .filter(|(rel, _)| !historical_excerpt(rel))
-            .filter(|(rel, _)| !crate::plan::place(rel).is_some_and(|p| p.material))
+            .filter(|(rel, _)| !work_material(rel))
             .map(|(rel, text)| Document::scanned(rel, text, checker))
             .collect();
         Self {
@@ -673,18 +673,11 @@ mod tests {
         assert_eq!(model.canonical_with(&[row]), "notes/a.md\t3\tk\tv\n");
     }
 
-    /// The claim: of a project's files, every file under a plan's `material/` is material, whatever
-    /// its extension, and no authored document of a plan, nested or not, nor a `material/`
-    /// outside a plan.
+    /// The claim: every file under a working document's `material/` is material, whatever its
+    /// extension, and no authored file of the document, nested or not, nor a `material/` elsewhere.
     #[test]
-    fn a_plan_s_material_is_every_file_under_its_material_directory_alone() {
-        let manifest = Manifest::parse(
-            Path::new("/nowhere"),
-            "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"tiny\"\ncomponents = []\n\n\
-             [walk]\nskip-dirs = []\nskip-files = []\nexclude = []\n\n[agents]\nharness = []\n",
-        )
-        .expect("declared");
-        let p = "docs/plans/a-plan";
+    fn material_is_every_file_under_a_working_document_s_material_directory_alone() {
+        let p = "docs/work/a-plan";
         for (rel, material) in [
             (format!("{p}/material/notes.md"), true),
             (format!("{p}/material/transcripts/1.txt"), true),
@@ -693,11 +686,11 @@ mod tests {
             (format!("{p}/README.md"), false),
             (format!("{p}/design.md"), false),
             (format!("{p}/a-step/README.md"), false),
-            ("docs/plans/index.md".to_string(), false),
+            ("docs/work/index.md".to_string(), false),
             ("docs/design/material/notes.md".to_string(), false),
             ("material/notes.md".to_string(), false),
         ] {
-            assert_eq!(plan_material(&manifest, Path::new(&rel)), material, "{rel}");
+            assert_eq!(work_material(Path::new(&rel)), material, "{rel}");
         }
     }
 

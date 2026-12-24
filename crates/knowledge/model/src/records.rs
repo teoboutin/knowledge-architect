@@ -8,7 +8,7 @@
 //! **A file register's entry is its file; a heading register's entry is its section.** That is
 //! the whole of the difference between the two shapes here: the body of the first is the file's
 //! text, and the body of the second is the heading line through to the next heading at or above
-//! its level. A plan is defined at its README.
+//! its level. A working document is defined at its README.
 //!
 //! Nothing here reads the filesystem or spawns a process. The last-change column a listing
 //! prints comes from `git::last_changed`, which `issues` of `query` calls beside these; every function
@@ -18,7 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use crate::entity::{candidate, Anchors, Candidate, Entities, Kind, Site};
-use crate::manifest::{Shape, ISSUE_REGISTER};
+use crate::manifest::{Shape, ISSUE_REGISTER, WORK_DIR, WORK_HEADING, WORK_REGISTER};
 use crate::model::{Document, Model};
 use crate::scan::Observation;
 
@@ -153,8 +153,8 @@ pub fn records(model: &Model, anchors: &Anchors, entities: &Entities, kind: &Kin
                 record
             }
             Some(Shape::File) => file_record(anchors, kind, anchor_name, id, site, doc),
-            // The README represents the whole plan. Its directory identifies the plan itself.
-            Some(Shape::Plan) => Record {
+            // The README represents the whole working document, whose directory gives its id.
+            Some(Shape::Document) => Record {
                 group: None,
                 ..file_record(anchors, kind, anchor_name, id, site, doc)
             },
@@ -334,7 +334,9 @@ impl Inbound {
 
     /// Every site that references the entity, in document and line order. A path's planned
     /// citations are among them: a conversion edits them once the file exists, so `show` on the
-    /// path lists them, per `design@model@planned-path-form`.
+    /// path lists them, per `design@model@planned-path-form`. A working document's headings are
+    /// parts of it, so its sites include each citation of one from another document. Someone about
+    /// to retire it needs both.
     pub fn of(&self, kind: &Kind, anchor: &str, id: &str) -> Vec<Site> {
         let id = if kind.takes_a_path() {
             id.trim_end_matches('/')
@@ -350,6 +352,19 @@ impl Inbound {
         let mut out = at(kind.clone());
         if kind.is_path() {
             out.extend(at(Kind::planned()));
+        }
+        if kind.name() == WORK_REGISTER {
+            let own = Path::new(WORK_DIR).join(id);
+            let headings = self
+                .0
+                .iter()
+                .filter(|((kind, document, _), _)| kind.name() == WORK_HEADING && document == id);
+            out.extend(
+                headings
+                    .flat_map(|(_, sites)| sites)
+                    .filter(|site| !site.file.starts_with(&own))
+                    .cloned(),
+            );
         }
         out.sort_by(|a, b| (&a.file, a.line).cmp(&(&b.file, b.line)));
         out
@@ -618,7 +633,7 @@ pub type EntryKey = (Kind, String, String);
 /// Every edge among the entries of `kinds`: an entry, and an entry of `kinds` it cites.
 ///
 /// A reference counts where the citing entry is written, as [`records`] reads its body: a
-/// heading entry's section, a file entry's file, a plan's README. Prose of a home
+/// heading entry's section, a file entry's file, a working document's README. Prose of a home
 /// outside every entry yields no edge, and neither does an entry's reference to itself. An entry
 /// defined twice is read at its first site, which is the one [`records`] prints.
 pub fn edges(
@@ -657,7 +672,7 @@ pub(crate) fn edges_with_missing(
                 .and_then(|a| anchors.home(a, kind))
                 .map(|home| home.shape);
             let (from, to) = match shape {
-                Some(Shape::File) | Some(Shape::Plan) => (1, u32::MAX),
+                Some(Shape::File) | Some(Shape::Document) => (1, u32::MAX),
                 _ => section(doc, site.line),
             };
             let citing: EntryKey = (kind.clone(), anchor.to_string(), id.to_string());
@@ -813,13 +828,13 @@ mod tests {
         records(&model, anchors, &entities, &Kind::new(kind))
     }
 
-    /// The claim: a milestone's record is its README whole, under no group, whatever headings
+    /// The claim: a working document's record is its README whole, under no group, whatever headings
     /// it holds. Mutation checked: the Directory arm of `records` removed, which reads the
     /// README as a heading section and stops at its second level-one heading.
     #[test]
-    fn a_milestone_entry_is_its_readme_whole() {
+    fn a_working_document_s_record_is_its_readme_whole() {
         let text = "# A milestone\n\nIts plan.\n\n# A second top heading\n\nMore of it.\n";
-        let docs = [("docs/plans/m-one/README.md", text)];
+        let docs = [("docs/work/m-one/README.md", text)];
         let tree: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
@@ -834,11 +849,11 @@ mod tests {
                 .collect(),
         );
         let entities = Entities::build(&model, &anchors);
-        let found = records(&model, &anchors, &entities, &Kind::new("plan"));
+        let found = records(&model, &anchors, &entities, &Kind::new(WORK_REGISTER));
         assert_eq!(found.len(), 1, "{found:#?}");
         assert_eq!(
             (found[0].anchor.as_str(), found[0].id.as_str()),
-            ("plans", "m-one")
+            ("a-project", "m-one")
         );
         assert_eq!(found[0].title, "A milestone");
         assert_eq!(found[0].group, None);

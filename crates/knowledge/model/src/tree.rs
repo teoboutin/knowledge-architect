@@ -10,10 +10,10 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::entity::{self, Anchor, Anchors, Constructed, Home};
+use crate::entity::{self, Anchor, Anchors, Home};
 use crate::finding::{Found, ModelFinding, Region};
 use crate::git::EntryKind;
-use crate::manifest::{Manifest, Register, Shape, MANIFEST_NAME};
+use crate::manifest::{Manifest, Register, Shape, FORMER_WORK_DIR, MANIFEST_NAME};
 use crate::model::Model;
 use crate::source::Trouble;
 
@@ -77,8 +77,7 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
             )));
         }
         // A heading markdown shows and the scanner does not read opens a section no check
-        // sees: a slug on it defines nothing, and in a plan document the items under it are
-        // read under the section before it. So the model is incomplete, which is this phase's,
+        // sees: a slug on it defines nothing. So the model is incomplete, which is this phase's,
         // per `design@model@headings-open-with-hash-marks`.
         for line in crate::scan::unread_headings(&doc.parsed) {
             out.push(ModelFinding::from(Found::at(
@@ -95,26 +94,12 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
     for anchor in anchors.all() {
         // An anchor directory that is not there is ONE finding. One per document it does not
         // carry would bury the single fact that explains all of them.
-        if anchor.constructed == Some(Constructed::Plans)
-            && !inputs.directories.contains(&anchor.path)
-        {
-            if !inputs.present.contains(&anchor.path) {
-                continue;
-            }
-            out.push(ModelFinding::from(Found::in_file(
-                TreeFinding::NoPlansDirectory {
-                    path: anchor.path.clone(),
-                },
-                &anchor.path,
-            )));
-            continue;
-        }
         if !anchor.is_root() && !inputs.present.contains(&anchor.path) {
             // Git drops the location itself when its last entry disappears.
             // A location declared only to carry optional directories still
             // identifies the destination where the next entry belongs.
             if !anchor.is_component
-                && anchor.constructed.is_none()
+                && !anchor.is_working_document
                 && !anchor.registers.is_empty()
                 && anchor.registers.iter().all(|name| {
                     anchors
@@ -164,103 +149,118 @@ pub(crate) fn check(model: &Model, manifest: &Manifest, inputs: &TreeInputs) -> 
         if anchor.is_component && !anchor.is_root() {
             foreign_root_homes(&mut out, model, manifest, inputs, anchor);
         }
-        if anchor.constructed == Some(Constructed::Plans) {
-            let readme = anchor.path.join("README.md");
-            if inputs.directories.contains(&readme) {
-                // The file cannot be created while the directory holds its name.
-                out.push(ModelFinding::from(Found::in_file(
-                    TreeFinding::PlansReadmeIsDirectory {
-                        readme: readme.clone(),
-                    },
-                    &readme,
-                )));
-            }
-        }
         for name in &anchor.registers {
             let Some(register) = anchors.registers().by_name(name) else {
                 continue;
             };
             let home = anchor.home_of(register);
-            // A plan carries the item register alone, whose home is the plan's own directory, so
-            // a walk row that takes a plan out is one finding, against that register.
+            // A working document's headings have its own directory as their home, so a walk row
+            // that takes one document out is one finding, against that document.
             outside_the_walk(&mut out, manifest, anchor, register, &home);
             match register.shape {
                 Shape::Heading => heading_home(&mut out, anchor, register, &home, inputs),
                 Shape::Subject | Shape::File => {
                     file_home(&mut out, anchor, register, &home, inputs)
                 }
-                // An item register's home is the plan's own documents, which exist when the
-                // plan anchor does; the plan register's home is the plans directory, whose absence
-                // and README are judged above.
-                Shape::Section | Shape::Plan => {}
+                Shape::Document => work_layout(&mut out, &home, inputs),
+                // The headings live in the document's own files, which exist when it does.
+                Shape::Section => {}
             }
         }
     }
-    let entries = entity::placed_entries(manifest, &inputs.present.iter().collect::<Vec<_>>());
-    for (_, register, home) in anchors.instances() {
-        if matches!(register.shape, Shape::Plan) {
-            plans_layout(&mut out, manifest, register, &home, &entries, inputs);
-        }
-    }
+    former_work_directory(&mut out, manifest, &anchors, inputs);
     out
 }
 
-/// What one plan's directory holds: authored markdown at any depth, its `README.md` among it,
-/// and under its `material/` any file at all, which `crate::model::plan_material` says. Every
-/// other file is refused: it is read by no check and is no plan material either, so nothing
+/// Working documents still at docs/plans/, where version 0.12.0 kept them.
+///
+/// Nothing reads that directory any more, so its documents would be missing from every listing
+/// while the citations in them failed one by one. One finding names the move, and this phase stops
+/// the run before those. The sign is a subdirectory holding a README.md, or one of
+/// the two that version filled, specs/ and milestones/. A project may use the name for something
+/// else, so a directory it declares or keeps out of the walk is left alone.
+fn former_work_directory(
+    out: &mut Vec<ModelFinding>,
+    manifest: &Manifest,
+    anchors: &Anchors,
+    inputs: &TreeInputs,
+) {
+    let former = Path::new(FORMER_WORK_DIR);
+    let declared = anchors.all().iter().any(|a| a.path.starts_with(former))
+        || anchors
+            .instances()
+            .iter()
+            .any(|(_, _, home)| home.dir.starts_with(former));
+    if declared || crate::walk::kept_out(&former.join("README.md"), manifest.walk()) {
+        return;
+    }
+    let retired = |name: &&str| inputs.directories.contains(&former.join(*name));
+    if entity::directory_entries(former, inputs.present).is_empty()
+        && !RETIRED_PLAN_HOMES.iter().any(retired)
+    {
+        return;
+    }
+    // What else is wrong below it waits for the move. Its material is read as ordinary records
+    // meanwhile, which it never was.
+    out.retain(|f| !f.path().is_some_and(|path| path.starts_with(former)));
+    out.push(ModelFinding::from(Found::in_file(
+        TreeFinding::FormerWorkDirectory,
+        former,
+    )));
+}
+
+/// What a working document's directory holds: authored markdown at any depth, its `README.md` among
+/// it, and under its `material/` any file at all, which `crate::model::work_material` says. Every
+/// other file is refused: it is read by no check and is no material either, so nothing
 /// says what it is for. A directory is judged by the files under it, so nested documents keep
 /// whatever grouping the author gives them.
 ///
-/// Phase 2, as the plan's own anchor is read off the tree.
-fn plan_directory(
-    out: &mut Vec<ModelFinding>,
-    manifest: &Manifest,
-    plan: &Path,
-    inputs: &TreeInputs,
-) {
+/// Phase 2, as the document's own anchor is read off the tree.
+fn document_directory(out: &mut Vec<ModelFinding>, document: &Path, inputs: &TreeInputs) {
     let mut held: Vec<&PathBuf> = inputs
         .present
         .iter()
-        .filter(|p| p.starts_with(plan) && p.as_path() != plan)
+        .filter(|p| p.starts_with(document) && p.as_path() != document)
         .filter(|p| !inputs.directories.contains(*p))
         .filter(|p| !p.extension().is_some_and(|e| e == "md"))
-        .filter(|p| !crate::model::plan_material(manifest, p))
+        .filter(|p| !crate::model::work_material(p))
         .collect();
     held.sort();
     for path in held {
         out.push(ModelFinding::from(Found::in_file(
-            TreeFinding::StrayInPlan {
+            TreeFinding::StrayInDocument {
                 path: path.clone(),
-                plan: plan.to_path_buf(),
+                document: document.to_path_buf(),
             },
             path,
         )));
     }
 }
 
-/// The directories of docs/plans/ that held the plans of version 0.12. Neither
-/// name can be a plan's, which takes two words or more.
+/// The directories in which version 0.12 kept its plans. Neither name can be a working
+/// document's, which takes two words or more.
 const RETIRED_PLAN_HOMES: [&str; 2] = ["specs", "milestones"];
 
-/// Check the plans home before inspecting individual plan documents.
-fn plans_layout(
-    out: &mut Vec<ModelFinding>,
-    manifest: &Manifest,
-    register: &Register,
-    home: &Home,
-    entries: &[entity::PlacedEntry],
-    inputs: &TreeInputs,
-) {
+/// Check docs/work/ itself before inspecting each working document.
+fn work_layout(out: &mut Vec<ModelFinding>, home: &Home, inputs: &TreeInputs) {
     if !inputs.directories.contains(&home.dir) {
+        if inputs.present.contains(&home.dir) {
+            out.push(ModelFinding::from(Found::in_file(
+                TreeFinding::WorkDirectoryIsFile,
+                &home.dir,
+            )));
+        }
         return;
     }
+    if inputs.directories.contains(&home.readme) {
+        // The file cannot be created while the directory holds its name.
+        out.push(ModelFinding::from(Found::in_file(
+            TreeFinding::WorkReadmeIsDirectory,
+            &home.readme,
+        )));
+    }
 
-    let listing = home
-        .dir
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
+    let entries = entity::placed_entries(&inputs.present.iter().collect::<Vec<_>>());
     let mut children: Vec<&PathBuf> = inputs
         .present
         .iter()
@@ -269,7 +269,7 @@ fn plans_layout(
     children.sort();
     let placed = |name: &str| entries.iter().find(|e| e.path == home.dir.join(name));
     for path in children {
-        // The plans home already diagnoses a directory standing in for its README.
+        // A directory standing in for the README is diagnosed above.
         if path == &home.readme {
             continue;
         }
@@ -288,28 +288,14 @@ fn plans_layout(
             }
             match placed(&name) {
                 None => out.push(ModelFinding::from(Found::in_file(
-                    TreeFinding::NoEntryReadme {
-                        path: path.clone(),
-                        register: register.name.clone(),
-                        listing: listing.clone(),
-                    },
+                    TreeFinding::NoEntryReadme { path: path.clone() },
                     path,
                 ))),
-                Some(entry) => {
-                    if let Some(why) = &entry.refusal {
-                        out.push(ModelFinding::from(Found::in_file(
-                            TreeFinding::EntryNotAnchor {
-                                register: register.name.clone(),
-                                name: name.clone(),
-                                why: why.clone(),
-                                parent: entity::PLANS_ANCHOR.into(),
-                            },
-                            path,
-                        )));
-                    } else {
-                        plan_directory(out, manifest, path, inputs);
-                    }
-                }
+                Some(entry) if entry.spellable => document_directory(out, path, inputs),
+                Some(_) => out.push(ModelFinding::from(Found::in_file(
+                    TreeFinding::UnspellableDocument { name },
+                    path,
+                ))),
             }
             continue;
         }
@@ -317,11 +303,7 @@ fn plans_layout(
             continue;
         }
         out.push(ModelFinding::from(Found::in_file(
-            TreeFinding::StrayInEntries {
-                path: path.clone(),
-                register: register.name.clone(),
-                listing: listing.clone(),
-            },
+            TreeFinding::StrayInEntries { path: path.clone() },
             path,
         )));
     }
@@ -617,7 +599,7 @@ fn declarations(
     // Keep the assembled changelog away from other generators and reserved legacy
     // listings. Migration can remove an old listing even though nothing writes it
     // today. See `design@model@assembled-changelog-location`. The listing
-    // determines the plan anchors and hence the reserved paths, so this is
+    // determines the reserved paths, so this is
     // judged here rather than where the table is parsed.
     if let Some(assembled) = model.changelog_crates().assembled(manifest) {
         let index = crate::index::register_index_paths(manifest, inputs.present);
@@ -703,7 +685,8 @@ fn foreign_root_homes(
         .registers()
         .all()
         .iter()
-        .filter(|r| r.scope == crate::manifest::Scope::Root);
+        // A component's docs/work/ can hold anything, since the name is an ordinary word.
+        .filter(|r| r.scope == crate::manifest::Scope::Root && r.shape == Shape::Heading);
     for register in roots {
         let base = anchor.path.join("docs").join(&register.dir);
         let file = base.with_extension("md");
@@ -748,4 +731,4 @@ fn foreign_root_homes(
 // this module and its tests each read whole in one pass, per
 // `design@methodology@module-split-guidelines`.
 #[cfg(test)]
-mod plans_tests;
+mod tests;
