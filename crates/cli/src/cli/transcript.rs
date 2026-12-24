@@ -134,6 +134,10 @@ pub struct TranscriptSearchArgs {
     /// Search tool calls and tool results too.
     #[arg(long)]
     pub tools: bool,
+    /// Search only this session, a handle from list or a unique session id prefix, as `show` takes
+    /// it. SESSION/AGENT searches one agent.
+    #[arg(long, value_name = "SESSION", conflicts_with_all = ["branch", "since"])]
+    pub session: Option<String>,
     /// Search only the sessions with a line naming this git branch or a directory inside
     /// one of the branch's feature worktrees.
     #[arg(long, value_name = "BRANCH")]
@@ -220,6 +224,7 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
                 roles: a.roles,
                 tool: a.tool,
                 tools: a.tools,
+                session: a.session,
                 branch: a.branch,
                 branch_worktrees: Vec::new(),
                 since: a.since,
@@ -303,6 +308,7 @@ mod tests {
             roles: vec!["owner".to_string()],
             tool: Some("t".to_string()),
             tools: true,
+            session: Some("s".to_string()),
             branch: Some("b".to_string()),
             since: Some("d".to_string()),
             all_projects: true,
@@ -314,6 +320,7 @@ mod tests {
         };
         assert_eq!(o.pattern, "p");
         assert_eq!(o.roles, ["owner"]);
+        assert_eq!(o.session.as_deref(), Some("s"));
         assert_eq!(
             (o.tool.as_deref(), o.branch.as_deref(), o.since.as_deref()),
             (Some("t"), Some("b"), Some("d"))

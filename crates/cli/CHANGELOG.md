@@ -560,6 +560,14 @@ Versions with no category and no class: 0.1.0.
 - New features, minor: `transcript show <session>/<agent>` prints one agent,
   by the name `transcript search --subagents` gives it.
 
+- New features, minor: `transcript search <regex> --session <session>` searches one
+  session, or one agent as `<session>/<agent>`, by any name that `transcript show`
+  takes. An empty answer says that the others were not searched.
+
+- New features, patch: `transcript show` no longer parses every session to open
+  one, except for a name it cannot settle that way. A Codex session
+  still takes all files of Codex.
+
 - New features, patch: An empty answer of `transcript` says what was not
   searched and which option adds it. An empty result does not
   show that nobody said something. After `search --role owner` it names the

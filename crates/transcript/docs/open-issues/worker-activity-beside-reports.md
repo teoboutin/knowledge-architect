@@ -26,5 +26,8 @@ What misleads a naive count
 - A continued exchange shows only its own requests. Two investigations that
   delivered after 4 and 9 more requests had made about 200 before.
 
+In December 2026, 78 of 403 sessions and agents that used `transcript` went on to a script of their own. Those looked at wanted one agent, which
+`--session` now gives, one long call, or token counts.
+
 Use the measures to choose what deserves a look. A minimum number of calls
 would reward pointless work.

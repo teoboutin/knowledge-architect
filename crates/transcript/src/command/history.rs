@@ -2,7 +2,7 @@
 //! Keep each reader's source coordinates and its own diagnostics.
 use super::*;
 use crate::inventory::Weight;
-use crate::reader::{codex, thin};
+use crate::reader::codex;
 use std::collections::{BTreeMap, HashSet};
 
 pub(super) struct History {
@@ -20,6 +20,34 @@ pub(super) enum Keep<'a> {
     Entries(&'a dyn Fn(&Entry) -> bool),
     /// Whole sessions that one of these names could mean, with the lines they came from.
     Sessions(&'a [&'a str]),
+}
+
+/// The text that every file holding a session called `name` contains: the start of its id, up to
+/// the eight characters a handle keeps. Taking more would miss a session that shares a handle, and
+/// `#2` could then name another one. `None` where the name is no plain start of an id, since JSON
+/// can write other characters in several ways. It could write a letter as an escape too, and we
+/// rely on the harnesses not to.
+fn id_start(name: &str) -> Option<&str> {
+    let bare = name.split_once(':').map_or(name, |(_, bare)| bare);
+    let id = bare.split_once('#').map_or(bare, |(id, _)| id);
+    let start = id.char_indices().nth(8).map_or(id, |(end, _)| &id[..end]);
+    let plain = |c: char| c.is_ascii_alphanumeric() || c == '-';
+    (!start.is_empty() && start.chars().all(plain)).then_some(start)
+}
+
+/// Whether the file contains `start` anywhere. Its name cannot answer, since a fork's file opens
+/// with a copy of the earlier session under the old id, per
+/// `design@transcript@transcript-session-split`. A file that cannot be read stays a candidate.
+fn mentions(path: &Path, start: &regex::bytes::Regex) -> bool {
+    std::fs::read(path).map_or(true, |bytes| start.is_match(&bytes))
+}
+
+/// Whether the id of the Codex thread in the file begins with `start`. The first record holds it.
+/// A file without one holds no session a name could mean.
+fn codex_id_starts_with(path: &Path, start: &str) -> bool {
+    let first = codex::store::records(path).ok().and_then(|mut r| r.next());
+    matches!(first, Some(Ok(Some(record)))
+        if record["payload"]["id"].as_str().is_some_and(|id| id.starts_with(start)))
 }
 
 impl Keep<'_> {
@@ -117,6 +145,43 @@ impl History {
         children: Children<'_>,
         keep: &Keep<'_>,
     ) -> Result<Self, String> {
+        Self::read_files(root, all, children, keep, None)
+    }
+
+    /// The history with the session `name` means, or with the reason why it means none. Only the
+    /// files that could hold it are parsed, unless they leave the name without an answer, per
+    /// `design@transcript@one-file-in-memory`. `forked_from` and `continued_by` of the session can
+    /// then hold a wrong `#n`, since the files that decide it may be missing. Nobody prints them
+    /// from here.
+    pub(super) fn find(
+        root: &Path,
+        all: bool,
+        children: Children<'_>,
+        name: &str,
+    ) -> Result<(Self, Result<usize, String>), String> {
+        let names = [name];
+        let keep = Keep::Sessions(&names);
+        if let Some(start) = id_start(name) {
+            if let Ok(few) = Self::read_files(root, all, children, &keep, Some(start)) {
+                if let Ok(chosen) = resolve(&few.sessions, name) {
+                    return Ok((few, Ok(chosen)));
+                }
+            }
+        }
+        // A refusal reports on every file, since the session can be in one that failed.
+        let index = Self::read(root, all, children, &keep)?;
+        let chosen = resolve(&index.sessions, name);
+        Ok((index, chosen))
+    }
+
+    /// Read every file, or, given the start of an id, those that could hold such a session.
+    fn read_files(
+        root: &Path,
+        all: bool,
+        children: Children<'_>,
+        keep: &Keep<'_>,
+        start: Option<&str>,
+    ) -> Result<Self, String> {
         // A chosen Claude session gets its children once it is resolved.
         let surveyed = match keep {
             Keep::Entries(_) => children,
@@ -125,16 +190,25 @@ impl History {
         // A Codex child names its parent, so all are read before any is placed.
         let children = !matches!(children, Children::Skip);
         let roots = (!all).then(|| project_roots(root)).transpose()?;
-        let claude = transcript_dir()
-            .and_then(|dir| read_index(&dir, roots.as_deref(), surveyed, |c| keep.claude(c)));
+        let pattern = start.map(|s| regex::bytes::Regex::new(&regex::escape(s)).expect("plain"));
+        let candidate = |path: &Path| pattern.as_ref().is_none_or(|p| mentions(path, p));
+        let claude = transcript_dir().and_then(|dir| {
+            read_index(&dir, roots.as_deref(), surveyed, candidate, |c| {
+                keep.claude(c)
+            })
+        });
         let mut discovery = Inventory::default();
         let mut threads = BTreeMap::new();
         let mut codex_store = false;
         if let Some(home) = codex::store::home() {
             match codex::store::files(&home) {
                 Ok(None) => {}
-                Ok(Some(paths)) => {
+                Ok(Some(mut paths)) => {
                     codex_store = true;
+                    // The agents of a thread and the notes about it can come from any other file.
+                    if start.is_some_and(|s| !paths.iter().any(|p| codex_id_starts_with(p, s))) {
+                        paths.clear();
+                    }
                     for path in paths {
                         let found = codex::read(&path, &home, |cwd| {
                             roots

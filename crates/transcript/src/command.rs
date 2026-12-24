@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 use crate::inventory::{Cut, Inventory};
 use crate::output::outln;
 use crate::reader::claude::{project_files, transcript_dir, Children, Corpus};
-use crate::reader::{Child, Entry, Label, Session, ToolEvent};
+use crate::reader::{thin, Child, Entry, Label, Session, ToolEvent};
 mod history;
 use crate::redact::Redaction;
 use history::{History, Keep};
@@ -173,6 +173,9 @@ pub struct SearchOptions {
     pub all_projects: bool,
     /// Search the attached subagent files too.
     pub subagents: bool,
+    /// Search only this session or agent, named as [`ShowOptions::session`] takes it. Refused with
+    /// `branch` and `since`, which choose sessions too.
+    pub session: Option<String>,
     /// One JSON object per line, the header first, a form that is internal, per
     /// `design@knowledge-architect@printed-output-internal-unless-named`.
     pub json: bool,
@@ -326,7 +329,7 @@ fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
     if let Some(limit) = args.limit {
         sessions.truncate(limit);
     }
-    survey_header(&corpus.inventory, &sessions, args.json);
+    survey_header(&corpus.inventory, FILES_READ, &sessions, args.json);
     let shown = sessions.len();
     if found == 0 && agent_runs == 0 {
         let mut hints = Vec::new();
@@ -439,58 +442,85 @@ fn show(root: &Path, args: &ShowOptions) -> Result<ExitCode, String> {
     })
 }
 
-fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result<ExitCode, String> {
-    let (name, agent) = match args.session.split_once('/') {
+/// One session or one of its agents, found by name.
+struct Opened {
+    /// With an agent, its handle and its entries are the agent's.
+    session: Session,
+    inventory: Inventory,
+    title: String,
+    agent: bool,
+}
+
+/// Find what `name` means, a session or `SESSION/AGENT`. `None` where it means nothing or several,
+/// once the reason is printed.
+fn open(
+    root: &Path,
+    named: &str,
+    (all_projects, subagents, json): (bool, bool, bool),
+    r: &mut Option<Redaction>,
+) -> Result<Option<Opened>, String> {
+    let (name, agent) = match named.split_once('/') {
         Some((name, agent)) if !name.is_empty() => (name, Some(agent)),
-        _ => (args.session.as_str(), None),
+        _ => (named, None),
     };
-    if agent.is_some() && args.subagents {
+    if agent.is_some() && subagents {
         return Err(format!(
-            "{} names one agent, and --subagents prints all agents of a session: drop one of the two",
-            args.session
+            "{named} names one agent, and --subagents takes all agents of a session: drop one of \
+             the two"
         ));
     }
     let children = match agent {
         Some(agent) => Children::One(agent),
-        None if args.subagents => Children::All,
+        None if subagents => Children::All,
         None => Children::Skip,
     };
-    // Resolution reads the files the handle may name, and a refusal prints their header, since the
-    // session can be in one that failed. Once the session is found, the other files say nothing
-    // about it.
-    let index = History::read(root, args.all_projects, children, &Keep::Sessions(&[name]))?;
     let refuse = |inventory: &Inventory, message: String, r: &mut Option<Redaction>| {
-        header(inventory, FILES_READ, args.json, r);
-        if args.json {
+        header(inventory, FILES_READ, json, r);
+        if json {
             emit_value(r, json!({ "result": "no-session", "message": message }));
         } else {
             emit(r, &message);
         }
-        counts(r, args.json);
-        Ok(ExitCode::from(1))
+        counts(r, json);
+        Ok(None)
     };
-    let chosen = match resolve(&index.sessions, name) {
+    let (index, chosen) = History::find(root, all_projects, children, name)?;
+    let chosen = match chosen {
         Ok(s) => s,
         Err(message) => return refuse(&index.inventory, message, r),
     };
-    let (mut selected, inventory) = index.focus(chosen, children)?;
-    let mut handle = selected.handle.clone();
-    let mut title = format!("# session {handle}: {}", selected.file);
+    let (mut session, inventory) = index.focus(chosen, children)?;
+    let mut title = format!("# session {}: {}", session.handle, session.file);
     if let Some(agent) = agent {
-        match resolve_agent(&selected.subagents, agent) {
+        match resolve_agent(&session.subagents, agent) {
             Ok(i) => {
-                let child = selected.subagents.swap_remove(i);
-                handle = format!("{handle}/{}", child.agent_id);
-                title = agent_title(&handle, &child);
-                selected.entries = child.entries;
-                selected.subagents.clear();
+                let child = session.subagents.swap_remove(i);
+                session.handle = format!("{}/{}", session.handle, child.agent_id);
+                title = agent_title(&session.handle, &child);
+                session.entries = child.entries;
+                session.subagents.clear();
             }
             Err(message) => {
-                return refuse(&inventory, format!("in session {handle}, {message}"), r)
+                let message = format!("in session {}, {message}", session.handle);
+                return refuse(&inventory, message, r);
             }
         }
     }
-    let session = &selected;
+    Ok(Some(Opened {
+        session,
+        inventory,
+        title,
+        agent: agent.is_some(),
+    }))
+}
+
+fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result<ExitCode, String> {
+    let how = (args.all_projects, args.subagents, args.json);
+    let Some(opened) = open(root, &args.session, how, r)? else {
+        return Ok(ExitCode::from(1));
+    };
+    let (session, inventory, title) = (&opened.session, opened.inventory, opened.title);
+    let handle = &session.handle;
     let kept = |e: &&Entry| args.tools || !matches!(e.label, Label::Tool(..));
     let mut entries: Vec<&Entry> = session.entries.iter().filter(kept).collect();
     if let Some(from) = &args.from {
@@ -582,7 +612,7 @@ fn show_in(root: &Path, args: &ShowOptions, r: &mut Option<Redaction>) -> Result
         emit(r, &title);
     }
     for e in &entries {
-        print(&handle, e, r);
+        print(handle, e, r);
     }
     if args.subagents {
         for agent in &session.subagents {
@@ -632,6 +662,13 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
         ));
     }
     check_date(&args.since)?;
+    if args.session.is_some() && (args.branch.is_some() || args.since.is_some()) {
+        return Err(
+            "--session names the session to search, and --branch and --since choose \
+                    sessions: drop one of the two"
+                .to_string(),
+        );
+    }
     let pattern = parse_pattern(&args.pattern)?;
     let asked = |e: &Entry| {
         let kind = match (&e.label, &args.tool) {
@@ -645,23 +682,53 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
         };
         kind && (args.roles.is_empty() || args.roles.iter().any(|r| r == e.label.role()))
     };
-    let mut corpus = History::read(
-        root,
-        args.all_projects,
-        if args.subagents {
+    let keep = |e: &Entry| asked(e) && pattern.is_match(&e.text);
+    // The hint of an empty answer about the one session searched.
+    let mut only_one = None;
+    let mut one_agent = false;
+    let (all, inventory) = if let Some(name) = &args.session {
+        let how = (args.all_projects, args.subagents, args.json);
+        let Some(opened) = open(root, name, how, &mut None)? else {
+            return Ok(ExitCode::from(1));
+        };
+        let mut s = opened.session;
+        one_agent = opened.agent;
+        only_one = Some(match s.handle.rsplit_once('/') {
+            Some((session, _)) if one_agent => format!(
+                "only the agent {} was searched, not the rest of its session (--session {session})",
+                s.handle
+            ),
+            _ => format!(
+                "only the session {} was searched. Others were not, including its forks and the one \
+                 it was forked from (leave out --session)",
+                s.handle
+            ),
+        });
+        thin(&mut s.entries, &mut s.cuts, &keep);
+        for agent in &mut s.subagents {
+            thin(&mut agent.entries, &mut s.cuts, &keep);
+        }
+        (vec![s], opened.inventory)
+    } else {
+        let children = if args.subagents {
             Children::All
         } else {
             Children::Skip
-        },
-        &Keep::Entries(&|e| asked(e) && pattern.is_match(&e.text)),
-    )?;
-    corpus.note_branch_gaps(&args.branch);
-    let sessions: Vec<_> = corpus
-        .sessions
+        };
+        let mut corpus = History::read(root, args.all_projects, children, &Keep::Entries(&keep))?;
+        corpus.note_branch_gaps(&args.branch);
+        (corpus.sessions, corpus.inventory)
+    };
+    let sessions: Vec<_> = all
         .iter()
         .filter(|s| session_kept(s, &args.branch, &args.branch_worktrees, &args.since))
         .collect();
-    survey_header(&corpus.inventory, &sessions, args.json);
+    let scope = if only_one.is_some() {
+        FILES_OF_THE_SESSION
+    } else {
+        FILES_READ
+    };
+    survey_header(&inventory, scope, &sessions, args.json);
     let mut hits = 0;
     for s in sessions {
         let mut units: Vec<(String, &Vec<Entry>)> = vec![(s.handle.clone(), &s.entries)];
@@ -696,19 +763,22 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
     }
     if hits == 0 {
         let mut hints = Vec::new();
+        hints.extend(only_one.as_deref());
         let only = only_searched(args);
         hints.extend(only.iter().map(String::as_str));
         let tools = args.tools || !only.is_empty();
         hints
             .extend((!tools).then_some("tool calls and their results were not searched (--tools)"));
         hints.extend(
-            (!args.subagents)
+            (!args.subagents && !one_agent)
                 .then_some("the agents a session started were not searched (--subagents)"),
         );
-        hints.extend((!args.all_projects).then_some(OTHER_PROJECTS));
         let narrowed = narrowed(&args.branch, &args.since);
-        hints.extend(narrowed.iter().map(String::as_str));
-        hints.push(DELETED);
+        if only_one.is_none() {
+            hints.extend((!args.all_projects).then_some(OTHER_PROJECTS));
+            hints.extend(narrowed.iter().map(String::as_str));
+            hints.push(DELETED);
+        }
         hints.push("upper and lower case count, unless the pattern opens with (?i)");
         nothing_found("no line matches", &hints, args.json, &mut None);
     }
@@ -854,8 +924,8 @@ fn nothing_found(what: &str, hints: &[&str], json: bool, r: &mut Option<Redactio
 
 /// The header of a verb over many sessions. In text it counts the cuts of the sessions kept, since
 /// naming each would bury the rows, per `design@transcript@conversation-view`.
-fn survey_header(inventory: &Inventory, sessions: &[&Session], json: bool) {
-    header(inventory, FILES_READ, json, &mut None);
+fn survey_header(inventory: &Inventory, scope: &str, sessions: &[&Session], json: bool) {
+    header(inventory, scope, json, &mut None);
     if json {
         for cut in sessions.iter().flat_map(|s| s.all_cuts()) {
             outln!("{}", cut.object());

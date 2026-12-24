@@ -131,7 +131,7 @@ question into the places where people use that knowledge too.
 
 The conversations behind recent work may still be on this machine.
 
-- `{{command}} transcript search '(?i)term'` finds a word, ignoring case.
+- `{{command}} transcript search '(?i)term'` finds a word, ignoring case. Add `--session SESSION` to stay in one session.
 - `{{command}} transcript list --containing 'words the owner typed'` finds a session.
 - `{{command}} transcript show SESSION --from-line N` reads around a result.
 

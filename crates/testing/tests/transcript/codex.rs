@@ -84,6 +84,15 @@ fn mixed_history() {
     assert!(ambiguous.contains("claude:aaaaaaaa") && ambiguous.contains("codex:aaaaaaaa-new"));
     assert!(run(&["show", "claude:aaaaaaaa"], 0).contains("older words"));
     assert!(run(&["show", CODEX], 0).contains("declined"));
+    let ambiguous = run(&["search", "words", "--session", "aaaaaaaa"], 1);
+    assert!(ambiguous.contains("names 2 sessions"), "{ambiguous}");
+    let one = run(&["search", "words", "--session", "claude:aaaaaaaa"], 0);
+    assert!(
+        one.contains("\nclaude:aaaaaaaa L") && !one.contains("same words"),
+        "{one}"
+    );
+    let one = run(&["search", "report", "--session", CODEX, "--subagents"], 0);
+    assert!(one.contains("codex:aaaaaaaa-new/child L"), "{one}");
     let search = run(
         &[
             "search",

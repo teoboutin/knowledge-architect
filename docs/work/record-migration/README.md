@@ -476,7 +476,7 @@ The owner had quota left and proposed to "bundle a few more improvements in the 
 
 | | Contribution | Issue it answers |
 | --- | --- | --- |
-| A | Search within one session, and open one without reading the whole project | `issue@transcript@search-cannot-be-limited-to-one-session`, `issue@transcript@reading-one-session-reads-the-whole-project` |
+| A | Search within one session, and open one without reading the whole project | Done. Both issues are closed. See `design@transcript@transcript-query-verbs` and `design@transcript@one-file-in-memory`. |
 | B | Prune slots and keep the reports, and name what still runs in a slot at its release | Done, and both issues closed. See `design@worktree-pool@slot-pruning` and `design@worktree-pool@release-names-what-still-runs`. A [reader of the code](material/review/pool-prune.md) found that `prune` did not look for programs, now repaired. |
 | C | `check` reports a gates or mutation library of another version than the checker | Done, see `design@check@library-versions-compared`. A [reader](material/review/library-versions.md) found a lock file that Cargo ignores, and proposed the smaller form we kept. |
 | D | The gates remove the variables by which Git names a repository, `GIT_INDEX_FILE` included (Q1527). A gate that needs it can set it for itself. | Done. `design@gates@gates-scrub-rustc-bootstrap`. A [code reader](material/review/gates-git-variables.md) found no blocking defect and four small gaps, now repaired. |

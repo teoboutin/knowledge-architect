@@ -81,6 +81,12 @@ expression, where a space is only a space. Write `\s` there to match both.
 
 On Windows the command can miss everything. See `issue@transcript@the-transcripts-of-a-windows-machine-can-be-missed`.
 
+### A search can stay in one session
+
+Agents who knew the session tried options such as `search --session`, and some went on to scripts of their own. The option now exists. It takes every name that
+`show` takes, that of one agent included. An empty answer says that the other sessions were not searched. An unknown name is refused, since it would otherwise look like words that nobody said.
+`--branch` and `--since` choose sessions too, so they are refused beside it.
+
 ### The list is short and puts the owner first
 
 This project had 521 sessions when the owner asked for "only the few most recent sessions first". `list` prints 20, by the date of the last line, and says how
@@ -93,7 +99,7 @@ shows that they took part. A session with a line of unknown author stays too, be
 ### An agent opens by the name that `search` prints
 
 `show <session>/<agent>` prints one agent, and bounds count in its own file. Before, a reader had to print all of a session's agents, 89 in one case.
-If two share the short form, the answer gives their whole identifiers.
+If two share the short form, the answer gives their whole identifiers. That does not help for one agent with two files, see `issue@transcript@an-agent-stored-twice-is-refused-by-its-short-name`.
 
 ### What `list` does not read
 
@@ -171,6 +177,8 @@ A command can print the mark of a cut from another file. Where the surroundings 
 - **Progress messages stored as thinking** are dropped. Asked about them, the owner said "I see some of them but not all. I think the current show should be right" (Q1477).
 - **Replies of a workflow's agents** are in a file we do not read. See `grounding@harnesses@claude-workflows`.
 - **A line inside a message can look like the heading of a new entry.** See `issue@transcript@a-message-can-imitate-the-heading-of-an-entry`.
+- **The second file of an agent stored twice** is not read when the agent is named by its whole identifier. See
+  `issue@transcript@an-agent-stored-twice-is-refused-by-its-short-name`.
 - **The owner's words in a refusal** count as a tool's result. See `issue@transcript@owner-words-in-a-refused-tool-call`.
 
 - `relies-on` `grounding@harnesses@texts-cut-from-a-session`
@@ -301,10 +309,36 @@ same output. The peak follows the largest single file. `cargo x transcript-kinds
 
 ### `show` prints the bytes it chose from
 
-Whether a name is ambiguous is known only after all files were read. `show` keeps the lines of each file that the name could still mean. It does not open the chosen file
+Whether a name is ambiguous is known only after every file that could hold it was read. `show` keeps the lines of each file that the name could still mean. It does not open the chosen file
 again, since a file that changed in between could hold another session at that place. We know of no case, only of a test that provoked it.
 
-This also means that each `show` reads the project's sessions once. See `issue@transcript@reading-one-session-reads-the-whole-project`.
+### One session opens without parsing the others
+
+Parsing every session took most of the time of a `show`. The name of a file does not tell which sessions it holds, since a fork's file opens with a copy of the earlier session
+under the old id. So we look for the first eight characters of the id anywhere in each file, and parse only the files that have them.
+A mention in a conversation costs time and changes nothing.
+
+Eight characters is what a handle keeps. Looking for more of the id would miss a session that begins alike, and `#2` could then name another session than in `list`.
+
+These cases read more:
+
+- a name that means no session or several reads everything, since the refusal names the files that could not be read
+- a name with other characters than letters, digits and `-` reads everything, since JSON can write those in several ways. It could write a letter as
+  `\u0063` too, and the wrong session would open. We know of no harness that does
+- a name that begins like a Codex thread reads all files of Codex. The files of its agents and the notes about it can be anywhere in the store.
+
+On 24 December 2026 we compared the two ways on one machine, with 2,263 names and prefixes that covered all 726 sessions of its projects. The answers were the same.
+Each name went to a `show` that parses everything and to the new one, and the two outputs were compared. A reader did the same with 5,000 runs on made-up stores.
+These times are the best of three, on a copy of the files that the system had in memory.
+
+| `show` in this project, on a machine with 2.1 GB of such files | Parsing everything | Parsing what could match |
+| --- | --- | --- |
+| Median of 30 sessions of Claude Code | 2.4 s, 250 MB | 0.2 s, 93 MB |
+| Slowest of the 30 | 2.4 s | 1.0 s |
+| One Codex session | 2.4 s, 250 MB | 1.0 s, 234 MB |
+| An unknown name | 2.4 s, 250 MB | 3.1 s, 279 MB |
+
+An unknown name pays for both. That is the price of a complete refusal.
 
 - `relies-on` `grounding@knowledge-architect@memory-exhaustion`
 

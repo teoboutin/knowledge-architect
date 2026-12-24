@@ -24,9 +24,11 @@ pub(super) fn read_index(
     dir: &Path,
     roots: Option<&[PathBuf]>,
     children: Children<'_>,
+    candidate: impl Fn(&Path) -> bool,
     finish: impl FnMut(&mut Corpus),
 ) -> Result<Corpus, String> {
-    let found = project_files(dir, roots)?;
+    let mut found = project_files(dir, roots)?;
+    found.files.retain(|path| candidate(path));
     let mut corpus = Corpus::read_each(dir, &found.files, children, finish);
     corpus.note_left_out(found);
     Ok(corpus)

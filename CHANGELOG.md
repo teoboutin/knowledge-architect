@@ -548,6 +548,12 @@
   a project with 4 GB of transcripts took 12.9 GB of memory and now takes 1.1.
 - minor: `transcript show <session>/<agent>` prints one agent,
   by the name `transcript search --subagents` gives it.
+- minor: `transcript search <regex> --session <session>` searches one
+  session, or one agent as `<session>/<agent>`, by any name that `transcript show`
+  takes. An empty answer says that the others were not searched.
+- patch: `transcript show` no longer parses every session to open
+  one, except for a name it cannot settle that way. A Codex session
+  still takes all files of Codex.
 - patch: An empty answer of `transcript` says what was not
   searched and which option adds it. An empty result does not
   show that nobody said something. After `search --role owner` it names the
