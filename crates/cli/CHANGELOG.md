@@ -119,7 +119,7 @@ Versions with no category and no class: 0.1.0.
   `[project]`, keeping its value. `[history]` holds no key. The library reads it as
   `Manifest::base` in place of `Manifest::history_base`. If you had none, declare the branch
   your work merges into, such as `main`, or the `origin/main` that the gates of 0.12
-  compared with. The handbook prints its commands with it.
+  compared with. The Contribute method then explains how to integrate with either. The handbook prints its commands with it.
 
 - Migration, minor: (step 3) rename a component, a location or a register of yours that is called
   `design-area` or `design-group`. Both words are reserved now. The same holds for

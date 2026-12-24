@@ -123,9 +123,10 @@ change `base` under `[project]` in knowledge-architect.toml and run
 `cargo klarch generate`. A CI checkout must have that base available
 when running the gates.
 
-A base such as `origin/main` means that a host integrates your changes.
-Contribute describes local integration, so it would then tell people to
-advance local main themselves. [Replace that procedure](../references/handbook.md#replace-a-contribution-procedure)
+With a base such as `origin/main`, contributions meet on the remote, and
+Contribute explains how to push them there. If a host integrates your
+changes instead, for example through pull requests, [replace that
+procedure](../references/handbook.md#replace-a-contribution-procedure)
 with yours.
 
 ### Decide where contributions meet
@@ -134,8 +135,7 @@ Use local main for integration only when all concurrent work shares
 one principal checkout and its linked worktrees. Independent clones
 can each accept a change without seeing what the other has accepted,
 even on one machine. For concurrent development from several clones,
-agree on a common integration point and adapt the checks and project
-instructions before starting.
+agree on a shared branch of a remote and set `base` to it before starting.
 
 ### Check the contribution procedures
 
@@ -178,7 +178,7 @@ adopt in an existing one, and again when a changelog names a new requirement.
 | Git 2.43 or newer | Every command | An older Git can fail with a message of its own |
 | A first commit | `worktree`, `commits`, `history` and the gates | They refuse or fail |
 | knowledge-architect.toml, with `checker-version` equal to the version you run | Every command except `init` and `mutate`. `history` also works in a repository with no such file. | They refuse and say how to move the pin |
-| `base` under `[project]`, the branch your work merges into, such as `main`. With `origin/main`, also replace the integration procedure. | `history`, the gates, `commits` with `refuse-branch-shas`, and the commands printed in AGENTS.md and Contribute | They compare with `main`, and `history` asks for `--base` |
+| `base` under `[project]`, the branch your work merges into, such as `main`. Choose `origin/main` when several clones share it. If a host merges for you, also replace the integration procedure. | `history`, the gates, `commits` with `refuse-branch-shas`, and the commands printed in AGENTS.md and Contribute | They compare with `main`, and `history` asks for `--base` |
 | The same name for that remote in every clone | The same | The base is not found in the clone that differs |
 | Git ignores `target/`, also in a project without Cargo | `worktree`, the gate `clean`, rewriting history | They refuse. Add `/target` to .gitignore. |
 | Git ignores the worktrees/ directory under .knowledge-architect/ | `worktree`, `check` | They refuse or report it. If the project is in a subdirectory of its repository, add the rule at the top too, since the worktrees go there. |

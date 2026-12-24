@@ -35,6 +35,8 @@ Versions with no category and no class: 0.1.0.
   that only live in conversations, a migration is a good moment to record them.
 - Workflow, minor: AGENTS.md and Contribute print the branch that `base` names
   under `[project]`, or `main` without that key. Before, they said `main` in every project.
+  Contribute covers a main shared through a remote too. If you wrote your own procedure only
+  for that, compare it with the new one.
 - Workflow, minor: An agent may remove free worktree slots with `worktree prune --slots-only` once it has
   looked at `worktree list`, and asks before deleting a scratch directory that another session made.
 - Workflow, minor: AGENTS.md says what to do when following a rule makes the work

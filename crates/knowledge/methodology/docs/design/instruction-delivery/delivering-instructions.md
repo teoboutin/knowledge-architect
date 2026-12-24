@@ -502,6 +502,16 @@ A rebase can invalidate a review even when the conflict looks mechanical.
 A failed push may leave integration complete locally and publication
 uncertain. Preserve the contribution until the outcome is known.
 
+### Main can also be shared through a remote
+
+Three projects of the owner integrate by a local fast-forward and then push. The gates of 0.12 compared with `origin/main` in all three, and the
+upgrade notes suggest declaring that. They would then push first, which costs them one thing. A principal checkout that is
+dirty or has diverged shows up only after the push. Until December 2026 the procedure printed that base in its check and still told
+readers to rebase onto local main, without a fetch. A reader who followed it with a second clone passed the check against
+a stale branch, and the push was rejected with local main already ahead. The procedure now covers both kinds of base. With a remote base it pushes
+first, so that a rejection changes nothing locally. Pull requests still need a
+replacement, since the host then decides when main moves.
+
 ### Keep local changes deliberate
 
 The bundle declares replaceable names separately from private helpers.
