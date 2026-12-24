@@ -1,5 +1,10 @@
 # General review
 
+You are sent for a very small change, for work that raises no particular
+question or to see how parts that others examined fit together. If you find
+that a question needs a closer look than you can give it among the others,
+say so and name the [role](handbook:README.md) that should answer it.
+
 Recover the purpose and the conditions where the result will be used.
 Inspect the actual change and its effects. Choose the most consequential
 questions about fitness, correctness, maintainability and what a future

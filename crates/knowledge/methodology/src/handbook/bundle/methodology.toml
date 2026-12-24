@@ -123,7 +123,7 @@ source = "searcher.md"
 [[role]]
 id = "general"
 agent = "general-reviewer"
-description = "Use when one reader can examine the whole change closely. Name the questions it should answer. For a costly or subtle risk, use the specialist reviewer."
+description = "Use for a very small change, for work that raises no specialist's question, or to see how parts that specialists examined fit together. Otherwise send the specialist of each question."
 source = "general.md"
 
 [[role]]
@@ -153,7 +153,7 @@ source = "architecture-role.md"
 [[role]]
 id = "knowledge"
 agent = "project-record-reviewer"
-description = "Use when a design or a finding changes, or when an issue closes. Asks which conclusions elsewhere no longer hold and what readers could no longer find."
+description = "Use when a design, a finding or the reasons behind the code change, even if no record was edited, or when an issue closes. Asks what is missing from the record, what readers could not find and which conclusions elsewhere no longer hold."
 source = "knowledge.md"
 
 [[role]]

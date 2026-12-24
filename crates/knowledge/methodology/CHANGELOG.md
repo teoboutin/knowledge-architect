@@ -12,7 +12,11 @@ Versions with no category and no class: 0.1.0.
   instruction delivery and development methodology.
 - Workflow, major: Independent review follows a table of questions. Someone
   independent answers each question the work raises, once, before
-  integration. Reviewing repairs is left to judgement. Launch reviewers
+  integration. Each question gets a reviewer of its own, except in a very small
+  change. Reviewers say what acting on a finding would cost, such as a record or a guard
+  that nobody needs, and the session weighs it. Nearly all work gets a review of the project record, even if it
+  edited none, and one of your exchange with the agent. An ordinary fix takes about four
+  agents, and the session tells you when it sends fewer. Reviewing repairs is left to judgement. Launch reviewers
   as agents of Claude Code or Codex, always without the conversation
   that produced the work, each in its own worktree slot.
 - Workflow, minor: A session launches agents of its own harness without asking,

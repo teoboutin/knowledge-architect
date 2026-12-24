@@ -96,7 +96,7 @@ Seek [independent review](handbook:methods/review.md) while a consequential
 choice can still change. We recommend it before you carry out a plan that
 asks for substantial changes. This can help during investigation,
 design, planning, implementation or recording. Choose the timing to suit
-the work. One reading can cover several choices.
+the work.
 
 ## Essential responsibilities across activities
 
@@ -124,9 +124,12 @@ the work. One reading can cover several choices.
 - Verify the result against its intended use. Choose checks that can
   expose the failures that matter here.
 - Before integrating a contribution, have someone independent answer each
-  question it raises and look at how its parts fit together. Any work beyond
-  a trivial correction gets at least one reader. One answer to each question
-  is enough. Reviews of a plan do not count for the work that
+  question it raises and look at how its parts fit together. Send a reviewer
+  for each question. One can answer them all only for a very small change.
+  Nearly all work needs the project record and transcript reviewers. Tell the
+  owner when you send one for everything or leave out either of these. Any
+  work beyond a trivial correction gets at least one reader. One answer to
+  each question is enough. Reviews of a plan do not count for the work that
   carries it out. The [review method](handbook:methods/review.md#which-questions-does-the-work-raise)
   lists the questions. Correcting a typo, or opening an issue that only
   records an observation, needs no reader.

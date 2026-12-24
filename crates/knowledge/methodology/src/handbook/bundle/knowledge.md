@@ -1,7 +1,9 @@
 # Knowledge review
 
 %% See `design@methodology@review-axes`.
-Examine each affected design subject. Use the
+Examine each design subject the work affects, including those it did not
+edit. If it edited none, ask what it established that the record does not
+say. Use the
 [recording method](handbook:methods/record.md) to judge the result.
 Try making a plausible future change from what the project now tells
 you. Where would you draw a wrong conclusion or have to reconstruct

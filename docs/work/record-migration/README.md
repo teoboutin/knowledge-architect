@@ -534,3 +534,7 @@ longer said which branch it called main.
 
 A [transcript reader](material/review/exchange-today.md) compared all this with the owner's words before the merge, under the new rule. It found a repair that we had
 promised and forgotten, a sentence that small tasks may use the methods lightly.
+
+The owner then asked whether reviews went to specialists or to one reader. They were often given to one, and the fitness and architecture roles had read no finished
+work. Each question now gets its own reviewer, and one general reader is kept for very small changes (Q1538). `design@methodology@review-axes` says why. [Five readers](material/review/one-reader-per-question.md) examined the change
+under its own rule.

@@ -10,7 +10,7 @@ session reads some of these pages in full, so each cut helps many times. A cut c
 | --- | --- |
 | Review | Four sections ask what deserves scrutiny, about 740 words more than one would need. |
 | Investigate, Design and Record | Each explains what to notice and pass on, about 500 words too many. |
-| Plan | The section on examining a plan repeats Review and gives the cold reader work that Review rules out. |
+| Plan | The section on examining a plan repeats Review. |
 | Author | A table and an example repeat the prose reference. |
 | Design | Separating responsibilities and splitting a module overlap the architecture reference. The owner wants architecture discussed in design, so ask them before moving these. |
 

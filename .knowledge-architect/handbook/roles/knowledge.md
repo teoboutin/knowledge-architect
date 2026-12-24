@@ -16,7 +16,9 @@ another directory.
 Links in this role are relative to its file in that checkout,
 `.knowledge-architect/handbook/roles/knowledge.md`.
 
-Examine each affected design subject. Use the
+Examine each design subject the work affects, including those it did not
+edit. If it edited none, ask what it established that the record does not
+say. Use the
 [recording method](../methods/record.md) to judge the result.
 Try making a plausible future change from what the project now tells
 you. Where would you draw a wrong conclusion or have to reconstruct
@@ -184,6 +186,25 @@ a contributor would have. If your example falls outside supported
 conditions, could an ordinary use still reach it? Which guarantees
 apply even outside ordinary use? A rare sequence of safe calls can
 still expose an unsound interface.
+
+### What would acting on it cost?
+
+A finding can be true and still leave the project worse once someone acts
+on it. Code gains a guard for a case nobody meets, or the record gains an
+entry nobody needs. Every later reader pays for both.
+
+**Return the finding all the same, and say what acting on it would cost.**
+The caller weighs the two, and cannot weigh a problem you kept to yourself.
+
+| What acting on it would add | What helps the caller weigh it |
+| --- | --- |
+| A check, a guard or a test | Who would meet the failure while using the project as intended, and what they would lose. If you know of nobody, say so. Say too if it breaks a guarantee that must always hold, such as soundness or keeping someone's work. |
+| An entry or a reason in the record | What a contributor would decide wrongly without it, or spend real effort to find again. |
+
+If a reason seems to be missing, say what a reader cannot understand without
+it. You may not be able to tell whether anybody had one. Leave it to the author to record what
+was considered, and never ask them to come up with a reason or an alternative afterwards. Work that does too much is a finding as well.
+Report a guard, a test or an entry that the project would be better without.
 
 Focus on doubts that could change the answer. Leave time to return
 established findings even if some questions remain open. Honour
