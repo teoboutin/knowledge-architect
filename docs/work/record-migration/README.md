@@ -559,7 +559,7 @@ open, some with a repair already tried.
 ### What should an agent do with a statement that is out of date?
 
 The owner raised this before the release. Agents tend to update stale statements that are of no use to anyone. Our first proposal listed what to
-remove, and they answered that it "should not lead to drop useful things". `design@knowledge@preserving-understanding` has the reasoning.
+remove, and they answered that it "should not lead to drop useful things". [Three readers](material/review/useful-statements.md) examined the text. `design@knowledge@preserving-understanding` has the reasoning.
 
 | Question | Answer of the owner |
 | --- | --- |

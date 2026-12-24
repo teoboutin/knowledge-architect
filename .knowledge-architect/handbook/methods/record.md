@@ -81,9 +81,9 @@ work toward an API long after it disappeared.
 ### What will a reader learn from this statement?
 
 Ask this when you write a statement and again when you find one that is out
-of date, whether it stands in the record, in a method or in a comment in the
-code. What could someone reading the project today miss or misunderstand
-without it?
+of date or tells how things used to be, whether it stands in the record, in a
+method or in a comment in the code. What could someone reading the project
+today miss, misunderstand or have to work out again without it?
 
 It is easy to correct the facts of an old sentence and never ask. The sentence
 is then true again and may still teach nothing. Ask as if you were writing it
@@ -94,13 +94,18 @@ now. You may keep it, say what matters instead, or remove it.
 | "This function used to read the whole file." | Nothing yet. Find out why it changed. Write the reason if it is worth knowing, and otherwise remove the sentence. |
 | "It used to read the whole file, and ran out of memory on long histories." | A mistake to avoid. Keep it. |
 | "The previous parser is in v0.12, if you need the old format." | Where to find something they may need. Keep it while someone could. |
+| "The second check reads what the first one wrote, so keep them in this order." | Something the code shows to whoever traces it. Keep it. The next editor may swap them without tracing anything. |
 | "The suite has 1,858 tests." | A number that changes every week. If the length of a run is what matters, write "The whole suite takes minutes, so run the test you need first." |
 
 That a reader could work something out from the code is no reason to leave it
-out. They may draw another conclusion from the same lines, or never think to
-ask. You have just done the work, so everything in it looks obvious to you.
-If you cannot tell what an old statement was for,
-[look for its reason](../references/knowledge/recovery.md) before removing it.
+out or to remove it. They may draw another conclusion from the same lines, or
+never think to ask. You have just done the work, so everything in it looks
+obvious to you.
+
+For a sentence or a comment, the commit that wrote it usually shows what it was
+for. That is enough of a search. If you still cannot tell, keep what could help someone
+and say what is uncertain. For a whole explanation, see
+[how to recover its reason](../references/knowledge/recovery.md).
 
 ## Choose a home for the knowledge
 
