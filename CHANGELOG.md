@@ -4,19 +4,6 @@
 
 ### Migration
 
-#### knowledge-architect-check
-
-- major: Supply a nonempty single-line description for each
-  declared component and location. The live checker reports omissions
-  together so a project can migrate its own manifest.
-- major: Replace matches on `NoNavigationFile` and `NavigationFile`
-  with `ReadmeIsDirectory` and `RetiredIndex` as applicable. A missing register
-  introduction or listing needs no repair. Use the actual fix outcome
-  instead of the removed `staged_changes_stop_the_fix` prediction.
-- major: `ReferencesFinding::OrphanRejected` and `OwedLevel` are gone, and
-  `RegistersFinding::HeadingMissing` has neither `level` nor `under`. A home of the
-  retired registers is a `RegistersFinding::RetiredHome`.
-
 #### knowledge-architect-gates
 
 - major: the option `--ci`, the field `ci` of `GatesArgs` and the constant `CI_VAR` are removed. Remove `--ci`
@@ -35,122 +22,155 @@
   fourth form, `: no verdict, `, with exit code 1. The command under test writes to a pipe and no longer to the
   terminal, so Cargo shows no progress bar, and a command that wants a terminal fails.
 
-#### knowledge-architect-model
-
-- major: Remove `Shape::Directory`, `Register::carries`,
-  `EntryOf`, `Anchor::entry_of`, `Anchor::is_entry_in` and
-  `Constructed::Entry` from callers. Walk custom subject areas
-  through the subject reader. Use `Anchor::is_working_document` for plans.
-  Drop matches on `CarriedRefusal`, directory entry and carried
-  register findings and the resolver causes `CarriedByEntries`,
-  `RegisterAtEntry` and `EntryByPath`.
-- major: Handle `Shape::Subject` in exhaustive register matches
-  and the new subject layout and area collision findings in diagnostic matches.
-- major: Include a description when constructing a
-  `Component` or `LocationDecl`. The implicit root has an empty
-  description. Use `Components::outline` for containment order.
-- major: Read design through `Entities::subjects`. Use
-  `SubjectInspection::dependencies` for direct reliance, and
-  `Foundations::read` for project-wide declarations and applications.
-  Rename anchors and custom registers using reserved
-  citation kinds such as `design-area` or the retired `design-group`.
-- major: Use register inventories for on-demand listings. The former
-  `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
-  retired. `generated_paths` excludes reserved `register_index_paths`.
-- major: `Registers` holds no `tripwire` or `rejected` register.
-  `TRIPWIRE_REGISTER`, `Record::guards`, `Record::guarding` and
-  `cited_within` are gone. `Anchors::retired_homes` lists the old homes
-  still present in a model.
-- major: working documents replace specs and milestones.
-  `Anchor::constructed`, `Constructed`, `PlanKind` and the constants of the
-  old kinds are gone. `WORK_REGISTER` names their list, which the root carries
-  like `goal`, and `Anchors::working_document` finds one by its identifier.
-  `Anchors::by_name` answers with a declared anchor first, since a working document can
-  now share its name. `Shape::Document` is the shape of the list and `Shape::Section` that
-  of the headings. In `resolve`, `in_work_directory`, `document_link` and `DocumentLink` replace
-  `in_plans_directory`, `plan_link` and `PlanLink`. In `listing`, `work_material` says
-  whether a path is evidence that nothing checks. The layout findings name the document instead of the plan.
-
 #### knowledge-architect
 
-- major: Replace custom `shape = "directory"` declarations
-  and their `carries` lists by hand. For a collection of explanations,
-  declare one `shape = "subject"` register and turn the entry directories
-  into areas. List children in each README.md and give each level-two
-  subject a unique identifier and an internal heading. Update citations
-  to use the collection's anchor. Where names need separate namespaces,
-  declare locations and attach the relevant opt-in register to each.
-  Check references after moving the files and review their meaning.
-  In the version bump message, describe retired entries in prose and
-  cite the new entries. The checker cannot resolve citations against
-  a parent tree that uses the retired shape.
-- major: Grounding is now built in. Rename conflicting custom
-  registers or citation kinds (`grounding` and `grounding-area`). For
-  existing docs/grounding/ directories, add a README.md with a title
-  and a bullet naming each immediate area in reading order. Give area
-  files level-two subjects with trailing identifiers such as
-  `subject:missing-samples` and an internal heading each. Move raw
-  material under material/. See the recording method for an example.
-  Absent directories count as empty. Setup creates the map.
-  Reserve bullets starting with `relies-on` for declared premises.
-  Use them in subjects of design, of grounding or of a register you declare
-  with `shape = "subject"`, and outside maps and area introductions.
-- minor: Move heading definitions out of raw HTML and metadata
-  blocks. Review affected records for missing entries and references
-  that now resolve differently. A line must open a Markdown section
-  to define a heading entry. At the start of a file, paired dash or
-  plus delimiters can open metadata. Within the body, a dash underline
-  can now expose an unsupported heading. Insert a blank line before a
-  thematic break or use a hash-prefixed heading.
-- major: Remove `--rust` from `klarch init` commands. Rust is
-  now the default. Add `--docs-only` to keep creating just the handbook
-  and records, including inside existing Cargo projects. New repositories
-  start on `main` without a commit. Existing maintenance crates stay unchanged.
-- major: `klarch init` no longer takes `--command`. If a script
-  passes it, drop the option. After `init`, set `command = "<your command>"`
-  under `[project]` in knowledge-architect.toml and run `generate`, which
-  puts it in the handbook. Without that line the command is `klarch`. The
-  Rust files that `init` writes set it to `cargo klarch`. Existing projects
-  keep their line.
-- minor: `init` writes /target to .gitignore in every project,
-  since `klarch worktree` refuses a project without it. In an existing
-  project without Rust, add the line yourself before you use that command.
-  A component at or under target/ is refused with `--docs-only` too.
-- minor: `init` and `new-component` refuse a file or a component
-  that Git ignores, before they write anything. Until now `init` could
-  report success for a manifest that no clone would contain. For a trial in
-  an ignored directory, pass `--vcs git`.
-- major: Give each component a one-line purpose. In
+- major: this version changes how the record is written, where
+  agents find their instructions and where worktrees live. Upgrade in this
+  order. The entries below follow it and name their step.
+  1. Read why old records and tests may be invented.
+  2. While 0.12 still runs, clear the worktree pool, list what you will have
+     to read again and save your edits of files we installed.
+  3. Start a branch for the whole migration and merge it once, at the end. Move
+     the pin there and repair the manifest.
+  4. Adopt the new handbook. It teaches the formats that the next steps need.
+  5. Convert the layout, that is working documents, design, goals,
+     principles, assumptions and grounding. Until then `check` stops early and
+     shows only part of the work, and `generate` refuses.
+  6. Judge what the record says. This is the long part. `check` now lists
+     the old files, the citations into them and the subjects without
+     an internal heading in one run.
+  7. Run `generate` and `check`. Squash the branch into one commit, then run
+     `commits`. It checks the whole tree of each commit, so a commit for each
+     part you converted would fail.
+  8. Repair scripts and habits.
+
+  `check` cannot pass before step 6 is complete, and `commits` fails on the
+  branch until the squash. Ignore both there. Main stays on 0.12 meanwhile, so
+  agree with whoever else works on the project what may still change on it.
+- major: (step 1) do not take records and tests written up to
+  0.12 at face value. Our rules could produce arguments
+  and tests that answer no real need. For a decision with no argument, rival
+  or cost behind it, "such as a default approved in a batch", the recording
+  skill said to "search for the arguments for and against it, its costs
+  and its rivals, and record what the search finds".
+  The development skill defined work as claims, "each with the test
+  that could refute it". A record can then give a reason nobody had, and
+  a test can guard a claim nobody relies on. Converting the format
+  keeps both and makes them look current.
+  Look for the owner's own words, incidents, measurements and defects
+  that were repaired. Read them before the old record. The same argument in a
+  record, a plan and a commit message may be one agent repeating itself.
+  Drop an argument nobody can support instead of rewording it, and say
+  so where a choice that matters was never weighed.
+  For a test, ask which realistic mistake it would expose and who
+  would notice. Find out why it was added before removing it, since an odd
+  test can guard an old defect. A weak argument does not make the
+  decision wrong.
+  We believe the main cause was how rigid and procedural our instructions
+  were. In our experience agents then apply the form of a rule where it was
+  never meant to go, such as asking for a mutation of a configuration file. So look
+  at your working practices and at the instructions you wrote yourself under
+  those versions. Find out what each one protects. Change or remove one that
+  protects nothing you still need.
+  After step 4 the handbook page references/knowledge/recovery.md shows how
+  to judge an argument and what to write in its place.
+- major: (step 2) Git 2.43 or newer is needed on every machine, CI
+  included. Ubuntu 24.04 has it. Debian 12 does not.
+- major: (step 2) clear the worktree pool with 0.12 before you upgrade.
+  The new version keeps its pool elsewhere and does not see the old one,
+  which can take many gigabytes. Do this once for each clone, when no
+  session is using it.
+  1. Run `klarch worktree list` with the old version. It shows the slots,
+     who holds them and the scratch directories.
+  2. Copy the reports you want to keep out of the scratch directories.
+     Move commits, edits and ignored files you want out of the slots.
+     Step 4 deletes the rest for good, so the owner confirms what to keep.
+  3. Release the takes that are finished with `worktree release <take id>`.
+  4. Run `worktree prune --unused-for 0`. It deletes the free slots and all
+     scratch directories whose take has ended. It skips a slot that holds an edit, a file Git does
+     not ignore or a commit of its own, and says why. Remove that one with `git worktree remove --force <path>` once
+     you have looked at it.
+  5. A feature worktree under .git/klarch/features/ stays usable, and you can finish its branch there. After the upgrade
+     `transcript list --branch` finds the sessions of the new location only. To
+     move one, create .knowledge-architect/worktrees/features/ and run
+     `git worktree move` to a directory there named after the branch, with `+` for each `/`.
+
+  If you have already upgraded, do the rest by hand, since the new `prune` leaves old files in
+  place even where it prints `removed take`.
+  1. Copy what you want to keep from .git/klarch/scratch/ and the slots
+     that `git worktree list` shows under .git/klarch/worktrees/.
+  2. Once nothing works in a slot, remove it with
+     `git worktree remove --force --force <path>`. The second
+     `--force` is for a slot that was never released.
+  3. Delete .git/klarch/scratch/. Leave the other directories beside it, which the
+     new version uses.
+- major: (step 2) list what the new version will no longer
+  read. `klarch tripwires` prints each tripwire with what it guards, and
+  `klarch show rejected@<component>@<id>` prints a rejected design with every
+  place that cites it. Keep the output for step 6. Also run `klarch check`. It
+  reports the files of ours that you edited and files you added among them. Save
+  those elsewhere. It cannot see files that Git ignores, so look for them with
+  `git status --ignored .claude`.
+- major: (step 3) give each component and location a one-line purpose. In
   `[project] components` replace each path string with an inline table
   such as `{ path = "io", description = "Read and write measurements" }`.
   Add a description to each location too. Keep register attachment lists
-  unchanged. Run `klarch generate` and inspect the map in AGENTS.md.
-  Give an explicit project path with `init --component DIR DESCRIPTION`.
-  Use `new-component DIR --description TEXT`.
-- major: replace `klarch index` with `klarch generate` including
-  for `--staged`. Update scripts, and Rust code that names
-  `Command::Index`, now `Command::Generate`. Retire register indexes
-  with `klarch migration registers --apply` before editing the entries.
-  Update links to those listings. File registers need no
-  introduction or placeholder directory while empty.
-- major: Repair invalid or ambiguous design subject identifiers
-  before using `partition`. Preview the selected subjects and their shared introductions
-  with `klarch partition design --bodies`.
-- major: Move design in the same commit as the version pin.
-  Use docs/design/ with a README.md map
-  at every level. Give subjects level-two headings ending in `subject:<id>`.
-  See the worked migration in the checker README. A subject without an
-  internal heading is a finding of `check` and hides no other.
-- major: Move principles and shared assumptions into the design
-  subjects that explain them. Use level-three headings ending in
-  `principle:<id>` or `assumption:<id>`. Reserve both kind names.
-  Describe applicability in prose. Replace final reliance lists with
-  direct reliance bullets at their point of use. In that same upgrade commit, inspect both single files and
-  any docs/principles/ or docs/assumptions/ directories, including their
-  introductions. Move originals aside before generating docs/principles.md
-  and docs/assumptions.md. Check both readings and incoming citations.
-- major: move your specs and milestones to docs/work/ in the first
-  upgrade commit. A directory there is a working document. It accompanies
+  unchanged, except that `rejected` and `tripwire` have to leave them.
+- major: (step 3) the base of the history commands moves from `[history] base` to
+  `[project] base`, and a manifest that declares `base` in `[history]` is refused: move the key to
+  `[project]`, keeping its value. `[history]` holds no key. The library reads it as
+  `Manifest::base` in place of `Manifest::history_base`. If you had none, declare the branch
+  your work merges into, such as `main`, or the `origin/main` that the gates of 0.12
+  compared with. The handbook prints its commands with it.
+- minor: (step 3) rename a component, a location or a register of yours that is called
+  `design-area` or `design-group`. Both words are reserved now. The same holds for
+  `grounding`, `work`, `principle` and `assumption`, as described below.
+- major: (step 3) remove `search-whole-for` from register
+  declarations. The command `worklist` that read it is gone. If a register has
+  to be read whole in some case, say so in your project's investigation method.
+- major: (step 4) preview `setup --handbook` in place of
+  `install-agent-skills`. Review the ownership transfer, then add `--apply`.
+  Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated
+  .knowledge-architect/handbook/ directory. Edit the sources and run
+  `generate` to regenerate. The generator retires unlisted handbook files.
+  Review preserved project prose in handbook-src/introduction.md and
+  move context that workers also need to handbook-src/project.md.
+  Replace checked citations to native agent instructions. Keep local
+  information ignored, with the lines /.knowledge-architect/local.md
+  and /.knowledge-architect/worktrees/ in .gitignore. Verify startup in each harness.
+- major: (step 4) add /.knowledge-architect/worktrees/ to the root `.gitignore` of
+  every project, including test fixtures and projects with no agent harness. Keep the
+  directory ignored after all rules apply. For a nested project add the line at the
+  repository root too. New slots, scratch directories and feature worktrees live under
+  that directory in the principal checkout. Use the paths printed by `klarch worktree`
+  in scripts that assumed a path under Git's common directory.
+- major: (step 4) remove what an earlier version installed under
+  .claude/. `setup` leaves it in place. Stage the deletions here and in the
+  following steps, since `check` reads Git's list of files.
+  1. Delete the entries starting with `knowledge-architect-`
+     directly in .claude/agents/, .claude/skills/ and .claude/workflows/, and
+     the directory .claude/knowledge-architect/. Keep the new directory
+     .claude/agents/knowledge-architect/. Two of the old agents, the
+     spec-first and the transcript reviewers, share a name with a new one.
+     Claude Code would load either without saying which.
+  2. Remove the first line of CLAUDE.md, which imports PRIMER.md. Move what
+     else it says to .knowledge-architect/handbook-src/ and delete it.
+     Claude Code reads no AGENTS.md beside a CLAUDE.md, unless that file
+     imports it with a line `@AGENTS.md`.
+  3. Move each machine's CLAUDE.local.md to .knowledge-architect/local.md.
+     It hides AGENTS.md too. Check that Git ignores the new path first.
+  4. Components no longer have a CLAUDE.md of ours. Move what such a file says to the
+     component's README.md or to its design, then delete it.
+- major: (step 4) `generate` publishes an agent for each worker role
+  in .claude/agents/knowledge-architect/ and, if `[agents] harness` lists
+  `codex`, in .codex/agents/knowledge-architect/. Commit these files and
+  keep Git from ignoring them. Git cannot look inside an ignored directory.
+  If you ignore .claude/ as a whole, ignore its contents instead and add
+  an exception for its agents directory. A role of your own gets an
+  agent under its id. Set `agent` beside the id if that name is taken. Move anything of your own out of these two
+  directories first, since generation deletes files it did not produce.
+- major: (step 5) move your specs and milestones to docs/work/.
+  A directory there is a working document. It accompanies
   one undertaking and can hold a survey, an assessment, a plan or all three.
   Nothing asks you to say which, and you organise it as you like.
   `check` reports docs/plans/ and the old citations until they are gone.
@@ -182,128 +202,119 @@
   yours is called `work`, rename it. A register cannot keep its entries in the
   root's docs/work/ either. The words `plans`, `spec`, `milestone`, `thread`
   and the like are free for your own registers and components.
-- major: introduce each issue in prose immediately after its title.
+- major: (step 5) move design to docs/design/ in each component, with
+  a README.md map at every level. Give subjects level-two headings ending in
+  `subject:<id>` and at least one internal heading each. The checker README
+  shows an example. A subject without an internal heading is a finding of
+  `check` and hides no other, so you can add these as you read each subject.
+- major: (step 5) move each goal heading from level two to level three
+  in every project, including test fixtures. Keep the slug. Move any
+  headings within each goal one level deeper. Level two is available for
+  optional groups. Check the complete set of goals after migration.
+- major: (step 5) Grounding is now built in. Rename conflicting custom
+  registers or citation kinds (`grounding` and `grounding-area`). For
+  existing docs/grounding/ directories, add a README.md with a title
+  and a bullet naming each immediate area in reading order. Give area
+  files level-two subjects with trailing identifiers such as
+  `subject:missing-samples` and an internal heading each. Move raw
+  material under material/. See the recording method for an example.
+  A component without the directory has no grounding yet, which is fine.
+  Reserve bullets starting with `relies-on` for declared premises.
+  Use them in subjects of design, of grounding or of a register you declare
+  with `shape = "subject"`, and outside maps and area introductions.
+- major: (step 5) Replace custom `shape = "directory"` declarations
+  and their `carries` lists by hand. For a collection of explanations,
+  declare one `shape = "subject"` register and turn the entry directories
+  into areas. List children in each README.md and give each level-two
+  subject a unique identifier and an internal heading. Update citations
+  to use the collection's anchor. Where names need separate namespaces,
+  declare locations and attach the relevant opt-in register to each.
+  Check references after moving the files and review their meaning.
+  In the message of the final commit, describe retired entries in prose and
+  cite the new entries. The checker cannot resolve citations against
+  a parent tree that uses the retired shape.
+- major: (step 5) retire generated register indexes with
+  `klarch migration registers --apply` before you edit the entries. Update links
+  to those listings. File and work registers need no introduction or
+  placeholder directory while empty.
+- minor: (step 5) Move heading definitions out of raw HTML and metadata
+  blocks. Review affected records for missing entries and references
+  that now resolve differently. A line must open a Markdown section
+  to define a heading entry. At the start of a file, paired dash or
+  plus delimiters can open metadata. Within the body, a dash underline
+  can now expose an unsupported heading. Insert a blank line before a
+  thematic break or use a hash-prefixed heading.
+- major: (step 5) Move principles and shared assumptions into the design
+  subjects that explain them. Use level-three headings ending in
+  `principle:<id>` or `assumption:<id>`. Reserve both kind names.
+  Describe applicability in prose. Replace final reliance lists with
+  direct reliance bullets at their point of use. Inspect both single files and
+  any docs/principles/ or docs/assumptions/ directories, including their
+  introductions. Move originals aside before generating docs/principles.md
+  and docs/assumptions.md. Check both readings and incoming citations.
+- major: (step 6) rejected designs and tripwires have no register of
+  their own any more, and `klarch tripwires` is gone. Read each entry before
+  you delete it, with the list from step 2 beside you. Where somebody could propose the
+  design again, explain in the design subject it competed with why it was
+  set aside. Where what a tripwire watches for could still happen, say in
+  the subject it guards what would show it. The handbook page
+  references/knowledge/recovery.md helps to judge an argument, and what to write
+  if you find no reason. Then delete the file.
+- major: (step 6) declare what a subject relies on with a bullet at the
+  point of use, such as ``- `relies-on` `design@<component>@<id>` ``. Both parts
+  stand in backticks. A line such as `- relies-on: ...` declares nothing and `check`
+  accepts it as prose. Do not convert old reliance lists as they are. Declare a
+  reliance only where a change to one text would make you reconsider the other.
+- major: (step 6) introduce each issue in prose immediately after its title.
   Move the old Summary text there and keep useful further sections. Keep
   any Supplement last.
   The defaults are `defect`, `observation`, `question`, `opportunity` and `task`.
   Reconsider old `todo`, `deferred` and `design` entries individually. Reserve
   `task` for intended work and retain timing constraints in prose. Explicit
   kind lists continue to replace the defaults.
-- major: rejected designs and tripwires have no register of
-  their own any more, and `klarch tripwires` is gone. Migrate the record on
-  a long-lived branch.
-  1. While the old version still runs, list the tripwires with
-     `klarch tripwires`. `klarch show rejected@<component>@<id>` prints
-     a rejected design and every place that cites it.
-  2. Move the pin and convert the layout first, that is the manifest, the
-     plans, the design and grounding files, the principles and the goals.
-     Until then `check` stops early and shows only part of the work.
-     Afterwards one run lists every old home, every citation into one, the
-     old issues and the subjects without an internal heading.
-  3. Read each entry before you delete it. Where somebody could propose the
-     design again, explain in the design subject it competed with why it was
-     set aside. Where what a tripwire watches for could still happen, say in
-     the subject it guards what would show it. Drop an argument nobody can
-     support. Then delete the file and remove `rejected` and `tripwire`
-     from the locations in the manifest.
-  4. Replace pointers to skills, agents and other old instructions.
-  5. `commits` fails on the branch until `check` passes. Ignore it there. At the
-     end squash the branch into one commit and run `commits` on it. Name in
-     words what the migration retired. A citation in backticks of an old
-     entry resolves neither in the new tree nor in the old one.
-- major: move each goal heading from level two to level three
-  in every project, including test fixtures. Keep the slug. Move any
-  headings within each goal one level deeper. Level two is available for
-  optional groups. Check the complete set of goals after migration.
-- major: clear the worktree pool with 0.12 before you upgrade.
-  The new version keeps its pool elsewhere and does not see the old one,
-  which can take many gigabytes. Do this once for each clone, when no
-  session is using it.
-  1. Run `klarch worktree list` with the old version. It shows the slots,
-     who holds them and the scratch directories.
-  2. Copy the reports you want to keep out of the scratch directories.
-     Move commits, edits and ignored files you want out of the slots.
-     Step 4 deletes the rest for good, so the owner confirms what to keep.
-  3. Release the takes that are finished with `worktree release <take id>`.
-  4. Run `worktree prune --unused-for 0`. It deletes the free slots and all
-     scratch directories whose take has ended. It skips a slot that holds an edit, a file Git does
-     not ignore or a commit of its own, and says why. Remove that one with `git worktree remove --force <path>` once
-     you have looked at it.
-  5. A feature worktree under .git/klarch/features/ stays usable, and you can finish its branch there. After the upgrade
-     `transcript list --branch` finds the sessions of the new location only. To
-     move one, create .knowledge-architect/worktrees/features/ and run
-     `git worktree move` to a directory there named after the branch, with `+` for each `/`.
-
-  If you have already upgraded, do the rest by hand, since the new `prune` leaves old files in
-  place even where it prints `removed take`.
-  1. Copy what you want to keep from .git/klarch/scratch/ and the slots
-     that `git worktree list` shows under .git/klarch/worktrees/.
-  2. Once nothing works in a slot, remove it with
-     `git worktree remove --force --force <path>`. The second
-     `--force` is for a slot that was never released.
-  3. Delete .git/klarch/scratch/. Leave the other directories beside it, which the
-     new version uses.
-- major: releasing a slot now gives up everything in it except
+- minor: (step 6) an issue entry whose level-two `## Supplement` is followed by a heading of
+  level two or one is a finding of `check`. Rename any unrelated heading of that name
+  written before this version, such as to `## Supplement notes`, so the entry reads as it did.
+- major: (step 6) replace pointers to our former skills, agents and
+  workflows, which `check` reports, with the handbook's methods or with words.
+- major: (step 7) describe in words what the migration retired, in
+  the message of the final commit. A citation in backticks of an old entry
+  resolves neither in the new tree nor in the old one.
+- major: (step 8) replace `klarch index` with `klarch generate`, including
+  for `--staged`, in scripts and in Rust code that names `Command::Index`.
+- major: (step 8) Remove `--rust` from `klarch init` commands. Rust is
+  now the default. Add `--docs-only` to keep creating just the handbook
+  and records, including inside existing Cargo projects. New repositories
+  start on `main` without a commit. Existing maintenance crates stay unchanged.
+- major: (step 8) `klarch init` no longer takes `--command`. If a script
+  passes it, drop the option. After `init`, set `command = "<your command>"`
+  under `[project]` in knowledge-architect.toml and run `generate`, which
+  puts it in the handbook. Without that line the command is `klarch`. The
+  Rust files that `init` writes set it to `cargo klarch`. Existing projects
+  keep their line.
+- minor: (step 8) `init` writes /target to .gitignore in every project,
+  since `klarch worktree` refuses a project without it. In an existing
+  project without Rust, add the line yourself before you use that command.
+  A component at or under target/ is refused with `--docs-only` too.
+- minor: (step 8) `init` and `new-component` refuse a file or a component
+  that Git ignores, before they write anything. Until now `init` could
+  report success for a manifest that no clone would contain. For a trial in
+  an ignored directory, pass `--vcs git`.
+- major: (step 8) releasing a slot now gives up everything in it except
   `target/`. The next take or `prune` deletes it. In 0.12 both skipped a slot with an edit or
   a commit of its own, and a take left ignored files in place. Put work that
   has to last on a branch and findings in the scratch directory. If your agents
   relied on an ignored file in the slot, such as `.env`, have them create it after each take.
-- major: Git 2.43 or newer is needed on every machine, CI
-  included. Ubuntu 24.04 has it. Debian 12 does not.
-- major: `worktree take` no longer accepts a kind of slot. Write
+- major: (step 8) `worktree take` no longer accepts a kind of slot. Write
   `--agent <name>` where a script wrote `--agent <name>=<kind>`. It no longer
   prints a number of build jobs either, and `--json` has neither `kind` nor
   `jobs`. If building several slots at once exhausts the memory, build them one after
   the other before you start the agents, with the command the agents will run.
-- major: preview `setup --handbook` in place of
-  `install-agent-skills`. Review the ownership transfer, then add `--apply`.
-  Next remove what the earlier version installed, as described below, and
-  stage the deletions. Until then `generate` refuses and `check` reports
-  headings in those old files.
-  Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated
-  .knowledge-architect/handbook/ directory. Edit the sources and run
-  `generate` to regenerate. The generator retires unlisted handbook files.
-  Review preserved project prose in handbook-src/introduction.md and
-  move context that workers also need to handbook-src/project.md.
-  Replace checked citations to native agent instructions. Keep local
-  information ignored, with the lines /.knowledge-architect/local.md
-  and /.knowledge-architect/worktrees/ in .gitignore. Verify startup in each harness.
-- major: `generate` publishes an agent for each worker role
-  in .claude/agents/knowledge-architect/ and, if `[agents] harness` lists
-  `codex`, in .codex/agents/knowledge-architect/. Commit these files and
-  keep Git from ignoring them. Git cannot look inside an ignored directory.
-  If you ignore .claude/ as a whole, ignore its contents instead and add
-  an exception for its agents directory. A role of your own gets an
-  agent under its id. Set `agent` beside the id if that name is taken. Move anything of your own out of these two
-  directories first, since generation deletes files it did not produce.
-- major: remove what an earlier version installed under .claude/.
-  `setup` leaves it in place.
-  1. Before moving the pin, run the old version's `check`. It reports files
-     of ours that you edited and files you added among them. Save those
-     elsewhere first. It cannot see files that Git ignores, so look for them
-     with `git status --ignored .claude`.
-  2. After moving it, delete the entries starting with `knowledge-architect-`
-     directly in .claude/agents/, .claude/skills/ and .claude/workflows/, and
-     the directory .claude/knowledge-architect/. Keep the new directory
-     .claude/agents/knowledge-architect/. Two of the old agents, the
-     spec-first and the transcript reviewers, share a name with a new one.
-     Claude Code would load either without saying which.
-  3. Remove the first line of CLAUDE.md, which imports PRIMER.md. Move what
-     else it says to .knowledge-architect/handbook-src/, which adoption
-     creates, and delete it.
-     Claude Code reads no AGENTS.md beside a CLAUDE.md, unless that file
-     imports it with a line `@AGENTS.md`.
-  4. Move each machine's CLAUDE.local.md to .knowledge-architect/local.md.
-     It hides AGENTS.md too. Check that Git ignores the new path first.
-- major: retire `worklist`, its arguments and `search-whole-for`.
-  Remove that key from register declarations. Document any conditions for
-  investigating a whole register in the project's investigation method.
-  Use `partition REGISTER` to inspect a selection.
-- major: `transcript show --redact` refuses a `redact.toml` with a key
+- major: (step 8) `transcript show --redact` refuses a `redact.toml` with a key
   it does not know. It used to print a warning and then the text, with the
   term you meant to hide still in it. The keys are `terms` and
   `paths-outside-project`, outside any table. Correct a file that is refused.
-- major: `cli::locate_typed`, `cli::history` and
+- major: (step 8) `cli::locate_typed`, `cli::history` and
   `cli::history_without_manifest` are gone. `cli::Embedding::dispatch` does what a binary
   used them for, and a later command that needs no project will ask for no change in your
   code. A binary written after the example of 0.12 changes in three steps.
@@ -318,113 +329,49 @@
   The crate documentation shows the whole program. A binary that calls `cli::init`,
   `cli::locate` and `cli::run` itself still compiles.
   Dispatch also gives it `mutate` and `history` in repositories without a manifest.
-- major: add /.knowledge-architect/worktrees/ to the root `.gitignore` of
-  every project, including test fixtures and projects with no agent harness. Keep the
-  directory ignored after all rules apply. For a nested project add the line at the
-  repository root too. New slots, scratch directories and feature worktrees live under
-  that directory in the principal checkout. Use the paths printed by `klarch worktree`
-  in scripts that assumed a path under Git's common directory.
-- major: the base of the history commands moves from `[history] base` to
-  `[project] base`, and a manifest that declares `base` in `[history]` is refused: move the key to
-  `[project]`, keeping its value. `[history]` holds no key. The library reads it as
-  `Manifest::base` in place of `Manifest::history_base`.
-- major: `history reword` refuses, exit 1, a new message that is not valid UTF-8, which
+- major: (step 8) `history reword` refuses, exit 1, a new message that is not valid UTF-8, which
   it wrote as given: a script that hands it message files in another encoding converts them to
   UTF-8 first.
-- major: `history squash-scattered` refuses, exit 1, a message its commit's `encoding`
+- major: (step 8) `history squash-scattered` refuses, exit 1, a message its commit's `encoding`
   header would misread, which it wrote as given: a `--message-file` that is not valid UTF-8 or
   that goes to an anchor of another encoding, and text that is not plain ASCII taken from a commit that
   declares another encoding than the target. A script converts its message files to UTF-8, and
   gathers commits of two encodings at an `--anchor` that declares UTF-8, with a `--message-file`.
-- minor: under `[commits] refuse-branch-shas = true`, `commits` refuses a citation by
+- minor: (step 8) under `[commits] refuse-branch-shas = true`, `commits` refuses a citation by
   SHA of any commit of the branch of the newest commit it judges, `merge-base(<base>, <tip>)..<tip>`,
   whatever range it judges, where it refused only the commits of that range, and the option with
   no `[project] base` is a finding of the manifest: a project with the option on declares
   `base = "origin/main"` in `[project]`, the remote-tracking ref of the branch it merges into,
   named alike in every clone. A base that is empty, opens with `-` or holds whitespace is a
   finding of the manifest too.
-- minor: under `[commits] refuse-branch-shas = true`, a base that names no commit, or
+- minor: (step 8) under `[commits] refuse-branch-shas = true`, a base that names no commit, or
   that shares no history with the tip, refuses the run, exit 2, where it judged a shortened range
   and could pass: a CI job that runs `commits` with the option on fetches the whole history of the
   base and the branch, as `fetch-depth: 0` of `actions/checkout` does.
-- minor: an issue entry whose level-two `## Supplement` is followed by a heading of
-  level two or one is a finding of `check`. Rename any unrelated heading of that name
-  written before this version, such as to `## Supplement notes`, so the entry reads as it did.
-- minor: `transcript list` prints the 20 sessions active most
+- minor: (step 8) `transcript list` prints the 20 sessions active most
   recently, newest first, and says how many there are. It leaves out those
   without a message from the owner. Add `--limit all --agent-runs` where a
   script or procedure needs every one. `--before <date>` reaches
   older sessions.
-- major: the Rust types that hold a command's arguments, such as
+- major: (step 8) the Rust types that hold a command's arguments, such as
   `cli::CheckArgs`, are no longer part of the promised interface. They can
   change in any release without an entry here. A binary that parses
   `cli::Command` and hands it on whole needs no change. Code
   that builds such a value can parse a command line instead. `cli::run` no
   longer looks for contradicting options, which only a parse refuses.
-- patch: `history reword COMMIT --message-for OTHER FILE` is refused.
+- patch: (step 8) `history reword COMMIT --message-for OTHER FILE` is refused.
   Before, it reworded only the second commit and said nothing of the first.
-- minor: in a Git repository inside a project, every command that needs a
+- minor: (step 8) in a Git repository inside a project, every command that needs a
   project refuses with exit 2 if that repository has no manifest. Before, it read or changed the
   project around it. `commits` could say `PASSED` about a commit of the outer project. This includes a submodule. Run
   the command in the project itself, or give the inner repository a manifest with
   `klarch init`. `history` and `mutate` still run there. `cli::locate` refuses in the
   same way.
-
-#### knowledge-architect-transcript
-
-- major: `ShowOptions` gains the public field `conversation`.
-  A program that builds it by a literal adds `conversation: false` for
-  the run it made before.
-- major: `ListOptions` gains the public fields `before`,
-  `limit` and `agent_runs`. A program that builds it by a literal adds
-  `before: None`, `limit: None` and `agent_runs: true` to print every session.
-
-#### knowledge-architect-query
-
-- major: `tripwires` and `TripwiresFilter` are gone with the register they listed.
-- major: Design partitions follow the area map and include
-  enclosing introductions. Repair missing or ambiguous subject identifiers
-  in the selection and extra area titles before partitioning.
-  In partition inventories the enclosing heading now appears after
-  “under” instead of “subject”.
-
-#### knowledge-architect-history
-
-- minor: `klarch history backups` drops a backup by age or by name
+- minor: (step 8) `klarch history backups` drops a backup by age or by name
   even when nothing else holds its commits. It used to refuse. Before
   you run `--older-than <n>d --apply`, read the list for a branch you may still
   want. A rewrite that succeeds now prints the command that drops its own backup. Run it once you
   have checked the result.
-
-#### knowledge-architect-methodology
-
-- major: do not take records and tests written up to
-  0.12 at face value when you migrate them. The handbook page
-  references/knowledge/recovery.md shows how to judge them. Its rules could produce arguments
-  and tests that answer no real need. For a decision with no argument, rival
-  or cost behind it, "such as a default approved in a batch", the recording
-  skill said to "search for the arguments for and against it, its costs
-  and its rivals, and record what the search finds".
-  The development skill defined work as claims, "each with the test
-  that could refute it". A record can then give a reason nobody had, and
-  a test can guard a claim nobody relies on. Converting the format
-  keeps both and makes them look current.
-  Look for the owner's own words, incidents, measurements and defects
-  that were repaired. Read them before the old record. The same argument in a
-  record, a plan and a commit message may be one agent repeating itself.
-  Drop an argument nobody can support instead of rewording it, and say
-  so where a choice that matters was never weighed. Declare a reliance
-  only where a change to one text would make you reconsider the other.
-  For a test, ask which realistic mistake it would expose and who
-  would notice. Find out why it was added before removing it, since an odd
-  test can guard an old defect. A weak argument does not make the
-  decision wrong.
-  We believe the main cause was how rigid and procedural our instructions
-  were. In our experience agents then apply the form of a rule where it was
-  never meant to go, such as asking for a mutation of a configuration file. So look
-  at your working practices and at the instructions you wrote yourself in
-  that time. Find out what each one protects. Change or remove one that
-  protects nothing you still need.
 
 ### New features
 
@@ -456,10 +403,6 @@
   `--file ./src/view.rs` and a file with a space in its name now work with a patch.
 - minor: a refused `--replace` prints the lines on which the text occurs, and `--replace` and `--with`
   take a value that begins with a dash. Where another file of the same relative path could be meant, the run says which one it takes.
-
-#### knowledge-architect-model
-
-- minor: read the declared harnesses with `Manifest::harnesses`.
 
 #### knowledge-architect
 
@@ -541,6 +484,13 @@
 - patch: help fits the width of the terminal, and the list of commands shows one
   sentence for each. The page of `show` explains what REF can be. In a binary of your own
   the option pages wrap too. Set `max_term_width` on it if you want a limit.
+- minor: `klarch history move-commits` no longer stops when a
+  renamed file or a change that is partly upstream alters the patch of a commit.
+  `git rebase` accepted these. The result is still compared with the files at HEAD
+  after reordering or folding.
+- minor: `klarch history squash-scattered --fixups` can fold a
+  fixup that repairs what kept the generated files from being written, such as
+  a malformed changelog line.
 - patch: `worktree list` names the directory that holds the slots.
 - patch: `transcript` reads one history file at a time. Listing
   a project with 4 GB of transcripts took 12.9 GB of memory and now takes 1.1.
@@ -562,26 +512,14 @@
   a usage limit, have the label `injected api-error` and are no longer the
   agent's words. The owner's messages copied to an agent have the label
   `injected copied-message`.
-
-#### knowledge-architect-transcript
-
-- minor: `ShowOptions::session` also takes `<session>/<agent>`, one agent of a session.
+- minor: an extension reads the harnesses a project lists with
+  `Manifest::harnesses`.
 
 #### knowledge-architect-testing
 
 - patch: the crate documentation says which four files a mock project needs, and its example
   compares the findings of your extension alone. The earlier example expected a report with no finding, so
   a release that changed a handbook page could fail your test with nothing wrong in your extension.
-
-#### knowledge-architect-history
-
-- minor: `klarch history move-commits` no longer stops when a
-  renamed file or a change that is partly upstream alters the patch of a commit.
-  `git rebase` accepted these. The result is still compared with the files at HEAD
-  after reordering or folding.
-- minor: `klarch history squash-scattered --fixups` can fold a
-  fixup that repairs what kept the generated files from being written, such as
-  a malformed changelog line.
 
 ### Workflow
 

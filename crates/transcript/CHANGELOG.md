@@ -8,16 +8,6 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
-- Migration, major: `ShowOptions` gains the public field `conversation`.
-  A program that builds it by a literal adds `conversation: false` for
-  the run it made before.
-
-- Migration, major: `ListOptions` gains the public fields `before`,
-  `limit` and `agent_runs`. A program that builds it by a literal adds
-  `before: None`, `limit: None` and `agent_runs: true` to print every session.
-
-- New features, minor: `ShowOptions::session` also takes `<session>/<agent>`, one agent of a session.
-
 ## 0.11.0
 
 - Migration, major: `ShowOptions` gains the public fields `to` and `redact`, so a program that

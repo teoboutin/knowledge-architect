@@ -8,48 +8,6 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
-- Migration, major: Remove `Shape::Directory`, `Register::carries`,
-  `EntryOf`, `Anchor::entry_of`, `Anchor::is_entry_in` and
-  `Constructed::Entry` from callers. Walk custom subject areas
-  through the subject reader. Use `Anchor::is_working_document` for plans.
-  Drop matches on `CarriedRefusal`, directory entry and carried
-  register findings and the resolver causes `CarriedByEntries`,
-  `RegisterAtEntry` and `EntryByPath`.
-
-- Migration, major: Handle `Shape::Subject` in exhaustive register matches
-  and the new subject layout and area collision findings in diagnostic matches.
-
-- Migration, major: Include a description when constructing a
-  `Component` or `LocationDecl`. The implicit root has an empty
-  description. Use `Components::outline` for containment order.
-
-- Migration, major: Read design through `Entities::subjects`. Use
-  `SubjectInspection::dependencies` for direct reliance, and
-  `Foundations::read` for project-wide declarations and applications.
-  Rename anchors and custom registers using reserved
-  citation kinds such as `design-area` or the retired `design-group`.
-
-- Migration, major: Use register inventories for on-demand listings. The former
-  `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
-  retired. `generated_paths` excludes reserved `register_index_paths`.
-
-- Migration, major: `Registers` holds no `tripwire` or `rejected` register.
-  `TRIPWIRE_REGISTER`, `Record::guards`, `Record::guarding` and
-  `cited_within` are gone. `Anchors::retired_homes` lists the old homes
-  still present in a model.
-
-- Migration, major: working documents replace specs and milestones.
-  `Anchor::constructed`, `Constructed`, `PlanKind` and the constants of the
-  old kinds are gone. `WORK_REGISTER` names their list, which the root carries
-  like `goal`, and `Anchors::working_document` finds one by its identifier.
-  `Anchors::by_name` answers with a declared anchor first, since a working document can
-  now share its name. `Shape::Document` is the shape of the list and `Shape::Section` that
-  of the headings. In `resolve`, `in_work_directory`, `document_link` and `DocumentLink` replace
-  `in_plans_directory`, `plan_link` and `PlanLink`. In `listing`, `work_material` says
-  whether a path is evidence that nothing checks. The layout findings name the document instead of the plan.
-
-- New features, minor: read the declared harnesses with `Manifest::harnesses`.
-
 ## 0.11.0
 
 - Migration, major: `[changelog]` is a built-in table of the manifest, which
