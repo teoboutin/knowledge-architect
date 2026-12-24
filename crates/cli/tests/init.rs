@@ -1351,6 +1351,22 @@ fn the_base_of_a_clone_of_one_branch_is_the_usual_one_on_its_remote() {
     git(&origin, &["switch", "-qc", "develop"]);
     git(scratch.dir(), &["clone", "-q", "origin", "second"]);
     assert_eq!(base("second"), "base = \"develop\"");
+    // Also where the clone has a `main` of its own.
+    git(
+        scratch.dir(),
+        &["clone", "-q", "-b", "main", "origin", "third"],
+    );
+    assert_eq!(base("third"), "base = \"origin/develop\"");
+    // A clone need not record the default branch of its remote.
+    git(
+        scratch.dir(),
+        &["clone", "-q", "-b", "feature/x", "origin", "fourth"],
+    );
+    git(
+        &scratch.path("fourth"),
+        &["symbolic-ref", "-d", "refs/remotes/origin/HEAD"],
+    );
+    assert_eq!(base("fourth"), "base = \"origin/main\"");
 }
 
 /// The gates compare a branch with the one that work comes together on. `origin/main` once stood
