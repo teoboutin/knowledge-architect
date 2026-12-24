@@ -7,9 +7,8 @@
 //! for use outside that repository, so it changes with no changelog, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! What each subcommand does and how to invoke it is `path@xtask@README.md`; why the tool is
-//! shaped this way is `register@xtask@design`. Adding a subcommand is one module plus one
-//! variant below, per `design@xtask@one-module-per-subcommand`.
+//! What each subcommand does and how to invoke it is `path@xtask@README.md`. Which commands belong here
+//! is `design@xtask@a-local-task-is-the-maintenance-tool-s`. A new one is a module and a variant below.
 
 mod gates;
 mod mutate;

@@ -1,7 +1,3 @@
 # Open issues — xtask
 
-What is outstanding in this tool. Entry shape, kinds and the cold-reader standard are
-issue guidance; read the entries before concluding that a behaviour
-here is a new problem. **An entry leaves when it closes.**
-
-One file per entry, its kind in the frontmatter.
+What is outstanding in this repository's maintenance tool.

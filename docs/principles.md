@@ -555,4 +555,4 @@ when it checks the library or a command built on it, since a fault in the librar
 
 **Declared applications**
 
-- Every command a gate runs starts through the library's one spawn helper, which a project's commands may use `design@gates@one-spawn-helper`
+- What does the run before a merge add? `design@gates@merge-checks-behind-one-flag`

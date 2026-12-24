@@ -159,3 +159,97 @@ option's text on a line of its own below the option.
 
 Two options with one name, or a conflict with an option that does not exist, panic only when someone types that command, and only
 in a development build. `Command::debug_assert` in a test checks the whole declaration.
+
+## Which source of rustdoc flags does Cargo use? `subject:rustdoc-flag-sources`
+
+### The first one that is set, even if it is empty
+
+Cargo looks at `CARGO_ENCODED_RUSTDOCFLAGS`, then `RUSTDOCFLAGS`, then the `rustdocflags` of the target in its configuration, then
+`build.rustdocflags`. It uses one and ignores the rest without a word. The Cargo reference says so under `build.rustdocflags`.
+
+We took a crate whose comment links to an item that does not exist and tried to deny the warning, with Cargo 1.98.0 on
+24 December 2026.
+
+| The denial is in | Also set | Exit code of `cargo doc` |
+| --- | --- | --- |
+| nothing | | 0, with a warning |
+| `RUSTDOCFLAGS` | | 101 |
+| `RUSTDOCFLAGS` | `CARGO_ENCODED_RUSTDOCFLAGS`, empty | 0, with a warning |
+| `build.rustdocflags` | | 101 |
+| `build.rustdocflags` | `RUSTDOCFLAGS` with another flag | 0, with a warning |
+| `CARGO_ENCODED_RUSTDOCFLAGS` | both others, with other flags | 101 |
+| `[lints.rustdoc]` in `Cargo.toml` | | 101 |
+
+`cargo test --doc` says nothing about the link, whatever the flags.
+
+`path@knowledge-architect@docs/grounding/material/rustdoc-flags.sh` tries all of them again.
+
+### How to write the encoded variable
+
+Its flags are separated by the byte 0x1f. In a shell, write `CARGO_ENCODED_RUSTDOCFLAGS="$(printf '%s\037%s' -D warnings)"`.
+Changing the flags makes Cargo document the crates again.
+
+## What Clippy needs for a system it does not run on `subject:clippy-for-another-system`
+
+### The standard library of the target, and no linker
+
+`cargo clippy --target <target>` needs what `rustup target add <target>` installs. It links nothing.
+
+### Dependencies that compile C accept a program that does nothing
+
+Their build scripts usually call a compiler through the `cc` crate. With `CC`, `CXX` and `AR` set to `true` for the target, the
+script ends with success and has compiled nothing. On 25 November 2026 we ran `cargo check` for `x86_64-pc-windows-gnu` on Linux with Rust 1.98.0, for 16
+crates that build C.
+
+| With `true` | Without a compiler |
+| --- | --- |
+| 13 pass. `openssl`, with and without `vendored`, and `aws-lc-rs` fail. | Only `blake3` passes. |
+
+The list of crates and the script are in the message of commit 22b52262c.
+
+- `cc` reads `CC_x86_64-pc-windows-gnu` before `CC_x86_64_pc_windows_gnu`, as we read in version 1.5.1. Set both, or one that
+  the caller exported can win.
+- `sccache` refuses such a compiler with "Compiler not supported". An empty `RUSTC_WRAPPER` turns it off.
+- An `-msvc` target fails, because `cc` then looks for the library it believes it has made.
+- `cc` documents none of this.
+
+## What `RUSTC_BOOTSTRAP` changes `subject:rustc-bootstrap`
+
+### A stable compiler accepts unstable features
+
+A documentation test begins with `#![feature(test)]`. On stable Rust 1.98.0 `cargo test --doc` fails. With `RUSTC_BOOTSTRAP=1` it
+passes. We tried it again on 24 December 2026.
+
+### The name of a crate limits it to that crate
+
+rustc reads the value, which can name the crates it applies to. libtest only looks whether the variable exists. So a name that no crate has allows
+unstable options of libtest, such as `--report-time`, and leaves the compiler strict. This was found in the project thaum with Rust 1.96.0 in
+August 2026. We did not repeat it.
+
+## What `cargo test` reports, and in which order `subject:what-cargo-test-reports`
+
+### It stops at the first test binary with a failure
+
+The binaries after it and the documentation tests do not run. With `--no-fail-fast` all of them do, and Cargo ends with a list of the
+targets that failed. Tried with Cargo 1.99.1 and again with 1.98.0 in December 2026, on a package with two failing test files.
+
+### The name of the binary and its failures are on different streams
+
+Cargo writes `Running tests/a.rs` to stderr. The test binary writes the failures to stdout. A program that reads the two through separate
+pipes cannot recover their order. We measured wrong names in 15 of 25 runs with twelve failing binaries. Give both streams the same pipe or
+the same open file.
+
+### libtest does not report every failure
+
+A stack overflow ends the process and prints its cause on stderr, outside any `failures:` block. A test with `harness = false` prints what
+it likes. A test that itself runs `cargo test` can print lines that look like libtest's own, inside its block.
+
+## An alias can rewrite `Cargo.lock` before the program starts `subject:lock-rewritten-by-an-alias`
+
+### `cargo x` resolves the workspace first
+
+`cargo x` is an alias for `cargo run -p xtask`. We removed the block of one package from `Cargo.lock`. `cargo x --help` exits 0 and puts the block
+back. `cargo --locked x --help` exits 101 and changes nothing. An option given to the program comes too late, since Cargo has already
+written the file.
+
+Tried in this repository in November 2026, and again in a small project on 24 December.

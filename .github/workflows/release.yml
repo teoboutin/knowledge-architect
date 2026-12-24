@@ -54,7 +54,7 @@ jobs:
     # checked, since the rebase merge gives main new SHAs: a tag whose tree fails on one system never
     # reaches the approval, per `design@knowledge-architect@blocking-jobs`. No
     # `--merge-ready`, which gates.yml never passes: a tag is judged, and is no branch, per
-    # `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`.
+    # `design@xtask@ci-differs-by-flags`.
     # It needs `verify`, so a tag that `verify` refuses runs no system.
     needs: verify
     uses: ./.github/workflows/gates.yml

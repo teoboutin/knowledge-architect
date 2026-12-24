@@ -94,7 +94,7 @@ fn cache_step(workflow: &str) -> Vec<&str> {
 
 /// ci.yml repeats two steps of gates.yml, since it cannot call it. With another cache key the job
 /// that blocks a merge would build every dependency each time, and nothing would say so. The
-/// commands differ by the flag of `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`.
+/// commands differ by one flag, per `design@xtask@ci-differs-by-flags`.
 #[test]
 fn ci_yml_runs_the_gates_and_the_cache_as_gates_yml_does() {
     assert_eq!(cache_step(CI), cache_step(GATES));

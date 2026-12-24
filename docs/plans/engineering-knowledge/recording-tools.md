@@ -99,7 +99,7 @@ older decision. A reader needs a way to follow the same question
 independently of a current proposal.
 
 Q1031. Recommending a gate is an ordinary design choice. Keep the
-specific decisions in `design@gates@recommended-gate-list`.
+specific decisions in `design@gates@a-project-holds-its-gate-list`.
 
 #### How much of recording needs to travel with every design?
 

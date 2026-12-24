@@ -1,12 +1,11 @@
 # knowledge-architect-gates
 
-Runs a project's merge gates as one command: every check a branch must pass before it merges, run
-in order, each one's complete output kept on disk, a distilled extract of what failed, and one
-verdict taken from the gates' own results, never from their output.
+Runs the checks a change has to pass before it is merged, as one command. The complete output of each check is kept on
+disk, and the report shows the useful part of what failed. The exit code comes from the checks themselves.
 
-A project calls it from its own maintenance binary, conventionally a crate named xtask run through
-the cargo alias `cargo x`. The binary holds the project's gate list, usually the recommended list
-of a Rust project that uses knowledge-architect, and hands it to the library.
+A project calls the library from its own maintenance program, usually a crate named xtask that is run through the Cargo
+alias `cargo x`. The program holds the list of checks. There is a recommended list for Rust projects that
+use knowledge-architect, and a check can be any command.
 
 ## Documentation
 

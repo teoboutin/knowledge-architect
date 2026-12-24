@@ -6,7 +6,7 @@
 # a session does with the result, is `design@knowledge-architect@blocking-jobs`.
 #
 # The run judges the code on this system alone, and passes no `--merge-ready`, per
-# `design@xtask@only-the-run-a-merge-waits-for-passes-merge-ready`.
+# `design@xtask@ci-differs-by-flags`.
 #
 name: platforms
 
