@@ -99,10 +99,9 @@ At f0b9e729c a review separated three arguments about what keeps a
 commit reachable after cleanup because each defeated a different
 alternative. The commit says the sole caller kept
 its citation to the entry stating the whole set of holders. This
-suggests that the caller still needed the complete definition. Today the accounts of symbolic chains and
-worktree HEADs refer readers to each other. See
-`design@history@a-holder-reaches-the-commits-through-no-backup-ref`
-and `design@history@a-worktree-head-holds-a-backup-ref-s-commits`.
+suggests that the caller still needed the complete definition. The accounts of symbolic chains and
+worktree HEADs then referred readers to each other. All of them went when
+backups stopped depending on what else holds a commit, per `design@history@old-head-kept`.
 An argument for counting a detached HEAD leaves open whether a
 prunable worktree qualifies. Scrutinise both choices. A finding that
 one lacks support calls for better grounds. Consider separately whether

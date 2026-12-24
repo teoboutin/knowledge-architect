@@ -11,13 +11,12 @@
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
 //! The principal checkout ignores /.knowledge-architect/worktrees/. Its
-//! `slots/<n>`, `features/<name>` and `scratch/<take id>/<agent>` hold new working
+//! `slots/<n>`, `features/<name>` and `scratch/<take id>/<agent>` hold the working
 //! files. Each scratch directory starts its own Cargo workspace. Git's common
-//! directory holds the records and reservations under `klarch/`, alongside
-//! older working files that still have their original paths.
+//! directory holds the records under `klarch/`.
 //!
 //! - [`take`] leases one slot per agent named, at one commit, and prints for each its slot, its
-//!   target directory, its scratch directory and a build job count.
+//!   target directory and its scratch directory.
 //!   A lease protects a checkout until release. Reuse discards experiments,
 //!   including ignored files and mutation records, keeping its build cache.
 //! - [`release`] ends the leases of one take, or of named slots, and leaves the slots and the
@@ -51,7 +50,7 @@
 //!
 //! let root = std::path::Path::new(".");
 //! let args = TakeArgs {
-//!     agents: vec![parse_agent("code-claims")?, parse_agent("adversarial-1=full")?],
+//!     agents: vec![parse_agent("code-claims")?, parse_agent("adversarial-1")?],
 //!     at: None,
 //!     json: false,
 //! };
@@ -84,8 +83,8 @@ mod test_support;
 mod time;
 mod unrecorded;
 
-pub use agent::{parse_agent, AgentEntry};
-pub use feature::{feature, feature_path, feature_paths, FeatureArgs};
+pub use agent::parse_agent;
+pub use feature::{feature, feature_path, FeatureArgs};
 pub use list::{list, ListArgs};
 pub use prune::{prune, PruneArgs};
 pub use release::{release, ReleaseArgs};

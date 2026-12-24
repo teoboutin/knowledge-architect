@@ -1,51 +1,34 @@
-//! A library that wraps git for the tools of knowledge-architect: a command to run git with, and
-//! the readings the checker of a project's documents asks for today, the listing a walk reads,
-//! the ignore rules a path reference is asked against, whether the `.gitignore` files alone cover
-//! a path, the dates of a listing's last change, the revisions of a range, the paths a commit and
-//! the work tree differ by, and the trees, blobs and messages of a commit or of the tree git's
-//! index would commit; and the operations the linked worktrees knowledge-architect's tools keep need:
-//! the repository's common directory, its registered worktrees, a directory's path from its worktree's top, a detached worktree
-//! added, a worktree added on a new branch, detached at a commit, brought from one commit's tree to
-//! another's, asked whether its tracked files differ from HEAD, a commit its HEAD reaches past a given one that no ref reaches, cleaned of the untracked files no ignore rule
-//! covers, a path named in its git directory, locked and unlocked by its `locked` file, removed,
-//! and the worktree records pruned. Its write side reads and writes commit objects raw and trees
-//! with no index, moves, creates and deletes refs by compare-and-swap, and rewords the messages of
-//! a range, [`reword`], and replays or folds a range by one merge per commit, [`replay`] and
-//! [`fold`], each step merged as [`merge_tree`] merges, the version checked once; beside it, the reads a rewrite needs: the refs under a prefix, the full name of the ref a
-//! revision names, whether a name is a valid branch name, a revision resolved once to its commit and the full name of its ref, the objects a notes ref annotates, the branch HEAD is on, when a ref last moved, the merge base of two commits, the blobs a range adds, the
-//! commits of a range with their parents, the commits only one tip reaches, the paths two trees
-//! differ by and the patch-id of their difference, the top of a work
-//! tree, whether the clone is shallow, the paths of a worktree that are not clean, and the version
-//! of git. Every invocation of the write side that writes an object
-//! or a ref, and [`update_worktree`], runs with `gc.auto=0`; `stage_generated` and the other
-//! worktree operations are no part of it.
+//! What the tools of knowledge-architect ask of git, and what they do through it. Every function
+//! runs `git` as a child process.
 //!
 //! Internal: knowledge-architect's own crates use this library, and it is not intended for use
 //! outside knowledge-architect. Its API, except an item a crate in the consumer interface
 //! re-exports, may change in any release, with no entry in its changelog, per
 //! `design@knowledge-architect@this-repository-s-consumer-interface`.
 //!
-//! Every function that asks git runs it as a child process, with the directory it is given as its
-//! working directory; [`ignore_query`] and [`object_name`] only build an argument. Every question
-//! but [`inside_work_tree`] and [`init_repository`] needs that directory inside a git worktree,
-//! whose `.git` sits at or above it; [`blobs`] and [`blob_bytes`] need `git` 2.38 or newer, and
-//! [`commit_of`] and [`paths_changed_since`] 2.30 or newer, and [`common_dir`], [`git_path`] and
-//! the lock functions 2.31 or newer, [`registered_worktrees`] 2.36 or newer, and [`merge_tree`], [`replay`] and [`fold`] 2.40 or newer,
-//! which they check, per [`MERGE_TREE_FLOOR`].
-//! Whatever the caller's environment names, every invocation runs with the per-user ignore file
-//! pointed at the null device and without the variables that would point git at another
-//! repository, and keeps `GIT_INDEX_FILE`, so a pre-commit hook reads the index its commit
-//! records. The worktree operations, [`update_worktree`] and [`worktree_clean`] refuse to run while `GIT_INDEX_FILE` is
-//! set, since they belong to no commit; [`lock_worktree`] creates the lock file itself, in the directory git names, rather
-//! than running `git worktree lock`.
+//! | To | See |
+//! | --- | --- |
+//! | list what a project holds, or ask its ignore rules | [`entries`], [`ignored`] |
+//! | read a commit's files, or the staged ones | [`snapshot_entries`], [`blobs`] |
+//! | read a range of history | [`merge_base`], [`commits_with_parents`] |
+//! | keep linked worktrees | [`registered_worktrees`], [`add_branch_worktree`], [`add_detached_worktree`] |
+//! | read and write commits and trees, with no index | [`read_commit_object`], [`write_tree`] |
+//! | move a ref only from the value it is expected to hold | [`move_ref`] |
+//! | write a range again | [`reword`], [`replay`], [`fold`] |
 //!
-//! A failure of an invocation whose answer a verdict depends on, such as a listing, is an `Err`
-//! carrying what was run and git's own reason, never an empty answer: a listing that came back
-//! empty because git failed would read as a project with no documents. Two functions answer
-//! nothing where git cannot say, since no verdict depends on them: [`last_changed`], whose dates
-//! fill a convenience column, and [`main_worktree_path`]. [`rev_parse`] answers `None` for every
-//! failure, against its contract, as `issue@git@rev-parse-answers-none-for-every-git-failure`
-//! records.
+//! It needs git 2.43 or newer, per `design@version-control@git-floor`.
+//!
+//! **What every invocation shares.** It runs in the directory the function is given, which lies in
+//! a git worktree for everything but [`inside_work_tree`] and [`init_repository`]. It ignores the
+//! user's own ignore file and the variables that would point git at another repository. It keeps
+//! `GIT_INDEX_FILE`, so that a pre-commit hook reads the index its commit records. The functions
+//! that belong to no commit, such as those on worktrees and [`worktree_clean`], refuse to run while
+//! it is set.
+//!
+//! **A failure of git is an `Err` with git's reason**, never an empty answer: a listing that came
+//! back empty because git failed would read as a project with no documents. [`last_changed`] fills
+//! a convenience column and answers nothing instead. [`rev_parse`] answers `None` for every failure,
+//! against its contract, as `issue@git@rev-parse-answers-none-for-every-git-failure` records.
 //!
 //! ```no_run
 //! use std::path::Path;
@@ -71,50 +54,46 @@ mod listing;
 mod objects;
 mod refs;
 mod repository;
-mod review;
 mod rewrite;
 mod snapshot;
 mod worktree;
 
 pub use history::{
-    added_blobs, branch_commits, changed_paths, commit_message, commits_only_reached_by,
-    commits_with_parents, last_changed, merge_base, patch_id, paths_changed_since, rev_list,
-    AddedBlob, AddedPath,
+    added_blobs, branch_commits, changed_paths, commit_message, commits_with_parents, last_changed,
+    merge_base, rev_list, AddedBlob, AddedPath,
 };
 pub use invocation::{git, Invocation};
 pub use listing::{
     anchored_ignore_rule, entries, gitignore_files_cover, ignore_query, ignored, ignores,
-    indexed_paths, indexed_under, nested_negation, tracked_and_ignored, Entry, EntryKind,
+    indexed_under, nested_negation, tracked_and_ignored, tracked_at, Entry, EntryKind,
 };
 pub use objects::{
-    make_tree, read_commit_object, read_tree_entries, write_blob, write_commit_object, write_tree,
+    read_commit_object, read_tree_entries, write_blob, write_commit_object, write_tree,
     CommitObject, ObjectId, ObjectKind, TreeChange, TreeEntry,
 };
 pub use refs::{
-    create_ref, create_unique_ref, current_branch, delete_ref, full_ref_name, is_branch_name,
-    list_refs, move_ref, noted_objects, ref_last_moved, ListedRef,
+    create_unique_ref, current_branch, delete_ref, full_ref_name, is_branch_name, list_refs,
+    move_ref, noted_objects, ref_last_moved, ListedRef,
 };
 pub use repository::{
-    commit_of, hidden_index_entries, init_repository, inside_work_tree, is_shallow,
-    main_worktree_path, resolve_revision, rev_parse, top_level, untracked_entries, version,
-    worktree_clean, worktree_prefix, GitVersion, Resolved,
+    commit_of, hidden_files, hidden_index_entries, init_repository, inside_work_tree, is_shallow,
+    resolve_revision, rev_parse, top_level, untracked_entries, worktree_clean, worktree_prefix,
+    GitVersion, Resolved,
 };
-pub use review::{binary_patch, merge_bases, tracked_files};
 pub use rewrite::{
-    check_message, fold, merge_tree, replay, reword, reword_object_refusal, reword_refusals, Fold,
-    MergeTreeError, Merged, MessageError, Replay, ReplayError, RewordError, Rewritten, Step,
-    MERGE_TREE_FLOOR,
+    check_message, fold, replay, reword, reword_refusals, Fold, Merged, MessageError, Replay,
+    ReplayError, RewordError, Rewritten, Step,
 };
 pub use snapshot::{
     blob_bytes, blobs, index_differs_from_head, object_name, snapshot_entries, stage_edition,
-    stage_generated, unmerged, SnapshotEntry, Source,
+    unmerged, SnapshotEntry, Source,
 };
 pub use worktree::registry::{registered_worktrees, Registration, Worktrees};
 pub use worktree::slot::{clean_slot, remove_slot, reset_detached_slot, slot_admin};
 pub use worktree::{
-    add_branch_worktree, add_detached_worktree, clean_untracked, common_dir, detach_at, git_path,
-    lock_worktree, prune_worktrees, remove_worktree, tracked_differs_from_head, unlock_worktree,
-    unreached_commit_since, update_worktree, worktree_lock_holder,
+    add_branch_worktree, add_detached_worktree, common_dir, git_path, lock_worktree,
+    remove_worktree, tracked_differs_from_head, unlock_worktree, update_worktree,
+    worktree_lock_holder,
 };
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at

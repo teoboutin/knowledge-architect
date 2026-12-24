@@ -1,0 +1,275 @@
+# Slots
+
+## Why keep slots, with their builds, between uses? `subject:slot-persistence`
+
+A slot is a place to build freely. In December 2026 an agent told a reviewer
+to avoid building in its slot. The owner answered that slots "are meant to allow local
+builds, and the slots are permanent with a lock release mechanism so that this local
+build can be reused. There should never be a need for explicit allowing of a
+local build".
+
+### What it cost to make a checkout for each reviewer
+
+Before the pool, a branch usually paid for 10 to 15 cold builds, by the owner's count.
+The dispatching session also made and removed the checkouts itself. The owner
+proposed permanent ones, which would save builds and "the amount of actions
+and choices the orchestrating session has to do".
+
+In one trial, taking a slot again after a change to one file compiled 3 crates in place of 61.
+We have not measured an ordinary week.
+
+### It saves memory too, which is harder to get
+
+The owner said on 22 December that building "takes cpu time, but it also takes vast amount of ram,
+and that is a resource harder to acquire", and asked for that to be recorded. A later
+build in the same slot is small. So slots would be worth keeping even if we could wait for every build.
+
+The first builds are still large, and in a new batch they come together.
+
+| Date in 2026 | What happened | What to keep in mind |
+| --- | --- | --- |
+| 7 November | Eleven reviewers built on a RAM-backed disk, 0.7 to 2.3 GB each. It filled up, and three builds failed. | Even a finished build uses memory there. Check where a checkout really lives. |
+| 16 November | Eleven builds at once exhausted 30 GB of memory, and the machine restarted. | The owner's other programs were running too. The second attempt used 3 jobs per build and had those programs closed, so we cannot tell which helped. |
+| 7 December | In a small cloud machine, building the checker in ten worktrees did not fit in memory. | They were made by hand, because the take failed on that Git, per `design@version-control@git-floor`. Ten new slots would have needed the same. |
+
+The owner's advice for heavy builds is to build the slots one after another
+and start the agents afterwards. An agent can start as soon as its own slot is ready. Only whoever
+dispatches the agents knows what they will build. We used to
+print a number of build jobs for each agent, the CPUs divided by the size of
+the take. It counted neither memory nor other takes, and the owner agreed to drop it.
+
+Memory ran out twice more, on 21 and 23 December. Those times other programs
+were the largest, per `grounding@knowledge-architect@memory-exhaustion`.
+
+### Why not share one build between all checkouts?
+
+- One target directory has one lock, so agents would wait for each other. Crates
+  that depend on their own checkout would be rebuilt at every switch. We did not try it.
+- A compiler cache such as `sccache` has to be set up by each user, and
+  the owner did not want to rely on that. It also interacts with
+  `CARGO_TARGET_DIR`. In one trial on 2 December, a new worktree with the variable set
+  got no hits out of 82 crates. Without the variable, 62 of 82 hit. A slot keeps
+  the same path, so it should miss once and hit afterwards, which we did not check.
+
+### The cost is disk
+
+On 24 December this clone had 20 slots, as many as were ever held at once, using
+163 GB. Slots never disappear by themselves. See
+`design@worktree-pool@slot-pruning`.
+
+- `relies-on` `design@knowledge-architect@a-build-is-tied-to-its-checkout`
+
+## Why are slots numbered and not named after their reviewer? `subject:slot-naming`
+
+The owner first proposed naming them after reviewers, since "you know who's
+scratch dir it is, and no risk of overlap".
+
+### Name the scratch directory instead
+
+If a slot were named `correctness-1`, two sessions would compete for that one while others stood
+free, and every name ever used would keep a build of its own. So any agent
+takes any free slot, and the agent's name goes on its scratch directory. That
+gives the owner what they wanted from the names.
+
+A take uses the lowest free number and adds a slot only when none is free.
+
+### A free slot may hold a small build or a large one
+
+Reviewers who need only a part of the project build less than others. For a
+while an agent could ask for a slot whose last user did the same kind of work.
+28 of 837 agents did here, and the option is gone. If someone waits
+for a whole build because a slot last built a small part, consider letting the
+tool look at what each slot holds.
+
+## How do we keep two agents out of one slot? `subject:slot-lease`
+
+Several sessions take slots at the same moment. We have seen six takes in one
+second. If two agents got the same slot, each would reset it under the other.
+
+### The lease is a file only one take can create
+
+A take creates the file `locked` in the slot's Git directory. The
+creation fails if the file exists, and the take moves on to another slot. The file
+holds the take, the agent and the time.
+
+It is also the file by which Git knows that a worktree is locked. So `git worktree
+remove` refuses a leased slot. `git worktree lock` would not do, per
+`grounding@version-control@worktree-lock`. The numbers of new slots and the ids of
+takes are chosen the same way.
+
+### A release names the take
+
+`release <take id>` ends all leases of that take. An agent that gets a slot number
+wrong therefore cannot end someone else's lease. If any slot named with the id belongs to
+another take, nothing is released.
+
+## What if the holder of a slot never releases it? `subject:no-timeout-frees-a-lease`
+
+A session can end without releasing its slots. From outside, it looks the same
+as an agent in the middle of a long build. If we gave the slot to someone else
+after a while and the agent was alive, two agents would write in one
+checkout, and the reset would delete the first one's work.
+
+### Leave the slot alone and say so
+
+A take skips a held slot and uses another. It warns about any lease older than
+24 hours and names the holder. `list` shows them all. A forgotten lease
+costs the disk space of one slot, which is cheaper than being wrong. In 383 takes
+here one lease was forgotten, for 28 hours.
+
+24 hours is a judgement. It is longer than any review we had seen, and a
+shorter limit would interrupt a long audit.
+
+### Ending someone else's lease
+
+`release --force` ends a lease whoever holds it. The owner decides that, since the
+holder may still be running. Before doing it, check whether
+a process still works in the slot. The end of the agent that took it does not show
+that, as `grounding@knowledge-architect@termination-evidence` explains. If the
+take itself was interrupted, check that Git has finished there too.
+
+## What does an agent find in the slot it takes? `subject:take-resets-slot`
+
+It finds the files of the commit it asked for, nothing else, and perhaps a
+build in `target/`. The last holder may have left edits, commits, ignored files or a rebase
+half done. See `design@worktree-pool@release-relinquishes-the-slot` for why all of it may go.
+
+### Be sure that the slot is ours, then stop asking
+
+A take deletes what it finds, so it first makes sure that the pool made
+this checkout. A slot is a detached worktree at its numbered path, and a take leaves a
+mark in its Git directory. Someone's own worktree at that path has no mark and
+is left alone.
+
+After that, the state the slot was left in is no reason to refuse it. We
+used to refuse an unfinished merge or rebase, a sparse checkout and more, as
+a protection for the next agent. Such a slot was then never used again,
+and a sparse clone got no slots at all. The take now
+clears those things, and writes every file of the commit even in a sparse clone. Git leaves some of them behind after a forced checkout, per
+`grounding@version-control@unfinished-operations`. It also deletes an edit that `git merge --autostash`
+had set aside, since the checkout would put it on the stash of every session.
+
+One thing still stops it. A lock on the index or on HEAD can mean that a Git process is running in the slot.
+
+### Check the result, not the steps
+
+A `post-checkout` hook runs when Git checks out the files, and it can change them.
+The take compares the files and HEAD with the commit afterwards. A reviewer
+would otherwise judge another tree without knowing it.
+
+The clean comes last. So a hook cannot prepare a slot: an
+ignored file it writes, such as `.env`, is deleted. It stays in a feature worktree.
+
+### A slot that could not be made was never released
+
+A `post-checkout` hook can fail after Git has made a new slot, and may have
+written files there. Nobody has given those up. The take
+removes the new checkout only if it holds nothing but the commit. Otherwise it
+leaves it and says so. Do not turn this into the forced removal that a released slot gets.
+
+### Only `target/` is kept
+
+Everything else that Git ignores goes too. An ignored settings file from one
+experiment could change the result of the next. The build that stays may come from
+another commit, or from a deliberately broken one. Let Cargo build
+again before you treat a program there as evidence.
+
+A take refuses a commit that tracks files under `target/`, since they
+would mix with the kept build.
+
+### One bad slot does not stop the others
+
+A slot can be switched to a branch, or its directory deleted by hand. A take
+skips it and says why, and `list` shows it as unusable. If someone holds it, the message says to
+leave it alone. In a trial an agent followed the first version of
+that message and detached another agent's slot. The holder's next commit then
+reached no branch.
+
+- `relies-on` `design@worktree-pool@release-relinquishes-the-slot`
+- `relies-on` `design@worktree-pool@slot-lease`
+- `relies-on` `grounding@version-control@unfinished-operations`
+
+## What does releasing a slot give up? `subject:release-relinquishes-the-slot`
+
+A slot is a checkout for experiments. An agent takes one, edits, builds and
+commits in it as it likes, then releases it. From then on nothing in the slot
+is protected except the build cache.
+
+| Given up | Kept |
+| --- | --- |
+| Edits, staged or not, including those hidden from `git status` | The checkout, which the next take resets |
+| Commits made on the detached HEAD | Every branch and other ref |
+| Untracked and ignored files, and repositories inside the slot | The target directory, as a cache |
+| The record of a mutation run | The scratch directories, per `design@worktree-pool@take-deletes-no-scratch` |
+
+Put a finding in the report or in scratch before releasing. Work that has to
+last belongs on a branch in a feature worktree.
+
+### Why not keep a slot that still holds something?
+
+We did at first. A take skipped any slot with an edit or an unreached commit.
+On 5 December 2026 a reworded branch made all 14 free slots look like that,
+and the take built two more. The next day three slots were skipped for modified
+files, and the owner said to clean them. Each skipped slot costs a cold build,
+and someone has to decide what was in it. A new checkout for every take would need no such rule, and would lose every
+build. See `design@worktree-pool@slot-persistence`.
+
+On 18 December the owner chose the present contract for every slot, existing
+ones included. They called such worktrees "fully throwable, as soon as they get unlocked",
+and noted that an edit can often be rebuilt from the transcript. That fails for a
+result that came from outside, or from a command that gives another answer the next
+time. We know of nobody who has missed something from a released slot.
+
+Asking each agent to restore its edits before releasing would add a step to
+every experiment, and a new way to fail.
+
+### No further permission is needed
+
+The take that resets a released slot does not ask the owner. They settled it on
+18 December for all slots. Our earlier caution rested on "relatively wrong premises", they said, "that these slots
+can hold valuable content and that deletion is an irreversible action that must go to
+the owner".
+Only a slot the pool can identify as its own, with no holder, is reset. Its age
+or its location is not enough. See `design@worktree-pool@take-resets-slot`.
+
+The help of `take`, `release` and `prune` says that the contents go, since
+a caller may read nothing else.
+
+## How are old slots and reports cleared? `subject:slot-pruning`
+
+Slots keep their builds, and a build can take tens of gigabytes. Nothing is
+cleared automatically, so someone decides from time to time with `list` and
+`prune`.
+
+### `list` shows what the choice needs
+
+For each slot it shows who holds it and since when, its last use and the size of
+its build. For each take it shows the age. These are the ages `prune` compares.
+
+### `prune` removes what has not been used for a stated time
+
+It removes free slots whole, and the scratch directories of takes that ended
+that long ago. It leaves a slot or a take that is still held. It skips a slot
+it cannot identify, and says so.
+
+The caller states the age. With a default, someone who left the option out would delete
+reports nobody had chosen to delete.
+
+The owner decides when to run it. A scratch
+directory can hold the only copy of a report, and deleting one cannot be undone. The
+reservation is our reading of `goal@owner-direction-and-authority`. The owner has not asked
+for it, and has compared slots to a scratchpad cleared on a timer. Most of what
+matters is now copied beside a plan, so this may be stricter than needed.
+
+It acts at once, without showing a plan first as the `history` commands do. Up to December 2026 nobody had
+run it on a pool in use.
+
+### A take that starts meanwhile wins
+
+A slot is removed with Git's single `--force`, which removes a modified checkout and
+refuses a locked one. If a take leases the slot between the check and the
+removal, the removal fails. The build, the private Git directory and the commits
+only its HEAD reached go with the slot.
+
+If a directory in the slot cannot be deleted, Git forgets the slot all the
+same, per `grounding@version-control@worktree-records`. `prune` then says what is left to delete by hand.

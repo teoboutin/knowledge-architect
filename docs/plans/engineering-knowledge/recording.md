@@ -310,7 +310,7 @@ as leads. Both refer to the record before the following corrections.
   worktree report at v0.12.0 distinguishes a documentation reading
   about naming from an observation about transcript fields. Restored
   routes via `design@transcript@branch-sessions-by-git-branch-or-worktree`
-  and `design@worktree-pool@feature-worktrees-under-the-common-directory`.
+  and one on the location of feature worktrees, now `design@worktree-pool@pool-location`.
   Q1306 settled the recovery in Harnesses. No present-day
   behaviour was measured. The Git and History survey openings described
   the placement of their own measurements. Clarified those pointers

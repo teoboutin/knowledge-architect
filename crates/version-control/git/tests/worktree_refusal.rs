@@ -3,16 +3,13 @@
 //! git against the index it names.
 
 use knowledge_architect_git::{
-    add_branch_worktree, add_detached_worktree, clean_untracked, commit_of, common_dir, detach_at,
-    git, git_path, hidden_index_entries, init_repository, lock_worktree, prune_worktrees,
-    remove_worktree, tracked_differs_from_head, unlock_worktree, unreached_commit_since,
-    worktree_clean, worktree_lock_holder,
+    add_branch_worktree, add_detached_worktree, commit_of, common_dir, git, git_path,
+    hidden_index_entries, init_repository, lock_worktree, remove_worktree,
+    tracked_differs_from_head, unlock_worktree, worktree_clean, worktree_lock_holder,
 };
 
 /// The claim: every worktree operation refuses while `GIT_INDEX_FILE` is set, naming the variable,
-/// and runs nothing: no worktree is added, no file is cleaned, no lock is written. Mutation checked,
-/// in `clean_untracked` of `path@git@src/worktree.rs`: its refusal
-/// `refuse_index_file("cleaning a worktree")?;` removed, which cleans; caught.
+/// and runs nothing: no worktree is added, no lock is written.
 #[test]
 fn every_worktree_operation_refuses_while_git_index_file_is_set_and_runs_nothing() {
     let scratch =
@@ -60,18 +57,9 @@ fn every_worktree_operation_refuses_while_git_index_file_is_set_and_runs_nothing
         "add_branch_worktree",
         add_branch_worktree(repo, &other, "feat", &commit).expect_err("add on a branch"),
     );
-    refused("detach_at", detach_at(&slot, &commit).expect_err("detach"));
     refused(
         "tracked_differs_from_head",
         tracked_differs_from_head(&slot).expect_err("differs"),
-    );
-    refused(
-        "unreached_commit_since",
-        unreached_commit_since(&slot, Some(&commit)).expect_err("unreached"),
-    );
-    refused(
-        "clean_untracked",
-        clean_untracked(&slot).expect_err("clean"),
     );
     refused("git_path", git_path(&slot, "locked").expect_err("git_path"));
     refused(
@@ -90,7 +78,6 @@ fn every_worktree_operation_refuses_while_git_index_file_is_set_and_runs_nothing
         "remove_worktree",
         remove_worktree(repo, &slot).expect_err("remove"),
     );
-    refused("prune_worktrees", prune_worktrees(repo).expect_err("prune"));
     refused(
         "worktree_clean",
         worktree_clean(&slot).expect_err("worktree_clean"),

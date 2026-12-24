@@ -29,7 +29,7 @@ decision into the design home of `worktree-pool`: possibly two decisions in one 
 not verified.
 
 `design@knowledge-architect@transcript-crate` argues as its dependency ground the fact that
-`design@worktree-pool@pool-depends-on-git-alone` argues for the pool: that a crate must not take
+`design@version-control@git-tools-stand-alone` gives for the pool: that the crate does without
 the dependencies of `check`; whether the two heads apply the dependency ground alike is not judged.
 
 ## Why it matters

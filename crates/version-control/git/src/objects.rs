@@ -1,13 +1,5 @@
 //! Git objects read and written raw: an object's id, a commit object's bytes with every header and
 //! the message kept, a tree's own entries, and trees written one level at a time, with no index.
-//!
-//! Why the operations sit in modules by domain, each asking git through `Invocation`:
-//! `design@git@operations-in-modules-by-domain`.
-//!
-//! **Every invocation here that writes an object carries `-c gc.auto=0`**: a rewriter may write
-//! objects and may not reorganise the caller's repository, which an automatic `git gc` started by
-//! a write would do. Each is built unrun by a private function of this module, which the tests
-//! read.
 
 use crate::invocation::{git, Invocation};
 use std::collections::{BTreeMap, BTreeSet};
@@ -99,7 +91,7 @@ impl ObjectKind {
 pub struct TreeEntry {
     /// The mode, as above.
     pub mode: String,
-    /// What the mode names; [`make_tree`] writes it, and git refuses a kind its mode contradicts.
+    /// What the mode names; `make_tree` writes it, and git refuses a kind its mode contradicts.
     pub kind: ObjectKind,
     /// The object the entry names.
     pub id: ObjectId,
@@ -321,31 +313,22 @@ pub fn write_blob(root: &Path, bytes: &[u8]) -> io::Result<ObjectId> {
     printed_id(&out, "`git hash-object`")
 }
 
-/// `git hash-object -w --stdin`, unrun, with `gc.auto=0`.
+/// `git hash-object -w --stdin`, unrun.
 fn write_blob_invocation(root: &Path) -> Invocation {
-    git(root).args(["-c", "gc.auto=0", "hash-object", "-w", "--stdin"])
+    git(root).args(["hash-object", "-w", "--stdin"])
 }
 
-/// `git hash-object -w -t commit --stdin`, unrun, with `gc.auto=0`.
+/// `git hash-object -w -t commit --stdin`, unrun.
 fn write_commit_invocation(root: &Path) -> Invocation {
-    git(root).args([
-        "-c",
-        "gc.auto=0",
-        "hash-object",
-        "-w",
-        "-t",
-        "commit",
-        "--stdin",
-    ])
+    git(root).args(["hash-object", "-w", "-t", "commit", "--stdin"])
 }
 
 /// Write `commit` into the object store as it is, and give its id.
 ///
 /// The bytes are written as they stand: writing a [`CommitObject`] that
 /// [`CommitObject::rewritten`] answered unchanged gives back the id it was read from. git checks
-/// the object before writing it, as `hash-object` does without `--literally`; from git 2.40 that
-/// check refuses a message holding a NUL byte, and below it git writes one, so a caller runs
-/// [`crate::check_message`] first. No ref moves.
+/// the object before writing it, as `hash-object` does without `--literally`: it refuses a malformed
+/// author line and a message holding a NUL byte. No ref moves.
 ///
 /// # Errors
 ///
@@ -361,53 +344,6 @@ pub fn write_commit_object(root: &Path, commit: &CommitObject) -> io::Result<Obj
         .stdin(commit.raw.clone())
         .output()?;
     printed_id(&out, "`git hash-object`")
-}
-
-/// What git's own object check answers of a commit object it is asked to hash and not to write.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum CommitCheck {
-    /// git accepts the object: its id, the one [`write_commit_object`] would give it.
-    Accepted(ObjectId),
-    /// git refuses the object, with git's reason.
-    Refused(String),
-}
-
-/// What [`write_commit_object`] would answer of `commit`, with nothing written: `git hash-object
-/// -t commit --stdin` without `-w` makes the same object check, measured with git 2.53.0, which
-/// refuses an author line with no email and a NUL byte in the message, exit 128, and leaves the
-/// counts of `git count-objects -v` unchanged. Writing nothing, it needs no `gc.auto=0`.
-///
-/// A refusal and a failed git both exit 128, so a failure is told apart by the same bytes hashed
-/// with `--literally`, which skips the object check alone: where that run succeeds, git refused
-/// the object; where it fails too, git failed.
-///
-/// # Errors
-///
-/// An `Err` carrying git's reason where git fails, both runs failing.
-///
-/// # Panics
-///
-/// When the operating system cannot create the thread that writes git's input, as
-/// [`Invocation::output`] says.
-pub(crate) fn check_commit_object(root: &Path, commit: &CommitObject) -> io::Result<CommitCheck> {
-    let hashed = |literally: bool| {
-        git(root)
-            .args(["hash-object", "-t", "commit"])
-            .args(literally.then_some("--literally"))
-            .args(["--stdin"])
-            .stdin(commit.raw.clone())
-            .output()
-    };
-    match hashed(false) {
-        Ok(out) => Ok(CommitCheck::Accepted(printed_id(
-            &out,
-            "`git hash-object`",
-        )?)),
-        Err(refused) => {
-            hashed(true)?;
-            Ok(CommitCheck::Refused(refused.to_string()))
-        }
-    }
 }
 
 /// The entries of the one tree `tree` names, its own level alone, in the order the tree object
@@ -475,9 +411,9 @@ fn parse_tree(mut body: &[u8], raw_len: usize) -> Option<Vec<TreeEntry>> {
     Some(out)
 }
 
-/// `git mktree -z`, unrun, with `gc.auto=0`.
+/// `git mktree -z`, unrun.
 fn make_tree_invocation(root: &Path) -> Invocation {
-    git(root).args(["-c", "gc.auto=0", "mktree", "-z"])
+    git(root).args(["mktree", "-z"])
 }
 
 /// Write one tree holding `entries`, its own level, and give its id; git sorts the entries.
@@ -494,7 +430,7 @@ fn make_tree_invocation(root: &Path) -> Invocation {
 ///
 /// When the operating system cannot create the thread that writes git's input, as
 /// [`Invocation::output`] says.
-pub fn make_tree<'a, I>(root: &Path, entries: I) -> io::Result<ObjectId>
+pub(crate) fn make_tree<'a, I>(root: &Path, entries: I) -> io::Result<ObjectId>
 where
     I: IntoIterator<Item = &'a TreeEntry>,
 {
@@ -557,7 +493,7 @@ impl TreeChange {
 /// The tree `base` names, or the empty tree, with `changes` made, written with no index, and its
 /// id.
 ///
-/// **Each level a change reaches is written again, deepest first**, each by [`make_tree`], and
+/// **Each level a change reaches is written again, deepest first**, each by `make_tree`, and
 /// every other subtree is kept by its id, read by [`read_tree_entries`]; no index is read or
 /// written, so `GIT_INDEX_FILE` plays no part, per `design@git@index-file-variable-kept`. A tree
 /// written from the empty tree with a [`TreeChange::Put`] for every file of a work tree is the
@@ -932,43 +868,6 @@ mod tests {
         let fake = hash_raw(repo, "blob", &like_a_tree);
         assert!(read_tree_entries(repo, &fake).is_err());
     }
-
-    /// The claim (C5, objects): every invocation of this module that writes an object carries
-    /// `-c gc.auto=0` before its subcommand. Mutation checked: `"gc.auto=0",` removed from
-    /// `make_tree_invocation`; caught.
-    #[test]
-    fn every_writing_invocation_of_the_objects_turns_automatic_gc_off() {
-        let root = Path::new(".");
-        let expected: [(&str, Invocation, &[&str]); 3] = [
-            (
-                "write_blob",
-                write_blob_invocation(root),
-                &["-c", "gc.auto=0", "hash-object", "-w", "--stdin"],
-            ),
-            (
-                "write_commit_object",
-                write_commit_invocation(root),
-                &[
-                    "-c",
-                    "gc.auto=0",
-                    "hash-object",
-                    "-w",
-                    "-t",
-                    "commit",
-                    "--stdin",
-                ],
-            ),
-            (
-                "make_tree",
-                make_tree_invocation(root),
-                &["-c", "gc.auto=0", "mktree", "-z"],
-            ),
-        ];
-        for (function, invocation, args) in expected {
-            assert_eq!(invocation.arguments(), args, "{function}");
-        }
-    }
-
     /// The claim: a commit object's headers are read whole, a signature's continuation lines
     /// included, and its message is every byte after the blank line, `#` lines and trailing blank
     /// lines kept. Mutation checked, in `CommitObject::headers`: `block[end] != b' '` made

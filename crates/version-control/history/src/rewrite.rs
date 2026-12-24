@@ -102,7 +102,8 @@ pub(crate) fn notes(top: &Path) -> Result<BTreeMap<ObjectId, Vec<String>>, Strin
 }
 
 /// Print how the move of `branch` from `old` to `new` ended, and give the exit code: once moved,
-/// `applied`, each commit whose signature was dropped, the backup ref and the undo command, exit 0;
+/// `applied`, each commit whose signature was dropped, the backup ref, the undo command and the one that
+/// drops the backup, exit 0;
 /// not moved, git's reason and the backup ref that holds the old head, exit 1. `trees` says the
 /// rewrite brought the working tree to the new tip, so the undo brings it back too, a second
 /// command.
@@ -128,6 +129,10 @@ pub(crate) fn report_move(
                 backup::undo(branch, old, new)
             };
             outln!("undo:   {undo}");
+            outln!(
+                "clean up, once you have checked the result: {}",
+                backup::drop_command(&backup, old)
+            );
             ExitCode::SUCCESS
         }
         Moved::NotMoved { backup, reason } => {

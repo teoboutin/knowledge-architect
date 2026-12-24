@@ -5,9 +5,10 @@ use crate::pool::Pool;
 use knowledge_architect_git::{git_path, tracked_differs_from_head};
 use std::{io, path::Path};
 
-/// Status and ordinary worktree removal can both overlook a tracked edit.
+/// Status and ordinary worktree removal can both overlook a tracked edit. In a sparse checkout Git
+/// hides the entries of files it left out, and an absent file holds no edit.
 fn visible_index(path: &Path) -> io::Result<()> {
-    if !knowledge_architect_git::hidden_index_entries(path)?.is_empty() {
+    if !knowledge_architect_git::hidden_files(path)?.is_empty() {
         return Err(io::Error::other(format!(
             "inspect hidden index entries (assume-unchanged or skip-worktree) in {}",
             path.display()
@@ -16,9 +17,8 @@ fn visible_index(path: &Path) -> io::Result<()> {
     Ok(())
 }
 
-/// Check tracked edits before resetting or pruning and again before delivery.
+/// Check tracked edits, once nothing hides one.
 fn unchanged_files(path: &Path) -> io::Result<()> {
-    visible_index(path)?;
     if tracked_differs_from_head(path)? {
         return Err(io::Error::other(format!(
             "its tracked files differ from its HEAD, a change no commit holds; {} holds it",
@@ -47,9 +47,19 @@ fn expected_head(path: &Path, commit: &str, branch: Option<&str>) -> io::Result<
     Ok(())
 }
 
-/// Verify the requested branch or detachment before relying on a checkout.
+/// Verify the requested branch or detachment before relying on a checkout. A detached one is a
+/// slot, which holds every file of its commit, so a file that is absent and hidden is refused too.
 pub(crate) fn check_checkout(path: &Path, commit: &str, branch: Option<&str>) -> io::Result<()> {
     expected_head(path, commit, branch)?;
+    let hidden = knowledge_architect_git::hidden_index_entries;
+    if branch.is_none() && !hidden(path)?.is_empty() {
+        return Err(io::Error::other(format!(
+            "{} has hidden index entries (assume-unchanged or skip-worktree) after its checkout, \
+             as a post-checkout hook can leave them",
+            path.display()
+        )));
+    }
+    visible_index(path)?;
     unchanged_files(path)
 }
 
@@ -77,27 +87,4 @@ pub(crate) fn verify_slot(pool: &Pool, n: u32) -> Result<std::path::PathBuf, Str
     }
     crate::pool::plain_directory(&record)?;
     Ok(record)
-}
-
-/// A cache must belong to this checkout and be outside the index. Check
-/// ancestors from the root outwards before inspecting their children.
-pub(crate) fn verify_cache(path: &Path, prefix: &str) -> Result<(), String> {
-    let target = Path::new(prefix).join("target");
-    let mut at = path.to_owned();
-    for component in target.components() {
-        if !matches!(component, std::path::Component::Normal(_)) {
-            return Err("invalid build path".into());
-        }
-        at.push(component);
-        if !crate::pool::plain_directory(&at)? {
-            break;
-        }
-    }
-    if knowledge_architect_git::indexed_under(path, &target)
-        .map_err(|e| e.to_string())?
-        .is_some()
-    {
-        return Err(format!("build path {} is tracked", target.display()));
-    }
-    Ok(())
 }

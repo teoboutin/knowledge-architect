@@ -1255,7 +1255,7 @@ fn no_range_judges_a_root_commit() {
 
 /// The claim: under `refuse-branch-shas`, a base that names no commit, and a base that shares no
 /// history with HEAD, refuse the run, exit 2, the second naming both causes, a shallow clone and an
-/// unrelated base, per `design@history@no-merge-base-refused-naming-both-causes`, rather than
+/// unrelated base, per `design@history@range-and-base`, rather than
 /// refusing nothing. Mutation checked, in `branch_of` of `path@check@src/commands/history.rs`:
 /// `HEAD: {e}"))?` made `HEAD: {e}"))?.or(Some(head.commit.clone()))`, which reads no merge base
 /// as HEAD, an empty branch; caught.

@@ -56,7 +56,7 @@ impl Encoding {
 
 /// The refusal of `message`, read from a file, as the new message of `commit`, which declares
 /// `encoding`: a commit that declares another encoding than UTF-8, per
-/// `design@history@reword-refuses-a-commit-whose-encoding-is-not-utf-8`, or bytes that are not
+/// `design@history@messages-in-another-encoding`, or bytes that are not
 /// valid UTF-8; `None` where the commit can hold it.
 pub(crate) fn file_refusal(
     commit: &ObjectId,
@@ -72,7 +72,7 @@ pub(crate) fn file_refusal(
     }
     // Refused, not warned about: git's own warning comes with a conversion of the bytes, which a
     // rewrite never makes, so a warning here would leave a message no reader decodes. See
-    // `design@history@reword-refuses-a-message-that-is-not-utf-8`.
+    // `design@history@messages-in-another-encoding`.
     std::str::from_utf8(message).err().map(|error| {
         format!(
             "commit {commit}: its new message is not valid UTF-8 at byte {}, and the commit \
@@ -84,7 +84,7 @@ pub(crate) fn file_refusal(
 
 /// The refusal of `piece`, bytes of the message of `source`, which declares `from`, as part of the
 /// new message of `target`, which declares `to`; `None` where they read alike under both, per
-/// `design@history@a-fold-writes-no-message-its-header-misreads`.
+/// `design@history@messages-in-another-encoding`.
 pub(crate) fn piece_refusal(
     (target, to): (&ObjectId, &Encoding),
     (source, from): (&ObjectId, &Encoding),
@@ -107,7 +107,7 @@ pub(crate) fn piece_refusal(
 mod tests {
     use super::*;
 
-    /// The claim, `design@history@a-fold-writes-no-message-its-header-misreads`: text beyond ASCII
+    /// The claim, `design@history@messages-in-another-encoding`: text beyond ASCII
     /// passes between two commits that declare one encoding, whatever the case of its name, and is
     /// refused between two that declare different ones, in both directions, naming both commits
     /// and both encodings; plain ASCII passes between any two, and ASCII holding an escape, as

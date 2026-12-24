@@ -108,7 +108,7 @@ fn each_verb_refuses_an_undeclared_argument_and_writes_nothing() {
 #[test]
 fn a_take_prints_each_agent_s_slot_and_a_release_ends_its_leases() {
     let sandbox = committed("worktree-take");
-    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "a", "--agent", "b=full"]);
+    let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "a", "--agent", "b"]);
     assert_eq!(code, 0, "{out}{err}");
     let lines: Vec<&str> = out.lines().collect();
     assert_eq!(lines.len(), 3, "{out}");
@@ -125,7 +125,7 @@ fn a_take_prints_each_agent_s_slot_and_a_release_ends_its_leases() {
     let pool = pool(&sandbox).canonicalize().expect("the pool exists");
     for (line, agent) in lines[1..].iter().zip(["a", "b"]) {
         let fields: Vec<&str> = line.split("  ").collect();
-        assert_eq!(fields.len(), 6, "{line}");
+        assert_eq!(fields.len(), 5, "{line}");
         assert_eq!(fields[0], agent, "{line}");
         let slot = fields[1].strip_prefix("slot ").expect("a slot");
         let path = Path::new(fields[2]);
@@ -143,11 +143,6 @@ fn a_take_prints_each_agent_s_slot_and_a_release_ends_its_leases() {
             "{line}"
         );
         assert!(Path::new(scratch).is_dir(), "{line}");
-        let jobs: usize = fields[5]
-            .strip_prefix("jobs ")
-            .and_then(|j| j.parse().ok())
-            .expect("a job count");
-        assert!(jobs >= 1, "{line}");
         assert!(slot.parse::<u32>().is_ok(), "{line}");
     }
 
@@ -159,7 +154,7 @@ fn a_take_prints_each_agent_s_slot_and_a_release_ends_its_leases() {
 }
 
 /// The claim: `take --json` prints one JSON object on stdout, `{"take", "commit", "slots": [{"agent",
-/// "kind", "slot", "path", "target", "scratch", "jobs"}]}`, at the commit `--at` names, behind HEAD.
+/// "slot", "path", "target", "scratch"}]}`, at the commit `--at` names, behind HEAD.
 #[test]
 fn a_take_with_json_prints_one_object() {
     let sandbox = committed("worktree-json");
@@ -167,7 +162,7 @@ fn a_take_with_json_prints_one_object() {
     let commit = head(&sandbox);
     sandbox.git(&["commit", "-q", "--allow-empty", "-m", "a second commit"]);
     let (out, err, code) = sandbox.run(&[
-        "worktree", "take", "--agent", "a=full", "--at", &commit, "--json",
+        "worktree", "take", "--agent", "a", "--at", &commit, "--json",
     ]);
     assert_eq!(code, 0, "{out}{err}");
     let value: serde_json::Value = serde_json::from_str(&out).expect("one JSON value");
@@ -183,11 +178,10 @@ fn a_take_with_json_prints_one_object() {
     keys.sort_unstable();
     assert_eq!(
         keys,
-        ["agent", "jobs", "kind", "path", "scratch", "slot", "target"],
+        ["agent", "path", "scratch", "slot", "target"],
         "{out}"
     );
     assert_eq!(slot["agent"], "a", "{out}");
-    assert_eq!(slot["kind"], "full", "{out}");
     let take = object["take"].as_str().expect("a take id");
     let (out, err, code) = sandbox.run(&["worktree", "release", take]);
     assert_eq!(code, 0, "{out}{err}");

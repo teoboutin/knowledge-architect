@@ -1,7 +1,7 @@
 # How Git treats files and its index
 
 We ran these in repositories made for the purpose, on Linux with the default
-configuration.
+configuration. material/git-facts.sh runs most of them again in a new directory.
 
 ## A file written again with the same bytes can stop `read-tree` `subject:stale-index-entries`
 
@@ -25,3 +25,49 @@ promise that `read-tree` will accept it. Refresh the index between the two.
 The refusal and the two forms of `status` gave the same results with Git
 2.40.0, 2.43.0 and 2.53.0. We tried the exit code of the refresh and the rebase
 with 2.53.0 only.
+
+## Which files does Git replace or delete without a word? `subject:what-git-overwrites-silently`
+
+`git status` shows edits and untracked files, and Git mostly refuses to destroy
+those. It treats two other kinds differently.
+
+### An ignored file counts as expendable
+
+| Command | An ignored file | An untracked file that is not ignored |
+| --- | --- | --- |
+| `git read-tree -u -m <old> <new>`, where `<new>` tracks the path | Overwritten, exit 0 | Refused |
+| `git checkout <branch>`, in the same case | Overwritten, exit 0 | Not tried |
+| `git worktree remove` | Deleted with the worktree | Refused |
+| `git clean -xdf` | Deleted. A linked worktree inside an ignored directory is skipped, and `-ffdx` deletes it too. | Deleted |
+
+### An edit can be hidden from `git status`
+
+A tracked file marked `assume-unchanged` or `skip-worktree` can hold an edit
+that `git status` does not show.
+
+- `git read-tree -u -m` refuses to overwrite it.
+- `git worktree remove` deletes it with the worktree, without `--force`.
+- `git checkout --force` to the same commit restores the file marked
+  `assume-unchanged` and leaves the one marked `skip-worktree`.
+
+The results were the same with Git 2.40.0, 2.43.0 and 2.53.0.
+
+## What do `git status` and `git ls-files -v` leave out? `subject:hidden-index-state`
+
+### `status` can write
+
+Its manual says that it "will automatically refresh the index, updating the
+cached stat information from the working tree and writing out the result".
+Scripts "should consider using git --no-optional-locks status", which does not
+write. We read this in git-status(1) of 2.53.0.
+
+### Letter case in `ls-files -v`
+
+A lower-case letter marks an entry as `assume-unchanged`. `-f` uses lower case
+for something else, files that a file system monitor vouches for, so do not
+combine the two. We read this in git-ls-files(1) of 2.53.0.
+
+### A file added with `-N`
+
+After `git add -N <file>`, `git ls-files -s` lists the file and `git diff --cached`
+does not. A commit leaves it out. (material/rewriting-facts.sh, N1)

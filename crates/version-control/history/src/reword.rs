@@ -2,19 +2,17 @@
 //! `reword`, the same-tree replay.
 //!
 //! **It admits uncommitted changes in the working tree and the index**, per
-//! `design@history@reword-admitted-with-a-dirty-tree`: every new commit keeps
+//! `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`: every new commit keeps
 //! its old tree and only the branch ref moves, so the index and the working tree are as valid after
 //! it as before. So it reads no `git status`, and writes neither the index nor a file of the working
 //! tree: its one write outside the object store is the backup ref and the move of the branch.
 //!
 //! Without `--apply` it prints its plan and whether `--apply` would succeed, and writes nothing, no
-//! object included: it makes every check `--apply` makes before it writes, `git`'s
-//! `reword_refusals` over the commits' raw objects, then git's own object check over each new
-//! commit object, by `git`'s `reword_object_refusal`, which hashes each without writing it, so a
-//! new commit git refuses to write, such as one whose author line names no email, is refused by
-//! the plan, exit 1.
-//! With `--apply` it replays, verifies the result, keeps the old head in a backup ref, and moves the
-//! branch by compare-and-swap.
+//! object included. It makes every check `--apply` makes over the commits' raw objects, by `git`'s
+//! `reword_refusals`. One refusal is left to `--apply`: git writes no commit whose author line is
+//! malformed, which only an imported history holds, and then no ref has moved.
+//! With `--apply` it replays, keeps the old head in a backup ref, and moves the branch by
+//! compare-and-swap.
 
 use crate::backup;
 use crate::encoding::{self, Encoding};
@@ -61,8 +59,7 @@ struct Plan {
 ///
 /// Every check the replay makes before it writes is `git`'s `reword_refusals`, made here over the
 /// same objects, so a plan run writes nothing and `--apply` makes no refusal of those checks that
-/// the plan did not make; git's own object check over the new objects, the one other check
-/// `--apply` makes, needs git, and `reword` makes it after this plan, where it finds no refusal.
+/// the plan did not make.
 /// The checks of `reword_refusals`: a range with no commit;
 /// each commit's own object naming exactly one parent, the commit before it, the merge base for
 /// the first, a merge refused whatever a replace ref or a grafts file shows; each named commit in
@@ -194,44 +191,6 @@ fn plan_lines(
     lines
 }
 
-/// What differs between `old`, the range's commits before the replay, and `new`, after it, beyond
-/// what a reword changes: each commit's count, tree, `author`, `committer` and `encoding` headers,
-/// and message, which is the one `messages` gives an old commit or its own. Empty where the replay
-/// kept everything it must.
-fn verify(
-    old: &[(ObjectId, CommitObject)],
-    new: &[(ObjectId, CommitObject)],
-    messages: &BTreeMap<ObjectId, Vec<u8>>,
-) -> Vec<String> {
-    if old.len() != new.len() {
-        return vec![format!(
-            "the result holds {} commit(s) where the range holds {}",
-            new.len(),
-            old.len()
-        )];
-    }
-    let mut problems = Vec::new();
-    for ((old_id, was), (new_id, now)) in old.iter().zip(new) {
-        if was.tree() != now.tree() {
-            problems.push(format!("{old_id} -> {new_id}: the tree changed"));
-        }
-        for header in ["author", "committer", "encoding"] {
-            if was.header(header) != now.header(header) {
-                problems.push(format!(
-                    "{old_id} -> {new_id}: its `{header}` header changed"
-                ));
-            }
-        }
-        let wanted = messages.get(old_id).map_or(was.message(), Vec::as_slice);
-        if now.message() != wanted {
-            problems.push(format!(
-                "{old_id} -> {new_id}: its message is not the one planned"
-            ));
-        }
-    }
-    problems
-}
-
 /// Run `reword` in the repository whose top level is `top`, `configured` the manifest's
 /// `[project] base`, or `None`.
 pub(crate) fn reword(
@@ -272,25 +231,13 @@ pub(crate) fn reword(
     let (branch, head_ref) = rewrite::head(top)?;
     let old = rewrite::commits(top, &range.merge_base, &range.head)?;
     let noted = rewrite::notes(top)?;
-    let mut plan = plan(
+    let plan = plan(
         &old,
         &range.merge_base,
         branch.as_deref(),
         head_ref.as_deref(),
         &named,
     );
-    // git's own object check, made last and only where every other check passed: `--apply` writes
-    // only then, and the check needs the replay's preconditions, which `reword_refusals` checks.
-    if plan.refusals.is_empty() {
-        if let Some((commit, reason)) =
-            git::reword_object_refusal(top, &range.merge_base, &old, &plan.messages)
-                .map_err(|e| format!("cannot check the new commits: {e}"))?
-        {
-            plan.refusals.push(format!(
-                "commit {commit}: git refuses to write its new commit object: {reason}"
-            ));
-        }
-    }
     let head = branch
         .as_deref()
         .or(head_ref.as_deref())
@@ -322,7 +269,7 @@ pub(crate) fn reword(
     apply(top, &range, &branch, &old, &plan)
 }
 
-/// Replay, verify, keep the old head, and move the branch, the plan having found no refusal.
+/// Replay, keep the old head, and move the branch, the plan having found no refusal.
 fn apply(
     top: &Path,
     range: &Range,
@@ -344,15 +291,6 @@ fn apply(
             return Ok(ExitCode::from(1));
         }
     };
-    let new = rewrite::commits(top, &range.merge_base, &rewritten.head)?;
-    let problems = verify(old, &new, &plan.messages);
-    if !problems.is_empty() {
-        for problem in &problems {
-            outln!("verification failed: {problem}");
-        }
-        outln!("no ref moved");
-        return Ok(ExitCode::from(1));
-    }
     let moved = backup::keep_and_move(top, "reword", branch, &range.head, &rewritten.head)?;
     let applied = format!(
         "applied: {} commit(s) rewritten; tree at HEAD unchanged; trees, authors and committers kept; the other messages kept",
@@ -392,27 +330,6 @@ mod tests {
                 .expect_err("refused");
             assert!(refused.starts_with("no commit named"), "{refused}");
         }
-    }
-
-    /// A repository in a scratch directory, removed when dropped.
-    fn scratch() -> tempfile::TempDir {
-        let dir = tempfile::TempDir::with_prefix("klarch-history-verify-").expect("a directory");
-        git::init_repository(dir.path()).expect("a repository");
-        dir
-    }
-
-    /// The commit object whose bytes are `raw`, written by `git hash-object` and read back.
-    fn object(top: &Path, raw: &str) -> (ObjectId, CommitObject) {
-        let file = top.join(".git").join("klarch-raw-object");
-        std::fs::write(&file, raw).expect("the object's bytes");
-        let out = git::git(top)
-            .args(["hash-object", "-t", "commit", "-w"])
-            .args([&file])
-            .output()
-            .expect("written");
-        let id = ObjectId::from_hex(String::from_utf8_lossy(&out).trim()).expect("an id");
-        let object = git::read_commit_object(top, &id).expect("read");
-        (id, object)
     }
 
     /// A commit object over the empty tree, `n` in its dates, with `parents`, `extra` headers and
@@ -540,88 +457,5 @@ mod tests {
             ),
             "is not valid UTF-8 at byte 3",
         );
-    }
-
-    /// The claim: the verification reports a changed count, a changed tree, a changed `author`,
-    /// `committer` or `encoding` header, each alone, a named commit whose message is not its new
-    /// one and an unnamed commit whose message changed, and nothing where only the parent and a
-    /// named message differ. Mutations checked, in `verify`: `if was.tree() != now.tree() {` made
-    /// `if false {`; `["author", "committer", "encoding"]` made `["author", "encoding"]`, made
-    /// `["committer", "encoding"]`, made `["author", "committer"]` and made `["committer"]`; and
-    /// `messages.get(old_id).map_or(was.message(), Vec::as_slice)` made
-    /// `messages.get(old_id).map_or(now.message(), Vec::as_slice)`; each caught.
-    #[test]
-    fn the_verification_reports_each_change_a_reword_must_not_make() {
-        let dir = scratch();
-        let top = dir.path();
-        let empty = git::make_tree(top, std::iter::empty()).expect("the empty tree");
-        let file = top.join(".git").join("klarch-blob");
-        std::fs::write(&file, "x\n").expect("a blob");
-        let out = git::git(top)
-            .args(["hash-object", "-w"])
-            .args([&file])
-            .output()
-            .expect("a blob written");
-        let blob = ObjectId::from_hex(String::from_utf8_lossy(&out).trim()).expect("an id");
-        let other = git::make_tree(
-            top,
-            &[git::TreeEntry {
-                mode: "100644".to_string(),
-                kind: git::ObjectKind::Blob,
-                id: blob,
-                name: b"x".to_vec(),
-            }],
-        )
-        .expect("a tree");
-        let commit = |tree: &ObjectId, parent: &str, committer: &str, message: &str| {
-            object(
-                top,
-                &format!(
-                    "tree {tree}\n{parent}author a <a@x> 1 +0000\ncommitter {committer} 2 +0000\n\n{message}"
-                ),
-            )
-        };
-        let root = commit(&empty, "", "c <c@x>", "root\n");
-        let parent = format!("parent {}\n", root.0);
-        let named = commit(&empty, &parent, "c <c@x>", "named\n");
-        let old = vec![named.clone()];
-        let messages: BTreeMap<ObjectId, Vec<u8>> = [(named.0.clone(), b"reworded\n".to_vec())]
-            .into_iter()
-            .collect();
-
-        let kept = commit(&empty, "", "c <c@x>", "reworded\n");
-        assert_eq!(
-            verify(&old, std::slice::from_ref(&kept), &messages),
-            Vec::<String>::new()
-        );
-        assert_eq!(verify(&old, &[], &messages).len(), 1, "a count changed");
-        for (case, now) in [
-            ("tree", commit(&other, "", "c <c@x>", "reworded\n")),
-            ("committer", commit(&empty, "", "d <d@x>", "reworded\n")),
-            (
-                "author",
-                object(
-                    top,
-                    &format!(
-                        "tree {empty}\nauthor b <b@x> 1 +0000\ncommitter c <c@x> 2 +0000\n\nreworded\n"
-                    ),
-                ),
-            ),
-            (
-                "encoding",
-                object(
-                    top,
-                    &format!(
-                        "tree {empty}\nauthor a <a@x> 1 +0000\ncommitter c <c@x> 2 +0000\nencoding ISO-8859-1\n\nreworded\n"
-                    ),
-                ),
-            ),
-            ("message", commit(&empty, "", "c <c@x>", "named\n")),
-        ] {
-            let problems = verify(&old, &[now], &messages);
-            assert_eq!(problems.len(), 1, "{case}: {problems:?}");
-        }
-        let unnamed = verify(&old, &[kept], &BTreeMap::new());
-        assert_eq!(unnamed.len(), 1, "an unnamed message changed: {unnamed:?}");
     }
 }

@@ -3,7 +3,7 @@
 //! git's autosquash convention, both a fold of the merge replay of `crate::replay`.
 //!
 //! The folds, their messages and their refusals are chosen here, by pure functions over the
-//! range's commits and messages, `fixups` and `gather`, once git has resolved each revision named, per `design@history@fold-and-rebase-are-modes` and
+//! range's commits and messages, `fixups` and `gather`, once git has resolved each revision named, per
 //! `design@history@a-gather-sits-at-its-anchor`; the
 //! replay, its checks and the move are the replay module's.
 
@@ -700,7 +700,7 @@ mod tests {
         r
     }
 
-    /// The claim, `design@history@a-fold-writes-no-message-its-header-misreads`: the body a `squash!`
+    /// The claim, `design@history@messages-in-another-encoding`: the body a `squash!`
     /// or an `amend!` gives a target of another encoding is refused, an `amend!` after a `squash!`
     /// included; a `fixup!`, whose message is dropped, is not, nor is a `squash!` whose subject
     /// alone holds text beyond ASCII, nor a body a later `amend!` replaces. Mutations checked, in
@@ -748,7 +748,7 @@ mod tests {
         }
     }
 
-    /// The claim, `design@history@a-fold-writes-no-message-its-header-misreads`: a gather refuses the
+    /// The claim, `design@history@messages-in-another-encoding`: a gather refuses the
     /// messages joined where one is in another encoding than the anchor's, whichever is the
     /// anchor, and a message file that is not UTF-8 or that goes to an anchor of another encoding;
     /// `--keep-anchor-message` refuses neither. Mutations checked, in `gather`, each caught: the

@@ -552,7 +552,7 @@ impl Default for RenderContext {
 ///
 /// Within one run it fixes the repair of a generated file, so a finding names that one repair,
 /// per `design@check@finding-names-the-repair`: the working tree's file is written by `index`,
-/// the index's by `index --staged`, and a commit's by a history edit that runs `index`.
+/// the index's by `generate --staged`, and a commit's by a history edit that runs `generate`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Judged {
     /// `check`, `check --fix` and every command that reads the working tree.

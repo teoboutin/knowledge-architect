@@ -11,7 +11,8 @@ use std::{
 /// The caller separately verifies the registration and pool ownership.
 ///
 /// # Errors
-/// Refuse redirected paths, per-checkout settings and interrupted Git operations.
+/// Refuse redirected paths and a Git lock, which can belong to a command still running. What an
+/// earlier user left unfinished is no reason to refuse, since [`reset_detached_slot`] clears it.
 pub fn slot_admin(path: &Path) -> io::Result<PathBuf> {
     refuse_index_file("checking a disposable slot")?;
     let admin = rev_parse_path(path, &["--git-dir"])?;
@@ -36,83 +37,90 @@ pub fn slot_admin(path: &Path) -> io::Result<PathBuf> {
         return Err(io::Error::other("redirected worktree marker"));
     }
     super::registry::verify_backlink(&admin, &marker)?;
-    for name in [
-        "config.worktree",
-        "MERGE_HEAD",
-        "CHERRY_PICK_HEAD",
-        "REVERT_HEAD",
-        "REBASE_HEAD",
-        "rebase-apply",
-        "rebase-merge",
-        "sequencer",
-        "BISECT_START",
-        "index.lock",
-        "HEAD.lock",
-    ] {
+    for name in ["index.lock", "HEAD.lock"] {
         match admin.join(name).symlink_metadata() {
             Err(e) if e.kind() == io::ErrorKind::NotFound => (),
             Err(e) => return Err(e),
             Ok(_) => {
                 return Err(io::Error::other(format!(
-                    "inspect private Git state {name}"
+                    "{} exists. A Git command may still run there. If none does, remove that file",
+                    admin.join(name).display()
                 )))
             }
         }
-    }
-    if git(path)
-        .args(["config", "--bool", "--get", "core.sparseCheckout"])
-        .accept(1)
-        .output()?
-        .starts_with(b"true")
-    {
-        return Err(io::Error::other("sparse checkout in disposable slot"));
     }
     Ok(admin)
 }
 
 /// Discard a leased slot's staged and unstaged changes, including entries
-/// that a forced checkout alone would leave hidden. Checkout runs hooks,
-/// so the caller checks their effects before handing the slot to a worker.
+/// that a forced checkout alone would leave hidden, and whatever Git operation
+/// was left unfinished. Checkout runs hooks, so the caller checks their effects
+/// before handing the slot to a worker.
+///
+/// The slot also loses settings of its own. `git worktree add` copies those of the
+/// checkout it runs in, and a sparse checkout would then hide files from the worker.
+/// Every file of the commit is written, also where the clone's shared settings are sparse.
 ///
 /// # Errors
 /// Refuses a caller index, ambiguous checkout or Git failure.
 pub fn reset_detached_slot(path: &Path, commit: &str) -> io::Result<()> {
-    slot_admin(path)?;
+    let admin = slot_admin(path)?;
     let commit = crate::commit_of(path, commit)?;
+    // A forced checkout ends a merge, a cherry-pick or a revert, and leaves these but the last. We
+    // delete them, since `git rebase --quit` and the checkout after a `git merge --autostash` would
+    // add the holder's edit to the stash every worktree shares.
+    for name in ["rebase-merge", "rebase-apply", "sequencer"] {
+        absent_is_fine(std::fs::remove_dir_all(admin.join(name)))?;
+    }
+    for name in ["REBASE_HEAD", "config.worktree", "MERGE_AUTOSTASH"] {
+        absent_is_fine(std::fs::remove_file(admin.join(name)))?;
+    }
     if !crate::hidden_index_entries(path)?.is_empty() {
         git(path).args(["read-tree", "--empty"]).output()?;
     }
+    // The clone's shared settings can ask for a sparse checkout too.
+    let whole = ["-c", "core.sparseCheckout=false"];
     git(path)
+        .args(whole)
         .args(["checkout", "--quiet", "--force", "--detach", &commit])
         .output()?;
+    // After the checkout, since it checks out too and refuses over local changes.
+    if admin.join("BISECT_START").try_exists()? {
+        git(path)
+            .args(whole)
+            .args(["bisect", "reset", &commit])
+            .output()?;
+    }
     Ok(())
 }
 
-/// Remove all untracked files, even ignored files and nested repositories.
-/// Only the exact project build directory can survive. The exclusion is a
+fn absent_is_fine(removed: io::Result<()>) -> io::Result<()> {
+    match removed {
+        Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
+/// Remove all untracked files, even ignored files and nested repositories,
+/// except the directory `kept`, given from the top of the worktree with `/`
+/// between its names. The exclusion is a
 /// Git ignore pattern, so quote its wildcard characters separately.
 ///
 /// # Errors
-/// Invalid project prefix, caller index, failed clean or remaining debris.
-pub fn clean_slot(path: &Path, prefix: &str) -> io::Result<()> {
+/// Invalid `kept`, caller index, failed clean or remaining debris.
+pub fn clean_slot(path: &Path, kept: &str) -> io::Result<()> {
     refuse_index_file("cleaning a disposable slot")?;
-    if !prefix.is_empty()
-        && (!prefix.ends_with('/')
-            || prefix.contains(['\n', '\r'])
-            || prefix[..prefix.len() - 1]
-                .split('/')
-                .any(|p| matches!(p, "" | "." | "..")))
-    {
-        return Err(io::Error::other("invalid slot project prefix"));
+    if kept.contains(['\n', '\r']) || kept.split('/').any(|p| matches!(p, "" | "." | "..")) {
+        return Err(io::Error::other("invalid directory to keep in a slot"));
     }
     let mut pattern = String::from("/");
-    for c in prefix.chars() {
+    for c in kept.chars() {
         if matches!(c, '*' | '?' | '[' | ']' | '\\') {
             pattern.push('\\');
         }
         pattern.push(c);
     }
-    pattern.push_str("target/");
+    pattern.push('/');
     let clean = || {
         let mut cmd = git(path);
         for var in PATHSPEC_VARIABLES {

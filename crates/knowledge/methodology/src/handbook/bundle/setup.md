@@ -3,7 +3,7 @@
 The committed handbook works before the project builds. Read AGENTS.md
 for the project introduction and pinned command. If the command fails,
 check the selected checkout, Rust toolchain, Cargo aliases, workspace
-membership, dependency pins and lockfile. Consult machine notes when
+membership, dependency pins and lockfile. The tools need Git 2.43 or newer. Consult machine notes when
 present. Keep the last edition readable during repair. Verify which
 version produced it before relying on version-specific advice.
 

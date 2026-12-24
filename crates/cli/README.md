@@ -3,8 +3,8 @@
 The binary `klarch` and its library, the package `knowledge-architect`: the tools of knowledge-architect as one
 program, those whose result needs the project's build or tests apart, parsed here, and the API a binary that registers an extension is written against. A project that runs them
 names this package alone of those that make up the program. What the checks hold a project's documents to is
-`path@check@README.md`, which also states what the tool needs of git, 2.38 or newer, and how `check` and `commits`
-behave; `history move-commits` and `history squash-scattered` need git 2.40, as `path@history@README.md` says. A command's logic is the crate that holds it: `check`, `query`, `transcript`, `create`, `worktree-pool` or `history`.
+`path@check@README.md`, which also states how `check` and `commits`
+behave. Every command needs Git 2.43 or newer. A command's logic is the crate that holds it: `check`, `query`, `transcript`, `create`, `worktree-pool` or `history`.
 
 **`klarch`, and a binary per set of extensions.** `klarch` runs every command below with no extension
 registered. A binary that registers extensions runs the same commands unchanged, and its extensions'
@@ -74,8 +74,8 @@ cargo klarch transcript show <session> [--from t | --from-line n] [--to t | --to
 cargo klarch transcript search <regex> [--role r]… [--tool n] [--tools] [--branch b] [--since d]
                          [--subagents] [--all-projects]
                                        every line whose text matches
-cargo klarch worktree take --agent <name>[=<kind>]… [--at <commit>] [--json]
-                                       lease one slot per agent at one commit, and print each slot, target, scratch, job count;
+cargo klarch worktree take --agent <name>… [--at <commit>] [--json]
+                                       lease one slot per agent at one commit, and print each slot, target and scratch;
                                        a reused slot's contents are discarded, its target kept
 cargo klarch worktree release <take id> [<slot>…]
                                        end the leases of that take, or of the named slots of it; the next take or prune
@@ -93,7 +93,7 @@ klarch history reword --message-for <commit> <file>… [--base <rev>] [--apply]
 klarch history reword <commit> --message-file <file> [--base <rev>] [--apply]
                                        replace the messages of commits of the branch, every tree kept
 klarch history backups [--older-than <n>d] [--drop <ref>…] [--apply]
-                                       the backup refs a rewrite left; drop those another ref holds
+                                       the backup refs a rewrite left; drop them by age or by name
 klarch history move-commits <commit>… --after <rev> [--base <rev>] [--apply]
 klarch history move-commits --onto <rev> [--base <rev>] [--apply]
                                        move commits of the branch after a destination, or the branch onto a new base
@@ -312,10 +312,8 @@ A released pool slot holds no durable work. The next take or an
 age-eligible prune discards its edits, staging, detached commits, mutation
 records and untracked or ignored files, keeping only its target directory
 as a build cache. Keep findings in reports or the take's scratch and project
-work on a branch. Before upgrading to a binary that reclaims slots this way,
-move valuable slot work to a branch and warn every user of the clone,
-including callers of older binaries. A lease from an older binary protects
-its slot only until it ends.
+work on a branch. A pool made by 0.12 has to be cleared before upgrading, as
+the [changelog](CHANGELOG.md) explains.
 
 List the harnesses that should get an agent definition for each role.
 `generate` removes the definitions of a harness you drop. The choice affects
@@ -653,85 +651,129 @@ root. `check --fix` leaves `.gitignore` alone. Where a project occupies a subdir
 both the project and the principal checkout need the line. The pool verifies the
 destination even when no project manifest is present.
 
-New working directories live under `path@agent-config@worktrees/` in the principal
-checkout. Detached slots live in `slots/`, scratch directories in `scratch/` and feature
-worktrees in `features/`. Slot state and take records stay under `klarch/` in Git's
-common directory. Use the paths the command prints. An existing worktree can still
-occupy its earlier location.
+The pool lives under `path@agent-config@worktrees/` in the principal checkout,
+which is the clone's first working directory. Slots are in `slots/`, scratch
+directories in `scratch/` and feature worktrees in `features/`. Use the paths that the
+commands print. Every command here refuses to run while `GIT_INDEX_FILE` is set,
+as in a commit hook.
 
-`take` leases one detached slot per agent. A slot keeps its `target/` between leases.
-The project's ignore files or the clone's `.git/info/exclude` must ignore `target/`.
-The command prints the take id, then each agent's slot, path, target directory to export
-as `CARGO_TARGET_DIR`, scratch directory and job count to export as `CARGO_BUILD_JOBS`.
-With `--json` it prints one object,
-`{"take", "commit", "slots": [{"agent", "kind", "slot", "path", "target", "scratch", "jobs"}]}`.
+### `take` lends one slot to each agent
+
+A slot is a detached checkout at the commit given by `--at`, or at HEAD. For
+each agent the command prints the slot, its path, the directory to export as
+`CARGO_TARGET_DIR` and a scratch directory. The take id on top is what `release` needs. With `--json`
+it prints one object,
+`{"take", "commit", "slots": [{"agent", "slot", "path", "target", "scratch"}]}`.
 Warnings go to stderr.
 
-`release` ends leases and leaves scratch files in place. **Only the owner decides to
-run `release --force` or `prune`.** The first can free a slot while its holder still
-runs. The second can delete the only copy of a report.
+- **The slot is reset.** Only `target/` stays from the previous use, so that the next
+  build is small. That build can come from another commit. Let Cargo build
+  again before you treat a program there as evidence.
+- **A slot that is not usable is skipped**, and the reason printed. A lease older
+  than 24 hours is reported and left alone.
+- **`target/` has to be ignored**, by the project's `.gitignore` or the clone's
+  `.git/info/exclude`. Your own global ignore file does not count.
+- **Several heavy builds at once can exhaust the memory.** Build the slots one after the other
+  first, with the command the agents will run, such as `cargo test --no-run`. Then start
+  the agents.
 
-`feature <branch>` creates a new branch at `--at` or HEAD. The directory name replaces
-each `/` of the branch with `+`. The command prints its absolute path alone on the first
-line, then `branch <branch> at commit <sha>`. See `path@worktree-pool@README.md` for
-the behavior of each verb.
+### Trying something in a scratch directory
+
+A scratch directory holds a `Cargo.toml` with an empty workspace. `cargo new <name>`
+there leaves the project's own files alone. A command that needs the project,
+such as `cargo klarch`, has to run in the slot.
+
+Git and our commands look for a project in the directories above. For a trial
+of `klarch` make a directory with a repository of its own.
+
+```console
+mkdir trial && cd trial
+git init -b main
+klarch init . --docs-only
+```
+
+### `release` gives up what the slot holds
+
+Edits, commits made in the slot and ignored files are gone with the next take.
+Only `target/` and the scratch directories stay. Save what you want to keep first, and check that no
+command still runs there. `release <take id>` ends the whole take, and slot numbers after the id
+end part of it.
+
+### `list` and `prune`
+
+`list` shows each slot with its holder, last use and build size, and each take
+with its age. A line `unusable:` says why no take can use a slot. `prune
+--unused-for <days>` removes free slots and scratch directories unused that long, whatever
+they hold.
+
+**Only the owner decides to run `prune` or `release --force`.** The first can delete
+the only copy of a report. The second can free a slot while its holder still runs.
+
+### `feature` makes a worktree for a branch
+
+It creates the branch at `--at` or HEAD, and refuses one that exists. The directory name replaces
+each `/` of the branch with `+`. The command prints the absolute path alone on the first
+line, then `branch <branch> at commit <sha>`. If it fails, it removes what it made, or
+says what is left. No command of ours removes a feature worktree. Use `git worktree remove`
+and `git branch -D` once the work has landed.
 
 ## `history`
 
-The commands over the history of the git repository the working directory is in, every path named from its top level as
-git names it. **`history` also runs where no manifest of the repository is found**, no manifest at or above the working
-directory, or one above the top level of its git work tree, which is another repository's, as a project's manifest is
-over a repository of its own nested in its directory: there, a binary built from another checkout is refused over the
-work tree's top level, and the base comes from `--base` alone; where a manifest at or below the top level is found,
-`history` meets the refusals every command meets. Every command refuses to run while `GIT_INDEX_FILE` is set. The range is
-`merge-base(<base>, HEAD)..HEAD`, the base a revision: `--base`, or else the manifest's `[project] base`.
+These commands work on the branch checked out in the current directory. They also run in
+a repository that has no manifest.
 
-`list-large-paths` prints the range, then each blob the range writes at or above `--min-bytes`, 512 KiB by default, a
-number of bytes or one with a K, M or G suffix for KiB, MiB or GiB: its id and size, each path it is added under, `alive`
-where HEAD's tree holds a file at the path and `dead` otherwise, and under each path the commits that write it there. It
-writes nothing.
+A rewrite needs a branch checked out. The commands look at the commits it adds, `merge-base(<base>, HEAD)..HEAD`. The base is
+`--base`, or else `[project] base` in the manifest. `backups` needs none.
 
-`reword` replaces the message of each commit named, read byte for byte from its file, every tree kept: by
-`--message-for <commit> <file>`, repeated, or by one `<commit>` with `--message-file <file>`. The file is in UTF-8: a
-message that is not valid UTF-8 is refused, exit 1, as is a commit whose `encoding` header names another encoding. It admits uncommitted
-changes in the index and the working tree, and touches neither. Without `--apply` it prints its plan, the base, and where
-the base is a remote-tracking ref when that ref last moved, each commit of the range, each signature a rewrite drops and
-each note left on an old commit, then whether `--apply` would succeed, and writes nothing. With `--apply` it writes the
-new commits, verifies that each keeps its tree, author, committer and encoding and that only the named messages changed, keeps the
-old head in a backup ref, `refs/klarch-history/reword/<branch>/<UTC YYYYMMDDTHHMMSSZ>`, a name that exists taking the
-suffix `-<n>`, then moves the branch by compare-and-swap, and prints the backup ref and the `git update-ref` command that
-undoes the move, each argument quoted for a POSIX shell.
+| Command | What it does |
+| --- | --- |
+| `reword` | Replaces the messages of commits. The files stay the same. |
+| `move-commits` | Moves commits after another one with `--after`, or the whole branch onto a new base with `--onto` |
+| `squash-scattered` | Gathers the named commits into one, or folds each `fixup!`, `amend!` and `squash!` commit into its target with `--fixups` |
+| `backups` | Lists the backups that the first three leave, and drops them |
+| `list-large-paths` | Lists each large file the branch adds, `alive` if HEAD still has it at that path and `dead` if not. The default is 512 KiB, and `--min-bytes` takes `K`, `M` or `G`. |
 
-`backups` lists every backup ref, each with its age and whether another ref holds its commits, the refs whose name, and
-whose target where it is a symbolic ref, lie outside `refs/klarch-history/` and the HEAD of each worktree that is detached
-or on a branch outside it and that git does not mark prunable, taken together, each commit's stored parents read whatever a grafts file says; a ref under
-that prefix that is a symbolic ref, or whose object is no commit, is no backup ref: listed apart, never selected, and
-refused by `--drop`. `--older-than <n>d` selects those older than n days, by the time in their
-name, whose commits another ref holds; `--drop <ref>`, a full name, selects the ref it names whose commits another ref
-holds, whatever its age, and refuses the whole run where the ref holds a commit no other ref holds. It drops what it
-selects only with `--apply`. Deleting a backup ref that holds a commit no other ref holds is left to a hand command,
-`git update-ref -d <ref>`.
+### Read the plan, then add `--apply`
 
-`move-commits` and `squash-scattered` change trees, by the merge replay: each commit is merged onto its new parent with
-`git merge-tree`, with no checkout and no hook of the project run, and they need git 2.40 or newer. `move-commits` places
-the commits named right after `--after <rev>`, a commit of the range not named or the range's merge base, which puts them
-first, each keeping its order in the range; `move-commits --onto <rev>` takes no commit and moves every commit of the range
-onto `<rev>`, the rebase onto a moved main branch. `squash-scattered` gathers the commits named into one, which sits where
-`--anchor` sat, the oldest of them by default, its message the named messages oldest first joined by one blank line,
-`--message-file` or the anchor's own with `--keep-anchor-message`; `squash-scattered --fixups` folds each `fixup!`,
-`amend!` and `squash!` commit of the range into its target, by git's autosquash convention. It refuses, exit 1, a
-message file as `reword` does, and text that is not plain ASCII taken from a commit whose `encoding` header names another encoding
-than the commit it goes into. Both refuse a dirty tree,
-untracked files included, naming each path. Where a manifest of the repository is found, the generated files of each new
-commit, the register indexes, the assembled changelog and every file an extension generates, are written again from the
-rest of its tree, so a conflict confined to the files that commit's regeneration writes is resolved; any other conflict
-stops the run. A commit the rewrite would empty is refused, and so is an ignored file at a path the new tip tracks, which
-bringing the working tree along would overwrite. Each run verifies the new commits against the plan; without `--apply` it
-writes objects no ref reaches and moves no ref. With `--apply` they keep the old head in a backup ref as `reword` does, move the branch, and bring the index and the working
-tree to the new tip; the undo they print is one command line, which moves the branch back and then
-brings the index and the working tree back.
+Without `--apply` a rewrite prints the commits it would replace, the signatures it would drop and
+the notes it would leave behind. It moves nothing. It exits with 0 if `--apply` would succeed, and
+with 1 if it would refuse and why. The plan of `reword` shows only the first line of each message.
 
-What each command does is `path@history@README.md`; the text it prints is for a reader, and may change in any release
+With `--apply` it keeps the old head in a backup and moves the branch. It then prints two Git
+commands. One goes back to the old branch. The other drops the backup. Run that once you have checked the
+result. `backups --older-than <n>d --apply` clears those that were forgotten.
+
+### New messages come from files
+
+`reword` takes `--message-for <commit> <file>` as often as needed, or one commit with
+`--message-file <file>`. The file is used as it is, so the shell cannot change it. It must be UTF-8. A commit
+that declares another encoding is refused, and so is text that a gathered commit would
+misread.
+
+`reword` leaves uncommitted work alone. It refuses a branch that contains a merge.
+
+`squash-scattered` puts the gathered commit where the oldest of them was, or where `--anchor` says. It joins
+their messages, oldest first, unless you give `--message-file` or `--keep-anchor-message`.
+
+`move-commits --after` also accepts the commit the branch starts from, which puts the moved
+commits first.
+
+### When files change
+
+`move-commits` and `squash-scattered` need a clean tree, and refuse to run while
+`GIT_INDEX_FILE` is set. They run none of the project's hooks and bring your files
+to the new branch at the end. In a project with a manifest they write the generated files of each new commit
+again, so those cause no conflict.
+
+They stop and move nothing in these cases.
+
+- Two changes conflict in a file that is not generated.
+- A commit would no longer change anything.
+- Reordering or folding would change the files at HEAD.
+- The branch contains a merge.
+- An ignored file stands where the new branch has a tracked one.
+
+The text these commands print may change in any release
 with no changelog entry, per `design@knowledge-architect@printed-output-internal-unless-named`.
 
 ## What to respect

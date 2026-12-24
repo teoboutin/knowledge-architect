@@ -444,7 +444,7 @@ nothing, which the test `an_edit_behind_a_mark_is_hidden_and_status_misses_it` o
 `path@git@src/repository.rs` takes again. The tags hold over a split index, measured with git 2.53.0
 after `git update-index --split-index`, and the fsmonitor mark changes a tag's case only under
 `ls-files -f`, which the gate does not pass, per git's manual of `git ls-files`, read in
-`grounding@version-control@monitor-flags`. Under
+`grounding@version-control@hidden-index-state`. Under
 `core.ignoreStat=true` git marks assume-unchanged every entry it writes into the index, so the gate
 lists each of them, every entry of a clone or a checkout made under it: `git status` sees no edit
 of them, and the tree's cleanness cannot be read.
@@ -456,8 +456,8 @@ untracked file inside a submodule does not count, and an edit behind a mark insi
 not seen, since the gate reads the index of the worktree the project lies in alone:
 `issue@gates@an-edit-behind-a-mark-inside-a-submodule-passes-the-clean-gate`. The run writes its logs under the project's
 `target/` before the gate reads the tree, so the gate relies on an ignore rule covering `target/`,
-the ask `design@worktree-pool@clean-under-the-pin` holds, and where a listed path lies under it, the
-gate names the rule to add, as that head argues a tool relying on the ask does. The gate reads the
+the ask `design@worktree-pool@build-output-is-ignored` holds, and where a listed path lies under it, the
+gate names the rule to add, as `take` does. The gate reads the
 tree once, before the gates that build: a file changed while they run is not seen.
 
 Its failure prints each path under the cause that lists it, where it applies the rule `/target/`
@@ -476,7 +476,7 @@ shows. The project root's subtree alone, in
 place of the whole worktree, passes a hidden edit outside a root below the worktree's top.
 
 - `relies-on` `design@git@per-user-ignore-file-pinned`
-- `relies-on` `design@worktree-pool@clean-under-the-pin`
+- `relies-on` `design@worktree-pool@build-output-is-ignored`
 
 ## What a gate checks is a closed set: a command, or the clean tree, which the library asks of git itself `subject:gate-checks-are-a-closed-set`
 

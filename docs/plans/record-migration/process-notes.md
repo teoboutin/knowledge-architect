@@ -61,10 +61,64 @@ and numbered questions, and most do not.
   projects left `legacy-records`, a test of old pointers still passed and checked
   nothing. A reader who broke the code on purpose found it.
 
+## The first stage of the pilot
+
+- **Ask who was sorry, and when.** That one question sorted most of the recorded
+  arguments about losing work. Then ask where the protection stopped someone.
+  A slot skipped for nothing and a backup nobody can delete are losses too.
+- **"Measured" often means constructed.** The scripts beside our arguments were sound.
+  They showed that Git behaves that way in a repository built for the purpose, and
+  read like evidence that somebody had the problem. The behaviour went to grounding,
+  and most of the arguments went away.
+- **"The owner approved" often means a batch of defaults.** Look for a reason in
+  their own words. The remarks that limit a rule can be missing from the record, since
+  nobody writes a design for doing less.
+- **Count what is there.** 156 backups that could not be deleted settled what several
+  documents argued about.
+- **Look at chains of repairs.** Three commits in a row that repair a guard suggest
+  that the guard is too strict.
+- **Follow a retired argument into the code.** Dropping one rule removed about 1,400
+  lines, mostly tests. Two issues went with it.
+- **Reopen a quotation before you shorten it.** We had cut the owner's sentence with an
+  ellipsis and lost "under adversarial conditions". The short form would have
+  excused a loss in ordinary use. The cut was already in the investigator's report.
+- **Look at what the instructions still say.** The new design let an agent drop a
+  backup, and the repository guide still forbade it two lines away.
+- **Our own examples can depend on what you retire.** Two pages on how to organise a
+  record used the retired subjects as their example.
+
+## The second stage of the pilot
+
+- **Ask who uses each thing before keeping its explanation.** Slot kinds had 28 uses
+  in 837, the job count had been agreed away for another tool, and nobody had met the
+  collision that a compatibility layer prevented. All three went. So did several
+  guards and library functions copied from an earlier tool, with no caller here.
+- **Code can exist to keep a text true.** A check on patch ids followed from a
+  sentence that each commit keeps its change. The sentence sounded right, and the check
+  stopped correct rebases. Try the tool beside plain Git on an ordinary case.
+- **Look in every directory a project has lived in.** Harness transcripts are stored
+  by directory. The project had been cloned under several names, and the first search
+  missed most of the owner's words.
+- **Group by what a reader asks.** Several subjects were one choice each, with a title nobody
+  would look for. Tables of refusals say more than one subject per refusal.
+- **Bulk edits reach places you did not think of.** A script that removed dangling reliances
+  also removed one from a mock project that is broken on purpose. The full test suite
+  found it. After such an edit, read the changes in tests and examples one by one.
+- **Read what the owner asked to have recorded.** We searched for incidents and choices, and missed the
+  sentence "these arguments should be recorded here". Search the exchanges for such requests first.
+- **A redirected citation needs a reader.** The script moved 27 files' citations and all resolved. A reviewer
+  found six that supported something the new text does not say.
+- **A guard that is too strict can still hide a real case.** We removed several from `take` for good reasons. Two of them
+  had also covered something nobody had written down.
+- **Check the exit code of the test run.** We once counted lines that said
+  `ok` and reported success while one test failed.
+
 ## Costs so far
 
 | Work | Time and size |
 | --- | --- |
+| Two investigators for the first stage of the pilot | 8 to 10 minutes each, about 400,000 tokens each |
+| Two readers of the first stage | 4 and 12 minutes, 240,000 and 210,000 tokens |
 | Two reviews of the move and this plan | About four minutes each, 200,000 to 230,000 tokens each |
 
 ## The knowledge components, before this plan

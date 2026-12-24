@@ -223,7 +223,11 @@ It needs no further permission for this.
    `{{command}} worktree take --at HEAD --agent correctness --agent transcript`.
    It prints a take id, then a checkout, a build directory and a scratch
    directory for each. A slot stays at the commit under review while you
-   keep working.
+   keep working. Many first builds at once can exhaust the memory. If the project
+   is heavy to build, run what the agents will run, such as
+   `cargo test --no-run`, before you launch them, in one slot after the other.
+   Leave out a slot whose agent will not build or that kept its build.
+   `{{command}} worktree list` shows the size of each.
 3. **Launch the agent of the role**, such as
    `knowledge-architect-correctness-reviewer`. In Codex, pass
    `fork_turns: "none"` on every launch. Without it the reviewer receives

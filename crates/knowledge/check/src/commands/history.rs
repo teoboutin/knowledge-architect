@@ -677,7 +677,7 @@ impl Branches {
     /// A could-not-run message where neither names a base, which a manifest that turns the option
     /// on never leaves, since the tree then stops in phase 1 and is not scanned; where the base or
     /// the tip names no commit; where the two have no merge base, naming both causes, per
-    /// `design@history@no-merge-base-refused-naming-both-causes`: an empty set would pass every
+    /// `design@history@range-and-base`: an empty set would pass every
     /// citation; and where git fails.
     fn of(
         &mut self,

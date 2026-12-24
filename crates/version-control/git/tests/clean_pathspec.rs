@@ -2,14 +2,11 @@
 //! sets the variable for its whole process, and a test running beside it in the same process would
 //! run git under it.
 
-use knowledge_architect_git::{
-    add_detached_worktree, clean_untracked, commit_of, git, init_repository,
-};
+use knowledge_architect_git::{add_detached_worktree, clean_slot, commit_of, git, init_repository};
 
-/// The claim: `clean_untracked` deletes an untracked file no ignore rule covers while the caller's
-/// environment sets `GIT_LITERAL_PATHSPECS`, under which git reads the pathspec `:/` as a file name
-/// that matches nothing. Mutation checked, in `clean_untracked` of `path@git@src/worktree.rs`:
-/// `clean = clean.env_remove(variable);` made `let _ = variable;`, which keeps the variable; caught.
+/// The clean of a slot deletes an untracked file while the caller's environment sets
+/// `GIT_LITERAL_PATHSPECS`, under which git reads the pathspec `:/` as a file name that matches
+/// nothing. The pool would then hand on a slot it takes for clean.
 #[test]
 fn the_clean_deletes_an_untracked_file_under_literal_pathspecs() {
     let scratch = tempfile::TempDir::with_prefix("klarch-git-literal-pathspecs-")
@@ -39,19 +36,12 @@ fn the_clean_deletes_an_untracked_file_under_literal_pathspecs() {
 
     // The one test of this binary, so no other thread runs git while the variable is set.
     std::env::set_var("GIT_LITERAL_PATHSPECS", "1");
-    let cleaned = clean_untracked(&slot);
+    let cleaned = clean_slot(&slot, "target");
     std::env::remove_var("GIT_LITERAL_PATHSPECS");
     cleaned.expect("cleaned");
     assert!(
         !slot.join("stray.txt").exists(),
         "the untracked file is deleted"
     );
-    assert!(slot.join("a.md").is_file());
-    std::fs::write(slot.join("experiment"), "discard").unwrap();
-    std::env::set_var("GIT_LITERAL_PATHSPECS", "1");
-    let result = knowledge_architect_git::clean_slot(&slot, "");
-    std::env::remove_var("GIT_LITERAL_PATHSPECS");
-    result.unwrap();
-    assert!(!slot.join("experiment").exists());
     assert!(slot.join("a.md").is_file());
 }

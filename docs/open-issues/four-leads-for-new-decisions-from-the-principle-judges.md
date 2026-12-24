@@ -48,9 +48,8 @@ The instances, each with the judge's sentence, quoted from the judges' verdicts:
    `design@knowledge-architect@checker-asks-git-through-the-crate`.** The judge: "The narrower rule,
    every git question a verdict depends on goes through the crate whose environment reaches it, has
    a goal argument and could be a principle, but narrowing the head is a change of the decision,
-   under skill / knowledge-architect-design or the issue's work." The issue named is
-   `issue@git@whom-the-git-library-serves-and-why-no-tool-wraps-git-have-no-argued-head`, whose
-   work may take this lead.
+   under skill / knowledge-architect-design or the issue's work." The issue named has closed. Its
+   question is answered in `design@git@one-tested-way-to-use-git`.
 
 The suspected mechanism, in one sentence: a head written for one built shape carries a general
 argument beside the comparisons with its rivals, and the general part becomes a principle only by a

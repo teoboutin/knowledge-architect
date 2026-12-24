@@ -61,7 +61,6 @@ while revisiting what the lookup delivers.
 
 ## Unordered
 
-- `issue@git@the-git-library-s-failure-contracts-on-one-branch`
 - `issue@mutate@the-mutation-run-s-false-verdicts-on-one-branch`
 - `issue@check@the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker`
 - `issue@model@the-scanner-s-reading-of-spans-and-headings-on-one-branch`

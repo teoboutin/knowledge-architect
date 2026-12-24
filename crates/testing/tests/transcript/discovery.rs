@@ -38,7 +38,7 @@ fn transcript_sessions_are_cut_at_a_new_id_and_a_root_that_is_no_compaction() {
 /// can write them, and a `cwd` there; and not one whose `cwd` lies in the worktree of another branch
 /// whose directory name extends this one's, per
 /// `design@transcript@branch-sessions-by-git-branch-or-worktree`.
-/// A removed path from either layout still identifies a candidate. Failed discovery
+/// The worktree need not exist any more. Failed discovery
 /// returns an error before a partial list or search result can reach the caller.
 /// Mutation caught by requiring both a branch label and a matching worktree.
 #[test]
@@ -50,36 +50,16 @@ fn transcript_branch_keeps_a_session_that_moved_into_the_branch_s_feature_worktr
         run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)])
     };
 
-    let assert_matches = || {
-        let (stdout, stderr, code) = run(&["list", "--branch", "feat/x"]);
-        assert_eq!(code, 0, "{stdout}{stderr}");
-        let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
-        assert_eq!(rows.len(), 1, "{stdout}");
-        assert!(rows[0].starts_with("aaaaaaaa "), "{stdout}");
+    let (stdout, stderr, code) = run(&["list", "--branch", "feat/x"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();
+    assert_eq!(rows.len(), 1, "{stdout}");
+    assert!(rows[0].starts_with("aaaaaaaa "), "{stdout}");
 
-        let (stdout, stderr, code) = run(&["search", "--branch", "feat/x", "the work of"]);
-        assert_eq!(code, 0, "{stdout}{stderr}");
-        assert!(stdout.contains("the work of feat/x"), "{stdout}");
-        assert!(!stdout.contains("the work of feat/xy"), "{stdout}");
-    };
-    assert_matches();
-
-    // Replay the same sessions after the path switch, without creating either directory.
-    let project = config.join("projects/-proj");
-    for file in std::fs::read_dir(project).unwrap() {
-        let path = file.unwrap().path();
-        let body = std::fs::read_to_string(&path).unwrap();
-        assert!(body.contains("/.git/klarch/features/"));
-        std::fs::write(
-            path,
-            body.replace(
-                "/.git/klarch/features/",
-                "/.knowledge-architect/worktrees/features/",
-            ),
-        )
-        .unwrap();
-    }
-    assert_matches();
+    let (stdout, stderr, code) = run(&["search", "--branch", "feat/x", "the work of"]);
+    assert_eq!(code, 0, "{stdout}{stderr}");
+    assert!(stdout.contains("the work of feat/x"), "{stdout}");
+    assert!(!stdout.contains("the work of feat/xy"), "{stdout}");
 
     // The harness can write HEAD as the branch even though no feature can be named HEAD.
     let (stdout, stderr, code) = run(&["list", "--branch", "HEAD"]);

@@ -369,7 +369,7 @@ the original tests, accounting for adaptations, avoiding a copy of the
 Python implementation and checking tool claims locally. Recover the
 owner's scope before translating old procedural requirements. A retired
 goal cited in the rationale does not by itself cancel an owner ruling.
-Compare `design@history@a-rewrite-refuses-a-commit-it-empties` with the
+Compare `design@history@when-a-rewrite-stops` with the
 older open question about where to record the refusal. The old
 chapter already settled the behaviour in claim C6. The current record
 and replay implementation distinguish a commit emptied by the rewrite

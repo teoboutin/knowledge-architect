@@ -208,4 +208,110 @@ Two investigators prepared the first stage of the pilot. One recovered
 [how the protections came about](material/version-control/loss-history.md), and the
 other tried [what the tools do today](material/version-control/loss-today.md).
 Neither saw the other's report. The scripts and logs that the second one names were
-not kept. It read the tools before the three repairs above.
+not kept, apart from two that test Git and now sit with its grounding. It read
+the tools before the three repairs above.
+
+The first stage is written. A [record reader](material/review/keeping-work-record.md)
+found a quotation that had lost its condition, a guide that now said two opposite things
+and ways to lose work that the page did not list. A
+[code reader](material/review/keeping-work-code.md) found that the printed clean-up
+command could not run here, which the record reader had seen too, and two properties
+that no test covered any more. The answer to its
+question is `design@version-control@work-worth-protecting`. It is applied in
+eight others. The nine replace 18 older ones.
+
+| Component | Subject |
+| --- | --- |
+| `history` | `design@history@old-head-kept`, `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip` |
+| `git` | `design@git@ref-writes-never-overwrite-another-writer`, `design@git@worktree-brought-to-the-new-tip-after-the-branch-moves` |
+| `worktree-pool` | `design@worktree-pool@release-relinquishes-the-slot`, `design@worktree-pool@no-timeout-frees-a-lease`, `design@worktree-pool@take-deletes-no-scratch`, `design@worktree-pool@slot-pruning` |
+
+What Git does is now in `grounding-area@version-control@files-and-index` and
+`grounding-area@version-control@refs-and-collection`. The code follows Q1494 and
+Q1495. The root still has `design@knowledge-architect@no-operation-loses-content`, which
+other designs rely on. Reconsider it with the root part, since the owner replaced that
+rule for these tools (Q1493). Two more passages disagree with the new text.
+
+| Passage | What it says | What we found |
+| --- | --- | --- |
+| `design@knowledge-architect@history-edited-only-with-a-clean-tree`, first reason | A history edit writes over uncommitted content | Git refuses to overwrite an edited tracked file. It does overwrite an ignored one. A hand rebase or `reset --hard` differs from our commands here. |
+| `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` | Only the owner can authorise pruning | An agent derived that. The owner never asked for it. |
+
+The 156 backups from before the change were deleted with the owner's agreement
+(Q1497). The owner agreed to wait before letting a rewrite drop old
+backups itself (Q1498), to see first whether cleaning up by hand is enough.
+
+The owner read the first stage, called the page on keeping work "pretty good" and asked
+to continue the same way (Q1490).
+
+### The second stage
+
+It covers the rest of the three components, in two halves. One is the worktree
+pool. The other is the Git library with the history commands. Each half has two
+investigators who do not see each other's report, one for the history and one
+for today's behaviour.
+
+| Half | Its history | What it does today |
+| --- | --- | --- |
+| The pool | [report](material/version-control/pool-history.md) | [report](material/version-control/pool-today.md) |
+| The Git library and the history commands | [report](material/version-control/rewriting-history.md) | [report](material/version-control/rewriting-today.md) |
+
+The script `rewriting-facts.sh` that the last report names is now with the grounding, in
+crates/version-control/docs/grounding/material/.
+
+The reports raised four questions. The owner agreed to all four proposals.
+
+| Question | What we found | What the owner agreed to |
+| --- | --- | --- |
+| Q1500, keep working beside a pool of 0.12? | Nobody met a collision. The code for it caused one Windows failure and fills large parts of three subjects. | Drop it. The changelog says how to clear old slots first. |
+| Q1501, keep printing a job count for each agent? | The owner agreed on 19 December to drop it and to build slots one after the other before starting the agents. That was for a tool since removed. | Drop the count and teach the preparation. |
+| Q1502, keep the kind of a slot? | 28 of 837 agents used one here. | Drop it. |
+| Q1503, which Git do we need? | Several floors from 2.30 to 2.40, one for each option. | 2.43 everywhere, the version of Ubuntu 24.04. |
+
+The 20 old slots of this clone were removed with the owner's agreement (Q1504), which freed 164 GB. The old
+scratch directories stay in .git/klarch/scratch/ until the migration ends. They hold about 840 reports that the
+remaining parts may need as evidence.
+
+The report on the pool today reproduced four defects, which are repaired. A slot released in the middle of a merge
+or a rebase is never taken again. One take at a commit that tracks `target/` makes every free slot
+unusable. A sparse clone gets no new slot. `prune` loses track of a slot it cannot delete.
+
+The report on rewriting reproduced two more, repaired too. A rebase across a renamed file was refused
+although `git rebase` does it, because we compared patch ids. That comparison is gone. A
+fixup could not repair a file that the generator failed to read.
+
+The record of both halves is written. The three components and their parent had 90 design
+subjects before this branch and have 40 now, in less than half the words. What Git does is in 19 findings.
+
+| Where to start | What it answers |
+| --- | --- |
+| `register@version-control@design` | Which work we protect, which Git we need, and why these tools do without the checker |
+| `register@version-control@grounding` | What Git does, with two scripts that try it again |
+| `register@git@design` | How our tools ask Git, change history and handle worktrees |
+| `register@history@design` | What the rewriting commands are for and what they promise |
+| `register@worktree-pool@design` | How slots, scratch and feature worktrees work |
+
+Two issues came out of it, `issue@worktree-pool@agents-that-must-commit-have-no-place-in-the-pool`
+and `issue@history@the-plan-of-a-reword-shows-subjects-alone`.
+
+Three readers examined this half, and the code changed with it.
+
+- The [record reader](material/review/pilot-record.md) found the owner's argument about memory
+  missing, although they had asked for it to be recorded. Two issues had been closed too early, and several
+  passages elsewhere cited a subject for something it no longer said. Citations had been redirected by a script.
+- The [code reader](material/review/pilot-code.md) found two defects in our change to `take`. A slot could
+  lack files of its commit, and a take could add an edit to the stash of every session. It also found an older one. A
+  rewrite went ahead where Git reports a conflict without naming a file.
+- A [general reader](material/review/pilot-guidance.md) followed the upgrade steps with 0.12. The ones for
+  someone who has already upgraded did not work.
+
+After the repair, about 900 random branches were rewritten by our commands and by `git rebase`. Where
+ours went ahead, the result was the same. Among 164 refused moves onto a new base, `git rebase` would have managed 2. In both, a
+commit had become empty, which we refuse on purpose.
+
+All of that is repaired. A submodule in a slot and the two types for a commit became issues. `principle@git-is-reached-through-the-shared-library`
+is new, because the owner had asked for one. It still needs a foundations reader, best together with
+the principles of the root.
+
+`design@version-control@git-tools-stand-alone` says that nobody weighed it as a lasting rule. The subjects on
+components at the root still argue from it as if someone had. Reconsider them with the root part.

@@ -13,10 +13,8 @@
 //! - [`Command::Reword`] replaces the messages of named commits of the range, each read byte for
 //!   byte from a file, every tree kept; it admits uncommitted changes in the index and the working
 //!   tree, and touches neither.
-//! - [`Command::Backups`] lists every backup ref, each marked where it holds a commit no other ref
-//!   holds, and selects by age, `older_than_days`, or by name, `drop`, only those whose commits
-//!   another ref holds; a name of one holding a commit no other ref holds refuses the run, exit 1,
-//!   nothing dropped.
+//! - [`Command::Backups`] lists every backup ref with its age, and selects by age,
+//!   `older_than_days`, or by name, `drop`.
 //!
 //! - [`Command::MoveCommits`] moves named commits of the range right after a destination, or, with
 //!   [`Destination::Onto`], every commit of the range onto a new base, the rebase onto a moved
@@ -27,20 +25,19 @@
 //!
 //! **`move-commits` and `squash-scattered` change trees, by the merge replay**: one
 //! `git merge-tree` per commit, no checkout, no hook of the project run, and no stopped rebase left.
-//! They need git 2.40 or newer, below which they are refused, exit 2, nothing written; they refuse a
+//! They need git 2.43 or newer, below which they are refused, exit 2, nothing written; they refuse a
 //! dirty tree, untracked files included, exit 1. A conflict stops the run with no ref moved, except
 //! one confined to the files the [`TreeFixer`] given to [`run`] writes again for that commit, which
-//! the regeneration resolves; the hook runs on each new commit's tree. A commit the rewrite would empty is refused.
+//! the regeneration resolves. The hook runs on the tree of each commit of the new history, and
+//! within a fold only where that resolves a conflict. A commit the rewrite would empty is refused.
 //! Their plan run writes objects and no ref. With `apply`, once the branch has moved, the index and
 //! the working tree are brought to the new tip, and the undo is one command line, which moves the
 //! branch back and then the files.
 //!
 //! **A rewriting command, and `backups`, prints its plan and moves no ref without `apply`**: it
-//! exits 1 where it finds a refusal, and 0 otherwise, where `apply` would succeed: it makes every
-//! check `apply` makes before it verifies. `reword` and `backups` write nothing, `reword` making
-//! git's object check over each new commit by hashing it without writing it; `move-commits` and
-//! `squash-scattered` write the objects of the replay, which no ref reaches. With `apply`, a rewrite
-//! verifies its result, keeps the old head in a backup ref,
+//! exits 1 where it finds a refusal, and 0 otherwise, where `apply` would succeed. `reword` and
+//! `backups` write nothing then; `move-commits` and `squash-scattered` write the objects of the
+//! replay, which no ref reaches. With `apply`, a rewrite keeps the old head in a backup ref,
 //! `refs/klarch-history/<command>/<branch>/<UTC YYYYMMDDTHHMMSSZ>`, a name that exists taking the
 //! suffix `-<n>`, n from 2, then moves the branch by compare-and-swap from the old head, and prints
 //! the backup ref and the command that undoes the move. A failure after the backup ref is created
@@ -52,10 +49,7 @@
 //! refused. A run with no merge base of the base and HEAD is refused, naming two histories that
 //! share no commit and a shallow clone, and for a shallow clone `git fetch --unshallow`.
 //!
-//! [`run`] is the entry every command shares: it refuses to run while `GIT_INDEX_FILE` is set,
-//! before it runs git, since no history command belongs to the commit a pre-commit hook records;
-//! [`refuse_index_file`] is that refusal, for a caller that asks git something before it calls
-//! [`run`].
+//! [`run`] is the entry every command shares.
 //! A command prints as it works and returns its exit code, which diverges from
 //! `design@knowledge-architect@a-typed-command-returns-its-outcome`, per
 //! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, so a
@@ -123,7 +117,7 @@ pub enum Command {
     ListLargePaths(ListLargePathsArgs),
     /// The messages of named commits of the range replaced, every tree kept.
     Reword(RewordArgs),
-    /// The backup refs listed, and those another ref holds dropped.
+    /// The backup refs listed, and those selected dropped.
     Backups(BackupsArgs),
     /// Named commits moved after a destination, or the range moved onto a new base.
     MoveCommits(MoveCommitsArgs),
@@ -140,13 +134,13 @@ pub enum Command {
 /// # Errors
 ///
 /// A could-not-run message, which the caller prints before it exits 2, no ref created or moved:
-/// `GIT_INDEX_FILE` set, refused before git runs; for every command but `backups`, no base given
+/// for every command but `backups`, no base given
 /// by either and no merge base of the base and HEAD; a revision that names no commit; for
 /// `reword`, no commit named, before git runs, a message file that cannot be read and a commit
 /// named twice; for `move-commits`, no commit named with [`Destination::After`] or one with
 /// [`Destination::Onto`], and a commit named twice; for `squash-scattered`, fewer than two commits
 /// named, an [`Anchor::Commit`] that is none of them, a message file that cannot be read and a
-/// commit named twice; for both, a git older than 2.40 and a [`FixError::Failed`] of the hook; for
+/// commit named twice; for both, a git older than 2.43 and a [`FixError::Failed`] of the hook; for
 /// `backups`, a
 /// `--drop` that names no backup ref; any failure of git, with git's reason, before any ref is
 /// created or moved, such as a failure to write a new commit, whose objects no ref reaches, or to
@@ -164,7 +158,6 @@ pub fn run(
     configured_base: Option<&str>,
     hook: Option<&dyn TreeFixer>,
 ) -> Result<ExitCode, String> {
-    refuse_index_file()?;
     match command {
         Command::ListLargePaths(args) => large_paths::list_large_paths(top, args, configured_base),
         Command::Reword(args) => reword::reword(top, args, configured_base),
@@ -174,30 +167,6 @@ pub fn run(
             squash_scattered::squash_scattered(top, args, configured_base, hook)
         }
     }
-}
-
-/// Refuse to run any history command while `GIT_INDEX_FILE` is set, as [`run`] does before git
-/// runs. A caller that asks git anything before it calls [`run`], such as the top level of the
-/// work tree it hands [`run`], calls this first, so no git runs under the variable.
-///
-/// # Errors
-///
-/// The refusal, which names the variable, while it is set; the caller prints it before it exits
-/// 2, nothing written.
-pub fn refuse_index_file() -> Result<(), String> {
-    // Every invocation of `git` keeps `GIT_INDEX_FILE`, since a pre-commit hook gets it for the
-    // index its commit records, per `design@git@index-file-variable-kept`. No history command
-    // belongs to that commit: under a hook, it would read or write the history of a branch whose
-    // next commit is not written yet, so every command refuses the variable before git runs, as
-    // `init` refuses it.
-    if std::env::var_os("GIT_INDEX_FILE").is_some() {
-        return Err(
-            "GIT_INDEX_FILE is set, as under a commit hook, and no history command belongs to the \
-             commit it records: run `history` without it. Nothing was written."
-                .to_string(),
-        );
-    }
-    Ok(())
 }
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at

@@ -6,7 +6,7 @@ kind: question
 `resolve` of the `[changelog]` table, in `path@model@src/changelogs/table.rs`, keeps a
 `[changelog.category-components]` row that names no Component, `W = []`, and phase 1 raises no
 complaint over it. Every entry of that category, in every crate's changelog, then has no place in
-the assembled changelog: the `changelog` check reports each, and `index`, `index --staged` and
+the assembled changelog: the `changelog` check reports each, and `generate`, `generate --staged` and
 `check --fix` refuse over the first. Whether phase 1 should refuse such a row is not decided.
 
 ## Context

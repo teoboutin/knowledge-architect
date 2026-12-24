@@ -49,8 +49,8 @@ Ruled out:
 
 `history` takes its range as `merge-base(<base>, HEAD)..HEAD` and refuses where no merge base
 exists, naming a shallow clone and `git fetch --unshallow`, per
-`design@history@no-merge-base-refused-naming-both-causes`: on a linear range the merge base is
-absent or the range whole, as `design@history@a-shallow-clone-runs-where-the-merge-base-exists`
+`design@history@range-and-base`: on a linear range the merge base is
+absent or the range whole, as `design@history@range-and-base`
 measures, so the history
 commands do not meet this defect. A check of `commits` with the option off could take the same
 read.

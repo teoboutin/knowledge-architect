@@ -47,7 +47,7 @@ You can read it here without installing anything. For example, compare
 with [why we involve owners in design](docs/goals.md).
 
 To see how a particular choice fits the project, try these commands from
-the checkout with Rust, Cargo and Git 2.38 or newer.
+the checkout with Rust, Cargo and Git 2.43 or newer.
 
 1. `cargo klarch show` with `design@methodology@root-introduction`
 2. `cargo klarch show` with `design@methodology@guidance-selection`

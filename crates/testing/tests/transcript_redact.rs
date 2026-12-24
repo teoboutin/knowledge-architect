@@ -311,8 +311,7 @@ fn transcript_redact_a_home_through_a_link_and_the_encoded_forms() {
 }
 
 /// The claim: from a linked worktree, the main checkout's root prints `<project>`, with and
-/// without `--all-projects`. Mutation checked in `show` of `path@transcript@src/command.rs`:
-/// `roots.extend(knowledge_architect_git::main_worktree_path(root));` removed; caught.
+/// without `--all-projects`.
 #[test]
 fn transcript_redact_the_main_checkout_s_root_is_the_project() {
     let r = Redacting::new("redact-worktree");

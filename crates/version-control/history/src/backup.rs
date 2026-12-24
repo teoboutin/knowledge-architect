@@ -91,6 +91,16 @@ pub(crate) fn undo(branch: &str, old: &ObjectId, new: &ObjectId) -> String {
     )
 }
 
+/// The command that drops `backup`, which holds `old`. It is plain git like the undo, since a project
+/// can run this tool under a name of its own, and it refuses where the ref holds something else.
+pub(crate) fn drop_command(backup: &str, old: &ObjectId) -> String {
+    format!(
+        "git update-ref --no-deref -d {} {}",
+        quoted(backup),
+        quoted(old.as_str())
+    )
+}
+
 /// The command that brings the index and the working tree back from the tree of `new` to the tree
 /// of `old`, after [`undo`] moved the branch back: a refresh of the index, so a file written again
 /// with the same bytes is no obstacle, then `git read-tree -u -m`, which refuses where a tracked

@@ -54,3 +54,28 @@ the documents to survive first. See [retiring a plan](handbook:methods/plan.md).
 
 %% See `design@methodology@procedure-replacement`.
 {{fragment:integration}}
+
+%% See `design@version-control@work-worth-protecting` and `design@history@old-head-kept`.
+## Clear what the work left behind
+
+Temporary material protects you while you work. Left in place, it makes
+the next person stop and wonder whether it still matters. Look for what your
+own work created.
+
+- **A backup from a history rewrite.** Do this as soon as you have checked the
+  rewrite, while the old branch is still there to compare. Check the files and
+  the [historical documents](#prepare-a-history-others-can-follow). Then run the
+  command the rewrite printed to drop its backup.
+- **A backup you missed.** `cargo klarch history backups` lists those of every
+  session in this clone. Each name contains its branch. Drop your own by name,
+  since an age alone would take other people's too.
+- **Slots and temporary branches.** Copy a report worth keeping from its scratch
+  directory to a place beside the work it supports. Release the slots once nothing
+  runs in them.
+- **Scratch directories.** Leave them. `cargo klarch worktree prune` clears those of
+  every session, and the owner decides when to run it.
+- **Notes and files made for one trial.** Keep what someone would need to repeat
+  a finding, with the finding.
+
+Look at what something holds before you delete it. Leave alone what another
+session made, and ask before removing anything the owner may want.

@@ -723,7 +723,7 @@ pub(in crate::commands) fn index_staged(
     .map_err(|r| generated_refusal("the staged tree's generated files cannot be computed", r))?;
     // A generated path the index holds as a symlink or a gitlink needs no refusal here: phase 2
     // reports every such entry no walk row keeps, so the gate above has stopped, and one a row
-    // keeps is refused by `git::stage_generated`, which asks the index itself.
+    // keeps is refused by `git::stage_edition`, which asks the index itself.
     for (rel, _) in &generated {
         let dir = rel.parent().unwrap_or(Path::new(""));
         if !dir.as_os_str().is_empty()

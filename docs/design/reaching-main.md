@@ -322,7 +322,7 @@ changes exist in the tree, no history edit runs, with two exceptions:
   with a clean tree, and the uncommitted content it meets is the resolution, which the replayed
   commit records;
 - a rewrite that changes no tree and checks none out, `klarch history reword`, whose shape is
-  `design@history@reword-admitted-with-a-dirty-tree`: every new commit keeps its old commit's tree
+  `design@history@a-tree-changing-rewrite-needs-a-clean-tree-and-brings-it-to-the-new-tip`: every new commit keeps its old commit's tree
   and only the branch ref moves, so the index and the working tree are as valid after it as before.
 
 The history edits that check out trees, a checkout here being any write of a tree's files into the
@@ -397,7 +397,8 @@ goes in a slot, and an experiment writes no shared state of the clone, its refs,
 remotes or configuration, which the release does not reclaim and other checkouts read. A feature
 worktree is outside that scope, and inside every Git rule: it carries a branch's durable work, per
 the feature worktree procedure. Why reusing a released slot gains over skipping or recreating it,
-and at what cost, is `design@worktree-pool@take-deletes-unignored-untracked-files`.
+and at what cost, is in `design@worktree-pool@release-relinquishes-the-slot` and
+`design@worktree-pool@slot-persistence`.
 
 - `relies-on` `design@knowledge-architect@no-operation-loses-content`
 - `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`

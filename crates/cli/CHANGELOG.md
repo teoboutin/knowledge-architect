@@ -121,12 +121,49 @@ Versions with no category and no class: 0.1.0.
   headings within each goal one level deeper. Level two is available for
   optional groups. Check the complete set of goals after migration.
 
-- Migration, major: before upgrading, coordinate all users of the clone.
-  Move any valuable slot contents to a feature branch or save them outside
-  the pool. Releasing a slot makes all experiments disposable, including
-  detached commits, staged files, ignored files and mutation recovery data.
-  This applies immediately to existing free slots. The next take keeps only
-  the assigned build cache. Pruning can discard that too.
+- Migration, major: clear the worktree pool with 0.12 before you upgrade.
+  The new version keeps its pool elsewhere and does not see the old one,
+  which can take many gigabytes. Do this once for each clone, when no
+  session is using it.
+  1. Run `klarch worktree list` with the old version. It shows the slots,
+     who holds them and the scratch directories.
+  2. Copy the reports you want to keep out of the scratch directories.
+     Move commits, edits and ignored files you want out of the slots.
+     Step 4 deletes the rest for good, so the owner confirms what to keep.
+  3. Release the takes that are finished with `worktree release <take id>`.
+  4. Run `worktree prune --unused-for 0`. It deletes the free slots and all
+     scratch directories whose take has ended. It skips a slot that holds an edit, a file Git does
+     not ignore or a commit of its own, and says why. Remove that one with `git worktree remove --force <path>` once
+     you have looked at it.
+  5. A feature worktree under .git/klarch/features/ stays usable, and you can finish its branch there. After the upgrade
+     `transcript list --branch` finds the sessions of the new location only. To
+     move one, create .knowledge-architect/worktrees/features/ and run
+     `git worktree move` to a directory there named after the branch, with `+` for each `/`.
+
+  If you have already upgraded, do the rest by hand, since the new `prune` leaves old files in
+  place even where it prints `removed take`.
+  1. Copy what you want to keep from .git/klarch/scratch/ and the slots
+     that `git worktree list` shows under .git/klarch/worktrees/.
+  2. Once nothing works in a slot, remove it with
+     `git worktree remove --force --force <path>`. The second
+     `--force` is for a slot that was never released.
+  3. Delete .git/klarch/scratch/. Leave the other directories beside it, which the
+     new version uses.
+
+- Migration, major: releasing a slot now gives up everything in it except
+  `target/`. The next take or `prune` deletes it. In 0.12 both skipped a slot with an edit or
+  a commit of its own, and a take left ignored files in place. Put work that
+  has to last on a branch and findings in the scratch directory. If your agents
+  relied on an ignored file in the slot, such as `.env`, have them create it after each take.
+
+- Migration, major: Git 2.43 or newer is needed on every machine, CI
+  included. Ubuntu 24.04 has it. Debian 12 does not.
+
+- Migration, major: `worktree take` no longer accepts a kind of slot. Write
+  `--agent <name>` where a script wrote `--agent <name>=<kind>`. It no longer
+  prints a number of build jobs either, and `--json` has neither `kind` nor
+  `jobs`. If building several slots at once exhausts the memory, build them one after
+  the other before you start the agents, with the command the agents will run.
 
 - Migration, major: preview `setup --handbook` in place of
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
