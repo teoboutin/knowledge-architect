@@ -97,6 +97,11 @@ pub enum TreeFinding {
         /// The anchor that carries the register's home.
         parent: String,
     },
+    /// A directory in which version 0.12 kept its plans, at the place of a single plan.
+    RetiredPlanHome {
+        /// The directory.
+        path: PathBuf,
+    },
     /// An unexpected path in the plans directory.
     StrayInEntries {
         /// The path.
@@ -375,6 +380,20 @@ impl TreeFinding {
                      its items `{ITEM_REGISTER}@<id>@<slug>`, so its name must not read as \
                      anything else"
                 ),
+            ),
+            // The steps are those of the entry on plans in the changelog of `cli`. Renaming the
+            // directory would satisfy the check and make one plan of all it holds.
+            TreeFinding::RetiredPlanHome { path } => (
+                format!(
+                    "`{}` is where version 0.12 kept a collection of plans, and a directory here \
+                     is now one plan",
+                    s(path)
+                ),
+                "do not rename it. For each plan in it that continues, create docs/plans/<id>/ \
+                 with a README.md and move the old directory of that plan into material/previous/ \
+                 there. Then remove this directory with the plans that are finished. The changelog entry on migrating plans gives \
+                 every step"
+                    .to_string(),
             ),
             TreeFinding::StrayInEntries { path, listing, .. } => (
                 format!(
