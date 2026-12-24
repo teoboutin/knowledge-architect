@@ -133,26 +133,23 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 
 | Command | Code |
 | --- | ---: |
-| `issues` with an anchor, a text, `--kind` or `--group` | `1` |
+| `issues` with a text, `--kind` or `--group` | `1` |
 | `transcript search`, `show <register> --tag <tag>` | `1` |
 | `show` with a reference that names nothing | `1` |
 | `history list-large-paths` when the branch adds no large file | `1` |
-| `issues` alone, `partition <register>` alone | `0` |
+| `issues` and `partition <register>`, alone or for one anchor | `0` |
 | `show` with an empty register, `principles` or `assumptions` | `0` |
-| `history squash-scattered --fixups` with nothing to fold | `0` |
+| `history squash-scattered --fixups` with nothing to fold, `history move-commits` with the commits already in place | `0` |
 | `history backups`, `worktree list`, `worktree prune`, `migration registers`, `mutate restore` | `0` |
 | `commits` or `changelog` with an empty range | `0` |
 
-In a gate that looks for large files, `1` is therefore the good answer. `issues --kind` and `--group` do not
-say whether the kind or the group exists.
+In a gate that looks for large files, `1` is therefore the good answer.
 
-A few commands do not follow the rule yet. `issue@cli@which-code-when-nothing-is-found` discusses them.
+A name that does not exist is a mistake and gives `2`, with the names that do. That holds for a kind or a group of `issues` and for
+`partition --heading`. `issues` and `partition` also refuse an anchor that never holds the register.
 
-| Command | Code |
-| --- | ---: |
-| `transcript list`, with or without a filter | `1` |
-| `partition` with `--anchor` or `--heading` that leaves no entry | `2` |
-| `history move-commits` when the commits are already in place | `1` |
+`transcript list` does not follow the rule. It gives `1` for an empty list, since a `0` could hide that a file was unreadable, per
+`issue@transcript@an-unreadable-store-leaves-a-success-exit`.
 
 ### Where a command runs
 
@@ -225,18 +222,15 @@ of reference or a selected register that needs repair is refused with exit 2.
 with the grammar named, and a reference the grammar accepts that names nothing is exit 1.
 
 **`issues [anchor] [--kind k] [--group g] [text …]`** prints one row per issue entry — kind,
-anchor, last change, id, title — sorted by kind then id, and how many there are. The
+anchor, id, title — sorted by kind then id, and how many there are. The
 text keeps the rows whose id or title contains it, case-insensitively. **No row is exit 1 if you
-gave an anchor or a filter**, and exit 0 for the whole list.
+gave a text or a filter**, and exit 0 for the whole list or that of one anchor. A kind or a group that
+does not exist is exit 2.
 
 **The first positional argument is an anchor when something declares that name**, and text
 otherwise, which lets one positional list mean both. A search for a word that is also an
 anchor name is written with the anchor before it.
 
-**The last-change column is git's**, taken in one `git log` for every issue instance at once. An
-entry with no commit shows `uncommitted`; where git cannot answer the column shows `-`.
-A date never enters a generated file, per `design@check@generated-files-are-pure` — it is printed
-here and nowhere else.
 
 ### Organising an explanatory register
 

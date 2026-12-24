@@ -57,12 +57,14 @@ citing the register follow the listing. Someone retiring a register can
 then find the readers who were being sent there.
 
 `klarch issues` serves another search. It looks across components for
-words in a title or an identifier, or for a kind of issue, and adds the
-date of the last change. We kept it for that when `show` learned to list
-a single register.
+words in a title or an identifier, or for a kind of issue. We kept it for that
+when `show` learned to list a single register.
 
 The list of our 200 issues was 69 kB, more than half of it spaces that lined the columns up with the longest title. A harness then shows the first
 2 kB. The long columns now come last and are not padded, and a closing count tells a reader whether the list is whole. It is still too long for one result here, so search by words or anchor.
+
+Each row also gave the date of the last change until 0.13. The record names no use for it, and the owner proposed to remove it: "it serves nothing", and
+it takes room in the context of whoever reads the list. `git log` gives the date of one issue.
 
 ### Damaged registers get different answers `tag:implementation-gap`
 

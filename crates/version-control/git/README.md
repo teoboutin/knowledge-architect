@@ -21,7 +21,6 @@ The API is at <https://docs.rs/knowledge-architect-git>.
 ## What a caller can rely on
 
 - **A failure of Git is an error with Git's reason**, never an empty answer.
-  The dates of a listing's last change are the exception: they answer nothing.
 - **A path in a listing is Git's bytes**, never decoded.
 - **A rewrite moves no ref.** It gives the new head, and its caller moves the
   branch.

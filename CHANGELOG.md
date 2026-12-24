@@ -152,6 +152,23 @@
   once steps 5 and 6 are done, so change all of them with the pin. If you need
   another version on purpose, list Cargo.lock under `skip-files` in `[walk]`.
   Extensions then do not receive that file.
+- major: (step 3) `cli::locate_typed`, `cli::history` and
+  `cli::history_without_manifest` are gone. `cli::Embedding::dispatch` does what a binary
+  used them for, and a later command that needs no project will ask for no change in your
+  code. A binary written after the example of 0.12 changes in three steps.
+  1. Before the `match` on the parsed command, build
+     `let checker = [own];` and `let embedding = cli::Embedding::new(&libraries, &packages, &checker);`
+     from the values the binary already has.
+  2. Replace the arm of `cli::Command::Init`, the arm of `cli::Command::History` and the call of
+     `cli::run` by one arm,
+     `Commands::Check(command) => embedding.dispatch(command, &mut extensions),`.
+  3. If the binary has commands of its own that read the project, call `cli::locate`,
+     `cli::refuse_a_foreign_build` and `cli::refuse_another_version` for those alone.
+  The crate documentation shows the whole program. A binary that calls `cli::init`,
+  `cli::locate` and `cli::run` itself still compiles.
+  Dispatch also gives it `mutate` and `history` in repositories without a manifest.
+  Until this is done your binary does not compile and cannot print these notes. The package holds them as CHANGELOG.md, which you can read
+  where `cargo fetch` put it, under `registry/src` in Cargo's home directory.
 - major: (step 4) preview `setup --handbook` in place of
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
   AGENTS.md says that the titles of the goals are missing until you have converted
@@ -353,21 +370,6 @@
   it does not know. It used to print a warning and then the text, with the
   term you meant to hide still in it. The keys are `terms` and
   `paths-outside-project`, outside any table. Correct a file that is refused.
-- major: (step 8) `cli::locate_typed`, `cli::history` and
-  `cli::history_without_manifest` are gone. `cli::Embedding::dispatch` does what a binary
-  used them for, and a later command that needs no project will ask for no change in your
-  code. A binary written after the example of 0.12 changes in three steps.
-  1. Before the `match` on the parsed command, build
-     `let checker = [own];` and `let embedding = cli::Embedding::new(&libraries, &packages, &checker);`
-     from the values the binary already has.
-  2. Replace the arm of `cli::Command::Init`, the arm of `cli::Command::History` and the call of
-     `cli::run` by one arm,
-     `Commands::Check(command) => embedding.dispatch(command, &mut extensions),`.
-  3. If the binary has commands of its own that read the project, call `cli::locate`,
-     `cli::refuse_a_foreign_build` and `cli::refuse_another_version` for those alone.
-  The crate documentation shows the whole program. A binary that calls `cli::init`,
-  `cli::locate` and `cli::run` itself still compiles.
-  Dispatch also gives it `mutate` and `history` in repositories without a manifest.
 - major: (step 8) `history reword` refuses, exit 1, a new message that is not valid UTF-8, which
   it wrote as given: a script that hands it message files in another encoding converts them to
   UTF-8 first.
@@ -398,15 +400,21 @@
   `cli::Command` and hands it on whole needs no change. Code
   that builds such a value can parse a command line instead. `cli::run` no
   longer looks for contradicting options, which only a parse refuses.
-- major: (step 8) two commands now exit 0 instead of 1 when they
-  find nothing. They are `klarch issues` without an argument in a project with
-  no issue, and `klarch history squash-scattered --fixups` with nothing to fold.
-  Look for scripts that read their exit code. `klarch issues` with an anchor, a
-  text, `--kind` or `--group` is a search and still exits 1. Without them it
-  exits 2 when no issue can be listed because of an unusable file name. The rule
-  is that a search exits 1 when it finds nothing, and that an empty list, or
-  nothing to do, gives 0.
+- major: (step 8) four commands change their exit code when they find nothing or have nothing to do.
+  Look for scripts that read it. The rule is that a search exits 1 when it finds nothing, that an empty list or
+  nothing to do gives 0, and that a name which does not exist is a mistake and gives 2.
+  - `klarch issues`, alone or with one anchor, exits 0 instead of 1 when there is no issue. With a text, `--kind` or `--group` it is a
+    search and still exits 1. It exits 2 for a kind or a group that does not exist, for an anchor that never holds issues, and when no issue can be
+    listed because of an unusable file name.
+  - `klarch partition <register> --anchor <anchor>` exits 0 instead of 2 when the anchor holds the register and no entry.
+  - `klarch history squash-scattered --fixups` exits 0 instead of 1 with nothing to fold.
+  - `klarch history move-commits` exits 0 instead of 1 when the commits are already in place, whatever the state of the working tree.
   The README has the code of each command under "Exit codes".
+- minor: (step 8) `commits` refuses a range that a shallow clone cuts short, and one without a
+  start, such as `..HEAD` from an empty variable. Both passed without judging every commit. If your CI
+  runs into it, fetch the whole history, as with `fetch-depth: 0`.
+- minor: (step 8) `issues` no longer prints the date of the last change, and says how many rows there are. It no longer pads
+  the id and the title.
 - patch: (step 8) `history reword COMMIT --message-for OTHER FILE` is refused.
   Before, it reworded only the second commit and said nothing of the first.
 - minor: (step 8) in a Git repository inside a project, every command that needs a
@@ -553,13 +561,9 @@
 - patch: `worktree list` names the directory that holds the slots.
 - patch: `transcript` reads one history file at a time. Listing
   a project with 4 GB of transcripts took 12.9 GB of memory and now takes 1.1.
-- minor: `commits` refuses a range that a shallow clone cuts short, and one without a
-  start, such as `..HEAD` from an empty variable. Both passed without judging every commit. If your CI
-  runs into it, fetch the whole history, as with `fetch-depth: 0`.
-- patch: `issues` prints the last change before the id, and how many rows there are. It no longer pads
-  the long columns. A link into another working document is told to become `work@<id>`.
-- patch: `check --staged` works in a hook below `git --literal-pathspecs`, and `issues`
-  shows the date of an issue in a directory whose name has an accent.
+- patch: the finding on a generated file of an extension gives the `generate` command before the extension's own
+  text. If your extension's `action` names that command, take it out. A link into another working document is told to become `work@<id>`.
+- patch: `check --staged` works in a hook below `git --literal-pathspecs`.
 - minor: `transcript show <session>/<agent>` prints one agent,
   by the name `transcript search --subagents` gives it.
 - minor: `transcript search <regex> --session <session>` searches one

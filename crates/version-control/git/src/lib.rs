@@ -26,8 +26,7 @@
 //! it is set.
 //!
 //! **A failure of git is an `Err` with git's reason**, never an empty answer: a listing that came
-//! back empty because git failed would read as a project with no documents. [`last_changed`] fills
-//! a convenience column and answers nothing instead. [`rev_parse`] answers `None` for every failure,
+//! back empty because git failed would read as a project with no documents. [`rev_parse`] answers `None` for every failure,
 //! against its contract, as `issue@git@rev-parse-answers-none-for-every-git-failure` records.
 //!
 //! ```no_run
@@ -60,7 +59,7 @@ mod worktree;
 
 pub use history::{
     added_blobs, branch_commits, changed_paths, commit_message, commits_with_parents, is_cut_short,
-    last_changed, merge_base, rev_list, AddedBlob, AddedPath,
+    merge_base, rev_list, AddedBlob, AddedPath,
 };
 pub use invocation::{git, Invocation, REPOSITORY_VARIABLES};
 pub use listing::{

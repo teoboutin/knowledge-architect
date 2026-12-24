@@ -33,8 +33,8 @@ fn partition_needs_no_harness() {
 }
 
 /// A register without entries is a whole collection with nothing in it, so `partition` exits 0, as
-/// `show` of it does. See `design@cli@exit-code-ladder`. A selection that leaves nothing still
-/// exits 2, since the anchor or the heading may be the wrong one.
+/// `show` of it does, and so is the part of it under one anchor. See `design@cli@exit-code-ladder`.
+/// A heading that leaves nothing exits 2, since it may be misspelled.
 #[test]
 fn a_whole_register_without_entries_exits_0() {
     let (repo, _) = worklist_project("partition-empty");
@@ -47,8 +47,8 @@ fn a_whole_register_without_entries_exits_0() {
     assert_eq!(status, 2, "{text}{err}");
     assert!(err.contains("no entry"), "{err}");
     let (text, err, status) = repo.run(&["partition", "goal", "--anchor", "core-mock"]);
-    assert_eq!(status, 2, "{text}{err}");
-    assert!(err.contains("no entry of goal under core-mock"), "{err}");
+    assert_eq!(status, 0, "{text}{err}");
+    assert!(text.contains("no entry under core-mock"), "{text}");
 }
 
 /// A register that could not be read is not an empty one. `partition` then exits 2 and names the

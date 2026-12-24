@@ -238,7 +238,7 @@ fn the_verdict_counts_the_findings_it_printed() {
     );
 }
 
-/// The claim: `issues` prints one row per issue entry with the five columns in order, and each
+/// The claim: `issues` prints one row per issue entry with the four columns in order, and each
 /// filter keeps only what it names.
 ///
 /// Recorded mutation, `cargo mutate run` over `path@check@src/commands/mod.rs`: turning the `--kind`
@@ -262,7 +262,7 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
     let rows: Vec<&str> = all.lines().collect();
     assert_eq!(
         rows[0].split_whitespace().collect::<Vec<_>>(),
-        vec!["kind", "anchor", "last", "change", "id", "title"],
+        vec!["kind", "anchor", "id", "title"],
         "{all}"
     );
     // Sorted by kind then id, so `-` (the refused block) comes before `defect` before `task`.
@@ -270,6 +270,8 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
     assert_eq!(rows[4], "3 in all");
     assert!(rows[1].starts_with("-  "), "{all}");
     assert!(rows[1].contains("two-kinds"), "{all}");
+    // The long columns are not padded, or the longest title would widen every row.
+    assert!(!rows[1].contains("two-kinds   "), "{all}");
     assert!(rows[2].starts_with("defect"), "{all}");
     assert!(rows[3].starts_with("task"), "{all}");
     // The anchor column tells the two instances apart.
@@ -301,8 +303,8 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
         "{none}"
     );
 
-    // The whole list exits 0 when it is empty, per `design@cli@exit-code-ladder`. Each filter still
-    // makes it a search.
+    // An empty list exits 0, whole or of one anchor, per `design@cli@exit-code-ladder`. A kind or a
+    // text makes it a search. A name that does not exist is refused, as is an anchor without issues.
     for entry in [
         "docs/open-issues/the-first-thing.md",
         "docs/open-issues/the-second-thing.md",
@@ -313,13 +315,29 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
     sandbox.stage();
     for (args, expected) in [
         (&["issues"][..], 0),
-        (&["issues", "notes"], 1),
+        (&["issues", "notes"], 0),
         (&["issues", "--kind", "task"], 1),
-        (&["issues", "--group", "housekeeping"], 1),
+        (&["issues", "notes", "anything"], 1),
     ] {
         let (none, stderr, code) = sandbox.run(args);
         assert_eq!(code, expected, "{args:?}: {none}{stderr}");
         assert!(none.contains("(no entry)"), "{none}");
+    }
+
+    for (args, named) in [
+        (&["issues", "--kind", "defcet"][..], "defect, observation"),
+        (
+            &["issues", "--group", "housekeeping"],
+            "no issue is in a group",
+        ),
+        (
+            &["partition", "design", "--anchor", "notes"],
+            "no such register",
+        ),
+    ] {
+        let (out, stderr, code) = sandbox.run(args);
+        assert_eq!(code, 2, "{args:?}: {out}{stderr}");
+        assert!(out.is_empty() && stderr.contains(named), "{out}{stderr}");
     }
 
     // An issue whose file name is no identifier gets no row. The list is then not empty, and an
@@ -627,10 +645,13 @@ fn issues_group_filter_keeps_the_entries_of_the_group_it_names() {
     assert!(grouped.contains("a-grouped-entry"), "{grouped}");
     assert!(!grouped.contains("an-ungrouped-entry"), "{grouped}");
 
-    // A group the instance does not declare keeps nothing, and no row is exit 1.
-    let (none, _, code) = run("dirhome", &["issues", "--group", "no-such-group"]);
-    assert_eq!(code, 1, "{none}");
-    assert!(!none.contains("a-grouped-entry"), "{none}");
+    // A group that no issue is in is a mistake, and the message names those that exist.
+    let (none, stderr, code) = run("dirhome", &["issues", "--group", "no-such-group"]);
+    assert_eq!(code, 2, "{none}");
+    assert!(
+        none.is_empty() && stderr.contains("housekeeping"),
+        "{stderr}"
+    );
 }
 
 /// The claim: `show` prints a file entry whole and a heading entry's section, lists every inbound

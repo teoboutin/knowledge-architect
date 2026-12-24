@@ -50,7 +50,6 @@
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 use knowledge_architect_cargo_reader as cargo_reader;
-use knowledge_architect_git as git;
 use knowledge_architect_model as model;
 use model::{Manifest, Model};
 

@@ -1,5 +1,4 @@
-//! What git says of the history of commits: the dates of a listing's last change, the revisions
-//! of a range, a commit's message, the merge base of two commits, the blobs a range adds, the
+//! What git says of the history of commits: the revisions of a range, a commit's message, the merge base of two commits, the blobs a range adds, the
 //! commits of a range with their parents, and the paths two trees differ by.
 
 #[cfg(doc)]
@@ -8,66 +7,7 @@ use crate::invocation::{git, nul_separated};
 use crate::objects::{printed_id, read_commit_object, ObjectId};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
-use std::path::{Path, PathBuf};
-
-/// When each file under `dirs` last changed, as `git` reports it, keyed by project-relative
-/// path.
-///
-/// **One process for the whole listing**: a `git log` per entry costs a process per row. An
-/// empty map is what a tree with no history produces, and the caller prints a placeholder
-/// rather than failing — this column is convenience, and the hard git dependency belongs to the
-/// walk rather than to a listing.
-pub fn last_changed(root: &Path, dirs: &[PathBuf]) -> BTreeMap<PathBuf, String> {
-    if dirs.is_empty() {
-        return BTreeMap::new();
-    }
-    let invocation = git(root)
-        // `--relative` because the names are matched against project-relative paths, and a
-        // project that is a subdirectory of its repository would otherwise get
-        // repository-relative ones back and match nothing at all.
-        // Git otherwise quotes a name with an accent, which then matches no path.
-        .args(["-c", "core.quotePath=false"])
-        .args(["log", "--format=%cs", "--name-only", "--relative", "--"])
-        .args(dirs);
-    let Ok(out) = invocation.output() else {
-        return BTreeMap::new();
-    };
-    parse_log(&String::from_utf8_lossy(&out))
-}
-
-/// The log as a map from path to the date of its newest commit.
-///
-/// The two line kinds are told apart by shape: `%cs` is a bare `YYYY-MM-DD`, which no path can
-/// be, so the log needs no second format field and no separator to parse.
-fn parse_log(text: &str) -> BTreeMap<PathBuf, String> {
-    let mut out = BTreeMap::new();
-    let mut date: Option<&str> = None;
-    for line in text.lines() {
-        if line.is_empty() {
-            continue;
-        }
-        if is_date(line) {
-            date = Some(line);
-            continue;
-        }
-        let Some(date) = date else { continue };
-        // The log is newest first, so the first mention of a path is its last change.
-        out.entry(PathBuf::from(line))
-            .or_insert_with(|| date.to_string());
-    }
-    out
-}
-
-fn is_date(line: &str) -> bool {
-    let bytes = line.as_bytes();
-    bytes.len() == 10
-        && bytes[4] == b'-'
-        && bytes[7] == b'-'
-        && bytes
-            .iter()
-            .enumerate()
-            .all(|(i, b)| i == 4 || i == 7 || b.is_ascii_digit())
-}
+use std::path::Path;
 
 /// The commits a range names, oldest first.
 ///
@@ -474,6 +414,7 @@ mod tests {
     use crate::repository::commit_of;
     use crate::repository::rev_parse;
     use crate::snapshot::{blobs, snapshot_entries, Source};
+    use std::path::PathBuf;
 
     /// The claim: a message is read from the commit's object, so a configuration of `git log` does
     /// not reach it: under `log.showSignature`, with a `gpg.program` that writes to its stderr,
@@ -524,70 +465,6 @@ mod tests {
             "the subject\n\nthe body\n"
         );
         assert!(commit_message(repo, "HEAD").is_err(), "no full object name");
-    }
-
-    #[test]
-    fn the_log_names_paths_relative_to_the_project_and_not_to_the_repository() {
-        // A project vendored as a subdirectory of its repository is the case: without
-        // `--relative` git answers with repository-relative names, which match no
-        // project-relative key and leave every row's last-change column empty.
-        let scratch =
-            tempfile::TempDir::with_prefix("klarch-git-log-").expect("a scratch directory");
-        let repo = scratch.path();
-        let project = repo.join("nested");
-        std::fs::create_dir_all(project.join("notes")).expect("a nested project");
-        std::fs::write(project.join("notes/a.md"), "# A\n").expect("a document");
-        std::fs::write(project.join("notes/été.md"), "# B\n").expect("a document");
-        git(repo)
-            .args(["init", "-q"])
-            .output()
-            .expect("a repository");
-        git(repo)
-            .args(["add", "-A"])
-            .output()
-            .expect("the document staged");
-        git(repo)
-            .args([
-                "-c",
-                "user.name=fixture",
-                "-c",
-                "user.email=fixture@example.invalid",
-                "commit",
-                "-qm",
-                "one",
-            ])
-            .output()
-            .expect("a commit, which a log needs");
-
-        let found = last_changed(&project, &[PathBuf::from("notes")]);
-        assert_eq!(
-            found.keys().collect::<Vec<_>>(),
-            vec![&PathBuf::from("notes/a.md"), &PathBuf::from("notes/été.md")],
-            "project-relative, not `nested/notes/a.md`, and an accent as it is"
-        );
-    }
-
-    #[test]
-    fn the_log_maps_each_path_to_its_newest_commit_and_ignores_what_precedes_a_date() {
-        // Newest first, so the first mention of a path wins; a name before any date belongs to
-        // no commit and is dropped rather than attributed to the next one.
-        let log = "docs/orphan.md\n2026-01-02\n\ndocs/a.md\ndocs/b.md\n\n\
-                   2026-01-01\n\ndocs/a.md\ndocs/c.md\n";
-        let found = parse_log(log);
-        assert_eq!(
-            found.get(Path::new("docs/a.md")).map(String::as_str),
-            Some("2026-01-02")
-        );
-        assert_eq!(
-            found.get(Path::new("docs/b.md")).map(String::as_str),
-            Some("2026-01-02")
-        );
-        assert_eq!(
-            found.get(Path::new("docs/c.md")).map(String::as_str),
-            Some("2026-01-01")
-        );
-        assert_eq!(found.get(Path::new("docs/orphan.md")), None);
-        assert!(parse_log("").is_empty());
     }
 
     /// The claim: a commit's message comes back as it was written, and the walk over a range
@@ -1173,13 +1050,5 @@ mod tests {
                 },
             ]
         );
-    }
-    #[test]
-    fn a_date_is_told_from_a_path_by_its_shape_alone() {
-        assert!(is_date("2026-01-02"));
-        assert!(!is_date("2026-1-2"));
-        assert!(!is_date("docs/a.md"));
-        assert!(!is_date("2026-01-022"));
-        assert!(!is_date("abcd-ef-gh"));
     }
 }
