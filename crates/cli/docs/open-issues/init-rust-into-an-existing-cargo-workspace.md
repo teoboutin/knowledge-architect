@@ -1,28 +1,21 @@
 ---
 kind: opportunity
 ---
-# `init --rust` cannot add the maintenance crate to an existing Cargo workspace or package
+# `init` cannot add the maintenance crate to an existing Cargo workspace or package
 
-`klarch init --rust` refuses a `Cargo.toml` at or above PATH, so a Rust project that already has
-a workspace or a package writes the maintenance crate, its workspace member and its cargo aliases
-by hand, from setup guidance's blocks.
+With a Cargo.toml in PATH or above, `klarch init` stops and names `--docs-only`. The project then copies the
+maintenance crate, its workspace member, its aliases and its checkout variable by hand, following the setup
+reference. Nobody has asked for more so far.
 
-## Context
+## What it would take
 
-`init` in `path@cli@src/create/command.rs` refuses before any write when `--rust` meets a
-`Cargo.toml` at PATH or in an ancestor of it, and when any file `--rust` writes already exists.
-Adding the crate to an existing workspace means editing its `members` and its cargo
-configuration, files the project owns, which no command edits today.
+`init` would have to edit the `members` of a workspace that someone else wrote, and merge
+.cargo/config.toml. It would also have to decide what to do with a maintenance crate that is already there. No command edits these
+files today. See `design@cli@rust-scaffold`.
 
-## Why it matters
+We followed the steps by hand on a small workspace on 24 December 2026. The gates passed. A script for the same steps could
+be a first version.
 
-A project adopting the workflow, new or existing, is the case `goal@accessible-adoption`
-names. Existing workspaces must integrate the gate runner with their own
-Cargo configuration. An existing project is the one the
-owner gave as `init`'s example, per `design@cli@init-keeps-existing-files`. The refusal is the
-shape `design@cli@rust-scaffold` decides.
+## When to take it up
 
-## When to revisit
-
-A project asks for `--rust` over its existing Cargo workspace or package: that request is the work
-of designing the edit of its `Cargo.toml` and of its cargo configuration.
+When a project with a workspace asks for it, or gets the steps wrong.

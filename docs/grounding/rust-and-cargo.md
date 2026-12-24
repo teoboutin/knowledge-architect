@@ -69,3 +69,41 @@ clap 4 in December 2026. In both cases one option was silently ignored.
 
 Give `--bodies` a conflict with `--whole` too. A test that tries each pair of options finds such a case, and a test of the declared rules alone does not.
 A reader found ours by running 5,390 command lines through the program before and after a change.
+
+## What does `cargo init` do in a directory that is not empty? `subject:cargo-init-behaviour`
+
+### Tried with Cargo 1.99.1 and Git 2.53.0 on Linux, 24 December 2026
+
+It never asked a question, with its input closed.
+
+| Where | Result |
+| --- | --- |
+| A directory with a file, outside every repository | Creates `.git` and a package, keeps the file. `git status` then lists the old file and the new ones alike as untracked. |
+| The same with a .gitignore | Appends `/target` below the line `# Added by cargo` |
+| A new path `new/deep` | Creates both directories and a repository in the second |
+| A subdirectory of a repository | Creates neither a repository nor a .gitignore |
+| Its own package, a second time | Refuses, exit code 101 |
+
+`cargo init --help` lists `git`, `hg`, `pijul`, `fossil` and `none` for `--vcs`.
+
+### Two workspace roots
+
+A workspace whose `members` glob covers a directory with a workspace of its own breaks. Cargo reports "multiple workspace
+roots found in the same workspace".
+
+### A path through a symbolic link
+
+`cargo init --vcs none link/../x`, where `link` points to a directory elsewhere, creates `x` beside the directory that the link
+points to. It then writes Cargo.toml beside the link and fails with exit code 101. Cargo 1.99.1 did this in an earlier trial, and Cargo 1.98.0 on 24 December 2026.
+
+## Which crate can edit a TOML file that people write? `subject:editing-toml`
+
+### Tried with toml 1.1.6 and toml_edit 0.25.15 on 24 December 2026
+
+| Crate | What happens to a file that is read and written again |
+| --- | --- |
+| `toml` | Loses its comments. A table holds values alone. |
+| `toml_edit` | Keeps comments and spacing. Turns `\r\n` into `\n` and drops a byte order mark. |
+
+To keep every byte outside an edit, take the position of the value from `toml_edit::Document` and replace that part of
+the text.

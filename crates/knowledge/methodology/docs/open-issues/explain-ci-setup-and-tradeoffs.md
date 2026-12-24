@@ -21,7 +21,7 @@ procedure assumes no particular host.
 
 - Start from the small example in `path@cli@src/create/scaffold/ci.yml`
   and explain what a project gains from keeping its gate definitions
-  together. See `design@cli@init-writes-no-ci-workflow`.
+  together. See `design@cli@rust-scaffold`.
 - Compare blocking jobs, early feedback from additional platforms
   and checks at release. What happens when a runner is unavailable?
   See `design@knowledge-architect@blocking-jobs`.

@@ -49,6 +49,10 @@ Versions with no category and no class: 0.1.0.
   may otherwise do a review or an investigation themselves.
 - Workflow, minor: The contribute method asks sessions to clear what their work
   left behind once the result is confirmed, such as the backup of a history rewrite.
+- Workflow, minor: The setup reference has a route for a project without
+  Rust. The one for an existing Cargo workspace now covers the checkout
+  variable of .cargo/config.toml and the place of xtask on the project map.
+
 - Workflow, major: Published roles no longer repeat AGENTS.md. Someone who
   hands a role to a worker without AGENTS.md should have it read that file
   in its checkout. The methods find and save discussions with `transcript`.

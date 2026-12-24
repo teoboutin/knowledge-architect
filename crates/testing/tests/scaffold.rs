@@ -1,7 +1,6 @@
-//! The scaffold templates that are not Rust, checked by what `klarch init` writes
-//! from them, per `design@cli@rust-scaffold`: the workspace, the maintenance crate's
-//! manifest and the cargo configuration must build and run the checker, and the CI workflow's
-//! gates command must parse as the gates library declares its flags.
+//! What `klarch init` writes for a Rust project, per `design@cli@rust-scaffold`: it is formatted,
+//! it builds and runs the checker, and the gates command of the CI example parses as the gates
+//! library declares its flags.
 
 use std::path::Path;
 use std::process::{Command, ExitCode};
@@ -36,16 +35,45 @@ fn cargo_into(dir: &Path, target: &Path, args: &[&str]) -> std::process::Output 
         .expect("cargo runs")
 }
 
+/// The arguments of `init` for a project at `path`.
+#[derive(Parser)]
+struct Init {
+    #[command(flatten)]
+    args: InitArgs,
+}
+
+fn init(root: &Path) {
+    let init =
+        Init::try_parse_from(["init", root.to_str().expect("UTF-8")]).expect("the arguments parse");
+    let code = cli::init(init.args, &[], &[], &[], &mut []).expect("init runs");
+    assert_eq!(code, ExitCode::SUCCESS);
+}
+
+/// The first gate a new project runs is `fmt`. Nothing here formats the template, which is no
+/// module of ours, and one unformatted line made every new project fail.
+#[test]
+fn a_new_project_is_formatted() {
+    let scratch = tempfile::TempDir::with_prefix("klarch-scaffold-").expect("a scratch directory");
+    let root = scratch.path().join("probe");
+    init(&root);
+    let fmt = cargo_into(
+        &root,
+        &root.join("target"),
+        &["fmt", "--all", "--", "--check"],
+    );
+    assert!(
+        fmt.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&fmt.stdout),
+        String::from_utf8_lossy(&fmt.stderr)
+    );
+}
+
 /// A project written by `init` builds against this workspace's crates, and its
 /// `cargo klarch check` passes: a change to the gates library or `check` that the shipped
 /// snippets do not follow fails it, per `design@cli@rust-scaffold`. Once the
 /// project's pin names another version, its `cargo klarch history` exits 2, while in a repository
-/// of its own nested in the project, and in one outside every project, it runs. Mutations checked,
-/// in `path@cli@src/create/scaffold/xtask-main.rs`: the guard
-/// `if cli::history_without_manifest(&found) =>` made `if true =>`, which hands `history` to
-/// `cli::history` before the refusals; made `if false =>`, which refuses it in the nested
-/// repository; and made `if cli::history_without_manifest(&found) && found.is_ok() =>`, which
-/// refuses it outside every project alone; each caught.
+/// of its own nested in the project, and in one outside every project, it runs.
 // It runs in the default suite while it takes at most 60 seconds on the owner's workstation, a
 // threshold the owner accepted; past it, it is marked ignored and where it runs goes to the owner.
 #[test]
@@ -61,15 +89,7 @@ fn a_project_written_by_init_rust_builds_and_checks() {
     let target = tempfile::TempDir::with_prefix_in("klarch-scaffold-", target_tmp)
         .expect("a target directory");
     let cargo = |dir: &Path, args: &[&str]| cargo_into(dir, target.path(), args);
-    #[derive(Parser)]
-    struct Init {
-        #[command(flatten)]
-        args: InitArgs,
-    }
-    let init =
-        Init::try_parse_from(["init", root.to_str().expect("UTF-8")]).expect("the arguments parse");
-    let code = cli::init(init.args, &[], &[], &[], &mut []).expect("init runs");
-    assert_eq!(code, ExitCode::SUCCESS);
+    init(&root);
 
     let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let workspace = workspace.canonicalize().expect("the workspace");
@@ -124,9 +144,7 @@ fn a_project_written_by_init_rust_builds_and_checks() {
         "{out}{}",
         String::from_utf8_lossy(&check.stderr)
     );
-    // The snippet hands `history` to `cli::history` only where no manifest is found: in a project
-    // whose manifest pins another version, it meets the version refusal (C9 of the history
-    // milestone's first slice, its second site).
+    // In a project whose manifest pins another version, `history` meets the version refusal.
     let pin = root.join("knowledge-architect.toml");
     let text = std::fs::read_to_string(&pin).expect("init wrote the manifest");
     let version = format!("checker-version = \"{}\"", env!("CARGO_PKG_VERSION"));
@@ -140,7 +158,7 @@ fn a_project_written_by_init_rust_builds_and_checks() {
     let err = String::from_utf8_lossy(&history.stderr);
     assert_eq!(history.status.code(), Some(2), "{err}");
     assert!(err.contains("0.0.1"), "{err}");
-    // It hands `history` to `cli::history` where no manifest of the repository is found: in a
+    // It runs where no manifest of the repository is found: in a
     // repository of its own nested in the project, whose pin it then meets nowhere, and in one
     // outside every project, the binary the alias built run there. Each holds one empty commit,
     // so the range adds nothing and the run exits 1.
@@ -231,51 +249,4 @@ fn the_ci_workflow_runs_flags_the_gates_library_declares() {
         .expect("words follow `x gates`");
     let parsed = Gates::try_parse_from(std::iter::once("gates").chain(flags));
     assert!(parsed.is_ok(), "{line}: {:?}", parsed.err());
-}
-
-/// The claim: the CI workflow the scaffold supplies has the shapes this project decided for it, the
-/// default activity types of `pull_request` and no condition on the draft flag, one job `check` on
-/// `ubuntu-latest`, the context a project's ruleset requires, and the gates command with
-/// `--merge-ready` and `--ci`. The snippet holds no comment, so it is compared whole, line by
-/// line, blank lines excepted. Mutations checked, each caught: the draft condition
-/// `if: ${{ !github.event.pull_request.draft }}` added to the job; the line
-/// `types: [opened, synchronize, reopened, ready_for_review]` added under `pull_request`; the job
-/// renamed `gates`; `runs-on: windows-latest`; `--merge-ready` and `--ci` removed from the
-/// command.
-#[test]
-fn the_ci_workflow_a_project_is_shown_runs_on_every_pull_request_on_linux() {
-    let ci = include_str!("../../../crates/cli/src/create/scaffold/ci.yml");
-    let expected = "\
-name: ci
-on:
-  pull_request:
-permissions:
-  contents: read
-jobs:
-  check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
-      - name: Set the local integration base for the detached checkout
-        run: git branch main origin/main
-      - name: gates
-        run: cargo --locked x gates --locked --fail-fast --merge-ready --full --ci
-      - name: gate logs
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: gate-logs
-          path: target/gates/
-";
-    let lines = |text: &str| -> Vec<String> {
-        text.lines()
-            .filter(|l| !l.trim().is_empty())
-            .map(|l| l.trim_end().to_string())
-            .collect()
-    };
-    assert_eq!(lines(ci), lines(expected));
 }

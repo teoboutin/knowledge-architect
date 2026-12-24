@@ -80,6 +80,20 @@
   and records, including inside existing Cargo projects. New repositories
   start on `main` without a commit. Newly generated gates use local
   `main` as their base. Existing maintenance crates stay unchanged.
+- major: `klarch init` no longer takes `--command`. If a script
+  passes it, drop the option. After `init`, set `command = "<your command>"`
+  under `[project]` in knowledge-architect.toml and run `generate`, which
+  puts it in the handbook. Without that line the command is `klarch`. The
+  Rust files that `init` writes set it to `cargo klarch`. Existing projects
+  keep their line.
+- minor: `init` writes /target to .gitignore in every project,
+  since `klarch worktree` refuses a project without it. In an existing
+  project without Rust, add the line yourself before you use that command.
+  A component at or under target/ is refused with `--docs-only` too.
+- minor: `init` and `new-component` refuse a file or a component
+  that Git ignores, before they write anything. Until now `init` could
+  report success for a manifest that no clone would contain. For a trial in
+  an ignored directory, pass `--vcs git`.
 - major: Give each component a one-line purpose. In
   `[project] components` replace each path string with an inline table
   such as `{ path = "io", description = "Read and write measurements" }`.
@@ -348,6 +362,10 @@
 
 #### knowledge-architect
 
+- minor: `init` ends with what to do next. It also says when a
+  CLAUDE.md in the project or above it keeps Claude Code from reading
+  AGENTS.md. It writes the manifest last, so a run that breaks off
+  leaves nothing that passes for a project.
 - minor: use `klarch mutate run` and `klarch mutate restore`
   without a documentation manifest. Paths and commands start at the Git worktree root.
 - minor: use `cli::Embedding::dispatch` in a project binary
@@ -419,6 +437,9 @@
   may otherwise do a review or an investigation themselves.
 - minor: The contribute method asks sessions to clear what their work
   left behind once the result is confirmed, such as the backup of a history rewrite.
+- minor: The setup reference has a route for a project without
+  Rust. The one for an existing Cargo workspace now covers the checkout
+  variable of .cargo/config.toml and the place of xtask on the project map.
 - major: Published roles no longer repeat AGENTS.md. Someone who
   hands a role to a worker without AGENTS.md should have it read that file
   in its checkout. The methods find and save discussions with `transcript`.

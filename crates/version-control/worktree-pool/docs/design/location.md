@@ -66,7 +66,8 @@ could simply clear them.
 
 Agents build in slots and feature worktrees, so build output appears in
 `target/`. `take` and `feature` ask whether the project ignores it, and refuse
-with the rule to add if not.
+with the rule to add if not. `klarch init` writes the rule in every new project, per
+`design@cli@rust-scaffold`.
 
 ### Build output looks like work otherwise
 

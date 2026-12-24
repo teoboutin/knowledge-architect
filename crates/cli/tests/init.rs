@@ -105,32 +105,16 @@ fn the_manifest_is_named_after_path_and_pinned_to_this_version() {
     assert!(project.get("command").is_none(), "{manifest}");
 }
 
-/// The claim: `--command` is written as `[project] command`, and `--name` overrides the
-/// basename and is written as given, its case kept. Mutation checked: `project_name` of
-/// `path@cli@src/cli/mod.rs` returning the value lowercased; caught.
+/// `--name` overrides the basename and keeps its case.
 #[test]
-fn name_and_command_are_written_as_given() {
+fn a_name_is_written_as_given() {
     let scratch = Scratch::new("named");
-    let (out, err, code) = klarch(
-        scratch.dir(),
-        &[
-            "init",
-            "dir",
-            "--name",
-            "Other-Name",
-            "--command",
-            "tools/bin/klarch",
-        ],
-    );
+    let (out, err, code) = klarch(scratch.dir(), &["init", "dir", "--name", "Other-Name"]);
     assert_eq!(code, 0, "{out}{err}");
     let manifest =
         std::fs::read_to_string(scratch.path("dir/knowledge-architect.toml")).expect("written");
     let value: toml::Table = toml::from_str(&manifest).expect("the manifest parses");
     assert_eq!(value["project"]["name"].as_str(), Some("Other-Name"));
-    assert_eq!(
-        value["project"]["command"].as_str(),
-        Some("tools/bin/klarch")
-    );
 }
 
 /// The claim: `init` refuses a PATH that holds a manifest, exit 2, writing nothing; a manifest
@@ -211,7 +195,7 @@ fn a_name_refused_by_its_form_is_refused_while_parsing() {
     );
 }
 
-/// The claim: each row of the table of `design@cli@init-runs-git-init`, outside a worktree and
+/// The claim: each row of the table of `design@cli@init-follows-cargo-init`, outside a worktree and
 /// inside one.
 #[test]
 fn the_git_rule_holds_in_every_case() {
@@ -265,7 +249,16 @@ fn init_then_check_passes_at_the_root() {
     let scratch = Scratch::new("ac3-root");
     let (out, err, code) = klarch(scratch.dir(), &["init", "probe"]);
     assert_eq!(code, 0, "{out}{err}");
-    assert!(out.contains("PASSED: no findings"), "{out}");
+    let (report, next) = out.split_once("PASSED: no findings").expect("it passes");
+    assert!(!report.contains("Next:"), "{report}");
+    for step in [
+        "project.md",
+        "cargo klarch generate",
+        "cargo x gates",
+        "Cargo.lock",
+    ] {
+        assert!(next.contains(step), "{step}: {next}");
+    }
     let (out, err, code) = klarch(&scratch.path("probe"), &["check"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("PASSED: no findings"), "{out}");
@@ -350,7 +343,7 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     assert!(out.contains("PASSED: no findings"), "{out}");
     assert_eq!(
         gitignore("fresh").unwrap(),
-        "/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
+        "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write("mine/.gitignore", "build/\n!keep\nno-newline");
@@ -362,12 +355,12 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     assert!(out.contains("PASSED: no findings"), "{out}");
     assert_eq!(
         gitignore("mine").unwrap(),
-        "build/\n!keep\nno-newline\n\n# Added by klarch\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
+        "build/\n!keep\nno-newline\n\n# Added by klarch\n/target\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
 
     scratch.write(
         "covered/.gitignore",
-        "/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n",
+        "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n",
     );
     let (out, err, code) = klarch(
         scratch.dir(),
@@ -377,7 +370,7 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
     assert!(out.lines().any(|l| l == "kept     .gitignore"), "{out}");
     assert_eq!(
         gitignore("covered").unwrap(),
-        "/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
+        "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
     assert_eq!(klarch(&scratch.path("covered"), &["check"]).2, 0);
 
@@ -723,7 +716,7 @@ fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
 }
 
 /// A manifest's comments survive `new-component` byte for byte, in their order, per
-/// `design@cli@component-manifest-edit`.
+/// `design@cli@component-command`.
 #[test]
 fn new_component_keeps_every_comment_of_the_manifest() {
     let scratch = Scratch::new("ac1");
@@ -885,7 +878,7 @@ fn new_component_refuses_before_any_write() {
     assert_eq!(std::fs::read_to_string(&manifest).unwrap(), before);
     assert!(!scratch.path("p/svc").exists());
 
-    scratch.write("p/docs/design/README.md", "# Design\n\nNo entry yet.\n");
+    scratch.write("p/docs/design/README.md", "# Design\n\nHow p is built.\n");
     scratch.write("p/own/docs/open-issues/index.md", "# Our own table\n");
     let (out, err, code) = klarch(
         &scratch.path("p"),
@@ -1015,24 +1008,114 @@ fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
     assert_eq!(String::from_utf8_lossy(&branch.stdout).trim(), "trunk");
 }
 
-/// The claim: `init` refuses a Component at or under `target`, which the `/target` rule it
-/// writes would ignore, exit 2, writing nothing; a Component whose name only begins with `target`
-/// is accepted. Mutation checked: deleting the refusal makes the run write the project and exit 1,
-/// the check reporting the Component missing.
+/// The rule `/target` that every new project gets would hide a Component there from the check.
+/// A name that only begins with `target` is accepted.
 #[test]
-fn rust_refuses_a_component_its_ignore_rule_would_ignore() {
-    let scratch = Scratch::new("rust-target");
-    for dir in ["target", "target/sub"] {
-        let (out, err, code) = klarch(scratch.dir(), &["init", "p", "--component", dir, "Service"]);
-        assert_eq!(code, 2, "{out}{err}");
-        assert!(err.contains("lies at or under `target`"), "{err}");
-        assert!(!scratch.path("p").exists(), "nothing is written for {dir}");
+fn init_refuses_a_component_its_ignore_rule_would_ignore() {
+    let scratch = Scratch::new("init-target");
+    for scaffold in [&["init", "p"][..], &["init", "p", "--docs-only"]] {
+        for dir in ["target", "target/sub"] {
+            let args = [scaffold, &["--component", dir, "Service"]].concat();
+            let (out, err, code) = klarch(scratch.dir(), &args);
+            assert_eq!(code, 2, "{out}{err}");
+            assert!(err.contains("lies at or under `target`"), "{err}");
+            assert!(!scratch.path("p").exists(), "nothing is written for {dir}");
+        }
     }
     let (out, err, code) = klarch(
         scratch.dir(),
         &["init", "p", "--component", "targets", "Service"],
     );
     assert_eq!(code, 0, "{out}{err}");
+}
+
+/// Git's listing is what the check reads and what a commit holds. An ignored manifest once passed
+/// here and was missing from every clone. Each case stops before the first write, except where
+/// `init` creates the repository, which then holds nothing yet.
+#[test]
+fn nothing_is_written_where_git_ignores_it() {
+    let scratch = Scratch::new("ignored");
+    for (rule, dir) in [
+        ("knowledge-architect.toml", "manifest"),
+        ("docs/", "docs"),
+        (".cargo/", "cargo"),
+    ] {
+        scratch.write(&format!("{dir}/.gitignore"), &format!("{rule}\n"));
+        let root = scratch.path(dir);
+        git(&root, &["init", "-q"]);
+        let before = listing(&root);
+        let (out, err, code) = klarch(&root, &["init"]);
+        assert_eq!(code, 2, "{rule}: {out}{err}");
+        assert!(err.contains(rule.trim_end_matches('/')), "{rule}: {err}");
+        assert_eq!(listing(&root), before, "{rule}");
+    }
+
+    scratch.write("own/.gitignore", "svc/\n");
+    let args = [
+        "init",
+        "own",
+        "--vcs",
+        "git",
+        "--component",
+        "svc",
+        "Service",
+    ];
+    let (out, err, code) = klarch(scratch.dir(), &args);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(err.contains("git ignores svc/"), "{err}");
+    assert_eq!(listing(&scratch.path("own")), [PathBuf::from(".gitignore")]);
+    // The repository it leaves is no obstacle to the next run.
+    scratch.write("own/.gitignore", "");
+    assert_eq!(klarch(scratch.dir(), &args).2, 0);
+
+    let own = scratch.path("own");
+    scratch.write("own/.gitignore", "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\nbuild/\nlib/docs/\n");
+    let before = snapshot(&own);
+    for dir in ["build", "lib"] {
+        let (out, err, code) = klarch(&own, &["new-component", dir, "--description", "Service"]);
+        assert_eq!(code, 2, "{dir}: {out}{err}");
+        assert!(err.contains(&format!("git ignores {dir}")), "{err}");
+        assert_eq!(snapshot(&own), before);
+    }
+}
+
+/// Our own agents often try `init` inside an ignored directory. The refusal has to name the way
+/// that works there.
+#[test]
+fn an_ignored_place_can_have_a_repository_of_its_own() {
+    let scratch = Scratch::new("ignored-place");
+    git(scratch.dir(), &["init", "-q"]);
+    scratch.write(".gitignore", "trials/\n");
+    let (out, err, code) = klarch(scratch.dir(), &["init", "trials/p"]);
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(err.contains("`--vcs git`"), "{err}");
+    let (out, err, code) = klarch(scratch.dir(), &["init", "trials/p", "--vcs", "git"]);
+    assert_eq!(code, 0, "{out}{err}");
+    assert!(scratch.path("trials/p/.git").is_dir());
+}
+
+/// Claude Code reads no AGENTS.md beside or below a CLAUDE.md, per
+/// `grounding@harnesses@agents-file-hidden`, and nothing else in the run would show it.
+#[test]
+fn init_says_when_another_file_hides_its_instructions() {
+    let scratch = Scratch::new("hidden");
+    let said = |rel: &str| {
+        let (out, err, code) = klarch(scratch.dir(), &["init", "--docs-only", rel, "--vcs", "git"]);
+        assert_eq!(code, 0, "{rel}: {out}{err}");
+        out.lines()
+            .find(|line| line.starts_with("note: "))
+            .map(str::to_string)
+    };
+    assert_eq!(said("none"), None);
+    scratch.write("own/CLAUDE.md", "# Mine\n");
+    assert!(said("own").unwrap().contains("reads CLAUDE.md instead"));
+    scratch.write("local/CLAUDE.local.md", "Mine\n");
+    assert!(said("local").unwrap().contains("reads CLAUDE.local.md"));
+    scratch.write("imports/CLAUDE.md", "@AGENTS.md\n");
+    assert_eq!(said("imports"), None);
+    scratch.write("above/CLAUDE.md", "# Theirs\n");
+    let note = said("above/p").unwrap();
+    assert!(note.contains("Other projects may use that file"), "{note}");
 }
 
 /// A Component inside the pool would disappear from the walk. Both creation paths
@@ -1227,7 +1310,7 @@ fn rust_refuses_what_it_would_overwrite_or_nest_in() {
     );
 }
 
-/// Every project carries all three anchored rules even under broader
+/// Every project carries the two anchored rules even under broader
 /// ancestor rules and a clone's excludes.
 /// Mutation caught by accepting ancestor coverage alone.
 #[test]
@@ -1242,7 +1325,7 @@ fn an_absent_gitignore_follows_the_repository_s_gitignore_files() {
     assert!(out.lines().any(|l| l == "wrote    .gitignore"), "{out}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("host/covered/.gitignore")).unwrap(),
-        "/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
+        "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
     assert_eq!(
         std::fs::read_to_string(host.join(".gitignore")).unwrap(),
@@ -1258,7 +1341,7 @@ fn an_absent_gitignore_follows_the_repository_s_gitignore_files() {
     assert!(out.lines().any(|l| l == "wrote    .gitignore"), "{out}");
     assert_eq!(
         std::fs::read_to_string(scratch.path("other/excluded/.gitignore")).unwrap(),
-        "/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
+        "/target\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
 }
 
@@ -1331,7 +1414,7 @@ fn the_gitignore_rule_follows_what_git_ignores() {
 
 /// A directory where the managed entry belongs refuses the run before
 /// its first write; a failure only the write itself meets, here a read-only `docs/`, comes after
-/// the manifest is written, and makes the run exit 1, never 2.
+/// other files are written, and makes the run exit 1, never 2.
 #[test]
 fn a_failure_after_the_first_write_exits_one() {
     let scratch = Scratch::new("late-failure");
@@ -1391,7 +1474,11 @@ fn a_failure_after_the_first_write_exits_one() {
         )
         .unwrap();
         assert_eq!(code, 1, "{out}{err}");
-        assert!(scratch.path("b/knowledge-architect.toml").is_file());
+        // With a manifest the directory would be a project, and one that lacks files can still
+        // pass the check. The user's own AGENTS.md would be the last thing replaced.
+        assert!(!scratch.path("b/knowledge-architect.toml").exists());
+        assert!(!scratch.path("b/AGENTS.md").exists());
+        assert!(err.contains("docs/goals.md"), "{err}");
 
         // `new-component` writes the manifest, then fails on a read-only Component directory.
         assert_eq!(klarch(scratch.dir(), &["init", "d"]).2, 0);

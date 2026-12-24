@@ -61,6 +61,20 @@ Install its binary with `cargo install knowledge-architect --version '=X.Y.Z' --
 after replacing X.Y.Z. Check `klarch --version` and `klarch init --help`.
 Use a version that includes the capabilities this project needs.
 
+| The project | Where to start |
+| --- | --- |
+| New, in Rust | [Start a new Rust workspace](#start-a-new-rust-workspace) |
+| Already has a Cargo.toml | [Adopt in an existing Cargo workspace](#adopt-in-an-existing-cargo-workspace) |
+| Has no Rust | [Adopt in a project without Rust](#adopt-in-a-project-without-rust) |
+
+`klarch init` refuses a directory that Git ignores, such as one for
+trials inside another project. Pass `--vcs git` to give the new
+project a repository of its own there.
+
+If `init` stops part way, the directory is no project yet. Repair the
+cause it names, remove the files it lists as written and run it again.
+In a repository, `git status` shows what is new.
+
 ### Start a new Rust workspace
 
 Run `klarch init PATH` outside existing Cargo workspaces. This supplies
@@ -69,27 +83,58 @@ When it creates a repository, it starts on main and leaves the first
 commit to you.
 
 Run `cargo klarch check` in the new workspace. Inspect the files and
-include Cargo.lock in the initial commit. Feature worktrees need a
-commit to start from. The generated gates use local main as the base
-for checking contributions, even if you later add a remote.
+include Cargo.lock in the initial commit. Then run `cargo x gates`.
+Both the gates and feature worktrees need a commit to start from. The
+generated gates use local main as the base for checking contributions,
+even if you later add a remote.
 
-### Adopt in an existing workspace
+### Adopt in an existing Cargo workspace
 
 Run `klarch init --docs-only PATH` to add the handbook and records.
 This leaves the Rust workspace and its tooling to you. To try the
 default tools, create a separate example outside your workspace with
 `klarch init`. To bring them into the project,
 
-1. Integrate xtask as a workspace member and merge its aliases from
-   .cargo/config.toml. Reconcile any existing maintenance commands.
-2. In knowledge-architect.toml set the project command to `cargo klarch`
-   and checker-version to the release pinned by xtask.
-3. Run `cargo klarch generate` and `cargo klarch check` from the workspace.
-   Inspect generated changes and commit the workspace lockfile.
+1. Copy the example's xtask/ directory and list it as a workspace
+   member. Reconcile any existing maintenance commands. If the project
+   is a single package, add a `[workspace]` table with that member to
+   its Cargo.toml.
+2. Merge the example's .cargo/config.toml, both `[alias]` and `[env]`.
+   The variable in `[env]` lets Cargo rebuild xtask when two checkouts
+   share one target directory. Without it the tools can refuse to run,
+   saying they were built from another checkout. Rename the variable
+   after your project there and in xtask/src/main.rs.
+3. In knowledge-architect.toml set `command = "cargo klarch"` under
+   `[project]` and checker-version to the release pinned by xtask.
+4. Run `cargo klarch new-component xtask --description "Run the project's tools"`
+   to put xtask on the project map. It keeps the README you copied.
+5. Run `cargo klarch generate` and `cargo klarch check` from the workspace.
+   Inspect generated changes and commit them with the workspace
+   lockfile. Then run `cargo x gates`.
 
 Check which branch actually receives contributions. Adapt the gates
 base if it differs from main. A CI checkout must have the selected
 base available when running the gates.
+
+### Adopt in a project without Rust
+
+The tools are developed for Rust projects. Another project can use the
+handbook, the project record and the feature worktrees. It has to supply
+the rest itself.
+
+1. Run `klarch init --docs-only PATH`. Without that option `init` writes
+   a Cargo workspace.
+2. Everyone who works on the project, and its CI, installs the version
+   that knowledge-architect.toml pins. Another version refuses to run.
+   Say so in handbook-src/project.md.
+3. There are no gates. Write in handbook-src/project.md which commands
+   verify a change and add `klarch check` to them. Where a method asks
+   for the project's gates, contributors run those.
+4. Read [Contribute](../methods/contribute.md) for steps that
+   assume Cargo and replace them as described below.
+5. `klarch changelog` reads the project's Cargo dependencies and stops
+   without a Cargo.toml. Before moving to a newer version, read the
+   CHANGELOG.md in the repository of knowledge-architect.
 
 ### Decide where contributions meet
 
@@ -104,8 +149,9 @@ instructions before starting.
 
 Read the generated AGENTS.md and [Contribute](../methods/contribute.md).
 Try the worktree command after the first commit. It requires Git to
-ignore the root target/ directory in both checkouts. For a Cargo build
-directory, include /target/ in the committed .gitignore.
+ignore the target/ directory of the project, in any language. `init`
+adds the line /target to .gitignore. A project adopted another way
+adds it by hand.
 
 A documentation-only installation provides neither the maintenance
 crate nor its gates. Check the actual verification command in a feature
@@ -114,8 +160,11 @@ instructions](../references/handbook.md) before relying on them.
 
 ### Choose the project command and authority
 
-Choose the actual command with `--command`. Inspect existing paths and
-preserve local work before adopting. Establish who can decide on
+The handbook names the command that `command` under `[project]` in
+knowledge-architect.toml gives, or `klarch` without that line. If the
+project runs the tools another way, such as through a script of its own,
+change the line and run `generate` with that command. Inspect existing
+paths and preserve local work before adopting. Establish who can decide on
 publication, services billed separately, pushes and merges. Put standing reservations in
 the project introduction. Resolve uncertain ownership with
 the owner before an irreversible change.

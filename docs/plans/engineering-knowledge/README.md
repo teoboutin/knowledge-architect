@@ -53,15 +53,16 @@ can be repaired without discussion. The single validity check before
 exploration is agreed and waits for someone to build it. See
 `issue@knowledge@validate-record-for-exploration`.
 
-These have no issue of their own. Give them a home before retiring this
-plan.
+Four subjects had no issue of their own and have one since 24 December 2026.
 
-- comment cleanup
-- the redesign of Retrospective
-- the shape of the goal register
-- the Git precautions to remove
-- the obsolete step 9 in .knowledge-architect/release.md
-- essential responsibilities missing from Implementation and Planning
+- `issue@methodology@comments-that-record-old-verification`
+- `issue@methodology@redesign-the-retrospective`
+- `issue@methodology@two-methods-list-no-essential-responsibilities`
+- `issue@knowledge@shape-of-the-goal-register`
+
+Most Git precautions the owner wanted gone went with the first parts of
+`plan@plans@record-migration`. The obsolete step of the release
+instructions is gone too.
 
 The
 two reports on this plan, linked at the end of `plan@plans@native-delegation`,

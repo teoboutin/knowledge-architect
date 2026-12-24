@@ -146,7 +146,7 @@ correctly resolved citation can still disappear from a reverse lookup.
 **Declared applications**
 
 - A fresh clone should pass before anyone edits it `design@check@generated-text-compared-without-line-endings`
-- `init` writes the project and its handbook `design@cli@init-command`
+- What is `klarch init` for? `design@cli@init-command`
 - Is this name already taken? `design@query@id-lookup-command`
 - Where does each component keep its records? `design@query@anchors-listing-command`
 
