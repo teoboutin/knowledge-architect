@@ -218,6 +218,7 @@ those once to a different investigator cannot help this one.
 | --- | --- |
 | Discover a register | Its opening, map location and organised inventory, including areas with no subjects yet |
 | Open an area | The register opening and introductions to its ancestors, then the area's own text |
+| Follow the citation of a goal | The register opening, the title and introduction of its group if it has one, and nothing from another group |
 | Follow a subject citation | The register opening and enclosing area titles and introductions, with a route to the map |
 | Receive a portion of the design | The register opening and all applicable area introductions once per reader, with a route to the map |
 
@@ -226,18 +227,26 @@ introduction does not imply an assignment to investigate every subject
 in that area. See `design@query@register-partitions` for how the
 selection and accompanying material travel together.
 
-### Individual goal lookups omit shared commitments `tag:implementation-gap`
+### A goal is read with the commitments it shares
 
-Opening a goal should give the register opening and the enclosing
-group's title and introduction when present. A priority can govern
-the entire project. A qualification shared by several goals can
-appear only at the start of their group. Printing the entry in full
-can still leave a reader unaware of either.
+A priority can govern the entire project. A qualification shared by
+several goals can appear only at the start of their group. In this project
+the promise that each tool is useful without the documentation model stands
+above the goals of the tools. In Thaum the opening defines the words
+“client” and “server”, and most goals cannot be interpreted without
+those definitions. For a long time a lookup printed the goal in full and
+left the reader unaware of either.
 
-Today `klarch show` can return the goal alone. Read the goal files
-directly for context. See `issue@knowledge@goal-context` for the
-separate question of how to help readers discover these commitments
-before choosing an entry.
+Opening a goal therefore gives the register opening and the introduction
+of its group, as opening a subject does. The owner agreed on this. The
+list of all goals shows the same introductions where they apply.
+
+The opening is repeated with every goal someone looks up. A reader who needs
+several goals spends less by reading the files, and also sees how the goals
+limit each other. The handbook sends agents to the files before a project
+decision. The owner supports that route because the output of commands
+has been truncated more often than files that are read. Whether
+AGENTS.md should also list the titles is `issue@knowledge@goal-context`.
 
 ### What does a count cover?
 

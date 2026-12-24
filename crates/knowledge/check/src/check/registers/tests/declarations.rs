@@ -382,14 +382,14 @@ fn an_anchor_at_exactly_another_s_register_home_is_reported() {
     // directory, and every file it holds would be read twice.
     let manifest = declaring_full(
         "",
-        "[locations.at]\npath = \"docs/open-issues\"\nregisters = [\"tripwire\"]\n\n",
+        "[locations.at]\npath = \"docs/open-issues\"\nregisters = [\"issue\"]\n\n",
         "[]",
         "[]",
         "[]",
         "[]",
     );
     let mut present = all_of("");
-    present.push("docs/open-issues/tripwires.md".to_string());
+    present.push("docs/open-issues/open-issues".to_string());
     let found = findings(&manifest, &present);
     assert!(
         found.iter().any(|f| f.contains(
@@ -447,12 +447,10 @@ fn a_component_inside_a_location_s_home_is_one_finding_and_not_two() {
 fn an_anchor_whose_directory_holds_another_s_register_home_is_reported() {
     // A location at a component's `docs/` is deeper than the component, so it would own
     // every document in the component's homes, and each slug defined there would be
-    // reported as misplaced against a location that carries no such register. The record
-    // migration window is open, so the legacy homes the tree holds are homes too.
+    // reported as misplaced against a location that carries no such register.
     let manifest = declaring_full(
         "",
-        "legacy-records = true\n\n\
-             [locations.papers]\npath = \"docs\"\nregisters = [\"issue\"]\n\n",
+        "[locations.papers]\npath = \"docs\"\nregisters = [\"issue\"]\n\n",
         "[]",
         "[]",
         "[]",
@@ -472,14 +470,7 @@ fn an_anchor_whose_directory_holds_another_s_register_home_is_reported() {
     let (homes, _) = homes
         .split_once(" homes of `a-project`")
         .expect("the component whose homes it holds");
-    for register in [
-        "design",
-        "grounding",
-        "goal",
-        "tripwire",
-        "rejected",
-        "issue",
-    ] {
+    for register in ["design", "grounding", "goal", "issue"] {
         assert!(homes.contains(register), "{register}: {homes}");
     }
 }
@@ -521,11 +512,11 @@ fn two_anchors_at_one_path_are_reported_once() {
     for (extra, needle) in [
         (
             "[locations.a]\npath = \"notes\"\nregisters = [\"issue\"]\n\n\
-                 [locations.b]\npath = \"notes\"\nregisters = [\"tripwire\"]\n\n",
+                 [locations.b]\npath = \"notes\"\nregisters = [\"issue\"]\n\n",
             "`a`, `b`",
         ),
         (
-            "[locations.notes]\npath = \"parts\"\nregisters = [\"tripwire\"]\n\n",
+            "[locations.notes]\npath = \"parts\"\nregisters = [\"issue\"]\n\n",
             "`parts`, `notes`",
         ),
     ] {
@@ -539,9 +530,9 @@ fn two_anchors_at_one_path_are_reported_once() {
         present.push("notes".to_string());
         present.push("notes/open-issues".to_string());
         present.push("notes/open-issues/README.md".to_string());
-        present.push("notes/tripwires.md".to_string());
+        present.push("notes/open-issues/a.md".to_string());
         present.push("parts".to_string());
-        present.push("parts/tripwires.md".to_string());
+        present.push("parts/open-issues".to_string());
         present.extend(all_of("parts"));
         let found = findings(&manifest, &present);
         let same: Vec<&String> = found
@@ -560,14 +551,11 @@ fn two_anchors_at_one_path_are_reported_once() {
 #[test]
 fn an_anchor_inside_another_s_directory_and_beside_its_homes_is_silent() {
     // The ordinary case, which the deepest-anchor rule exists for: a location inside a
-    // component, away from every register home, carrying homes of its own. The record
-    // migration window is open, so the location may carry the legacy `tripwire` register,
-    // whose home the tree holds.
+    // component, away from every register home, carrying homes of its own.
     let manifest = declaring_full(
         "",
-        "legacy-records = true\n\n\
-             [locations.papers]\npath = \"docs/papers\"\nregisters = [\"issue\"]\n\n\
-             [locations.inner]\npath = \"docs/papers/inner\"\nregisters = [\"tripwire\"]\n\n",
+        "[locations.papers]\npath = \"docs/papers\"\nregisters = [\"issue\"]\n\n\
+             [locations.inner]\npath = \"docs/papers/inner\"\nregisters = [\"issue\"]\n\n",
         "[]",
         "[]",
         "[]",
@@ -578,7 +566,7 @@ fn an_anchor_inside_another_s_directory_and_beside_its_homes_is_silent() {
     present.push("docs/papers/open-issues".to_string());
     present.push("docs/papers/open-issues/README.md".to_string());
     present.push("docs/papers/inner".to_string());
-    present.push("docs/papers/inner/tripwires.md".to_string());
+    present.push("docs/papers/inner/open-issues/README.md".to_string());
     let found = findings(&manifest, &present);
     assert!(found.is_empty(), "{found:#?}");
 }

@@ -26,8 +26,7 @@ Three earlier reports illustrate the manual work.
 - During thaum's upgrade to 0.8.0 the session and three reviewers wrote
   scripts mapping lines to their enclosing level-three headings to
   identify which decisions cited rejected alternatives. See the intake
-  of 2026-10-24. The check in `design@check@orphan-rejected-entry`
-  illustrates the same mapping for a narrower purpose.
+  of 2026-10-24.
 
 ## Why it matters
 

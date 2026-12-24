@@ -32,6 +32,22 @@ grounding or a project's own register had no reason to open that subject.
 Opening an area prints its own text after the introductions around it.
 `design@knowledge@reading-in-context` explains what each reader needs.
 
+### Show the introductions of a heading register between its titles
+
+The list of goals used to leave out everything around them. A reader could
+go through all the titles and never learn that one purpose yields to
+another, or that a group is meant to be usable on its own. The owner
+asked for the introductions here as well as in the lookup of one goal,
+because reading the goals is important. They stand where the author wrote
+them, by the rules of `design@model@shared-text-of-a-heading-register`.
+
+With the introductions the answer looks like the register itself. A line
+at the top says that it lists titles and names the file to read. It comes
+first because a harness that shortens a long result can drop the end.
+
+A design register still gives its own opening and only the titles of its
+areas. Its areas are many and one lookup reaches each introduction.
+
 ### Summarise when the question spans every component
 
 `klarch show 'register@*@design'` gives the home and the number of entries
@@ -124,10 +140,14 @@ list, and the comparison stays visible in the second.
 
 “Referenced by nothing” means that no scanned passage names the entry.
 A configuration file outside the scan can still cite it, and an argument
-can depend on it in words alone. One form of citation is missed
-even inside the scan. A path written for every component does not appear
-when someone looks up one of the files it names, a defect described in
-`issue@query@show-answers-otherwise-than-the-check-on-some-references`.
+can depend on it in words alone.
+
+A citation written for every component counts for each of them. Someone
+moving one README.md would otherwise be told that nothing mentions
+it, while an instruction about every component's README does. Both the
+homes of registers and the paths of files are found this way. A file that
+belongs to a nested component counts for that component alone, as
+`design@model@generic-anchor-names-every-component-copy` has it.
 
 ### Keep the answer usable by another display
 
@@ -169,6 +189,27 @@ Other damage has other effects.
 these cases and send the reader to the checker, which names every one of
 them. Until it does, run `klarch check` first. The change is tracked in
 `issue@knowledge@validate-record-for-exploration`.
+
+## What does a path of every component show? `subject:show-a-path-of-every-component`
+
+A contributor meets `path@*@README.md` in an instruction and wants to know
+which files it speaks about. The lookup used to answer that no anchor was
+named `*`, although the checker accepts the citation.
+
+- `relies-on` `design@model@generic-anchor-names-every-component-copy`
+
+### List the copies and who cites them together
+
+Name each component that has the file, with the citation that opens its copy.
+Printing the text of every copy could bury the reader in twenty documents
+they did not ask for. The passages listed below are those that use the
+generic form. The ones that name a single copy appear when that copy
+is opened.
+
+### Refuse what the checker refuses
+
+The answer comes from the same resolver, so a path no component has is
+a negative answer with the checker's explanation.
 
 ## Is this name already taken? `subject:id-lookup-command`
 

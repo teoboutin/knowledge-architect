@@ -7,4 +7,4 @@ is declared and read see `design-area@model@registers`.
 
 - `design-area@check@registers/files` — Issue identity, grouping and classification
 - `design-area@check@registers/structure` — Heading registers and declarations readers can rely on
-- `design-area@check@registers/conversion` — Recognising incomplete conversions and interpreting older registers
+- `design-area@check@registers/conversion` — Recognising incomplete conversions

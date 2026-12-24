@@ -1,38 +1,57 @@
 ---
-kind: task
+kind: question
 ---
-# Make shared commitments visible to readers of goals
+# Should AGENTS.md list the titles of the goals?
 
-Before the next release, address the missing context in individual
-goal lookups and decide how to help agents discover goals on arrival
-and read the full commitments when making project decisions.
+An agent can work for a whole session without suspecting that a goal
+concerns its task. It is told where the goals are and has to decide to look.
+On 22 December 2026 the owner proposed generating the titles into AGENTS.md,
+which “would guarantee a certain level of reachability of goals to agents at
+little cost”. They asked to settle this before the next release.
 
-## What readers can miss
+A lookup of a goal and the list of all goals already show the introductions,
+as `design@knowledge@reading-in-context` explains. AGENTS.md sends readers
+to the file first. This issue is only about the reader who has no
+reason to look yet.
 
-Compare `cargo klarch show goal@targeted-mutation-testing` with the
-group introduction in docs/goals.md. The entry alone omits the
-promise of use without adopting the documentation model or workflow.
-`cargo klarch show register@goal` lists titles and locations but omits
-both that qualification and the opening priorities. Neither omission
-requires truncation. See `design@knowledge@reading-in-context` for
-the agreed direction on individual lookups.
+## What it would cost
 
-## Questions to settle
+Measured on 24 December 2026 with a section of three lines followed by one
+line per goal, holding the title and the citation, under the names of the
+groups.
 
-- Should the register inventory include the opening and group
-  introductions in reading order? Compare finding one entry quickly
-  with discovering conditions that govern several.
-- Investigation already directs agents to read the goal files in
-  full for project decisions. Would recommending that route more
-  prominently at entry help? Compare actual delivery through direct
-  reads and shell commands, including split registers. See
-  `grounding@methodology@handbook-file-reads` for earlier measurements
-  on handbook text. Tool limits vary.
-- Would generating a list of goal titles in AGENTS.md help agents
-  recognise relevant goals before they think to look? Weigh the
-  recurring cost against missed commitments. Try a goal whose title
-  hides a decisive qualification. Keep discovery distinct from reading
-  enough to act.
+| Project | Goals | Section | AGENTS.md |
+| --- | --- | --- | --- |
+| This repository | 27 in 6 groups | 2,893 bytes | 24,701 to 27,594 bytes |
+| Thaum | 13, no groups | 1,859 bytes | Not generated there yet |
 
-Check the result with a goal outside any group too. A reader must
-not inherit an unrelated group's conditions.
+At three to four bytes for a token that is about 1,000 tokens here and 600
+in Thaum, for each session and each agent. Without the citations the list
+is about a third shorter, but the reader has to search for the goal they
+recognised.
+
+A new project starts with an AGENTS.md of about 21.5 kB. Codex reads 32 KiB
+by default, see `grounding@methodology@handbook-file-reads`. The list
+competes for the rest with the project's own introduction and its map, so
+it should come before the map, where a cut would not reach it.
+
+## What a title can and cannot do
+
+- In Thaum “Where coverage of the rules competes with speed, coverage comes
+  first” tells a contributor who optimises the engine to stop and look.
+- Here “Support targeted mutation testing” hides the promise that the tool
+  works without our documentation model. The title leads to the goal,
+  and the lookup then supplies the promise.
+- A reader could take the titles for the goals. The section has to say that
+  a title can leave out a condition.
+
+## Recommendation
+
+Build it, with the citations and the group names, under “Reading the project
+record”. The cost is small beside the file it joins, and nothing else reaches
+an agent that does not suspect a goal applies. The main objection is that
+no trial shows agents acting on such a list. A second one is that each change
+of a title then changes AGENTS.md too. The checker reports a stale copy.
+
+Reconsider the list if a project has so many goals that it crowds out its own
+introduction. The group names alone would then be the fallback.

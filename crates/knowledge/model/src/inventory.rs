@@ -5,6 +5,7 @@
 use crate::entity::{entry_id, Anchor, Anchors, Home, Site};
 use crate::manifest::{Register, Shape};
 use crate::model::{Document, Model};
+use crate::passages::{self, governing, linked_documents, Passage};
 use crate::records::{heading_text, strip_slug, value_of};
 use crate::scan::Observation;
 use std::collections::BTreeMap;
@@ -19,6 +20,9 @@ pub struct RegisterInventory {
     pub columns: Vec<String>,
     /// One row per observed entry, without collapsing duplicate identifiers.
     pub entries: Vec<InventoryEntry>,
+    /// What a heading register says outside its entries, in reading order.
+    /// Empty for the other shapes, whose openings are read elsewhere.
+    pub passages: Vec<Passage>,
     /// Heading sources whose entries could not be enumerated.
     pub unreadable: Vec<PathBuf>,
 }
@@ -46,6 +50,15 @@ impl InventoryEntry {
 }
 
 impl RegisterInventory {
+    /// The shared text a reader of the entry at `site` needs with it, from
+    /// the widest to the narrowest.
+    pub fn context_of(&self, site: &Site) -> Vec<&Passage> {
+        self.entries
+            .iter()
+            .position(|entry| entry.site == *site)
+            .map_or_else(Vec::new, |at| governing(&self.passages, at))
+    }
+
     /// List an instance from the selected tree. Plan items are sections of
     /// individual plans and have no separate register home.
     pub fn read(model: &Model, anchors: &Anchors, anchor: &Anchor, register: &Register) -> Self {
@@ -58,7 +71,11 @@ impl RegisterInventory {
         });
         match register.shape {
             Shape::File => Self::files(documents, register, home.clone()),
-            Shape::Subject | Shape::Heading => Self::headings(documents, register, home.clone()),
+            Shape::Subject => Self::headings(documents, register, home.clone()),
+            Shape::Heading => {
+                let listed = linked_documents(model, &home.readme, &home.dir);
+                Self::heading_register(documents, register, home.clone(), &listed)
+            }
             Shape::Plan => {
                 let mut inventory = Self::empty(home);
                 for entry in anchors.all() {
@@ -93,6 +110,7 @@ impl RegisterInventory {
             home,
             columns: Vec::new(),
             entries: Vec::new(),
+            passages: Vec::new(),
             unreadable: Vec::new(),
         }
     }
@@ -150,9 +168,8 @@ impl RegisterInventory {
     ) -> Self {
         let mut inventory = Self::empty(home);
         for doc in documents {
-            if register.shape == Shape::Subject
-                && (doc.rel.file_name().is_some_and(|s| s == "README.md")
-                    || !doc.rel.starts_with(&inventory.home.dir))
+            if doc.rel.file_name().is_some_and(|s| s == "README.md")
+                || !doc.rel.starts_with(&inventory.home.dir)
             {
                 continue;
             }
@@ -163,6 +180,41 @@ impl RegisterInventory {
         inventory
             .entries
             .sort_by(|a, b| (&a.site.file, a.site.line).cmp(&(&b.site.file, b.site.line)));
+        inventory
+    }
+
+    /// Entries and the text around them in the order the README lists its
+    /// documents. A document it omits comes last, where `check` asks for a link.
+    fn heading_register<'a>(
+        documents: impl Iterator<Item = &'a Document>,
+        register: &Register,
+        home: Home,
+        listed: &[PathBuf],
+    ) -> Self {
+        let mut inventory = Self::empty(home);
+        let (readmes, mut sources): (Vec<_>, Vec<_>) = documents
+            .filter(|doc| doc.is_markdown())
+            .partition(|doc| doc.rel == inventory.home.readme);
+        sources.sort_by_key(|doc| {
+            let at = listed.iter().position(|path| *path == doc.rel);
+            (at.unwrap_or(usize::MAX), &doc.rel)
+        });
+        for doc in sources {
+            if let Some(level) = register.level.filter(|_| doc.parsed.trouble.is_none()) {
+                let before = inventory.entries.len();
+                inventory
+                    .passages
+                    .extend(passages::of_document(doc, level, before));
+            }
+            inventory.add_headings(doc, register);
+        }
+        if let Some(readme) = readmes.first() {
+            if readme.parsed.trouble.is_some() {
+                inventory.unreadable.push(readme.rel.clone());
+            } else if let Some(opening) = passages::of_readme(readme, inventory.entries.len()) {
+                inventory.passages.insert(0, opening);
+            }
+        }
         inventory
     }
 

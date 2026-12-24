@@ -10,6 +10,5 @@ resolved dependencies into the changelogs that their authors published.
 
 - `design-area@query@lookup` — Open registers, find homes and names, read entries and trace their uses
 - `design-area@query@selection` — Share a search, select marked passages and carry the limits of premises
-- `design-area@query@audit` — Understand what an audit list covers and how to interpret older records
 - `design-area@query@interface` — Decide what Query can ask of Model and what callers must supply
 - `design-area@query@upgrades` — Find which changes an upgrade crosses and recognise incomplete results

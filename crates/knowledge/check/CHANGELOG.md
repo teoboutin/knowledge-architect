@@ -17,9 +17,9 @@ Versions with no category and no class: 0.1.0.
   introduction or listing needs no repair. Use the actual fix outcome
   instead of the removed `staged_changes_stop_the_fix` prediction.
 
-- Migration, major: Inspect `Migration` for design subjects missing
-  internal headings. Repair structural findings before relying on the
-  migration inventory.
+- Migration, major: `ReferencesFinding::OrphanRejected` and `OwedLevel` are gone, and
+  `RegistersFinding::HeadingMissing` has neither `level` nor `under`. A home of the
+  retired registers is a `RegistersFinding::RetiredHome`.
 
 ## 0.11.0
 

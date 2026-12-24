@@ -143,7 +143,7 @@ assessment carried out under these instructions.
   of further guidance open. The performance axis also leaves the
   design of repeatable measurements open.
 - No new inventory is needed to start. For a coverage claim, revisit
-  `design@query@audit-inventory` before extending the tools.
+  the audit inventory of Query, since removed, before extending the tools.
 
 Q1441 settled the [goal wording](foundations.md). The owner subsequently
 approved the complete goals and Foundations reference. The

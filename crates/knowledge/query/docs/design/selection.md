@@ -57,6 +57,11 @@ the introductions of the enclosing areas, once each, with the location of
 the map. These explain the assigned subjects and add nothing to the
 assignment. See `design@knowledge@reading-in-context`.
 
+A portion of the goals gets the same care. It opens with the introduction
+to the register and the groups its goals belong to, as
+`design@model@shared-text-of-a-heading-register` establishes them. The
+entries follow the order in which the register's README lists its documents.
+
 The limits known about the premises of those subjects come at the end, as
 described in `design@query@limits-of-direct-premises`.
 

@@ -38,10 +38,9 @@ A file register such as the issues has one entry per file, under
 themselves and their named headings. A project can declare further
 registers, and their kinds join the same table.
 
-Historical trees can bring retired registers and the instructions once
-installed for Claude. `design@model@record-migration-window` and
-`design@model@harness-kinds` say when the model still reads them. New
-records have no use for either.
+Historical trees can bring the instructions once installed for Claude.
+`design@model@harness-kinds` says when the model still reads them. New
+records have no use for them.
 
 ### Why are paths and register homes resolved elsewhere?
 
@@ -171,6 +170,53 @@ author. See `design@model@plan-item-scope`.
 Whether an anchor must have a given register, and whether its home has the
 right shape, are questions about the tree. The table defines entries from
 the homes it finds.
+
+## Which shared text applies to an entry of a heading register? `subject:shared-text-of-a-heading-register`
+
+A goals file says more than its goals. The opening can rank them, define
+the words they use or name whom they serve. A group can state a condition
+once for all its members. `design@knowledge@reading-in-context` asks that
+a reader of one goal receives what governs it. A program then has to know
+which text that is, and no marker in the file says so.
+
+- `relies-on` `design@model@an-entry-is-a-heading-at-the-register-level`
+  Entries can be told from the headings around them only because they
+  have a level of their own.
+
+### A section with entries speaks for them alone
+
+A heading above the entry level that holds entries is a group. Its title
+and introduction apply to those entries and to no other. Someone reading a
+goal about offline work must not be told that it holds only while online
+because a neighbouring group says so.
+
+### A section without entries speaks for everything around it
+
+An author can write “When goals compete” or “Terms” as a section of its own
+instead of a paragraph of the opening. It holds no goal, so it belongs to
+the heading above it and applies to every entry there. This also catches
+an empty group, whose introduction then reaches entries that have nothing to
+do with it. We accept that. The reader sees its title and can dismiss it,
+while a priority left out would leave no sign.
+
+### A split register adds its README and keeps its documents apart
+
+The README applies to every entry. We pass it on whole, with its list of
+documents, because no rule says where its introduction ends. A sentence
+below the list can matter as much as one above it. A document's own opening
+applies to the entries of that document alone. A document that holds
+only shared text is reached through the README's link.
+
+The links also give the reading order. Before, entries were listed by file
+name, which no author had chosen. A document the README omits comes last,
+and the checker asks for its link.
+
+### Why the inventory carries it
+
+`RegisterInventory` returns the shared text beside the entries, each passage
+with the entries it applies to. A lookup, a listing and an assignment then
+agree on what governs an entry. The same rules serve the heading registers
+that a project declares.
 
 ## Put the statement before the identifier `subject:statement-precedes-the-slug`
 

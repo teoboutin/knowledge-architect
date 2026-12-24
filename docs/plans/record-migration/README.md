@@ -148,7 +148,7 @@ starts after that.
 - Before the changelog recommends this, try a squashed migration on a tool
   without the mode. `commits` reads the parent of a migrated commit with old
   definitions, and that code would be gone. See
-  `issue@model@retiring-legacy-records`.
+  `design@model@record-migration-window`.
 
 ## What comes after?
 

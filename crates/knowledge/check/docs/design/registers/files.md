@@ -109,7 +109,5 @@ to any issue and is explained in its text.
 
 ### Old kinds need a person to translate them
 
-A `todo` could express an idea or a commitment. During migration keep the
-retired kinds distinct on issues in the older form, since the checker
-cannot choose the replacement. See
-`design@model@record-migration-window`.
+A `todo` could express an idea or a commitment. The checker
+reports the retired kind and cannot choose the replacement.

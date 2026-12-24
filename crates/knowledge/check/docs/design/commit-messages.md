@@ -90,16 +90,11 @@ the run currently continues without saying so. See
 
 ### Crossing into the present form of records
 
-The commit that adopts new record forms can turn on `legacy-records` to keep reading
-the old ones while they are converted. Its parent predates that setting and would be
-read by the new rules. A message naming a record retired by the upgrade could then
-resolve on neither side.
-
-The first commit of a range has a parent outside it. If that commit has the setting,
-the lookup reads its parent as if it had the setting too, unless the parent's
-manifest explicitly says otherwise. This affects only the search for what the message
-cites. Every tree being judged still follows its own declaration. The exception can
-go when `legacy-records` does. See `design@model@record-migration-window`.
+The commit that upgrades a project replaces the records its parent held in older forms. The
+parent is read by today's rules, so an old entry defines nothing there. A message that
+cites one is reported, as is a citation of a decision written in the old layout.
+If the parent's manifest is not valid today, the parent counts as none. The changelog therefore
+asks for a message in plain words. `design@model@record-migration-window` tells what we tried.
 
 - `relies-on` `design@check@a-commit-message-is-a-document`
 

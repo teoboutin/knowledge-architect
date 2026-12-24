@@ -1,4 +1,4 @@
-# Recognising incomplete conversions and interpreting older registers
+# Recognising incomplete conversions
 
 ## What can go wrong while a design register is converted? `subject:design-layout-migration`
 
@@ -20,30 +20,18 @@ selection that used the former grouping.
 
 Readers need the maps, the boundaries of subjects and their identities
 at once. Without them a citation has no reliable destination. An old
-single-file design home, or entries left at the old heading level, fail
-even with `legacy-records` enabled.
+single-file design home, or entries left at the old heading level, stop
+the check.
 
 Writing useful internal headings can require recovering the original
-argument, and a project can do that progressively. `migration` lists the
-outstanding subjects from the observation the strict check uses.
-Turning the setting off therefore asks for nothing the inventory
-had failed to show. `check` then lists the same subjects as findings and still
-judges everything else.
-
-### Migrating without the setting
-
-A project can leave the setting off once its old `rejected` and `tripwire`
-entries have moved. Missing headings then hide nothing. An old entry of either
-kind still stops `check` before it judges a citation, and `generate` refuses.
-Move those first.
+argument, and a project can do that progressively. `check` lists
+the outstanding subjects and still judges everything else.
 
 ## Why were rejected alternatives a register of their own? `subject:rejected-register`
 
-During the window described in `design@model@record-migration-window`,
-a component can still hold `rejected.md` or a rejected/ directory. Each
-entry names a design the project decided against and explains why. While
-the home exists its entries can be opened and cited as
-`rejected@<component>@<id>`, so an old citation keeps leading somewhere.
+Version 0.12.0 kept the designs a component had decided against in `rejected.md` or a
+rejected/ directory, each with its reason. We retired that register. How the checker
+treats such a file today is in `design@model@record-migration-window`.
 
 ### What the separation protected
 
@@ -65,44 +53,16 @@ one design or principle and could join it. Twelve were shared. Look
 at each citing explanation before moving one. If several depend on
 the same comparison, give it a subject they can all reach.
 
-## Which old alternatives has nobody claimed? `subject:orphan-rejected-entry`
+## What is worth keeping of a tripwire? `subject:tripwire-horizon-unchecked`
 
-An alternative that no design cites is hard to find from the choice it
-explains. During migration it is also easy to delete with its file. Report
-each legacy `rejected` entry that no design subject cites, at its
-definition. A citation from a principle or an assumption counts, because
-those are part of a subject.
-
-### Mentions elsewhere leave it unclaimed
-
-An issue, a goal or a commit message can mention an alternative without
-showing where its reasoning belongs. Report the entry even then.
-
-### Resolve the finding by recovering the reason
-
-Integrate anything worth keeping into the subject that needs it and retire
-the entry. A subject written only to hold a citation would clear the
-finding and leave the reader where they started. If the reason has
-expired, removing the entry is enough. Look first at what else cites it.
-
-## Why is the expiry line of a tripwire left alone? `subject:tripwire-horizon-unchecked`
-
-A legacy tripwire describes an event that would reveal a failing premise.
-Its `**Watches until:**` line says when to stop looking. The checker
-follows the references in such an entry and ignores that line.
-
-### Finding the line says nothing about the event
-
-Whether a horizon has passed depends on what happened in the project.
-A check could establish that somebody wrote a horizon, which would tell a
-reader little about whether it was reached. The owner saw no need
-for that check.
+A tripwire of version 0.12.0 described an event that would reveal a failing
+premise, and a horizon after which to stop looking. Watching by count became a
+procedure of its own. One entry expired after fifteen commits of a certain kind
+and an audit.
 
 ### Keep the sign and drop the schedule
 
-Watching by count became a procedure of its own. One entry
-expired after fifteen commits of a certain kind and an audit. What
-remains useful is recognising the sign, especially when the failure would
+What remains useful is recognising the sign, especially when the failure would
 otherwise be silent. Move it beside the choice it calls into question
 and mark the passage with `tag:warning` if a reader should be able to find
 it before suspecting the problem.

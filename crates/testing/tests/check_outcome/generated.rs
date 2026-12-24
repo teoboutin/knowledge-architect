@@ -67,14 +67,6 @@ fn changelog_project(tag: &str) -> Sandbox {
             "# lib — design\n\nNo decision recorded yet.\n",
         ),
         (
-            "lib/docs/rejected.md",
-            "# lib — rejected designs\n\nNo design rejected yet.\n",
-        ),
-        (
-            "lib/docs/tripwires.md",
-            "# Tripwires — lib\n\nNo tripwire yet.\n",
-        ),
-        (
             "Cargo.toml",
             "[package]\nname = \"core-root\"\nversion.workspace = true\n\n[workspace]\n\
              members = [\"lib\"]\n\n[workspace.package]\nversion = \"0.1.0\"\n",

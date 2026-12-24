@@ -599,11 +599,6 @@ fn a_message_naming_a_path_of_a_component_its_commit_removes_is_a_finding() {
             "# part — design\n\nNo entry.\n",
         ),
         (
-            "part/docs/tripwires.md",
-            "# Tripwires — part\n\nNo entry.\n",
-        ),
-        ("part/docs/rejected.md", "# part — rejected\n\nNothing.\n"),
-        (
             "part/docs/open-issues/README.md",
             "# Open issues — part\n\nOne file per entry.\n",
         ),
@@ -861,14 +856,6 @@ fn a_reference_no_tree_defines_is_reported_though_the_two_refuse_it_differently(
             "other/docs/design/recorded.md",
             "# Recorded\n\n## It records one decision `subject:other-anchor`\n\n\
              ### Why\n\nIt exists.\n",
-        ),
-        (
-            "other/docs/tripwires.md",
-            "# Tripwires — other\n\nNothing yet.\n",
-        ),
-        (
-            "other/docs/rejected.md",
-            "# other — rejected designs\n\nNo design rejected yet.\n",
         ),
         (
             "other/docs/open-issues/README.md",

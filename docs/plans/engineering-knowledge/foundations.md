@@ -133,11 +133,9 @@ for the uncertainty that prompted this discussion.
 
 A group introduction can govern every entry in it. The reviewer now
 checks the effects of changing a shared condition or moving a goal.
-Individual lookup should include the surrounding commitments. The
-implementation gap and `issue@knowledge@goal-context` preserve the
-work for before release. The register inventory, direct reading advice
-at entry and a generated title list remain open alternatives that
-could also complement one another.
+Individual lookup and the register inventory now include the surrounding
+commitments, and AGENTS.md puts reading the files first. A generated
+title list remains open in `issue@knowledge@goal-context`.
 
 ### Longer-term question · Is the goal register the right shape?
 

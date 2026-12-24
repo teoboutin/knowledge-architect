@@ -70,9 +70,8 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: Move design in the same commit as the version pin.
   Use docs/design/ with a README.md map
   at every level. Give subjects level-two headings ending in `subject:<id>`.
-  See the worked migration in the checker README. Only missing internal
-  design headings can wait under `legacy-records = true`. Locate these
-  with `klarch migration`.
+  See the worked migration in the checker README. A subject without an
+  internal heading is a finding of `check` and hides no other.
 
 - Migration, major: Move principles and shared assumptions into the design
   subjects that explain them. Use level-three headings ending in
@@ -83,8 +82,7 @@ Versions with no category and no class: 0.1.0.
   introductions. Move originals aside before generating docs/principles.md
   and docs/assumptions.md. Check both readings and incoming citations.
 
-- Migration, major: migrate plans in the first upgrade commit even with
-  `legacy-records = true`. The old layout and item kinds have retired.
+- Migration, major: migrate plans in the first upgrade commit. The old layout and item kinds have retired.
   1. Inventory continuing plans and references to them, including audit inputs.
   2. Create docs/plans/<id>/ for each. Move the old directory intact into
      material/previous/ there. Remove obsolete specs and milestones homes.
@@ -98,21 +96,34 @@ Versions with no category and no class: 0.1.0.
 
 - Migration, major: introduce each issue in prose immediately after its title.
   Move the old Summary text there and keep useful further sections. Keep
-  any Supplement last. With `legacy-records = true` both formats work.
+  any Supplement last.
   The defaults are `defect`, `observation`, `question`, `opportunity` and `task`.
   Reconsider old `todo`, `deferred` and `design` entries individually. Reserve
   `task` for intended work and retain timing constraints in prose. Explicit
   kind lists continue to replace the defaults.
 
-- Migration, major: in the first upgrade commit, set `legacy-records = true`
-  under `[project]` if old records remain. Earlier binaries reject this key.
-  Move useful rejected alternatives and tripwire conditions into the
-  decisions they inform. Update callers and location declarations as homes
-  disappear. Replace historical instruction pointers, which the flag accepts
-  without resolving. Run `klarch migration` during the transition to locate
-  remaining uses by register, issue and instruction target. Use `--staged`
-  to inspect the index alone. Resolve reported gaps before relying on the
-  list. Remove the flag and run `check` to verify the transition.
+- Migration, major: rejected designs and tripwires have no register of
+  their own any more, and `klarch tripwires` is gone. Migrate the record on
+  a long-lived branch.
+  1. While the old version still runs, list the tripwires with
+     `klarch tripwires`. `klarch show rejected@<component>@<id>` prints
+     a rejected design and every place that cites it.
+  2. Move the pin and convert the layout first, that is the manifest, the
+     plans, the design and grounding files, the principles and the goals.
+     Until then `check` stops early and shows only part of the work.
+     Afterwards one run lists every old home, every citation into one, the
+     old issues and the subjects without an internal heading.
+  3. Read each entry before you delete it. Where somebody could propose the
+     design again, explain in the design subject it competed with why it was
+     set aside. Where what a tripwire watches for could still happen, say in
+     the subject it guards what would show it. Drop an argument nobody can
+     support. Then delete the file and remove `rejected` and `tripwire`
+     from the locations in the manifest.
+  4. Replace pointers to skills, agents and other old instructions.
+  5. `commits` fails on the branch until `check` passes. Ignore it there. At the
+     end squash the branch into one commit and run `commits` on it. Name in
+     words what the migration retired. A citation in backticks of an old
+     entry resolves neither in the new tree nor in the old one.
 
 - Migration, major: move each goal heading from level two to level three
   in every project, including test fixtures. Keep the slug. Move any
@@ -265,6 +276,19 @@ Versions with no category and no class: 0.1.0.
 - Migration, minor: an issue entry whose level-two `## Supplement` is followed by a heading of
   level two or one is a finding of `check`. Rename any unrelated heading of that name
   written before this version, such as to `## Supplement notes`, so the entry reads as it did.
+
+- New features, minor: `show goal@<id>` starts with the opening of the goals
+  and the introduction of the group around the goal. A condition stated there
+  governs the goal too. `show register@goal` shows the same introductions
+  between the titles. Both also apply to heading registers a project declares,
+  and `partition` gives each portion the introductions of its entries.
+  Entries of a register split into several files follow the order in which its
+  README.md links them.
+
+- New features, patch: `show` on a file finds the citations written for every
+  component, as `path@*@<path>`. Before, it could answer that nothing
+  referred to the file. Showing such a citation lists the components
+  that have the file.
 
 - New features, minor: `show` with `--tag warning` or `--tag implementation-gap` lists the marked
   headings of a design register, of every component's with `*`, or of a design area. Add

@@ -25,10 +25,9 @@ of the project's extensions, as the CLI does. Otherwise generated files
 can enter the walk and `id` can reject an unclaimed table.
 See `design@query@a-function-takes-a-configured-manifest`.
 
-The command functions `show`, `issues`, `tripwires`, `anchors`, `id`
+The command functions `show`, `issues`, `anchors`, `id`
 and `changelog` produce output. For a selection the caller can use
-directly, see below. The separate `audit_inventory` function has no
-production caller here. See `design@query@audit-inventory`.
+directly, see below.
 
 ## Independent selection
 

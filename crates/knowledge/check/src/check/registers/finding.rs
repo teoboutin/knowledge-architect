@@ -66,6 +66,13 @@ pub enum RegistersFinding {
         /// A directory stands there, which no migration removes.
         directory: bool,
     },
+    /// The home of a register that has retired, whose entries someone has to read.
+    RetiredHome {
+        /// The register, `rejected` or `tripwire`.
+        register: &'static str,
+        /// The file or the directory.
+        home: PathBuf,
+    },
     /// A register.toml whose bytes are not UTF-8.
     ConfigNotText {
         /// The register.
@@ -156,18 +163,14 @@ pub enum RegistersFinding {
     },
     /// An issue with no prose before its first section.
     MissingIntroduction,
-    /// An owed heading absent, or out of the declared order.
+    /// An owed level-two section absent, or out of the declared order.
     HeadingMissing {
         /// The register.
         register: String,
-        /// A level-two section or a level-three subsection.
-        level: OwedLevel,
         /// The heading's title.
         name: String,
-        /// Every owed heading of the level, in the declared order.
+        /// Every owed section, in the declared order.
         owed: Vec<String>,
-        /// The section the owed headings sit under, where the level is a subsection's.
-        under: Option<String>,
     },
     /// An issue entry whose `## Supplement` is followed by a heading of level two or one.
     SupplementNotLast {
@@ -183,15 +186,6 @@ pub enum RegistersFinding {
 pub enum Members {
     /// Entries of a file register.
     Entries,
-}
-
-/// The level of an owed heading.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum OwedLevel {
-    /// A level-two section.
-    Section,
-    /// A level-three subsection.
-    Subsection,
 }
 
 /// The one shape of a frontmatter block that is read.
@@ -260,6 +254,23 @@ impl RegistersFinding {
                     "{MOVE_OUT}; an introduction is optional, and where the register needs one it \
                      is a file at that path"
                 ),
+            ),
+            RegistersFinding::RetiredHome { register, home } => (
+                format!(
+                    "`{}` belongs to the `{register}` register, which has retired",
+                    s(home)
+                ),
+                if *register == crate::model::declared::REJECTED_REGISTER {
+                    "read what it holds before you delete it. Where somebody could propose the \
+                     design again, explain in the design subject it competed with why it was set \
+                     aside, and keep the evidence. Drop an argument nobody can support. Then \
+                     delete the file"
+                } else {
+                    "read what it holds before you delete it. Where what it watches for could still \
+                     happen, say in the design subject it guards what would show it and what to \
+                     reconsider. Open an issue if somebody has to act. Then delete the file"
+                }
+                .into(),
             ),
             RegistersFinding::RetiredIndex {
                 register,
@@ -404,30 +415,15 @@ impl RegistersFinding {
             ),
             RegistersFinding::HeadingMissing {
                 register,
-                level,
                 name,
                 owed,
-                under,
-            } => {
-                let what = match level {
-                    OwedLevel::Section => "level-two section",
-                    OwedLevel::Subsection => "level-three subsection",
-                };
-                // A heading found under another section is reported as absent, so the repair
-                // names where they go.
-                let place = under
-                    .as_ref()
-                    .map_or(String::new(), |section| format!(", under `## {section}`"));
-                (
-                    format!(
-                        "this {register} entry carries no {what} `{name}` after the ones before it"
-                    ),
-                    format!(
-                        "the owed {what}s, in this order{place}: {}",
-                        owed.join(", ")
-                    ),
-                )
-            }
+            } => (
+                format!(
+                    "this {register} entry carries no level-two section `{name}` after the ones \
+                     before it"
+                ),
+                format!("the owed level-two sections, in this order: {}", owed.join(", ")),
+            ),
             RegistersFinding::SupplementNotLast { register, next } => (
                 format!("this {register} entry's `## Supplement` is followed by `{next}`"),
                 "move `## Supplement` to the end of the entry: the record search and `show \

@@ -7,13 +7,14 @@
 //! For subject registers select a leaf by its full area path.
 //! It follows no citation and gives no verdict.
 
+use std::collections::HashMap;
 use std::num::NonZeroU32;
 use std::ops::Range;
 use std::path::Path;
 use std::rc::Rc;
 
 use crate::model::document::Observation;
-use crate::model::table::{records, spelled, Anchors, Entities, Kind, Site};
+use crate::model::table::{records, spelled, Anchors, Entities, Kind, RegisterInventory, Site};
 use crate::model::{Document, Model};
 use crate::premises::PremiseUse;
 
@@ -22,7 +23,8 @@ use crate::premises::PremiseUse;
 pub struct Partition {
     /// One line per entry: its title, its reference, its subject where it has one, and its site.
     pub inventory: String,
-    /// Whole entries with references and sites. Subjects include shared introductions once per reader.
+    /// Whole entries with references and sites. Subjects and heading entries come with the
+    /// introductions that apply to them, once per reader.
     pub collection: String,
     /// The canonical reference of each entry, in reading order.
     pub ids: Vec<String>,
@@ -41,7 +43,8 @@ impl Partition {
 /// The entries of `register` in the invoking working tree, narrowed by `component`, an exact
 /// anchor name, and `subject`, the exact text of the level-two heading containing a level-three
 /// heading entry or the full leaf area path for subject registers, split into at most `workers` non-empty contiguous groups of roughly even byte
-/// load. Subject registers follow authored area order, other registers follow source path and line.
+/// load. Subject registers follow authored area order and heading registers the order in which a
+/// README lists its documents. Other registers follow source path and line.
 ///
 /// # Errors
 ///
@@ -167,6 +170,9 @@ fn select(
         if !twice.is_empty() {
             return Err(format!("defined more than once: {}", twice.join("; ")));
         }
+        // Shared text is read once per register home, so that neighbours hold the
+        // same introduction and a reader receives it once.
+        let homes = shared_text(model, anchors, register, component);
         let mut items: Vec<Item> = records(model, anchors, &entities, &kind)
             .into_iter()
             .filter(|r| component.is_none_or(|c| r.anchor == c))
@@ -180,15 +186,20 @@ fn select(
                     reference: spelled(register, &r.anchor, &r.id),
                     title: r.title,
                     subject,
+                    context: homes
+                        .get(&r.site)
+                        .map_or_else(Vec::new, |(_, context)| context.clone()),
                     site: r.site,
                     body: r.body,
-                    context: vec![],
                     premises: vec![],
                 }
             })
             .filter(|i| subject.is_none_or(|s| i.subject.as_deref() == Some(s)))
             .collect();
-        items.sort_by(|a, b| (&a.site.file, a.site.line).cmp(&(&b.site.file, b.site.line)));
+        items.sort_by(|a, b| {
+            let place = |i: &Item| homes.get(&i.site).map(|(at, _)| *at);
+            (place(a), &a.site.file, a.site.line).cmp(&(place(b), &b.site.file, b.site.line))
+        });
         items
     };
     if items.is_empty() {
@@ -200,6 +211,41 @@ fn select(
     }
 
     Ok(items)
+}
+
+/// For each entry of a heading register, its place in reading order across the
+/// selected homes and the shared text that applies to it. Nothing for other shapes.
+fn shared_text(
+    model: &Model,
+    anchors: &Anchors,
+    register: &str,
+    component: Option<&str>,
+) -> HashMap<Site, (usize, Vec<Rc<str>>)> {
+    let mut out = HashMap::new();
+    for (anchor, r, _) in anchors.instances() {
+        if r.name != register
+            || r.shape != crate::model::declared::Shape::Heading
+            || component.is_some_and(|c| c != anchor.name)
+        {
+            continue;
+        }
+        let inventory = RegisterInventory::read(model, anchors, anchor, r);
+        let mut texts: HashMap<Site, Rc<str>> = HashMap::new();
+        for entry in &inventory.entries {
+            let context = inventory
+                .context_of(&entry.site)
+                .into_iter()
+                .map(|p| {
+                    texts
+                        .entry(p.site.clone())
+                        .or_insert_with(|| crate::subjects::passage(p))
+                        .clone()
+                })
+                .collect();
+            out.insert(entry.site.clone(), (out.len(), context));
+        }
+    }
+    out
 }
 
 /// The text of the level-two heading containing the level-three heading at `line`, or `None`
@@ -659,14 +705,21 @@ mod tests {
             p.inventory
         );
         assert!(
-            p.collection
-                .starts_with("# `choice@a-project@head-a`  docs/choices.md:5\n\n### Head a"),
+            p.collection.starts_with(
+                "# Choices  (docs/choices.md:1)\n\n## Chain  (docs/choices.md:3)\n\n\
+                 `choice@a-project@head-a`  docs/choices.md:5\n\n### Head a"
+            ),
             "{}",
             p.collection
         );
         assert!(p
             .collection
-            .contains("\n# `choice@a-project@head-b`  docs/choices.md:9\n"));
+            .contains("\n`choice@a-project@head-b`  docs/choices.md:9\n"));
+        assert_eq!(p.collection.matches("## Chain").count(), 1);
+        // A reader who starts further on still learns what governs their part.
+        let rest = render(&items[1..], 2, 2).collection;
+        assert!(rest.starts_with("# Choices"), "{rest}");
+        assert_eq!(rest.matches("## Chain").count(), 1, "{rest}");
         assert!(!p.collection.contains("Third."), "{}", p.collection);
     }
 }

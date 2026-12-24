@@ -40,7 +40,7 @@ pub(crate) mod history;
 pub use history::{commits, generated_files_of_commit, NotGenerated};
 
 mod migration;
-pub use migration::{migrate_registers, migration, Migration, RegisterMigration};
+pub use migration::{migrate_registers, RegisterMigration};
 
 mod gathered;
 pub use gathered::Gathered;

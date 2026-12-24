@@ -213,14 +213,6 @@ fn tiny_project_of_two_changelog_crates(history: &History) {
             "# lib — design\n\nNo decision recorded yet.\n".to_string(),
         ),
         (
-            "lib/docs/rejected.md",
-            "# lib — rejected designs\n\nNo design rejected yet.\n".to_string(),
-        ),
-        (
-            "lib/docs/tripwires.md",
-            "# Tripwires — lib\n\nNo tripwire yet.\n".to_string(),
-        ),
-        (
             "Cargo.toml",
             "[package]\nname = \"tiny-root\"\nversion.workspace = true\n\n[workspace]\n\
              members = [\"lib\"]\n\n[workspace.package]\nversion = \"0.1.0\"\n"
@@ -1157,10 +1149,7 @@ fn a_skipped_installed_namespace_still_defines_in_history() {
          [agents]\nharness = [\"claude\"]\n",
     );
     let base = history.commit("The project is created\n");
-    history.write(
-        "docs/rejected.md",
-        "# tiny — rejected designs\n\nNothing has lost yet; see `primer@room-to-judge`.\n",
-    );
+    history.write("docs/notes.md", "# Notes\n\nSee `primer@room-to-judge`.\n");
     history.commit("Cite a section of the primer\n");
     let range = runner::commits(&history.dir, &format!("{base}..HEAD")).expect("commits runs");
     assert!(!range.failed(), "{:?}", range.findings);
@@ -1177,9 +1166,9 @@ fn a_branch_that_renames_an_installed_section_passes_commits_on_every_commit() {
     tiny_project_serving_claude(&history);
     let base = history.commit("The project is created\n");
     history.write(
-        "docs/rejected.md",
-        "# tiny — rejected designs\n\n\
-         Nothing has lost yet; see `skill@knowledge-architect-review@review-axes`.\n",
+        "docs/notes.md",
+        "# Notes\n\n\
+         See `skill@knowledge-architect-review@review-axes`.\n",
     );
     history.commit("Cite a section of an installed skill\n");
     let skill = ".claude/skills/knowledge-architect-review/SKILL.md";
@@ -1187,9 +1176,9 @@ fn a_branch_that_renames_an_installed_section_passes_commits_on_every_commit() {
     assert_eq!(text.matches("`##review-axes`").count(), 1, "{text}");
     history.write(skill, &text.replace("`##review-axes`", "`##the-axes`"));
     history.write(
-        "docs/rejected.md",
-        "# tiny — rejected designs\n\n\
-         Nothing has lost yet; see `skill@knowledge-architect-review@the-axes`.\n",
+        "docs/notes.md",
+        "# Notes\n\n\
+         See `skill@knowledge-architect-review@the-axes`.\n",
     );
     history.commit("Rename the section and repair its citation\n");
     let outcome = judged(&history, &base);

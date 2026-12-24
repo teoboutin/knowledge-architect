@@ -4,25 +4,22 @@ use crate::Model;
 use std::path::Path;
 
 fn read(kind: &str, files: &[(&str, &str)]) -> Result<Explanations, Vec<StructureProblem>> {
-    inspect(kind, files, false).register
+    inspect(kind, files).register
 }
 
-fn inspect(kind: &str, files: &[(&str, &str)], legacy: bool) -> SubjectInspection {
+fn inspect(kind: &str, files: &[(&str, &str)]) -> SubjectInspection {
     let manifest = crate::Manifest::parse(
         Path::new("/nowhere"),
-        &format!(
-            r#"
+        r#"
 [project]
 handbook = 'v1'
 name = "project"
 checker-version = "fixture"
-legacy-records = {legacy}
 components = []
 [walk]
 skip-dirs = []
 skip-files = []
-"#
-        ),
+"#,
     )
     .unwrap();
     let model = Model::from_documents(
@@ -91,7 +88,6 @@ fn missing_maps_do_not_hide_duplicate_subjects_or_missing_landmarks() {
             ),
             ("b/c.md", "# C\n## Beta `subject:common-name`"),
         ],
-        false,
     );
     assert_eq!(inspection.missing_headings.len(), 1);
     let problems = inspection.register.unwrap_err();
@@ -180,27 +176,25 @@ fn a_missing_heading_is_located_and_leaves_the_subject_whole_in_every_register()
     for kind in ["design", "grounding", "methods"] {
         let map = format!("# Map\n- `{kind}-area@solver@access`");
         let files = [("README.md", map.as_str()), ("access.md", leaf)];
-        for legacy in [true, false] {
-            let inspection = inspect(kind, &files, legacy);
-            let site = Site {
-                file: "docs/home/access.md".into(),
-                line: 2,
+        let inspection = inspect(kind, &files);
+        let site = Site {
+            file: "docs/home/access.md".into(),
+            line: 2,
+        };
+        assert_eq!(inspection.missing_headings, [site]);
+        // The subject reads whole and has no landmark.
+        let register = inspection.register.expect("a usable hierarchy");
+        if let Explanations::Design(reg) = register {
+            let AreaContents::Subjects(items) = reg.areas()[0].contents() else {
+                panic!()
             };
-            assert_eq!(inspection.missing_headings, [site]);
-            // Whatever the setting, the subject reads whole and has no landmark.
-            let register = inspection.register.expect("a usable hierarchy");
-            if let Explanations::Design(reg) = register {
-                let AreaContents::Subjects(items) = reg.areas()[0].contents() else {
-                    panic!()
-                };
-                assert_eq!(items[0].id, "read-access");
-                assert!(items[0].body.contains("Short account."));
-                assert!(items[0].headings.is_empty());
-                assert_eq!(items[1].headings.len(), 1);
-            }
+            assert_eq!(items[0].id, "read-access");
+            assert!(items[0].body.contains("Short account."));
+            assert!(items[0].headings.is_empty());
+            assert_eq!(items[1].headings.len(), 1);
         }
     }
-    let missing_map = inspect("design", &[("access.md", leaf)], true);
+    let missing_map = inspect("design", &[("access.md", leaf)]);
     assert!(missing_map.register.is_err());
     assert_eq!(missing_map.missing_headings.len(), 1);
 }
@@ -224,7 +218,6 @@ fn competing_area_layouts_preserve_both_sets_of_definitions_for_repair() {
                 "# Read\n## Read `subject:read-access`\n### Also shared `principle:shared-reader`",
             ),
         ],
-        false,
     );
     let problems = inspection.register.unwrap_err();
     assert_eq!(problems.len(), 3, "{problems:?}");
@@ -302,7 +295,6 @@ fn the_nearest_identity_owns_the_premise_even_under_a_deeper_landmark() {
 - `relies-on` `grounding@solver@clock-trial`",
             ),
         ],
-        false,
     );
     inspection.register.unwrap();
     let items = inspection.dependencies.items;
@@ -339,7 +331,6 @@ fn grounding_structure_can_be_judged_before_the_premise_is_available() {
                     &format!("# A\n## Trial `subject:clock-trial`\n### Method\n{claim}"),
                 ),
             ],
-            false,
         )
     };
     let valid = check("- `relies-on` `grounding@remote@clock-model`");
@@ -370,7 +361,6 @@ fn a_heading_takes_one_marker_and_a_refused_one_keeps_its_definitions() {
                     ),
                 ),
             ],
-            false,
         )
     };
     let defined = |inspection: &SubjectInspection, kind: &str| {

@@ -22,7 +22,6 @@ pub fn render(outcome: &Outcome) -> ExitCode {
         Outcome::Commits(outcome) => commits(outcome),
         Outcome::Index(outcome) => index(outcome),
         Outcome::Model(outcome) => model(outcome),
-        Outcome::Migration(report) => migration(report),
         Outcome::Registers(report) => {
             let action = if report.applied {
                 "removed"
@@ -384,73 +383,6 @@ fn cause(cause: &CommitCause) -> String {
             format!("it cites the branch's commits by SHA {citations} time(s)")
         }
     }
-}
-
-fn migration(report: &super::Migration) -> ExitCode {
-    outln!(
-        "Migration inventory ({})",
-        if report.staged {
-            "staged"
-        } else {
-            "working tree"
-        }
-    );
-    outln!("This lists work deferred under legacy-records. Run check on the same tree for mandatory repairs, including authored files at generated destinations.");
-    for (name, sites) in &report.registers {
-        outln!("\nOnly legacy-records supplies the {name} register. Reconsider callers before removing homes and declarations.");
-        for (path, line, detail) in sites {
-            let suffix = if *line == 0 {
-                String::new()
-            } else {
-                format!(":{line}")
-            };
-            outln!("  {}{suffix}  {detail}", slashed(path));
-        }
-    }
-    if !report.design.is_empty() {
-        outln!("\nDesign subjects without an internal heading — help readers find a meaningful part of each explanation");
-        for (path, line) in &report.design {
-            outln!("  {}:{line}", slashed(path));
-        }
-    }
-    if !report.indexes.is_empty() {
-        outln!(
-            "\nRetired register indexes — preview working tree changes with migration registers"
-        );
-        for path in &report.indexes {
-            outln!("  {}", slashed(path));
-        }
-    }
-    if !report.issues.is_empty() {
-        outln!("\nOlder issues — replace Summary and Details with an introduction and reconsider the kind");
-        for path in &report.issues {
-            outln!("  {}", slashed(path));
-        }
-    }
-    if !report.instructions.is_empty() {
-        outln!("\nUnresolved instruction references — replace or remove each retired target");
-        for (target, sites) in &report.instructions {
-            outln!("  {target}");
-            for (file, line) in sites {
-                outln!("    {}:{line}", slashed(file));
-            }
-        }
-    }
-    if !report.leads.is_empty() {
-        outln!("\nAlso inspect links and plain mentions before moving files. These can survive without compatibility.");
-        for (path, line, text) in &report.leads {
-            outln!("  {}:{line}  {text}", slashed(path));
-        }
-    }
-    if !report.gaps.is_empty() {
-        outln!("\nScan incomplete — repair these gaps and run again");
-        for gap in &report.gaps {
-            outln!("  {gap}");
-        }
-        return ExitCode::from(1);
-    }
-    outln!("\nVerify readiness by removing legacy-records and running check on the same tree.");
-    ExitCode::SUCCESS
 }
 
 #[cfg(test)]

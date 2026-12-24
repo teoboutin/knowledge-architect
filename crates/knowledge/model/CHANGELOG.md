@@ -33,6 +33,10 @@ Versions with no category and no class: 0.1.0.
   `file_register_indexes` renderer and `TreeFinding::NoPlansReadme` have
   retired. `generated_paths` excludes reserved `register_index_paths`.
 
+- Migration, major: `Registers` holds no `tripwire` or `rejected` register.
+  `TRIPWIRE_REGISTER`, `Record::guards`, `Record::guarding` and
+  `cited_within` are gone. `Anchors::retired_homes` says where the old homes stood.
+
 - New features, minor: read the declared harnesses with `Manifest::harnesses`.
 
 ## 0.11.0

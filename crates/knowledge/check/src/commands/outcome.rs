@@ -234,8 +234,6 @@ pub enum Outcome {
     Index(IndexOutcome),
     /// What `model` dumped.
     Model(ModelDump),
-    /// What still uses the migration window.
-    Migration(super::Migration),
     /// Preview or result of retiring generated register listings.
     Registers(super::RegisterMigration),
 }

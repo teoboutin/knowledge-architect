@@ -112,14 +112,6 @@ An exclusion can still remove more than its author intended. A row naming the
 manifest or a component's README passes today, which
 `issue@model@the-walk-may-exclude-a-file-the-model-requires` examines.
 
-### One temporary exception, declared by the project
-
-A project adopting the tools may have hundreds of records in older forms. The
-setting `legacy-records` relaxes a few rules over the whole tree while it reworks
-them. It has the very cost described above, since a new record can use an old
-form without being noticed. We accept that for a transition with an end, and
-`design@model@record-migration-window` describes its scope and how to leave it.
-
 ## What should a finding tell its reader? `subject:finding-names-the-repair`
 
 A generated file is out of date. Someone may have edited it by hand. The checker
@@ -274,11 +266,6 @@ files, and `design@model@git-supplies-the-walk` explains how they are selected.
 Those of the version you ran, with the options of the manifest. The summary
 names the checks. Changelog rules apply only if the project declares its
 changelogs, and an extension adds its own.
-
-With `legacy-records = true` a pass also permits older forms, even in records
-written today. `klarch migration` lists what remains. To show that the transition
-is complete, remove the setting and run the checker again.
-`design@model@record-migration-window` gives the conditions.
 
 ### What the checker cannot judge
 

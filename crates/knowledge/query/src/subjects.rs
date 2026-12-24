@@ -3,7 +3,8 @@
 
 use crate::model::table::{
     Area, AreaContents, CustomAnnotation, DesignHeading, DesignTag, Entities, Explanations,
-    GroundingAnnotation, HeadingMeaning, Landmark, Opening, Site, Subject, SubjectRegister,
+    GroundingAnnotation, HeadingMeaning, Landmark, Opening, Passage, Site, Subject,
+    SubjectRegister,
 };
 use std::rc::Rc;
 
@@ -130,6 +131,21 @@ fn context(opening: &Opening) -> Rc<str> {
         "# {}  ({})\n\n{}",
         opening.title, opening.site, opening.introduction
     )
+    .trim_end()
+    .into()
+}
+
+/// Shared text of a heading register in the form an area's introduction has.
+pub(crate) fn passage(passage: &Passage) -> Rc<str> {
+    match &passage.heading {
+        Some((level, title)) => format!(
+            "{} {title}  ({})\n\n{}",
+            "#".repeat(usize::from(*level)),
+            passage.site,
+            passage.text
+        ),
+        None => format!("({})\n\n{}", passage.site, passage.text),
+    }
     .trim_end()
     .into()
 }

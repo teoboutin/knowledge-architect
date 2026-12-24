@@ -63,8 +63,6 @@ removing the old layout would be told to write the file it just deleted.
 
 An empty design register is still introduced by its README. Grounding and
 issues can have no directory until the first entry is written.
-`design@model@record-migration-window` states what is tolerated while a
-project adopts the current record.
 
 - `relies-on` `design@model@nothing-of-a-project-is-compiled-in`
 
