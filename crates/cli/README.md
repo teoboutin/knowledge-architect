@@ -125,7 +125,7 @@ A pipe returns the code of its last command. After `cargo klarch check | tail`, 
 
 | Command | Code |
 | --- | ---: |
-| `issues`, `tripwires`, `transcript list`, `transcript search`, `show <register> --tag <tag>` | `1` |
+| `issues`, `transcript list`, `transcript search`, `show <register> --tag <tag>` | `1` |
 | `show` with a reference that names nothing | `1` |
 | `show` with an empty register, `principles` or `assumptions` | `0` |
 | `history list-large-paths` when the branch adds no large file | `1` |
@@ -615,7 +615,8 @@ Read the result before you publish it. It is a help and no guarantee.
 These stay, and `--tools` prints many of them:
 
 - names of people, clients and other projects, unless you list them as terms
-- tokens and keys
+- the local user name outside a path, as in the output of `ls -l`
+- tokens, keys and IP addresses
 - commit ids and session identifiers
 - unusual spellings of a path, such as `%2Fhome%2F<x>`
 
@@ -633,7 +634,7 @@ paths-outside-project = true        # other paths print <outside the project>
 
 A term is plain text. `acme corp` does not find `acme-corp`, so list the shortest word that is distinctive.
 `paths-outside-project` finds a path that begins with `/`, `~/` or a drive, also after `=`, `:` or a comma. It leaves a path
-with a single component alone, since `/clear` is a command. It also leaves relative paths and `-I/opt/acme`, and prints the end
+with a single component alone, since `/clear` is a command. It also leaves relative paths, and prints the end
 of a path that holds a space. List a name you must hide as a term too.
 
 An unknown key, a value of the wrong type, an empty term and a file that cannot be read are refused with exit 2

@@ -48,6 +48,16 @@ fn each_row_writes_its_placeholder_and_counts_it() {
     );
     assert_eq!(object["redacted"].as_object().map(|m| m.len()), Some(8));
     assert_eq!(object["redacted"]["other homes"], 1);
+    // What commonly stays has to be named, or the counts read as a promise.
+    for stays in [
+        "names of people",
+        "user name",
+        "tokens",
+        "keys",
+        "IP addresses",
+    ] {
+        assert!(note.contains(stays), "{stays}: {note}");
+    }
     // `terms 0` can mean that nobody listed any, so the note says which it is.
     assert!(!note.contains("lists none"), "{note}");
     assert!(plain().closing().1[1].contains("lists none"));
@@ -430,6 +440,54 @@ fn the_opt_in_finds_a_path_behind_a_separator() {
     ] {
         assert_eq!(on.text(text), expected);
     }
+}
+
+/// The home of one user was once found and the next one printed, since the name ran on to the next
+/// separator.
+#[test]
+fn homes_side_by_side_are_all_replaced() {
+    let mut r = plain();
+    assert_eq!(
+        r.text("/home/bob:/home/carol/bin /home/bob,/home/carol -v /home/bob:/data/x"),
+        "<home>:<home>/bin <home>,<home> -v <home>:/data/x"
+    );
+}
+
+/// A path can directly follow an option, a colour or an escape in a string that is no JSON.
+#[test]
+fn a_path_glued_to_something_else_is_replaced() {
+    let mut r = plain();
+    assert_eq!(
+        r.text("cc -I/home/bob/x -L/h/alice/y \u{1b}[35m/home/bob/z 'a\\n/r/proj/b' file://localhost/home/bob"),
+        "cc -I<home>/x -L~/y \u{1b}[35m<home>/z 'a\\n<project>/b' file://localhost<home>"
+    );
+}
+
+/// A session started in a scratchpad gets a directory name that holds the encoded home in its
+/// middle.
+#[test]
+fn an_encoded_path_inside_another_is_replaced() {
+    let mut r = redaction(Config {
+        terms: vec!["~/clients/zed".to_string()],
+        ..Config::default()
+    });
+    assert_eq!(
+        r.text("-tmp-claude-1000--h-alice-dev-x -tmp--r-proj projects/-h-alice-clients-zed/a"),
+        "-tmp-claude-1000-~-dev-x -tmp-<project> projects/<redacted>/a"
+    );
+}
+
+/// The shorter term was replaced first and left the rest of the longer one.
+#[test]
+fn terms_that_overlap_leave_nothing_behind() {
+    let mut r = redaction(Config {
+        terms: ["acme", "acme corp", "corp inc"].map(String::from).to_vec(),
+        ..Config::default()
+    });
+    assert_eq!(
+        r.text("acme corp, Acme Corp Inc, acme"),
+        "<redacted>, <redacted>, <redacted>"
+    );
 }
 
 /// A path often ends a sentence. `/h/alice.bak` is another directory.

@@ -20,6 +20,14 @@ changelog entry.
 Keep the rule that `grep` has taught everyone. A command that searches gives 0 if it found something and 1 if not. A command
 that shows a whole collection or acts on nothing gives 0.
 
-Only `partition` breaks that rule clearly, so change it to 1. `list-large-paths` follows it, and its help now says
+Three cases break that rule today.
+
+| Case | Now | By the rule |
+| --- | ---: | ---: |
+| `partition` of a register without entries | 2 | 0, since it divides a whole collection |
+| `issues` without a filter in a project with none | 1 | 0, like `show` of the same register |
+| `history squash-scattered --fixups` with nothing to fold | 1 | 0, since it had nothing to do |
+
+`list-large-paths` is a search and follows it. Its help now says
 that 1 means none. Turning it round would suit a gate and break anyone who reads it as a search. Let `issues` refuse a kind or a
 group that the project does not have, with the names that exist.

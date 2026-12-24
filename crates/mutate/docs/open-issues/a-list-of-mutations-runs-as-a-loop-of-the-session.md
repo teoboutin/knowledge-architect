@@ -33,5 +33,6 @@ the wait is over.
 - **What is worth storing.** The owner does not want one test for each possible mutation, or coverage measured in mutations. They
   found that agents overused the tool. A long list of doubtful value would bring that back.
 
-An empty test selection no longer gives a verdict. Without that repair, an unattended list would have repeated the most frequent false result.
+An empty test selection no longer gives a verdict when the command is `cargo test` or nextest itself. Behind `sh -c` or `timeout` the tool cannot tell in advance. It then prints
+`SURVIVED` with the remark that no test ran, and exits 0. An unattended list has to look for that remark, or it repeats the most frequent false result.
 See `design@mutate@report-not-gate`.

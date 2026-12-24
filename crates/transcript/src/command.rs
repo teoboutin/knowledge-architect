@@ -111,7 +111,7 @@ pub struct ShowOptions {
     /// `<outside the project>`; the home directory with `~`; another user's home with `<home>`;
     /// the user name as a whole path segment with `<user>`; each e-mail address with `<email>`;
     /// each term of `redact.toml` with `<redacted>`; and the hostname, as a whole word, with
-    /// `<host>`. Names of people, tokens and keys stay. The counts of the replacements print last,
+    /// `<host>`. Names of people, the user name elsewhere, tokens and keys stay. The counts of the replacements print last,
     /// with a reminder of what was not looked for. `from` and `to` still match the text before the
     /// redaction, since the caller took those words from it.
     ///
