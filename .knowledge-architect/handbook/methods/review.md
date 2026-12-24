@@ -13,6 +13,7 @@ exception, for the case at hand or as a standing one recorded with its scope.
 
 - Before integration, have someone independent answer each question your
   work raises in the [tables below](#which-questions-does-the-work-raise).
+  Give each question a reviewer of its own, as [explained below](#who-should-answer-them).
   Once is enough. Any work beyond a trivial correction gets at least one
   reader. A review of a plan does not count for the work that
   carries it out. Work added later raises its own questions.
@@ -31,7 +32,7 @@ exception, for the case at hand or as a standing one recorded with its scope.
 | How code, tests or automation behave | Does it work, and would the tests notice if it stopped? | [correctness](../roles/correctness.md) |
 | What users can do or were told to rely on | Does it serve the need without breaking an existing promise? | [fitness for purpose](../roles/fitness.md) |
 | A responsibility, interface or representation other parts rely on | Can someone change this later without having to understand everything around it? | [architecture](../roles/architecture.md) |
-| What a design or finding tells its reader, or closing an issue | Which conclusions elsewhere no longer hold? | [project record](../roles/knowledge.md) |
+| What a contributor needs to know, such as why something works as it does, even if the work edited no record. Closing an issue counts. | Can the next contributor find what this work established, and which conclusions elsewhere no longer hold? | [project record](../roles/knowledge.md) |
 | A goal, principle or operating assumption | Do the commitments still fit together and say what the owner wants? | [foundations](../roles/foundations.md) |
 | Instructions an agent receives | Can the reader act on what actually reaches them? | [agent instructions](../roles/instructions.md) |
 
@@ -41,10 +42,16 @@ exception, for the case at hand or as a standing one recorded with its scope.
 | You and the owner weighed a choice or settled what the project should do, or you carried out substantial work without them | Does the result, and what they were told, match what happened? | [transcript](../roles/transcript.md) |
 | The project claims to follow an external specification here | What does the source require, before seeing our reading of it? | [spec-first](../roles/specification.md) |
 
+**Nearly every piece of work calls for the project record and the
+transcript reviewers.** Most work teaches something the next contributor
+needs, and most of it follows an exchange with the owner or was done without
+them. Expect to send both. If the work calls for neither or only one, tell
+the owner why. That does not excuse a [mandatory transcript review](#protect-what-the-owner-understands).
+
 Any work beyond a trivial correction gets at least one reader, even if
 no question seems to fit. You may believe that a change leaves behaviour
-alone, and that belief is what a reader can test. A general review is
-enough then.
+alone, and that belief is what a reader can test. Send a general
+reviewer then.
 
 Correcting a typo is trivial. Opening an issue that only records an
 observation needs no reader either. You owe no written answer for
@@ -52,14 +59,30 @@ each row.
 
 ### Who should answer them?
 
-- **Let one [general reviewer](../roles/general.md) answer several
-  questions** when they can examine the whole change and what it affects
-  closely. Name the questions in the assignment.
-- **Send a specialist** when a mistake there would be costly or hard to
-  notice, or when one reader would have to skim. Give each specialist
-  one role.
-- **Always use a separate agent** for the cold, transcript and spec-first
-  readings. Each has to start without something the others know.
+- **Send one reviewer for each question**, with the role in the table and
+  that question alone. Launch them together. None of them sees what another
+  found, since readers who share findings tend to agree on them.
+- **Send the transcript reviewer last**, once you have handled the other
+  findings. Only this reader can see whether you acted on them, and whether
+  the owner heard what became of them.
+- **Send a [general reviewer](../roles/general.md) when the parts were
+  read by different people**, as in a change across several components, to
+  look at how they fit together. If each reviewer examined the whole change,
+  nobody else needs to. Send one too when the work raises none of the questions.
+- **One general reviewer can answer the first table for a very small change**,
+  the project record included. Name the questions in the assignment, and tell
+  the owner that you did this. The readings in the second table still need an
+  agent each, since each has to start without something the others know.
+
+For example, a fix changes how a command behaves, corrects its guide and closes
+an issue. Correctness, fitness and the project record each get a reviewer, and
+the transcript reviewer follows.
+
+Judge how small a change is by what relies on it. Its length says little.
+Giving a private function a clearer name is very small. One line that changes an
+exit code is not, since someone's script may depend on it. **If you
+hesitate, send the specialists.** A second look that finds nothing
+costs less than a question nobody examined closely.
 
 ### When should you ask?
 
@@ -130,12 +153,9 @@ none of the roles teaches.
 These examples show how responsibilities can be shared. Start with
 the questions your work raises.
 
-- One [general reader](../roles/general.md) can check both
-  whether an issue holds up and whether someone else could pursue it.
-- For a small fix one reader can check consequences and verification.
 - For a substantial plan, let a [cold reader](../roles/cold.md)
   try to act on it without the discussion while a transcript reader
-  checks what the plan preserved. Ask one of the readers to compare
+  checks what the plan preserved. Ask a [fitness reader](../roles/fitness.md) to compare
   the proposed work with the goals, operating assumptions and designs
   it depends on. A plan can faithfully convey a choice that conflicts
   with an existing commitment.
@@ -375,6 +395,11 @@ revision. Check what each reader covered and what supports the claim.
 | Interpretation | Could it happen in the intended environment? Could the stated boundary itself be mistaken? |
 | Consequence | Who is affected, how seriously and how soon? |
 | Response | Decide what warrants correction, investigation, communication or later work. Evaluate a suggested repair separately. |
+
+You owe each finding a judgement and not a change. A repair can cost more than
+the problem, for example a guard for a case nobody meets or an entry nobody
+would look for. Then decline it and say why. If the finding is right,
+look for a simpler repair than the one suggested.
 
 When there is a [plan](../methods/plan.md), normally keep substantive
 critiques and review reports in its `material/` directory. A finding

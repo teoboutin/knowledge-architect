@@ -36,9 +36,9 @@
 - [correctness](roles/correctness.md) — Use when code, tests or automation change behaviour. Looks for consequential failures and asks whether the tests would notice them.
 - [fitness](roles/fitness.md) — Use when a plan or a change affects what users can do or were told to rely on. Asks whether it serves the need without breaking an existing promise.
 - [foundations](roles/foundations.md) — Use when a goal, a principle or an operating assumption changes. Asks whether the commitments still fit together and say what the owner wants.
-- [general](roles/general.md) — Use when one reader can examine the whole change closely. Name the questions it should answer. For a costly or subtle risk, use the specialist reviewer.
+- [general](roles/general.md) — Use for a very small change, for work that raises no specialist's question, or to see how parts that specialists examined fit together. Otherwise send the specialist of each question.
 - [instructions](roles/instructions.md) — Use when instructions an agent receives change. Tries them as delivered and asks whether the reader can act on them.
-- [knowledge](roles/knowledge.md) — Use when a design or a finding changes, or when an issue closes. Asks which conclusions elsewhere no longer hold and what readers could no longer find.
+- [knowledge](roles/knowledge.md) — Use when a design, a finding or the reasons behind the code change, even if no record was edited, or when an issue closes. Asks what is missing from the record, what readers could not find and which conclusions elsewhere no longer hold.
 - [searcher](roles/searcher.md) — Use to answer a question that takes reading across code, records, history or external sources, to challenge a selection independently or to examine a whole collection.
 - [specification](roles/specification.md) — Use when the project claims to follow an external specification, a format or a paper. Name the source and its version and leave out your own reading of it.
 - [transcript](roles/transcript.md) — Use when you settled something with the owner or carried out substantial work without them. Compares the exchange with the result and with what the owner was told. Give it the transcript.

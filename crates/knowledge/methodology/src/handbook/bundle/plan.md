@@ -334,9 +334,8 @@ how the plan could fail.
 | Inconsistent with project knowledge | Follow the proposed work into the goals, operating assumptions and designs it relies on. Would a contributor following the plan violate an existing commitment? |
 | Technically unsound | Try a case where an important premise could fail. Can the proposed parser distinguish two old links that look identical but have different targets, or report the ambiguity? |
 
-Keep the cold reading independent of the discussion. The same reader
-can also check the standing record and challenge a technical premise.
-Seek specialist help when the question needs it.
+Keep the cold reading independent of the discussion. Ask other readers to
+check the plan against the standing record and to challenge a technical premise.
 
 When practical, get findings back while the owner can still resolve
 choices that would block autonomous work. Start with the parts most

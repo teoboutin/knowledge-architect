@@ -6,7 +6,7 @@ kind: observation
 The series below describes earlier work. It records review rounds,
 repair commits and owner corrections of drift. Use it as a baseline
 only if the units and work are comparable. The new methods can
-combine assignments or reassess a repair in the same conversation,
+leave a repair to its author or reassess it in the same conversation,
 so a lower count alone need not mean lower cost or equally good review.
 
 Consider comparing effort and omissions on similar real changes.

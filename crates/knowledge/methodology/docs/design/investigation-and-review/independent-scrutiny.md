@@ -13,9 +13,8 @@ look for.
 
 Choose complementary questions before deciding how many readers to
 involve. Our earlier list of review axes grew by one after each failure,
-which made the number of readers a result of our history. Several
-questions can fit one assignment. Two questions need separate readers
-when answering one spoils the other. Supplying the settled answers to
+which made the number of readers a result of our history. Some questions also
+need separate readers because answering one spoils the other. Supplying the settled answers to
 the cold reader defeats the first question above, while a comparison with
 the standing record leaves that reader's independence from the discussion
 intact.
@@ -24,6 +23,46 @@ Check both whether the work respects the knowledge it used and what
 material it missed. The size of a result is a poor guide to the questions
 it needs. An issue alone can embody a design choice, and the exchange that
 produced it may need a reader even though nothing else changed.
+
+### Why does each question get its own reviewer?
+
+Release 0.12 sent an agent for each axis that applied. While preparing 0.13 we let one general reviewer take several questions if the
+author thought that reader could look closely. The author alone judged that, told nobody, and it was always the cheaper choice.
+
+In that session the large pieces still got several specialists. Four of the improvements that followed got one general reader each for code, record and effects on users.
+The fitness and architecture reviewers had read the plan and never saw any finished work, although one improvement changed exit codes.
+The owner found that this left too much to the agent compared with the old workflow. They chose a stricter rule, and said that the quota is well spent (Q1538).
+We have not measured whether a general reader finds less.
+
+The general reviewer is meant for very small changes. We found no definition of very small that holds, so the method gives an example on each side and says to send the
+specialists in doubt. We had proposed that the main specialist could also take a question the change barely touches. The owner agreed to the proposal and added that they would
+"rather keep a stricter version". We took that to exclude the exception, which would also have left the same judgement to the author.
+
+Reviewers do not see each other's findings, because those who share a list "converge on it", as the 0.12 skill said. The transcript reviewer is the exception and goes last,
+since only that reader sees whether the findings were acted on. We had dropped this order by oversight, and a reader of the record found it in 0.12.
+
+A look at how the parts fit is due when different readers examined different parts. If each of them read the whole change, a further reader would mostly repeat their questions.
+
+It costs more agents on each contribution, about four for an ordinary fix. Claude Code runs them together. Codex takes three at once by default, so some wait. Reports that repeat each other, or readers with nothing to examine, would be a reason to look again.
+
+When this was discussed, the owner called it "specifically important for the quality and completeness and reachability of the record, which is itself important for
+multiple of our goals". An example supports this. The change that lets a clone without a default branch use `main` of `origin` edited no record, and the design on creating projects then missed a
+step and its reason. We first asked for a record reader only when a design, a finding or an issue was edited. If the code changed and nobody updated the record, nobody was asked what
+was missing. The question now covers what a contributor needs to know, whether or not a record was edited. The owner then said that the transcript and record reviews
+"are probably nearly required" for every piece of work. So the method expects both, and a session that leaves one out says why. We did not make them a rule without
+exception, since the owner said "probably nearly".
+
+### What made reviews costly before?
+
+The owner did not find the number of reviewers excessive, and finds specialists "overall much better at reviewing".
+
+> The real cost of the old reviewers was more in how they performed review and returned findings that tended to manufacture records or over invest in code
+> robustness.
+
+See also `design@methodology@adverse-conditions` for a case where review after review added checks. So the shared brief asks a reviewer to say what acting on a finding would cost, and lets them report what the project could do without. A first draft told them to leave costly findings out.
+The owner corrected it: such a finding "should still get returned", with its cost. Otherwise the reviewer decides alone what the caller never hears of. The session that receives
+a finding owes it a judgement and not a change. More specialists make this more important. If reviews
+again lead to guards and entries that nobody needs, look at these two passages before reducing the number of readers.
 
 ### May roles be merged or dropped?
 
@@ -125,9 +164,8 @@ could miss that it concerned one installation. Declaring reliance makes
 that qualification visible. See `design@query@limits-of-direct-premises`
 for how the lookup and a worker assignment deliver it.
 
-A contributor may combine several kinds of review in one assignment.
-Point general readers judging a record change to the same guidance.
-This keeps the standard available without requiring an extra reviewer.
+A general reader can meet a change to the record in a very small change.
+Point them to the same guidance, so that they judge by the same standard.
 
 The same comparison illustrates `design@knowledge@grounding-subjects`.
 Declaring reliance there would make a change in one installation look
@@ -151,10 +189,8 @@ history. Look for both needless coupling and the cost of scattering one
 responsibility. A better direction may warrant an opportunity issue even
 when undertaking it now would disrupt unrelated work.
 
-Choosing a technique and assigning another person are separate
-decisions. Split the work when one reader needs information the other
-must initially lack, the scope would overwhelm one reader, a second
-route can challenge a shared assumption or specialist expertise matters.
+One question can need several readers too. Split it when the scope would
+overwhelm one of them or a second route can challenge a shared assumption.
 
 Aim for constructive findings. Identifying a conflict the owner needs
 to resolve can change a decision even when the reviewer cannot propose
@@ -585,9 +621,8 @@ Departing from that responsibility requires a deliberate owner decision,
 for the case or as a standing exception with its scope. Reporting an omission alone cannot authorise it.
 
 Should we change that rule for a proposal and a one-word answer?
-One harmless case cannot settle it. Cases where a short
-agreement was misrecorded, or a run of short exchanges where the reading
-added nothing, would help.
+The owner has since said that this review is probably nearly required for
+every piece of work, so we keep it.
 
 ### When is it due?
 
@@ -634,8 +669,8 @@ can leave every earlier judgement intact.
 
 The owner observed that reviews were too light, and that rounds on repairs
 could continue without end. Both are served by a fixed set of questions
-that someone independent answers once. The number of readers, their timing
-and any reading of a repair stay with the contributor. A repair can then
+that someone independent answers once. The timing and any reading of a repair
+stay with the contributor. A repair can then
 introduce a fault nobody sees. The owner expects far fewer of these than
 before, because the methods that made reviewers propose bad repairs have
 changed. We have not measured it. Faults found later in unreviewed repairs
@@ -647,8 +682,8 @@ repair as well. `design@methodology@delegating-investigations` explains when it 
 
 An author who believes that nothing changed sees no question to ask. That
 belief is what an independent reader would test, so work beyond a trivial
-correction gets at least one. A general review is enough when no question
-calls for a closer examination. Reconsider this if short edits to designs
+correction gets at least one. A general review is enough when it raises none
+of the questions. Reconsider this if short edits to designs
 keep costing more to review than the reviews find.
 
 State the questions in terms of what the work changes, so that a session
@@ -665,9 +700,8 @@ review of every plan. The owner leaves that to the agent and strongly
 recommends it before substantial changes (Q1478). The method gives the
 reasons, and the goal says nothing of the recommendation.
 
-A session could call everything small and send one general reader with
-every question. The test is whether that reader can look closely. Reports
-that touch each question lightly would show it failing.
+A session could call everything very small and send one general reader with
+every question. It has to tell the owner when it does so, which would show it.
 
 ### How to recognise enough examination
 
