@@ -31,18 +31,7 @@ pub struct GatesArgs {
     /// `clean`, and pass `--locked` as that flag does.
     #[arg(long)]
     pub merge_ready: bool,
-
-    /// Hold the requirements CI holds and a local run does not: set [`CI_VAR`] in every command
-    /// gate's environment, so a test that needs a tool a machine may lack fails without it instead of
-    /// skipping.
-    #[arg(long)]
-    pub ci: bool,
 }
-
-/// The variable `--ci` sets to `1` in every command gate's environment. A project's test that needs a tool
-/// a machine may lack, such as a JavaScript runtime, reads it: set, the test fails without the tool;
-/// unset, it skips.
-pub const CI_VAR: &str = "KNOWLEDGE_ARCHITECT_CI";
 
 /// One gate: a name for the log file and the summary, what it checks, and how its failure is
 /// shown.
@@ -250,16 +239,6 @@ fn locked(args: &GatesArgs) -> bool {
     args.locked || args.merge_ready
 }
 
-/// A command's environment beside the one it inherits: its own variables, and [`CI_VAR`] set to
-/// `1` under `--ci`. See `design@gates@ci-flag-for-ci-only-requirements`.
-fn gate_envs(own: &[(String, String)], ci: bool) -> Vec<(&str, &str)> {
-    let mut envs: Vec<(&str, &str)> = own.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
-    if ci {
-        envs.push((CI_VAR, "1"));
-    }
-    envs
-}
-
 /// A command's arguments, with `--locked` inserted when asked for and the command resolves.
 ///
 /// The flag is cargo's, so it goes before the first `--`: after it, it would be an argument
@@ -358,7 +337,10 @@ pub fn run(root: &Path, gates: &[Gate], args: &GatesArgs) -> ExitCode {
                     let spec = Spec {
                         program,
                         args: &gate_args(own_args, *resolves, locked),
-                        envs: &gate_envs(envs, args.ci),
+                        envs: &envs
+                            .iter()
+                            .map(|(name, value)| (name.as_str(), value.as_str()))
+                            .collect::<Vec<_>>(),
                         cwd: root,
                     };
                     match capture(&spec, args.full) {
@@ -847,13 +829,6 @@ mod tests {
                 "-D\u{1f}warnings".to_owned()
             )]
         );
-    }
-
-    #[test]
-    fn ci_adds_the_ci_variable_to_a_gate_s_own() {
-        let own = [("OWN".to_string(), "x".to_string())];
-        assert_eq!(gate_envs(&own, true), [("OWN", "x"), (CI_VAR, "1")]);
-        assert_eq!(gate_envs(&own, false), [("OWN", "x")]);
     }
 
     /// After `--` it would be an argument of the program that Cargo runs.

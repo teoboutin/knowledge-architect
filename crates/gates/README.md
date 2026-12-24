@@ -43,7 +43,6 @@ In GitHub Actions each gate is a section of the log that can be folded, and a fa
 | `--full` | Also show the output of each gate while it runs |
 | `--locked` | Pass `--locked` to every Cargo command that reads `Cargo.lock` |
 | `--merge-ready` | The run before a merge, described below |
-| `--ci` | Set `KNOWLEDGE_ARCHITECT_CI=1` for every gate. A test that needs a tool some machines lack can fail without it there, and skip elsewhere. |
 
 ## Before a merge
 

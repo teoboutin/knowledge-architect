@@ -16,7 +16,6 @@ cargo x gates --fail-fast         # stop at the first failing gate
 cargo x gates --full              # also show the output of each gate while it runs
 cargo x gates --locked            # pass --locked to every gate that resolves dependencies
 cargo --locked x gates --merge-ready   # before a merge: add the rebased and clean gates, imply --locked
-cargo x gates --ci                # hold CI's requirements: set KNOWLEDGE_ARCHITECT_CI=1
 cargo x mutate run --file <F> --replace <OLD> --with <NEW> -- <command>
                                   # apply one mutation, run the command, restore the file
 cargo x mutate restore            # put the file back after a run that was killed

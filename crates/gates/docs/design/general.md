@@ -124,6 +124,24 @@ so a project has to ignore that. If it does not, the message gives the rule to a
 - `relies-on` `design@git@per-user-ignore-file-pinned`
 - `relies-on` `design@worktree-pool@build-output-is-ignored`
 
+## What if a gate needs something only on CI? `subject:ci-needs-belong-in-the-command`
+
+### Keep it in the command, and not in the workflow
+
+The owner sees a danger in a CI that "starts to itself diverge much from local gates by configuring many local things". Maintaining it then
+"becomes much more complicated over time". What CI needs should come from an option of the gates command, so that someone can repeat the run on
+their machine by copying one line.
+
+### The option `--ci` existed for this, and is gone for now
+
+It was "so that a project that needs to setup something specifically for ci can do it from cli and have an easy local reproduction".
+All it did was set `KNOWLEDGE_ARCHITECT_CI=1` for the gates. One test here read that variable and went away on 17 December 2026.
+We found no other reader in four projects of the owner, so it did nothing for anyone.
+
+The owner agreed to remove it before 0.13 and wants to bring it back "in a shape that is much more meaningful", with other
+changes to how the command is started. Until then a project that needs such a difference has to set a variable in its workflow.
+That is the divergence described above, so keep it small. See `issue@gates@rework-how-the-gates-are-started`.
+
 ## Why does a failure not stop the run? `subject:gates-run-all`
 
 An agent that repairs a branch wants the complete list of what to repair. If the run stopped at the first failure, each repair would
@@ -235,21 +253,6 @@ happen when the caller exports it. We know of nobody who did that by accident. S
 
 `run_captured` removes the variable, gives the command an empty input and captures its output in order. A project can use
 it for its other commands. A command started in another way has none of that. The exception is `clean`, which asks through our Git library.
-
-## What does `--ci` change? `subject:ci-flag-for-ci-only-requirements`
-
-It sets `KNOWLEDGE_ARCHITECT_CI=1` for every gate that runs a command. A test that needs a tool some machines lack can then skip on a
-contributor's machine and fail in CI.
-
-### Why an option, when CI already sets a variable
-
-The owner chose it. With the variable `CI`, the command copied from a workflow "is no longer enough to reproduce exactly, which is small but
-still a potential source of unexpected results".
-
-### Nothing uses it now
-
-It was made for one test that ran a JavaScript program. That test was deleted on 17 December 2026. We found no other use here or in the four
-projects of the owner that we could search.
 
 ## How does the documentation gate refuse a broken link? `subject:doc-gate-denial`
 

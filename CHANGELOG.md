@@ -19,6 +19,10 @@
 
 #### knowledge-architect-gates
 
+- major: the option `--ci`, the field `ci` of `GatesArgs` and the constant `CI_VAR` are removed. Remove `--ci`
+  from a CI workflow that passes it, as the one in our setup example did, or the run exits 2. If a test of yours reads
+  `KNOWLEDGE_ARCHITECT_CI`, set that variable in the workflow. A later version is meant to offer an option for
+  what only CI needs again, in a more useful form.
 - patch: the lines of the report changed. A gate's line also gives its duration and, for a failed
   command, how it ended. The report ends with a new line that starts with `gates ok` or `gates FAILED`. A script that
   compares whole lines has to follow. One that reads the exit code does not.

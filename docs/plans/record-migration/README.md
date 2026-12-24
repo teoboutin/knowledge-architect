@@ -439,6 +439,7 @@ Later the same day they answered these.
 | Question | Answer |
 | --- | --- |
 | Q1515, stop refusing a pipe in `cargo x gates`? | "yes it was not the right approach" |
+| Q1516, remove the option `--ci` of the gates? | "You can delete the ci flag for now since it has barely any purpose right now". They will bring it back in another shape, see `issue@gates@rework-how-the-gates-are-started`. |
 | Q1517, what did killed mutation runs cost? | The loss came from elsewhere. "what was losing work was agents trying out mutations manually and hard resetting or using checkout -f to revert, while much more than the mutation was sitting in the file. Mutate was meant to cover for these cases mostly, and overall facilitate the process of mutation testing." |
 | Q1518, list the titles of the goals in AGENTS.md? | "yes I think that'd be good" |
 | Q1519, keep a setup route for projects without Rust? | "remove it" |
@@ -450,4 +451,4 @@ Later the same day they answered these.
 They also asked to add, before the release, how participation of the owner and autonomy of agents are linked. "the autonomy of agents
 is not really supposed to exist from scratch, it is something that builds up over time and accumulation of knowledge". The instructions
 for recording "have to explain this intent". It is in two goals, in `design@methodology@autonomy-builds-on-recorded-answers`, and in
-the recording and design methods. The owner still has to confirm the wording of the goals.
+the recording and design methods. The owner read the wording of both goals and agreed.

@@ -86,7 +86,7 @@ cargo x gates
 
 Which gates it runs is `design@xtask@gates-list-primary-home`. `path@xtask@README.md` has the command of each.
 CI runs the same tool on every push to an open pull request. On Linux the command is
-`cargo --locked x gates --locked --fail-fast --merge-ready --full --ci`, and a merge waits for it. Windows runs
+`cargo --locked x gates --locked --fail-fast --merge-ready --full`, and a merge waits for it. Windows runs
 the same without `--merge-ready` and holds nothing, and macOS runs each week and before a release, per
 `design@knowledge-architect@blocking-jobs`. `design@xtask@ci-differs-by-flags` explains the options.
 

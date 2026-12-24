@@ -22,9 +22,8 @@ fn main() -> ExitCode {
     let args = std::env::args().skip(1).collect::<Vec<_>>().join(" ");
     let var = |name: &str| std::env::var(name).unwrap_or_default();
     println!(
-        "fake cargo: {args} bootstrap=[{}] ci=[{}] rustdocflags=[{}]",
+        "fake cargo: {args} bootstrap=[{}] rustdocflags=[{}]",
         var("RUSTC_BOOTSTRAP"),
-        var("KNOWLEDGE_ARCHITECT_CI"),
         var("CARGO_ENCODED_RUSTDOCFLAGS"),
     );
     for i in 0..var("ALTERNATE").parse().unwrap_or(0) {
