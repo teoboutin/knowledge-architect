@@ -59,8 +59,8 @@ A field inherited from the wrong workspace can change the answer. The model
 takes the workspace the package names, or else the nearest one above it that
 does not exclude it. It does not check that this workspace lists the package
 as a member. Cargo refuses such a package by itself, so the project has a
-more urgent error to repair. See
-`design@cargo-reader@the-caller-finds-the-workspace-manifest`.
+more urgent error to repair. The reader of Cargo.toml leaves this search to the
+model, as `design@cargo-reader@a-manifest-is-read-as-written` explains.
 
 ### A Cargo.toml we cannot use leaves a hole in the set
 

@@ -77,8 +77,7 @@ pub struct ChangelogRequest {
 }
 
 /// The changelogs of the packages a project depends on, over a range of versions: the command
-/// `changelog`, which the pin move runs after the pin's edit and the fetch, per
-/// setup guidance.
+/// `changelog`, run after the pin's edit and the fetch. The refusal of another version names it.
 ///
 /// It runs `cargo metadata --format-version 1 --manifest-path <root>/Cargo.toml --locked
 /// --offline` at the manifest's root, so the graph is that of the Cargo project the root holds,
@@ -390,7 +389,6 @@ mod tests {
 
     fn package(name: &str, version: &str, repository: Option<&str>) -> MetadataPackage {
         MetadataPackage {
-            id: format!("{name}@{version}"),
             name: name.to_string(),
             version: version.to_string(),
             manifest_path: PathBuf::from(format!("/registry/{name}-{version}/Cargo.toml")),

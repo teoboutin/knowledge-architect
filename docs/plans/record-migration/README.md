@@ -365,7 +365,6 @@ All of that is repaired.
 Left for later:
 
 - `issue@knowledge-architect@retired-crates-remain-on-crates-io`, which waits for the owner
-- `issue@testing@a-withdrawn-dependency-fails-the-scaffold-test`
 - Three tests of the checker that today's report doubts, in its section 5. Judge them when we reach `check`.
 
 Stage 2 has its reports too, on [the history of the crates](material/root/crates-history.md) and [the crates

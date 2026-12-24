@@ -515,6 +515,12 @@
 
 - minor: `ShowOptions::session` also takes `<session>/<agent>`, one agent of a session.
 
+#### knowledge-architect-testing
+
+- patch: the crate documentation says which four files a mock project needs, and its example
+  compares the findings of your extension alone. The earlier example expected a report with no finding, so
+  a release that changed a handbook page could fail your test with nothing wrong in your extension.
+
 #### knowledge-architect-history
 
 - minor: `klarch history move-commits` no longer stops when a

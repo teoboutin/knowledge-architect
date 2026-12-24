@@ -82,7 +82,7 @@ with the command and manifest given.
 The book's passage under "The `exclude` and `include` fields": "The patterns should be
 gitignore-style patterns": `foo` "matches any file or directory with the name foo anywhere in the
 package", `/foo` "only in the root of the package", `foo/` "any directory with the name foo";
-`*`, `?` and `[]` are supported and match no `/`; `**/` "matches in any directory", `/**` "matches
+`*` and `?` are supported and match no `/`, `[]` is supported too; `**/` "matches in any directory", `/**` "matches
 everything inside", `/**/` "matches zero or more directories"; and "! prefix negates a pattern".
 
 Measured with `cargo package --list --allow-dirty --offline`, Cargo 1.98.0, in a scratch package
@@ -91,7 +91,7 @@ Measured with `cargo package --list --allow-dirty --offline`, Cargo 1.98.0, in a
 `exclude` to the patterns named, each verdict whether the listing holds each of the two changelogs; the same in a copy that is a git repository with every file
 committed, with the same verdicts. Every verdict of the tables in the tests of
 `path@cargo-reader@src/include.rs` was measured so, and the match of that file answers each of
-them so. A pattern shaped like a path is written in a fenced block, one per line, since a pattern
+them so. The one difference we know is the unclosed `[a-*`, which it accepts. A pattern shaped like a path is written in a fenced block, one per line, since a pattern
 is no pointer to a file of this project. What the verdicts show:
 
 - **An empty `include` is no `include`**: under `include = []` both files are listed, and an
@@ -127,8 +127,14 @@ is no pointer to a file of this project. What the verdicts show:
   `]` first is a member, a `-` first or last is a member, and a `\` is a member, as
   `/[\]]HANGELOG.md` lists neither; an unclosed `[` is the character itself, measured with a file
   named `[C`.
+- **A bracket expression can match a `/`**, unlike `*` and `?`. The first two of these list the nested
+  changelog, and the third lists neither:
+
+  ```text
+  /docs[!x]CHANGELOG.md  /docs[/]CHANGELOG.md  /docs?CHANGELOG.md
+  ```
 - **A pattern Cargo refuses lists nothing**: under an unclosed `{`, a `}` that closes no group, a
-  range whose end is below its start, as `[z-a]`, and a `\` that ends the pattern, Cargo fails with
+  range whose end is below its start, as `[z-a]` and the unclosed `[a-*`, and a `\` that ends the pattern, Cargo fails with
   "failed to determine list of files", in `include` or in `exclude`, and in an `exclude` beside an
   `include` that is not empty.
 - **Under `exclude`, a directory left out leaves out every file in it**, which no `!` pattern brings

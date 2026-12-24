@@ -18,8 +18,11 @@ A project that writes an extension adds, beside its dependency on `knowledge-arc
 knowledge-architect-testing = "=<the version it pins>"
 ```
 
-Its test then configures its extensions, gathers the inputs, and runs the phases with `foundation`
-and `run_with`, over a mock project it keeps in its own tree. The crate documentation, at
-<https://docs.rs/knowledge-architect-testing>, holds the example, what a mock plants and what a test pins.
+Its tests then run the checker over a mock, a small project that it keeps in its own tree. The crate documentation, at
+<https://docs.rs/knowledge-architect-testing>, has an example to copy, the four files a mock needs, and
+how to write a test that still passes after an upgrade.
 
-Why it is shaped this way is `register@testing@design`, and what stands open is `register@testing@issue`.
+The rest of this directory is never published. It holds the tests of knowledge-architect that need a whole
+project, and the mock projects they use. To add one, start at `design@testing@binary-tests-in-testing`.
+
+The reasons are in `register@testing@design`, and what is still open in `register@testing@issue`.

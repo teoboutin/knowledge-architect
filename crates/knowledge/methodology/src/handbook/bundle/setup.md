@@ -270,8 +270,9 @@ project's actual workflow. If a host receives changes, replace local
 integration before anyone follows the new edition. Check what starting
 revision a fresh task will see after a merge on the host.
 
-Read intervening migration notes. Check which consumers, generated files
-and old data are affected. Align the executable, project pin, maintenance
+Read intervening migration notes. Once the pin is edited and `cargo fetch` has
+run, `{{command}} changelog knowledge-architect --from <old version>` prints
+them. Check which consumers, generated files and old data are affected. Align the executable, project pin, maintenance
 dependencies and lockfile. Finish active operations before an incompatible
 state change. Run `{{command}} setup --handbook` to preview adoption of
 the committed edition. Inspect the proposed ownership and additions.

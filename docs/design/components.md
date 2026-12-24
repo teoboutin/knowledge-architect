@@ -172,9 +172,13 @@ even for its own tests, Cargo would build two copies of a library whose types do
 
 ## How do our tools read Cargo? `subject:tools-read-cargo-through-the-crate`
 
+### One crate answers questions about packages
+
 Through `cargo-reader`, which reads `Cargo.toml` and the output of `cargo metadata`. The checker, the model and the queries
 each needed a few facts, and would each have decided what a failing Cargo means and which defaults to apply. Nobody
 has seen two readers disagree. It is a precaution, taken together with the crate.
+
+### Who does not need it
 
 `gates` and `mutate` run Cargo as a command and read no facts about packages. Tests, `xtask` and the release workflow can
 read it themselves.
@@ -256,9 +260,13 @@ only renderers will need it.
 
 ## How can `xtask` use code that a crate does not export? `subject:internals-included-not-exported`
 
+### It includes the source files
+
 `cargo x transcript-kinds` lists the kinds of lines a harness writes. It has to read and label them exactly as
 `klarch transcript` does. It includes three source files of the reader with `#[path]`. Exporting them would offer a maintenance task
 in a library that exists for the commands.
+
+### What that costs
 
 The files compile twice, their tests run twice, and `xtask` repeats their dependencies. Unused code in them is
 allowed there, and still reported in the crate itself.

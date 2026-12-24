@@ -363,6 +363,65 @@ fn the_command_runs_after_the_fetch_and_writes_nothing() {
     assert!(!sandbox.path("Cargo.lock").exists(), "no lock is written");
 }
 
+/// The command promises to reach no network, and answers from what Cargo has downloaded already.
+/// The consumer here depends on a package this machine lacks, and crates.io is replaced by a server
+/// of the test's own. Without `--offline` Cargo asks that server.
+#[test]
+fn the_command_reaches_no_network() {
+    let sandbox = Sandbox::new("changelog-offline", "core");
+    let server = std::net::TcpListener::bind("127.0.0.1:0").expect("a local port");
+    server
+        .set_nonblocking(true)
+        .expect("a server that waits for nobody");
+    let port = server.local_addr().expect("its address").port();
+    // One short attempt, so the test ends soon where Cargo does ask.
+    write(
+        &sandbox.path(".cargo/config.toml"),
+        &format!(
+            "[source.crates-io]\nreplace-with = \"local\"\n\n\
+             [source.local]\nregistry = \"sparse+http://127.0.0.1:{port}/\"\n\n\
+             [http]\ntimeout = 1\n\n[net]\nretry = 0\n"
+        ),
+    );
+    sandbox.write(
+        "Cargo.toml",
+        "[package]\nname = \"consumer\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n\
+         [workspace]\n\n[dependencies]\nabsent = \"=0.1.0\"\n",
+    );
+    sandbox.write("src/lib.rs", "");
+    sandbox.write(
+        "Cargo.lock",
+        &format!(
+            "version = 4\n\n[[package]]\nname = \"absent\"\nversion = \"0.1.0\"\n\
+             source = \"registry+https://github.com/rust-lang/crates.io-index\"\n\
+             checksum = \"{}\"\n\n\
+             [[package]]\nname = \"consumer\"\nversion = \"0.1.0\"\ndependencies = [\n \"absent\",\n]\n",
+            "0".repeat(64)
+        ),
+    );
+    let cargo_home = sandbox.outside("cargo-home");
+    let (out, err, code) = support::run_with_env(
+        &sandbox.dir,
+        &["changelog", "absent", "--from", "0.0.1"],
+        &[
+            ("CARGO_HOME", &cargo_home),
+            // A setting of the machine must not do the work of the option.
+            ("CARGO_NET_OFFLINE", Path::new("false")),
+        ],
+    );
+    assert_eq!((code, out.as_str()), (2, ""), "{err}");
+    let asked = server.accept();
+    assert!(
+        matches!(&asked, Err(e) if e.kind() == std::io::ErrorKind::WouldBlock),
+        "Cargo asked the server: {asked:?}"
+    );
+    // Cargo got as far as needing the package, and stopped because of the option.
+    assert!(
+        err.contains("`absent") && err.contains("--offline"),
+        "{err}"
+    );
+}
+
 /// Claim 5 of slice 4, what the output cannot hold is reported, never dropped: a selected package
 /// with no `CHANGELOG.md`, a line of a preamble the read does not take, every unread line whatever
 /// its section, and, in a section of the range, an entry with no place, each with its file and,

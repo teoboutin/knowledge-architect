@@ -1,44 +1,166 @@
-# Its tests
+# Testing over whole projects
 
-How `testing` is built, and why. Why it exists, and why no crate depends on it, is
+Most of this crate is our own test suite, which is never published. It runs our tools over small
+complete projects, which we call mocks. The published part is a few functions for the
+authors of extensions. Why the two share a crate, and why no crate depends on it, is in
 `design@knowledge-architect@testing-crate`.
 
-## A test of the program's crates that needs the shared means of running over a project sits here `subject:binary-tests-in-testing`
+## Where does a new test go, and over which project? `subject:binary-tests-in-testing`
 
-Choose a mock by its manifest comment in `path@testing@tests/projects/`.
-Keep pinned core, minimal and dirhome clean. Use planted for phase four
-except agent configuration and unsound for earlier phases. Read CURRENT
-and PLANTED in `path@testing@tests/checks_over_mocks.rs` before changing a
-generated file. Missing and stale indexes are deliberate. Run repairs on
-copies. Build refused names, links, missing or unreadable files and nested
-repositories in copies for `path@testing@tests/check_outcome/check_phases.rs`.
+A test over a mock goes through the manifest, the list of files and every phase, as a user's run
+does. A rule can be right about a piece of text and still never reach the file.
 
-Use Sandbox and its Git helpers for independent copies. Stage edits and
-deletions again. Stage a tracked ignored file before adding its ignore
-rule. In place the enclosing repository supplies the walk. Use History in
-`path@testing@tests/support/fixtures.rs` for commit message cases.
+### Put the test where it finds what it needs
 
-A test of the crates `klarch` links that needs what such tests share, the build of `klarch` or the copy of a project into a repository of its own, sits in this Component, per `design@knowledge-architect@testing-crate`, whatever its project's storage: the tests of `klarch` over a mock project, and `path@testing@tests/scaffold.rs`, which builds what `klarch init` writes. `path@cli@tests/init.rs` runs the binary through cargo's own `CARGO_BIN_EXE_klarch` over scratch projects it writes, needs none of that, and stays in `cli`. The tests of `gates` and `mutate` stay with them: those crates need nothing of `klarch`. The line is what a test drives and how much shared means it needs, not where its project is stored.
-The nearest rival, `cli` dev-depending on this crate for the fixtures, with its tests left there and this crate's dev-dependency on `cli` removed, keeps those tests out of this home and needs no build started by a test. It loses to the direction of `design@knowledge-architect@testing-crate`: no crate depends on this one, a dev-dependency included, so that the graph holds no cycle, as development guidance asks. The cost is `design@testing@nested-cargo-builds-the-binary`. `klarch` links nothing of this crate, so it refuses a mock in place, per `design@check@checked-sentinel-values`: a test of the binary runs in a copy that carries the version, and `path@cli@tests/fixture_pin.rs` holds the acceptance of `"fixture"` over `cli`'s own directory.
+| What the test is about | Where it goes |
+| --- | --- |
+| One function, with made-up input | Beside the function, in its own crate |
+| What a command found or did in a project | Here, by calling the library and comparing the values it returns |
+| What the program prints, its exit code or its arguments | Here, by starting `klarch`. See `design@testing@nested-cargo-builds-the-binary`. |
+| The program without a mock, such as `klarch init` | In `cli`, where Cargo hands a test the program |
+| `gates` and `mutate` | In those crates. Their tests need nothing of `klarch`. |
 
-- `relies-on` `design@knowledge-architect@testing-crate`
+The second row is the owner's request. They asked on 7 December 2026 that a test look "at the list of Findings", and
+"not to capture an stdout or similar". They drew the limit on the other side too, as our plan of November 2026 quotes them. A test of "an
+internal that would have no observable effect to a public consumer" does not belong here.
 
-## A test here builds the real `klarch` by asking the cargo that runs it `subject:nested-cargo-builds-the-binary`
+### Choose a mock by what it shows
 
-`klarch()` in `path@testing@tests/support/mod.rs` runs `$CARGO build -p knowledge-architect --bin klarch` once per run, in the test's profile, and runs the path cargo reports.
-`CARGO_BIN_EXE_klarch` is set for the binary's own package alone, a dev-dependency does not build its binary, and an artifact dependency requires `-Z bindeps`, each read by a test in a workspace of two packages, `cargo test -p b` with `a = { path = "../a" }` and then with `artifact = "bin"`.
-A run in process does not replace it: `cli::run` renders a command's outcome to the real stdout and a closed stdout ends the process, per `design@knowledge-architect@a-typed-command-returns-its-outcome`, and `Cli::parse` sits in the binary's `main`.
-The cost is a cargo started by a test, so a binary that does not build fails a test rather than the build.
+They are in `path@testing@tests/projects/`. The comment at the top of each manifest says more.
 
+| Mock | What it is for |
+| --- | --- |
+| `core` | The smallest project that passes. Copy it and add what the test is about. |
+| `minimal` | Passes too. Shows what is walked, what is excluded and what the listings give. |
+| `dirhome` | Passes too, with its goals and issues split into directories, and plans with their material |
+| `planted` | Holds the defects that the last phase reports |
+| `unsound` | Holds the defects that stop a run before the last phase |
+
+Plant nothing in the first three. A test asserts that they have no finding. Make an unreadable file, a link or a
+nested repository in a copy.
+
+### Change a copy, and stage what you changed
+
+`Sandbox` copies a mock into a repository of its own, with its handbook. The tools read Git's list of
+files, so stage again after an edit or a deletion. Use its helpers to run Git. A suite started by a Git hook
+inherits variables that point to the outer repository, and our tests once wrote into its index. The copy goes when its guard is
+dropped, per `principle@test-scratch-lifetime`.
+
+### Show that a silent case was looked at
+
+A file with nothing wrong raises no finding, and neither does a file that is missing. In December 2026 we deleted each of
+the 184 files of the mocks in turn, and for 28 no test failed. Some only filled out the project. Others held text that no check may
+report, and the tests about them could not have failed. Assert that the text is there and that the run read the file.
+
+A count hides mistakes too. The defects of `planted` were once compared by their number, and one lost and one gained cancelled out. The table
+in `path@testing@tests/checks_over_mocks.rs` is now compared whole, so a defect listed there needs no second test that
+says the same.
+
+### Keep the mocks in the format that projects use
+
+From 19 to 23 December 2026 every mock used a setting that let a project keep records of version 0.12, so nearly every test ran on a format
+we were about to drop. `principle@migration-by-hand` tells what followed. Converting them then emptied one test, which went on passing until someone
+broke the code on purpose.
+
+When a setting lets projects keep an older form, ask which mock covers a project without it. A test about upgrading makes the old form in
+a copy.
+
+## How do tests run `klarch`, and what should replace that? `subject:nested-cargo-builds-the-binary`
+
+Many tests start the program once for each case, because the arguments are parsed in `main` and
+most commands print as they work.
+
+### Most of them should run inside the test process `tag:implementation-gap`
+
+On 14 December 2026 the owner called the present state "a significant architectural issue". With parsing in a function and
+a run that prints nothing, the program would be "a shim around those functions". We could then trust it, or "just do a few smoke tests" of it. They expected
+this to "save a bit of test time already". Starting processes takes much of the time on Windows.
+
+On 24 December they agreed to make it the direction for most tests, with a few that start the program, and to carry it out after the release. Nothing has
+been converted for it yet. The commands of the checker already return what they found, so a new test can call
+the library. The other commands still print.
+`issue@testing@a-test-of-what-klarch-does-runs-the-built-binary` has the figures and what is in the way.
+
+### A few tests will still need the program
+
+A value returned by a function does not show the exit code, a reader that closes the pipe, or a missing Git. Neither does it show that the findings get
+printed. We removed that line from `commits` as a trial, and only three tests with another purpose noticed. One of the ordinary tests now does.
+
+### Today the first test asks Cargo to build it
+
+Cargo gives the path of a program only to the tests of its own package, as described in
+`grounding@knowledge-architect@program-of-another-package`. So the first test that needs `klarch` runs `cargo build` and takes the path
+from Cargo's answer. We used to work out the path. With another build target configured, the tests then ran an older program and passed. An error put into the source on
+purpose survived 198 tests.
+
+A program that does not compile now fails these tests instead of the build. In a mutation run that looks like a mutation that was caught. Give
+`cargo x mutate` a build command that builds `klarch`.
+
+The tests moved here partly because we believed that they could run nowhere but in `cli`, and could then not share the mocks. Trying it showed otherwise. Nobody has
+weighed since whether they would be better off there.
+
+- `relies-on` `grounding@knowledge-architect@program-of-another-package`
 - `relies-on` `design@knowledge-architect@a-typed-command-returns-its-outcome`
 
-## This crate's test files are outside this repository's walk `subject:test-files-outside-the-walk`
+## Why does one test build a whole new project? `subject:new-project-built-by-a-test`
 
-`[walk] exclude` covers `path@testing@tests/` whole, the mock projects and the test files. The mock projects are foreign projects. The test files hold
-literals that are rule-shaped on purpose, which the walk would read as prose, since `klarch` links nothing of this crate, per
-`design@check@checker-directories-are-compiled-in`, as copying them under a directory the walk reads and running `cargo klarch check` shows. The row is kept over binding each
-literal to a name and over `klarch` naming this directory in its own source, which reopens that head; no goal ranks the three: the owner ranked the cost of building a shape above its other costs, and the row is the easiest of the three to build. The cost is that a reference in a comment of these files is
-checked by nobody, which `issue@model@string-literals-in-code-may-not-need-reading-at-all` holds until the question of reading literals at all is settled. The row names
-this repository's directory and exempts nothing else, and a project can write such a row today, so it opens no way around the rule against a manifest row that exempts literals in files the walk still reads, which would let the tree declaring it decide what conformance means, as `design@check@the-regime-has-no-opt-out` refuses.
+A project written by `klarch init` has code of its own that calls our gates and our program. When we change those and
+forget the template, only a build of the result shows it. `path@testing@tests/scaffold.rs` creates a project, builds it and
+runs `check` in it.
 
-- `relies-on` `design@check@checker-directories-are-compiled-in`
+### It is the most expensive test we have
+
+It compiles everything from nothing, and used about three quarters of the processor time of the whole suite. We now build it without
+optimisation. On a busy machine on 24 December 2026 that took it from 184 to about 50 seconds of processor time. The
+time one waits for it hardly changed.
+
+It stays in the ordinary suite while it takes at most 60 seconds on the owner's workstation, a limit they accepted. Beyond that, ask
+them. The one improvement they saw was "running it only at release".
+
+### It uses our Cargo.lock
+
+On 10 December 2026 crates.io withdrew a version of `serde`, and this test failed on every branch. A project without a lock file cannot choose
+a withdrawn version, and the next one was not on the machine. The test now copies our lock file. Cargo builds a
+withdrawn version that a lock file names.
+
+So the test builds what we already use. A new user gets the newest versions, and it cannot show a problem with those.
+
+## Why does nothing check the citations in our test files? `subject:test-files-outside-the-walk`
+
+The manifest of this repository leaves `path@testing@tests/` out of the walk. The mocks are other projects, with defects made on purpose. The
+test files are a different matter.
+
+### Their strings look like citations
+
+The checker reads strings in Rust code. It makes an exception for its own source, and `klarch` does not contain this crate. When the tests moved here, four files gave at least 50
+findings, none of them about a real citation. The owner chose the quickest way out, and doubted the rule behind it:
+
+> take the easiest to implement solution here. I want to reopen a discussion later on whether literals in code should even ever be considered for
+> linting and for anything else that is being scanned. This is just weird I think.
+
+So this is a stopgap. `issue@model@string-literals-in-code-may-not-need-reading-at-all` keeps the discussion open.
+
+### A citation in a comment can go stale unnoticed
+
+A review in December 2026 found several. When you remove or rename a subject, search these files for it.
+
+## What does the author of an extension need from us? `subject:testing-an-extension`
+
+A project can add checks of its own to the checker, and the owner wanted the means to test them published. The crate documentation has
+the example and the advice. We know of one project that uses it.
+
+### Their tests should fail for their own mistakes
+
+That project's mocks held defects that our checker reports, and its tests compared our wording. A change in our checks could then fail its suite with
+nothing wrong in the extension. So we advise planting only what the extension reports, looking at its findings alone, and never comparing our text.
+
+### Following the example has to work
+
+In December 2026 we wrote an extension with nothing but the documentation. A mock took five attempts, since nothing said
+which files it needs. The example ended by asserting an empty report, which a mock without a handbook does not give, and which a mock with one would
+lose at the next release that changes a page. The documentation now names four files and compares the extension's own
+findings. `path@testing@tests/extension_author.rs` runs such a mock.
+
+### An author has to keep a mock's handbook current by hand
+
+Our own tests publish the handbook into each copy, with a helper that is not in the library. Nobody has asked for it.

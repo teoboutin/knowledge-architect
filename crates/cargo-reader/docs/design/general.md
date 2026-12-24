@@ -1,82 +1,88 @@
 # Reading Cargo
 
-How the `cargo-reader` crate reads Cargo's formats, and why. Each level-two heading is one
-decision with its standing argument.
+The checker has to know which components are published crates, and `klarch changelog` has to find
+the changelogs of a project's dependencies. Both get their facts about Cargo here. Why this is a crate
+of its own is in `design@knowledge-architect@when-to-make-a-crate`.
 
-## A failure of Cargo, or a text or an output the reader cannot read, is an error carrying the reason, never an empty answer `subject:failed-cargo-is-an-error`
+## What can a caller conclude from a Cargo.toml we read? `subject:a-manifest-is-read-as-written`
 
-`read_manifest` returns an error for a text that is no TOML, a `[package]` with no `name` that is a
-string, and a field it refuses, per `design@cargo-reader@a-field-is-refused-by-its-type`;
-`run_metadata` returns Cargo's exit status and standard error when Cargo fails, and `read_metadata`
-an error for an output of another shape or another format version. These items of the library are
-named in prose, since no checked form names a Rust item, per
-`issue@model@a-rust-item-named-in-prose-has-no-checked-form`. Each carries the reason, per
-`design@check@failed-git-or-cargo-is-an-error`, whose argument defeats the rival of these functions,
-an empty answer on a failure.
+Only what the file says. What Cargo would make of it is a further question, and the caller
+answers it.
+
+The checker cannot ask Cargo instead. `check --staged` and `commits` judge trees that exist
+only in Git, and `cargo metadata` needs files on disk.
+
+### No default is filled in
+
+A field is absent, set, or inherited from the workspace. Cargo's defaults depend on its version. A
+manifest without `version` was refused before Cargo 1.75, and is now a package that is not published. Whoever decides
+whether a crate is published also has to tell an absent `publish` from one that is set. See
+`design@model@changelog-crates-are-listed-or-published`.
+
+### A successful read does not mean that Cargo accepts the file
+
+We refuse a field whose value has the wrong type, and judge nothing else. We tried 25 manifests in December
+2026. Seven that Cargo refuses were read without error, for instance `publish = true` without a version. We found no
+harm in it, since Cargo then refuses to build the project.
+
+### Accept what Cargo accepts
+
+The other direction does harm. Our first version refused `version = { workspace = true, other = 1 }`, which
+Cargo takes with a warning. The checker looks for a second copy of itself by reading package names, and would
+have missed one with such a line. Three reviewers found it before the merge. The old table name `[project]` is
+read for the same reason. We know of no project that uses either.
+
+### The caller finds the workspace
+
+A crate can inherit fields from a manifest further up. The reader gets a text and touches no
+file, so the caller looks for that manifest. That is easy to get wrong. Our first search took the nearest
+workspace, while Cargo can be told of another one and skips a workspace that excludes the crate. A
+reviewer noticed by reading Cargo's book. The search is in `model`, and
+`design@model@changelog-crates-are-listed-or-published` describes it.
+
+- `relies-on` `grounding@cargo-reader@package-fields`
+
+## What happens when Cargo fails? `subject:failed-cargo-is-an-error`
+
+`klarch changelog` would print that nothing changed if a failure looked like a project without
+dependencies. So a failed run is an error that carries what Cargo wrote. A text or an output that we cannot read is an error
+too. This is the rule of `design@check@failed-git-or-cargo-is-an-error`. It has not happened to anyone with Cargo, as far as we know.
+
+### The message names the program that ran
+
+Cargo sets the variable `CARGO` for the programs it starts, and we run the Cargo it names, so the answer comes
+from the same toolchain. Without it we run `cargo`. The message first said `cargo` in both cases, which would have sent a reader to the
+wrong program.
+
+### The caller decides about the network and the lock
+
+The options are the caller's. `design@query@changelog-runs-cargo-locked-and-offline` has the ones we use
+and why.
 
 - `relies-on` `design@check@failed-git-or-cargo-is-an-error`
 
-## A field of a manifest is refused by the type of its value alone, never by a combination of fields or of values `subject:a-field-is-refused-by-its-type`
+## Why do we match Cargo's file patterns ourselves? `subject:package-patterns-matched-here`
 
-`read_manifest` refuses a field it reads whose value has a type Cargo refuses for it, each type as
-`grounding@cargo-reader@package-fields` records it, and reads a table whose `workspace`
-is `true` as inheriting whatever other key it holds, as Cargo 1.98 reads it, measured there
-over `version = { workspace = true, other = 1 }`, whose package Cargo reports with the workspace's
-version: a reader that refused such a table would declare no package for a manifest Cargo builds.
-It judges no
-combination: a manifest Cargo refuses for a combination, such as `publish = true` with no
-`version`, is read without error, so a read that succeeds does not say that Cargo accepts the
-manifest. Which combinations Cargo refuses is a property of a Cargo version, as `version`, optional
-since Cargo 1.75, shows: before it, a manifest with no `version` was refused whatever its
-`publish`. A reader that refused the combinations would answer for the Cargo it was written for,
-whatever Cargo its caller runs, the premise that
-`design@cargo-reader@a-manifest-is-read-as-written` stands on. A key the reader does not read is ignored,
-whatever its value, so a manifest Cargo accepts is never refused for a field no caller asked about.
-These items are named in prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`.
+One check needs it. A crate can leave its CHANGELOG.md out of its package by an `include` or `exclude`
+pattern. Cargo says nothing, and `klarch changelog` then cannot show that crate's changes to anyone. We
+know of no case where the check has caught this.
 
-- `relies-on` `design@cargo-reader@a-manifest-is-read-as-written`
+### It is the largest file here, for one file name
 
-## A manifest is read as it is written, with no default of Cargo's applied `subject:a-manifest-is-read-as-written`
+The patterns are those of a gitignore file, with exceptions. Our first version read 6 of 14 examples wrongly.
+A reviewer found that with Cargo's book, and the matcher was rewritten against
+`cargo package --list`. In December 2026 we compared the two on random lists of patterns. On 1,500 lists made of patterns that people
+write there was no difference. On 3,000 with odd fragments there is one kind left. Cargo refuses an unclosed bracket with a bad range,
+such as `[a-*`, and we do not. `cargo package` then fails by itself.
 
-Each field of `Package` but its `name`, which Cargo requires as a string, is `Absent`, `Set` to
-the value the manifest writes, or `Workspace` for a table whose `workspace` is `true`; no default of
-Cargo's is applied, and `Package::inherit` replaces each `Workspace` with the value of the
-`[workspace.package]` its caller hands it. These items are named in prose, per
-`issue@model@a-rust-item-named-in-prose-has-no-checked-form`. The reading of Cargo's fields is the
-one `grounding@cargo-reader@package-fields` records. Cargo's defaults are a property of a
-Cargo version, as that file reads in the `version` field,
-optional since Cargo 1.75: a reader that applied them would answer for one Cargo, whatever Cargo
-its caller runs: reading an absent `version` as `0.0.0`, or an absent `publish` as published or
-not by whether `version` is set, takes the defaults of a Cargo at or after 1.75, before which the
-same manifest was refused. What Cargo makes
-of the facts, such as whether it would publish a package, is the caller's, read from the same
-grounding file.
+### Nobody weighed the alternatives
 
-## A `[project]` table is read as the package where the manifest holds no `[package]`, as Cargo reads it `subject:project-table-read-as-the-package`
+| Alternative | What we know |
+| --- | --- |
+| Ask `cargo package --list` | It needs a checkout, so it could not serve a staged or a committed tree. |
+| Use the `ignore` crate, as Cargo does | It would bring dependencies into every project that uses `klarch`. We have not counted them. |
+| Recognise a few patterns for this one name | It would be much shorter, and wrong for the rest. |
 
-`read_manifest` reads a `[project]` table, the older name of `[package]`, as the package of a
-manifest that holds no `[package]`, and reads `[package]` where both are written, as Cargo 1.98
-reads them, measured in `grounding@cargo-reader@package-fields`; the item is named in
-prose, per `issue@model@a-rust-item-named-in-prose-has-no-checked-form`. Cargo reports the package
-of such a manifest where it sets no `edition`, as measured there, so a read of it as a manifest with
-no package would be an empty answer about a package Cargo reads, against
-`design@cargo-reader@failed-cargo-is-an-error`, and the checker's search for a second checkout of
-the same tool, `design@check@a-foreign-build-is-refused`, would miss one holding it. A refusal of the table loses for the
-same reason, an error on a manifest whose package Cargo reports, which no caller can repair in a
-project it does not own. Cargo's refusal of `[project]` under
-the 2024 edition depends on a second field, `edition`, so the read takes no account of it, per
-`design@cargo-reader@a-field-is-refused-by-its-type`.
+Look at them before extending the matcher.
 
-- `relies-on` `design@cargo-reader@failed-cargo-is-an-error`
-- `relies-on` `design@cargo-reader@a-field-is-refused-by-its-type`
-
-## The caller finds the workspace's manifest, so the read of a manifest touches no file `subject:the-caller-finds-the-workspace-manifest`
-
-`read_manifest` takes a manifest's text, and `Package::inherit` the `[workspace.package]` of the
-workspace's manifest, which the caller finds, as Cargo finds it by `package.workspace` or by a
-search of the parent directories; these items are named in prose, per
-`issue@model@a-rust-item-named-in-prose-has-no-checked-form`. The read of a manifest is then a
-function of its text: it touches no file, and its unit tests hold their fixtures inline. The
-caller holds the files already, as the checker holds the tree it walks, so a lookup in the reader
-would read again what the caller read: that is why the rival, the reader finding the workspace's
-manifest itself, lost.
+- `relies-on` `grounding@cargo-reader@file-patterns`

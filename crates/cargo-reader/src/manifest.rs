@@ -11,8 +11,7 @@ use std::fmt;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Manifest {
     /// The `[package]` table, or the `[project]` table where the manifest holds no `[package]`, as
-    /// Cargo reads it, per `design@cargo-reader@project-table-read-as-the-package`; absent from a
-    /// virtual workspace's manifest.
+    /// Cargo reads it; absent from a virtual workspace's manifest.
     pub package: Option<Package>,
     /// The `[workspace]` table, `None` for a manifest that holds none.
     pub workspace: Option<Workspace>,
@@ -163,8 +162,7 @@ pub fn read_manifest(text: &str) -> Result<Manifest, ManifestError> {
         .parse()
         .map_err(|error: toml::de::Error| ManifestError::new(error.message().to_string()))?;
     // Cargo reads the `[project]` table, the older name of `[package]`, where the manifest holds no
-    // `[package]`, as `grounding@cargo-reader@package-fields` records measured, per
-    // `design@cargo-reader@project-table-read-as-the-package`.
+    // `[package]`, as `grounding@cargo-reader@package-fields` records measured.
     let package = match table.get("package").or_else(|| table.get("project")) {
         None => None,
         Some(value) => Some(package(value)?),
@@ -359,8 +357,7 @@ mod tests {
 
     const NAMED: &str = "[package]\nname = \"a-crate\"\n";
 
-    /// The claim, the facts of `[package]` a manifest states directly. Mutation checked: in
-    /// `field`, `.map(Field::Set)` made `.map(|_| Field::Absent)`; caught.
+    /// The claim, the facts of `[package]` a manifest states directly.
     #[test]
     fn a_package_s_facts_are_read_as_the_manifest_states_them() {
         let package = package_of(
@@ -381,8 +378,6 @@ mod tests {
     }
 
     /// The claim, an absent `version`, `repository` and `include`: no default of Cargo's applied.
-    /// Mutation checked: in `field`, `return Ok(Field::Absent);` made
-    /// `return Ok(Field::Workspace);`; caught.
     #[test]
     fn an_absent_field_is_absent() {
         let package = package_of(NAMED);
@@ -392,9 +387,7 @@ mod tests {
         assert_eq!(package.publish, Field::Absent);
     }
 
-    /// The claim, each shape of `publish`. Mutations checked, each caught: in `publish`,
-    /// `Some(Publish::Flag(*flag))` made `Some(Publish::Flag(true))`; in `field`, `(1,
-    /// Some(toml::Value::Boolean(true))) => Ok(Field::Workspace),` made `=> Ok(Field::Absent),`.
+    /// The claim, each shape of `publish`.
     #[test]
     fn each_shape_of_publish_is_read() {
         let publish = |value: &str| package_of(&format!("{NAMED}publish = {value}\n")).publish;
@@ -408,9 +401,7 @@ mod tests {
         assert_eq!(publish("{ workspace = true }"), Field::Workspace);
     }
 
-    /// The claim, a manifest with no `[package]`: a virtual workspace's. Mutation checked: in
-    /// `workspace_package`, `return Ok(WorkspacePackage::default());` made
-    /// `return Err(ManifestError::new("x"));`; caught.
+    /// The claim, a manifest with no `[package]`: a virtual workspace's.
     #[test]
     fn a_manifest_without_a_package_has_none() {
         let manifest =
@@ -435,8 +426,6 @@ mod tests {
 
     /// The claim, `version.workspace = true` and `repository.workspace = true` beside a workspace
     /// manifest: each takes the workspace's value, and a field the member sets keeps its own.
-    /// Mutation checked: in `inherited`, `Field::Workspace => workspace.clone().map(Field::Set)`
-    /// made `Field::Workspace => Some(Field::Workspace)`; caught.
     #[test]
     fn a_field_inherited_from_the_workspace_takes_its_value() {
         let workspace = read_manifest(
@@ -465,8 +454,6 @@ mod tests {
 
     /// The claim, an inherited key the workspace does not set is an error naming it, as Cargo's
     /// "error inheriting `publish` from workspace root manifest's `workspace.package.publish`".
-    /// Mutation checked: in `inherited`, `.map(Field::Set).ok_or_else(|| {` made
-    /// `.map(Field::Set).or(Some(Field::Absent)).ok_or_else(|| {`; caught.
     #[test]
     fn a_field_inheriting_a_key_the_workspace_lacks_is_an_error() {
         let member = package_of(&format!("{NAMED}publish.workspace = true\n"));
@@ -481,9 +468,7 @@ mod tests {
 
     /// The claim, a value of a type Cargo refuses is an error, never a fact read: no TOML, no name,
     /// a name or a field of the wrong type, a table whose `workspace` is `false`, and a table with
-    /// no `workspace` key. Mutations checked, each caught: in `field`, the arm `_ =>
-    /// Err(wrong_type("package", key)),` made `_ => Ok(Field::Absent),`; in `package`, the arm for
-    /// a missing name made `None => String::new(),`.
+    /// no `workspace` key.
     #[test]
     fn a_shape_cargo_refuses_is_an_error() {
         for text in [
@@ -508,9 +493,7 @@ mod tests {
 
     /// The claim, a table whose `workspace` is `true` inherits whatever other key it holds beside
     /// it, as Cargo 1.98 reads it, and one whose `workspace` is `false` is refused whatever it
-    /// holds. Mutation checked: in `field`, `Some(toml::Value::Boolean(true)) =>
-    /// Ok(Field::Workspace),` made `Some(toml::Value::Boolean(true)) if inline.len() == 1 =>
-    /// Ok(Field::Workspace),`; caught.
+    /// holds.
     #[test]
     fn a_table_whose_workspace_is_true_inherits_whatever_else_it_holds() {
         let package = package_of(&format!(
@@ -523,12 +506,7 @@ publish.workspace = true
     }
 
     /// The claim, `publish.workspace = true` and `include.workspace = true` take the workspace's
-    /// value, and `[workspace.package]` holds `publish` and `include` as written. Mutations
-    /// checked, each caught: in `Package::inherit`, `&workspace.publish` made
-    /// `&workspace.publish.clone().map(|_| Publish::Flag(true))`, and
-    /// `include: inherited(&self.include, &workspace.include, "include")?,` made
-    /// `include: self.include.clone(),`; in `workspace_package`, the `publish` key's read followed
-    /// by `.map(|_| Publish::Flag(true))`, and the `include` key's by `.map(|_| vec![])`.
+    /// value, and `[workspace.package]` holds `publish` and `include` as written.
     #[test]
     fn publish_and_include_are_inherited_as_the_workspace_writes_them() {
         let workspace = read_manifest(
@@ -553,9 +531,6 @@ publish.workspace = true
 
     /// The claim, a `[project]` table is read as the package where the manifest holds no
     /// `[package]`, and a `[package]` beside it is the one read, as Cargo 1.98 reads them.
-    /// Mutations checked, each caught: in `read_manifest`,
-    /// `table.get("package").or_else(|| table.get("project"))` made `table.get("package")`, and
-    /// made `table.get("project").or_else(|| table.get("package"))`.
     #[test]
     fn a_project_table_is_the_package_where_no_package_table_is() {
         let package = package_of("[project]\nname = \"a-crate\"\nversion = \"1.0.0\"\n");
@@ -567,13 +542,7 @@ publish.workspace = true
 
     /// The claim: `exclude`, `readme`, `license-file` and `package.workspace` are read as written,
     /// each of the first three inherited from `[workspace.package]` with its value as the workspace
-    /// writes it, and a `[workspace]` table's `members` and `exclude` as written. Mutations
-    /// checked, each caught: in `package`, `exclude: field(table, "exclude", strings)?,` made
-    /// `exclude: Field::Absent,`; `workspace: plain(table, "package", "workspace", string)?,` made
-    /// `workspace: None,`; in `readme`, `Some(Readme::Flag(*flag))` made
-    /// `Some(Readme::Flag(true))`; in `workspace`, `exclude: plain(workspace, "workspace",
-    /// "exclude", strings)?,` made `exclude: None,`; and in `Package::inherit`, the `readme`
-    /// field's `inherited(&self.readme, &workspace.readme, "readme")?` made `self.readme.clone()`.
+    /// writes it, and a `[workspace]` table's `members` and `exclude` as written.
     #[test]
     fn exclude_readme_license_file_and_the_workspace_are_read_as_written() {
         let package = package_of(&format!(
@@ -617,9 +586,7 @@ publish.workspace = true
     }
 
     /// The claim: a value of a type Cargo refuses in a key read here for the first time is an
-    /// error, never a key read as unset. Mutation checked: in `plain`,
-    /// `.map(|value| read(value).ok_or_else(|| wrong_type(name, key)))` then `.transpose()` made
-    /// `.and_then(|value| read(value))` then `.map_or(Ok(None), |v| Ok(Some(v)))`; caught.
+    /// error, never a key read as unset.
     #[test]
     fn a_new_key_of_a_type_cargo_refuses_is_an_error() {
         for text in [

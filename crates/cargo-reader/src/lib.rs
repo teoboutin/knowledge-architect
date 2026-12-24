@@ -17,7 +17,8 @@
 //!   `members`, `exclude` and `[workspace.package]`;
 //! - the output of `cargo metadata --format-version 1`, [`run_metadata`], which runs it in a
 //!   directory with the flags its caller passes, and [`read_metadata`], which reads its JSON: the
-//!   resolved graph, and each of its packages' name, version, manifest path and `repository`;
+//!   packages of the workspace and of its resolved dependencies, each with its name, version,
+//!   manifest path and `repository`;
 //! - the `include` and `exclude` patterns of a package, [`include_matches`] and
 //!   [`exclude_matches`], which say whether they package a file as `cargo package` reads them.
 //!
@@ -57,9 +58,7 @@ pub use manifest::{
     read_manifest, Field, Manifest, ManifestError, Package, Publish, Readme, Workspace,
     WorkspacePackage,
 };
-pub use metadata::{
-    read_metadata, run_metadata, Graph, Metadata, MetadataError, MetadataPackage, Node,
-};
+pub use metadata::{read_metadata, run_metadata, Metadata, MetadataError, MetadataPackage};
 
 /// The directory of the Component this library belongs to: its own crate directory, evaluated at
 /// build time.

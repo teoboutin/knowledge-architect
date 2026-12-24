@@ -25,25 +25,25 @@ Observed with 2.53.0 (script in envtrial/):
 So `git rebase -x 'cargo test' main`, an ordinary way to check each commit of a branch, runs the suite with
 `GIT_DIR` naming the contributor's worktree.
 
-- **Whole suite**, `GIT_DIR` and `GIT_INDEX_FILE` pointed at a throwaway repository: 643 tests failed, and the
+- **Whole suite**, `GIT_DIR` and `GIT_INDEX_FILE` pointed at a throwaway repository: 605 tests failed, and the
   repository's `main` gained commits such as "The project is created" and "A subject line". Its staged file was gone
   from the index, fixture files were staged in its place, a branch `linked` was added, and its
   `user.name` became `fixture`. Log: log/hook-env.log.
 - **One test binary** (`check_outcome`) under a real `git rebase -x` in a linked worktree of a throwaway clone: the
   worktree's index was filled with fixture files, and `user.name = fixture` was written to the configuration that every
-  worktree of the clone shares. Later commits of every session there would carry that name. Log: log/rebase-x.log.
+  worktree of the clone shares. Later commits of every session there would carry that name. The branch itself had not moved. Log: log/rebase-x.log.
 
 Part of the tests guard against it and say why ("a suite run from a commit hook inherits them, and would otherwise
-write into the outer repository"). 16 test files remove the variables. 42 of the 59 places that start
-`git` do not within the call, counted by script, two of them product code of `mutate`; the shared fixture `History` of
+write into the outer repository"). 16 test files remove the variables. About 40 of the 59 places that start
+`git` do not do so within the call, counted by script; the shared fixture `History` of
 crates/testing/tests/support/fixtures.rs is one of the unguarded ones, a few lines below a guarded helper in the same file.
 The project met the same failure in `mutate` in November (`design@git@one-tested-way-to-use-git`), which
 left the real repository with `core.bare = true`. `issue@git@tools-run-git-past-the-wrapper` counts the
 tests that start Git themselves but does not say that they can do this.
 `cargo x gates` does not remove the variables either: crates/gates/src/process.rs removes `RUSTC_BOOTSTRAP` alone.
 
-A repair at one place would be better than 42: a check at the start of the gates and of the fixtures that refuses a set
-`GIT_DIR`, or an `[env]` entry. I did not try either. `[env]` cannot unset a variable.
+One place would be better than 40: for instance the gates remove the variables, and the fixtures refuse to start while `GIT_DIR` is set.
+I tried no repair.
 
 ### D2. `remove_worktree` deletes untracked work for a user with `status.showUntrackedFiles=no`
 
@@ -68,7 +68,7 @@ branch; nothing runs it. Not established: whether it works. I have no Windows ma
 
 | Global setting | Tests that fail | Why |
 | --- | ---: | --- |
-| `commit.gpgsign = true`, with a gpg that refuses | 162 | Fixtures commit without turning signing off. Some helpers do turn it off. With a working key the tests would ask for it or sign; not tried |
+| `commit.gpgsign = true`, with a gpg that refuses | 162 | Fixtures commit without turning signing off. With a working key that asks nothing, all pass (tried with a throwaway SSH key). It bites when the agent is locked or needs a touch |
 | `rebase.updateRefs = true` | 2 | The test's own `git rebase`, used as the reference answer, moves other branches |
 | `merge.conflictStyle = zdiff3` | 1 | `a_commit_whose_model_is_incomplete_stops_the_rewrite`: `move-commits` still refuses, for another stated reason. A lead for `history`: its answer depends on this common setting. I did not trace why |
 | `status.showUntrackedFiles = no` | 2 | D2 |
@@ -123,10 +123,10 @@ effect no run of the suite can show.
 | Ctrl-C (SIGINT to the group) during binary.rs | 32 directories, 39 MB, one per test thread | nothing | nothing |
 | SIGKILL to the scaffold test alone, after 8 s | 1 directory, 1 MB | 1 directory, **223 MB** | Its cargo and compilers, 6 processes, for a while |
 
-On this machine /tmp holds a few dozen `klarch-` directories and 54 `.tmpXXXXXX` ones from five days, 406 MB in all with everything else there, and one
-slot of another agent held 182 MB in target/tmp when I looked, perhaps in use. Nothing reports or removes them.
+On this machine /tmp held a few dozen `klarch-` directories, some of them in use, and 54 named `.tmpXXXXXX`, whose owner nobody can tell. One
+slot of another agent held 182 MB in target/tmp, perhaps in use. Nothing reports or removes them.
 Unnamed ones cannot be told from anyone else's: nine calls in our tests use `tempfile::tempdir()` or `TempDir::new()`, with no prefix
-(four in `transcript`, one more in its reader's tests, and one each in `query`, `cli`, `worktree-pool` and `xtask`).
+(five in `transcript`, one each in `query`, `cli`, `worktree-pool` and `xtask`).
 
 ## 3. Rules nothing enforces, and enforcement nobody needs
 
@@ -158,7 +158,38 @@ The library reads one English message of Git, and sets `LC_ALL=C` for it. A nega
 
 ## 4. Build and test times
 
-@@TIMES@@
+The machine was never quiet. Other agents kept the load between 37 and 74 on 32 threads, and waiting up to seven minutes for a gap found
+none. So wall times mislead by up to a factor of two between rounds of the same setting. Processor time (user plus system) varies by about 5 to 15% and is the better
+figure. Settings were interleaved, each with a clone and a target directory of its own, `CARGO_BUILD_JOBS=4`, no sccache. "Edit" adds a
+statement inside a function of crates/knowledge/model/src/resolver.rs. Medians, with the range.
+
+| Setting | | Clean build of the tests | Build after an edit | Suite |
+| --- | --- | --- | --- | --- |
+| Dependencies at 1, ours at 0 (**today**) | wall | 65 s (64 to 80) | 8 s (7 to 12) | 68 s (50 to 104) |
+| | processor | 239 s (232 to 253) | 34 s (33 to 37) | 339 s (311 to 355) |
+| Everything at 0 | wall | 34 s (28 to 44) | 9 s (6 to 14) | 74 s (55 to 104) |
+| | processor | 132 s (118 to 156) | 33 s (31 to 34) | 378 s (345 to 405) |
+| Everything at 1 | wall | 139 s (132 to 156) | 20 s (15 to 24) | 47 s (39 to 62) |
+| | processor | 477 s (465 to 501) | 73 s (63 to 77) | 294 s (267 to 299) |
+| Dependencies at 2, one run | wall | 61 s | 6 s | 49 s |
+| | processor | 237 s | 36 s | 317 s |
+
+Clean builds: 3 runs. Edits and suites: 5 runs. Every run passed.
+
+- **Optimised dependencies save little.** The suite takes about 10% less processor time, less in each of the 5 rounds (4 to 67 s). In wall time the noise hides
+  it: shorter in 3 rounds, longer in 2. The first build takes about 107 s more of processor time and 30 s more on the wall, so it pays back after about three iterations. A fresh clone or a new slot
+  pays it once.
+- **Our own crates at 1 give the shorter iteration, edit and suite together, in each of the 5 rounds** (median 67 s against 77 s), for the same processor time and twice the clean build.
+  This agrees with the measurement on a quieter machine in the message of dff8505d3 (30.0 s against 33.5 s), which also has the reason for staying at 0: the build of the tests in CI went
+  from about 30 s to 120 s on Linux. I did not measure CI.
+- **Dependencies at 2** did no worse in the single run. One run settles nothing, and the page says it was rejected on a measurement.
+- **The larger lever is one test.** scaffold.rs takes about 21 s of the suite whatever the setting, since it builds a project in release from nothing. It is alone in its binary, so nothing
+  runs beside it. The next slowest binaries take 4 to 5 s.
+- The code states a limit of 60 s for that test on the owner's workstation. It holds.
+
+**A trap in measuring this.** The tests build `klarch` through a Cargo of their own. A `--config` flag on the outer command does not reach it, so the inner build recompiles
+everything in the middle of the suite. My first attempt did that and showed binary.rs at 62 s against 5 s, a difference that does not exist. The setting has to be in Cargo.toml or the environment. The
+current page says so, and it is right.
 
 ## 5. The three doubted tests
 
@@ -167,7 +198,16 @@ The library reads one English message of Git, and sets `LC_ALL=C` for it. A nega
 `a_release_after_the_largest_number_is_a_finding`, crates/knowledge/check/src/check/changelog/bump.rs. Added on 27 November (3d016e5cb) with the
 change that stopped a number of 18446744073709551615 from panicking. No report of a real one; a review derived it. Two other tests cover its
 two halves: `a_bump_past_the_largest_number_gives_no_version` in `model` and the empty list in `a_bump_names_what_its_class_admits_and_who_carries_it`. Its own comment says
-the words are the other test's. Nothing is lost. I read this from the code and the commit's mutations; I did not run them again.
+the words are the other test's. I tried three mutations.
+
+| Mutation | Caught by this test | Caught by another |
+| --- | --- | --- |
+| `checked_add` wraps round | yes | yes, in `model` |
+| The sentence for an empty list dropped | no | yes, in `finding.rs` |
+| The check skips an empty list of versions | yes | no |
+
+The third is a mistake nobody has a reason to make, and its victim would need a version number near 2^64.
+
 Keep `checked_add`, which costs nothing. The special sentence for an empty list could go too.
 
 ### The symlinked Cargo.toml: remove, with a reservation
@@ -204,7 +244,7 @@ The other half of the same condition, a file that an extension generates, can st
 - `platform-skips`: each mark names its reason and the subject. 23 do not. "Five kinds are admitted" leaves out what most of the others need, a Git hook and a carriage return in a name.
 - `symlink-helper-home`: it lists six packages with a helper for the three systems. `model` and `worktree-pool` make links on Unix alone, in tests of what a user meets, and are not mentioned.
 - `workspace-crates-at-opt-level-0`: "the choice is given on the owner's word" beside "the session ranked". Whether the owner ranked it is for the history report.
-- `dev-deps-opt-level`: "The iteration is shorter" with optimised dependencies. See section 4 for how much of that I could see.
+- `dev-deps-opt-level`: "the iteration is shorter" is stated without a size. I could confirm about 10% of processor time, and nothing on the wall.
 
 ### Describes nothing that exists, or argues from nothing
 
@@ -231,11 +271,11 @@ The tie to the checkout and its account, the pinned toolchain, the shared lint t
 
 - Anything on Windows or macOS. I read the tests and the comments. I made no request to GitHub, since the brief keeps everything on this machine.
 - Times on a quiet machine. See section 4.
-- Whether tests pass with a working signing key, in another language, or as root.
+- Whether tests pass with Git in another language, or as root.
 - Whether the 425 negated fragments still test something.
-- I ran few mutations: the two of section 5, the removal of `[lints]`, of the `[env]` table and of `.gitattributes`, an undocumented function and a call of `temp_dir`.
+- I ran few mutations: the five of section 5, the removal of `[lints]`, of the `[env]` table and of `.gitattributes`, an undocumented function and a call of `temp_dir`.
 
 ## Scripts and logs
 
-measure.sh, queue.sh and summary.py (times), tied.sh (two checkouts), kill.py and kill2.py (killed runs), logs under log/.
-times-round1-loaded.txt and times-with-config-flag-invalid.txt are the first attempt, not to be used (section 4).
+measure.sh, queue.sh and summary.py (times), tied.sh (two checkouts), kill.py and kill2.py (killed runs), logs under log/, raw figures in times.txt
+(label, round, step, wall, user, system, load before, load after, exit code). times-round1-loaded.txt and times-with-config-flag-invalid.txt are the first attempt, not to be used (section 4).

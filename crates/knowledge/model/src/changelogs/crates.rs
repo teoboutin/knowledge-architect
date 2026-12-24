@@ -327,7 +327,7 @@ fn published(package: &Package) -> bool {
 
 /// The package with every inherited field resolved from the workspace's `[workspace.package]`,
 /// the workspace Cargo uses, per `design@model@changelog-crates-are-listed-or-published` and
-/// `design@cargo-reader@the-caller-finds-the-workspace-manifest`, as
+/// `design@cargo-reader@a-manifest-is-read-as-written`, as
 /// `cargo metadata` was measured to find it, per
 /// `grounding@model@workspace-inheritance`: the directory `package.workspace` names
 /// where it is set; otherwise the nearest at or above the Component's directory, within the

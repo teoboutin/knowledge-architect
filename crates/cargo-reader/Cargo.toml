@@ -1,7 +1,7 @@
 [package]
 name = "knowledge-architect-cargo-reader"
 readme = "CRATES-IO.md"
-description = "Reads what the tools of knowledge-architect need of Cargo: the facts of a Cargo.toml, and the resolved graph that cargo metadata reports."
+description = "Reads what the tools of knowledge-architect need of Cargo: the facts of a Cargo.toml, and the packages that cargo metadata lists."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

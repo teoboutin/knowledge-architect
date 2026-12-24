@@ -28,13 +28,14 @@ measured again with the command given.
   current working directory (if --manifest-path is not given). This is null if there is a virtual
   workspace."
 - **A Package ID's form is opaque**: "fields related to “Source ID” are treated as opaque
-  identifiers"; the reader compares IDs and never parses one.
+  identifiers".
 
 ### Measured in this repository
 
 - **`packages` and the nodes of `resolve` name the same set**, measured by comparing the `id`s of
   both, with `cargo metadata --format-version 1 --locked --offline` and with
-  `--filter-platform x86_64-pc-windows-gnu` added: no `id` is in one and not the other.
+  `--filter-platform x86_64-pc-windows-gnu` added: no `id` is in one and not the other. Our reader takes
+  `packages` as the dependencies for that reason, and does not read `resolve`.
 - **Under `--no-deps`, `resolve` is `null` and `packages` holds the workspace's members alone**,
   measured with `cargo metadata --format-version 1 --no-deps`.
 - **Outside a Cargo project, Cargo exits 101 and says why on its standard error**, measured in an
