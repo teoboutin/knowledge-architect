@@ -37,6 +37,10 @@ Versions with no category and no class: 0.1.0.
   under `[project]`, or `main` without that key. Before, they said `main` in every project.
 - Workflow, minor: An agent may remove free worktree slots once it has looked at
   `worktree list`, and asks before deleting a scratch directory that another session made.
+- Workflow, minor: AGENTS.md says what to do when following a rule makes the work
+  worse. Quality comes first, and only the owner can set an essential responsibility aside.
+  The Author method explains when a firm rule helps and how agents overextend one. Look at the
+  rules your project wrote for itself with both in mind.
 - Workflow, minor: The setup reference lists in one table what a project has to
   arrange. Go through it when you upgrade.
 - Workflow, major: Published roles no longer repeat AGENTS.md. Someone who

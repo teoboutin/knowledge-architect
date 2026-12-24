@@ -105,6 +105,25 @@ has deliberately decided to depart from it, in this case or as a standing
 exception recorded with its scope. Make that departure explicit. Resolve any uncertainty about the owner's intent
 with them before acting on the disputed point.
 
+%% See `design@knowledge@rules-that-work-against-their-purpose`. Keep the last row. Without it an agent
+%% could read this as permission to skip a responsibility.
+### When following a rule makes the work worse
+
+Notice when you produce something only because a rule asks for it, such
+as a reason nobody had or a test for a mistake nobody fears. Do not
+invent it. If nobody weighed the alternatives, say so. Find out what the
+rule protects and what following it would harm here. That a rule is
+tedious is no such harm.
+
+| What stands in the way | What to do |
+| --- | --- |
+| Guidance or a local convention | Do what serves the reader. Say why where someone would wonder. |
+| A failing check, or a project rule stated as mandatory | Do not bypass it. Propose to change it or ask the owner for an exception. |
+| An essential responsibility, a goal, a ruling of the owner or a risk of losing someone's work | Keep to it and bring the conflict to the owner. |
+
+Workers raise it with the main session. If the next person is likely to
+meet the same conflict, propose a change to the rule or open an issue.
+
 %% See `design@methodology@fork-choice-in-weak-form`.
 ### What has the owner decided?
 

@@ -152,10 +152,10 @@ starts after that.
 
 ## What comes after?
 
-1. Merge this branch. "Current branch is already very large", the owner wrote, and smaller contributions are safer once it has merged.
+1. Merge the migration branch, done on 24 December 2026 as pull request 187. "Current branch is already very large", the owner wrote, and smaller ones would be safer once it had merged.
 2. The six improvements below, each on a branch of its own.
 3. Assess the methodology we ship against our goals, as an adopting project receives it. The owner asked for this before the release: "We
-   have designed all of it without taking a proper look over the complete result". Agree on the questions with them first.
+   have designed all of it without taking a proper look over the complete result". See the section on it below.
 4. Release 0.13, once the owner authorises it. They accept limited
    trials of how agents behave. "fine tune the instructions over the next version", they wrote. They had hoped for 24 December, and later added
    that they should not worry too much about the time.
@@ -471,4 +471,32 @@ The owner had quota left and proposed to "bundle a few more improvements in the 
 | C | `check` reports a gates or mutation library of another version than the checker | `issue@knowledge-architect@nothing-compares-the-pins-of-the-checker-and-its-two-libraries` |
 | D | The gates remove the variables by which Git names a repository, `GIT_INDEX_FILE` included (Q1527). A gate that needs it can set it for itself. | `issue@gates@the-gates-pass-on-the-repository-a-hook-names` |
 | E | One rule for exit codes (Q1526). A search gives 0 if it found something and 1 if not. Listing a whole collection, or having nothing to do, gives 0. | `issue@cli@which-code-when-nothing-is-found` |
-| F | Tell adopting projects that quality comes before a rigid rule | `issue@methodology@teach-that-rules-serve-quality` |
+| F | Tell adopting projects that quality comes before a rigid rule | An issue of `methodology` on teaching that rules serve quality, now closed. AGENTS.md and the Author method say it. |
+
+A [reader of instructions](material/review/rules-for-adopters.md) examined F. Our own example gave an agent a motive that nobody knew, and
+a mandatory field with nothing to say had no way out.
+
+### Does the methodology we ship serve our goals?
+
+The question is whether an owner who adopts 0.13 gets what our goals promise, and what stands in the way.
+
+| Question | Answer of the owner on 24 December 2026 |
+| --- | --- |
+| Q1528, where do you suspect we fall short? | Quoted below |
+| Q1529, judge it for your own projects first, and only note where an outsider would struggle? | "yes my projects first" |
+| Q1530, hold the release only for instructions that mislead or work against a goal? | "agreed". The rest becomes issues for the next version. |
+
+The owner feared most for independent examination at the proper moments and for recording what they say. They think we
+"consolidated these two quite a bit". They suspect that we might still fall short on two aspects of design, which they call "really critical".
+
+- "agents questioning my words and premises of proposed solutions"
+- "agents involving me in design discussions while bringing sufficiently detailed explanations of proposals, flagging alternatives when relevant,
+  and weighting costs, while accounting for goals and assumptions"
+
+They added: "I think we removed quite a bit of weight on proposing alternatives, for good reasons overall because this tended to manufacture them, but
+proposing alternatives is still fairly important to design, and showing them to me is important for my involvement."
+
+Five readers start from different places. Two compare the text with the goals, one of them on the goals about owners and agents only. One reads
+everything in the order a new session meets it. Two look at real sessions, on design discussions and on review and recording. Agents that a session of Claude Code launches
+receive the owner's messages, so all five know these suspicions, and their agreement with them proves less. Whether to
+try the handbook against no handbook is decided with the owner once these five are compared.
