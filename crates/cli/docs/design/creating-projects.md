@@ -143,7 +143,7 @@ reading copy cut short has to be deleted by hand, per `issue@check@a-reading-cop
 nobody who met a run that broke off.
 
 A failure after the first write exits 1, since 2 promises an untouched tree. A closed output still exits 2, per
-`design@cli@exit-code-ladder`. By then every file is written, and `check --fix` completes the project.
+`design@cli@exit-code-ladder`. By then everything is written, the generated files included.
 
 ## What happens to files the project already has? `subject:setup-ownership`
 

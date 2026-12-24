@@ -5,7 +5,7 @@
 //! it hands it here first, per `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
 //! Every refusal comes before the first write and exits 2, per
 //! `design@cli@init-asks-no-confirmation`. Once it has written, a failure exits 1. A stdout closed
-//! early still exits 2, as in every command, and `check --fix` completes that run.
+//! early still exits 2, as in every command, once everything is written.
 
 use std::path::{Component, Path, PathBuf};
 // Stderr is written with `writeln!`, its error ignored, per
@@ -303,9 +303,9 @@ pub(crate) fn init(
         .map(Path::to_path_buf);
 
     // The writes. Once the first is made, a failure exits 1: exit 2 promises an untouched tree,
-    // per `design@cli@init-asks-no-confirmation`. Their lines are printed once every document
-    // is written, since a stdout closed early ends the process with 2, as in every command, per
-    // `design@cli@exit-code-ladder`, and `check --fix` can complete a run stopped after them.
+    // per `design@cli@init-asks-no-confirmation`. Their lines are printed by `finish`, once
+    // everything is written, since a stdout closed early ends the process with 2, as in every
+    // command, per `design@cli@exit-code-ladder`.
     // The manifest makes the directory a project. With it written first, an interrupted run left
     // a project that passed the check with files missing. AGENTS.md comes after it, being the one
     // file of the project's own that is replaced. Until the manifest stands, every line of the
@@ -362,16 +362,14 @@ pub(crate) fn init(
         }
         Ok(())
     })();
-    for line in &log {
-        outln!("{line}");
-    }
     if let Some(outer) = enclosing {
-        outln!(
+        log.push(format!(
             "note: the project at {} walks this one too, unless its [walk] exclude names it",
             outer.display()
-        );
+        ));
     }
     if let Err(e) = written {
+        print_lines(&log);
         let next = if is_project {
             format!(
                 "The project exists and lacks only the new AGENTS.md. The text of an earlier one is \
@@ -392,12 +390,13 @@ pub(crate) fn init(
     let manifest = match Manifest::load(&root) {
         Ok(manifest) => manifest,
         Err(e) => {
+            print_lines(&log);
             let _ = writeln!(std::io::stderr(), "error: {e}");
             return Ok(ExitCode::FAILURE);
         }
     };
     let command = manifest.command().to_string();
-    let code = finish(manifest, checker, extensions)?;
+    let code = finish(manifest, &log, checker, extensions)?;
     // Last, so that the report of the check does not push them out of sight.
     outln!("\n{}", next_steps(&command, args.rust, imported, &base));
     if let Some(note) = hiding {
@@ -513,10 +512,15 @@ fn hiding_agents(root: &Path) -> Option<String> {
 /// The last part of a run that wrote: the generated files, through the code
 /// `check --fix` runs, then the check, whose verdict is the run's.
 ///
+/// `log` says what the run wrote before. It is printed only once the generated files are written
+/// too, since a reader that has gone away ends the process at the first line, and would leave the
+/// project out of date.
+///
 /// Outside every worktree the walk cannot run, per `design@git@failed-git-is-an-error`, so
 /// nothing more is done: the run said what it wrote, and says what comes next.
 fn finish(
     mut manifest: Manifest,
+    log: &[String],
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<ExitCode, String> {
@@ -525,24 +529,25 @@ fn finish(
     // extension generates is outside the walk and a table it refuses is the check's phase 1.
     crate::check::extension::configure(&mut manifest, extensions);
     let manifest = &manifest;
-    let inside = match knowledge_architect_git::inside_work_tree(manifest.root()) {
-        Ok(inside) => inside,
-        Err(e) => {
-            let _ = writeln!(std::io::stderr(), "error: the check cannot run: {e}");
-            return Ok(ExitCode::FAILURE);
+    let checked = match knowledge_architect_git::inside_work_tree(manifest.root()) {
+        Ok(true) => {
+            crate::check::commands::check(manifest, CheckMode::Fix, checker, extensions).map(Some)
         }
+        Ok(false) => Ok(None),
+        Err(e) => Err(format!("the check cannot run: {e}")),
     };
-    if !inside {
-        outln!(
-            "not inside a git repository: run `git init`, then `{} check --fix`, to write the \
-             generated files and run the check",
-            manifest.command()
-        );
-        return Ok(ExitCode::SUCCESS);
-    }
-    match crate::check::commands::check(manifest, CheckMode::Fix, checker, extensions) {
+    print_lines(log);
+    match checked {
+        Ok(None) => {
+            outln!(
+                "not inside a git repository: run `git init`, then `{} check --fix`, to write the \
+                 generated files and run the check",
+                manifest.command()
+            );
+            Ok(ExitCode::SUCCESS)
+        }
         // A 2 from `--fix` means it wrote nothing, which is not true of this run.
-        Ok(outcome) => match crate::check::commands::render(&outcome.into()) {
+        Ok(Some(outcome)) => match crate::check::commands::render(&outcome.into()) {
             code if code == ExitCode::from(2) => Ok(ExitCode::FAILURE),
             code => Ok(code),
         },
@@ -550,6 +555,12 @@ fn finish(
             let _ = writeln!(std::io::stderr(), "error: {e}");
             Ok(ExitCode::FAILURE)
         }
+    }
+}
+
+fn print_lines(lines: &[String]) {
+    for line in lines {
+        outln!("{line}");
     }
 }
 
@@ -1052,21 +1063,18 @@ pub(crate) fn new_component(
     }
 
     super::setup::update(root, MANIFEST_NAME, Some(text), edited)?;
-    // Printed once the documents are written, as `init` prints its own.
     let mut log = vec![format!(
         "wrote    {MANIFEST_NAME}, its components gaining `{rel}`"
     )];
     let written = write_documents(root, &documents, &mut log);
-    for line in &log {
-        outln!("{line}");
-    }
     if let Err(e) = written {
+        print_lines(&log);
         let _ = writeln!(std::io::stderr(), "error: {e}");
         return Ok(ExitCode::FAILURE);
     }
     // Only the actual fix knows which outputs it would write. Its refusal
     // names both ways to finish a partial commit.
-    finish(parsed, checker, extensions)
+    finish(parsed, &log, checker, extensions)
 }
 
 /// `text`, a manifest, with `{ path = rel, description = description }` appended to

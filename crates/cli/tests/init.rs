@@ -1758,11 +1758,11 @@ fn new_component_keeps_the_manifest_whole() {
 }
 
 /// The claim: a stdout that cannot be written ends `init` with 2, as every command, only once
-/// every document is written, so `check --fix` completes the project; and `new-component` the
+/// everything is written, the generated files included, so `check` passes; and `new-component` the
 /// same. Linux alone has the device /dev/full, per `design@knowledge-architect@platform-skips`.
 #[cfg(target_os = "linux")]
 #[test]
-fn a_closed_stdout_leaves_every_document_written() {
+fn a_closed_stdout_leaves_a_complete_project() {
     let scratch = Scratch::new("full");
     let full = || {
         std::fs::OpenOptions::new()
@@ -1779,7 +1779,7 @@ fn a_closed_stdout_leaves_every_document_written() {
         .status()
         .unwrap();
     assert_eq!(status.code(), Some(2));
-    let (out, err, code) = klarch(&scratch.path("p"), &["check", "--fix"]);
+    let (out, err, code) = klarch(&scratch.path("p"), &["check"]);
     assert_eq!(code, 0, "{out}{err}");
 
     git(&scratch.path("p"), &["add", "-A"]);
@@ -1804,7 +1804,7 @@ fn a_closed_stdout_leaves_every_document_written() {
         .status()
         .unwrap();
     assert_eq!(status.code(), Some(2));
-    let (out, err, code) = klarch(&scratch.path("p"), &["check", "--fix"]);
+    let (out, err, code) = klarch(&scratch.path("p"), &["check"]);
     assert_eq!(code, 0, "{out}{err}");
 }
 

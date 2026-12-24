@@ -406,7 +406,7 @@ directory. The reasons are in `design-area@cli@creating-projects`.
   that Git ignores as a whole, `--vcs git` gives the project a repository of its own. See
   `design@cli@init-asks-no-confirmation`.
 - **A run that breaks off exits 1 and says how to go on.** Usually you remove the files it lists as `wrote`, which are all new,
-  and run it again. Leave the others, which are yours. If only its output was closed, it exits 2 and `check --fix` completes the project.
+  and run it again. Leave the others, which are yours. If only its output was closed, it exits 2 and the project is complete.
 - **A repository is created** in a new or empty directory outside every other, on the branch `main` and without a commit. In a directory
   there that holds files, `init` stops until you pass `--vcs git` or `--vcs none`. Inside a repository it uses that one. With `--vcs git`
   it creates another, and the outer project then has to ignore it or name it in `[walk] skip-dirs`. See

@@ -1911,6 +1911,73 @@ fn no_command_acts_on_the_project_around_another_repository() {
     // The project's own `.git` directory is no other repository.
     let (out, err, code) = run_in(&sandbox.path(".git"), &["show", "register@goal"]);
     assert_eq!(code, 0, "{out}{err}");
+
+    // A hook sets this variable, and Git is then not asked which repository this is.
+    let (out, err, code) = run_with_env(
+        &trial.join(".git"),
+        &["check", "--fix"],
+        &[("GIT_INDEX_FILE", Path::new("index"))],
+    );
+    assert_eq!(code, 2, "{out}{err}");
+    assert_eq!(before, tree_bytes(&sandbox.dir));
+}
+
+/// The manifest around a trial repository can be one this version cannot read. It is another
+/// repository's, so it stops nothing here and its errors are not the reader's to repair.
+#[test]
+fn an_unreadable_manifest_around_another_repository_does_not_matter_there() {
+    let sandbox = Sandbox::new("around-unreadable", "core");
+    std::fs::write(sandbox.path("knowledge-architect.toml"), "[project\n").unwrap();
+    std::fs::create_dir(sandbox.path("trial")).unwrap();
+    sandbox.git(&["init", "-q", "trial"]);
+    let trial = sandbox.path("trial");
+    let (out, err, code) = run_in(&trial, &["history", "backups"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let (out, err, code) = run_in(&trial, &["check"]);
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(err.contains("another Git work tree"), "{err}");
+    // In the project itself the manifest is what has to be repaired.
+    let (out, err, code) = sandbox.run(&["history", "backups"]);
+    assert_eq!(code, 2, "{out}{err}");
+    assert!(err.contains("TOML parse error"), "{err}");
+}
+
+/// The variable that tells this test executable to answer as a program of a project would.
+const LOCATE_CHILD: &str = "KNOWLEDGE_ARCHITECT_BINARY_TEST_LOCATE_CHILD";
+
+/// Not a test of its own: [`locate_refuses_the_project_around_another_repository`] starts it.
+#[test]
+fn locate_child_entry() {
+    if std::env::var_os(LOCATE_CHILD).is_some() {
+        match knowledge_architect::cli::locate() {
+            Ok(manifest) => println!("located {}", manifest.root().display()),
+            Err(why) => println!("refused {why}"),
+        }
+    }
+}
+
+/// A project's own command finds its project with `cli::locate`. It would otherwise work on the
+/// project around a trial repository. `locate` reads the working directory of its process, so it
+/// runs in one of its own.
+#[test]
+fn locate_refuses_the_project_around_another_repository() {
+    let sandbox = Sandbox::new("locate-around", "core");
+    std::fs::create_dir(sandbox.path("trial")).unwrap();
+    sandbox.git(&["init", "-q", "trial"]);
+    let located = |dir: &Path| {
+        let out = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "locate_child_entry", "--nocapture"])
+            .env(LOCATE_CHILD, "1")
+            .current_dir(dir)
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    };
+    let project = located(&sandbox.path("docs"));
+    assert!(project.contains("located "), "{project}");
+    let trial = located(&sandbox.path("trial"));
+    assert!(trial.contains("refused the nearest project is"), "{trial}");
+    assert!(trial.contains("another Git work tree"), "{trial}");
 }
 
 /// The claim: a commit made through `Sandbox::git` carries the sandbox's identity, not the

@@ -394,6 +394,8 @@ Versions with no category and no class: 0.1.0.
   the command in the project itself, or give the inner repository a manifest with
   `klarch init`. `history` and `mutate` still run there. `cli::locate` refuses in the
   same way.
+- New features, patch: `init` and `new-component` finish their work when nobody reads their
+  output. Before, `new-component ... | true` left AGENTS.md out of date.
 - New features, patch: if a manifest pins another version and cannot be read, the message names the two
   versions first. Before, an older program only reported an unknown field.
 - New features, patch: help fits the width of the terminal, and the list of commands shows one
