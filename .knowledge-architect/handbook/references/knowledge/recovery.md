@@ -190,7 +190,7 @@ command would not delete.
 | The choice serves a need you can show today, and the old reason has no support | Explain the need you can show. Say it is today's reason. |
 | The choice matters and you find no reason | Say that the reason is unknown and where you looked. |
 | You find evidence that nobody weighed the choice, such as a default approved in a batch | Say that. A later reader is then free to weigh it. |
-| You searched, and neither the choice nor the argument matters to anyone | Remove both. Follow the argument into the code, which may exist only to keep it true. |
+| You searched, and neither the choice nor the argument matters to anyone | Remove both. Follow the argument into the code, which may exist only to keep it true. That nobody used a feature yet does [not settle this](../../methods/design.md#nobody-seems-to-use-it-should-it-go). |
 
 Rewording an unsupported argument makes it harder to recognise. A weak
 argument does not make the choice wrong either, so judge the two separately.

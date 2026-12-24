@@ -556,3 +556,24 @@ when it checks the library or a command built on it, since a fault in the librar
 **Declared applications**
 
 - What does the run before a merge add? `design@gates@merge-checks-behind-one-flag`
+
+## `design-area@methodology@participation/design-discussion-with-the-owner`
+
+### Past use says little about future use `principle@non-use-is-not-uselessness`
+
+From Nobody used it. Is that a reason to remove it? `design@methodology@removing-what-nobody-used`
+
+The owner put it this way on 24 December 2026.
+
+> past use is not always indicative of future use. A feature might have never been used because it is fairly new, or
+> it could even be old but undocumented and no agent was told to use it, and it would end up never used, which is not
+> necessarily ground for flagging as useless and needing removal.
+
+That nobody used something is an argument for removing it, "but far from sufficient to conclude removal is the right solution".
+
+Before you propose a removal, find out what the thing was for and whether that need is gone or met in another way. Then ask why it
+was not used. If nobody knew about it, try telling them first. The cost of keeping it counts too. An option that makes
+every change harder needs a better reason to stay than one that costs nothing.
+
+This holds for features, options, checks, instructions and tools. It does not protect code that nothing can reach, such as a function with
+no caller inside a program, since no user could ever have met it. A library function that others may call is different.

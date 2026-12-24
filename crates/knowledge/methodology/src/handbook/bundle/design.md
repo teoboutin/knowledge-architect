@@ -612,6 +612,25 @@ now be one? Reconsider alternatives ruled out on grounds that no
 longer hold. Check what else the existing solution does for its users
 before removing it.
 
+%% See `design@methodology@removing-what-nobody-used`.
+### Nobody seems to use it. Should it go?
+
+Suppose you search the code and the history for an option, and find no
+use. That is an argument for removing it, and not enough to conclude. Past
+use does not tell you about future use. Ask why nobody used it.
+
+| What you may find | What to do |
+| --- | --- |
+| It is recent | Give it time. |
+| No document or instruction mentions it, or only its author knew | Tell the people it was meant for, then look again. |
+| It is for a rare event, such as a recovery | Judge it by what would happen without it on that day. |
+| Its need is gone, or something else meets it | Propose the removal and say what replaces it. |
+| Nobody can say what it was for | [Search its history](handbook:references/knowledge/recovery.md), then ask the owner. |
+
+Weigh what it costs to keep as well. When you propose a removal to the owner,
+say what the thing was for and not only that you found no use. "Nobody uses
+this" invites a quick yes from someone who might have known better.
+
 ## Premortem · How could a sound implementation disappoint?
 
 %% See `design@methodology@design-premortem`.

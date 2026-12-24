@@ -238,6 +238,40 @@ assumption, a principle or grounding. A choice for one case stays with its desig
 We have not measured whether agents ask less as a record grows. `issue@methodology@owner-knowledge-without-a-good-home`
 collects the answers that do not fit the places we have.
 
+## Nobody used it. Is that a reason to remove it? `subject:removing-what-nobody-used`
+
+### We removed things on that ground, and it was too little
+
+While migrating our own record in December 2026, investigators searched code, history and transcripts for uses of each command
+and option. Finding none, they recommended removal. For the option `--ci` of the gates, two of them concluded that it served
+nobody. The owner knew what it was for, and wants it back in a better form. See `design@gates@ci-needs-belong-in-the-command`.
+
+### Past use says little about future use `principle:non-use-is-not-uselessness`
+
+The owner put it this way on 24 December 2026.
+
+> past use is not always indicative of future use. A feature might have never been used because it is fairly new, or
+> it could even be old but undocumented and no agent was told to use it, and it would end up never used, which is not
+> necessarily ground for flagging as useless and needing removal.
+
+That nobody used something is an argument for removing it, "but far from sufficient to conclude removal is the right solution".
+
+Before you propose a removal, find out what the thing was for and whether that need is gone or met in another way. Then ask why it
+was not used. If nobody knew about it, try telling them first. The cost of keeping it counts too. An option that makes
+every change harder needs a better reason to stay than one that costs nothing.
+
+This holds for features, options, checks, instructions and tools. It does not protect code that nothing can reach, such as a function with
+no caller inside a program, since no user could ever have met it. A library function that others may call is different.
+
+### Why agents get this wrong
+
+A search for uses gives a clear answer, and the purpose is often not written down. So the count decides. An agent is also
+the usual user here, and it only uses what its instructions mention. A tool that agents never use can be a failure of our
+instructions.
+
+- `relies-on` `design@methodology@autonomy-builds-on-recorded-answers`
+  The purpose is often something only the owner knows.
+
 ## What can a contributor repair along the way? `subject:incidental-repairs`
 
 ### Small discoveries can disappear between tasks
