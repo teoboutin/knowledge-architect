@@ -77,10 +77,15 @@ src/view.rs: SURVIVED, 14 tests ran and passed
 Read the name of the failed test. If no failed test is recognised, the line shows the exit status, the first
 error and the last line of the output. "No space left on device" is then in sight.
 
+If the end of the output was given up, as `design@mutate@hard-kill-leaves-the-command` explains, the line says so. A reviewer had a command that
+printed a failed test there and exited with 0. The verdict was `SURVIVED` without a word about the missing part.
+
 ### When there is no verdict
 
 - `cargo test` or nextest selected no test. Usually the baseline shows it, and the tool refuses before it applies the mutation. For another command it
-  only says so beside the verdict, since a script can check more than its output tells.
+  only says so beside the verdict, since a script can check more than its output tells. With `cargo test -q` it also refuses a run in which
+  a test program with its own harness did run while the name left out all other tests. Cargo does not announce that program then, and the refusal
+  protects from a wrong name, which is the common mistake. Leaving out `-q` avoids it.
 - A signal ended the command. When a signal ends a test binary under Cargo, that is a failure like others, since a crash can be how the mutation shows.
 - The file did not hold the mutant any more at the end, as after an editor saved an old buffer. Nobody knows which text the command read.
 - The command could not start.
@@ -173,6 +178,10 @@ We tried it on Linux only. On Windows the crate notices Ctrl-C and there is no S
 The tool reads the output of the command to find its evidence. In the first version a stalled reader delayed the restore, the unread output filled
 the memory, and a background process that kept printing held the run open. A reviewer reproduced all three. Now the command waits when nobody reads, as it would without the tool, and the part that
 restores never waits for a reader. After the command has ended, the tool goes on reading for one second, or for ten if a slow reader is the cause.
+
+The first repair covered only the output of the command. The tool still printed lines of its own while the mutant was in place, such as "running:", and a second
+review showed that they could block it, and that SIGTERM did not help then. So the threads that pass on the output of a command now also print the line that belongs above it.
+Between writing the mutant and restoring the file, the main thread prints nothing.
 
 ### After SIGKILL
 

@@ -4,7 +4,7 @@ use std::io::{Read, Write};
 use std::path::Path;
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -50,9 +50,15 @@ pub(crate) struct Finished {
     pub(crate) output: Output,
 }
 
-/// Runs `command` from `root`. An error says why there is no result, as when it cannot start.
+/// Runs `command` from `root` and shows `heading` before its output. An error says why there is no
+/// result, as when it cannot start. The heading is not shown then.
+///
+/// The caller hands the heading over because the file can hold the mutant already. A line that the
+/// caller printed itself would wait for a reader that has stalled, and nothing would restore the
+/// file meanwhile, not even after a signal.
 pub(crate) fn run(
     root: &Path,
+    heading: &str,
     command: &[String],
     interrupt: &Interrupt,
 ) -> Result<Finished, String> {
@@ -64,7 +70,7 @@ pub(crate) fn run(
         .stderr(Stdio::piped())
         .spawn()
         .map_err(cannot)?;
-    let followed = follow(&mut child, interrupt);
+    let followed = follow(&mut child, heading, interrupt);
     if followed.is_err() {
         let _ = child.kill();
         let _ = child.wait();
@@ -72,8 +78,11 @@ pub(crate) fn run(
     followed.map_err(cannot)
 }
 
-fn follow(child: &mut Child, interrupt: &Interrupt) -> std::io::Result<Finished> {
-    let shared = Arc::new(Shared::default());
+fn follow(child: &mut Child, heading: &str, interrupt: &Interrupt) -> std::io::Result<Finished> {
+    let shared = Arc::new(Shared {
+        heading: heading.to_string(),
+        ..Shared::default()
+    });
     let mut readers = Vec::new();
     if let Some(stdout) = child.stdout.take() {
         readers.push(read_apart(stdout, Stream::Out, &shared)?);
@@ -84,8 +93,9 @@ fn follow(child: &mut Child, interrupt: &Interrupt) -> std::io::Result<Finished>
 
     let mut ended: Option<(ExitStatus, Instant)> = None;
     let mut asked_to_stop = None;
+    let mut was_showing = false;
     // This loop never writes, so that nobody who reads our output slowly can delay the restore.
-    let end = loop {
+    let (end, cut_short) = loop {
         if ended.is_none() {
             ended = child.try_wait()?.map(|status| (status, Instant::now()));
         }
@@ -95,35 +105,42 @@ fn follow(child: &mut Child, interrupt: &Interrupt) -> std::io::Result<Finished>
                 // Ctrl-C reaches the command too. A signal sent to this process alone does not.
                 let _ = child.kill();
                 child.wait()?;
-                break End::Interrupted;
+                break (End::Interrupted, true);
             }
             if ended.is_some() {
-                break End::Interrupted;
+                break (End::Interrupted, true);
             }
         }
+        // Between two pieces a reader shows nothing for an instant, so one look is not enough.
+        let showing = shared.showing.load(Ordering::SeqCst) > 0;
+        let waits_for_our_reader = showing || was_showing;
+        was_showing = showing;
         if let Some((status, at)) = ended {
-            let all_read = readers.iter().all(JoinHandle::is_finished);
-            let limit = if shared.showing.load(Ordering::SeqCst) > 0 {
+            if readers.iter().all(JoinHandle::is_finished) {
+                break (End::from(status), false);
+            }
+            let limit = if waits_for_our_reader {
                 PATIENCE
             } else {
                 LINGER
             };
-            if all_read || at.elapsed() > limit {
-                break End::from(status);
+            if at.elapsed() > limit {
+                break (End::from(status), waits_for_our_reader);
             }
         }
         std::thread::sleep(TICK);
     };
     shared.stop.store(true, Ordering::SeqCst);
-    let unread = shared.showing.load(Ordering::SeqCst) > 0;
     let mut output = std::mem::take(&mut *shared.output());
-    output.finish(unread);
+    output.finish(cut_short);
     Ok(Finished { end, output })
 }
 
 /// What the readers and the run tell each other.
 #[derive(Default)]
 struct Shared {
+    heading: String,
+    heading_shown: OnceLock<()>,
     output: Mutex<Output>,
     /// How many readers are writing to our own output, which can wait for whoever reads it.
     showing: AtomicUsize,
@@ -134,6 +151,13 @@ struct Shared {
 impl Shared {
     fn output(&self) -> MutexGuard<'_, Output> {
         self.output.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Writes to our own output, and counts as showing for as long as that takes.
+    fn showing(&self, write: impl FnOnce()) {
+        self.showing.fetch_add(1, Ordering::SeqCst);
+        write();
+        self.showing.fetch_sub(1, Ordering::SeqCst);
     }
 }
 
@@ -147,15 +171,19 @@ fn read_apart(
 ) -> std::io::Result<JoinHandle<()>> {
     let shared = Arc::clone(shared);
     std::thread::Builder::new().spawn(move || {
+        // Whichever reader comes second waits here, so the heading is above all of the output.
+        shared.showing(|| {
+            shared
+                .heading_shown
+                .get_or_init(|| show(Stream::Out, shared.heading.as_bytes()));
+        });
         let mut buffer = [0; 8192];
         while !shared.stop.load(Ordering::SeqCst) {
             match from.read(&mut buffer) {
                 Ok(0) => return,
                 Ok(n) => {
                     shared.output().take(stream, &buffer[..n]);
-                    shared.showing.fetch_add(1, Ordering::SeqCst);
-                    show(stream, &buffer[..n]);
-                    shared.showing.fetch_sub(1, Ordering::SeqCst);
+                    shared.showing(|| show(stream, &buffer[..n]));
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
                 Err(_) => return,

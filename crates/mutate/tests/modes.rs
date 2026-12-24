@@ -723,7 +723,7 @@ fn restore_refuses_a_changed_file_and_prints_the_reverse_patch() {
     assert_eq!(code, 1, "{out}");
     assert_eq!(s.read(FILE), changed, "restore wrote nothing");
     assert!(out.contains("git apply -R"), "{out}");
-    assert!(out.contains("git apply -R -C1"), "{out}");
+    assert!(out.contains("git apply -R -p1 -C1"), "{out}");
     assert!(s.record().join("pre-image").is_file());
 }
 
@@ -1656,55 +1656,53 @@ fn the_record_stays_with_the_file_whatever_git_dir_says() {
     assert!(text.contains("SURVIVED"), "{text}");
 }
 
-/// Runs the command a refused restore prints, in the directory it names.
-#[test]
-fn the_printed_reverse_works_in_a_project_below_the_top() {
-    let s = Sandbox::new("nested-reverse");
+/// Lets a run in `project` be refused its restore by an edit of `file`, runs the first command it
+/// prints there, and checks that this took out the mutation and kept the edit.
+fn reverses_as_printed(project: &str, file: &str, mutation: &[&str], patch: &str) {
+    let case = format!("{project} {file} {mutation:?}");
+    let s = Sandbox::new("reverse");
     let body: String = (1..=20).map(|n| format!("line {n}\n")).collect();
-    let project = s.root().join("project");
-    s.write("project/src/a b.rs", &body);
-    // As `git diff --relative` writes it.
-    s.write(
-        "project/m.diff",
-        "diff --git a/src/a b.rs b/src/a b.rs\nindex 1111111..2222222 100644\n\
-         --- a/src/a b.rs\t\n+++ b/src/a b.rs\t\n@@ -2,3 +2,3 @@\n line 2\n-line 3\n+MUT\n line 4\n",
-    );
-    let edit = "sed -i.bak 's/line 15/EDIT/' 'src/a b.rs'";
-    let out = child(
-        &project,
-        &[
-            "run",
-            "--file",
-            "./src/a b.rs",
-            "--patch",
-            "m.diff",
-            "--no-baseline",
-            "--",
-            "sh",
-            "-c",
-            edit,
-        ],
-    )
-    .output()
-    .expect("running the child");
+    let root = s.root().join(project);
+    let target = format!("{project}/{file}");
+    s.write(&target, &body);
+    s.write(&format!("{project}/m.diff"), patch);
+    let edit = format!("sed -i.bak 's/line 15/EDIT/' '{file}'");
+    let mut words = vec!["run", "--file", file];
+    words.extend(mutation);
+    words.extend(["--no-baseline", "--", "sh", "-c", &edit]);
+    let out = child(&root, &words).output().expect("running the child");
     let text = String::from_utf8_lossy(&out.stderr);
-    assert_eq!(out.status.code(), Some(1), "{text}");
+    assert_eq!(out.status.code(), Some(1), "{case}: {text}");
     let printed = text
         .lines()
         .map(str::trim)
         .find(|line| line.starts_with("git apply -R "))
         .expect("the command");
-    let words: Vec<&str> = printed.split(' ').skip(1).collect();
     let reversed = Command::new("git")
-        .args(words)
-        .current_dir(&project)
+        .args(printed.split(' ').skip(1))
+        .current_dir(&root)
         .status()
         .expect("running git");
-    assert!(reversed.success());
-    assert_eq!(
-        s.read("project/src/a b.rs"),
-        body.replace("line 15", "EDIT")
+    assert!(reversed.success(), "{case}: {printed}");
+    assert_eq!(s.read(&target), body.replace("line 15", "EDIT"), "{case}");
+}
+
+#[test]
+fn the_printed_reverse_works_in_a_project_below_the_top() {
+    let patch = ["--patch", "m.diff"];
+    let hunk = "@@ -2,3 +2,3 @@\n line 2\n-line 3\n+MUT\n line 4\n";
+    // As `git diff --relative` writes it.
+    let relative = format!(
+        "diff --git a/src/a b.rs b/src/a b.rs\nindex 1111111..2222222 100644\n\
+         --- a/src/a b.rs\t\n+++ b/src/a b.rs\t\n{hunk}"
     );
+    reverses_as_printed("project", "./src/a b.rs", &patch, &relative);
+    // The usual layout of a Python project, where Git guesses the number of directories wrongly.
+    let replace = ["--replace", "line 3\n", "--with", "MUT\n"];
+    reverses_as_printed("pkg", "pkg/m.py", &replace, "");
+    // As `diff -u` names a file at the root.
+    let bare = format!("--- m.py\n+++ m.py\n{hunk}");
+    reverses_as_printed("pkg", "m.py", &patch, &bare);
 }
 
 // As after a full disk. A write empties the file before it fills it.
@@ -1874,6 +1872,79 @@ mod unix {
         drop(run.stdout.take());
         let status = run.wait().expect("the run ends");
         assert_eq!(status.signal(), Some(15));
+    }
+
+    // What came before has filled the pipe, so the next line this tool prints waits too. The command
+    // fills it only over the original, and prints nothing over the mutant.
+    #[test]
+    fn a_line_of_our_own_that_nobody_reads_does_not_delay_the_restore() {
+        for probe in [&["--build", "true"][..], &[]] {
+            let s = Sandbox::new("own-line");
+            s.write(FILE, BODY);
+            let script = "grep -q MUT src/f.rs && exec sleep 60; \
+                          head -c 100000 /dev/zero | tr '\\0' '\\n'";
+            let mut words = probe.to_vec();
+            words.extend(["--", "sh", "-c", script]);
+            let mut run = child(s.root(), &args(&words))
+                .stdout(std::process::Stdio::piped())
+                .stderr(std::process::Stdio::null())
+                .spawn()
+                .expect("starting the run");
+            let wait_for = |what: &str| {
+                let start = std::time::Instant::now();
+                while !s.read(FILE).contains(what) {
+                    assert!(
+                        start.elapsed().as_secs() < 30,
+                        "{probe:?}: no {what} in the file"
+                    );
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                }
+            };
+            wait_for("MUT");
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            let sent = Command::new("kill").arg(run.id().to_string()).status();
+            assert!(sent.expect("kill runs").success());
+            wait_for("SITE");
+            drop(run.stdout.take());
+            let status = run.wait().expect("the run ends");
+            assert_eq!(status.signal(), Some(15), "{probe:?}");
+        }
+    }
+
+    // The end of the output says that a test failed, and nobody has read that far.
+    #[test]
+    fn a_verdict_says_that_the_output_was_cut_short() {
+        use std::io::Read as _;
+        let s = Sandbox::new("cut-output");
+        s.write(FILE, BODY);
+        let script = "head -c 100000 /dev/zero | tr '\\0' '\\n'; \
+                      echo 'test result: FAILED. 1 passed; 1 failed;'";
+        let mut run = child(
+            s.root(),
+            &args(&["--no-baseline", "--", "sh", "-c", script]),
+        )
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .expect("starting the run");
+        let start = std::time::Instant::now();
+        while !s.root().join(".git/knowledge-architect-mutate").exists() {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        // The record goes once the file is back, without anybody reading.
+        while s.record().exists() {
+            assert!(start.elapsed().as_secs() < 40, "the file never came back");
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        let mut out = String::new();
+        let mut stdout = run.stdout.take().expect("the output");
+        stdout.read_to_string(&mut out).expect("reading it");
+        assert!(run.wait().expect("the run ends").success());
+        let verdict = out.lines().find(|line| line.starts_with("src/f.rs: "));
+        assert!(
+            verdict.is_some_and(|line| line.contains("cut short")),
+            "{verdict:?}"
+        );
     }
 
     // A script stands for cargo, since a real one would build inside the test.
