@@ -257,18 +257,19 @@ impl RegistersFinding {
             ),
             RegistersFinding::RetiredHome { register, home } => (
                 format!(
-                    "`{}` belongs to the `{register}` register, which has retired",
+                    "`{}` reads as a home of the `{register}` register, which has retired",
                     s(home)
                 ),
                 if *register == crate::model::declared::REJECTED_REGISTER {
                     "read what it holds before you delete it. Where somebody could propose the \
                      design again, explain in the design subject it competed with why it was set \
                      aside, and keep the evidence. Drop an argument nobody can support. Then \
-                     delete the file"
+                     delete the file. If it is something else, give it another name"
                 } else {
                     "read what it holds before you delete it. Where what it watches for could still \
                      happen, say in the design subject it guards what would show it and what to \
-                     reconsider. Open an issue if somebody has to act. Then delete the file"
+                     reconsider. Open an issue if somebody has to act. Then delete the file. If it \
+                     is something else, give it another name"
                 }
                 .into(),
             ),

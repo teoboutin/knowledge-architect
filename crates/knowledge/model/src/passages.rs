@@ -2,9 +2,10 @@
 //! priority in the opening or on a condition its group states once, and the
 //! entry alone shows neither. See `design@model@shared-text-of-a-heading-register`.
 
-use crate::entity::{frontmatter_end, Site};
+use crate::entity::Site;
 use crate::model::{Document, Model};
 use crate::scan::Observation;
+use crate::source::md::metadata_end;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 
@@ -113,7 +114,7 @@ pub(crate) fn of_document(doc: &Document, level: u8, before: usize) -> Vec<Passa
         line,
     };
     let mut out = Vec::new();
-    let start = frontmatter_end(&doc.text).unwrap_or(0) as usize;
+    let start = metadata_end(&doc.text) as usize;
     let preface = text(start, divisions.first());
     if !preface.is_empty() {
         let blank = lines[start..]
@@ -172,14 +173,14 @@ pub(crate) fn of_readme(doc: &Document, entries: usize) -> Option<Passage> {
         })
         .next()
         .filter(|(line, _)| {
-            let start = frontmatter_end(&doc.text).unwrap_or(0) as usize;
+            let start = metadata_end(&doc.text) as usize;
             doc.text
                 .lines()
                 .take(*line as usize - 1)
                 .skip(start)
                 .all(|l| l.trim().is_empty())
         });
-    let after = title.map_or(frontmatter_end(&doc.text).unwrap_or(0), |(line, _)| line);
+    let after = title.map_or(metadata_end(&doc.text), |(line, _)| line);
     let text = doc
         .text
         .lines()
@@ -302,5 +303,44 @@ mod tests {
         );
         assert_eq!(read[1..], ["Every user."]);
         assert_eq!(context(&inventory, "build-alone")[1..], ["One laptop."]);
+    }
+
+    /// A rule of one part must not reach the goals of another.
+    #[test]
+    fn a_section_without_goals_speaks_for_the_heading_around_it() {
+        let inventory = goals(&[(
+            "docs/goals.md",
+            "# Goals\n\n# Tools\n\n### Cut `##cut-things`\n\n## When tools compete\n\n\
+             Cut first.\n\n# Service\n\n### Sync `##sync-things`\n",
+        )]);
+        assert!(context(&inventory, "cut-things").contains(&"Cut first."));
+        assert!(!context(&inventory, "sync-things").contains(&"Cut first."));
+    }
+
+    #[test]
+    fn metadata_is_no_shared_text() {
+        for mark in ["---", "+++"] {
+            let block = format!("{mark}\nstatus = \"agreed\"\n{mark}\n");
+            let whole = goals(&[(
+                "docs/goals.md",
+                &format!("{block}\nOpening.\n\n### One `##goal-one`\n"),
+            )]);
+            assert_eq!(context(&whole, "goal-one"), ["Opening."], "{mark}");
+            let split = goals(&[
+                ("docs/goals/README.md", &format!("{block}\nOpening.\n")),
+                ("docs/goals/one.md", "### One `##goal-one`\n"),
+            ]);
+            assert_eq!(context(&split, "goal-one"), ["Opening."], "{mark}");
+        }
+    }
+
+    /// The README can hold the priority between the goals, so a listing says that it is missing.
+    #[test]
+    fn a_readme_that_cannot_be_read_is_named() {
+        let inventory = goals(&[
+            ("docs/goals/README.md", "# Goals\n\n<!-- never closed\n"),
+            ("docs/goals/one.md", "### One `##goal-one`\n"),
+        ]);
+        assert_eq!(inventory.unreadable, [Path::new("docs/goals/README.md")]);
     }
 }

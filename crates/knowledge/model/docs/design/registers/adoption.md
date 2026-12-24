@@ -38,6 +38,25 @@ stripped their identifiers.
 Entries in such a home define nothing. A citation of one is reported where it is
 written, which gives the list of explanations to revisit.
 
+### A live file keeps its name
+
+Suppose a journal keeps the papers it turned down in `rejected/`. Taking every path
+of that name for an old home would advise its editors to delete live files. The
+manifest cannot tell the two apart. A location had to name these registers in
+version 0.12.0, and by the time its files are judged the name is gone from the list.
+
+So the checker reads what is there. An old home holds a heading that ends in an
+identifier, or is titled as version 0.12.0 titled it: “Rejected designs” or
+“Tripwires”, alone or with the component's name. All 32 homes of our own records at
+that version had such a title. A path where the project declares a register or
+another component or location is never an old home.
+
+Two mistakes remain possible. A home whose title changed and whose identifiers were
+all removed passes in silence. A live file that happens to be titled “Tripwires” is
+reported, so the finding also offers another name as the way out.
+
+### Collections of plans have old names
+
 The checker recognises docs/plans/specs and docs/plans/milestones by
 name. Both hold several plans, and neither name could belong to a plan now.
 In an upgrade trial it judged each as one misnamed plan and advised

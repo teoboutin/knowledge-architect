@@ -35,7 +35,8 @@ Versions with no category and no class: 0.1.0.
 
 - Migration, major: `Registers` holds no `tripwire` or `rejected` register.
   `TRIPWIRE_REGISTER`, `Record::guards`, `Record::guarding` and
-  `cited_within` are gone. `Anchors::retired_homes` says where the old homes stood.
+  `cited_within` are gone. `Anchors::retired_homes` lists the old homes
+  still present in a model.
 
 - New features, minor: read the declared harnesses with `Manifest::harnesses`.
 

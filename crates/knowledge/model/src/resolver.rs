@@ -517,6 +517,12 @@ impl Cause {
                     )
                 },
             ),
+            NoRegister { id, .. } if crate::manifest::Registers::is_retired(id) => (
+                format!("`{span}` names the `{id}` register, which has retired"),
+                "reconsider what this citation explained. Cite the design subject that carries the \
+                 reasoning now, or remove a pointer that no longer helps"
+                    .to_string(),
+            ),
             NoRegister { id, homed } => (
                 format!("`{span}` names `{id}`, which is no register of this project"),
                 format!("name one of {homed}"),

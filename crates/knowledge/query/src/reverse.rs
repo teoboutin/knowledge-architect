@@ -216,4 +216,23 @@ Compare `design@sample@backup-duration`.
         assert!(text.contains("storage.md:7"));
         assert!(!text.contains("referenced by nothing"));
     }
+
+    /// The parent can reach a nested component's file by a longer path. That file is the nested
+    /// component's copy, so a citation of the generic path is no use of the parent's.
+    #[test]
+    fn a_path_in_a_nested_component_is_no_copy_of_its_parent() {
+        let manifest = crate::Manifest::parse(
+            std::path::Path::new("/nowhere"),
+            "[project]\nhandbook = 'v1'\nname = \"sample\"\nchecker-version = \"fixture\"\n\
+             components = [{ path = \"parts/one\", description = \"A part\" }]\n\
+             [walk]\nskip-dirs = []\nskip-files = []\n",
+        )
+        .unwrap();
+        let anchors = Anchors::of(&manifest, &[] as &[std::path::PathBuf]);
+        let root = anchors.by_name("sample").unwrap();
+        let one = anchors.by_name("one").unwrap();
+        assert!(is_own_copy(&anchors, root, "README.md"));
+        assert!(is_own_copy(&anchors, one, "README.md"));
+        assert!(!is_own_copy(&anchors, root, "parts/one/README.md"));
+    }
 }

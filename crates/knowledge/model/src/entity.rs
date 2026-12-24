@@ -21,7 +21,7 @@
 //! resolves it needs the survey. What this module gives it is the candidate rule, the
 //! segmentation and the anchor lookup, so one grammar has one reader.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock};
@@ -42,7 +42,6 @@ mod sections;
 pub use finding::{
     EntityFinding, EntryRefusal, HarnessKind, HeadingHome, Misplacement, SectionFile,
 };
-pub(crate) use sections::frontmatter_end;
 use sections::SectionHome;
 
 /// A kind that is not a register: a file or directory, defined by the tree itself.
@@ -400,6 +399,29 @@ enum SectionPolicy {
     Retired,
 }
 
+/// Whether a document at the place of a retired register's home reads as one: an entry with an
+/// identifier, or, where it opens the home, the title such a home had.
+fn reads_as_retired(doc: &crate::model::Document, register: &str, opens: bool) -> bool {
+    let entry = |l: &crate::scan::Located| {
+        matches!(
+            l.what,
+            Observation::SlugDef {
+                site: SlugSite::Heading(_),
+                ..
+            }
+        )
+    };
+    let words = if register == crate::manifest::REJECTED_REGISTER {
+        "rejected design"
+    } else {
+        "tripwire"
+    };
+    doc.observations.iter().any(entry)
+        || opens
+            && crate::records::heading_text(doc, 1)
+                .is_some_and(|title| title.to_lowercase().contains(words))
+}
+
 impl Anchors {
     /// Links in editable handbook sources resolve at each publication site.
     pub fn handbook_source(&self, path: &Path) -> bool {
@@ -486,24 +508,48 @@ impl Anchors {
         &self.list
     }
 
-    /// Where the homes of the retired registers stood, one row per anchor and register: the
-    /// register's name, its file and its directory. A listing says which of them are still there.
-    pub fn retired_homes(&self) -> impl Iterator<Item = (&'static str, PathBuf, PathBuf)> + '_ {
-        self.list
-            .iter()
-            .filter(|a| a.constructed.is_none())
-            .flat_map(|a| {
-                Registers::RETIRED.iter().map(|(name, dir)| {
-                    let dir = a.home_base.join(dir);
-                    (*name, dir.with_extension("md"), dir)
-                })
-            })
+    /// The homes of retired registers that are still there: the register's name and its file or
+    /// directory.
+    ///
+    /// A project may use the same name for something else, so what stands there has to read as
+    /// an old home. See `design@model@record-migration-window`.
+    pub fn retired_homes(&self, model: &Model) -> BTreeSet<(&'static str, PathBuf)> {
+        let mut found = BTreeSet::new();
+        for doc in model.documents().iter().filter(|d| d.is_markdown()) {
+            let anchor = self.owning(&doc.rel);
+            if anchor.constructed.is_some() {
+                continue;
+            }
+            for (register, base) in Registers::RETIRED {
+                let dir = anchor.home_base.join(base);
+                let file = dir.with_extension("md");
+                let (home, opens) = if doc.rel == file {
+                    (file, true)
+                } else if doc.rel.starts_with(&dir) {
+                    let opens = doc.rel == dir.join("README.md");
+                    (dir, opens)
+                } else {
+                    continue;
+                };
+                if reads_as_retired(doc, register, opens) && !self.is_declared(anchor, &home) {
+                    found.insert((register, home));
+                }
+            }
+        }
+        found
     }
 
-    /// Whether `rel` is a document of a retired register's home.
-    pub(crate) fn in_retired_home(&self, rel: &Path) -> bool {
-        self.retired_homes()
-            .any(|(_, file, dir)| rel == file || rel.starts_with(dir))
+    /// Whether the project declares a register or an anchor of its own at, around or inside
+    /// `path`, which `anchor` owns.
+    fn is_declared(&self, anchor: &Anchor, path: &Path) -> bool {
+        let meets = |home: &Path| home.starts_with(path) || path.starts_with(home);
+        self.list.iter().any(|a| a.path.starts_with(path))
+            || anchor
+                .registers
+                .iter()
+                .filter_map(|name| self.registers.by_name(name))
+                .map(|register| anchor.home_of(register))
+                .any(|home| meets(&home.dir) || meets(&home.file))
     }
 
     /// Every register of the manifest the anchors were built from.
@@ -1260,6 +1306,7 @@ impl Entities {
     }
 
     fn heading_definitions(&mut self, model: &Model, anchors: &Anchors) {
+        let retired = anchors.retired_homes(model);
         for doc in model.documents() {
             // A section home of the harness is read by `harness_definitions`: its sections are
             // the harness kinds', whatever anchor holds the file.
@@ -1268,7 +1315,7 @@ impl Entities {
             }
             // `check` reports a retired home as a whole. Its entries define nothing, and saying
             // so of each would hide the rest of the record from every command.
-            if anchors.in_retired_home(&doc.rel) {
+            if retired.iter().any(|(_, home)| doc.rel.starts_with(home)) {
                 continue;
             }
             // Two passes produce this document's findings, and a reader walks it top to
