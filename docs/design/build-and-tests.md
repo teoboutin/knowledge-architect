@@ -20,7 +20,8 @@ compile there. The owner set the aim:
 
 macOS came along because the work was similar. We know of nobody who uses it there. In December 2026 the owner
 stopped requiring its runs for a release, per `design@knowledge-architect@blocking-jobs`. They added that they
-"only need gates and check to function outside linux". The other commands are tested there as far as that comes cheaply.
+"only need gates and check to function outside linux". We read this as a lower weight for the other
+commands there, and no permission yet to skip their tests.
 
 ### Developing under our workflow is supported on Linux alone
 

@@ -130,7 +130,7 @@ optimisation, which more than halves the wait. We ran it twice each way on 24 De
 | Optimised, as before | 12 and 14 s | 156 and 165 s |
 | Not optimised, as now | 6 s | 32 and 33 s |
 
-A reviewer measured about the same. Nobody has measured it on Windows since.
+A reviewer measured about the same. On GitHub's Windows machines the test program took 24 to 40 s on that day.
 
 It stays in the ordinary suite while it takes at most 60 seconds on the owner's workstation, a limit they accepted. Beyond that, ask
 them. The one improvement they saw was "running it only at release".
