@@ -154,10 +154,11 @@ const KNOWN_ATTACHMENT_TYPES: &[&str] = &[
     // line "large", `renderedRole` `system`: the system reminder that the session's workflow size
     // guideline changed, with no message of the owner or of the session.
     "workflow_size_guideline_change",
-    // `session_cron_carry`, 1 line, holds `tasks`, an empty list on it, and `wakeup`, the `prompt`,
+    // `session_cron_carry` holds `tasks`, an empty list, and `wakeup`, the `prompt`,
     // `scheduledFor` and `reason` of a wakeup an earlier session scheduled, with no `rendered`:
     // the prompt is a copy of the input of that session's call of `ScheduleWakeup`, which its own
-    // file holds, so the line delivers no message. What a non-empty `tasks` holds is not measured.
+    // file holds, so the line delivers no message. `tasks` was empty on all 10 lines of the machine
+    // on 2026-12-24. What a non-empty one holds is not known.
     "session_cron_carry",
     // The two below, measured with `cargo x transcript-kinds` over every project's files of one
     // machine, 2026-12-14, 5312 files read, harness 2.1.337, each read whole with a `python3 -I`

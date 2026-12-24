@@ -11,7 +11,7 @@ Their three reasons are in `design@methodology@check-the-account-the-owner-recei
 
 Before October 2026 each reviewer wrote its own script. The owner: "this is a lot of work, and prone to mistakes". An earlier one had dropped
 a message of theirs. They asked for a command that also serves other uses, "including surveys of past behaviors for example". In
-about four weeks agents here ran it some two thousand times.
+about four weeks agents here ran it one to two thousand times, by two rough counts.
 
 ### What each reader needs from it
 
@@ -41,8 +41,15 @@ put into what are the responsibilities and tools of a transcript reviewer". Star
 
 ### Following the formats has a cost
 
-The owner called this reader "quite the burden", since new kinds of metadata arrive "close to weekly, often more". They accept it, and expect it to shrink once
-harnesses offer a stable interface. In December 2026 neither did. See `design@transcript@codex-history-source`.
+The owner called this reader "quite the burden", since new kinds of metadata arrive "close to weekly, often more". On 16 December 2026 they wrote, "I can accept that
+cost given all the other capabilities we are gaining." That was their answer to a design in which agents would get our methods and start workers through
+tools of our own. The part that ran workers has been removed since, so do not read it as a settled answer on whether this reader is worth its upkeep.
+
+What they said on 22 December speaks for the reader itself. They were agreeing to remove the journal described above: "The only truly valuable tool we have is being
+able to easily discover, extract and render transcripts for investigation and storage in git history." Nobody has asked them since whether it is worth the cost.
+
+They also expected it to "soon go down" as harnesses offer a stable interface to their sessions. In December 2026 the one of Codex was still experimental and left out what we need. See
+`design@transcript@codex-history-source`.
 
 ## How does someone find a session, and what can an answer miss? `subject:transcript-query-verbs`
 
@@ -64,7 +71,8 @@ words missed most of them. `--all-projects` finds them.
 file, in a dialog, in another case or under an old path. `list` and `search` now name what they left out, with the option that adds it.
 `--from` and `--to` read only what the owner typed and say so.
 
-A space matches a non-breaking space. The owner's message once held one, and the search found nothing.
+In `--containing`, `--from` and `--to` a space also matches a non-breaking space. A message of the owner once held one and was not found. `search` takes a regular
+expression, where a space is only a space. Write `\s` there to match both.
 
 On Windows the command can miss everything. See `issue@transcript@the-transcripts-of-a-windows-machine-can-be-missed`.
 
@@ -84,8 +92,10 @@ If two share the short form, the answer gives their whole identifiers.
 
 ### What `list` does not read
 
-It counts the files of agents and does not open them. They hold most of the bytes. Without them a list here took 4 seconds in place of 29. Something new in
+For Claude Code it counts the files of agents and does not open them. They hold most of the bytes. Without them a list here took 4 seconds in place of 29. Something new in
 such a file is therefore named by `show --subagents` and `search --subagents`, and not by `list`.
+
+Codex is different. The parent of an agent is named inside the agent's own file, so `list` reads all of those files, and names what is new in them.
 
 - `relies-on` `grounding@harnesses@session-files`
 
@@ -142,7 +152,7 @@ typed while the agent works. Someone who listed `owner` and `agent` would lose t
 ### What the harness cut is marked where it stands
 
 Three reports once reached a session as previews of 2 KB. The transcript showed no sign of it. A reviewer found the
-whole files, and one held what became its first major finding. So each cut text now carries a note, with its original size and the file that holds the rest.
+whole files, and one held what became its first major finding. So each cut text now carries a note. It gives the original size or the number of characters left out, whichever the harness recorded, and the file that holds the whole if one is named.
 We do not open that file. It can lie outside the transcripts and may be gone.
 
 These notes used to stand at the top, one line for each cut of the session. In December 2026 a single message was printed under 60 of them, and an

@@ -91,7 +91,7 @@ Measured with `cargo package --list --allow-dirty --offline`, Cargo 1.98.0, in a
 `exclude` to the patterns named, each verdict whether the listing holds each of the two changelogs; the same in a copy that is a git repository with every file
 committed, with the same verdicts. Every verdict of the tables in the tests of
 `path@cargo-reader@src/include.rs` was measured so, and the match of that file answers each of
-them so. The one difference we know is the unclosed `[a-*`, which it accepts. A pattern shaped like a path is written in a fenced block, one per line, since a pattern
+them so. The differences we know are listed at the end. A pattern shaped like a path is written in a fenced block, one per line, since a pattern
 is no pointer to a file of this project. What the verdicts show:
 
 - **An empty `include` is no `include`**: under `include = []` both files are listed, and an
@@ -148,3 +148,16 @@ is no pointer to a file of this project. What the verdicts show:
   `readme = "docs/../CHANGELOG.md"` and `license-file = "CHANGELOG.md"` each list `CHANGELOG.md`;
   so they do under `exclude = ["/CHANGELOG.md"]`, and under `include` holding `!CHANGELOG.md`.
   Under `include = ["/src/**"]`, `readme = true` and `readme = false` list no changelog.
+
+### Where our match differs from Cargo
+
+Measured on 24 December 2026 in a package of the same shape. "Both" means the changelog at the root and the nested one.
+
+| `include` | Cargo lists | Our match |
+| --- | --- | --- |
+| `[a-*` | An error | Neither |
+| `**/**/CHANGELOG.md`, `/**/**/CHANGELOG.md`, `**/**`, `/**/**`, `/**/**/` | Both | Neither |
+| `CHANGELOG.md{}`, `{}CHANGELOG.md`, `CHANGELOG{,}.md` | Both | Neither |
+| `*{*,x}/CHANGELOG.md`, `{*,x}*/CHANGELOG.md` | The nested one | Both |
+
+The same patterns in `exclude` leave out what `include` would list, so the differences are the same there. A doubled `**` at the end of a path and `{,x}CHANGELOG.md` agree with Cargo. Random lists found all of these. Others may exist.

@@ -13,10 +13,13 @@ Two of the test programs account for much of it. These are the ranges of runs 46
 
 | Program | Windows | Linux | Where the time goes |
 | --- | --- | --- | --- |
-| `path@testing@tests/scaffold.rs` | 64 to 121 s | 39 to 59 s | Builds a new project in release from nothing |
+| `path@testing@tests/scaffold.rs` | 64 to 121 s | 39 to 59 s | Built a new project in release from nothing, then still optimised |
 | `path@testing@tests/binary.rs` | 117 to 173 s | 13 to 36 s | Starts `klarch` many times |
 
 `gh run view <run id> --log` prints a "finished in" line for each program.
+
+Since 24 December 2026 `scaffold.rs` builds that project without optimisation. On a Linux workstation this more than halved its time, per
+`design@testing@new-project-built-by-a-test`. Windows has not been measured since.
 
 The optimisation level of the development profile does not help. It cannot reach the first, and changed the second on Linux alone.
 
