@@ -509,7 +509,7 @@ pub fn run(
                 partitions,
             )?;
             if parts.is_empty() {
-                query::print_no_partition(&register);
+                query::print_no_partition(&register, anchor.as_deref());
             }
             for part in parts {
                 part.print(bodies);

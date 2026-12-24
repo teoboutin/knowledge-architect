@@ -4,8 +4,7 @@ kind: defect
 # Public functions of the git library decode a path, so a path that is not plain UTF-8 or ASCII, or that holds a backslash on Windows, loses its answer
 
 On Unix the listings carry a path as git's bytes, per `design@git@a-path-is-bytes`, but `object_name` in
-`path@git@src/snapshot.rs`, `ignore_query` in `path@git@src/listing.rs` and `last_changed` in
-`path@git@src/history.rs` (for names that are not UTF-8, accents work since December 2026) decode one, and the path they answer
+`path@git@src/snapshot.rs` and `ignore_query` in `path@git@src/listing.rs` decode one, and the path they answer
 for no longer matches the path the listing gave. On the other systems the listings decode one too,
 and a listed name that is not UTF-8, or that holds `\` on Windows, is lost.
 
@@ -21,8 +20,6 @@ Reproduced by the adversarial reviewer of the work that created the git Componen
   object id" for a path the snapshot holds.
 - `ignore_query` builds the query with `to_string_lossy`, so the same name is asked as
   `re\u{fffd}ad.md`.
-- `last_changed` reads `git log --name-only` without `-z` and decodes it, so a name that is not UTF-8, or that holds
-  a quote or a control character, finds no date though git has one.
 
 Outside Unix, `as_path` decodes each name of a listing with `String::from_utf8_lossy`. An index can
 hold a name that is not UTF-8, where it was committed on Linux: such a name is listed with a
@@ -47,7 +44,6 @@ document under such a name reach no check, against `principle@incomplete-verific
 
 ## Possible resolution
 
-Each of the three builds or reads the path as bytes: `object_name` and `ignore_query` from the
-path's bytes, and `last_changed` with `-z`; a unit test per function over a name holding a
+Both build the request from the path's bytes; a unit test per function over a name holding a
 non-ASCII byte, each shown to fail against its current body. Outside Unix, a listed name that is not
 UTF-8, or that holds `\` on Windows, is an error, or reaches the caller as a name that git answers for.

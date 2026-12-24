@@ -432,10 +432,9 @@ without discarding useful incidental discoveries.
 
 ### A predecessor can reveal a requirement
 
-The Ventus experience reported in
-`issue@methodology@no-installed-procedure-runs-a-survey-of-prior-art`
-describes three missing concepts found by following what crossed
-the old system's boundary. An earlier partial reading had left those
+A session of the Ventus project listed every concept that crossed the
+boundary of the system its design was to replace. It asked where the
+design placed each one, and found three that a goal needed and the design lacked. An earlier partial reading had left those
 gaps. Tracing a familiar task gives a contributor a way to find such
 distinctions without assuming every feature must survive. Apply the
 same technique to replacements inside a project. A commissioned port

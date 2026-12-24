@@ -175,15 +175,24 @@ Ask of each failure what the caller should look at next.
 `path@cli@README.md` has the rule and the code of each command. Read it before you call one from a script or add a
 command. A search that finds nothing gives 1, as people know it from `grep`. An empty list and a job
 with nothing to do give 0. The owner agreed to this for `issues`, `partition` and
-`history squash-scattered --fixups`. Before, each command had its own answer. `issues` gave 1 and `show` gave 0 for
+`history squash-scattered --fixups`, and later for the cases below. Before, each command had its own answer. `issues` gave 1 and `show` gave 0 for
 the same empty register.
 
 That 0 has to mean that the register was read and is empty. A reader found that both `issues` and `partition` called a
 register empty when its only file could not be read or its only entry had no usable identifier. They now give 2 and name the place.
 If other entries can be listed, the code stays 0 and nothing on the output says that one is missing. Run `check` for that.
 
-A selection turns a list into a search. `issues` gives 0 for an empty project and 1 for a kind without issues.
-`issue@cli@which-code-when-nothing-is-found` has the cases that nobody has decided.
+A selection by kind or by words turns a list into a search. `issues` gives 0 for an empty project and 1 for a kind without issues. One anchor is
+no such selection. Its issues are a collection that `show` lists too, so an empty one gives 0. A kind or a group that does not exist gives 2 with the names that do, since a
+typing mistake otherwise looks like an answer.
+
+Two commands stay at 1 with nothing to show or do. The owner agreed to both.
+
+- `transcript list`, because a 0 would hide that part of the history could not be read. See
+  `issue@transcript@an-unreadable-store-leaves-a-success-exit`.
+- `history reword` when the new message equals the old one. Three scripted rewords once changed nothing and nobody was told, per
+  `design@history@changing-past-commits`. `move-commits` gives 0 when the commits are already in place, so a script can bring a branch up to date
+  without asking first whether it is.
 
 `history list-large-paths` is a search, so it gives 1 for a branch with no large file, which is the good case in a gate. Turning
 it round would break whoever reads it as a search.

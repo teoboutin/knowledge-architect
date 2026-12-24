@@ -1,5 +1,6 @@
 //! `issues`: the standing entries, one row each.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::ExitCode;
 
@@ -19,15 +20,15 @@ pub struct IssuesFilter {
     pub terms: Vec<String>,
 }
 
-/// Every issue entry, one row each. With no filter an empty list exits 0. With one it exits 1 when
-/// no row is left, per `design@cli@exit-code-ladder`.
+/// Every issue entry, one row each. An empty list exits 0, of the project or of one anchor. With a
+/// text, a kind or a group it is a search, and exits 1 when no row is left, per `design@cli@exit-code-ladder`.
 ///
 /// # Errors
 ///
 /// An `Err` where the project cannot be read: its root cannot be resolved, or git cannot list
-/// it. So is a list with no filter that would come out empty while an issue file has no usable
-/// identifier. The message carries the reason, and `klarch` reports it with exit 2. A failure of git asked
-/// when each entry last changed is no `Err`: the column reads `-`.
+/// it. So is a kind the project does not have, a group that no issue is in, an anchor that never holds
+/// issues, and a list that would come out empty while an issue file has no usable identifier. The
+/// message carries the reason, and `klarch` reports it with exit 2.
 pub fn issues(
     manifest: &Manifest,
     args: &IssuesFilter,
@@ -39,6 +40,28 @@ pub fn issues(
     let (anchor, needle) = split_terms(&args.terms, &anchors);
     let mut rows =
         crate::model::table::records(&model, &anchors, &Entities::build(&model, &anchors), &kind);
+    if let Some(kind) = &args.kind {
+        let register = anchors.registers().by_name(ISSUE_REGISTER);
+        let kinds = register.map_or(&[][..], |r| &r.kinds);
+        if !kinds.contains(kind) {
+            return Err(format!(
+                "no kind of issue is named {kind}; the kinds are {}",
+                kinds.join(", ")
+            ));
+        }
+    }
+    if let Some(group) = &args.group {
+        let groups: BTreeSet<&str> = rows.iter().filter_map(|r| r.group.as_deref()).collect();
+        if !groups.contains(group.as_str()) {
+            let known = if groups.is_empty() {
+                "no issue is in a group".to_string()
+            } else {
+                let groups: Vec<&str> = groups.into_iter().collect();
+                format!("the groups are {}", groups.join(", "))
+            };
+            return Err(format!("no issue is in a group named {group}; {known}"));
+        }
+    }
     rows.retain(|r| {
         anchor.is_none_or(|a| r.anchor == a)
             && args
@@ -51,43 +74,26 @@ pub fn issues(
                 .is_none_or(|g| r.group.as_deref() == Some(g.as_str()))
             && needle.as_ref().is_none_or(|t| r.matches(t))
     });
-    let filtered = args.kind.is_some() || args.group.is_some() || !args.terms.is_empty();
-    if rows.is_empty() && !filtered {
-        crate::unread::confirm_empty(&model, &anchors, ISSUE_REGISTER)?;
+    let searched = args.kind.is_some() || args.group.is_some() || needle.is_some();
+    if rows.is_empty() && !searched {
+        crate::unread::confirm_empty(&model, &anchors, ISSUE_REGISTER, anchor)?;
     }
     // Kind then id, so entries of one kind read together whatever anchor they sit under.
     rows.sort_by(|a, b| (&a.metadata, &a.id).cmp(&(&b.metadata, &b.id)));
 
-    // One `git log` for every instance directory at once. A per-row invocation is a process per
-    // entry, and this column is not worth one.
-    let dirs: Vec<std::path::PathBuf> = anchors
-        .instances()
-        .into_iter()
-        .filter(|(_, register, _)| register.name == ISSUE_REGISTER)
-        .map(|(_, _, home)| home.dir)
-        .collect();
-    let changed = crate::git::last_changed(manifest.root(), &dirs);
-
-    let table: Vec<[String; 5]> = rows
+    let table: Vec<[String; 4]> = rows
         .iter()
         .map(|r| {
             [
                 r.metadata.clone().unwrap_or_else(|| "-".to_string()),
                 r.anchor.clone(),
-                // No commit is `uncommitted`; git answering nothing at all is `-`, and the two
-                // are different facts: the first is a new file, the second is no history to ask.
-                match changed.get(&r.site.file) {
-                    Some(date) => date.clone(),
-                    None if changed.is_empty() => "-".to_string(),
-                    None => "uncommitted".to_string(),
-                },
                 r.id.clone(),
                 r.title.clone(),
             ]
         })
         .collect();
-    print_rows(&["kind", "anchor", "last change", "id", "title"], &table);
-    Ok(if table.is_empty() && filtered {
+    print_rows(&["kind", "anchor", "id", "title"], &table);
+    Ok(if table.is_empty() && searched {
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS

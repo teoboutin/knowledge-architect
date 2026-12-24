@@ -10,8 +10,7 @@
 //! text, and the body of the second is the heading line through to the next heading at or above
 //! its level. A working document is defined at its README.
 //!
-//! Nothing here reads the filesystem or spawns a process. The last-change column a listing
-//! prints comes from `git::last_changed`, which `issues` of `query` calls beside these; every function
+//! Nothing here reads the filesystem or spawns a process. Every function
 //! here is a pure function of the model, so a test states its project as text.
 
 use std::collections::{BTreeMap, BTreeSet};

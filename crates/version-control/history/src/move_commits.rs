@@ -5,6 +5,7 @@
 //! The order is chosen here, by [`order`], a pure function over the range; the replay, its checks
 //! and the move are the replay module's, which every tree-changing rewrite shares.
 
+use crate::output::outln;
 use crate::range::{self, Range};
 use crate::replay::{self, Rewrite, TreeFixer};
 use crate::rewrite;
@@ -42,7 +43,7 @@ pub struct MoveCommitsArgs {
 /// placed right after `after`, a commit of it or `base`, the range's merge base, which puts them
 /// first; the moved commits keep their order in the range. `Err` names a refusal of the plan: a
 /// commit named that is not in the range, a destination that is neither in the range nor its base,
-/// a destination among the commits named, and an order that is the range's own.
+/// and a destination among the commits named.
 fn order(
     range: &[ObjectId],
     base: &ObjectId,
@@ -84,11 +85,6 @@ fn order(
         order.iter().position(|c| c == after).expect("kept") + 1
     };
     order.splice(at..at, block);
-    if order == range {
-        return Err(vec![
-            "the commits named already sit right after the destination: nothing moves".to_string(),
-        ]);
-    }
     Ok(order)
 }
 
@@ -153,8 +149,16 @@ pub(crate) fn move_commits(
     let ids: Vec<ObjectId> = old.iter().map(|(id, _)| id.clone()).collect();
     let rewrite = match &args.destination {
         Destination::After(after) => after_rewrite(top, &range, &old, &ids, &moved, after)?,
-        Destination::Onto(onto) => onto_rewrite(top, &range, &ids, onto)?,
+        Destination::Onto(onto) => onto_rewrite(top, &ids, onto)?,
     };
+    // `--apply` would change nothing either, so the state of the working tree does not matter, per
+    // `design@cli@exit-code-ladder`.
+    if rewrite.refusals.is_empty() && rewrite.onto == range.merge_base && rewrite.order == ids {
+        outln!("{base_line}");
+        outln!("range: {}..{}", range.merge_base, range.head);
+        outln!("nothing to move: the commits are already in place");
+        return Ok(ExitCode::SUCCESS);
+    }
     replay::run(top, &range, &base_line, &rewrite, args.apply, hook)
 }
 
@@ -191,20 +195,9 @@ fn after_rewrite(
 }
 
 /// The rewrite of `--onto`: every commit of the range replayed onto the commit `onto` names, in
-/// its order; a new base that is the range's merge base moves nothing, a refusal of the plan.
-fn onto_rewrite(
-    top: &Path,
-    range: &Range,
-    ids: &[ObjectId],
-    onto: &str,
-) -> Result<Rewrite, String> {
+/// its order.
+fn onto_rewrite(top: &Path, ids: &[ObjectId], onto: &str) -> Result<Rewrite, String> {
     let new_base = rewrite::resolve(top, onto)?;
-    let mut refusals = Vec::new();
-    if new_base == range.merge_base {
-        refusals.push(format!(
-            "the new base {new_base} is the range's merge base already: nothing moves"
-        ));
-    }
     Ok(Rewrite {
         command: "move-commits",
         onto: new_base.clone(),
@@ -215,7 +208,7 @@ fn onto_rewrite(
             "plan: move the range's {} commit(s) onto {new_base} (`{onto}`)",
             ids.len()
         )],
-        refusals,
+        refusals: Vec::new(),
     })
 }
 
@@ -229,10 +222,10 @@ mod tests {
 
     /// The claim: the commits named move, in their range order, right after the destination, or
     /// first after the base; each refusal of the plan is named: a commit out of the range, a
-    /// destination named or out of the range, and an order that moves nothing. Mutations checked,
-    /// in `order`: `order.iter().position(|c| c == after).expect("kept") + 1` made
+    /// destination named or out of the range. Commits already in place keep the range's order. Mutation
+    /// checked, in `order`: `order.iter().position(|c| c == after).expect("kept") + 1` made
     /// `order.iter().position(|c| c == after).expect("kept")`, which places the block before the
-    /// destination; `if order == range {` made `if false {`; each caught.
+    /// destination; caught.
     #[test]
     fn the_commits_named_move_after_the_destination_in_their_range_order() {
         let (base, a, b, c, d) = (id(9), id(1), id(2), id(3), id(4));
@@ -252,8 +245,10 @@ mod tests {
         assert!(
             refused(order(&range, &base, std::slice::from_ref(&b), &id(8))).contains("neither")
         );
-        assert!(
-            refused(order(&range, &base, std::slice::from_ref(&b), &a)).contains("nothing moves")
+        assert_eq!(
+            order(&range, &base, std::slice::from_ref(&b), &a),
+            Ok(range.to_vec()),
+            "already in place"
         );
     }
 }

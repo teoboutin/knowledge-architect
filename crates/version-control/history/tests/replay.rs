@@ -850,28 +850,37 @@ fn no_fold_writes_text_its_header_misreads() {
     assert_eq!(refs(repo), before);
 }
 
-/// The claims: `move-commits --onto` the range's own merge base moves nothing and is refused, and
-/// an `amend!` commit that leaves its target an empty message is refused. Mutations checked: in
-/// `onto_rewrite` of `path@history@src/move_commits.rs`, `if new_base == range.merge_base {` made
-/// `if false {`; in `fixups_rewrite` of `path@history@src/squash_scattered.rs`,
+/// The claims: `move-commits` with the commits already in place, by `--onto` or `--after`, exits 0
+/// and moves no ref, in a plan as with `--apply`, even where a rewrite would refuse the working tree,
+/// per `design@cli@exit-code-ladder`; and an `amend!` commit that leaves its target an empty message
+/// is refused. Mutation checked: in `fixups_rewrite` of `path@history@src/squash_scattered.rs`,
 /// `if fold.message.iter().all(u8::is_ascii_whitespace) {` made `if false {`; each caught.
 #[test]
-fn a_move_onto_its_own_base_and_an_empty_amend_are_refused() {
+fn a_move_in_place_does_nothing_and_an_empty_amend_is_refused() {
     let scratch = repository("onto-own-base");
     let repo = scratch.path();
     let base = commit(repo, &[("a.md", "a\n")], "base");
-    commit(repo, &[("b.md", "b\n")], "Add b");
+    let added = commit(repo, &[("b.md", "b\n")], "Add b");
+    std::fs::write(repo.join("b.md"), "an edit\n").expect("a dirty tree");
     let before = refs(repo);
-    let command = Command::MoveCommits(MoveCommitsArgs {
-        commits: Vec::new(),
-        destination: Destination::Onto(base.as_str().to_string()),
-        base: Some(base.as_str().to_string()),
-        apply: true,
-    });
-    assert_eq!(
-        run(repo, &command, None, None).expect("ran"),
-        ExitCode::from(1)
-    );
+    for apply in [false, true] {
+        for (commits, destination) in [
+            (vec![], Destination::Onto(base.as_str().to_string())),
+            (
+                vec![added.as_str().to_string()],
+                Destination::After(base.as_str().to_string()),
+            ),
+        ] {
+            let command = Command::MoveCommits(MoveCommitsArgs {
+                commits,
+                destination,
+                base: Some(base.as_str().to_string()),
+                apply,
+            });
+            let code = run(repo, &command, None, None).expect("ran");
+            assert_eq!(code, ExitCode::SUCCESS);
+        }
+    }
     assert_eq!(refs(repo), before);
 
     let scratch = repository("empty-amend");

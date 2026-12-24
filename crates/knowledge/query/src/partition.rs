@@ -44,15 +44,15 @@ impl Partition {
 /// anchor name, and `subject`, the exact text of the level-two heading containing a level-three
 /// heading entry or the full leaf area path for subject registers, split into at most `workers` non-empty contiguous groups of roughly even byte
 /// load. Subject registers follow authored area order and heading registers the order in which a
-/// README lists its documents. Other registers follow source path and line. A whole register
-/// without entries gives no partition, per `design@cli@exit-code-ladder`.
+/// README lists its documents. Other registers follow source path and line. A register without entries,
+/// whole or under one anchor, gives no partition, per `design@cli@exit-code-ladder`.
 ///
 /// # Errors
 ///
 /// An `Err` where the project cannot be read, the register or the anchor is unknown, an entry of
 /// the register is defined more than once, a selected subject register needs structural
-/// repair, `component` or `subject` is given and leaves nothing to partition, or no entry of a
-/// register that holds something could be read.
+/// repair, `component` never holds the register, `subject` leaves nothing to partition, or no entry
+/// of a register that holds something could be read.
 pub fn partitions(
     manifest: &crate::Manifest,
     checker: &[&Path],
@@ -74,9 +74,11 @@ pub fn partitions(
         .collect())
 }
 
-/// Say that a whole register has no entry, where [`partitions`] gives none.
-pub fn print_no_partition(register: &str) {
-    crate::output::outln!("The register {register} has no entry to divide.");
+/// Say that a register has no entry, under `component` where one is given, where [`partitions`] gives
+/// none.
+pub fn print_no_partition(register: &str, component: Option<&str>) {
+    let under = component.map_or(String::new(), |c| format!(" under {c}"));
+    crate::output::outln!("The register {register} has no entry{under} to divide.");
 }
 
 /// One selected entry.
@@ -210,14 +212,13 @@ fn select(
         items
     };
     if items.is_empty() {
-        if component.is_some() || subject.is_some() {
+        if let Some(subject) = subject {
             return Err(format!(
-                "no entry of {register}{}{} to partition",
+                "no entry of {register}{} with subject {subject:?} to partition",
                 component.map_or(String::new(), |c| format!(" under {c}")),
-                subject.map_or(String::new(), |s| format!(" with subject {s:?}")),
             ));
         }
-        crate::unread::confirm_empty(model, anchors, register)?;
+        crate::unread::confirm_empty(model, anchors, register, component)?;
     }
 
     Ok(items)

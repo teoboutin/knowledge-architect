@@ -120,12 +120,10 @@ the function says which codes are answers. `merge_base` returns nothing for two 
 histories, and an error for anything else. Some codes mean two things, per
 `grounding@version-control@exit-codes`, and then a second question tells them apart.
 
-### Two exceptions
+### One exception
 
-- `last_changed` fills the date column of a list. Without an answer the column
-  shows a dash.
-- `rev_parse` answers nothing for every failure. It should not, per
-  `issue@git@rev-parse-answers-none-for-every-git-failure`.
+`rev_parse` answers nothing for every failure. It should not, per
+`issue@git@rev-parse-answers-none-for-every-git-failure`.
 
 - `relies-on` `design@check@failed-git-or-cargo-is-an-error`
 
