@@ -29,7 +29,7 @@ pub enum TranscriptVerb {
 #[derive(Args)]
 pub struct TranscriptListArgs {
     /// Keep a session with a line naming this git branch or a directory inside one of the
-    /// branch's current or historical feature worktrees.
+    /// branch's feature worktrees.
     #[arg(long, value_name = "BRANCH")]
     pub branch: Option<String>,
     /// Keep a session holding a line the owner typed whose text contains TEXT, with its upper and
@@ -135,7 +135,7 @@ pub struct TranscriptSearchArgs {
     #[arg(long)]
     pub tools: bool,
     /// Search only the sessions with a line naming this git branch or a directory inside
-    /// one of the branch's current or historical feature worktrees.
+    /// one of the branch's feature worktrees.
     #[arg(long, value_name = "BRANCH")]
     pub branch: Option<String>,
     /// Search only the sessions whose last line is on or after DATE, `YYYY-MM-DD`, in UTC.

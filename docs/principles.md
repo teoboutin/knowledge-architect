@@ -101,99 +101,11 @@ Use a `klarch-` prefix so we can recognise leftovers if the process
 is killed or removal fails. A familiar prefix alone does not establish
 that an abandoned directory is safe to remove.
 
-## `design-area@knowledge-architect@tools-and-workflow/what-the-tools-and-the-workflow-hold-to-together`
-
-### Derive project-specific answers from declared inputs `principle@declared-project-inputs`
-
-From How can tools agree across different projects? `design@knowledge-architect@agreement-across-tools`
-
-Identify which facts vary between adopting projects. Trace each
-to a declaration, an observation of the project or a documented
-default. Try an adopter whose layout or command differs from ours.
-Does the answer follow that project's inputs?
-
-For generated material, identify the inputs needed to reproduce it.
-A contributor using a different checkout should be able to tell why
-their result differs. Check for incidental dependencies on the working
-directory, local configuration or files outside the selected revision.
-
-**Declared applications**
-
-- Take what varies between projects from the project itself `design@model@nothing-of-a-project-is-compiled-in`
-
-### Give each answer one authoritative computation `principle@one-computation-per-answer`
-
-From How can tools agree across different projects? `design@knowledge-architect@agreement-across-tools`
-
-When two operations appear to answer the same question, compare
-their inputs, scope and the meaning of the answer. Where these agree,
-share the logic that determines it. Independent implementations can
-drift each time one gains support for another case.
-
-An independent check needs a different basis for its answer. An
-oracle that repeats the production computation can reproduce the
-same error and leave it undetected.
-
-Where the questions differ, identify the facts both callers need.
-A checker and an exploration tool should agree on which declarations
-they found in the same tree. A missing identity can warrant a finding
-while the exploration tool still shows the passage for repair.
-
-Try changing one input that both use. Would each caller see the
-change? Follow the result through selection and presentation. A
-correctly resolved citation can still disappear from a reverse lookup.
-
-**Declared applications**
-
-- A fresh clone should pass before anyone edits it `design@check@generated-text-compared-without-line-endings`
-- What is `klarch init` for? `design@cli@init-command`
-- Is this name already taken? `design@query@id-lookup-command`
-- Where does each component keep its records? `design@query@anchors-listing-command`
-
-### Protect project work when a tool changes state `principle@protect-project-work`
-
-From What may a tool replace in a project? `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
-
-Identify who owns the affected material, what the requested operation
-allows the tool to replace and what recovery would cost. A committed
-copy can make a mistake cheap to repair. Check whether it contains
-the work at risk. An uncommitted edit may exist only at the destination.
-
-For generated material, distinguish the sources contributors maintain
-from the outputs regeneration replaces. Make the boundary clear while
-someone can still move a direct edit into the sources.
-
-Validate the destination and inputs before writing. Recheck mutable
-facts where a stale observation could cause loss. If ownership or the
-scope of replacement is unclear, preserve the material and surface
-the uncertainty. Only the owner can authorise irreversible loss of
-project work. Check what the owner has already authorised before
-asking again.
-
-A verified slot can be reset after release. Its holder agreed to give
-up the checkout contents. That agreement says nothing about a similar
-directory of unknown origin or a report kept separately for the caller.
-
-### Account for the resources our tools control `principle@managed-resource-lifetime`
-
-From When can a resource pass to the next user? `design@knowledge-architect@resource-handoff`
-
-Follow each resource from acquisition to release. Who can still use
-it after success, interruption or a failed handoff? Identify what
-establishes that the next user can safely take over. When that evidence
-is missing, keep the resource out of reuse and explain what needs
-investigation.
-
-Leave permissions and isolation policy to adopters. Even trusted
-workers can interfere with one another. A worker can return its report
-while a child process is still writing into the checkout. Before
-reassigning it, establish that the work using it has stopped.
-
 ## `design-area@knowledge-architect@tools-and-workflow/project-scope-and-adoption`
 
 ### Design for adopting projects and account separately for developing klarch itself `principle@start-from-adopter-needs`
 
-From The owner sets supported scope and decides which capabilities to share `design@knowledge-architect@shared-product-scope`
+From What do we ship, and what stays in one project? `design@knowledge-architect@shared-product-scope`
 
 When our own development exposes a problem, ask which adopting projects
 would encounter it, under what conditions and how often. Compare the cost
@@ -212,9 +124,9 @@ migrating unfinished operations.
 
 From Who pays for work our product repeats? `design@knowledge-architect@recurring-work`
 
-Follow a task across sessions, workers and owners. Look for paid
-launches, investigations each session repeats and work
-someone has to do to prepare or interpret a result. When a change
+Follow a task across sessions, workers and owners. Look for
+investigations each session repeats, text that every session carries
+and work someone has to do to prepare or interpret a result. When a change
 saves one participant effort, check where that work went.
 
 Try a maintained operation for predictable steps. For a follow-up
@@ -285,6 +197,78 @@ make a consequential choice.
 For example, a tool could update every citation after a rename. Show
 how to find the passages that relied on the original claim while
 the author can still compare them with it.
+
+## `design-area@knowledge-architect@tools-and-workflow/what-our-tools-share`
+
+### Derive project-specific answers from declared inputs `principle@declared-project-inputs`
+
+From How do our tools give the right answer in every project? `design@knowledge-architect@agreement-across-tools`
+
+Identify which facts vary between adopting projects. Trace each
+to a declaration, an observation of the project or a documented
+default. Try an adopter whose layout or command differs from ours.
+Does the answer follow that project's inputs?
+
+For generated material, identify the inputs needed to reproduce it.
+A contributor using a different checkout should be able to tell why
+their result differs. Check for incidental dependencies on the working
+directory, local configuration or files outside the selected revision.
+
+**Declared applications**
+
+- Take what varies between projects from the project itself `design@model@nothing-of-a-project-is-compiled-in`
+
+### Give each answer one authoritative computation `principle@one-computation-per-answer`
+
+From How do our tools give the right answer in every project? `design@knowledge-architect@agreement-across-tools`
+
+When two operations appear to answer the same question, compare
+their inputs, scope and the meaning of the answer. Where these agree,
+share the logic that determines it. Independent implementations can
+drift each time one gains support for another case.
+
+An independent check needs a different basis for its answer. An
+oracle that repeats the production computation can reproduce the
+same error and leave it undetected.
+
+Where the questions differ, identify the facts both callers need.
+A checker and an exploration tool should agree on which declarations
+they found in the same tree. A missing identity can warrant a finding
+while the exploration tool still shows the passage for repair.
+
+Try changing one input that both use. Would each caller see the
+change? Follow the result through selection and presentation. A
+correctly resolved citation can still disappear from a reverse lookup.
+
+**Declared applications**
+
+- A fresh clone should pass before anyone edits it `design@check@generated-text-compared-without-line-endings`
+- What is `klarch init` for? `design@cli@init-command`
+- Is this name already taken? `design@query@id-lookup-command`
+- Where does each component keep its records? `design@query@anchors-listing-command`
+
+### Protect project work when a tool changes state `principle@protect-project-work`
+
+From What may a tool replace in a project? `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
+
+Protect unsaved work against ordinary mistakes. What is in the principal checkout, in a feature worktree or on a branch can
+be the only copy. A tool of ours that would overwrite or delete what it did not make there refuses before its first write, or
+keeps it and says so. A file that Git ignores counts too. After a change that is hard to undo by hand, give a quick way back.
+
+Say which places are disposable, and then treat them so.
+
+| Disposable | Because |
+| --- | --- |
+| Generated files | The sources can make them again. Tell people so before they edit one. |
+| What a run wrote itself, while nobody has changed it since | The run knows what was there before. |
+| A slot of the pool after its release | Its holder gave it up. |
+
+Beyond that, be no stricter than Git. Before adding a guard, ask who lost something this way, or how someone would in ordinary use. A
+guard costs too. A place kept in case it holds something can no longer be used, and somebody has to go and look.
+
+When a tool cannot tell whether something may go, it leaves it and names it. An agent can often find out. If it is someone else's and
+cannot be made again, ask the owner. They put the division as "mechanical to tools, judgement to agents, irreversible decisions
+to human owners".
 
 ## `design-area@knowledge@project-knowledge/preserving-understanding`
 

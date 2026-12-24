@@ -192,7 +192,7 @@ The first suits most adopting projects. The checker's own repository changes the
 together with its records and uses the last. Reordering sound commits there to satisfy
 later rules could hide how a change developed. Whether every project should
 check its intermediate commits by default is still open in
-`issue@knowledge-architect@which-historical-checks-justify-their-cost`.
+`issue@check@which-historical-checks-justify-their-cost`.
 
 ### Do not compare the version an old commit asked for
 
@@ -307,6 +307,5 @@ documents prevent the message from being judged, so the author learns of both at
 
 - `relies-on` `design@check@a-commit-message-is-a-document`
 - `relies-on` `design@history@range-and-base`
-- `relies-on` `design@knowledge-architect@the-base-key-names-a-whole-revision`
 - `relies-on` `design@knowledge-architect@the-branch-base-is-one-project-key`
 - `relies-on` `design@knowledge-architect@no-history-beyond-the-branch`

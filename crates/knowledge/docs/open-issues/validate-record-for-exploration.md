@@ -29,7 +29,7 @@ Running it consistently would close that hole. It accepts a missing
 reliance target, so the common function needs additional validation.
 Check the extension configuration first. An extension can change the
 set of files represented by the model. See
-`issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`.
+`issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 
 In a fresh docs-only project, a plan README cited a nonexistent
 design subject. The checker reported it. On that same tree `id`

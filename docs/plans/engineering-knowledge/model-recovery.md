@@ -104,7 +104,7 @@ them even when the starting entries cited none. The CLI migration notes
 direct projects to move these conditions into their investigation method.
 When rewriting that method, show where to look for project-specific
 coverage requirements. Consider the loss of mechanical selection in
-`issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+`issue@knowledge@which-relations-should-guide-knowledge-selection`.
 
 ## Keep a route back from change
 

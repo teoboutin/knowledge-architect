@@ -229,9 +229,8 @@ eight others. The nine replace 18 older ones.
 What Git does is now in `grounding-area@version-control@files-and-index` and
 `grounding-area@version-control@refs-and-collection`. The code follows Q1494 and
 Q1495. The root's rule that nothing may ever be lost is gone too, replaced by
-`design@knowledge-architect@git-typed-by-hand`. One passage of the root still disagrees with
-the new text. `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote` says that only
-the owner can authorise pruning. An agent derived that, and the owner never asked for it. It belongs to stage 3.
+`design@knowledge-architect@git-typed-by-hand`. The root also said that only the owner can authorise pruning. An agent had derived that, and the owner never
+asked for it. An agent may now prune free slots after looking (Q1512).
 
 The 156 backups from before the change were deleted with the owner's agreement
 (Q1497). The owner agreed to wait before letting a rewrite drop old
@@ -453,4 +452,5 @@ for recording "have to explain this intent". It is in two goals, in `design@meth
 the recording and design methods. The owner read the wording of both goals and agreed.
 
 Then they warned about removals. "past use is not always indicative of future use". It is "far from sufficient to conclude removal is the right
-solution". That is `principle@non-use-is-not-uselessness`. An investigator goes back over what this branch removed for lack of use.
+solution". That is `principle@non-use-is-not-uselessness`. An [investigator](material/review/removals.md) went back over what this branch removed for
+lack of use. One removal goes back to the owner, that of slot kinds (Q1524).

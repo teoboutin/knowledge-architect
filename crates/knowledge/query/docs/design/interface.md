@@ -66,4 +66,4 @@ right when we made the choice, and there are now three. Forgetting the step
 is also easy to miss, because most commands then answer normally. Weigh this
 again once the effect on `Manifest` is known. The measurements and the
 proposal are in
-`issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`.
+`issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.

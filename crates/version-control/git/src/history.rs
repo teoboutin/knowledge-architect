@@ -132,7 +132,7 @@ pub fn merge_base(root: &Path, a: &ObjectId, b: &ObjectId) -> io::Result<Option<
 /// The commits of the branch of `tip` over `base`, `merge-base(<base>, <tip>)..<tip>`, oldest
 /// first, as [`rev_list`] lists them; `None` where `base` and `tip` have no merge base, as
 /// [`merge_base`] says. One operation in git's terms, per
-/// `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`: what a tool does with the branch,
+/// `design@git@one-tested-way-to-use-git`: what a tool does with the branch,
 /// such as refusing a citation of one of its commits, is the tool's.
 ///
 /// # Errors

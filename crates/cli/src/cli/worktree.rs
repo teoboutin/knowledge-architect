@@ -38,8 +38,9 @@ pub enum WorktreeVerb {
     List(WorktreeListArgs),
     /// Delete the free slots and the scratch directories unused for a number of days.
     ///
-    /// A slot goes with whatever a released lease left in it. A scratch directory can hold the
-    /// only copy of a report, so the owner decides it.
+    /// A slot goes with whatever a released lease left in it. Look at `list` first. A scratch
+    /// directory can hold the only copy of a report, so ask the owner before deleting one that
+    /// another session made.
     Prune(WorktreePruneArgs),
     /// Make a worktree on a new branch, for work that has to last.
     ///

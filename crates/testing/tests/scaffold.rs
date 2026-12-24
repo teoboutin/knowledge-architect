@@ -232,6 +232,31 @@ fn a_project_written_by_init_rust_builds_and_checks() {
         "{}",
         String::from_utf8_lossy(&alone.stderr)
     );
+    // The gates compare the branch with the base that the manifest declares. With a manifest that
+    // cannot be read they still run, against `main`, since `check` is the gate that reports it.
+    repository(&root);
+    let first_gate = |manifest: String| {
+        std::fs::write(&pin, manifest).expect("the manifest is written");
+        // On GitHub Actions the gates accept a pipe.
+        let out = Command::new(&binary)
+            .args(["gates", "--merge-ready", "--fail-fast"])
+            .current_dir(&root)
+            .env("GITHUB_ACTIONS", "true")
+            .output()
+            .expect("the maintenance binary runs");
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    };
+    assert!(text.contains("base = \"main\"\n"), "{text}");
+    let trunk = first_gate(text.replace("base = \"main\"", "base = \"trunk\""));
+    assert!(trunk.contains("trunk"), "{trunk}");
+    let broken = first_gate(format!("{text}\n[project"));
+    assert!(!broken.contains("trunk"), "{broken}");
+    assert!(
+        broken
+            .lines()
+            .any(|l| l.starts_with("rebased") && l.contains("ok")),
+        "{broken}"
+    );
 }
 
 /// The CI workflow's gates command parses as the gates library declares its flags: a flag the

@@ -44,8 +44,7 @@ Versions with no category and no class: 0.1.0.
 - Migration, major: Remove `--rust` from `klarch init` commands. Rust is
   now the default. Add `--docs-only` to keep creating just the handbook
   and records, including inside existing Cargo projects. New repositories
-  start on `main` without a commit. Newly generated gates use local
-  `main` as their base. Existing maintenance crates stay unchanged.
+  start on `main` without a commit. Existing maintenance crates stay unchanged.
 
 - Migration, major: `klarch init` no longer takes `--command`. If a script
   passes it, drop the option. After `init`, set `command = "<your command>"`
@@ -243,6 +242,16 @@ Versions with no category and no class: 0.1.0.
   CLAUDE.md in the project or above it keeps Claude Code from reading
   AGENTS.md. It writes the manifest last, so a run that breaks off
   leaves nothing that passes for a project.
+
+- New features, minor: `init` writes `base = "main"` under `[project]`, and the
+  gates it sets up compare the branch with that key. Before, they
+  compared with `main` whatever the manifest said. In an existing xtask/src/main.rs,
+  replace the second argument of `rust_project`. With
+  `let manifest = cli::locate().ok();` it is
+  `manifest.as_ref().and_then(|m| m.base()).unwrap_or("main")`.
+  A manifest that cannot be read then gives `main`, so the gates still run
+  and `check` reports it.
+
 
 - Migration, major: `transcript show --redact` refuses a `redact.toml` with a key
   it does not know. It used to print a warning and then the text, with the

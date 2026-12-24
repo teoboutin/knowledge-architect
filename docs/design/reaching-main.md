@@ -121,9 +121,10 @@ CI then runs on every push to it. The owner saw "little value in CI running over
 states". The gates have already passed on the machine where the work was done, so
 CI rarely finds anything new on Linux. It shows that what was pushed is what was tested.
 
-This can be late for Windows, whose defects only CI shows.
-`issue@knowledge-architect@the-platforms-run-starts-only-once-the-review-is-done` has two cases. When a
-branch touches paths, processes or line endings, open the pull request earlier.
+This can be late for Windows, whose defects only CI shows. Twice in December 2026 a test written before the review began failed
+there after it. One was on the branch of the worktree pool, which failed twice, and the other ended 29 seconds after its branch had merged. The causes were
+the line endings Git writes on that runner and a path spelled with another prefix. Each repair meant one more run. The owner had asked to
+open the first of these pull requests early. When a branch touches paths, processes or line endings, do so.
 
 Starting CI by hand, or when a draft is marked ready, was the owner's first idea. GitHub's
 rules defeat both. A run started by hand satisfies no required check, and the event for "ready"

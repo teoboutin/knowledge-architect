@@ -93,6 +93,8 @@ and numbered questions, and most do not.
   in 837, the job count had been agreed away for another tool, and nobody had met the
   collision that a compatibility layer prevented. All three went. So did several
   guards and library functions copied from an earlier tool, with no caller here. We later learned that this question is not enough.
+  For slot kinds the count was wrong as well. Agents were told about them until 17 December, and until then 19 of the 42 agents that built everything
+  gave a kind. The 837 included all those whom no instruction mentioned them to.
   The option `--ci` had no use either, and the owner knew a purpose that no document gave. See
   `principle@non-use-is-not-uselessness`.
 - **Code can exist to keep a text true.** A check on patch ids followed from a
@@ -146,6 +148,11 @@ and numbered questions, and most do not.
   The work avoided that one and brought another, and only a reviewer noticed that nobody had told them.
 - **Follow a printed instruction in its order.** The first steps for a new project had the gates before the first commit, and
   the gates need one. Only running it showed that.
+
+- **A trial must stop if it is not where it thinks.** Three agents had a script whose `klarch init` refused a scratch directory.
+  The next Git commands then ran in the project around it. One made two branches and two worktrees there, and removed them. Start such a
+  script with `set -e`, and give Git the directory with `-C`.
+- **"No use" is not "no purpose".** Two investigators found no use of an option, and we proposed to drop it. The owner knew what it was for.
 
 ## Costs so far
 

@@ -134,4 +134,4 @@ draft never names the premise it challenges. When revisiting selection
 or review, distinguish material never offered from material available
 but misjudged. Compare the cases above with current work before
 assuming the same causes or restoring a second pass over every result.
-See `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+See `issue@knowledge@which-relations-should-guide-knowledge-selection`.

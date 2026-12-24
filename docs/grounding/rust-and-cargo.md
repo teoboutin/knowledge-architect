@@ -253,3 +253,19 @@ back. `cargo --locked x --help` exits 101 and changes nothing. An option given t
 written the file.
 
 Tried in this repository in November 2026, and again in a small project on 24 December.
+
+## What `cargo run` may do on macOS and Windows while another runs `subject:cargo-run-elsewhere-than-linux`
+
+Read in the source of Cargo 1.98.0 (commit 797e8a9bc) on 25 November 2026. We ran neither, and know of nobody who met them.
+
+### On macOS a fresh program is copied again
+
+`cargo run` puts the built program in place at each run, even when nothing changed. Linux uses a hard link, which Cargo leaves alone when it is
+already there. On macOS Cargo copies, and removes the old file first. A second `cargo run` started at that moment could find no program,
+or half of one. A loop of parallel `cargo klarch` calls would show it.
+
+### On Windows another spelling of the directory may rebuild
+
+`path@knowledge-architect@.cargo/config.toml` gives the build the path of the checkout, which Cargo derives from the path
+where it found the file. `C:\x` and `c:\x` are one directory there. Whether Cargo makes them equal is not established. If it does not, each
+change of spelling rebuilds the crates tied to the checkout, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`.

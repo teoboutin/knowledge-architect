@@ -28,9 +28,9 @@ gates command itself is one, per decision “one-gates-command-ask”.
 - The fixed procedures keep to
   decision “installed-text-requires-no-ci-and-no-pull-request”: they run locally, or are
   an offered shape a project takes or leaves whole.
-- The installed set holds no skill for work on a branch, which
-  `issue@knowledge-architect@the-workflow-has-no-skill-for-branch-work-or-releasing` holds; the
-  plan reported here is wider, since it fixes the procedures and the invocation they run.
+- The shared Contribute page now has a procedure for work on a branch. The plan reported here is
+  wider, since it fixes the procedures and the invocation they run.
+- Releasing is `issue@knowledge-architect@no-release-procedure-is-shipped-to-a-consuming-project`.
 
 ## Why it matters
 

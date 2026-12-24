@@ -315,7 +315,7 @@ Compare the delivered recording guidance with the author and reviewer
 routes before retiring it. The same evolving standard can matter to
 both readers even when different examples help each apply it. Carry
 the shared evidence case into
-`issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+`issue@knowledge@which-relations-should-guide-knowledge-selection`.
 
 Three independent reviews compared the delivered chapter with adopter
 needs, earlier guidance and the durable rationale. The cleanup example

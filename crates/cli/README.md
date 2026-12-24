@@ -32,6 +32,8 @@ We focus on substantial Rust and Cargo projects, including mixed-language
 projects. See `design@knowledge-architect@development-scope` for the
 conditions of the development workflow.
 The Git history commands also work without adopting the workflow.
+What a project has to arrange is listed in .knowledge-architect/handbook/references/setup.md,
+which `init` writes.
 
 ```sh
 cargo klarch migration registers [--apply]  preview or remove verified old register indexes
@@ -81,7 +83,7 @@ cargo klarch worktree release --force <slot>…
                                        end the named slots' leases, whatever take holds them; the owner's
 cargo klarch worktree list [--json]    each slot, its lease and last use, and each take directory
 cargo klarch worktree prune --unused-for <days>
-                                       remove the free slots and take directories unused that long; the owner's
+                                       remove the free slots and take directories unused that long; look at `list` first
 cargo klarch worktree feature <branch> [--at <commit>]
                                        make a feature worktree on a new branch, and print its path, then its branch and commit
 klarch mutate run --file <file> (--replace <old> --with <new> | --patch <diff>) [--build <probe>] -- <command>…
@@ -718,8 +720,10 @@ with its age. A line `unusable:` says why no take can use a slot. `prune
 --unused-for <days>` removes free slots and scratch directories unused that long, whatever
 they hold.
 
-**Only the owner decides to run `prune` or `release --force`.** The first can delete
-the only copy of a report. The second can free a slot while its holder still runs.
+Look at `list` before `prune`, which acts at once. An agent may remove free slots
+this way. A scratch directory can hold the only copy of a report, so ask the owner before
+deleting one that another session made. The owner decides on `release --force`, which can free a
+slot while its holder still runs.
 
 ### `feature` makes a worktree for a branch
 

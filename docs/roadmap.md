@@ -26,7 +26,7 @@ so projects can follow one set of migration instructions.
 
 ## Priorities and experiments
 
-1. Investigate `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+1. Investigate `issue@knowledge@which-relations-should-guide-knowledge-selection`.
    Use real misses to decide what an explicit relationship should mean.
    Then try the Assessment method on a few subjects at a time. Prune obsolete claims,
    investigate the remainder and iterate on both the record and the method.
@@ -34,7 +34,7 @@ so projects can follow one set of migration instructions.
 2. Exercise the new methods on real work. The owner suggested a Claude
    implementation of the remaining `plan@plans@history-commands` work
    and a separate Codex design discussion about
-   `issue@knowledge-architect@the-documents-do-not-render-as-a-site`.
+   `issue@knowledge@the-documents-do-not-render-as-a-site`.
    These offer different tests of judgement and independent review.
    A smoke test before the assessment can help identify what to examine.
 3. Use the resulting experience to compare lighter exploration with whole

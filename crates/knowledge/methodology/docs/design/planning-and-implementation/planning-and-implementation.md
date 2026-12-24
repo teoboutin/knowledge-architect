@@ -248,7 +248,7 @@ get feedback sooner, and the arguments for their order were often weak.
 The executable methodology trial kept an old installation
 available while developing its successor. A live search exposed report
 formatting problems before integration. See the observations in
-`issue@knowledge-architect@when-should-a-refactor-share-one-branch`.
+`issue@methodology@when-should-a-refactor-share-one-branch`.
 The trial shows that early scrutiny and a shared branch can coexist.
 It also left over 7.5 million bytes of changes for integration,
 with stale references still surfacing during the final reading.

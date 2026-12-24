@@ -11,7 +11,7 @@
 //! closed stdout ends the process with exit 2; its last step renders the outcome of `check --fix`.
 //! [`new_component`] takes a manifest as its caller's extensions have configured it, which nothing
 //! enforces, per
-//! `issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`.
+//! `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
 //! [`check_name`] is the rule [`init`] applies to a project's name, which the declaration of the
 //! argument calls while parsing.
 

@@ -13,7 +13,7 @@
 //!
 //! **Each function takes a manifest its extensions have configured**, with
 //! [`crate::extension::configure`], as a binary's dispatch does before it calls one, which nothing
-//! enforces yet, per `issue@knowledge-architect@a-typed-command-trusts-its-caller-to-have-configured-the-manifest`: a file they
+//! enforces yet, per `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`: a file they
 //! generate is outside every walk, and a table they refuse is phase 1 of `check`.
 
 use std::path::{Path, PathBuf};

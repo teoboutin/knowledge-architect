@@ -572,7 +572,7 @@ pub enum Judged {
 /// which git can list there from a commit or an index written on another system, is spelled as another
 /// file's. A name that is not UTF-8 is decoded with replacement characters.
 // It is here, not a public function of `git`, because printing a path is no operation on a
-// repository, per `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`.
+// repository, per `design@git@one-tested-way-to-use-git`.
 pub fn slashed(path: &Path) -> String {
     respelled(&path.to_string_lossy(), cfg!(windows))
 }

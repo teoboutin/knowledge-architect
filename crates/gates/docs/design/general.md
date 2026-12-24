@@ -37,7 +37,7 @@ None of them is mandatory, as the owner has pointed out. This repository leaves 
 check "makes little sense to enforce overall, especially onto ourselves", and that "on a target project it makes more sense",
 since a project normally keeps one version of the checker over a whole branch. They named a defect that applies to everyone. The
 gate "does not show the same behavior once on main than on the brannch", since main has no commits of its own to judge. "This is quite weird for a gate."
-`issue@knowledge-architect@which-historical-checks-justify-their-cost` leaves open whether we should keep recommending it. A gate that many projects
+`issue@check@which-historical-checks-justify-their-cost` leaves open whether we should keep recommending it. A gate that many projects
 could not run belongs beside the list, as `design@gates@cross-clippy-gate` does.
 
 ### The library owns the options, the kinds of gate and the ways to shorten output

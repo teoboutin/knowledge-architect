@@ -255,14 +255,22 @@ it cannot identify, and says so.
 The caller states the age. With a default, someone who left the option out would delete
 reports nobody had chosen to delete.
 
-The owner decides when to run it. A scratch
-directory can hold the only copy of a report, and deleting one cannot be undone. The
-reservation is our reading of `goal@owner-direction-and-authority`. The owner has not asked
-for it, and has compared slots to a scratchpad cleared on a timer. Most of what
-matters is now copied beside a plan, so this may be stricter than needed.
-
 It acts at once, without showing a plan first as the `history` commands do. Up to December 2026 nobody had
 run it on a pool in use.
+
+### Who may run it?
+
+An agent may remove free slots after looking at `list`. It asks the owner before deleting a scratch
+directory that another session made, since that can hold the only copy of a report. We proposed this and
+the owner agreed on 24 December 2026.
+
+Before that, our texts said that only the owner could decide to prune. No one had asked for it. The owner had agreed to the
+command itself, in a proposal that did not say who may run it, and agents derived the rest. The owner's own comparison was with
+a scratchpad cleared on a timer.
+
+One age applies to slots and to scratch directories, and every take leaves a scratch directory. So
+in a pool in use, removing old slots usually means asking as well. See
+`issue@worktree-pool@prune-cannot-remove-slots-alone`.
 
 ### A take that starts meanwhile wins
 
