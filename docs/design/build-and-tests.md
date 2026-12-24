@@ -52,7 +52,7 @@ The aim serves `goal@accessible-adoption`.
 | It fails there and nobody knows why | Repair the test or the tool. A project would meet the failure there. |
 
 Write the reason beside the mark. In December 2026, 31 tests were left out somewhere, and 23 of the marks gave no
-reference to this page. A review does not notice. One such test, about an ordinary check, had reached main. For
+reference to this page. A review does not notice. One such test, about an ordinary check, had passed every gate and a review and reached main. For
 development on Windows prefer `#[cfg_attr(windows, ignore = "...")]`, under which the test still compiles.
 
 ### A test that makes a symbolic link runs everywhere
