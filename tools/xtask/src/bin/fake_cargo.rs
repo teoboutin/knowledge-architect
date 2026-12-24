@@ -8,7 +8,7 @@
 //!
 //! It prints its arguments and the value of each variable a test reads, waits briefly so that the caller
 //! can act while gates still run, and fails when `FAIL_ON` names a part of its arguments. `ALTERNATE` asks
-//! for that many pairs of lines, one on each stream.
+//! for that many pairs of lines, one on each stream, and `CARGO_TERM_COLOR` for a coloured failure.
 
 // Read so that cargo rebuilds this target when the checkout building it changes, per
 // `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
@@ -32,7 +32,11 @@ fn main() -> ExitCode {
     }
     let fail_on = var("FAIL_ON");
     if !fail_on.is_empty() && args.contains(&fail_on) {
-        println!("induced failure");
+        if var("CARGO_TERM_COLOR") == "always" {
+            println!("\u{1b}[31minduced\u{1b}[0m failure");
+        } else {
+            println!("induced failure");
+        }
         return ExitCode::FAILURE;
     }
     ExitCode::SUCCESS
