@@ -59,7 +59,8 @@
   retired. `generated_paths` excludes reserved `register_index_paths`.
 - major: `Registers` holds no `tripwire` or `rejected` register.
   `TRIPWIRE_REGISTER`, `Record::guards`, `Record::guarding` and
-  `cited_within` are gone. `Anchors::retired_homes` says where the old homes stood.
+  `cited_within` are gone. `Anchors::retired_homes` lists the old homes
+  still present in a model.
 
 #### knowledge-architect
 

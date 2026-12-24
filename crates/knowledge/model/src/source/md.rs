@@ -30,6 +30,12 @@ fn initial_metadata(text: &str) -> Option<(u32, u32)> {
     (range.start == 0).then(|| (1, text[range].lines().count() as u32))
 }
 
+/// The last line of the metadata block opening `text`, or 0 where none does.
+pub(crate) fn metadata_end(text: &str) -> u32 {
+    let block = frontmatter(text).1.or_else(|| initial_metadata(text));
+    block.map_or(0, |(_, last)| last)
+}
+
 /// A markdown file: one prose region covering all of it, and a scope per heading.
 pub fn parse(text: &str) -> Parsed {
     let (frontmatter, block_lines) = frontmatter(text);

@@ -634,7 +634,7 @@ impl ManifestFinding {
             ManifestFinding::LocationUnknownRegister { location, register, .. }
                 if super::Registers::is_retired(register) => (
                     format!("{} names the retired register `{register}`", locations(location)),
-                    format!("remove `{register}` from its registers. The next run says what to do with the entries, which have to be read before they are deleted"),
+                    format!("remove `{register}` from its registers. Keep its files: they have to be read before they are deleted, and `check` says what to do with them once the rest of the record has the layout of this version"),
                 ),
             ManifestFinding::LocationUnknownRegister {
                 location,

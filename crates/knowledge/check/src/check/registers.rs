@@ -111,19 +111,14 @@ pub(crate) fn check_under(
         }
     }
 
-    // A retired register is carried by no anchor, so its home is read by its path. The file is
-    // reported whether or not it still holds entries, since a reader has to decide what becomes
+    // Reported whether or not it still holds entries, since a reader has to decide what becomes
     // of its reasoning.
-    for (register, file, dir) in anchors.retired_homes() {
-        for home in [file, dir] {
-            if inputs.present.contains(&home) || inputs.directories.contains(&home) {
-                let found = RegistersFinding::RetiredHome {
-                    register,
-                    home: home.clone(),
-                };
-                out.push(Found::in_file(found, &home).into());
-            }
-        }
+    for (register, home) in anchors.retired_homes(model) {
+        let found = RegistersFinding::RetiredHome {
+            register,
+            home: home.clone(),
+        };
+        out.push(Found::in_file(found, &home).into());
     }
 
     (out, counts)

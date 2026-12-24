@@ -99,7 +99,7 @@ pub(crate) fn frontmatter_name(text: &str) -> NameLine {
 
 /// The line number of the `---` that closes the frontmatter block opening `text`, or `None`
 /// where no block opens it or none closes.
-pub(crate) fn frontmatter_end(text: &str) -> Option<u32> {
+fn frontmatter_end(text: &str) -> Option<u32> {
     let mut lines = text.lines();
     if lines.next().map(str::trim_end) != Some("---") {
         return None;

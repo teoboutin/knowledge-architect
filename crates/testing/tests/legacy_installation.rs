@@ -22,13 +22,14 @@ fn commits_does_not_compare_installed_files() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// The claim: a historical commit whose installed copy cites an entry fails at
-/// the level `entries` declared in that commit. The original mutation skipped
+/// The claim: a historical commit whose installed copy cites an entry, or a section of the
+/// project's own CLAUDE.md, fails at the level `entries` declared in that commit. The original mutation skipped
 /// the installed copies in `references::check` for `Judged::Commit`.
 #[test]
 fn commits_reads_the_installed_copies_at_the_level_entries() {
     const COPY: &str = ".claude/skills/knowledge-architect-review/SKILL.md";
     const ENTRY: &str = "`design@tiny@tiny-anchor`";
+    const SECTION: &str = "`instructions@a-section`";
     let history = History::new("free-commits");
     tiny_project_serving_claude(&history);
     let manifest = std::fs::read_to_string(history.dir.join("knowledge-architect.toml"))
@@ -41,16 +42,20 @@ fn commits_reads_the_installed_copies_at_the_level_entries() {
     );
     let base = history.commit("The project is created\n");
     let text = std::fs::read_to_string(history.dir.join(COPY)).expect("the installed copy");
-    history.write(COPY, &format!("{text}\nA planted citation: {ENTRY}.\n"));
+    history.write(
+        COPY,
+        &format!("{text}\nPlanted citations: {ENTRY} and {SECTION}.\n"),
+    );
     history.commit("A copy cites an entry\n");
     let (out, err, code) = history.run(&["commits", &format!("{base}..HEAD")]);
     assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.lines().any(|l| l.contains(&format!("{COPY}:"))
-            && l.contains(ENTRY)
-            && l.contains("names an entry of this project")),
-        "{out}"
-    );
+    for (span, why) in [
+        (ENTRY, "names an entry of this project"),
+        (SECTION, "names a section of this project"),
+    ] {
+        let reported = |l: &str| l.contains(&format!("{COPY}:")) && l.contains(span);
+        assert!(out.lines().any(|l| reported(l) && l.contains(why)), "{out}");
+    }
 }
 
 /// The claims: `commits` reports a judged commit whose tree holds the local instruction file, on

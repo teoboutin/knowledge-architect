@@ -464,10 +464,11 @@ fn a_projects_own_readings_carry_warnings_and_support_designs() {
         assert!(listed.contains("`reading@rules@x-is-open`"), "{listed}");
         assert!(listed.contains(warning), "{listed}");
     }
-    // The first can never hold the tag, so an empty answer would mislead.
+    // None of these can hold the tag, so an empty answer would mislead.
     for (scope, tag) in [
         ("register@rules@reading", "implementation-gap"),
         ("register@rules@case", "warning"),
+        ("register@core-mock@grounding", "warning"),
     ] {
         run(&project, &["show", scope, "--tag", tag], 2);
     }

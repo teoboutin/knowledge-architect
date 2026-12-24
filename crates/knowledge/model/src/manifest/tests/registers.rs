@@ -790,3 +790,23 @@ fn a_subject_register_claims_its_area_kind_only_when_declared() {
         }));
     }
 }
+
+/// The files outlive the opt-in, and the message is all that says so at this point.
+#[test]
+fn a_location_naming_a_retired_register_is_told_to_keep_its_files() {
+    let m = declaring_full(
+        "",
+        "[locations.papers]\npath = \"papers\"\nregisters = [\"rejected\"]\n\n",
+        "[]",
+        "[]",
+        "[]",
+        "[]",
+    );
+    let [found] = kinds(&m).try_into().expect("one finding");
+    let (what, action) = found.texts(&crate::finding::RenderContext::default());
+    assert!(
+        what.contains("names the retired register `rejected`"),
+        "{what}"
+    );
+    assert!(action.contains("Keep its files"), "{action}");
+}

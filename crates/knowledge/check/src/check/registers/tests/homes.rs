@@ -198,19 +198,39 @@ fn a_retired_index_is_refused() {
     }
 }
 
-/// The home of a retired register is reported by its path, as a file or a directory, at a component
-/// and at a location. It is one finding whether or not it still holds entries, and none of its
-/// entries is a finding, since that would stop the run before the rest of the record is judged.
+/// The tree holding `docs`, with the root component's own documents.
+fn retired_over(manifest: &Manifest, docs: &[(&str, &str)]) -> Vec<(String, RegistersFinding)> {
+    let mut present = all_of("");
+    for (path, _) in docs {
+        present.extend(Path::new(path).ancestors().map(|p| p.display().to_string()));
+    }
+    present.retain(|p| !p.is_empty());
+    let docs = docs.iter().map(|(p, t)| (p.into(), t.to_string()));
+    let found = kinds_over(
+        manifest,
+        &present,
+        Model::from_documents(docs.collect()),
+        &[],
+    );
+    found
+        .into_iter()
+        .filter(|(_, kind)| matches!(kind, RegistersFinding::RetiredHome { .. }))
+        .collect()
+}
+
+/// A manifest whose location `papers` carries `registers`, with the tables of `declared` before it.
+fn papers(registers: &str, declared: &str) -> Manifest {
+    let extra =
+        format!("{declared}[locations.papers]\npath = \"papers\"\nregisters = [{registers}]\n\n");
+    declaring_full("", &extra, "[]", "[]", "[]", "[]")
+}
+
+/// An old home is one finding, as a file or a directory, at a component and at a location that no
+/// longer names the register. It is known by an entry, under any title, or by its title once the
+/// entries are gone. None of its entries is a finding, since that would stop the run before the
+/// rest of the record is judged.
 #[test]
 fn the_home_of_a_retired_register_is_reported_once_and_hides_nothing() {
-    let manifest = declaring_full(
-        "",
-        "[locations.papers]\npath = \"papers\"\nregisters = [\"issue\"]\n\n",
-        "[]",
-        "[]",
-        "[]",
-        "[]",
-    );
     let retired = |register, home: &str| {
         let home = PathBuf::from(home);
         (
@@ -218,35 +238,82 @@ fn the_home_of_a_retired_register_is_reported_once_and_hides_nothing() {
             RegistersFinding::RetiredHome { register, home },
         )
     };
-    for text in [
-        "# Rejected\n\n### A way `##another-way`\n\nToo slow.\n\n### Without an id\n",
-        "# Rejected\n",
+    let manifest = papers("\"issue\"", "");
+    for (rejected, tripwires) in [
+        (
+            "# What we set aside\n\n### A way `##another-way`\n\nToo slow.\n\n### Without an id\n",
+            (
+                "papers/tripwires/one.md",
+                "# One\n\n## It fires `##it-fires`\n",
+            ),
+        ),
+        (
+            "# a-project — rejected designs\n\nToo slow.\n",
+            ("papers/tripwires/README.md", "# Tripwires\n"),
+        ),
     ] {
-        let mut present = all_of("");
-        present.extend(
-            [
-                "docs/rejected.md",
-                "papers",
-                "papers/tripwires",
-                "papers/tripwires/README.md",
-            ]
-            .map(String::from),
-        );
-        let model =
-            Model::from_documents(vec![(PathBuf::from("docs/rejected.md"), text.to_string())]);
         assert_eq!(
-            kinds_over(&manifest, &present, model, &[]),
+            retired_over(&manifest, &[("docs/rejected.md", rejected), tripwires]),
             [
                 retired("rejected", "docs/rejected.md"),
                 retired("tripwire", "papers/tripwires"),
             ]
         );
     }
-    let (_, action) = texts(&retired("rejected", "docs/rejected.md").1);
-    assert!(
-        action.contains("read what it holds before you delete it"),
-        "{action}"
+    let action = |register| texts(&retired(register, "docs/x.md").1).1;
+    for (register, own) in [
+        ("rejected", "why it was set aside"),
+        ("tripwire", "what would show it"),
+    ] {
+        let action = action(register);
+        assert!(
+            action.starts_with("read what it holds before you delete it"),
+            "{action}"
+        );
+        assert!(action.contains(own), "{register}: {action}");
+        assert!(action.contains("give it another name"), "{action}");
+    }
+}
+
+/// The names `rejected` and `tripwires` are free for anything that does not read as an old home,
+/// and a register the project declares there keeps its entries.
+#[test]
+fn a_live_file_is_never_taken_for_the_home_of_a_retired_register() {
+    assert_eq!(
+        retired_over(
+            &papers("\"issue\"", ""),
+            &[
+                (
+                    "papers/rejected/README.md",
+                    "# Submissions we turned down\n"
+                ),
+                ("papers/rejected/2025.md", "# Rejected designs of 2025\n"),
+                ("docs/tripwires.md", "# Wiring of the alarm\n\n## Sensors\n"),
+            ],
+        ),
+        []
     );
+    let verdict = "[registers.verdict]\nscope = \"opt-in\"\nshape = \"file\"\n\
+                   dir = \"rejected\"\n\n";
+    assert_eq!(
+        retired_over(
+            &papers("\"verdict\"", verdict),
+            &[("papers/rejected/README.md", "# Rejected designs\n")],
+        ),
+        []
+    );
+    let alarm = "[registers.alarm]\nscope = \"component\"\nshape = \"heading\"\nlevel = 3\n\
+                 dir = \"tripwires\"\n\n";
+    let manifest = declaring_full("", alarm, "[]", "[]", "[]", "[]");
+    let docs = [(
+        "docs/tripwires.md",
+        "# Tripwires\n\n### The door `##door-opened`\n",
+    )];
+    assert_eq!(retired_over(&manifest, &docs), []);
+    let model = Model::from_documents(docs.map(|(p, t)| (p.into(), t.to_string())).to_vec());
+    let entities = Entities::build(&model, &Anchors::of(&manifest, model.listing()));
+    let sites = entities.of_kind(&crate::model::table::Kind::new("alarm"));
+    assert_eq!(sites.len(), 1, "{sites:?}");
 }
 
 /// The claim: a former index is never read as an entry, so it raises no

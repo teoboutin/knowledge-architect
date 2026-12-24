@@ -78,6 +78,12 @@ fn a_register_reference_that_resolves_to_nothing_names_the_form_that_does() {
         .split(", ")
         .collect();
     assert!(homed.contains(&"design") && !homed.contains(&"item"), "{f}");
+    // The other registers are no answer for one that has retired.
+    for span in ["register@a-part@rejected", "register@*@tripwire"] {
+        let f = one(span);
+        assert!(f.contains("which has retired"), "{f}");
+        assert!(!f.contains("name one of"), "{f}");
+    }
     // The anchor-lacking-the-register and the unknown-anchor findings, each told by the text
     // its variant renders from its bricks, the anchor and the register it names.
     let f = one("register@a-part@plan");

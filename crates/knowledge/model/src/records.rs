@@ -1,6 +1,6 @@
 //! What the recorded entries hold, for the commands that print them.
 //!
-//! `show`, `issues` and `tripwires` all ask the same three questions of an entity: where it is
+//! `show` and `issues` ask the same three questions of an entity: where it is
 //! defined, what it says, and what points at it. This module answers them over the entity table
 //! `path@model@src/entity.rs` builds, so a listing reads the same definition sites
 //! every check resolves against and no command holds a second notion of what an entry is.
@@ -925,17 +925,8 @@ mod tests {
 
     #[test]
     fn a_heading_entry_is_its_own_section_and_loses_the_slug_from_its_title() {
-        let home = "# Goals
-
-### The first one `##first-one`
-
-It fires.
-
-\
-                    ### The second one `##second-one`
-
-Something else.
-";
+        let home = "# Goals\n\n### The first one `##first-one`\n\nIt fires.\n\n\
+                    ### The second one `##second-one`\n\nSomething else.\n";
         let found = rows(vec![("docs/goals.md", home)], "goal");
         assert_eq!(found.len(), 2, "{found:#?}");
         let first = found
