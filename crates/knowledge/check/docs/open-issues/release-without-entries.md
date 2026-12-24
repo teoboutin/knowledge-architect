@@ -16,3 +16,10 @@ that owe no entry. Before advising projects to alter an already
 published version or reclassify the change, establish what evidence
 could distinguish a skipped heading from a genuinely wrong bump.
 See `design@check@changelog-bump-check`.
+
+Listing the later version under `[changelog] unclassed` silences the finding today.
+
+## Lead
+
+For a patch, accept any higher patch number under the same first two numbers. The check would then miss a patch number skipped by mistake.
+The owner has to choose between the two.

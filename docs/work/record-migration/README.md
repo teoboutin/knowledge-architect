@@ -543,10 +543,13 @@ under its own rule.
 
 The owner asked for "a quick pass over older known issues, for defects that would be better solved before a release, or that would be very quick fixes
 on their own". Four readers went through about 200 open issues. None had to hold the release, and 21 are closed.
+Their reports are beside this plan, on [checks](material/review/older-issues/defects-check.md), [tools](material/review/older-issues/defects-tools.md),
+[other issues of the tools](material/review/older-issues/others-tools.md) and [methods](material/review/older-issues/others-methods.md). Eleven issues they called quick stay
+open, some with a repair already tried.
 [Six readers](material/review/release-repairs.md) examined the repairs.
 
 | Question | Answer of the owner |
 | --- | --- |
-| Q1539, should the remaining exit codes follow the rule before users check their scripts for 0.13? | Yes. `transcript list` and `history reword` keep 1. |
-| Q1540, can the issue on surveying prior art close? | Their plans were "a destination for results, which is now docs/grounding, and more methodology about it, which is covered". |
+| Q1539, should the remaining exit codes follow the rule before users check their scripts for 0.13? | Yes, for the four cases put to them, with `transcript list` kept at 1. `history reword` keeps 1 too. They were not asked about it. |
+| Q1540, can the issue on surveying prior art close? | "I think my plans for that got covered in the refactor mostly." They were "a destination for results, which is now docs/grounding, and more methodology about it, which is covered". |
 | Their proposal to drop the date column of `issues` | "it serves nothing and takes up context". Done. |

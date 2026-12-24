@@ -30,3 +30,7 @@ column of `issues`. Three fresh readers examined that and how the whole branch f
 | General | The warning about `cd` with an empty variable stood only in this file. | In the instructions of every worker |
 | Correctness | `move-commits` could say "already in place" in the middle of a rebase, where the branch has not moved, and in a range with a merge. No test noticed if a refused plan exited 0. | Refused as before, and tested |
 | Correctness | A group declared in register.toml without an issue gives 2 as if it did not exist. | Kept. The README says that a group exists while an issue is in it. |
+
+A transcript reader compared all this with the owner's words. The design had said that the owner agreed to the exit code of `history reword`, and nobody had
+asked them. Two statements to the owner were untrue, on what `git add -A` had staged and on the date column. They had also not heard which quick repairs
+were left out. Corrected, and told to them.

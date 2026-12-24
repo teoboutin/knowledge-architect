@@ -192,7 +192,7 @@ well-formed reference to nothing.
 `history move-commits` gives 0 when the commits are already in place, so a script can bring a branch up to date without asking first
 whether it is. It still refuses in the middle of a rebase, where HEAD already sits on the new base and the branch does not.
 
-Two commands stay at 1 with nothing to show or do. The owner agreed to both.
+Two commands stay at 1 with nothing to show or do. The owner agreed to the first. We kept the second and did not ask them.
 
 - `transcript list`, because a 0 would hide that part of the history could not be read. See
   `issue@transcript@an-unreadable-store-leaves-a-success-exit`.
