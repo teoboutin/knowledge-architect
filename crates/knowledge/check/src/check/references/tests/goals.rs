@@ -210,9 +210,8 @@ fn an_id_both_admitted_and_refused_is_offered_in_its_admitted_form() {
 /// In a goals home, every finding of the reference check that would name a reference form
 /// names the citation check's repair instead: an unanchored path, a
 /// reference written without backticks, an anchor in the kind position, a markdown link from
-/// a file that is no navigation home, a malformed span, a register whose home is a plan's
-/// own documents, and the resolution finding of a refused reference, an undefined entry, an
-/// unknown skill, a plan's item cited from outside it and a skill that resolves once its line
+/// a file that is no navigation home, a malformed span, and the resolution finding of a refused reference, an undefined entry, an
+/// unknown skill, a heading of a working document cited from outside docs/work/ and a skill that resolves once its line
 /// suffix is dropped; and a `path` reference gets the citation finding alone. That no finding
 /// names a form refused there is a claim that a text holds nothing of a kind, per
 /// `design@check@goals-home-cites-only-goals-and-root-homes`, so each repair is compared
@@ -245,15 +244,14 @@ fn no_finding_in_a_goals_home_names_a_form_the_citation_check_refuses() {
                  A link: [the design](design.md).\n\n\
                  Malformed: `design@a-project`.\n\n\
                  Malformed, a goal's register last: `register@a-project@x@goal`.\n\n\
-                 An item register: `register@a-project@item`.\n\n\
                  Undefined: `design@a-project@no-such-decision`.\n\n\
                  A skill: `skill@no-such-skill`.\n\n\
-                 An item: `item@a-plan@in-readme`.\n\n\
+                 A heading: `work@a-plan@in-readme`.\n\n\
                  A suffixed skill: `skill@a-skill:3`.\n"
                 .to_string(),
         ));
         all.push((
-            "docs/plans/a-plan/README.md",
+            "docs/work/a-plan/README.md",
             "# A plan\n\n### In the README `##in-readme`\n".to_string(),
         ));
         all.push((".claude/skills/a-skill/SKILL.md", "# A\n".to_string()));
@@ -262,7 +260,7 @@ fn no_finding_in_a_goals_home_names_a_form_the_citation_check_refuses() {
             "docs".to_string(),
             "docs/design.md".to_string(),
             "docs/goals.md".to_string(),
-            "docs/plans/a-plan/README.md".to_string(),
+            "docs/work/a-plan/README.md".to_string(),
         ];
         let tree: Vec<PathBuf> = present.iter().map(PathBuf::from).collect();
         let anchors = Anchors::of(&root_and_part_manifest(), &tree);
@@ -274,7 +272,7 @@ fn no_finding_in_a_goals_home_names_a_form_the_citation_check_refuses() {
         .collect();
     // One finding per line, and two, the citation's and the resolution's, on each of the last
     // four lines.
-    assert_eq!(in_home.len(), 16, "{in_home:#?}");
+    assert_eq!(in_home.len(), 15, "{in_home:#?}");
     // The unanchored path's finding in a goals home, a form of its own, told by the text its
     // variant renders from its bricks, the span it names.
     assert!(
@@ -359,9 +357,7 @@ fn a_malformed_principle_span_in_a_goals_home_gets_the_goals_home_s_repair() {
 /// The claim: in a goals home, a suffixed reference the citation check admits keeps the
 /// resolver's repair, as it does anywhere else: where the form without the suffix resolves,
 /// the repair drops the suffix; where that form is an undefined goal or an unknown register,
-/// the repair is that cause's with the suffix's removal added. A suffixed reference whose
-/// form without the suffix meets a cause the goals home refuses, a plan's item register,
-/// keeps the goals home's repair. Mutations checked, each caught: the `Located` arm of
+/// the repair is that cause's with the suffix's removal added. Mutations checked, each caught: the `Located` arm of
 /// `names_an_admitted_form` dropped, which gives the goal and the register's home the goals
 /// home's repair; and its `Suffixed` arm answering `false`, which gives it to the undefined
 /// goal and the unknown register.
@@ -374,8 +370,8 @@ fn a_suffixed_reference_the_goals_home_admits_is_told_to_drop_its_suffix() {
     all.push((
         "docs/goals.md",
         "# Goals\n\n### The root goal `##root-goal`\n\nIt leans on `goal@root-goal:12`, \
-             `register@a-project@design#x`, `goal@no-such-goal:3`, \
-             `register@a-project@no-such-register:2` and `register@a-project@item:4`.\n"
+             `register@a-project@design#x`, `goal@no-such-goal:3` \
+             and `register@a-project@no-such-register:2`.\n"
             .to_string(),
     ));
     let borrowed: Vec<(&str, &str)> = all.iter().map(|(p, t)| (*p, t.as_str())).collect();
@@ -407,7 +403,6 @@ fn a_suffixed_reference_the_goals_home_admits_is_told_to_drop_its_suffix() {
         assert!(got.contains("drop the line number"), "{span}: {got}");
         assert!(!got.ends_with(GOALS_HOME_REPAIR), "{span}: {got}");
     }
-    assert_eq!(action("register@a-project@item:4"), GOALS_HOME_REPAIR);
 }
 
 /// The claim: a planned path in a goals home gets the citation finding alone, as a `path`

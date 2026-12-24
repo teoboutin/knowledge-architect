@@ -118,7 +118,7 @@ fn render_forms(id: &str, pairs: Vec<(String, String)>) -> Vec<String> {
 }
 
 /// The kind and the anchor of each entity that defines `id` and that a reference from `rel` would
-/// resolve to: an item of a plan only from within a plan, per
+/// resolve to: a heading of a working document only from within one, per
 /// `design@model@plan-item-scope`.
 fn defined_pairs(id: &str, tables: &[IdTable], rel: &Path) -> Vec<(String, String)> {
     tables

@@ -163,9 +163,8 @@ the search for warnings would omit exactly the passage they meant to expose.
 
 A register can live in one file or in a directory of them. The README of a
 directory introduces the collection and defines nothing, so readers can
-treat it as orientation. A named heading in an authored plan document can
-define a plan item at any level because a plan's outline is left to its
-author. See `design@model@plan-item-scope`.
+treat it as orientation. A named heading in a working document can be
+cited at any level because the outline is left to its author. See `design@model@plan-item-scope`.
 
 Whether an anchor must have a given register, and whether its home has the
 right shape, are questions about the tree. The table defines entries from
@@ -235,7 +234,7 @@ The two notations answer differently. Design and other subject registers
 require the marker at the end of the heading, separated from the title by
 whitespace. A marker anywhere else is reported as misplaced.
 
-The older notation of goals, plan items and declared heading registers,
+The older notation of goals, headings of working documents and declared heading registers,
 `` `##<id>` ``, is accepted anywhere in the heading. An early pattern
 required text after the slug. It failed to see a heading that consisted of
 the slug alone and then reported every citation of that entry as broken,
@@ -322,7 +321,8 @@ for good, and they were the most frequently mentioned. Renaming has a cost
 that ends, consistent with
 `design@knowledge-architect@capability-cost-before-migration`.
 
-Plan items could have been exempted because they are only cited within plans.
+Headings of working documents could have been exempted because they are only cited
+from docs/work/.
 Their scope says nothing about how often their names occur in the
 surrounding sentences, so the exemption would have had no reason of its own.
 
@@ -438,7 +438,7 @@ It reports the first part that fails.
 | --- | --- |
 | No anchor has this name | The names of the anchors |
 | The anchor exists and doesn't carry this register | The anchors that do |
-| A plan item is cited from outside the plans | The form that cites the whole plan |
+| A heading of a working document is cited from outside docs/work/ | The form that cites the whole document |
 | Everything fits except the id | To define the entry or correct the id |
 
 Saying that an id is undefined when the component is misspelled invites the
@@ -499,7 +499,7 @@ The spans that never become candidates are the concern of
 
 ### What stays outside?
 
-The supporting material of a plan preserves reports as they were written.
+The supporting material of a working document preserves reports as they were written.
 It neither defines entries nor owes citations, under
 `design@model@a-harvested-slice-is-frozen`. An old survey can then keep the
 names that were true when it was made.

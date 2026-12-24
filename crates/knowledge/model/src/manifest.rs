@@ -14,8 +14,8 @@
 //! and `issue`. Only the root carries the `goal` register. Components can declare
 //! principles and operating assumptions in their design subjects. These declarations
 //! have project-wide identities, as explained in `design@model@foundations-read-typed`.
-//! The `plan` and `item` registers describe plans and named headings carried by plan anchors,
-//! which the tool constructs at [`PLANS_DIR`]. `[registers.<name>]` declares further ones, and
+//! The root also carries the `work` register, the working documents at [`WORK_DIR`], and each
+//! working document its own named headings. `[registers.<name>]` declares further ones, and
 //! `[locations.<name>]` names a directory that carries a subset of them. The argument is
 //! `design@model@registers-are-declared`, and for `goal`
 //! `design@model@goal-register-carried-by-the-root-alone`.
@@ -100,17 +100,22 @@ pub(crate) const TRIPWIRE_REGISTER: &str = "tripwire";
 /// The retired register of designs a project did not keep. Its name stays reserved.
 pub const REJECTED_REGISTER: &str = "rejected";
 
-/// Plans identified by the directory holding their README.
-pub const PLAN_REGISTER: &str = "plan";
+/// The built-in register of working documents, carried by the project's root alone and cited with
+/// no anchor. Each entry is a directory holding a README.md.
+pub const WORK_REGISTER: &str = "work";
 
-/// Optional named headings shared across the documents of one plan.
-pub const ITEM_REGISTER: &str = "item";
+/// The named headings of one working document. A citation spells one `work@<id>@<slug>`, so this
+/// name is the entity table's alone. Its space keeps any declared register from taking it.
+pub(crate) const WORK_HEADING: &str = "work heading";
 
-/// Where the tool constructs the anchor `plans`, relative to the project root.
+/// The home of [`WORK_REGISTER`], relative to the project root.
 ///
-/// Fixed rather than declared: a built-in register's storage is what the tool defines, and a
-/// declared plans directory would be the only declared path in that family.
-pub(crate) const PLANS_DIR: &str = "docs/plans";
+/// Fixed, as every built-in register's home is, so that shared instructions can name it. See
+/// `design@model@plans-dir-fixed`.
+pub(crate) const WORK_DIR: &str = "docs/work";
+
+/// Where version 0.12.0 kept what now lives at [`WORK_DIR`].
+pub(crate) const FORMER_WORK_DIR: &str = "docs/plans";
 
 /// The `dir` of a register whose home is its carrier's own directory rather than a directory
 /// under it, per `design@model@home-at-the-carrier-path`.
@@ -495,9 +500,6 @@ pub struct Manifest {
     root: PathBuf,
     declared: Declared,
     registers: Registers,
-    /// Whether the anchor `plans` the tool constructs at [`PLANS_DIR`] was accepted beside the
-    /// declared anchors. `false` only when a declaration collides with it, which is a complaint.
-    plans: bool,
     /// Every declaration this tool refused, in the shape `check` reports.
     ///
     /// **A refused declaration is absent from the configuration**, so nothing acts on it: a
@@ -607,7 +609,7 @@ impl Manifest {
         resolve_discovery(&mut declared, &mut complaints);
         normalise_paths(&mut declared, &mut complaints)?;
         resolve_components(&declared, &mut registers, &mut complaints);
-        let plans = resolve_anchors(&mut declared, &registers, &mut complaints);
+        resolve_anchors(&mut declared, &registers, &mut complaints);
         resolve_agents(&mut declared, &mut complaints);
         resolve_command(&mut declared, &mut complaints);
         resolve_base(&mut declared, &mut complaints);
@@ -623,7 +625,6 @@ impl Manifest {
             root: root.to_path_buf(),
             declared,
             registers,
-            plans,
             complaints,
             extension_paths: Vec::new(),
             extension_generated: Vec::new(),
@@ -795,12 +796,6 @@ impl Manifest {
     /// Every register this project has, the built-in ones first.
     pub(crate) fn registers(&self) -> &Registers {
         &self.registers
-    }
-
-    /// Whether the anchor `plans` exists: the tool constructs it at [`PLANS_DIR`] in every
-    /// project, unless a declaration collides with it, which is a complaint.
-    pub(crate) fn plans(&self) -> bool {
-        self.plans
     }
 
     /// Every declaration the tool refused, for `check` to report first.
@@ -1032,9 +1027,9 @@ fn resolve_discovery(declared: &mut Declared, complaints: &mut Vec<ModelFinding>
 /// `design@model@a-component-carries-what-a-project-attaches`.
 ///
 /// A name that is no declared Component carries nothing and is reported. A Component keeps the
-/// homes of the registers it carries under one `docs/`, so a home there at its `docs/` itself, at
-/// the root's plans directory, or at the directory of another register it carries would give one
-/// directory two meanings: that Component leaves the list, and the finding says why. Run before
+/// homes of the registers it carries under one `docs/`, so a home there at its `docs/` itself or
+/// at the directory of another register it carries would give one directory two meanings: that
+/// Component leaves the list, and the finding says why. Run before
 /// the anchors are resolved, so a Component's homes are known when its collisions are judged.
 fn resolve_components(
     declared: &Declared,
@@ -1058,8 +1053,13 @@ fn resolve_components(
     // A root-scoped register's directory is taken in every Component, not only at the root: an
     // `opt-in` register attached to another Component at that directory would hold a file the
     // tree refuses as a home of the root's register there, so each repair would undo the other.
+    // The tree refuses nothing at another Component's docs/work/, whose name is an ordinary word,
+    // so the work register takes its directory at the root alone.
     for register in registers.entries.iter().filter(|r| r.scope == Scope::Root) {
-        for component in &names {
+        for component in names
+            .iter()
+            .filter(|c| register.shape == Shape::Heading || **c == root)
+        {
             taken.push((
                 component.clone(),
                 register.dir.clone(),
@@ -1083,8 +1083,6 @@ fn resolve_components(
                 Some(ComponentRefusal::NoComponent { root: root.clone() })
             } else if dir == CARRIER_DIR {
                 Some(ComponentRefusal::AtCarrierDir)
-            } else if component == root && Path::new("docs").join(&dir) == Path::new(PLANS_DIR) {
-                Some(ComponentRefusal::AtPlansDir)
             } else if let Some((_, _, other)) =
                 taken.iter().find(|(c, d, _)| *c == component && *d == dir)
             {
@@ -1146,7 +1144,7 @@ impl Candidate {
 ///
 /// - **a name no reference can spell, or a reserved one, or one an accepted anchor already
 ///   has**: every pointer at it would miss or read as the other, the last per
-///   `design@model@anchor-names-unique`. `plans` is reserved for the anchor the tool constructs.
+///   `design@model@anchor-names-unique`.
 /// - **the root's path, spelled by a component or a location**: the root is a component, which
 ///   carries the component registers and every register attached to it with `components`.
 /// - **a component inside a location**: it nests a full register set inside a partial one.
@@ -1155,16 +1153,11 @@ impl Candidate {
 ///   be read as an entry or a subdocument of that register.
 /// - **holding an accepted anchor's register directory**: being deeper, it would own every
 ///   document in that home, and each slug defined there would be misplaced.
-///
-/// **The anchor `plans` is judged like a location**, after the declared ones of its depth, so
-/// a declared anchor at [`PLANS_DIR`] or inside one of its homes is the one refused. A declared
-/// location naming a plan register is refused that register: `plans` alone carries them.
-/// Returns whether `plans` was accepted.
 fn resolve_anchors(
     declared: &mut Declared,
     registers: &Registers,
     complaints: &mut Vec<ModelFinding>,
-) -> bool {
+) {
     let component_homes = |name: &str, path: &Path| -> Vec<(String, PathBuf)> {
         registers
             .carried_by_component(name, path.as_os_str().is_empty())
@@ -1179,18 +1172,6 @@ fn resolve_anchors(
         },
         homes: component_homes(&declared.project.name, Path::new("")),
     }];
-    // Pushed right after the root, so the stable sort below puts it first among the anchors
-    // of its depth: a declared anchor at the plans directory is then the one refused, and the
-    // repair a complaint names is the declaration a project can change.
-    let plans_dir = PathBuf::from(PLANS_DIR);
-    candidates.push(Candidate {
-        homes: vec![(PLAN_REGISTER.into(), plans_dir.clone())],
-        anchor: Anchor {
-            name: crate::entity::PLANS_ANCHOR.to_string(),
-            path: plans_dir,
-            declared: Declaration::Plans,
-        },
-    });
     for row in &declared.project.components {
         let path = &row.path;
         let name = path
@@ -1226,12 +1207,6 @@ fn resolve_anchors(
                 );
                 return false;
             };
-            if Registers::is_plan_register(&register) {
-                complaints.push(
-                    ManifestFinding::LocationPlanRegister { location, register }.on_manifest(),
-                );
-                return false;
-            }
             // The root carries a root-scoped register by a rule no declaration changes, per
             // `design@model@goal-register-carried-by-the-root-alone`, so a location naming one would hold a second
             // home of a register cited with no anchor, which no reference could tell apart.
@@ -1297,17 +1272,11 @@ fn resolve_anchors(
             },
         });
     }
-    // Stable, so among equals the order the candidates were pushed in decides: `plans` first,
-    // then components in declaration order, then locations in name order.
-    candidates.sort_by_key(|c| {
-        (
-            c.depth(),
-            !(c.anchor.is_component() || c.anchor.tool_built()),
-        )
-    });
+    // Stable, so among equals the order the candidates were pushed in decides: components in
+    // declaration order, then locations in name order.
+    candidates.sort_by_key(|c| (c.depth(), !c.anchor.is_component()));
 
     let mut accepted: Vec<Candidate> = Vec::new();
-    let mut plans = false;
     for candidate in candidates {
         let mut refuse = |kind: ManifestFinding| complaints.push(kind.on_manifest());
         let anchor = &candidate.anchor;
@@ -1318,9 +1287,8 @@ fn resolve_anchors(
             continue;
         }
         // The reserved words are compiled in, so an anchor wearing one could never be the
-        // target of a reference: every pointer at it would read as the reserved meaning. The
-        // one candidate that wears `plans` is the anchor the tool constructs.
-        if !anchor.tool_built() && crate::entity::is_reserved_anchor(&anchor.name) {
+        // target of a reference: every pointer at it would read as the reserved meaning.
+        if crate::entity::is_reserved_anchor(&anchor.name) {
             refuse(ManifestFinding::ReservedAnchorName {
                 anchor: anchor.clone(),
             });
@@ -1328,7 +1296,7 @@ fn resolve_anchors(
         }
         // A reference's head is read as a kind before an anchor, so an anchor named like a kind
         // would be shadowed in every reference's head, per `crate::entity::is_kind_name`.
-        if !anchor.tool_built() && crate::entity::is_kind_name(&anchor.name, registers) {
+        if crate::entity::is_kind_name(&anchor.name, registers) {
             refuse(ManifestFinding::KindAnchorName {
                 anchor: anchor.clone(),
             });
@@ -1354,7 +1322,6 @@ fn resolve_anchors(
             refuse(kind);
             continue;
         }
-        plans |= candidate.anchor.tool_built();
         accepted.push(candidate);
     }
 
@@ -1366,9 +1333,8 @@ fn resolve_anchors(
     declared.locations.retain(|name, _| {
         accepted
             .iter()
-            .any(|a| !a.anchor.is_component() && !a.anchor.tool_built() && a.anchor.name == *name)
+            .any(|a| !a.anchor.is_component() && a.anchor.name == *name)
     });
-    plans
 }
 
 /// Why `inner`, which is at least as deep as `outer`, cannot be an anchor beside it.

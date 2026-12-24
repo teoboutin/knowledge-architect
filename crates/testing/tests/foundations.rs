@@ -751,15 +751,17 @@ fn a_plan_owns_its_documents_and_links_to_unchecked_material() {
         assert_eq!(code, expected, "{args:?}\n{out}{err}");
         out
     };
-    let steps = "docs/plans/worker-execution/steps/sequence.md";
-    let survey = "docs/plans/worker-execution/material/survey.md";
+    let steps = "docs/work/worker-execution/steps/sequence.md";
+    let survey = "docs/work/worker-execution/material/survey.md";
     let body = "# Steps `##delivery-order`\n\n[Earlier survey](../material/survey.md)\n";
     project.write(
-        "docs/plans/worker-execution/README.md",
-        "# Workers\n\nSee `item@worker-execution@delivery-order`.\n",
+        "docs/work/worker-execution/README.md",
+        "# Workers\n\nSee `work@worker-execution@delivery-order`.\n",
     );
-    project.write("docs/plans/second-plan/README.md",
-        "# Review\n\nFollow `plan@plans@worker-execution` and `item@worker-execution@delivery-order`.\n");
+    project.write(
+        "docs/work/second-plan/README.md",
+        "# Review\n\nFollow `work@worker-execution` and `work@worker-execution@delivery-order`.\n",
+    );
     project.write(steps, body);
     let dangling = "`design@core-mock@missing-decision`";
     project.write(survey, &format!("# Old `##delivery-order`\n\n{dangling}\n"));
@@ -789,7 +791,7 @@ fn old_records_are_reported_with_everything_else() {
     use support::fixtures::commit_all;
     let project = Sandbox::with_old_records("old-records");
     std::fs::remove_file(project.path("docs/open-issues/index.md")).unwrap();
-    std::fs::remove_file(project.path("docs/plans/index.md")).unwrap();
+    std::fs::remove_file(project.path("docs/work/index.md")).unwrap();
     project.write(
         "notes.md",
         "See `design@core-mock@no-such-design`.
@@ -911,8 +913,8 @@ fn register_migration_leaves_unverified_and_archived_files_alone() {
     use support::fixtures::{index_lines, working_files};
     let project = Sandbox::with_old_records("retire-listings");
     let issues = "docs/open-issues/index.md";
-    let plans = "docs/plans/index.md";
-    let archive = "docs/plans/example/material/index.md";
+    let plans = "docs/work/index.md";
+    let archive = "docs/work/example/material/index.md";
     let old = "**Generated — do not edit.** `klarch index`\n\n0 entries\n";
     project.write(issues, "A stale committed listing.\n");
     support::fixtures::commit_all(&project, "Keep a former listing");
@@ -949,14 +951,14 @@ fn empty_registers_survive_the_last_entry_and_accept_the_next_one() {
         assert_eq!(code, 0, "{args:?} {out}{err}");
         out
     };
-    for root in ["docs/open-issues", "docs/plans"] {
+    for root in ["docs/open-issues", "docs/work"] {
         std::fs::remove_dir_all(project.path(root)).unwrap();
     }
-    let entry = "docs/plans/example-plan/README.md";
+    let entry = "docs/work/example-plan/README.md";
     project.write(entry, "# Example\n");
     commit_all(&project, "Start a plan");
     run(&["check"]);
-    std::fs::remove_dir_all(project.path("docs/plans")).unwrap();
+    std::fs::remove_dir_all(project.path("docs/work")).unwrap();
     commit_all(&project, "Finish the only plan");
     run(&["check"]);
     run(&["check", "--staged"]);
@@ -964,7 +966,7 @@ fn empty_registers_survive_the_last_entry_and_accept_the_next_one() {
     run(&["generate"]);
     let anchors = run(&["anchors"]);
     for (reference, root) in [
-        ("register@plans@plan", "docs/plans"),
+        ("register@work", "docs/work"),
         ("register@core-mock@issue", "docs/open-issues"),
     ] {
         assert!(!project.path(root).exists());
@@ -977,7 +979,7 @@ fn empty_registers_survive_the_last_entry_and_accept_the_next_one() {
     }
     project.write(entry, "# Reopened\n");
     run(&["check"]);
-    assert!(run(&["show", "register@plans@plan"]).contains("Reopened"));
+    assert!(run(&["show", "register@work"]).contains("Reopened"));
 }
 
 /// Changing entry titles before migration can leave a stale listing. Git
@@ -986,7 +988,7 @@ fn empty_registers_survive_the_last_entry_and_accept_the_next_one() {
 fn register_retirement_uses_git_ownership_instead_of_the_former_format() {
     let project = Sandbox::with_old_records("register-status");
     let issues = "docs/open-issues/index.md";
-    let plans = "docs/plans/index.md";
+    let plans = "docs/work/index.md";
     std::fs::remove_file(project.path(issues)).unwrap();
     project.write(plans, "Committed listing\n");
     support::fixtures::commit_all(&project, "Before migration");

@@ -129,9 +129,9 @@ fn every_component_owes_a_design_map() {
     assert_eq!(found.len(), 2, "{found:#?}");
 }
 
-/// The table of a tree of plan documents, its anchors read off the documents' own paths, as
-/// every caller reads the plan anchors off its tree.
-fn plan_table(docs: Vec<(&str, &str)>) -> (Entities, Vec<(String, EntityFinding)>) {
+/// The table of a tree of working documents, its anchors read off the files' own paths, as every
+/// caller reads them off its tree.
+fn work_table(docs: Vec<(&str, &str)>) -> (Entities, Vec<(String, EntityFinding)>) {
     let text =
         "[project]\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
          [walk]\nskip-dirs = []\nskip-files = []\n\n";
@@ -144,27 +144,27 @@ fn plan_table(docs: Vec<(&str, &str)>) -> (Entities, Vec<(String, EntityFinding)
 }
 
 #[test]
-fn plans_own_optional_items_at_any_depth_across_documents() {
-    let (e, found) = plan_table(vec![
+fn working_documents_own_named_headings_at_any_depth_across_files() {
+    let (e, found) = work_table(vec![
         (
-            "docs/plans/worker-execution/README.md",
+            "docs/work/worker-execution/README.md",
             "# Worker execution\n\n## Overview\n",
         ),
         (
-            "docs/plans/worker-execution/steps/README.md",
+            "docs/work/worker-execution/steps/README.md",
             "# Delivery `##delivery-order`\n\n#### Later `##next-steps`\n",
         ),
         (
-            "docs/plans/another-plan/README.md",
+            "docs/work/another-plan/README.md",
             "# Also delivery `##delivery-order`\n",
         ),
     ]);
     assert!(found.is_empty(), "{found:?}");
     for (kind, anchor, id) in [
-        ("plan", "plans", "worker-execution"),
-        ("item", "worker-execution", "delivery-order"),
-        ("item", "worker-execution", "next-steps"),
-        ("item", "another-plan", "delivery-order"),
+        ("work", "a-project", "worker-execution"),
+        (WORK_HEADING, "worker-execution", "delivery-order"),
+        (WORK_HEADING, "worker-execution", "next-steps"),
+        (WORK_HEADING, "another-plan", "delivery-order"),
     ] {
         assert!(
             e.defined
@@ -175,18 +175,18 @@ fn plans_own_optional_items_at_any_depth_across_documents() {
 }
 
 #[test]
-fn repeated_item_ids_collide_across_documents_and_unplaced_plans_have_no_items() {
-    let (_, found) = plan_table(vec![
+fn a_repeated_slug_collides_across_files_and_a_refused_document_defines_none() {
+    let (_, found) = work_table(vec![
         (
-            "docs/plans/worker-execution/README.md",
+            "docs/work/worker-execution/README.md",
             "# Worker execution\n\n## Overview `##delivery-order`\n",
         ),
         (
-            "docs/plans/worker-execution/steps.md",
+            "docs/work/worker-execution/steps.md",
             "#### Later `##delivery-order`\n",
         ),
         (
-            "docs/plans/invalid/README.md",
+            "docs/work/invalid/README.md",
             "# Invalid `##invalid-name`\n",
         ),
     ]);
@@ -199,7 +199,7 @@ fn repeated_item_ids_collide_across_documents_and_unplaced_plans_have_no_items()
     );
     assert!(found
         .iter()
-        .any(|(_, f)| matches!(f, EntityFinding::UnanchoredPlanSlug { .. })));
+        .any(|(_, f)| matches!(f, EntityFinding::UnanchoredDocumentSlug { .. })));
 }
 
 fn findings(docs: Vec<(&str, &str)>) -> Vec<(String, EntityFinding)> {
@@ -1487,32 +1487,32 @@ fn a_harness_kind_takes_its_arities_and_no_other() {
     }
 }
 
-/// The claim: every kind name is refused as a plan's name, per
-/// `design@model@anchor-names-unique`. A built-in kind's name is one segment,
-/// so the id grammar refuses it first; a declared register's name of two segments reaches the
-/// kind test. Mutation checked: deleting the kind test passes `work-item`.
+/// The claim: a working document takes one segment after its kind and a heading in it two, neither
+/// empty, and any other arity is malformed with both forms as its repair. The heading's kind has no
+/// spelling of its own, and `spelled` writes back what was read.
 #[test]
-fn a_kind_name_is_no_plan_name() {
-    let text =
-        "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
-                [locations.notes]\npath = \"notes\"\nregisters = [\"work-item\"]\n\n\
-                [registers.work-item]\nscope = \"opt-in\"\nshape = \"file\"\ndir = \"work-items\"\n\n\
-                [walk]\nskip-dirs = []\nskip-files = []\n\n";
-    let m = Manifest::parse(Path::new("/nowhere"), text).expect("a declaration");
-    for name in [
-        "skill",
-        "agent",
-        "primer",
-        "instructions",
-        "design",
-        "issue",
-        "path",
-        "planned",
+fn a_working_document_and_its_headings_share_one_kind_word() {
+    let a = anchors();
+    for (span, name) in [
+        ("work@a-plan", "work"),
+        ("work@a-plan@a-step", WORK_HEADING),
     ] {
-        assert!(entry_refusal(name, &m).is_some(), "{name}");
+        let Candidate::Reference { kind, anchor, id } = candidate(span, &a) else {
+            panic!("{span} is no reference");
+        };
+        assert_eq!(kind.name(), name);
+        assert_eq!(spelled(kind.name(), anchor, id), span);
     }
-    assert_eq!(entry_refusal("work-item", &m), Some(EntryRefusal::KindName));
-    assert_eq!(entry_refusal("a-plan", &m), None);
+    for span in ["work@", "work@@x", "work@a-plan@", "work@a@b@c"] {
+        let Candidate::Malformed { repair, .. } = candidate(span, &a) else {
+            panic!("{span} is not malformed");
+        };
+        assert_eq!(repair, WORK_REPAIR, "{span}");
+    }
+    assert_eq!(
+        candidate("work heading@a-plan@a-step", &a),
+        Candidate::NotOne
+    );
 }
 
 /// The claim: an installed copy defines its entities and reports nothing, since it is never the
@@ -1704,7 +1704,7 @@ fn a_skill_name_the_harness_reserves_is_a_finding() {
 /// is a section home, over the documents given. The table reads the documents alone: no walk
 /// and no file system, since a misplaced slug and the entity it names are both in the model.
 fn misplaced(docs: Vec<(&str, &str)>) -> Vec<ModelFinding> {
-    let (e, _) = plan_table(docs);
+    let (e, _) = work_table(docs);
     e.definition_findings().to_vec()
 }
 
@@ -1713,7 +1713,7 @@ fn misplaced(docs: Vec<(&str, &str)>) -> Vec<ModelFinding> {
 fn slug_and_forms(k: &EntityFinding) -> Option<(&str, &[String])> {
     match k {
         EntityFinding::MisplacedSlug { id, forms, .. }
-        | EntityFinding::MisplacedItem { id, forms, .. }
+        | EntityFinding::MisplacedWorkHeading { id, forms, .. }
         | EntityFinding::MisplacedSection { id, forms, .. } => Some((id, forms)),
         _ => None,
     }
@@ -1736,76 +1736,73 @@ fn forms(f: &ModelFinding) -> Vec<String> {
         .unwrap_or_else(|| panic!("not a misplaced slug: {f:#?}"))
 }
 
-/// The claim: a `##<slug>` in a plan document's prose naming a section of the root CLAUDE.md
+/// The claim: a `##<slug>` in a working document's prose naming a section of the root CLAUDE.md
 /// is told the section's reference form beside the move, per
 /// `design@check@finding-names-the-repair`. Mutation checked, and caught: in
-/// `Entities::build`, `out.name_pointer_forms(anchors);` removed.
+/// `Entities::build`, `out.name_pointer_forms();` removed.
 #[test]
-fn a_slug_in_a_plan_naming_a_section_of_the_root_instructions_names_its_reference() {
+fn a_slug_in_a_working_document_naming_a_section_of_the_root_instructions_names_its_reference() {
     let found = misplaced(vec![
         (
             "CLAUDE.md",
             "# The project\n\n## Git `##git-workflow`\n\nAll work happens on a branch.\n",
         ),
         (
-            "docs/plans/a-spec/README.md",
+            "docs/work/a-spec/README.md",
             "# A spec\n\nThe branch follows `##git-workflow` of the root CLAUDE.md.\n",
         ),
     ]);
     let f = one_finding(&found, "git-workflow");
     assert_eq!(
         f.path().expect("a path"),
-        Path::new("docs/plans/a-spec/README.md")
+        Path::new("docs/work/a-spec/README.md")
     );
     assert!(
         matches!(
             entity(&f),
-            EntityFinding::MisplacedItem { at: SlugSite::Inline, plan, .. } if plan == "a-spec"
+            EntityFinding::MisplacedWorkHeading { at: SlugSite::Inline, document, .. } if document == "a-spec"
         ),
         "{f:#?}"
     );
     assert_eq!(forms(&f), vec!["instructions@git-workflow"], "{f:#?}");
 }
 
-/// The claim: an item cited in prose in its definition form, inside an item section of its
-/// own plan, is told where it stands, in the middle of a line rather than outside the item
-/// sections, and is told the item's reference form. Mutations checked, each caught: in the
-/// arm `MisplacedItem` of `EntityFinding::texts`, `SlugSite::Inline => "in the middle of a
-/// line",` made `SlugSite::Inline => "outside the item sections",`; in
-/// `Entities::sort_from`, `m.index = *to;` made `let _ = to;`.
+/// The claim: a heading's slug written in prose in its definition form, in its own document, is told
+/// where it stands, in the middle of a line, and the form that cites the heading. Mutation checked,
+/// caught: in `Entities::sort_from`, `m.index = *to;` made `let _ = to;`.
 #[test]
-fn an_item_cited_in_its_definition_form_names_the_item_s_reference() {
+fn a_heading_cited_in_its_definition_form_names_its_reference() {
     let spec = "# A spec\n\n## Arguments\n\n### The argument `##the-argument`\n\nBody.\n\n\
                 ## Threads\n\n### A thread `##a-thread`\n\nIt rests on `##the-argument`.\n\n\
                 ### A thread with no slug\n";
-    let found = misplaced(vec![("docs/plans/a-spec/README.md", spec)]);
+    let found = misplaced(vec![("docs/work/a-spec/README.md", spec)]);
     assert_eq!(found.len(), 1);
     let f = one_finding(&found, "the-argument");
     let k = entity(&f);
     assert!(
         matches!(
             k,
-            EntityFinding::MisplacedItem { at: SlugSite::Inline, plan, .. } if plan == "a-spec"
+            EntityFinding::MisplacedWorkHeading { at: SlugSite::Inline, document, .. } if document == "a-spec"
         ),
         "{f:#?}"
     );
     assert_eq!(
         what(k),
-        "`##the-argument` is written in the middle of a line of the plan `a-spec` and defines \
-         nothing"
+        "`##the-argument` is written in the middle of a line of the working document `a-spec` and \
+         defines nothing"
     );
-    assert_eq!(forms(&f), vec!["item@a-spec@the-argument"], "{f:#?}");
+    assert_eq!(forms(&f), vec!["work@a-spec@the-argument"], "{f:#?}");
 }
 
 #[test]
-fn an_item_can_be_named_from_a_sibling_plan() {
+fn a_heading_can_be_named_from_a_sibling_document() {
     let found = misplaced(vec![
         (
-            "docs/plans/a-spec/README.md",
+            "docs/work/a-spec/README.md",
             "# A spec\n\n## Arguments\n\n### The argument `##the-argument`\n",
         ),
         (
-            "docs/plans/another-spec/README.md",
+            "docs/work/another-spec/README.md",
             "# Another spec\n\nIt reads `##the-argument` and `##names-nothing`.\n",
         ),
     ]);
@@ -1813,17 +1810,17 @@ fn an_item_can_be_named_from_a_sibling_plan() {
         let f = one_finding(&found, slug);
         assert_eq!(
             f.path().expect("a path"),
-            Path::new("docs/plans/another-spec/README.md")
+            Path::new("docs/work/another-spec/README.md")
         );
         if slug == "the-argument" {
-            assert_eq!(forms(&f), ["item@a-spec@the-argument"]);
+            assert_eq!(forms(&f), ["work@a-spec@the-argument"]);
         } else {
             assert!(forms(&f).is_empty(), "{f:#?}");
         }
     }
 }
 
-/// The claim: outside a plan, a slug naming entries of several registers names every form,
+/// The claim: outside docs/work/, a slug naming entries of several registers names every form,
 /// and a slug in a section home of the harness names a section's. Mutations checked, each
 /// caught: in `Entities::name_pointer_forms`, `.take(1)` added before the `.map` that spells
 /// each form; in `Entities::section_home`, `misplaced.push((findings.len(), id.clone()));`
@@ -1931,17 +1928,14 @@ fn old_plan_kinds_cannot_leave_live_pointers_unchecked() {
         "milestone@plans@worker-execution",
         "thread@worker-execution@delivery-order",
         "criterion@worker-execution@delivery-order",
+        "register@plans@spec",
+        "path@plans@README.md",
+        "path@plans@specs/worker-execution/README.md",
     ] {
-        assert!(
-            matches!(
-                candidate(span, &a),
-                Candidate::Malformed {
-                    why: "this plan reference uses a retired kind",
-                    ..
-                }
-            ),
-            "{span}"
-        );
+        let Candidate::Malformed { repair, .. } = candidate(span, &a) else {
+            panic!("{span} is left as it is");
+        };
+        assert!(repair.contains("`work@<id>`"), "{span}: {repair}");
     }
     assert!(matches!(
         candidate("argument@example.org", &a),

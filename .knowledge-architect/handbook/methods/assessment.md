@@ -198,7 +198,7 @@ you would pick up the search.
 
 If resuming would mean repeating substantial exploration, use a
 [working document](../methods/plan.md#give-the-next-contributor-a-way-in)
-under docs/plans/. Explain how the question changed, what you
+under docs/work/. Explain how the question changed, what you
 established and which lead you would follow next. Link useful reports
 in `material/`. You can start before you have any proposal to carry out.
 

@@ -20,7 +20,7 @@ pub enum EntityFinding {
         /// What to repair at the reported site.
         reason: String,
     },
-    /// A slug in a document of an anchor that is no plan, written where it defines nothing.
+    /// A slug outside the working documents, written where it defines nothing.
     MisplacedSlug {
         /// The slug's id.
         id: String,
@@ -31,23 +31,21 @@ pub enum EntityFinding {
         /// The reference form of each entity its id names, which `name_pointer_forms` sets.
         forms: Vec<String>,
     },
-    /// An item slug written outside a heading.
-    MisplacedItem {
+    /// A slug in a working document, written outside a heading.
+    MisplacedWorkHeading {
         /// The slug's id.
         id: String,
-        /// Where it is written: a heading outside the item sections, or off a heading.
+        /// Where it is written.
         at: SlugSite,
-        /// The plan's name.
-        plan: String,
+        /// The working document's id.
+        document: String,
         /// The reference form of each entity its id names.
         forms: Vec<String>,
     },
-    /// A slug of a plan document whose plan is no anchor.
-    UnanchoredPlanSlug {
+    /// A slug below docs/work/ in a directory whose name is refused.
+    UnanchoredDocumentSlug {
         /// The slug's id.
         id: String,
-        /// The anchor that owns the document.
-        owner: String,
     },
     /// A skill or an agent whose name no reference can spell.
     UnspellableHarnessName {
@@ -109,13 +107,6 @@ pub enum EntityFinding {
         /// The register.
         register: String,
     },
-    /// A plan document whose directory's name no reference can spell.
-    UnspellablePlanDir {
-        /// The directory's name.
-        name: String,
-        /// The register.
-        register: String,
-    },
     /// An entity defined at more than one site: one finding at each.
     Duplicate {
         /// The entity, as a reference spells it.
@@ -165,37 +156,6 @@ pub struct HeadingHome {
     pub level: Option<u8>,
     /// Its directory, as the manifest declares it.
     pub dir: String,
-}
-
-/// Why an entry directory's name makes it no anchor, per
-/// `design@model@anchor-names-unique`.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub enum EntryRefusal {
-    /// It is no entry id of two segments or more.
-    NotAnId,
-    /// It is a word the tool reserves.
-    Reserved,
-    /// It is the name of a kind.
-    KindName,
-    /// It is the name of a Component.
-    ComponentName,
-    /// It is the name of a location.
-    LocationName,
-}
-
-impl EntryRefusal {
-    /// The clause that follows "its name" in the finding that reports it.
-    pub fn clause(&self) -> String {
-        match self {
-            EntryRefusal::NotAnId => {
-                "is not two or more lower-case words joined by hyphens".to_string()
-            }
-            EntryRefusal::Reserved => "is a word the tool reserves".to_string(),
-            EntryRefusal::KindName => "is the name of a kind".to_string(),
-            EntryRefusal::ComponentName => "is the name of a component".to_string(),
-            EntryRefusal::LocationName => "is the name of a location".to_string(),
-        }
-    }
 }
 
 /// A skill or an agent.
@@ -298,37 +258,40 @@ impl EntityFinding {
                     ),
                 )
             }
-            EntityFinding::MisplacedItem {
+            EntityFinding::MisplacedWorkHeading {
                 id,
                 at,
-                plan,
+                document,
                 forms,
             } => {
                 let at = match at {
-                    SlugSite::Heading(_) => "outside the item sections",
+                    SlugSite::Heading(_) => "at a heading",
                     SlugSite::Cell => "in a table cell",
                     SlugSite::LineHead => "at the head of a plain line",
                     SlugSite::Inline => "in the middle of a line",
                 };
                 (
-                    format!("`##{id}` is written {at} of the plan `{plan}` and defines nothing"),
+                    format!(
+                        "`##{id}` is written {at} of the working document `{document}` and \
+                         defines nothing"
+                    ),
                     with_forms(
                         format!(
-                            "put `##{id}` at the end of a heading in this plan or remove the slug"
+                            "put `##{id}` at the end of a heading of this document or remove the \
+                             slug"
                         ),
                         forms,
                     ),
                 )
             }
-            EntityFinding::UnanchoredPlanSlug { id, owner } => (
+            EntityFinding::UnanchoredDocumentSlug { id } => (
                 format!(
-                    "`##{id}` is written in a plan that is no anchor of its own, and defines \
-                     nothing"
+                    "`##{id}` is written in a directory of docs/work/ whose name no citation can \
+                     spell, and defines nothing"
                 ),
-                format!(
-                    "repair the plan's name, which a finding of its own names; its items are \
-                     read once it is an anchor under `{owner}`"
-                ),
+                "rename the directory, as a finding of its own says; its headings can be cited \
+                 after that"
+                    .to_string(),
             ),
             EntityFinding::UnspellableHarnessName { kind, name } => {
                 let a = match kind {
@@ -424,12 +387,6 @@ impl EntityFinding {
                  reference can spell is an entry nothing points at"
                     .to_string(),
             ),
-            EntityFinding::UnspellablePlanDir { name, register } => (
-                format!("`{name}` cannot be an entry id of the {register} register"),
-                "name the directory in two or more lower-case words joined by hyphens; an id no \
-                 reference can spell is a plan document nothing points at"
-                    .to_string(),
-            ),
             EntityFinding::SubjectStructure { reason } => {
                 ("invalid subject register".into(), reason.clone())
             }
@@ -459,7 +416,7 @@ impl EntityFinding {
     pub(crate) fn forms_mut(&mut self) -> Option<&mut Vec<String>> {
         match self {
             EntityFinding::MisplacedSlug { forms, .. }
-            | EntityFinding::MisplacedItem { forms, .. }
+            | EntityFinding::MisplacedWorkHeading { forms, .. }
             | EntityFinding::MisplacedSection { forms, .. } => Some(forms),
             _ => None,
         }

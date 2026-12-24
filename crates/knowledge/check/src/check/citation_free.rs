@@ -32,7 +32,7 @@ const ALL_REPAIR: &str = "rewrite the sentence in words, naming what it points a
      declares this file free of citations. Never keep the span with its backticks removed";
 
 /// The repair of every finding a link raises in a file at the level `all`, whose repairs
-/// elsewhere name a `path` reference or a plan document's reference.
+/// elsewhere name a `path` reference or a working document's.
 const ALL_LINK_REPAIR: &str = "rewrite the link in words, naming what it points at \
      with no link and no reference: [walk.citation-free] all declares this file free of \
      citations";
@@ -40,8 +40,8 @@ const ALL_LINK_REPAIR: &str = "rewrite the link in words, naming what it points 
 /// The repair of every finding a link raises in a file at the level `entries`, whose repairs
 /// elsewhere name a `path` reference under an anchor of the project.
 const ENTRIES_LINK_REPAIR: &str = "rewrite the link in words, naming what it points at with no \
-     link, or cite only what every installing project holds, as a path under the anchor `*`, \
-     `plans` or `elsewhere`: [walk.citation-free] entries declares this file free of citations \
+     link, or cite only what every installing project holds, as a path under the anchor `*` \
+     or `elsewhere`: [walk.citation-free] entries declares this file free of citations \
      of the project's entries and anchors";
 
 /// What a level's repair adds for an id written as a plain word, which is often the ordinary word
@@ -52,8 +52,8 @@ const PLAIN_WORD_RENAME: &str = "; where the word is meant as an ordinary term, 
 /// The repair of a span the level `entries` refuses, and of every other finding whose repair
 /// elsewhere names a form of the project's entries or anchors.
 const ENTRIES_REPAIR: &str = "rewrite the sentence in words, naming what it points at with no \
-     reference, or cite only shared forms: a path under the anchor `*`, `plans` or `elsewhere`, a register's home under `*` \
-     or `plans`, or `register@goal`; where the sentence illustrates a form, \
+     reference, or cite only shared forms: a path under the anchor `*` or `elsewhere`, a \
+     register's home under `*`, `register@goal` or `register@work`; where the sentence illustrates a form, \
      write a placeholder in angle brackets, as `<kind>@<anchor>@<id>`. Never keep the span with its backticks removed";
 
 /// The finding on a span that parses as a reference, in a file at `level`, or `None` where the
@@ -106,7 +106,7 @@ pub enum LevelRefusal {
 pub enum EntriesRefusal {
     /// `instructions@<slug>`, a section of this project's own root CLAUDE.md.
     InstructionsSection,
-    /// A `planned` reference, a form legal only in a plan document.
+    /// A `planned` reference, a form legal only in a working document.
     Planned,
     /// A `path` or a `register` reference under an anchor of this project.
     ProjectAnchor,
@@ -122,7 +122,7 @@ impl EntriesRefusal {
                 "names a section of this project's root CLAUDE.md"
             }
             EntriesRefusal::Planned => {
-                "is a `planned` reference, a form legal only in a plan document"
+                "is a `planned` reference, a form legal only in a working document"
             }
             EntriesRefusal::ProjectAnchor => "names an anchor of this project",
             EntriesRefusal::ProjectEntry => "names an entry of this project",
@@ -157,12 +157,12 @@ impl LevelRefusal {
 ///
 /// Only historical projects can use harness kinds other than `instructions`.
 /// The shared forms include a `path` or a `register`
-/// reference under a reserved anchor, `*` and `plans` naming what each project carries and
-/// `elsewhere` nothing of the project; and `register@goal`, the root's
-/// home of the register only the root carries. **It refuses what names this project**: an entry of any register, a plan
-/// item included; a `path` or a `register` reference under an anchor the project declares or
-/// constructs, a Component's, a location's or a plan document's; a `planned` reference, a form
-/// legal only in a plan document; and `instructions@<slug>`, a section of this project's own root
+/// reference under a reserved anchor, `*` naming what each component carries and
+/// `elsewhere` nothing of the project; and `register@goal` and `register@work`, the root's
+/// homes of the registers only the root carries. **It refuses what names this project**: an entry of
+/// any register, a working document and its headings included; a `path` or a `register` reference
+/// under an anchor of the project, a component's or a location's; a `planned` reference, a form
+/// legal only in a working document; and `instructions@<slug>`, a section of this project's own root
 /// CLAUDE.md. Any other candidate, such as a malformed span, is no reference, and is refused here
 /// by nothing.
 fn refused_at_entries(candidate: &Candidate, anchors: &Anchors) -> Option<EntriesRefusal> {

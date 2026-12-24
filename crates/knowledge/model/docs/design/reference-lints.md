@@ -209,9 +209,9 @@ changes that. A register declared by a project may have one carrier today
 and gain another with an edit to the manifest. If its citations had omitted
 the anchor, they would all become ambiguous at that moment.
 
-Plans and their items keep an anchor for a related reason. Many plans can
-each have a heading with the same name, so the plan is part of what is being
-said. See `design@model@plan-item-scope`.
+A heading of a working document keeps the identifier of its document for a related
+reason. Many documents can each have a heading with the same name, so the document
+is part of what is being said. See `design@model@plan-item-scope`.
 
 ### Why is the anchored spelling refused?
 

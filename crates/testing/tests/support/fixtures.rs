@@ -148,14 +148,14 @@ impl History {
     }
 }
 
-/// A plan's `README.md`: its title and one paragraph. A plan owes no section, so nothing else
-/// is written.
-pub fn plan_document(title: &str, intro: &str) -> String {
+/// A working document's `README.md`: its title and one paragraph. A working document owes no
+/// section, so nothing else is written.
+pub fn work_document(title: &str, intro: &str) -> String {
     format!("# {title}\n\n{intro}\n")
 }
 
-/// An authored document of a plan whose title names the item `slug`, as a step's document
-/// nested in its plan names itself.
+/// An authored document of a working document whose title names the item `slug`, as a step's
+/// document nested in its working document names itself.
 pub fn item_document(title: &str, slug: &str) -> String {
     format!("# {title} `##{slug}`\n\nOne document of its plan.\n")
 }
@@ -220,9 +220,9 @@ pub fn tiny_project(history: &History, unloadable: bool) {
         "docs/open-issues/a-closable-issue.md",
         "---\nkind: observation\n---\n# A closable issue\n\nAn entry a commit can delete.\n",
     );
-    // The plans home every project carries, holding no plan.
+    // The directory of working documents every project carries, holding no working document.
     history.write(
-        "docs/plans/README.md",
+        "docs/work/README.md",
         "# Plans — tiny\n\nOne directory per plan.\n",
     );
 }
@@ -253,16 +253,17 @@ pub const CORRECT_SPAN_REPAIR: &str = "where a tree the span is judged in holds 
      reason names, the span is correct, and git, which answers about the working tree alone, \
      refuses it because the working tree holds a symbolic link or a submodule in its place";
 
-/// The plan `a-milestone` of a `tiny_project_refusing_branch_shas`, under `history`'s project,
-/// with a nested document `<name>/README.md` for each of `names`, its title naming the item
+/// The working document `a-milestone` of a `tiny_project_refusing_branch_shas`, under `history`'s
+/// project, with a nested document `<name>/README.md` for each of `names`, its title naming the
+/// item
 /// `<name>`. Its README.md links none of them, so a document moved under `material/` leaves no
 /// link dangling.
 pub fn plan_with_documents(history: &History, names: &[&str]) {
-    let m = "docs/plans/a-milestone";
+    let m = "docs/work/a-milestone";
     tiny_project_refusing_branch_shas(history);
     history.write(
         &format!("{m}/README.md"),
-        &plan_document("A milestone", "Its steps are its directories."),
+        &work_document("A milestone", "Its steps are its directories."),
     );
     for name in names {
         history.write(

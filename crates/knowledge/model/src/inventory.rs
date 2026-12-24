@@ -59,8 +59,8 @@ impl RegisterInventory {
             .map_or_else(Vec::new, |at| governing(&self.passages, at))
     }
 
-    /// List an instance from the selected tree. Plan items are sections of
-    /// individual plans and have no separate register home.
+    /// List an instance from the selected tree. Headings of a working document
+    /// have no separate register home.
     pub fn read(model: &Model, anchors: &Anchors, anchor: &Anchor, register: &Register) -> Self {
         let home = anchor.home_of(register);
         // Filter by home first so a summary over every component need only
@@ -76,14 +76,9 @@ impl RegisterInventory {
                 let listed = linked_documents(model, &home.readme, &home.dir);
                 Self::heading_register(documents, register, home.clone(), &listed)
             }
-            Shape::Plan => {
+            Shape::Document => {
                 let mut inventory = Self::empty(home);
-                for entry in anchors.all() {
-                    let belongs = entry.is_plan()
-                        && entry.path.parent() == Some(inventory.home.dir.as_path());
-                    if !belongs {
-                        continue;
-                    }
+                for entry in anchors.all().iter().filter(|a| a.is_working_document) {
                     let file = entry.path.join("README.md");
                     let title = model
                         .documents()

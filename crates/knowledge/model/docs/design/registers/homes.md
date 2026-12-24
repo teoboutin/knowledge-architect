@@ -23,8 +23,8 @@ exception, explained in `design@check@groups-are-subdirectories`.
 ### Built-in registers leave almost nothing to declare
 
 Every component carries `design`, `grounding` and `issue`. The root
-alone carries `goal`. The plans directory carries `plan` and each plan
-carries `item`. The shared handbook tells a contributor where these
+alone carries `goal`. It also carries `work`, the list of
+working documents. The shared handbook tells a contributor where these
 live and how to write them before that contributor has read anything
 specific to the project. A project that moved its design home or gave
 its headings another meaning would make those instructions wrong
@@ -32,9 +32,8 @@ without any sign of it.
 
 Report a declaration that sets the storage, placement or discovery
 question of a built-in register and keep the compiled value. Refuse
-a table for `plan` or `item` altogether, because no part of the plans
-layout is open to a project. A location can carry neither of those
-nor `goal`. `principle` and `assumption` are declarations inside design
+a table for `work` altogether, because no part of the layout of docs/work/
+is open to a project. A location can carry neither `work` nor `goal`. `principle` and `assumption` are declarations inside design
 subjects and have no register to configure.
 
 The kinds of an issue are open because projects sort unfinished work
@@ -53,7 +52,7 @@ for citing its areas, so another register cannot take that name.
 The same concern applies to directories. If two registers of one
 anchor shared a home, one of them would answer for every entry in it.
 Refuse the later declaration. A component register whose home at
-the root would be docs/plans collides with the plans in the same way.
+the root would be docs/work collides with the working documents in the same way.
 
 ## What happens to a declaration that is wrong? `subject:a-wrong-declaration-is-a-finding`
 

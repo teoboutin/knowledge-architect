@@ -445,7 +445,7 @@ declaration when two sound projects could reasonably differ.
 | Built in | Left to the project |
 | --- | --- |
 | What it means to be a component and which registers every component can carry | Which components exist and where |
-| Plans live in docs/plans | Which plans exist |
+| Working documents live in docs/work | Which ones exist |
 | How a changelog entry is written, with classes that follow Cargo's versions | Which categories of change it distinguishes |
 | Which agent harnesses are supported and how their files are read | Which of them the project uses |
 | The initial text of a new project or component | The purpose of the project, which `init` leaves for its owner to state |
@@ -460,7 +460,7 @@ data under `design@check@checker-directories-are-compiled-in`.
 Try it on a project with a different layout, one that nobody had in mind
 when proposing it. If that project would have to rearrange sound work to
 satisfy the tool, look for a declaration instead. The fixed location of
-plans imposes exactly this cost and has its own argument in
+working documents imposes exactly this cost and has its own argument in
 `design@model@plans-dir-fixed`. This is a local application of
 `principle@declared-project-inputs` and serves `goal@accessible-adoption`.
 

@@ -7,13 +7,9 @@ priorities for discussion.
 
 ## Before the next release
 
-First recover the rest of our own record, in `plan@plans@record-migration`. The
+First recover the rest of our own record, in `work@record-migration`. The
 owner wants to test the workflow here on real work before the release, and
 that needs a migrated record. The items below follow.
-
-Take up `issue@knowledge@working-documents` separately from the
-Assessment method. Settle the directory and citation forms together
-so projects can follow one set of migration instructions.
 
 ### Proposed release priorities for exploration
 
@@ -32,7 +28,7 @@ so projects can follow one set of migration instructions.
    investigate the remainder and iterate on both the record and the method.
    See `issue@methodology@this-repository-s-heads-await-the-design-record-axis`.
 2. Exercise the new methods on real work. The owner suggested a Claude
-   implementation of the remaining `plan@plans@history-commands` work
+   implementation of the remaining `work@history-commands` work
    and a separate Codex design discussion about
    `issue@knowledge@the-documents-do-not-render-as-a-site`.
    These offer different tests of judgement and independent review.

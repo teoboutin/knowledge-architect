@@ -262,7 +262,7 @@ mod tests {
         };
         let declared = PathBuf::from("docs/rules/index.md");
         assert!(!is_live(&declared, &walk));
-        let elsewhere = PathBuf::from("docs/plans/index.md");
+        let elsewhere = PathBuf::from("docs/work/index.md");
         assert!(is_live(&elsewhere, &walk), "same name, other path");
     }
 

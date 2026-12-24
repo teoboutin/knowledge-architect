@@ -7,9 +7,8 @@
 use std::path::{Path, PathBuf};
 
 use crate::citation_free::Level;
-use crate::entity::EntryRefusal;
 use crate::finding::RenderContext;
-use crate::manifest::{keyed_table, ITEM_REGISTER, MANIFEST_NAME, PLAN_REGISTER};
+use crate::manifest::{keyed_table, FORMER_WORK_DIR, MANIFEST_NAME, WORK_DIR, WORK_REGISTER};
 use crate::slashed;
 use crate::source::Trouble;
 use crate::walk::NameRefusal;
@@ -34,11 +33,10 @@ pub enum TreeFinding {
     },
     /// A heading markdown reads that the checker does not read.
     UnreadHeading,
-    /// A file occupies the plans directory.
-    NoPlansDirectory {
-        /// The plans directory.
-        path: PathBuf,
-    },
+    /// A file occupies docs/work.
+    WorkDirectoryIsFile,
+    /// Working documents still in docs/plans/, their directory in version 0.12.0.
+    FormerWorkDirectory,
     /// A declared anchor is not there.
     AnchorMissing {
         /// The anchor's path.
@@ -58,11 +56,8 @@ pub enum TreeFinding {
         /// The document's path.
         path: PathBuf,
     },
-    /// A directory stands where the plans directory's README.md belongs.
-    PlansReadmeIsDirectory {
-        /// The README's path.
-        readme: PathBuf,
-    },
+    /// A directory stands where docs/work/README.md belongs.
+    WorkReadmeIsDirectory,
     /// A file occupies a file register's directory.
     NoFileHome {
         /// The anchor that carries it.
@@ -70,46 +65,32 @@ pub enum TreeFinding {
         /// The register.
         register: String,
     },
-    /// A file in a plan's directory that is no markdown document and sits outside its material/.
-    StrayInPlan {
+    /// A file of a working document that is no markdown and sits outside its material/.
+    StrayInDocument {
         /// The file.
         path: PathBuf,
-        /// The plan's directory.
-        plan: PathBuf,
+        /// The working document's directory.
+        document: PathBuf,
     },
-    /// A plan directory without a README.md.
+    /// A directory of docs/work/ without a README.md.
     NoEntryReadme {
         /// The directory.
         path: PathBuf,
-        /// The register.
-        register: String,
-        /// The home directory's name.
-        listing: String,
     },
-    /// A plan directory whose name prevents using it as an anchor.
-    EntryNotAnchor {
-        /// The register.
-        register: String,
+    /// A working document whose directory's name no citation can spell.
+    UnspellableDocument {
         /// The directory's name.
         name: String,
-        /// Why the name is refused, as the entry table gives it.
-        why: EntryRefusal,
-        /// The anchor that carries the register's home.
-        parent: String,
     },
-    /// A directory in which version 0.12 kept its plans, at the place of a single plan.
+    /// A directory in which version 0.12 kept its plans, at the place of a single document.
     RetiredPlanHome {
         /// The directory.
         path: PathBuf,
     },
-    /// An unexpected path in the plans directory.
+    /// An unexpected file in docs/work/.
     StrayInEntries {
         /// The path.
         path: PathBuf,
-        /// The register.
-        register: String,
-        /// The home directory's name.
-        listing: String,
     },
     /// A heading register's home is there in neither shape.
     NoHeadingHome {
@@ -273,6 +254,17 @@ impl WalkList {
     }
 }
 
+/// How to bring over the plans that version 0.12 kept in `from`. Their documents cite one another in
+/// forms that have retired, which material/ keeps as they were written.
+fn moving_plans(from: &str) -> String {
+    format!(
+        "for each undertaking in it that continues, create {WORK_DIR}/<id>/ with a README.md that \
+         says where the work stands, and move its old directory into material/previous/ there. \
+         Then remove {from}/ with the finished ones. The changelog entry on moving plans gives \
+         every step"
+    )
+}
+
 impl TreeFinding {
     /// What is wrong, and what to do about it. No context changes them.
     pub fn texts(&self, context: &RenderContext) -> (String, String) {
@@ -311,9 +303,20 @@ impl TreeFinding {
                  as no heading, put a blank line above that line"
                     .to_string(),
             ),
-            TreeFinding::NoPlansDirectory { path } => (
-                format!("a file occupies the plans directory `{}`", s(path)),
-                "move the file aside so plan directories can be created here".to_string(),
+            TreeFinding::WorkDirectoryIsFile => (
+                format!("a file occupies the directory of working documents `{WORK_DIR}`"),
+                "move the file aside so working documents can be created here".to_string(),
+            ),
+            TreeFinding::FormerWorkDirectory => (
+                format!(
+                    "`{FORMER_WORK_DIR}/` holds working documents, which now live in `{WORK_DIR}/`"
+                ),
+                format!(
+                    "{}. Cite one as `{WORK_REGISTER}@<id>` and the list as \
+                     `register@{WORK_REGISTER}`. If `{FORMER_WORK_DIR}/` serves another purpose in \
+                     this project, declare a location there or name it in [walk] skip-dirs",
+                    moving_plans(FORMER_WORK_DIR)
+                ),
             ),
             TreeFinding::AnchorMissing { path } => (
                 format!("`{}` is declared an anchor and does not exist", s(path)),
@@ -343,66 +346,66 @@ impl TreeFinding {
                 "the component documents are files; move the directory aside and create the file"
                     .to_string(),
             ),
-            TreeFinding::PlansReadmeIsDirectory { readme } => (
+            TreeFinding::WorkReadmeIsDirectory => (
+                format!("`{WORK_DIR}/README.md` is a directory"),
                 format!(
-                    "the plans directory has no README.md: `{}` is a directory",
-                    s(readme)
+                    "move the directory aside; the name is kept for an optional file that \
+                     introduces `{WORK_DIR}/`"
                 ),
-                "move the directory aside and create the file; it says what the plans directory \
-                 holds"
-                    .to_string(),
             ),
             TreeFinding::NoFileHome { anchor, register } => (
                 format!("a file occupies the {register} directory of `{anchor}`"),
                 "move the file aside so entries can be created here".to_string(),
             ),
-            TreeFinding::StrayInPlan { path, plan } => (
+            TreeFinding::StrayInDocument { path, document } => (
                 format!(
-                    "`{}` sits in the plan `{}`, which holds markdown documents and, under its \
-                     material/, files of any kind",
+                    "`{}` sits in the working document `{}`, which holds markdown files and, \
+                     under its material/, files of any kind",
                     s(path),
-                    s(plan)
+                    s(document)
                 ),
                 format!(
-                    "write it as a markdown document, or move it into `{}/material/`, where a \
+                    "write it as a markdown file, or move it into `{}/material/`, where a \
                      file defines nothing and stays outside the content checks while a link \
                      into it still resolves",
-                    s(plan)
+                    s(document)
                 ),
             ),
-            TreeFinding::NoEntryReadme { path, listing, .. } => (
-                format!("`{}` holds no README.md, so it is no plan", s(path)),
-                format!("create its README.md, the plan's document, or move the directory out of {listing}/"),
-            ),
-            TreeFinding::EntryNotAnchor { name, why, parent, .. } => (
-                format!("the plan `{name}` is no anchor: its name {}", why.clause()),
+            TreeFinding::NoEntryReadme { path } => (
                 format!(
-                    "rename the directory; a plan is cited `{PLAN_REGISTER}@{parent}@<id>` and \
-                     its items `{ITEM_REGISTER}@<id>@<slug>`, so its name must not read as \
-                     anything else"
+                    "`{}` holds no README.md, so it is no working document",
+                    s(path)
+                ),
+                format!(
+                    "create its README.md, which introduces the undertaking, or move the \
+                     directory out of {WORK_DIR}/"
                 ),
             ),
-            // The steps are those of the entry on plans in the changelog of `cli`. Renaming the
-            // directory would satisfy the check and make one plan of all it holds.
+            TreeFinding::UnspellableDocument { name } => (
+                format!(
+                    "the working document `{name}` cannot be cited: its name is not two or more \
+                     lower-case words joined by hyphens"
+                ),
+                format!("rename the directory, whose name is the `<id>` of `{WORK_REGISTER}@<id>`"),
+            ),
+            // Renaming the directory would satisfy the check and make one document of all it holds.
             TreeFinding::RetiredPlanHome { path } => (
                 format!(
                     "`{}` is where version 0.12 kept a collection of plans, and a directory here \
-                     is now one plan",
+                     is one working document",
                     s(path)
                 ),
-                "do not rename it. For each plan in it that continues, create docs/plans/<id>/ \
-                 with a README.md and move the old directory of that plan into material/previous/ \
-                 there. Then remove this directory with the plans that are finished. The changelog entry on migrating plans gives \
-                 every step"
-                    .to_string(),
+                format!("do not rename it: {}", moving_plans(&s(path))),
             ),
-            TreeFinding::StrayInEntries { path, listing, .. } => (
+            TreeFinding::StrayInEntries { path } => (
                 format!(
-                    "`{}` sits in {listing}/, which holds an optional README.md and one directory per plan",
+                    "`{}` sits in {WORK_DIR}/, which holds an optional README.md and one directory \
+                     per working document",
                     s(path)
                 ),
-                "a plan is a directory holding its README.md; move a plan written as a file to \
-                 `<id>/README.md` here, and anything else out".into(),
+                "a working document is a directory holding its README.md; move one written as a \
+                 file to `<id>/README.md` here, and anything else out"
+                    .into(),
             ),
             TreeFinding::NoHeadingHome {
                 anchor,
@@ -453,17 +456,19 @@ impl TreeFinding {
                 file,
                 register,
                 dir,
-            } => (
-                format!(
-                    "`{}` is the retired file shape of the {register} register",
-                    s(file)
-                ),
-                if register=="design" {
-                    format!("move the subjects to area files under `{}/` and list the areas in its required README.md",s(dir))
-                } else {
-                    format!("move the entries under `{}/` using the layout of the {register} register",s(dir))
-                },
-            ),
+            } => {
+                (
+                    format!(
+                        "`{}` is the retired file shape of the {register} register",
+                        s(file)
+                    ),
+                    if register == "design" {
+                        format!("move the subjects to area files under `{}/` and list the areas in its required README.md",s(dir))
+                    } else {
+                        format!("move the entries under `{}/` using the layout of the {register} register",s(dir))
+                    },
+                )
+            }
             TreeFinding::HomeOutsideWalk {
                 list,
                 path,

@@ -94,30 +94,30 @@ fn each_way_a_reference_resolves_to_nothing_is_reported_as_the_repair_it_needs()
     );
 }
 
-/// The claim: a plan resolves as `plan@plans@<id>`, and an item as `item@<plan>@<slug>` from any
-/// authored document of a plan, its own nested documents and another plan's alike, the item
-/// defined by a heading of any of the plan's documents; an absent plan or item is the ordinary
-/// dangling finding.
+/// The claim: a working document resolves as `work@<id>` from anywhere, and a heading in it as
+/// `work@<id>@<slug>` from any authored file of a working document, its own nested ones and another
+/// document's alike, whichever of its files holds the heading. An absent document or slug is a
+/// finding that says which of the two is missing.
 #[test]
-fn a_plan_and_its_items_resolve_from_every_plan_document() {
+fn a_working_document_and_its_headings_resolve_from_every_one() {
     let m = manifest();
     let docs = vec![
         (
-            "docs/plans/worker-execution/README.md",
+            "docs/work/worker-execution/README.md",
             "# Worker execution\n\n## Delivery `##delivery-order`\n",
         ),
         (
-            "docs/plans/worker-execution/steps/ordering.md",
-            "# Ordering\n\n### Retries `##retry-ladder`\n\nAfter `item@worker-execution@delivery-order`.\n",
+            "docs/work/worker-execution/steps/ordering.md",
+            "# Ordering\n\n### Retries `##retry-ladder`\n\nAfter `work@worker-execution@delivery-order`.\n",
         ),
         (
-            "docs/plans/agent-operations/README.md",
-            "# Agent operations\n\nIt follows `plan@plans@worker-execution`, \
-                 `item@worker-execution@retry-ladder` and `item@worker-execution@none-such`.\n",
+            "docs/work/agent-operations/README.md",
+            "# Agent operations\n\nIt follows `work@worker-execution`, \
+                 `work@worker-execution@retry-ladder` and `work@worker-execution@none-such`.\n",
         ),
         (
             "notes/prose.md",
-            "`plan@plans@worker-execution` resolves; `plan@plans@none-such` does not.\n",
+            "`work@worker-execution` resolves; `work@none-such` does not.\n",
         ),
     ];
     let present: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
@@ -128,24 +128,24 @@ fn a_plan_and_its_items_resolve_from_every_plan_document() {
     assert_eq!(found.len(), 2, "{found:#?}");
     assert!(
         found.iter().any(|f| f.starts_with("notes/prose.md:1 ")
-            && f.contains("`plans` defines no plan `none-such`")),
+            && f.contains("`none-such`, which is no working document")),
         "{found:#?}"
     );
     assert!(
-        found.iter().any(
-            |f| f.starts_with("docs/plans/agent-operations/README.md:3 ")
-                && f.contains("`worker-execution` defines no item `none-such`")
-        ),
+        found
+            .iter()
+            .any(|f| f.starts_with("docs/work/agent-operations/README.md:3 ")
+                && f.contains("no heading of the working document `worker-execution`")),
         "{found:#?}"
     );
 }
 
-/// The claim: a plan's name in the kind position is no retired form, so an email address or a
-/// git remote stays silent when a plan of that name exists.
+/// The claim: a working document's name in the kind position is no retired form, so an email address or a
+/// git remote stays silent when a document of that name exists.
 #[test]
-fn a_plan_name_in_the_kind_position_is_silent() {
+fn a_working_document_s_name_in_the_kind_position_is_silent() {
     let m = manifest();
-    let tree: Vec<PathBuf> = ["docs/plans/a-host/README.md"]
+    let tree: Vec<PathBuf> = ["docs/work/a-host/README.md"]
         .iter()
         .map(PathBuf::from)
         .collect();
@@ -157,24 +157,24 @@ fn a_plan_name_in_the_kind_position_is_silent() {
     assert_eq!(counts.references, 0);
 }
 
-/// The claims of the reference arms that reach a plan another way: the generic form names no
-/// copy the plans anchors hold, so a plan's document is no copy of any component; and a plan
+/// The claims of the reference arms that reach a working document another way: the generic form
+/// names no copy one holds, so its files are no copy of any component; and a document
 /// whose README the walk does not read defines nothing, so a reference to it dangles.
 #[test]
-fn a_plan_reached_through_the_generic_form_or_out_of_the_walk_resolves_nothing() {
+fn a_working_document_reached_through_the_generic_form_or_out_of_the_walk_resolves_nothing() {
     let m = manifest();
-    let tree: Vec<PathBuf> = ["docs/plans/a-plan/README.md", "docs/plans/b-plan/README.md"]
+    let tree: Vec<PathBuf> = ["docs/work/a-plan/README.md", "docs/work/b-plan/README.md"]
         .iter()
         .map(PathBuf::from)
         .collect();
     let anchors = Anchors::of(&m, &tree);
     let present: Vec<String> = tree.iter().map(|p| p.display().to_string()).collect();
-    // The second plan's README is in the tree and not in the walk.
+    // The second document's README is in the tree and not in the walk.
     let docs = vec![
-        ("docs/plans/a-plan/README.md", "# A plan\n"),
+        ("docs/work/a-plan/README.md", "# A plan\n"),
         (
             "notes/prose.md",
-            "`path@*@a-plan/README.md` and `plan@plans@b-plan`.\n",
+            "`path@*@a-plan/README.md` and `work@b-plan`.\n",
         ),
     ];
     let (found, _) = checked_under(docs, &present, &anchors);
@@ -186,24 +186,24 @@ fn a_plan_reached_through_the_generic_form_or_out_of_the_walk_resolves_nothing()
     assert!(
         found
             .iter()
-            .any(|f| f.contains("`plans` defines no plan `b-plan`")),
+            .any(|f| f.contains("`b-plan`, which is no working document")),
         "{found:#?}"
     );
 }
 
-/// The claim: a `path` reference at a plan, refused in the plan's own `README.md`, is reported
+/// The claim: a `path` reference at a working document, refused in its own `README.md`, is reported
 /// with the repair as it reads at that file, which names the relative link to the file beside
 /// it, and refused elsewhere with no such clause, since
 /// `design@check@links-are-navigation-rows` admits no link there.
 #[test]
-fn a_path_at_a_plan_refused_in_its_readme_names_the_relative_link() {
+fn a_path_at_a_working_document_refused_in_its_readme_names_the_relative_link() {
     let m = manifest();
     let docs = vec![
         (
-            "docs/plans/a-plan/README.md",
+            "docs/work/a-plan/README.md",
             "# A plan\n\nSee `path@a-plan@notes.md`.\n",
         ),
-        ("docs/plans/a-plan/notes.md", "# Notes\n"),
+        ("docs/work/a-plan/notes.md", "# Notes\n"),
         ("notes/prose.md", "See `path@a-plan@notes.md`.\n"),
     ];
     let tree: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
@@ -214,35 +214,35 @@ fn a_path_at_a_plan_refused_in_its_readme_names_the_relative_link() {
     let at = |file: &str| -> Vec<&String> {
         found
             .iter()
-            .filter(|f| f.starts_with(file) && f.contains("carries no path kind"))
+            .filter(|f| f.starts_with(file) && f.contains("by its path"))
             .collect()
     };
-    let readme = at("docs/plans/a-plan/README.md");
+    let readme = at("docs/work/a-plan/README.md");
     assert_eq!(readme.len(), 1, "{found:#?}");
     assert!(readme[0].contains(link), "{found:#?}");
     let prose = at("notes/prose.md");
     assert_eq!(prose.len(), 1, "{found:#?}");
     assert!(!prose[0].contains("relative link"), "{found:#?}");
-    assert!(prose[0].contains("`plan@plans@a-plan`"), "{found:#?}");
+    assert!(prose[0].contains("`work@a-plan`"), "{found:#?}");
     assert_eq!(found.len(), 2, "{found:#?}");
 }
 
-/// The claim: an item of a plan resolves from inside its plan and is refused from a document
-/// outside every plan, with the whole-plan repair, and the scope is judged before the id, so
-/// an undefined item cited from outside gets the same repair; and a plan anchor carries no
+/// The claim: a heading of a working document resolves from inside docs/work/ and is refused from
+/// outside, where the repair cites the document whole, and the scope is judged before the slug, so
+/// an undefined one cited from outside gets the same repair; and a working document carries no
 /// `path` kind.
 #[test]
-fn an_item_resolves_from_inside_its_plan_and_is_refused_from_outside() {
+fn a_heading_resolves_from_inside_docs_work_and_is_refused_from_outside() {
     let m = manifest();
     let docs = vec![
         (
-            "docs/plans/a-plan/README.md",
-            "# A plan\n\n### A step `##step-one`\n\nIt cites `item@a-plan@step-one` and \
-                 `item@a-plan@no-such`.\n",
+            "docs/work/a-plan/README.md",
+            "# A plan\n\n### A step `##step-one`\n\nIt cites `work@a-plan@step-one` and \
+                 `work@a-plan@no-such`.\n",
         ),
         (
             "notes/prose.md",
-            "`item@a-plan@step-one`, `item@a-plan@none-such`, `plan@plans@a-plan` and `path@a-plan@x.md`.\n",
+            "`work@a-plan@step-one`, `work@a-plan@none-such`, `work@a-plan` and `path@a-plan@x.md`.\n",
         ),
     ];
     let tree: Vec<PathBuf> = docs.iter().map(|(p, _)| PathBuf::from(p)).collect();
@@ -251,35 +251,35 @@ fn an_item_resolves_from_inside_its_plan_and_is_refused_from_outside() {
     let (found, _) = checked_under(docs, &present, &anchors);
     let outside: Vec<&String> = found
         .iter()
-        .filter(|f| f.contains("cites an item of the plan `a-plan` outside a plan document"))
+        .filter(|f| f.contains("cites a heading of the working document `a-plan` from outside"))
         .collect();
     assert_eq!(outside.len(), 2, "{found:#?}");
     assert!(
-        outside[0].contains("cite the plan whole as `plan@plans@a-plan`")
+        outside[0].contains("cite the document whole as `work@a-plan`")
             && outside[0].contains("Describe the significance of #step-one"),
         "{found:#?}"
     );
     assert!(found
         .iter()
-        .any(|f| f.contains("`path@a-plan@x.md`") && f.contains("carries no path kind")));
-    // An undefined item cited from inside its plan is the ordinary dangling finding, told by
-    // the text its variant renders from its bricks, the plan and the item it names.
+        .any(|f| f.contains("`path@a-plan@x.md`") && f.contains("by its path")));
+    // An undefined slug cited from inside docs/work/ is the ordinary dangling finding, told by
+    // the text its variant renders from its bricks, the document and the slug it names.
     assert!(found
         .iter()
-        .any(|f| f.contains("is referenced and `a-plan` defines no item `no-such`")));
+        .any(|f| f.contains("no heading of the working document `a-plan` has the slug `no-such`")));
     assert_eq!(found.len(), 4, "{found:#?}");
 }
 
-/// The claim: an item's id written outside its reference form is reported inside its own
-/// plan, with the item's reference, and is silent outside it, where no document may cite the
-/// item, per `design@model@plan-item-scope`. Mutation checked: dropping the resolution test of
+/// The claim: a heading's slug written outside its reference form is reported inside its own
+/// document, with its reference, and is silent outside docs/work/, where nothing may cite the
+/// heading, per `design@model@plan-item-scope`. Mutation checked: dropping the resolution test of
 /// `defined_pairs` reports the plain word in notes/prose.md.
 #[test]
-fn an_item_id_written_plain_is_reported_inside_its_plan_alone() {
+fn a_heading_s_slug_written_plain_is_reported_inside_docs_work_alone() {
     let m = manifest();
     let docs = vec![
         (
-            "docs/plans/a-plan/README.md",
+            "docs/work/a-plan/README.md",
             "# A plan\n\n### A step `##step-one`\n\nThe step-one rule, and `step-one`.\n",
         ),
         ("notes/prose.md", "The step-one rule, and `step-one`.\n"),
@@ -291,8 +291,8 @@ fn an_item_id_written_plain_is_reported_inside_its_plan_alone() {
     assert_eq!(found.len(), 2, "{found:#?}");
     assert!(found
         .iter()
-        .all(|f| f.starts_with("docs/plans/a-plan/README.md:5")
-            && f.contains("names `item@a-plan@step-one`")));
+        .all(|f| f.starts_with("docs/work/a-plan/README.md:5")
+            && f.contains("names `work@a-plan@step-one`")));
 }
 
 /// The claim: a reference-shaped token outside backticks is reported where its kind and its
@@ -332,19 +332,19 @@ fn a_reference_written_without_backticks_is_reported_except_beside_an_issue() {
     );
 }
 
-/// The claim: a relative link into a plan's `material/` resolves like any other link, from the
-/// plan's README and from a nested document's directory alike, and one to a file the material
+/// The claim: a relative link into a working document's `material/` resolves like any other link, from the
+/// document's README and from a nested file's directory alike, and one to a file the material
 /// does not hold dangles: material leaves the walk and stays in the listing. A link from outside
-/// the plans is judged by the same rule, so the plans home's README reaches it too.
+/// the document is judged by the same rule, so docs/work/README.md reaches it too.
 #[test]
-fn a_link_into_a_plan_s_material_resolves_or_dangles_as_any_link() {
+fn a_link_into_a_working_document_s_material_resolves_or_dangles_as_any_link() {
     let m = manifest();
     let tree: Vec<PathBuf> = [
-        "docs/plans/README.md",
-        "docs/plans/a-plan/README.md",
-        "docs/plans/a-plan/material/survey.md",
-        "docs/plans/a-plan/material/previous/README.md",
-        "docs/plans/a-plan/material/run.log",
+        "docs/work/README.md",
+        "docs/work/a-plan/README.md",
+        "docs/work/a-plan/material/survey.md",
+        "docs/work/a-plan/material/previous/README.md",
+        "docs/work/a-plan/material/run.log",
     ]
     .iter()
     .map(PathBuf::from)
@@ -355,21 +355,21 @@ fn a_link_into_a_plan_s_material_resolves_or_dangles_as_any_link() {
         .map(|p| p.display().to_string())
         .chain(
             [
-                "docs/plans",
-                "docs/plans/a-plan",
-                "docs/plans/a-plan/material",
-                "docs/plans/a-plan/material/previous",
+                "docs/work",
+                "docs/work/a-plan",
+                "docs/work/a-plan/material",
+                "docs/work/a-plan/material/previous",
             ]
             .map(String::from),
         )
         .collect();
     let docs = vec![
         (
-            "docs/plans/README.md",
+            "docs/work/README.md",
             "# Plans\n\n[A survey](a-plan/material/survey.md).\n",
         ),
         (
-            "docs/plans/a-plan/README.md",
+            "docs/work/a-plan/README.md",
             "# A plan\n\n[The survey](material/survey.md).\n\n[Earlier](material/previous/).\n\n\
                  [The log](material/run.log).\n\n[Gone](material/gone.md).\n",
         ),
@@ -378,75 +378,74 @@ fn a_link_into_a_plan_s_material_resolves_or_dangles_as_any_link() {
     assert_eq!(counts.links, 5, "{found:#?}");
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
-        found[0].starts_with("docs/plans/a-plan/README.md:9 ")
+        found[0].starts_with("docs/work/a-plan/README.md:9 ")
             && found[0].contains("material/gone.md"),
         "{found:#?}"
     );
 }
 
-/// The claim: a broken citation in a plan's own prose is a finding, where a file of its
+/// The claim: a broken citation in a working document's own prose is a finding, where a file of its
 /// `material/` that quotes it is read by no check: the walk leaves out what
-/// `listing::plan_material` names, as `Model::build` does, so material never reaches this check
+/// `listing::work_material` names, as `Model::build` does, so material never reaches this check
 /// as a document. The walk itself is asserted in `model`; this asserts the rule it applies and
-/// that what reaches the check from a plan is judged.
+/// that what reaches the check from the document is judged.
 #[test]
-fn a_broken_citation_in_a_plan_s_prose_is_reported_and_its_material_is_not_read() {
+fn a_broken_citation_in_a_working_document_s_prose_is_reported_and_its_material_is_not_read() {
     let m = manifest();
     let quoted = "It cites `design@a-project@gone-decision`.\n";
     let tree: Vec<PathBuf> = [
-        "docs/plans/a-plan/README.md",
-        "docs/plans/a-plan/material/survey.md",
+        "docs/work/a-plan/README.md",
+        "docs/work/a-plan/material/survey.md",
     ]
     .iter()
     .map(PathBuf::from)
     .collect();
-    assert!(crate::model::listing::plan_material(
-        &m,
-        Path::new("docs/plans/a-plan/material/survey.md")
-    ));
-    assert!(!crate::model::listing::plan_material(
-        &m,
-        Path::new("docs/plans/a-plan/README.md")
-    ));
+    assert!(crate::model::listing::work_material(Path::new(
+        "docs/work/a-plan/material/survey.md"
+    )));
+    assert!(!crate::model::listing::work_material(Path::new(
+        "docs/work/a-plan/README.md"
+    )));
     let anchors = Anchors::of(&m, &tree);
     let present: Vec<String> = tree.iter().map(|p| p.display().to_string()).collect();
     // The documents a walk gives: every file of the tree but the material.
     let docs: Vec<(&str, &str)> = vec![
-        ("docs/plans/a-plan/README.md", quoted),
-        ("docs/plans/a-plan/material/survey.md", quoted),
+        ("docs/work/a-plan/README.md", quoted),
+        ("docs/work/a-plan/material/survey.md", quoted),
     ]
     .into_iter()
-    .filter(|(p, _)| !crate::model::listing::plan_material(&m, Path::new(p)))
+    .filter(|(p, _)| !crate::model::listing::work_material(Path::new(p)))
     .collect();
     assert_eq!(docs.len(), 1);
     let (found, _) = checked_under(docs, &present, &anchors);
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(
-        found[0].starts_with("docs/plans/a-plan/README.md:1 ")
+        found[0].starts_with("docs/work/a-plan/README.md:1 ")
             && found[0].contains("defines no design `gone-decision`"),
         "{found:#?}"
     );
 }
 
-/// The claim: a plan is judged by where it sits, not by whether it exists, so a path citation
-/// of a deleted plan, of a document under it or of its material gets the kind form too.
+/// The claim: a working document is judged by where it sits, not by whether it exists, so a path
+/// citation of a deleted one, of a file under it or of its material gets the document's form too.
 #[test]
 fn a_deleted_plan_cited_by_its_path_gets_the_kind_form() {
     let m = manifest();
-    let present: Vec<PathBuf> = ["docs/plans", "docs/plans/README.md"]
+    let present: Vec<PathBuf> = ["docs/work", "docs/work/README.md"]
         .iter()
         .map(PathBuf::from)
         .collect();
     let anchors = Anchors::of(&m, &present);
-    let text = "`path@plans@gone-one/` and `path@plans@gone-one/steps.md` and \
-                    `path@plans@gone-one/material/run.log` are gone.\n";
+    let text = "`path@a-project@docs/work/gone-one/` and `path@a-project@docs/work/gone-one/steps.md` and \
+                    `path@a-project@docs/work/gone-one/material/run.log` are gone.\n";
     let present: Vec<String> = present.iter().map(|p| p.display().to_string()).collect();
     let (found, _) = checked_under(vec![("notes/prose.md", text)], &present, &anchors);
     assert_eq!(found.len(), 3, "{found:#?}");
     assert!(
         found
             .iter()
-            .all(|f| f.contains("cites a plan by its path") && f.contains("`plan@plans@gone-one`")),
+            .all(|f| f.contains("cites a working document by its path")
+                && f.contains("`work@gone-one`")),
         "{found:#?}"
     );
 }

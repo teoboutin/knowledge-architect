@@ -16,7 +16,7 @@ implementation.
 - `design-area@check@extensions-and-api` — Extensions and the library API: how an extension plugs into the checker, and the crate's public surface and command line
 - `design-area@check@git-and-the-walk` — Git and the walk: the staged tree a run reads, and how `check` differs from `commits`
 - `design-area@check@registers` — Checks specific to issues, headings, declarations and older layouts
-- `design-area@check@plan-documents` — What the plan listing and references need from each document
+- `design-area@check@working-documents` — What the listing and the citations need from each working document
 - `design-area@check@generated-files-and-fixes` — Which files a repair may replace or remove and which edition to compare
 - `design-area@check@entities-and-headings` — Which directions of citation to restrict and why
 - `design-area@check@reference-lints` — How to detect a missed citation without treating every mention as a link

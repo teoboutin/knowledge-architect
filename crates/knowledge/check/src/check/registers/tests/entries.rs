@@ -313,7 +313,7 @@ fn a_frontmatter_finding_names_the_repairs_its_register_admits() {
 #[test]
 fn a_frontmatter_that_does_not_parse_in_a_built_in_register_names_its_deletion() {
     let kind = RegistersFinding::FrontmatterUnparsed {
-        register: "plan".to_string(),
+        register: "work".to_string(),
         why: "a nested value".to_string(),
         keys_declared: false,
         built_in: true,

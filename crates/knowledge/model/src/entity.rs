@@ -14,10 +14,11 @@
 //!
 //! **An anchor is a named directory that carries registers.** A component carries every
 //! component-scoped register with its homes under `docs/`; a location carries the subset it
-//! declares, with its homes directly under its own path, or at it. An anchor holds its register list and home base. The tool constructs the plans anchor and one anchor per plan.
+//! declares, with its homes directly under its own path, or at it. An anchor holds its register list
+//! and home base. Each working document is an anchor too, read off the tree, which owns its headings.
 //!
 //! **The `path` kind is resolved against the tree, not the table.** Its ids are paths, its
-//! anchors are the same anchors but the plan anchors, plus two reserved words, and the check that
+//! anchors are the same anchors but the working documents, plus two reserved words, and the check that
 //! resolves it needs the survey. What this module gives it is the candidate rule, the
 //! segmentation and the anchor lookup, so one grammar has one reader.
 
@@ -30,8 +31,8 @@ use regex::Regex;
 
 use crate::finding::{slashed, Found, ModelFinding};
 use crate::manifest::{
-    Manifest, Register, Registers, Shape, CARRIER_DIR, COMPONENT_DOCUMENTS, ITEM_REGISTER,
-    PLANS_DIR, PLAN_REGISTER,
+    Manifest, Register, Registers, Shape, CARRIER_DIR, COMPONENT_DOCUMENTS, WORK_DIR, WORK_HEADING,
+    WORK_REGISTER,
 };
 use crate::model::Model;
 use crate::scan::{Observation, SlugSite};
@@ -39,15 +40,13 @@ use crate::scan::{Observation, SlugSite};
 use crate::design::DeclarationKind;
 mod finding;
 mod sections;
-pub use finding::{
-    EntityFinding, EntryRefusal, HarnessKind, HeadingHome, Misplacement, SectionFile,
-};
+pub use finding::{EntityFinding, HarnessKind, HeadingHome, Misplacement, SectionFile};
 use sections::SectionHome;
 
 /// A kind that is not a register: a file or directory, defined by the tree itself.
 pub(crate) const PATH_KIND: &str = "path";
 
-/// The kind of a path a plan's work will create: anchored like `path`, and asserted absent, per
+/// The kind of a path the work will create: anchored like `path`, and asserted absent, per
 /// `design@model@planned-path-form`.
 pub(crate) const PLANNED_KIND: &str = "planned";
 
@@ -104,7 +103,7 @@ impl Kind {
         &*self.0 == PATH_KIND
     }
 
-    /// The kind of a path a plan's work will create.
+    /// The kind of a path the work will create.
     pub(crate) fn planned() -> Kind {
         Kind::new(PLANNED_KIND)
     }
@@ -161,22 +160,22 @@ pub(crate) const ESCAPE_ANCHOR: &str = "elsewhere";
 /// The reserved anchor for every component's own copy of a path.
 pub const EVERY_ANCHOR: &str = "*";
 
-/// The reserved name of the anchor the tool constructs at the plans directory.
-pub(crate) const PLANS_ANCHOR: &str = "plans";
+/// The anchor at which version 0.12.0 cited its plan documents. A project may take the name now.
+/// Where none has, a citation at it is a leftover, and its repair names the present form.
+const FORMER_WORK_ANCHOR: &str = "plans";
 
-/// Whether a word is reserved by the tool, so no declared anchor and no plan may wear it: the
-/// two words of the `path` kind, and the plans anchor's name.
+/// Whether a word is reserved by the tool, so no declared anchor may wear it: the two words of the
+/// `path` kind.
 pub fn is_reserved_anchor(word: &str) -> bool {
-    word == ESCAPE_ANCHOR || word == EVERY_ANCHOR || word == PLANS_ANCHOR
+    word == ESCAPE_ANCHOR || word == EVERY_ANCHOR
 }
 
 /// Whether a word is a kind's name in a project whose registers are `registers`: `path`,
 /// `planned`, `register`, a harness kind, whatever the harness, or a register's name.
 ///
 /// No anchor may wear one. The head of a reference is asked for a kind before an anchor, so an
-/// anchor named like a kind would be shadowed there, so every such name is refused for anything
-/// that can be an anchor, a Component, a location or a plan, per
-/// `design@model@anchor-names-unique`.
+/// anchor named like a kind would be shadowed there, so every such name is refused for a Component
+/// and a location, per `design@model@anchor-names-unique`.
 pub(crate) fn is_kind_name(word: &str, registers: &Registers) -> bool {
     word == PATH_KIND
         || word == GROUP
@@ -216,8 +215,8 @@ pub fn is_entity_id(id: &str) -> bool {
     ENTITY_ID.is_match(id)
 }
 
-/// Can an entry be given this id: a register entry, a plan document or item, a skill, an agent or
-/// a section.
+/// Can an entry be given this id: a register entry, a working document or one of its headings, a
+/// skill, an agent or a section.
 pub fn is_entry_id(id: &str) -> bool {
     ENTRY_ID.is_match(id)
 }
@@ -252,20 +251,9 @@ pub struct Anchor {
     pub registers: Vec<String>,
     /// Whether it is a component, which owes the compiled-in documents beside its registers.
     pub is_component: bool,
-    /// Which location the tool constructs this is, or `None` for a declared anchor.
-    pub constructed: Option<Constructed>,
-}
-
-/// The locations the tool constructs rather than a manifest row declares.
-///
-/// Each is a location in every respect but those this names, each a decision of the plans
-/// layout: what `plans` owes, where a plan keeps its registers, and which kinds it carries.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Constructed {
-    /// The anchor `plans` at the plans directory. Its introductory `README.md` is optional.
-    Plans,
-    /// One plan owns the items defined across all its authored documents.
-    Plan,
+    /// Whether it is a working document, which the tree places rather than a manifest row. It owns
+    /// the named headings of all its authored files and carries no `path` kind.
+    pub is_working_document: bool,
 }
 
 impl Anchor {
@@ -281,7 +269,7 @@ impl Anchor {
                 .map(|r| r.name.clone())
                 .collect(),
             is_component: true,
-            constructed: None,
+            is_working_document: false,
         }
     }
 
@@ -294,34 +282,16 @@ impl Anchor {
             home_base: path.to_path_buf(),
             registers,
             is_component: false,
-            constructed: None,
+            is_working_document: false,
         }
     }
 
-    /// The anchor `plans`, carrying the plan register.
-    pub(crate) fn plans() -> Self {
+    /// A working document, carrying its named headings.
+    pub(crate) fn working_document(name: &str, path: &Path) -> Self {
         Self {
-            constructed: Some(Constructed::Plans),
-            ..Self::location(
-                PLANS_ANCHOR,
-                Path::new(PLANS_DIR),
-                vec![PLAN_REGISTER.into()],
-            )
+            is_working_document: true,
+            ..Self::location(name, path, vec![WORK_HEADING.into()])
         }
-    }
-
-    /// The anchor of one plan directory, carrying its items.
-    pub(crate) fn plan(name: &str, path: &Path) -> Self {
-        Self {
-            constructed: Some(Constructed::Plan),
-            ..Self::location(name, path, vec![ITEM_REGISTER.into()])
-        }
-    }
-
-    /// Whether this is a plan anchor, which carries named items and
-    /// no `path` kind.
-    pub fn is_plan(&self) -> bool {
-        matches!(self.constructed, Some(Constructed::Plan))
     }
 
     /// The sections declared for an entry.
@@ -335,10 +305,10 @@ impl Anchor {
     }
 
     /// Whether a reference of this kind may anchor here. Every anchor carries `path` but a
-    /// plan anchor, whose documents are cited by their kind.
+    /// working document, which is cited whole.
     pub(crate) fn carries(&self, kind: &Kind) -> bool {
         if kind.takes_a_path() {
-            return !self.is_plan();
+            return !self.is_working_document;
         }
         if DeclarationKind::named(kind.name()).is_some() {
             return self.is_root();
@@ -353,15 +323,17 @@ impl Anchor {
 
     /// The home of one register here, given that register's declaration.
     ///
-    /// Plan items live inside the plan itself.
+    /// The headings of a working document live inside the document itself.
     pub fn home_of(&self, register: &Register) -> Home {
-        let (dir, file) = if self.is_plan() {
-            (self.path.clone(), self.path.clone())
-        } else if register.dir == CARRIER_DIR {
+        let (dir, file) = if register.dir == CARRIER_DIR {
             // A register at its carrier's own path has no single-file shape: `<path>.md` would
             // sit outside the carrier, in its parent. The directory stands in for it, and a
             // directory is never the file a check of that shape looks for.
             (self.home_base.clone(), self.home_base.clone())
+        } else if register.shape == Shape::Document {
+            // Working documents have no single-file shape either.
+            let dir = register.home_in(&self.home_base);
+            (dir.clone(), dir)
         } else {
             (
                 register.home_in(&self.home_base),
@@ -428,11 +400,11 @@ impl Anchors {
         self.handbook && path.starts_with(crate::handbook::SOURCE)
     }
 
-    /// The anchors of one tree: the components and locations its manifest declares, then the
-    /// anchor `plans` and one anchor per plan.
+    /// The anchors of one tree: the components and locations its manifest declares, then one
+    /// anchor per working document.
     ///
     /// **`paths` is the tree's listing**, files and directories or files alone: the
-    /// plan anchors are read off it, so every caller that builds the anchors of a tree hands in
+    /// working documents are read off it, so every caller that builds the anchors of a tree hands in
     /// that tree's own paths, a commit's included. An entry whose name `placed_entries`
     /// refuses is no anchor, and `tree` reports it.
     pub fn of<'a>(manifest: &Manifest, paths: impl IntoIterator<Item = &'a PathBuf>) -> Self {
@@ -447,13 +419,10 @@ impl Anchors {
             list.push(Anchor::location(name, &decl.path, decl.registers.clone()));
         }
         let paths: Vec<&PathBuf> = paths.into_iter().collect();
-        if manifest.plans() {
-            list.push(Anchor::plans());
-        }
-        // Tree findings explain any rejected plan names.
-        let placed = placed_entries(manifest, &paths);
-        for entry in placed.iter().filter(|e| e.refusal.is_none()) {
-            list.push(Anchor::plan(&entry.name, &entry.path));
+        // Tree findings explain any name refused. Declared anchors come first, so that `by_name`
+        // answers with a component where a working document shares its name.
+        for entry in placed_entries(&paths).iter().filter(|e| e.spellable) {
+            list.push(Anchor::working_document(&entry.name, &entry.path));
         }
         let mut present_subjects = std::collections::HashSet::new();
         for r in registers.all().iter().filter(|r| r.shape == Shape::Subject) {
@@ -517,7 +486,7 @@ impl Anchors {
         let mut found = BTreeSet::new();
         for doc in model.documents().iter().filter(|d| d.is_markdown()) {
             let anchor = self.owning(&doc.rel);
-            if anchor.constructed.is_some() {
+            if anchor.is_working_document {
                 continue;
             }
             for (register, base) in Registers::RETIRED {
@@ -579,7 +548,10 @@ impl Anchors {
         if self.serves_harness() && HARNESS_KINDS.contains(&word) {
             return Some(Kind::new(word));
         }
-        self.registers.by_name(word).map(|r| Kind::new(&r.name))
+        self.registers
+            .by_name(word)
+            .filter(|r| r.shape != Shape::Section)
+            .map(|r| Kind::new(&r.name))
     }
 
     /// Kinds to suggest for new citations in a finding.
@@ -588,6 +560,7 @@ impl Anchors {
             .registers
             .all()
             .iter()
+            .filter(|r| r.shape != Shape::Section)
             .map(|r| r.name.as_str())
             .collect();
         let areas: Vec<_> = self
@@ -648,15 +621,25 @@ impl Anchors {
             .name
     }
 
-    /// The anchor a reference names, or `None` where nothing declares that name.
+    /// The anchor a reference names, or `None` where nothing has that name. A declared anchor
+    /// answers before a working document of the same name, whose headings
+    /// [`Anchors::working_document`] finds.
     pub fn by_name(&self, name: &str) -> Option<&Anchor> {
         self.list.iter().find(|a| a.name == name)
     }
 
-    /// Every anchor name, comma-separated, as a finding lists them.
+    /// The working document a citation of one of its headings names.
+    pub fn working_document(&self, name: &str) -> Option<&Anchor> {
+        self.list
+            .iter()
+            .find(|a| a.is_working_document && a.name == name)
+    }
+
+    /// Every declared anchor's name, comma-separated, as a finding lists them.
     pub fn listed(&self) -> String {
         self.list
             .iter()
+            .filter(|a| !a.is_working_document)
             .map(|a| a.name.as_str())
             .collect::<Vec<_>>()
             .join(", ")
@@ -665,13 +648,13 @@ impl Anchors {
     /// Whether `word` could stand in the anchor position of some reference: a declared
     /// anchor, or a word the tool reserves.
     ///
-    /// Exclude plan names. The retired form
+    /// Exclude the names of working documents. The retired form
     /// this answers for is a path written with no kind, from before any such anchor existed, so
     /// no such span ever named one. Its name comes from the tree, so counting it would turn an
-    /// email address or a git remote in an unrelated document into a finding the moment a plan
-    /// of that name is created.
+    /// email address or a git remote in an unrelated file into a finding the moment a working
+    /// document of that name is created.
     pub fn is_anchor_word(&self, word: &str) -> bool {
-        is_reserved_anchor(word) || self.by_name(word).is_some_and(|a| !a.is_plan())
+        is_reserved_anchor(word) || self.by_name(word).is_some_and(|a| !a.is_working_document)
     }
 
     /// Whether `rel` is an entry of `anchor`'s file register: a file the anchor owns.
@@ -741,14 +724,14 @@ impl Anchors {
 
     /// The anchor and the register whose home a project-relative target is, or `None`: a heading
     /// register's file, its directory or that directory's README, which is the home's head; a subject
-    /// register's directory or map, or a file or plan register's directory. Cite a plan's
-    /// documents through the plan itself.
+    /// register's directory or map, or the directory of a file register or of the working documents.
+    /// Cite the files of a working document through the document itself.
     ///
     /// The target is compared as a path, so a trailing slash or a suffix is the caller's to strip.
     pub(crate) fn home_target(&self, target: &Path) -> Option<(&Anchor, &Register)> {
         self.instances()
             .into_iter()
-            .filter(|(a, r, _)| !a.is_plan() && r.shape != Shape::Section)
+            .filter(|(a, r, _)| !a.is_working_document && r.shape != Shape::Section)
             .find(|(_, r, home)| match r.shape {
                 Shape::Heading => {
                     target == home.file || target == home.dir || target == home.readme
@@ -781,30 +764,28 @@ impl Anchors {
     }
 }
 
-/// A plan directory and any obstacle to using its name as an anchor.
+/// A directory of docs/work/ that holds a README.md, and whether a citation can spell its name.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct PlacedEntry {
-    /// Its basename, the entry's id and the anchor's name.
+    /// Its basename, the working document's id.
     pub name: String,
     pub path: PathBuf,
-    pub refusal: Option<EntryRefusal>,
+    /// Whether the name is an id. It competes with no other name, since a citation of the document
+    /// or of a heading in it always opens with `work`.
+    pub spellable: bool,
 }
 
-/// Plans in the selected tree, including invalid names for diagnostics.
-pub(crate) fn placed_entries(manifest: &Manifest, paths: &[&PathBuf]) -> Vec<PlacedEntry> {
-    let mut out: Vec<PlacedEntry> = Vec::new();
-    if manifest.plans() {
-        let home = Path::new(PLANS_DIR);
-        for (name, path) in directory_entries(home, paths.iter().copied()) {
-            let refusal = entry_refusal(&name, manifest);
-            out.push(PlacedEntry {
-                name,
-                path,
-                refusal,
-            });
-        }
-    }
-    out
+/// The working documents of the selected tree, including invalid names for diagnostics.
+pub(crate) fn placed_entries(paths: &[&PathBuf]) -> Vec<PlacedEntry> {
+    directory_entries(Path::new(WORK_DIR), paths.iter().copied())
+        .into_iter()
+        .map(|(name, path)| PlacedEntry {
+            // The grammar refuses every one-word name, `index` among them.
+            spellable: is_entry_id(&name),
+            name,
+            path,
+        })
+        .collect()
 }
 
 /// Entries directly under a home, recognized by a README file.
@@ -834,32 +815,6 @@ pub(crate) fn directory_entries<'a>(
         out.remove(&name);
     }
     out
-}
-
-/// A plan name serves as both an entry id and the anchor for its items.
-/// A collision would leave the intended meaning of the name ambiguous.
-/// See `design@model@anchor-names-unique`.
-pub(crate) fn entry_refusal(name: &str, manifest: &Manifest) -> Option<EntryRefusal> {
-    // The grammar comes first, and it refuses every one-word name, `index` among them, which
-    // would read as the home's retired listing beside the entry's `<id>.md`.
-    if !is_entry_id(name) {
-        return Some(EntryRefusal::NotAnId);
-    }
-    // Every reserved word has one segment today, so the grammar refuses it first; the list is the
-    // tool's own and may gain a word the grammar admits.
-    if is_reserved_anchor(name) {
-        return Some(EntryRefusal::Reserved);
-    }
-    if is_kind_name(name, manifest.registers()) {
-        return Some(EntryRefusal::KindName);
-    }
-    if manifest.components().all().iter().any(|c| c.name == name) {
-        return Some(EntryRefusal::ComponentName);
-    }
-    if manifest.locations().contains_key(name) {
-        return Some(EntryRefusal::LocationName);
-    }
-    None
 }
 
 /// Where something was written.
@@ -925,10 +880,17 @@ pub enum Candidate<'a> {
 /// `<kind>@<id>` where `anchor` is empty, as a whole skill's or agent's or a section of the primer
 /// or the root instructions, and for a register the project's root alone carries, under its own
 /// kind or as its home under `register`; `<kind>@<anchor>@<id>` for every other, a harness
-/// section keyed by its skill's or agent's name included. Which registers the root alone carries
+/// section keyed by its skill's or agent's name included, and `work@<document>@<slug>` for a heading
+/// of a working document. Which registers the root alone carries
 /// is read from the name, by `Registers::is_root_register_name`, so it needs no manifest.
 pub fn spelled(kind: &str, anchor: &str, id: &str) -> String {
     let root_register = crate::manifest::Registers::is_root_register_name;
+    // A heading of a working document continues the document's own citation.
+    let kind = if kind == WORK_HEADING {
+        return format!("{WORK_REGISTER}@{anchor}@{id}");
+    } else {
+        kind
+    };
     if anchor.is_empty()
         || DeclarationKind::named(kind).is_some()
         || root_register(kind)
@@ -948,7 +910,8 @@ pub fn spelled(kind: &str, anchor: &str, id: &str) -> String {
 /// `@` is a kind, a declared anchor or a reserved anchor. A typo inside the kind is
 /// silent for the same reason. See `design@model@at-span-candidate-rule`.
 ///
-/// **Segmentation.** Every kind but `path` and `planned` takes exactly three segments; those two
+/// **Segmentation.** `work` takes a working document's id, and optionally the slug of a heading in
+/// it. Every other kind but `path` and `planned` takes exactly three segments; those two
 /// take an anchor and then everything after the second `@` as its id, so a path may hold an `@`.
 /// An empty segment is malformed in either shape. A register the project's root alone carries,
 /// and its home under `register`, take two segments and name no anchor: the reference is read at
@@ -976,18 +939,27 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
         };
     }
     let Some(kind) = anchors.kind(head) else {
-        // Old plan references have no definitions, even during migration.
+        // The kinds of earlier working documents have no definitions, even during migration.
         // Match their actual shape so an email address remains ordinary prose,
         // and give an explicitly declared project register priority above.
         if matches!(
             head,
-            "spec" | "milestone" | "thread" | "argument" | "criterion" | "acceptance"
+            "spec"
+                | "milestone"
+                | "thread"
+                | "argument"
+                | "criterion"
+                | "acceptance"
+                | "plan"
+                | "item"
         ) && rest.split_once('@').is_some_and(|(anchor, id)| {
             is_anchor_name(anchor) && is_entry_id(crate::resolver::without_suffix(id).0)
         }) {
             return Candidate::Malformed {
-                why: "this plan reference uses a retired kind",
-                repair: "cite the continuing plan as `plan@plans@<id>` or, from a plan, its named heading as `item@<plan>@<slug>`. Remove references that no longer serve the reader",
+                why: "its kind has retired with the earlier plan documents",
+                repair: "cite the working document of docs/work/ that carries on the work, as \
+                         `work@<id>`, or from another working document one of its headings, as \
+                         `work@<id>@<slug>`. Remove a reference that no longer serves the reader",
             };
         }
         if head == GROUP {
@@ -1009,6 +981,9 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
     };
     if kind.is_harness() {
         return harness_candidate(kind, rest);
+    }
+    if kind.name() == WORK_REGISTER {
+        return work_candidate(kind, rest, anchors);
     }
     if DeclarationKind::named(kind.name()).is_some()
         || anchors.registers.is_root_register(kind.name())
@@ -1081,6 +1056,15 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
             repair,
         };
     }
+    if anchor == FORMER_WORK_ANCHOR && anchors.by_name(anchor).is_none() {
+        // `plans` is gone from the anchors, so the ordinary refusal would list every anchor and
+        // leave the reader to find out where the documents went.
+        return Candidate::Malformed {
+            why: "the anchor `plans` has retired, and docs/plans/ has become docs/work/",
+            repair: "cite a working document as `work@<id>`, their list as `register@work`, and \
+                     its introduction as `path@<project>@docs/work/README.md`",
+        };
+    }
     if !kind.takes_a_path() && id.contains('@') {
         return Candidate::Malformed {
             why: "four or more segments; a reference has three",
@@ -1089,6 +1073,36 @@ pub fn candidate<'a>(span: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
     }
     Candidate::Reference { kind, anchor, id }
 }
+
+/// The segmentation of `work@<id>` and `work@<id>@<slug>`, `rest` being the span after the kind.
+fn work_candidate<'a>(kind: Kind, rest: &'a str, anchors: &'a Anchors) -> Candidate<'a> {
+    let segments: Vec<&str> = rest.split('@').collect();
+    match segments.as_slice() {
+        [""] | ["", _] | [_, ""] => Candidate::Malformed {
+            why: "a segment is empty",
+            repair: WORK_REPAIR,
+        },
+        [id] => Candidate::Reference {
+            kind,
+            anchor: anchors.root_name(),
+            id,
+        },
+        [document, slug] => Candidate::Reference {
+            kind: Kind::new(WORK_HEADING),
+            anchor: document,
+            id: slug,
+        },
+        _ => Candidate::Malformed {
+            why: "four or more segments",
+            repair: WORK_REPAIR,
+        },
+    }
+}
+
+/// The two forms a citation of a working document takes.
+const WORK_REPAIR: &str =
+    "write `work@<id>` for a working document, or `work@<id>@<slug>` for one \
+                           of its headings, each placeholder replaced or left in angle brackets";
 
 /// The segmentation of a reference to a register the project's root alone carries, `rest` being
 /// the span after the kind: one segment, the id, read at the root's anchor.
@@ -1174,10 +1188,10 @@ pub enum Resolution {
     },
     /// The anchor carries the register and defines no such id.
     Undefined,
-    /// An item of a plan cited from a file outside that plan; the whole-document form that
-    /// may be cited instead.
-    OutsidePlan {
-        /// The reference to the whole plan document.
+    /// A heading of a working document cited from outside docs/work/, and the form of the whole
+    /// document, which may be cited instead.
+    OutsideWork {
+        /// The reference to the whole working document.
         form: String,
     },
 }
@@ -1204,7 +1218,7 @@ pub struct Entities {
 struct Misplaced {
     index: usize,
     id: String,
-    in_plan: bool,
+    in_work: bool,
 }
 
 impl Entities {
@@ -1225,7 +1239,7 @@ impl Entities {
         if anchors.serves_harness() {
             out.harness_definitions(model);
         }
-        out.name_pointer_forms(anchors);
+        out.name_pointer_forms();
         out.report_duplicates(model);
         out
     }
@@ -1322,14 +1336,12 @@ impl Entities {
             // bottom, so they are put in line order once both are done.
             let first = self.findings.len();
             let owner = anchors.owning(&doc.rel);
-            if owner.constructed == Some(Constructed::Plans)
-                && crate::plan::place(&doc.rel).is_some()
-            {
-                self.unanchored_plan(doc, owner);
+            if !owner.is_working_document && crate::work::place(&doc.rel).is_some() {
+                self.unanchored_document(doc);
                 continue;
             }
-            if owner.is_plan() && doc.is_markdown() {
-                self.item_definitions(doc, owner);
+            if owner.is_working_document && doc.is_markdown() {
+                self.work_heading_definitions(doc, owner);
                 self.sort_from(first);
                 continue;
             }
@@ -1414,8 +1426,8 @@ impl Entities {
         }
     }
 
-    /// Any heading may name an item. Documents share their plan's namespace.
-    fn item_definitions(&mut self, doc: &crate::model::Document, owner: &Anchor) {
+    /// Any heading may carry a slug. The files of one working document share a namespace.
+    fn work_heading_definitions(&mut self, doc: &crate::model::Document, owner: &Anchor) {
         for l in &doc.observations {
             let Observation::SlugDef { id, site } = &l.what else {
                 continue;
@@ -1423,7 +1435,7 @@ impl Entities {
             if matches!(site, SlugSite::Heading(_)) {
                 self.findings.extend(one_segment(&doc.rel, l.line, id));
                 self.defined
-                    .entry((Kind::new(ITEM_REGISTER), owner.name.clone(), id.clone()))
+                    .entry((Kind::new(WORK_HEADING), owner.name.clone(), id.clone()))
                     .or_default()
                     .push(Site {
                         file: doc.rel.clone(),
@@ -1431,10 +1443,10 @@ impl Entities {
                     });
             } else {
                 let f = Found::at(
-                    EntityFinding::MisplacedItem {
+                    EntityFinding::MisplacedWorkHeading {
                         id: id.clone(),
                         at: *site,
-                        plan: owner.name.clone(),
+                        document: owner.name.clone(),
                         forms: Vec::new(),
                     },
                     &doc.rel,
@@ -1445,21 +1457,17 @@ impl Entities {
         }
     }
 
-    /// The slugs of a plan document whose plan is no anchor: a plan whose name
-    /// the plans layout refuses, or that another plan holds. One finding per slug, naming the
-    /// cause, which phase 2 or phase 3 reports on the name itself, rather than a repair that
-    /// sends the reader to move each slug.
-    fn unanchored_plan(&mut self, doc: &crate::model::Document, owner: &Anchor) {
+    /// The slugs of a file below docs/work/ that no working document owns, since the name of its
+    /// directory is refused. One finding per slug, naming the cause, which phase 2 reports on the
+    /// name itself, rather than a repair that sends the reader to move each slug.
+    fn unanchored_document(&mut self, doc: &crate::model::Document) {
         for l in &doc.observations {
             let Observation::SlugDef { id, .. } = &l.what else {
                 continue;
             };
             self.findings.push(
                 Found::at(
-                    EntityFinding::UnanchoredPlanSlug {
-                        id: id.clone(),
-                        owner: owner.name.clone(),
-                    },
+                    EntityFinding::UnanchoredDocumentSlug { id: id.clone() },
                     &doc.rel,
                     l.line,
                 )
@@ -1470,11 +1478,11 @@ impl Entities {
 
     /// Push the finding on a slug written where it defines nothing, recorded for
     /// `Entities::name_pointer_forms` to complete.
-    fn push_misplaced(&mut self, finding: ModelFinding, id: &str, in_plan: bool) {
+    fn push_misplaced(&mut self, finding: ModelFinding, id: &str, in_work: bool) {
         self.misplaced.push(Misplaced {
             index: self.findings.len(),
             id: id.to_string(),
-            in_plan,
+            in_work,
         });
         self.findings.push(finding);
     }
@@ -1506,20 +1514,14 @@ impl Entities {
     /// Set on the finding of each misplaced slug the reference form of every entity its id names,
     /// since its writer may have meant a pointer, per `design@check@finding-names-the-repair`.
     ///
-    /// Only a plan document may refer to a plan item.
-    fn name_pointer_forms(&mut self, anchors: &Anchors) {
+    /// Only a working document may cite a heading of one.
+    fn name_pointer_forms(&mut self) {
         for m in &self.misplaced {
             let forms: Vec<String> = self
                 .defined
                 .keys()
                 .filter(|(_, _, id)| *id == m.id)
-                .filter(|(kind, _, _)| {
-                    let item = anchors
-                        .registers()
-                        .by_name(kind.name())
-                        .is_some_and(|r| r.shape == Shape::Section);
-                    !item || m.in_plan
-                })
+                .filter(|(kind, _, _)| kind.name() != WORK_HEADING || m.in_work)
                 .map(|(kind, anchor, id)| spelled(kind.name(), anchor, id))
                 .collect();
             if let ModelFinding::Entities(found) = &mut self.findings[m.index] {
@@ -1577,8 +1579,8 @@ impl Entities {
     /// whose id no reference can spell, which is reported rather than passed over.
     fn file_definitions(&mut self, model: &Model, anchors: &Anchors) {
         for (anchor, register, home) in anchors.instances() {
-            if matches!(register.shape, Shape::Plan) {
-                self.plan_definitions(model, anchors, anchor, register, &home);
+            if matches!(register.shape, Shape::Document) {
+                self.work_definitions(model, anchors, anchor, register);
                 continue;
             }
             if register.shape != Shape::File {
@@ -1623,25 +1625,21 @@ impl Entities {
         }
     }
 
-    /// One entity per plan directly under the plans home, defined at its README.
+    /// One entity per working document, defined at its README.
     ///
-    /// The entries are anchors, so they are read off the anchor list rather than off the
+    /// They are anchors, so they are read off the anchor list rather than off the
     /// documents: a directory the tree holds that is no anchor is `tree`'s finding. An
     /// entry whose README the walk does not read defines nothing, as a File entry the walk
     /// leaves out defines nothing, so every reference to it dangles rather than passing over a
     /// document no check judged.
-    fn plan_definitions(
+    fn work_definitions(
         &mut self,
         model: &Model,
         anchors: &Anchors,
         anchor: &Anchor,
         register: &Register,
-        home: &Home,
     ) {
-        for entry in anchors.all() {
-            if !entry.is_plan() || entry.path.parent() != Some(home.dir.as_path()) {
-                continue;
-            }
+        for entry in anchors.all().iter().filter(|a| a.is_working_document) {
             let readme = entry.path.join("README.md");
             if !model.documents().iter().any(|d| d.rel == readme) {
                 continue;
@@ -1700,9 +1698,9 @@ impl Entities {
         self.resolve_from(anchors, kind, anchor, id, None)
     }
 
-    /// The same, from a citing file: an item of a plan resolves only from a plan document,
-    /// and that is judged before the id, so an item cited from outside gets the repair that
-    /// applies whether or not it exists. A citing file of `None` is inside every plan.
+    /// The same, from a citing file: a heading of a working document resolves only from a working
+    /// document, and that is judged before the slug, so a heading cited from outside gets the
+    /// repair that applies whether or not it exists. A citing file of `None` is inside every one.
     pub fn resolve_from(
         &self,
         anchors: &Anchors,
@@ -1711,7 +1709,13 @@ impl Entities {
         id: &str,
         citing: Option<&Path>,
     ) -> Resolution {
-        let Some(a) = anchors.by_name(anchor) else {
+        let heading = kind.name() == WORK_HEADING;
+        let found = if heading {
+            anchors.working_document(anchor)
+        } else {
+            anchors.by_name(anchor)
+        };
+        let Some(a) = found else {
             return Resolution::UnknownAnchor;
         };
         let carried = anchors
@@ -1729,13 +1733,9 @@ impl Entities {
                     .collect(),
             };
         }
-        let item = anchors
-            .registers()
-            .by_name(kind.name())
-            .is_some_and(|r| r.shape == Shape::Section);
-        if item && a.is_plan() && citing.is_some_and(|path| !anchors.owning(path).is_plan()) {
-            return Resolution::OutsidePlan {
-                form: format!("{PLAN_REGISTER}@{PLANS_ANCHOR}@{}", a.name),
+        if heading && citing.is_some_and(|path| !anchors.owning(path).is_working_document) {
+            return Resolution::OutsideWork {
+                form: spelled(WORK_REGISTER, "", &a.name),
             };
         }
         if self

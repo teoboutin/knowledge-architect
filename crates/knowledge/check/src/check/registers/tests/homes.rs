@@ -122,7 +122,7 @@ fn a_file_register_without_an_introduction_owes_none() {
     assert!(found.is_empty(), "{found:#?}");
 }
 
-/// The claims: a directory standing where a file, directory or plan register's introduction
+/// The claims: a directory standing where a file, directory or `work` register's introduction
 /// would be is one finding naming its removal and no second finding reading it
 /// as a group; and the statement names the path. Mutations: `reserved`'s README test given
 /// `if false {`, and `directory_contents`'s skip `if *path == home.readme || *path ==
@@ -131,7 +131,7 @@ fn a_file_register_without_an_introduction_owes_none() {
 fn a_directory_at_the_introduction_s_path_is_refused() {
     for (readme, register) in [
         ("docs/open-issues/README.md", "issue"),
-        ("docs/plans/README.md", "plan"),
+        ("docs/work/README.md", "work"),
     ] {
         {
             let manifest = &declaring("");
@@ -156,13 +156,13 @@ fn a_directory_at_the_introduction_s_path_is_refused() {
     }
 }
 
-/// The claims: an index at the root of a file or plan register is refused and the refusal names the
+/// The claims: an index at the root of a file or `work` register is refused and the refusal names the
 /// migration; a directory at that path is refused with its removal as the repair.
 #[test]
 fn a_retired_index_is_refused() {
     for (index, register) in [
         ("docs/open-issues/index.md", "issue"),
-        ("docs/plans/index.md", "plan"),
+        ("docs/work/index.md", "work"),
     ] {
         let retired = |directory| RegistersFinding::RetiredIndex {
             register: register.to_string(),

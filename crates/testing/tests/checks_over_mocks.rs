@@ -173,13 +173,13 @@ mod planted {
     }
 
     /// The finding with the one brick a test cannot build set to `None`: the `link` of
-    /// `Cause::AtPlan`, a `PlanLink`, whose fields are private and which no public function
+    /// `Cause::AtDocument`, a `DocumentLink`, whose fields are private and which no public function
     /// builds. Every other brick is compared as the run raises it.
     fn comparable(mut f: Finding) -> Finding {
         if let Finding::References(Found {
             kind:
                 ReferencesFinding::Unresolved {
-                    cause: Cause::AtPlan { link, .. },
+                    cause: Cause::AtDocument { link, .. },
                     ..
                 },
             ..
@@ -315,7 +315,7 @@ mod planted {
 
     /// Every current kind name, as a finding of an anchor in the kind's position lists them.
     const KINDS: &str =
-        "goal, design, grounding, issue, plan, item, design-area, grounding-area, principle, assumption, path, planned, register";
+        "goal, design, grounding, issue, work, design-area, grounding-area, principle, assumption, path, planned, register";
 
     fn anchor_in_kind(span: &str, head: &str, path: &str, at: u32, repair: LevelRepair) -> Finding {
         references(
@@ -485,7 +485,7 @@ mod planted {
                         "design@nowhere@twice-defined",
                         Cause::TableUnknownAnchor {
                             anchor: s("nowhere"),
-                            listed: s("planted, widget, gizmo, agent-config, plans, a-spec, m-one"),
+                            listed: s("planted, widget, gizmo, agent-config"),
                         },
                         "notes/structure.md",
                         7,
@@ -573,31 +573,31 @@ mod planted {
                         43,
                         kept,
                     ),
-                    // In notes/plans.md, the five refusals of the plans layout: a spec, a
-                    // milestone directory, a slice spec cited by path, a milestone named as a
-                    // path's anchor, and a pointer from the root reaching inside `plans`.
+                    // In notes/plans.md, five refusals: a working document's README.md, its
+                    // directory and a nested file cited by path, a document named as a path's
+                    // anchor, and the anchor `plans` of earlier versions.
                     unresolved(
-                        "path@plans@a-spec/README.md",
-                        Cause::PlanDocumentByPath {
-                            form: s("plan@plans@a-spec"),
+                        "path@planted@docs/work/a-spec/README.md",
+                        Cause::DocumentByPath {
+                            form: s("work@a-spec"),
                         },
                         "notes/plans.md",
                         6,
                         kept,
                     ),
                     unresolved(
-                        "path@planted@docs/plans/m-one/",
-                        Cause::PlanDocumentByPath {
-                            form: s("plan@plans@m-one"),
+                        "path@planted@docs/work/m-one/",
+                        Cause::DocumentByPath {
+                            form: s("work@m-one"),
                         },
                         "notes/plans.md",
                         7,
                         kept,
                     ),
                     unresolved(
-                        "path@plans@m-one/a-step/README.md",
-                        Cause::PlanDocumentByPath {
-                            form: s("plan@plans@m-one"),
+                        "path@planted@docs/work/m-one/a-step/README.md",
+                        Cause::DocumentByPath {
+                            form: s("work@m-one"),
                         },
                         "notes/plans.md",
                         8,
@@ -605,7 +605,7 @@ mod planted {
                     ),
                     unresolved(
                         "path@m-one@a-step/README.md",
-                        Cause::AtPlan {
+                        Cause::AtDocument {
                             name: s("m-one"),
                             link: None,
                         },
@@ -613,20 +613,27 @@ mod planted {
                         9,
                         kept,
                     ),
-                    unresolved(
-                        "path@planted@docs/plans/README.md",
-                        Cause::InsideDeeperAnchor { owner: s("plans") },
+                    references(
+                        ReferencesFinding::Malformed {
+                            span: s("path@plans@README.md"),
+                            why: "the anchor `plans` has retired, and docs/plans/ has become \
+                                  docs/work/",
+                            repair: "cite a working document as `work@<id>`, their list as \
+                                     `register@work`, and its introduction as \
+                                     `path@<project>@docs/work/README.md`",
+                            goals_home: false,
+                            level: kept,
+                        },
                         "notes/plans.md",
                         10,
-                        kept,
                     ),
-                    // And an item of a plan cited from outside it.
+                    // And a heading of a working document cited from outside docs/work/.
                     unresolved(
-                        "item@m-one@planted-thread",
-                        Cause::OutsidePlan {
-                            plan: s("m-one"),
-                            form: s("plan@plans@m-one"),
-                            id: s("planted-thread"),
+                        "work@m-one@planted-thread",
+                        Cause::OutsideWork {
+                            document: s("m-one"),
+                            form: s("work@m-one"),
+                            slug: s("planted-thread"),
                         },
                         "notes/plans.md",
                         12,
@@ -743,7 +750,7 @@ mod planted {
                         "path@*@nowhere.md",
                         Cause::InNoComponent,
                         "free/entries-admitted.md",
-                        15,
+                        13,
                         entries,
                     ),
                     goal_id(IdForm::Bare, "free/entries-ids.md", 3, entries),
@@ -1040,10 +1047,9 @@ mod planted {
             // What the level `entries` admits.
             ("free/entries-admitted.md", 3, "`path@elsewhere@"),
             ("free/entries-admitted.md", 5, "`path@*@README.md`"),
-            ("free/entries-admitted.md", 7, "`path@plans@README.md`"),
-            ("free/entries-admitted.md", 9, "`register@*@design`"),
-            ("free/entries-admitted.md", 11, "`register@plans@plan`"),
-            ("free/entries-admitted.md", 13, "`register@goal`"),
+            ("free/entries-admitted.md", 7, "`register@*@design`"),
+            ("free/entries-admitted.md", 11, "`register@goal`"),
+            ("free/entries-admitted.md", 9, "`register@work`"),
         ] {
             assert!(
                 model.documents().iter().any(|d| d.rel == Path::new(path)),
@@ -1059,10 +1065,10 @@ mod planted {
             .exists());
     }
 
-    /// The table leaves out one part of the finding on a plan named as the anchor of a path: the
-    /// link that would reach the file from inside the plan.
+    /// The table leaves out one part of the finding on a working document named as the anchor of
+    /// a path: the link that would reach the file from inside the document.
     #[test]
-    fn a_plan_named_as_the_anchor_of_a_path_carries_the_link_that_works_inside_it() {
+    fn a_document_named_as_the_anchor_of_a_path_carries_the_link_that_works_inside_it() {
         let found = findings()
             .into_iter()
             .find(|f| f.path() == Some(Path::new("notes/plans.md")) && f.line() == Some(9));
@@ -1071,7 +1077,7 @@ mod planted {
                 &found,
                 Some(Finding::References(Found {
                     kind: ReferencesFinding::Unresolved {
-                        cause: Cause::AtPlan { link: Some(_), .. },
+                        cause: Cause::AtDocument { link: Some(_), .. },
                         ..
                     },
                     ..
@@ -1117,7 +1123,7 @@ mod planted {
         );
         let model = Model::build(&manifest, &[]).expect("a model");
         let reserved = km::generated::register_index_paths(&manifest, model.listing());
-        // The four issue homes and the plans home.
+        // The four issue homes and docs/work/.
         assert_eq!(reserved.len(), 5, "{reserved:?}");
         for rel in &reserved {
             assert!(!manifest.root().join(rel).exists(), "{}", rel.display());
@@ -1397,7 +1403,7 @@ mod planted {
             ("free/entries-forms.md", 9),
             ("free/entries-forms.md", 11),
             ("free/entries-forms.md", 13),
-            ("free/entries-admitted.md", 15),
+            ("free/entries-admitted.md", 13),
         ];
         for (rel, line) in rewritten {
             let action = repair(&free, rel, line);

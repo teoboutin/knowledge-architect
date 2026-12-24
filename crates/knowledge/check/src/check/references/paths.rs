@@ -29,9 +29,9 @@ pub(super) fn followed(base: &Path, path: &str) -> Option<std::path::PathBuf> {
 ///
 /// **The places it is read from are the root, every anchor that is a directory, and the
 /// document's own directory**: a path written in a component's README is often relative to that
-/// component, and one written beside a file relative to it. **A plan's directory, and every
-/// directory under it, is no place**: a plan anchor carries no `path` kind, so the finding would
-/// name a form the resolver refuses, and a plan's documents name its own files, `material/` among
+/// component, and one written beside a file relative to it. **A working document's directory, and every
+/// directory under it, is no place**: that anchor carries no `path` kind, so the finding would
+/// name a form the resolver refuses, and a working document names its own files, `material/` among
 /// them, as their authors arrange them; a document reaches the files beside it by a relative link,
 /// which the link check judges. A `.` segment is passed over and a `..` climbs from the place;
 /// one that climbs past the root names nothing from there. A leading slash is read from the root alone. The
@@ -55,13 +55,13 @@ pub(super) fn names_this_tree(span: &str, rel: &Path, anchors: &Anchors, inputs:
         );
         bases.push(rel.parent().unwrap_or(Path::new("")));
     }
-    let plans: Vec<&Path> = anchors
+    let documents: Vec<&Path> = anchors
         .all()
         .iter()
-        .filter(|a| a.is_plan())
+        .filter(|a| a.is_working_document)
         .map(|a| a.path.as_path())
         .collect();
-    bases.retain(|base| !plans.iter().any(|plan| base.starts_with(plan)));
+    bases.retain(|base| !documents.iter().any(|dir| base.starts_with(dir)));
     bases.into_iter().any(|base| {
         let mut at = base.to_path_buf();
         for segment in &segments {
@@ -119,8 +119,8 @@ pub(super) fn link(
         return;
     }
     let dir = doc.rel.parent().unwrap_or(Path::new(""));
-    let within_plan = resolve::plan_link(&doc.rel, file_part, anchors);
-    if let Some(why) = refused(file_part).filter(|_| within_plan.is_none()) {
+    let within_document = resolve::document_link(&doc.rel, file_part, anchors);
+    if let Some(why) = refused(file_part).filter(|_| within_document.is_none()) {
         // A link reaches a target under its file's directory alone, per
         // recording guidance, so the repair depends on where the refused spelling
         // lands: under that directory, the same target written plain; anywhere else, or past the
@@ -153,9 +153,9 @@ pub(super) fn link(
         ));
         return;
     }
-    // A plan's `material/` is linked like any other file of the listing: it leaves the walk,
+    // A working document's `material/` is linked like any other file of the listing: it leaves the walk,
     // not the tree, so a link into it resolves or dangles as any link does.
-    let resolved = within_plan.unwrap_or_else(|| dir.join(file_part.trim_end_matches('/')));
+    let resolved = within_document.unwrap_or_else(|| dir.join(file_part.trim_end_matches('/')));
     if let Err(cause) = assert_target(&resolved, file_part.ends_with('/'), &inputs.tree()) {
         out.push(reported(&cause, &doc.rel, line, target));
     }

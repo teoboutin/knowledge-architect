@@ -226,9 +226,9 @@ component, or says that the name is free.
 Whether a match is a conflict depends on what is being named. Two
 components can each have a subject of that name, and an issue can share it
 with a design. A command that applied one of these rules would answer
-wrongly for the others. Components, locations and plans are places where
+wrongly for the others. Components and locations are places where
 entries live and have no entry of their own, so a free name may still be
-the name of a plan.
+the name of a component.
 
 ### Refuse to call a name free when a source is missing
 

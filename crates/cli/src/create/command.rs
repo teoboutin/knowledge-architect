@@ -575,18 +575,18 @@ struct Document {
 }
 
 /// Every document the anchors `wanted` admits owe under `manifest`, of the Components and the
-/// register homes, the plans home among them, each judged against the filesystem before
-/// anything is written.
+/// register homes, the directory of working documents among them, each judged against the
+/// filesystem before anything is written.
 ///
 /// The list is not written down here, per `design@cli@init-command`: it is the required
 /// documents and the heading register homes the check asks for, from
 /// [`COMPONENT_DOCUMENTS`](knowledge_architect_model::declared::COMPONENT_DOCUMENTS) and [`Anchors::of`]. So a register declared, or a document a
 /// Component comes to owe, reaches this with no edit.
 ///
-/// **A register of files, directories or plans owes nothing until its first entry.** Its
-/// directory may be absent and its introduction is optional, so no placeholder is written and
-/// none of its directories is created. No plan is written either: the listing is empty, so no
-/// plan anchor exists, and a plan is the owner's to start.
+/// **A register of files, directories or working documents owes nothing until its first entry.**
+/// Its directory may be absent and its introduction is optional, so no placeholder is written and
+/// none of its directories is created. No working document is written either: the listing is empty,
+/// so no working document exists, and a working document is the owner's to start.
 ///
 /// **One destination is owed once.** A heading register kept at its carrier's own path has its
 /// home at the carrier's: the first text owed there is written, and a second would make the run
@@ -626,9 +626,10 @@ fn owed_documents(
                 out.push((home.readme, text, Some(home.file)));
             }
             Shape::Heading => out.push((home.file, text, Some(home.readme))),
-            // An empty register of files, directories or plans needs no directory and no
-            // introduction; an item lives inside a plan's documents and has no home of its own.
-            Shape::Subject | Shape::File | Shape::Plan | Shape::Section => {}
+            // An empty register of files, directories or working documents needs no directory and
+            // no introduction; an item lives inside a working document's files and has no home of
+            // its own.
+            Shape::Subject | Shape::File | Shape::Document | Shape::Section => {}
         }
     }
     let mut seen = std::collections::HashSet::new();
@@ -1463,9 +1464,9 @@ mod tests {
     }
 
     /// The claim: a new project owes nothing in the home of a register of files, directories or
-    /// plans, whose directory may stay absent until its first entry, and still owes each heading
-    /// register's home. Mutation checked: the File, Directory and Plan shapes owing their README
-    /// again; caught.
+    /// working documents, whose directory may stay absent until its first entry, and still owes
+    /// each heading register's home. Mutation checked: the File, Directory and Plan shapes owing
+    /// their README again; caught.
     #[test]
     fn a_new_project_owes_no_placeholder_for_an_empty_register_of_entries() {
         let root = tempfile::TempDir::with_prefix("klarch-plans-home-").unwrap();
@@ -1475,7 +1476,7 @@ mod tests {
         let anchors = Anchors::of(&m, &[] as &[PathBuf]);
         let mut entries = 0;
         for (_, register, home) in anchors.instances() {
-            if matches!(register.shape, Shape::File | Shape::Plan) {
+            if matches!(register.shape, Shape::File | Shape::Document) {
                 entries += 1;
                 assert!(
                     !rels.iter().any(|rel| rel.starts_with(&home.dir)),
@@ -1484,7 +1485,10 @@ mod tests {
                 );
             }
         }
-        assert!(entries >= 2, "the issue and plan registers at least");
+        assert!(
+            entries >= 2,
+            "the issue register and the working documents at least"
+        );
         assert!(
             rels.contains(&&PathBuf::from("docs/design/README.md")),
             "a heading home is still owed: {rels:?}"
@@ -1589,7 +1593,7 @@ mod tests {
         ] {
             assert_eq!(check_name(name), Ok(()), "{name}");
         }
-        for name in ["*", "Bad Name", "a/b", "", "plans", "elsewhere"] {
+        for name in ["*", "Bad Name", "a/b", "", "elsewhere"] {
             assert!(check_name(name).is_err(), "{name}");
         }
     }

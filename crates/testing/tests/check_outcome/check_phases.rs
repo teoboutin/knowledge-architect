@@ -875,28 +875,26 @@ fn a_root_missing_a_required_document_is_told_only_to_create_it() {
     );
 }
 
-/// The claim, per `design@model@escape-anchor-elsewhere`: an escape whose target is a plan's
-/// directory or any file inside it, a nested document or a file of its `material/` included, is
-/// told the plan's own form, never a `path` the next run refuses; and a path opening with `..` is
-/// read from its document first, so the form names the file its writer meant.
+/// The claim, per `design@model@escape-anchor-elsewhere`: an escape whose target is a working
+/// document's directory or any file inside it, a nested document or a file of its `material/`
+/// included, is told the working document's own form, never a `path` the next run refuses; and a
+/// path opening with `..` is read from its document first, so the form names the file its writer
+/// meant.
 #[test]
 fn an_escape_resolving_here_names_a_form_the_next_run_accepts() {
     let sandbox = Sandbox::new("escape-forms", "dirhome");
     sandbox.write(
-        "docs/plans/a-probe-plan/README.md",
+        "docs/work/a-probe-plan/README.md",
         "# A probe plan\n\n- [Detail](notes/detail.md)\n- [Old notes](material/old.txt)\n",
     );
-    sandbox.write("docs/plans/a-probe-plan/notes/detail.md", "# Detail\n");
-    sandbox.write(
-        "docs/plans/a-probe-plan/material/old.txt",
-        "earlier notes\n",
-    );
-    let plan = "plan@plans@a-probe-plan";
+    sandbox.write("docs/work/a-probe-plan/notes/detail.md", "# Detail\n");
+    sandbox.write("docs/work/a-probe-plan/material/old.txt", "earlier notes\n");
+    let plan = "work@a-probe-plan";
     let cases = [
-        ("docs/plans/a-probe-plan/", plan),
-        ("docs/plans/a-probe-plan/README.md", plan),
-        ("docs/plans/a-probe-plan/notes/detail.md", plan),
-        ("docs/plans/a-probe-plan/material/old.txt", plan),
+        ("docs/work/a-probe-plan/", plan),
+        ("docs/work/a-probe-plan/README.md", plan),
+        ("docs/work/a-probe-plan/notes/detail.md", plan),
+        ("docs/work/a-probe-plan/material/old.txt", plan),
         ("../README.md", "path@dirhome@README.md"),
     ];
     let text: String = cases
@@ -905,7 +903,8 @@ fn an_escape_resolving_here_names_a_form_the_next_run_accepts() {
         .collect();
     sandbox.write("docs/probe.md", &format!("# Probe\n\n{text}"));
     sandbox.stage();
-    // The plans' index lists the new plan, so the one stale file is not among the findings.
+    // The working documents' index lists the new working document, so the one stale file is not
+    // among the findings.
     let indexed = runner::index(&sandbox.dir, IndexMode::Working).expect("index runs");
     assert_eq!(indexed.failure, None);
     sandbox.stage();

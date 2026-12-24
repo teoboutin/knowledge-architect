@@ -3,13 +3,13 @@ use super::*;
 // --- the register kind ------------------------------------------------------------
 
 /// The manifest of the register tests: the root, one component, a location carrying
-/// `issue`, and the plans anchor with two plans.
+/// `issue` and a register of its own, and two working documents.
 fn register_project() -> (Manifest, Anchors) {
     register_project_with(false, &[])
 }
 
 /// The same project with two heading registers of its own when `declaring`, its anchors read over
-/// the plan documents and `homes`.
+/// the working documents and `homes`.
 fn register_project_with(declaring: bool, homes: &[&str]) -> (Manifest, Anchors) {
     let flag = if declaring {
         "[registers.alarm]\nscope = \"component\"\nshape = \"heading\"\ndir = \"alarms\"\nlevel = 2\n\n\
@@ -19,13 +19,14 @@ fn register_project_with(declaring: bool, homes: &[&str]) -> (Manifest, Anchors)
     };
     let text = format!(
         "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = [\"parts/a-part\"]\n\n{flag}\
-             [locations.notes]\npath = \"notes\"\nregisters = [\"issue\"]\n\n\
+             [locations.notes]\npath = \"notes\"\nregisters = [\"issue\", \"reading\"]\n\n\
+             [registers.reading]\nscope = \"opt-in\"\nshape = \"file\"\n\n\
              [walk]\nskip-dirs = []\nskip-files = []\n"
     );
     let m = Manifest::parse(std::path::Path::new("/nowhere"), &text).expect("a declaration");
     let mut paths = vec![
-        PathBuf::from("docs/plans/m-one/README.md"),
-        PathBuf::from("docs/plans/a-plan/README.md"),
+        PathBuf::from("docs/work/m-one/README.md"),
+        PathBuf::from("docs/work/a-plan/README.md"),
     ];
     paths.extend(homes.iter().map(PathBuf::from));
     let anchors = Anchors::of(&m, &paths);
@@ -45,7 +46,7 @@ fn declaring_register_checked(homes: &[&str], text: &str) -> Vec<String> {
 }
 
 /// The claim: a `register` reference resolves for every anchor that carries the register with a
-/// home of its own, the root, a component, a location, `plans` and `*`, whether or not the home
+/// home of its own, the root, a component, a location and `*`, whether or not the home
 /// exists in either shape. Mutation checked, and caught: the `is_register` branch of `judge_part`
 /// disabled, so the kind reaches `table`. Under `*` it resolves by its scope, with no home observed.
 #[test]
@@ -53,15 +54,15 @@ fn a_register_reference_resolves_at_every_anchor_that_carries_the_register() {
     let found = declaring_register_checked(
         &[],
         "`register@a-project@design`, `register@goal`, `register@notes@issue`, \
-             `register@plans@plan`, `register@*@alarm`, \
+             `register@work`, `register@*@alarm`, \
              `register@*@issue`.\n",
     );
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
 }
 
 /// The claim: each way a `register` reference resolves to nothing is reported with the form
-/// that resolves. Mutations checked, each alone and each caught: the `Section` refusal of
-/// `register` disabled; the `scope` test under `*` disabled; the plan-anchor arm disabled.
+/// that resolves. Mutations checked, each alone and each caught: the `scope` test under
+/// `*` disabled; the arm of a working document disabled.
 #[test]
 fn a_register_reference_that_resolves_to_nothing_names_the_form_that_does() {
     let one = |span: &str| {
@@ -77,42 +78,46 @@ fn a_register_reference_that_resolves_to_nothing_names_the_form_that_does() {
         .unwrap_or_default()
         .split(", ")
         .collect();
-    assert!(homed.contains(&"design") && !homed.contains(&"item"), "{f}");
     // The other registers are no answer for one that has retired.
     for span in ["register@a-part@rejected", "register@*@tripwire"] {
         let f = one(span);
         assert!(f.contains("which has retired"), "{f}");
         assert!(!f.contains("name one of"), "{f}");
     }
-    // The anchor-lacking-the-register and the unknown-anchor findings, each told by the text
-    // its variant renders from its bricks, the anchor and the register it names.
-    let f = one("register@a-part@plan");
     assert!(
-        f.contains("names `a-part`, which carries no plan register"),
+        homed.contains(&"design") && !homed.contains(&"work heading"),
         "{f}"
     );
-    assert!(f.contains("plans"), "{f}");
+    // The anchor-lacking-the-register and the unknown-anchor findings, each told by the text
+    // its variant renders from its bricks, the anchor and the register it names.
+    let f = one("register@a-part@reading");
+    assert!(
+        f.contains("names `a-part`, which carries no reading register"),
+        "{f}"
+    );
+    assert!(f.contains("notes"), "{f}");
     let f = one("register@nowhere@design");
     assert!(
         f.contains("names `nowhere`, which is no anchor of this project"),
         "{f}"
     );
-    let f = one("register@*@plan");
+    let f = one("register@*@reading");
     assert!(f.contains("not every component carries"), "{f}");
     let f = one("register@elsewhere@design");
     assert!(f.contains("serves the path kind alone"), "{f}");
-    let f = one("register@a-part@item");
-    assert!(f.contains("a plan's own documents"), "{f}");
+    // The working documents are the root's alone, so their register is named without an anchor.
+    let f = one("register@a-part@work");
+    assert!(f.contains("no anchor"), "{f}");
     let f = one("register@m-one@issue");
-    assert!(f.contains("`plan@plans@m-one`"), "{f}");
+    assert!(f.contains("`work@m-one`"), "{f}");
     let f = one("register@a-plan@design");
-    assert!(f.contains("`plan@plans@a-plan`"), "{f}");
-    // The anchors a repair offers are the ones that resolve: no plan anchor, and `*` only
+    assert!(f.contains("`work@a-plan`"), "{f}");
+    // The anchors a repair offers are the ones that resolve: no working document, and `*` only
     // for a register every component carries.
-    let f = one("register@nowhere@plan");
-    assert!(f.ends_with("anchor at one of plans"), "{f}");
-    let f = one("register@elsewhere@plan");
-    assert!(f.ends_with("anchor at one of plans"), "{f}");
+    let f = one("register@nowhere@reading");
+    assert!(f.ends_with("anchor at one of notes"), "{f}");
+    let f = one("register@elsewhere@reading");
+    assert!(f.ends_with("anchor at one of notes"), "{f}");
     let f = one("register@nowhere@design");
     assert!(f.contains("or at `*`"), "{f}");
     // An empty id names a register's name as the repair.
@@ -197,8 +202,8 @@ fn a_generic_path_to_a_register_home_names_the_generic_register_form() {
 }
 
 /// The claim, per `design@model@path-to-a-home-is-reported`: the README of a heading register's
-/// directory is its home's head, and the README and index of a file register's or the plans
-/// directory are files inside the home, which stay `path` references; so are a subdocument
+/// directory is its home's head, and the README and index of a file register's directory or of
+/// docs/work/ are files inside the home, which stay `path` references; so are a subdocument
 /// and an entry. Mutation checked, and caught: the `readme` comparison of `home_target` applied to
 /// every shape.
 #[test]
@@ -213,8 +218,8 @@ fn a_readme_is_a_home_target_by_its_register_shape() {
         "parts/a-part/docs",
         "parts/a-part",
         "parts",
-        "docs/plans/README.md",
-        "docs/plans",
+        "docs/work/README.md",
+        "docs/work",
         "docs",
     ]
     .iter()
@@ -223,7 +228,7 @@ fn a_readme_is_a_home_target_by_its_register_shape() {
     let (_, anchors) = register_project();
     let inside = "`path@a-part@docs/open-issues/README.md`, `path@a-part@docs/open-issues/index.md`, \
                       `path@a-part@docs/open-issues/an-entry.md`, `path@a-part@docs/design/part.md`, \
-                      `path@plans@README.md`, `path@*@docs/open-issues/README.md`.\n";
+                      `path@a-project@docs/work/README.md`, `path@*@docs/open-issues/README.md`.\n";
     let (found, _) = checked_under(vec![("prose/p.md", inside)], &present, &anchors);
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
     let head = "`path@a-part@docs/design/README.md`.\n";
@@ -290,7 +295,7 @@ fn a_path_to_the_root_s_goals_home_names_it_with_no_anchor() {
     let present: Vec<String> = ["docs/goals.md"].iter().map(|p| p.to_string()).collect();
     let (found, _) = checked_under(
         vec![(
-            "docs/plans/a-plan/README.md",
+            "docs/work/a-plan/README.md",
             "Creates `planned@a-project@docs/goals.md`.\n",
         )],
         &present,
@@ -310,12 +315,12 @@ fn a_repair_that_lands_on_a_home_names_the_register_form() {
     let present: Vec<String> = listed.iter().map(|p| p.to_string()).collect();
     for (at, text, form) in [
         (
-            "docs/plans/a-plan/README.md",
+            "docs/work/a-plan/README.md",
             "Creates `planned@a-part@docs/refusals.md`.\n",
             "`register@a-part@refusal`",
         ),
         (
-            "docs/plans/a-plan/README.md",
+            "docs/work/a-plan/README.md",
             "Edits `planned@a-part@docs/refusals.md:4`.\n",
             "`register@a-part@refusal`",
         ),
@@ -339,22 +344,22 @@ fn the_register_kind_is_listed_among_the_kinds() {
     assert!(listed.split(", ").any(|k| k == "register"), "{listed}");
 }
 
-/// The claim: a `planned` path is not judged as a home target, and a plan document cited by
-/// its path keeps the plan-document finding, which runs first. Mutation checked, and caught: the
+/// The claim: a `planned` path is not judged as a home target, and a working document cited by
+/// its path keeps its own finding, which runs first. Mutation checked, and caught: the
 /// `!planned` condition made always true.
 #[test]
-fn a_planned_path_and_a_plan_document_keep_their_own_findings() {
+fn a_planned_path_and_a_working_document_keep_their_own_findings() {
     let (_, anchors) = register_project();
     let (found, _) = checked_under(
         vec![(
-            "docs/plans/a-plan/README.md",
+            "docs/work/a-plan/README.md",
             "Creates `planned@a-part@docs/refusals.md`.\n",
         )],
         &[],
         &anchors,
     );
     assert!(found.iter().all(|f| !f.contains("register@")), "{found:#?}");
-    let found = register_checked("See `path@plans@m-one/`.\n");
+    let found = register_checked("See `path@a-project@docs/work/m-one/`.\n");
     assert_eq!(found.len(), 1, "{found:#?}");
-    assert!(found[0].contains("`plan@plans@m-one`"), "{found:#?}");
+    assert!(found[0].contains("`work@m-one`"), "{found:#?}");
 }

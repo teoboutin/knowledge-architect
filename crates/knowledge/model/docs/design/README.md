@@ -17,7 +17,7 @@ alternatives that explain it.
 - `design-area@model@run-model` — What remains knowable when reading a file fails
 - `design-area@model@prose` — Which text counts as prose and which Rust names are declarations
 - `design-area@model@registers` — Where registers live, what their entries mean and how to read a transition
-- `design-area@model@plan-documents` — How plans, their documents, named items and supporting material fit together
+- `design-area@model@working-documents` — How working documents, their named headings and supporting material fit together
 - `design-area@model@agent-configuration` — How historical references to installed instructions keep their identity
 - `design-area@model@reference-lints` — Reference spans: which spans are references
 - `design-area@model@generated-files-and-fixes` — How a reader discovers register contents after generated listings retire

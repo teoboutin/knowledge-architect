@@ -303,8 +303,8 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
 
 /// `anchors` prints every anchor a project has, of every kind, each register a declared anchor
 /// carries with its home, and exits 0 when every home it prints exists. `planted` is clean
-/// through phase 2 and holds every kind: two Components, a location, the plans directory and two
-/// plans directly under it.
+/// through phase 2 and holds every kind: two Components, a location and two working
+/// documents.
 #[test]
 fn anchors_lists_every_anchor_kind_with_its_homes() {
     let (out, stderr, code) = run("planted", &["anchors"]);
@@ -313,9 +313,8 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
         ("planted", "component"),
         ("widget", "component"),
         ("agent-config", "location"),
-        ("plans", "plans"),
-        ("m-one", "plan"),
-        ("a-spec", "plan"),
+        ("m-one", "working"),
+        ("a-spec", "working"),
     ] {
         assert!(
             out.lines()
@@ -331,8 +330,8 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
         "{out}"
     );
     assert!(!out.contains("missing"), "{out}");
-    // The root Component's path is `.`; `plans` lists its one home, the plans directory; a plan
-    // lists no register, since its items live in the plan's own documents.
+    // The root Component's path is `.`, and it lists the directory of working documents. A
+    // working document lists no register, since its headings live in its own files.
     assert!(out.lines().any(|l| l == "planted  component  ."), "{out}");
     let after = |head: &str| {
         out.split('\n')
@@ -342,17 +341,19 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
             .map(str::trim)
             .collect::<Vec<_>>()
     };
-    assert_eq!(after("plans "), ["plan  docs/plans/"], "{out}");
+    assert!(after("planted ").contains(&"work  docs/work/"), "{out}");
     assert!(after("m-one ").is_empty(), "{out}");
     assert!(after("a-spec ").is_empty(), "{out}");
-    // Each plan is listed at its directory directly under the plans directory; a nested document
+    // Each is listed at its directory. A nested file
     // and anything under material/ is no anchor, so no line names it.
     assert!(
-        out.lines().any(|l| l == "a-spec  plan  docs/plans/a-spec"),
+        out.lines()
+            .any(|l| l == "a-spec  working document  docs/work/a-spec"),
         "{out}"
     );
     assert!(
-        out.lines().any(|l| l == "m-one  plan  docs/plans/m-one"),
+        out.lines()
+            .any(|l| l == "m-one  working document  docs/work/m-one"),
         "{out}"
     );
     assert!(
@@ -361,27 +362,27 @@ fn anchors_lists_every_anchor_kind_with_its_homes() {
     );
 }
 
-/// The claim: `show` prints an item wherever its authored document sits in the plan's directory,
-/// with every reference to it: one of a plan's deliberation.md, cited from its README.md; one of
-/// a nested document's deliberation.md, cited from a sibling nested document; and one on a nested
-/// document's title, cited from the plan's README.md.
+/// The claim: `show` prints an item wherever its authored document sits in the working document's
+/// directory, with every reference to it: one of a working document's deliberation.md, cited from
+/// its README.md; one of a nested document's deliberation.md, cited from a sibling nested document;
+/// and one on a nested document's title, cited from the working document's README.md.
 #[test]
 fn show_prints_an_item_of_any_file_of_a_plan_s_directory_with_its_citers() {
     for (reference, site, citer) in [
         (
-            "item@a-spec@one-thing",
-            "docs/plans/a-spec/deliberation.md:5",
-            "docs/plans/a-spec/README.md:",
+            "work@a-spec@one-thing",
+            "docs/work/a-spec/deliberation.md:5",
+            "docs/work/a-spec/README.md:",
         ),
         (
-            "item@a-milestone@second-slice",
-            "docs/plans/a-milestone/b-step/deliberation.md:5",
-            "docs/plans/a-milestone/a-step/README.md:",
+            "work@a-milestone@second-slice",
+            "docs/work/a-milestone/b-step/deliberation.md:5",
+            "docs/work/a-milestone/a-step/README.md:",
         ),
         (
-            "item@a-milestone@a-step",
-            "docs/plans/a-milestone/a-step/README.md:1",
-            "docs/plans/a-milestone/README.md:",
+            "work@a-milestone@a-step",
+            "docs/work/a-milestone/a-step/README.md:1",
+            "docs/work/a-milestone/README.md:",
         ),
     ] {
         let (out, stderr, code) = run("dirhome", &["show", reference]);
@@ -454,17 +455,36 @@ fn anchors_prints_a_file_register_s_home_holding_only_a_grouped_entry() {
     );
 }
 
-/// The plan register's directory with no README is still its home, as for a file register's.
+/// The claim: someone about to retire a working document finds in one lookup every other document that
+/// cites it, whole or by one of its headings, without the citations it makes of its own headings.
 #[test]
-fn anchors_prints_the_plan_register_s_home_without_its_readme() {
+fn show_of_a_working_document_lists_the_citations_of_its_headings() {
+    let (out, stderr, code) = run("dirhome", &["show", "work@a-milestone"]);
+    assert_eq!(code, 0, "{out}{stderr}");
+    let sites = out.split("referenced at:").nth(1).expect("the sites");
+    for whole_and_heading in [
+        "docs/work/a-spec/README.md:3",
+        "docs/work/a-spec/README.md:4",
+    ] {
+        assert!(sites.contains(whole_and_heading), "{sites}");
+    }
+    assert!(
+        !sites.contains("docs/work/a-milestone/README.md"),
+        "{sites}"
+    );
+}
+
+/// The directory docs/work/ with no README is still its home, as for a file register's.
+#[test]
+fn anchors_prints_the_directory_of_working_documents_without_its_readme() {
     let sandbox = Sandbox::new("anchors-plans-no-readme", "dirhome");
-    std::fs::remove_file(sandbox.path("docs/plans/README.md")).expect("the file is there");
+    std::fs::remove_file(sandbox.path("docs/work/README.md")).expect("the file is there");
     sandbox.stage();
     let (out, stderr, code) = sandbox.run(&["anchors"]);
     assert_eq!(code, 0, "{out}{stderr}");
     assert!(
         out.lines()
-            .any(|l| l.split_whitespace().eq(["plan", "docs/plans/"])),
+            .any(|l| l.split_whitespace().eq(["work", "docs/work/"])),
         "{out}"
     );
 }
@@ -914,8 +934,8 @@ fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
     // A citation through `*` names this component's home too.
     assert!(file.contains("docs/notes.md:5"), "{file}");
     // One line per home of the anchor named, and under `*` one per component: never a
-    // location's or a plan anchor's.
-    assert!(!file.contains("plans:"), "{file}");
+    // location's or a working document's.
+    assert!(!file.contains("a-spec:"), "{file}");
     let (every, stderr, code) = sandbox.run(&["show", "register@*@design"]);
     assert_eq!(code, 0, "{stderr}");
     assert!(
@@ -923,7 +943,7 @@ fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
         "{every}"
     );
     assert!(!every.contains("design@dirhome@dir-anchor"), "{every}");
-    assert!(!every.contains("plans:"), "{every}");
+    assert!(!every.contains("a-spec:"), "{every}");
 
     let (dir, stderr, code) = sandbox.run(&["show", "register@dirhome@design"]);
     assert_eq!(code, 0, "{stderr}");
@@ -934,24 +954,27 @@ fn show_of_a_register_reference_prints_the_home_the_tree_holds() {
         "{dir}"
     );
 
-    let (plans, stderr, code) = sandbox.run(&["show", "register@plans@plan"]);
+    let (work, stderr, code) = sandbox.run(&["show", "register@work"]);
     assert_eq!(code, 0, "{stderr}");
-    assert!(plans.contains("(2 entries)"), "{plans}");
-    assert!(plans.contains("plan@plans@a-spec"), "{plans}");
-    assert!(plans.contains("plan@plans@a-milestone"), "{plans}");
+    assert!(work.contains("(2 entries)"), "{work}");
+    assert!(work.contains("work@a-spec"), "{work}");
+    assert!(work.contains("work@a-milestone"), "{work}");
     assert!(dir.contains("referenced by nothing"), "{dir}");
 
-    let (refused, _, code) = sandbox.run(&["show", "register@dirhome@plan"]);
+    let (refused, _, code) = sandbox.run(&["show", "register@a-spec@rule"]);
     assert_eq!(code, 1, "{refused}");
     assert!(refused.contains("resolves to nothing"), "{refused}");
-    assert!(refused.contains("carries no plan register"), "{refused}");
+    assert!(
+        refused.contains("`a-spec`, which carries no register"),
+        "{refused}"
+    );
     // The statement follows "resolves to nothing:", and the repair follows the arrow.
     assert!(
-        refused.contains("resolves to nothing: `register@dirhome@plan` names"),
+        refused.contains("resolves to nothing: `register@a-spec@rule` names"),
         "{refused}"
     );
     assert!(
-        refused.contains("→ the anchors that carry one:"),
+        refused.contains("→ cite it whole as `work@a-spec`"),
         "{refused}"
     );
 }
@@ -979,15 +1002,15 @@ fn show_of_a_register_reference_takes_no_path_of_the_other_shape_for_the_home() 
 }
 
 /// The claim, per `design@model@planned-path-form`: `show` on a planned reference resolves whether
-/// or not the target exists, says which, and lists the plans that cite it, which are the sites a
-/// conversion edits; one the check refuses resolves to nothing with the check's finding, its
-/// statement then its repair. Mutation checked, and caught: the two texts of the cause swapped in
-/// the planned arm of `show`.
+/// or not the target exists, says which, and lists the working documents that cite it, which are
+/// the sites a conversion edits; one the check refuses resolves to nothing with the check's
+/// finding, its statement then its repair. Mutation checked, and caught: the two texts of the cause
+/// swapped in the planned arm of `show`.
 #[test]
 fn show_of_a_planned_path_lists_its_citations_and_says_whether_it_exists() {
     let sandbox = Sandbox::new("show-planned", "minimal");
     sandbox.write(
-        "docs/plans/README.md",
+        "docs/work/README.md",
         "# Plan documents\n\nThe mock's plans directory: each plan a directory directly \
          under it.\n\nIt creates `planned@minimal@code/new.rs` beside \
          `planned@minimal@code/lib.rs`.\n\nThe same target, slashed: `planned@minimal@code/new.rs/`.\n",
@@ -995,9 +1018,9 @@ fn show_of_a_planned_path_lists_its_citations_and_says_whether_it_exists() {
     let (absent, stderr, code) = sandbox.run(&["show", "planned@minimal@code/new.rs"]);
     assert_eq!(code, 0, "{stderr}");
     assert!(absent.contains("does not hold the target"), "{absent}");
-    assert!(absent.contains("docs/plans/README.md:5"), "{absent}");
+    assert!(absent.contains("docs/work/README.md:5"), "{absent}");
     // The slash is a kind claim, not another target: both citations are listed.
-    assert!(absent.contains("docs/plans/README.md:7"), "{absent}");
+    assert!(absent.contains("docs/work/README.md:7"), "{absent}");
 
     // The path the planned form converts to lists the planned citations: the sites to edit.
     let (path, _, code) = sandbox.run(&["show", "path@minimal@code/lib.rs"]);
@@ -1006,7 +1029,7 @@ fn show_of_a_planned_path_lists_its_citations_and_says_whether_it_exists() {
         path.starts_with("path@minimal@code/lib.rs  code/lib.rs\n"),
         "{path}"
     );
-    assert!(path.contains("docs/plans/README.md:5"), "{path}");
+    assert!(path.contains("docs/work/README.md:5"), "{path}");
 
     // A reference the check refuses resolves to nothing here too.
     let (refused, _, code) = sandbox.run(&["show", "planned@minimal@../x.rs"]);
@@ -1024,7 +1047,7 @@ fn show_of_a_planned_path_lists_its_citations_and_says_whether_it_exists() {
         !present.contains("A doc comment pointing"),
         "no body is printed: {present}"
     );
-    assert!(present.contains("docs/plans/README.md:5"), "{present}");
+    assert!(present.contains("docs/work/README.md:5"), "{present}");
 }
 
 /// A binary built from another checkout would judge this tree with that checkout's rules, and write
@@ -2874,13 +2897,13 @@ fn a_working_directory_that_is_gone_is_exit_two_naming_it() {
 }
 
 /// The claim: a file at the path of a home's other shape is no home: a file beside a file
-/// register's directory, or beside the plan register's, named as a heading home's file would be,
+/// register's directory, or beside docs/work/, named as a heading home's file would be,
 /// and a file at a heading register's directory path.
 #[test]
 fn anchors_takes_no_file_at_a_home_s_other_path_for_the_home() {
     let sandbox = with_rules("anchors-other-shape");
     sandbox.write("docs/open-issues.md", "# Not the issue home\n");
-    sandbox.write("docs/plans.md", "# Not the plans home\n");
+    sandbox.write("docs/work.md", "# Not the working documents\n");
     sandbox.write("docs/rules", "not the home of rules\n");
     sandbox.stage();
     let (out, stderr, code) = sandbox.run(&["anchors"]);
@@ -2892,7 +2915,7 @@ fn anchors_takes_no_file_at_a_home_s_other_path_for_the_home() {
     );
     assert!(
         out.lines()
-            .any(|l| l.split_whitespace().eq(["plan", "docs/plans/"])),
+            .any(|l| l.split_whitespace().eq(["work", "docs/work/"])),
         "{out}"
     );
     assert!(

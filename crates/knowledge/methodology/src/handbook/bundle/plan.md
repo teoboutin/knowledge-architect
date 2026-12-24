@@ -113,13 +113,23 @@ and when to bring the owner back in?
 
 ## Give the next contributor a way in
 
-Start a directory under `docs/plans/<id>/` with a README.md and a level-one
-title. Explain the outcome, why it matters, what is ready and where to
-begin. Use relative links for more detailed documents. List plans with
-`{{command}} show register@plans@plan`. Cite the plan as `plan@plans@<id>`. Where a reader
-needs to address a particular heading, append two hash signs and a unique slug in
-backticks to its title and use `item@<id>@<slug>`. Slugs are unique
-across the plan.
+Start a directory `docs/work/<id>/` with a README.md and a level-one
+title. The `<id>` is two or more lowercase words joined by hyphens. Explain
+the outcome, why it matters, what is ready and where to begin. Organise the
+rest as the work requires, in further Markdown documents if you wish, and
+lead readers to them with relative links. A survey, an assessment and a plan
+all go here, and one can grow into another.
+
+| To | Write |
+| --- | --- |
+| List the working documents | `{{command}} show register@work` |
+| Cite one, from anywhere | `work@<id>` |
+| Cite one heading, from a working document | `work@<id>@<slug>`, after ending the heading with two hash signs and the slug in backticks |
+| Lead from one file to another in the same directory | A relative link |
+| Name a file the work will create | `planned@<component>@<path>` |
+
+A slug is unique across the files of one working document. Elsewhere, cite the
+whole document, because it retires with the work.
 
 %% See `design@methodology@search-record-kept-per-occasion`.
 Keep supplementary material such as investigation reports, critiques

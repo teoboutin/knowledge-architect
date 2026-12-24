@@ -43,7 +43,7 @@ impl Components {
 }
 
 impl Manifest {
-    /// Compact orientation for the generated introduction. Plans and register
+    /// Compact orientation for the generated introduction. Working documents and register
     /// contents change independently of the organisation of the project.
     pub fn project_map(&self) -> String {
         let mut text = String::new();

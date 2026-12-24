@@ -15,7 +15,7 @@ where to look and judging what to rely on are separate decisions.
 | Grounding | What was observed, reported or inferred, on what evidence and under which conditions? |
 | Domain-specific register | What should I understand about a subject with its own audience, such as a scientific method used by the software? |
 | Issue | What remains unresolved or worth pursuing after the session or proposal that exposed it? |
-| Plan | What are we trying to accomplish in this undertaking, what have we settled and what remains open? |
+| Working document, such as a plan or an assessment | What are we trying to accomplish in this undertaking, what have we settled and what remains open? |
 | Roadmap | What should we undertake next, in what order and why? |
 | Historical material | What happened and how did we arrive here? |
 

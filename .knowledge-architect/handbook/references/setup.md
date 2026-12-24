@@ -10,12 +10,13 @@ version produced it before relying on version-specific advice.
 Keep standing project instructions in the repository. Disable autonomous
 harness memory for contracts that could change unnoticed. When upgrading
 from docs/plans/milestones/ or docs/plans/specs/, follow the release's
-plan migration instructions. Move each continuing plan separately.
+instructions for moving plans to docs/work/. Move each continuing plan
+separately.
 
 For projects with generated register listings, preview their retirement
 with `cargo klarch migration registers`. Update links and repeat with
 `--apply` to remove clean committed listings. Check any remaining local
-changes. Use `cargo klarch show register@plans@plan` to list plans and
+changes. Use `cargo klarch show register@work` to list working documents and
 `cargo klarch issues` to find issues.
 
 When adopting the workflow, introduce the project in

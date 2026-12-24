@@ -2,15 +2,15 @@ use super::*;
 
 // --- the planned kind, per `design@model@planned-path-form` ----------------------------
 
-/// A plan's README.md in the plans directory, where a planned path is legal.
-const IN_PLANS: &str = "docs/plans/a-plan/README.md";
+/// A working document's README.md, where a planned path is legal.
+const IN_WORK: &str = "docs/work/a-plan/README.md";
 
 #[test]
 fn a_planned_path_whose_target_is_absent_is_silent() {
     let m = manifest();
     let (found, counts) = checked_in(
         &m,
-        IN_PLANS,
+        IN_WORK,
         "It writes `planned@a-part@notes/new.md` and `planned@a-part@notes/fresh/`.\n",
         &tree(),
     );
@@ -21,14 +21,14 @@ fn a_planned_path_whose_target_is_absent_is_silent() {
 #[test]
 fn a_planned_path_whose_target_exists_names_the_path_form_and_nothing_else() {
     // The premortem's cause: a file created by unrelated work. The repair asks for the
-    // conversion alone; whether the plan still holds is the creating session's to say. That
+    // conversion alone; whether the document still holds is the creating session's to say. That
     // the repair names nothing else is a claim that it holds nothing of a kind, the "nothing
     // else" of `design@model@planned-path-form`, so it is compared whole, as
     // `design@knowledge-architect@cause-text-by-fragment-unless-absence` says of such a claim.
     let m = manifest();
     let (found, _) = checked_in(
         &m,
-        IN_PLANS,
+        IN_WORK,
         "It writes `planned@a-part@notes/real/a.md`.\n",
         &tree(),
     );
@@ -47,19 +47,22 @@ fn a_planned_path_whose_target_exists_names_the_path_form_and_nothing_else() {
     );
 }
 
-/// The claim: a planned path outside the plans directory, whose target does not exist, is
-/// refused, and its repair asks for the plan that creates the target, not the path form
+/// The claim: a planned path outside docs/work/, whose target does not exist, is
+/// refused, and its repair asks for the document whose work creates the target, not the path form
 /// that a target which exists is given. The repair is told by a fragment only it holds, per
 /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutation checked: in `planned` of
-/// `path@model@src/resolver.rs`, `_ => Cause::PlannedOutsidePlans { form: None },` made
-/// `_ => Cause::PlannedOutsidePlans { form: Some(path.to_string()) },`.
+/// `path@model@src/resolver.rs`, `_ => Cause::PlannedOutsideWork { form: None },` made
+/// `_ => Cause::PlannedOutsideWork { form: Some(path.to_string()) },`.
 #[test]
-fn a_planned_path_outside_the_plans_directory_is_refused() {
+fn a_planned_path_outside_docs_work_is_refused() {
     let m = manifest();
     let (found, _) = checked(&m, "It writes `planned@a-part@notes/new.md`.\n", &tree());
     assert_eq!(found.len(), 1, "{found:#?}");
     let action = found[0].split_once("\n    → ").map_or("", |(_, a)| a);
-    assert!(action.contains("name the plan that creates it"), "{action}");
+    assert!(
+        action.contains("cite the one whose work creates it"),
+        "{action}"
+    );
 }
 
 #[test]
@@ -68,7 +71,7 @@ fn a_planned_path_takes_a_named_anchor_under_the_rules_of_a_path() {
     let text = "Escape `planned@elsewhere@x.md`, generic `planned@*@x.md`, unknown \
                     `planned@nowhere@x.md`, upward `planned@a-part@../x.md`, and reaching inside \
                     `planned@a-project@parts/a-part/x.md`.\n";
-    let (found, _) = checked_in(&m, IN_PLANS, text, &tree());
+    let (found, _) = checked_in(&m, IN_WORK, text, &tree());
     assert_eq!(found.len(), 5, "{found:#?}");
     for (i, expected) in [
         "the anchor `elsewhere`",
@@ -94,7 +97,7 @@ fn a_planned_path_takes_a_named_anchor_under_the_rules_of_a_path() {
     assert_eq!(action(&found[1]).as_deref(), Some(reserved));
     assert_eq!(
         action(&found[2]).as_deref(),
-        Some("anchor at the one of a-project, a-part, plans that will hold the target")
+        Some("anchor at the one of a-project, a-part that will hold the target")
     );
 }
 
@@ -104,7 +107,7 @@ fn an_existing_planned_target_s_repair_carries_the_target_s_kind() {
     // the planned reference claimed, and a file loses it.
     let m = manifest();
     let text = "Directory `planned@a-part@notes/real`, file `planned@a-part@notes/real/a.md/`.\n";
-    let (found, _) = checked_in(&m, IN_PLANS, text, &tree());
+    let (found, _) = checked_in(&m, IN_WORK, text, &tree());
     assert_eq!(found.len(), 2, "{found:#?}");
     assert!(
         found[0].contains("write `path@a-part@notes/real/`;"),
@@ -121,7 +124,7 @@ fn a_planned_id_may_hold_an_at_sign_and_the_kind_is_listed() {
     let m = manifest();
     let (found, counts) = checked_in(
         &m,
-        IN_PLANS,
+        IN_WORK,
         "It writes `planned@a-part@notes/a@b.md`.\n",
         &tree(),
     );
@@ -134,43 +137,43 @@ fn a_planned_id_may_hold_an_at_sign_and_the_kind_is_listed() {
 }
 
 #[test]
-fn a_planned_path_s_unknown_anchor_repair_lists_no_plan_anchor() {
+fn a_planned_path_s_unknown_anchor_repair_lists_no_working_document() {
     let m = manifest();
-    let plan = PathBuf::from(IN_PLANS);
+    let plan = PathBuf::from(IN_WORK);
     let anchors = Anchors::of(&m, [&plan]);
-    assert!(anchors.by_name("a-plan").is_some_and(|a| a.is_plan()));
+    assert!(anchors
+        .by_name("a-plan")
+        .is_some_and(|a| a.is_working_document));
     let (found, _) = checked_ignoring_under(
-        vec![(IN_PLANS, "It writes `planned@nowhere@x.md`.\n")],
+        vec![(IN_WORK, "It writes `planned@nowhere@x.md`.\n")],
         &tree(),
         &[],
         &anchors,
     );
     assert_eq!(found.len(), 1, "{found:#?}");
-    // The listed set is a value of the text, read between its two fragments, and the plan
-    // anchor `a-plan` is a value it must not carry, per `design@knowledge-architect@cause-text-by-fragment-unless-absence`.
-    // Mutation checked: in `anchored_target` of `path@model@src/resolver.rs`,
-    // `.filter(|a| !a.is_plan())` made `.filter(|_| true)`.
+    // The listed set is a value of the text, read between its two fragments, and the
+    // working document `a-plan` is a value it must not carry, per
+    // `design@knowledge-architect@cause-text-by-fragment-unless-absence`.
     let action = found[0].split_once("\n    → ").map_or("", |(_, a)| a);
     assert!(
-        action.contains("the one of a-project, a-part, plans that will hold the target"),
+        action.contains("the one of a-project, a-part that will hold the target"),
         "{action}"
     );
     assert!(!action.contains("a-plan"), "{action}");
 }
 
-// The claim: the repair of a path at an unknown anchor lists the declared anchors and no plan
-// anchor, and names the form of a file of another project, per
+// The claim: the repair of a path at an unknown anchor lists the declared anchors and no
+// working document, and names the form of a file of another project, per
 // `design@model@escape-anchor-elsewhere`: a writer who puts that project's name in the
 // anchor slot meets this finding. The listed set is a value of the text, read between its two
-// fragments, the plan anchor `a-plan` a value it must not carry, and the foreign form a
-// fragment, per `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutations checked: in `anchored_target` of
-// `path@model@src/resolver.rs`, `.filter(|a| !a.is_plan())` made `.filter(|_| true)`; and in
+// fragments, the working document `a-plan` a value it must not carry, and the foreign form a
+// fragment, per `design@knowledge-architect@cause-text-by-fragment-unless-absence`. Mutation checked: in
 // `Cause::texts`, the sentence on a file of another project dropped from the
 // `PathUnknownAnchor` repair.
 #[test]
-fn a_path_s_unknown_anchor_repair_lists_no_plan_anchor() {
+fn a_path_s_unknown_anchor_repair_lists_no_working_document() {
     let m = manifest();
-    let plan = PathBuf::from(IN_PLANS);
+    let plan = PathBuf::from(IN_WORK);
     let anchors = Anchors::of(&m, [&plan]);
     let (found, _) = checked_ignoring_under(
         vec![("notes/prose.md", "See `path@nowhere@x.md`.\n")],
@@ -186,7 +189,7 @@ fn a_path_s_unknown_anchor_repair_lists_no_plan_anchor() {
     );
     let action = found[0].split_once("\n    → ").map_or("", |(_, a)| a);
     assert!(
-        action.starts_with("anchor at one of a-project, a-part, plans, at `elsewhere`"),
+        action.starts_with("anchor at one of a-project, a-part, at `elsewhere`"),
         "{action}"
     );
     assert!(!action.contains("a-plan"), "{action}");
@@ -201,7 +204,7 @@ fn a_planned_path_into_an_existing_file_is_refused() {
     let m = manifest();
     let text = "Line `planned@a-part@notes/real/a.md:12`, fragment \
                     `planned@a-part@notes/real/a.md#a-head`.\n";
-    let (found, _) = checked_in(&m, IN_PLANS, text, &tree());
+    let (found, _) = checked_in(&m, IN_WORK, text, &tree());
     assert_eq!(found.len(), 2, "{found:#?}");
     for f in &found {
         assert!(
@@ -212,9 +215,9 @@ fn a_planned_path_into_an_existing_file_is_refused() {
 }
 
 #[test]
-fn an_existing_path_in_a_plan_document_is_not_offered_the_planned_form() {
+fn an_existing_path_in_a_working_document_is_not_offered_the_planned_form() {
     let m = manifest();
-    let (found, _) = checked_in(&m, IN_PLANS, "It edits `notes/real/a.md:3`.\n", &tree());
+    let (found, _) = checked_in(&m, IN_WORK, "It edits `notes/real/a.md:3`.\n", &tree());
     assert_eq!(found.len(), 1, "{found:#?}");
     assert!(!found[0].contains("planned@"), "{found:#?}");
 }
@@ -232,16 +235,16 @@ fn a_path_reaching_an_existing_file_through_a_climb_or_from_the_root_is_not_plan
         "/parts/a-part/notes/real/a.md",
     ] {
         let text = format!("It edits `{span}`.\n");
-        let (found, _) = checked_in(&m, IN_PLANS, &text, &tree());
+        let (found, _) = checked_in(&m, IN_WORK, &text, &tree());
         assert_eq!(found.len(), 1, "{found:#?}");
         assert!(!found[0].contains("planned@"), "{span}: {found:#?}");
     }
 }
 
 #[test]
-fn an_unanchored_path_in_a_plan_document_is_offered_the_planned_form() {
+fn an_unanchored_path_in_a_working_document_is_offered_the_planned_form() {
     let m = manifest();
-    let (found, _) = checked_in(&m, IN_PLANS, "It writes `notes/real/b.md`.\n", &tree());
+    let (found, _) = checked_in(&m, IN_WORK, "It writes `notes/real/b.md`.\n", &tree());
     assert_eq!(found.len(), 1, "{found:#?}");
     let action = found[0].split_once("\n    → ").map(|(_, a)| a);
     assert_eq!(
@@ -255,7 +258,7 @@ fn an_unanchored_path_in_a_plan_document_is_offered_the_planned_form() {
                  project's name as its first segment for a file of another project, as \
                  `path@elsewhere@<project>/<path>`, or `path@*@<path>` for every component's \
                  own copy, or \
-                 `planned@<anchor>@<path>` for a path the plan's work will create"
+                 `planned@<anchor>@<path>` for a path the work will create"
         )
     );
 }
@@ -267,10 +270,10 @@ fn an_ignored_planned_target_is_exempt_through_the_collector() {
     let m = manifest();
     let text = "It writes `planned@a-part@notes/real/a.md`.\n";
     let anchors = Anchors::of(&m, &[] as &[std::path::PathBuf]);
-    let model = Model::from_documents(vec![(PathBuf::from(IN_PLANS), text.to_string())]);
+    let model = Model::from_documents(vec![(PathBuf::from(IN_WORK), text.to_string())]);
     let queries = crate::model::resolve::ignore_queries(&model, &anchors);
     let borrowed: Vec<&str> = queries.iter().map(String::as_str).collect();
-    let (found, _) = checked_ignoring_under(vec![(IN_PLANS, text)], &tree(), &borrowed, &anchors);
+    let (found, _) = checked_ignoring_under(vec![(IN_WORK, text)], &tree(), &borrowed, &anchors);
     assert_eq!(found, Vec::<String>::new(), "{found:#?}");
 }
 
@@ -316,26 +319,26 @@ fn a_path_shape_is_read_from_the_root_from_every_anchor_and_beside_its_file() {
     }
 }
 
-/// The claim: a plan's directory, and every directory under it, is no place a first segment is
-/// read from, from a document outside the plan or inside it, a nested one included, where a
-/// component's directory still is one.
+/// The claim: a working document's directory, and every directory under it, is no place a first
+/// segment is read from, from a document outside the working document or inside it, a nested one
+/// included, where a component's directory still is one.
 #[test]
 fn a_plan_directory_is_no_place_a_first_segment_is_read_from() {
     let m = manifest();
     let mut present = tree();
     for p in [
         "docs",
-        "docs/plans",
-        "docs/plans/a-plan",
-        "docs/plans/a-plan/README.md",
-        "docs/plans/a-plan/material",
-        "docs/plans/a-plan/material/discussion-1.txt",
-        "docs/plans/a-plan/steps",
-        "docs/plans/a-plan/steps/ordering.md",
-        "docs/plans/a-plan/steps/runs",
-        "docs/plans/a-plan/steps/runs/1.txt",
-        "docs/plans/b-plan",
-        "docs/plans/b-plan/README.md",
+        "docs/work",
+        "docs/work/a-plan",
+        "docs/work/a-plan/README.md",
+        "docs/work/a-plan/material",
+        "docs/work/a-plan/material/discussion-1.txt",
+        "docs/work/a-plan/steps",
+        "docs/work/a-plan/steps/ordering.md",
+        "docs/work/a-plan/steps/runs",
+        "docs/work/a-plan/steps/runs/1.txt",
+        "docs/work/b-plan",
+        "docs/work/b-plan/README.md",
     ] {
         present.push(p.to_string());
     }
@@ -344,16 +347,16 @@ fn a_plan_directory_is_no_place_a_first_segment_is_read_from() {
     let text = "It commits `material/discussion-1.txt`, `runs/1.txt` and `steps/ordering.md`.\n";
     for at in [
         "notes/prose.md",
-        "docs/plans/a-plan/README.md",
-        "docs/plans/a-plan/steps/ordering.md",
-        "docs/plans/b-plan/README.md",
+        "docs/work/a-plan/README.md",
+        "docs/work/a-plan/steps/ordering.md",
+        "docs/work/b-plan/README.md",
     ] {
         let (found, _) = checked_under(vec![(at, text)], &present, &anchors);
         assert_eq!(found, Vec::<String>::new(), "{at}: {found:#?}");
     }
-    // A component's directory stays a place, from a plan document as from any other.
+    // A component's directory stays a place, from a working document as from any other.
     let (found, _) = checked_under(
-        vec![(IN_PLANS, "See `notes/real/a.md`.\n")],
+        vec![(IN_WORK, "See `notes/real/a.md`.\n")],
         &present,
         &anchors,
     );
@@ -403,16 +406,16 @@ fn a_refused_path_shape_asks_the_ignore_rules_nothing() {
 
 #[test]
 fn a_plan_anchor_is_no_place_a_path_is_read_from() {
-    // A plan's directory is an anchor, and a document outside it reads a path from its own
-    // directory: the plan's anchor changes nothing of a span written elsewhere, so a span
-    // is no finding that depends on some plan being open.
+    // A working document's directory is an anchor, and a document outside it reads a path from its
+    // own directory: the working document's anchor changes nothing of a span written elsewhere, so
+    // a span is no finding that depends on some working document being open.
     let m = manifest();
     let mut present = tree();
     for p in [
         "docs",
-        "docs/plans",
-        "docs/plans/a-plan/README.md",
-        "docs/plans/README.md",
+        "docs/work",
+        "docs/work/a-plan/README.md",
+        "docs/work/README.md",
     ] {
         present.push(p.to_string());
     }
@@ -422,7 +425,7 @@ fn a_plan_anchor_is_no_place_a_path_is_read_from() {
         anchors
             .all()
             .iter()
-            .any(|a| a.path == Path::new("docs/plans/a-plan")),
+            .any(|a| a.path == Path::new("docs/work/a-plan")),
         "the plan is an anchor: {}",
         anchors.listed()
     );

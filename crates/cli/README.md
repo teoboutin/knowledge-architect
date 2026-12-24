@@ -168,12 +168,16 @@ Other references can still lead to dependencies.
   every component with `*`.
 - `klarch show 'path@*@<path>'` lists the components that have the file and the passages that
   cite it in this form.
+- `work@<id>` prints the README.md of a working document. Its references include those
+  to its headings from other working documents, so that you can revisit them before you
+  retire it.
 - `planned@<anchor>@<path>` says whether the tree's listing holds the target yet, and lists the
-  plans that cite it, with or without the trailing slash; one the check refuses resolves to nothing.
+  working documents that cite it, with or without the trailing slash; one the check refuses
+  resolves to nothing.
 - `register@<anchor>@<register>` lists entries in that home, with their sources,
   groups and declared metadata where applicable. A heading register also shows its introductions,
   in reading order. For instance, try
-  `klarch show register@plans@plan` or `klarch show register@goal`. A missing title,
+  `klarch show register@work` or `klarch show register@goal`. A missing title,
   slug or metadata value is marked. A register of subjects shows the internal
   headings under each title. Multiple rows can share an identifier during
   editing. Use their source locations to distinguish them.
@@ -290,7 +294,7 @@ Regenerate the handbook, assembled changelog and extension outputs from
 the selected tree. Each file is written only if its bytes differ.
 
 Register inventories come directly from entries. Use
-`cargo klarch show register@plans@plan` to list plans or
+`cargo klarch show register@work` to list working documents or
 `cargo klarch show register@<component>@issue` to list issues.
 
 Use `cargo klarch migration registers` to preview retired paths. Update
@@ -446,10 +450,10 @@ stdout gives a file that is only observations.
 ## `anchors`
 
 Every anchor of the project, as `check` builds them: the Components and the locations the
-manifest declares, then `plans` and each plan directory.
+manifest declares, then each working document of docs/work/.
 Each line gives an anchor's name, kind and path. Under each anchor
-the inventory gives its register homes. A plan's named items live in
-the plan's documents, so it has no separate home to list. The output is internal, per
+the inventory gives its register homes. The named headings of a working document
+live in its files, so it has no separate home to list. The output is internal, per
 `design@knowledge-architect@printed-output-internal-unless-named`.
 
 ## `changelog`

@@ -98,8 +98,8 @@ entries = ["templates/*.md"]
   such a file cannot print a path of the tree in backticks. Such a glob is matched against the
   files the walk reads.
 - **`entries`**: the file holds no reference to an entry or to an anchor of the project. It may
-  cite a path under the anchor `*`, `plans` or
-  `elsewhere`, a register's home under `*` or `plans`, or the goals home, `register@goal`. A
+  cite a path under the anchor `*` or `elsewhere`, a register's home under `*`,
+  the goals home `register@goal` or the list of working documents `register@work`. A
   reference to an entry of any register, a `path` or `register` reference under an anchor the
   project declares or constructs, a `planned` reference and an `instructions` reference are
   findings. A refused span is not resolved; an admitted one is resolved as anywhere else. Every
@@ -237,8 +237,8 @@ two spaces. A bullet within an embedded declaration belongs to it.
 Elsewhere it belongs to the subject. The checker reports malformed,
 duplicate and self-directed claims and unresolved citations.
 
-A plan is a directory of documents. Give a heading an item identifier
-when another plan or document within the plans needs to cite it.
+A working document is a directory of Markdown files. Give a heading an identifier
+when another working document or another part of this one needs to cite it.
 A project can declare additional registers in its
 `knowledge-architect.toml`. The first two tables are from thaum, whose `rules` location carries
 an `interpretation` register. They show every key. Prefer the subject shape described
@@ -411,45 +411,49 @@ included, each keeping its home at `<component>/docs/<dir>/`, per
 `<root>/docs/game-design/` with no location: `dir = "game-design"` and
 `components = ["<root>"]`, the root being named by `[project] name`, in place of the location and
 `dir = "."`, each subject then cited `game-design@<root>@player-momentum`. A name that is no Component is a finding, and so is a home at the
-Component's `docs/` itself, at the root's plans directory, or at the directory of another register
+Component's `docs/` itself, at the root's docs/work/, or at the directory of another register
 the Component carries.
 
 `[registers.issue]` accepts only `kinds`. Design, grounding, goal,
 principle and assumption have no configurable fields. Declaring a
-table for a plan or item register is an error. The
+table for `work` is an error. The
 arguments are `design@model@registers-are-declared` and
 `design@check@a-file-register-is-a-directory-of-entries`.
 
-## Plan documents
+## Working documents
 
-The anchor `plans` lives at docs/plans. Create a directory for each plan. The plans introduction is optional. Give each plan a unique identifier
-and a README with a level-one title. Organize further Markdown documents
-as the work requires.
+Working documents live in docs/work/, at the root of the project. Create a
+directory for each undertaking, with a README.md and a level-one title. Its
+name is the identifier, of at least two lowercase words separated by hyphens.
+It may be the name of a component too. An introduction in docs/work/README.md is
+optional. Organise further Markdown documents as the work requires. The tools
+do not ask whether a document is a plan, a survey or an assessment.
 
-Use `plan@plans@<id>` to refer to the whole plan. Any heading in its authored
-documents can end in a backticked double-hash slug. The slug identifies
-one item across the entire plan. From a plan document use
-`item@<plan>@<slug>` to refer to it.
+Use `work@<id>` to refer to one working document and `register@work` for the
+list. Any heading in its files can end in a backticked double-hash slug, unique
+across the document. From docs/work/, cite that heading as `work@<id>@<slug>`.
+Elsewhere cite the whole document, since it leaves when the work ends.
 
-Put supporting files in the plan's material/ directory. A relative link
+Put supporting files in the material/ directory of the document. A relative link
 into material still has to resolve. Its contents contribute no definitions
-or references to the project. This lets a plan retain an old survey or
-an earlier version of the plan without treating it as current guidance.
+or references to the project. This lets a working document retain an old survey or
+an earlier version of itself without treating it as current guidance.
 
-**A path a plan's work will create is cited `planned@<anchor>@<path>`**, from a document of the
-plans directory only. Its anchor and path follow the rules of a `path` reference, and the target
+The version 0.12.0 kept these documents in docs/plans/. `check` reports that
+directory and the old citations, and names the new ones. If docs/plans/ has another
+purpose in your project, declare a location there or list it in `[walk] skip-dirs`.
+
+**A path that the work will create is cited `planned@<anchor>@<path>`**, from a document of
+docs/work/ only. Its anchor and path follow the rules of a `path` reference, and the target
 must not exist: once it does, the finding asks for `path@<anchor>@<path>`, which the change that
 creates the file writes. `*` and `elsewhere` are refused for it, and a register named `planned` is
 refused like one named `path`.
 
 **A register's home is cited `register@<anchor>@<register>`**, as `register@check@design` or
 `register@*@issue`, and names the home in whichever shape the tree holds, so a home that outgrows
-one file breaks no reference. The anchor is a component, a declared location or `plans`, or `*`
-for a component-scoped register.
-
-Choose a plan identifier of at least two lowercase words separated by
-hyphens. Check for collisions with other anchors and register names.
-The checker reports duplicate items across files within the same plan.
+one file breaks no reference. The anchor is a component or a declared location, or `*`
+for a component-scoped register. The registers of the whole project take none, as in
+`register@goal` and `register@work`.
 
 ## Commit messages
 

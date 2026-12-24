@@ -6,8 +6,8 @@
 //! walk; a `path` reference is resolved against the survey under the same anchors, and a
 //! `register` reference against the anchors that carry the register, per
 //! `design@model@register-home-reference`. A table reference that resolves to nothing has a cause:
-//! the anchor is unknown, the anchor does not carry that register, an item of a plan is cited from
-//! outside it, or the id is not defined there; the kinds resolved outside the table have refusals
+//! the anchor is unknown, the anchor does not carry that register, a heading of a working document is
+//! cited from outside docs/work/, or the id is not defined there; the kinds resolved outside the table have refusals
 //! of their own. A reference of any kind whose id, or whose path, ends in a line suffix or a fragment,
 //! and that resolves to nothing as written, is judged again without it, and its cause says to drop
 //! it. A span whose kind position holds an
@@ -21,11 +21,9 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::entity::{
-    self, Anchors, Candidate, Constructed, Entities, Kind, Resolution, ESCAPE_ANCHOR, PLANS_ANCHOR,
-};
+use crate::entity::{self, Anchors, Candidate, Entities, Kind, Resolution, ESCAPE_ANCHOR};
 use crate::finding::slashed;
-use crate::manifest::{Scope, Shape, ITEM_REGISTER, MANIFEST_NAME, PLAN_REGISTER};
+use crate::manifest::{Scope, Shape, MANIFEST_NAME, WORK_DIR, WORK_HEADING, WORK_REGISTER};
 use crate::model::Model;
 use crate::scan::Observation;
 
@@ -47,7 +45,7 @@ pub enum Target {
     Required,
     /// A path at the escape anchor, which this tree does not hold.
     Elsewhere,
-    /// The path a plan's work will create.
+    /// The path the work will create.
     Planned(PathBuf),
 }
 
@@ -86,24 +84,26 @@ pub enum Cause {
         /// The names of the anchors that carry a register of that kind.
         carriers: Vec<String>,
     },
-    /// An item of a plan cited from a file outside that plan.
-    OutsidePlan {
-        /// The plan's anchor, as written.
-        plan: String,
-        /// The reference to the whole plan document, which may be cited instead.
+    /// A heading of a working document cited from outside docs/work/.
+    OutsideWork {
+        /// The document's id.
+        document: String,
+        /// The reference to the whole document, which may be cited instead.
         form: String,
-        /// The item's id, as written.
-        id: String,
+        /// The heading's slug, as written.
+        slug: String,
     },
-    /// The plan carries the item register and none of its authored documents gives a heading
-    /// that identity.
-    UndefinedItem {
-        /// The plan's anchor, as written.
-        anchor: String,
-        /// The item's kind.
-        kind: String,
+    /// A citation of a working document, or of a heading in one, names no document.
+    NoWorkingDocument {
         /// The id as written.
-        id: String,
+        document: String,
+    },
+    /// No authored file of the working document ends a heading with that slug.
+    UndefinedHeading {
+        /// The document's id.
+        document: String,
+        /// The slug as written.
+        slug: String,
     },
     /// The anchor carries the register and defines no entry of that id.
     Undefined {
@@ -153,11 +153,6 @@ pub enum Cause {
         /// The names of the registers a `register` reference may name, comma-separated.
         homed: String,
     },
-    /// A `register` reference names the item register, whose home is a plan's own documents.
-    ItemRegister {
-        /// The register's name.
-        id: String,
-    },
     /// A `register` reference at the escape anchor, which serves the path kind alone.
     RegisterAtEscape {
         /// The names of the anchors that carry the register, comma-separated.
@@ -190,11 +185,11 @@ pub enum Cause {
         /// The repair's offer of `*`, where every Component carries the register; empty otherwise.
         every: &'static str,
     },
-    /// A `register` reference at a plan anchor, which is cited whole by its kind.
-    RegisterAtPlan {
-        /// The plan's name.
+    /// A `register` reference at a working document, which is cited whole.
+    RegisterAtDocument {
+        /// The document's id.
         name: String,
-        /// The reference to the plan, by its kind.
+        /// The reference to the document.
         form: String,
     },
     /// A `register` reference names an anchor that does not carry the register.
@@ -244,32 +239,32 @@ pub enum Cause {
     PathUnknownAnchor {
         /// The anchor as written.
         name: String,
-        /// The name of every anchor but the plan anchors, comma-separated.
+        /// The name of every anchor but the working documents, comma-separated.
         names: String,
     },
     /// A `planned` reference names an anchor nothing declares.
     PlannedUnknownAnchor {
         /// The anchor as written.
         name: String,
-        /// The name of every anchor but the plan anchors, comma-separated.
+        /// The name of every anchor but the working documents, comma-separated.
         names: String,
     },
-    /// A `path` or `planned` reference at a plan, which carries no path kind.
-    AtPlan {
-        /// The plan's name.
+    /// A `path` or `planned` reference at a working document, which carries no path kind.
+    AtDocument {
+        /// The document's id.
         name: String,
-        /// For a `path` reference, the file it names inside the plan, which an authored document
-        /// of the same plan reaches by a relative link.
-        link: Option<PlanLink>,
+        /// For a `path` reference, the file it names inside the document's directory, which another
+        /// authored file there reaches by a relative link.
+        link: Option<DocumentLink>,
     },
     /// A `path` or `planned` reference at a named anchor whose shape is refused.
     Refused {
         /// Why the shape is refused.
         why: &'static str,
     },
-    /// A path names a plan's directory or a file inside it, its `material/` included.
-    PlanDocumentByPath {
-        /// The reference to the plan, by its kind.
+    /// A path names a working document's directory or a file inside it, its `material/` included.
+    DocumentByPath {
+        /// The reference to the document.
         form: String,
     },
     /// A path reaches inside a deeper anchor than the one it is written at.
@@ -282,11 +277,11 @@ pub enum Cause {
         /// The reserved anchor, as written.
         anchor: String,
     },
-    /// A `planned` reference written outside the plans directory.
+    /// A `planned` reference written outside docs/work/.
     ///
     /// `form` is the form an existing target is cited by: the `register` form where it is a
     /// register's home, the `path` form otherwise. `None` where nothing exists at the target.
-    PlannedOutsidePlans {
+    PlannedOutsideWork {
         /// The form the existing target is cited by, or `None` where nothing exists there.
         form: Option<String>,
     },
@@ -325,26 +320,26 @@ pub enum Cause {
 const DROP_THE_SUFFIX: &str = "A reference names its target whole: drop the line number or the \
                                fragment, and name the point inside it in prose";
 
-/// What a `path` reference at a plan names inside the plan's directory: what an authored document
-/// of the same plan reaches by a relative Markdown link, per
+/// What a `path` reference at a working document names inside its directory: what another authored
+/// file there reaches by a relative Markdown link, per
 /// `design@model@plan-document-path-citation-refused`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct PlanLink {
-    /// The plan's directory, project-relative.
+pub struct DocumentLink {
+    /// The working document's directory, project-relative.
     dir: PathBuf,
-    /// The path as written under the plan's anchor, its line suffix and fragment dropped, its
+    /// The path as written under the document's name, its line suffix and fragment dropped, its
     /// trailing slash kept.
     written: String,
 }
 
-impl PlanLink {
+impl DocumentLink {
     /// The link from `site`, the document the reference stands in, or `None` where no relative
-    /// link reaches the target from there. Any authored document of a plan links to another file
-    /// of the same plan, its `material/` included, climbing with `..` as far as the plan's own
-    /// directory and no further, as [`plan_link`] reads it. A file of `material/` is outside the
-    /// ordinary checks, so it is offered nothing, and neither is a site of another plan.
+    /// link reaches the target from there. Any authored file of a working document links to another
+    /// file of the same one, its `material/` included, climbing with `..` as far as the document's own
+    /// directory and no further, as [`document_link`] reads it. A file of `material/` is outside the
+    /// ordinary checks, so it is offered nothing, and neither is a site of another document.
     fn from(&self, site: &Path) -> Option<String> {
-        let place = crate::plan::place(site)?;
+        let place = crate::work::place(site)?;
         if place.material || !site.starts_with(&self.dir) {
             return None;
         }
@@ -380,9 +375,9 @@ fn relative(here: &Path, target: &Path) -> Option<String> {
     (!parts.is_empty()).then(|| parts.join("/"))
 }
 
-/// The clause a plan's repair gains where the reference stands in an authored document of the
-/// plan whose directory holds the target: the sites where a relative link reaches it.
-fn link_clause(link: &Option<PlanLink>, site: Option<&Path>) -> String {
+/// The clause a repair gains where the reference stands in an authored file of the working document
+/// whose directory holds the target: the sites where a relative link reaches it.
+fn link_clause(link: &Option<DocumentLink>, site: Option<&Path>) -> String {
     match link.as_ref().zip(site).and_then(|(l, s)| l.from(s)) {
         // The link check reads a bare target's parentheses only where they are balanced, three
         // levels deep at most, as `MD_LINK` of `path@model@src/scan.rs` says, so a path holding a
@@ -397,34 +392,34 @@ fn link_clause(link: &Option<PlanLink>, site: Option<&Path>) -> String {
     }
 }
 
-/// The file a relative Markdown link written in `rel` reaches inside the plan that holds `rel`,
-/// or `None` where `rel` is no authored document of a plan, or the link leaves that plan.
+/// The file a relative Markdown link written in `rel` reaches inside the working document that holds
+/// `rel`, or `None` where `rel` is no authored file of one, or the link leaves it.
 ///
-/// The documents of one plan link to one another, per the plan reader of
-/// `design@model@plan-document-path-citation-refused`: a `..` climbs within the plan, never past
-/// its own directory, so a plan's links break when nothing outside it moves. A target in
+/// The files of one working document link to one another, per
+/// `design@model@plan-document-path-citation-refused`: a `..` climbs within its directory, never
+/// past it, so a link breaks only when something inside moves. A target in
 /// `material/` resolves like any other. `file_part` is the link's target with its fragment
-/// dropped; a leading slash, an explicit-current segment or a climb out of the plan gives `None`,
-/// and the ordinary refusals of [`refused`] apply.
-pub fn plan_link(rel: &Path, file_part: &str, anchors: &Anchors) -> Option<PathBuf> {
-    let place = crate::plan::place(rel)?;
+/// dropped; a leading slash, an explicit-current segment or a climb out of the directory gives
+/// `None`, and the ordinary refusals of [`refused`] apply.
+pub fn document_link(rel: &Path, file_part: &str, anchors: &Anchors) -> Option<PathBuf> {
+    let place = crate::work::place(rel)?;
     if place.material || file_part.starts_with('/') {
         return None;
     }
-    let plan = anchors.by_name(place.name).filter(|a| a.is_plan())?;
+    let document = anchors.working_document(place.name)?;
     let mut at = rel.parent()?.to_path_buf();
     for segment in file_part.split('/').filter(|s| !s.is_empty()) {
         match segment {
             "." => return None,
             ".." => {
-                if at == plan.path || !at.pop() {
+                if at == document.path || !at.pop() {
                     return None;
                 }
             }
             name => at.push(name),
         }
     }
-    at.starts_with(&plan.path).then_some(at)
+    at.starts_with(&document.path).then_some(at)
 }
 
 impl Cause {
@@ -456,17 +451,36 @@ impl Cause {
                 format!("`{span}` names `{anchor}`, which carries no {kind} register"),
                 format!("the anchors that carry one: {}", carriers.join(", ")),
             ),
-            OutsidePlan { plan, form, id } => (
-                format!("`{span}` cites an item of the plan `{plan}` outside a plan document"),
+            OutsideWork {
+                document,
+                form,
+                slug,
+            } => (
                 format!(
-                    "cite the plan whole as `{form}`. Describe the significance of #{id} in prose if needed"
+                    "`{span}` cites a heading of the working document `{document}` from outside \
+                     {WORK_DIR}/"
+                ),
+                format!(
+                    "cite the document whole as `{form}`. Describe the significance of #{slug} in \
+                     prose if needed"
                 ),
             ),
-            UndefinedItem { anchor, kind, id } => (
-                format!("`{span}` is referenced and `{anchor}` defines no {kind} `{id}`"),
+            NoWorkingDocument { document } => (
+                format!("`{span}` names `{document}`, which is no working document"),
                 format!(
-                    "end a heading of one of the plan `{anchor}`'s own documents, outside its \
-                     material/, with the slug `##{id}`, or repair the reference"
+                    "create `{WORK_DIR}/{document}/README.md`, or repair the reference. \
+                     `{WORK_REGISTER}@<id>` names a directory of {WORK_DIR}/ and \
+                     `{WORK_REGISTER}@<id>@<slug>` a heading in its files"
+                ),
+            ),
+            UndefinedHeading { document, slug } => (
+                format!(
+                    "`{span}` is referenced and no heading of the working document `{document}` \
+                     has the slug `{slug}`"
+                ),
+                format!(
+                    "end a heading of one of its own files, outside its material/, with the slug \
+                     `##{slug}`, or repair the reference"
                 ),
             ),
             Undefined {
@@ -478,7 +492,9 @@ impl Cause {
                 format!("`{span}` is referenced and `{anchor}` defines no {kind} `{id}`"),
                 if crate::design::DeclarationKind::named(kind).is_some() {
                     format!("end a level-three heading in a design subject with `{kind}:{id}`, or repair the reference")
-                } else {format!("define it in the {home} of `{anchor}`, or repair the reference")},
+                } else {
+                    format!("define it in the {home} of `{anchor}`, or repair the reference")
+                },
             ),
             NoOwner { kind, owner } => (
                 format!("`{span}` is referenced and no {kind} is named `{owner}`"),
@@ -527,13 +543,6 @@ impl Cause {
                 format!("`{span}` names `{id}`, which is no register of this project"),
                 format!("name one of {homed}"),
             ),
-            ItemRegister { id } => (
-                format!("`{span}` names the {id} register, whose home is a plan's own documents"),
-                format!(
-                    "cite the plan whole, as `{PLAN_REGISTER}@{PLANS_ANCHOR}@<plan>`, or one of \
-                     its items, as `{ITEM_REGISTER}@<plan>@<id>`"
-                ),
-            ),
             RegisterAtEscape { carriers, every } => (
                 format!("`{span}` names `{ESCAPE_ANCHOR}`, which serves the path kind alone"),
                 format!("anchor at one of {carriers}{every}"),
@@ -561,12 +570,9 @@ impl Cause {
                 format!("`{span}` names `{name}`, which is no anchor of this project"),
                 format!("anchor at one of {carriers}{every}"),
             ),
-            RegisterAtPlan { name, form } => (
-                format!("`{span}` names the plan `{name}`, which is cited whole by its kind"),
-                format!(
-                    "cite it as `{form}`; a plan has one name, so `show` finds every citation of \
-                     it"
-                ),
+            RegisterAtDocument { name, form } => (
+                format!("`{span}` names the working document `{name}`, which carries no register"),
+                format!("cite it whole as `{form}`"),
             ),
             RegisterNotCarried {
                 name,
@@ -652,12 +658,11 @@ impl Cause {
                 format!("`{span}` names `{name}`, which is no anchor of this project"),
                 format!("anchor at the one of {names} that will hold the target"),
             ),
-            AtPlan { name, link } => (
-                format!("`{span}` names the plan `{name}`, which carries no path kind"),
+            AtDocument { name, link } => (
+                format!("`{span}` names a file of the working document `{name}` by its path"),
                 format!(
-                    "cite the plan as `{PLAN_REGISTER}@{PLANS_ANCHOR}@{name}`, and a heading it \
-                     identifies as `{ITEM_REGISTER}@{name}@<id>`{}; a plan has one name, so \
-                     `show` finds every citation of it",
+                    "cite the document as `{WORK_REGISTER}@{name}`, and from {WORK_DIR}/ a heading \
+                     that carries a slug as `{WORK_REGISTER}@{name}@<slug>`{}",
                     link_clause(link, site)
                 ),
             ),
@@ -666,11 +671,11 @@ impl Cause {
                 "anchor at the anchor that holds the target, with a plain relative path"
                     .to_string(),
             ),
-            PlanDocumentByPath { form } => (
-                format!("`{span}` cites a plan by its path"),
+            DocumentByPath { form } => (
+                format!("`{span}` cites a working document by its path"),
                 format!(
-                    "cite it as `{form}`; a plan has one name, so `show` finds every citation of \
-                     it"
+                    "cite it as `{form}`; the document has one name, so `show` finds every \
+                     citation of it"
                 ),
             ),
             InsideDeeperAnchor { owner } => (
@@ -687,15 +692,15 @@ impl Cause {
                      anchor, never `*` or `{ESCAPE_ANCHOR}`"
                 ),
             ),
-            PlannedOutsidePlans { form } => (
-                format!("`{span}` is a planned path outside the plans directory"),
+            PlannedOutsideWork { form } => (
+                format!("`{span}` is a planned path outside {WORK_DIR}/"),
                 match form {
                     Some(form) => format!(
                         "write `{form}`, since the target exists; a planned path is cited from a \
-                         plan document only"
+                         working document only"
                     ),
-                    None => "a planned path is cited from a plan document only; name the plan \
-                             that creates it"
+                    None => "a planned path is cited from a working document only; cite the one \
+                             whose work creates it"
                         .to_string(),
                 },
             ),
@@ -798,7 +803,7 @@ fn located(
 /// # Errors
 ///
 /// Returns the [`Cause`] when the reference names no entry of the table: the anchor is unknown or
-/// carries no register of the kind, a plan's item is cited from outside its plan, or the id is
+/// carries no register of the kind, a working document's heading is cited from outside docs/work/, or the id is
 /// undefined. Where the id carries a line suffix or a
 /// fragment, the cause is [`Cause::Located`] or [`Cause::Suffixed`], as the id without it gives.
 pub fn table(
@@ -824,6 +829,9 @@ fn table_written(
 ) -> Outcome {
     match entities.resolve_from(anchors, kind, anchor, id, Some(rel)) {
         Resolution::Resolved => Ok(Target::Entity),
+        Resolution::UnknownAnchor if kind.name() == WORK_HEADING => Err(Cause::NoWorkingDocument {
+            document: anchor.to_string(),
+        }),
         Resolution::UnknownAnchor => Err(Cause::TableUnknownAnchor {
             anchor: anchor.to_string(),
             listed: anchors.listed(),
@@ -833,35 +841,34 @@ fn table_written(
             kind: kind.to_string(),
             carriers: carriers.iter().map(|c| c.to_string()).collect(),
         }),
-        Resolution::OutsidePlan { form } => Err(Cause::OutsidePlan {
-            plan: anchor.to_string(),
-            form: form.to_string(),
-            id: id.to_string(),
+        Resolution::OutsideWork { form } => Err(Cause::OutsideWork {
+            document: anchor.to_string(),
+            form,
+            slug: id.to_string(),
+        }),
+        Resolution::Undefined if kind.name() == WORK_REGISTER => Err(Cause::NoWorkingDocument {
+            document: id.to_string(),
+        }),
+        Resolution::Undefined if kind.name() == WORK_HEADING => Err(Cause::UndefinedHeading {
+            document: anchor.to_string(),
+            slug: id.to_string(),
         }),
         Resolution::Undefined => {
             let register = anchors.registers().by_name(kind.name());
-            // An item is a heading of the plan's own documents, which has no home of its own.
-            match register.filter(|r| r.shape == Shape::Section) {
-                Some(_) => Err(Cause::UndefinedItem {
-                    anchor: anchor.to_string(),
-                    kind: kind.to_string(),
-                    id: id.to_string(),
-                }),
-                None => Err(Cause::Undefined {
-                    anchor: anchor.to_string(),
-                    kind: kind.to_string(),
-                    id: id.to_string(),
-                    home: register
-                        .map(|r| {
-                            if r.dir == crate::manifest::CARRIER_DIR {
-                                "home at its own directory".to_string()
-                            } else {
-                                format!("{} home", r.dir)
-                            }
-                        })
-                        .unwrap_or_else(|| "register home".to_string()),
-                }),
-            }
+            Err(Cause::Undefined {
+                anchor: anchor.to_string(),
+                kind: kind.to_string(),
+                id: id.to_string(),
+                home: register
+                    .map(|r| {
+                        if r.dir == crate::manifest::CARRIER_DIR {
+                            "home at its own directory".to_string()
+                        } else {
+                            format!("{} home", r.dir)
+                        }
+                    })
+                    .unwrap_or_else(|| "register home".to_string()),
+            })
         }
     }
 }
@@ -926,8 +933,8 @@ fn harness_written(kind: &Kind, owner: &str, id: &str, entities: &Entities) -> O
 /// # Errors
 ///
 /// Returns the [`Cause`] when the reference names no home the manifest declares: no such register,
-/// an item register, the escape anchor, `*` for a register not
-/// every Component carries, an unknown anchor, a plan, or an anchor that does
+/// the escape anchor, `*` for a register not
+/// every Component carries, an unknown anchor, a working document, or an anchor that does
 /// not carry the register. Where the name carries a line suffix or a fragment, the cause is
 /// [`Cause::Located`] or [`Cause::Suffixed`], as the name without it gives.
 pub fn register(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
@@ -938,9 +945,9 @@ pub fn register(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
 /// A `register` reference as written, its suffix taken as part of the register's name.
 fn register_written(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
     let registers = anchors.registers();
-    let Some(r) = registers.by_name(id) else {
-        // The item register's home is a plan's own documents, so it has no home of its own to
-        // name: a plan is cited by its kind, and an item by its own.
+    // The headings of a working document have no home of their own to name.
+    let named = registers.by_name(id).filter(|r| r.shape != Shape::Section);
+    let Some(r) = named else {
         return Err(Cause::NoRegister {
             id: id.to_string(),
             homed: registers
@@ -952,9 +959,6 @@ fn register_written(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
                 .join(", "),
         });
     };
-    if r.shape == Shape::Section {
-        return Err(Cause::ItemRegister { id: id.to_string() });
-    }
     // `*` resolves only for a register every component carries, so a repair offers it only then.
     let every = if r.scope == Scope::Component {
         ", or at `*` for every component's own home"
@@ -965,7 +969,7 @@ fn register_written(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
         anchors
             .all()
             .iter()
-            .filter(|a| !a.is_plan() && a.registers.iter().any(|n| n == id))
+            .filter(|a| !a.is_working_document && a.registers.iter().any(|n| n == id))
             .map(|a| a.name.as_str())
             .collect::<Vec<_>>()
             .join(", ")
@@ -996,9 +1000,9 @@ fn register_written(anchor: &str, id: &str, anchors: &Anchors) -> Outcome {
                 carriers: carriers(),
                 every,
             }),
-            Some(a) if a.is_plan() => Err(Cause::RegisterAtPlan {
+            Some(a) if a.is_working_document => Err(Cause::RegisterAtDocument {
                 name: name.to_string(),
-                form: plan_form(name),
+                form: entity::spelled(WORK_REGISTER, "", name),
             }),
             Some(a) if !a.registers.iter().any(|n| n == id) => Err(Cause::RegisterNotCarried {
                 name: name.to_string(),
@@ -1129,8 +1133,8 @@ fn resolved_here(path: &str, rel: &Path, anchors: &Anchors, tree: &TreeInputs) -
 ///
 /// Returns the [`Cause`] when the reference names no target it may name: at the escape anchor, a
 /// target this tree holds; at `*`, a refused shape, a register's home, or a path no Component
-/// holds with the claimed kind; at a named anchor, an unknown anchor, a plan, a refused shape, a
-/// target in a plan, a register's home, a target
+/// holds with the claimed kind; at a named anchor, an unknown anchor, a working document, a refused
+/// shape, a target in a working document, a register's home, a target
 /// inside a deeper anchor, and a target the ignore rules do not cover that is missing or of the
 /// other kind than claimed. Where the path carries a line suffix or a fragment,
 /// the cause is [`Cause::Located`] or [`Cause::Suffixed`], as the path without it gives.
@@ -1172,15 +1176,15 @@ fn path_written(
                     register: r.name.to_string(),
                 });
             }
-            // A plan is cited by its kind, never by a path.
-            let form = match plan_document(anchors, &target) {
+            // A working document is cited whole, never by a path.
+            let form = match document_form(&target) {
                 Some(form) => form,
                 None => {
                     // The deepest anchor that holds the target and carries the `path` kind,
-                    // per `design@check@deepest-anchor-wins` and `design@model@plan-document-path-citation-refused`: a plan anchor carries
-                    // none, and an anchor's own directory is named from the anchor above it.
+                    // per `design@check@deepest-anchor-wins` and `design@model@plan-document-path-citation-refused`: a working
+                    // document carries none, and an anchor's own directory is named from the anchor above it.
                     let mut owner = anchors.owning(&target);
-                    while owner.is_plan()
+                    while owner.is_working_document
                         || (owner.path == target && !target.as_os_str().is_empty())
                     {
                         owner = anchors.owning(owner.path.parent().unwrap_or(Path::new("")));
@@ -1238,9 +1242,8 @@ fn path_written(
             // gets the kind-claim repair rather than "repair the path".
             // Components only, per `design@model@generic-anchor-names-every-component-copy`: the generic form claims
             // every component's own copy, so a copy a declared location alone holds makes the
-            // claim false for every component. The anchors the tool constructs are no
-            // components either: they hold plan documents, which are cited by their kind, per
-            // `design@model@plan-document-kinds`.
+            // claim false for every component. A working document is no component either, and is
+            // cited whole, per `design@model@plan-document-kinds`.
             let carried: Vec<PathBuf> = anchors
                 .all()
                 .iter()
@@ -1283,7 +1286,7 @@ fn path_written(
 }
 
 /// The target of a `path` or `planned` reference at a named anchor, or the cause that refuses it:
-/// an unknown anchor, a plan anchor, a refused shape, a plan document cited by its path, or a
+/// an unknown anchor, a working document, a refused shape, a working document cited by its path, or a
 /// target inside a deeper anchor. Both kinds share these rules, so a planned path converts to a
 /// `path` reference by its kind word alone.
 fn anchored_target(
@@ -1296,14 +1299,8 @@ fn anchored_target(
     let Some(a) = anchors.by_name(name) else {
         // A planned path sits at one anchor, never at a reserved word, so its repair names the
         // declared anchors only.
-        // A plan anchor carries no path kind, so it is no candidate for either kind.
-        let names = anchors
-            .all()
-            .iter()
-            .filter(|a| !a.is_plan())
-            .map(|a| a.name.as_str())
-            .collect::<Vec<_>>()
-            .join(", ");
+        // A working document carries no path kind, so it is no candidate for either kind.
+        let names = anchors.listed();
         let name = name.to_string();
         return Err(if planned {
             Cause::PlannedUnknownAnchor { name, names }
@@ -1312,21 +1309,21 @@ fn anchored_target(
         });
     };
     // A `path` reference names a file the tree is meant to hold, so a relative link to it is its
-    // form at an authored document of the plan; where the file is absent, the link's own check reports it,
+    // form at another authored file of the document; where the file is absent, the link's own check reports it,
     // which is the defect a reader repairs either way. A `planned` one names a file the work has
     // still to create, so a link would dangle by the reference's meaning. A refused shape names
     // no file.
     let link = || {
         let (bare, _) = without_suffix(path);
         (!planned && refused(bare).is_none() && !bare.trim_end_matches('/').is_empty()).then(|| {
-            PlanLink {
+            DocumentLink {
                 dir: a.path.clone(),
                 written: bare.to_string(),
             }
         })
     };
-    if a.is_plan() {
-        return Err(Cause::AtPlan {
+    if a.is_working_document {
+        return Err(Cause::AtDocument {
             name: name.to_string(),
             link: link(),
         });
@@ -1345,10 +1342,10 @@ fn anchored_target(
         });
     }
     let target = a.path.join(trimmed);
-    // Before the deepest-anchor rule: a plan cited by its path is refused from every anchor, and
+    // Before the deepest-anchor rule: a document cited by its path is refused from every anchor, and
     // the repair names the one form that resolves.
-    if let Some(form) = plan_document(anchors, &target) {
-        return Err(Cause::PlanDocumentByPath { form });
+    if let Some(form) = document_form(&target) {
+        return Err(Cause::DocumentByPath { form });
     }
     // A register's home is named by its own kind, whichever anchor the path was written from:
     // the finding names the anchor that keeps the home, so it replaces the deeper-anchor finding
@@ -1376,18 +1373,18 @@ fn anchored_target(
     Ok(target)
 }
 
-/// A `planned` reference: a path a plan's work will create, per `design@model@planned-path-form`.
+/// A `planned` reference: a path the work will create, per `design@model@planned-path-form`.
 ///
-/// It is legal in the plans directory alone, takes a named anchor under the rules of a `path`
+/// It is legal in docs/work/ alone, takes a named anchor under the rules of a `path`
 /// reference, and asserts that its target does not exist. Once the target exists the cause
 /// names the `path` form and nothing else: the session that created the file converts the
-/// reference, and whether the plan still holds is that session's report to make, not the
-/// check's. Outside the plans directory, a target that exists is named in the same form, since
-/// naming the plan that creates it would send the writer after a plan that has no work left.
+/// reference, and whether the document still holds is that session's report to make, not the
+/// check's. Outside docs/work/, a target that exists is named in the same form, since naming the
+/// document whose work creates it would send the writer after work already done.
 ///
 /// # Errors
 ///
-/// Outside the plans directory, always [`Cause::PlannedOutsidePlans`], carrying the form of a
+/// Outside docs/work/, always [`Cause::PlannedOutsideWork`], carrying the form of a
 /// target that exists, and wrapped in [`Cause::Suffixed`] where the target exists once the suffix
 /// is dropped. Inside it, the refusals of [`planned_target`], [`Cause::NowExists`] for a target
 /// that exists and the ignore rules do not cover, [`Cause::PointsIntoExisting`] for a suffix after
@@ -1399,20 +1396,20 @@ pub fn planned(
     anchors: &Anchors,
     tree: &TreeInputs,
 ) -> Outcome {
-    let inside = planned_in_plans(anchor, path, anchors, tree);
-    if in_plans_directory(rel, anchors) {
+    let inside = planned_in_work(anchor, path, anchors, tree);
+    if in_work_directory(rel) {
         return inside;
     }
     Err(match inside {
-        Err(Cause::NowExists { form, .. }) => Cause::PlannedOutsidePlans { form: Some(form) },
+        Err(Cause::NowExists { form, .. }) => Cause::PlannedOutsideWork { form: Some(form) },
         Err(Cause::PointsIntoExisting { form, .. }) => {
-            Cause::Suffixed(Box::new(Cause::PlannedOutsidePlans { form: Some(form) }))
+            Cause::Suffixed(Box::new(Cause::PlannedOutsideWork { form: Some(form) }))
         }
-        _ => Cause::PlannedOutsidePlans { form: None },
+        _ => Cause::PlannedOutsideWork { form: None },
     })
 }
 
-/// A `planned` reference judged as a plan document writes it.
+/// A `planned` reference judged as a working document writes it.
 ///
 /// A line suffix or a fragment is asked about first: a target that exists without it is pointed
 /// into, which the planned form cannot be, whatever the written form gives. Otherwise the written
@@ -1420,7 +1417,7 @@ pub fn planned(
 /// path nothing exists at or one the ignore rules cover, is kept, per
 /// `design@model@planned-path-form`, and so is one whose file exists as written, whose repair
 /// names that file. Any other refusal is judged again without the suffix.
-fn planned_in_plans(anchor: &str, path: &str, anchors: &Anchors, tree: &TreeInputs) -> Outcome {
+fn planned_in_work(anchor: &str, path: &str, anchors: &Anchors, tree: &TreeInputs) -> Outcome {
     let (bare, suffix) = without_suffix(path);
     if suffix && !bare.trim_end_matches('/').is_empty() {
         let again = planned_written(anchor, bare, anchors, tree);
@@ -1443,7 +1440,7 @@ fn planned_in_plans(anchor: &str, path: &str, anchors: &Anchors, tree: &TreeInpu
     planned_written(anchor, path, anchors, tree)
 }
 
-/// A `planned` reference as a plan document writes it, its suffix taken as part of the path.
+/// A `planned` reference as a working document writes it, its suffix taken as part of the path.
 fn planned_written(anchor: &str, path: &str, anchors: &Anchors, tree: &TreeInputs) -> Outcome {
     let claims_dir = path.ends_with('/');
     let target = planned_target(anchor, path, anchors)?;
@@ -1487,9 +1484,9 @@ fn converted(anchors: &Anchors, anchor: &str, target: &Path, path: &str) -> Stri
 ///
 /// # Errors
 ///
-/// Returns the [`Cause`] when the anchor is `*` or the escape anchor, unknown, or a plan; when the
-/// path's shape is refused, or it is a line suffix or a fragment alone; when the target is in a
-/// plan; or when it sits inside a deeper anchor.
+/// Returns the [`Cause`] when the anchor is `*` or the escape anchor, unknown, or a working document; when
+/// the path's shape is refused, or it is a line suffix or a fragment alone; when the target is in a
+/// working document; or when it sits inside a deeper anchor.
 pub fn planned_target(anchor: &str, path: &str, anchors: &Anchors) -> Result<PathBuf, Cause> {
     if anchor == ESCAPE_ANCHOR || anchor == entity::EVERY_ANCHOR {
         return Err(Cause::PlannedAtReserved {
@@ -1499,37 +1496,21 @@ pub fn planned_target(anchor: &str, path: &str, anchors: &Anchors) -> Result<Pat
     anchored_target(anchor, path, anchors, true)
 }
 
-/// Whether a document lies in the plans directory, where a planned path is legal.
-pub fn in_plans_directory(rel: &Path, anchors: &Anchors) -> bool {
-    anchors
-        .all()
-        .iter()
-        .any(|a| a.constructed == Some(Constructed::Plans) && rel.starts_with(&a.path))
+/// Whether a file lies in docs/work/, where a planned path is legal.
+pub fn in_work_directory(rel: &Path) -> bool {
+    rel.starts_with(WORK_DIR)
 }
 
-/// The reference to the plan named `name`, as a whole.
-fn plan_form(name: &str) -> String {
-    format!("{PLAN_REGISTER}@{PLANS_ANCHOR}@{name}")
-}
-
-/// The kind form of the plan whose directory is, or holds, `target`, or `None` where no plan is
-/// there.
+/// The citation of the working document whose directory is, or holds, `target`, or `None` where no
+/// working document is there.
 ///
-/// A plan is an identified directory directly under the plans directory; it and every file inside
-/// it, its `material/` included, are cited by the plan's form, `plan@plans@<plan>`, as
-/// `crate::plan::place` places them. The `README.md` and the generated `index.md` of the plans
-/// directory belong to no plan and are cited by path. Judged by where the target sits, not by
-/// whether it exists or a plan the tree places holds it: a path to a deleted file of a plan, or
-/// into a deleted plan, gets the same repair as one to a present one. A project that keeps no
-/// plans directory has no plan positions.
-pub(crate) fn plan_document(anchors: &Anchors, target: &Path) -> Option<String> {
-    anchors
-        .all()
-        .iter()
-        .any(|a| a.constructed == Some(Constructed::Plans))
-        .then(|| crate::plan::place(target))
-        .flatten()
-        .map(|place| plan_form(place.name))
+/// Every file inside such a directory, its `material/` included, is cited by the document's form,
+/// `work@<id>`, as `crate::work::place` places them. The `README.md` and the retired `index.md` of
+/// docs/work/ belong to no document and are cited by path. Judged by where the target sits, not by
+/// whether it exists: a path to a deleted file, or into a deleted document, gets the same repair as
+/// one to a present one.
+pub(crate) fn document_form(target: &Path) -> Option<String> {
+    crate::work::place(target).map(|place| entity::spelled(WORK_REGISTER, "", place.name))
 }
 
 /// Assert one resolved target: it exists and has the claimed kind, unless the ignore rules
@@ -1571,14 +1552,14 @@ pub fn assert_target(target: &Path, claims_dir: bool, tree: &TreeInputs) -> Resu
 /// Whether relative markdown links are legal in this file.
 ///
 /// A README is directions about what a directory holds and an index is a generated or
-/// hand-written listing, so both are navigation homes. The authored documents of one plan are
-/// read together, so each links to the others, as [`plan_link`] resolves its links; a file of a
-/// plan's `material/` is outside the ordinary checks. Everywhere else a pointer in prose is a
+/// hand-written listing, so both are navigation homes. The authored files of one working document are
+/// read together, so each links to the others, as [`document_link`] resolves its links; a file of its
+/// `material/` is outside the ordinary checks. Everywhere else a pointer in prose is a
 /// backticked reference, and a link is reported.
 pub fn is_navigation(rel: &Path) -> bool {
     rel.file_name()
         .is_some_and(|n| n == "README.md" || n == "index.md")
-        || crate::plan::place(rel).is_some_and(|p| !p.material)
+        || crate::work::place(rel).is_some_and(|p| !p.material)
 }
 
 /// Whether a link target opens with a URI scheme — letters then a colon, before any slash.
@@ -1677,8 +1658,8 @@ pub fn ignore_queries(model: &Model, anchors: &Anchors) -> Vec<String> {
                     if has_scheme(file_part) {
                         continue;
                     }
-                    // A link between the documents of one plan may climb within it.
-                    if let Some(resolved) = plan_link(&doc.rel, file_part, anchors) {
+                    // A link between the files of one working document may climb within it.
+                    if let Some(resolved) = document_link(&doc.rel, file_part, anchors) {
                         out.push(crate::git::ignore_query(
                             &resolved,
                             file_part.ends_with('/'),
@@ -1864,69 +1845,43 @@ mod tests {
         );
     }
 
-    /// The claim: a path into a plan's directory, at any depth and into its `material/` too, is
-    /// told to cite the plan whole, whether or not the tree places that plan; the plans
-    /// directory's own `README.md` and `index.md`, a file directly under it and a path beside the
-    /// plans directory are cited by path.
+    /// The claim: a path into a working document's directory, at any depth and into its `material/`
+    /// too, is told to cite the document whole, whether or not the tree holds it; the `README.md` and
+    /// `index.md` of docs/work/ itself and a path beside that directory are cited by path.
     #[test]
-    fn a_path_into_a_plan_is_told_the_plan_s_form() {
-        let m = manifest();
-        let readme = PathBuf::from("docs/plans/p-one/README.md");
-        let anchors = Anchors::of(&m, std::slice::from_ref(&readme));
+    fn a_path_into_a_working_document_is_told_its_form() {
         for (target, form) in [
-            ("docs/plans/p-one", Some("plan@plans@p-one")),
-            ("docs/plans/p-one/README.md", Some("plan@plans@p-one")),
+            ("docs/work/p-one", Some("work@p-one")),
+            ("docs/work/p-one/README.md", Some("work@p-one")),
+            ("docs/work/p-one/a-slice/README.md", Some("work@p-one")),
+            ("docs/work/p-one/notes/deep/x.md", Some("work@p-one")),
+            ("docs/work/p-one/material/survey.md", Some("work@p-one")),
             (
-                "docs/plans/p-one/a-slice/README.md",
-                Some("plan@plans@p-one"),
+                "docs/work/p-one/material/previous/raw.txt",
+                Some("work@p-one"),
             ),
-            ("docs/plans/p-one/notes/deep/x.md", Some("plan@plans@p-one")),
-            (
-                "docs/plans/p-one/material/survey.md",
-                Some("plan@plans@p-one"),
-            ),
-            (
-                "docs/plans/p-one/material/previous/raw.txt",
-                Some("plan@plans@p-one"),
-            ),
-            // A plan the tree does not place, as a deleted one, is judged by position.
-            (
-                "docs/plans/gone-plan/README.md",
-                Some("plan@plans@gone-plan"),
-            ),
-            ("docs/plans/README.md", None),
-            ("docs/plans/index.md", None),
+            // A deleted document is judged by its position like any other.
+            ("docs/work/gone-plan/README.md", Some("work@gone-plan")),
+            ("docs/work/README.md", None),
+            ("docs/work/index.md", None),
             ("docs/other.md", None),
         ] {
             assert_eq!(
-                plan_document(&anchors, Path::new(target)).as_deref(),
+                document_form(Path::new(target)).as_deref(),
                 form,
                 "{target}"
             );
         }
-        let bare = Anchors::from_list(
-            anchors
-                .all()
-                .iter()
-                .filter(|a| a.constructed.is_none())
-                .cloned()
-                .collect(),
-            anchors.registers().clone(),
-        );
-        assert_eq!(
-            plan_document(&bare, Path::new("docs/plans/p-one/README.md")),
-            None
-        );
     }
 
-    /// The claim: a plan resolves as `plan@plans@<plan>` and an item as `item@<plan>@<id>`, where
-    /// a heading of any authored document of the plan, a nested one included, identifies it; a
-    /// slug in the plan's `material/` defines nothing, so an item only material names is
-    /// undefined, and is told to identify a heading of the plan's own documents.
+    /// The claim: a working document resolves as `work@<id>` and a heading in it as
+    /// `work@<id>@<slug>`, in any of its authored files, a nested one included; a slug in its
+    /// `material/` defines nothing, so a heading only material holds is undefined, and the repair
+    /// asks for one in the document's own files. An id that names no document is told so.
     #[test]
-    fn a_plan_and_its_items_resolve_and_material_defines_nothing() {
+    fn a_working_document_and_its_headings_resolve_and_material_defines_nothing() {
         let m = manifest();
-        let readme = PathBuf::from("docs/plans/worker-execution/README.md");
+        let readme = PathBuf::from("docs/work/worker-execution/README.md");
         let anchors = Anchors::of(&m, std::slice::from_ref(&readme));
         let model = Model::from_documents(vec![
             (
@@ -1934,45 +1889,50 @@ mod tests {
                 "# Worker execution\n\n## Delivery order `##delivery-order`\n".to_string(),
             ),
             (
-                PathBuf::from("docs/plans/worker-execution/slices/first.md"),
+                PathBuf::from("docs/work/worker-execution/slices/first.md"),
                 "# First\n\n### A nested step `##nested-step`\n".to_string(),
             ),
             (
-                PathBuf::from("docs/plans/worker-execution/material/survey.md"),
+                PathBuf::from("docs/work/worker-execution/material/survey.md"),
                 "# Survey\n\n## Old heading `##old-heading`\n".to_string(),
             ),
         ]);
         let entities = Entities::build(&model, &anchors);
-        let notes = Path::new("docs/plans/worker-execution/README.md");
-        let item = Kind::new(ITEM_REGISTER);
+        let notes = Path::new("docs/work/worker-execution/README.md");
+        let heading = Kind::new(WORK_HEADING);
         let resolve = |kind: &Kind, anchor: &str, id: &str| {
             table(kind, anchor, id, notes, &anchors, &entities)
         };
         assert_eq!(
-            resolve(&Kind::new(PLAN_REGISTER), PLANS_ANCHOR, "worker-execution"),
+            resolve(&Kind::new(WORK_REGISTER), "a-project", "worker-execution"),
             Ok(Target::Entity)
         );
         assert_eq!(
-            resolve(&item, "worker-execution", "delivery-order"),
+            resolve(&heading, "worker-execution", "delivery-order"),
             Ok(Target::Entity)
         );
         assert_eq!(
-            resolve(&item, "worker-execution", "nested-step"),
+            resolve(&heading, "worker-execution", "nested-step"),
             Ok(Target::Entity)
         );
-        let undefined = resolve(&item, "worker-execution", "old-heading");
+        let undefined = resolve(&heading, "worker-execution", "old-heading");
         assert_eq!(
             undefined,
-            Err(Cause::UndefinedItem {
-                anchor: "worker-execution".to_string(),
-                kind: ITEM_REGISTER.to_string(),
-                id: "old-heading".to_string(),
+            Err(Cause::UndefinedHeading {
+                document: "worker-execution".to_string(),
+                slug: "old-heading".to_string(),
             })
         );
         let (_, action) = undefined
             .expect_err("undefined")
-            .texts("item@worker-execution@old-heading");
-        assert!(action.contains("with the slug `##old-heading`"), "{action}");
+            .texts("work@worker-execution@old-heading");
+        assert!(action.contains("`##old-heading`"), "{action}");
+        assert_eq!(
+            resolve(&heading, "a-project", "delivery-order"),
+            Err(Cause::NoWorkingDocument {
+                document: "a-project".to_string(),
+            })
+        );
     }
 
     /// The claim: an entry of the table, a skill and a register's home are each said to be what they
@@ -2021,7 +1981,7 @@ mod tests {
             };
             assert_eq!(
                 planned(
-                    Path::new("docs/plans/README.md"),
+                    Path::new("docs/work/README.md"),
                     "one",
                     "src/new.rs",
                     &anchors,
@@ -2327,7 +2287,7 @@ mod tests {
         let m = manifest();
         let anchors = Anchors::of(&m, &[] as &[PathBuf]);
         let model = Model::from_documents(vec![(
-            PathBuf::from("docs/plans/README.md"),
+            PathBuf::from("docs/work/README.md"),
             "# Plans\n\n`path@a-project@..#a`, `path@*@..:3`, `planned@a-project@..#x`.\n"
                 .to_string(),
         )]);
@@ -2345,8 +2305,8 @@ mod tests {
     /// names the `path` form of what exists, a directory with its slash. One whose written form
     /// resolves, as a path nothing exists at, is kept, per `design@model@planned-path-form`, and so
     /// is one whose file exists as written. One whose written form fails names the form without
-    /// the suffix: the planned form where that resolves, and a plan by its kind, a plan's `.md`
-    /// read without the suffix. A suffix alone is refused.
+    /// the suffix: the planned form where that resolves, and a working document by its kind, a
+    /// working document's `.md` read without the suffix. A suffix alone is refused.
     #[test]
     fn a_suffixed_planned_path_names_the_form_without_its_suffix() {
         let m = manifest();
@@ -2362,7 +2322,7 @@ mod tests {
         let directories: HashSet<PathBuf> = [PathBuf::from("crates/one/src")].into();
         let ignored = HashSet::new();
         let tree = tree_of(&present, &directories, &ignored);
-        let plans = Path::new("docs/plans/README.md");
+        let plans = Path::new("docs/work/README.md");
         for (anchor, id, outcome) in [
             (
                 "one",
@@ -2407,9 +2367,9 @@ mod tests {
             ),
             (
                 "a-project",
-                "docs/plans/p-one/a-slice/README.md:3",
-                suffixed(Cause::PlanDocumentByPath {
-                    form: "plan@plans@p-one".to_string(),
+                "docs/work/p-one/a-slice/README.md:3",
+                suffixed(Cause::DocumentByPath {
+                    form: "work@p-one".to_string(),
                 }),
             ),
         ] {
@@ -2421,27 +2381,29 @@ mod tests {
         }
     }
 
-    /// The claim: a `path` reference to a plan's document with a line suffix is told to cite the
-    /// plan, with the sentence on the suffix: the path is judged again with the suffix dropped.
+    /// The claim: a `path` reference to a working document's file with a line suffix is told to
+    /// cite the working document, with the sentence on the suffix: the path is judged again with
+    /// the suffix dropped.
     #[test]
     fn a_suffixed_path_into_a_plan_is_cited_as_the_plan() {
         assert_eq!(
             path_over(
                 "a-project",
-                "docs/plans/p-one/a-slice/README.md:3",
+                "docs/work/p-one/a-slice/README.md:3",
                 &[],
                 &[],
                 &[]
             ),
-            suffixed(Cause::PlanDocumentByPath {
-                form: "plan@plans@p-one".to_string(),
+            suffixed(Cause::DocumentByPath {
+                form: "work@p-one".to_string(),
             })
         );
     }
 
-    /// The claim: a planned path outside the plans directory whose target exists is told to write
-    /// its `path` form, with the sentence on the suffix where it carries one; one whose target
-    /// does not exist is told to name the plan that creates it. Mutation checked, and caught: the
+    /// The claim: a planned path outside the directory of working documents whose target exists is
+    /// told to write its `path` form, with the sentence on the suffix where it carries one; one
+    /// whose target does not exist is told to name the working document that creates it. Mutation
+    /// checked, and caught: the
     /// `NowExists` arm of `planned` made to give no form.
     #[test]
     fn a_planned_path_outside_the_plans_names_the_path_form_of_what_exists() {
@@ -2454,17 +2416,17 @@ mod tests {
         let form = Some("path@one@src/a.rs".to_string());
         assert_eq!(
             planned(notes, "one", "src/a.rs", &anchors, &tree),
-            Err(Cause::PlannedOutsidePlans { form: form.clone() })
+            Err(Cause::PlannedOutsideWork { form: form.clone() })
         );
         assert_eq!(
             planned(notes, "one", "src/a.rs:3", &anchors, &tree),
-            suffixed(Cause::PlannedOutsidePlans { form })
+            suffixed(Cause::PlannedOutsideWork { form })
         );
         assert_eq!(
             planned(notes, "one", "src/new.rs", &anchors, &tree),
-            Err(Cause::PlannedOutsidePlans { form: None })
+            Err(Cause::PlannedOutsideWork { form: None })
         );
-        let (_, action) = Cause::PlannedOutsidePlans {
+        let (_, action) = Cause::PlannedOutsideWork {
             form: Some("path@one@src/a.rs".to_string()),
         }
         .texts("planned@one@src/a.rs");
@@ -2587,38 +2549,39 @@ mod tests {
         );
     }
 
-    /// Two plans, `p-one` and `p-two`, placed by their `README.md`s.
-    fn two_plans(m: &Manifest) -> Anchors {
+    /// Two working documents, `p-one` and `p-two`, placed by their `README.md`s.
+    fn two_documents(m: &Manifest) -> Anchors {
         Anchors::of(
             m,
             &[
-                PathBuf::from("docs/plans/p-one/README.md"),
-                PathBuf::from("docs/plans/p-two/README.md"),
+                PathBuf::from("docs/work/p-one/README.md"),
+                PathBuf::from("docs/work/p-two/README.md"),
             ],
         )
     }
 
-    /// The claim: the repair of a `path` reference at a plan names the relative link to its
-    /// target, written whole, where the finding stands in any authored document of the plan whose
-    /// directory holds the target, climbing with `..` from a nested document and reaching into
-    /// `material/`; never in a file of `material/`, a document of another plan or outside the
-    /// plans, nor for a `planned` reference, a refused shape, the site itself, the site's own
-    /// directory, or with no site. A case with no link compares the repair whole, per
+    /// The claim: the repair of a `path` reference at a working document names the relative link to
+    /// its target, written whole, where the finding stands in any authored document of the working
+    /// document whose directory holds the target, climbing with `..` from a nested document and
+    /// reaching into
+    /// `material/`; never in a file of `material/`, a document of another working document or
+    /// outside docs/work/, nor for a `planned` reference, a refused shape, the site itself, the
+    /// site's own directory, or with no site. A case with no link compares the repair whole, per
     /// `design@knowledge-architect@cause-text-by-fragment-unless-absence`, since its claim is that
     /// the repair offers no link where none is legal.
     #[test]
     fn a_plan_s_documents_are_told_the_relative_link_to_a_file_of_the_plan() {
         let m = manifest();
-        let anchors = two_plans(&m);
+        let anchors = two_documents(&m);
         let repair = |name: &str, path: &str, planned: bool, site: Option<&str>| {
             let cause = anchored_target(name, path, &anchors, planned).expect_err("refused");
             cause.texts_at("span", site.map(Path::new)).1
         };
         let link = |rel: &str| {
-            format!("; from this document, reach the file by a relative link, `[{rel}]({rel})`;")
+            format!("; from this document, reach the file by a relative link, `[{rel}]({rel})`")
         };
-        let readme = Some("docs/plans/p-one/README.md");
-        let nested = Some("docs/plans/p-one/a-slice/design.md");
+        let readme = Some("docs/work/p-one/README.md");
+        let nested = Some("docs/work/p-one/a-slice/design.md");
         for (path, site, rel) in [
             ("notes.md", readme, "notes.md"),
             ("material/", readme, "material/"),
@@ -2643,13 +2606,12 @@ mod tests {
             .1
             .contains(&link("notes.md")));
         // A target whose path holds a parenthesis is given in angle brackets.
-        let bracketed = format!("link, `[{r}](<{r}>)`;", r = "material/a(b).rs");
+        let bracketed = format!("link, `[{r}](<{r}>)`", r = "material/a(b).rs");
         assert!(repair("p-one", "material/a(b).rs", false, readme).contains(&bracketed));
         let whole = |name: &str| {
             format!(
-                "cite the plan as `{PLAN_REGISTER}@{PLANS_ANCHOR}@{name}`, and a heading it \
-                 identifies as `{ITEM_REGISTER}@{name}@<id>`; a plan has one name, so `show` \
-                 finds every citation of it"
+                "cite the document as `work@{name}`, and from docs/work/ a heading that carries a \
+                 slug as `work@{name}@<slug>`"
             )
         };
         for (name, path, planned, site) in [
@@ -2657,15 +2619,15 @@ mod tests {
                 "p-one",
                 "notes.md",
                 false,
-                Some("docs/plans/p-one/material/survey.md"),
+                Some("docs/work/p-one/material/survey.md"),
             ),
             (
                 "p-one",
                 "notes.md",
                 false,
-                Some("docs/plans/p-two/README.md"),
+                Some("docs/work/p-two/README.md"),
             ),
-            ("p-one", "notes.md", false, Some("docs/plans/README.md")),
+            ("p-one", "notes.md", false, Some("docs/work/README.md")),
             ("p-one", "notes.md", false, Some("notes/README.md")),
             ("p-one", "notes.md", true, readme),
             ("p-one", "../x.md", false, readme),
@@ -2678,63 +2640,64 @@ mod tests {
         }
     }
 
-    /// The claim: a relative link between the documents of one plan resolves to its target,
-    /// climbing with `..` as far as the plan's own directory, into `material/` too; a link that
-    /// leaves the plan, one with a leading slash or an explicit-current segment, one written in
-    /// `material/` and one written outside every plan resolve to nothing here.
+    /// The claim: a relative link between the documents of one working document resolves to its
+    /// target, climbing with `..` as far as the working document's own directory, into `material/`
+    /// too; a link that leaves the working document, one with a leading slash or an
+    /// explicit-current segment, one written in
+    /// `material/` and one written outside every working document resolve to nothing here.
     #[test]
     fn a_link_between_documents_of_one_plan_climbs_within_it() {
         let m = manifest();
-        let anchors = two_plans(&m);
-        let nested = Path::new("docs/plans/p-one/a-slice/design.md");
-        let readme = Path::new("docs/plans/p-one/README.md");
+        let anchors = two_documents(&m);
+        let nested = Path::new("docs/work/p-one/a-slice/design.md");
+        let readme = Path::new("docs/work/p-one/README.md");
         for (rel, link, target) in [
-            (nested, "../notes.md", Some("docs/plans/p-one/notes.md")),
-            (nested, "x.md", Some("docs/plans/p-one/a-slice/x.md")),
-            (nested, "../", Some("docs/plans/p-one")),
+            (nested, "../notes.md", Some("docs/work/p-one/notes.md")),
+            (nested, "x.md", Some("docs/work/p-one/a-slice/x.md")),
+            (nested, "../", Some("docs/work/p-one")),
             (
                 readme,
                 "material/raw.txt",
-                Some("docs/plans/p-one/material/raw.txt"),
+                Some("docs/work/p-one/material/raw.txt"),
             ),
             (nested, "../../p-two/README.md", None),
             (readme, "../p-two/README.md", None),
-            (readme, "/docs/plans/p-one/x.md", None),
+            (readme, "/docs/work/p-one/x.md", None),
             (readme, "./x.md", None),
             (
-                Path::new("docs/plans/p-one/material/a.md"),
+                Path::new("docs/work/p-one/material/a.md"),
                 "../README.md",
                 None,
             ),
             (Path::new("docs/notes/README.md"), "x.md", None),
         ] {
             assert_eq!(
-                plan_link(rel, link, &anchors),
+                document_link(rel, link, &anchors),
                 target.map(PathBuf::from),
                 "{} {link}",
                 rel.display()
             );
         }
         assert!(is_navigation(nested));
-        assert!(!is_navigation(Path::new("docs/plans/p-one/material/a.md")));
+        assert!(!is_navigation(Path::new("docs/work/p-one/material/a.md")));
         assert!(!is_navigation(Path::new("docs/notes/a.md")));
     }
 
-    /// The claim: the ignore rules are asked about a link that climbs within its plan, under the
-    /// target it reaches, and nothing about one that leaves the plan.
+    /// The claim: the ignore rules are asked about a link that climbs within its working document,
+    /// under the target it reaches, and nothing about one that leaves the working document.
     #[test]
     fn a_link_climbing_within_a_plan_asks_the_ignore_rules_about_its_target() {
         let m = manifest();
-        let anchors = two_plans(&m);
+        let anchors = two_documents(&m);
         let model = Model::from_documents(vec![(
-            PathBuf::from("docs/plans/p-one/a-slice/design.md"),
+            PathBuf::from("docs/work/p-one/a-slice/design.md"),
             "# Design\n\n[notes](../notes.md) [out](../../p-two/README.md)\n".to_string(),
         )]);
         let queries = ignore_queries(&model, &anchors);
         assert_eq!(
             queries,
             vec![crate::git::ignore_query(
-                Path::new("docs/plans/p-one/notes.md"),
+                Path::new("docs/work/p-one/notes.md"),
                 false
             )]
         );

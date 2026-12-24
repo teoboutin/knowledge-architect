@@ -192,7 +192,7 @@ fn all_of(dir: &str) -> Vec<String> {
     out.push(at("docs/open-issues/README.md"));
     if dir.is_empty() {
         out.extend(
-            crate::check::testing::PLANS_TREE
+            crate::check::testing::WORK_TREE
                 .iter()
                 .filter(|p| !p.ends_with("/index.md"))
                 .map(|p| p.to_string()),
@@ -234,4 +234,4 @@ fn a_misplaced_definition_is_reported_by_the_phase_the_helper_reads() {
 mod declarations;
 mod entries;
 mod homes;
-mod plans;
+mod work;

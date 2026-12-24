@@ -53,9 +53,8 @@ pub(super) fn admitted_in_goals_home(owner: &table::Anchor, kind: &str, anchor: 
 /// `refused_here` is whether the citation check refuses the reference itself: any repair that
 /// keeps the reference then keeps a citation that check refuses. On an admitted one, a goal or a
 /// register's home of the root, the causes [`names_an_admitted_form`] answers keep their repair.
-/// Every other cause an admitted reference can meet names a form the goals home refuses: a plan
-/// document for an item register, an entry for a register its entries carry, or another anchor
-/// for a register the root does not carry.
+/// Every other cause an admitted reference can meet names a form the goals home refuses: an
+/// entry for a register its entries carry, or another anchor for a register the root does not carry.
 pub(super) fn reported_in(
     cause: &resolve::Cause,
     rel: &Path,

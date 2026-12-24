@@ -264,7 +264,7 @@ impl Entities {
                 .extend(misplaced.into_iter().map(|(index, id)| Misplaced {
                     index: base + index,
                     id,
-                    in_plan: false,
+                    in_work: false,
                 }));
             self.findings.extend(findings);
         }

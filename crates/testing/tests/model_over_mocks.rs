@@ -57,7 +57,7 @@ fn the_walk_obeys_the_project_that_declares_it() {
             "docs/goals.md".to_string(),
             "docs/open-issues/README.md".to_string(),
             "docs/open-issues/the-mock-has-one-issue.md".to_string(),
-            "docs/plans/README.md".to_string(),
+            "docs/work/README.md".to_string(),
             "notes/a.md".to_string(),
             "notes/b.md".to_string(),
             "notes/decisions.md".to_string(),
@@ -71,27 +71,28 @@ fn the_walk_obeys_the_project_that_declares_it() {
     );
 }
 
-/// The walk holds every authored markdown document of a plan, nested ones included, and leaves
-/// out the former plans index and every file of a plan's material/, markdown or Rust among them.
+/// The walk holds every authored markdown document of a working document, nested ones included, and
+/// leaves out the former index of working documents and every file of a working document's
+/// material/, markdown or Rust among them.
 #[test]
 fn the_plans_index_and_material_are_outside_the_walk() {
     let names = walked(&model("dirhome"));
     let plans: Vec<&String> = names
         .iter()
-        .filter(|n| n.starts_with("docs/plans/"))
+        .filter(|n| n.starts_with("docs/work/"))
         .collect();
     assert_eq!(
         plans,
         vec![
-            "docs/plans/README.md",
-            "docs/plans/a-milestone/README.md",
-            "docs/plans/a-milestone/a-step/README.md",
-            "docs/plans/a-milestone/a-step/deliberation.md",
-            "docs/plans/a-milestone/b-step/README.md",
-            "docs/plans/a-milestone/b-step/deliberation.md",
-            "docs/plans/a-milestone/deliberation.md",
-            "docs/plans/a-spec/README.md",
-            "docs/plans/a-spec/deliberation.md",
+            "docs/work/README.md",
+            "docs/work/a-milestone/README.md",
+            "docs/work/a-milestone/a-step/README.md",
+            "docs/work/a-milestone/a-step/deliberation.md",
+            "docs/work/a-milestone/b-step/README.md",
+            "docs/work/a-milestone/b-step/deliberation.md",
+            "docs/work/a-milestone/deliberation.md",
+            "docs/work/a-spec/README.md",
+            "docs/work/a-spec/deliberation.md",
         ]
     );
 }
@@ -109,7 +110,7 @@ fn a_former_index_is_outside_the_walk_and_outside_the_inverse_assertion() {
     let sandbox = support::Sandbox::new("former-index", "minimal");
     for home in [
         "docs/open-issues",
-        "docs/plans",
+        "docs/work",
         "notes/open-issues",
         "notes/readings",
     ] {
@@ -119,8 +120,8 @@ fn a_former_index_is_outside_the_walk_and_outside_the_inverse_assertion() {
     let manifest = Manifest::load(&sandbox.dir).expect("the copy's manifest");
     let model = Model::build(&manifest, &[]).expect("a model of the copy");
     let reserved = km::generated::register_index_paths(&manifest, model.listing());
-    // The issue home of the root and of the location, the readings home, and the plans home,
-    // which every project carries.
+    // The issue home of the root and of the location, the readings home, and the directory of
+    // working documents, which every project carries.
     assert_eq!(reserved.len(), 4, "{reserved:?}");
     let generated =
         km::generated::generated_paths(&manifest, model.changelog_crates(), model.listing());
@@ -155,7 +156,7 @@ fn a_former_index_is_outside_the_walk_and_outside_the_inverse_assertion() {
     }
 }
 
-/// A plan's material stays in the listing, so a link into it resolves, and out of the walk, so it
+/// A working document's material stays in the listing, so a link into it resolves, and out of the walk, so it
 /// defines nothing and nothing in it is reported. Several of these files hold a citation of
 /// nothing or a second definition. Each is named here, since a file that went missing would raise
 /// nothing either.
@@ -168,7 +169,7 @@ fn a_plan_s_material_is_present_and_unwalked() {
         .present
         .iter()
         .filter(|p| !survey.directories.contains(*p))
-        .filter(|p| km::listing::plan_material(&manifest, p))
+        .filter(|p| km::listing::work_material(p))
         .collect();
     material.sort();
     // Each path from its document's own directory on.
@@ -195,7 +196,7 @@ fn a_plan_s_material_is_present_and_unwalked() {
     );
     let walked = walked(&model);
     for rel in material {
-        assert!(rel.starts_with("docs/plans"), "{}", rel.display());
+        assert!(rel.starts_with("docs/work"), "{}", rel.display());
         assert!(!walked.contains(&km::slashed(rel)), "{}", rel.display());
     }
 }
@@ -442,10 +443,7 @@ mod unsound {
     use km::document::Trouble;
     use km::foundation::{foundation, Gathered, Phase};
     use km::table::{Anchors, Entities, Site};
-    use km::{
-        EntityFinding, EntryRefusal, Misplacement, ModelFinding, Position, Region, Source,
-        TreeFinding,
-    };
+    use km::{EntityFinding, Misplacement, ModelFinding, Position, Region, Source, TreeFinding};
 
     /// The goals home's document of defects, and the design home's.
     const GOALS: &str = "docs/goals/planted.md";
@@ -513,15 +511,13 @@ mod unsound {
         let want: Vec<&str> = vec![
             "agent-config/decisions.md",
             "docs/open-issues.md",
-            "docs/plans/Not_An_Id",
-            "docs/plans/a-spec-file.md",
-            "docs/plans/agent-config",
-            "docs/plans/held-twice/register.toml",
-            "docs/plans/no-readme",
-            "docs/plans/register.toml",
-            "docs/plans/stray.md",
-            "docs/plans/the-widget",
-            "docs/plans/the-widget.md",
+            "docs/work/Not_An_Id",
+            "docs/work/a-spec-file.md",
+            "docs/work/held-twice/register.toml",
+            "docs/work/no-readme",
+            "docs/work/register.toml",
+            "docs/work/stray.md",
+            "docs/work/the-widget.md",
             "knowledge-architect.toml",
             "notes/latin1.md",
             "notes/structure.md",
@@ -583,17 +579,7 @@ mod unsound {
     fn every_phase_two_assertion_has_a_planted_defect_and_nothing_else_is_reported() {
         let p = |path: &str| PathBuf::from(path);
         let s = |text: &str| text.to_string();
-        let in_plans = |path: &str| TreeFinding::StrayInEntries {
-            path: p(path),
-            register: s("plan"),
-            listing: s("plans"),
-        };
-        let not_anchor = |name: &str, why: EntryRefusal| TreeFinding::EntryNotAnchor {
-            register: s("plan"),
-            name: s(name),
-            why,
-            parent: s("plans"),
-        };
+        let in_plans = |path: &str| TreeFinding::StrayInEntries { path: p(path) };
         let want: Vec<(Option<Source>, TreeFinding)> = vec![
             // A location carries the registers it declares and nothing else, so a missing
             // heading home is a finding against the location. Its issue directory is absent
@@ -616,54 +602,47 @@ mod unsound {
                     dir: p("docs/open-issues"),
                 },
             ),
-            // The plans layout, each phase 2 because its anchors and entries are read off the
-            // tree: a directory with no README, four files written beside the plans rather than
-            // in one, and three names `design@model@anchor-names-unique`
-            // refuses. A markdown document anywhere in a plan is an authored document of it, so
-            // a-defective-plan's slice file and its search/verdicts.md are no finding.
+            // The layout of docs/work/, each phase 2 because its working documents are read off the
+            // tree: a directory with no README, four files written beside the documents rather than
+            // in one, and a name no citation can spell. A markdown file anywhere in a document is
+            // an authored one, so a-defective-plan's slice file and its search/verdicts.md are no
+            // finding. Neither are the documents named like the location `agent-config` and the
+            // component `the-widget`, per `design@model@anchor-names-unique`.
             (
-                file("docs/plans/Not_An_Id"),
-                not_anchor("Not_An_Id", EntryRefusal::NotAnId),
+                file("docs/work/Not_An_Id"),
+                TreeFinding::UnspellableDocument {
+                    name: s("Not_An_Id"),
+                },
             ),
-            // A plan written as a file: its repair moves it to `<id>/README.md`.
+            // A working document written as a file: its repair moves it to `<id>/README.md`.
             (
-                file("docs/plans/a-spec-file.md"),
-                in_plans("docs/plans/a-spec-file.md"),
+                file("docs/work/a-spec-file.md"),
+                in_plans("docs/work/a-spec-file.md"),
             ),
+            // A file of a working document that is no markdown and sits outside its material/.
             (
-                file("docs/plans/agent-config"),
-                not_anchor("agent-config", EntryRefusal::LocationName),
-            ),
-            // A file of a plan that is no markdown and sits outside its material/.
-            (
-                file("docs/plans/held-twice/register.toml"),
-                TreeFinding::StrayInPlan {
-                    path: p("docs/plans/held-twice/register.toml"),
-                    plan: p("docs/plans/held-twice"),
+                file("docs/work/held-twice/register.toml"),
+                TreeFinding::StrayInDocument {
+                    path: p("docs/work/held-twice/register.toml"),
+                    document: p("docs/work/held-twice"),
                 },
             ),
             (
-                file("docs/plans/no-readme"),
+                file("docs/work/no-readme"),
                 TreeFinding::NoEntryReadme {
-                    path: p("docs/plans/no-readme"),
-                    register: s("plan"),
-                    listing: s("plans"),
+                    path: p("docs/work/no-readme"),
                 },
             ),
             (
-                file("docs/plans/register.toml"),
-                in_plans("docs/plans/register.toml"),
+                file("docs/work/register.toml"),
+                in_plans("docs/work/register.toml"),
             ),
-            (file("docs/plans/stray.md"), in_plans("docs/plans/stray.md")),
+            (file("docs/work/stray.md"), in_plans("docs/work/stray.md")),
+            // A working document carries what it holds inside its own directory, so a file beside a
+            // directory is never its single-file shape, and the layout check names it.
             (
-                file("docs/plans/the-widget"),
-                not_anchor("the-widget", EntryRefusal::ComponentName),
-            ),
-            // A plan carries what it holds inside its own directory, so a file beside a directory
-            // is never its single-file shape, and the layout check names it.
-            (
-                file("docs/plans/the-widget.md"),
-                in_plans("docs/plans/the-widget.md"),
+                file("docs/work/the-widget.md"),
+                in_plans("docs/work/the-widget.md"),
             ),
             (
                 file(km::MANIFEST_NAME),
@@ -757,14 +736,14 @@ mod unsound {
             matches!(k, EntityFinding::UnspellableEntryFile { .. })
         });
         assert_eq!(file, self::file("docs/open-issues/Not_An_Id.md"));
-        // A plan's items: any heading of an authored document may name one, so a slug on a
-        // subsection heading of the README defines an item and is no finding; and every authored
-        // document of a plan, nested ones included, shares one namespace, so an id defined in two
-        // of them is a duplicate at both sites.
+        // A working document's items: any heading of an authored document may name one, so a slug
+        // on a subsection heading of the README defines an item and is no finding; and every
+        // authored document of a working document, nested ones included, shares one namespace, so
+        // an id defined in two of them is a duplicate at both sites.
         assert!(
             !all.iter().any(|(_, k)| matches!(
                 k,
-                EntityFinding::MisplacedItem { id, .. } if id == "not-an-item"
+                EntityFinding::MisplacedWorkHeading { id, .. } if id == "not-an-item"
             )),
             "{all:#?}"
         );
@@ -779,10 +758,10 @@ mod unsound {
             assert_eq!(files, want, "{entity}: {all:#?}");
         };
         at_both(
-            "item@a-defective-plan@defined-twice",
+            "work@a-defective-plan@defined-twice",
             [
-                "docs/plans/a-defective-plan/a-step/deliberation.md",
-                "docs/plans/a-defective-plan/deliberation.md",
+                "docs/work/a-defective-plan/a-step/deliberation.md",
+                "docs/work/a-defective-plan/deliberation.md",
             ],
         );
         // The archived document cannot create a collision, though it defines the id again.
@@ -797,7 +776,7 @@ mod unsound {
         assert!(text.contains("`##frozen-twice`"), "{text}");
         assert!(!all
             .iter()
-            .any(|(_, k)| duplicate_of(k, "item@a-defective-plan@frozen-twice")));
+            .any(|(_, k)| duplicate_of(k, "work@a-defective-plan@frozen-twice")));
         // An id of one segment, reported where it is defined, per
         // `design@model@two-segment-ids`.
         let (lonely, _) = one_found(

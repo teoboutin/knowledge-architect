@@ -70,7 +70,7 @@ pub fn register_index_paths<'a>(
     Anchors::of(manifest, paths)
         .instances()
         .into_iter()
-        .filter(|(_, register, _)| matches!(register.shape, Shape::File | Shape::Plan))
+        .filter(|(_, register, _)| matches!(register.shape, Shape::File | Shape::Document))
         .map(|(_, _, home)| home.index)
         .collect()
 }
@@ -78,7 +78,8 @@ pub fn register_index_paths<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// A manifest declaring nothing but the project and its walk: the plans home is the tool's.
+    /// A manifest declaring nothing but the project and its walk: the directory of working
+    /// documents is the tool's.
     fn bare_manifest() -> Manifest {
         let text =
             "[project]\nhandbook = 'v1'\nchecker-version = \"fixture\"\nname = \"a-project\"\ncomponents = []\n\n\
@@ -90,19 +91,19 @@ mod tests {
     fn only_the_plans_home_reserves_the_old_listing() {
         let manifest = bare_manifest();
         let tree: Vec<PathBuf> = [
-            "docs/plans/README.md",
-            "docs/plans/a-plan/README.md",
-            "docs/plans/a-plan/nested/README.md",
-            "docs/plans/m-one/README.md",
+            "docs/work/README.md",
+            "docs/work/a-plan/README.md",
+            "docs/work/a-plan/nested/README.md",
+            "docs/work/m-one/README.md",
         ]
         .iter()
         .map(PathBuf::from)
         .collect();
         let paths: Vec<String> = register_index_paths(&manifest, &tree)
             .into_iter()
-            .filter(|p| p.starts_with("docs/plans"))
+            .filter(|p| p.starts_with("docs/work"))
             .map(|p| slashed(&p))
             .collect();
-        assert_eq!(paths, vec!["docs/plans/index.md"]);
+        assert_eq!(paths, vec!["docs/work/index.md"]);
     }
 }

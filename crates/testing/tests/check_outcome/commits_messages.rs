@@ -73,7 +73,7 @@ fn undefined(anchor: &str, kind: &str, id: &str, home: &str) -> Cause {
     }
 }
 
-/// A span shaped like a path and written with no anchor, outside any plan document.
+/// A span shaped like a path and written with no anchor, outside any working document.
 fn unanchored(span: &str) -> ReferencesFinding {
     ReferencesFinding::UnanchoredPath {
         span: span.to_string(),
@@ -658,45 +658,45 @@ fn a_bare_path_through_a_tracked_symlink_is_a_finding_and_not_an_error() {
     );
 }
 
-/// A message can refer to each plan it removes through the first parent.
+/// A message can refer to each working document it removes through the first parent.
 #[test]
 fn a_message_naming_the_plan_its_commit_deletes_resolves_against_the_parent() {
     let history = History::new("commit-plan-parent");
     tiny_project(&history, false);
     history.write(
-        "docs/plans/a-spec/README.md",
-        &plan_document("A spec that lands", "It is the plan of one pull request."),
+        "docs/work/a-spec/README.md",
+        &work_document("A spec that lands", "It is the plan of one pull request."),
     );
     history.write(
-        "docs/plans/a-milestone/README.md",
-        &plan_document(
+        "docs/work/a-milestone/README.md",
+        &work_document(
             "A milestone that lands",
             "Its steps: [the first](first-step/README.md), [the last](last-step/README.md).",
         ),
     );
     history.write(
-        "docs/plans/a-milestone/first-step/README.md",
+        "docs/work/a-milestone/first-step/README.md",
         &item_document("Its first step", "first-step"),
     );
     history.write(
-        "docs/plans/a-milestone/last-step/README.md",
+        "docs/work/a-milestone/last-step/README.md",
         &item_document("Its last step", "last-step"),
     );
     let base = history.commit("The plans are written\n");
-    history.remove("docs/plans/a-spec/README.md");
-    history.remove("docs/plans/a-milestone/first-step/README.md");
+    history.remove("docs/work/a-spec/README.md");
+    history.remove("docs/work/a-milestone/first-step/README.md");
     history.write(
-        "docs/plans/a-milestone/README.md",
-        &plan_document(
+        "docs/work/a-milestone/README.md",
+        &work_document(
             "A milestone that lands",
             "Its step: [the last](last-step/README.md).",
         ),
     );
-    let spec = history.commit("The first plan lands: `plan@plans@a-spec`.\n");
+    let spec = history.commit("The first plan lands: `work@a-spec`.\n");
     for rel in ["README.md", "last-step/README.md"] {
-        history.remove(&format!("docs/plans/a-milestone/{rel}"));
+        history.remove(&format!("docs/work/a-milestone/{rel}"));
     }
-    let milestone = history.commit("The second plan lands: `plan@plans@a-milestone`.\n");
+    let milestone = history.commit("The second plan lands: `work@a-milestone`.\n");
     let outcome = commits_since(&history, &base);
     assert_eq!(outcome.findings, [], "the parent tree still defines each");
     assert_eq!(
@@ -708,25 +708,25 @@ fn a_message_naming_the_plan_its_commit_deletes_resolves_against_the_parent() {
     );
 }
 
-/// A message is outside the plan. It can name the plan as a whole.
+/// A message is outside the working document. It can name the working document as a whole.
 #[test]
 fn a_message_cites_a_plan_whole_and_never_an_item() {
     let history = History::new("commit-plan-item");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
     history.write(
-        "docs/plans/a-spec/README.md",
-        &plan_document(
+        "docs/work/a-spec/README.md",
+        &work_document(
             "A spec with one thread",
             "It is the plan of one pull request.",
         ),
     );
     history.write(
-        "docs/plans/a-spec/deliberation.md",
+        "docs/work/a-spec/deliberation.md",
         "# Its deliberation\n\n## Threads\n\n### It holds one thread `##one-thread`\n\nApproved.\n",
     );
-    let whole = history.commit("A spec is planned\n\nIt is `plan@plans@a-spec`.\n");
-    let item = history.commit("Its thread is named\n\nIt is `item@a-spec@one-thread`.\n");
+    let whole = history.commit("A spec is planned\n\nIt is `work@a-spec`.\n");
+    let item = history.commit("Its thread is named\n\nIt is `work@a-spec@one-thread`.\n");
     let outcome = commits_since(&history, &base);
     assert_eq!(
         verdicts(&outcome)[0],
@@ -736,11 +736,11 @@ fn a_message_cites_a_plan_whole_and_never_an_item() {
         outcome.findings,
         [reference(
             unresolved(
-                "item@a-spec@one-thread",
-                Cause::OutsidePlan {
-                    plan: "a-spec".to_string(),
-                    form: "plan@plans@a-spec".to_string(),
-                    id: "one-thread".to_string(),
+                "work@a-spec@one-thread",
+                Cause::OutsideWork {
+                    document: "a-spec".to_string(),
+                    form: "work@a-spec".to_string(),
+                    slug: "one-thread".to_string(),
                 },
             ),
             message_line(&history, &item, 3),
@@ -748,19 +748,20 @@ fn a_message_cites_a_plan_whole_and_never_an_item() {
     );
 }
 
-/// The claims of a plan's `material/` under `commits`: no change under it is a finding of
+/// The claims of a working document's `material/` under `commits`: no change under it is a
+/// finding of
 /// `commits`, since material adds no definitions and leaves the content walk; so moving a nested
 /// document into it, a file added beside the moved one, an edit of a material file and its
 /// deletion each pass, though the added file cites what nothing defines and the edit gives the
-/// moved document the slug of a maintained item; the plan's README.md linking into material
-/// resolves. And a transcript,
+/// moved document the slug of a maintained item; the working document's README.md linking into
+/// material resolves. And a transcript,
 /// `material/transcripts/1.txt`, holding a dangling reference, a slug definition and the SHA of a
 /// commit of the range yields no finding, under `refuse-branch-shas`. A regression guard: no code
 /// under test remains to mutate for the first claim.
 #[test]
 fn no_change_under_material_is_a_finding_of_commits() {
     let history = History::new("commit-material");
-    let m = "docs/plans/a-milestone";
+    let m = "docs/work/a-milestone";
     plan_with_documents(&history, &["first-step", "last-step"]);
     let base = history.commit("The plan is written\n");
     let early = history.commit("An early change of the range\n");
@@ -774,7 +775,7 @@ fn no_change_under_material_is_a_finding_of_commits() {
     let quoted = history.commit("The transcript is committed\n");
     history.write(
         &format!("{m}/README.md"),
-        &plan_document(
+        &work_document(
             "A milestone",
             "Its steps: [the last](last-step/README.md), and \
              [the first, now material](material/first-step/README.md).",
@@ -806,26 +807,26 @@ fn no_change_under_material_is_a_finding_of_commits() {
     assert_eq!(verdicts(&outcome), passed);
 }
 
-/// The claim: the anchors a message is judged against are its commit's, plan anchors included,
-/// and not the working tree's. The plan's deletion is staged and not committed before the range
-/// is judged, so git's listing of the working tree holds no anchor `a-milestone`, and a run that
-/// read the anchors off it would find none in either tree.
+/// The claim: the anchors a message is judged against are its commit's, working documents included,
+/// and not the working tree's. The working document's deletion is staged and not committed before
+/// the range is judged, so git's listing of the working tree holds no anchor `a-milestone`, and a
+/// run that read the anchors off it would find none in either tree.
 #[test]
 fn a_commit_s_plan_anchors_are_read_off_its_own_tree() {
     let history = History::new("commit-plan-anchor");
     tiny_project(&history, false);
     let base = history.commit("The project is created\n");
     history.write(
-        "docs/plans/a-milestone/README.md",
-        &plan_document("A milestone", "Its step: [the step](a-step/README.md)."),
+        "docs/work/a-milestone/README.md",
+        &work_document("A milestone", "Its step: [the step](a-step/README.md)."),
     );
     history.write(
-        "docs/plans/a-milestone/a-step/README.md",
+        "docs/work/a-milestone/a-step/README.md",
         &item_document("Its step", "a-step"),
     );
-    let sha = history.commit("A plan is written\n\nIts plan is `plan@plans@a-milestone`.\n");
+    let sha = history.commit("A plan is written\n\nIts plan is `work@a-milestone`.\n");
     for rel in ["README.md", "a-step/README.md"] {
-        history.remove(&format!("docs/plans/a-milestone/{rel}"));
+        history.remove(&format!("docs/work/a-milestone/{rel}"));
     }
     history.git(&["add", "-A"]);
     let outcome = commits_since(&history, &base);
@@ -954,7 +955,7 @@ fn a_message_naming_a_skill_its_commit_adds_by_its_bare_name_is_a_finding() {
 /// The claim: `commits` judges a message against the subject registers of its own commit's tree, or
 /// of its first parent's: a message naming an area and a subject the commit adds resolves, one
 /// naming them from the commit that deletes them resolves against the parent, and one naming the
-/// subject after resolves to nothing. The plan anchors of each commit's tree are
+/// subject after resolves to nothing. The working documents of each commit's tree are
 /// `a_commit_s_plan_anchors_are_read_off_its_own_tree`'s.
 #[test]
 fn commits_reads_the_subjects_of_each_commit_s_own_tree() {

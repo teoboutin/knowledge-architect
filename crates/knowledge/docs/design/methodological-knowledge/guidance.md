@@ -341,7 +341,7 @@ and klarch worktree as the command". The agent replied that the owner had chosen
 the pool from the worktree operations". The record then said "the owner ranked a crate's name that sets the
 pool apart" above one that shares a word with its command, "which no goal ranks". The owner had
 given no reason. We have not counted how many entries are like this.
-`plan@plans@record-migration` holds the investigators' suspicions.
+`work@record-migration` holds the investigators' suspicions.
 `design@methodology@choosing-verification` keeps the owner's observation on
 mutations and what else may explain it.
 
