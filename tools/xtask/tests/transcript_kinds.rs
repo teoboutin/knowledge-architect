@@ -116,7 +116,7 @@ fn the_inventory_of_no_transcript_directory_exits_two() {
 /// probe lets every session header change the file's identity.
 #[test]
 fn codex_child_inventory() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = tempfile::TempDir::with_prefix("klarch-kinds-").unwrap();
     let nested = dir.path().join("sessions/2026/10/04");
     std::fs::create_dir_all(&nested).unwrap();
     std::fs::write(nested.join("rollout-child.jsonl"),r#"{"type":"session_meta","payload":{"cli_version":"0.178.0","parent_thread_id":"p","id":"c"}}

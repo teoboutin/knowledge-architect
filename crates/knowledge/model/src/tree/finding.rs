@@ -203,7 +203,8 @@ pub enum TreeFinding {
     },
     /// A file git both tracks and ignores.
     TrackedAndIgnored,
-    /// `[changelog] assembled` names a path another generated file takes.
+    /// `[changelog] assembled` names a path that an extension generates, or that is reserved
+    /// for a listing of an older version.
     AssembledPathTaken {
         /// The assembled changelog's path.
         path: PathBuf,
@@ -540,10 +541,10 @@ impl TreeFinding {
             ),
             TreeFinding::AssembledPathTaken { path } => (
                 format!(
-                    "[changelog] assembled names `{}`, which another generated file takes",
+                    "[changelog] assembled names `{}`, which an extension generates or the tool reserves",
                     s(path)
                 ),
-                "name a path no register index and no extension's generated file takes".to_string(),
+                "choose another path. An older version kept a listing at a reserved one".to_string(),
             ),
             // Printed as git lists it: a link's name can be one the walk refuses.
             TreeFinding::GeneratedSymlink { path } => (

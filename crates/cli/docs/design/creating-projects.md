@@ -209,6 +209,13 @@ So `init` in a Python project writes a Cargo workspace unless told otherwise. Th
 Rust is no longer something "we officially support and cater to", and is free to use the tools "at its own risk". Setup
 gives no route for it. The owner confirmed that on 24 December 2026.
 
+### Only the checker is tied to its checkout
+
+Two checkouts that share a target directory can run each other's programs, as
+`grounding@knowledge-architect@shared-target-directory` shows. That misled us with the checker. We know of no one it happened to with a
+program of their own, so `init` ties `xtask` alone and .cargo/config.toml says how to tie the rest. Until 17 December 2026
+our setup text asked every project to do that for each library. We told the owner of the present choice and have no answer yet.
+
 ### It refuses to join an existing workspace
 
 With a Cargo.toml in PATH or above, `init` stops and names `--docs-only`. Adding a member to a

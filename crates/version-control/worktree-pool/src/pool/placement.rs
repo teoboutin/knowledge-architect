@@ -16,7 +16,7 @@ fn feature(branch: &str) -> FeatureArgs {
 #[test]
 fn allocation_requires_the_principal_rule() {
     let repo = Repo::new("principal-rule");
-    let outside = tempfile::TempDir::new().unwrap();
+    let outside = tempfile::TempDir::with_prefix("klarch-pool-").unwrap();
     let linked = outside.path().join("linked");
     add_branch_worktree(&repo.root(), &linked, "caller", &repo.head()).unwrap();
     std::fs::write(repo.root().join(".gitignore"), "/target/\n").unwrap();

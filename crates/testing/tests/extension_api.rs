@@ -958,9 +958,7 @@ fn init_and_new_component_configure_the_manifest_they_wrote() {
 fn new_component_accepts_a_relative_root() {
     // On the drive of the working directory, since no relative path leads to another one: the
     // temporary directory where it is on that drive, else the target directory, where the
-    // temporary directory can be on another drive on Windows. Not the target directory first:
-    // in a slot of the worktree pool it lies under `.git/klarch/`, a git directory, where `init`
-    // refuses a project. A repository of its own, since this one ignores the target directory.
+    // temporary directory can be on another drive on Windows. A repository of its own, since this one ignores the target directory.
     let cwd = std::env::current_dir().expect("the working directory");
     let scratch =
         tempfile::TempDir::with_prefix("klarch-relative-root-").expect("a scratch directory");

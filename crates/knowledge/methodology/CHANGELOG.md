@@ -49,6 +49,9 @@ Versions with no category and no class: 0.1.0.
   may otherwise do a review or an investigation themselves.
 - Workflow, minor: The contribute method asks sessions to clear what their work
   left behind once the result is confirmed, such as the backup of a history rewrite.
+- Workflow, minor: The setup reference suggests comparing now and then whether optimising
+  your own crates in development builds saves time. 0.12 asked for it at each move of the
+  pin. It is no longer required.
 - Workflow, minor: The design method explains why "nobody uses it" is an argument for
   removing a feature and not enough to conclude. During your migration, ask what a feature
   was for and whether anyone was told about it before you drop it.

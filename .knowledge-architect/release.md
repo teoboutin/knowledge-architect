@@ -88,11 +88,11 @@ use Implementation and the repository guide.
    the workspace. A warning about an ignored test is expected for integration
    tests excluded by the whitelist. Check names against
    `git ls-files ':(glob)crates/**/tests/*.rs'`.
-9. Read `design@knowledge-architect@workspace-crates-at-opt-level-0` whole. This
-   repository pins itself, so each release triggers the recheck ordinarily due at
-   a pin move. Repeat the local iteration and CI measurements with the current
-   profile and with workspace crates at level 1. Apply the head's reopening condition
-   under design guidance. Revisit known risks whose assessment depends on
+9. Read `design@knowledge-architect@development-optimisation` whole. The owner asked to
+   measure again at a release whether our own crates should be optimised in
+   development. Follow its last section, with the current
+   profile and with workspace crates at level 1. If the Linux job is no slower at level 1, change
+   the profile under design guidance. Revisit known risks whose assessment depends on
    a release and record any change at the relevant subject. Open no branch between merge and tag.
 
    Run `cargo --locked x gates --merge-ready`, push and follow Contribute for

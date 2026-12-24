@@ -72,34 +72,18 @@ passage and leave that choice to them. State what remains to be examined.
 
 ## `design-area@knowledge-architect@build-and-tests`
 
-### Keep the cost of supporting another environment in view `principle@consider-portability`
+### Give each test its own directory, and let a guard remove it `principle@test-scratch-lifetime`
 
-From The workspace builds, and its gates run, on Linux, Windows and macOS `design@knowledge-architect@platforms-served`
+From Where may a test write, and who cleans up? `design@knowledge-architect@scratch-removed-by-a-guard`
 
-When choosing a dependency or interface, ask which intended users it
-would exclude and what would need to change to serve them later. Prefer
-a portable alternative when it meets the same needs at comparable cost.
-Otherwise isolate the dependency where its guarantees matter. Finding
-an agent's leftover processes through /proc, for example, need not limit
-where a project can run its verification gates. Set actual support and release commitments in
-design so this preference creates no implicit promise to every platform.
+Hold a `tempfile::TempDir` in the test or its fixture until the last use. Removal at the end of a test is skipped
+when an assertion fails. A guard is dropped then too.
 
-### Give each test ownership of its scratch directories `principle@test-scratch-lifetime`
-
-From A test holds its scratch directory in a guard to attempt cleanup even on assertion failure `design@knowledge-architect@scratch-removed-by-a-guard`
-
-Leftover test directories once exhausted the temporary filesystem's
-inodes and blocked unrelated builds. Cleanup at the end of a test
-misses the runs that unwind through a failed assertion.
-
-Keep a `tempfile::TempDir` in the test or fixture until the last use,
-including for scratch space under `CARGO_TARGET_TMPDIR`. A static guard
-never drops. Arrange for handles into the directory to close before
-the guard drops.
-
-Use a `klarch-` prefix so we can recognise leftovers if the process
-is killed or removal fails. A familiar prefix alone does not establish
-that an abandoned directory is safe to remove.
+- Name it with the prefix `klarch-`, so that a leftover can be recognised. That alone does not show that nobody uses it any more.
+- Never put a guard in a `static`, since it is never dropped.
+- Close the files in it before the guard goes. Windows can refuse to delete an open one, and nothing reports that.
+- Put a build in a directory under `CARGO_TARGET_TMPDIR`, which is on disk, and hold a guard there as well.
+- End the processes you start. A guard knows nothing of them. One test left an endless `sh` at every run.
 
 ## `design-area@knowledge-architect@tools-and-workflow/project-scope-and-adoption`
 

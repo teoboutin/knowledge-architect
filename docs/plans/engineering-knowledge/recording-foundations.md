@@ -310,7 +310,7 @@ Implement teach and which additional local principle remains.
 | --- | --- |
 | `principle@start-from-adopter-needs` | Which difficulty belongs to developing the tool itself and which warrants a cost for every adopter? |
 | `principle@migration-by-hand` | When does migration machinery for our partly structured records justify its maintenance and the risk of losing meaning? |
-| `principle@consider-portability` | Which capabilities can rely on a narrower environment without excluding users of the others? |
+| the former principle *consider-portability* | Which capabilities can rely on a narrower environment without excluding users of the others? |
 | `principle@structure-for-judgement` | Which distinctions should our model or checker carry so that reviewers can spend their attention elsewhere? |
 | `principle@conventions-for-modelled-knowledge` | How much freedom of spelling should the model accept while reliably recognising knowledge? |
 | the former principle *responsibilities-and-techniques* | Which outcomes and actions should the product require across different projects? |

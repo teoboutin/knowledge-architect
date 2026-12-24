@@ -27,8 +27,8 @@ knowledge-architect-git = { path = "../../version-control/git", version = "=0.12
 knowledge-architect-cargo-reader = { path = "../../cargo-reader", version = "=0.12.0" }
 
 [dev-dependencies]
-# The guards its tests hold, per `design@knowledge-architect@scratch-removed-by-a-guard`: for tests
-# alone, per `design@knowledge-architect@tempfile-for-tests-alone`, since `testing` builds this crate.
+# The guards its tests hold, and for tests alone, since `testing` builds this crate. See
+# `design@knowledge-architect@scratch-removed-by-a-guard`.
 tempfile = "3"
 
 [lints]

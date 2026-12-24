@@ -16,3 +16,9 @@ x = "run -q --release -p xtask --"
 # started from a `cargo run` from inheriting the outer checkout's value.
 [env]
 KNOWLEDGE_ARCHITECT_CHECKOUT = { value = ".", relative = true, force = true }
+
+# Tests make repositories of their own. In a hook or `git rebase -x`, Git names the contributor's
+# repository in the environment, and the tests then wrote there. The script says what it changes, and
+# `design@knowledge-architect@tests-apart-from-the-callers-git` says why it is here.
+[target.'cfg(unix)']
+runner = ".cargo/run-apart-from-git.sh"

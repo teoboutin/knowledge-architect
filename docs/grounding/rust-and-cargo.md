@@ -276,3 +276,52 @@ or half of one. A loop of parallel `cargo klarch` calls would show it.
 `path@knowledge-architect@.cargo/config.toml` gives the build the path of the checkout, which Cargo derives from the path
 where it found the file. `C:\x` and `c:\x` are one directory there. Whether Cargo makes them equal is not established. If it does not, each
 change of spelling rebuilds the crates tied to the checkout, per `design@knowledge-architect@a-build-is-tied-to-its-checkout`.
+
+## What happens when two checkouts share a target directory? `subject:shared-target-directory`
+
+Tried with Cargo 1.98.0 and 1.99.1 on Linux on 24 December 2026, with two copies of a small package that print different texts.
+`path@knowledge-architect@docs/grounding/material/shared-target-directory.sh` tries it again.
+
+### The second checkout runs the program of the first
+
+Its files were older than the build. Cargo compiled nothing and said nothing. The path in `CARGO_MANIFEST_DIR`, which the program had compiled in, was that of the first checkout
+too, since Cargo does not track a variable that it sets itself. In September 2026 a project of the owner found the cause by looking into its target directory. Cargo records the
+files of a workspace member by their path below the package, and compares only their times.
+
+### A variable that the crate reads makes Cargo build again
+
+With `[env] CHECKOUT = { value = ".", relative = true, force = true }` in the configuration and `option_env!("CHECKOUT")` in the source, each switch between the two
+built again and ran the right program.
+
+| Case | Result |
+| --- | --- |
+| Cargo started in the first checkout, with `--manifest-path` naming the second | Runs the first one's program. The value is that of the directory where Cargo was started. |
+| Started outside both | The variable is not set |
+| A program started by `cargo run` in one checkout starts Cargo in another, whose entry lacks `force` | The inner build gets the value of the outer checkout |
+| A build script that does not name the variable in `rerun-if-env-changed` | It does not run again, and the second build contains what it wrote for the first |
+| One that names it | Runs again, but its own code is not compiled again. A text in its source was still that of the first checkout. |
+
+In a checkout below another one, Cargo merges both configurations key by key. We met that in October 2026 and did not repeat it.
+
+### One build waits for the other
+
+A build in the second checkout prints "Blocking waiting for file lock on build directory" while the first one builds.
+
+## Why does a compiler cache miss in a second checkout? `subject:compiler-cache-key`
+
+### A path in `CARGO_TARGET_DIR` changes the key
+
+`sccache` includes the variables that begin with `CARGO_` in its key. We built a program that depends on `serde_json` in four fresh directories, with sccache 0.18.0 and
+Cargo 1.98.0 on Linux on 24 December 2026.
+
+| Directory | `CARGO_TARGET_DIR` | Hits | Misses |
+| --- | --- | ---: | ---: |
+| First | Not set | 0 | 5 |
+| Second | Not set | 3 | 2 |
+| Third | Its own target directory | 0 | 5 |
+| Fourth | Its own target directory | 0 | 5 |
+
+Without the variable Cargo builds in the same place, so setting it to that path only costs. On 2 December the checker of another project had 0 hits of
+82 with the variable and 62 without. We did not look at which crates still miss.
+
+`path@knowledge-architect@docs/grounding/material/sccache-key.sh` tries it again. It turns incremental compilation off, since `sccache` does not cache such builds.

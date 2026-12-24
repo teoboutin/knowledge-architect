@@ -73,10 +73,12 @@ ls docs/retrospective-reports/    # selected historical reports
 ## Verify mechanically
 
 When creating a temporary directory in a test, follow
-`principle@test-scratch-lifetime`.
+`principle@test-scratch-lifetime`. Keep `TMPDIR` outside every project when you run the suite. You can run it from
+`git rebase -x` or a hook on Linux and macOS, per `design@knowledge-architect@tests-apart-from-the-callers-git`.
 
 For mutations of Cargo configuration or code built into xtask, see
-`path@xtask@README.md` before choosing a checkout.
+`path@xtask@README.md` before choosing a checkout. What `target/` holds and who may delete it is
+`design@knowledge-architect@target-directory`.
 
 The project's one gates command is:
 

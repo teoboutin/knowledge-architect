@@ -32,8 +32,8 @@ serde_json = "1"
 # The hostname `tests/transcript_redact.rs` asserts `show --redact` replaces, read through the crate
 # `knowledge-architect-transcript` reads it with.
 gethostname = "1.1.0"
-# The guards its tests hold, per `design@knowledge-architect@scratch-removed-by-a-guard`: for tests
-# alone, per `design@knowledge-architect@tempfile-for-tests-alone`.
+# The guards its tests hold, and for tests alone. See
+# `design@knowledge-architect@scratch-removed-by-a-guard`.
 tempfile = "3"
 
 [lints]

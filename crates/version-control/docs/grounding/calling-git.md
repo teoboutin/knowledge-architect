@@ -27,6 +27,29 @@ tried with 2.53.0 only.)
 
 It does not count from the current directory. (I1)
 
+## Which commands get the caller's repository in their environment? `subject:variables-git-sets-for-commands`
+
+### In a linked worktree, all that Git starts
+
+`GIT_DIR` then holds the absolute path of the worktree's own Git directory. A Git command started below uses it whatever directory it runs in. So a program that
+makes a repository of its own elsewhere writes into the caller's. Tried with Git 2.53.0 on Linux on 24 December 2026.
+
+| Started by | In the main worktree | In a linked worktree |
+| --- | --- | --- |
+| `git rebase -x` | `GIT_SEQUENCE_EDITOR` | `GIT_DIR`, `GIT_SEQUENCE_EDITOR` |
+| `git bisect run` | | `GIT_DIR` |
+| A pre-push hook | | `GIT_DIR` |
+| A pre-commit hook | `GIT_INDEX_FILE`, `GIT_EDITOR` and the author | The same and `GIT_DIR` |
+
+`GIT_EXEC_PATH` and `GIT_PREFIX` were set in every case.
+
+### Removing them
+
+githooks(5) advises `unset $(git rev-parse --local-env-vars)` before working in another repository. That list leaves out the editors. A test of ours that ran `git rebase -i` with an
+editor of its own then failed below `git rebase -x`, since `GIT_SEQUENCE_EDITOR` counts more than the setting `sequence.editor` it used.
+
+`path@version-control@docs/grounding/material/variables-for-commands.sh` runs these again.
+
 ## Which settings change the form of an answer? `subject:configuration-changes-output`
 
 A program that reads Git's text can lose or misname entries when a user has

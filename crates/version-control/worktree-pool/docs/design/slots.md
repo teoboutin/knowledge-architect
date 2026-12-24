@@ -46,9 +46,8 @@ were the largest, per `grounding@knowledge-architect@memory-exhaustion`.
 - One target directory has one lock, so agents would wait for each other. Crates
   that depend on their own checkout would be rebuilt at every switch. We did not try it.
 - A compiler cache such as `sccache` has to be set up by each user, and
-  the owner did not want to rely on that. It also interacts with
-  `CARGO_TARGET_DIR`. In one trial on 2 December, a new worktree with the variable set
-  got no hits out of 82 crates. Without the variable, 62 of 82 hit. A slot keeps
+  the owner did not want to rely on that. It also gives nothing to a new worktree that sets
+  `CARGO_TARGET_DIR`, per `grounding@knowledge-architect@compiler-cache-key`. A slot keeps
   the same path, so it should miss once and hit afterwards, which we did not check.
 
 ### The cost is disk
