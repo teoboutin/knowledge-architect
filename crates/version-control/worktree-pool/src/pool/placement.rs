@@ -71,6 +71,8 @@ fn tracked_scratch_is_never_pruned() {
     let taken = repo.take(&["one"], NOW).unwrap();
     repo.release_all(&taken);
     std::fs::write(repo.root().join(".gitignore"), "/target/\n").unwrap();
+    // Git adds nothing of a repository without a commit.
+    std::fs::remove_dir_all(taken.slots[0].scratch.join(".git")).unwrap();
     git(&repo.root())
         .args(["add", ".knowledge-architect/worktrees/scratch"])
         .output()

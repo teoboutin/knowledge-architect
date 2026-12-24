@@ -262,11 +262,12 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
     let rows: Vec<&str> = all.lines().collect();
     assert_eq!(
         rows[0].split_whitespace().collect::<Vec<_>>(),
-        vec!["kind", "anchor", "id", "title", "last", "change"],
+        vec!["kind", "anchor", "last", "change", "id", "title"],
         "{all}"
     );
     // Sorted by kind then id, so `-` (the refused block) comes before `defect` before `task`.
-    assert_eq!(rows.len(), 4, "{all}");
+    assert_eq!(rows.len(), 5, "{all}");
+    assert_eq!(rows[4], "3 in all");
     assert!(rows[1].starts_with("-  "), "{all}");
     assert!(rows[1].contains("two-kinds"), "{all}");
     assert!(rows[2].starts_with("defect"), "{all}");
@@ -279,17 +280,17 @@ fn issues_lists_one_row_per_entry_and_each_filter_keeps_what_it_names() {
 
     let (one_kind, _, code) = sandbox.run(&["issues", "--kind", "task"]);
     assert_eq!(code, 0, "{one_kind}");
-    assert_eq!(one_kind.lines().count(), 2, "{one_kind}");
+    assert_eq!(one_kind.lines().count(), 3, "{one_kind}");
     assert!(one_kind.contains("the-second-thing"), "{one_kind}");
 
     let (one_anchor, _, code) = sandbox.run(&["issues", "notes"]);
     assert_eq!(code, 0, "{one_anchor}");
-    assert_eq!(one_anchor.lines().count(), 2, "{one_anchor}");
+    assert_eq!(one_anchor.lines().count(), 3, "{one_anchor}");
     assert!(one_anchor.contains("two-kinds"), "{one_anchor}");
 
     let (searched, _, code) = sandbox.run(&["issues", "second"]);
     assert_eq!(code, 0, "{searched}");
-    assert_eq!(searched.lines().count(), 2, "{searched}");
+    assert_eq!(searched.lines().count(), 3, "{searched}");
     assert!(searched.contains("the-second-thing"), "{searched}");
 
     // A search without a row is a negative answer, and the header still says what was looked for.

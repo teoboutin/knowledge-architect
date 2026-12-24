@@ -140,8 +140,7 @@ Compare `design@check@staged-tree-source`,
 `design@git@repository-variables-dropped` and
 `design@git@index-file-variable-kept`. The commit message reports an
 owner ruling to support the hook and gives the session's interpretation
-of it. That is a lead for
-`issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook`.
+of it. `design@check@staged-tree-source` has since answered it.
 It leaves open why hook support itself matters beyond checking staged
 content. Explain the common question without manufacturing that reason
 or merging every local consequence into a single entry.

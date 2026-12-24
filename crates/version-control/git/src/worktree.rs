@@ -210,14 +210,6 @@ pub fn tracked_differs_from_head(worktree: &Path) -> io::Result<bool> {
     Ok(!out.is_empty())
 }
 
-/// The variables that change how git reads a pathspec, as `git help git` lists them.
-const PATHSPEC_VARIABLES: [&str; 4] = [
-    "GIT_LITERAL_PATHSPECS",
-    "GIT_GLOB_PATHSPECS",
-    "GIT_NOGLOB_PATHSPECS",
-    "GIT_ICASE_PATHSPECS",
-];
-
 /// The absolute path `name` has in the git directory of the worktree `worktree` lies in:
 /// `git rev-parse --git-path`, which names a file of the worktree's own git directory, or of the
 /// common directory for a name git shares between worktrees, such as `config`. The file need not

@@ -32,8 +32,7 @@ the walk is.
 
 The check runs at every `check`, in every project.
 
-Related: another cause of a walk that differs between machines,
-`issue@check@the-tests-read-the-machine-s-git-configuration`; and the variables of the environment
+Related: the variables of the environment
 that point git at another repository, which every invocation removes, per
 `design@git@repository-variables-dropped`.
 

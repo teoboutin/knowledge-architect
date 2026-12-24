@@ -349,27 +349,42 @@ fn a_feature_prints_its_path_first_and_is_refused_under_the_index_variable() {
     assert_eq!(String::from_utf8_lossy(&at.stdout).trim(), first);
 }
 
-/// Only a child with its own repository escapes the principal checkout's
-/// ignore rule. The checker must actually walk the new project.
-/// Mutation caught by skipping the ignored destination guard in project creation.
+/// Git and `init` run in a scratch directory stay there, and `git clean` in the principal checkout
+/// leaves its report. The checker must actually walk the new project.
 #[test]
-fn a_scratch_project_requires_its_own_repository() {
+fn a_scratch_directory_is_a_repository_of_its_own() {
     let sandbox = committed("scratch-project");
     let (out, err, code) = sandbox.run(&["worktree", "take", "--agent", "reader", "--json"]);
     assert_eq!(code, 0, "{out}{err}");
     let result: serde_json::Value = serde_json::from_str(&out).unwrap();
     let scratch = Path::new(result["slots"][0]["scratch"].as_str().unwrap());
+    let git = |dir: &Path, args: &[&str]| {
+        let ran = std::process::Command::new("git")
+            .args(args)
+            .current_dir(dir)
+            .output()
+            .unwrap();
+        assert!(ran.status.success(), "{args:?}: {ran:?}");
+        String::from_utf8(ran.stdout).unwrap()
+    };
+    std::fs::write(sandbox.path("unfinished.md"), "someone's work").unwrap();
+    std::fs::write(scratch.join("report.md"), "the only copy").unwrap();
+    git(scratch, &["add", "-A"]);
+    let staged = git(&sandbox.dir, &["diff", "--cached", "--name-only"]);
+    assert_eq!(staged, "", "nothing of the principal checkout is staged");
+    let status = git(&sandbox.dir, &["status", "--porcelain"]);
+    assert!(status.contains("?? unfinished.md"), "{status}");
+
     let child = scratch.join("child");
     let (out, err, code) = run_in(scratch, &["init", "--docs-only", "child"]);
-    assert_ne!(code, 0, "{out}{err}");
-    assert!(err.contains("git ignores"), "{out}{err}");
-    assert!(!child.join("knowledge-architect.toml").exists());
-    let (out, err, code) = run_in(scratch, &["init", "--docs-only", "child", "--vcs", "git"]);
     assert_eq!(code, 0, "{out}{err}");
-    assert!(child.join(".git").is_dir());
     let (out, err, code) = run_in(&child, &["check"]);
     assert_eq!(code, 0, "{out}{err}");
     assert!(out.contains("PASSED"), "{out}{err}");
+
+    git(&sandbox.dir, &["clean", "-xdfq"]);
+    assert!(!sandbox.path("unfinished.md").exists(), "the clean ran");
+    assert!(scratch.join("report.md").is_file(), "the report stays");
 }
 
 /// A trial repository with no manifest lies inside a project, as one made in a scratch directory

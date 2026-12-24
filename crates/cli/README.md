@@ -225,7 +225,7 @@ of reference or a selected register that needs repair is refused with exit 2.
 with the grammar named, and a reference the grammar accepts that names nothing is exit 1.
 
 **`issues [anchor] [--kind k] [--group g] [text …]`** prints one row per issue entry — kind,
-anchor, id, title, last change — sorted by kind then id. The
+anchor, last change, id, title — sorted by kind then id, and how many there are. The
 text keeps the rows whose id or title contains it, case-insensitively. **No row is exit 1 if you
 gave an anchor or a filter**, and exit 0 for the whole list.
 

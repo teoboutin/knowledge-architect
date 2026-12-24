@@ -60,6 +60,9 @@ where refusing to run would leave the hook without a checker.
 A project whose repository can only be found through these variables is not
 supported. The owner agreed to that.
 
+The four variables that change how Git reads a path, such as `GIT_LITERAL_PATHSPECS`, are dropped too.
+`git --literal-pathspecs commit` passes one to a hook, and our check there failed with a message about a path.
+
 - `relies-on` `design@model@git-supplies-the-walk`
 
 ## Why is a user's own ignore file left out? `subject:per-user-ignore-file-pinned`

@@ -925,6 +925,21 @@ fn an_escape_resolving_here_names_a_form_the_next_run_accepts() {
     assert_eq!(unresolved(findings), expected);
 }
 
+// A `path` reference into a working document is refused in turn, so that advice would not help.
+#[test]
+fn a_link_into_another_working_document_is_told_its_identity() {
+    let sandbox = Sandbox::new("link-into-a-plan", "minimal");
+    sandbox.write("docs/work/one-plan/README.md", "# One plan\n");
+    sandbox.write(
+        "docs/work/other-plan/README.md",
+        "# Other plan\n\nSee [one](../one-plan/README.md).\n",
+    );
+    sandbox.stage();
+    let (out, err, code) = sandbox.run(&["check"]);
+    assert_eq!(code, 1, "{out}{err}");
+    assert!(out.contains("cite it as `work@one-plan`"), "{out}");
+}
+
 /// The claim: `check --staged` reads a staged file outside the walk whose bytes are not UTF-8 as
 /// `check` reads it on disk, binary, and so judges it no differently. Mutation checked: `read_tree`
 /// keeping no state for a blob that does not decode reports the file as unreadable.

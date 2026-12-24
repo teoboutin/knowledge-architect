@@ -170,8 +170,8 @@
   directory ignored after all rules apply. For a nested project add the line at the
   repository root too. New slots, scratch directories and feature worktrees live under
   that directory in the principal checkout. Use the paths printed by `klarch worktree`
-  in scripts that assumed a path under Git's common directory. `git clean -xdf` in the principal
-  checkout now deletes the scratch directories, reports included.
+  in scripts that assumed a path under Git's common directory. Each scratch directory is an
+  empty Git repository, so that Git run there does not reach your checkout.
 - major: (step 4) remove what an earlier version installed under
   .claude/. `setup` leaves it in place. Stage the deletions here and in the
   following steps, since `check` reads Git's list of files.
@@ -553,6 +553,13 @@
 - patch: `worktree list` names the directory that holds the slots.
 - patch: `transcript` reads one history file at a time. Listing
   a project with 4 GB of transcripts took 12.9 GB of memory and now takes 1.1.
+- minor: `commits` refuses a range that a shallow clone cuts short, and one without a
+  start, such as `..HEAD` from an empty variable. Both passed without judging every commit. If your CI
+  runs into it, fetch the whole history, as with `fetch-depth: 0`.
+- patch: `issues` prints the last change before the id, and how many rows there are. It no longer pads
+  the long columns. A link into another working document is told to become `work@<id>`.
+- patch: `check --staged` works in a hook below `git --literal-pathspecs`, and `issues`
+  shows the date of an issue in a directory whose name has an accent.
 - minor: `transcript show <session>/<agent>` prints one agent,
   by the name `transcript search --subagents` gives it.
 - minor: `transcript search <regex> --session <session>` searches one

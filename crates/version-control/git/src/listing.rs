@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 /// [`Invocation::output`] says. Its exit 1, the path is not ignored, is the answer `false`.
 pub fn ignores(root: &Path, path: &str) -> io::Result<bool> {
     git(root)
-        .args(["check-ignore", "-q", path])
+        .args(["check-ignore", "-q", "--", path])
         .accept(1)
         .code()
         .map(|code| code == 0)

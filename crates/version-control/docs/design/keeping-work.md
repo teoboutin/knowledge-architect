@@ -60,12 +60,9 @@ These are the ways we know of.
 
 - An agent can type a Git command that discards its own unsaved edits, as in
   the table above.
-- Git run by hand in a scratch directory can reach the principal checkout.
-  `issue@worktree-pool@git-in-scratch-reaches-the-principal-checkout`
-- `git clean -xdf` in the principal checkout deletes every scratch directory.
-  `issue@worktree-pool@git-clean-in-the-principal-checkout-deletes-reports`
-- Removing a feature worktree deletes its ignored files.
-  `issue@worktree-pool@removing-a-feature-worktree-deletes-ignored-files`
+- `git clean -xdff` in the principal checkout deletes every scratch directory. With a single `-f`
+  Git skips them, per `design@worktree-pool@git-stays-in-scratch`.
+- Removing a feature worktree deletes its ignored files. Contribute asks to look for them first.
 - Going back after a rewrite can overwrite an ignored file.
   `issue@history@the-printed-undo-overwrites-an-ignored-file`
 - A rewrite killed between two steps leaves files that undo the new base.

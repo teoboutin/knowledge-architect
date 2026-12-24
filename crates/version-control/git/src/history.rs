@@ -25,6 +25,8 @@ pub fn last_changed(root: &Path, dirs: &[PathBuf]) -> BTreeMap<PathBuf, String> 
         // `--relative` because the names are matched against project-relative paths, and a
         // project that is a subdirectory of its repository would otherwise get
         // repository-relative ones back and match nothing at all.
+        // Git otherwise quotes a name with an accent, which then matches no path.
+        .args(["-c", "core.quotePath=false"])
         .args(["log", "--format=%cs", "--name-only", "--relative", "--"])
         .args(dirs);
     let Ok(out) = invocation.output() else {
@@ -81,7 +83,8 @@ fn is_date(line: &str) -> bool {
 /// git does not know, as [`Invocation::output`] says.
 pub fn rev_list(root: &Path, range: &str) -> io::Result<Vec<String>> {
     let out = git(root)
-        .args(["rev-list", "--reverse", "--topo-order", range])
+        .args(["rev-list", "--reverse", "--topo-order", "--end-of-options"])
+        .args([range])
         .output()?;
     Ok(String::from_utf8_lossy(&out)
         .lines()
@@ -89,6 +92,23 @@ pub fn rev_list(root: &Path, range: &str) -> io::Result<Vec<String>> {
         .filter(|l| !l.is_empty())
         .map(str::to_string)
         .collect())
+}
+
+/// Whether `range` holds a commit without parents in a shallow clone, where git shows the commits at
+/// the clone's boundary that way. [`rev_list`] is then missing every commit beyond it.
+///
+/// # Errors
+///
+/// As [`rev_list`].
+pub fn is_cut_short(root: &Path, range: &str) -> io::Result<bool> {
+    if !crate::repository::is_shallow(root)? {
+        return Ok(false);
+    }
+    git(root)
+        .args(["rev-list", "--max-parents=0", "--end-of-options"])
+        .args([range])
+        .output()
+        .map(|out| !out.is_empty())
 }
 
 /// One commit's message, subject line and body, as its stored object holds it: every byte after
@@ -517,6 +537,7 @@ mod tests {
         let project = repo.join("nested");
         std::fs::create_dir_all(project.join("notes")).expect("a nested project");
         std::fs::write(project.join("notes/a.md"), "# A\n").expect("a document");
+        std::fs::write(project.join("notes/été.md"), "# B\n").expect("a document");
         git(repo)
             .args(["init", "-q"])
             .output()
@@ -541,8 +562,8 @@ mod tests {
         let found = last_changed(&project, &[PathBuf::from("notes")]);
         assert_eq!(
             found.keys().collect::<Vec<_>>(),
-            vec![&PathBuf::from("notes/a.md")],
-            "project-relative, not `nested/notes/a.md`"
+            vec![&PathBuf::from("notes/a.md"), &PathBuf::from("notes/été.md")],
+            "project-relative, not `nested/notes/a.md`, and an accent as it is"
         );
     }
 

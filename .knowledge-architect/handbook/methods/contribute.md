@@ -141,7 +141,8 @@ Return to the clean principal checkout on main. Fetch with
 `git fetch origin main` and fast-forward with `git merge --ff-only origin/main`.
 Confirm main contains the reported merge commit.
 
-Check the feature worktree for local files worth keeping and remove it
+Check the feature worktree for local files worth keeping, ignored ones
+included (`git status --ignored`), since Git deletes those without a word. Remove it
 with `git worktree remove <path>` only when clean. Retire only branches
 still pointing at the confirmed head and no longer needed. For the
 published feature branch use `git push origin --delete <branch>`.

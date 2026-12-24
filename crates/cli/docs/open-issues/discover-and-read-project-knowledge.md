@@ -16,9 +16,9 @@ makes the help hard to navigate. They added that a redesign "might be out of sco
 The owner thought of two commands that take much the same arguments, and of moving `anchors` and `issues` below them.
 
 - `klarch list` helps a reader discover what exists. Give compact titles,
-  usable identities and provenance. See
-  `issue@query@the-issue-listing-exceeds-one-tool-result` for the effect
-  of column padding even before delivering any bodies.
+  usable identities and provenance. The
+  list of issues shows how fast titles alone fill a tool result, see
+  `design@query@inventory-before-validation`.
 - `klarch show` gives the complete selected text, provenance and relevant
   applications. A reader should be able to take an identity straight from
   a listing and ask to read it.

@@ -492,7 +492,7 @@ mod tests {
         };
         assert_eq!(
             action(GeneratedRepair::Extension("run `rules-index`"), &staged),
-            "run `rules-index`"
+            "run `cargo klarch generate --staged`. run `rules-index`"
         );
         assert_eq!(
             action(GeneratedRepair::Index, &staged),

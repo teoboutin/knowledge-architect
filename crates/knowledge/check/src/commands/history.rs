@@ -250,7 +250,8 @@ const HEAD_ALONE: &str = "HEAD alone";
 ///
 /// # Errors
 ///
-/// Returns a could-not-run message when git does not resolve `range` to a list of commits, or
+/// Returns a could-not-run message when `range` has no start, or reaches the end of a shallow clone;
+/// when git does not resolve `range` to a list of commits, or
 /// HEAD to a commit where no range is given; when git cannot read the message of a commit of the
 /// range; and, where the option is on, when the base names no commit, when the base and the tip
 /// have no merge base, as a shallow clone whose boundary lies above it gives, and when git fails
@@ -268,6 +269,12 @@ pub fn commits(
         command: manifest.command().to_string(),
         judged: crate::model::Judged::Commit,
     };
+    // A script whose variable for the base is empty gives `..HEAD`, and git reads it as no commit.
+    if let Some(range) = range.filter(|r| r.starts_with("..") || r.starts_with('^')) {
+        return Err(format!(
+            "`{range}` names no commit to start from\n       give both ends, such as main..HEAD"
+        ));
+    }
     let shas = match range {
         Some(range) => crate::git::rev_list(root, range).map_err(|e| {
             format!(
@@ -282,6 +289,15 @@ pub fn commits(
                 .to_string()
         })?],
     };
+    if let Some(range) = range {
+        if crate::git::is_cut_short(root, range).map_err(|e| e.to_string())? {
+            return Err(format!(
+                "this clone is shallow, and {range} reaches its end: the commits beyond are missing \
+                 and would not be judged\n       run `git fetch --unshallow`, or clone with the whole \
+                 history"
+            ));
+        }
+    }
     let range = range.unwrap_or(HEAD_ALONE);
     let Some(tip) = shas.last().cloned() else {
         return Ok(CommitsOutcome {

@@ -21,6 +21,10 @@ them as outside the edition and `check --fix` removed both. Git
 could not restore either. Compare that with a tracked page retired
 by an upgrade before deciding whether extra protection is worthwhile.
 
+We tried to keep each untracked file and report it, on 24 December 2026. In a new project without a commit, all
+pages are untracked. Dropping a harness from `[agents]` then left our own agent definitions behind, and `check` failed until someone deleted them
+by hand. So a repair has to tell our own pages from those of a contributor.
+
 ## Open question
 
 How often do contributors lose edits despite the catalogue and repair

@@ -141,9 +141,9 @@ it. The gates we recommend to Rust projects include the range from the base.
 `commits HEAD` keeps Git's meaning and examines every ancestor. It differs from giving
 no range.
 
-A shallow clone can contain only part of the range. The run can then pass without
-mentioning the commits it never saw. Use a full clone when the result has to cover
-a branch. See `issue@git@a-shallow-clone-shortens-the-range-commits-judges`.
+A shallow clone can contain only part of the range, and Git lists that part without an error. The run is
+refused if the range reaches the end of the clone. A range without a start, as an empty variable in a script gives, is
+refused too. Both used to pass on commits that nobody judged. An empty range such as `main..HEAD` on main is ordinary and passes.
 
 ### Keep the verdict connected to the next command
 

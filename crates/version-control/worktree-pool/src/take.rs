@@ -254,6 +254,12 @@ pub(crate) fn take_slots(
             let manifest = scratch.join("Cargo.toml");
             std::fs::write(&manifest, SCRATCH_WORKSPACE)
                 .map_err(|e| format!("cannot write {}: {e}", manifest.display()))?;
+            // Git looks upwards too, and would otherwise find the principal checkout.
+            // Without the sample hooks, which nobody here would use.
+            knowledge_architect_git::git(&scratch)
+                .args(["init", "-q", "--initial-branch=main", "--template="])
+                .output()
+                .map_err(|e| format!("cannot make a repository in {}: {e}", scratch.display()))?;
             pool.write_state(
                 *n,
                 &SlotState {
@@ -611,8 +617,8 @@ mod tests {
 
     /// The claim: a take of N agents leases N distinct slots and N distinct scratch directories,
     /// each slot detached at the commit with its lease held by the take, and a second take while
-    /// they are leased makes N new slots; each scratch directory holds the workspace manifest alone,
-    /// its resolver named. Mutation checked, in `reset_slot`: `Ok(false) => return
+    /// they are leased makes N new slots; each scratch directory holds an empty repository and the
+    /// workspace manifest, its resolver named. Mutation checked, in `reset_slot`: `Ok(false) => return
     /// Ok(Reset::Held)` made `Ok(false) => {}`, so a leased slot is taken again; caught. Mutation
     /// checked, in `SCRATCH_WORKSPACE`: the `resolver` line removed, which the test of `cargo new`
     /// lets pass; caught.
@@ -625,7 +631,7 @@ mod tests {
         assert_eq!(scratches.len(), 3);
         for s in &first.slots {
             assert!(s.scratch.is_dir(), "{}", s.scratch.display());
-            assert_eq!(dir_names(&s.scratch), vec!["Cargo.toml".to_string()]);
+            assert_eq!(dir_names(&s.scratch), [".git", "Cargo.toml"]);
             assert_eq!(
                 std::fs::read_to_string(s.scratch.join("Cargo.toml")).expect("the manifest"),
                 "[workspace]\nresolver = \"2\"\n"

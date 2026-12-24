@@ -14,5 +14,3 @@ A reviewer found it in December 2026. We know of no project that uses submodules
 
 - A take could remove the directory of every submodule after the reset. Git fills it again on request, from
   the clone it keeps.
-- `issue@worktree-pool@git-in-scratch-reaches-the-principal-checkout` is another case of a
-  repository inside the pool.
