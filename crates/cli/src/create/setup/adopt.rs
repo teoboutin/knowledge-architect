@@ -38,7 +38,9 @@ fn files(
             .transpose()
             .map_err(message)?
             .flatten();
-        if metadata(&root.join(dir))?.is_some() || tracked.is_some() {
+        let path = root.join(dir);
+        let occupied = metadata(&path)?.is_some_and(|m| !m.is_dir()) || holds_files(&path)?;
+        if occupied || tracked.is_some() {
             return Err(format!(
                 "inspect {dir} and move existing material aside before adoption. An interrupted run can have left it"
             ));
@@ -109,6 +111,23 @@ fn files(
             after: entry_text,
         },
     ))
+}
+
+/// Whether a directory holds anything but directories. Removing the files that a failed run
+/// listed leaves empty ones, which the next run can use.
+fn holds_files(dir: &Path) -> Result<bool, String> {
+    let entries = match std::fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Err(e) => return Err(format!("{}: {e}", dir.display())),
+    };
+    for entry in entries {
+        let entry = entry.map_err(message)?;
+        if !entry.file_type().map_err(message)?.is_dir() || holds_files(&entry.path())? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 pub(super) fn propose(manifest: &Manifest, plan: &mut Plan) -> Result<(), String> {

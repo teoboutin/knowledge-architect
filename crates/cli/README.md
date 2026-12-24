@@ -405,15 +405,16 @@ directory. The reasons are in `design-area@cli@creating-projects`.
 - **A refusal writes nothing and exits 2.** It refuses a file that Git ignores, for example. In a directory
   that Git ignores as a whole, `--vcs git` gives the project a repository of its own. See
   `design@cli@init-asks-no-confirmation`.
-- **A run that breaks off exits 1 and leaves no project**, since the manifest is written last. Remove what it lists as
-  written and run it again. If only its output was closed, it exits 2 and `check --fix` completes the project.
+- **A run that breaks off exits 1 and says how to go on.** Usually you remove the files it lists as `wrote`, which are all new,
+  and run it again. Leave the others, which are yours. If only its output was closed, it exits 2 and `check --fix` completes the project.
 - **A repository is created** in a new or empty directory outside every other, on the branch `main` and without a commit. In a directory
   there that holds files, `init` stops until you pass `--vcs git` or `--vcs none`. Inside a repository it uses that one. With `--vcs git`
   it creates another, and the outer project then has to ignore it or name it in `[walk] skip-dirs`. See
   `design@cli@init-follows-cargo-init`.
 - **`--docs-only` leaves out the Rust files.** Without it `init` adds a Cargo workspace, the
   maintenance crate `xtask/` and the aliases `cargo x` and `cargo klarch`, in any directory without a
-  Cargo.toml in it or above. With one, it refuses. See `design@cli@rust-scaffold`.
+  Cargo.toml in it or above. With one, it refuses. The gates compare with `main`, or in an existing repository with
+  the branch it finds instead, which it prints. See `design@cli@rust-scaffold`.
 - **The project's command** is `cargo klarch`, or `klarch` with `--docs-only`. For another, set `command` under
   `[project]` in the manifest and run `generate`.
 - **.gitignore gains three lines** where they are missing: /target, /.knowledge-architect/local.md and

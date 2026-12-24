@@ -964,6 +964,8 @@ fn rust_keeps_the_gitignore_and_refuses_an_existing_cargo_toml() {
         std::fs::read_to_string(scratch.path("a/.gitignore")).unwrap(),
         "mine\n\n# Added by klarch\n/target\n/.knowledge-architect/local.md\n/.knowledge-architect/worktrees/\n"
     );
+    // Not `wrote`, which names files that a failed run asks to remove.
+    assert!(out.lines().any(|l| l == "extended .gitignore"), "{out}");
 
     scratch.write(
         "b/.gitignore",
@@ -1039,6 +1041,8 @@ fn nothing_is_written_where_git_ignores_it() {
         ("knowledge-architect.toml", "manifest"),
         ("docs/", "docs"),
         (".cargo/", "cargo"),
+        ("principles.md", "copy"),
+        ("Cargo.lock", "lock"),
     ] {
         scratch.write(&format!("{dir}/.gitignore"), &format!("{rule}\n"));
         let root = scratch.path(dir);
@@ -1113,6 +1117,10 @@ fn init_says_when_another_file_hides_its_instructions() {
     assert!(said("local").unwrap().contains("reads CLAUDE.local.md"));
     scratch.write("imports/CLAUDE.md", "@AGENTS.md\n");
     assert_eq!(said("imports"), None);
+    scratch.write("mentions/CLAUDE.md", "Do not import `@AGENTS.md`.\n");
+    assert!(said("mentions").is_some());
+    scratch.write("inner/.claude/CLAUDE.md", "# Mine\n");
+    assert!(said("inner").unwrap().contains("`@../AGENTS.md`"));
     scratch.write("above/CLAUDE.md", "# Theirs\n");
     let note = said("above/p").unwrap();
     assert!(note.contains("Other projects may use that file"), "{note}");
@@ -1296,6 +1304,9 @@ fn rust_refuses_what_it_would_overwrite_or_nest_in() {
     refused("ws/crates/kp");
     scratch.write("cc/.cargo/config.toml", "[build]\njobs = 1\n");
     refused("cc");
+    // Cargo prefers the older name, and `cargo klarch` would not exist.
+    scratch.write("old/.cargo/config", "[build]\njobs = 1\n");
+    refused("old");
     scratch.write("xf/xtask", "a file where the crate's directory is due");
     refused("xf");
     scratch.write("elsewhere.txt", "not this project's");
@@ -1308,6 +1319,65 @@ fn rust_refuses_what_it_would_overwrite_or_nest_in() {
         std::fs::read_to_string(scratch.path("elsewhere.txt")).unwrap(),
         "not this project's"
     );
+}
+
+/// The gates compare a branch with the one that work comes together on. `origin/main` once stood
+/// there and stopped a project that had no remote, and `main` stops one that lives on `master`.
+#[test]
+fn the_gates_compare_with_a_branch_the_project_has() {
+    let scratch = Scratch::new("base");
+    for (branch, commit) in [
+        (None, true),
+        (Some("main"), true),
+        (Some("master"), true),
+        (Some("trunk"), true),
+        (Some("master"), false),
+    ] {
+        let dir = format!("{}-{commit}", branch.unwrap_or("new"));
+        let root = scratch.path(&dir);
+        let identity = [
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "commit.gpgsign=false",
+        ];
+        let commit_all = || {
+            git(&root, &["add", "-A"]);
+            git(&root, &[&identity[..], &["commit", "-qm", "all"]].concat());
+        };
+        if let Some(branch) = branch {
+            scratch.write(&format!("{dir}/notes.txt"), "mine\n");
+            git(&root, &["init", "-q", "-b", branch]);
+            if commit {
+                commit_all();
+                // Work on a side branch still comes together on the usual one.
+                if branch != "trunk" {
+                    git(&root, &["switch", "-qc", "adopt"]);
+                }
+            }
+        }
+        let (out, err, code) = klarch(scratch.dir(), &["init", &dir]);
+        assert_eq!(code, 0, "{dir}: {out}{err}");
+        commit_all();
+        let manifest = std::fs::read_to_string(root.join("knowledge-architect.toml")).unwrap();
+        let base = manifest
+            .split_once("\nbase = \"")
+            .and_then(|(_, rest)| rest.split_once('"'))
+            .expect("the manifest declares a base")
+            .0;
+        assert_eq!(base, branch.unwrap_or("main"), "{dir}");
+        git(&root, &["rev-parse", "--verify", "-q", base]);
+        assert_eq!(out.contains("is meant"), base != "main", "{dir}: {out}");
+        // The handbook prints commands with it.
+        let page = root.join(".knowledge-architect/handbook/methods/contribute.md");
+        let page = std::fs::read_to_string(page).unwrap();
+        assert!(
+            page.contains(&format!("--is-ancestor {base} HEAD")),
+            "{dir}"
+        );
+    }
 }
 
 /// Every project carries the two anchored rules even under broader
@@ -1462,6 +1532,8 @@ fn a_failure_after_the_first_write_exits_one() {
         }
 
         std::fs::create_dir_all(scratch.path("b/docs")).unwrap();
+        let own = scratch.path("b/AGENTS.md");
+        std::fs::write(&own, "# Mine\n").unwrap();
         std::fs::set_permissions(
             scratch.path("b/docs"),
             std::fs::Permissions::from_mode(0o555),
@@ -1475,10 +1547,23 @@ fn a_failure_after_the_first_write_exits_one() {
         .unwrap();
         assert_eq!(code, 1, "{out}{err}");
         // With a manifest the directory would be a project, and one that lacks files can still
-        // pass the check. The user's own AGENTS.md would be the last thing replaced.
+        // pass the check.
         assert!(!scratch.path("b/knowledge-architect.toml").exists());
-        assert!(!scratch.path("b/AGENTS.md").exists());
         assert!(err.contains("docs/goals.md"), "{err}");
+        // Following the advice loses nothing of the project's own and lets the next run succeed.
+        assert!(err.contains("remove the files listed above"), "{err}");
+        for line in out.lines() {
+            if let Some(file) = line.strip_prefix("wrote    ") {
+                std::fs::remove_file(scratch.path("b").join(file)).unwrap();
+            }
+        }
+        assert_eq!(std::fs::read_to_string(&own).unwrap(), "# Mine\n");
+        let (out, err, code) = klarch(scratch.dir(), &["init", "b"]);
+        assert_eq!(code, 0, "{out}{err}");
+        assert!(std::fs::read_to_string(&own).unwrap().contains("# Mine"));
+        // The one file that is replaced comes after the manifest, so no advice covers it.
+        let at = |file: &str| out.find(&format!("wrote    {file}\n")).expect("listed");
+        assert!(at("knowledge-architect.toml") < at("AGENTS.md"), "{out}");
 
         // `new-component` writes the manifest, then fails on a read-only Component directory.
         assert_eq!(klarch(scratch.dir(), &["init", "d"]).2, 0);

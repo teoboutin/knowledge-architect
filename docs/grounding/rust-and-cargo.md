@@ -121,6 +121,13 @@ roots found in the same workspace".
 `cargo init --vcs none link/../x`, where `link` points to a directory elsewhere, creates `x` beside the directory that the link
 points to. It then writes Cargo.toml beside the link and fails with exit code 101. Cargo 1.99.1 did this in an earlier trial, and Cargo 1.98.0 on 24 December 2026.
 
+## Which of two configuration files does Cargo read? `subject:cargo-config-names`
+
+### Tried with Cargo 1.99.1 on Linux, 24 December 2026
+
+With both .cargo/config and .cargo/config.toml in a directory, Cargo reads the first, prints a warning and ignores the second. An
+alias defined in the second is then "no such command". .cargo/config is the older name.
+
 ## Which crate can edit a TOML file that people write? `subject:editing-toml`
 
 ### Tried with toml 1.1.6 and toml_edit 0.25.15 on 24 December 2026

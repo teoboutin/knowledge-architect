@@ -73,8 +73,10 @@ docs/assumptions.md are not written and no check runs. `init` prints how to fini
 
 - **It refuses a directory that holds files and lies outside a repository.** The owner feared that "Running it accidentaly
   in a non git place would require manual cleanup, which can be quite a bit messy". Cargo goes ahead there. Its new files and
-  the old ones are then all untracked, so `git clean` would delete both. The owner chose this rule after seeing
-  that. We know of no such accident.
+  the old ones are then all untracked, so `git clean` would delete both. We know of no such accident.
+  The owner's first idea was wider: "Maybe it can just error out if ran from a place that is not a git repo root." That
+  would also refuse a project in a subdirectory of a repository, which works, and a new directory, where nothing
+  can be lost. The owner then chose the present rule, and later accepted that it replaced their first idea.
 - **`--vcs` knows Git alone**, since the checker reads nothing else.
 - **It refuses a Cargo.toml above PATH.** See `design@cli@rust-scaffold`.
 
@@ -91,11 +93,12 @@ accepted that, and Cargo asks nothing either. So a mistake has to be caught befo
 
 ### Everything that can be judged beforehand is
 
-A refusal exits 2 and leaves the directory as it was. The reasons fall into five groups.
+A refusal exits 2 and leaves the directory as it was. The reasons fall into six groups.
 
 | `init` refuses | Because |
 | --- | --- |
 | A PATH that has a manifest already, or cannot hold a project | It would overwrite one, or fail half way |
+| An AGENTS.md with a line that starts with `%%`, or with other syntax of our handbook sources | Its text becomes such a source, and the generator would take that line for an instruction |
 | A name or a component that the manifest cannot hold | The first check would refuse it |
 | A place for our files that is taken, or reached through a link or another repository | We would replace or write something that is not ours. See `design@cli@setup-ownership`. |
 | A file that Git ignores | See below |
@@ -107,10 +110,12 @@ ignored directory. Keep that in mind before adding another.
 ### Git must not ignore what we write
 
 The check reads Git's listing, and so does a commit. With an ignore rule for the manifest, `init` once
-reported success for a project that no clone would contain. Both commands now ask Git about each file.
+reported success for a project that no clone would contain. Both commands now ask Git about each file, Cargo.lock
+included. They leave out the ignore file a person keeps for all their projects, as all our tools do, per
+`design@git@per-user-ignore-file-pinned`. A rule there can still keep a file out of the first commit without a word.
 
 Our own agents often meet this refusal, because they try things in a scratch directory that Git
-ignores. Eleven of their sessions show it in three days of December 2026. The message then advised
+ignores. Eleven of their sessions show it in three days of December 2026, though some may have provoked it on purpose. The message then advised
 to remove the rule or go elsewhere, and neither was what they needed. We believe it led to two accidents, where the
 next commands staged files in the principal checkout instead. Nothing was lost. The message now names `--vcs git`,
 which gives the trial a repository of its own.
@@ -120,13 +125,22 @@ files, and can be run again.
 
 ### A run that breaks off is no project
 
-`init` writes the manifest last. Until December 2026 it came first. A run killed half way then left a directory
-that `init` refused, since it had a manifest. `check --fix` could be brought to pass on it with
-the Cargo files missing. Now nothing takes such a directory for a project. After a failed write the message says
-to remove what was written and start again. We tried this with a kill and with a full disk, and know of no real case.
+The manifest makes a directory a project, so `init` writes it once the other new files stand. Until December 2026 it came
+first. A run killed half way then left a directory that `init` refused, and that `check --fix` could be brought to pass with
+the Cargo files missing.
 
-An AGENTS.md that was there is replaced just before the manifest, after its text has been written to its new
-place.
+After a failed write the message says to remove the files listed as `wrote` and start again. This has to be safe for someone who
+follows it to the letter. A reviewer did that with an earlier version and lost an uncommitted AGENTS.md and
+.gitignore, which stood in the same list.
+
+- Before the manifest, `init` replaces nothing of the project's. A .gitignore only gains lines and is listed as `extended`.
+- An existing AGENTS.md is replaced after it. If that write fails, its text is also in handbook-src/introduction.md, and the message
+  names `check --fix` instead.
+- A file cut short by a full disk is removed, and empty directories do not stop the next run.
+
+On 24 December 2026 we made each write of such a run fail in turn, and followed the message. No text was lost. Once the project exists, a
+reading copy cut short has to be deleted by hand, per `issue@check@a-reading-copy-cut-short-stops-the-next-fix`. We know of
+nobody who met a run that broke off.
 
 A failure after the first write exits 1, since 2 promises an untouched tree. A closed output still exits 2, per
 `design@cli@exit-code-ladder`. By then every file is written, and `check --fix` completes the project.
@@ -162,9 +176,10 @@ should be reached in changelogs." An option that recognised the old files and mo
 
 Claude Code reads AGENTS.md only where no CLAUDE.md counts, per `grounding@harnesses@agents-file-hidden`. The project
 would look complete, and its sessions would start without the methods. Nothing else would show it, since the check
-passes. A file above the project may serve others, so removing it is not ours to decide. The project may also
+passes. We leave the removal to the person, since the file holds their text and one above the project may serve others. The project may also
 import AGENTS.md on purpose, and then there is no note. The owner wants setup to "teach about potential conflicts that
-could plausibly happen", and named this one.
+could plausibly happen with different things than v.0.13, such as a Claude.md existing, which should be removed and moved to
+agents.md". So the note names removal first, and the import as the other way.
 
 ### `setup --handbook` shows its changes first
 
@@ -197,7 +212,8 @@ gives no route for it. The owner confirmed that on 24 December 2026.
 ### It refuses to join an existing workspace
 
 With a Cargo.toml in PATH or above, `init` stops and names `--docs-only`. Adding a member to a
-workspace that someone else wrote needs a design of its own. Below another workspace Cargo could also find two
+workspace that someone else wrote needs a design of its own. An older .cargo/config stops it too, because Cargo would
+read that file and not our aliases, per `grounding@knowledge-architect@cargo-config-names`. Below another workspace Cargo could also find two
 roots. The setup reference has the steps by hand, and
 `issue@cli@init-rust-into-an-existing-cargo-workspace` waits for a first request.
 
@@ -205,7 +221,11 @@ roots. The setup reference has the steps by hand, and
 
 A new project often has no remote. Ventus could not pass its first gates because they compared with `origin/main`, and
 another project had already set `main` by hand. Sessions that share a checkout also merge into local `main` first. The owner agreed (Q938, Q939). A
-project that integrates on a host changes the base.
+project that integrates on a host changes `base` in its manifest.
+
+In an existing repository `init` takes `main` or `master`, or else the current branch, and says so if it is not `main`. With `main`
+everywhere the first gates failed in a repository on `master`. The manifest declares the branch as `base`, which the
+gates, the history commands and the handbook all follow.
 
 ### The build output is ignored in every project
 
@@ -217,8 +237,8 @@ since the check could not see it.
 
 ### No CI is set up
 
-A workflow assumes a host. The owner said no to it in October, and later that "setting up CI from the start is
-bothersome". They do want CI explained in a reference, parked for now, in `issue@methodology@explain-ci-setup-and-tradeoffs`.
+A workflow assumes a host. The owner said no to it in October. In December they gave "setting up CI from the start is
+bothersome" as a reason for merging locally by default, which fits here as well. They do want CI explained in a reference, parked for now, in `issue@methodology@explain-ci-setup-and-tradeoffs`.
 `path@cli@src/create/scaffold/ci.yml` is a tested example for it. No command writes it, and no
 page we ship points to it yet.
 
@@ -227,8 +247,8 @@ page we ship points to it yet.
 The files are templates beside the code that writes them. The gates here do not look inside them. A line that
 `cargo fmt` would change reached us that way, and every new project would have failed its first gate. `path@testing@tests/scaffold.rs`
 formats, builds and checks a new project. It does not run all the gates, because the owner accepted it in the ordinary suite below 60 seconds.
-We ran them by hand on 24 December 2026. An existing workspace that had received these files passed all of them after its commit. A new
-project passed the five that need no commit.
+We ran them by hand on 24 December 2026. An existing workspace that had received these files passed all of them after its commit, and
+so did a new project in a repository on `master`.
 
 - `relies-on` `design@worktree-pool@build-output-is-ignored`
 
