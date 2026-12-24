@@ -58,13 +58,9 @@ over a behaviour that a project meets there, and the coverage of the system shri
 
 ## A test that makes a symbolic link fails where the machine refuses links `subject:no-skip-where-links-are-refused`
 
-A test that makes a link panics where the machine refuses it, and never skips, under
-`KNOWLEDGE_ARCHITECT_CI` or without it. The nearest rival skips there, and fails under that variable.
-`design@gates@ci-flag-for-ci-only-requirements` gives such a skip to a test that needs a tool a machine
-may lack. The right to make a link is read here as no such tool: no system of
-`design@knowledge-architect@platforms-served`, as CI runs it, lacks the right, and the skip's rule would
-be a copy in each package of `design@knowledge-architect@symlink-helper-home`, for a machine that CI
-does not hold. The other reading, under which the right is a tool that a machine may lack, is the rival's.
+A test that makes a link panics where the machine refuses it, and never skips. A skip would need its rule copied in each
+package of `design@knowledge-architect@symlink-helper-home`, for a machine that we do not have. No system of
+`design@knowledge-architect@platforms-served`, as CI runs it, lacks the right to make a link.
 A Windows machine on which the tests are to run without that right reopens this.
 
 - `relies-on` `design@knowledge-architect@platforms-served`

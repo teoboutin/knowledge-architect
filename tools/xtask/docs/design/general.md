@@ -56,7 +56,6 @@ Everything CI does differently is written in its command, so you can copy it to 
 | `--fail-fast` | The question is whether the branch passes | You want the whole list of what to repair |
 | `--full` | If a gate hangs until the time limit, the job still shows what it said | The log is on your disk |
 | `--merge-ready` | See below | You run it once, before the merge |
-| `--ci` | See `design@gates@ci-flag-for-ci-only-requirements` | You may lack a tool that CI has |
 
 In GitHub Actions each gate also becomes a section of the log.
 

@@ -15,7 +15,7 @@ jobs:
       - name: Set the local integration base for the detached checkout
         run: git branch main origin/main
       - name: gates
-        run: cargo --locked x gates --locked --fail-fast --merge-ready --full --ci
+        run: cargo --locked x gates --locked --fail-fast --merge-ready --full
       - name: gate logs
         if: failure()
         uses: actions/upload-artifact@v7

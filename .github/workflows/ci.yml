@@ -87,7 +87,7 @@ jobs:
         # `design@xtask@ci-differs-by-flags`. The command is gates.yml's with this
         # job's own flag, `--merge-ready`, which a test of tools/xtask/tests/workflows.rs
         # checks.
-        run: cargo --locked x gates --locked --fail-fast --merge-ready --full --ci
+        run: cargo --locked x gates --locked --fail-fast --merge-ready --full
 
       - name: gate logs
         if: failure()

@@ -46,8 +46,6 @@ fn xtask_in(project: &Path, fail_on: &str) -> Command {
         .env("RUSTC_BOOTSTRAP", "1")
         // CI runs this suite under Actions, and the variable turns the annotations on.
         .env_remove("GITHUB_ACTIONS")
-        // Set only by `--ci`, which a test asserts reaches every gate.
-        .env_remove("KNOWLEDGE_ARCHITECT_CI")
         // A suite run from a commit hook inherits them, and the run would read another repository.
         .env_remove("GIT_DIR")
         .env_remove("GIT_INDEX_FILE")
@@ -300,31 +298,9 @@ fn locked_reaches_every_gate_that_resolves_dependencies() {
         "{}",
         log("test")
     );
-    // `--locked` sets no other flag's variable.
-    assert!(log("test").contains("ci=[]"), "{}", log("test"));
     // Without the flag, no gate receives it.
     let (_, _, _) = gates_output_with(project, "", &[], &[]);
     assert!(!log("test").contains("--locked"), "{}", log("test"));
-}
-
-#[test]
-fn ci_reaches_every_gate() {
-    let scratch = fake_project("ci");
-    let project = scratch.path();
-    let log = |gate: &str| {
-        std::fs::read_to_string(project.join(format!("target/gates/{gate}.log")))
-            .unwrap_or_else(|_| panic!("the {gate} log was written"))
-    };
-    let (status, stdout, _) = gates_output_with(project, "", &["--ci"], &[]);
-    assert!(status.success(), "{stdout}");
-    for gate in ["fmt", "check", "clippy", "doc", "test"] {
-        assert!(log(gate).contains("ci=[1]"), "{}", log(gate));
-    }
-    let (status, stdout, _) = gates_output_with(project, "", &[], &[]);
-    assert!(status.success(), "{stdout}");
-    for gate in ["fmt", "check", "clippy", "doc", "test"] {
-        assert!(log(gate).contains("ci=[]"), "{}", log(gate));
-    }
 }
 
 #[test]

@@ -66,5 +66,5 @@ pub mod process;
 
 pub use cross::cross_clippy;
 pub use distill::Distiller;
-pub use gates::{run, rust_project, Check, Checker, Gate, GatesArgs, CI_VAR};
+pub use gates::{run, rust_project, Check, Checker, Gate, GatesArgs};
 pub use process::project_root;
