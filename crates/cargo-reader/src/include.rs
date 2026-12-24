@@ -2,10 +2,8 @@
 //! `cargo package` reads them.
 //!
 //! The patterns are gitignore-style, as `grounding@cargo-reader@file-patterns`
-//! records them read in the Cargo book and measured with `cargo package --list`. A module of its
-//! own beside the reader of the manifest's text: the patterns are a grammar of their own, which
-//! Cargo can change without a change of the manifest's tables, and the manifest's reader holds the
-//! patterns as written, per `design@cargo-reader@a-manifest-is-read-as-written`.
+//! records them read in the Cargo book and measured with `cargo package --list`. Why the match is
+//! written here is `design@cargo-reader@package-patterns-matched-here`.
 
 use std::fmt;
 
@@ -25,8 +23,8 @@ use std::fmt;
 /// - a pattern ending with `/` matches a directory alone; one with no other `/` matches a name at
 ///   any depth, and any other is anchored at the package's root, a leading `/` included;
 /// - `*` matches any run of characters but `/`, `?` one character but `/`, `[...]` one character
-///   of a set or a range, `[!...]` or `[^...]` one outside it, an unclosed `[` being the character
-///   itself, `{a,b}` either alternative, `\` the character after it, and `**` any number of whole
+///   of a set or a range, `[!...]` or `[^...]` one outside it, `/` included, an unclosed `[` being
+///   the character itself, `{a,b}` either alternative, `\` the character after it, and `**` any number of whole
 ///   segments where it is a segment of its own, a trailing `/**` matching inside a directory
 ///   alone;
 /// - the comparison is case-sensitive.
@@ -39,7 +37,8 @@ use std::fmt;
 ///
 /// Returns a [`PatternError`] naming the first pattern Cargo refuses, for which `cargo package`
 /// lists no file: an unclosed `{`, a `}` that closes none, a range whose end is below its start,
-/// and a `\` that ends the pattern.
+/// and a `\` that ends the pattern. Cargo also refuses such a range in a bracket that is never closed,
+/// as in `[a-*`, which is read here.
 pub fn include_matches(patterns: &[String], rel: &str) -> Result<bool, PatternError> {
     if patterns.is_empty() {
         return Ok(true);
@@ -318,7 +317,8 @@ enum Token {
     RecursiveSuffix,
     /// `/**/` inside the glob: `/`, or any run of characters between two `/`.
     RecursiveMiddle,
-    /// `[...]`: one character but `/`, of the ranges, or outside them where negated.
+    /// `[...]`: one character of the ranges, or outside them where negated. Unlike `*` and `?` it can
+    /// match a `/`.
     Class {
         negated: bool,
         ranges: Vec<(char, char)>,
@@ -420,8 +420,7 @@ fn glob_match(tokens: &[Token], path: &[char]) -> bool {
         Token::Literal(c) => path.first() == Some(c) && glob_match(rest, &path[1..]),
         Token::Any => path.first().is_some_and(|c| *c != '/') && glob_match(rest, &path[1..]),
         Token::Class { negated, ranges } => path.first().is_some_and(|c| {
-            *c != '/'
-                && ranges.iter().any(|(lo, hi)| lo <= c && c <= hi) != *negated
+            ranges.iter().any(|(lo, hi)| lo <= c && c <= hi) != *negated
                 && glob_match(rest, &path[1..])
         }),
         Token::Star => (0..=path.len())
@@ -477,18 +476,7 @@ mod tests {
     /// `grounding@cargo-reader@file-patterns` records them: the grammar of a
     /// segment, the anchoring, a pattern of a directory, the root read as a directory with an
     /// empty name, a trailing `/**`, the escapes and the trailing whitespace, the comments, the
-    /// groups, the brackets and the empty list. Mutations checked, each caught: in `class_end`,
-    /// `if p[i] == ']' && i > start {` made `if p[i] == ']' {`, so a `]` first closes the
-    /// expression; in `class`, a patch reading a trailing `-` as a range up to `char::MAX`; in
-    /// `include_matches`, `if patterns.is_empty() {` made `if false {`; in `Pattern::parse`,
-    /// `if glob.ends_with("/**") {` made `if false {`, `line.trim_end()` made `line`,
-    /// `if line.starts_with('#') {` made `if false {`, and `if !anchored && !line.contains('/')`
-    /// made `if !line.contains('/')`; in `Set::decides`, a `.filter(|&k| k > 0)` added before the
-    /// `find_map` over the directories, so the root is asked nothing; in `Set::last_match`,
-    /// `(!p.directory || is_dir) && p.matches(&chars)` made `p.matches(&chars)`; in `tokens`,
-    /// an escaped character pushed as `Token::Literal('\\')`; in `expand_seq`, the empty
-    /// alternatives no longer dropped; and in `glob_match`, the `Star` arm's
-    /// `.take_while(|&k| k == 0 || path[k - 1] != '/')` made `.take_while(|_| true)`.
+    /// groups, the brackets and the empty list.
     #[test]
     fn the_include_patterns_package_what_cargo_package_lists() {
         for (patterns, want) in [
@@ -567,6 +555,9 @@ mod tests {
             (&["/[-C]HANGELOG.md"], ROOT),
             (&["/[C-]HANGELOG.md"], ROOT),
             (&["/[A-C-]HANGELOG.md"], ROOT),
+            (&["/docs[!x]CHANGELOG.md"], DOCS),
+            (&["/docs[/]CHANGELOG.md"], DOCS),
+            (&["/docs?CHANGELOG.md"], NONE),
         ] {
             assert_eq!(included(patterns), want, "{patterns:?}");
         }
@@ -574,11 +565,7 @@ mod tests {
 
     /// The claim, among the patterns that match a file, the last decides, and only where none
     /// matches it do those matching a directory that holds it, as measured: a `!` excludes what
-    /// it matches, `!` alone matches every path, and `!/` the root alone. Mutations checked, each
-    /// caught: `Set::decides` made to take the last pattern that matches the file or any
-    /// directory holding it, the rule of a patch; in `Pattern::parse`, `negated = true;` made
-    /// `negated = false;`; and in `Pattern::matches`, `[Token::RecursivePrefix] => true,` made
-    /// `[Token::RecursivePrefix] if false => true,`.
+    /// it matches, `!` alone matches every path, and `!/` the root alone.
     #[test]
     fn the_patterns_of_the_file_itself_decide_before_its_directories() {
         for (patterns, want) in [
@@ -605,8 +592,6 @@ mod tests {
     }
 
     /// The claim, an unclosed `[` is the character itself, as measured with a file named `[C`.
-    /// Mutation checked: in `tokens`, `out.push(Token::Literal('['));` made
-    /// `return Err("unclosed");`; caught.
     #[test]
     fn an_unclosed_bracket_is_the_character_itself() {
         assert_eq!(include_matches(&strings(&["[C"]), "[C"), Ok(true));
@@ -618,8 +603,7 @@ mod tests {
 
     /// The claim, a pattern opening with `#` is a comment, and one opening with `\#` or `\!`
     /// names a file whose name opens with that character, as measured with files named `#x` and
-    /// `!x`. Mutation checked: in `Pattern::parse`, `if line.starts_with('#') {` made
-    /// `if false {`; caught.
+    /// `!x`.
     #[test]
     fn a_comment_and_an_escaped_opening_are_read_as_cargo_reads_them() {
         for (pattern, rel, want) in [
@@ -640,8 +624,7 @@ mod tests {
     /// The claim, the `exclude` patterns leave out what `cargo package --list` does not list, as
     /// measured: a file a pattern names, brought back by a later `!` pattern that names it, and
     /// every file inside a directory a pattern leaves out, below the package's root, which no `!`
-    /// pattern brings back. Mutation checked: in `exclude_matches`, `for k in 1..names.len() {`
-    /// made `for k in 1..1 {`; caught.
+    /// pattern brings back.
     #[test]
     fn the_exclude_patterns_leave_out_what_cargo_package_does_not_list() {
         for (patterns, want) in [
@@ -669,10 +652,7 @@ mod tests {
     }
 
     /// The claim, a pattern Cargo refuses, so that `cargo package` lists nothing, is an error
-    /// naming it, in either list and wherever it stands in the list, as measured. Mutations
-    /// checked, each caught: in `expand_seq`, the arm that returns the error of an unclosed group
-    /// made `_ => break,`; and in `class`, `if body[i + 2] < body[i] {` made
-    /// `if false {`.
+    /// naming it, in either list and wherever it stands in the list, as measured.
     #[test]
     fn a_pattern_cargo_refuses_is_an_error() {
         for pattern in [

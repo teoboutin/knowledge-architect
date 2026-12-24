@@ -10,15 +10,17 @@
 //!
 //! # Testing an extension
 //!
-//! A test configures its extensions, gathers the inputs, runs phases 1 to 3 with [`foundation`], and,
-//! once that returns `Ok` and each extension is prepared, the last phase with [`run_with`]:
+//! A test runs your checks over a **mock**, a small project of its own that you keep in your
+//! repository. It configures the extensions, gathers the inputs and runs phases 1 to 3 with
+//! [`foundation`]. Once that returns `Ok` and each extension is prepared, it runs the last phase with
+//! [`run_with`], and compares what your extension reported:
 //!
 //! ```no_run
 //! # use knowledge_architect::extension::Extension;
 //! # fn the_extension() -> Box<dyn Extension> { unimplemented!() }
 //! use knowledge_architect::extension::{configure, Purpose, Tree};
+//! use knowledge_architect::{cli, Finding, Manifest, Model};
 //! use knowledge_architect_testing::{foundation, run_with};
-//! use knowledge_architect::{cli, Manifest, Model};
 //!
 //! let mut manifest = Manifest::load("tests/projects/a-mock".as_ref()).unwrap();
 //! let mut extensions = vec![the_extension()];
@@ -31,37 +33,64 @@
 //!     .prepare(&manifest, &model, Tree::Checkout(manifest.root()), Purpose::Check)
 //!     .unwrap();
 //! let report = run_with(&model, &manifest, &inputs, &[(extensions[0].checks(), prepared.as_ref())]);
-//! assert!(report.findings.is_empty());
+//!
+//! // The findings of your extension alone.
+//! let own: Vec<_> = report.findings.iter().filter_map(Finding::custom).collect();
+//! let found: Vec<_> = own
+//!     .iter()
+//!     .map(|c| (c.check, c.name, c.source.as_ref().and_then(|s| s.path())))
+//!     .collect();
+//! assert_eq!(found, [("your-check", "a-finding", Some("notes/wrong.md".as_ref()))]);
 //! ```
 //!
-//! A mock project is a directory inside the repository with its own `knowledge-architect.toml`.
-//! git's listing is what the walk reads, so a mock's files are walked as soon as they exist, and
-//! an ignore rule must not cover them. The project's own manifest excludes the mock's directory
-//! with a `[walk] exclude` row, or the mock's planted defects are reported as the project's own.
+//! ## What does a mock have to contain?
 //!
-//! **A mock plants only the defects whose findings the extension emits.** A defect `check`
-//! reports pins `check`'s behaviour in the extension's suite, and a release of `check` that
-//! narrows or widens that check fails the suite with nothing to repair in the extension.
+//! Four files are enough to reach your extension. Add the files it judges.
 //!
-//! **A test pins the set of findings it expects, not their count.** A count that moves says that
-//! something changed and not what. Compare the set of `report.findings` with an expected set
-//! written in the test, or in a reference file the test reads: a failure then names each finding
-//! gained or lost. An extension's finding is a `Custom`, which [`Finding::custom`] reads, told
-//! apart by its `check`, its `name` and its source.
+//! | File | Content |
+//! | --- | --- |
+//! | knowledge-architect.toml | The manifest below |
+//! | README.md | A title |
+//! | docs/goals.md | A title |
+//! | docs/design/README.md | A title and a sentence |
 //!
-//! **The text of a finding is internal: a test never pins it.** What [`Finding::texts`] renders,
-//! and what the binary prints of a finding, changes in any release with no changelog entry, for the
-//! checker's findings and for the frame around an extension's, per
-//! `design@knowledge-architect@printed-output-internal-unless-named`.
-//! The variants of [`Finding`] but `Custom`, and the family enums they wrap, are internal too, per
-//! `design@knowledge-architect@a-finding-is-an-enum-of-kinds`: a
-//! test of an extension pins none, since its mock plants only the defects whose findings the
-//! extension emits. This repository's own tests of the checker's text tell it by a fragment, per
-//! `design@knowledge-architect@cause-text-by-fragment-unless-absence`.
+//! ```toml
+//! [project]
+//! name = "a-mock"
+//! checker-version = "fixture"
+//! components = []
 //!
-//! [`Finding::custom`]: knowledge_architect_check::Finding::custom
+//! [walk]
+//! skip-dirs = []
+//! skip-files = []
+//! ```
+//!
+//! In your own project's manifest, exclude the directory of the mocks with a `[walk] exclude` row.
+//! Without it, `check` reports what the mocks do wrong as defects of your project.
+//!
+//! The walk reads git's listing. A new file is seen at once, unless an ignore rule covers it. A copy
+//! made in a temporary directory needs `git init`. Its manifest names the version you
+//! depend on instead of `"fixture"`, which is accepted inside your crate alone.
+//!
+//! ## How can the test survive an upgrade?
+//!
+//! - **Compare the findings of your extension**, as the example does. A mock of four files has no
+//!   handbook, and `check` reports that. With a handbook installed, the next release that changes
+//!   a page would make it stale and fail your test, with nothing wrong in your extension.
+//! - **Plant only what your extension reports.** A defect that `check` itself reports ties your
+//!   tests to our checks, which a release may narrow or widen.
+//! - **Compare the set of findings, not their number.** Give each one's `check`, `name` and source. A
+//!   failure then says which finding appeared or went away.
+//! - **Do not compare our text.** What [`Finding::texts`] and the program print can change in any
+//!   release without a changelog entry, the lines around your own words included. The
+//!   variants of [`Finding`] other than `Custom` can change too.
+//! - **Show that a silent case was looked at.** A file with nothing wrong and a file that is missing
+//!   both give no finding. Assert that `model.documents()` holds the file.
+//!
 //! [`Finding::texts`]: knowledge_architect_check::Finding::texts
 //! [`Finding`]: knowledge_architect_check::Finding
+//!
+//! ## What else does the report hold?
 //!
 //! A test reads `report.checks`, `report.not_run` and `report.summaries` rather than the printed
 //! lines they produce. `report.checks` lists every check the last phase performed or was asked

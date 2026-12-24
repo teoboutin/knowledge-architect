@@ -222,8 +222,8 @@ At 0.12.0 it took about half an hour, ten minutes of it waiting for a Mac.
 
 - Run the same gate locally on the same commit. If it fails there too, it is not the machine.
 - Look at the date of the last green run. On 10 December 2026 every branch began to fail
-  because a dependency had been withdrawn from crates.io. A new Cargo.lock repaired it. See
-  `issue@testing@a-withdrawn-dependency-fails-the-scaffold-test`.
+  because a dependency had been withdrawn from crates.io. A new Cargo.lock repaired it. That test can no longer
+  fail so, as `design@testing@new-project-built-by-a-test` explains.
 - If the test passes when run again, it depends on timing. Say so in an issue, with the
   log. The next person will otherwise have the same doubt.
 

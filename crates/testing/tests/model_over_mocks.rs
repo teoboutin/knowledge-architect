@@ -156,9 +156,9 @@ fn a_former_index_is_outside_the_walk_and_outside_the_inverse_assertion() {
 }
 
 /// A plan's material stays in the listing, so a link into it resolves, and out of the walk, so it
-/// defines nothing: the earlier step, its searches and its transcripts, of every extension.
-/// The material is derived from the listing rather than named, and a mock holding none would
-/// pass the second half in silence, so the first asserts there is some.
+/// defines nothing and nothing in it is reported. Several of these files hold a citation of
+/// nothing or a second definition. Each is named here, since a file that went missing would raise
+/// nothing either.
 #[test]
 fn a_plan_s_material_is_present_and_unwalked() {
     let manifest = mock("dirhome");
@@ -171,17 +171,27 @@ fn a_plan_s_material_is_present_and_unwalked() {
         .filter(|p| km::listing::plan_material(&manifest, p))
         .collect();
     material.sort();
-    assert!(
-        material
-            .iter()
-            .any(|p| p.extension().is_some_and(|e| e == "md")),
-        "{material:?}"
-    );
-    assert!(
-        material
-            .iter()
-            .any(|p| p.extension().is_some_and(|e| e == "txt")),
-        "{material:?}"
+    // Each path from its document's own directory on.
+    let names: Vec<String> = material
+        .iter()
+        .map(|p| km::slashed(&p.iter().skip(2).collect::<PathBuf>()))
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "a-milestone/material/a-step/search/design-audit-1.txt",
+            "a-milestone/material/a-step/search/discussion-1.txt",
+            "a-milestone/material/a-step/transcripts/1.txt",
+            "a-milestone/material/harvested/a-landed-step/README.md",
+            "a-milestone/material/harvested/a-landed-step/deliberation.md",
+            "a-milestone/material/harvested/a-landed-step/search/discussion.txt",
+            "a-milestone/material/harvested/a-landed-step/tool.rs",
+            "a-milestone/material/harvested/a-landed-step/transcript.txt",
+            "a-milestone/material/search/discussion-1.txt",
+            "a-milestone/material/transcripts/1.txt",
+            "a-spec/material/search/discussion-1.txt",
+            "a-spec/material/transcripts/1.txt",
+        ]
     );
     let walked = walked(&model);
     for rel in material {
@@ -775,7 +785,16 @@ mod unsound {
                 "docs/plans/a-defective-plan/deliberation.md",
             ],
         );
-        // The archived document cannot create a collision.
+        // The archived document cannot create a collision, though it defines the id again.
+        let model = model("unsound");
+        let archived = model
+            .listing()
+            .iter()
+            .find(|p| p.ends_with("material/harvested/a-landed-step/deliberation.md"))
+            .expect("the archived document");
+        let text =
+            std::fs::read_to_string(mock("unsound").root().join(archived)).expect("its text");
+        assert!(text.contains("`##frozen-twice`"), "{text}");
         assert!(!all
             .iter()
             .any(|(_, k)| duplicate_of(k, "item@a-defective-plan@frozen-twice")));

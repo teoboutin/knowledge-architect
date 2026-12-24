@@ -172,24 +172,6 @@ mod planted {
             .clone()
     }
 
-    /// The findings of the copy `current` makes at line `line` of `rel`.
-    fn at_line(rel: &str, line: u32) -> Vec<Finding> {
-        findings()
-            .into_iter()
-            .filter(|f| f.path() == Some(Path::new(rel)) && f.line() == Some(line))
-            .map(comparable)
-            .collect()
-    }
-
-    /// The findings of the copy `current` makes in `rel`, in the order the run gives them.
-    fn in_file(rel: &str) -> Vec<Finding> {
-        findings()
-            .into_iter()
-            .filter(|f| f.path() == Some(Path::new(rel)))
-            .map(comparable)
-            .collect()
-    }
-
     /// The finding with the one brick a test cannot build set to `None`: the `link` of
     /// `Cause::AtPlan`, a `PlanLink`, whose fields are private and which no public function
     /// builds. Every other brick is compared as the run raises it.
@@ -444,18 +426,18 @@ mod planted {
         }
     }
 
-    /// Every planted defect this project carries, by the check that reports it: the check's name,
-    /// as `CHECKS` gives it, and each finding it raises over the copy `none` makes, whole: its
-    /// variant with its bricks, its source and its fix, so the row's count is its list's length.
+    /// Every defect planted in this project, under the name of the check that reports it. Each
+    /// finding is written whole, with its source and its fix, as a run over the copy `none` makes
+    /// raises it.
     ///
-    /// A finding names its family, as the variant of `Finding` that wraps it, so the row a
-    /// finding sits in is checked: `every_check_has_a_row_and_the_run_is_their_sum` asserts that
-    /// each finding of a row is of that row's family, that the run raises each finding of the
-    /// table once and nothing else, and that each check `CHECKS` reads has a row but `agents`.
-    /// The findings of `agents` are exercised over copies of their own.
+    /// `every_check_has_a_row_and_the_run_is_their_sum` compares the table with that run exactly, so
+    /// a finding needs no test of its own to be compared again. Say in a comment beside it what the
+    /// case is for. A case that must raise nothing goes in
+    /// `what_no_check_may_report_is_there_and_walked`. The findings of `agents` have copies of
+    /// their own.
     ///
-    /// The definition-site findings are not here: whether a home EXISTS is phase 2, and a slug
-    /// or an entry id where none may sit is phase 3, and both are `unsound`'s.
+    /// A missing home stops a run in phase 2 and a misplaced id in phase 3. Both are planted in
+    /// `unsound`.
     static PLANTED: LazyLock<[(&str, Vec<Finding>); 5]> = LazyLock::new(|| {
         planted(&Manifest::load(&source("planted")).expect("the mock's manifest"))
     });
@@ -638,9 +620,7 @@ mod planted {
                         10,
                         kept,
                     ),
-                    // And an item of a plan cited from outside it, which the scoped resolution
-                    // refuses, and a harvested slice and an item it defines cited from outside its
-                    // milestone.
+                    // And an item of a plan cited from outside it.
                     unresolved(
                         "item@m-one@planted-thread",
                         Cause::OutsidePlan {
@@ -898,21 +878,6 @@ mod planted {
             (
                 "changelog",
                 vec![
-                    // Each shown to discriminate by a mutation of `path@check@src/check/changelog/`,
-                    // run over `every_check_has_a_row_and_the_run_is_their_sum`, each caught: in
-                    // `grammar`, the order's `=> v < p,` made `=> true,`; each of the tests of an
-                    // empty section, a class that is none and the preamble made `false`; the cause
-                    // of an entry with no place, `no_place(table, &crate_.component,
-                    // section.heading, entry)`, made `None::<crate::model::changelog::NoPlace>`;
-                    // the `unclassed` test made `false && ...`; in `bump.rs`,
-                    // `if !admitted.contains(version) {` made `if admitted.contains(version) {`;
-                    // and in `include.rs`, the arm `(Some(Ok(false)), _) =>` made
-                    // `(Some(Ok(true)), _) =>`. In `model`'s `path@model@src/changelogs/render.rs`,
-                    // fn `place`, named in prose per
-                    // `issue@model@a-rust-item-named-in-prose-has-no-checked-form`, each caught
-                    // too: `if !table.categories().contains(&tag.category) {` made `if false {`,
-                    // and `if !table.admits(&tag.category, component) {` made `if false {`.
-                    //
                     // In parts/widget/CHANGELOG.md, one defect per rule of the grammar: an
                     // undeclared category, a category the Component is not admitted to, a class
                     // that is none, a section out of order, an entry with no tag in a classed
@@ -1043,6 +1008,79 @@ mod planted {
         }
     }
 
+    /// Text that no check may report. `every_check_has_a_row_and_the_run_is_their_sum` shows that
+    /// nothing is reported there. It would show the same if the text were gone or the file left
+    /// out of the walk, so this test reads each line from a file the run walked.
+    #[test]
+    fn what_no_check_may_report_is_there_and_walked() {
+        let (_scratch, manifest) = current();
+        let model = Model::build(&manifest, &[]).expect("a model");
+        for (path, line, text) in [
+            // A crate published nowhere owes its changelog no shape.
+            ("CHANGELOG.md", 8, "* An item of another list marker."),
+            // An issue with nothing wrong, and one in a directory without a README.
+            ("docs/open-issues/a-well-formed-one.md", 2, "kind: defect"),
+            (
+                "parts/widget/docs/open-issues/a-widget-entry.md",
+                2,
+                "kind: task",
+            ),
+            // A sentence about the scope of a principle, which is no list.
+            (RETIRED, 37, "Applies to: every Component"),
+            // Two old forms that nothing reads: an id behind a hash sign, and an entry's number.
+            ("notes/structure.md", 17, "`planted#twice-defined`"),
+            ("notes/structure.md", 19, "`#twice-defined`"),
+            ("notes/structure.md", 21, "R99"),
+            // A citation of another component that resolves.
+            ("notes/structure.md", 23, "`design@widget@widget-decision`"),
+            // A placeholder at each level, and a citation in a file no level covers.
+            ("free/all-placeholder.md", 3, "`design@<anchor>@<id>`"),
+            ("free/entries-placeholder.md", 3, "`design@<anchor>@<id>`"),
+            ("free/unmatched.md", 3, "`design@planted@twice-defined`"),
+            // What the level `entries` admits.
+            ("free/entries-admitted.md", 3, "`path@elsewhere@"),
+            ("free/entries-admitted.md", 5, "`path@*@README.md`"),
+            ("free/entries-admitted.md", 7, "`path@plans@README.md`"),
+            ("free/entries-admitted.md", 9, "`register@*@design`"),
+            ("free/entries-admitted.md", 11, "`register@plans@plan`"),
+            ("free/entries-admitted.md", 13, "`register@goal`"),
+        ] {
+            assert!(
+                model.documents().iter().any(|d| d.rel == Path::new(path)),
+                "{path} is not walked"
+            );
+            let file = std::fs::read_to_string(manifest.root().join(path)).expect("a walked file");
+            let have = file.lines().nth(line - 1).unwrap_or_default();
+            assert!(have.contains(text), "{path}:{line}: {have}");
+        }
+        assert!(!manifest
+            .root()
+            .join("parts/widget/docs/open-issues/README.md")
+            .exists());
+    }
+
+    /// The table leaves out one part of the finding on a plan named as the anchor of a path: the
+    /// link that would reach the file from inside the plan.
+    #[test]
+    fn a_plan_named_as_the_anchor_of_a_path_carries_the_link_that_works_inside_it() {
+        let found = findings()
+            .into_iter()
+            .find(|f| f.path() == Some(Path::new("notes/plans.md")) && f.line() == Some(9));
+        assert!(
+            matches!(
+                &found,
+                Some(Finding::References(Found {
+                    kind: ReferencesFinding::Unresolved {
+                        cause: Cause::AtPlan { link: Some(_), .. },
+                        ..
+                    },
+                    ..
+                }))
+            ),
+            "{found:#?}"
+        );
+    }
+
     /// The reading copies of the embedded declarations, committed current.
     const PRINCIPLES: &str = "docs/principles.md";
     const ASSUMPTIONS: &str = "docs/assumptions.md";
@@ -1167,27 +1205,6 @@ mod planted {
         assert_eq!(out_of_date(&edited), [&stale_at(at)], "{edited:#?}");
     }
 
-    #[test]
-    fn a_generated_file_that_is_absent_is_reported_as_missing() {
-        let gone = none();
-        let missing = gone
-            .iter()
-            .filter(|f| {
-                matches!(
-                    f,
-                    Finding::Generated(Found {
-                        kind: GeneratedFinding::Missing { .. },
-                        ..
-                    })
-                )
-            })
-            .count();
-        assert_eq!(
-            missing, 3,
-            "the reading copies and the assembled changelog, and no register index: {gone:#?}"
-        );
-    }
-
     /// The findings of the family `generated` over a copy whose generated files are current but
     /// for what `edit` does to the tree.
     fn generated_after(tag: &str, edit: impl FnOnce(&Path)) -> Vec<Finding> {
@@ -1291,315 +1308,11 @@ mod planted {
         assert_eq!(structure("no-heading"), [line(RECORDED, 3)]);
     }
 
-    /// `design@model@plan-document-kinds`: a plan document is cited by its kind, so each `path`
-    /// citation of one is refused with the kind form that resolves, from any anchor; and a
-    /// pointer from the root at a file of `plans` that is no plan document reaches inside it.
-    /// The form is the cause's brick, which its repair names.
-    #[test]
-    fn a_plan_document_cited_by_its_path_is_refused_with_the_form_that_resolves() {
-        let want: Vec<Finding> = PLANTED
-            .iter()
-            .flat_map(|(_, planted)| planted)
-            .filter(|f| f.path() == Some(Path::new("notes/plans.md")))
-            .cloned()
-            .collect();
-        // Each refusal of the plans layout, and an item of a plan, a harvested slice and an item
-        // it defines, cited from outside: each repair cites the plan whole.
-        assert_eq!(want.len(), 6, "{want:#?}");
-        assert_eq!(in_file("notes/plans.md"), want);
-        // A milestone named as a path's anchor carries the file it names inside the plan, which a
-        // `README.md` of the plan would reach by a relative link.
-        let milestone = findings()
-            .into_iter()
-            .find(|f| f.path() == Some(Path::new("notes/plans.md")) && f.line() == Some(9));
-        assert!(
-            matches!(
-                &milestone,
-                Some(Finding::References(Found {
-                    kind: ReferencesFinding::Unresolved {
-                        cause: Cause::AtPlan { link: Some(_), .. },
-                        ..
-                    },
-                    ..
-                }))
-            ),
-            "{milestone:#?}"
-        );
-    }
-
-    #[test]
-    fn a_reference_whose_id_the_anchor_does_not_define_is_reported() {
-        assert_eq!(
-            at_line("notes/structure.md", 5),
-            [unresolved(
-                "design@planted@dangling-anchor",
-                undefined("design", "dangling-anchor", "design home"),
-                "notes/structure.md",
-                5,
-                level(CitationFreeRepair::None),
-            )]
-        );
-    }
-
-    #[test]
-    fn a_reference_naming_an_anchor_that_is_not_declared_is_reported() {
-        // A different repair from the one above, and the finding says which: the id exists,
-        // and the anchor segment is what nothing resolves.
-        assert_eq!(
-            at_line("notes/structure.md", 7),
-            [unresolved(
-                "design@nowhere@twice-defined",
-                Cause::TableUnknownAnchor {
-                    anchor: s("nowhere"),
-                    listed: s("planted, widget, gizmo, agent-config, plans, a-spec, m-one"),
-                },
-                "notes/structure.md",
-                7,
-                level(CitationFreeRepair::None),
-            )]
-        );
-    }
-
-    #[test]
-    fn a_malformed_reference_is_reported_naming_the_segment_count() {
-        let kept = level(CitationFreeRepair::None);
-        assert_eq!(
-            at_line("notes/structure.md", 9),
-            [malformed(
-                "design@planted",
-                "two segments; a reference has three",
-                "notes/structure.md",
-                9,
-                kept,
-            )]
-        );
-        assert_eq!(
-            at_line("notes/structure.md", 11),
-            [malformed(
-                "design@planted@twice@defined",
-                "four or more segments; a reference has three",
-                "notes/structure.md",
-                11,
-                kept,
-            )]
-        );
-    }
-
-    #[test]
-    fn an_anchor_in_kind_position_is_reported_for_a_component_and_a_reserved_word() {
-        let kept = level(CitationFreeRepair::None);
-        assert_eq!(
-            at_line("notes/structure.md", 13),
-            [anchor_in_kind(
-                "planted@notes/p.md",
-                "planted",
-                "notes/structure.md",
-                13,
-                kept
-            )]
-        );
-        assert_eq!(
-            at_line("notes/structure.md", 15),
-            [anchor_in_kind(
-                "*@notes/p.md",
-                "*",
-                "notes/structure.md",
-                15,
-                kept
-            )]
-        );
-    }
-
-    /// The claim: a backticked `#<id>` naming an entry, qualified or not, and a bare entry
-    /// number, are read by no check. Observed failing before the lint was removed: lines 17
-    /// and 19 were each reported as the retired slug reference form.
-    #[test]
-    fn a_hash_slug_span_and_a_bare_entry_number_are_read_by_no_check() {
-        for line in [17, 19, 21] {
-            assert_eq!(at_line("notes/structure.md", line), [], "{line}");
-        }
-    }
-
-    /// The claim: each lint on a defined id reports its planted defect, a reference-shaped
-    /// token outside backticks, an id in backticks alone and an id as a plain word, each naming
-    /// the reference it is written for.
-    #[test]
-    fn each_lint_on_a_defined_id_reports_its_planted_defect() {
-        let kept = level(CitationFreeRepair::None);
-        assert_eq!(
-            at_line("notes/ids.md", 5),
-            [unquoted("goal@planted-goal", "notes/ids.md", 5, kept)]
-        );
-        assert_eq!(
-            at_line("notes/ids.md", 7),
-            [goal_id(IdForm::Bare, "notes/ids.md", 7, kept)]
-        );
-        assert_eq!(
-            at_line("notes/ids.md", 9),
-            [goal_id(IdForm::Plain, "notes/ids.md", 9, kept)]
-        );
-    }
-
-    #[test]
-    fn a_reference_across_a_component_boundary_resolves() {
-        // Line 23 of that document points at the decision the component below the root
-        // records. Neither the pointer nor the decision is the site of a finding, and the whole
-        // comparison of `every_check_has_a_row_and_the_run_is_their_sum` asserts that every
-        // finding is planted.
-        assert_eq!(
-            at_line("notes/structure.md", 23),
-            [],
-            "a qualified reference that resolves must be silent"
-        );
-        assert_eq!(
-            in_file("parts/widget/docs/design/own-decisions/names.md"),
-            []
-        );
-    }
-
-    #[test]
-    fn an_empty_head_in_front_of_a_path_shape_is_malformed_rather_than_silent() {
-        assert_eq!(
-            at_line("notes/structure.md", 43),
-            [malformed(
-                "@notes/p.md",
-                "the kind segment is empty",
-                "notes/structure.md",
-                43,
-                level(CitationFreeRepair::None),
-            )]
-        );
-    }
-
-    #[test]
-    fn a_path_that_does_not_resolve_is_reported() {
-        // Named by its cause rather than by a kind of finding: a declared tracker that is not
-        // there is refused as well, and a test of the kind alone would pass while checking
-        // neither.
-        assert_eq!(
-            at_line("notes/structure.md", 25),
-            [unresolved(
-                "path@planted@notes/missing.md",
-                Cause::Missing {
-                    target: PathBuf::from("notes/missing.md"),
-                },
-                "notes/structure.md",
-                25,
-                level(CitationFreeRepair::None),
-            )]
-        );
-    }
-
-    #[test]
-    fn each_shape_of_the_path_kind_is_enforced_over_a_real_walk() {
-        // One planted defect per path check, end to end; the unit tests carry the shapes,
-        // and this asserts the walk delivers each to its check.
-        let kept = level(CitationFreeRepair::None);
-        let structure = "notes/structure.md";
-        assert_eq!(
-            at_line(structure, 27),
-            [unanchored("notes/missing.md", structure, 27, kept)]
-        );
-        assert_eq!(
-            at_line(structure, 29),
-            [unresolved(
-                "path@planted@notes",
-                Cause::ClaimsFile,
-                structure,
-                29,
-                kept
-            )]
-        );
-        assert_eq!(
-            at_line(structure, 31),
-            [unresolved(
-                "path@elsewhere@notes/p.md",
-                Cause::ResolvesHere {
-                    form: s("path@planted@notes/p.md"),
-                },
-                structure,
-                31,
-                kept,
-            )]
-        );
-        assert_eq!(
-            at_line(structure, 33),
-            [unresolved(
-                "path@planted@parts/widget/README.md",
-                Cause::InsideDeeperAnchor { owner: s("widget") },
-                structure,
-                33,
-                kept,
-            )]
-        );
-        assert_eq!(
-            at_line(structure, 35),
-            [unresolved(
-                "path@*@notes/void.md",
-                Cause::InNoComponent,
-                structure,
-                35,
-                kept
-            )]
-        );
-        assert_eq!(at_line(structure, 39), [link("p.md", structure, 39, kept)]);
-    }
-
-    #[test]
-    fn a_reference_to_another_register_is_resolved_in_that_register() {
-        assert_eq!(
-            at_line("notes/structure.md", 37),
-            [unresolved(
-                "issue@planted@no-such-issue",
-                undefined("issue", "no-such-issue", "open-issues home"),
-                "notes/structure.md",
-                37,
-                level(CitationFreeRepair::None),
-            )]
-        );
-    }
-
-    #[test]
-    fn every_shape_a_file_register_asserts_has_a_planted_defect() {
-        // One per shape assertion a built-in register makes, over a real walk: a kind the closed list does not hold, a
-        // missing introduction, a supplement followed by a section, a subdirectory that is
-        // no declared group, a file of another suffix inside the instance, and frontmatter that
-        // does not parse. The retired file shape and an id no reference can spell are
-        // `unsound`'s, and a missing section of a declared register is tested in
-        // `path@testing@tests/foundations.rs`. A home owes no index and no introduction, so neither is among them.
-        let (name, want) = &PLANTED[2];
-        assert_eq!(*name, "registers");
-        assert_eq!(want.len(), 6, "{want:#?}");
-        // In this copy every generated file is current, and the registers check reads none of
-        // them, so its findings are the row's and nothing else.
-        let have: Vec<Finding> = findings()
-            .into_iter()
-            .filter(|f| matches!(f, Finding::Registers(_)))
-            .collect();
-        assert_eq!(have.len(), want.len(), "{have:#?}");
-        for finding in want {
-            assert_eq!(
-                have.iter().filter(|f| *f == finding).count(),
-                1,
-                "{finding:#?} in {have:#?}"
-            );
-        }
-    }
-
-    /// Every finding over a copy of the project whose file is under free/, whole.
+    /// The findings of the copy `current` makes whose file is under free/.
     fn free_findings() -> Vec<Finding> {
-        let (_scratch, manifest) = current();
-        super::findings(&manifest)
+        findings()
             .into_iter()
             .filter(|f| f.path().expect("a path").starts_with("free"))
-            .collect()
-    }
-
-    /// The findings of `free` at the file `rel`.
-    fn at(free: &[Finding], rel: &str) -> Vec<Finding> {
-        free.iter()
-            .filter(|f| f.path().expect("a path") == Path::new(rel))
-            .cloned()
             .collect()
     }
 
@@ -1614,136 +1327,13 @@ mod planted {
         hits[0].texts(&RenderContext::default()).1
     }
 
-    /// The claim: a reference in a file at the level `all` is the level's
-    /// finding whether or not it resolves, and the same two spans in a file no glob matches are
-    /// nothing and a dangling reference. Mutation checked, caught: in `judge_part`, a reference
-    /// resolved before the level is asked, its cause reported and the span left.
+    /// The repair of an id in a citation-free file asks for a rewrite in words at both levels. It must
+    /// not name the reference, which the file refuses too. `PLANTED` compares the findings
+    /// themselves, and this reads their text, as
+    /// `design@knowledge-architect@cause-text-by-fragment-unless-absence` asks of an absence.
     #[test]
-    fn a_reference_in_an_all_file_is_a_finding_whether_or_not_it_resolves() {
+    fn the_id_lints_name_a_rewrite_at_both_levels() {
         let free = free_findings();
-        assert_eq!(
-            at(&free, "free/all-resolves.md"),
-            [refused(
-                "design@planted@twice-defined",
-                LevelRefusal::All,
-                "free/all-resolves.md",
-                3
-            )]
-        );
-        assert_eq!(
-            at(&free, "free/all-dangles.md"),
-            [refused(
-                "design@planted@no-such-decision",
-                LevelRefusal::All,
-                "free/all-dangles.md",
-                3
-            )]
-        );
-        assert_eq!(
-            at(&free, "free/unmatched.md"),
-            [unresolved(
-                "design@planted@no-such-decision",
-                undefined("design", "no-such-decision", "design home"),
-                "free/unmatched.md",
-                5,
-                level(CitationFreeRepair::None),
-            )]
-        );
-    }
-
-    /// The claim: a placeholder, a span holding an angle bracket, passes at both levels.
-    /// Mutation checked, caught: the angle brackets dropped from the second class of `AT_SPAN` in
-    /// `path@model@src/scan.rs`, so the placeholder is read as a reference.
-    #[test]
-    fn a_placeholder_passes_at_both_levels() {
-        let free = free_findings();
-        assert_eq!(at(&free, "free/all-placeholder.md"), []);
-        assert_eq!(at(&free, "free/entries-placeholder.md"), []);
-    }
-
-    /// The claim, its cases of no harness kind: at the level `entries`, a reference to a
-    /// design entry or to an issue, a `planned` reference, and a `path` or a `register` reference
-    /// naming a declared Component are findings; a `path` under `elsewhere`, `*` or `plans`, a
-    /// `register` reference under `*` or `plans` and `register@goal` are not, and each admitted
-    /// span is still resolved, so the one that dangles is reported as dangling. Mutations checked,
-    /// each caught, in `refused_at_entries` of `path@check@src/check/citation_free.rs`: an entry
-    /// reference admitted; every anchor admitted under a `path` or `register` kind; the arm of a
-    /// `planned` reference removed; and the root's register home refused. And in `judge_part`, an
-    /// admitted span at the level `entries` left unresolved.
-    #[test]
-    fn the_level_entries_gives_each_kind_its_verdict() {
-        let free = free_findings();
-        let file = "free/entries-refused.md";
-        let entry = LevelRefusal::Entries(EntriesRefusal::ProjectEntry);
-        let anchor = LevelRefusal::Entries(EntriesRefusal::ProjectAnchor);
-        assert_eq!(
-            at(&free, file),
-            [
-                refused("design@planted@twice-defined", entry, file, 3),
-                refused("issue@planted@a-well-formed-one", entry, file, 5),
-                refused(
-                    "planned@planted@free/later.md",
-                    LevelRefusal::Entries(EntriesRefusal::Planned),
-                    file,
-                    7
-                ),
-                refused("path@planted@notes/p.md", anchor, file, 9),
-                refused("register@planted@design", anchor, file, 11),
-            ]
-        );
-        assert_eq!(
-            at(&free, "free/entries-admitted.md"),
-            [unresolved(
-                "path@*@nowhere.md",
-                Cause::InNoComponent,
-                "free/entries-admitted.md",
-                15,
-                level(CitationFreeRepair::Entries),
-            )]
-        );
-    }
-
-    /// The claim: the id lints read a citation-free file, a backticked span and a plain word that
-    /// are a defined id reported at both levels, each given its level's repair and a plain word
-    /// the advice to rename; and at both levels the repair is a rewrite in words, which names no
-    /// reference to the entry: at the level `entries` that reference is what the file refuses too.
-    /// The repair a finding is given is its brick; that the repair names no reference is a claim
-    /// on its wording, read in its text, as
-    /// `design@knowledge-architect@cause-text-by-fragment-unless-absence` asks of a claim of
-    /// absence. Mutations checked, each caught, in `citation_free::repairs_at`: its arm of the
-    /// level `entries` made to leave every repair, `(Level::Entries, _) => return,`; its arm of
-    /// the level `all` the same, `(Level::All, _) => return,`; and the advice to rename dropped
-    /// from a plain word's repair.
-    #[test]
-    fn the_id_lints_read_a_citation_free_file_and_name_a_rewrite_at_both_levels() {
-        let free = free_findings();
-        let entries = level(CitationFreeRepair::Entries);
-        let all = level(CitationFreeRepair::All);
-        assert_eq!(
-            at(&free, "free/entries-ids.md"),
-            [
-                goal_id(IdForm::Bare, "free/entries-ids.md", 3, entries),
-                goal_id(
-                    IdForm::Plain,
-                    "free/entries-ids.md",
-                    5,
-                    renamed(CitationFreeRepair::Entries)
-                ),
-            ]
-        );
-        assert_eq!(
-            at(&free, "free/all-ids.md"),
-            [
-                unquoted("goal@planted-goal", "free/all-ids.md", 3, all),
-                goal_id(IdForm::Bare, "free/all-ids.md", 5, all),
-                goal_id(
-                    IdForm::Plain,
-                    "free/all-ids.md",
-                    7,
-                    renamed(CitationFreeRepair::All)
-                ),
-            ]
-        );
         for line in [3, 5] {
             let action = repair(&free, "free/entries-ids.md", line);
             assert!(
@@ -1764,43 +1354,9 @@ mod planted {
         assert!(repair(&free, "free/all-ids.md", 7).contains("rename what it names"));
     }
 
-    /// The claim: the unanchored-path lint reads a citation-free file, and at the level `all` its
-    /// repair is the level's, a rewrite in words, not the `path` form. The repair a finding is
-    /// given is its brick; that the repair does not name the `path` form is a claim on its
-    /// wording, read in its text. Mutation checked, caught: in `citation_free::repairs_at`, the
-    /// arm of the level `all` made to leave an unanchored path's repair,
-    /// `(Level::All, Observation::UnanchoredPath(_)) => return,` before the arm of every other
-    /// finding, so it names the `path` form.
-    #[test]
-    fn the_unanchored_path_lint_names_a_rewrite_in_an_all_file() {
-        let free = free_findings();
-        assert_eq!(
-            at(&free, "free/all-path.md"),
-            [unanchored(
-                "notes/p.md",
-                "free/all-path.md",
-                3,
-                level(CitationFreeRepair::All)
-            )]
-        );
-        let action = repair(&free, "free/all-path.md", 3);
-        assert!(
-            action.starts_with("rewrite the sentence in words"),
-            "{action}"
-        );
-        assert!(!action.contains("path@<anchor>"), "{action}");
-    }
-
-    /// The claim is the wording: no repair a finding under free/ names is the span with its
-    /// backticks removed, and in a file at the level `all` each names a rewrite in words, a
-    /// malformed span's, an anchor in the kind's position's, a link's and a wrapped span's
-    /// included, a link's being the rewrite of the link. A claim of absence over a repair's text,
-    /// so it reads the text, as `design@knowledge-architect@cause-text-by-fragment-unless-absence`
-    /// asks. Mutations checked, each caught, in `citation_free::repairs_at`: a wrapped span's
-    /// findings left as they are at the level `all`,
-    /// `(Level::All, Observation::WrappedSpan(_)) => return,` before the arm of every other
-    /// finding; and a link's findings named `ALL_REPAIR`, the arm of a link at the level `all`
-    /// removed.
+    /// Removing the backticks would hide a citation from the checker and leave it for the reader, so no
+    /// repair under free/ may propose it. At the level `all` each asks for a rewrite in words. It
+    /// reads the text for the reason given above.
     #[test]
     fn no_repair_of_a_citation_free_file_is_the_span_without_its_backticks() {
         let free = free_findings();
@@ -1828,50 +1384,13 @@ mod planted {
         assert!(repair(&free, "free/all-forms.md", 7).starts_with("rewrite the link in words"));
     }
 
-    /// The claim: at the level `entries` no repair names a form the level refuses, a reference to
-    /// an entry or to an anchor of the project, so following a repair never raises the level's own
-    /// finding. The unanchored path, an anchor in the kind's position, a malformed span, a
-    /// reference outside backticks or wrapped that the level refuses, and an admitted `path` span
-    /// that dangles are given the level's repair, a rewrite in words, and a link the rewrite of
-    /// the link; a wrapped span and a reference outside backticks that the level admits keep
-    /// their own repair, which names the span itself. The repair each is given is its brick; that
-    /// a repair names no refused form is a claim on its wording, read in its text, as
-    /// `design@knowledge-architect@cause-text-by-fragment-unless-absence` asks of a claim of
-    /// absence. Mutations checked, each caught, in `citation_free::repairs_at`: the arm of a link
-    /// at the level `entries` removed, so a link is named `ENTRIES_REPAIR`; the guard that keeps an
-    /// admitted wrapped span's repair made never to hold, `if false`; the same for a reference
-    /// outside backticks; and the test of the level in `admitted` made to admit every span,
-    /// `refused_at_entries(&candidate, anchors).is_none()` made `true`.
+    /// Following a repair at the level `entries` must not raise the level's own finding, so none
+    /// names a form the level refuses. A wrapped span and a reference outside backticks that the
+    /// level admits keep their own repair, which names the span.
     #[test]
     fn no_repair_at_the_level_entries_names_a_form_it_refuses() {
         let free = free_findings();
         let file = "free/entries-forms.md";
-        let entries = level(CitationFreeRepair::Entries);
-        let kept = level(CitationFreeRepair::None);
-        assert_eq!(
-            at(&free, file),
-            [
-                unanchored("notes/p.md", file, 3, entries),
-                anchor_in_kind("planted@notes/p.md", "planted", file, 5, entries),
-                link(
-                    "../notes/p.md",
-                    file,
-                    7,
-                    level(CitationFreeRepair::EntriesLink)
-                ),
-                malformed(
-                    "design@planted",
-                    "two segments; a reference has three",
-                    file,
-                    9,
-                    entries
-                ),
-                unquoted("goal@planted-goal", file, 11, entries),
-                wrapped("design@planted@twice-defined", file, 13, entries),
-                wrapped("path@elsewhere@another-project/README.md", file, 16, kept),
-                unquoted("path@elsewhere@another-project/README.md", file, 19, kept),
-            ]
-        );
         let rewritten = [
             ("free/entries-forms.md", 3),
             ("free/entries-forms.md", 5),
@@ -1939,21 +1458,5 @@ mod planted {
             counted("count-declared", false),
             counted("count-undeclared", true)
         );
-    }
-
-    #[test]
-    fn a_well_formed_entry_produces_no_finding() {
-        // The negative half. Without it the entry checks could fire on everything and every
-        // planted assertion above would still pass.
-        assert_eq!(in_file("docs/open-issues/a-well-formed-one.md"), []);
-        // Nor does a finding sourced elsewhere name it, as a listing's would.
-        let context = RenderContext::default();
-        for finding in findings() {
-            let (what, action) = finding.texts(&context);
-            assert!(
-                !format!("{what}{action}").contains("a-well-formed-one.md"),
-                "{finding:?}"
-            );
-        }
     }
 }

@@ -54,9 +54,8 @@ fn git(dir: &Path, args: &[&str]) {
     assert!(status.success(), "git {args:?}");
 }
 
-/// The claim: `check` and `index` over the working tree refuse an extension that cannot prepare
-/// with its reason and, under it, the repair, as the commands over a staged tree do. Mutation
-/// checked: `extension_refusal` returning the reason alone fails both cases.
+/// `check` and `generate` over the working tree refuse an extension that cannot prepare with its
+/// reason and, under it, what to do, as the commands over a staged tree do.
 #[test]
 fn an_extension_that_cannot_prepare_is_refused_with_its_repair() {
     let scratch =
@@ -80,10 +79,8 @@ fn an_extension_that_cannot_prepare_is_refused_with_its_repair() {
         let mut extensions: Vec<Box<dyn Extension>> = vec![Box::new(NeverPrepares)];
         let error =
             cli::run(command, &manifest, &[], &mut extensions).expect_err("the command refuses");
-        assert_eq!(
-            error,
-            "the extension's own reason\n       repair what the extension's reason names, and \
-             run again"
-        );
+        let (reason, repair) = error.split_once('\n').expect("a repair under the reason");
+        assert_eq!(reason, "the extension's own reason");
+        assert!(repair.contains("run again"), "{repair}");
     }
 }

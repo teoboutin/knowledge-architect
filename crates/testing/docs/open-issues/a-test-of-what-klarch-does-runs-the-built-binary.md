@@ -1,49 +1,31 @@
 ---
-kind: question
+kind: task
 ---
-# A test of what `klarch` does runs the built binary, since its parsing and its rendering sit in the binary
+# Run most tests of `klarch` inside the test process
 
-The tests of `path@testing@tests/binary.rs` and the other suites that call `klarch()` of
-`path@testing@tests/support/mod.rs` build the real binary through a cargo they start, then start it
-once per case, because argument parsing sits in the binary's `main` and the outcome is printed to
-the real stdout, per `design@testing@nested-cargo-builds-the-binary`. The owner proposed the
-reverse: the parsing a callable function, the run returning its outcome with no print, the binary a
-thin wrapper over the two, and the tests calling them in process, with a few smoke tests of the
-built binary, as a gate of `cargo x gates` or in the suite.
+The owner agreed on 24 December 2026 to run most of these tests in process, with a few that start the program, and to do it after the
+release. The reasons and what a few tests still need the program for are in `design@testing@nested-cargo-builds-the-binary`.
 
-## Context
+## What it would save
 
-Instances, from the CI runs of the comparison recorded in the commit "[knowledge-architect,
-agent-skills] The workspace's crates stay at opt-level 0 in the dev profile, for the CI run their
-optimised build lengthens": `binary.rs` took 14.0 s on Linux with the workspace's crates at
-opt-level 0 and 29.2 s with them at 1, the nested build of `klarch` then compiling with
-optimisation; and, in the runs `issue@knowledge-architect@the-windows-ci-job-is-spent-in-two-test-binaries-that-start-processes`
-records, 117 to 173 s on Windows, mostly process starts.
+| Where | `binary.rs`, which starts the program most | When |
+| --- | --- | --- |
+| Linux in CI | 14 s, and 29 s with our own crates optimised | 14 December 2026 |
+| Windows in CI | 117 to 173 s, most of it starting processes | November 2026, before the checker's tests moved to the library |
+| A workstation with 32 threads | 2 to 10 s | 24 December 2026, busy |
 
-The suspected mechanism: a test of what a command does can only observe it through a process,
-because `Cli::parse` runs in `main` and `cli::run` renders to the real stdout and ends the process
-on a closed one, so every case pays a process start and the suite pays one nested build.
+So Windows is where the time is. Nobody has measured it since most tests of the checker moved. The other gain is that a test
+compares values instead of text.
 
-`issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data` covers the
-commands that still print as they work; it does not move the parsing out of `main`, nor the tests
-off the binary.
+## What is in the way
 
-## Why it matters
+- `klarch` parses its arguments in `main`. A function that takes a list of words has to do it.
+- `query`, `transcript`, `worktree`, `history` and `init` print as they work. See
+  `issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`.
+- A command that nobody listens to ends the process, which would end the test program too.
 
-It strains `design@testing@nested-cargo-builds-the-binary`, whose argument rests on a run in
-process not replacing the binary, and `design@knowledge-architect@a-typed-command-returns-its-outcome`, since a test
-then reads printed text where it could read a value. The cost recurs on every run of the suite, the
-Windows job's included.
+## Leads
 
-## Possible resolution
-
-The design discussion of where parsing and rendering sit
-and what the tests call, with `design@testing@nested-cargo-builds-the-binary` and
-`design@knowledge-architect@a-typed-command-returns-its-outcome` among its grounding: the shape
-built and the head rewritten, or the head kept with an argument that defeats the proposal.
-
-## Re-entry point
-
-The design discussion that closes
-`issue@knowledge-architect@a-typed-command-prints-and-exits-rather-than-returning-data`, or the
-next change to how the tests run `klarch`.
+- Go command by command, beginning with one that only reads. Its tests can move out of binary.rs at the same time, per
+  `issue@testing@binary-rs-is-past-one-read`.
+- The owner proposed that the few tests of the program be a gate of their own in `cargo x gates`, or that we simply trust a layer that thin.

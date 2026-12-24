@@ -123,9 +123,9 @@ pub fn project(name: &str) -> Sandbox {
 /// A throwaway copy of a mock project, pinned to this binary's version, removed when dropped.
 ///
 /// **The copy is a git repository of its own.** The walk is `git ls-files` from the project
-/// root, so a copy outside any worktree walks nothing and every test over it passes for the
-/// wrong reason. `git init` and `git add -A` are what make the copied files live, and anything
-/// a test wants staged — a `.gitignore` above all — is written by `seeded` BEFORE the add.
+/// root, so in a copy outside any worktree every command stops with git's message. `git init` and
+/// `git add -A` are what make the copied files live, and anything a test wants staged, a
+/// `.gitignore` above all, is written by `seeded` BEFORE the add.
 ///
 /// **It sits in the temporary directory**, under a random name, so two runs do not meet, and it is
 /// outside every worktree, this repository's included, as long as that directory is. The project is

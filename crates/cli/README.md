@@ -454,7 +454,8 @@ the plan's documents, so it has no separate home to list. The output is internal
 **`changelog <package> --from <version> [--to <version>] [--package <name>]…`** prints the
 changelogs of packages the project depends on, read from the sources cargo fetched, over the
 versions above `--from`, up to `--to` included where it is given; `Next release` is never printed.
-The pin move in setup guidance runs it, after the pin's edit and `cargo fetch`:
+When you move to another version, edit the pin, run `cargo fetch` and then this command. The refusal
+that `klarch` prints for another version names it too:
 
 ```sh
 cargo klarch changelog knowledge-architect --from 0.10.0

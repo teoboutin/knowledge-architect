@@ -31,6 +31,9 @@ fn cargo_into(dir: &Path, target: &Path, args: &[&str]) -> std::process::Output 
         .current_dir(dir)
         .env("CARGO_NET_OFFLINE", "true")
         .env("CARGO_TARGET_DIR", target)
+        // The aliases of the new project build in release. What is optimised is of no interest here,
+        // and it more than doubled the processor time of the build.
+        .env("CARGO_PROFILE_RELEASE_OPT_LEVEL", "0")
         .output()
         .expect("cargo runs")
 }
@@ -104,6 +107,11 @@ fn a_project_written_by_init_rust_builds_and_checks() {
         workspace.join("crates/mutate"),
     ));
     std::fs::write(&manifest, text).expect("the patch is written");
+    // Without a lock Cargo passes over a version withdrawn from crates.io, and the next one may not
+    // be on this machine, so this test once failed on every branch at the same time. With ours it
+    // builds the versions this workspace was built with.
+    std::fs::copy(workspace.join("Cargo.lock"), root.join("Cargo.lock"))
+        .expect("the lock is copied");
 
     // The `x` alias builds the crate and names its own commands, which the CI workflow runs.
     let help = cargo(&root, &["x", "--help"]);

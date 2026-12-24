@@ -5,9 +5,7 @@
 use knowledge_architect_cargo_reader::{run_metadata, MetadataError};
 
 /// The claim: the Cargo that runs is the one `CARGO` names, and a failure to start it names that
-/// program, not `cargo`. Mutations checked, each caught: in `run_metadata`,
-/// `std::env::var_os("CARGO")` made `None::<std::ffi::OsString>`, and the command's program
-/// `cargo.to_string_lossy()` made `"cargo"`.
+/// program, not `cargo`.
 #[test]
 fn the_cargo_named_by_the_variable_runs_and_a_failure_names_it() {
     let dir = tempfile::TempDir::with_prefix("klarch-cargo-reader-variable-")

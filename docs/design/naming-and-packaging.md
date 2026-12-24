@@ -161,9 +161,14 @@ are used alone. The file at the root is generated from them. An entry in the wro
 
 ## Which names are fixed, and why? `subject:which-names-are-fixed`
 
+### Names that others type or depend on
+
 - **The package with the program is `knowledge-architect`,** in crates/cli. Projects name it in their dependency and extensions import it.
   It kept the name when the checks moved to `knowledge-architect-check`, so nobody had to edit anything.
 - **The command is `klarch`,** which is shorter to type. The owner chose it.
-- **No directory is called `knowledge-architect`.** A component is named after its directory and the root after the project. We tried, and the checker
-  stopped because one name meant two things.
 - **`worktree-pool` is the crate and `klarch worktree` the command.** The owner chose both without giving a reason.
+
+### A directory name we cannot use
+
+No directory is called `knowledge-architect`. A component is named after its directory and the root after the project. We tried, and the checker
+stopped because one name meant two things.

@@ -1398,6 +1398,7 @@ fn check_staged_names_the_repair_of_a_manifest_the_index_lacks() {
 
 /// The claim: a commit whose tree carries a finding fails the run with exit 1, its count line
 /// counting it failed and the commit after it passed. The findings of its tree and of its message
+/// are printed, which no other test of this file would notice. Their variants
 /// are `path@testing@tests/check_outcome/commits_trees.rs`'s, in its test of the same name.
 #[test]
 fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
@@ -1413,6 +1414,12 @@ fn a_failing_tree_is_a_finding_and_its_message_is_still_judged() {
     history.commit("The note leaves\n");
     let (stdout, stderr, code) = history.run(&["commits", &format!("{base}..HEAD")]);
     assert_eq!(code, 1, "{stdout}{stderr}");
+    for cited in ["no-such-decision", "no-such-message-ref"] {
+        assert!(
+            stdout.contains(&format!("`design@tiny@{cited}`")),
+            "{stdout}"
+        );
+    }
     assert!(stdout.contains("2 commits, 1 passed, 1 failed"), "{stdout}");
 }
 

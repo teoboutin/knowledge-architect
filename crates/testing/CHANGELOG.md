@@ -8,6 +8,10 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+- New features, patch: the crate documentation says which four files a mock project needs, and its example
+  compares the findings of your extension alone. The earlier example expected a report with no finding, so
+  a release that changed a handbook page could fail your test with nothing wrong in your extension.
+
 ## 0.12.0
 
 - Migration, major: `Report.findings` holds `knowledge_architect::Finding`, an enum, and
