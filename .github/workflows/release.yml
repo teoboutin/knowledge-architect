@@ -2,9 +2,8 @@
 #
 # A version tag pushed to a commit on main starts it, and the owner's approval of the `release`
 # environment is the owner's word to publish. The approval is asked only once the tag names a commit
-# on main and the version of every crate, and the gates passed at that commit on the three systems
-# of `design@knowledge-architect@platforms-served`, so no published version carries a failure of
-# one of them. The decisions are
+# on main and the version of every crate, and the gates passed at that commit on Linux and Windows.
+# macOS runs too and holds nothing, since GitHub may have no machine for it. The decisions are
 # `design@knowledge-architect@publish-after-merge` and
 # `design@knowledge-architect@blocking-jobs`; the procedure around it is
 # `path@agent-config@release.md`.
@@ -50,8 +49,8 @@ jobs:
           fi
 
   gates:
-    # The gates on the three systems, at the commit the tag names, which no pull request's run
-    # checked, since the rebase merge gives main new SHAs: a tag whose tree fails on one system never
+    # The gates on Linux and Windows, at the commit the tag names, which no pull request's run
+    # checked, since the rebase merge gives main new SHAs: a tag whose tree fails on one of them never
     # reaches the approval, per `design@knowledge-architect@blocking-jobs`. No
     # `--merge-ready`, which gates.yml never passes: a tag is judged, and is no branch, per
     # `design@xtask@ci-differs-by-flags`.
@@ -59,7 +58,15 @@ jobs:
     needs: verify
     uses: ./.github/workflows/gates.yml
     with:
-      systems: '["ubuntu-latest", "windows-latest", "macos-latest"]'
+      systems: '["ubuntu-latest", "windows-latest"]'
+      ref: ${{ github.sha }}
+
+  macos:
+    # Reported to the owner, and no job needs it, per `design@knowledge-architect@blocking-jobs`.
+    needs: verify
+    uses: ./.github/workflows/gates.yml
+    with:
+      systems: '["macos-latest"]'
       ref: ${{ github.sha }}
 
   publish:
