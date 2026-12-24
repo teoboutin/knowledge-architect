@@ -443,6 +443,51 @@ fn handbook_refusals() {
     untouched(ignored);
 }
 
+/// AGENTS.md lists the goals. Adoption once left out a goal without an identifier, and said that a
+/// project had none where the file could not be read or still had the goals of 0.12 at level two.
+/// An upgrade converts those after adoption, so it goes on and says that the list is missing.
+#[test]
+fn adoption_writes_no_partial_list_of_goals() {
+    let good = "# Goals\n\n### Good `##good`\n";
+    let adopted = |goals: &[u8]| {
+        let dir = project();
+        let root = dir.path();
+        fs::create_dir(root.join("docs")).unwrap();
+        fs::write(root.join("docs/goals.md"), goals).unwrap();
+        let report = handbook(root, true, 0);
+        (report, fs::read_to_string(root.join("AGENTS.md")).unwrap())
+    };
+    for (goals, reason) in [
+        (b"# Goals\n\n## Good `##good`\n".to_vec(), "level three"),
+        (format!("{good}\n### Lost\n").into_bytes(), "no identifier"),
+        (
+            format!("{good}\n### Two `##good`\n").into_bytes(),
+            "another goal",
+        ),
+        (
+            b"# Goals\n\n### Caf\xe9 `##good`\n".to_vec(),
+            "cannot be read",
+        ),
+    ] {
+        let (report, entry) = adopted(&goals);
+        for text in [&report, &entry] {
+            assert!(
+                text.contains(reason) && text.contains("docs/goals.md"),
+                "{text}"
+            );
+        }
+        assert!(
+            entry.contains("The titles are missing")
+                && !entry.contains("goal@good")
+                && !entry.contains("no goals yet"),
+            "{entry}"
+        );
+    }
+    let (report, entry) = adopted(good.as_bytes());
+    assert!(entry.contains("- Good · `goal@good`"), "{entry}");
+    assert!(!report.contains("does not list the goals"), "{report}");
+}
+
 #[test]
 fn adoption_needs_the_purposes_before_writing_the_map() {
     let dir = project();

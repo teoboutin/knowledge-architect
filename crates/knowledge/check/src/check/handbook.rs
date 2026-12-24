@@ -71,7 +71,7 @@ pub(crate) fn edition(
         manifest.base(),
         &Orientation {
             map: &manifest.project_map(),
-            goals: &crate::model::goal_titles(manifest, model),
+            goals: &crate::model::goal_titles(manifest, model)?,
             discovery_rows: &manifest.discovery_rows(),
         },
         &Harness::selected(&manifest.harnesses()),

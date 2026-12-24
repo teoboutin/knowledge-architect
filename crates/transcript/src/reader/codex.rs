@@ -19,18 +19,28 @@ fn field<'a>(v: &'a Value, k: &str) -> Option<&'a str> {
     v[k].as_str().filter(|s| !s.is_empty())
 }
 
-fn content(value: &Value) -> Option<String> {
+/// The text of a message or a result, or, where a piece holds none, such as an image, an `Err`
+/// with the text of the other pieces.
+fn content(value: &Value) -> Result<String, String> {
     if let Some(text) = value.as_str() {
-        return Some(text.to_owned());
+        return Ok(text.to_owned());
     }
+    let Some(pieces) = value.as_array() else {
+        return Err(String::new());
+    };
     let mut result = String::new();
-    for piece in value.as_array()? {
-        if field(piece, "type") == Some("encrypted_content") {
-            continue;
+    let mut whole = true;
+    for piece in pieces {
+        match piece["text"].as_str() {
+            Some(text) => result.push_str(text),
+            None => whole &= field(piece, "type") == Some("encrypted_content"),
         }
-        result.push_str(piece["text"].as_str()?);
     }
-    Some(result)
+    if whole {
+        Ok(result)
+    } else {
+        Err(result)
+    }
 }
 
 /// Keep string values raw until the shared redaction step.
@@ -90,16 +100,16 @@ impl Decoder {
 
     fn observe(&mut self, line: usize, v: &Value) {
         if let Some(n) = v["ordinal"].as_u64() {
-            if let Some(prev) = self.previous {
-                if n <= prev {
-                    self.hole(line, "repeated or reversed ordinal");
-                    return;
-                }
-                if n != prev + 1 {
-                    self.hole(line, "missing ordinal");
-                }
+            match self.previous {
+                // Read the line all the same. Leaving it out could hide the owner's words.
+                Some(prev) if n <= prev => self.hole(
+                    line,
+                    "line out of order or repeated, shown where the file has it",
+                ),
+                Some(prev) if n != prev + 1 => self.hole(line, "missing ordinal"),
+                _ => {}
             }
-            self.previous = Some(n);
+            self.previous = self.previous.max(Some(n));
         }
         let p = &v["payload"];
         let timestamp = field(v, "timestamp").unwrap_or_default();
@@ -188,8 +198,9 @@ impl Decoder {
             return None;
         }
         if let Some(id) = field(item, "id") {
-            if !self.completed.insert(id.to_string()) {
-                self.hole(line, "repeated item");
+            // A message with other content is no repetition, even under the same id.
+            if !self.completed.insert(format!("{id} {}", item["content"])) {
+                self.hole(line, "repeated item, shown once");
                 return None;
             }
         }
@@ -268,10 +279,10 @@ impl Decoder {
                 return None;
             }
         };
-        let Some(text) = content(&item["content"]) else {
-            self.gap(line, "unsupported message content");
-            return None;
-        };
+        let text = content(&item["content"]).unwrap_or_else(|readable| {
+            self.gap(line, "message with a part that is no text");
+            readable
+        });
         Some((label, text, None))
     }
 
@@ -314,9 +325,9 @@ impl Decoder {
                         String::new()
                     }
                 };
-                let text = content(&p["output"]).unwrap_or_else(|| {
-                    self.gap(line, "unsupported result content");
-                    String::new()
+                let text = content(&p["output"]).unwrap_or_else(|readable| {
+                    self.gap(line, "result with a part that is no text");
+                    readable
                 });
                 Some((
                     Label::Tool(
@@ -335,10 +346,10 @@ impl Decoder {
                 } else {
                     Label::Injected("peer".into())
                 };
-                let Some(text) = content(&p["content"]) else {
-                    self.gap(line, "unsupported agent message");
-                    return None;
-                };
+                let text = content(&p["content"]).unwrap_or_else(|readable| {
+                    self.gap(line, "agent message with a part that is no text");
+                    readable
+                });
                 Some((label, text, None))
             }
             // Completed items supply the conversation. The same role

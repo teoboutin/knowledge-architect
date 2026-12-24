@@ -69,6 +69,11 @@ words missed most of them. `--all-projects` finds them.
 
 "Nobody said it" is a tempting reading of an empty result. It can also mean that the words are in a tool's result, in an agent's
 file, in a dialog, in another case or under an old path. `list` and `search` now name what they left out, with the option that adds it.
+
+A narrow question makes the misreading easier. The label `owner` covers what they typed as a message, and not what they queued while the agent worked or answered
+in a dialog. So an empty `search --role owner` names the other labels that the owner's words can carry. It also says that `--branch` can miss a session, and
+that Claude Code deletes old ones.
+
 `--from` and `--to` read only what the owner typed and say so.
 
 In `--containing`, `--from` and `--to` a space also matches a non-breaking space. A message of the owner once held one and was not found. `search` takes a regular
@@ -165,6 +170,7 @@ A command can print the mark of a cut from another file. Where the surroundings 
 - **Cuts by Codex** are visible only in the text itself. See `issue@transcript@cuts-by-codex-are-not-counted`.
 - **Progress messages stored as thinking** are dropped. Asked about them, the owner said "I see some of them but not all. I think the current show should be right" (Q1477).
 - **Replies of a workflow's agents** are in a file we do not read. See `grounding@harnesses@claude-workflows`.
+- **A line inside a message can look like the heading of a new entry.** See `issue@transcript@a-message-can-imitate-the-heading-of-an-entry`.
 - **The owner's words in a refusal** count as a tool's result. See `issue@transcript@owner-words-in-a-refused-tool-call`.
 
 - `relies-on` `grounding@harnesses@texts-cut-from-a-session`
@@ -230,6 +236,7 @@ Until December 2026 every new kind asked for a report. Of 150 retrospectives, 41
 | A new kind that holds a text, an unknown author, a line without a label, a damaged line, a file that does not say where it ran | Names it with its place and asks for a report |
 | A new kind without a text | Counts it in one line with the others |
 | A hole in the file, such as a call without a result or a last line half written | Names it. A session still running looks like this. |
+| Something doubled, such as two Codex files of one thread or a line whose number goes back | Shows it and names it |
 
 A text means several words, or anything under a name such as `content` or `prompt`. This asks too often rather than too rarely. A new field on a known line goes unnoticed, which is
 how the marks of an accepted suggestion escaped us.
@@ -241,6 +248,14 @@ how the marks of an accepted suggestion escaped us.
 A single file without permission once removed the whole history of Claude Code from the answer. The command exited with 0 and
 named neither the file nor the reason. Now each file that fails is named and the others are read. Whether the exit code should tell is open,
 in `issue@transcript@an-unreadable-store-leaves-a-success-exit`.
+
+### Rather show a message twice than not at all
+
+We used to leave out both Codex files when they named the same thread, since we could not tell which one was right. A line whose number did not follow the last one was skipped too. The
+header had a short note, and a search for the owner's words in them found nothing. A reviewer showed this with files written by hand. No real session is known to have either.
+
+Now both files are read, the second under a name that ends in `#2`, and every line is read. A message with an image keeps its words. What stays out is an item
+of Codex that repeats an earlier one with the same id and the same content.
 
 ### Measure a new kind before calling it known
 

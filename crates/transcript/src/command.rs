@@ -337,6 +337,13 @@ fn list(root: &Path, args: &ListOptions) -> Result<ExitCode, String> {
             );
         }
         hints.extend((!args.all_projects).then_some(OTHER_PROJECTS));
+        let narrowed = narrowed(&args.branch, &args.since);
+        hints.extend(narrowed.iter().map(String::as_str));
+        let before = args.before.as_ref().map(|date| {
+            format!("sessions still in use on {date} or later were left out (--before)")
+        });
+        hints.extend(before.as_deref());
+        hints.push(DELETED);
         nothing_found("no session matches", &hints, args.json, &mut None);
     }
     if args.json {
@@ -688,9 +695,10 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
         }
     }
     if hits == 0 {
-        // A role that is no tool's leaves the tool lines out by choice.
-        let tools = args.tools || args.tool.is_some() || !args.roles.is_empty();
         let mut hints = Vec::new();
+        let only = only_searched(args);
+        hints.extend(only.iter().map(String::as_str));
+        let tools = args.tools || !only.is_empty();
         hints
             .extend((!tools).then_some("tool calls and their results were not searched (--tools)"));
         hints.extend(
@@ -698,6 +706,9 @@ fn search(root: &Path, args: &SearchOptions) -> Result<ExitCode, String> {
                 .then_some("the agents a session started were not searched (--subagents)"),
         );
         hints.extend((!args.all_projects).then_some(OTHER_PROJECTS));
+        let narrowed = narrowed(&args.branch, &args.since);
+        hints.extend(narrowed.iter().map(String::as_str));
+        hints.push(DELETED);
         hints.push("upper and lower case count, unless the pattern opens with (?i)");
         nothing_found("no line matches", &hints, args.json, &mut None);
     }
@@ -772,6 +783,58 @@ const FILES_OF_THE_SESSION: &str = "files of the session";
 /// Transcripts are kept by directory, so a project that moved left its older sessions behind.
 const OTHER_PROJECTS: &str = "sessions of other projects, or of this one while it was in another \
                               directory, were not read (--all-projects)";
+
+/// The oldest sessions are usually gone, and nothing in the store says so.
+const DELETED: &str = "sessions that the harness has deleted cannot be found. Claude Code keeps \
+                       30 days unless told otherwise";
+
+/// What `--branch` and `--since` left out of an empty answer.
+fn narrowed(branch: &Option<String>, since: &Option<String>) -> Vec<String> {
+    let branch = branch.as_ref().map(|b| {
+        format!("--branch {b} can miss a session that worked on the branch from another checkout")
+    });
+    let since = since
+        .as_ref()
+        .map(|d| format!("sessions last used before {d} were left out (--since)"));
+    branch.into_iter().chain(since).collect()
+}
+
+/// What `--role` and `--tool` left out of an empty answer. Someone who asks for `owner` can take it
+/// for all the owner said, so name the other labels their words can carry.
+fn only_searched(args: &SearchOptions) -> Vec<String> {
+    let mut hints = Vec::new();
+    if let Some(tool) = &args.tool {
+        hints.push(format!(
+            "only calls of {tool} and their results were searched (--tool)"
+        ));
+    }
+    if !args.roles.is_empty() {
+        hints.push(format!(
+            "only lines labelled {} were searched (--role)",
+            args.roles.join(", ")
+        ));
+    }
+    let asked = |role: &str| args.roles.iter().any(|r| r == role);
+    if args.roles.iter().any(|r| r.starts_with("owner")) {
+        let others: Vec<&str> = ROLES
+            .into_iter()
+            .filter(|r| r.starts_with("owner") || ["unattributed", "unlabelled"].contains(r))
+            .filter(|r| !asked(r))
+            .collect();
+        if !others.is_empty() {
+            hints.push(format!(
+                "the owner's words can also be labelled {}. Repeat --role to add one, or leave it out",
+                others.join(", ")
+            ));
+        }
+        if !asked("tool") {
+            hints.push(
+                "what they wrote when refusing a call is in a tool's result (--role tool)".into(),
+            );
+        }
+    }
+    hints
+}
 
 /// Say what an empty answer leaves open. Readers took one to mean that nobody had said it, per
 /// `design@transcript@transcript-query-verbs`.

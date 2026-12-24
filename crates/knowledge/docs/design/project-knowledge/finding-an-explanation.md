@@ -147,6 +147,12 @@ committed list over the same cost, as
 `design@model@a-file-register-index-is-rows` explains. Goals change seldom, and a
 reader who never runs the command is exactly who the list is for.
 
+A list that lacks a goal looks complete to its reader. So `generate` refuses while a goal has no
+identifier, shares one or stands in a file that cannot be read. `setup --handbook` cannot refuse.
+Someone who upgrades from 0.12 adopts the handbook first and converts the goals with its help. It
+writes in place of the list that the titles are missing, and why. Until 24 December 2026 it wrote what
+it could, or said that the project had no goals.
+
 A link inside a title becomes plain words. Its target starts at the goals file
 and would lead elsewhere from AGENTS.md.
 

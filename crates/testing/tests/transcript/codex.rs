@@ -190,7 +190,8 @@ fn missing_and_repeated() {
     for marker in [
         "missing ordinal",
         "call without recorded result",
-        "repeated or reversed ordinal",
+        "line out of order or repeated",
+        "repeated item, shown once",
         "# unfinished last line",
     ] {
         assert!(out.contains(marker), "{out}");
@@ -265,19 +266,94 @@ fn orphaned_history() {
     assert!(out.contains("missing branch evidence"), "{out}");
 }
 
-/// The active and archived files cannot silently compete for a handle.
+/// A line whose number goes back is read all the same, and so is an item that takes the id of
+/// another with different words. Both once vanished, and could be the owner's.
+#[test]
+fn an_owner_message_out_of_order_is_shown() {
+    let (project, home) = mixed("codex-order");
+    let path = home.join("sessions/2026/12/17/rollout-parent.jsonl");
+    let mut text = std::fs::read_to_string(&path).unwrap();
+    text.push_str(
+        r#"{"ordinal":9,"type":"event_msg","payload":{"type":"item_completed","item":{"type":"UserMessage","id":"w","content":[{"type":"text","text":"never on friday"}]}}}
+{"ordinal":3,"type":"event_msg","payload":{"type":"item_completed","item":{"type":"UserMessage","id":"u","content":[{"type":"text","text":"nor on monday"}]}}}
+"#,
+    );
+    std::fs::write(&path, text).unwrap();
+    let out = query(&project, &home, &["show", CODEX], 0);
+    assert!(
+        out.contains("never on friday") && out.contains("nor on monday"),
+        "{out}"
+    );
+    assert!(out.contains("line out of order or repeated"), "{out}");
+}
+
+/// The words beside an image are kept, and the part that is no text is reported.
+#[test]
+fn an_image_does_not_hide_the_words_beside_it() {
+    let (project, home) = mixed("codex-image");
+    let path = home.join("sessions/2026/12/17/rollout-parent.jsonl");
+    let mut text = std::fs::read_to_string(&path).unwrap();
+    text.push_str(
+        r#"{"ordinal":10,"type":"event_msg","payload":{"type":"item_completed","item":{"type":"UserMessage","id":"i","content":[{"type":"local_image","path":"a.png"},{"type":"text","text":"look at the axis"}]}}}
+"#,
+    );
+    std::fs::write(&path, text).unwrap();
+    let out = query(
+        &project,
+        &home,
+        &["search", "the axis", "--role", "owner"],
+        0,
+    );
+    assert!(
+        out.contains("look at the axis") && out.contains("a part that is no text"),
+        "{out}"
+    );
+}
+
+/// Two files of one thread are both read, under names of their own. Leaving both out once made a
+/// search say that nobody had said the owner's words.
 #[test]
 fn duplicate_thread() {
     let (project, home) = mixed("codex-duplicate");
     let archive = home.join("archived_sessions");
     std::fs::create_dir(&archive).unwrap();
-    std::fs::copy(
-        home.join("sessions/2026/12/17/rollout-parent.jsonl"),
+    let text =
+        std::fs::read_to_string(home.join("sessions/2026/12/17/rollout-parent.jsonl")).unwrap();
+    std::fs::write(
         archive.join("rollout-conflict.jsonl"),
+        text.replace("declined", "accepted"),
     )
     .unwrap();
+    let out = query(
+        &project,
+        &home,
+        &["search", "same words", "--role", "owner"],
+        0,
+    );
+    let hits = |tag: &str| out.lines().filter(|l| l.starts_with(tag)).count();
+    let second = format!("{CODEX}#2");
+    assert_eq!(
+        (
+            hits(&format!("codex:{CODEX} ")),
+            hits(&format!("codex:{second} "))
+        ),
+        (2, 2),
+        "{out}"
+    );
+    let both: String = [CODEX, &second]
+        .iter()
+        .map(|name| {
+            let out = query(&project, &home, &["show", &format!("codex:{name}")], 0);
+            assert!(out.contains("another file of the same thread"), "{out}");
+            out
+        })
+        .collect();
+    assert!(
+        both.matches("declined").count() == 1 && both.matches("accepted").count() == 1,
+        "{both}"
+    );
     let out = query(&project, &home, &["show", CODEX], 1);
-    assert!(out.contains("duplicate thread id") && !out.contains("same words"));
+    assert!(out.contains("names 2 sessions"), "{out}");
 }
 
 /// Missing, empty and unreadable stores have distinct outcomes. The other available reader survives

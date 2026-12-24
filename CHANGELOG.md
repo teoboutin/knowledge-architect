@@ -130,6 +130,8 @@
   to be read whole in some case, say so in your project's investigation method.
 - major: (step 4) preview `setup --handbook` in place of
   `install-agent-skills`. Review the ownership transfer, then add `--apply`.
+  AGENTS.md says that the titles of the goals are missing until you have converted
+  them in step 5 and run `generate`.
   Commit AGENTS.md, .knowledge-architect/handbook-src/ and the generated
   .knowledge-architect/handbook/ directory. Edit the sources and run
   `generate` to regenerate. The generator retires unlisted handbook files.
@@ -501,7 +503,12 @@
   by the name `transcript search --subagents` gives it.
 - patch: An empty answer of `transcript` says what was not
   searched and which option adds it. An empty result does not
-  show that nobody said something.
+  show that nobody said something. After `search --role owner` it names the
+  other labels that the owner's words can carry.
+- patch: `transcript` no longer leaves out Codex sessions whose
+  thread is stored in two files, or a line whose number goes back. Both files
+  are read, the second under a name that ends in `#2`. The words
+  beside an image are kept too.
 - patch: A transcript that cannot be read no longer hides all
   others. The header names each file that failed, with the reason.
 - patch: `transcript` asks to report a new kind of line only

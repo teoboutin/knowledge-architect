@@ -5,24 +5,38 @@ use crate::entity::Anchors;
 use crate::inventory::RegisterInventory;
 use crate::manifest::GOAL_REGISTER;
 use crate::passages::Passage;
-use crate::{Manifest, Model};
+use crate::{slashed, Manifest, Model};
+use std::collections::HashSet;
 use std::fmt::Write;
 
 /// A nested Markdown list of the goals with their citations, under the names of
 /// their groups. Empty while the project has no goal.
 ///
-/// A goal the model cannot name is left out. Every writer refuses such a tree
-/// first, so no committed list lacks one silently.
-pub fn goal_titles(manifest: &Manifest, model: &Model) -> String {
+/// # Errors
+///
+/// Names the first goal that the list would lose or confuse with another: one
+/// without a title or an identifier, one that is not at heading level three, one
+/// whose identifier another goal has, or any in a file that cannot be read.
+pub fn goal_titles(manifest: &Manifest, model: &Model) -> Result<String, String> {
     let anchors = Anchors::of(manifest, model.listing());
     let Some((root, register, home)) = anchors
         .instances()
         .into_iter()
         .find(|(_, register, _)| register.name == GOAL_REGISTER)
     else {
-        return String::new();
+        return Ok(String::new());
     };
     let inventory = RegisterInventory::read(model, &anchors, root, register);
+    if let Some(file) = inventory.unreadable.first() {
+        return Err(format!("the goals in {} cannot be read", slashed(file)));
+    }
+    // Version 0.12 wrote goals at level two, where they define nothing now.
+    let misplaced = |p: &&Passage| p.heading.as_ref().is_some_and(|(_, t)| t.contains("`##"));
+    if let Some(p) = inventory.passages.iter().find(misplaced) {
+        let at = format!("{}:{}", slashed(&p.site.file), p.site.line);
+        return Err(format!("the goal at {at} is not at heading level three"));
+    }
+    let mut seen = HashSet::new();
     // The title of the whole register names no group. In a split register the
     // title of each document does.
     let groups: Vec<&Passage> = inventory
@@ -47,12 +61,19 @@ pub fn goal_titles(manifest: &Manifest, model: &Model) -> String {
                 row(depth, &without_links(title));
             }
         }
-        if let (Some(title), Some(id)) = (&entry.title, &entry.id) {
-            let title = without_links(title);
-            row(around.len(), &format!("{title} · `{GOAL_REGISTER}@{id}`"));
+        let at = format!("{}:{}", slashed(&entry.site.file), entry.site.line);
+        let (Some(title), Some(id)) = (&entry.title, &entry.id) else {
+            return Err(format!("the goal at {at} has no title or no identifier"));
+        };
+        if !seen.insert(id) {
+            return Err(format!(
+                "the goal at {at} has the identifier `{id}` of another goal"
+            ));
         }
+        let title = without_links(title);
+        row(around.len(), &format!("{title} · `{GOAL_REGISTER}@{id}`"));
     }
-    text
+    Ok(text)
 }
 
 /// A heading with each link reduced to its words. Its target starts at the
@@ -97,6 +118,10 @@ mod tests {
     use std::path::Path;
 
     fn titles(docs: &[(&str, &str)]) -> String {
+        listed(docs).unwrap()
+    }
+
+    fn listed(docs: &[(&str, &str)]) -> Result<String, String> {
         let manifest = Manifest::parse(
             Path::new("/nowhere"),
             "[project]\nhandbook = 'v1'\nname = \"sample\"\nchecker-version = \"fixture\"\n\
@@ -124,6 +149,19 @@ mod tests {
         );
         assert_eq!(titles(&[("docs/goals.md", "# Goals\n\nNone yet.\n")]), "");
         assert_eq!(titles(&[]), "");
+    }
+
+    /// A list that lacked a goal, or named two alike, would look complete to its reader.
+    #[test]
+    fn a_goal_that_cannot_be_listed_is_named() {
+        for (goals, at) in [
+            ("### Good `##good`\n\n### Lost\n", "docs/goals.md:5"),
+            ("## Old `##old`\n\nText.\n", "docs/goals.md:3"),
+            ("### One `##same`\n\n### Two `##same`\n", "`same`"),
+        ] {
+            let reason = listed(&[("docs/goals.md", &format!("# Goals\n\n{goals}"))]).unwrap_err();
+            assert!(reason.contains(at), "{reason}");
+        }
     }
 
     #[test]
