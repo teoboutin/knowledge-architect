@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.13.0
+
 - Migration, major: the option `--ci`, the field `ci` of `GatesArgs` and the constant `CI_VAR` are removed. Remove `--ci`
   from a CI workflow that passes it, as the one in our setup example did, or the run exits 2. If a test of yours reads
   `KNOWLEDGE_ARCHITECT_CI`, set that variable in the workflow. A later version is meant to offer an option for

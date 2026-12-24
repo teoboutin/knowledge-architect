@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.13.0
+
 - Migration, minor: the line of a verdict goes on with its evidence, as in
   `src/view.rs: caught, 1 of 14 tests failed: view::tests::loses_visibility`. A script that compared the
   whole line, or its end, now looks for `: caught, `, `: SURVIVED, ` or `: unmutatable here, `. There is a

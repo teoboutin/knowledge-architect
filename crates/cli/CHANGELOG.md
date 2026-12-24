@@ -8,6 +8,8 @@ Versions with no category and no class: 0.1.0.
 
 ## Next release
 
+## 0.13.0
+
 - Migration, major: this version changes how the record is written, where
   agents find their instructions and where worktrees live. Upgrade in this
   order. The entries below follow it and name their step.

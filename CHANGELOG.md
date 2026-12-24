@@ -1,6 +1,6 @@
 **Generated — do not edit.** `cargo klarch generate`
 
-## Next release
+## 0.13.0
 
 ### Migration
 
