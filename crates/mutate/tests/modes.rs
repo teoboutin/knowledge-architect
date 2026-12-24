@@ -1795,8 +1795,8 @@ mod unix {
     /// Stops a run while `waits_on` is in the file, and checks that it cleaned up after itself.
     /// Ctrl-C reaches every process of the terminal's group. A harness that stops a command may
     /// signal this process alone.
-    fn interrupted(signal: i32, group: bool, waits_on: &str) {
-        let case = format!("{signal} {group} {waits_on}");
+    fn interrupted((name, signal): (&str, i32), group: bool, waits_on: &str) {
+        let case = format!("{name} {group} {waits_on}");
         let s = Sandbox::new("interrupted");
         s.write(FILE, BODY);
         let script = format!("grep -q {waits_on} src/f.rs || exit 0; touch waiting; exec sleep 20");
@@ -1815,8 +1815,9 @@ mod unix {
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
         let whom = format!("{}{}", if group { "-" } else { "" }, run.id());
+        // By name, since the `kill` of macOS takes no number after `-s`.
         let sent = Command::new("kill")
-            .args(["-s", &signal.to_string(), "--", &whom])
+            .args(["-s", name, "--", &whom])
             .status()
             .expect("kill runs");
         assert!(sent.success(), "{case}");
@@ -1834,8 +1835,8 @@ mod unix {
     #[test]
     fn an_interrupted_run_puts_the_file_back_and_ends_by_the_signal() {
         for waits_on in ["SITE", "MUT"] {
-            interrupted(2, true, waits_on);
-            interrupted(15, false, waits_on);
+            interrupted(("INT", 2), true, waits_on);
+            interrupted(("TERM", 15), false, waits_on);
         }
     }
 
