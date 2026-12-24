@@ -171,7 +171,7 @@ with the next mutation after a program that exits by itself on Ctrl-C, whatever 
 The standard library cannot notice a signal, so this takes the crate `signal-hook`, which brings `libc`. An earlier version avoided `libc`. The owner asked on
 what ground, and the agent answered that no goal stood behind it. A closed terminal is left out, because noticing it would defeat `nohup`.
 
-We tried it on Linux only. On Windows the crate notices Ctrl-C and there is no SIGTERM. Ending a program from the task manager is like SIGKILL.
+On macOS two tests that send SIGTERM passed in December 2026, and the one that sends Ctrl-C has yet to run there. On Windows the crate notices Ctrl-C and there is no SIGTERM. Ending a program from the task manager is like SIGKILL.
 
 ### Nobody who reads the output can hold the mutant in place
 

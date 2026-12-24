@@ -163,13 +163,13 @@ starts after that.
 5. Migrate thaum on the same scale, the first project to follow the new upgrade notes. The owner asked the session that carried this
    migration to orchestrate that one too, because of what it learned here. A fresh session in thaum would start with the
    old instructions in its context. Agents launched from here receive our AGENTS.md, so each brief has to send them to thaum's own goals and rules.
-   The owner agreed to this order.
-   1. Its goals, principles and operating assumptions, with the owner. Every later step is judged against them. Start from what the owner said, since much
-      of the wording came from sessions and was approved in large batches.
+   It began on 24 December 2026 on the branch `migrate-0.13` of thaum, which holds its own plan. The owner agreed to this order.
+   1. Its goals, principles and operating assumptions, with the owner. Every later step is judged against them. Start from what the owner said. They stay open, and needs found
+      during the conversion go back to the owner.
    2. Its own instructions and extensions, beyond what we used to ship, by the Author method. The owner wants to take part. Settle those that
       converting agents will receive before the large conversion starts.
    3. The design records. Read the comments of the code each one covers, since they can hold reasons that the record lacks.
-   4. The comments in its code, which the owner expects to be "quite a bit harder". Try one component first and show the owner what was kept, rewritten and removed.
+   4. The comments in its code, for most of them. The owner expects this to be "quite a bit harder". Try one component first and show the owner what was kept, rewritten and removed.
 6. Take the remaining items of `work@engineering-knowledge`, and the test on the two history commands (Q1487), which the owner starts
    when they are available. Neither holds the release.
 7. Go through our own record and comments for statements that teach nothing, by the question of Q1543. The owner agreed to

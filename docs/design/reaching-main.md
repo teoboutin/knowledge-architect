@@ -206,8 +206,8 @@ Windows fails now and then where Linux passes, often over line endings or the sp
 paths. A weekly run would find that among a week of merges.
 
 macOS ran there too until 24 December 2026. The owner found that GitHub "never has any runner
-free for these recently". Among 231 macOS jobs, 31 never got a machine. Two tests had failed on macOS
-alone since we began. That is too seldom to wait for, and it is not never, so the
+free for these recently". Among 231 macOS jobs, 31 never got a machine. Three tests have failed on macOS
+alone since we began, the third at the tag of 0.13.0, which the owner published knowing it. That is too seldom to wait for, and it is not never, so the
 release instructions start a run on the release branch, where a repair is still cheap. When the weekly
 run fails, GitHub tells only the person who last edited its schedule, and it stops the schedule after 60 days without
 activity (`grounding@knowledge-architect@workflow-triggers`). If failures
