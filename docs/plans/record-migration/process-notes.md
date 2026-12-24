@@ -172,3 +172,14 @@ short:
 - Our question numbers and saved sessions located decisions. A project without
   them could try review discussions and commit messages.
 - Trying the tools on a real old tree showed what a made-up sample did not.
+
+## Putting the last parts together
+
+- **A branch moved with `git reset` can undo what others merged.** An agent moved its branch to our new tip and kept its files from before. Its commit then
+  removed three repairs that had just landed. The merge showed no conflict and every test passed, since the tests of those repairs went too. The number of tests
+  had dropped from 1823 to 1813, which gave it away. Compare what a branch changes with the point where its files come from, and tell writers to
+  rebase.
+- **Two repairs of one problem.** One branch made the gates follow a setting of the manifest, and another wrote the branch name into the
+  project's own code. Each was right alone. The conflict in one line showed it.
+- **Run the whole suite in the situation you repair.** Git's documentation did not list every variable that a rebase passes on. Only the whole suite, run by a real
+  rebase, showed the missing one.

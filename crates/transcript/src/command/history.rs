@@ -347,7 +347,7 @@ mod tests {
     /// A survey holds no line of a file it has finished, and only the entries asked for.
     #[test]
     fn a_survey_lets_go_of_each_file() {
-        let scratch = tempfile::tempdir().unwrap();
+        let scratch = tempfile::TempDir::with_prefix("klarch-transcript-").unwrap();
         let keep = Keep::Entries(&|e| e.label.owner_typed());
         let paths = stored(scratch.path());
         let children = scratch.path().join("two/subagents");
@@ -369,7 +369,7 @@ mod tests {
     /// together. The second file changes while the first is handled, and is read as it then is.
     #[test]
     fn the_next_file_is_read_after_the_last_is_finished() {
-        let scratch = tempfile::tempdir().unwrap();
+        let scratch = tempfile::TempDir::with_prefix("klarch-transcript-").unwrap();
         let paths = stored(scratch.path());
         let corpus = Corpus::read_each(scratch.path(), &paths, Children::Skip, |c| {
             if c.files.len() == 1 {
@@ -384,7 +384,7 @@ mod tests {
     /// refuses one it let go. A name can carry a provider or be a prefix.
     #[test]
     fn a_named_session_keeps_its_lines() {
-        let scratch = tempfile::tempdir().unwrap();
+        let scratch = tempfile::TempDir::with_prefix("klarch-transcript-").unwrap();
         let paths = stored(scratch.path());
         for name in ["two", "claude:two", "tw"] {
             let read = || {

@@ -181,6 +181,15 @@ adopt in an existing one, and again when a changelog names a new requirement.
 Some projects check out in CI with little history. The gates then need the
 base as well, and enough history to find where the branch left it.
 
+## How far should a development build be optimised?
+
+Optimise the dependencies in any case, with `opt-level = 1` under `[profile.dev.package."*"]` in the root
+Cargo.toml, as `klarch init` does. An edit of your own does not rebuild them. Your own crates are worth optimising
+if the tests do heavy work in Rust code, and not if they mostly start other programs. Once in a while,
+compare the two on your project. Edit inside a function, then time the build of the tests and one run of them, with
+`CARGO_PROFILE_DEV_OPT_LEVEL=1` in the environment and without it, each with a target directory of
+its own. If CI builds your crates from nothing each time, look at its time too. Nothing depends on doing this.
+
 ## Can the harness see a failed check?
 
 Try `false | cat` in a shell launched by the harness. Inspect the

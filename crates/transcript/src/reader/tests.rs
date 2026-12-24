@@ -2,9 +2,8 @@ use super::*;
 use serde_json::json;
 
 // A copy of the helper each package whose tests make a link holds, per
-// `design@knowledge-architect@symlink-helper-home`, inside this module since xtask compiles this file
-// by its path. No test skips where the machine refuses a link, per
-// `design@knowledge-architect@no-skip-where-links-are-refused`.
+// `design@knowledge-architect@platform-skips`, inside this module since xtask compiles this file
+// by its path.
 /// Makes `link` a symbolic link to `target`, a directory or nothing yet. A relative target is written with
 /// the system's separator, since Windows follows no link whose relative target holds `/`.
 ///
@@ -619,7 +618,7 @@ fn a_queued_command_with_no_origin_is_placed_by_its_command_mode() {
 /// text.
 #[test]
 fn focus_preserves_the_resolved_bytes() {
-    let scratch = tempfile::tempdir().unwrap();
+    let scratch = tempfile::TempDir::with_prefix("klarch-transcript-").unwrap();
     let path = scratch.path().join("two.jsonl");
     let row = |id: &str| {
         json!({"type":"user","uuid":id,"sessionId":id,"parentUuid":null,

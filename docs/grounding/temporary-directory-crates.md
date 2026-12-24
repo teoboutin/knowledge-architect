@@ -1,8 +1,7 @@
 # Crates that make a temporary directory, and what each removes
 
 Findings read in the sources of crates, at the versions named, as crates.io served them on
-2026-11-24. They ground `design@knowledge-architect@nothing-sweeps-a-killed-run` and the entries it
-cites. Each is read again at the source it names: `https://static.crates.io/crates/<name>/<name>-<version>.crate`.
+2026-11-24, for `design@knowledge-architect@scratch-removed-by-a-guard`. Each is read again at the source it names: `https://static.crates.io/crates/<name>/<name>-<version>.crate`.
 
 ## What can clean up after an interrupted run? `subject:cleanup-guarantees`
 

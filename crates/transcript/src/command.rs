@@ -955,7 +955,7 @@ fn cut(text: &str, max: usize) -> String {
 /// result has no outcome at all.
 #[test]
 fn action_evidence() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = tempfile::TempDir::with_prefix("klarch-transcript-").unwrap();
     let path = dir.path().join("test.jsonl");
     std::fs::write(&path,concat!(
         r#"{"type":"assistant","uuid":"a","sessionId":"s","message":{"content":[{"type":"tool_use","id":"1","name":"Read"},{"type":"tool_use","id":"2","name":"Read"},{"type":"tool_use","id":"3","name":"Read"}]}}"#, "\n",

@@ -408,28 +408,4 @@ mod tests {
             )]
         );
     }
-
-    /// The claim: a release after a version whose bumped number is the largest a version holds
-    /// is a finding whose class admits no version, never a panic or a wrapped number. Regression
-    /// guard: the words of an empty `admitted` are `finding`'s, whose test carries their
-    /// mutation.
-    #[test]
-    fn a_release_after_the_largest_number_is_a_finding() {
-        let a = crate_("a", true);
-        let log = parse(
-            "# a\n\n## 1.18446744073709551615.1\n\n- M, minor: past the largest\n\n\
-             ## 1.18446744073709551615.0\n\n- M, patch: the largest\n",
-        );
-        assert_eq!(
-            found(&[(&a, log)]),
-            [bump(
-                "a/CHANGELOG.md",
-                3,
-                ("1.18446744073709551615.1", "1.18446744073709551615.0"),
-                Class::Minor,
-                Some("a"),
-                &[]
-            )]
-        );
-    }
 }

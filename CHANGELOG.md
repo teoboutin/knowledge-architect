@@ -446,6 +446,12 @@
   `manifest.as_ref().and_then(|m| m.base()).unwrap_or("main")`.
   A manifest that cannot be read then gives `main`, so the gates still run
   and `check` reports it.
+- minor: a `klarch` built from another checkout of the same
+  repository is refused only by commands that judge the project or write into
+  it, such as `check`, `commits`, `generate` and a move of commits.
+  `show`, `issues`, `transcript`, `worktree` and the others that read now run. A program
+  with commands of its own can leave out `cli::refuse_a_foreign_build` where a
+  command only reads.
 - minor: use `klarch mutate run` and `klarch mutate restore`
   without a documentation manifest. Paths and commands start at the root of the project, as with
   `cargo x mutate`, and at the top of the Git worktree where there is no project.
@@ -563,6 +569,9 @@
   may otherwise do a review or an investigation themselves.
 - minor: The contribute method asks sessions to clear what their work
   left behind once the result is confirmed, such as the backup of a history rewrite.
+- minor: The setup reference suggests comparing now and then whether optimising
+  your own crates in development builds saves time. 0.12 asked for it at each move of the
+  pin. It is no longer required.
 - minor: The design method explains why "nobody uses it" is an argument for
   removing a feature and not enough to conclude. During your migration, ask what a feature
   was for and whether anyone was told about it before you drop it.

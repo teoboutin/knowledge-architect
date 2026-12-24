@@ -2,5 +2,9 @@
 x = "run -q --release -p xtask --"
 klarch = "run -q --release -p xtask -- klarch"
 
+# Cargo builds xtask again when another checkout built it last in the same target directory, so
+# `cargo klarch` and `cargo x` are never those of the other checkout. This covers xtask alone, since only its
+# source reads the variable. If your own crates are ever built from two checkouts into one directory, add
+# `const _: Option<&str> = option_env!("<PROJECT>_CHECKOUT");` to the root of each library and program.
 [env]
 <PROJECT>_CHECKOUT = { value = ".", relative = true, force = true }

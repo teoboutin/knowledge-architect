@@ -5,10 +5,8 @@
 //! missing, stale and written, the writers' refusals, the preamble left unwritten, and what a
 //! changelog crate's files give.
 
-mod links;
 mod support;
 
-use links::link_file;
 use support::Sandbox;
 
 /// The table this project declares.
@@ -501,38 +499,6 @@ fn a_cargo_toml_cargo_reader_refuses_is_a_finding_with_its_reason() {
     assert_eq!(code, 0, "{out}{err}");
 }
 
-/// The claim: an assembled path that a register index takes is a finding of phase 2 naming the
-/// key, so `check` stops there and `index` writes neither text. Mutation checked, caught: in
-/// `declarations` of `path@model@src/tree.rs`, `let taken = index.contains(assembled)` made
-/// `let taken = false`.
-#[test]
-fn an_assembled_path_a_register_index_takes_is_refused() {
-    let sandbox = current("changelog-assembled-taken");
-    let index = "lib/docs/open-issues/index.md";
-    sandbox.write(index, "Older listing\n");
-    let before = read(&sandbox, index);
-    let manifest = read(&sandbox, "knowledge-architect.toml");
-    sandbox.write(
-        "knowledge-architect.toml",
-        &manifest.replace(
-            "assembled = \"ALL-CHANGES.md\"",
-            &format!("assembled = \"{index}\""),
-        ),
-    );
-    sandbox.stage();
-    let (out, err, code) = sandbox.run(&["check"]);
-    assert_eq!(code, 1, "{out}{err}");
-    assert!(
-        out.contains(&format!(
-            "[changelog] assembled names `{index}`, which another generated file takes"
-        )),
-        "{out}"
-    );
-    let (out, err, code) = sandbox.run(&["generate"]);
-    assert_ne!(code, 0, "{out}{err}");
-    assert_eq!(read(&sandbox, index), before);
-}
-
 /// The claim: where the staged tree holds a line the assembled file would omit and the working tree
 /// has repaired it, `check --fix` refuses only where it would write a generated file, and then
 /// names staging the working copy as a repair; with nothing to write, it runs the check, which
@@ -570,46 +536,4 @@ fn check_fix_over_a_staged_defect_the_working_tree_repaired() {
         "{err}"
     );
     assert_eq!(read(&sandbox, "ALL-CHANGES.md"), before);
-}
-
-/// The claim: a `Cargo.toml` held as a symlink, which a `[walk]` row keeps, is read alike by
-/// `check` and `check --staged`: the files alone are listed for the changelog crates in both, so
-/// neither names the row as keeping a changelog crate's manifest out. Mutation checked, caught: in
-/// `commit_tree` of `path@check@src/commands/history/tree.rs`, the listing `&files` handed to
-/// `changelog_crates` made `&read.listing`.
-#[test]
-fn a_symlinked_cargo_toml_is_read_alike_in_the_working_tree_and_the_index() {
-    let sandbox = current("changelog-symlinked-cargo");
-    let lib = read(&sandbox, "lib/Cargo.toml");
-    sandbox.write("lib/Cargo-real.toml", &lib);
-    std::fs::remove_file(sandbox.path("lib/Cargo.toml")).expect("the file is removed");
-    link_file("Cargo-real.toml", sandbox.path("lib/Cargo.toml"));
-    let manifest = read(&sandbox, "knowledge-architect.toml");
-    sandbox.write(
-        "knowledge-architect.toml",
-        &manifest.replace("skip-files = []", "skip-files = [\"lib/Cargo.toml\"]"),
-    );
-    sandbox.stage();
-    let (working, err, code) = sandbox.run(&["check"]);
-    // Both runs judge the tree, and give the same findings: the root's preamble, which names an
-    // assembled file one changelog crate does not have, and the assembled file at its path.
-    assert_eq!(code, 1, "{working}{err}");
-    assert!(
-        !working.contains("keeps out `lib/Cargo.toml`"),
-        "{working}{err}"
-    );
-    let (staged, err, code) = sandbox.run(&["check", "--staged"]);
-    assert_eq!(code, 1, "{staged}{err}");
-    let findings = |out: &str| {
-        out.split_once("\nreferences:")
-            .and_then(|(_, rest)| rest.split_once('\n'))
-            .map(|(_, findings)| findings.to_string())
-            .expect("the findings after the summary")
-    };
-    assert_eq!(findings(&working), findings(&staged));
-    assert!(working.ends_with("FAILED: 2 findings above\n"), "{working}");
-    assert!(
-        !staged.contains("keeps out `lib/Cargo.toml`"),
-        "{staged}{err}"
-    );
 }

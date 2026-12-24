@@ -29,7 +29,7 @@ the documentation alone exposes that. See
 The handbook leaves the choice of lints to each project and none of our
 review roles assumes they are enabled. We chose them for this
 whole workspace, for reasons in
-`design@knowledge-architect@documentation-lints-on-every-crate`.
+`design@knowledge-architect@doc-lints-table`.
 
 ## Choose checks for the failures that matter `subject:no-security-axis`
 
@@ -393,15 +393,15 @@ project's crates on every run and pay for the optimisation each time.
 
 Here level one shortened the local iteration and lengthened CI on every
 system we tested, with and without a warm cache. We kept level zero.
-`design@knowledge-architect@workspace-crates-at-opt-level-0` holds that
+`design@knowledge-architect@development-optimisation` holds that
 comparison and says when to repeat it. Where the two disagree, somebody
 has to choose between waiting at the desk and waiting for CI. Bring that
 choice to the owner unless the project has already settled it.
 
-### This advice does not reach adopters today
+### A suggestion, once in a while
 
-An earlier setup method asked every Rust project to take the measurement.
-The handbook has no such step. The generated configuration only says
-that a project's own crates keep the default level. Someone reconsidering
-advice on slow builds can start from this comparison. See
+Version 0.12 asked every Rust project to measure at each move of its pin. The owner had wanted that "it needs to be watched once in a
+while", and called the tie to our releases "not optimal". The step disappeared with the old setup text on 17 December 2026,
+without anyone deciding it. On 24 December the owner agreed to one paragraph in the setup reference, with no
+obligation. Advice on slow programs in general is still missing, see
 `issue@methodology@improving-performance-has-no-activity`.

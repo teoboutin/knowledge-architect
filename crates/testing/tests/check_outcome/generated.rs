@@ -9,12 +9,16 @@
 use std::path::{Path, PathBuf};
 
 use knowledge_architect_check::commands::{
-    CheckEnd, CheckMode, CheckOutcome, FixedFile, IndexMode, IndexOutcome, IndexState, Judgement,
+    self, CheckEnd, CheckMode, CheckOutcome, FixedFile, IndexMode, IndexOutcome, IndexState,
+    Judgement,
+};
+use knowledge_architect_check::extension::{
+    configure, DumpRow, Extension, Prepared, Purpose, Resolution, Tree,
 };
 use knowledge_architect_check::run::Phase;
 use knowledge_architect_check::{
     CommitId, Finding, Fix, Found, GeneratedFinding, GeneratedRepair, Judged, LevelRepair,
-    ModelFinding, ReferencesFinding, Region, RegistersFinding, Source,
+    Manifest, Model, ModelFinding, ReferencesFinding, Region, RegistersFinding, Source,
 };
 use knowledge_architect_model::resolve::Cause;
 use knowledge_architect_model::TreeFinding;
@@ -197,6 +201,67 @@ fn references(findings: &[Finding]) -> Vec<Finding> {
         .filter(|f| matches!(f, Finding::References(_)))
         .cloned()
         .collect()
+}
+
+/// An extension that generates the file which `[changelog] assembled` names. It is refused before it
+/// has anything to prepare.
+struct TakesTheChangelog;
+
+impl Extension for TakesTheChangelog {
+    fn tables(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    fn resolve(&mut self, _: &Manifest) -> Resolution {
+        let mut resolution = Resolution::default();
+        resolution.generated.push(PathBuf::from(ASSEMBLED));
+        resolution
+    }
+
+    fn checks(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    fn dump(&self, _: &Model) -> Vec<DumpRow> {
+        Vec::new()
+    }
+
+    fn prepare(
+        &mut self,
+        _: &Manifest,
+        _: &Model,
+        _: Tree<'_>,
+        _: Purpose,
+    ) -> Result<Box<dyn Prepared>, String> {
+        Err("the manifest is wrong before this is asked".into())
+    }
+}
+
+/// Two writers of one file would undo each other at every run, and `check` would never pass. The
+/// project hears which key to change instead. See `design@model@assembled-changelog-location`.
+#[test]
+fn an_assembled_path_that_an_extension_generates_is_refused() {
+    let sandbox = changelog_project("assembled-taken");
+    let before = std::fs::read(sandbox.path(ASSEMBLED)).expect("the assembled file");
+    let mut manifest = Manifest::load(&sandbox.dir).expect("the manifest");
+    let mut extensions: Vec<Box<dyn Extension>> = vec![Box::new(TakesTheChangelog)];
+    configure(&mut manifest, &mut extensions);
+    let outcome = commands::check(&manifest, CheckMode::Working, &[], &mut extensions);
+    assert_eq!(
+        judgement(&outcome.expect("the tree is judged"))
+            .report
+            .findings,
+        [tree(
+            TreeFinding::AssembledPathTaken {
+                path: PathBuf::from(ASSEMBLED)
+            },
+            "knowledge-architect.toml"
+        )]
+    );
+    let written = commands::index(&manifest, IndexMode::Working, &[], &mut extensions);
+    assert!(written.map_or(true, |o| o.failure.is_some()));
+    let after = std::fs::read(sandbox.path(ASSEMBLED)).expect("the assembled file");
+    assert_eq!(before, after);
 }
 
 /// The claim: a symlink at a generated path is told to leave and the file to be generated in its

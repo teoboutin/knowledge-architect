@@ -44,6 +44,33 @@ fn the_entry_is_relative_and_forced() {
     assert_eq!(entry.get("force").and_then(|v| v.as_bool()), Some(true));
 }
 
+/// A crate that leaves out `[lints] workspace = true` loses the whole table, the ban on `unsafe` included, and
+/// Clippy says nothing about it. See `design@knowledge-architect@doc-lints-table`.
+#[test]
+fn every_crate_takes_the_lints_of_the_workspace() {
+    let root = workspace_root();
+    let read = |path: &Path| -> toml::Table {
+        let text = std::fs::read_to_string(path).expect("a manifest is readable");
+        text.parse().expect("a manifest is TOML")
+    };
+    let workspace = read(&root.join("Cargo.toml"));
+    let members = workspace["workspace"]["members"].as_array();
+    let without: Vec<&str> = members
+        .expect("the members")
+        .iter()
+        .map(|member| member.as_str().expect("a member is a path"))
+        .filter(|member| {
+            let manifest = read(&root.join(member).join("Cargo.toml"));
+            let lints = manifest.get("lints").and_then(|l| l.get("workspace"));
+            lints.and_then(|l| l.as_bool()) != Some(true)
+        })
+        .collect();
+    assert!(
+        without.is_empty(),
+        "no `[lints] workspace = true`: {without:?}"
+    );
+}
+
 /// Whether some line of `text` that is not a line comment holds `needle`. A line disabled by
 /// `cfg` still counts: this reads text, not the compiled crate.
 fn holds(text: &str, needle: &str) -> bool {

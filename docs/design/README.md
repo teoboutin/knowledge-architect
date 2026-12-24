@@ -18,6 +18,6 @@ guidance belongs in `register@methodology@design`.
 - `design-area@knowledge-architect@naming-and-packaging` — What users may rely on: the promised library and output, how public types grow, what a package contains, and names
 - `design-area@knowledge-architect@versions-and-releases` — Versions and releases: the versions, the changelogs, and how a version is published
 - `design-area@knowledge-architect@reaching-main` — How work reaches main: the branch, the ruleset, the merge, CI, and the Git rules that keep content and history
-- `design-area@knowledge-architect@build-and-tests` — How the workspace builds and is tested: the systems, the toolchain, the lints, the line endings, and the tests' scratch directories
+- `design-area@knowledge-architect@build-and-tests` — How this workspace builds and tests: the systems, the toolchain, the lints, what a test may write, a hook or Git setting that reaches the tests, `target/`, and how far to optimise
 - `design-area@knowledge-architect@agent-configuration` — Which harnesses we support, and what happens to a finding about our own workflow
 - `design-area@knowledge-architect@tools-and-workflow` — For whom we build, what we ship and ask of a project, how our tools agree with each other, and what they may replace

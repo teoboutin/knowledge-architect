@@ -122,8 +122,6 @@ perl -0ne 'while(/^### .*?\x60##([a-z0-9-]+)\x60\n(.*?)(?=^### |\z)/gms){my ($s,
   it above the bound; whether its heads answer questions about parts that change apart, the subject
   standard's second ground, is for the pass to judge.
 - Met by the agents of this repository's second pruning pass, for the pass to judge:
-  - `design@knowledge-architect@toolchain-is-pinned` is cited by no text, which test 2 reads as one
-    site at most.
   - The `rejected` entries of former register / gates / rejected on cross-clippy give a ground that no
     recording test admits.
   - former rejected / create / init-git-init-anywhere-outside-a-worktree: the commit "[check, cli, create,
