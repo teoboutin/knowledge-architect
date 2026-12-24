@@ -91,6 +91,8 @@
   for that cause. Look at what was deleted from the record and from comments since your project moved to
   0.12, above all in the audits its notes asked for. A reason the files did not show may be in the message of the commit
   that made the choice.
+  If you upgrade from a version before 0.12, do not run those audits. The notes of 0.12.0 ask you to judge
+  every design, rejected design and instruction by that same criterion.
   We believe the main cause was how rigid and procedural our instructions
   were. In our experience agents then apply the form of a rule where it was
   never meant to go, such as asking for a mutation of a configuration file. So look
