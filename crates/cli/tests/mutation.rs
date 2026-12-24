@@ -4,7 +4,7 @@ use std::{fs, process::Command};
 
 #[test]
 fn standalone_run_and_recovery() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = tempfile::TempDir::with_prefix("klarch-mutate-").unwrap();
     let top = dir.path();
     assert!(Command::new("git")
         .current_dir(top)
@@ -73,7 +73,7 @@ fn standalone_run_and_recovery() {
 /// A repository can hold a project in a subdirectory, with files of the same names as at its top.
 #[test]
 fn paths_start_at_the_project_as_in_a_maintenance_binary() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = tempfile::TempDir::with_prefix("klarch-mutate-").unwrap();
     let top = dir.path().canonicalize().unwrap();
     assert!(Command::new("git")
         .current_dir(&top)
@@ -131,42 +131,11 @@ fn paths_start_at_the_project_as_in_a_maintenance_binary() {
     assert!(!text.contains("note:"), "{text}");
 }
 
-/// A program built from one checkout and run in another would mutate files it was not built from,
-/// and nothing after this refusal compares the two.
-#[test]
-fn a_build_from_another_checkout_is_refused() {
-    let dir = tempfile::tempdir().unwrap();
-    let top = dir.path();
-    assert!(Command::new("git")
-        .current_dir(top)
-        .args(["init", "-q"])
-        .status()
-        .unwrap()
-        .success());
-    fs::create_dir_all(top.join("crates/cli")).unwrap();
-    fs::write(
-        top.join("crates/cli/Cargo.toml"),
-        "[package]\nname = \"knowledge-architect\"\n",
-    )
-    .unwrap();
-    fs::write(top.join("sample"), "original\n").unwrap();
-    let refused = Command::new(env!("CARGO_BIN_EXE_klarch"))
-        .current_dir(top)
-        .args(["mutate", "run", "--file", "sample", "--replace", "original"])
-        .args(["--with", "changed", "--", "touch", "ran"])
-        .output()
-        .unwrap();
-    assert_eq!(refused.status.code(), Some(2), "{refused:?}");
-    let why = String::from_utf8_lossy(&refused.stderr);
-    assert!(why.contains("built from another checkout"), "{why}");
-    assert!(!top.join("ran").exists());
-}
-
 /// A repository can lie inside a project, as a trial in its scratch directory does. The project
 /// around it has files of the same names.
 #[test]
 fn a_project_around_the_repository_is_left_alone() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = tempfile::TempDir::with_prefix("klarch-mutate-").unwrap();
     let outer = dir.path().canonicalize().unwrap();
     let inner = outer.join("trial");
     fs::create_dir(&inner).unwrap();

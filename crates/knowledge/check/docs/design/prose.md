@@ -99,12 +99,26 @@ the binary were wrong too, so none of the tests were recognised as the checker's
 own. See the reproduction in the commit titled “[knowledge] A binary built
 from another checkout of the tool is refused before any command runs”.
 
-### Refuse before doing anything
+### Refuse where the build decides the result
 
 Each linked library knows its package name and the directory it was compiled
-from. Before running a command, the binary looks in the project for the same
-package at the same relative place. If it finds one in a different checkout from
-its own, it stops, names both directories and says how to rebuild.
+from. The binary looks in the project for the same package at the same relative
+place. If it finds one in a different checkout from its own, a command that
+depends on the build stops, names both directories and says how to rebuild.
+
+| Command | With a build of another checkout | Why |
+| --- | --- | --- |
+| `check`, `commits`, `model` | Refuses | They judge the project, or show what the checker read in it, by the rules of the build. |
+| `generate`, `check --fix`, `setup`, `migration`, `new-component`, `init` | Refuses | They write texts and templates that the build contains. |
+| `history move-commits` and `squash-scattered`, in a project | Refuses | They write the generated files of each commit again. |
+| `show`, `id`, `issues`, `anchors`, `partition`, `changelog` | Runs | They read. A build that parses differently can give an incomplete answer, which `check` would not. |
+| `transcript`, `worktree`, `mutate`, the other `history` commands | Runs | What they work on does not belong to one checkout, or is named by the caller. |
+
+Until December 2026 every command refused. The owner doubted that this was "truly useful" and wondered whether
+it guarded "an unlikely failure mode", after it had stopped an agent that used the
+binary of another checkout on purpose. On 24 December they agreed to
+keep it only for commands that judge the project. That the commands which write belong with them is our reading.
+A foreign `generate` would put the other checkout's handbook into this one.
 
 Finding the directories at run time instead would recognise the tests and silence
 the false findings. The other checkout's code would still be running. The owner
@@ -117,7 +131,8 @@ each move between the two, and the situation above no longer arises. This
 repository does so, per
 `design@knowledge-architect@a-build-is-tied-to-its-checkout`. The refusal
 remains for projects that do not, and for a binary started directly or built
-under another configuration.
+under another configuration. We have seen neither since October 2026. The gates have no such
+refusal. They start through a Cargo alias, inside the checkout, and rely on the tie alone.
 
 ### When it can be wrong
 
@@ -129,8 +144,8 @@ under another configuration.
 | An unrelated package has the same name at the same place | Refused by mistake |
 
 Someone can also run a known binary over another checkout on purpose, for example
-to try an older version. Which commands need the refusal is
-open in `issue@check@where-to-refuse-foreign-builds`.
+to try an older version. The commands that judge refuse that too.
+Try it on a copy of the project that does not contain our crates.
 
 ### Extensions have to take part
 

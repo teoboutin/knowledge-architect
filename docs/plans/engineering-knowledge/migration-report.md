@@ -356,8 +356,8 @@ omissions, unreadable sources and the checker's own source. The
 historical foreign-build experiment changed a message in only one
 checkout. Its appearance in the other established that recognising
 the right source directories at runtime would still run the wrong
-code. Which commands need protection remains open in
-`issue@check@where-to-refuse-foreign-builds`.
+code. Which commands need protection was open then. See
+`design@check@a-foreign-build-is-refused` for the answer of December 2026.
 
 A failure to start the Rust parser could produce silence where a
 syntax error produces a finding. See `issue@model@parser-startup`.

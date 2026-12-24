@@ -1027,13 +1027,12 @@ fn show_of_a_planned_path_lists_its_citations_and_says_whether_it_exists() {
     assert!(present.contains("docs/plans/README.md:5"), "{present}");
 }
 
-/// The claim: a tree holding the binary's own crate, `cli`'s, at another path than the binary was
-/// built from is a second checkout of the tool, and no command runs over it: the binary would judge
-/// it with the other checkout's code.
+/// A binary built from another checkout would judge this tree with that checkout's rules, and write
+/// that checkout's texts into it. Someone who only reads can use the binary at hand. See
+/// `design@check@a-foreign-build-is-refused`.
 ///
 /// The copy stands for the second checkout: a crate declaring the binary's package name at the
-/// path relative to the tree `cli` has in this repository. The reverse arrangement, two
-/// checkouts building into one target directory, is what produces this state in practice.
+/// path relative to the tree `cli` has in this repository.
 #[test]
 fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
     let sandbox = Sandbox::seeded(
@@ -1044,7 +1043,27 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
             "[package]\nname = \"knowledge-architect\"\n",
         )],
     );
-    for command in [&["check"][..], &["issues"][..]] {
+    let move_commits = [
+        "history",
+        "move-commits",
+        "--onto",
+        "HEAD",
+        "--base",
+        "HEAD",
+    ];
+    for command in [
+        &["check"][..],
+        &["check", "--fix"],
+        &["check", "--staged"],
+        &["commits"],
+        &["model"],
+        &["generate"],
+        &["setup", "--apply"],
+        &["migration", "registers"],
+        &["new-component", "part", "--description", "A part"],
+        &move_commits,
+        &["history", "squash-scattered", "--fixups", "--base", "HEAD"],
+    ] {
         let (out, stderr, code) = sandbox.run(command);
         assert_eq!(code, 2, "{command:?}: {out}{stderr}");
         assert!(stderr.contains("built from another checkout"), "{stderr}");
@@ -1061,6 +1080,21 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
             "{stderr}"
         );
         assert!(out.is_empty(), "nothing ran: {out}");
+    }
+    for command in [
+        &["issues"][..],
+        &["show", "register@goal"],
+        &["id", "a-free-id"],
+        &["anchors"],
+        &["partition", "design"],
+        &["worktree", "list"],
+        &["history", "backups"],
+    ] {
+        let (out, stderr, code) = sandbox.run(command);
+        assert!(
+            code != 2 && stderr.is_empty(),
+            "{command:?}: {code} {out}{stderr}"
+        );
     }
 }
 
@@ -2614,7 +2648,7 @@ fn a_copy_of_the_checker_s_library_is_refused() {
             "[package]\nname = \"knowledge-architect-check\"\n",
         )],
     );
-    let (out, stderr, code) = sandbox.run(&["issues"]);
+    let (out, stderr, code) = sandbox.run(&["check"]);
     assert_eq!(code, 2, "{out}{stderr}");
     assert!(
         stderr.contains("its `knowledge-architect-check` was compiled"),

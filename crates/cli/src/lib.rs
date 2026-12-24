@@ -103,15 +103,18 @@
 //! reason itself, as `generate` and `check --fix` do of a write that failed with nothing yet written.
 //!
 //! [`cli::refuse_a_foreign_build`] refuses a binary built from another checkout of the project,
-//! because that binary would judge this tree with the other checkout's code. A binary tests the
-//! refusal in its own suite, over its own crates.
+//! because that binary would judge this tree with the other checkout's code. It guards the commands
+//! that judge the project or write into it, such as `check`, `generate` and a move of commits. The
+//! others run, such as `show` and `transcript`. A binary tests the refusal in its own suite, over
+//! its own crates.
 //!
 //! [`cli::refuse_another_version`] refuses to run over a project whose manifest pins another
 //! version of the checker in `[project] checker-version`.
 //!
 //! Dispatch finds the project and applies both checks. `init`, `mutate` and, in a repository
-//! without a manifest, `history` run without a project. For a command of your own that works on
-//! the project, do the same three steps:
+//! without a manifest, `history` run without a project. For a command of your own that judges
+//! the project or writes into it, do the same three steps. One that only reads can leave out the
+//! second.
 //!
 //! ```no_run
 //! # use std::path::Path;

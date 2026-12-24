@@ -1,8 +1,8 @@
 //! Whether the running binary was built from the tree it checks.
 //!
-//! Every command judges a tree with the binary the cargo alias builds from the checkout, and
-//! one built from another checkout is refused, per `design@check@a-foreign-build-is-refused`. Two checkouts that share one target
-//! directory break that, unless every build is tied to its checkout: the last build writes the
+//! A command that judges a tree or writes into it uses what the binary contains, and one built from
+//! another checkout is refused there, per `design@check@a-foreign-build-is-refused`. Two checkouts that share one target
+//! directory can lead to one, unless every build is tied to its checkout: the last build writes the
 //! one binary both run, and cargo does not rebuild it for the other checkout, whose own package is
 //! still fresh. That checkout then runs
 //! another checkout's code, and its tool fixtures, exempted under the other checkout's paths, are
