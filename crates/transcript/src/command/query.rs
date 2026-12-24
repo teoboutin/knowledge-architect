@@ -20,25 +20,16 @@ pub(super) fn project_roots(root: &Path) -> Result<Vec<PathBuf>, String> {
     Ok(roots)
 }
 
-type Omitted = Vec<(PathBuf, usize)>;
-
 pub(super) fn read_index(
     dir: &Path,
     roots: Option<&[PathBuf]>,
-    subagents: bool,
+    children: Children<'_>,
     finish: impl FnMut(&mut Corpus),
-) -> Result<(Corpus, Omitted), String> {
+) -> Result<Corpus, String> {
     let found = project_files(dir, roots)?;
-    let mut corpus = Corpus::read_each(dir, &found.files, subagents, finish)?;
-    note_no_cwd(&mut corpus, &found.no_cwd);
-    Ok((corpus, found.no_cwd))
-}
-
-pub(super) fn note_no_cwd(corpus: &mut Corpus, no_cwd: &[(std::path::PathBuf, usize)]) {
-    for (path, line) in no_cwd {
-        let name = corpus.name(path);
-        corpus.inventory.note_no_cwd(&name, *line);
-    }
+    let mut corpus = Corpus::read_each(dir, &found.files, children, finish);
+    corpus.note_left_out(found);
+    Ok(corpus)
 }
 
 /// Whether a session passes `--branch` and `--since`: one of its lines carries the branch, or has
@@ -149,6 +140,27 @@ pub(super) fn resolve(sessions: &[Session], arg: &str) -> Result<usize, String> 
             many.len(),
             many.iter()
                 .map(|&i| sessions[i].handle.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        )),
+    }
+}
+
+/// The agent whose id starts with `name`. An id can be printed shortened, so an exact match wins.
+pub(super) fn resolve_agent(agents: &[Child], name: &str) -> Result<usize, String> {
+    let named = |i: &usize| !name.is_empty() && agents[*i].full_id.starts_with(name);
+    let found: Vec<usize> = (0..agents.len()).filter(named).collect();
+    if let Some(i) = found.iter().find(|i| agents[**i].full_id == name) {
+        return Ok(*i);
+    }
+    match found.as_slice() {
+        [one] => Ok(*one),
+        [] => Err(format!("no agent is named \"{name}\"")),
+        many => Err(format!(
+            "\"{name}\" names {} agents: {}",
+            many.len(),
+            many.iter()
+                .map(|&i| agents[i].full_id.as_str())
                 .collect::<Vec<_>>()
                 .join(", ")
         )),

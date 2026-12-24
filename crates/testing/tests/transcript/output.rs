@@ -45,12 +45,10 @@ fn transcript_exit_codes_follow_the_ladder() {
     assert_eq!(code, 2, "{stderr}");
 }
 
-/// The claim: a `--since` date that is no day of the calendar and a pattern that does not parse are
-/// refused while parsing, per `design@knowledge-architect@a-value-alone-is-checked-while-parsing`:
-/// exit 2 with clap's refusal of the value, before the transcript directory is looked for, which
-/// would refuse with its own reason.
-/// Mutation checked: each `value_parser` removed from the declaration in `path@cli@src/cli/transcript.rs`;
-/// each caught.
+/// A `--since` date that is no day of the calendar and a pattern that does not parse are refused
+/// while parsing, per `design@knowledge-architect@a-value-alone-is-checked-while-parsing`: exit 2
+/// with clap's refusal of the value, before the transcript directory is looked for, which would
+/// refuse with its own reason.
 #[test]
 fn transcript_refuses_a_date_or_a_pattern_while_parsing() {
     let sandbox = project("core");
@@ -135,27 +133,21 @@ fn transcript_shapes_rows_and_output_forms_hold() {
     let (stdout, _, _) = transcript("split", "adv-trigger", &["show", "aaaaaaaa"]);
     assert!(stdout.contains("compaction, trigger auto"), "{stdout}");
 
-    // The header: the gap on an unknown value alone and on a line that is no JSON alone; `show`
+    // The header: the gap on a line that is no JSON alone; `show`
     // reads no subagent file without `--subagents`; a `--from` miss prints the header.
-    let (stdout, _, _) = transcript("twofiles", "adv-gap-type", &["list"]);
-    assert!(
-        stdout.contains("# unrecognised type \"brand-new-type\"")
-            && stdout.contains("is a gap of this command"),
-        "{stdout}"
-    );
     let (stdout, _, _) = transcript("places", "adv-gap-json", &["show", "ffffffff"]);
     assert!(
         stdout.contains("# not JSON") && stdout.contains("is a gap of this command"),
         "{stdout}"
     );
     let (stdout, _, _) = transcript("labels", "adv-files", &["show", "eeeeeeee"]);
-    assert!(stdout.contains("# files read: 1;"), "{stdout}");
+    assert!(stdout.contains("# files of the session: 1;"), "{stdout}");
     let (stdout, _, _) = transcript(
         "labels",
         "adv-from-miss",
         &["show", "eeeeeeee", "--from", "nowhere"],
     );
-    assert!(stdout.contains("# files read:"), "{stdout}");
+    assert!(stdout.starts_with("# files of the session:"), "{stdout}");
 
     // A project's file is the one whose first chain line ran in its root.
     let (stdout, _, _) = transcript("places", "adv-mixed", &["list"]);
@@ -232,50 +224,50 @@ fn transcript_the_gap_request_names_what_it_covers() {
     assert!(stdout.contains("is a gap of this command"), "{stdout}");
 }
 
-/// The claim: each text the harness cut, in a line its fields label injected or tool, is named in
-/// the header with its line, its count and its pointer, or with no file named where the marker
-/// names none; a marker in the agent's text, and a quotation of one, are no cut; and a cut is no
-/// gap of the command.
+/// A report shown as a preview was once taken for the whole. Each text the harness cut carries a
+/// note with what it left out and where the rest is. One the agent only quotes is no cut. The
+/// header counts the cuts that are not printed, so that a short range is not buried under them.
 #[test]
-fn transcript_a_text_the_harness_cut_is_named_in_the_header() {
-    let (stdout, _, code) = transcript("gaps", "gaps-cuts", &["show", GAPS_SESSION]);
-    assert_eq!(code, 0, "{stdout}");
-    let file = in_transcripts("-proj/9a9a9a9a-0000-0000-0000-000000000020.jsonl");
+fn transcript_a_text_the_harness_cut_is_marked_where_it_is_printed() {
+    let show = |tag: &str, more: &[&str]| {
+        let args = [&["show", GAPS_SESSION], more].concat();
+        let (stdout, _, code) = transcript("gaps", tag, &args);
+        assert_eq!(code, 0, "{stdout}");
+        stdout
+    };
+    let first = "(cut by the harness: 31934 chars not in the transcript, the whole in \
+                 /cache/tasks/w1.output)\n";
+    let second = "(cut by the harness: 742 chars not in the transcript, and no file named)\n";
+
+    let stdout = show("gaps-cuts", &[]);
     assert!(
-        stdout.contains(&format!(
-            "# cut by the harness: {file}:3, 31934 chars not in the transcript, the whole in \
-             /cache/tasks/w1.output\n"
-        )),
+        stdout.contains(&format!("10:00]\n{first}<task-notification>")),
         "{stdout}"
     );
+    assert!(!stdout.contains(second), "a tool's result:\n{stdout}");
     assert!(
-        stdout.contains(&format!(
-            "# cut by the harness: {file}:6, 742 chars not in the transcript, and no file named\n"
-        )),
+        stdout.contains(
+            "# cut by the harness, or possibly: 1 of the texts below, each marked, and 1 not shown"
+        ),
         "{stdout}"
     );
-    assert!(!stdout.contains(&format!("{file}:7,")), "{stdout}");
-    assert_eq!(
-        stdout.matches("# cut by the harness").count(),
-        2,
-        "{stdout}"
-    );
-    let (stdout, _, _) = transcript(
-        "gaps",
-        "gaps-cuts-sub",
-        &["show", GAPS_SESSION, "--subagents", "--json"],
-    );
-    let subagent = in_transcripts(
-        "-proj/9a9a9a9a-0000-0000-0000-000000000020/subagents/agent-c0ffee000001.jsonl",
-    );
+    assert_eq!(stdout.matches("(cut by").count(), 1, "{stdout}");
+
+    let stdout = show("gaps-cuts-tools", &["--tools"]);
     assert!(
-        stdout.contains(&format!(r#""at":"{}:3""#, json_path(Path::new(&subagent)))),
+        stdout.contains(first) && stdout.contains(second),
         "{stdout}"
     );
+    let stdout = show("gaps-cuts-range", &["--from-line", "7"]);
     assert!(
-        stdout.contains(r#""header":"possible-cut""#) && !stdout.contains("/cache/tasks/w2.output"),
+        stdout.contains("0 of the texts below, each marked, and 2 not shown"),
         "{stdout}"
     );
+    assert!(!stdout.contains("w1.output"), "{stdout}");
+    let stdout = show("gaps-cuts-json", &["--subagents", "--tools", "--json"]);
+    assert_eq!(stdout.matches(r#""header":"cut""#).count(), 2, "{stdout}");
+    // An agent's own listing of a marked text, whose path nothing vouches for.
+    assert!(stdout.contains(r#""header":"possible-cut"}"#), "{stdout}");
 }
 
 /// The claim: `list` and `search` count the cuts in one line, so the rows stay near the top, and
@@ -290,7 +282,7 @@ fn a_survey_counts_the_cuts_and_names_none() {
         assert_eq!(code, 0, "{out}");
         assert_eq!(out.matches("# cut by the harness").count(), 1, "{out}");
         assert!(
-            out.contains("`show` names each") && !out.contains("# possible cut"),
+            out.contains("`show` marks each") && !out.contains("w1.output"),
             "{out}"
         );
         let json = [args, &["--json"]].concat();
@@ -299,8 +291,7 @@ fn a_survey_counts_the_cuts_and_names_none() {
     }
 }
 
-/// A filter removes cut notices even when the input still had to be
-/// surveyed. Mutation probe supplies every session to the list header.
+/// A filter removes cut notices even when the input still had to be surveyed.
 #[test]
 fn filtered_cuts() {
     for (tag, args) in [
@@ -319,16 +310,14 @@ fn filtered_cuts() {
     ] {
         let (out, _, code) = transcript("gaps", tag, args);
         assert!(
-            code < 2 && out.contains("# files read") && !out.contains("# cut by the harness"),
+            code < 2 && out.starts_with("# files ") && !out.contains("cut by the harness"),
             "{out}"
         );
     }
 }
 
-/// The claim: a matching line prints from the start of the text's line where the match starts,
-/// never from an earlier line break, in either form. Mutations checked in `search` of
-/// `path@transcript@src/command.rs`: `.map_or(0, |i| i + 1)` made `.map_or(0, |i| i)`, and
-/// `.rfind('\n')` made `.find('\n')`; each caught.
+/// A matching line prints from the start of the text's line where the match starts, never from an
+/// earlier line break, in either form.
 #[test]
 fn transcript_search_prints_the_line_a_match_starts_on() {
     let (stdout, _, code) = transcript("labels", "bounds-text", &["search", "(?m)^body line 3$"]);
@@ -349,7 +338,7 @@ fn transcript_search_prints_the_line_a_match_starts_on() {
 }
 
 /// The claim: `transcript`, whose crate holds a copy of the writer, ends the same way, per
-/// `design@cli@exit-code-ladder`. Mutation checked: exit 0 in that copy.
+/// `design@cli@exit-code-ladder`.
 #[test]
 fn a_closed_stdout_ends_transcript_with_exit_2() {
     let (project, config) = transcript_case("kinds", "closed-stdout");

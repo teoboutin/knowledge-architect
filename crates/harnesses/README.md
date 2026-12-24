@@ -6,7 +6,7 @@ need. Keep it here.
 
 - **Looking for a fact?** Start from `register@harnesses@grounding`. Its areas
   cover agents the harness launches, instruction files, the shell of an
-  agent, scripted runs, worktrees, MCP clients and web access.
+  agent, scripted runs, stored sessions, worktrees, MCP clients and web access.
 - **Found something new?** Add it there with the version, the conditions and
   how you know. `design@harnesses@evidence-about-a-harness` says what makes such
   a finding usable later.
@@ -15,6 +15,6 @@ need. Keep it here.
 
 | Neighbour | What it holds instead |
 | --- | --- |
-| `transcript` | The formats of stored transcripts and how to read them |
+| `transcript` | How we read stored sessions and what we show of them |
 | `methodology` | What agents do with the instructions they receive, and what became of delegated work |
 | the root's grounding | What the operating system does with processes and memory |

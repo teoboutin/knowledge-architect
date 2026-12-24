@@ -4,7 +4,7 @@
 pub(crate) mod store;
 
 use super::{Entry, Label, Session, ToolEvent};
-use crate::inventory::Inventory;
+use crate::inventory::{Inventory, Weight};
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
@@ -65,23 +65,38 @@ struct Decoder {
 }
 
 impl Decoder {
+    fn at(&self, line: usize) -> String {
+        format!("{}:{line}", self.thread.session.file)
+    }
+
+    /// Something that could hide a message or its author.
     fn gap(&mut self, line: usize, reason: &str) {
-        self.thread.inventory.note_unknown(
-            "Codex",
-            reason,
-            format!("{}:{line}", self.thread.session.file),
-        );
+        let at = self.at(line);
+        self.thread.inventory.note_unknown("Codex", reason, at);
+    }
+
+    /// A hole in the record, such as a call still running.
+    fn hole(&mut self, line: usize, reason: &str) {
+        let at = self.at(line);
+        let inventory = &mut self.thread.inventory;
+        inventory.note("Codex", reason, at, Weight::Named);
+    }
+
+    fn new_kind(&mut self, line: usize, category: &str, kind: &str, content: &Value) {
+        let at = self.at(line);
+        let inventory = &mut self.thread.inventory;
+        inventory.note_kind(category, kind, at, content);
     }
 
     fn observe(&mut self, line: usize, v: &Value) {
         if let Some(n) = v["ordinal"].as_u64() {
             if let Some(prev) = self.previous {
                 if n <= prev {
-                    self.gap(line, "repeated or reversed ordinal");
+                    self.hole(line, "repeated or reversed ordinal");
                     return;
                 }
                 if n != prev + 1 {
-                    self.gap(line, "missing ordinal");
+                    self.hole(line, "missing ordinal");
                 }
             }
             self.previous = Some(n);
@@ -137,7 +152,8 @@ impl Decoder {
             | "inter_agent_communication_metadata"
             | "compacted" => None,
             _ => {
-                self.gap(line, "unclassified record");
+                let name = format!("{outer} {kind}");
+                self.new_kind(line, "Codex record", name.trim_end(), p);
                 None
             }
         };
@@ -173,7 +189,7 @@ impl Decoder {
         }
         if let Some(id) = field(item, "id") {
             if !self.completed.insert(id.to_string()) {
-                self.gap(line, "repeated item");
+                self.hole(line, "repeated item");
                 return None;
             }
         }
@@ -248,7 +264,7 @@ impl Decoder {
                 ));
             }
             _ => {
-                self.gap(line, "unclassified item");
+                self.new_kind(line, "Codex item", kind, item);
                 return None;
             }
         };
@@ -275,10 +291,10 @@ impl Decoder {
                         .insert(id.clone(), (name.clone(), line))
                         .is_some()
                     {
-                        self.gap(line, "repeated call");
+                        self.hole(line, "repeated call");
                     }
                 } else {
-                    self.gap(line, "call without id");
+                    self.hole(line, "call without id");
                 }
                 let args = field(p, "arguments")
                     .or_else(|| field(p, "input"))
@@ -294,7 +310,7 @@ impl Decoder {
                 let name = match id.as_ref().and_then(|k| self.pending.remove(k)) {
                     Some((name, _)) => name,
                     None => {
-                        self.gap(line, "result without call");
+                        self.hole(line, "result without call");
                         String::new()
                     }
                 };
@@ -329,7 +345,7 @@ impl Decoder {
             // also carries environment context and inherited messages.
             "message" | "reasoning" | "configuration_update" | "additional_tools" => None,
             _ => {
-                self.gap(line, "unclassified response");
+                self.new_kind(line, "Codex response", kind, p);
                 None
             }
         }
@@ -402,7 +418,9 @@ pub(crate) fn read(
         pending: BTreeMap::new(),
         previous: first["ordinal"].as_u64(),
     };
+    let mut count = 1;
     for (i, record) in records.enumerate() {
+        count = i + 2;
         match record? {
             Some(v) => decoder.observe(i + 2, &v),
             None => decoder.thread.inventory.malformed.push(format!(
@@ -413,7 +431,13 @@ pub(crate) fn read(
         }
     }
     for (_, (_, line)) in std::mem::take(&mut decoder.pending) {
-        decoder.gap(line, "call without recorded result");
+        decoder.hole(line, "call without recorded result");
+    }
+    let last = decoder.at(count);
+    let malformed = &decoder.thread.inventory.malformed;
+    if malformed.last() == Some(&last) && !store::ends_with_a_line_break(path) {
+        decoder.thread.inventory.malformed.pop();
+        decoder.thread.inventory.note_unfinished(last);
     }
     if decoder.child && !decoder.started {
         decoder.gap(1, "child without task boundary");

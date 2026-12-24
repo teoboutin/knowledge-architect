@@ -13,10 +13,12 @@ fn transcript_each_line_takes_the_label_of_its_fields_and_the_unknown_is_reporte
     let has = |needle: &str| assert!(stdout.contains(needle), "missing {needle:?} in:\n{stdout}");
     // AC3.
     has("[L1 owner 2026-01-03 10:00]\n<system-reminder>pasted by the owner</system-reminder>");
-    // AC1: the header names each unknown value, with its count.
-    has("# unrecognised type \"mystery\": 1");
-    has("# unrecognised attachment.type \"new_thing\": 1");
-    has("# unrecognised system subtype \"new_sub\": 1");
+    // The header names each unknown value, with its count. One without a text could hide no
+    // message, so it is only counted.
+    has(
+        "# new kinds of line without a text, nothing to report: attachment.type new_thing 1, \
+         system subtype new_sub 1, type mystery 1\n",
+    );
     has("# unrecognised assistant content item \"new_item\": 1");
     has("# unrecognised origin.kind \"robot\": 1");
     has("# unrecognised attachment.origin.kind \"robot\": 1");
@@ -117,11 +119,8 @@ fn transcript_the_remaining_rows_of_the_mapping_hold() {
     has("owner-command 2026-02-01 10:00]\n/model opus");
     has("# unrecognised user content item \"image2\": 1");
     has("injected meta 2026-02-01 10:00]\nnotes: Base directory for this skill: inside");
-    has(&format!(
-        "# unrecognised attachment.type \"dup_thing\": 2, first at {}:17",
-        in_transcripts("-proj/12345678-0000-0000-0000-000000000009.jsonl")
-    ));
-    has("# files read: 1; harness versions: 2.1.310");
+    has("attachment.type dup_thing 2");
+    has("# files of the session: 1; harness versions: 2.1.310");
     assert_eq!(
         stdout.matches("# not JSON").count(),
         1,
@@ -164,11 +163,10 @@ fn transcript_the_remaining_rows_of_the_mapping_hold() {
     );
 }
 
-/// The kinds of line harness versions 2.1.310 to 2.1.316 added, each classed: an interrupt placed by
-/// its `interruptedMessageId`, a refusal shown, the `/remote-control` echo and the metadata, status
-/// and reminder lines ignored, so the header names none of them and asks for no report. The
-/// fixture's last line is of the metadata type `session-owner`. Mutation checked: that type
-/// removed from `KNOWN_METADATA_TYPES` names it in the header.
+/// The kinds of line harness versions 2.1.310 to 2.1.316 added, each classed: an interrupt placed
+/// by its `interruptedMessageId`, a refusal shown, the `/remote-control` echo and the metadata,
+/// status and reminder lines ignored, so the header names none of them and asks for no report. The
+/// fixture's last line is of the metadata type `session-owner`.
 #[test]
 fn transcript_the_kinds_of_later_harness_versions_are_classed() {
     let (stdout, stderr, code) =
@@ -278,62 +276,4 @@ fn transcript_the_kinds_of_later_harness_versions_are_classed() {
     assert!(stdout.contains("]\n/a\n"), "{stdout}");
     assert!(stdout.contains("]\n/b\n"), "{stdout}");
     assert!(!stdout.contains("no commandRun"), "{stdout}");
-}
-
-/// The claim: the values of the format classed on a measurement, the metadata types
-/// `agent-name`, `custom-title`, `data-flow-records` and `derived-from` and the attachment types
-/// `plan_mode_exit` and `pdf_reference`, measured on 2026-11-30, and the metadata types
-/// `api-request-route` and `data-flow-incomplete`, measured on 2026-12-05, and the attachment
-/// types `dynamic_skill`, `workflow_size_guideline_change` and `session_cron_carry` and the
-/// metadata types `relocated` and `worktree-state`, measured on 2026-12-07, are each known: a run
-/// of `show` over the session that holds one, and of `list` over every session, names none of them
-/// in its header and asks for no gap to be reported, per
-/// `design@transcript@transcript-format-tolerated-and-reported`. Mutations checked in
-/// `path@transcript@src/inventory.rs`: each of the thirteen removed from its known set; each
-/// caught.
-#[test]
-fn transcript_the_values_classed_are_named_in_no_header() {
-    let classed = [
-        ("agent-name", "c1c1c1c1"),
-        ("custom-title", "c2c2c2c2"),
-        ("data-flow-records", "c3c3c3c3"),
-        ("derived-from", "c4c4c4c4"),
-        ("plan_mode_exit", "c5c5c5c5"),
-        ("pdf_reference", "c6c6c6c6"),
-        ("api-request-route", "c7c7c7c7"),
-        ("data-flow-incomplete", "c8c8c8c8"),
-        ("dynamic_skill", "c9c9c9c9"),
-        ("workflow_size_guideline_change", "cacacaca"),
-        ("session_cron_carry", "cbcbcbcb"),
-        ("relocated", "cccccccc"),
-        ("worktree-state", "cdcdcdcd"),
-    ];
-    let unnamed = |stdout: &str| {
-        let header: Vec<&str> = stdout.lines().filter(|l| l.starts_with("# ")).collect();
-        for (value, _) in classed {
-            assert!(
-                !header.iter().any(|l| l.contains(value)),
-                "{value} in the header: {stdout}"
-            );
-        }
-        assert!(!stdout.contains("is a gap of this command"), "{stdout}");
-    };
-    let (stdout, stderr, code) = transcript("classed", "classed-list", &["list"]);
-    assert_eq!(code, 0, "{stdout}{stderr}");
-    assert_eq!(
-        stdout.lines().filter(|l| !l.starts_with('#')).count(),
-        classed.len(),
-        "{stdout}"
-    );
-    unnamed(&stdout);
-    for (n, (value, handle)) in (1..).zip(classed) {
-        let (stdout, stderr, code) =
-            transcript("classed", &format!("classed-show-{n}"), &["show", handle]);
-        assert_eq!(code, 0, "{value}: {stdout}{stderr}");
-        assert!(
-            stdout.contains(&format!("the owner beside {value}")),
-            "{stdout}"
-        );
-        unnamed(&stdout);
-    }
 }

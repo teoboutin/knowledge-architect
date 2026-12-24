@@ -436,7 +436,8 @@
 - minor: `transcript show --redact` catches more, above all with
   `--tools`. It now replaces a path after a line break in a tool call, Windows paths
   in one, several addresses with no space between them, a term that contains a
-  home path or an address, and another user's home with nothing behind it.
+  home path or an address, another user's home with nothing behind it, and a path
+  that ends a sentence. With `paths-outside-project` it also finds `PATH=/opt/acme`.
   The last line says what was not looked for.
 - minor: query local Claude Code and Codex transcripts together with provider-qualified session ids.
 - minor: `commits` with no range judges HEAD alone, the commit just made, and
@@ -481,6 +482,28 @@
 - patch: `worktree list` names the directory that holds the slots.
 - patch: `transcript` reads one history file at a time. Listing
   a project with 4 GB of transcripts took 12.9 GB of memory and now takes 1.1.
+- minor: `transcript show <session>/<agent>` prints one agent,
+  by the name `transcript search --subagents` gives it.
+- patch: An empty answer of `transcript` says what was not
+  searched and which option adds it. An empty result does not
+  show that nobody said something.
+- patch: A transcript that cannot be read no longer hides all
+  others. The header names each file that failed, with the reason.
+- patch: `transcript` asks to report a new kind of line only
+  where it could hide a message or its author. It counts the others in one line.
+  A session that is still running asks for no report either.
+- patch: `transcript show` marks a text that the harness cut where it
+  is printed, and counts the others in one line. The header of a short range used to name every cut
+  of the session. `transcript list` counts the files of agents without reading them,
+  so it takes a fraction of the time.
+- minor: Errors that Claude Code writes in the agent's place, such as
+  a usage limit, have the label `injected api-error` and are no longer the
+  agent's words. The owner's messages copied to an agent have the label
+  `injected copied-message`.
+
+#### knowledge-architect-transcript
+
+- minor: `ShowOptions::session` also takes `<session>/<agent>`, one agent of a session.
 
 #### knowledge-architect-history
 

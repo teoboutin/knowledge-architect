@@ -1,14 +1,12 @@
-# files read: 1; harness versions: 2.1.310
+# files of the session: 1; harness versions: 2.1.310
 # unrecognised assistant content item "new_item": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:2
 # unrecognised attachment.origin.kind "robot": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:14
-# unrecognised attachment.type "new_thing": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:15
 # unrecognised origin.kind "robot": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:9
-# unrecognised system subtype "new_sub": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:16
-# unrecognised type "mystery": 1, first at -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:18
 # unlabelled lines: 2
 # not JSON: -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:21
+# each unrecognised value, unlabelled line and line that is no JSON above is a gap of this command, which could hide a message: report it as a finding on the checker in the retrospective
 # lines skipped for a repeated uuid: 1
-# each unrecognised value, unlabelled line and line that is no JSON above is a gap of this command: report it as a finding on the checker in the retrospective
+# new kinds of line without a text, nothing to report: attachment.type new_thing 1, system subtype new_sub 1, type mystery 1
 # session eeeeeeee: -proj/eeeeeeee-0000-0000-0000-000000000005.jsonl
 [L1 owner 2026-01-03 10:00]
 <system-reminder>pasted by the owner</system-reminder> and my words

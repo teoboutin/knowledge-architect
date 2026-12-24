@@ -1,42 +1,21 @@
 ---
 kind: defect
 ---
-# On Windows the transcripts' directory is looked for through `HOME` alone, and a session of a removed directory is left out
+# On Windows `transcript` can miss the sessions
 
-`transcript` finds the harness's directory through `CLAUDE_CONFIG_DIR` or `HOME`. PowerShell sets neither
-by itself, so the command refuses there. And a session whose directory no longer exists is compared as
-written with a root that Windows spells with a verbatim prefix, so it is left out. The first was read in the
-code, and the second observed on a Windows runner.
+Two things go wrong, and nothing says so in the second case.
 
-## Context
+- **The directory is looked for through `CLAUDE_CONFIG_DIR` or `HOME` alone.** Windows sets `USERPROFILE`. Git Bash adds `HOME`, and
+  PowerShell does not, as far as we know. The command then refuses. Read in the code.
+- **A session of a removed directory is left out.** We resolve the project's root, which on Windows gives a path that begins with `\\?\`. A directory
+  that is gone, such as an old worktree, cannot be resolved and keeps its plain spelling. The two never match. Observed on a Windows
+  runner of GitHub. On Linux it works.
 
-- `transcript_dir` of `path@transcript@src/reader/claude.rs` reads `CLAUDE_CONFIG_DIR`, then `HOME`, and
-  otherwise answers "neither CLAUDE_CONFIG_DIR nor HOME is set". Windows gives a process `USERPROFILE`;
-  Git Bash sets `HOME` besides, and PowerShell does not set it as an environment variable (assumption,
-  not run).
-- `project_files` of the same file makes each root canonical, which on Windows gives `\\?\C:\…`, and the
-  `cwd` of a session only where it exists. The `cwd` of a removed worktree stays `C:\…`, which starts with
-  no such root, so the session is left out. Observed on a GitHub Windows runner: a case of
-  `path@testing@tests/transcripts/`, places, whose session has the `cwd`
-  `<root>/.claude/worktrees/w1`, a directory that does not exist, the root spelled with no verbatim prefix as
-  a harness writes it: `transcript list` printed "# files read: 1", without that session, where Linux reads
-  two. On Linux and macOS the two spellings are one, where the root holds no symbolic link.
+A session whose directory exists is found. The tests make the directory on Windows for this reason.
 
-Ruled out: a session whose directory exists is found on Windows, its `cwd` made canonical like the root, as
-the tests of the binary over the transcripts show there. `transcript_case` of `path@testing@tests/transcript_fixtures/mod.rs`
-makes the worktree's directory on Windows, for this entry.
+The owner has no Windows development machine and does not know what Claude Code does there. They left development on Windows for later.
+`design@knowledge-architect@platforms-served` includes it.
 
-## Why it matters
+## Leads
 
-A retrospective or a review of transcripts on Windows reads nothing, or misses the sessions of removed
-worktrees, the ordinary place of a dispatched agent, with no line saying so, against
-`design@transcript@transcript-directory-resolution`.
-The owner left development on Windows for later, while a project developed there is one that
-`design@knowledge-architect@platforms-served` serves. The owner reported having no Windows development machine,
-and not knowing what Claude Code does on Windows, so how `transcript` can work there needs a design first; the owner
-reported that making development on Windows possible probably needs developing it from Claude Code there.
-
-## Possible resolution
-
-`USERPROFILE` read where `HOME` is not set, and a comparison that holds one spelling on both sides, with a
-test over a `cwd` that no longer exists, run on Windows, where the test helper makes no directory.
+Read `USERPROFILE` where `HOME` is unset. Bring both sides to one spelling, and test it with a directory that no longer exists.

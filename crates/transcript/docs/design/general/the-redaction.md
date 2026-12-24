@@ -28,8 +28,9 @@ deserves more code.
 | The hostname, as a whole word | `<host>` | |
 | A term the user listed | `<redacted>` | See `design@transcript@user-level-redaction-file`. |
 
-The owner asked for paths, and for the user name and hostname "if possible". Agents proposed the rest. In the
-transcripts committed up to December 2026, only the first two rows ever replaced anything.
+The owner asked for paths, for the user name and hostname "if possible", and for a list of terms. Agents proposed the
+rest. Seventeen lines of counts survive from transcripts committed up to December 2026. In all of them only the first two
+rows had replaced anything. Most saved discussions kept no such line, so we do not know about those.
 
 The owner sees no need to hide what a GitHub login or its address already shows, "Since they endup in the git repo in
 any case". We replace every address because the tool cannot tell which is public. Some things
@@ -84,8 +85,14 @@ turns `concatenate` into `con<redacted>enate`.
 
 The owner first thought of every path outside the project, and added "Depending on the user setup they might want to
 redact them". It is therefore a choice, and off by default. Other paths often help a reader. With
-`paths-outside-project = true` the whole path is replaced. A single component stays, since `/clear` is a command. A path with a space in it is cut
-there and its end is printed.
+`paths-outside-project = true`, a path that begins with `/`, `~/` or a drive is replaced whole, also in `PATH=/opt/acme`,
+in a list and in `file:///opt/acme`. Some of it can still be printed.
+
+- A single component stays, since `/clear` is a command.
+- A relative path stays, such as `../acme`, and so does one glued to other text, such as `-I/opt/acme`.
+- A path with a space in it is cut there and its end is printed.
+
+Someone who hides an employer's directory should list its name as a term too.
 
 ### A mistake in the file stops the run
 
@@ -95,7 +102,7 @@ from the file.
 
 The owner had accepted the warning in November 2026. The reason was that a key added for a newer version should not stop a project
 still on an older one. No key has been added since. If we add one, such a project will refuse the file until it
-updates.
+updates. On 24 December 2026 the owner was told of the reversal and agreed (Q1523).
 
 We cannot notice two names in one string, or a file in the wrong place. `terms 0` and the last line are the only signs.
 
@@ -116,7 +123,7 @@ already `~`. We now find out which replacement would touch a term, and look for 
 
 `/home/alicex` is not in `/home/alice`, and `/mnt/backup/home/alice` is not the home. With a home of `/root`, the option
 `--root` became `-~`. So the characters on both sides have to be ones that cannot belong to a name. That must still allow
-`PATH=/home/bob/bin` and `file:///home/bob`.
+`PATH=/home/bob/bin` and `file:///home/bob`. A full stop can end a sentence or belong to `/home/alice.bak`, so what follows it decides.
 
 ### Escapes hide what they stand for
 

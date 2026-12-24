@@ -1,14 +1,12 @@
-{"files":3,"header":"read","versions":["2.1.310"]}
+{"files":3,"header":"read","scope":"files of the session","versions":["2.1.310"]}
 {"category":"assistant content item","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:2","header":"unrecognised","value":"new_item"}
 {"category":"attachment.origin.kind","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:14","header":"unrecognised","value":"robot"}
-{"category":"attachment.type","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:15","header":"unrecognised","value":"new_thing"}
 {"category":"origin.kind","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:9","header":"unrecognised","value":"robot"}
-{"category":"system subtype","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:16","header":"unrecognised","value":"new_sub"}
-{"category":"type","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:18","header":"unrecognised","value":"mystery"}
 {"count":2,"header":"unlabelled"}
 {"at":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:21","header":"not-json"}
+{"header":"gap","text":"each unrecognised value, unlabelled line and line that is no JSON above is a gap of this command, which could hide a message: report it as a finding on the checker in the retrospective"}
 {"count":1,"header":"repeated-uuid"}
-{"header":"gap","text":"each unrecognised value, unlabelled line and line that is no JSON above is a gap of this command: report it as a finding on the checker in the retrospective"}
+{"header":"new-kinds","kinds":[{"category":"attachment.type","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:15","value":"new_thing"},{"category":"system subtype","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:16","value":"new_sub"},{"category":"type","count":1,"first":"-proj/eeeeeeee-0000-0000-0000-000000000005.jsonl:18","value":"mystery"}]}
 {"actor":"Owner","event_id":"e1","label":"owner","line":1,"recorded_role":"user","session":"eeeeeeee","text":"<system-reminder>pasted by the owner</system-reminder> and my words","timestamp":"2026-01-03T10:00:00.000Z"}
 {"actor":"Agent","event_id":"e2","label":"agent","line":2,"recorded_role":"assistant","session":"eeeeeeee","text":"the agent speaks","timestamp":"2026-01-03T10:00:01.000Z"}
 {"actor":"Agent","direction":"call","event_id":"e2","label":"tool Bash","line":2,"recorded_role":"assistant","session":"eeeeeeee","text":"Bash {\"command\":\"ls\"}","timestamp":"2026-01-03T10:00:01.000Z","tool_id":"t1"}

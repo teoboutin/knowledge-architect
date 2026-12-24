@@ -278,7 +278,7 @@ Keep the recommendation in the argument for the choice. See
 ### Who will need the finding?
 
 Someone investigating how to recover a missing conversation can use
-`grounding@transcript@codex-history-discovery` even if the implementation
+`grounding@harnesses@codex-history-discovery` even if the implementation
 that prompted the comparison has gone. Searching for the original
 decision would require knowing who used the finding and why. Give
 reusable evidence an address under the component that studies the

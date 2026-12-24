@@ -1,7 +1,7 @@
 //! Stored Codex sessions. Keep storage discovery common to the inventory
 //! and the query reader so both survey the same files.
 use serde_json::Value;
-use std::io::{BufRead, BufReader};
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 pub(crate) fn home() -> Option<PathBuf> {
@@ -44,6 +44,18 @@ pub(crate) fn files(home: &Path) -> Result<Option<Vec<PathBuf>>, String> {
     }
     paths.sort();
     Ok(present.then_some(paths))
+}
+
+/// Whether the file ends with a complete line. The harness may still be writing the last one.
+pub(crate) fn ends_with_a_line_break(path: &Path) -> bool {
+    let last = || {
+        let mut file = std::fs::File::open(path)?;
+        file.seek(SeekFrom::End(-1))?;
+        let mut byte = [0];
+        file.read_exact(&mut byte)?;
+        std::io::Result::Ok(byte[0])
+    };
+    last().is_ok_and(|byte| byte == b'\n')
 }
 
 /// A malformed record retains its physical coordinate. Never include a

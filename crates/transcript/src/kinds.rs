@@ -32,8 +32,8 @@ pub(crate) struct KindRow {
 /// `attachment`; a `user` line's adds the label the reader gave it, its first entry's, `tool` for a
 /// tool result whatever its tool, or `(no entry)` for a line the labels print nothing of, such as a
 /// command's echo or a repeated uuid, and `(no field)` after a label where the line carries none of
-/// the fields the mapping reads. So the lines no field places are rows of their own, which
-/// `design@transcript@transcript-labels-in-code` measures, and a line that is no JSON is the row
+/// the fields the mapping reads. So the lines no field places are rows of their own, per
+/// `design@transcript@transcript-labels-in-code`, and a line that is no JSON is the row
 /// `(not JSON)`. A subagent file no session holds is counted too.
 pub(crate) type KindRows = BTreeMap<(&'static str, String), KindRow>;
 
@@ -48,6 +48,12 @@ pub(crate) fn count_last_file(corpus: &Corpus, rows: &mut KindRows) {
         for (i, raw) in file.lines.iter().enumerate() {
             let value = match raw {
                 Raw::Blank => continue,
+                Raw::Unfinished => {
+                    rows.entry((place, "(unfinished last line)".to_string()))
+                        .or_default()
+                        .count += 1;
+                    continue;
+                }
                 Raw::Malformed => {
                     rows.entry((place, "(not JSON)".to_string()))
                         .or_default()
@@ -132,10 +138,10 @@ mod tests {
         }
     }
 
-    /// The claim: a line's kind is its type, its subtype or attachment type, and for a `user` line
-    /// the label it takes, marked where the line carries no field the mapping reads, `tool` for any
-    /// tool result and `(no entry)` where it prints nothing; each
-    /// key is counted over the lines of its row, and a line that is no JSON is a row of its own.
+    /// A line's kind is its type, its subtype or attachment type, and for a `user` line the
+    /// label it takes, marked where the line carries no field the mapping reads, `tool` for any
+    /// tool result and `(no entry)` where it prints nothing; each key is counted over the lines
+    /// of its row, and a line that is no JSON is a row of its own.
     #[test]
     fn a_line_s_kind_names_its_label_and_its_keys_are_counted() {
         let mut lines = file(&[

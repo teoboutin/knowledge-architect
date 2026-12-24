@@ -241,7 +241,7 @@ The model's reading of the current form is in `design@model@relies-on-list`.
 | Contextual delivery | What additional knowledge should accompany the explanation I am reading? | Draw attention to conditions on the findings the argument uses directly, and to the parts of a design it uses that callers cannot rely on yet. |
 | Impact analysis | What other knowledge might need reconsideration if this finding changes? | Start with the finding and examine the arguments that rely on it. |
 
-Consider the comparison in `grounding@transcript@codex-history-discovery`.
+Consider the comparison in `grounding@harnesses@codex-history-discovery`.
 In the installation examined, listing threads missed children that
 could be read by identifier. Someone choosing how to discover children
 needs to know which installation and queries the comparison covered.

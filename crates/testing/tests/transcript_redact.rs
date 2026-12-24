@@ -673,9 +673,9 @@ fn transcript_redact_protects_transcript_directory_errors() {
     assert!(!stderr.contains("private-transcript-location"), "{stderr}");
 }
 
-/// Only the selected session's persisted result is named. Its preview
-/// needs --tools, its notice does not. Redaction covers both and the tool id.
-/// Mutation probes ignore the session in the path and suppress the notice.
+/// A preview of a saved result is marked as one where it is printed, with the file that holds the
+/// whole. One that names another session's file is only a possible cut. Redaction covers the note,
+/// the text and the tool id.
 #[test]
 fn persisted_preview() {
     let r = Redacting::new("redact-preview");
@@ -690,16 +690,19 @@ fn persisted_preview() {
     }
     r.write(&format!("projects/-p/{id}.jsonl"), &records);
     let (hidden, _, _) = r.show(&[]);
-    assert_eq!(
-        hidden.matches("# cut by the harness").count(),
-        1,
+    assert!(
+        hidden.contains("and 1 not shown here") && !hidden.contains("retained preview"),
         "{hidden}"
     );
-    assert!(hidden.contains("35.2KB") && hidden.contains("tool-results/log.txt"));
-    assert!(!hidden.contains("retained preview") && !hidden.contains("possible cut"));
+    let (own, _, _) = r.show(&["--tools"]);
+    assert!(
+        own.contains("(cut by the harness: a preview of 35.2KB, saved to ")
+            && !own.contains("(possibly cut"),
+        "{own}"
+    );
     let (other, _, _) = r.show_handle_in(&r.sandbox.dir, &["d0d0d0d0#2", "--tools"]);
     assert!(
-        other.contains("# possible cut") && !other.contains("# cut by the harness"),
+        other.contains("(possibly cut by the harness") && !other.contains("(cut by the harness"),
         "{other}"
     );
     let (shown, _, code) = r.show(&["--tools", "--redact", "--json"]);

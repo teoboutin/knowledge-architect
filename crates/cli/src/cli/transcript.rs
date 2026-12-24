@@ -32,7 +32,8 @@ pub struct TranscriptListArgs {
     /// branch's current or historical feature worktrees.
     #[arg(long, value_name = "BRANCH")]
     pub branch: Option<String>,
-    /// Keep a session holding a line the owner typed whose text contains TEXT.
+    /// Keep a session holding a line the owner typed whose text contains TEXT, with its upper and
+    /// lower case. An answer in a dialog is found by `search --role owner-answer`.
     #[arg(long, value_name = "TEXT")]
     pub containing: Option<String>,
     /// Keep a session whose last line is on or after DATE, `YYYY-MM-DD`, in UTC.
@@ -47,7 +48,8 @@ pub struct TranscriptListArgs {
     /// List the sessions without a message from the owner too, such as runs an agent started.
     #[arg(long)]
     pub agent_runs: bool,
-    /// Read the sessions of every project, not only this one's.
+    /// Read the sessions of every project, not only this one's. Finds those from before the project
+    /// moved too.
     #[arg(long)]
     pub all_projects: bool,
     /// One JSON object per line, the header first, in a form that is internal.
@@ -59,7 +61,7 @@ pub struct TranscriptListArgs {
 #[derive(Args)]
 pub struct TranscriptShowArgs {
     /// A handle from list or a unique session id prefix. Qualify a collision
-    /// with claude: or codex:.
+    /// with claude: or codex:. SESSION/AGENT, as search --subagents prints it, shows one agent.
     #[arg(value_name = "SESSION")]
     pub session: String,
     /// Start at the first line the owner typed whose text contains TEXT.
@@ -77,7 +79,7 @@ pub struct TranscriptShowArgs {
     /// print it, is N or below; the subagents' lines print after the session's end.
     #[arg(long, value_name = "N", value_parser = clap::value_parser!(usize))]
     pub to_line: Option<usize>,
-    /// Print each attached subagent file after the session.
+    /// Print each attached subagent file after the session, whole.
     #[arg(long)]
     pub subagents: bool,
     /// Keep tool calls and tool results.
@@ -114,7 +116,7 @@ pub struct TranscriptShowArgs {
 /// The arguments of `transcript search`.
 #[derive(Args)]
 pub struct TranscriptSearchArgs {
-    /// A regular expression, in the syntax of the `regex` crate.
+    /// A regular expression, in the syntax of the `regex` crate. `(?i)` in front ignores case.
     #[arg(value_name = "REGEX", value_parser = pattern)]
     pub pattern: String,
     /// Keep lines of this role, repeatable: owner, owner-answer, owner-queued, owner-command,

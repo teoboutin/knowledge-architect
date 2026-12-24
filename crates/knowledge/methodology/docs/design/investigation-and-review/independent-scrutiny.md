@@ -478,12 +478,19 @@ other valuable knowledge comes second. A closing comparison after repairs
 can establish what became of findings that an earlier reader could only
 see being raised.
 
-Three questions help expose the difference. Did the agent forget to
-fix or record something of value? Did it overstate the owner's words or
-invent a fact? Did it take an action the owner should have been told about?
-In a project developed largely by agents, they expect each such loss to add
-to a debt of documentation and knowledge that eventually makes the
-project crumble.
+### Why does the owner value this review above the others?
+
+They proposed it, and on 15 December 2026 called it "probably the single best idea I got in this project". They then noticed that
+their reasons "have never been recorded in the project actually. We must not forget to do that." In their words, it makes sure that an
+agent has
+
+1. "not forgotten to fix or record anything of value"
+2. "not overstated my words or invented any fact"
+3. "not taken any action that I should have been informed of"
+
+They called all three "extremely important so that a project that is developed fully by agent does not "crumble" due to all sort of
+documentation and knowledge debt". A reader of the code or the record alone cannot see them. The transcript reviewer's
+role asks about each.
 
 The reading has found such losses. When our first skills were installed,
 one of six reviewers noticed a decision recorded more narrowly than the
