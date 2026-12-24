@@ -449,6 +449,12 @@
 - minor: `show --without-supplement <ref>` prints an issue entry up to its
   `## Supplement`, then one line giving the words it omits, every reference they hold and the
   command that prints the entry whole.
+- minor: AGENTS.md lists the titles of the goals with their
+  citations, so that agents can notice a goal they had no reason to look
+  for. Run `generate` after adding, renaming, moving or removing a goal.
+  `check` reports an AGENTS.md whose list is out of date. The list adds
+  100 to 130 bytes per goal in our projects to a file that Codex reads up to 32 KiB
+  by default.
 - minor: `show goal@<id>` starts with the opening of the goals
   and the introduction of the group around the goal. A condition stated there
   governs the goal too. `show register@goal` shows the same introductions

@@ -38,7 +38,7 @@ took up the first item. The rest awaits discussion.
    to leave delegation to the harnesses. Then the owner put the recovery of the
    rest of our own record before the items below, in `plan@plans@record-migration`.
 2. **How knowledge reaches readers.** Record queries through MCP. Goal context is
-   built, except for the question in `issue@knowledge@goal-context`.
+   built, see `design@knowledge@goal-titles-on-arrival`.
 3. **Formats adopters migrate to.** `issue@knowledge@working-documents`.
    Custom subject registers are built.
 4. **Contribute.** Preparing branches, editing history and which Git

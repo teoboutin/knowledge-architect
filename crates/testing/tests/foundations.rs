@@ -709,6 +709,8 @@ fn goal_lookup_stops_at_the_next_group() {
     );
     std::fs::remove_file(directory.path("docs/goals.md")).expect("file home");
     directory.stage();
+    let (out, err, code) = directory.run(&["generate"]);
+    assert_eq!(code, 0, "{out}{err}");
     for project in [file, directory] {
         let (out, err, code) = project.run(&["check"]);
         assert_eq!(code, 0, "{out}{err}");
@@ -865,6 +867,24 @@ fn removing_claude_md_first_still_leads_to_the_handbook() {
     assert_eq!(code, 1, "{out}{err}");
     assert!(out.contains("setup --handbook"), "{out}");
     assert!(!out.contains("CLAUDE.md  "), "{out}");
+}
+
+/// A project that already has goals sees them in its first AGENTS.md. Otherwise the first check
+/// after adoption would call the file it was just given out of date.
+#[test]
+fn adopting_the_handbook_lists_the_goals_the_project_has() {
+    let project = Sandbox::seeded(
+        "adopt-with-goals",
+        "core",
+        &[("docs/goals.md", "# Goals\n\n### Read `##read-anywhere`\n")],
+    );
+    to_the_old_layout(&project);
+    let (out, err, code) = project.run(&["setup", "--handbook", "--apply"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let entry = std::fs::read_to_string(project.path("AGENTS.md")).expect("the introduction");
+    assert!(entry.contains("- Read · `goal@read-anywhere`"), "{entry}");
+    let (out, _, _) = project.run(&["check"]);
+    assert!(!out.contains("AGENTS.md"), "{out}");
 }
 
 /// Take the handbook away from `project`, which then serves Claude as version 0.12.0 did.

@@ -110,6 +110,59 @@ See `grounding@methodology@record-search-coverage` for the limits of
 the earlier searches. When the reading itself went unrecorded, as in
 `design@knowledge@custom-registers`, improving retrieval alone cannot help.
 
+## What if nobody suspects that a goal concerns their task? `subject:goal-titles-on-arrival`
+
+An agent asked to speed up an engine may work for a whole session without
+opening the goals. It knows where they are and sees no reason to look. In
+Thaum one goal says that coverage of the rules comes before speed, and the agent
+would learn of it only from someone else.
+
+### List the titles in AGENTS.md
+
+Every session receives this file, so a title can be recognised without
+any decision to look. The owner proposed the list because it “would guarantee a
+certain level of reachability of goals to agents at little cost”. They
+first thought of it as an alternative to delivering the introductions with
+a goal and to sending agents to the files. Both of those help
+a reader who already looks for goals, so they agreed to have the list too.
+
+Give the citation with each title. The reader who recognises a goal can
+open it at once, and the lookup brings the conditions under
+`design@knowledge@reading-in-context`. Show the names of the groups, since
+a name such as “Independently useful engineering tools” already hints at a
+shared condition.
+
+### A title is a reason to look and no substitute for the goal
+
+“Support targeted mutation testing” does not say that the tool has to work
+without our documentation model. The passage above the list warns that a
+title can leave out a condition and names the command that gives the rest.
+We have not observed yet whether agents act on such a list.
+
+### Why this copy is worth keeping up to date
+
+A new or renamed goal changes AGENTS.md, and two branches that each add one
+can meet in that file. The checker reports a stale copy. For issues we gave up a
+committed list over the same cost, as
+`design@model@a-file-register-index-is-rows` explains. Goals change seldom, and a
+reader who never runs the command is exactly who the list is for.
+
+A link inside a title becomes plain words. Its target starts at the goals file
+and would lead elsewhere from AGENTS.md.
+
+### The list crowds out the project's own introduction `tag:warning`
+
+On 24 December 2026 the list of the 27 goals here took 2,703 bytes. The 13
+goals of Thaum would take 1,692. That is roughly 900 and 550 tokens for each session and each
+agent. A new project starts with about 21.5 kB in AGENTS.md, and Codex reads
+32 KiB by default. See `grounding@methodology@handbook-file-reads`. The list
+stands before the project map, so a cut would reach the map and the catalogue
+of methods first.
+
+We set no limit. A list that changed its form at some length would surprise
+a project that had only added a goal. If a project comes close to
+the limit, showing the groups alone is the first alternative to consider.
+
 ## How can the record grow while remaining navigable? `subject:design-navigation`
 
 A useful topic can grow from a few explanations into a collection
@@ -245,8 +298,9 @@ The opening is repeated with every goal someone looks up. A reader who needs
 several goals spends less by reading the files, and also sees how the goals
 limit each other. The handbook sends agents to the files before a project
 decision. The owner supports that route because the output of commands
-has been truncated more often than files that are read. Whether
-AGENTS.md should also list the titles is `issue@knowledge@goal-context`.
+has been truncated more often than files that are read. A reader who has no
+reason to look for a goal is the subject of
+`design@knowledge@goal-titles-on-arrival`.
 
 ### What does a count cover?
 

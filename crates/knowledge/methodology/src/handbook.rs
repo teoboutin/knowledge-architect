@@ -285,6 +285,31 @@ impl Assembly {
     }
 }
 
+/// What the introduction tells a newcomer about this project in particular,
+/// read from its manifest and its record.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Orientation<'a> {
+    /// The components and locations, as a text diagram.
+    pub map: &'a str,
+    /// The goals by title, as a Markdown list. Empty while there is none.
+    pub goals: &'a str,
+    /// Table rows for the registers the project declares.
+    pub discovery_rows: &'a str,
+}
+
+/// Lead a reader from a title to the goal. The list alone could pass for the
+/// commitments. See `design@knowledge@goal-titles-on-arrival`.
+fn goals_passage(titles: &str, command: &str) -> String {
+    if titles.is_empty() {
+        return "The project has recorded no goals yet.\n".into();
+    }
+    format!(
+        "Use these titles to notice which goals your task touches. A title can\n\
+         leave out a condition. `{command} show goal@<id>` gives the goal with the\n\
+         introductions that govern it.\n\n{titles}"
+    )
+}
+
 /// Generate the whole edition, including the root entry point. The caller
 /// must supply the complete source inventory and reject unreadable files.
 /// The optional comparison revision fills the shell argument in handbook
@@ -298,8 +323,7 @@ pub fn assemble(
     project: &Sources,
     command: &str,
     comparison: Option<&str>,
-    map: &str,
-    discovery_rows: &str,
+    orientation: &Orientation<'_>,
     harnesses: &[Harness],
 ) -> Result<Edition, String> {
     let comparison = comparison_argument(comparison.unwrap_or("main"));
@@ -326,9 +350,11 @@ pub fn assemble(
     // sources before resolving links relative to each published destination.
     let guide = shared
         .common
-        .replace("{{discovery-rows}}\n", discovery_rows);
+        .replace("{{discovery-rows}}\n", orientation.discovery_rows)
+        .replace("{{goals}}\n", &goals_passage(orientation.goals, command));
     let navigation_guide = format!(
-        "## Project map\n\nEach component has its own design, grounding and issues. Use the name before the path in citations.\nWhen a choice may be shared, look for its rationale in the enclosing component.\n\n```text\n{map}```\n{}",
+        "## Project map\n\nEach component has its own design, grounding and issues. Use the name before the path in citations.\nWhen a choice may be shared, look for its rationale in the enclosing component.\n\n```text\n{}```\n{}",
+        orientation.map,
         assembly.catalog("handbook:", false)
     );
     let mut root = paragraphs(&[

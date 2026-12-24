@@ -21,6 +21,8 @@ pub struct Passage {
     pub position: usize,
     /// Which entries it applies to, by their position in reading order.
     pub governs: Range<usize>,
+    /// Whether those entries stand in its own section, so that its title names them.
+    pub group: bool,
 }
 
 /// The passages of one register that apply to the entry at `position`, from the
@@ -124,6 +126,7 @@ pub(crate) fn of_document(doc: &Document, level: u8, before: usize) -> Vec<Passa
             text: preface,
             position: before,
             governs: before..before + count,
+            group: false,
         });
     }
     for (i, division) in divisions.iter().enumerate() {
@@ -152,6 +155,7 @@ pub(crate) fn of_document(doc: &Document, level: u8, before: usize) -> Vec<Passa
             text: text(division.line as usize, divisions.get(i + 1)),
             position: before + first_entry[i],
             governs: before + entries.start..before + entries.end,
+            group: !division.entries.is_empty(),
         });
     }
     out
@@ -196,6 +200,7 @@ pub(crate) fn of_readme(doc: &Document, entries: usize) -> Option<Passage> {
         text,
         position: 0,
         governs: 0..entries,
+        group: true,
     })
 }
 

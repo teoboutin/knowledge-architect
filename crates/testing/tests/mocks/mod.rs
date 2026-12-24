@@ -7,9 +7,9 @@
 // Each test file that includes this module uses what it needs of it.
 #![allow(dead_code)]
 
-use knowledge_architect_methodology::handbook::{assemble, bundled, Harness, Sources};
+use knowledge_architect_methodology::handbook::{assemble, bundled, Harness, Orientation, Sources};
 use knowledge_architect_model::handbook::{DEFINITIONS, OUTPUT, SOURCE};
-use knowledge_architect_model::{slashed, Manifest};
+use knowledge_architect_model::{goal_titles, slashed, Manifest, Model};
 use std::path::{Path, PathBuf};
 
 /// One mock project as it sits in this crate, the source of every copy.
@@ -55,8 +55,11 @@ pub fn publish(root: &Path) {
         &sources,
         manifest.command(),
         manifest.base(),
-        &manifest.project_map(),
-        &manifest.discovery_rows(),
+        &Orientation {
+            map: &manifest.project_map(),
+            goals: &goal_titles(&manifest, &goals(root)),
+            discovery_rows: &manifest.discovery_rows(),
+        },
         &Harness::selected(&manifest.harnesses()),
     )
     .expect("the mock's handbook");
@@ -70,6 +73,25 @@ pub fn publish(root: &Path) {
         std::fs::create_dir_all(path.parent().expect("a parent")).expect("a page's directory");
         std::fs::write(path, text).expect("a written page");
     }
+}
+
+/// The goals of the project alone, which no repository has to hold yet.
+fn goals(root: &Path) -> Model {
+    let docs = Path::new("docs");
+    let mut documents = Vec::new();
+    if let Ok(text) = std::fs::read_to_string(root.join("docs/goals.md")) {
+        documents.push((docs.join("goals.md"), text));
+    }
+    if root.join("docs/goals").is_dir() {
+        let mut files = Sources::new();
+        collect(&root.join("docs/goals"), Path::new(""), &mut files);
+        documents.extend(
+            files
+                .into_iter()
+                .map(|(rel, text)| (docs.join("goals").join(rel), text)),
+        );
+    }
+    Model::from_documents(documents)
 }
 
 fn collect(dir: &Path, rel: &Path, sources: &mut Sources) {

@@ -429,8 +429,8 @@ does. It refuses while the first three phases of the check have findings, and wh
 register declared `opt-in` is not guessed. Name the component in its `components`, and the check
 reports what is missing. See `design@cli@component-command`.
 
-The new component changes the project map in AGENTS.md. With staged changes,
-the working tree and the index can need different editions. If generation stops
+The new component changes the project map in AGENTS.md. A new goal likewise
+changes the list of goals there. With staged changes, the working tree and the index can need different editions. If generation stops
 after creating the component, use `generate` for the working tree or
 `generate --staged` for the staged tree, then check the same one.
 

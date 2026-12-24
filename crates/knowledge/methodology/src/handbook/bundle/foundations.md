@@ -226,7 +226,9 @@ files directly as described in [Investigation](handbook:methods/investigate.md).
 
 Use a short opening, optional level-two groups and level-three goal
 headings ending in stable slugs. For example, the heading below
-gives the goal the identifier `offline-use`.
+gives the goal the identifier `offline-use`. AGENTS.md lists the titles
+for readers who have no reason yet to look for a goal, so write each one
+to be recognised. Run `{{command}} generate` after changing one.
 
 ```markdown
 ### Keep field notes accessible offline `##offline-use`

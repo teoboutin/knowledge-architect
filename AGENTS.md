@@ -60,11 +60,45 @@ a way to find an entry or a whole register.
 To understand what the project promises, read docs/goals.md or the
 files in docs/goals/ with your file reader. Do this before you propose
 or make a choice that could change what the project does for its users, what
-they can rely on or what the project spends effort on. A new project may have no goals recorded yet.
+they can rely on or what the project spends effort on.
 
-To find a goal, run `cargo klarch show register@goal`. This lists the
-titles and citations of the goals with the introductions they share.
-It leaves out what each goal says.
+Use these titles to notice which goals your task touches. A title can
+leave out a condition. `cargo klarch show goal@<id>` gives the goal with the
+introductions that govern it.
+
+- Sustained development
+  - Make development methods and project knowledge strengthen each other · `goal@methods-and-project-knowledge`
+  - Keep a project coherent across successive contributions · `goal@coherence-across-contributions`
+  - Enable extensive agent assistance with limited supervision · `goal@extensive-agent-assistance`
+  - Make development economical over the project's lifetime · `goal@lifetime-economy`
+- Owners and agents working together
+  - Preserve the owner's direction and authority · `goal@owner-direction-and-authority`
+  - Give owners visibility into decisions agents make · `goal@visibility-of-delegated-decisions`
+  - Make agents effective design counterparts · `goal@design-with-agents-as-counterparts`
+  - Involve owners in consequential design · `goal@owner-participation-in-design`
+- Knowledge of the project
+  - Enable contributors to build on the understanding already established in the project · `goal@preserve-project-knowledge`
+  - Maintain the integrity of project knowledge · `goal@documentation-stays-consistent`
+  - Make relevant knowledge discoverable and usable by agents and tools · `goal@discover-and-use-project-knowledge`
+  - Help people explore and understand a project · `goal@human-exploration`
+  - Help projects publish documentation for independent readers · `goal@publish-documentation`
+- Methods and tools for developing software
+  - Provide usable methods for the activities we support · `goal@usable-development-methods`
+  - Provide a common development workflow across projects · `goal@common-development-workflow`
+  - Help projects develop good software · `goal@the-workflow-leads-to-better-code`
+  - Make agent contributions understandable and reviewable by people · `goal@branch-work-shaped-for-review`
+  - Learn from development experience across projects · `goal@the-workflow-improves-through-real-use`
+  - Have agents' work examined independently · `goal@independent-review`
+- Intended projects and adoption
+  - Help individuals and small teams sustain large projects · `goal@small-teams-large-projects`
+  - Focus on Rust projects · `goal@rust-projects`
+  - Support multiple agent harnesses · `goal@supported-agent-harnesses`
+  - Make adoption accessible to new and existing projects · `goal@accessible-adoption`
+  - Accommodate needs specific to an individual project · `goal@project-specific-capabilities`
+- Independently useful engineering tools
+  - Give a Rust project a common way to run its verification gates · `goal@common-verification-gates`
+  - Support targeted mutation testing · `goal@targeted-mutation-testing`
+  - Help people and agents examine and reshape Git history · `goal@git-history-tools`
 
 To read an entry, pass its citation to `cargo klarch show`. For a subject
 or a goal, this includes the register opening and the introductions to

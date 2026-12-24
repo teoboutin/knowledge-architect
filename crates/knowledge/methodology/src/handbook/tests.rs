@@ -1,5 +1,12 @@
 use super::*;
 
+fn mapped(map: &str) -> Orientation<'_> {
+    Orientation {
+        map,
+        ..Orientation::default()
+    }
+}
+
 fn bundle() -> Sources {
     Sources::from([
         (
@@ -79,7 +86,15 @@ fn comparison_examples_use_one_shell_argument_and_leave_fences_literal() {
         (Some("upstream/trunk"), "upstream/trunk"),
         (Some("team's/$topic"), "'team'\\''s/$topic'"),
     ] {
-        let pages = assemble(&shared, &project(), "cargo k", base, "", "", &[]).unwrap();
+        let pages = assemble(
+            &shared,
+            &project(),
+            "cargo k",
+            base,
+            &Orientation::default(),
+            &[],
+        )
+        .unwrap();
         let plan = &pages[&PathBuf::from(format!("{ROOT}/methods/plan.md"))];
         assert!(
             plan.contains(&format!("cargo k run --base {expected}\n")),
@@ -93,7 +108,15 @@ fn comparison_examples_use_one_shell_argument_and_leave_fences_literal() {
 fn one_edition_from_independent_sources() {
     let mut shared = bundle();
     let mut local = project();
-    let edition = assemble(&shared, &local, "cargo k", None, "sample  .\n", "", &[]).unwrap();
+    let edition = assemble(
+        &shared,
+        &local,
+        "cargo k",
+        None,
+        &mapped("sample  .\n"),
+        &[],
+    )
+    .unwrap();
     let read = |path: &str| edition[&PathBuf::from(path)].as_str();
     assert_eq!(edition.len(), 6);
     let entry = read("AGENTS.md");
@@ -121,7 +144,15 @@ fn one_edition_from_independent_sources() {
     );
     local.insert(INTRO.into(), "".into());
     assert_eq!(
-        assemble(&shared, &local, "cargo k", None, "sample  .\n", "", &[]).unwrap(),
+        assemble(
+            &shared,
+            &local,
+            "cargo k",
+            None,
+            &mapped("sample  .\n"),
+            &[]
+        )
+        .unwrap(),
         edition
     );
 }
@@ -130,7 +161,7 @@ fn one_edition_from_independent_sources() {
 fn the_project_introduces_itself_before_shared_guidance() {
     let mut local = project();
     local.insert(INTRO.into(), "Local purpose".into());
-    let edition = assemble(&bundle(), &local, "k", None, "sample  .\n", "", &[]).unwrap();
+    let edition = assemble(&bundle(), &local, "k", None, &mapped("sample  .\n"), &[]).unwrap();
     let entry = &edition[&PathBuf::from("AGENTS.md")];
     assert!(entry.starts_with("Local purpose\n\nStart here."), "{entry}");
 }
@@ -140,7 +171,7 @@ fn examples_survive_expansion() {
     let mut local = project();
     let example = "~~~\n%% literal\n{{fragment:missing}}\n[units](handbook:missing.md)\n~~~";
     local.insert("units.md".into(), example.into());
-    let edition = assemble(&bundle(), &local, "k", None, "sample  .\n", "", &[]).unwrap();
+    let edition = assemble(&bundle(), &local, "k", None, &mapped("sample  .\n"), &[]).unwrap();
     assert_eq!(
         edition[&PathBuf::from(format!("{ROOT}/references/project/units.md"))].trim(),
         example
@@ -172,7 +203,15 @@ source = "oracle.md"
         "units.md".into(),
         "See [oracle](handbook:references/testing/oracles.md).".into(),
     );
-    let edition = assemble(&shared, &local, "cargo k", None, "", "", &[]).unwrap();
+    let edition = assemble(
+        &shared,
+        &local,
+        "cargo k",
+        None,
+        &Orientation::default(),
+        &[],
+    )
+    .unwrap();
     let page = |path: &str| edition[&PathBuf::from(format!("{ROOT}/{path}.md"))].as_str();
     assert!(page("references/project/physics/si/units")
         .contains("(../../../../references/testing/oracles.md)"));
@@ -184,7 +223,15 @@ source = "oracle.md"
         let mut bad = shared.clone();
         bad.insert(CONFIG.into(), shared[CONFIG].replace("testing/oracles", id));
         assert!(
-            assemble(&bad, &project(), "cargo k", None, "", "", &[]).is_err(),
+            assemble(
+                &bad,
+                &project(),
+                "cargo k",
+                None,
+                &Orientation::default(),
+                &[]
+            )
+            .is_err(),
             "{id}"
         );
     }
@@ -201,7 +248,7 @@ fn invalid_inputs_never_yield_a_partial_edition() {
     ] {
         let mut local = project();
         local.insert(path.into(), bad.into());
-        let err = assemble(&bundle(), &local, "k", None, "sample  .\n", "", &[]).unwrap_err();
+        let err = assemble(&bundle(), &local, "k", None, &mapped("sample  .\n"), &[]).unwrap_err();
         assert!(err.contains(reason), "{err}");
     }
     for (old, new) in [
@@ -211,7 +258,7 @@ fn invalid_inputs_never_yield_a_partial_edition() {
     ] {
         let mut local = project();
         local.insert(CONFIG.into(), local[CONFIG].replace(old, new));
-        assert!(assemble(&bundle(), &local, "k", None, "sample  .\n", "", &[]).is_err());
+        assert!(assemble(&bundle(), &local, "k", None, &mapped("sample  .\n"), &[]).is_err());
     }
 }
 
@@ -231,7 +278,8 @@ fn only_explicit_procedures_cross_fragment_scopes() {
     let mut local = project();
     let plan = PathBuf::from(format!("{ROOT}/methods/plan.md"));
     let render = |sources: &Sources| {
-        assemble(&shared, sources, "k", None, "", "", &[]).map(|pages| pages[&plan].clone())
+        assemble(&shared, sources, "k", None, &Orientation::default(), &[])
+            .map(|pages| pages[&plan].clone())
     };
     assert!(render(&local).unwrap().contains("Local merge"));
     local
@@ -291,8 +339,10 @@ source = "observer.md"
         &local,
         "cargo k",
         None,
-        "sample  .\n",
-        "Local discovery\n",
+        &Orientation {
+            discovery_rows: "Local discovery\n",
+            ..mapped("sample  .\n")
+        },
         &[],
     )
     .unwrap();
@@ -360,7 +410,15 @@ source = "observer.md"
         "# Observer\n\nTry '\"\"\"' and '\'\'\'' on C:\\data.".into(),
     );
     let all = [Harness::Claude, Harness::Codex];
-    let edition = assemble(&defining_bundle(), &local, "k", None, "the map\n", "", &all).unwrap();
+    let edition = assemble(
+        &defining_bundle(),
+        &local,
+        "k",
+        None,
+        &mapped("the map\n"),
+        &all,
+    )
+    .unwrap();
     for (name, description, body) in [
         (
             "knowledge-architect-record-reader",
@@ -400,7 +458,15 @@ source = "observer.md"
         assert!(prompt.ends_with("Leave a report.\n"), "{prompt}");
         assert!(!prompt.contains("the map"), "AGENTS.md carries the map");
     }
-    let none = assemble(&defining_bundle(), &local, "k", None, "the map\n", "", &[]).unwrap();
+    let none = assemble(
+        &defining_bundle(),
+        &local,
+        "k",
+        None,
+        &mapped("the map\n"),
+        &[],
+    )
+    .unwrap();
     assert_eq!(edition.len(), none.len() + 4);
     assert!(none.iter().all(|(path, text)| edition[path] == *text));
 }
@@ -436,8 +502,7 @@ source = "observer.md"
         &local,
         "k",
         None,
-        "",
-        "",
+        &Orientation::default(),
         &[Harness::Claude],
     )
     .unwrap();
@@ -488,8 +553,7 @@ fn a_name_reaches_one_agent_only() {
             &local,
             "k",
             None,
-            "",
-            "",
+            &Orientation::default(),
             &[Harness::Claude],
         )
         .unwrap_err();

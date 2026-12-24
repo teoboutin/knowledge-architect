@@ -1,9 +1,10 @@
 //! A project grants ownership through the manifest, after publishing the editable sources and before replacing AGENTS.md.
 use super::{git, message, metadata, read, slashed, Edit, Manifest, Path, Plan};
-use knowledge_architect_methodology::handbook::{assemble, bundled, upgrade, Harness};
+use knowledge_architect_methodology::handbook::{assemble, bundled, upgrade, Harness, Orientation};
 use knowledge_architect_model::{
+    goal_titles,
     handbook::{DEFINITIONS, OUTPUT, SOURCE},
-    MANIFEST_NAME,
+    Model, MANIFEST_NAME,
 };
 
 pub(crate) fn initial(
@@ -11,7 +12,9 @@ pub(crate) fn initial(
     repository: Option<&Path>,
     planned: impl Fn(&Path) -> bool,
 ) -> Result<Vec<Edit>, String> {
-    let (mut files, entry) = files(manifest, repository, planned)?;
+    // `init` writes a goals home without a goal. Where one already held goals,
+    // the check it ends with adds them, or the next `generate`.
+    let (mut files, entry) = files(manifest, repository, planned, "")?;
     files.push(entry);
     Ok(files)
 }
@@ -20,6 +23,7 @@ fn files(
     manifest: &Manifest,
     repository: Option<&Path>,
     planned: impl Fn(&Path) -> bool,
+    goals: &str,
 ) -> Result<(Vec<Edit>, Edit), String> {
     let root = manifest.root();
     super::directory(&root.join(".knowledge-architect"))?;
@@ -68,8 +72,11 @@ fn files(
         &sources,
         manifest.command(),
         manifest.base(),
-        &manifest.project_map(),
-        &manifest.discovery_rows(),
+        &Orientation {
+            map: &manifest.project_map(),
+            goals,
+            discovery_rows: &manifest.discovery_rows(),
+        },
         &Harness::selected(&manifest.harnesses()),
     )?;
     knowledge_architect_model::handbook::navigation(&edition, |path| {
@@ -106,7 +113,9 @@ fn files(
 
 pub(super) fn propose(manifest: &Manifest, plan: &mut Plan) -> Result<(), String> {
     let root = manifest.root();
-    let (files, entry) = files(manifest, Some(root), |_| false)?;
+    let model = Model::build(manifest, &[]).map_err(message)?;
+    let goals = goal_titles(manifest, &model);
+    let (files, entry) = files(manifest, Some(root), |_| false, &goals)?;
     plan.edits.extend(files);
     let path = Path::new(MANIFEST_NAME);
     let text = read(root, path)?.ok_or("missing project manifest")?;

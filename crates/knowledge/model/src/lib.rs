@@ -73,6 +73,7 @@ pub mod handbook {
         DEFINITIONS, OUTPUT, SOURCE,
     };
 }
+mod goal_titles;
 mod index;
 mod inventory;
 mod manifest;
@@ -103,6 +104,7 @@ pub use finding::{
     escaped, finding_lines, slashed, sort_by_source, CommitId, Custom, Fix, Found, Judged,
     ModelFinding, Position, Region, RenderContext, Source,
 };
+pub use goal_titles::goal_titles;
 pub use manifest::{
     Anchor, CategoryRefusal, ChangelogList, ComponentRefusal, Declaration, FindError, GlobRefusal,
     Manifest, ManifestFinding, PathRefusal, PreambleKey, MANIFEST_NAME,

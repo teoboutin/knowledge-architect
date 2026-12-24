@@ -263,7 +263,8 @@ impl Sandbox {
     }
 
     /// Write a file into the copy; a manifest is written pinned to this binary's version, and the
-    /// handbook it declares is published again, since the project map comes from it.
+    /// handbook it declares is published again, since the project map comes from it. So it is for a
+    /// goal, whose title AGENTS.md lists.
     pub fn write(&self, rel: &str, text: &str) {
         let path = self.path(rel);
         std::fs::create_dir_all(path.parent().expect("a parent")).expect("the parent directory");
@@ -273,7 +274,7 @@ impl Sandbox {
             text.to_string()
         };
         std::fs::write(&path, text).expect("a written fixture file");
-        if rel == "knowledge-architect.toml" {
+        if rel == "knowledge-architect.toml" || rel.starts_with("docs/goals") {
             mocks::publish(&self.dir);
         }
     }
