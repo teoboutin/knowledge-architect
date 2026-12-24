@@ -75,9 +75,10 @@ Breaking changes are common during 0.x. Read the
 - **Existing project.** Follow the [setup guide](.knowledge-architect/handbook/references/setup.md).
   Start with what you know today. Record gaps as you find them. Adopting
   the tools cannot reconstruct decisions nobody recorded.
-- **Upgrading.** Read the [CLI migration notes](crates/cli/CHANGELOG.md)
-  before changing the pin. Preview ownership changes with
-  `klarch setup --handbook`. Keep editable sources separate from generated
+- **Upgrading.** The [CLI migration notes](crates/cli/CHANGELOG.md) give the
+  steps in order. Read them before changing the pin, since some come
+  first. From 0.12, plan time to read your record again. Our earlier
+  instructions could lead agents to write reasons nobody had. Keep editable sources separate from generated
   files as described in [handbook maintenance](.knowledge-architect/handbook/references/handbook.md).
 
 Use Claude Code, Codex or both. Verify that the client reads the project's
