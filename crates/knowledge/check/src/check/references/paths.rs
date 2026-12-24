@@ -139,16 +139,9 @@ pub(super) fn link(
                 directory: names_a_directory,
             },
             None if in_goals_home => LinkRepair::GoalsHome,
-            None => match followed(dir, file_part)
-                .and_then(|t| {
-                    let within = t.strip_prefix("docs/work").ok()?;
-                    within.iter().next()?.to_str().map(str::to_owned)
-                })
-                .filter(|name| anchors.working_document(name).is_some())
-            {
-                Some(name) => LinkRepair::WorkingDocument(name),
-                None => LinkRepair::Outside,
-            },
+            None => followed(dir, file_part)
+                .and_then(|t| resolve::document_form(&t))
+                .map_or(LinkRepair::Outside, LinkRepair::WorkingDocument),
         };
         out.push(at(
             ReferencesFinding::LinkRefused {

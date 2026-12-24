@@ -7,7 +7,7 @@ kind: opportunity
 are `path@mutate@src/run.rs` and `path@mutate@src/harness.rs`.
 
 What the library does for every call is then missing or copied. `mutate` keeps its own
-list of the variables to remove, after a mutation run once damaged a real
+list of the variables to remove, which it uses for its own calls and for the command it tests, after a mutation run once damaged a real
 repository, per `design@git@one-tested-way-to-use-git`.
 
 ## What stands in the way

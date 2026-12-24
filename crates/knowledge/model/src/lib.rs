@@ -190,9 +190,9 @@ pub mod table {
 /// `rel` names the document that writes the reference.
 pub mod resolve {
     pub use crate::resolver::{
-        assert_target, document_link, harness, has_scheme, ignore_queries, in_work_directory,
-        is_navigation, path, planned, planned_target, reference, refused, register, table, Cause,
-        DocumentLink, Outcome, Target,
+        assert_target, document_form, document_link, harness, has_scheme, ignore_queries,
+        in_work_directory, is_navigation, path, planned, planned_target, reference, refused,
+        register, table, Cause, DocumentLink, Outcome, Target,
     };
 }
 

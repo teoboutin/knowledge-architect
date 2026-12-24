@@ -196,9 +196,10 @@ A trial project inside this checkout gets the script too, since Cargo reads the 
 Tests create projects in the temporary directory, and `init` refuses to work below another Cargo project. With `TMPDIR` inside a slot or a scratch directory of the pool, 60 tests fail. Most say that
 Cargo.toml exists.
 
-### Another project's tests are protected by the gates alone
+### Another project's tests are protected by the gates and by `mutate`
 
-They do not have our script. The gates remove the variables that name a repository, per `design@gates@gates-scrub-rustc-bootstrap`. A plain
+They do not have our script. The gates remove the variables that name a repository, per `design@gates@gates-scrub-rustc-bootstrap`, and `mutate` does the
+same for the command it runs. Both also remove `GIT_INDEX_FILE`. A plain
 `cargo test` in a hook still passes them on.
 
 - `relies-on` `grounding@version-control@variables-git-sets-for-commands`

@@ -142,7 +142,7 @@ it. The gates we recommend to Rust projects include the range from the base.
 no range.
 
 A shallow clone can contain only part of the range, and Git lists that part without an error. The run is
-refused if the range reaches the end of the clone. A range without a start, as an empty variable in a script gives, is
+refused if the range reaches the end of the clone, per `grounding@version-control@shallow-clones`. A range without a start, as an empty variable in a script gives, is
 refused too. Both used to pass on commits that nobody judged. An empty range such as `main..HEAD` on main is ordinary and passes.
 
 ### Keep the verdict connected to the next command

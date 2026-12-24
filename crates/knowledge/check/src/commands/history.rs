@@ -292,7 +292,7 @@ pub fn commits(
     if let Some(range) = range {
         if crate::git::is_cut_short(root, range).map_err(|e| e.to_string())? {
             return Err(format!(
-                "this clone is shallow, and {range} reaches its end: the commits beyond are missing \
+                "this clone is shallow, and {range} reaches its end: commits beyond may be missing \
                  and would not be judged\n       run `git fetch --unshallow`, or clone with the whole \
                  history"
             ));

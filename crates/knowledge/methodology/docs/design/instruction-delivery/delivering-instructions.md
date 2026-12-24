@@ -120,7 +120,7 @@ We generate only for these two. Another harness can use the published role.
 - `relies-on` `grounding@harnesses@native-delivery-trial`
   Claude Code and Codex delivered every definition whole to real agents.
 
-### Why are methods plain pages when roles are native agents?
+### Why are methods plain pages and not skills, when roles are native agents?
 
 Before 0.13 the methods were skills of the harness. The owner explained on 24 December 2026 why the two differ now.
 

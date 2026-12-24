@@ -173,7 +173,8 @@ pub struct Generated {
     /// The text the file must hold now. `check` takes a file that differs from it by line endings
     /// alone as current, and a command that writes the file writes it as it is here.
     pub text: String,
-    /// What the `generated` check tells a reader to do when the committed file differs.
+    /// What a reader has to know or do beyond running `generate` when the committed file differs. The
+    /// `generated` check prints that command first, so do not repeat it here.
     pub action: &'static str,
 }
 

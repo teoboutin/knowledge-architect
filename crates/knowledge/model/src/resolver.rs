@@ -1509,7 +1509,7 @@ pub fn in_work_directory(rel: &Path) -> bool {
 /// docs/work/ belong to no document and are cited by path. Judged by where the target sits, not by
 /// whether it exists: a path to a deleted file, or into a deleted document, gets the same repair as
 /// one to a present one.
-pub(crate) fn document_form(target: &Path) -> Option<String> {
+pub fn document_form(target: &Path) -> Option<String> {
     crate::work::place(target).map(|place| entity::spelled(WORK_REGISTER, "", place.name))
 }
 

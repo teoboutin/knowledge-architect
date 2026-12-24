@@ -9,7 +9,8 @@ use knowledge_architect_model::declared::Pin;
 /// adds its extensions, and leaves to [`Embedding::dispatch`] the search for the project and the
 /// checks before a command runs.
 ///
-/// The fields are private, so that a later fact about the build changes no program that makes one.
+/// The fields are private, so that a later optional fact can come in a method
+/// of its own and change no program that makes one.
 pub struct Embedding<'a> {
     libraries: &'a [Library],
     packages: &'a [&'a str],

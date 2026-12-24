@@ -132,7 +132,7 @@ A later reader followed the tool calls of both and found two mechanisms.
 
 | Command | Where the shell was |
 | --- | --- |
-| Git in the first incident, and in the first attempt of the second | The reviewer's own scratch directory. It lies inside the principal checkout and is no repository, so Git acted on that checkout. |
+| Git in the first incident, and in the first attempt of the second | The reviewer's own scratch directory. It lies inside the principal checkout and was no repository then, so Git acted on that checkout. |
 | The file edits in the second attempt | The author's feature worktree. An agent's shell starts in the directory of the session that launched it and returns there between commands. |
 
 Giving Git the scratch directory explicitly would have changed nothing in

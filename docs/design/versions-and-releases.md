@@ -185,6 +185,12 @@ project moving to 0.12.0 had an extension that no longer compiled. The entry tha
 print, and the agent read the downloaded files instead. A `klarch` installed on the machine at the new version could have printed it, which
 nobody has tried in that situation.
 
+### A retired setting must not hide the changelog
+
+A manifest that the new version cannot read has the same effect. The command stops before it prints the entry that explains the
+change. Before 0.13.0 two retired settings did this, and a reader found it before the release. When you retire a setting, keep reading it and
+let `check` report it with its repair. Every other command then still runs.
+
 ## When should an upgrade preserve an earlier way of working? `subject:capability-cost-before-migration`
 
 A consumer may have to update every reference in a project yet
