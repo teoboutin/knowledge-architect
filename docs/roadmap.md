@@ -48,7 +48,7 @@ project. The issue has the measurements and a recommendation.
 
 ## Unordered
 
-- `issue@mutate@the-mutation-run-s-false-verdicts-on-one-branch`
+- `issue@mutate@a-list-of-mutations-runs-as-a-loop-of-the-session`
 - `issue@check@the-self-pin-is-accepted-over-a-tracked-copy-of-the-checker`
 - `issue@model@the-scanner-s-reading-of-spans-and-headings-on-one-branch`
 - `issue@model@the-ignore-questions-of-the-walk-on-one-branch`

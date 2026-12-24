@@ -213,10 +213,11 @@ broken version survived 198 tests. The repair at 64d050636 uses the
 path Cargo reports.
 
 Teach targeted mutation when sensitivity is uncertain. A surviving
-mutation may expose an issue with the experiment itself. Two sessions
-missed an empty test selection despite a warning. See
-`issue@mutate@a-filter-that-matches-no-test-reads-as-survived`.
-Give readers a way to confirm selection and investigate which boundary
+mutation may expose an issue with the experiment itself. Sessions
+missed an empty test selection despite a warning. The tool now refuses
+it for `cargo test` and nextest and shows its evidence beside each
+verdict, see `design@mutate@report-not-gate`. For other test commands
+readers still need a way to confirm the selection. Have them investigate which boundary
 owns the guarantee before deciding a check needs another test.
 
 ### A guard can hide a second boundary
@@ -312,7 +313,7 @@ the next run. Even isolated directories can accumulate until unrelated
 builds fail, as happened here. See
 `design@knowledge-architect@scratch-removed-by-a-guard`. A mutation run
 at such a moment reported the fault as caught when the disk was simply
-full. See `issue@mutate@an-environment-failure-reads-as-caught`.
+full. See `design@mutate@report-not-gate`.
 
 ### Which part should every contributor learn?
 

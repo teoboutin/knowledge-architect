@@ -1,45 +1,26 @@
 ---
 kind: defect
 ---
-# A mutation of a `Cargo.toml` leaves `Cargo.lock` rewritten after the run
+# A mutation of a build file has effects the tool does not undo or explain
 
-`cargo x mutate run` writes back only the file it mutated. A mutation of a `Cargo.toml` that adds a
-dependency makes the command's build rewrite `Cargo.lock`, and the run's restore leaves that rewrite
-in the tree. A commit made afterwards without care records a lock file with a dependency no manifest
-declares.
+`mutate run` restores the file it changed and nothing else. A few files influence more than their own content, and the author learns of it
+late or not at all.
 
-## Context
+| File | What can happen |
+| --- | --- |
+| `Cargo.toml` | With another dependency, the build rewrites `Cargo.lock`, which stays changed after the run. A reviewer and a session met it in another project and restored it by hand. We saw it here too on 24 December 2026. |
+| .cargo/config.toml | Cargo also reads the one of an enclosing checkout, as with our own worktrees. A setting you remove can still be in effect. |
+| Source of the tool that runs the mutation | `cargo x mutate restore` cannot build if the mutation broke it. A reviewer provoked that. `path@xtask@README.md` explains how to keep a copy of the program. |
 
-`unwind` and `restore_record` in `path@mutate@src/run.rs` compare and write back the one target the
-record holds, per `design@mutate@restore-by-comparison`; no line of the crate's source names
-`Cargo.lock`.
+Passing `--locked` to the command does not help. Cargo then fails over the changed lock file, and the mutation reads as `caught`.
 
-The instance, in a project that uses the workflow, pinned at 0.11.0 (C2 of
-2026-12-05-ventus-backend-protocol-slice-5-klarch-workflow): a test checked that a package depends
-on exactly one crate; its mutation added a dependency to the package's `Cargo.toml`, the build the
-command ran rewrote `Cargo.lock`, and the tree was left dirty after a run that restored its target.
-An adversarial reviewer and the session both met it, and the session restored the lock file by hand.
-Not reproduced in this repository; the mechanism, cargo updating the lock file when a manifest gains
-a dependency and `--locked` is not given, is an assumption, not measured here.
+## Leads
 
-Ruled out as a repair: the command run with cargo's `--locked`, which makes the build fail, a
-failure that reads as caught, as `issue@mutate@an-environment-failure-reads-as-caught` records of an
-environment failure, so the verdict would be false.
+- Compare the files that Git tracks before and after the command, and name those that differ. That covers every file a command writes. It must
+  not restore them, since it cannot know whether someone else wrote them.
+- For `Cargo.toml` the owner would consider, "in the long term", that `mutate` "detect it and refuse with an error message that explains the problem, and tells how to run it
+  safely, plus a special mandatory flag to accept running on a cargo.toml". A flag can become a habit, and accepting it does not
+  make the run safe.
+- The owner also asked whether there is "really a need to even mutate .cargo/config.toml". We found one useful case in two.
 
-## Why it matters
-
-Restoring the target can leave a contributor with an unrelated change
-to commit by mistake. `design@mutate@restore-by-comparison` explains
-when the tool can restore the mutation target. Extending that policy
-to the lock file would require knowing which changes belong to the
-command and which belong to someone else. See
-`principle@protect-project-work`. A changed lock file alone cannot
-establish that overwriting it is safe.
-
-## Possible resolution
-
-A run whose target is a `Cargo.toml` records `Cargo.lock` with the pre-image, and the restore writes
-it back by the same comparison, only where it equals what the run left, and reports the restore in
-its output; or a run that names, in its output, every tracked file other than the target that
-differs after the command, so the caller restores it. A test drives a mutation that adds a
-dependency and asserts the lock file's state after the run, shown to fail without the repair.
+If the tool explains these, the advice in the implementation method can become shorter.

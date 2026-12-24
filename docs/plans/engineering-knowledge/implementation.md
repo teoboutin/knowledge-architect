@@ -179,7 +179,7 @@ successfully. The first ran zero tests. The second ran one.
 
 This probes Cargo selection. No mutant was applied. A misspelt or
 short name with `--exact` can make a mutant appear to survive regardless of
-the test. See crates/mutate/docs/open-issues/a-filter-that-matches-no-test-reads-as-survived.md.
+the test. The tool refuses that since December 2026.
 The current reference already asks for confirmation. Show how to do it.
 Narrow the run to the target containing the test. Look for its full
 name beside `ok` on an unmodified run. A workspace prints counts per
@@ -385,7 +385,7 @@ and “Six reviewers read the checkout tie” for the original trials.
 The inherited alias trial behind the worktree warning established a risk
 when relying on Cargo's effective configuration. It supplies no reason
 by itself to require a configuration mutation. For possible delivery at
-the command see `issue@mutate@target-specific-mutation-precautions`.
+the command see `issue@mutate@a-mutation-of-a-manifest-leaves-the-lock-file-rewritten`.
 
 ### Independent reading of the function and local guidance changes
 

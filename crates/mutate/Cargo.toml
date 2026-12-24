@@ -14,6 +14,8 @@ include = ["/src/**", "/Cargo.toml", "/README.md", "/LICENSE-MIT", "/LICENSE-APA
 # The modes' flags derive clap's `Subcommand` and `Args`, so a project's maintenance binary carries
 # them under a command of its own.
 clap = { version = "4", features = ["derive"] }
+# Puts the file back after Ctrl-C, which the standard library offers no way to notice.
+signal-hook = { version = "0.4", default-features = false }
 
 [dev-dependencies]
 # The guards its tests hold, per `design@knowledge-architect@scratch-removed-by-a-guard`: for tests

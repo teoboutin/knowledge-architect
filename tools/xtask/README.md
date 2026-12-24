@@ -1,6 +1,6 @@
 # xtask
 
-Workflow automation for this repository. `mutate` runs the published hand mutation, `path@mutate@README.md`, over this
+Workflow automation for this repository. `mutate` tries one mutation, as `path@mutate@README.md` explains, over this
 repository, `transcript-kinds` counts the line kinds of every project's Claude Code or Codex transcripts, and
 `gates` runs the project's gates
 (what CI runs) through the published gates library, `path@gates@README.md`, keeps every byte they
@@ -18,7 +18,7 @@ cargo --locked x gates --merge-ready   # before a merge: add the rebased and cle
 cargo x gates --ci                # hold CI's requirements: set KNOWLEDGE_ARCHITECT_CI=1
 cargo x mutate run --file <F> --replace <OLD> --with <NEW> -- <command>
                                   # apply one mutation, run the command, restore the file
-cargo x mutate restore            # unwind a run that was killed
+cargo x mutate restore            # put the file back after a run that was killed
 cargo x transcript-kinds [--codex] [--json]
                                   # count line kinds in Claude Code (default) or Codex, their
                                   # harness versions and keys, the measurement before a value of
@@ -71,7 +71,7 @@ echo "$recovery/xtask"
 
 If the run is interrupted and Cargo cannot rebuild xtask, run the saved
 executable with `mutate restore` from the same project root. See
-`path@mutate@README.md` for how to handle concurrent edits.
+`path@mutate@README.md` for a file that someone edited meanwhile.
 
 ## What a run produces
 

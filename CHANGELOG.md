@@ -17,6 +17,14 @@
   `RegistersFinding::HeadingMissing` has neither `level` nor `under`. A home of the
   retired registers is a `RegistersFinding::RetiredHome`.
 
+#### knowledge-architect-mutate
+
+- minor: the line of a verdict goes on with its evidence, as in
+  `src/view.rs: caught, 1 of 14 tests failed: view::tests::loses_visibility`. A script that compared the
+  whole line, or its end, now looks for `: caught, `, `: SURVIVED, ` or `: unmutatable here, `. There is a
+  fourth form, `: no verdict, `, with exit code 1. The command under test writes to a pipe and no longer to the
+  terminal, so Cargo shows no progress bar, and a command that wants a terminal fails.
+
 #### knowledge-architect-model
 
 - major: Remove `Shape::Directory`, `Register::carries`,
@@ -381,6 +389,18 @@
 
 ### New features
 
+#### knowledge-architect-mutate
+
+- minor: a run no longer calls a mutation caught or surviving where it cannot
+  know. It gives no verdict if a signal ended the command, or if the file did not hold the mutant any more when the command
+  ended. `cargo test` or nextest that selects no test is refused before the mutation is applied.
+  Look at the evidence beside each verdict. It names the failed tests, or shows the first error and the
+  last line of the output, as with a full disk.
+- minor: Ctrl-C and SIGTERM put the file back. Before, the mutation stayed in it without
+  a word. `mutate restore` is still needed after SIGKILL or a closed terminal.
+- minor: a refused `--replace` prints the lines on which the text occurs, and `--replace` and `--with`
+  take a value that begins with a dash. Where another file of the same relative path could be meant, the run says which one it takes.
+
 #### knowledge-architect-model
 
 - minor: read the declared harnesses with `Manifest::harnesses`.
@@ -392,7 +412,8 @@
   AGENTS.md. It writes the manifest last, so a run that breaks off
   leaves nothing that passes for a project.
 - minor: use `klarch mutate run` and `klarch mutate restore`
-  without a documentation manifest. Paths and commands start at the Git worktree root.
+  without a documentation manifest. Paths and commands start at the root of the project, as with
+  `cargo x mutate`, and at the top of the Git worktree where there is no project.
 - minor: `transcript show --redact` catches more, above all with
   `--tools`. It now replaces a path after a line break in a tool call, Windows paths
   in one, several addresses with no space between them, a term that contains a

@@ -1,63 +1,37 @@
 ---
 kind: opportunity
 ---
-# The hand mutation runs one mutation per invocation, so a list of mutations is a loop each session writes
+# A project cannot store its mutations and run them all
 
-`cargo x mutate run` takes one mutation. A session that shows each claim of a unit of work runs
-dozens, by a shell loop of its own, and filters the output for the verdicts; one filter hid every
-verdict of a batch of eleven. `design@mutate@mutation-command` chose one mutation per run until a
-second real use, which this is, so the choice reopens.
+`mutate run` takes one mutation. Agents who try several write a loop around it, and nothing is
+left for the next contributor. The owner wants more. Nobody has designed it yet.
 
-## Context
+## What the owner described
 
-Consider keeping selected mutations alongside the tests expected to detect
-them. A project could then run an occasional unattended batch, checking which
-expected failures occurred. Distinguish stale mutations and missing tests from
-a surviving change. The project still chooses the mutations.
+On 17 December 2026: "In particular I'd imagine a way to store recorded mutations with the tests that are
+epected to fail in a project so that mutate can test them all autonomously, in an occasional long job."
 
-- `design@mutate@mutation-command`: one mutation per run over a recorded list of mutations, the
-  sweep generalised, which no goal ranks: the owner's ranking; the list waits for a second real use.
-  `run` takes one `--replace` or one `--patch`, per `path@mutate@README.md`, "The two input
-  forms".
-- `design@mutate@mutation-command`, on thaum's sweep: "a generic sweep would need each project to
-  declare its sites and its mutation, a recorded list that no second project has asked for."
+They had mentioned "a list of recorded ones" already when they agreed to take the tool in. An agent proposed to wait for a second
+real use, and the owner approved. Six in ten of the calls we counted since are a loop or a script over several mutations, so
+the wait is over.
 
-The instance: the session on the transcript reader's gaps in this repository, 2026-11-12, C1 of its
-workflow file. It ran 36 mutations, each an invocation of `cargo x mutate run` with its own build
-probe and test command, wrapped in a shell function and a loop, and filtered the output for the
-verdict lines; one filter matched only the `baseline:` lines, hid every verdict of a batch of
-eleven, and the batch ran again. It proposes a batch mode: a file of mutations, each naming its
-replacement, build probe and test, printing one verdict line per mutation.
+## What the loops ran into
 
-Why the head reopens without the owner: its choice is a fork's choice, which reopens on a fact that
-ranks the shapes, per the design entry requirements in recording guidance, and the head names
-the fact it waits for. The first real use was thaum's sweep; this loop is a second, a list of 36
-mutations each written and named by its caller, in a second project, this repository.
+- A filter kept only the lines of the baseline and hid the verdicts of eleven mutations. The batch ran again. That was on
+  12 November 2026, in a list of 36. On 7 December about 13 were hidden the same way.
+- A run was stopped during its baseline and left its record. Every one of the next eleven mutations was then refused. The
+  batch gave no verdict at all.
+- Each mutation pays for its own baseline and build, even if the command is the same.
 
-The new argument needed against that reason, that a generic sweep waits for a second project: a batch of caller-written mutations is
-no sweep, since the tool would still generate and enumerate none; and the second project that
-reason says has not asked is this repository, whose session asked.
+## What a design has to settle
 
-Bounds: `design@mutate@one-file-per-run` and `design@mutate@one-command-owns-the-interval` stand
-under a batch: each mutation still names one file, and each apply, run and restore stays inside the
-command.
+- **Which outcome is expected.** With the expected tests recorded, a run can compare them with the failed tests it now recognises. A mutation caught by
+  another test is then visible too.
+- **How a stored mutation goes stale.** The text it replaces can change, move or occur twice, and the test can be renamed. None of these is
+  a surviving mutation, and a report has to keep them apart.
+- **Where it is stored.** A mutation quoted in a comment of the same file makes its text occur twice, so the tool refuses it. That has happened.
+- **What is worth storing.** The owner does not want one test for each possible mutation, or coverage measured in mutations. They
+  found that agents overused the tool. A long list of doubtful value would bring that back.
 
-The rival: no change, the loop kept a session's own. One session met it; about thirty runs in
-another session of the same batch are reported with no loop named.
-
-Re-entry point: the design discussion the reopening opens,
-going to the owner where it ends at a fork again.
-
-## Why it matters
-
-A session constructing its own loop can filter out a verdict or run
-the batch twice. The first mistake can make a test look convincing
-without showing that it detected the mutation. Weigh this risk against
-the reasons for a single run in `design@mutate@mutation-command`.
-
-## Possible resolution
-
-The discussion rewrites `design@mutate@mutation-command` for a batch of caller-written mutations,
-argued against that head's reason against a generic sweep, built with a test in `path@mutate@tests/modes.rs`
-of a list printing one verdict per mutation; or it keeps one mutation per run on an argument the
-discussion records, and this entry is deleted with it.
+An empty test selection no longer gives a verdict. Without that repair, an unattended list would have repeated the most frequent false result.
+See `design@mutate@report-not-gate`.

@@ -52,6 +52,31 @@ that `git status` does not show.
 
 The results were the same with Git 2.40.0, 2.43.0 and 2.53.0.
 
+## Where does `git apply` find the place of a change? `subject:applying-a-patch`
+
+A tool that changes a file and later wants to take the change out can ask Git to
+reverse a patch. Someone may have edited the file in between.
+
+### An edit nearby makes the reverse fail
+
+We changed line 10 of 20, edited another line and then reversed the first change. Git 2.53.0 on Linux, 24 December 2026.
+
+| The edit is | `git apply -R` | `git apply -R -C1` | `git merge-file <file> <changed> <original>` |
+| --- | --- | --- | --- |
+| On the same line or the next one | Refuses | Refuses | Leaves conflict markers |
+| Two or three lines away | Refuses | Works | Works |
+| Four lines away | Works | Works | Works |
+
+A patch carries three lines around the change, and all of them must match. `-C1` asks for one on
+each side. A refusal writes nothing.
+
+### `--check` does not say where
+
+The line number in a patch is a hint. Git accepts the change wherever its
+text fits. We put a copy of the original text behind the changed one, and
+`git apply --check` succeeded although the change was still in its place. So it cannot
+prove that a change is gone.
+
 ## What do `git status` and `git ls-files -v` leave out? `subject:hidden-index-state`
 
 ### `status` can write

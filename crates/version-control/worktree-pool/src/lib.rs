@@ -92,7 +92,7 @@ pub use take::{take, TakeArgs};
 pub use time::parse_take_id;
 
 /// The name of the recovery record of `cargo x mutate` in a worktree's git directory, which
-/// `git rev-parse --git-path` resolves there, per `design@mutate@record-lives-in-the-git-directory`:
+/// `git rev-parse --git-path` resolves there, per `design@mutate@restore-by-comparison`:
 /// the record belongs to the lease and must be cleared on reuse.
 /// Keep this name aligned with `record_dir` of `path@mutate@src/harness.rs`.
 const MUTATE_RECORD: &str = "knowledge-architect-mutate";

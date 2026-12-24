@@ -1,5 +1,6 @@
 use super::project::{
-    history_without_manifest, nearest, refuse_an_enclosing_project, work_tree_top, Reach,
+    history_without_manifest, mutation_root, nearest, refuse_an_enclosing_project, work_tree_top,
+    Reach,
 };
 use super::*;
 
@@ -33,9 +34,9 @@ impl Embedding<'_> {
         // `design@cli@a-manifest-above-the-work-tree-is-another-repository-s`.
         let command = match command {
             Command::Mutate { command } => {
-                let top = work_tree_top("mutate")?;
-                self.refuse_a_foreign_build(&top)?;
-                return Ok(knowledge_architect_mutate::run(&top, &command));
+                let root = mutation_root()?;
+                self.refuse_a_foreign_build(&root)?;
+                return Ok(knowledge_architect_mutate::run(&root, &command));
             }
             Command::Init(args) => {
                 return init(

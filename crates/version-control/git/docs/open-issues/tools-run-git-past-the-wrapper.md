@@ -6,10 +6,9 @@ kind: opportunity
 `git grep -l 'Command::new("git")'` finds it in 29 files, all tests but two. Those two
 are `path@mutate@src/run.rs` and `path@mutate@src/harness.rs`.
 
-What the library does for every call is then missing or copied. `run.rs` keeps its own
+What the library does for every call is then missing or copied. `mutate` keeps its own
 list of the variables to remove, after a mutation run once damaged a real
-repository, per `design@git@one-tested-way-to-use-git`. `harness.rs` removes
-none.
+repository, per `design@git@one-tested-way-to-use-git`.
 
 ## What stands in the way
 

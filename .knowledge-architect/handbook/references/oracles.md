@@ -96,7 +96,7 @@ Introduce a realistic fault when constructing a bad result directly would
 bypass the mechanism you want to test. For instance, omit a visibility
 revocation. Would the client comparison notice? Use
 `cargo klarch mutate run --help` for one replacement or a patch. Paths and
-commands for this entry point start at the Git worktree root.
+commands start at the project's root, wherever you call it from.
 
 If the mutation could prevent the runner from rebuilding, save a
 working copy of the executable before starting. Check that you can
@@ -107,15 +107,15 @@ invoke it directly with `mutate restore --help`.
       --build 'cargo test -p simulation --lib --no-run' -- \
       cargo test -p simulation --lib view::tests::loses_visibility -- --exact
 
-Adapt this example to the real code. Inspect the baseline and confirm
-the selected test actually ran against the modified code. Read the failure.
-A build error or unrelated failing test can make a command fail. The
-tool's own successful exit means the run completed. Read the verdict
-separately.
+Adapt this example to the real code. The last line gives the verdict and
+its evidence. Read which test failed, or how many ran, and compare
+with the test you meant. If it names no failed test, a build error or
+a full disk may have ended the command. The tool's own successful
+exit means only that the run completed.
 
-After interruption inspect the record. Run `cargo klarch mutate restore`
-from the same project root. If the launcher cannot rebuild the tool,
-run the saved executable with `mutate restore` there.
+Ctrl-C puts the file back. After a run that was killed, use
+`cargo klarch mutate restore` in the same project. If the launcher
+cannot rebuild the tool, run the saved executable with `mutate restore` there.
 
 ### Did the experiment run?
 
@@ -128,15 +128,14 @@ might be crates/simulation/src/view.rs. For an integration test replace
     cargo test -p simulation --lib view::tests::loses_visibility -- --exact
 
 Copy the full test name from the list. Look for that name beside
-`ok` in the second run. You can use the mutation tool's baseline
-output for this check. With `--exact`, using just `loses_visibility`
-can select zero tests and still exit successfully. In a workspace,
-check the result for the binary containing the test.
+`ok` in the second run. With `--exact`, using just `loses_visibility`
+selects no test, and `cargo test` still exits successfully. The mutation
+tool refuses that for `cargo test` and nextest. It cannot always see
+it when a script or another test tool runs the tests.
 
-Use the same selection after the mutation command's `--`. Check the
-test output for the modified run too. If you cannot establish what ran,
-resolve that uncertainty before interpreting a verdict. A reported
-survivor with no tests selected tells you nothing about sensitivity.
+Use the same selection after the mutation command's `--`. If you
+cannot establish what ran, resolve that uncertainty before interpreting
+a verdict. A survivor with no tests selected tells you nothing about sensitivity.
 
 ### If the test still passes
 

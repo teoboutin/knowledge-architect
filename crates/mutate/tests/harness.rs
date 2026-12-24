@@ -1,6 +1,4 @@
-//! The hand-mutation harness. The claims are the two properties a hand mutation cannot establish
-//! for itself — that the mutation reached the code that ran, and that removing it removes nothing
-//! else — plus the recovery record that carries them across a kill.
+//! The harness: planning a mutation, reversing it, and the record that survives a kill.
 //!
 //! The patch tests run real `git apply`, because a generated patch is only correct if the tool
 //! that consumes it accepts it: hunk arithmetic that is wrong by one produces a patch that reads
