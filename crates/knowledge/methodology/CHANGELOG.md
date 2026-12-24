@@ -28,6 +28,10 @@ Versions with no category and no class: 0.1.0.
 - Workflow, patch: The design method explains why "nobody uses it" is an argument for
   removing a feature and not enough to conclude. During your migration, ask what a feature
   was for and whether anyone was told about it before you drop it.
+- Workflow, patch: Agents ask what a reader will learn from a statement when they write it and again when
+  they find it out of date, in the record, the methods and comments in the code. They used to correct the
+  facts of sentences that taught nothing. The Record method has examples, and warns against dropping
+  something because a reader could work it out from the code, as 0.12 asked.
 - Workflow, patch: The methods explain how agents become more autonomous in a
   project. Answers of the owner that are recorded need not be asked for
   again. If you know facts about your users

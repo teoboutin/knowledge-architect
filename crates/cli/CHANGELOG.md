@@ -61,6 +61,11 @@ Versions with no category and no class: 0.1.0.
   would notice. Find out why it was added before removing it, since an odd
   test can guard an old defect. A weak argument does not make the
   decision wrong.
+  For any statement you convert, comments in the code included, ask what a reader will learn from it
+  before you bring its facts up to date. 0.12 also told agents to leave out what a developer
+  could tell by reading the files. That was a mistake, since another reader may
+  conclude something else or never think to look. Useful reasons may be missing
+  for that cause, so look for them in the history. After step 4 the Record method has examples of both.
   We believe the main cause was how rigid and procedural our instructions
   were. In our experience agents then apply the form of a rule where it was
   never meant to go, such as asking for a mutation of a configuration file. So look

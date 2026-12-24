@@ -81,6 +81,43 @@ obscure one another, examine their organisation before discarding one.
 See `design@knowledge@where-knowledge-was-lost` for ways to locate
 the difficulty.
 
+The owner later called the criterion severely wrong. Nobody guarantees that
+another reader draws the same conclusion from the same text, "or even derive
+anything at all". The writer is also the worst judge of it: "everything appears
+as derived from reading for the session that would write something such as a
+code comment".
+
+### Correcting a stale statement can keep one that teaches nothing
+
+The owner observed that agents who meet an outdated statement tend to update
+it, even when it is of no use. Sentences about how the code worked long ago
+survive that way, and so do counts such as the number of tests, which change
+all the time. Correcting the facts is a complete task in itself, so nothing
+prompts the agent to ask why the sentence is there.
+
+Version 0.12 had a rule against this. A statement that no longer matched the
+project went through the test of what a developer could not tell by reading the
+files, and one that failed was "deleted, not updated". See "Before a statement
+that no longer matches the project" in
+`git show v0.12.0:crates/agent-skills/content/PRIMER.md`. We dropped the test
+for the reasons above, and the prompt went with it. The owner wanted the
+behaviour corrected and found the old instructions too rigid.
+
+We considered listing the kinds of statement to remove, with past behaviour
+among them. The owner objected that it "should not lead to drop useful
+things". "This function used to do that" is rarely useful, while the same
+sentence with the reason it failed is. So is a pointer to where an old
+behaviour can be found.
+
+We therefore ask one question, the same for a new statement and an old one and
+wherever it stands: what will a reader learn from it? In the owner's words, it
+should bring them "higher knowledge than they would have just by reading what
+stands in the current project implementation". Taken alone, that phrase can be
+read as the old test. It is about what a reader would understand or notice,
+and the Record method says so beside the question. Its examples show that
+the answer can be to keep, to rewrite or to remove. We have not
+yet observed whether agents remove more, or too much.
+
 ### What survives when work stops?
 
 An obsolete example can still point to a live defect. Try to reproduce

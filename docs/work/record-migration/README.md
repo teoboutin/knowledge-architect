@@ -555,3 +555,14 @@ open, some with a repair already tried.
 | Their proposal to drop the date column of `issues` | "it serves nothing and takes up context". Done. |
 | Q1541, may a patch skip the number of a release that announced nothing? | Yes |
 | Q1542, does the old issue on fixed merge procedures belong with the rework of the gates? | Yes. Whether every project must use our gates library is a question there. |
+
+### What should an agent do with a statement that is out of date?
+
+The owner raised this before the release. Agents tend to update stale statements that are of no use to anyone. Our first proposal listed what to
+remove, and they answered that it "should not lead to drop useful things". `design@knowledge@preserving-understanding` has the reasoning.
+
+| Question | Answer of the owner |
+| --- | --- |
+| Q1543, is it one question, for new and old statements alike, of what this teaches someone who can already read the project as it is today? | "yes that's how I meant it" |
+| Q1544, does the release wait for it? | "yes it should wait for this, this is fairly critical for the migration of thaum imo" |
+| Their remark while we wrote it | "derived from reading" was "a severely wrong criteria". The question now asks what a reader could miss, since the agreed wording could be taken for that criterion. |

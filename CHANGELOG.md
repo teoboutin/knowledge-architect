@@ -81,6 +81,11 @@
   would notice. Find out why it was added before removing it, since an odd
   test can guard an old defect. A weak argument does not make the
   decision wrong.
+  For any statement you convert, comments in the code included, ask what a reader will learn from it
+  before you bring its facts up to date. 0.12 also told agents to leave out what a developer
+  could tell by reading the files. That was a mistake, since another reader may
+  conclude something else or never think to look. Useful reasons may be missing
+  for that cause, so look for them in the history. After step 4 the Record method has examples of both.
   We believe the main cause was how rigid and procedural our instructions
   were. In our experience agents then apply the form of a rule where it was
   never meant to go, such as asking for a mutation of a configuration file. So look
@@ -647,6 +652,10 @@
 - patch: The design method explains why "nobody uses it" is an argument for
   removing a feature and not enough to conclude. During your migration, ask what a feature
   was for and whether anyone was told about it before you drop it.
+- patch: Agents ask what a reader will learn from a statement when they write it and again when
+  they find it out of date, in the record, the methods and comments in the code. They used to correct the
+  facts of sentences that taught nothing. The Record method has examples, and warns against dropping
+  something because a reader could work it out from the code, as 0.12 asked.
 - patch: The methods explain how agents become more autonomous in a
   project. Answers of the owner that are recorded need not be asked for
   again. If you know facts about your users
