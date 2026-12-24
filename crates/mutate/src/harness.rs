@@ -372,6 +372,27 @@ impl Record {
         Ok(())
     }
 
+    /// Writes `content` over the recorded target. While that is under way, and after it failed, the
+    /// record holds a mark, since the file can then hold only the first part of `content`.
+    pub(crate) fn write_target(&self, target: &Path, content: &str) -> io::Result<()> {
+        let mark = self.dir.join("writing");
+        // Without the mark a failed write can still be repaired by hand.
+        let _ = fs::write(&mark, "");
+        // Never a rename. It can bring an old timestamp back, and Cargo goes on running the mutant.
+        fs::write(target, content)?;
+        let _ = fs::remove_file(&mark);
+        Ok(())
+    }
+
+    /// Whether `current` is what a write of this tool left unfinished: the first part of the
+    /// original or of the mutant. Without the mark it is somebody's edit that removed the end.
+    pub(crate) fn left_unfinished(&self, current: &[u8], recorded: &Recorded) -> bool {
+        self.dir.join("writing").exists()
+            && [&recorded.pre_image, &recorded.mutant]
+                .iter()
+                .any(|whole| whole.as_bytes().starts_with(current))
+    }
+
     /// Reads the record back from `dir`.
     ///
     /// # Errors

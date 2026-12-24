@@ -1656,6 +1656,82 @@ fn the_record_stays_with_the_file_whatever_git_dir_says() {
     assert!(text.contains("SURVIVED"), "{text}");
 }
 
+/// Runs the command a refused restore prints, in the directory it names.
+#[test]
+fn the_printed_reverse_works_in_a_project_below_the_top() {
+    let s = Sandbox::new("nested-reverse");
+    let body: String = (1..=20).map(|n| format!("line {n}\n")).collect();
+    let project = s.root().join("project");
+    s.write("project/src/a b.rs", &body);
+    // As `git diff --relative` writes it.
+    s.write(
+        "project/m.diff",
+        "diff --git a/src/a b.rs b/src/a b.rs\nindex 1111111..2222222 100644\n\
+         --- a/src/a b.rs\t\n+++ b/src/a b.rs\t\n@@ -2,3 +2,3 @@\n line 2\n-line 3\n+MUT\n line 4\n",
+    );
+    let edit = "sed -i.bak 's/line 15/EDIT/' 'src/a b.rs'";
+    let out = child(
+        &project,
+        &[
+            "run",
+            "--file",
+            "./src/a b.rs",
+            "--patch",
+            "m.diff",
+            "--no-baseline",
+            "--",
+            "sh",
+            "-c",
+            edit,
+        ],
+    )
+    .output()
+    .expect("running the child");
+    let text = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "{text}");
+    let printed = text
+        .lines()
+        .map(str::trim)
+        .find(|line| line.starts_with("git apply -R "))
+        .expect("the command");
+    let words: Vec<&str> = printed.split(' ').skip(1).collect();
+    let reversed = Command::new("git")
+        .args(words)
+        .current_dir(&project)
+        .status()
+        .expect("running git");
+    assert!(reversed.success());
+    assert_eq!(
+        s.read("project/src/a b.rs"),
+        body.replace("line 15", "EDIT")
+    );
+}
+
+// As after a full disk. A write empties the file before it fills it.
+#[test]
+fn restore_repairs_a_file_that_a_failed_write_cut_short() {
+    let pre = "one\nSITÉ\nthree\n";
+    let mutant = "one\nMUT\nthree\n";
+    // The last one ends within a character.
+    for left in [&b""[..], b"one\nMU", &pre.as_bytes()[..8]] {
+        let s = Sandbox::new("cut-short");
+        s.write(FILE, pre);
+        let record = knowledge_architect_mutate::Record::at(s.record());
+        record.claim().expect("claiming");
+        record.write(FILE, pre, mutant, None).expect("writing");
+        fs::remove_file(s.record().join("owner-pid")).expect("no owner");
+        fs::write(s.root().join(FILE), left).expect("the damage");
+        // Without the mark, somebody removed the end on purpose.
+        let (_, out, code) = s.run_coded(&["restore"]);
+        assert_eq!(code, 1, "{out}");
+        assert_eq!(fs::read(s.root().join(FILE)).expect("reading"), left);
+        fs::write(s.record().join("writing"), "").expect("the mark");
+        let (_, out, code) = s.run_coded(&["restore"]);
+        assert_eq!(code, 0, "{out}");
+        assert_eq!(s.read(FILE), pre);
+    }
+}
+
 /// The commands that tell signals and programs apart, which Windows does not have.
 #[cfg(unix)]
 mod unix {
@@ -1724,6 +1800,82 @@ mod unix {
         }
     }
 
+    /// Fails the restoring write as a full disk would, with a limit on the size of a file.
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn a_failed_restore_is_repaired_by_a_later_one() {
+        let s = Sandbox::new("no-space");
+        let body = format!("SITE\n{}", "0123456789\n".repeat(2000));
+        s.write(FILE, &body);
+        let limit = "prlimit --pid $PPID --fsize=1000:1000";
+        let run = child(s.root(), &args(&["--no-baseline", "--", "sh", "-c", limit]));
+        // The signal that comes with the limit would end the run before the write fails.
+        let mut ignoring = Command::new("sh");
+        ignoring
+            .args(["-c", "trap '' XFSZ; exec \"$@\"", "sh"])
+            .arg(run.get_program())
+            .args(run.get_args())
+            .current_dir(s.root());
+        for (name, value) in run.get_envs() {
+            ignoring.env(name, value.expect("a value"));
+        }
+        let out = ignoring.output().expect("running the child");
+        let text = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(1), "{text}");
+        assert!(text.contains("cannot restore"), "{text}");
+        assert!(s.read(FILE).len() < body.len(), "the write was cut short");
+        let (ok, text) = s.run(&["restore"]);
+        assert!(ok, "{text}");
+        assert!(s.read(FILE) == body, "{text}");
+    }
+
+    #[test]
+    fn a_background_process_that_goes_on_printing_does_not_hold_the_run() {
+        let s = Sandbox::new("chatty");
+        s.write(FILE, BODY);
+        let start = std::time::Instant::now();
+        let script = "(for i in $(seq 200); do echo tick; sleep 0.1; done) & exit 0";
+        let (ok, out) = s.run(&args(&["--no-baseline", "--", "sh", "-c", script]));
+        assert!(ok, "{out}");
+        assert!(start.elapsed().as_secs() < 15, "{out}");
+        assert_eq!(s.read(FILE), BODY);
+    }
+
+    // As under a pager. The command prints without end and nobody reads.
+    #[test]
+    fn a_stalled_reader_neither_fills_the_memory_nor_delays_the_restore() {
+        let s = Sandbox::new("stalled");
+        s.write(FILE, BODY);
+        let mut run = child(s.root(), &args(&["--no-baseline", "--", "yes"]))
+            .stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .expect("starting the run");
+        let wait_for = |what: &str| {
+            let start = std::time::Instant::now();
+            while !s.read(FILE).contains(what) {
+                assert!(start.elapsed().as_secs() < 10, "no {what} in the file");
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+        };
+        wait_for("MUT");
+        std::thread::sleep(std::time::Duration::from_secs(1));
+        if let Ok(status) = fs::read_to_string(format!("/proc/{}/status", run.id())) {
+            let resident = status
+                .lines()
+                .find_map(|line| line.strip_prefix("VmRSS:"))
+                .and_then(|size| size.split_whitespace().next()?.parse::<u64>().ok())
+                .expect("the resident size in kB");
+            assert!(resident < 100_000, "{resident} kB");
+        }
+        let sent = Command::new("kill").arg(run.id().to_string()).status();
+        assert!(sent.expect("kill runs").success());
+        wait_for("SITE");
+        drop(run.stdout.take());
+        let status = run.wait().expect("the run ends");
+        assert_eq!(status.signal(), Some(15));
+    }
+
     // A script stands for cargo, since a real one would build inside the test.
     #[test]
     fn cargo_test_that_selects_no_test_is_refused_or_gives_no_verdict() {
@@ -1732,7 +1884,7 @@ mod unix {
         s.write(
             "stand-in",
             "#!/bin/sh\nn=0; [ \"$2\" = right ] && grep -q SITE src/f.rs && n=1\n\
-             echo \"test result: ok. $n passed; 0 failed; 0 ignored\"\n",
+             echo \"test result: ok. $n passed; 0 failed; 3 filtered out\"\n",
         );
         // Copied by another process, since a program this one has open for writing cannot be run.
         let made = Command::new("sh")

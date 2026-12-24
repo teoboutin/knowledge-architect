@@ -124,6 +124,9 @@ The tool first writes a **record** with the original, the mutant and the patch. 
 clean-up of the project reaches it, nobody has to ignore it, and each worktree has its own. The tool therefore needs a Git worktree whose Git directory it can
 write. The sandbox of Codex once prevented that, see `grounding@harnesses@headless-invocation`. Taking the record also keeps two runs apart.
 
+A full disk can cut short the write that restores. The tool marks the record while it writes, and `mutate restore` repairs such a file later. Without the
+mark, a file that lacks its end is somebody's edit, and it is left alone.
+
 ### Only you can say that a mutation is gone
 
 After you have repaired a file by hand, `mutate restore --discard` drops the record. An early version decided this itself, by asking
@@ -146,7 +149,7 @@ behaviour of the restored code. Other files that the command wrote stay too, see
 
 | What stops it | The file | What to do |
 | --- | --- | --- |
-| Ctrl-C, or SIGTERM | The tool puts it back | Nothing |
+| Ctrl-C, or SIGTERM | The tool puts it back | After SIGTERM to the tool alone, stop what the command started. A test in an endless loop goes on. |
 | SIGKILL, a closed terminal, a crash or a power failure | It can still hold the mutant | `mutate restore` |
 
 This is a smaller matter than the revert by hand. We know of one mutant left behind this way, in August 2026, before the tool restored anything.
@@ -164,6 +167,12 @@ The standard library cannot notice a signal, so this takes the crate `signal-hoo
 what ground, and the agent answered that no goal stood behind it. A closed terminal is left out, because noticing it would defeat `nohup`.
 
 We tried it on Linux only. On Windows the crate notices Ctrl-C and there is no SIGTERM. Ending a program from the task manager is like SIGKILL.
+
+### Nobody who reads the output can hold the mutant in place
+
+The tool reads the output of the command to find its evidence. In the first version a stalled reader delayed the restore, the unread output filled
+the memory, and a background process that kept printing held the run open. A reviewer reproduced all three. Now the command waits when nobody reads, as it would without the tool, and the part that
+restores never waits for a reader. After the command has ended, the tool goes on reading for one second, or for ten if a slow reader is the cause.
 
 ### After SIGKILL
 
