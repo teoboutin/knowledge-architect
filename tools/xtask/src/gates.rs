@@ -4,7 +4,7 @@
 //! `design@xtask@gates-list-primary-home`. How they run is the library's,
 //! `register@gates@design`.
 
-use knowledge_architect::MANIFEST_NAME;
+use crate::MANIFEST_NAME;
 use knowledge_architect_gates::GatesArgs;
 use knowledge_architect_gates::{
     cross_clippy, process::complain, project_root, rust_project, Checker, Gate,
@@ -46,9 +46,7 @@ pub fn run(args: &GatesArgs) -> ExitCode {
         Ok(dir) => dir,
         Err(error) => return abort(&format!("no working directory: {error}")),
     };
-    // The root is the nearest ancestor holding the checker's manifest, its name spelled by
-    // `check`'s constant, so a rename of the manifest cannot leave xtask looking for the old one;
-    // the dependency on `check` costs nothing, since the check gate builds it anyway.
+    // The root is the nearest ancestor holding the checker's manifest.
     let Some(root) = project_root(&cwd, MANIFEST_NAME) else {
         return abort(&format!(
             "not inside the project: no ancestor holds {MANIFEST_NAME}"
@@ -128,7 +126,7 @@ mod tests {
             ),
             (
                 "the snippet",
-                include_str!("../../../crates/create/src/scaffold/cargo-config.toml"),
+                include_str!("../../../crates/cli/src/create/scaffold/cargo-config.toml"),
             ),
         ] {
             let aliases: Vec<&str> = text.lines().filter(|l| l.starts_with("x = ")).collect();

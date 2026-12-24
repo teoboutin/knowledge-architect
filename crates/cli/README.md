@@ -4,7 +4,7 @@ The binary `klarch` and its library, the package `knowledge-architect`: the tool
 program, those whose result needs the project's build or tests apart, parsed here, and the API a binary that registers an extension is written against. A project that runs them
 names this package alone of those that make up the program. What the checks hold a project's documents to is
 `path@check@README.md`, which also states how `check` and `commits`
-behave. Every command needs Git 2.43 or newer. A command's logic is the crate that holds it: `check`, `query`, `transcript`, `create`, `worktree-pool` or `history`.
+behave. Every command needs Git 2.43 or newer. A command's logic is the crate that holds it: `check`, `query`, `transcript`, `worktree-pool` or `history`. `init`, `setup` and `new-component` are in this one.
 
 **`klarch`, and a binary per set of extensions.** `klarch` runs every command below with no extension
 registered. A binary that registers extensions runs the same commands unchanged, and its extensions'
@@ -353,7 +353,7 @@ reference linked from AGENTS.md.
 
 **`init` creates a project before the first agent session.** Install the
 binary with `cargo install --locked knowledge-architect` and use the version
-it pins in the new manifest. Like `cargo init`, per `design@create@init-follows-cargo-init`, it takes a PATH, `.` by default, created when missing,
+it pins in the new manifest. Like `cargo init`, per `design@cli@init-follows-cargo-init`, it takes a PATH, `.` by default, created when missing,
 names the project after its basename unless `--name` is given, and asks nothing:
 
 ```sh
@@ -365,7 +365,7 @@ Supply PATH explicitly with `--component`, even for the current
 directory. This prevents an old invocation ending in a project path
 from silently consuming that path as a description.
 
-- **Project prose is preserved** under `design@create@init-keeps-existing-files`.
+- **Project prose is preserved** under `design@cli@init-keeps-existing-files`.
   Existing AGENTS.md prose moves to .knowledge-architect/handbook-src/introduction.md
   for the main session. Move context and standards that workers also need
   to project.md beside it. Inspect the root page.
@@ -374,7 +374,7 @@ from silently consuming that path as a description.
   it: a project nested in another is legal, and the run notes that the outer project walks it
   unless its `[walk] exclude` names it. A run stopped after its first write, such as by a stdout
   closed early, which exits 2 as every command does, is completed by `check --fix`.
-- **Git, as `cargo init` does, with one guard**, per `design@create@init-runs-git-init`. Inside a
+- **Git, as `cargo init` does, with one guard**, per `design@cli@init-runs-git-init`. Inside a
   git worktree no repository is created unless `--vcs git` asks for one, which the outer
   project's check then reports as a nested repository until an ignore rule or `[walk] skip-dirs`
   names it; outside every worktree a new or empty directory gets one. A directory there that already holds
@@ -408,14 +408,14 @@ from silently consuming that path as a description.
 - **The default Rust scaffold** adds a virtual workspace, the maintenance crate
   `xtask/`, pinned to this version, and the cargo aliases, declares `cargo klarch` as the command,
   uses local `main` as the gates base, and makes `.gitignore` ignore `/target` the same way, a line `/target`, `/target/`, `target` or
-  `target/` deciding outside a repository. It writes no CI workflow, per `design@create@init-writes-no-ci-workflow`. Its refusals
-  and their reasons are `design@create@rust-scaffold`, and a Component at or under `target`, which
+  `target/` deciding outside a repository. It writes no CI workflow, per `design@cli@init-writes-no-ci-workflow`. Its refusals
+  and their reasons are `design@cli@rust-scaffold`, and a Component at or under `target`, which
   that rule would keep out of the walk, is refused as an ignored Component is, per
-  `design@create@init-asks-no-confirmation`.
+  `design@cli@init-asks-no-confirmation`.
 
 **`new-component DIR --description TEXT` adds a component**. It appends the directory and its purpose to
 `[project] components`, keeping every other byte of the manifest, comments included, per
-`design@create@component-manifest-edit`, then writes
+`design@cli@component-manifest-edit`, then writes
 the Component's documents and register homes, and ends as `init` does. A manifest written with
 `\r\n` line breaks keeps them. It runs behind the gate of
 the first three phases, so over a tree they find incomplete it refuses, writing nothing. A

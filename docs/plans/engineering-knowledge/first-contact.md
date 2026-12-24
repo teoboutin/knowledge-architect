@@ -294,8 +294,8 @@ map after the shared responsibilities. The placement of local rules
 and the treatment of references and method combinations remain open.
 
 The two later grouping ideas are carried out, in
-`design@knowledge-architect@version-control-component` and
-`design@knowledge-architect@harnesses-component`.
+`design@knowledge-architect@component-without-a-crate` and
+`design@knowledge-architect@component-without-a-crate`.
 
 ### A trial opening for adopting projects
 
@@ -509,7 +509,7 @@ consequence of the earlier goal that installed guidance work anywhere.
 Reassess that choice under `goal@rust-projects`. A Rust project still
 has two starting points. Creating a workspace is useful for a new
 project. Integrating xtask, pins and aliases into an existing workspace
-needs project-specific decisions. See `design@create@rust-scaffold`.
+needs project-specific decisions. See `design@cli@rust-scaffold`.
 
 In a scratch Git repository with an existing workspace manifest,
 the Rust option refused without writing. Plain init installed the

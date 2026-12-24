@@ -6,7 +6,7 @@
 
 use std::path::Path;
 // Stderr is written with `writeln!`, its error ignored, per
-// `design@knowledge-architect@stderr-written-with-its-error-ignored`.
+// `design@knowledge-architect@output-nobody-reads`.
 use std::io::Write as _;
 use std::process::ExitCode;
 
@@ -73,13 +73,6 @@ fn main() -> ExitCode {
                 knowledge_architect_model::PACKAGE,
             ),
             knowledge_architect_model::component_dir(),
-        ),
-        (
-            library(
-                knowledge_architect_create::CRATE_DIR,
-                knowledge_architect_create::PACKAGE,
-            ),
-            knowledge_architect_create::component_dir(),
         ),
         (
             library(
@@ -218,8 +211,7 @@ mod tests {
         }
     }
 
-    /// The claim: `worktree`'s verbs are refused while parsing, not only by `cli::run`'s
-    /// conversion: `take` with no agent or with an agent outside the pool's words, `release` with
+    /// The claim: `worktree`'s verbs are refused while parsing: `take` with no agent or with an agent outside the pool's words, `release` with
     /// both a take id and `--force`, with neither, with `--force` and no slot, or with a take id of
     /// another shape than `take` prints, and `prune` with no `--unused-for`. Mutation checked, in
     /// the declaration of `WorktreeReleaseArgs` of `path@cli@src/cli/worktree.rs`:
@@ -320,12 +312,48 @@ mod tests {
         assert!(about(&["worktree", "prune"]).contains("whatever a released lease left"));
     }
 
-    /// The claim: `--fix` and `--staged` are refused together while parsing, since `--fix`
-    /// repairs the working tree and `--staged` judges the index.
+    /// Options that contradict each other are refused while parsing. Nothing after the parse looks
+    /// again, so a declaration that lost its rule would silently ignore one of the two.
     #[test]
-    fn fix_and_staged_are_refused_together() {
-        assert!(Cli::try_parse_from(["klarch", "check", "--staged"]).is_ok());
-        assert!(Cli::try_parse_from(["klarch", "check", "--fix"]).is_ok());
-        assert!(Cli::try_parse_from(["klarch", "check", "--fix", "--staged"]).is_err());
+    fn contradicting_options_are_refused_while_parsing() {
+        let accepted = |line: &str| {
+            Cli::try_parse_from(std::iter::once("klarch").chain(line.split(' '))).is_ok()
+        };
+        for line in [
+            "check --staged",
+            "check --fix",
+            "show x --without-supplement",
+            "show x --tag warning --bodies",
+            "transcript show s --from a --to b",
+            "transcript show s --from-line 1 --to-line 2",
+            "history move-commits a --after b",
+            "history move-commits --onto b",
+            "history squash-scattered --fixups",
+            "history squash-scattered a b --anchor newest --message-file m",
+            "history squash-scattered a b --keep-anchor-message",
+        ] {
+            assert!(accepted(line), "{line}");
+        }
+        for line in [
+            "check --fix --staged",
+            "show x --bodies",
+            "show x --tag warning --without-supplement",
+            "show x --tag alternative",
+            "transcript show s --from a --from-line 1",
+            "transcript show s --to b --to-line 2",
+            "history move-commits a",
+            "history move-commits --after b",
+            "history move-commits --after b --onto c",
+            "history move-commits a --onto c",
+            "history move-commits a --after b --onto c",
+            "history squash-scattered",
+            "history squash-scattered a --fixups",
+            "history squash-scattered --fixups --anchor newest",
+            "history squash-scattered --fixups --message-file m",
+            "history squash-scattered --fixups --keep-anchor-message",
+            "history squash-scattered a b --message-file m --keep-anchor-message",
+        ] {
+            assert!(!accepted(line), "{line}");
+        }
     }
 }

@@ -6,18 +6,18 @@ use std::collections::HashSet;
 
 /// What the reader can establish at the target of a reference.
 #[derive(Debug)]
-pub struct ReverseLookup<'a> {
+pub(crate) struct ReverseLookup<'a> {
     /// Direct dependencies observed in the record, or why the hierarchy
     /// could not establish which passages made them.
-    pub applications: Result<Vec<Application<'a>>, String>,
+    pub(crate) applications: Result<Vec<Application<'a>>, String>,
     /// Remaining citation sites in source order. When classification
     /// failed, this retains every site for manual investigation.
-    pub references: Vec<Site>,
+    pub(crate) references: Vec<Site>,
 }
 
 /// Both inventories for a reading of the record. Build once to follow
 /// several premises without recollecting the declarations at each step.
-pub struct ReverseIndex<'a> {
+pub(crate) struct ReverseIndex<'a> {
     index: Inbound,
     anchors: &'a Anchors,
     declarations: Result<Foundations<'a>, String>,
@@ -26,7 +26,11 @@ pub struct ReverseIndex<'a> {
 impl<'a> ReverseIndex<'a> {
     /// Collect observations of the same model, retaining the citation
     /// inventory even when a hierarchy is incomplete.
-    pub fn build(model: &crate::Model, anchors: &'a Anchors, entities: &'a Entities) -> Self {
+    pub(crate) fn build(
+        model: &crate::Model,
+        anchors: &'a Anchors,
+        entities: &'a Entities,
+    ) -> Self {
         Self {
             index: Inbound::build(model, anchors),
             anchors,
@@ -40,7 +44,7 @@ impl<'a> ReverseIndex<'a> {
 
     /// Separate direct applications from other sites. A failure to read
     /// declarations matters only for kinds that can serve as premises.
-    pub fn lookup(&self, target: &EntryKey) -> ReverseLookup<'a> {
+    pub(crate) fn lookup(&self, target: &EntryKey) -> ReverseLookup<'a> {
         let (kind, anchor, id) = target;
         let mut sites = cited_at(&self.index, self.anchors, kind, anchor, id);
         let applications = if kind.permits_reliance() {

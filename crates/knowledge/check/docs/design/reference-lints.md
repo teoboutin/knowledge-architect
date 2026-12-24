@@ -294,7 +294,7 @@ requires, so declaring a file can't be a way to quiet it.
 At the level `all`, every span that parses as a citation is reported and
 none is resolved. Whether the target exists makes no difference to someone
 who can't look it up. This is the level used here for
-`design@knowledge-architect@crates-io-page-file` and
+`design@knowledge-architect@package-include-whitelist` and
 `design@knowledge-architect@changelog-section-fixed-at-release`. A released
 changelog has a further reason. It describes a past version and shouldn't be
 edited each time an entry it cited is renamed.

@@ -192,8 +192,7 @@ impl From<TranscriptVerb> for knowledge_architect_transcript::TranscriptVerb {
             }),
             TranscriptVerb::Show(a) => Self::Show(ShowOptions {
                 session: a.session,
-                // The declaration refuses the two together, and `cli::run` a value built without
-                // it, so at most one is set.
+                // The declaration refuses the two together, so at most one is set.
                 from: match (a.from, a.from_line) {
                     (Some(text), _) => Some(ShowFrom::Text(text)),
                     (None, Some(line)) => Some(ShowFrom::Line(line)),

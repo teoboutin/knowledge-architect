@@ -136,7 +136,7 @@ and then at this choice.
 The generated pages define no part of the record. A stale handbook leaves
 every citation as readable as before, so these findings belong to the last
 phase and appear beside the others. Setup handles adoption under
-`design@create@setup-ownership`, because it involves text the project wrote.
+`design@cli@setup-ownership`, because it involves text the project wrote.
 
 ## Keep one machine's files out of every clone `subject:local-file-ignored`
 
@@ -306,7 +306,7 @@ reading, that is enough to tell its copies from the project's own files.
 
 The old installer went further and deleted anything under those names that
 it no longer shipped. A project could have adapted a file there or added one.
-Setup now leaves all of them in place, under `design@create@setup-ownership`. The handbook directory rests on a stronger
+Setup now leaves all of them in place, under `design@cli@setup-ownership`. The handbook directory rests on a stronger
 basis, because the project declares it.
 
 ### One check reached inside the copies by request

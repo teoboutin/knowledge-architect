@@ -255,7 +255,7 @@ Check, one public module serves each use.
 The first two are re-exported by `knowledge-architect` and the third by
 the testing crate. The executable that registers an extension uses the
 `cli` module of `knowledge-architect`. For why the modules follow uses,
-see `design@knowledge-architect@facade-role-modules-per-kind-of-use`.
+see `design@knowledge-architect@api-facade`.
 
 ### Running a check on a mock project is part of the promise
 
@@ -285,7 +285,7 @@ constructed. The report of a run is there to be read. Its fields are
 public, however, so a caller can also build one by hand and a new field
 would break that caller. An extension builds its findings in one form that
 is independent of ours, for the reasons in
-`design@knowledge-architect@an-extension-builds-only-custom`.
+`design@knowledge-architect@a-finding-is-an-enum-of-kinds`.
 
 ### Do not publish for our own tests
 

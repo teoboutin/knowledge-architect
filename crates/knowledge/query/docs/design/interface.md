@@ -13,8 +13,7 @@ the extension machinery, and a change to a policy could alter a lookup.
 
 Query gets the meaning of the record from the model. A command that
 reports whether the project follows a rule belongs in Check.
-`design@knowledge-architect@query-crate` explains what keeps the reading
-commands together.
+`design@knowledge-architect@model-crate` explains why they can do without the checker.
 
 A query that seems to need a check may have found a fact that both tools
 should get from the model. Whether the record is fit for exploration is
@@ -52,7 +51,7 @@ and finds that it is accepted.
 
 ### A type could make the step impossible to forget
 
-- `relies-on` `design@knowledge-architect@facade-role-modules-per-kind-of-use`
+- `relies-on` `design@knowledge-architect@api-facade`
 - `relies-on` `design@knowledge-architect@this-repository-s-consumer-interface`
   Only this project's own callers are meant to use the crate.
 

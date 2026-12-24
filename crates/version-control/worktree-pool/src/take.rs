@@ -26,7 +26,7 @@ use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::io;
 // Stderr is written with `writeln!`, its error ignored, per
-// `design@knowledge-architect@stderr-written-with-its-error-ignored`.
+// `design@knowledge-architect@output-nobody-reads`.
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;

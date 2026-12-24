@@ -24,7 +24,7 @@ not established.
 
 Seen by the adversarial review of the branch that closed the mutation survivors of three suites, on
 a project made with `init`: `new-component` refuses a DIR at or under an installed file, by its
-overlap list in `refuse_overlaps` of `path@create@src/command.rs`, as in
+overlap list in `refuse_overlaps` of `path@cli@src/create/command.rs`, as in
 `new-component .claude/knowledge-architect`, `new-component .claude/skills/knowledge-architect-review`
 and `new-component .claude/agents/knowledge-architect-goal-reviewer.md/sub`. It accepts
 `new-component .claude/agents`, and the same for the directories of skills and of saved workflows,
@@ -44,7 +44,7 @@ directory: `klarch init p`, then, in `p`, `klarch new-component .claude/agents`,
 ## Why it matters
 
 A Component's documents read as an agent definition would put a project's README in the list of
-agents a session can dispatch. `design@create@component-manifest-edit` parses the edited manifest
+agents a session can dispatch. `design@cli@component-manifest-edit` parses the edited manifest
 before writing it, and the overlap list refuses installed files, but nothing refuses a directory the
 harness reads whole.
 

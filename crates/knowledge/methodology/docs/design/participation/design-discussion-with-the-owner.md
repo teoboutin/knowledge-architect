@@ -155,6 +155,42 @@ account says what callers get today. See
 `design@knowledge@design-ahead-of-implementation`. A promising
 alternative that nobody has agreed to still needs to look like one.
 
+## Who notices that the whole approach is wrong? `subject:owner-changes-the-direction`
+
+An agent that meets a problem usually improves the approach it was given. It adds a check, a case or an option.
+Each step is sound, and the design grows around a choice that nobody questions any more.
+
+### Often it is the owner
+
+This is why the owner of this project values taking part in design, in their words of 24 December 2026:
+
+> agents are not very good at taking a completely different point of view and approach by themselves, especially when
+> it would require a significant change of how the project delivers its features. This is when I can intervene to
+> propose larger changes that actually solve the problems at their roots.
+
+They were "the origin of most such changes of directions" in our recent large refactors. Three from December show how it goes.
+
+| What the agents were doing | What the owner proposed |
+| --- | --- |
+| Refining a manager for workers, with its journal and server | Remove it and use the agents that a harness offers |
+| Keeping Git's behaviour in three components, each with its own notes | One parent that holds how Git works |
+| Adding headings to old records so that a check passes | Question the arguments in them, and recover the real ones from history |
+
+### It takes familiarity
+
+"But I can only do that if I get sufficient familiarity with projects and involvement in design." An owner who only hears
+results cannot see what every proposal takes for granted. So a discussion of how something works is worth
+having even when the agent could decide alone, and an owner who approves every step can still be losing that ability.
+
+### What an agent can do about it
+
+Show the owner what the alternatives share, where the same trouble keeps coming back and what a part costs to keep. Those
+are the facts that let someone question the approach. An agent should also try to question it, and
+`design@methodology@fork-choice-in-weak-form` does not excuse it from that.
+
+This is one owner's experience with the agents of 2026. If agents come to propose such changes themselves, the owner still needs
+the familiarity to judge them.
+
 ## What can a contributor repair along the way? `subject:incidental-repairs`
 
 ### Small discoveries can disappear between tasks

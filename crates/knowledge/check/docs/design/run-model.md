@@ -193,7 +193,7 @@ nowhere else. Its replacement is fully determined and still destroys them. See
 
 Taking over a file that a project already wrote, such as its introduction, needs
 a decision about who owns the text. Adoption handles that separately under
-`design@create@setup-ownership`.
+`design@cli@setup-ownership`.
 
 - `relies-on` `design@check@generated-files-are-pure`
 

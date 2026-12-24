@@ -12,7 +12,7 @@
 //! anything. The library keeps that variable so that a pre-commit hook judges the tree its commit
 //! records, per `design@git@index-file-variable-kept`; a worktree operation belongs to no commit,
 //! and under a hook the variable names another index, against which `checkout` and `clean` in a
-//! worktree would run. `init` refuses it on the same argument, in `path@create@src/command.rs`.
+//! worktree would run. `init` refuses it on the same argument, in `path@cli@src/create/command.rs`.
 //!
 //! A path git prints is read as git's bytes, through the decoder the listings share, per
 //! `design@git@a-path-is-bytes`; outside Unix that decoder decodes, per

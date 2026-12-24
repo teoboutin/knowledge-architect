@@ -165,8 +165,7 @@ pub enum Command {
 
 /// The arguments of `changelog`.
 ///
-/// A parse refuses a `to` not above `from`, before the project is located, as it refuses every
-/// value the declaration takes none of, and so does [`run`] for a value built by hand.
+/// A parse refuses a `to` not above `from`, before the project is located.
 pub struct ChangelogArgs {
     /// The package named.
     pub package: String,
@@ -180,8 +179,7 @@ pub struct ChangelogArgs {
 
 /// The declaration of `changelog`'s arguments, which [`ChangelogArgs`] parses through: clap
 /// declares no rule across two values, so the range is refused in the conversion, where clap's
-/// parse fails with a usage error, exit 2, per
-/// `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
+/// parse fails with a usage error, exit 2, per `design@cli@a-refusal-by-arguments-writes-nothing`.
 #[derive(Args)]
 struct ChangelogDeclared {
     /// The package whose changelog to read first, as the project's resolved dependency graph
@@ -254,9 +252,9 @@ pub struct IdArgs {
     pub ids: Vec<String>,
 }
 
-/// The name `init` gives a project, checked by the create crate's rule while parsing.
+/// The name `init` gives a project, checked by the rule of `init` while parsing.
 fn project_name(value: &str) -> Result<String, String> {
-    knowledge_architect_create::check_name(value).map(|()| value.to_string())
+    crate::create::check_name(value).map(|()| value.to_string())
 }
 
 /// The arguments of `new-component`.
@@ -388,14 +386,16 @@ fn design_tag() -> impl clap::builder::TypedValueParser<Value = DesignTag> {
         .try_map(|name| DesignTag::named(&name).ok_or("unknown design tag"))
 }
 
-/// What `show` delivers, or a refusal of options that exclude each other.
-fn show_view(args: &ShowArgs) -> Result<ShowView, String> {
-    match (args.tag, args.bodies, args.without_supplement) {
-        (Some(_), _, true) => Err("`--tag` and `--without-supplement` exclude each other".into()),
-        (None, true, _) => Err("`--bodies` needs `--tag`".into()),
-        (Some(tag), bodies, false) => Ok(ShowView::Tagged { tag, bodies }),
-        (None, false, true) => Ok(ShowView::WithoutSupplement),
-        (None, false, false) => Ok(ShowView::Whole),
+/// What `show` delivers. The declaration refuses `--tag` beside `--without-supplement`, and
+/// `--bodies` without `--tag`.
+fn show_view(args: &ShowArgs) -> ShowView {
+    match (args.tag, args.without_supplement) {
+        (Some(tag), _) => ShowView::Tagged {
+            tag,
+            bodies: args.bodies,
+        },
+        (None, true) => ShowView::WithoutSupplement,
+        (None, false) => ShowView::Whole,
     }
 }
 
@@ -436,48 +436,21 @@ pub struct TripwiresArgs {
 ///
 /// # Errors
 ///
-/// Returns a could-not-run message, which the caller prints before it exits 2. Refused before any
-/// extension runs: a value holding a combination the command refuses, such as `check` with both
-/// `fix` and `staged`, `changelog` with a `to` not above its `from`,
-/// `show` with `tag` and `without_supplement` or with `bodies` alone,
-/// `transcript show` with both `from` and `from_line`, or with both `to` and `to_line`,
-/// `worktree take` with an agent outside the pool's words, or `worktree release` with both a take
-/// id and `force` or with neither. Then `Command::Init`, which goes to [`init`], and every could-not-run of the
-/// command's own function.
+/// Returns a could-not-run message, which the caller prints before it exits 2: that of the
+/// command's own function, or for `Command::Init`, which goes to [`init`].
 pub fn run(
     command: Command,
     manifest: &Manifest,
     checker: &[&Path],
     extensions: &mut [Box<dyn Extension>],
 ) -> Result<ExitCode, String> {
-    // Refused before an extension's `resolve` runs, so a value that holds a refused combination
-    // does no work, per
-    // `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`.
-    match &command {
-        Command::Check(args) => drop(check_mode(args)?),
-        Command::Changelog(args) => drop(changelog_request(args)?),
-        Command::Show(args) => drop(show_view(args)?),
-        Command::Worktree(args) => drop(args.verb.typed()?),
-        Command::History(args) => drop(args.verb.typed()?),
-        Command::Transcript(TranscriptArgs {
-            verb: TranscriptVerb::Show(args),
-        }) if args.from.is_some() && args.from_line.is_some() => {
-            return Err("`--from` and `--from-line` exclude each other".to_string())
-        }
-        Command::Transcript(TranscriptArgs {
-            verb: TranscriptVerb::Show(args),
-        }) if args.to.is_some() && args.to_line.is_some() => {
-            return Err("`--to` and `--to-line` exclude each other".to_string())
-        }
-        _ => {}
-    }
     // Every command reads the manifest as its extensions resolved it: the files they generate
     // are outside every walk, and a table they refuse is phase 1 of `check`.
     let mut configured = manifest.clone();
     crate::extension::configure(&mut configured, extensions);
     let manifest = &configured;
     match command {
-        Command::Check(args) => commands::check(manifest, check_mode(&args)?, checker, extensions)
+        Command::Check(args) => commands::check(manifest, check_mode(&args), checker, extensions)
             .map(|o| commands::render(&o.into())),
         Command::Migration { staged, action } => match action {
             None => commands::migration(manifest, staged, checker, extensions)
@@ -490,10 +463,7 @@ pub fn run(
                     .map(|report| commands::render(&commands::Outcome::Registers(report)))
             }
         },
-        Command::Show(args) => {
-            let view = show_view(&args)?;
-            query::show(manifest, &args.reference, view, checker)
-        }
+        Command::Show(args) => query::show(manifest, &args.reference, show_view(&args), checker),
         Command::Id(args) => query::id(manifest, &args.ids, checker),
         Command::Issues(args) => query::issues(
             manifest,
@@ -536,10 +506,8 @@ pub fn run(
             extensions,
         )
         .map(|o| commands::render(&o.into())),
-        Command::Setup { apply, handbook } => {
-            knowledge_architect_create::setup(manifest, apply, handbook)
-        }
-        Command::NewComponent(args) => knowledge_architect_create::new_component(
+        Command::Setup { apply, handbook } => crate::create::setup(manifest, apply, handbook),
+        Command::NewComponent(args) => crate::create::new_component(
             manifest,
             &args.dir,
             &args.description,
@@ -570,9 +538,8 @@ pub fn run(
             knowledge_architect_transcript::transcript(manifest.root(), &verb)
         }
         Command::Worktree(args) => {
-            let verb = args.verb.typed()?;
             refuse_an_enclosing_project(manifest.root())?;
-            worktree::run(manifest.root(), &verb)
+            worktree::run(manifest.root(), &args.verb.typed())
         }
         Command::Mutate { command } => {
             Ok(knowledge_architect_mutate::run(&mutation_root()?, &command))
@@ -596,14 +563,14 @@ pub fn run(
     }
 }
 
-/// The mode of `check`, or the refusal of a value that asks two, which clap refuses while parsing
-/// and only a value built by hand can hold.
-fn check_mode(args: &CheckArgs) -> Result<CheckMode, String> {
-    match (args.fix, args.staged) {
-        (true, true) => Err("`--fix` and `--staged` exclude each other".to_string()),
-        (true, false) => Ok(CheckMode::Fix),
-        (false, true) => Ok(CheckMode::Staged),
-        (false, false) => Ok(CheckMode::Working),
+/// The mode of `check`. The declaration refuses `--fix` beside `--staged`.
+fn check_mode(args: &CheckArgs) -> CheckMode {
+    if args.fix {
+        CheckMode::Fix
+    } else if args.staged {
+        CheckMode::Staged
+    } else {
+        CheckMode::Working
     }
 }
 
@@ -630,8 +597,7 @@ fn with_branch_worktrees(
 }
 
 /// The request of `changelog`, or the refusal of a `--to` not above `--from`, which the type of
-/// `query` cannot hold: the parse's refusal of a command line, through `ChangelogArgs`'s
-/// conversion, and `run`'s of a value built by hand, before any work.
+/// `query` cannot hold. `ChangelogArgs` calls it while parsing.
 fn changelog_request(args: &ChangelogArgs) -> Result<ChangelogRequest, String> {
     let range = VersionRange::new(args.from, args.to)
         .map_err(|why| format!("`--to` is not above `--from`: {why}"))?;
@@ -651,7 +617,7 @@ fn changelog_request(args: &ChangelogArgs) -> Result<ChangelogRequest, String> {
 ///
 /// # Errors
 ///
-/// Returns a refusal of `knowledge_architect_create::init`, made before anything is written,
+/// Returns a refusal of `crate::create::init`, made before anything is written,
 /// which the binary prints before it exits 2: among its causes, a working directory that cannot
 /// be read, a PATH that already holds a manifest, and a PATH with no basename to name the project
 /// by when no name is given.
@@ -667,7 +633,7 @@ pub fn init(
     if !unpaired.is_empty() {
         return Err("each --component needs a directory and a description".into());
     }
-    let options = knowledge_architect_create::InitOptions {
+    let options = crate::create::InitOptions {
         path: match args.path {
             Some(path) => path,
             None if components.is_empty() => ".".into(),
@@ -681,12 +647,9 @@ pub fn init(
             .collect(),
         rust: args.rust,
         command: args.command,
-        vcs: args.vcs.map(|vcs| match vcs {
-            Vcs::Git => knowledge_architect_create::Vcs::Git,
-            Vcs::None => knowledge_architect_create::Vcs::None,
-        }),
+        vcs: args.vcs,
     };
-    knowledge_architect_create::init(options, libraries, packages, checker, extensions)
+    crate::create::init(options, libraries, packages, checker, extensions)
 }
 
 /// Run `history` where no manifest of the repository lies at or above the working directory, as
@@ -868,264 +831,5 @@ mod tests {
         };
         let err = run(Command::Init(args), &a_project(), &[], &mut []).expect_err("refused");
         assert!(err.contains("cli::init"), "{err}");
-    }
-
-    /// An extension that fails the test if any of its hooks runs, so a run that passes shows the
-    /// refusal came before them.
-    struct NoHookRuns;
-
-    impl Extension for NoHookRuns {
-        fn tables(&self) -> &'static [&'static str] {
-            panic!("a refused value reached an extension")
-        }
-        fn resolve(&mut self, _: &Manifest) -> crate::extension::Resolution {
-            panic!("a refused value reached an extension")
-        }
-        fn checks(&self) -> &'static [&'static str] {
-            panic!("a refused value reached an extension")
-        }
-        fn dump(&self, _: &crate::Model) -> Vec<crate::extension::DumpRow> {
-            panic!("a refused value reached an extension")
-        }
-        fn prepare(
-            &mut self,
-            _: &Manifest,
-            _: &crate::Model,
-            _: crate::extension::Tree<'_>,
-            _: crate::extension::Purpose,
-        ) -> Result<Box<dyn crate::extension::Prepared>, String> {
-            panic!("a refused value reached an extension")
-        }
-    }
-
-    /// `run` refuses `command`, and no hook of an extension ran.
-    fn refused_by_run(command: Command) {
-        let mut extensions: Vec<Box<dyn Extension>> = vec![Box::new(NoHookRuns)];
-        assert!(run(command, &a_project(), &[], &mut extensions).is_err());
-    }
-
-    /// `run` refuses `command` with a message holding `expected`, so a refusal is told from a
-    /// failure of the command it would have run, which is an `Err` too.
-    fn refused_by_run_saying(command: Command, expected: &str) {
-        let mut extensions: Vec<Box<dyn Extension>> = vec![Box::new(NoHookRuns)];
-        let refusal = run(command, &a_project(), &[], &mut extensions).expect_err("a refusal");
-        assert!(refusal.contains(expected), "{refusal}");
-    }
-
-    /// The claim: `run` refuses a `ChangelogArgs` whose `to` is not above its `from`, before an
-    /// extension runs, and takes one whose `to` is above it or absent. Mutation checked: in
-    /// `VersionRange::new` of `knowledge-architect-query`, `Some(to) if to <= from =>` made
-    /// `Some(to) if to < from =>`; caught.
-    #[test]
-    fn run_refuses_a_changelog_range_holding_no_version() {
-        let v = |t: &str| Version::parse(t).expect("a version");
-        let args = |to: Option<&str>| ChangelogArgs {
-            package: "p".to_string(),
-            from: v("0.2.0"),
-            to: to.map(v),
-            packages: Vec::new(),
-        };
-        for to in ["0.2.0", "0.1.9"] {
-            refused_by_run_saying(
-                Command::Changelog(args(Some(to))),
-                "`--to` is not above `--from`",
-            );
-        }
-        for to in [Some("0.2.1"), None] {
-            assert!(changelog_request(&args(to)).is_ok(), "{to:?}");
-        }
-    }
-
-    /// The claim: `run` refuses a `CheckArgs` that asks both modes, before an extension runs.
-    #[test]
-    fn run_refuses_a_check_value_asking_both_modes() {
-        refused_by_run(Command::Check(CheckArgs {
-            fix: true,
-            staged: true,
-        }));
-    }
-
-    /// The claim: `run` refuses a `ShowArgs` whose options exclude each other, as parsing does.
-    #[test]
-    fn show_refuses_the_same_combinations_parsed_or_built() {
-        use clap::Parser;
-        #[derive(Parser)]
-        struct Line {
-            #[command(flatten)]
-            args: ShowArgs,
-        }
-        for (options, tag, bodies, without_supplement, expected) in [
-            (&["--bodies"][..], None, true, false, Err("needs `--tag`")),
-            (
-                &["--tag", "warning", "--without-supplement"],
-                Some(DesignTag::Warning),
-                false,
-                true,
-                Err("exclude each other"),
-            ),
-            (
-                &["--tag", "implementation-gap", "--bodies"],
-                Some(DesignTag::ImplementationGap),
-                true,
-                false,
-                Ok(ShowView::Tagged {
-                    tag: DesignTag::ImplementationGap,
-                    bodies: true,
-                }),
-            ),
-        ] {
-            let args = || ShowArgs {
-                reference: "register@*@design".into(),
-                without_supplement,
-                tag,
-                bodies,
-            };
-            let line = ["show", "register@*@design"].iter().chain(options);
-            let parsed = Line::try_parse_from(line);
-            match expected {
-                Ok(view) => {
-                    assert_eq!(show_view(&args()), Ok(view));
-                    assert_eq!(show_view(&parsed.unwrap().args), Ok(view));
-                }
-                Err(reason) => {
-                    refused_by_run_saying(Command::Show(args()), reason);
-                    assert!(parsed.is_err(), "{options:?}");
-                }
-            }
-        }
-        assert!(Line::try_parse_from(["show", "x", "--tag", "alternative"]).is_err());
-    }
-
-    /// The claim: `run` refuses a `TranscriptShowArgs` holding both starts, which clap refuses while
-    /// parsing, rather than drop one in the conversion.
-    #[test]
-    fn run_refuses_a_transcript_show_value_with_both_starts() {
-        refused_by_run_saying(
-            Command::Transcript(TranscriptArgs {
-                verb: TranscriptVerb::Show(TranscriptShowArgs {
-                    session: "s".to_string(),
-                    from: Some("words".to_string()),
-                    from_line: Some(3),
-                    to: None,
-                    to_line: None,
-                    subagents: false,
-                    tools: false,
-                    conversation: false,
-                    full: false,
-                    all_projects: false,
-                    json: false,
-                    redact: false,
-                }),
-            }),
-            "`--from` and `--from-line` exclude each other",
-        );
-    }
-
-    /// The claim: `run` refuses a `TranscriptShowArgs` holding both ends, which clap refuses while
-    /// parsing, rather than drop one in the conversion. Mutation checked: the guard
-    /// `args.to.is_some() &&` made `false &&`; caught.
-    #[test]
-    fn run_refuses_a_transcript_show_value_with_both_ends() {
-        refused_by_run_saying(
-            Command::Transcript(TranscriptArgs {
-                verb: TranscriptVerb::Show(TranscriptShowArgs {
-                    session: "s".to_string(),
-                    from: None,
-                    from_line: None,
-                    to: Some("words".to_string()),
-                    to_line: Some(3),
-                    subagents: false,
-                    tools: false,
-                    conversation: false,
-                    full: false,
-                    all_projects: false,
-                    json: false,
-                    redact: false,
-                }),
-            }),
-            "`--to` and `--to-line` exclude each other",
-        );
-    }
-
-    /// The claim: `run` refuses a `worktree take` value holding an agent outside the pool's words,
-    /// before an extension runs. Mutation checked, in `run`:
-    /// `Command::Worktree(args) => drop(args.verb.typed()?),` removed; caught, the extension's
-    /// hook panicking.
-    #[test]
-    fn run_refuses_a_worktree_value_outside_the_words() {
-        refused_by_run_saying(
-            Command::Worktree(WorktreeArgs {
-                verb: WorktreeVerb::Take(WorktreeTakeArgs {
-                    agents: vec!["../a".to_string()],
-                    at: None,
-                    json: false,
-                }),
-            }),
-            "is refused",
-        );
-    }
-
-    /// The claim: `run` refuses a hand-built history value holding a combination the declarations
-    /// refuse, before an extension runs: `move-commits` with both `after` and `onto`,
-    /// `squash-scattered` with `fixups` beside a commit named, and with both `message_file` and
-    /// `keep_anchor_message`. Mutations checked: in `run`,
-    /// `Command::History(args) => drop(args.verb.typed()?),` removed; in `typed` of
-    /// `path@cli@src/cli/history.rs`, `(Some(_), Some(_)) => {` made
-    /// `(Some(_), Some(_)) if a.apply => {` with `(None, Some(onto))` made `(_, Some(onto))`, and
-    /// the guard `if a.fixups` of the refusal made `if false`; each caught.
-    #[test]
-    fn run_refuses_a_history_value_holding_a_refused_combination() {
-        let moved = HistoryMoveCommitsArgs {
-            commits: vec!["a".to_string()],
-            after: Some("b".to_string()),
-            onto: Some("c".to_string()),
-            base: None,
-            apply: false,
-        };
-        refused_by_run_saying(
-            Command::History(HistoryArgs {
-                verb: HistoryVerb::MoveCommits(moved),
-            }),
-            "exclude each other",
-        );
-        let gathered = |fixups: bool, message_file: Option<std::path::PathBuf>, keep: bool| {
-            Command::History(HistoryArgs {
-                verb: HistoryVerb::SquashScattered(HistorySquashScatteredArgs {
-                    commits: vec!["a".to_string(), "b".to_string()],
-                    fixups,
-                    anchor: "oldest".to_string(),
-                    message_file,
-                    keep_anchor_message: keep,
-                    base: None,
-                    apply: false,
-                }),
-            })
-        };
-        refused_by_run_saying(gathered(true, None, false), "takes no commit named");
-        refused_by_run_saying(
-            gathered(false, Some(std::path::PathBuf::from("m")), true),
-            "exclude each other",
-        );
-    }
-
-    /// The claim: `run` refuses a `worktree release` value holding both a take id and `--force`,
-    /// and one holding neither, before an extension runs. Mutation checked, in `run`: as for
-    /// `run_refuses_a_worktree_value_outside_the_words`; caught.
-    #[test]
-    fn run_refuses_a_worktree_release_with_both_or_neither() {
-        let release = |take: Option<&str>, force: Vec<u32>| {
-            Command::Worktree(WorktreeArgs {
-                verb: WorktreeVerb::Release(WorktreeReleaseArgs {
-                    take: take.map(str::to_string),
-                    slots: Vec::new(),
-                    force,
-                }),
-            })
-        };
-        refused_by_run_saying(
-            release(Some("20261205-101530"), vec![1]),
-            "exclude each other",
-        );
-        refused_by_run_saying(release(None, Vec::new()), "give a take id");
     }
 }

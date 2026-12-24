@@ -14,8 +14,7 @@ use crate::tree::TreeFinding;
 /// knowledge-architect, as the text they render is; a consumer reads a finding through [`ModelFinding::source`],
 /// [`ModelFinding::texts`] and [`ModelFinding::custom`], and an extension builds the variant
 /// `Custom` alone. The text a variant renders changes in any release, so a project never pins it.
-/// The decisions are `design@knowledge-architect@a-finding-is-an-enum-of-kinds`,
-/// `design@knowledge-architect@an-extension-builds-only-custom` and
+/// The decisions are `design@knowledge-architect@a-finding-is-an-enum-of-kinds` and
 /// `design@knowledge-architect@printed-output-internal-unless-named`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ModelFinding {

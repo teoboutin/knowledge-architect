@@ -23,7 +23,7 @@ What exists that such a procedure builds on:
 - the bump check, which judges each released version against the classes of its entries, per
   `design@check@changelog-bump-check`;
 - `cargo-reader`, which reads a `Cargo.toml` and the output of `cargo metadata`, per
-  `design@knowledge-architect@cargo-reader-crate`;
+  `design@knowledge-architect@tools-read-cargo-through-the-crate`;
 - this repository's own procedure, `path@agent-config@release.md`: the choice of the version, the changelog
   section, the checks of the shipped text, the package lists, the dry run, the review and the merge,
   the owner's word to publish, the tag and the publish, and a failed publish; and the release

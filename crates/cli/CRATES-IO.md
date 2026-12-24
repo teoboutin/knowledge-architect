@@ -1,15 +1,14 @@
 # knowledge-architect
 
-A checker for a project's design record, and the agent workflow that writes it. It is built for
-projects developed mostly by AI agents.
+Tools and methods for developing substantial software with AI agents without losing what earlier
+work established. Each change can make sense alone, and still undo something an earlier contributor took
+care of. A project using it keeps a record of what matters, why, and how the software
+addresses it.
 
-- **The checker, klarch.** A project declares in a manifest what it records and where: its
-  components, their design decisions, open issues and tripwires, and the project's goals. The checker verifies that
-  every reference between those records resolves, that every record has the shape its register
-  declares, and that the generated listings are current.
-- **The agent workflow.** Start in AGENTS.md and follow the committed handbook
-  for investigation, design, implementation and review. The CLI shows
-  what the project recorded and what past sessions discussed.
+- **The program, klarch.** It checks that the record is sound, looks things up in it, gives agents
+  worktrees of their own, helps to rewrite Git history, and finds what was said in past sessions.
+- **The handbook.** Methods for investigating, designing, implementing and reviewing, which the project
+  receives as files. Agents start in AGENTS.md.
 
 ## Install and run
 

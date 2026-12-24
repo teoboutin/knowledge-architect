@@ -71,8 +71,7 @@ branch points to before they ask, so an extension sees an ordinary commit.
 The history crate knows nothing of projects. It offers a hook, and `cli`
 connects the two and translates paths when a project sits below the root
 of its repository. See
-`design@history@generated-files-regenerated-through-a-hook` and
-`design@knowledge-architect@history-crate`.
+`design@history@generated-files-regenerated-through-a-hook`.
 
 - `relies-on` `design@check@one-list-of-generated-files`
 - `relies-on` `design@history@generated-files-regenerated-through-a-hook`
@@ -255,11 +254,8 @@ the check without the option, so that CI judges what was committed.
 `--fix` cannot be combined with `--staged`. The combination would bind every
 future kind of fix to writing in the index, which may suit some of them
 badly. The owner agreed to keep them apart and did not consider the argument
-final. `CheckMode` holds one or the other, so a caller of the library cannot
-ask for both either
-(`design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`).
-
-- `relies-on` `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`
+final. `CheckMode` holds one or the other, so the code after the parse cannot
+ask for both. See `design@knowledge-architect@a-value-alone-is-checked-while-parsing`.
 
 ## Repairing the working tree must not spoil a partial commit `subject:fix-refusal-mixed-state`
 
@@ -317,7 +313,7 @@ repair joins only when someone decides that it should, after it passes
 Both can discard something a person put there, within the limits described in
 `design@check@index-takes-no-dry-run`. Changing a file the project wrote is
 outside both. Removing what an older version installed needs judgement about
-who wrote what, so a person does it. See `design@create@setup-ownership`.
+who wrote what, so a person does it. See `design@cli@setup-ownership`.
 
 ### Trust the computed list before the request
 

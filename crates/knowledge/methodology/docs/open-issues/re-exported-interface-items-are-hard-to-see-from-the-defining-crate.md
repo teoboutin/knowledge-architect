@@ -87,6 +87,5 @@ owner's word; or a break of the consumer interface traced to a missed re-export.
 
 ## Leads
 
-- `issue@knowledge-architect@component-heads-may-argue-a-criterion-by-a-second-reason-to-change`
-  asks whether heads of this repository argue its Components on a ground the criteria refuse, the
-  question this entry leaves not judged.
+- `design@knowledge-architect@when-to-make-a-crate` says what has justified each crate here and that
+  the owner wonders whether there are too many.

@@ -27,7 +27,7 @@ level `all`, or report one that no glob of that level matches?
   `check` exits 0, `PASSED: no findings`, and the regenerated root CHANGELOG.md holds a section
   `#### xtask` with the reference in it.
 - Today the state needs a second decision to change: the only Component outside crates/ is
-  xtask, and `design@knowledge-architect@xtask-crate` keeps it unpublished.
+  xtask, and `design@knowledge-architect@one-program-for-the-tools` keeps it unpublished.
 - The same gap holds in any project that declares `[changelog]`: a changelog crate's file is
   citation-free only where the project wrote a matching glob.
 - Ruled out: the removed xtask test `every_published_crate_carries_the_root_changelog`, which

@@ -69,7 +69,7 @@ number for minor changes, a stricter check never arrives by `cargo update`. The 
 tell a minor from a major release without reading the changelog.
 
 This rests on less than it seems. The owner chose it believing it was the usual practice. The Cargo book also
-allows the third number. New projects pin us exactly, per `design@create@rust-scaffold`, so `cargo update` cannot move
+allows the third number. New projects pin us exactly, per `design@cli@rust-scaffold`, so `cargo update` cannot move
 them in either case. The owner
 kept it for now and asked for a discussion, which
 `issue@knowledge-architect@a-minor-change-under-zero-x-may-take-the-patch-number` prepares.
@@ -80,7 +80,7 @@ While the tools are finding their shape, breaking changes are expected. No list 
 first. There was one once, and the owner dropped it.
 
 - `relies-on` `design@knowledge-architect@this-repository-s-consumer-interface`
-- `relies-on` `design@create@rust-scaffold`
+- `relies-on` `design@cli@rust-scaffold`
 
 ## What do we write in a changelog, and for whom? `subject:changelog-entries`
 
@@ -120,7 +120,7 @@ Write it where the project meets the change, wherever our code for it is.
 
 A change that no project can meet goes to no changelog. It would be easier for us to use the crate whose files changed. A reader would then have to know
 that some findings come from `model`. If a change is met in two crates, write it in both. See
-`design@knowledge-architect@changelog-per-published-crate`.
+`design@knowledge-architect@package-include-whitelist`.
 
 Name things in words, since a changelog holds no citation of our record. See
 `design@knowledge-architect@changelog-section-fixed-at-release`.
@@ -135,7 +135,7 @@ there, and the entries of several branches can be read together.
 
 - `relies-on` `design@knowledge-architect@versioning-policy`
 - `relies-on` `design@knowledge-architect@this-repository-s-consumer-interface`
-- `relies-on` `design@knowledge-architect@changelog-per-published-crate`
+- `relies-on` `design@knowledge-architect@package-include-whitelist`
 
 ## What may still change in a changelog after a release? `subject:changelog-section-fixed-at-release`
 
@@ -356,7 +356,18 @@ may publish is visible only to the owner, so ask them. If either is wrong, the r
 ### When a crate goes away
 
 If crates.io has only its placeholder, the owner deletes it there. crates.io allows that while a crate is new or
-little used (`grounding@knowledge-architect@crate-removal`). Nothing is settled yet for a crate with real versions.
+little used (`grounding@knowledge-architect@crate-removal`).
+
+A crate with real versions stays there. We publish nothing more under its name, and this page keeps the knowledge that it
+was ours. Move its changelog entries to the crate that took its code, so that a project crossing those versions still finds them.
+
+| Crate | Last version | Where its code went |
+| --- | --- | --- |
+| `knowledge-architect-agent-skills` | 0.12.0 | `methodology`, which assembles the handbook that replaced the skills |
+| `knowledge-architect-create` | 0.12.0 | `cli`, in December 2026. Nothing else had used it. |
+
+One last version pointing elsewhere would help a stranger who finds the old page. It would mean releasing a crate that is
+no longer in the workspace, and the owner chose to leave the pages as they are.
 
 - `relies-on` `grounding@knowledge-architect@unpublished-dependency`
 - `relies-on` `grounding@knowledge-architect@trusted-publishing`

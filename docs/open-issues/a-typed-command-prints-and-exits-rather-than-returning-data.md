@@ -1,13 +1,13 @@
 ---
 kind: opportunity
 ---
-# A typed command of `query`, `transcript`, `worktree-pool`, `create` or `history` prints and can end the process, rather than returning its outcome
+# A typed command of `query`, `transcript`, `worktree-pool`, `history` or project creation prints and can end the process, rather than returning its outcome
 
 This observation concerns the former installed suite. Recheck it against current guidance
 and its implementation. Historical identifiers below, including in quotations,
 use slashes between their parts.
 
-Each command's function in `query`, `transcript`, `worktree-pool`, `create` and `history` takes the domain's types and names no clap type, and still
+Each command's function in `query`, `transcript`, `worktree-pool` and `history`, and in `path@cli@src/create.rs`, takes the domain's types and names no clap type, and still
 prints as it works, returns `Result<ExitCode, String>`, and ends the process with exit 2 on a closed stdout. A
 frontend of this project that is no command line, should one be written, would call it, and receive stdout text and a
 process exit. `design@knowledge-architect@a-typed-command-returns-its-outcome` states the shape these
@@ -18,7 +18,7 @@ return outcomes, which `check`'s `render` prints.
 
 Measured, for each crate, with `grep -rhE 'out(ln)?!\(' crates/<crate>/src --include=*.rs | wc -l`
 on 2026-12-07: 123 lines print through `out!` or `outln!`, 59 in `query`, 11 in `transcript`, 5 in
-`worktree-pool`, 7 in `create` and 41 in `history`. Each of `query`, `transcript`, `worktree-pool` and `history` holds a writer, and `create` a macro over
+`worktree-pool`, 7 in project creation and 41 in `history`. Each of `query`, `transcript`, `worktree-pool` and `history` holds a writer, and `create` a macro over
 `check`'s. Three things stand in the way of returning data:
 
 - some of those lines sit inside a write loop, as a command of `history` prints each step as it moves a ref;
@@ -54,4 +54,4 @@ Each typed command of these crates returns a value holding what it found and wha
 and maps it to an exit code, as `check`'s commands do. The binary's suite holds the exit codes unchanged, and a
 test of a command reads its outcome, never its printed text. It
 can be done one command at a time; each crate's copy of `write` becomes its renderer's, per
-`design@knowledge-architect@a-copy-of-the-writer-per-crate`.
+`design@knowledge-architect@output-nobody-reads`.

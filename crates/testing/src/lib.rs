@@ -54,7 +54,7 @@
 //! checker's findings and for the frame around an extension's, per
 //! `design@knowledge-architect@printed-output-internal-unless-named`.
 //! The variants of [`Finding`] but `Custom`, and the family enums they wrap, are internal too, per
-//! `design@knowledge-architect@an-extension-builds-only-custom`: a
+//! `design@knowledge-architect@a-finding-is-an-enum-of-kinds`: a
 //! test of an extension pins none, since its mock plants only the defects whose findings the
 //! extension emits. This repository's own tests of the checker's text tell it by a fragment, per
 //! `design@knowledge-architect@cause-text-by-fragment-unless-absence`.

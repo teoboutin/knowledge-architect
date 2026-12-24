@@ -3,7 +3,7 @@ kind: question
 ---
 # Can readers find the Git preconditions under the title about repository creation?
 
-`design@create@init-runs-git-init` explains when to create a repository,
+`design@cli@init-runs-git-init` explains when to create a repository,
 why the version control options are restricted and why Git must be
 queried before writing. A reader changing the preflight check may miss
 the last explanation when scanning titles.
@@ -29,7 +29,7 @@ and the consequences for the other choices.
 When revising or auditing this subject, compare what a reader changing
 the preflight check and a reader adopting
 a project need. Inspect incoming references with
-`cargo klarch show design@create@init-runs-git-init`. Try a clearer title
+`cargo klarch show design@cli@init-runs-git-init`. Try a clearer title
 or internal grouping before deciding whether separate entries would help.
 Would a split make the behaviour of one invocation harder to understand?
 Keep the subject together if that serves its readers. If splitting,

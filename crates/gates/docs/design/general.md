@@ -3,7 +3,7 @@
 The library that runs a project's merge gates: every check a branch must pass before it merges,
 run in order, with complete logs, distilled failures and one verdict from each gate's own result. That it is
 a published library of its own, which a project's maintenance crate calls, is
-`design@knowledge-architect@gates-crate`.
+`design@knowledge-architect@one-program-for-the-tools`.
 
 **What belongs here:** how the gates run. Which gates a project runs is that project's own; this
 repository's are `design@xtask@gates-list-primary-home`.
@@ -11,8 +11,8 @@ repository's are `design@xtask@gates-list-primary-home`.
 ## A project holds the gate list the library runs, and removes from it no gate an ask needs `subject:a-project-holds-its-gate-list`
 
 The library runs the gates it is given and decides none of them, so a project writes no gate logic
-beyond its list and the call that runs it: the rest is the library's, per
-`design@knowledge-architect@gates-crate`. A project adds, removes or reorders gates in the list it
+beyond its list and the call that runs it. See
+`design@knowledge-architect@one-program-for-the-tools`. A project adds, removes or reorders gates in the list it
 receives, so a Rust project's list is the recommended one, `design@gates@recommended-gate-list`,
 with its own edits. Keep the checks that project commitments depend on.
 For instance, if a project relies on Clippy with warnings denied to
@@ -30,7 +30,7 @@ the library its pin gives does not ship, as thaum, which pins no version of the 
 own runner with its own merge flag: such a behaviour goes when the project moves its pin to a version that
 ships the behaviour, per issues guidance.
 
-- `relies-on` `design@knowledge-architect@gates-crate`
+- `relies-on` `design@knowledge-architect@one-program-for-the-tools`
 - `relies-on` `design@knowledge-architect@ask-by-reliance`
 
 ## The library offers a recommended gate list to a Rust project that uses the checker `subject:recommended-gate-list`
@@ -281,12 +281,12 @@ does not meet is met by extending the helper, so every child keeps the contracts
 `grep -rn 'Command::new' crates/gates/src` finds the one site.
 
 The clean tree is the one check that starts no child through the helper: it asks git through the
-git library, per `design@knowledge-architect@gates-asks-git-through-the-git-library`, which argues
-why extending the helper does not serve it. git reads no `RUSTC_BOOTSTRAP`.
+git library, per `principle@git-is-reached-through-the-shared-library`. A child started
+through the helper would need a copy of the library's rules on Git's variables. git reads no `RUSTC_BOOTSTRAP`.
 
 - `relies-on` `design@gates@gates-scrub-rustc-bootstrap`
 - `relies-on` `design@gates@streams-through-two-pipes`
-- `relies-on` `design@knowledge-architect@gates-asks-git-through-the-git-library`
+- `relies-on` `principle@git-is-reached-through-the-shared-library`
 
 ## A child's stdout and stderr are read concurrently through two pipes `subject:streams-through-two-pipes`
 
@@ -469,7 +469,7 @@ and, for a marked entry, `git update-index --no-assume-unchanged <path>` and
 
 The gate asks git through the git library, `worktree_clean`, `hidden_index_entries` and
 `worktree_prefix`, each one operation in git's terms, per `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s` and
-`design@knowledge-architect@gates-asks-git-through-the-git-library`.
+`principle@git-is-reached-through-the-shared-library`.
 
 The nearest rival, `git status` alone, passes an edit behind a mark, which the measurement above
 shows. The project root's subtree alone, in

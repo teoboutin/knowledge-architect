@@ -30,7 +30,7 @@ caller that reads the selected tree could resolve requested identities
 and pass text and provenance to the assembler. See
 `path@check@src/check/handbook.rs` and
 `path@methodology@src/handbook.rs`. Compare with the inputs available
-at first adoption in `path@create@src/setup/adopt.rs`.
+at first adoption in `path@cli@src/create/setup/adopt.rs`.
 
 Check missing or ambiguous declarations, changes in the staged tree,
 historical editions and links relative to the original document. Decide

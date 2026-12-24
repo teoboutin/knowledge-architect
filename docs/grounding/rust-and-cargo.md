@@ -1,0 +1,58 @@
+# Rust and Cargo across several packages
+
+What we ran into while building one program from many crates. Findings about manifests are in
+`grounding-area@cargo-reader@cargo-manifest` and
+`grounding-area@model@cargo-packages`.
+
+## What a Rust program does when its reader has gone `subject:writing-to-a-closed-pipe`
+
+A program writes 200,000 lines into `head -1`. We ran three variants with Rust 1.99.1 on Linux on 24 December 2026.
+
+| The program | Result |
+| --- | --- |
+| `println!` | Panics with "failed printing to stdout: Broken pipe", exit code 101 |
+| `writeln!` that looks at the result | Gets an error of the kind `BrokenPipe` and can choose its exit code |
+| The same with output to `/dev/full` | Gets an error of the kind `StorageFull` |
+
+### Why it survives the write
+
+The Rust runtime ignores `SIGPIPE` before `main`. Most programs in C are ended by that signal and never see an error. The
+same applies when we write to a Git process that has already exited, so the program can still read what Git said.
+
+### On another system
+
+We did not try macOS or Windows. Windows has no such signal.
+
+## How a test can run a program from another package `subject:program-of-another-package`
+
+### Cargo does not provide it
+
+Cargo sets `CARGO_BIN_EXE_<name>` only for the package that owns the program. A dev-dependency on that package builds its library
+and leaves the program out.
+
+### Ask Cargo to build it, and use the path it reports
+
+Run `cargo build --message-format=json` with the program named in the variable `CARGO`, and read the path from the output.
+We once worked the path out by hand. A test then ran an old program that was still there. Cargo reuses what
+is already built, so a second build costs little.
+
+This comes from our work of November 2026. `path@testing@tests/support/mod.rs` does it. We did not repeat the failure for this page.
+
+## What Cargo puts in a package, and what it leaves out `subject:files-in-a-package`
+
+### Observed with Cargo 1.98 on 24 December 2026
+
+- The file named by `readme` is shipped even if `include` leaves it out.
+- A dev-dependency given by path alone is dropped. So a crate can test itself against crates that depend on it.
+- `cargo package --workspace` can build packages that depend on each other before any of them is published.
+- A package cannot include a file above its own directory, so each needs its own copy of a licence. That one is from October 2026.
+
+## Lints that watch a public interface `subject:lints-on-a-facade`
+
+### Which mistakes they notice
+
+- `unreachable_pub` reports a `pub` item that no path reaches. It is silent on a public method of a type that is
+  re-exported, which users can call.
+- Documentation lints report an item in the crate that defines it, never where it is re-exported. We saw that with Cargo 1.99.1 in
+  November 2026.
+- The lint that would report a new variant hidden by a wildcard, `non_exhaustive_omitted_patterns`, was unstable in Rust 1.98.

@@ -4,27 +4,28 @@
 //! version refusal, which read a manifest it is about to write. Every binary that dispatches
 //! it hands it here first, per `design@cli@init-is-handed-over-before-a-project-is-located`.
 //! Its no-loss guarantee is that every refusal comes before the first write, per
-//! `design@create@init-asks-no-confirmation`: a refused run leaves the filesystem as it found it,
+//! `design@cli@init-asks-no-confirmation`: a refused run leaves the filesystem as it found it,
 //! and exits 2. Once it has written, a failure exits 1; a stdout closed early still exits 2, as
 //! in every command, and `check --fix` completes that run.
 
 use std::path::{Component, Path, PathBuf};
 // Stderr is written with `writeln!`, its error ignored, per
-// `design@knowledge-architect@stderr-written-with-its-error-ignored`.
+// `design@knowledge-architect@output-nobody-reads`.
 use std::io::Write as _;
 use std::process::ExitCode;
 
+use super::output::outln;
 use crate::check::commands::{CheckMode, Library};
 use crate::check::extension::Extension;
-use crate::model::declared::Shape;
-use crate::model::table::{Anchor, Anchors};
-use crate::model::Manifest;
-use crate::model::{slashed, Judged, RenderContext, MANIFEST_NAME};
-use crate::output::outln;
+use crate::cli::Vcs;
+use knowledge_architect_model::declared::Shape;
+use knowledge_architect_model::table::{Anchor, Anchors};
+use knowledge_architect_model::Manifest;
+use knowledge_architect_model::{slashed, Judged, RenderContext, MANIFEST_NAME};
 
 /// What `init` creates.
 #[derive(Clone, Debug)]
-pub struct InitOptions {
+pub(crate) struct InitOptions {
     /// The project's directory, created when it does not exist.
     pub path: PathBuf,
     /// The project's name. `None` is the basename of `path`.
@@ -43,15 +44,6 @@ pub struct InitOptions {
     pub vcs: Option<Vcs>,
 }
 
-/// Whether `init` runs `git init`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Vcs {
-    /// Run `git init` at the path, inside a worktree or outside, unless it already holds `.git`.
-    Git,
-    /// Never run `git init`.
-    None,
-}
-
 /// Refuse a project name by its form alone, as [`init`] refuses it, whether given in
 /// [`InitOptions::name`] or taken from the basename of the path: a name a reference cannot spell as an anchor, and
 /// a word the tool reserves. `Err` names the name. A binary's declaration of `--name` calls it
@@ -63,16 +55,16 @@ pub enum Vcs {
 ///
 /// An `Err` naming the name and asking for another `--name`, where the name holds a character an anchor cannot spell, or is a word the tool
 /// reserves.
-pub fn check_name(name: &str) -> Result<(), String> {
+pub(crate) fn check_name(name: &str) -> Result<(), String> {
     // The project's name is its root's anchor, so the manifest's parse refuses the two names
     // below, with the same rules; they are asked here so that the declaration can refuse them.
-    if !crate::model::table::is_anchor_name(name) {
+    if !knowledge_architect_model::table::is_anchor_name(name) {
         return Err(format!(
             "the project name `{name}` cannot be spelled in a reference: name it in letters, \
              digits, `.`, `-` and `_`. Pass another --name"
         ));
     }
-    if crate::model::table::is_reserved_anchor(name) {
+    if knowledge_architect_model::table::is_reserved_anchor(name) {
         return Err(format!(
             "the project name `{name}` is a word the tool reserves. Pass another --name"
         ));
@@ -122,7 +114,7 @@ pub(crate) fn first_complaint(manifest: &Manifest) -> Option<String> {
 ///   `vcs` decides;
 /// - a destination cannot be written, or two destinations overlap;
 /// - git cannot answer whether the path lies in a worktree, or what it ignores.
-pub fn init(
+pub(crate) fn init(
     args: InitOptions,
     libraries: &[Library],
     packages: &[&str],
@@ -173,7 +165,7 @@ pub fn init(
             ));
         }
     }
-    for kind in crate::model::table::DeclarationKind::ALL {
+    for kind in knowledge_architect_model::table::DeclarationKind::ALL {
         let path = root.join(kind.path());
         if std::fs::symlink_metadata(&path).is_ok() {
             return Err(format!("{} is reserved for a generated reading copy. Preserve any authored content and move it aside before initialising.", path.display()));
@@ -201,7 +193,7 @@ pub fn init(
         // the Rust scaffold writes a workspace of its own. Under a directory holding a Cargo.toml, cargo
         // would read that manifest as an enclosing workspace, and a `members` glob covering PATH
         // breaks it with two workspace roots; adding the maintenance crate to an existing
-        // workspace or package is a design of its own, per `design@create@rust-scaffold`.
+        // workspace or package is a design of its own, per `design@cli@rust-scaffold`.
         if let Some(cargo) = root
             .ancestors()
             .map(|dir| dir.join("Cargo.toml"))
@@ -266,7 +258,7 @@ pub fn init(
         documents.extend(rust_files(&root, &name)?);
     }
     refuse_unwritable(&root, &root.join("AGENTS.md"))?;
-    let edition = crate::setup::initial(&parsed, repository, |path| {
+    let edition = super::setup::initial(&parsed, repository, |path| {
         path == Path::new(MANIFEST_NAME) || documents.iter().any(|doc| doc.rel.starts_with(path))
     })?;
     for (component, _) in &components {
@@ -291,7 +283,7 @@ pub fn init(
         .map(Path::to_path_buf);
 
     // The writes. Once the first is made, a failure exits 1: exit 2 promises an untouched tree,
-    // per `design@create@init-asks-no-confirmation`. Their lines are printed once every document
+    // per `design@cli@init-asks-no-confirmation`. Their lines are printed once every document
     // is written, since a stdout closed early ends the process with 2, as in every command, per
     // `design@cli@exit-code-ladder`: a run stopped between two documents would leave a project
     // that `init` refuses, holding a manifest, and that `check --fix` cannot complete, since it
@@ -304,7 +296,7 @@ pub fn init(
         std::fs::create_dir_all(&root)
             .map_err(|e| format!("cannot create {}: {e}", root.display()))?;
         if run_git {
-            crate::git::init_repository(&root).map_err(|e| e.to_string())?;
+            knowledge_architect_git::init_repository(&root).map_err(|e| e.to_string())?;
             log.push("created  a git repository on main (no commits yet)".to_string());
         }
         create_new(&root.join(MANIFEST_NAME), &manifest)?
@@ -314,12 +306,12 @@ pub fn init(
             })?;
         log.push(format!("wrote    {MANIFEST_NAME}"));
         for edit in &edition {
-            crate::setup::apply_edit(&root, edit)?;
+            super::setup::apply_edit(&root, edit)?;
             log.push(format!("wrote    {}", slashed(&edit.path)));
         }
         write_documents(&root, &documents, &mut log)?;
-        let in_repository =
-            run_git || crate::git::inside_work_tree(&root).map_err(|e| e.to_string())?;
+        let in_repository = run_git
+            || knowledge_architect_git::inside_work_tree(&root).map_err(|e| e.to_string())?;
         write_ignore_rules(&root, ignore, &rules, in_repository, &mut log)
     })();
     for line in &log {
@@ -365,7 +357,7 @@ fn finish(
     // extension generates is outside the walk and a table it refuses is the check's phase 1.
     crate::check::extension::configure(&mut manifest, extensions);
     let manifest = &manifest;
-    let inside = match crate::git::inside_work_tree(manifest.root()) {
+    let inside = match knowledge_architect_git::inside_work_tree(manifest.root()) {
         Ok(inside) => inside,
         Err(e) => {
             let _ = writeln!(std::io::stderr(), "error: the check cannot run: {e}");
@@ -407,9 +399,9 @@ struct Document {
 /// register homes, the plans home among them, each judged against the filesystem before
 /// anything is written.
 ///
-/// The list is not written down here, per `design@create@init-command`: it is the required
+/// The list is not written down here, per `design@cli@init-command`: it is the required
 /// documents and the heading register homes the check asks for, from
-/// [`COMPONENT_DOCUMENTS`](crate::model::declared::COMPONENT_DOCUMENTS) and [`Anchors::of`]. So a register declared, or a document a
+/// [`COMPONENT_DOCUMENTS`](knowledge_architect_model::declared::COMPONENT_DOCUMENTS) and [`Anchors::of`]. So a register declared, or a document a
 /// Component comes to owe, reaches this with no edit.
 ///
 /// **A register of files, directories or plans owes nothing until its first entry.** Its
@@ -432,7 +424,7 @@ fn owed_documents(
     let mut out = Vec::new();
     for anchor in anchors.all().iter().filter(|a| wanted(a)) {
         if anchor.is_component {
-            for name in crate::model::declared::COMPONENT_DOCUMENTS {
+            for name in knowledge_architect_model::declared::COMPONENT_DOCUMENTS {
                 let text = format!(
                     "# {}\n\nWhat {} is for, and how to use it: not written yet.\n",
                     anchor.name, anchor.name
@@ -482,8 +474,8 @@ fn refuse_unwritable(root: &Path, path: &Path) -> Result<(), String> {
     for part in path.strip_prefix(root).map_err(|e| e.to_string())? {
         at.push(part);
         if at != path {
-            crate::setup::directory(&at)?;
-        } else if crate::setup::metadata(&at)?.is_some_and(|meta| !meta.is_file()) {
+            super::setup::directory(&at)?;
+        } else if super::setup::metadata(&at)?.is_some_and(|meta| !meta.is_file()) {
             return Err(format!(
                 "{} is not a regular file: nothing was written",
                 at.display()
@@ -496,7 +488,7 @@ fn refuse_unwritable(root: &Path, path: &Path) -> Result<(), String> {
 /// The next generation deletes what it did not write there. Compare names as
 /// a file system that ignores case would.
 fn refuse_handbook_directory(component: &str) -> Result<(), String> {
-    use crate::model::handbook::{shadows_published, SOURCE};
+    use knowledge_architect_model::handbook::{shadows_published, SOURCE};
     let folded = component.to_ascii_lowercase();
     if shadows_published(Path::new(component)) || Path::new(&folded).starts_with(SOURCE) {
         return Err(format!(
@@ -600,7 +592,7 @@ const XTASK_DESCRIPTION: &str =
 
 /// The files the Rust scaffold writes, each a scaffold template with its placeholders filled: the
 /// version this binary is, and the project's checkout variable. An existing one refuses the run,
-/// per `design@create@rust-scaffold`, and so does an unwritable one.
+/// per `design@cli@rust-scaffold`, and so does an unwritable one.
 fn rust_files(root: &Path, name: &str) -> Result<Vec<Document>, String> {
     let checkout = name
         .chars()
@@ -699,7 +691,7 @@ const LOCAL_DOCUMENT_RULE: IgnoreRule = IgnoreRule {
 };
 
 const WORKTREES_RULE: IgnoreRule = IgnoreRule {
-    line: crate::model::foundation::WORKTREES_RULE,
+    line: knowledge_architect_model::foundation::WORKTREES_RULE,
     coverage: Coverage::Anchored,
 };
 
@@ -720,14 +712,19 @@ fn write_ignore_rules(
             .iter()
             .map(|rule| {
                 match rule.coverage {
-                    Coverage::Anchored => crate::git::gitignore_files_cover(root, &rule.line[1..])
-                        .map(|effective| {
-                            effective
-                                && existing
-                                    .as_deref()
-                                    .is_some_and(|text| text.lines().any(|line| line == rule.line))
-                        }),
-                    Coverage::Path { query, .. } => crate::git::gitignore_files_cover(root, query),
+                    Coverage::Anchored => {
+                        knowledge_architect_git::gitignore_files_cover(root, &rule.line[1..]).map(
+                            |effective| {
+                                effective
+                                    && existing.as_deref().is_some_and(|text| {
+                                        text.lines().any(|line| line == rule.line)
+                                    })
+                            },
+                        )
+                    }
+                    Coverage::Path { query, .. } => {
+                        knowledge_architect_git::gitignore_files_cover(root, query)
+                    }
                 }
                 .map_err(|e| e.to_string())
             })
@@ -738,7 +735,7 @@ fn write_ignore_rules(
     };
     match ignore_file_text(existing.as_deref(), rules, covered.as_deref()) {
         Some(text) => {
-            crate::setup::update(root, ".gitignore", existing, text)?;
+            super::setup::update(root, ".gitignore", existing, text)?;
             log.push("wrote    .gitignore".to_string());
         }
         None if existing.is_some() => log.push("kept     .gitignore".to_string()),
@@ -801,7 +798,7 @@ fn ignore_file_text(
 /// `design@check@a-writer-refuses-over-an-incomplete-model`. Every refusal comes
 /// before its first write and is `Err`, exit 2. It edits the manifest with `toml_edit`, which
 /// keeps every byte it does not change, comments included, per
-/// `design@create@component-manifest-edit`.
+/// `design@cli@component-manifest-edit`.
 ///
 /// A failure after the manifest is written is no `Err`: it is printed to stderr, and the run
 /// returns exit 1.
@@ -821,7 +818,7 @@ fn ignore_file_text(
 ///   is due, or under a file.
 ///
 /// A failure to write the manifest, the run's first write, is an `Err` too.
-pub fn new_component(
+pub(crate) fn new_component(
     manifest: &Manifest,
     dir: &Path,
     description: &str,
@@ -834,8 +831,9 @@ pub fn new_component(
             manifest.command()
         ));
     }
-    let model = crate::model::Model::build(manifest, checker).map_err(|e| e.to_string())?;
-    crate::model::foundation::complete_working_tree(manifest, &model)?;
+    let model =
+        knowledge_architect_model::Model::build(manifest, checker).map_err(|e| e.to_string())?;
+    knowledge_architect_model::foundation::complete_working_tree(manifest, &model)?;
     let cwd =
         std::env::current_dir().map_err(|e| format!("cannot read the working directory: {e}"))?;
     let root = manifest.root();
@@ -860,7 +858,7 @@ pub fn new_component(
     let wanted = |a: &Anchor| a.is_component && a.path == Path::new(&rel);
     let documents = owed_documents(&parsed, root, wanted)?;
 
-    crate::setup::update(root, MANIFEST_NAME, Some(text), edited)?;
+    super::setup::update(root, MANIFEST_NAME, Some(text), edited)?;
     // Printed once the documents are written, as `init` prints its own.
     let mut log = vec![format!(
         "wrote    {MANIFEST_NAME}, its components gaining `{rel}`"
@@ -1015,7 +1013,7 @@ fn under_target(rel: &str) -> bool {
 
 /// `path` relative to `root`, with `/` separators, as a manifest lists a Component; `Err` where it
 /// is the root itself, lies outside it, or lies where no Component can live, per
-/// `design@create@component-command`: in a repository's
+/// `design@cli@component-command`: in a repository's
 /// `.git` directory, in the ignored pool or in private storage.
 fn component_path(root: &Path, path: &Path) -> Result<String, String> {
     let rel = project_relative(root, path)?;
@@ -1074,7 +1072,7 @@ fn project_relative(root: &Path, path: &Path) -> Result<String, String> {
 /// subdirectory of a repository is legal. Outside every worktree a new or empty directory gets
 /// one, as `cargo init` gives one. A directory there that already holds files is refused unless
 /// `--vcs` decides, since an accidental run would leave its files untracked beside the new ones,
-/// where a `git clean` deletes both. The rule and its argument are `design@create@init-runs-git-init`.
+/// where a `git clean` deletes both. The rule and its argument are `design@cli@init-runs-git-init`.
 fn git_rule(root: &Path, vcs: Option<Vcs>) -> Result<bool, String> {
     let existing = root
         .ancestors()
@@ -1082,7 +1080,7 @@ fn git_rule(root: &Path, vcs: Option<Vcs>) -> Result<bool, String> {
         .ok_or_else(|| format!("no directory at or above {} exists", root.display()))?;
     // Asked whatever `--vcs` says: the check the run ends with reads the tree through git, so a
     // git that cannot answer refuses the run before its first write.
-    let inside = crate::git::inside_work_tree(existing).map_err(|e| e.to_string())?;
+    let inside = knowledge_architect_git::inside_work_tree(existing).map_err(|e| e.to_string())?;
     match vcs {
         // A repository's root already holds one, and `git init` there would only re-initialise it.
         Some(Vcs::Git) => return Ok(!root.join(".git").exists()),
@@ -1117,7 +1115,7 @@ fn refuse_ignored<'a>(root: &'a Path, components: &[String]) -> Result<Option<&'
         .ancestors()
         .find(|dir| dir.is_dir())
         .ok_or_else(|| format!("no directory at or above {} exists", root.display()))?;
-    if !crate::git::inside_work_tree(existing).map_err(|e| e.to_string())? {
+    if !knowledge_architect_git::inside_work_tree(existing).map_err(|e| e.to_string())? {
         return Ok(None);
     }
     let from_existing = |dir: &Path| -> String {
@@ -1130,7 +1128,9 @@ fn refuse_ignored<'a>(root: &'a Path, components: &[String]) -> Result<Option<&'
     };
     let dirs = std::iter::once(root.to_path_buf()).chain(components.iter().map(|c| root.join(c)));
     for dir in dirs {
-        if crate::git::ignores(existing, &from_existing(&dir)).map_err(|e| e.to_string())? {
+        if knowledge_architect_git::ignores(existing, &from_existing(&dir))
+            .map_err(|e| e.to_string())?
+        {
             return Err(format!(
                 "git ignores {}, so the check would read none of the files written there: \
                  remove the ignore rule, or choose another place. Nothing was written.",

@@ -2,19 +2,15 @@
 //!
 //! A path that leaves the facade fails this file's build. `path@testing@tests/extension_api.rs` drives
 //! what an extension uses, and this holds the whole list, the items it never touches included.
+//! The types inside [`Command`]'s variants are public because Rust requires it and are not promised,
+//! per `design@knowledge-architect@this-repository-s-consumer-interface`.
 
 #![allow(unused_imports)]
 
 use knowledge_architect::cli::{
     complete_working_tree, history, history_without_manifest, init, locate, locate_typed,
-    output::write, refuse_a_foreign_build, refuse_another_version, run, this_library,
-    ChangelogArgs, CheckArgs, Command, CommitsArgs, Embedding, Gathered, GenerateArgs, HistoryArgs,
-    HistoryBackupsArgs, HistoryListLargePathsArgs, HistoryMoveCommitsArgs, HistoryRewordArgs,
-    HistorySquashScatteredArgs, HistoryVerb, IdArgs, InitArgs, IssuesArgs, Library,
-    NewComponentArgs, ShowArgs, TranscriptArgs, TranscriptLimit, TranscriptListArgs,
-    TranscriptSearchArgs, TranscriptShowArgs, TranscriptVerb, TripwiresArgs, Vcs, WorktreeArgs,
-    WorktreeFeatureArgs, WorktreeListArgs, WorktreePruneArgs, WorktreeReleaseArgs,
-    WorktreeTakeArgs, WorktreeVerb,
+    output::write, refuse_a_foreign_build, refuse_another_version, run, this_library, Command,
+    Embedding, Gathered, Library,
 };
 use knowledge_architect::document::{
     md, rs, Frontmatter, Literals, Located, Observation, Parsed, Prose, Scope, ScopeKind, SlugSite,

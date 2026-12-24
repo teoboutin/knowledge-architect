@@ -1,5 +1,5 @@
 //! The scaffold templates that are not Rust, checked by what `klarch init` writes
-//! from them, per `design@create@rust-scaffold`: the workspace, the maintenance crate's
+//! from them, per `design@cli@rust-scaffold`: the workspace, the maintenance crate's
 //! manifest and the cargo configuration must build and run the checker, and the CI workflow's
 //! gates command must parse as the gates library declares its flags.
 
@@ -38,10 +38,10 @@ fn cargo_into(dir: &Path, target: &Path, args: &[&str]) -> std::process::Output 
 
 /// A project written by `init` builds against this workspace's crates, and its
 /// `cargo klarch check` passes: a change to the gates library or `check` that the shipped
-/// snippets do not follow fails it, per `design@create@rust-scaffold`. Once the
+/// snippets do not follow fails it, per `design@cli@rust-scaffold`. Once the
 /// project's pin names another version, its `cargo klarch history` exits 2, while in a repository
 /// of its own nested in the project, and in one outside every project, it runs. Mutations checked,
-/// in `path@create@src/scaffold/xtask-main.rs`: the guard
+/// in `path@cli@src/create/scaffold/xtask-main.rs`: the guard
 /// `if cli::history_without_manifest(&found) =>` made `if true =>`, which hands `history` to
 /// `cli::history` before the refusals; made `if false =>`, which refuses it in the nested
 /// repository; and made `if cli::history_without_manifest(&found) && found.is_ok() =>`, which
@@ -217,7 +217,7 @@ fn the_ci_workflow_runs_flags_the_gates_library_declares() {
         #[command(flatten)]
         args: GatesArgs,
     }
-    let ci = include_str!("../../../crates/create/src/scaffold/ci.yml");
+    let ci = include_str!("../../../crates/cli/src/create/scaffold/ci.yml");
     // A step's command, never a comment that mentions it.
     let lines: Vec<&str> = ci
         .lines()
@@ -244,7 +244,7 @@ fn the_ci_workflow_runs_flags_the_gates_library_declares() {
 /// command.
 #[test]
 fn the_ci_workflow_a_project_is_shown_runs_on_every_pull_request_on_linux() {
-    let ci = include_str!("../../../crates/create/src/scaffold/ci.yml");
+    let ci = include_str!("../../../crates/cli/src/create/scaffold/ci.yml");
     let expected = "\
 name: ci
 on:

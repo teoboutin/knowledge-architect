@@ -51,6 +51,9 @@
 //!
 //! [`process`] is the spawn helper the gates use, for a project's other commands.
 
+// A `pub` item no user can reach is refused, per `design@knowledge-architect@api-facade`.
+#![warn(unreachable_pub)]
+
 // Read so that cargo rebuilds this crate when the checkout building it changes, per
 // `design@knowledge-architect@a-build-is-tied-to-its-checkout`. A build outside this repository's
 // cargo configuration, such as one from crates.io, sees it unset, and nothing changes.

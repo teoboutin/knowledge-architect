@@ -2,7 +2,7 @@
 
 ## A printed project-relative path is spelled where it is printed, not where it is joined `subject:a-printed-path-is-spelled-where-it-is-printed`
 
-A project-relative path that `model`, `check`, `query`, `create` or `xtask` prints, or writes in a
+A project-relative path that `model`, `check`, `query`, `cli` or `xtask` prints, or writes in a
 repair it suggests, is spelled as `design@knowledge-architect@printed-paths-with-slashes` has it through `model`'s
 function `slashed`. `git` spells the paths it prints by a function of its own. Other crates print a path too. Those of `transcript` are no
 project's: they are absolute, or relative to the transcript directory, as `Corpus::name` of
@@ -218,7 +218,7 @@ operations, however many tools share it: the library holds no function that choo
 a tool folds.
 
 The crate's interface changes for reasons of its own, a git question that another tool needs and the
-checker does not among them, per `design@knowledge-architect@git-crate`; so what admits a function
+checker does not among them; so what admits a function
 is what it says of a repository, never which tool calls it. The nearest rival, an operation that
 enters the library once a second tool needs it, loses to this: under a count of tools the same
 operation changes its home when a tool is added, with no change to the operation, so the design and
@@ -278,9 +278,9 @@ Three cases call for different evidence.
 
 - **Adoption.** Keep existing handwritten documents. Preserve project
   prose and the files of an older installation during setup. See
-  `design@create@init-keeps-existing-files` and `design@create@setup-ownership`.
+  `design@cli@init-keeps-existing-files` and `design@cli@setup-ownership`.
   Adding a component preserves the rest of the manifest under
-  `design@create@component-manifest-edit`.
+  `design@cli@component-manifest-edit`.
 - **Generation.** `generate` and `check --fix` can replace generated
   content. The latter also has to distinguish a mechanical repair from
   a choice the contributor must make. See `design@check@safe-fix-definition`.

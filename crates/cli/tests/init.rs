@@ -1,5 +1,5 @@
 //! `klarch init` and `klarch new-component`, run as a caller runs them, in scratch directories
-//! outside this repository, per `design@create@init-command` and `design@create@component-command`.
+//! outside this repository, per `design@cli@init-command` and `design@cli@component-command`.
 
 mod links;
 
@@ -211,7 +211,7 @@ fn a_name_refused_by_its_form_is_refused_while_parsing() {
     );
 }
 
-/// The claim: each row of the table of `design@create@init-runs-git-init`, outside a worktree and
+/// The claim: each row of the table of `design@cli@init-runs-git-init`, outside a worktree and
 /// inside one.
 #[test]
 fn the_git_rule_holds_in_every_case() {
@@ -259,7 +259,7 @@ fn the_git_rule_holds_in_every_case() {
 }
 
 /// `init` then `check` passes, at the root: a document the check comes to require that `init` does
-/// not write fails it, per `design@create@init-command`.
+/// not write fails it, per `design@cli@init-command`.
 #[test]
 fn init_then_check_passes_at_the_root() {
     let scratch = Scratch::new("ac3-root");
@@ -403,7 +403,7 @@ fn init_makes_gitignore_ignore_the_local_instruction_file() {
 /// plans, whose directories stay absent until their first entry, and the check passes over them;
 /// the first plan creates the plans directory beside an authored introduction, which survives
 /// `generate`, and no listing is generated. Mutation checked: in `owed_documents` of
-/// `path@create@src/command.rs`, the File, Directory and Plan shapes owing their README again;
+/// `path@cli@src/create/command.rs`, the File, Directory and Plan shapes owing their README again;
 /// caught.
 #[test]
 fn init_supplies_no_empty_register_home_and_accepts_a_short_plan() {
@@ -723,7 +723,7 @@ fn new_component_over_staged_changes_says_why_it_stops_and_how_to_finish() {
 }
 
 /// A manifest's comments survive `new-component` byte for byte, in their order, per
-/// `design@create@component-manifest-edit`.
+/// `design@cli@component-manifest-edit`.
 #[test]
 fn new_component_keeps_every_comment_of_the_manifest() {
     let scratch = Scratch::new("ac1");
@@ -1676,7 +1676,7 @@ fn a_component_cannot_overlap_the_root_entry() {
 
 /// The claim: `init` lists the repository it creates and a `.gitignore` it keeps, and notes a
 /// project above PATH that walks the new one. Mutations checked in `init` of
-/// `path@create@src/command.rs`: the line `created  a git repository` not logged, the note of
+/// `path@cli@src/create/command.rs`: the line `created  a git repository` not logged, the note of
 /// the enclosing project not printed; in `write_ignore_rules`, the line `kept     .gitignore` not
 /// logged; each caught.
 #[test]

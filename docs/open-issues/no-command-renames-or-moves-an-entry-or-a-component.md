@@ -73,7 +73,7 @@ paths and the prose names are outside what the check judges, so no strain of tha
 
 Ruled out: a report of bare paths added to `check` alone, which finds them and rewrites nothing.
 Not established: which Component would own the command; it reads the entity table of `model` and
-writes documents, as `create` and `check --fix` do.
+writes documents, as `init` and `check --fix` do.
 
 ## Why it matters
 

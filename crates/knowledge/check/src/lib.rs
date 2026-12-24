@@ -45,7 +45,7 @@ mod currency;
 mod links;
 
 // Every git invocation is the `git` crate's, per
-// `design@knowledge-architect@checker-asks-git-through-the-crate`. Named `git` here, so the modules that ask it
+// `principle@git-is-reached-through-the-shared-library`. Named `git` here, so the modules that ask it
 // read `crate::git::...` as when it was a module of this crate.
 use knowledge_architect_git as git;
 

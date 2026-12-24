@@ -38,6 +38,10 @@ use std::process::ExitCode;
 // cargo configuration sees it unset, and still compiles.
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
+/// The checker's manifest, which marks the project's root. Spelled again here because the constant of
+/// `knowledge-architect` would link the whole program into this one.
+const MANIFEST_NAME: &str = "knowledge-architect.toml";
+
 #[derive(Parser)]
 #[command(name = "xtask", about = "Workflow automation for this repository.")]
 struct Cli {
@@ -77,6 +81,11 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_manifest_has_the_name_the_checker_gives_it() {
+        assert_eq!(MANIFEST_NAME, knowledge_architect::MANIFEST_NAME);
+    }
 
     // clap's own consistency check over the whole derive: conflicting flags, broken
     // defaults. It is what catches a malformed argument declaration at test time

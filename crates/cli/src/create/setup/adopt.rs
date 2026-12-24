@@ -1,10 +1,10 @@
 //! A project grants ownership through the manifest, after publishing the editable sources and before replacing AGENTS.md.
 use super::{git, message, metadata, read, slashed, Edit, Manifest, Path, Plan};
-use crate::model::{
+use knowledge_architect_methodology::handbook::{assemble, bundled, upgrade, Harness};
+use knowledge_architect_model::{
     handbook::{DEFINITIONS, OUTPUT, SOURCE},
     MANIFEST_NAME,
 };
-use knowledge_architect_methodology::handbook::{assemble, bundled, upgrade, Harness};
 
 pub(crate) fn initial(
     manifest: &Manifest,
@@ -72,7 +72,7 @@ fn files(
         &manifest.discovery_rows(),
         &Harness::selected(&manifest.harnesses()),
     )?;
-    crate::model::handbook::navigation(&edition, |path| {
+    knowledge_architect_model::handbook::navigation(&edition, |path| {
         planned(path)
             || sources
                 .keys()
@@ -114,7 +114,7 @@ pub(super) fn propose(manifest: &Manifest, plan: &mut Plan) -> Result<(), String
     doc["project"]["handbook"] = toml_edit::value("v1");
     let after = doc.to_string();
     let parsed = Manifest::parse(root, &after).map_err(message)?;
-    if let Some(reason) = crate::command::first_complaint(&parsed) {
+    if let Some(reason) = crate::create::command::first_complaint(&parsed) {
         return Err(reason);
     }
     plan.edits.push(Edit {

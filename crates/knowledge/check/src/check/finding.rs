@@ -22,8 +22,7 @@ use crate::model::{Custom, Fix, Found, ModelFinding, RenderContext, Source};
 /// an extension builds the variant `Custom` alone. Every other variant, and the family enums, are
 /// internal, as the text a variant renders is: what [`Finding::texts`] returns, and what the binary
 /// prints of a finding, changes in any release, so a project never pins it. The decisions are
-/// `design@knowledge-architect@a-finding-is-an-enum-of-kinds`,
-/// `design@knowledge-architect@an-extension-builds-only-custom` and
+/// `design@knowledge-architect@a-finding-is-an-enum-of-kinds` and
 /// `design@knowledge-architect@printed-output-internal-unless-named`.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Finding {

@@ -257,7 +257,7 @@ People look for a CHANGELOG.md at the root of a repository. That is the default,
 and the manifest can choose another path. The file is committed so that someone
 browsing the repository can read it without running our tools. It is in none of
 the published packages, for the reasons in
-`design@knowledge-architect@changelog-per-published-crate`.
+`design@knowledge-architect@package-include-whitelist`.
 
 ### Why name a path and not a component?
 

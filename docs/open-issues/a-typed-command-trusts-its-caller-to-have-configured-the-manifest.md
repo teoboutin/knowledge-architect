@@ -3,7 +3,7 @@ kind: opportunity
 ---
 # A typed command trusts its caller to have configured the manifest, and answers wrongly when it has not
 
-Each command's function in `path@check@src/commands/mod.rs`, in `query`, and `new_component` of `create` takes a manifest its extensions have configured,
+Each command's function in `path@check@src/commands/mod.rs`, in `query`, and `new_component` of `cli` takes a manifest its extensions have configured,
 as each crate's documentation says, and nothing enforces that. Given a manifest nothing configured, it can pass where `klarch` fails, so the
 precondition is to be enforced in the end rather than stated.
 
@@ -29,7 +29,7 @@ A lead, not a decision: a type only `extension::configure` can return, which eac
 Not established: what that does to `Manifest` as the facades publish it.
 
 `design@query@a-function-takes-a-configured-manifest` weighs the same type for `query`, and keeps the plain manifest while
-the extent of the type's change to `Manifest` is not established, the session's ranking. In `create`, `init` and
+the extent of the type's change to `Manifest` is not established, the session's ranking. In `cli`, `init` and
 `new_component` configure the manifest they parse from the text they wrote, and `new_component` still takes the caller's as configured.
 
 ## Why it matters

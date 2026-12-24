@@ -78,14 +78,14 @@ A Windows machine on which the tests are to run without that right reopens this.
 they use of `link_file` and `link_dir`, which make a link on the three systems. A link made on Unix alone,
 as that of `path@xtask@tests/gates_bin.rs`, which copies its program elsewhere, needs none. The nearest rival is
 one copy, in a crate that the six depend on for their tests. It has no place to be: no crate depends on
-`testing`, per `design@knowledge-architect@no-crate-depends-on-testing`; making a link is no operation
+`testing`, per `design@knowledge-architect@testing-crate`; making a link is no operation
 on a repository, so it is none of `git`'s, per
 `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`; and a crate of its own takes no decision, and
 owes a Component's documents, for two short functions, against
 components guidance. The cost is a copy in six packages,
 which a change of one leaves behind in the others.
 
-- `relies-on` `design@knowledge-architect@no-crate-depends-on-testing`
+- `relies-on` `design@knowledge-architect@testing-crate`
 - `relies-on` `design@knowledge-architect@an-operation-in-git-s-terms-is-the-library-s`
 
 ## Every text file of this repository is checked out with LF, and one added with CRLF is committed with LF `subject:line-endings-of-this-repository`
@@ -124,7 +124,7 @@ diff. An upgrade is a one-line commit of that file, and the gates judge it like 
 The lint table of the root `path@knowledge-architect@Cargo.toml`, `[workspace.lints.rust]` and
 `[workspace.lints.clippy]`, holds the lint on `unsafe` code, per
 `design@methodology@no-security-axis`, the documentation lints, and the lint that refuses
-`eprintln!`, per `design@knowledge-architect@stderr-written-with-its-error-ignored`. Every crate
+`eprintln!`, per `design@knowledge-architect@output-nobody-reads`. Every crate
 takes the table whole with `[lints] workspace = true`. A separate
 table for the unpublished maintenance tool could omit the documentation
 lints. It would have to repeat our other choices, including the prohibition
@@ -259,7 +259,7 @@ since that directory is inside this one.
 
 The tests of an extension depend on `testing`, per `design@knowledge-architect@testing-crate`, and a
 maintenance crate that carries the hand mutation depends on `mutate`, per
-`design@knowledge-architect@mutation-command-host`, so a normal dependency of either, or of a crate in
+`design@knowledge-architect@one-program-for-the-tools`, so a normal dependency of either, or of a crate in
 the build of either, enters the build of each such project. `tempfile` is a dev-dependency of both, and
 of the crates of this workspace in those builds that take it, such as `check`, and
 `cargo tree -i tempfile -p knowledge-architect-testing -p knowledge-architect-mutate -e normal --target all`
@@ -277,7 +277,7 @@ That argument covers that one site. Other code that needs a directory is not dec
 package outside those builds: a site with no directory of its own to write in is argued when it is met.
 
 - `relies-on` `design@knowledge-architect@testing-crate`
-- `relies-on` `design@knowledge-architect@mutation-command-host`
+- `relies-on` `design@knowledge-architect@one-program-for-the-tools`
 - `relies-on` `design@mutate@record-lives-in-the-git-directory`
 
 ## Nothing of this repository sweeps what a killed test run leaves `subject:nothing-sweeps-a-killed-run`

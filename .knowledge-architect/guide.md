@@ -44,7 +44,7 @@ Use these project homes alongside recording guidance.
 | what makes methods discoverable, applicable and transferable | `design-area@knowledge@methodological-knowledge` |
 | decisions governing instructions delivered to adopting projects | `register@methodology@design` |
 | what is outstanding about the agent configuration itself | the agent-config location's issue directory, `register@agent-config@issue` |
-| how a user can use a published crate, beyond the general README | its `path@*@README.md`; its crates.io page is a short `CRATES-IO.md` in the crate, named by `readme` in its Cargo.toml, which points to the README and to docs.rs, per `design@knowledge-architect@crates-io-page-file` |
+| how a user can use a published crate, beyond the general README | its `path@*@README.md`; its crates.io page is a short `CRATES-IO.md` in the crate, named by `readme` in its Cargo.toml, which points to the README and to docs.rs, per `design@knowledge-architect@package-include-whitelist` |
 | the description of a crate's library API | the crate-level documentation of its lib.rs, which docs.rs renders |
 | what a consumer must change, can start using, or will see agents do differently, per release | the CHANGELOG.md of each crate whose interface a consumer meets the change through, per `design@knowledge-architect@changelog-entries`, for a change of the consumer interface that `design@knowledge-architect@this-repository-s-consumer-interface` lists: one section per version with an entry in that crate, and the `Next release` section; the CHANGELOG.md at the root is generated from them |
 | a Component that maintains the repository rather than shipping in it | `tools/<name>/`, one directory per tool |

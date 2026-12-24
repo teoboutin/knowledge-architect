@@ -185,12 +185,8 @@ impl HistoryVerb {
     ///
     /// # Errors
     ///
-    /// A commit of `--message-for` that is not UTF-8, and a value built by hand holding a
-    /// combination the declarations refuse: `move-commits` with both `after` and `onto` or
-    /// neither, `squash-scattered` with `fixups` beside commits named or an option of a gather, or
-    /// with both `message_file` and `keep_anchor_message`, per
-    /// `design@knowledge-architect@a-refused-argument-combination-is-a-domain-type`. The caller
-    /// prints it before it exits 2, nothing written.
+    /// A commit of `--message-for` that is not UTF-8. The declarations refuse every combination a
+    /// subcommand does not take, so the conversion does not judge them again.
     pub(super) fn typed(&self) -> Result<Command, String> {
         Ok(match self {
             HistoryVerb::ListLargePaths(a) => Command::ListLargePaths(ListLargePathsArgs {
@@ -226,45 +222,14 @@ impl HistoryVerb {
             }),
             HistoryVerb::MoveCommits(a) => Command::MoveCommits(MoveCommitsArgs {
                 commits: a.commits.clone(),
-                destination: match (&a.after, &a.onto) {
-                    (Some(_), Some(_)) => {
-                        return Err("`move-commits` takes `--after` or `--onto`, which exclude \
-                             each other; nothing was written"
-                            .to_string())
-                    }
-                    (None, Some(onto)) => Destination::Onto(onto.clone()),
-                    (Some(after), None) => Destination::After(after.clone()),
-                    (None, None) => {
-                        return Err("`move-commits` takes `--after <REV>` or `--onto <REV>`; \
-                             nothing was written"
-                            .to_string())
-                    }
+                destination: match (&a.onto, &a.after) {
+                    (Some(onto), _) => Destination::Onto(onto.clone()),
+                    (None, Some(after)) => Destination::After(after.clone()),
+                    (None, None) => unreachable!("clap requires `--after` or `--onto`"),
                 },
                 base: a.base.clone(),
                 apply: a.apply,
             }),
-            HistoryVerb::SquashScattered(a)
-                if a.fixups
-                    && (!a.commits.is_empty()
-                        || a.anchor != "oldest"
-                        || a.message_file.is_some()
-                        || a.keep_anchor_message) =>
-            {
-                return Err(
-                    "`squash-scattered --fixups` takes no commit named, no `--anchor`, \
-                     no `--message-file` and no `--keep-anchor-message`; nothing was written"
-                        .to_string(),
-                )
-            }
-            HistoryVerb::SquashScattered(a)
-                if a.message_file.is_some() && a.keep_anchor_message =>
-            {
-                return Err(
-                    "`--message-file` and `--keep-anchor-message` exclude each other; \
-                     nothing was written"
-                        .to_string(),
-                )
-            }
             HistoryVerb::SquashScattered(a) => Command::SquashScattered(SquashScatteredArgs {
                 selection: if a.fixups {
                     Selection::Fixups
@@ -368,8 +333,8 @@ mod tests {
     /// the base and `--apply`; that of `squash-scattered` carries `--fixups`, or the commits, the
     /// anchor read as `oldest`, `newest` or a revision, and the message, a file over the anchor's,
     /// the named messages joined by default. Mutations checked, in `typed`:
-    /// `(_, Some(onto)) => Destination::Onto(onto.clone()),` made
-    /// `(_, Some(onto)) => Destination::After(onto.clone()),`; `(None, true) =>
+    /// `(Some(onto), _) => Destination::Onto(onto.clone()),` made
+    /// `(Some(onto), _) => Destination::After(onto.clone()),`; `(None, true) =>
     /// GatherMessage::KeepAnchor,` made `(None, true) => GatherMessage::Joined,`; in `anchor`,
     /// `"newest" => Anchor::Newest,` removed; each caught.
     #[test]

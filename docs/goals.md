@@ -85,7 +85,8 @@ Bring owners into the discussion of intended behaviour and implementation
 architecture while they can still shape both. Exploring how a feature could
 be built can reveal a better way for it to work. Participation helps owners
 understand what they are building and discover whether their goals are
-leading in the right direction.
+leading in the right direction. It also gives them the familiarity they
+need to propose a different approach when the present one is the problem.
 
 The understanding they need depends on the application. It can include how
 responsibilities are divided, what interfaces components expose, how they

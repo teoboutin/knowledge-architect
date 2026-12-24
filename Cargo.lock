@@ -219,7 +219,6 @@ dependencies = [
  "clap",
  "knowledge-architect-cargo-reader",
  "knowledge-architect-check",
- "knowledge-architect-create",
  "knowledge-architect-git",
  "knowledge-architect-history",
  "knowledge-architect-methodology",
@@ -230,6 +229,7 @@ dependencies = [
  "knowledge-architect-worktree-pool",
  "tempfile",
  "toml",
+ "toml_edit",
 ]
 
 [[package]]
@@ -254,19 +254,6 @@ dependencies = [
  "tempfile",
  "toml",
  "winapi-util",
-]
-
-[[package]]
-name = "knowledge-architect-create"
-version = "0.12.0"
-dependencies = [
- "knowledge-architect-check",
- "knowledge-architect-git",
- "knowledge-architect-methodology",
- "knowledge-architect-model",
- "tempfile",
- "toml",
- "toml_edit",
 ]
 
 [[package]]
