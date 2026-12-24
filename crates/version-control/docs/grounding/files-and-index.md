@@ -37,7 +37,7 @@ those. It treats two other kinds differently.
 | --- | --- | --- |
 | `git read-tree -u -m <old> <new>`, where `<new>` tracks the path | Overwritten, exit 0 | Refused |
 | `git checkout <branch>`, in the same case | Overwritten, exit 0 | Not tried |
-| `git worktree remove` | Deleted with the worktree | Refused |
+| `git worktree remove` | Deleted with the worktree | Refused, unless `status.showUntrackedFiles` is `no`. Then it is deleted without a word (2.53.0). |
 | `git clean -xdf` | Deleted. A linked worktree inside an ignored directory is skipped, and `-ffdx` deletes it too. | Deleted |
 
 ### An edit can be hidden from `git status`
