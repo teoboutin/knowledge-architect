@@ -31,21 +31,18 @@ project. The issue has the measurements and a recommendation.
 
 ## Priorities and experiments
 
-1. Check `issue@cli@init-accepts-a-destination-git-ignores` before
-   recommending adoption. A scaffold can appear usable while files are
-   missing from the copy a contributor receives.
-2. Investigate `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
+1. Investigate `issue@knowledge-architect@which-relations-should-guide-knowledge-selection`.
    Use real misses to decide what an explicit relationship should mean.
    Then try the Assessment method on a few subjects at a time. Prune obsolete claims,
    investigate the remainder and iterate on both the record and the method.
    See `issue@methodology@this-repository-s-heads-await-the-design-record-axis`.
-3. Exercise the new methods on real work. The owner suggested a Claude
+2. Exercise the new methods on real work. The owner suggested a Claude
    implementation of the remaining `plan@plans@history-commands` work
    and a separate Codex design discussion about
    `issue@knowledge-architect@the-documents-do-not-render-as-a-site`.
    These offer different tests of judgement and independent review.
    A smoke test before the assessment can help identify what to examine.
-4. Use the resulting experience to compare lighter exploration with whole
+3. Use the resulting experience to compare lighter exploration with whole
    register review. Look at missed dependencies, false leads and cost
    before investing in ranking or semantic search.
 
@@ -59,7 +56,5 @@ project. The issue has the measurements and a recommendation.
 - `issue@check@manifest-table-exposes-the-toml-crate`
 - `issue@check@no-head-argues-that-the-checker-runs-from-a-pre-commit-hook`
 - `issue@check@the-tests-read-the-machine-s-git-configuration`
-- `issue@cli@a-new-register-home-still-says-no-entry-yet-after-its-first-entry`
-- `issue@cli@init-bundles-three-decisions`
 - `issue@mutate@a-mutation-of-several-files`
 - `issue@xtask@the-merge-predicate-has-no-command`

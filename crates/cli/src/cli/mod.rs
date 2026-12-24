@@ -279,12 +279,10 @@ pub struct InitArgs {
     pub components: Vec<String>,
     /// Install the handbook and project records without creating a Rust workspace.
     /// Use this in an existing Cargo project and integrate the maintenance tools separately.
-    /// By default init writes a workspace, xtask, Cargo aliases and a target ignore rule.
+    /// By default init writes a workspace, xtask and Cargo aliases, and declares `cargo klarch` as
+    /// the project's command.
     #[arg(long = "docs-only", action = clap::ArgAction::SetFalse)]
     pub rust: bool,
-    /// The project's command. Defaults to `cargo klarch`, or `klarch` with `--docs-only`.
-    #[arg(long, value_name = "CMD")]
-    pub command: Option<String>,
     /// Whether to run `git init`. The default runs it outside every git worktree, and refuses
     /// a directory there that already holds files.
     #[arg(long, value_enum, value_name = "VCS")]
@@ -616,7 +614,6 @@ pub fn init(
             .map(|[path, description]| (std::path::PathBuf::from(path), description.clone()))
             .collect(),
         rust: args.rust,
-        command: args.command,
         vcs: args.vcs,
     };
     crate::create::init(options, libraries, packages, checker, extensions)
@@ -794,7 +791,6 @@ mod tests {
         let args = InitArgs {
             path: Some(std::path::PathBuf::from(".")),
             name: None,
-            command: None,
             vcs: None,
             components: Vec::new(),
             rust: false,

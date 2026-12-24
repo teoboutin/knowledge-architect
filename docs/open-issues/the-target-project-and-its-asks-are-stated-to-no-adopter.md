@@ -31,7 +31,7 @@ what the asks rule out.
   `testing`, `worktree-pool` and `gates` state neither the five conditions, nor the asks,
   nor the limit of the guarantee.
 - A text still offers what the asks rule out: `init --vcs none`, per
-  `design@cli@init-runs-git-init`, writes a project that is no git repository, a state that does
+  `design@cli@init-follows-cargo-init`, writes a project that is no git repository, a state that does
   not follow the git ask and whose working the goal does not guarantee.
 
 ## Why it matters

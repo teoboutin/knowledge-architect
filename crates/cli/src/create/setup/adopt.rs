@@ -36,7 +36,7 @@ fn files(
             .flatten();
         if metadata(&root.join(dir))?.is_some() || tracked.is_some() {
             return Err(format!(
-                "inspect {dir} and move existing material aside before adoption"
+                "inspect {dir} and move existing material aside before adoption. An interrupted run can have left it"
             ));
         }
     }

@@ -278,9 +278,9 @@ Three cases call for different evidence.
 
 - **Adoption.** Keep existing handwritten documents. Preserve project
   prose and the files of an older installation during setup. See
-  `design@cli@init-keeps-existing-files` and `design@cli@setup-ownership`.
+  `design@cli@setup-ownership`.
   Adding a component preserves the rest of the manifest under
-  `design@cli@component-manifest-edit`.
+  `design@cli@component-command`.
 - **Generation.** `generate` and `check --fix` can replace generated
   content. The latter also has to distinguish a mechanical repair from
   a choice the contributor must make. See `design@check@safe-fix-definition`.

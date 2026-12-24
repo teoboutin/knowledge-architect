@@ -902,7 +902,6 @@ fn init_args(path: &Path) -> cli::InitArgs {
         name: None,
         components: Vec::new(),
         rust: false,
-        command: None,
         vcs: None,
     }
 }

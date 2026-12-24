@@ -1,30 +1,20 @@
 ---
 kind: defect
 ---
-# `init` keeps a document spelled in another case on a disk that ignores case, and `new-component` refuses an absolute DIR under a linked directory
+# `new-component` refuses an absolute path that goes through a link, and `init` keeps a README spelled in another case
 
-On a disk that ignores case, `init` over a directory that holds `Readme.md` takes it for the README.md it
-would write, keeps it, and the check then reports README.md missing. On macOS, where the directories /tmp and /var are
-symbolic links, `new-component` given an absolute DIR under one refuses it as outside the project. Both were
-read in the code and not run.
+Nobody has reported either. Both would name a wrong cause to someone using macOS or Windows for the first time.
 
-## Context
+## An absolute path through a link
 
-- `init` keeps a document for which `is_file`, in `owed_documents` of `path@cli@src/create/command.rs`, answers
-  yes, as it does for another case on such a disk. The check compares the
-  required path with git's listing byte for byte, which holds `Readme.md`.
-- `new_component` of the same file compares `lexical(cwd.join(root))` with `lexical(cwd.join(dir))`. The
-  working directory is the resolved one, such as /private/tmp/p on macOS, and an absolute `/tmp/p/svc`
-  stays as given, so `project_relative` answers that it is outside the project.
+`klarch new-component /link-to-project/v` says that the directory is outside the project, although the link leads to the project.
+Reproduced on Linux on 24 December 2026. The system gives the working directory without links, and the argument is
+compared with it as it was typed. On macOS /tmp and /var are links, so an ordinary absolute path there would do it. A relative path works.
 
-Ruled out: a relative DIR, which is joined to the same working directory as the root, so the two agree.
+Comparing the nearest existing parent of both paths, with links resolved, would repair it.
 
-## Why it matters
+## A name in another case
 
-A first use of the tool on macOS or Windows meets a finding or a refusal whose words name no right cause,
-against `goal@accessible-adoption`.
-
-## Possible resolution
-
-`init` refuses, or names, a document that differs from the one it would write by case alone; `new-component`
-compares a DIR by its resolved parent; each with a test that runs where the state can be built.
+On a disk that ignores case, `init` should find `Readme.md` where it wants to write README.md, and keep it. The check compares with
+the spelling in Git's listing and would then report README.md as missing. We read this in the code of `owed_documents` in
+`path@cli@src/create/command.rs` and have not tried it. `init` could name the file that differs by case alone.

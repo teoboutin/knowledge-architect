@@ -55,7 +55,7 @@ cargo klarch changelog <package> --from <version> [--to <version>] [--package <n
 cargo klarch commits [<range>] [--base <rev>]
                                        judge every commit in the range, or HEAD alone, message and tree, against its own tree
 cargo klarch setup [--handbook] [--apply]  preview adoption or apply it explicitly
-klarch init [PATH] [--name n] [--component DIR DESCRIPTION]… [--docs-only] [--vcs git|none] [--command c]
+klarch init [PATH] [--name n] [--component DIR DESCRIPTION]… [--docs-only] [--vcs git|none]
                                        create a project, overwriting no hand-written file
 cargo klarch new-component DIR --description TEXT
                                        add a Component: its manifest line, its documents and homes
@@ -355,79 +355,54 @@ reference linked from AGENTS.md.
 
 ## `init` and `new-component`
 
-**`init` creates a project before the first agent session.** Install the
-binary with `cargo install --locked knowledge-architect` and use the version
-it pins in the new manifest. Like `cargo init`, per `design@cli@init-follows-cargo-init`, it takes a PATH, `.` by default, created when missing,
-names the project after its basename unless `--name` is given, and asks nothing:
+**`init` creates a project before the first agent session**, so that the agent finds our methods when it
+starts. Install the binary with `cargo install --locked knowledge-architect`. The new manifest pins its version.
 
 ```sh
 klarch init my-project              # new Rust workspace with maintenance tools
 klarch init . --docs-only --component crates/check "Check records" --component tools/xtask "Run maintenance commands"
 ```
 
-Supply PATH explicitly with `--component`, even for the current
-directory. This prevents an old invocation ending in a project path
-from silently consuming that path as a description.
+As with `cargo init`, PATH is `.` by default and is created if missing, and the project is named after its last part
+unless you pass `--name`. It asks nothing. Give PATH explicitly with `--component`, even for the current
+directory. The reasons are in `design-area@cli@creating-projects`.
 
-- **Project prose is preserved** under `design@cli@init-keeps-existing-files`.
-  Existing AGENTS.md prose moves to .knowledge-architect/handbook-src/introduction.md
-  for the main session. Move context and standards that workers also need
-  to project.md beside it. Inspect the root page.
-  Ambiguous markers require reconciliation before a retry. Harness files
-  and existing record homes stay intact. A knowledge-architect manifest above PATH does not refuse
-  it: a project nested in another is legal, and the run notes that the outer project walks it
-  unless its `[walk] exclude` names it. A run stopped after its first write, such as by a stdout
-  closed early, which exits 2 as every command does, is completed by `check --fix`.
-- **Git, as `cargo init` does, with one guard**, per `design@cli@init-runs-git-init`. Inside a
-  git worktree no repository is created unless `--vcs git` asks for one, which the outer
-  project's check then reports as a nested repository until an ignore rule or `[walk] skip-dirs`
-  names it; outside every worktree a new or empty directory gets one. A directory there that already holds
-  files is refused unless `--vcs git` or `--vcs none` decides, since an accidental run would leave
-  its files untracked beside the project's, where `git clean` deletes both. Git is asked about
-  PATH before anything is written, so a git that cannot answer, such as one refusing a repository
-  owned by another user, refuses the run, and so does `GIT_INDEX_FILE` set, through which git
-  would stage the new project into an index no commit of it records.
-- **It ends as `check --fix` does** after writing the documents. Outside
-  Git, `--vcs none` stops before generating indexes or running the checks.
-- **Every project carries two anchored ignore rules** in the root
-  .gitignore. Keep /.knowledge-architect/worktrees/ and
-  /.knowledge-architect/local.md. In a nested project also protect these
-  paths at the repository root.
-- **The documents start without entries.** Supply the project's goals with
-  the owner. Declare shared premises and principles in the design
-  subjects that explain them. Edit those subjects to update the generated
-  reading copies. For the goals register, an existing directory receives
-  a README.md if needed. Inspect any existing material before
-  adopting it. Check that the enabled harnesses discover the root instructions.
-  A CLAUDE.md keeps Claude Code from reading AGENTS.md unless it imports it.
-  Prefer moving its content to the handbook sources
-  and removing it, as the setup reference explains. Check for
-  AGENTS.override.md in Codex and verify that the introduction fits the
-  configured project instruction budget.
-- **New repositories** start on `main`. Inspect the files and make the
-  first commit before creating a feature worktree. Existing repositories
-  keep their branch names.
-- **`--docs-only`** omits the Rust scaffold. Use it when a Cargo.toml
-  exists at or above PATH. Integrate the maintenance tools separately.
-- **The default Rust scaffold** adds a virtual workspace, the maintenance crate
-  `xtask/`, pinned to this version, and the cargo aliases, declares `cargo klarch` as the command,
-  uses local `main` as the gates base, and makes `.gitignore` ignore `/target` the same way, a line `/target`, `/target/`, `target` or
-  `target/` deciding outside a repository. It writes no CI workflow, per `design@cli@init-writes-no-ci-workflow`. Its refusals
-  and their reasons are `design@cli@rust-scaffold`, and a Component at or under `target`, which
-  that rule would keep out of the walk, is refused as an ignored Component is, per
+- **What you had is kept.** An existing README, goals, design or grounding map stays as it is. The text of an existing
+  AGENTS.md moves to .knowledge-architect/handbook-src/introduction.md and opens the new page.
+  Move what every agent needs to project.md beside it. Other harness files stay. See `design@cli@setup-ownership`.
+- **A refusal writes nothing and exits 2.** It refuses a file that Git ignores, for example. In a directory
+  that Git ignores as a whole, `--vcs git` gives the project a repository of its own. See
   `design@cli@init-asks-no-confirmation`.
+- **A run that breaks off exits 1 and leaves no project**, since the manifest is written last. Remove what it lists as
+  written and run it again. If only its output was closed, it exits 2 and `check --fix` completes the project.
+- **A repository is created** in a new or empty directory outside every other, on the branch `main` and without a commit. In a directory
+  there that holds files, `init` stops until you pass `--vcs git` or `--vcs none`. Inside a repository it uses that one. With `--vcs git`
+  it creates another, and the outer project then has to ignore it or name it in `[walk] skip-dirs`. See
+  `design@cli@init-follows-cargo-init`.
+- **`--docs-only` leaves out the Rust files.** Without it `init` adds a Cargo workspace, the
+  maintenance crate `xtask/` and the aliases `cargo x` and `cargo klarch`, in any directory without a
+  Cargo.toml in it or above. With one, it refuses. See `design@cli@rust-scaffold`.
+- **The project's command** is `cargo klarch`, or `klarch` with `--docs-only`. For another, set `command` under
+  `[project]` in the manifest and run `generate`.
+- **.gitignore gains three lines** where they are missing: /target, /.knowledge-architect/local.md and
+  /.knowledge-architect/worktrees/. `klarch worktree` needs the first in every project. If the project is not at the root of
+  its repository, add the worktrees rule for its directory at that root too.
+- **It ends as `check --fix` does**, then prints what to do next. Outside Git, `--vcs none` stops before that.
+- **A CLAUDE.md gets a note**, in the project or above it. Claude Code then does not read AGENTS.md, unless the file imports it. In Codex, look
+  for an AGENTS.override.md, and check that the introduction fits the size configured for project instructions.
+- **A project may lie inside another.** The run says so. The outer project reads its files too, until its `[walk] exclude`
+  names the inner one.
 
-**`new-component DIR --description TEXT` adds a component**. It appends the directory and its purpose to
-`[project] components`, keeping every other byte of the manifest, comments included, per
-`design@cli@component-manifest-edit`, then writes
-the Component's documents and register homes, and ends as `init` does. A manifest written with
-`\r\n` line breaks keeps them. It runs behind the gate of
-the first three phases, so over a tree they find incomplete it refuses, writing nothing. A
-register declared `opt-in` is not guessed: name the Component in its `components`, and the check
-reports the home. The new component changes the project map in AGENTS.md. With staged changes,
-the working tree and index can need different editions. If generation stops
+**`new-component DIR --description TEXT` adds a component.** It appends the directory and its purpose to
+`[project] components` and keeps every other byte of the manifest. Then it writes the component's documents and ends as `init`
+does. It refuses while the first three phases of the check have findings, and where Git ignores the directory. A
+register declared `opt-in` is not guessed. Name the component in its `components`, and the check
+reports what is missing. See `design@cli@component-command`.
+
+The new component changes the project map in AGENTS.md. With staged changes,
+the working tree and the index can need different editions. If generation stops
 after creating the component, use `generate` for the working tree or
-`generate --staged` for the staged tree, then check the corresponding tree.
+`generate --staged` for the staged tree, then check the same one.
 
 ## `model`
 

@@ -1,361 +1,273 @@
-# Creating a project and adding a Component
+# Creating a project and adding a component
 
-What a new project or component starts with, and why.
+`klarch init` creates a project, or adds our workflow to an existing one. `klarch new-component`
+adds a component to a project. `klarch setup --handbook` moves an older project to the handbook. These
+subjects explain what the commands take on, and what they leave to the people and agents of the project.
 
-## `init` writes the project and its handbook `subject:init-command`
+## What is `klarch init` for? `subject:init-command`
 
-Pin the creating binary's version in the manifest. Use its declared
-command in a generated AGENTS.md per
-`design@methodology@root-introduction`. Every Component gets its README
-and required heading homes, plus a grounding map. File and custom subject registers need no placeholders. A scoped instruction file would give a second home to
-contracts already kept with the API or design. Keep the root entry
-independent of worker selection per `design@check@shared-entry`.
+Agents learn our methods from files in the project. Before those files exist, nothing tells an
+agent to create them. The owner asked for the command in October 2026, and said that "the main use for me was
+to create the project with the installed skills myself **before** starting an agentic session, which otherwise
+would not have access to the skills the standard way". They run it from a `klarch` installed for
+their own user. That an agent creates another project "would rarely happen".
 
-Point the adopter to the editable introduction and the project's
-regeneration command. A new project can have empty goals, and an
-existing project may already have prose to review. A nonempty file
-would tell us little about whether it describes the intended use.
-Ask at adoption and again when revisiting goals, when the answer
-is most likely to change.
+The handbook has replaced the skills, and the need is the same. An agent that starts in the new project
+reads AGENTS.md at once. We know of one project started this way, Ventus, in November 2026.
 
-After writing the documents, run the same generation and checks as
-`check --fix`. Outside Git with `--vcs none`, stop before regeneration because both generation and checking need the Git listing per
-`design@git@failed-git-is-an-error`.
+### It writes everything the first check asks for
 
-Write exact anchored rules for .knowledge-architect/local.md and
-worktrees/ in the project root even if inherited rules already cover them.
-This keeps the project portable. Where Git is available, check coverage
-as well. With the Rust scaffold cover `/target` too. A nested project writes
-inside its own root. Shared storage also needs protection at the root of
-the principal checkout before use.
+That is a pinned manifest, AGENTS.md with the handbook, a first README, goals and maps, the ignore rules, and the files of
+`design@cli@rust-scaffold`. It ends with the generation and checks of `check --fix`, which itself creates no
+README, per `design@check@safe-fix-definition`. By hand, setting up one project took 28 files the day before
+the owner asked for the command.
 
-The project's `.gitignore` keeps every byte, as `design@cli@init-keeps-existing-files`
-keeps a hand-written document. An existing file gains missing lines under
-`# Added by klarch`, per `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
-A symlink, a directory or text that is not UTF-8 refuses the run before its first write.
-No directory of audit reports or of retrospective analyses, and no roadmap, is written: each is
-created when first needed. For a new project this also serves `goal@accessible-adoption`.
-Starting by hand would take one step for each file. In particular, without the command, every
-file `klarch init` lists as `wrote` apart from the manifest is written by hand
-before the first check passes.
+### The checker and `init` read the same list
 
-The rival, `check --fix` creating the missing documents, is out on
-`design@check@safe-fix-definition`: a README is hand-written. Derive the required
-documents and register homes from the same declarations the checker
-uses. A separate inventory could let a project start with a missing
-document as soon as the requirements change. The initial text of a
-document is a separate choice. See
-`design@model@nothing-of-a-project-is-compiled-in`.
+The required documents come from the declarations that the checker uses. With a list of its
+own, `init` could create a project that fails its first check as soon as a requirement changes. The
+first text of each document has to stay true once the document fills up. "No entry yet" did not.
+
+### Someone still has to say what the project is for
+
+`init` cannot know who uses the project or what they need. It ends by printing what to do next.
+The commit comes before the gates, because one of them needs it.
+
+A check that these files hold some text would say little about whether it describes the project well. The methods ask
+about it at adoption, and again when the goals change.
 
 - `relies-on` `design@check@safe-fix-definition`
 - `relies-on` `design@methodology@root-introduction`
-- `relies-on` `design@check@shared-entry`
-- `relies-on` `design@git@failed-git-is-an-error`
-- `relies-on` `design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`
 - `relies-on` `principle@one-computation-per-answer`
 
-## `init` follows `cargo init` wherever no argument departs from it `subject:init-follows-cargo-init`
+## Which habits does `init` take from `cargo init`? `subject:init-follows-cargo-init`
 
-`goal@rust-projects` puts projects built with Rust and Cargo first, and `cargo init` is the
-command their users already type to start a project. Following `cargo init`'s usage as far as possible carries a user's habits over to `init`: a
-choice about `init` that `cargo init` already makes is made the same way unless an argument departs
-from it. This argument may shape later changes of `init`. The members today are the name and PATH of
-`design@cli@init-name-and-path`, the absence of a prompt of
-`design@cli@init-asks-no-confirmation`, the repository and `--vcs` of
-`design@cli@init-runs-git-init`, and the `.gitignore` append and the refusal of an existing
-package of `design@cli@rust-scaffold`. The departures, each argued in the head that makes it: the
-refusal of a directory holding files outside a worktree, and `--vcs` restricted to two values, in
-`design@cli@init-runs-git-init`; the refusal of a `Cargo.toml` above PATH, in
-`design@cli@rust-scaffold`.
+Our users already type `cargo init`. The owner wrote that it is "important to match usage
+habits of cargo init", and "It is probably best to mimic cargo init as much as possible." In December they gave this
+as an example of a reason "likely worth recording". When something about `init` is open, look at what Cargo does
+first. `grounding@knowledge-architect@cargo-init-behaviour` has what we tried.
 
-## `init` takes a PATH, created when missing, and names the project after its basename, as `cargo init` does `subject:init-name-and-path`
+- The name `init`. The owner had proposed `bootstrap` and agreed that "init is a better name".
+- An optional PATH, created if missing. The project is named after its last part, unless `--name` says otherwise.
+- No question before writing. See `design@cli@init-asks-no-confirmation`.
+- A repository where there is none, and `--vcs` to decide.
+- Missing lines appended to an existing .gitignore, below a comment that says who added them.
 
-`klarch init [PATH] [--name <NAME>]`: PATH is `.` by default, and is created with its parents when
-it does not exist; the name is PATH's basename unless `--name` gives one. Per
-`design@cli@init-follows-cargo-init`, `cargo init` is the command a Rust user already types for
-this act, and `git init` uses the same word for a repository: `cargo init d` creates `d/` when it
-does not exist, measured with cargo 1.98.0. `bootstrap <name>`, the rival, named the same act in a
-word neither of them types for it.
+### When it creates a repository
 
-- `relies-on` `design@cli@init-follows-cargo-init`
+The checker reads the project through Git, so a project needs a repository.
 
-## `init` declares the project's command at creation when `--command` names one `subject:init-declares-the-command`
-
-`--command <CMD>` writes `[project] command` into the manifest `init` creates, per
-`design@check@declared-command`. It serves a project whose command is neither `klarch`, the default
-where none is declared, nor the `cargo klarch` that the Rust scaffold declares, such as a script the project
-keeps in its own tree. The rival, no flag, leaves such a project to edit
-the manifest by hand after its creation, and a command left undeclared is the default, which no
-check reports, so the messages and the root introduction name a command that project does not run.
-
-- `relies-on` `design@check@declared-command`
-
-## Project names no longer reserve an installation prefix `subject:init-refuses-the-installer-s-prefix`
-
-The former restriction protected local skills from a prefix-based
-installer. The handbook creates no such namespace. Accept project
-names beginning with `knowledge-architect-` subject to the same spelling
-and collision rules as other anchors.
-
-## `init` asks for no confirmation, and every refusal comes before its first write `subject:init-asks-no-confirmation`
-
-`init` reads no input. It refuses, exit 2, having written nothing, on anything at the manifest's
-path, a name the manifest's parse complains of, a destination that is not a regular file or lies
-under one, an AGENTS.md that holds the handbook's own syntax, two destinations that overlap, a PATH that lies under a file, is a dangling symlink or lies in a `.git`
-directory, a PATH or a Component git ignores, whose files the check would read as missing with no
-repair but the rule, and the refusals of git, of the project's name and of the Rust scaffold; once every
-file is written it prints the absolute root and one line per file. Keep authored documents and refuse ambiguous ownership before writing per
-`design@methodology@root-introduction`.
-The two additions to existing text preserve project bytes, as required by
-`design@knowledge-architect@a-tool-s-writes-lose-nothing-the-project-wrote`.
-The checker's binaries run blind, as gates, per
-`design@cli@arguments-parse-through-clap`, and an agent's shell has no terminal, so a prompt
-either blocks or is answered by a flag every caller passes. `cargo init` asks nothing either,
-which `design@cli@init-follows-cargo-init` makes a ground:
-`cargo init </dev/null` in cargo 1.98.0 prints no question and exits 0. Once files are written a
-failure exits 1, not 2, which promises a run that touched nothing, as
-`design@check@fix-refusal-mixed-state` keeps it for `check --fix`. The one exception is a stdout
-closed early, which ends every command with 2, per `design@cli@exit-code-ladder`; `check --fix`
-completes such a run.
-
-- `relies-on` `design@cli@init-follows-cargo-init`
-- `relies-on` `design@methodology@root-introduction`
-- `relies-on` `design@cli@arguments-parse-through-clap`
-
-## `init` keeps a hand-written document that exists, so it serves an existing project `subject:init-keeps-existing-files`
-
-Create the design map even for a component with no subjects. Adding its
-first area should require no relocation. See
-`design@check@design-layout-migration`. Leave any existing single
-design file available to the contributor moving its subjects.
-
-Create the grounding map too. Even though a missing directory can
-mean an empty register, a contributor with a finding should see where
-to put it. See `design@knowledge@grounding-subjects`.
-
-Keep existing READMEs and register homes byte for byte. Keep project
-prose in the editable introduction. It opens the generated page before
-the shared instructions, per `design@methodology@root-introduction`.
-
-Where a heading register's home directory already exists,
-complete it as the directory shape, writing its `README.md` where missing and never the single
-file, which would make a second home beside it. The goals can use either shape.
-
-### What if an existing document occupies an output path?
-
-Principles and assumptions live inside design subjects. A hand-written
-document at the destination of a generated reading copy could hold the
-only account of a project constraint. Refuse an occupied destination
-before writing the manifest so the owner can relocate it and retry.
-
-Never rewrite or remove a harness file the project already has, even
-outside a Git worktree. Initialization creates our agent definitions in
-directories of their own and refuses a directory that already holds
-something, under `design@cli@setup-ownership`.
-`init` serves an existing project, which
-`goal@accessible-adoption` admits beside a new one, and the owner reported an existing
-project the owner would migrate; refusing whenever a destination exists would leave every such
-project with the hand procedure. A manifest at PATH still refuses the run: that project exists, and
-`new-component` is what extends it.
-
-## Outside every git worktree, `init` creates a repository in a new or empty directory, and refuses one holding files unless `--vcs` decides `subject:init-runs-git-init`
-
-When creating a repository, set the initial branch to main. Relying on
-the user's Git configuration can leave the generated gates without their
-base even after the initial commit. Leave that commit to the contributor
-who can inspect what belongs in it. Preserve an existing repository's
-choice of branch.
-
-The rule over PATH and `--vcs <git|none>`:
-
-| PATH | no `--vcs` | `--vcs git` | `--vcs none` |
+| PATH | Without `--vcs` | `--vcs git` | `--vcs none` |
 | --- | --- | --- | --- |
-| inside a worktree | no `git init` | `git init` at PATH, unless PATH holds `.git` | no `git init` |
-| outside, new or empty | `git init` | `git init` | no `git init`; the agent files, no generation, no check |
-| outside, holding files | refused, exit 2 | `git init` | no `git init`; the agent files, no generation, no check |
+| Inside a repository | Uses that one | Creates one in PATH, unless PATH has one | Uses that one |
+| Outside, new or empty | Creates one | Creates one | Creates none |
+| Outside, with files in it | Refuses | Creates one | Creates none |
 
-`--vcs` is `cargo init`'s flag, per `design@cli@init-follows-cargo-init`, restricted to `git` and
-`none` of the five values cargo 1.98.0 takes, `git`, `hg`, `pijul`, `fossil` and `none`: the
-checker reads every tree through git, per `design@model@git-supplies-the-walk`, so a repository of
-another system would leave a project the check cannot run in.
+A new repository starts on `main`, whatever Git is configured to do, because the gates compare with that branch.
+We leave the first commit to someone who has looked at the files.
 
-Git is asked about PATH before the first write, whatever `--vcs` says, since the check the run
-ends with reads the tree through git: a git that cannot answer refuses the run, and so does a
-failure other than "not a git repository", such as a repository refused as another user's, which
-would otherwise read as outside every repository. `GIT_INDEX_FILE` set refuses it too, per
-`design@git@index-file-variable-kept`, and the variables that select another repository are
-removed from `init`'s invocations as from every other, per
-`design@git@repository-variables-dropped`. Inside a worktree no repository is needed: a project in a subdirectory of a repository passes the
-check, measured by copying a passing project into a subdirectory of another repository and running
-`klarch check` there, exit 0. A repository `--vcs git` creates there is nested in the outer one,
-whose check reports it in phase 2 until an ignore rule or `[walk] skip-dirs` names it, as that
-finding says. Outside one, the checker cannot run without a repository, per
-`design@git@failed-git-is-an-error`, and `cargo init` creates one: cargo 1.98.0 creates `.git` and
-`.gitignore` in a directory outside every repository and none in a subdirectory of one. A departure
-from `cargo init`, per `design@cli@init-follows-cargo-init`, is the refusal of a directory
-holding files, over following `cargo init` exactly: after `cargo init` in such a directory,
-`git status --short` lists the files that were there as untracked beside the new ones, so the
-cleanup of a mistaken run is not `git clean`, which deletes both. Whether PATH is inside a worktree
-is asked through `path@git@src/repository.rs`, per
-`principle@git-is-reached-through-the-shared-library`.
+A project may sit in a subdirectory of a repository. With no repository at all, docs/principles.md and
+docs/assumptions.md are not written and no check runs. `init` prints how to finish.
 
-The rival that refuses `init` wherever PATH is outside a git repository, or is not its root,
-refuses a legal layout, since a project in a subdirectory of a repository passes the check, and a
-new or empty directory outside every repository loses nothing to `git init`. The kept rule does not
-spare every mistaken run a messy cleanup: `design@cli@init-asks-no-confirmation` and
-`design@cli@init-keeps-existing-files` answer that by keeping or refusing what a run would
-overwrite, not by refusing the place.
+### Where it departs from Cargo
 
-- `relies-on` `design@cli@init-follows-cargo-init`
-- `relies-on` `design@model@git-supplies-the-walk`
-- `relies-on` `design@git@failed-git-is-an-error`
+- **It refuses a directory that holds files and lies outside a repository.** The owner feared that "Running it accidentaly
+  in a non git place would require manual cleanup, which can be quite a bit messy". Cargo goes ahead there. Its new files and
+  the old ones are then all untracked, so `git clean` would delete both. The owner chose this rule after seeing
+  that. We know of no such accident.
+- **`--vcs` knows Git alone**, since the checker reads nothing else.
+- **It refuses a Cargo.toml above PATH.** See `design@cli@rust-scaffold`.
 
-## `new-component` adds a Component behind the writer gate, writing what the check requires of it `subject:component-command`
+For `init link/../x`, where `link` is a symbolic link, there is nothing to follow, since Cargo fails there. We create `x`
+beside the link.
 
-`klarch new-component DIR --description TEXT` runs inside a located project and behind the writer gate, so over a
-model phases 1 to 3 find incomplete it refuses, exit 2, writing nothing, per
-`design@check@a-writer-refuses-over-an-incomplete-model`. DIR is relative to the working directory, inside the root,
-and is written relative to the root with `/` separators. A DIR in a `.git` directory, which no walk
-reads, in the ignored pool, local state or machine file at the project root, is refused by `new-component`
-and `init --component` alike. Compare these reserved paths without regard
-to ASCII case so a new Component cannot alias storage on another platform.
-Refuse the handbook, its sources and the directories of our agent definitions
-in the same way. The next generation would delete the Component's documents.
-Only a current declaration can authorize scaffolding. Even before `init` writes the ignore rule, it knows that the
-walk would miss those files. The command writes the Component's required
-documents and the home of every register it carries, through the code `init` uses, and ends as
-`init` ends. A register declared `opt-in` is not guessed: the user names the Component in its
-`components`, and the check reports the home. A component needs no separate
-foundation files. Goals belong at the root and a component can declare
-principles and assumptions in its own design subjects.
-What a Component owes
-beyond its files, its purpose and the record a split moves into it, belongs to the main session following Component guidance.
+- `relies-on` `grounding@knowledge-architect@cargo-init-behaviour`
+
+## What stops `init`, and what does a stopped run leave? `subject:init-asks-no-confirmation`
+
+The owner first thought of a confirmation before so many files are written. An agent's shell has no
+terminal. A question would block it, or every agent would learn to pass the option that skips it. The owner
+accepted that, and Cargo asks nothing either. So a mistake has to be caught before the first write.
+
+### Everything that can be judged beforehand is
+
+A refusal exits 2 and leaves the directory as it was. The reasons fall into five groups.
+
+| `init` refuses | Because |
+| --- | --- |
+| A PATH that has a manifest already, or cannot hold a project | It would overwrite one, or fail half way |
+| A name or a component that the manifest cannot hold | The first check would refuse it |
+| A place for our files that is taken, or reached through a link or another repository | We would replace or write something that is not ours. See `design@cli@setup-ownership`. |
+| A file that Git ignores | See below |
+| A Git that cannot answer, or a caller's `GIT_INDEX_FILE` | The files would be judged, or staged, in the wrong place |
+
+Reviewers found most of these by constructing the case. We know of nobody who met them, apart from the
+ignored directory. Keep that in mind before adding another.
+
+### Git must not ignore what we write
+
+The check reads Git's listing, and so does a commit. With an ignore rule for the manifest, `init` once
+reported success for a project that no clone would contain. Both commands now ask Git about each file.
+
+Our own agents often meet this refusal, because they try things in a scratch directory that Git
+ignores. Eleven of their sessions show it in three days of December 2026. The message then advised
+to remove the rule or go elsewhere, and neither was what they needed. We believe it led to two accidents, where the
+next commands staged files in the principal checkout instead. Nothing was lost. The message now names `--vcs git`,
+which gives the trial a repository of its own.
+
+If `init` creates the repository, it can ask only afterwards. It then stops with a repository and no
+files, and can be run again.
+
+### A run that breaks off is no project
+
+`init` writes the manifest last. Until December 2026 it came first. A run killed half way then left a directory
+that `init` refused, since it had a manifest. `check --fix` could be brought to pass on it with
+the Cargo files missing. Now nothing takes such a directory for a project. After a failed write the message says
+to remove what was written and start again. We tried this with a kill and with a full disk, and know of no real case.
+
+An AGENTS.md that was there is replaced just before the manifest, after its text has been written to its new
+place.
+
+A failure after the first write exits 1, since 2 promises an untouched tree. A closed output still exits 2, per
+`design@cli@exit-code-ladder`. By then every file is written, and `check --fix` completes the project.
+
+## What happens to files the project already has? `subject:setup-ownership`
+
+The owner approved keeping existing documents because `init` "can serve an existing project that I would want to migrate for
+example". No real project has used it that way yet. How each kind of file is
+treated was worked out by agents.
+
+| What is there | What `init` does |
+| --- | --- |
+| README, goals, design or grounding map | Keeps it |
+| AGENTS.md | Moves its text to handbook-src/introduction.md, which opens the new page. See `design@methodology@root-introduction`. |
+| .gitignore | Keeps every line and appends the rules it lacks |
+| A file in the handbook, its sources or a directory of our agent definitions, or docs/principles.md and docs/assumptions.md | Refuses, since generation would replace or delete it |
+| CLAUDE.md, or one in a directory above | Leaves it, and says that Claude Code will not read AGENTS.md |
+| Anything else under .claude/ or .codex/ | Leaves it |
+
+A kept document still has to satisfy the check. The project then exists, and the check says what to repair.
+
+### A name does not make a file ours
+
+A project may have adapted something we installed, or added a file with a similar name. An early installer could delete
+such a file without a word, as a reviewer showed. The owner agreed that generated directories belong to us as a whole and that what the project wrote
+stays. They later chose separate directories for our agent definitions as "cleaner".
+
+What version 0.12 installed under .claude/ is left where it is. In the owner's words, "Everything that is related to a potential
+conflict with what we shipped in v0.12 should not be handled by code or instructions in shipped methods and roles, instead it
+should be reached in changelogs." An option that recognised the old files and moved them lasted six days.
+
+### A CLAUDE.md gets a note and no refusal
+
+Claude Code reads AGENTS.md only where no CLAUDE.md counts, per `grounding@harnesses@agents-file-hidden`. The project
+would look complete, and its sessions would start without the methods. Nothing else would show it, since the check
+passes. A file above the project may serve others, so removing it is not ours to decide. The project may also
+import AGENTS.md on purpose, and then there is no note. The owner wants setup to "teach about potential conflicts that
+could plausibly happen", and named this one.
+
+### `setup --handbook` shows its changes first
+
+It takes an existing manifest through the same steps, and also refuses if Git tracks a private path.
+It prints what it would change and writes with `--apply`. Each file is read again before it
+is replaced. An apply that breaks off can leave some of the files, so look at `git status` before you repeat it.
+
+Both commands replace a file by renaming a new one over it, so another hard link to it keeps the old text.
+
+- `relies-on` `design@methodology@root-introduction`
+- `relies-on` `grounding@harnesses@agents-file-hidden`
+
+## What does a new Rust project start with? `subject:rust-scaffold`
+
+A workspace with the maintenance crate `xtask`, the aliases `cargo x` and `cargo klarch`, and a list of gates. The
+crate pins our tools to one exact version. So a fresh clone builds the right one, and
+everyone runs the same checks.
+
+### Rust is the default, and `--docs-only` leaves it out
+
+Ventus was started without the option that wrote these files. Its first session needed them, created another project
+to one side and copied them over. Three weeks later the owner proposed to make Rust the default, since our goals are about
+"serving project that are primarily Rust". They agreed to the explicit `--docs-only`. Otherwise someone could take a project
+without gates for a complete one.
+
+So `init` in a Python project writes a Cargo workspace unless told otherwise. The owner has said that a project without
+Rust is no longer something "we officially support and cater to", and is free to use the tools "at its own risk". Setup
+has a short route for it.
+
+### It refuses to join an existing workspace
+
+With a Cargo.toml in PATH or above, `init` stops and names `--docs-only`. Adding a member to a
+workspace that someone else wrote needs a design of its own. Below another workspace Cargo could also find two
+roots. The setup reference has the steps by hand, and
+`issue@cli@init-rust-into-an-existing-cargo-workspace` waits for a first request.
+
+### The gates compare with local `main`
+
+A new project often has no remote. Ventus could not pass its first gates because they compared with `origin/main`, and
+another project had already set `main` by hand. Sessions that share a checkout also merge into local `main` first. The owner agreed (Q938, Q939). A
+project that integrates on a host changes the base.
+
+### The build output is ignored in every project
+
+`klarch worktree` refuses a project that does not ignore `target/`, per
+`design@worktree-pool@build-output-is-ignored`. A project created with `--docs-only` was told to use that command and could
+not. `init` now writes the rule for all, even where nothing is built. Asking for it only in Cargo projects
+would give the pool two behaviours, and a project can add Rust later. A component under `target/` is refused,
+since the check could not see it.
+
+### No CI is set up
+
+A workflow assumes a host. The owner said no to it in October, and later that "setting up CI from the start is
+bothersome". They do want CI explained in a reference, parked for now, in `issue@methodology@explain-ci-setup-and-tradeoffs`.
+`path@cli@src/create/scaffold/ci.yml` is a tested example for it. No command writes it, and no
+page we ship points to it yet.
+
+### A test creates one and builds it
+
+The files are templates beside the code that writes them. The gates here do not look inside them. A line that
+`cargo fmt` would change reached us that way, and every new project would have failed its first gate. `path@testing@tests/scaffold.rs`
+formats, builds and checks a new project. It does not run all the gates, because the owner accepted it in the ordinary suite below 60 seconds.
+We ran them by hand on 24 December 2026. An existing workspace that had received these files passed all of them after its commit. A new
+project passed the five that need no commit.
+
+- `relies-on` `design@worktree-pool@build-output-is-ignored`
+
+## What does `new-component` decide, and what is left to people? `subject:component-command`
+
+It adds a line to the manifest and writes the documents that the check requires of a component. The owner proposed
+it, and agreed that what a component is for and what belongs in it are another matter than "just basic structure". See
+`design@methodology@component-cut-grounds` for that. Five components of this repository were created with it.
+
+The documents come from the same declarations as for `init`, and the same check follows. The new line also changes the
+project map in AGENTS.md.
+
+### The rest of the manifest stays as it was
+
+People write the manifest and put their reasons beside its rows. The crate that reads it drops comments when it writes. The one
+that keeps them changes line endings. So only the text of the list is replaced, and the result is read again before it is
+saved. See `grounding@knowledge-architect@editing-toml`. A list written as separate `[[project.components]]` tables is refused.
+
+### Where it refuses
+
+- **The first three phases of the check have findings.** The new documents would be judged on an incomplete reading,
+  per `design@check@a-writer-refuses-over-an-incomplete-model`. Nobody has weighed whether this command needs it, and nobody
+  has complained.
+- **The directory is ours or private.** Generation would delete a component inside the handbook or our agent definitions.
+  Names are compared without case, because some disks do.
+- **Git ignores the directory.**
+- **The name is taken.** A component is named after the last part of its path, so `io` and `other/io` cannot both be
+  components.
+
+A component directly in .claude/agents/ is accepted. Claude Code looks there for agents and knows one by a `name` field at
+the top of a file, per `grounding@harnesses@native-agent-definitions`. A README has none, and we have not tried it.
+
+### `init` has no options for the rest of the manifest
+
+It takes components, since a project may know them at the start. For anything else, edit the manifest. An
+option for the project's command went in December 2026 with the owner's agreement (Q1514). In two months nobody had needed it.
+
+A program with its own extensions offers `init` too, and nothing adds the extension's tables. The first check then
+fails and names them. The owner said that a project with an extension would not need to run it anyway. Thaum's program is such a case.
 
 - `relies-on` `design@check@a-writer-refuses-over-an-incomplete-model`
-
-## The manifest is edited with a format-preserving editor, and parsed before it is written `subject:component-manifest-edit`
-
-`new-component` appends the directory and description to `[project] components` with `toml_edit`, which keeps every byte it
-does not change, comments included, then parses the edited text with `Manifest::parse` and refuses
-with its first complaint, such as a DIR named like the project, which names two anchors, before
-writing anything. A manifest written with `\r\n` line breaks keeps them. The manifest is
-hand-written and carries the reasons beside its rows, and the
-`toml` crate, which `model` reads it with, holds no comment in a value it writes back: its `Table`
-is a map of values, as its source under the cargo registry shows. Printing the line for the user to
-add was the rival: the command could then not finish in one run.
-
-## `init` writes a pinned maintenance crate, workspace and aliases `subject:rust-scaffold`
-
-### What should a new project get without choosing options?
-
-A new Rust project should be able to use the common development workflow
-without first designing how to install the tools. Give it a pinned
-command and verification suite by default, following `goal@rust-projects`
-and `goal@common-development-workflow`. An existing workspace may already
-supply both. Let the contributor request `--docs-only` explicitly so a
-failed attempt to install tools cannot look like successful setup.
-
-### Which branch should the gates check against?
-
-Contributors can share local main through feature worktrees before
-there is a remote or CI. Even after publication, another session may
-have advanced main locally. Checking against origin/main could accept a
-branch missing that contribution. Use local main for the commit range
-and the ancestry check. A project integrating on a host should establish
-the host's actual base in CI or configure its gates accordingly.
-
-### When can the workspace be installed intact?
-
-The Rust scaffold refuses a `Cargo.toml` at or above PATH, above PATH a departure argued here under
-`design@cli@init-follows-cargo-init`, since adding the maintenance crate to an
-existing workspace or package is a design of its own, as `cargo init` refuses an existing package,
-exit 101 in cargo 1.98.0, and cargo reads a `Cargo.toml` above PATH as
-an enclosing workspace, which a `members` glob covering PATH would break with two workspace roots.
-It refuses as well any of the files it writes that already exists: kept, an older cargo
-configuration would leave the declared `cargo klarch` undefined. Otherwise it writes a virtual workspace, `xtask/` pinned to this version,
-and the cargo aliases with the project's checkout variable; it lists `xtask` as a Component and
-declares `cargo klarch` as the command unless `--command` gives one. It makes `.gitignore` ignore
-`/target`, keeping every line of an existing one and appending under `# Added by klarch`, as
-`design@cli@init-follows-cargo-init` asks and `cargo init` appends `/target` under
-`# Added by cargo`, measured with cargo 1.98.0 over a `.gitignore` holding `mine`; or it leaves the file as it is where `target/` is already ignored. In a
-repository git decides whether the repository's `.gitignore` files cover `target/`, a negation or a
-leading space included, as `design@cli@init-command` asks it of the local instruction file;
-outside one, under `--vcs none`, a line `target`, `target/`, `/target` or `/target/` does. This gives a new project the gates of the list
-`design@gates@recommended-gate-list` recommends. The project can customise the list in xtask.
-
-Keep the templates in `path@cli@src/create/scaffold/` with the writer. Compile
-the exact maintenance source as an example and exercise the generated
-aliases against the workspace crates to catch integration errors while
-the corresponding versions are still unpublished.
-
-- `relies-on` `design@cli@init-follows-cargo-init`
-- `relies-on` `design@cli@init-command`
-
-## `init` writes no CI workflow `subject:init-writes-no-ci-workflow`
-
-A workflow assumes a host. Keep a tested example at
-`path@cli@src/create/scaffold/ci.yml` for projects using that host. Projects
-choose whether to run CI and how to integrate it.
-
-## `init` takes no contribution from an extension `subject:init-has-no-extension-hook`
-
-An extension binary that dispatches `cli::init` writes a manifest holding none of the extension's
-tables, and its first check reports each, with its repair, per
-`design@model@an-extension-claims-its-manifest-tables`. The owner reported that a project with an
-extension would not need to run `klarch init`, so a hook would serve no adoption the owner expects.
-
-The rival, a hook through which an extension contributes its manifest tables to `init`, would add
-to the extension interface for a case the check already reports with its repair.
-
-- `relies-on` `design@model@an-extension-claims-its-manifest-tables`
-
-## Preview adoption and leave files we cannot prove are ours `subject:setup-ownership`
-
-### A name alone does not make a file ours
-
-A project may have adapted an instruction we installed or added one of its
-own under a similar name. Setup leaves such files where they are. That
-includes what 0.12.0 installed under .claude/, a CLAUDE.md that imports the
-old primer and a CLAUDE.local.md. The changelog explains how to remove them.
-
-Setup once had an option that recognised the old files by their digests and
-moved them aside. The owner prefers instructions in the changelog to code
-that every later version would carry for one upgrade. The project can also
-do it reliably without us. The `check` of 0.12.0 fails if a file under our
-prefix differs from the copy it shipped or was never shipped. It misses
-files that Git ignores, so the changelog asks the reader to look for those.
-
-Directories we create for ourselves are different. Everything in the
-handbook and in the directories of our agent definitions is generated.
-Refuse adoption when one already holds something, since the next generation
-would delete it.
-
-### What setup refuses
-
-Refuse indexed private destinations, nested Git repositories along the
-paths being changed, redirected paths and nested ignore negations before
-writing. Follow
-`design@methodology@root-introduction` for the entry page.
-
-### Preview, then apply
-
-Preview and apply each compute the proposed edits from the current tree.
-Require exclusive use during apply. Recheck originals and replace ordinary
-text through temporary files. Setup makes no transaction across files.
-An interrupted apply can leave earlier edits. Inspect them before
-repeating it.
-
-## Edit existing inputs by replacing the project name alone `subject:replace-input`
-
-Use the setup writer for the root ignore file and Component list too.
-A regular file can have another name outside the project. An in-place
-write changed the second name in an initialization trial even though
-the command never opened it. Replace the checked name after verifying
-the contents again. Keep its file permissions. Check destination parents
-from the project root down so a link, reparse point or nested repository
-stops creation before a descendant is opened. Exclusive use still applies.
-
-The writer syncs the temporary file and not its directory, which suits files
-Git can restore. If something else will refer to a new file, sync the
-directory too and save the reference last. A file nobody refers to is
-harmless. A reference to lost bytes cannot be repaired.
+- `relies-on` `grounding@knowledge-architect@editing-toml`
