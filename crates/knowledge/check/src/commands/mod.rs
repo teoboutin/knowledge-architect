@@ -45,7 +45,7 @@ pub use migration::{migrate_registers, RegisterMigration};
 mod gathered;
 pub use gathered::Gathered;
 
-// A binary's `main` refuses a build made from another checkout before any command, per
+// A binary refuses a build made from another checkout where the build decides the result, per
 // `design@check@a-foreign-build-is-refused`.
 pub use crate::build_origin::{refuse_a_foreign_build, Library};
 

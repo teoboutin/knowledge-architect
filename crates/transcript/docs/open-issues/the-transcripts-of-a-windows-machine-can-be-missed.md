@@ -14,7 +14,7 @@ Two things go wrong, and nothing says so in the second case.
 A session whose directory exists is found. The tests make the directory on Windows for this reason.
 
 The owner has no Windows development machine and does not know what Claude Code does there. They left development on Windows for later.
-`design@knowledge-architect@platforms-served` includes it.
+See `design@knowledge-architect@platforms-served`.
 
 ## Leads
 

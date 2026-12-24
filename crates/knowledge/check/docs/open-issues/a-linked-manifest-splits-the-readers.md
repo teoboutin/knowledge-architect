@@ -71,7 +71,7 @@ project is asked to do.
   a symlink at a generated path in `declarations` of `path@model@src/tree.rs`.
 - That the owner's projects build on Windows needs no goal of its own: it is read
   from `goal@accessible-adoption` and `design@knowledge-architect@development-scope`, neither of
-  which excludes a platform. The owner said so in `design@knowledge-architect@platforms-served`.
+  which excludes a platform, as the owner agreed in November 2026. See `design@knowledge-architect@platforms-served`.
 
 ## Why it matters
 

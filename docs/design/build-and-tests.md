@@ -52,7 +52,7 @@ The aim serves `goal@accessible-adoption`.
 | It fails there and nobody knows why | Repair the test or the tool. A project would meet the failure there. |
 
 Write the reason beside the mark. In December 2026, 31 tests were left out somewhere, and 23 of the marks gave no
-reference to this page. A review does not notice. One such test, about an ordinary check, had passed every gate and a review and reached main. For
+reference to this page. A review does not notice, see `issue@testing@nothing-lists-the-tests-left-out-on-a-system`. One such test, about an ordinary check, had passed every gate and a review and reached main. For
 development on Windows prefer `#[cfg_attr(windows, ignore = "...")]`, under which the test still compiles.
 
 ### A test that makes a symbolic link runs everywhere
@@ -259,7 +259,7 @@ Two checkouts of one package look the same to it, so it runs whatever was built 
 
 `path@knowledge-architect@.cargo/config.toml` sets `KNOWLEDGE_ARCHITECT_CHECKOUT` to the root of the checkout. Each library reads it, and so does each program or test
 of a package that has none. Cargo tracks what a crate reads this way, and builds again when it differs. A build script
-would have to name the variable for itself. We have none today.
+would have to read the variable itself. Naming it in `rerun-if-env-changed` runs the script again without compiling it. We have none today.
 
 The entry needs `relative` and `force`. Without `force`, a Cargo started by one of our programs keeps the value of the checkout that program came from. In a worktree
 below another checkout, Cargo merges the two configurations, and the outer one can hide a missing `relative`.
@@ -329,12 +329,13 @@ An iteration is an edit inside a function, the build of the tests and one run of
 153 to 24 seconds in another project, by optimising it. They proposed the same here in December 2026, and measuring changed the plan. They explained the difference:
 
 > This optimized dev build is worth it when the test suite holds heavy work done in rust code, such as thaum does, while here it is a
-> lesser part of the work done during test suite
+> lesser part of the work done during test suite, and probably won't grow in share, since planned crates such as rewrite would probably end
+> up with most of their work being spawning git subprocesses.
 
 ### Dependencies, always
 
-An edit here never rebuilds them, so they cost once and help every run. The owner thinks "it is always worth it to ask for deps to be
-built with some optimisation".
+An edit here never rebuilds them, so they cost once and help every run. The owner thinks "Probably, it is always worth it to ask for deps to be
+built with some optimisation, since we don't rebuild them all the time".
 
 | | Everything at 0 | Dependencies at 1 |
 | --- | --- | --- |
@@ -356,12 +357,14 @@ To step through a dependency in a debugger, see the comment in `path@knowledge-a
 | One iteration, busy machine, 24 December | 77 s | 67 s |
 
 CI builds our crates again at every run, so there optimisation costs more than it saves. The two measurements point in opposite directions. The owner found it "a bit hard to
-rank" and agreed to the default of 0, "To be remeasured later, at next release I guess". They expect it to change:
+rank" and agreed to the default of 0, "To be remeasured later, at next release I guess". Two weeks after the remark above they
+expected the reverse:
 
 > our test suite is only going to grow more expensive overall, so switching to W is probably going to end up winning on both CI and local
 > iterations at some point.
 
-W was our own crates at level 1. When the Linux job is no slower with it, nothing speaks for 0 any more.
+W was our own crates at level 1. It also makes the first build longer, 139 against 65 seconds on 24 December, which every new slot pays. Switch when an
+iteration is shorter by more than the spread between runs and the Linux job with a warm cache is no slower.
 
 ### Measure it again
 

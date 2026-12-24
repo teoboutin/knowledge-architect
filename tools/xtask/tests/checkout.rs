@@ -11,9 +11,6 @@ const CHECKOUT: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 /// What a crate root holds when it reads the variable.
 const READ: &str = "option_env!(\"KNOWLEDGE_ARCHITECT_CHECKOUT\")";
 
-/// What a build script holds when its run follows the variable.
-const RERUN: &str = "cargo:rerun-if-env-changed=KNOWLEDGE_ARCHITECT_CHECKOUT";
-
 /// The workspace root: this crate sits at tools/xtask.
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -126,9 +123,9 @@ fn every_workspace_target_reads_the_variable_or_links_a_library_that_does() {
             let kinds = kinds(target);
             let source = target["src_path"].as_str().expect("a source path");
             let text = std::fs::read_to_string(source).expect("a target's root is readable");
-            let tied = if kinds.iter().any(|k| k == "custom-build") {
-                holds(&text, RERUN)
-            } else if is_lib(&kinds) || !has_lib {
+            // A build script links no library of the package.
+            let script = kinds.iter().any(|k| k == "custom-build");
+            let tied = if script || is_lib(&kinds) || !has_lib {
                 holds(&text, READ)
             } else {
                 true

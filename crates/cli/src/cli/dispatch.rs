@@ -3,6 +3,7 @@ use super::project::{
     Reach,
 };
 use super::*;
+use knowledge_architect_model::declared::Pin;
 
 /// What the program that offers these commands knows about its own build. It parses its arguments,
 /// adds its extensions, and leaves to [`Embedding::dispatch`] the search for the project and the
@@ -63,11 +64,17 @@ impl Embedding<'_> {
             _ => Reach::WorkTree,
         };
         refuse_an_enclosing_project(&root, reach)?;
+        let own_build = refuse_a_foreign_build(&root, self.libraries, self.packages);
+        let foreign = own_build.is_err();
         if speaks_for_the_build(&command) {
-            refuse_a_foreign_build(&root, self.libraries, self.packages)?;
+            own_build?;
         }
         let manifest = Manifest::load(&root)?;
-        refuse_another_version(&manifest, self.checker)?;
+        // `"self"` holds for no build of another checkout, and a command that reads may use one.
+        let reads_with_another_checkout = foreign && manifest.pin() == Some(&Pin::OwnBuild);
+        if !reads_with_another_checkout {
+            refuse_another_version(&manifest, self.checker)?;
+        }
         run(command, &manifest, self.checker, extensions)
     }
 }

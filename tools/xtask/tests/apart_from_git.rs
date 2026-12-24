@@ -10,7 +10,7 @@ use std::process::Command;
 const _: Option<&str> = option_env!("KNOWLEDGE_ARCHITECT_CHECKOUT");
 
 /// Without the runner of the Cargo configuration, `git rebase -x 'cargo test'` in a linked worktree
-/// commits fixtures to the branch being rebased.
+/// writes fixtures into the index and the configuration of the repository being rebased.
 #[test]
 fn cargo_starts_a_test_through_the_script() {
     let global = std::env::var("GIT_CONFIG_GLOBAL").unwrap_or_default();

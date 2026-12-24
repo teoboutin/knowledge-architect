@@ -91,7 +91,7 @@ use Implementation and the repository guide.
 9. Read `design@knowledge-architect@development-optimisation` whole. The owner asked to
    measure again at a release whether our own crates should be optimised in
    development. Follow its last section, with the current
-   profile and with workspace crates at level 1. If the Linux job is no slower at level 1, change
+   profile and with workspace crates at level 1. If its two conditions hold, change
    the profile under design guidance. Revisit known risks whose assessment depends on
    a release and record any change at the relevant subject. Open no branch between merge and tag.
 

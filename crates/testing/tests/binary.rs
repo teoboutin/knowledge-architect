@@ -1104,20 +1104,24 @@ fn a_tree_holding_the_tool_at_another_path_than_the_binarys_is_refused() {
         );
         assert!(out.is_empty(), "nothing ran: {out}");
     }
-    for command in [
-        &["issues"][..],
-        &["show", "register@goal"],
-        &["id", "a-free-id"],
-        &["anchors"],
-        &["partition", "design"],
-        &["worktree", "list"],
-        &["history", "backups"],
-    ] {
-        let (out, stderr, code) = sandbox.run(command);
-        assert!(
-            code != 2 && stderr.is_empty(),
-            "{command:?}: {code} {out}{stderr}"
-        );
+    // Our own repository pins `"self"`, which no build of another checkout satisfies.
+    for pin in [knowledge_architect::CHECKER_VERSION, "self"] {
+        pin_copy_to(&sandbox, pin);
+        for command in [
+            &["issues"][..],
+            &["show", "register@goal"],
+            &["id", "a-free-id"],
+            &["anchors"],
+            &["partition", "design"],
+            &["worktree", "list"],
+            &["history", "backups"],
+        ] {
+            let (out, stderr, code) = sandbox.run(command);
+            assert!(
+                code != 2 && stderr.is_empty(),
+                "{pin} {command:?}: {code} {out}{stderr}"
+            );
+        }
     }
 }
 
