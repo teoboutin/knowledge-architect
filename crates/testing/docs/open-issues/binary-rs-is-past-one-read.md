@@ -3,8 +3,9 @@ kind: task
 ---
 # The tests of the program are too long to read at once
 
-`path@testing@tests/binary.rs` has 89 tests in 2,900 lines, about 49,000 tokens. Claude Code reads at most 25,000 at once, so whoever reviews a change to one
+`path@testing@tests/binary.rs` has 64 tests in 1,800 lines, about 30,000 tokens. Claude Code reads at most 25,000 at once, so whoever reviews a change to one
 command reads the file in pieces. New commands have had test files of their own since December 2026, and nobody has divided this one, since other work was editing it.
+The tests of `show`, `list` and `id` left it for `path@testing@tests/lookups.rs` on 25 December 2026, since they no longer start the program.
 
 ## First remove what is said twice
 
@@ -25,12 +26,10 @@ linked separately and starts its own build of `klarch`.
 
 | Module | What it covers | Lines in December 2026 |
 | --- | --- | ---: |
-| show.rs | `show` and `id` | 740 |
 | process.rs | Closed output, no Git, the environment, the arguments | 630 |
 | commits.rs | `commits` | 470, about 120 after the removal |
 | writing.rs | `--fix`, `--staged`, `generate`, a commit hook | 320 |
 | refusals.rs | Another version, another checkout | 260 |
-| listings.rs | `list` | 450 |
 
 The tests were grouped by name, so a few may belong elsewhere.
 

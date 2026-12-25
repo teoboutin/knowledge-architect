@@ -199,8 +199,9 @@ fn a_malformed_changelog_stops_no_phase() {
         out.contains("write it as a version heading, `## Next release`"),
         "the repair the writers' refusal states too: {out}"
     );
-    let (out, err, code) = sandbox.run(&["id", "a-free-id"]);
-    assert_eq!(code, 0, "{out}{err}");
+    let ids = ["a-free-id".to_string()];
+    let lookup = knowledge_architect_query::id(&sandbox.manifest(), &ids, &[]);
+    assert!(lookup.expect("an answer").all_free());
 }
 
 /// A file at the assembled path without the generated header is taken for somebody's own, per
@@ -454,8 +455,9 @@ fn a_cargo_toml_cargo_reader_refuses_is_a_finding_with_its_reason() {
         ),
         "{out}"
     );
-    let (out, err, code) = sandbox.run(&["id", "a-free-id"]);
-    assert_eq!(code, 0, "{out}{err}");
+    let ids = ["a-free-id".to_string()];
+    let lookup = knowledge_architect_query::id(&sandbox.manifest(), &ids, &[]);
+    assert!(lookup.expect("an answer").all_free());
 }
 
 /// Stage the project and check it. The only finding is that `lib/Cargo.toml` cannot be used.

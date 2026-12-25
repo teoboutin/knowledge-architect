@@ -1,4 +1,5 @@
-//! `klarch changelog` through the binary. The consumer is a copy of `core` with a Cargo package of
+//! `klarch changelog` over a Cargo project. Start the program only to show that an option or the exit
+//! code gets through, or to give it an environment of its own. The consumer is a copy of `core` with a Cargo package of
 //! its own. Its dependencies are the mock packages of [`PACKAGES`], outside the project as a
 //! registry's sources are.
 //!
@@ -12,6 +13,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use knowledge_architect_model::changelog::Version;
+use knowledge_architect_query::{self as query, ChangelogRequest, ChangesInRange, VersionRange};
 use support::Sandbox;
 
 /// The `repository` that three of the mock packages share.
@@ -176,9 +179,24 @@ fn snapshot(sandbox: &Sandbox) -> BTreeMap<PathBuf, Vec<u8>> {
     all
 }
 
-/// What is printed for the packages of [`KA`] above 0.1.0.
+/// What changed after `from` in `package` and those that come with it, or in `packages` if that is not
+/// empty. Everything read must have a place.
+fn changes(sandbox: &Sandbox, package: &str, from: &str, packages: &[&str]) -> String {
+    let from = Version::parse(from).expect("a version");
+    let request = ChangelogRequest {
+        package: package.to_string(),
+        range: VersionRange::new(from, None).expect("a range"),
+        packages: packages.iter().map(|p| p.to_string()).collect(),
+    };
+    let ChangesInRange { body, unheld } =
+        query::changelog(&sandbox.manifest(), &request).expect("the changes");
+    assert_eq!(unheld, [""; 0]);
+    body
+}
+
+/// The changes in the packages of [`KA`] above 0.1.0.
 const KA_TWO: &str =
-    "## 0.2.0\n\n### Migration\n\n#### knowledge-architect\n\n- minor: ka two moves.\n\n\
+    "\n## 0.2.0\n\n### Migration\n\n#### knowledge-architect\n\n- minor: ka two moves.\n\n\
     #### knowledge-architect-gates\n\n- patch: gates two moves.\n\n### New features\n\n\
     #### knowledge-architect\n\n- minor: ka two adds.\n";
 
@@ -188,38 +206,20 @@ const KA_TWO: &str =
 #[test]
 fn the_selection_is_the_repository_s_packages_or_the_named_set() {
     let sandbox = consumer("changelog-selection");
-    let (out, err, code) = sandbox.run(&["changelog", "knowledge-architect", "--from", "0.1.0"]);
-    assert_eq!((code, out.as_str()), (0, KA_TWO), "{err}");
-
-    let (out, err, code) = sandbox.run(&["changelog", "lone", "--from", "0.1.0"]);
     assert_eq!(
-        (code, out.as_str()),
-        (
-            0,
-            "## 0.2.0\n\n### New features\n\n#### lone\n\n- minor: lone two adds.\n"
-        ),
-        "{err}"
+        changes(&sandbox, "knowledge-architect", "0.1.0", &[]),
+        KA_TWO
     );
-
-    let (out, err, code) = sandbox.run(&[
-        "changelog",
-        "lone",
-        "--from",
-        "0.1.0",
-        "--package",
-        "other",
-        "--package",
-        "knowledge-architect-gates",
-    ]);
     assert_eq!(
-        (code, out.as_str()),
-        (
-            0,
-            "## 0.2.0\n\n### Migration\n\n#### knowledge-architect-gates\n\n\
-             - patch: gates two moves.\n\n#### other\n\n- major: other two moves.\n\n\
-             ### New features\n\n#### lone\n\n- minor: lone two adds.\n"
-        ),
-        "{err}"
+        changes(&sandbox, "lone", "0.1.0", &[]),
+        "\n## 0.2.0\n\n### New features\n\n#### lone\n\n- minor: lone two adds.\n"
+    );
+    let named = ["other", "knowledge-architect-gates"];
+    assert_eq!(
+        changes(&sandbox, "lone", "0.1.0", &named),
+        "\n## 0.2.0\n\n### Migration\n\n#### knowledge-architect-gates\n\n\
+         - patch: gates two moves.\n\n#### other\n\n- major: other two moves.\n\n\
+         ### New features\n\n#### lone\n\n- minor: lone two adds.\n"
     );
 
     for args in [
@@ -233,9 +233,8 @@ fn the_selection_is_the_repository_s_packages_or_the_named_set() {
             "absent",
         ][..],
     ] {
-        let (out, err, code) = sandbox.run(args);
-        assert_eq!((code, out.as_str()), (2, ""), "{args:?}: {err}");
-        assert!(err.contains("`absent` is no package"), "{err}");
+        let why = sandbox.refusal(args);
+        assert!(why.contains("`absent` is no package"), "{why}");
     }
 }
 
@@ -263,27 +262,11 @@ fn the_output_is_the_range_in_the_assembled_layout() {
         ),
         "{err}"
     );
-    let (out, err, code) = sandbox.run(&["changelog", "knowledge-architect", "--from", "0.0.1"]);
-    assert_eq!(code, 0, "{err}");
-    assert!(out.starts_with(KA_TWO), "{out}");
-    assert!(out.contains("\n## 0.1.0\n"), "{out}");
-    assert!(!out.contains("not yet released"), "{out}");
-    let (out, err, code) = sandbox.run(&["changelog", "knowledge-architect", "--from", "0.2.0"]);
-    assert_eq!(
-        (code, out.as_str()),
-        (0, "No entry of the selected changelogs is in the range.\n"),
-        "{err}"
-    );
-    let (out, err, code) = sandbox.run(&[
-        "changelog",
-        "knowledge-architect",
-        "--from",
-        "0.2.0",
-        "--to",
-        "0.2.0",
-    ]);
-    assert_eq!(code, 2, "{out}");
-    assert!(err.contains("`--to` is not above `--from`"), "{err}");
+    let every = changes(&sandbox, "knowledge-architect", "0.0.1", &[]);
+    assert!(every.starts_with(KA_TWO), "{every}");
+    assert!(every.contains("\n## 0.1.0\n"), "{every}");
+    assert!(!every.contains("not yet released"), "{every}");
+    assert_eq!(changes(&sandbox, "knowledge-architect", "0.2.0", &[]), "");
 }
 
 /// Between the edit of the version and `cargo fetch` the lock file is stale, and the command says
@@ -294,8 +277,7 @@ fn the_output_is_the_range_in_the_assembled_layout() {
 fn the_command_runs_after_the_fetch_and_writes_nothing() {
     let sandbox = consumer("changelog-pin-move");
     let before = snapshot(&sandbox);
-    let (_, err, code) = sandbox.run(&["changelog", "knowledge-architect", "--from", "0.1.0"]);
-    assert_eq!(code, 0, "{err}");
+    changes(&sandbox, "knowledge-architect", "0.1.0", &[]);
     assert!(snapshot(&sandbox) == before, "the run wrote nothing");
 
     // The edit of an upgrade: the dependency in its new version, and the consumer's requirement.
@@ -326,8 +308,7 @@ fn the_command_runs_after_the_fetch_and_writes_nothing() {
     sandbox.write("Cargo.toml", &edited);
 
     let edited = snapshot(&sandbox);
-    let (out, err, code) = sandbox.run(&["changelog", "knowledge-architect", "--from", "0.2.0"]);
-    assert_eq!((code, out.as_str()), (2, ""), "{err}");
+    let err = sandbox.refusal(&["changelog", "knowledge-architect", "--from", "0.2.0"]);
     assert!(err.contains("cannot update the lock file"), "{err}");
     assert!(err.contains("run `cargo fetch` first"), "{err}");
     assert!(
@@ -337,20 +318,14 @@ fn the_command_runs_after_the_fetch_and_writes_nothing() {
 
     cargo(&sandbox.dir, &["fetch"]);
     let fetched = snapshot(&sandbox);
-    let (out, err, code) = sandbox.run(&["changelog", "knowledge-architect", "--from", "0.2.0"]);
     assert_eq!(
-        (code, out.as_str()),
-        (
-            0,
-            "## 0.3.0\n\n### Migration\n\n#### knowledge-architect\n\n- major: ka three moves.\n"
-        ),
-        "{err}"
+        changes(&sandbox, "knowledge-architect", "0.2.0", &[]),
+        "\n## 0.3.0\n\n### Migration\n\n#### knowledge-architect\n\n- major: ka three moves.\n"
     );
     assert!(snapshot(&sandbox) == fetched, "the run wrote nothing");
 
     std::fs::remove_file(sandbox.path("Cargo.lock")).expect("the lock is removed");
-    let (out, err, code) = sandbox.run(&["changelog", "knowledge-architect", "--from", "0.2.0"]);
-    assert_eq!((code, out.as_str()), (2, ""), "{err}");
+    let err = sandbox.refusal(&["changelog", "knowledge-architect", "--from", "0.2.0"]);
     assert!(err.contains("cannot create the lock file"), "{err}");
     assert!(!sandbox.path("Cargo.lock").exists(), "no lock is written");
 }
@@ -479,11 +454,10 @@ fn a_root_with_no_cargo_project_is_refused() {
     let sandbox = consumer("changelog-no-cargo");
     let nested = sandbox.path("docs-project");
     support::copy_dir(&support::source("core"), &nested);
-    let (out, err, code) = support::run_in(
+    let err = support::refusal_in(
         &nested,
         &["changelog", "knowledge-architect", "--from", "0.1.0"],
     );
-    assert_eq!((code, out.as_str()), (2, ""), "{err}");
     assert!(err.contains("holds no Cargo project at its root"), "{err}");
     assert!(
         err.contains(
