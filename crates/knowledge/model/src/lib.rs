@@ -162,8 +162,9 @@ pub mod table {
     pub use crate::model::DumpRow;
     pub use crate::passages::{linked_documents, Passage};
     pub use crate::records::{
-        edges, labels, near_labels, records, supplement_heading, EntryKey, Inbound, IssueBody,
-        Record, Supplement, RELIES_ON_LABEL, RETIRED_CONSTRAINS_LABEL, SUPPLEMENT_SECTION,
+        edges, labels, near_labels, records, supplement_heading, EntryKey, Holders, Inbound,
+        IssueBody, Record, Supplement, RELIES_ON_LABEL, RETIRED_CONSTRAINS_LABEL,
+        SUPPLEMENT_SECTION,
     };
     pub use crate::reliance::{DirectReliance, DirectReliances, RelianceProblem, RelianceReason};
     pub use crate::subjects::{

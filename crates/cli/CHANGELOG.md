@@ -57,6 +57,10 @@ Versions with no category and no class: 0.1.0.
   elsewhere, as after a component was renamed, and says if the component itself is unknown. The exit is still 1.
 - New features, minor: `klarch show path@elsewhere@<path>` lists the passages that cite a file outside the project. It used to
   say that no anchor is named `elsewhere`.
+- Migration, patch: `klarch show` puts the citation of the subject, issue or other entry in front of each reference it lists,
+  so you can see which explanations cite an entry before opening a file. Several places in one entry share a line, as
+  `design@parser@empty-field  docs/design/input.md:12, :30`. A script that takes the path from the start of a line, or
+  expects one place on each, has to change.
 - Migration, patch: `klarch show` of a register gives a path only where the file changes, and then the line alone, as `:42`.
   The outlines of our own design registers became 43% shorter. With `--tag`, each subject gives its path and the headings
   under it only their line. A script that reads a path on every line has to remember the last one.

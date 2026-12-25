@@ -452,7 +452,10 @@ fn a_projects_own_readings_carry_warnings_and_support_designs() {
     );
     assert_eq!(
         others.trim(),
-        format!("{PREMISES}:{}", line_in(area, "Compare"))
+        format!(
+            "design@core-mock@another-bound  {PREMISES}:{}",
+            line_in(area, "Compare")
+        )
     );
     let design = run(&project, &["show", "design@core-mock@ask-for-x"], 0);
     assert!(!design.contains("could not be read"), "{design}");
@@ -545,7 +548,10 @@ fn reverse_lookup_distinguishes_uses_in_the_same_subject() {
         )),
         "{result}"
     );
-    assert_eq!(others.trim(), example);
+    assert_eq!(
+        others.trim(),
+        format!("design@core-mock@restore-snapshot  {example}")
+    );
     assert!(!uses.contains(&example), "{result}");
 }
 

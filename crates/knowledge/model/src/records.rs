@@ -8,7 +8,7 @@
 //! Every function here is a pure function of the model.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::entity::{candidate, Anchors, Candidate, Entities, Kind, Site};
 use crate::manifest::{Shape, ISSUE_REGISTER, WORK_DIR, WORK_HEADING, WORK_REGISTER};
@@ -463,14 +463,7 @@ pub(crate) fn edges_with_missing(
             let Some(doc) = by_path.get(site.file.as_path()) else {
                 continue;
             };
-            let shape = anchors
-                .by_name(anchor)
-                .and_then(|a| anchors.home(a, kind))
-                .map(|home| home.shape);
-            let (from, to) = match shape {
-                Some(Shape::File) | Some(Shape::Document) => (1, u32::MAX),
-                _ => section(doc, site.line),
-            };
+            let (from, to) = entry_lines(doc, anchors, kind, anchor, site);
             let citing: EntryKey = (kind.clone(), anchor.to_string(), id.to_string());
             for l in &doc.observations {
                 if l.line < from || l.line > to {
@@ -507,6 +500,76 @@ pub(crate) fn edges_with_missing(
         }
     }
     out
+}
+
+/// The inclusive line range of the entry defined at `site`, which is the text that [`records`] gives
+/// for it.
+fn entry_lines(
+    doc: &Document,
+    anchors: &Anchors,
+    kind: &Kind,
+    anchor: &str,
+    site: &Site,
+) -> (u32, u32) {
+    let shape = anchors
+        .by_name(anchor)
+        .and_then(|a| anchors.home(a, kind))
+        .map(|home| home.shape);
+    match shape {
+        Some(Shape::File) | Some(Shape::Document) => (1, u32::MAX),
+        _ => section(doc, site.line),
+    }
+}
+
+/// The entry that holds each line of the walked documents.
+pub struct Holders(BTreeMap<PathBuf, Vec<Held>>);
+
+/// The inclusive lines of one entry.
+struct Held {
+    from: u32,
+    to: u32,
+    entry: EntryKey,
+}
+
+impl Holders {
+    /// Read the lines of every entry, areas and declarations included.
+    pub fn build(model: &Model, anchors: &Anchors, entities: &Entities) -> Self {
+        let mut out: BTreeMap<PathBuf, Vec<Held>> = BTreeMap::new();
+        let by_path: BTreeMap<&Path, &Document> = model
+            .documents()
+            .iter()
+            .map(|d| (d.rel.as_path(), d))
+            .collect();
+        for (id, entries) in entities.by_id() {
+            for (kind, anchor) in entries {
+                let Some(site) = entities.sites(kind, anchor, id).first() else {
+                    continue;
+                };
+                let Some(doc) = by_path.get(site.file.as_path()) else {
+                    continue;
+                };
+                let (from, to) = entry_lines(doc, anchors, kind, anchor, site);
+                out.entry(site.file.clone()).or_default().push(Held {
+                    from,
+                    to,
+                    entry: (kind.clone(), anchor.to_owned(), id.to_owned()),
+                });
+            }
+        }
+        Self(out)
+    }
+
+    /// The narrowest entry around the line, such as a principle inside a subject. `None` for source
+    /// code, and for a document or a passage that belongs to no entry.
+    pub fn of(&self, site: &Site) -> Option<&EntryKey> {
+        self.0
+            .get(&site.file)?
+            .iter()
+            .filter(|held| (held.from..=held.to).contains(&site.line))
+            // The key settles a tie, since the entries come in no fixed order.
+            .min_by_key(|held| (held.to - held.from, &held.entry))
+            .map(|held| &held.entry)
+    }
 }
 
 /// The inclusive line range of the section holding `line`: from the nearest heading at or above it
@@ -580,7 +643,6 @@ pub(crate) fn value_of(doc: &Document, key: &str) -> Option<String> {
 mod tests {
     use super::*;
     use crate::manifest::Manifest;
-    use std::path::PathBuf;
 
     // The checker reads no string literal of its own source, per
     // `design@check@checker-source-literals-are-data`, so the fixtures here spell their citations

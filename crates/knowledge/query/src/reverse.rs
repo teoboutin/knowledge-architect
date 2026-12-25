@@ -1,7 +1,7 @@
 //! What cites an entry. See `design@query@reverse-lookup`.
 use crate::model::table::{
-    append_applications, Anchor, Anchors, Application, Entities, EntryKey, Foundations, Inbound,
-    Site,
+    append_applications, spelled, Anchor, Anchors, Application, Entities, EntryKey, Foundations,
+    Holders, Inbound, Site,
 };
 use std::collections::HashSet;
 
@@ -11,12 +11,22 @@ pub(crate) struct ReverseLookup<'a> {
     /// The passages that declare their reliance on the entry.
     pub(crate) applications: Vec<Application<'a>>,
     /// The other citations.
-    pub(crate) references: Vec<Site>,
+    pub(crate) references: Vec<Reference>,
+}
+
+/// One citation and the entry it was written in.
+#[derive(Debug)]
+pub(crate) struct Reference {
+    pub(crate) site: Site,
+    /// The narrowest entry around the citation. `None` in source code, and in a document or a passage
+    /// that belongs to no entry.
+    pub(crate) entry: Option<EntryKey>,
 }
 
 /// Build this once to look up several entries.
 pub(crate) struct ReverseIndex<'a> {
     index: Inbound,
+    holders: Holders,
     anchors: &'a Anchors,
     foundations: Foundations<'a>,
 }
@@ -33,6 +43,7 @@ impl<'a> ReverseIndex<'a> {
     ) -> Result<Self, String> {
         Ok(Self {
             index: Inbound::build(model, anchors),
+            holders: Holders::build(model, anchors, entities),
             anchors,
             foundations: Foundations::read(anchors, entities)?,
         })
@@ -52,7 +63,13 @@ impl<'a> ReverseIndex<'a> {
         sites.retain(|site| !declared.contains(site));
         ReverseLookup {
             applications,
-            references: sites,
+            references: sites
+                .into_iter()
+                .map(|site| Reference {
+                    entry: self.holders.of(&site).cloned(),
+                    site,
+                })
+                .collect(),
         }
     }
 }
@@ -62,30 +79,37 @@ pub(crate) fn render(incoming: &ReverseLookup<'_>) -> String {
         applications,
         references,
     } = incoming;
-    if applications.is_empty() {
-        return inbound_text(references);
-    }
     let mut out = String::new();
     append_applications(&mut out, applications, true);
     if !references.is_empty() {
-        out.push_str("\nOther references");
-        for site in references {
-            out.push_str(&format!("\n  {site}"));
-        }
+        out.push_str(if applications.is_empty() {
+            "referenced at:"
+        } else {
+            "\nOther references"
+        });
+        append_references(&mut out, references);
+    }
+    if out.is_empty() {
+        out.push_str("referenced by nothing");
     }
     out.trim().to_owned()
 }
 
-/// The answer when no passage declares its reliance.
-fn inbound_text(sites: &[Site]) -> String {
-    if sites.is_empty() {
-        return "referenced by nothing".to_string();
+/// One line for each entry with the places in it that cite, and one for each other place. The
+/// citation lets a reader open the entry, and tells which explanations to look at.
+fn append_references(out: &mut String, references: &[Reference]) {
+    // References come in order of file and line, and an entry is in one file.
+    for group in references.chunk_by(|a, b| a.entry.is_some() && a.entry == b.entry) {
+        out.push_str("\n  ");
+        if let Some((kind, anchor, id)) = &group[0].entry {
+            out.push_str(&spelled(kind.name(), anchor, id));
+            out.push_str("  ");
+        }
+        out.push_str(&group[0].site.to_string());
+        for reference in &group[1..] {
+            out.push_str(&format!(", :{}", reference.site.line));
+        }
     }
-    let mut out = "referenced at:".to_string();
-    for site in sites {
-        out.push_str(&format!("\n  {site}"));
-    }
-    out
 }
 
 /// Whether `path` stays in the component `a`. A file in a nested component or location belongs
@@ -182,7 +206,62 @@ Compare `design@sample@backup-duration`.
         assert_eq!(host.key, key("design", "backup-recovery"));
         assert_eq!(host.title, "Recovery");
         assert_eq!(answer.references.len(), 1);
-        assert_eq!(answer.references[0].line, 7);
+        assert_eq!(answer.references[0].site.line, 7);
+        // The narrowest entry, as for a declared use.
+        assert_eq!(
+            answer.references[0].entry,
+            Some(key("principle", "restore-promptly"))
+        );
+    }
+
+    /// A maintainer changing an entry sees which explanations cite it before opening any file. The
+    /// Rust comment and the note are in no entry and keep their bare place.
+    #[test]
+    fn references_name_the_entry_that_holds_them() {
+        let manifest = crate::Manifest::parse(
+            std::path::Path::new("/nowhere"),
+            "[project]\nhandbook = 'v1'\nname = \"sample\"\nchecker-version = \"fixture\"\n\
+             components = []\n[walk]\nskip-dirs = []\nskip-files = []\n",
+        )
+        .unwrap();
+        let cite = "`design@sample@backup-duration`";
+        let model = crate::Model::from_documents(vec![
+            (
+                "docs/design/README.md".into(),
+                "# Order\n- `design-area@sample@storage`".into(),
+            ),
+            (
+                "docs/design/storage.md".into(),
+                format!(
+                    "# Storage\n{cite}\n## Backups `subject:backup-duration`\n### Duration\n\
+                     ## Recovery `subject:backup-recovery`\n### Window\n{cite}\n### Cost\n{cite}\n"
+                ),
+            ),
+            (
+                "docs/open-issues/slow-backups.md".into(),
+                format!("---\nkind: defect\n---\n# Slow\n{cite}\n"),
+            ),
+            ("notes.md".into(), format!("# Notes\n{cite}\n{cite}\n")),
+            ("src/lib.rs".into(), format!("// See {cite}.\n")),
+        ]);
+        let anchors = Anchors::of(&manifest, model.documents().iter().map(|d| &d.rel));
+        let entities = Entities::build(&model, &anchors);
+        let index = ReverseIndex::build(&model, &anchors, &entities).unwrap();
+        let target = (
+            Kind::new("design"),
+            "sample".to_owned(),
+            "backup-duration".to_owned(),
+        );
+        assert_eq!(
+            render(&index.lookup(&target)),
+            "referenced at:\n  \
+             design-area@sample@storage  docs/design/storage.md:2\n  \
+             design@sample@backup-recovery  docs/design/storage.md:7, :9\n  \
+             issue@sample@slow-backups  docs/open-issues/slow-backups.md:5\n  \
+             notes.md:2\n  \
+             notes.md:3\n  \
+             src/lib.rs:1"
+        );
     }
 
     /// The parent can reach a file of a nested component by a longer path. A citation of that path

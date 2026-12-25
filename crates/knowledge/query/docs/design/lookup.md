@@ -180,6 +180,11 @@ subject beside it.
 
 The remaining citations follow with their locations. One may be an example
 and another a dependence nobody declared, so they still deserve a look.
+Each location comes after the citation of the subject, issue or other entry it is in, so a reader
+can tell which explanations to open. Before that, people wrote scripts that looked for the heading above each
+line. If a principle inside a subject holds the citation, it is the one named, as above.
+Titles would help to choose too, but some entries have dozens of references. A place in no entry,
+such as a Rust comment or a handbook page, stands alone.
 A subject can declare its reliance in one place and cite the same entry in
 a comparison elsewhere. Only the declaration itself moves to the first
 list, and the comparison stays visible in the second.

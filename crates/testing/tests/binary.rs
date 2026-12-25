@@ -420,7 +420,7 @@ fn show_prints_an_item_of_any_file_of_a_plan_s_directory_with_its_citers() {
         assert!(
             out.lines()
                 .skip_while(|l| *l != "referenced at:")
-                .any(|l| l.trim_start().starts_with(citer)),
+                .any(|l| l.contains(&format!("  {citer}"))),
             "{reference}: {out}"
         );
     }
@@ -468,12 +468,9 @@ fn show_of_a_working_document_lists_the_citations_of_its_headings() {
     let (out, stderr, code) = run("dirhome", &["show", "work@a-milestone"]);
     assert_eq!(code, 0, "{out}{stderr}");
     let sites = out.split("referenced at:").nth(1).expect("the sites");
-    for whole_and_heading in [
-        "docs/work/a-spec/README.md:3",
-        "docs/work/a-spec/README.md:4",
-    ] {
-        assert!(sites.contains(whole_and_heading), "{sites}");
-    }
+    // Line 3 cites the whole document and line 4 one of its headings.
+    let both = "work@a-spec  docs/work/a-spec/README.md:3, :4\n";
+    assert!(sites.contains(both), "{sites}");
     assert!(
         !sites.contains("docs/work/a-milestone/README.md"),
         "{sites}"
