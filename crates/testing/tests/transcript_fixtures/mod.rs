@@ -3,7 +3,9 @@
 // Each test file that includes this module uses what it needs of it.
 #![allow(dead_code)]
 
-use crate::support::{run_with_env, Sandbox};
+use crate::support::Sandbox;
+use knowledge_architect::{cli::Command, klarch};
+use knowledge_architect_transcript::{self as library, render, Environment, Project};
 use std::path::{Path, PathBuf};
 
 /// The directory of this crate, which holds tests/transcripts and tests/golden.
@@ -58,12 +60,45 @@ pub fn copy_rendered(from: &Path, to: &Path, root: &str) {
     }
 }
 
-/// Runs `transcript` over a case, in a copy of the mock `core`.
+/// An environment where `config` is the directory of Claude Code, and nothing else is set. So a run
+/// reads neither the sessions of Codex nor the home directory of this machine.
+pub fn stores(config: &Path) -> Environment {
+    Environment {
+        windows: cfg!(windows),
+        claude_config_dir: Some(config.into()),
+        ..Environment::default()
+    }
+}
+
+/// What `klarch transcript` prints with `args`, as stdout, stderr and the exit code, without starting
+/// it. `root` is the root of a project with a manifest. The feature worktree of a `--branch` is not
+/// looked up. That the program itself prints this and finds the project is tested in
+/// `path@testing@tests/transcript/program.rs`.
+pub fn transcript_in(
+    root: &Path,
+    environment: &Environment,
+    args: &[&str],
+) -> (String, String, i32) {
+    let command = match klarch::parse([&["klarch", "transcript"], args].concat()) {
+        Ok(Command::Transcript(args)) => args.verb,
+        Ok(_) => unreachable!("the words name `transcript`"),
+        Err(e) => return (String::new(), e.to_string(), e.exit_code()),
+    };
+    let form = command.form();
+    let project = Project::Declared(root.to_path_buf());
+    match library::transcript(&project, &command.into(), environment) {
+        Ok(answer) => {
+            let code = i32::from(!answer.found());
+            (render::text(answer, form), String::new(), code)
+        }
+        Err(why) => (String::new(), format!("error: {why}\n"), 2),
+    }
+}
+
+/// [`transcript_in`] a copy of the mock `core`, over a case.
 pub fn transcript(case: &str, tag: &str, args: &[&str]) -> (String, String, i32) {
     let (sandbox, config) = transcript_case(case, tag);
-    let mut all = vec!["transcript"];
-    all.extend_from_slice(args);
-    run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)])
+    transcript_in(&sandbox.dir, &stores(&config), args)
 }
 
 /// How each printed entry of `show` opens: `[L4` for a line of the session, and the agent's id, as

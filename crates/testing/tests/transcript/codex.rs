@@ -55,14 +55,17 @@ fn mixed(tag: &str) -> (Sandbox, PathBuf) {
     (project, home)
 }
 
+/// `home` as the directory of both harnesses, and as the home directory, which `--redact` needs.
+fn both_stores(home: &Path) -> Environment {
+    Environment {
+        codex_home: Some(home.into()),
+        home: Some(home.into()),
+        ..stores(home)
+    }
+}
+
 fn query(project: &Sandbox, home: &Path, args: &[&str], expected: i32) -> String {
-    let mut argv = vec!["transcript"];
-    argv.extend_from_slice(args);
-    let (out, err, code) = run_with_env(
-        &project.dir,
-        &argv,
-        &[("CLAUDE_CONFIG_DIR", home), ("CODEX_HOME", home)],
-    );
+    let (out, err, code) = transcript_in(&project.dir, &both_stores(home), args);
     assert_eq!(code, expected, "{out}{err}");
     out
 }
@@ -234,13 +237,7 @@ fn verified_linked_history() {
             &["list", "--branch", "topic"][..],
             &["search", "same words", "--branch", "topic"][..],
         ] {
-            let mut args = vec!["transcript"];
-            args.extend_from_slice(command);
-            let (out, err, code) = run_with_env(
-                dir,
-                &args,
-                &[("CLAUDE_CONFIG_DIR", &home), ("CODEX_HOME", &home)],
-            );
+            let (out, err, code) = transcript_in(dir, &both_stores(&home), command);
             assert_eq!(code, 0, "{out}{err}");
             assert!(out.contains(CODEX), "{out}");
         }

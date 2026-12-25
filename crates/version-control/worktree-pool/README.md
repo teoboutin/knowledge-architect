@@ -18,8 +18,8 @@ worktree in which a session works on its branch.
 
 `path@worktree-pool@src/pool.rs` knows where everything lies and
 which slots belong to the pool. Each command is one function that takes the project's
-root and its arguments, prints as it works and returns an exit code. An `Err` is a refusal
-that the caller prints before it exits 2.
+root and its arguments, prints nothing and returns what it did. The module `render` prints
+that and gives the exit code. An `Err` is a failure that the caller prints before it exits 2.
 
 `feature_path` prints nothing. It gives the place of a branch's worktree, also when
 the worktree has gone, and helps `transcript` find the sessions that worked there.

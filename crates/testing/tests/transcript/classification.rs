@@ -184,11 +184,8 @@ fn summary_is_not_owner_input() {
         "summary-owner",
         &[("projects/-p/s.jsonl", &(owner + &summary))],
     );
-    let (out, err, code) = run_with_env(
-        &sandbox.dir,
-        &["transcript", "search", "chosen", "--role", "owner"],
-        &[("CLAUDE_CONFIG_DIR", &config)],
-    );
+    let args = ["search", "chosen", "--role", "owner"];
+    let (out, err, code) = transcript_in(&sandbox.dir, &stores(&config), &args);
     assert_eq!(code, 0, "{out}{err}");
     assert_eq!(out.matches("the chosen direction").count(), 1, "{out}");
     assert!(out.contains("L1 owner"), "{out}");
@@ -337,11 +334,7 @@ fn an_accepted_suggestion_and_a_replaced_message_are_marked() {
     .concat();
     let path = format!("projects/-p/{id}.jsonl");
     let (sandbox, config) = transcript_config("owner-notes", &[(&path, &session)]);
-    let run = |args: &[&str]| {
-        let mut all = vec!["transcript"];
-        all.extend_from_slice(args);
-        run_with_env(&sandbox.dir, &all, &[("CLAUDE_CONFIG_DIR", &config)]).0
-    };
+    let run = |args: &[&str]| transcript_in(&sandbox.dir, &stores(&config), args).0;
     let search = ["search", "said", "--role", "owner"];
     let stdout = run(&search);
     let rows: Vec<&str> = stdout.lines().filter(|l| !l.starts_with('#')).collect();

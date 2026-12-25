@@ -336,6 +336,7 @@ dependencies = [
  "knowledge-architect-methodology",
  "knowledge-architect-model",
  "knowledge-architect-query",
+ "knowledge-architect-transcript",
  "knowledge-architect-worktree-pool",
  "serde_json",
  "tempfile",
