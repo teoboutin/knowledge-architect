@@ -56,11 +56,16 @@ not separate shell reads and have not checked an agent launched from one of
 our definitions. The documentation describes this for subdirectories, and a
 slot was no subdirectory of these agents' directory.
 
-### Skills arrive the same way
+### Skills also reach those who read nothing there
 
-Under 2.1.337 and 2.1.346, all six listings of a slot's skills that we found
-followed a Read of a file in that slot. This concerns projects with skills of
-their own.
+Under 2.1.337 and 2.1.346, some agents got the list of a slot's skills after
+they read a file in that slot. Most listings came without that. Main sessions
+got 51 and had opened no file of the slot with Read, Edit or Write. Of 239 in
+agents' files, 7 followed such a call by the same agent, and 150 came
+before the agent's first tool call. We did not separate shell reads. So
+avoiding the Read tool in slots may not keep the list away. This concerns
+projects with skills of their own. The costs are in
+`issue@worktree-pool@a-session-whose-agents-work-in-slots-lists-every-skill-again`.
 
 ## What removes instructions on purpose `subject:instructions-disabled`
 
