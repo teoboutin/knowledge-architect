@@ -5,9 +5,6 @@
 //! written, and `entity::candidate` decides whether that is a reference, per
 //! `design@model@at-span-candidate-rule`. An extension looks for its own markers in the same prose,
 //! per `design@check@an-extension-builds-its-own-model`.
-//!
-//! Three patterns have a copy that matches a whole text, for a span joined across a line break.
-//! Change both.
 
 use std::sync::LazyLock;
 
@@ -109,46 +106,27 @@ pub struct Located {
 /// of the text.
 static HEADING: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t\r]*$").unwrap());
-/// The first slug of a heading, wherever it stands in the text, or a slug that opens a line.
-///
-/// Every level is matched, so that the entity table can report a slug at a wrong one. A slug of one
-/// segment is matched too, so that it is reported where it is written, per
-/// `design@model@two-segment-ids`.
-static SLUG_SITE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"^(?:(#{1,6})[ \t]+.*?(`##([a-z0-9]+(?:-[a-z0-9]+)*)`)|(`##([a-z0-9]+(?:-[a-z0-9]+)*)`))",
-    )
-    .unwrap()
-});
-/// Every slug-shaped span of a line. One that [`SLUG_SITE`] did not take defines nothing, and is
-/// recorded so that it can be reported.
+/// Every slug-shaped span of a line. One that defines nothing is taken too, so that it can be
+/// reported. So is a slug of one segment, per `design@model@two-segment-ids`.
 static SLUG_ANY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"`##([a-z0-9]+(?:-[a-z0-9]+)*)`").unwrap());
-/// A backticked span for [`Observation::Span`]. [`AT_WHOLE`] is its copy for a joined text.
+/// A backticked span for [`Observation::Span`].
 ///
 /// It takes a `..`, a leading slash or a wrong number of segments on purpose, so that the check can
 /// say what is wrong with them.
 static AT_SPAN: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"`([^\s`<>@]*@[^\s`<>]*)`").unwrap());
 /// A backticked span of path characters holding a slash and no `@`. The second group is the path
-/// and the third its suffix, which [`path_shaped`] judges. [`PATH_WHOLE`] is its copy for a joined
-/// text.
+/// and the third its suffix, which [`path_shaped`] judges.
 ///
 /// A space, an angle bracket or a colon outside a line suffix puts a span outside the pattern, so
 /// documentation can show a form with a placeholder.
 static PATH_SHAPED: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"`(([\w.*+-]*/[\w.*/+-]*?)(:\d+(?:-\d+)?|#[A-Za-z][\w-]*)?)`").unwrap()
 });
-/// [`PATH_SHAPED`] over the whole of a joined text.
-static PATH_WHOLE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"^(([\w.*+-]*/[\w.*/+-]*?)(:\d+(?:-\d+)?|#[A-Za-z][\w-]*)?)$").unwrap()
-});
-/// A backticked word for [`Observation::BareName`]. [`NAME_WHOLE`] is its copy for a joined text.
+/// A backticked word for [`Observation::BareName`].
 static BARE_NAME: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"`([a-z0-9]+(?:-[a-z0-9]+)*)`").unwrap());
-/// [`BARE_NAME`] over the whole of a joined text.
-static NAME_WHOLE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[a-z0-9]+(?:-[a-z0-9]+)*$").unwrap());
 /// A candidate for [`Observation::PlainWord`]. [`bounded`] checks what stands beside it, since the
 /// `regex` crate has no look-around.
 static PLAIN_WORD: LazyLock<Regex> =
@@ -164,8 +142,6 @@ static BLOCK_START: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^\s*(?:[-*+]\s|\d+[.)]\s|\|)").unwrap());
 /// A pair of backticks inside a fence, where the parser marks no code span.
 static BACKTICKED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"`[^`]*`").unwrap());
-/// [`AT_SPAN`] over the whole of a joined text.
-static AT_WHOLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[^\s`<>@]*@[^\s`<>]*$").unwrap());
 /// Whether a captured path and its suffix make a pointer: two segments or more, and a suffix only
 /// after a file with an extension.
 ///
@@ -182,19 +158,22 @@ fn path_shaped(path: &str, suffix: Option<&str>) -> bool {
                 .is_some_and(|(_, ext)| !ext.is_empty()))
 }
 
-/// Whether a span's text, joined across a line break, is a pointer.
-fn pointer_shaped(text: &str) -> bool {
-    AT_WHOLE.is_match(text)
-        || PATH_WHOLE
-            .captures(text)
+/// Whether `span`, joined across a line break and put back in backticks, is a pointer.
+fn pointer_shaped(span: &str) -> bool {
+    AT_SPAN.is_match(span)
+        || PATH_SHAPED
+            .captures(span)
             .is_some_and(|c| path_shaped(&c[2], c.get(3).map(|m| m.as_str())))
 }
 
 /// The text of a code span on both sides of its line break, if it has exactly one. `span` has its
 /// backticks.
+///
+/// A span with a backtick in its text is refused. The patterns could match a part of it.
 fn halves(span: &str) -> Option<(&str, &str)> {
-    let (head, tail) = span.trim_matches('`').split_once('\n')?;
-    (!tail.contains('\n')).then_some((head.trim(), tail.trim()))
+    let text = span.trim_matches('`');
+    let (head, tail) = text.split_once('\n')?;
+    (!tail.contains('\n') && !text.contains('`')).then_some((head.trim(), tail.trim()))
 }
 
 /// The pointer that the two halves of a wrapped span make, if they make one.
@@ -206,7 +185,7 @@ fn joined(head: &str, tail: &str) -> Option<String> {
         return None;
     }
     let text = format!("{head}{tail}");
-    pointer_shaped(&text).then_some(text)
+    pointer_shaped(&format!("`{text}`")).then_some(text)
 }
 
 /// The name that the two halves of a span make where the break falls after one of its hyphens, if
@@ -216,7 +195,7 @@ fn joined_name(head: &str, tail: &str) -> Option<String> {
         return None;
     }
     let text = format!("{head}{tail}");
-    NAME_WHOLE.is_match(&text).then_some(text)
+    BARE_NAME.is_match(&format!("`{text}`")).then_some(text)
 }
 
 /// Whether a [`PLAIN_WORD`] match stands alone in `line`.
@@ -439,22 +418,12 @@ pub(crate) fn scan(parsed: &Parsed) -> Vec<Located> {
                 // code or as the paragraph's text, so a slug on it is a mention.
                 let indent = &line[..line.len() - trimmed.len()];
                 let at_head = indent.len() <= 3 && indent.bytes().all(|b| b == b' ');
-                // Held by its range, so that a second slug on the line is recorded as a mention.
-                let primary = SLUG_SITE
-                    .captures(trimmed)
-                    .filter(|c| at_head && (c.get(2).is_none() || heading.is_some()))
-                    .map(|c| {
-                        if let Some(span) = c.get(2) {
-                            (span.range(), SlugSite::Heading(c[1].len() as u8))
-                        } else {
-                            (c.get(4).unwrap().range(), SlugSite::LineHead)
-                        }
-                    });
                 let in_row = trimmed.starts_with('|');
-                for c in SLUG_ANY.captures_iter(trimmed) {
-                    let span = c.get(0).unwrap();
-                    let site = match &primary {
-                        Some((range, site)) if *range == span.range() => *site,
+                for (i, c) in SLUG_ANY.captures_iter(trimmed).enumerate() {
+                    let site = match &heading {
+                        // A second slug of the heading is a mention.
+                        Some(h) if i == 0 => SlugSite::Heading(h[1].len() as u8),
+                        None if at_head && c.get(0).unwrap().start() == 0 => SlugSite::LineHead,
                         _ if in_row => SlugSite::Cell,
                         // A pointer written in the form of a definition, which the entity table
                         // reports.
